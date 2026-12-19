@@ -189,6 +189,11 @@ export default function ClaimsBoard({
                     <td className="px-3 py-2 text-right font-medium">{money(c.amount)}</td>
                     <td className="px-3 py-2">
                       <StatusPill status={c.status} label={CLAIM_STATUS_LABEL[c.status]} />
+                      {c.status === 'pending' && (c.approvalLevel ?? 0) > 0 && (
+                        <div className="text-xs text-gray-500 mt-1" title={(c.approvalTrail ?? []).map((t) => `Level ${t.level}: ${t.by}`).join(', ')}>
+                          {c.approvalLevel} level(s) approved
+                        </div>
+                      )}
                       {c.status === 'rejected' && c.rejectionReason && <div className="text-xs text-red-600 mt-1 max-w-[180px]">{c.rejectionReason}</div>}
                       {c.status === 'paid' && c.paymentReference && <div className="text-xs text-gray-500 mt-1">Ref {c.paymentReference}</div>}
                     </td>

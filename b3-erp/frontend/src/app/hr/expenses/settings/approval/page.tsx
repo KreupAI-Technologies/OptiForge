@@ -1,423 +1,331 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
-import { HrPagesService } from '@/services/hr-pages.service';
-import { Network, Plus, Edit2, Trash2, AlertCircle, Check, X, Save } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Network, Plus, Edit2, Trash2, AlertCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import {
+  amountOrNull,
+  ExpenseApprovalRule,
+  ExpenseApprovalRuleInput,
+  ExpenseCategory,
+  ExpenseSettingsService,
+} from '@/services/expense-settings.service';
 
-interface ApprovalRule {
-  id: string;
-  name: string;
-  category: string;
-  minAmount: number;
-  maxAmount: number | null;
-  approvers: {
-    level: number;
-    role: string;
-    autoApprove: boolean;
-    escalationDays: number;
-  }[];
-  conditions: {
-    requireReceipt: boolean;
-    requireJustification: boolean;
-    allowSelfApproval: boolean;
-  };
-  isActive: boolean;
-}
+const EMPTY: ExpenseApprovalRuleInput = {
+  name: '',
+  category: null,
+  minAmount: 0,
+  maxAmount: null,
+  levels: [{ level: 1, role: '' }],
+  requireJustification: false,
+  isActive: true,
+};
 
+const money = (v: unknown) => {
+  const n = amountOrNull(v);
+  return n === null ? '' : `₹${n.toLocaleString('en-IN')}`;
+};
+const band = (r: ExpenseApprovalRule) =>
+  amountOrNull(r.maxAmount) === null ? `${money(r.minAmount)} and above` : `${money(r.minAmount)} – ${money(r.maxAmount)}`;
+const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+
+/**
+ * Approval matrix for expense claims: a claim in a rule's category and
+ * amount band is approved level by level, each by a holder of that level's
+ * role. Claims no rule matches need one approval by anyone but the claimant.
+ */
 export default function ApprovalMatrixPage() {
-  const [rules, setRules] = useState<ApprovalRule[]>([]);
+  const [rules, setRules] = useState<ExpenseApprovalRule[]>([]);
+  const [categories, setCategories] = useState<ExpenseCategory[]>([]);
+  const [roles, setRoles] = useState<{ code: string; name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<ExpenseApprovalRule | null>(null);
+  const [form, setForm] = useState<ExpenseApprovalRuleInput>(EMPTY);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<ExpenseApprovalRule | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await HrPagesService.expenseBudgets<any[]>();
-        if (!cancelled) setRules(Array.isArray(rows) ? (rows as any) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load data');
-          setRules([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const [r, c, ro] = await Promise.all([
+        ExpenseSettingsService.rules(),
+        ExpenseSettingsService.categories(),
+        ExpenseSettingsService.roles().catch(() => []),
+      ]);
+      setRules(r);
+      setCategories(c);
+      setRoles(ro);
+    } catch (err) {
+      setLoadError(errText(err, 'Failed to load the approval matrix'));
+      setRules([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedRule, setSelectedRule] = useState<ApprovalRule | null>(null);
-  const [filterCategory, setFilterCategory] = useState<string>('all');
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const categories = useMemo(() => {
-    const cats = new Set(rules.map(r => r.category));
-    return Array.from(cats).sort();
-  }, [rules]);
+  const shown = rules.filter((r) =>
+    filterCategory === 'all' ? true : filterCategory === '' ? !r.category : r.category === filterCategory,
+  );
 
-  const filteredRules = useMemo(() => {
-    if (filterCategory === 'all') return rules;
-    return rules.filter(r => r.category === filterCategory);
-  }, [rules, filterCategory]);
+  const openAdd = () => {
+    setEditing(null);
+    setForm(EMPTY);
+    setFormError(null);
+    setFormOpen(true);
+  };
 
-  const stats = useMemo(() => ({
-    total: rules.length,
-    active: rules.filter(r => r.isActive).length,
-    inactive: rules.filter(r => !r.isActive).length,
-    categories: categories.length
-  }), [rules, categories]);
-
-  const handleToggleActive = (ruleId: string) => {
-    setRules(rules.map(rule =>
-      rule.id === ruleId ? { ...rule, isActive: !rule.isActive } : rule
-    ));
-    const rule = rules.find(r => r.id === ruleId);
-    toast({
-      title: rule?.isActive ? "Rule Deactivated" : "Rule Activated",
-      description: `${rule?.name} has been ${rule?.isActive ? 'deactivated' : 'activated'}`
+  const openEdit = (r: ExpenseApprovalRule) => {
+    setEditing(r);
+    setForm({
+      name: r.name,
+      category: r.category,
+      minAmount: amountOrNull(r.minAmount) ?? 0,
+      maxAmount: amountOrNull(r.maxAmount),
+      levels: r.levels.length ? r.levels.map((l) => ({ ...l })) : [{ level: 1, role: '' }],
+      requireJustification: r.requireJustification,
+      isActive: r.isActive,
     });
+    setFormError(null);
+    setFormOpen(true);
   };
 
-  const handleEdit = (rule: ApprovalRule) => {
-    setSelectedRule(rule);
-    setShowEditModal(true);
+  const setLevelRole = (i: number, role: string) =>
+    setForm({ ...form, levels: (form.levels ?? []).map((l, j) => (j === i ? { ...l, role } : l)) });
+  const addLevel = () =>
+    setForm({ ...form, levels: [...(form.levels ?? []), { level: (form.levels?.length ?? 0) + 1, role: '' }] });
+  const removeLevel = (i: number) =>
+    setForm({ ...form, levels: (form.levels ?? []).filter((_, j) => j !== i).map((l, j) => ({ ...l, level: j + 1 })) });
+
+  const save = async () => {
+    setSaving(true);
+    setFormError(null);
+    try {
+      if (editing) await ExpenseSettingsService.updateRule(editing.id, form);
+      else await ExpenseSettingsService.createRule(form);
+      setFormOpen(false);
+      toast({ title: editing ? 'Rule updated' : 'Rule added', description: form.name });
+      await load();
+    } catch (err) {
+      setFormError(errText(err, 'Could not save the rule'));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (rule: ApprovalRule) => {
-    setSelectedRule(rule);
-    setShowDeleteModal(true);
+  const toggleActive = async (r: ExpenseApprovalRule) => {
+    try {
+      await ExpenseSettingsService.updateRule(r.id, { isActive: !r.isActive });
+      await load();
+    } catch (err) {
+      toast({ title: 'Could not change the rule', description: errText(err, ''), variant: 'destructive' });
+    }
   };
 
-  const handleConfirmDelete = () => {
-    if (!selectedRule) return;
-    setRules(rules.filter(r => r.id !== selectedRule.id));
-    setShowDeleteModal(false);
-    toast({
-      title: "Rule Deleted",
-      description: `${selectedRule.name} has been removed`
-    });
-    setSelectedRule(null);
-  };
-
-  const formatAmount = (amount: number | null) => {
-    if (amount === null) return 'No Limit';
-    return `₹${amount.toLocaleString()}`;
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    try {
+      await ExpenseSettingsService.deleteRule(deleting.id);
+      toast({ title: 'Rule deleted', description: deleting.name });
+      await load();
+    } catch (err) {
+      toast({ title: 'Could not delete', description: errText(err, ''), variant: 'destructive' });
+    } finally {
+      setDeleting(null);
+    }
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Network className="h-7 w-7 text-purple-600" />
-          Approval Matrix
-        </h1>
-        <p className="text-sm text-gray-600 mt-1">Configure expense approval workflows and hierarchy</p>
-      </div>
-
-      {/* Info Alert */}
-      <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <div className="flex items-start gap-2">
-          <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <h3 className="text-sm font-semibold text-blue-900 mb-1">Approval Workflow Guidelines</h3>
-            <p className="text-sm text-blue-800">
-              Define multi-level approval workflows based on expense categories and amounts.
-              Rules are applied in order of amount range. Ensure no gaps in amount ranges for each category.
-            </p>
-          </div>
+    <div className="p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <Network className="h-6 w-6 text-purple-600" />
+            Approval Matrix
+          </h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Each level is approved in order by someone holding its role, and nobody approves two levels or their own claim.
+            The category rule wins over an any-category rule, then the narrowest amount band.
+          </p>
         </div>
-      </div>
-
-      {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Total Rules</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Active Rules</div>
-          <div className="text-2xl font-bold text-green-600">{stats.active}</div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Inactive Rules</div>
-          <div className="text-2xl font-bold text-gray-600">{stats.inactive}</div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Categories</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.categories}</div>
-        </div>
-      </div>
-
-      {/* Filters and Actions */}
-      <div className="mb-3 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
-        <div className="flex gap-2 items-center">
-          <label className="text-sm font-medium text-gray-700">Category:</label>
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white"
-          >
-            <option value="all">All Categories</option>
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
-            ))}
-          </select>
-        </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 font-medium"
-        >
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
           <Plus className="h-4 w-4" />
-          Add Approval Rule
+          Add Rule
         </button>
       </div>
 
-      {/* Rules List */}
-      <div className="space-y-2">
-        {filteredRules.map((rule) => (
-          <div key={rule.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div className={`px-3 py-2 border-b border-gray-200 flex items-center justify-between ${
-              rule.isActive ? 'bg-gradient-to-r from-purple-50 to-purple-100' : 'bg-gray-50'
-            }`}>
-              <div className="flex items-center gap-3">
-                <h3 className="text-lg font-semibold text-gray-900">{rule.name}</h3>
-                <span className={`px-3 py-1 text-xs font-medium rounded-full ${
-                  rule.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'
-                }`}>
-                  {rule.isActive ? 'Active' : 'Inactive'}
-                </span>
-                <span className="px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">
-                  {rule.category}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleToggleActive(rule.id)}
-                  className={`p-2 rounded-lg ${
-                    rule.isActive
-                      ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
-                      : 'bg-green-100 text-green-700 hover:bg-green-200'
-                  }`}
-                  title={rule.isActive ? 'Deactivate' : 'Activate'}
-                >
-                  {rule.isActive ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-                </button>
-                <button
-                  onClick={() => handleEdit(rule)}
-                  className="p-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200"
-                  title="Edit"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => handleDelete(rule)}
-                  className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200"
-                  title="Delete"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+      {loadError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {loadError}
+        </div>
+      )}
 
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {/* Amount Range */}
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Amount Range</h4>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-900">{formatAmount(rule.minAmount)}</span>
-                    <span className="text-sm text-gray-500">to</span>
-                    <span className="text-sm text-gray-900">{formatAmount(rule.maxAmount)}</span>
-                  </div>
-                </div>
-
-                {/* Conditions */}
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Conditions</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {rule.conditions.requireReceipt && (
-                      <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">Receipt Required</span>
-                    )}
-                    {rule.conditions.requireJustification && (
-                      <span className="px-2 py-1 text-xs bg-amber-100 text-amber-800 rounded">Justification Required</span>
-                    )}
-                    {rule.conditions.allowSelfApproval && (
-                      <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">Self-Approval Allowed</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Approval Hierarchy */}
-                <div className="md:col-span-2">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Approval Hierarchy</h4>
-                  <div className="space-y-2">
-                    {rule.approvers.map((approver, index) => (
-                      <div key={index} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                        <div className="flex-shrink-0 w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-semibold text-sm">
-                          L{approver.level}
-                        </div>
-                        <div className="flex-1">
-                          <div className="font-medium text-gray-900">{approver.role}</div>
-                          <div className="text-xs text-gray-600">
-                            Escalation: {approver.escalationDays} day{approver.escalationDays !== 1 ? 's' : ''}
-                          </div>
-                        </div>
-                        {approver.autoApprove && (
-                          <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">Auto-Approve</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="flex items-center gap-2">
+        <label className="text-sm text-gray-700">Category</label>
+        <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <option value="all">All rules</option>
+          <option value="">Any category</option>
+          {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+        </select>
       </div>
 
-      {/* Add Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">Add Approval Rule</h2>
-            </div>
-            <div className="p-6">
-              <p className="text-gray-600">
-                Add approval rule functionality will be implemented with a comprehensive form including:
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-gray-700 list-disc list-inside">
-                <li>Rule name and category selection</li>
-                <li>Amount range configuration</li>
-                <li>Multi-level approver hierarchy builder</li>
-                <li>Escalation rules and timeframes</li>
-                <li>Approval conditions (receipt, justification, etc.)</li>
-              </ul>
-            </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-2">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit Modal */}
-      {showEditModal && selectedRule && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">Edit Approval Rule</h2>
-            </div>
-            <div className="p-6">
-              <div className="mb-2">
-                <h3 className="font-semibold text-gray-900 mb-2">{selectedRule.name}</h3>
-                <p className="text-sm text-gray-600">
-                  Edit approval rule functionality will include form fields for all rule parameters.
-                </p>
-              </div>
-            </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-2">
-              <button
-                onClick={() => {
-                  setShowEditModal(false);
-                  setSelectedRule(null);
-                }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  toast({
-                    title: "Rule Updated",
-                    description: "Approval rule changes saved successfully"
-                  });
-                  setShowEditModal(false);
-                  setSelectedRule(null);
-                }}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center gap-2"
-              >
-                <Save className="h-4 w-4" />
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && selectedRule && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-3 bg-red-100 rounded-full">
-                  <AlertCircle className="h-6 w-6 text-red-600" />
-                </div>
-                <h2 className="text-xl font-bold text-gray-900">Delete Approval Rule?</h2>
-              </div>
-              <p className="text-gray-600 mb-2">
-                Are you sure you want to delete <strong>{selectedRule.name}</strong>?
-              </p>
-              <p className="text-sm text-gray-500">
-                This action cannot be undone. Expenses currently using this rule may be affected.
-              </p>
-            </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-2">
-              <button
-                onClick={() => {
-                  setShowDeleteModal(false);
-                  setSelectedRule(null);
-                }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2"
-              >
-                <Trash2 className="h-4 w-4" />
-                Delete Rule
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Guidelines Box */}
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-purple-900 mb-2">Best Practices</h3>
-        <ul className="space-y-1 text-sm text-purple-800">
-          <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-purple-600 flex-shrink-0 mt-0.5" />
-            <span>Define clear amount ranges without gaps to ensure all expenses are covered</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-purple-600 flex-shrink-0 mt-0.5" />
-            <span>Set realistic escalation timeframes to balance approval speed and control</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-purple-600 flex-shrink-0 mt-0.5" />
-            <span>Use auto-approval for low-risk, small-amount expenses to reduce workload</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-purple-600 flex-shrink-0 mt-0.5" />
-            <span>Require receipts and justification for high-value or unusual expenses</span>
-          </li>
-        </ul>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              {['Rule', 'Category', 'Amount band', 'Approval levels', 'Justification', 'Status', 'Actions'].map((h) => (
+                <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {isLoading && <tr><td colSpan={7} className="px-3 py-6 text-center text-sm text-gray-500">Loading…</td></tr>}
+            {!isLoading && !loadError && shown.length === 0 && (
+              <tr><td colSpan={7} className="px-3 py-6 text-center text-sm text-gray-500">No rules. Claims then need one approval by anyone other than the claimant.</td></tr>
+            )}
+            {shown.map((r) => (
+              <tr key={r.id} className="hover:bg-gray-50">
+                <td className="px-3 py-2 text-sm font-medium text-gray-900">{r.name}</td>
+                <td className="px-3 py-2 text-sm text-gray-700">{r.category ?? 'Any'}</td>
+                <td className="px-3 py-2 text-sm text-gray-700">{band(r)}</td>
+                <td className="px-3 py-2 text-sm text-gray-700">
+                  {r.levels.map((l) => `${l.level}. ${l.role}`).join(' → ')}
+                </td>
+                <td className="px-3 py-2 text-sm text-gray-700">{r.requireJustification ? 'Required' : '—'}</td>
+                <td className="px-3 py-2">
+                  <button
+                    onClick={() => toggleActive(r)}
+                    className={`px-2 py-1 text-xs font-semibold rounded ${r.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
+                  >
+                    {r.isActive ? 'Active' : 'Inactive'}
+                  </button>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="flex gap-2">
+                    <button onClick={() => openEdit(r)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit"><Edit2 className="h-4 w-4" /></button>
+                    <button onClick={() => setDeleting(r)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Delete"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+
+      {formOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-4 py-3 border-b">
+              <h2 className="text-lg font-semibold">{editing ? 'Edit Rule' : 'Add Rule'}</h2>
+              <button onClick={() => setFormOpen(false)} className="p-1 hover:bg-gray-100 rounded"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="p-4 space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Rule name *</label>
+                <input
+                  value={form.name ?? ''}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  placeholder="Travel above ₹25,000"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select
+                  value={form.category ?? ''}
+                  onChange={(e) => setForm({ ...form, category: e.target.value || null })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                >
+                  <option value="">Any category</option>
+                  {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">From (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.minAmount ?? 0}
+                    onChange={(e) => setForm({ ...form, minAmount: Number(e.target.value) || 0 })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Up to (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.maxAmount ?? ''}
+                    onChange={(e) => setForm({ ...form, maxAmount: e.target.value === '' ? null : Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    placeholder="No upper limit"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Approval levels *</label>
+                <div className="space-y-2">
+                  {(form.levels ?? []).map((l, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <span className="w-14 text-sm text-gray-600">Level {i + 1}</span>
+                      {roles.length ? (
+                        <select value={l.role} onChange={(e) => setLevelRole(i, e.target.value)} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg">
+                          <option value="">Choose a role</option>
+                          {roles.map((r) => <option key={r.code} value={r.code}>{r.name} ({r.code})</option>)}
+                        </select>
+                      ) : (
+                        <input value={l.role} onChange={(e) => setLevelRole(i, e.target.value)} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg" placeholder="Role code" />
+                      )}
+                      {(form.levels?.length ?? 0) > 1 && (
+                        <button onClick={() => removeLevel(i)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Remove level"><X className="h-4 w-4" /></button>
+                      )}
+                    </div>
+                  ))}
+                  <button onClick={addLevel} className="text-sm text-purple-700 hover:underline">+ Add level</button>
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!form.requireJustification} onChange={(e) => setForm({ ...form, requireJustification: e.target.checked })} />
+                Claim description must explain the expense
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
+                Active
+              </label>
+              {formError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}
+            </div>
+            <div className="flex justify-end gap-2 px-4 py-3 border-t">
+              <button onClick={() => setFormOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+              <button onClick={save} disabled={saving} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                {saving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleting && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-4 space-y-3">
+            <h2 className="text-lg font-semibold">Delete {deleting.name}?</h2>
+            <p className="text-sm text-gray-600">Claims already approved keep their approvals. Pending claims follow whichever rule matches next.</p>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setDeleting(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+              <button onClick={confirmDelete} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

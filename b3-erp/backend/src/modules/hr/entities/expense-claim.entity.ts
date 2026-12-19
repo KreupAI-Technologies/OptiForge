@@ -131,6 +131,14 @@ export class ExpenseClaim {
   @Column({ type: 'varchar', nullable: true })
   employeeId: string;
 
+  /** Approval levels already given under the matching approval rule. */
+  @Column({ type: 'int', default: 0 })
+  approvalLevel: number;
+
+  /** One entry per approval given: level, role, who and when. */
+  @Column({ type: 'jsonb', nullable: true })
+  approvalTrail: { level: number; role: string | null; by: string; at: string }[] | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
