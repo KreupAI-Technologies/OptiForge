@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, TrendingDown, BarChart, Download, Printer, Eye, Search, MapPin, DollarSign, Calendar, Clock, User, FileText, CheckCircle } from 'lucide-react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -887,9 +888,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   }`}
                 >
                   <option value="">Select warehouse</option>
-                  <option value="WH-01">Warehouse 01 - Main</option>
-                  <option value="WH-02">Warehouse 02 - Secondary</option>
-                  <option value="WH-03">Warehouse 03 - Production</option>
+                  <WarehouseOptions />
                 </select>
                 {errors.warehouse && <p className="text-red-500 text-sm mt-1">{errors.warehouse}</p>}
               </div>

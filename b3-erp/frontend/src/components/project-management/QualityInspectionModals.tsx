@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { X, ClipboardCheck, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Camera, Edit, Users, TrendingUp, Calendar, Shield, Eye, Download } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ============================================================================
 // 1. Schedule Inspection Modal (Blue gradient)
@@ -66,9 +67,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select Project</option>
-                  <option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels Kitchen</option>
-                  <option value="PRJ-2025-002">PRJ-2025-002 - BigBasket Cold Room</option>
-                  <option value="PRJ-2025-003">PRJ-2025-003 - L&T Campus Kitchen</option>
+                  <ProjectOptions />
                 </select>
               </div>
               <div>

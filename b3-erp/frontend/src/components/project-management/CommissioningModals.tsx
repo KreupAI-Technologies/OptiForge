@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X, PlayCircle, CheckCircle, XCircle, AlertCircle, FileText, Upload, Calendar, Edit, Users, TrendingUp, ClipboardCheck, Shield, Eye, Award } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // 1. Schedule Commissioning Modal (Blue)
 export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any) {
@@ -22,7 +23,7 @@ export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any)
           <div className="grid grid-cols-2 gap-2">
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Project *</label>
               <select value={formData.projectId} onChange={(e) => setFormData({ ...formData, projectId: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
-                <option value="">Select Project</option><option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels</option><option value="PRJ-2025-002">PRJ-2025-002 - BigBasket</option>
+                <option value="">Select Project</option><ProjectOptions />
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Commissioning Type</label>

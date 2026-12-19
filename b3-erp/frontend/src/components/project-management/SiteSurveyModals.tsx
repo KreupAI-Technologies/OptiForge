@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Edit, Camera, FileText, AlertTriangle, CheckCircle, MapPin, Ruler, Upload, Download, Eye } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ==================== 1. Schedule Survey Modal ====================
 interface ScheduleSurveyModalProps {
@@ -58,9 +59,7 @@ export function ScheduleSurveyModal({ isOpen, onClose, onSchedule }: ScheduleSur
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select Project</option>
-                <option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels</option>
-                <option value="PRJ-2025-002">PRJ-2025-002 - BigBasket</option>
-                <option value="PRJ-2025-003">PRJ-2025-003 - L&T Campus</option>
+                <ProjectOptions />
               </select>
             </div>
             <div>

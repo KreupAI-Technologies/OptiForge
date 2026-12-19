@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { inventoryService } from '@/services/InventoryService'
 import { X, TruckIcon, Package, ArrowRight, CheckCircle, Clock, MapPin, AlertCircle, FileText, User, Calendar, Edit, Printer, Download } from 'lucide-react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -356,9 +357,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">Select Warehouse</option>
-                      <option value="WH-001">Main Warehouse</option>
-                      <option value="WH-002">Distribution Center</option>
-                      <option value="WH-003">Regional Warehouse</option>
+                      <WarehouseOptions />
                     </select>
                   </div>
                   <div>
@@ -403,9 +402,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">Select Warehouse</option>
-                      <option value="WH-001">Main Warehouse</option>
-                      <option value="WH-002">Distribution Center</option>
-                      <option value="WH-003">Regional Warehouse</option>
+                      <WarehouseOptions />
                     </select>
                   </div>
                   <div>
@@ -1893,9 +1890,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                 >
                   <option value="">All Locations</option>
-                  <option value="WH-001">Main Warehouse</option>
-                  <option value="WH-002">Distribution Center</option>
-                  <option value="WH-003">Regional Warehouse</option>
+                  <WarehouseOptions valueKey="name" />
                 </select>
                 <label className="block text-sm font-medium text-gray-700 mb-2 mt-3">To Location</label>
                 <select
@@ -1904,9 +1899,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                 >
                   <option value="">All Locations</option>
-                  <option value="WH-001">Main Warehouse</option>
-                  <option value="WH-002">Distribution Center</option>
-                  <option value="WH-003">Regional Warehouse</option>
+                  <WarehouseOptions valueKey="name" />
                 </select>
               </div>
 
