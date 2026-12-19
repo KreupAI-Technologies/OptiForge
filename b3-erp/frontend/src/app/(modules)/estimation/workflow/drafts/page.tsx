@@ -88,8 +88,7 @@ export default function EstimateWorkflowDraftsPage() {
   }
 
   const handleCopyDraft = (draftId: string) => {
-    console.log('Copying draft:', draftId)
-    // Would create a copy of the draft
+    // The create screen loads this draft's header and lines as the start.
     router.push(`/estimation/workflow/drafts/create?copy=${draftId}`)
   }
 

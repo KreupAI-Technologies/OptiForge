@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import { costEstimateService } from '@/services/estimation-cost-estimate.service'
+import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Save, FileText, Plus, Trash2, Calculator } from 'lucide-react'
 
 const companyId = 'default-company-id'
@@ -16,6 +16,24 @@ interface EstimateItem {
   unit: string
   rate: number
   amount: number
+}
+
+/** Estimate lines from the API as rows of this screen. */
+function rowsFromItems(lines: CostEstimateItem[]): EstimateItem[] {
+  return lines.map((l, i) => {
+    const quantity = Number(l.quantity) || 0
+    const rate = Number(l.unitCost) || 0
+    return {
+      id: l.id || `line-${i}`,
+      itemCode: l.itemNumber || '',
+      description: l.description || '',
+      category: l.category || '',
+      quantity,
+      unit: l.unit || 'Unit',
+      rate,
+      amount: Number(l.totalCost) || quantity * rate,
+    }
+  })
 }
 
 export default function EditDraftPage() {
@@ -58,7 +76,7 @@ export default function EditDraftPage() {
         setContactPerson(est.customerName || '')
         if (est.estimateType) setCategory(est.estimateType)
         setNotes(est.description || '')
-        setItems([])
+        setItems(rowsFromItems(await costEstimateService.findItems(draftId)))
       } catch (err) {
         console.error('Failed to load draft:', err)
       }
@@ -139,6 +157,18 @@ export default function EditDraftPage() {
         description: notes,
         totalCost: calculateTotal(),
       })
+      await costEstimateService.replaceItems(
+        draftId,
+        items.map((item) => ({
+          itemNumber: item.itemCode,
+          description: item.description,
+          category: item.category,
+          unit: item.unit,
+          quantity: item.quantity,
+          unitCost: item.rate,
+          totalCost: item.amount,
+        })),
+      )
       router.push('/estimation/workflow/drafts')
     } catch (err) {
       console.error('Failed to update draft:', err)
