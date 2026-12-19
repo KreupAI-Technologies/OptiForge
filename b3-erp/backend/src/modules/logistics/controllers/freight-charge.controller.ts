@@ -17,12 +17,31 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 import { FreightChargeService } from '../services/freight-charge.service';
 import {
   CreateFreightChargeDto,
   UpdateFreightChargeDto,
   FreightChargeResponseDto,
 } from '../dto';
+
+/** What the carrier billed for a charge. */
+export class RecordFreightBillDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  invoiceNumber: string;
+
+  @IsOptional()
+  @IsDateString()
+  invoiceDate?: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.01)
+  billedAmount: number;
+}
 
 @ApiTags('Logistics - Freight Charge')
 @Controller('logistics/freight-charges')
@@ -111,6 +130,13 @@ export class FreightChargeController {
     @Param('shipmentId') shipmentId: string,
   ): Promise<FreightChargeResponseDto[]> {
     return this.freightChargeService.getShipmentCharges(shipmentId);
+  }
+
+  @Post(':id/bill')
+  @ApiOperation({ summary: "Record the carrier's bill for a charge (variance = billed - expected)" })
+  @ApiParam({ name: 'id', description: 'Freight Charge ID' })
+  async recordBill(@Param('id') id: string, @Body() dto: RecordFreightBillDto): Promise<FreightChargeResponseDto> {
+    return this.freightChargeService.recordBill(id, dto);
   }
 
   @Post(':id/approve')

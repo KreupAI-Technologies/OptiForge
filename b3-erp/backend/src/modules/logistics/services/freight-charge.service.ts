@@ -7,7 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { FreightCharge } from '../entities';
+import { FreightCharge, TransportCompany } from '../entities';
 import {
   CreateFreightChargeDto,
   UpdateFreightChargeDto,
@@ -20,6 +20,14 @@ export class FreightChargeService {
     @InjectRepository(FreightCharge)
     private readonly freightChargeRepository: Repository<FreightCharge>,
   ) { }
+
+  /** The carrier's name, kept on the charge so audits and lists can show it. */
+  private async carrierName(transportCompanyId?: string | null): Promise<string | undefined> {
+    if (!transportCompanyId) return undefined;
+    const carrier = await this.freightChargeRepository.manager.findOne(TransportCompany, { where: { id: transportCompanyId } });
+    if (!carrier) throw new BadRequestException(`Unknown carrier ${transportCompanyId}`);
+    return carrier.companyName;
+  }
 
   async create(
     createDto: CreateFreightChargeDto,
@@ -36,7 +44,8 @@ export class FreightChargeService {
       taxAmount,
       totalAmount,
       actualAmount: createDto.actualAmount || 0,
-      variance: (createDto.actualAmount || 0) - totalAmount,
+      variance: freightVariance(totalAmount, createDto.actualAmount),
+      transportCompanyName: await this.carrierName(createDto.transportCompanyId),
     });
 
     const saved = await this.freightChargeRepository.save(freightCharge);
@@ -92,6 +101,9 @@ export class FreightChargeService {
     }
 
     Object.assign(freightCharge, updateDto);
+    if (updateDto.transportCompanyId !== undefined) {
+      freightCharge.transportCompanyName = (await this.carrierName(updateDto.transportCompanyId)) as string;
+    }
 
     // Recalculate amounts
     const amountAfterDiscount =
@@ -100,7 +112,7 @@ export class FreightChargeService {
     freightCharge.amountAfterDiscount = amountAfterDiscount;
     freightCharge.taxAmount = taxAmount;
     freightCharge.totalAmount = amountAfterDiscount + taxAmount;
-    freightCharge.variance = (freightCharge.actualAmount || 0) - freightCharge.totalAmount;
+    freightCharge.variance = freightVariance(freightCharge.totalAmount, freightCharge.actualAmount);
 
     const updated = await this.freightChargeRepository.save(freightCharge);
     return this.mapToResponseDto(updated);
@@ -150,6 +162,29 @@ export class FreightChargeService {
    * Approve a freight charge / carrier quote for billing. Another user than
    * the one who raised it approves; an approved charge is not approved twice.
    */
+  /**
+   * Records what the carrier billed for a charge (its invoice). The variance
+   * is billed minus expected: positive = overbilled, negative = underbilled.
+   */
+  async recordBill(
+    id: string,
+    bill: { invoiceNumber: string; invoiceDate?: string; billedAmount: number },
+  ): Promise<FreightChargeResponseDto> {
+    const charge = await this.freightChargeRepository.findOne({ where: { id } });
+    if (!charge) {
+      throw new NotFoundException(`Freight Charge with ID ${id} not found`);
+    }
+    if (charge.isApproved) {
+      throw new BadRequestException('This charge is already approved; its bill can no longer change');
+    }
+    charge.invoiceNumber = bill.invoiceNumber.trim();
+    charge.invoiceDate = bill.invoiceDate ? new Date(bill.invoiceDate) : new Date();
+    charge.actualAmount = Math.round(Number(bill.billedAmount) * 100) / 100;
+    charge.variance = freightVariance(charge.totalAmount, charge.actualAmount);
+    charge.updatedBy = TenantContext.current()?.username ?? charge.updatedBy;
+    return this.mapToResponseDto(await this.freightChargeRepository.save(charge));
+  }
+
   async approve(id: string): Promise<FreightChargeResponseDto> {
     const charge = await this.freightChargeRepository.findOne({ where: { id } });
     if (!charge) {
@@ -172,4 +207,11 @@ export class FreightChargeService {
       ...freightCharge,
     } as FreightChargeResponseDto;
   }
+}
+
+/** Billed minus expected, 0 until the carrier's bill is recorded. */
+export function freightVariance(expected: number | string | null | undefined, billed: number | string | null | undefined): number {
+  const b = Number(billed) || 0;
+  if (b <= 0) return 0;
+  return Math.round((b - (Number(expected) || 0)) * 100) / 100;
 }

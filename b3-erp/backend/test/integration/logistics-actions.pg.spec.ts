@@ -64,12 +64,26 @@ describePg('Logistics actions', () => {
     const svc = new FreightChargeService(repo);
     const id = (charge as unknown as FreightCharge).id;
 
+    // The carrier's bill: variance = billed - expected.
+    const billed = (await as('alice', () =>
+      svc.recordBill(id, { invoiceNumber: ' CAR-9 ', invoiceDate: '2026-12-01', billedAmount: 1300 }),
+    )) as unknown as FreightCharge;
+    expect(billed).toMatchObject({ invoiceNumber: 'CAR-9', updatedBy: 'alice' });
+    expect(Number(billed.actualAmount)).toBe(1300);
+    expect(Number(billed.variance)).toBe(120);
+
     await expect(as('alice', () => svc.approve(id))).rejects.toBeInstanceOf(ForbiddenException);
     const approved = (await as('bob', () => svc.approve(id))) as unknown as FreightCharge;
     expect(approved.isApproved).toBe(true);
     expect(approved.approvedBy).toBe('bob');
     expect(approved.approvedAt).toBeTruthy();
     await expect(as('carol', () => svc.approve(id))).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      as('carol', () => svc.recordBill(id, { invoiceNumber: 'CAR-9', billedAmount: 1 })),
+    ).rejects.toThrow(/already approved/);
+    await expect(
+      as('alice', () => svc.create({ chargeType: 'Toll' as any, chargeName: 'x', baseAmount: 1, transportCompanyId: '00000000-0000-0000-0000-000000000000' } as any)),
+    ).rejects.toThrow(/Unknown carrier/);
   });
 
   it('lists issued gate passes newest first and rejects incomplete ones', async () => {
