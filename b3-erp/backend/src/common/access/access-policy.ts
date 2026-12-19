@@ -57,7 +57,6 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   // Approval tasks and workflow instances are routed to the assigned approver;
   // their services check the assignee.
   approvals: AUTHENTICATED,
-  'api/approvals': AUTHENTICATED,
   workflow: AUTHENTICATED,
   'workflow-repository': AUTHENTICATED,
   'api/workflow': AUTHENTICATED,
@@ -136,7 +135,6 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
 
   // Reporting
   reports: 'REPORTS',
-  'api/analytics': 'REPORTS',
 
   // Administration and shared configuration
   'it-admin': 'ADMIN',

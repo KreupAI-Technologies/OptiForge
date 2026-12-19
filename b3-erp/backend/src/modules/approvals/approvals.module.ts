@@ -9,12 +9,13 @@ import {
     ApprovalAttachment,
     UserTask,
 } from './entities';
-import { ApprovalChainService } from './services/approval-chain.service';
-import { ApprovalWorkflowService } from './services/approval-workflow.service';
-import { ApprovalChainSeederService } from './services/approval-chain-seeder.service';
-import { ApprovalsController } from './approvals.controller';
-import { NotificationsModule } from '../notifications/notifications.module';
 
+/**
+ * Tables of the retired first approval engine. Its API (/api/approvals) took
+ * the approver from the request body and was replaced by the workflow
+ * module's approvals (/workflow/approvals), which the app uses. The entities
+ * stay registered so existing rows and the schema check are untouched.
+ */
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -26,10 +27,6 @@ import { NotificationsModule } from '../notifications/notifications.module';
             ApprovalAttachment,
             UserTask,
         ]),
-        NotificationsModule, // For approval/rejection notification delivery
     ],
-    controllers: [ApprovalsController],
-    providers: [ApprovalChainService, ApprovalWorkflowService, ApprovalChainSeederService],
-    exports: [ApprovalChainService, ApprovalWorkflowService, ApprovalChainSeederService],
 })
 export class ApprovalsModule {}
