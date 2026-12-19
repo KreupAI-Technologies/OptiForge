@@ -395,6 +395,33 @@ class BOMService {
 
 
 
+  /** PUT /production/bom/:id with header fields (only drafts change). */
+  async updateHeader(id: string, header: Record<string, unknown>): Promise<BOM> {
+    const response = await apiClient.put<ApiBOM>(`/production/bom/${id}`, header);
+    return mapApiBOM(response.data);
+  }
+
+  /** Replace a draft BOM's components; costs are rolled up again on the server. */
+  async replaceComponents(
+    id: string,
+    components: Array<{
+      itemCode: string;
+      itemName: string;
+      description?: string;
+      quantity: number;
+      uom?: string;
+      itemType?: string;
+      scrapPercentage?: number;
+      unitCost?: number;
+      level?: number;
+      sequenceNumber?: number;
+      makeOrBuy?: 'make' | 'buy';
+    }>,
+  ): Promise<BOM> {
+    const response = await apiClient.put<ApiBOM>(`/production/bom/${id}/components`, { components });
+    return mapApiBOM(response.data);
+  }
+
   async submitBOM(id: string): Promise<BOM> {
     const response = await apiClient.post<ApiBOM>(`/production/bom/${id}/submit`, {});
     return mapApiBOM(response.data);

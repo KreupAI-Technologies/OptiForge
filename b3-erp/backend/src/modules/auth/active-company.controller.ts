@@ -47,6 +47,27 @@ export class ActiveCompanyController {
         };
     }
 
+    @Get('letterhead')
+    @ApiOperation({ summary: 'Letterhead of the company requests act on (for printed documents)' })
+    async letterhead() {
+        const companyId = TenantContext.current()?.companyId ?? null;
+        if (!companyId) return null;
+        const c = await this.companies().findOne({ where: { id: companyId } });
+        if (!c) return null;
+        const address = (c.address ?? '')
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+        return {
+            name: c.name,
+            logo: c.logoUrl || undefined,
+            address,
+            phone: c.phone || undefined,
+            email: c.email || undefined,
+            taxId: c.taxId || undefined,
+        };
+    }
+
     @Post()
     @ApiOperation({ summary: 'System admins: choose the company to work in (null to clear)' })
     async choose(@Request() req: any, @Body() body: { companyId?: string | null }, @Res({ passthrough: true }) res: Response) {

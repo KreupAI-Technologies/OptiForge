@@ -7,7 +7,6 @@ import {
   ViewStockDetailsModal, AddStockItemModal, EditStockItemModal, QuickAdjustmentModal,
   StockItem as ModalStockItem, AddStockItemData, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
-import { ExportStockDataModal, ExportStockDataConfig } from '@/components/inventory/InventoryExportModals';
 import { inventoryService, StockBalance } from '@/services/InventoryService';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
@@ -61,7 +60,6 @@ export default function StockPage() {
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   const [isEditItemOpen, setIsEditItemOpen] = useState(false);
   const [isQuickAdjustOpen, setIsQuickAdjustOpen] = useState(false);
-  const [isExportOpen, setIsExportOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<StockItem | null>(null);
 
   useEffect(() => {
@@ -260,11 +258,8 @@ export default function StockPage() {
     }
   };
 
+  // Downloads the rows on screen (search and filters applied) as CSV.
   const handleExport = () => {
-    setIsExportOpen(true);
-  };
-
-  const handleExportSubmit = (_config: ExportStockDataConfig) => {
     exportToCsv('stock', filteredItems as unknown as Record<string, unknown>[]);
   };
 
@@ -588,11 +583,6 @@ export default function StockPage() {
         item={selectedItem ? convertToModalStockItem(selectedItem) : null}
       />
 
-      <ExportStockDataModal
-        isOpen={isExportOpen}
-        onClose={() => setIsExportOpen(false)}
-        onExport={handleExportSubmit}
-      />
     </div>
   );
 }

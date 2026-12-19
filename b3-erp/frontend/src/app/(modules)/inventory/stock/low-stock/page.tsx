@@ -20,7 +20,6 @@ import {
   ViewStockDetailsModal, LowStockAlertModal, QuickAdjustmentModal,
   StockItem, LowStockItem as LowStockItemModal, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
-import { ExportStockDataModal, ExportStockDataConfig } from '@/components/inventory/InventoryExportModals';
 import { exportToCsv } from '@/lib/export';
 
 interface LowStockItem {
@@ -54,7 +53,6 @@ export default function LowStockPage() {
   const [isViewDetailsOpen, setIsViewDetailsOpen] = useState(false);
   const [isLowStockAlertOpen, setIsLowStockAlertOpen] = useState(false);
   const [isQuickAdjustOpen, setIsQuickAdjustOpen] = useState(false);
-  const [isExportOpen, setIsExportOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<StockItem | null>(null);
   const [lowStockModalItems, setLowStockModalItems] = useState<LowStockItemModal[]>([]);
 
@@ -299,13 +297,9 @@ export default function LowStockPage() {
     );
   };
 
+  // Downloads the rows on screen (search and filters applied) as CSV.
   const handleExport = () => {
-    setIsExportOpen(true);
-  };
-
-  const handleExportSubmit = (_config: ExportStockDataConfig) => {
     exportToCsv('low-stock', filteredItems as unknown as Record<string, unknown>[]);
-    setIsExportOpen(false);
   };
 
   const handleQuickAdjust = async (data: QuickAdjustmentData) => {
@@ -632,11 +626,6 @@ export default function LowStockPage() {
         item={selectedItem}
       />
 
-      <ExportStockDataModal
-        isOpen={isExportOpen}
-        onClose={() => setIsExportOpen(false)}
-        onExport={handleExportSubmit}
-      />
     </div>
   );
 }

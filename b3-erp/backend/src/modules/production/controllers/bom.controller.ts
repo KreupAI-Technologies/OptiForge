@@ -1,4 +1,5 @@
 import {
+  ParseUUIDPipe,
   Controller,
   Get,
   Post,
@@ -19,6 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { BOMService } from '../services/bom.service';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
+import { ReplaceBomComponentsDto } from '../dto/replace-bom-components.dto';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 /** The signed-in user, recorded as the actor when the client names none. */
@@ -82,6 +84,16 @@ export class BOMController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'BOM not found' })
   async update(@Param('id') id: string, @Body() updateDto: UpdateBOMDto): Promise<BOMResponseDto> {
     return this.bomService.update(id, updateDto);
+  }
+
+  @Put(':id/components')
+  @ApiOperation({ summary: 'Replace the components of a draft BOM (costs rolled up again)' })
+  @ApiParam({ name: 'id', description: 'BOM ID' })
+  async replaceComponents(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: ReplaceBomComponentsDto,
+  ): Promise<BOMResponseDto> {
+    return this.bomService.replaceComponents(id, body.components);
   }
 
   @Delete(':id')

@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { bomService } from '@/services/bom.service';
 import {
   ArrowLeft,
   Save,
@@ -134,6 +135,80 @@ const itemTypeLabels = {
   purchased_part: 'Purchased Part',
 };
 
+/** BOM lines (flat, ordered, with levels) as the screen's component tree. */
+function componentsFromItems(rows: any[]): BOMComponent[] {
+  const sorted = [...rows].sort((a, b) => (Number(a.sequenceNumber) || 0) - (Number(b.sequenceNumber) || 0));
+  const roots: BOMComponent[] = [];
+  const stack: BOMComponent[] = [];
+  for (const r of sorted) {
+    const level = Math.max(1, Number(r.level) || 1);
+    const quantity = Number(r.quantity) || 0;
+    const cost = Number(r.unitCost) || 0;
+    const type = String(r.itemType ?? '');
+    const node: BOMComponent = {
+      id: String(r.id ?? `${r.itemCode}-${r.sequenceNumber}`),
+      level,
+      itemCode: r.itemCode ?? '',
+      itemName: r.itemName ?? '',
+      description: r.description ?? '',
+      quantity,
+      uom: r.uom ?? '',
+      itemType: type === 'Sub-Assembly' ? 'assembly' : 'component',
+      stockAvailable: 0,
+      costPerUnit: cost,
+      extendedCost: quantity * cost,
+      makeOrBuy: r.supplyType === 'Manufacture' ? 'make' : 'buy',
+      scrapPercent: Number(r.scrapPercentage) || 0,
+      isRequired: true,
+      isPhantom: false,
+      children: [],
+    };
+    while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+    const parent = stack[stack.length - 1];
+    if (parent) parent.children!.push(node);
+    else roots.push(node);
+    stack.push(node);
+  }
+  return roots;
+}
+
+/** The component tree as ordered rows for PUT /production/bom/:id/components. */
+function componentsToRows(tree: BOMComponent[]) {
+  const rows: Array<{
+    itemCode: string;
+    itemName: string;
+    description?: string;
+    quantity: number;
+    uom?: string;
+    itemType: string;
+    scrapPercentage: number;
+    unitCost: number;
+    level: number;
+    sequenceNumber: number;
+    makeOrBuy: 'make' | 'buy';
+  }> = [];
+  const walk = (nodes: BOMComponent[], level: number) => {
+    for (const c of nodes) {
+      rows.push({
+        itemCode: c.itemCode,
+        itemName: c.itemName || c.itemCode,
+        description: c.description || undefined,
+        quantity: Number(c.quantity),
+        uom: c.uom || undefined,
+        itemType: c.itemType === 'assembly' || c.itemType === 'semi_finished' ? 'Sub-Assembly' : 'Component',
+        scrapPercentage: Number(c.scrapPercent) || 0,
+        unitCost: Number(c.costPerUnit) || 0,
+        level,
+        sequenceNumber: rows.length + 1,
+        makeOrBuy: c.makeOrBuy,
+      });
+      if (c.children?.length) walk(c.children, level + 1);
+    }
+  };
+  walk(tree, 1);
+  return rows;
+}
+
 export default function BOMEditPage() {
   const router = useRouter();
   const params = useParams();
@@ -147,6 +222,9 @@ export default function BOMEditPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<ItemOption[]>([]);
+  const [status, setStatus] = useState('');
+  const [originalProductCode, setOriginalProductCode] = useState('');
+  const [saving, setSaving] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
 
   const bomId = params.id as string;
@@ -193,24 +271,29 @@ export default function BOMEditPage() {
       .then((data) => {
         if (cancelled) return;
         const r = data || {};
+        const day = (v: unknown) => (v ? String(v).slice(0, 10) : '');
         setBom((prev) => ({
           ...prev,
           id: String(r.id ?? prev.id),
-          bomNumber: r.bomNumber ?? r.bom_number ?? prev.bomNumber,
-          productCode: r.productCode ?? r.product_code ?? prev.productCode,
-          productName: r.productName ?? r.product_name ?? prev.productName,
-          productDescription: r.productDescription ?? r.product_description ?? prev.productDescription,
-          drawingNumber: r.drawingNumber ?? r.drawing_number ?? prev.drawingNumber,
-          version: r.version ?? prev.version,
+          bomNumber: r.bomCode ?? prev.bomNumber,
+          productCode: r.itemCode ?? prev.productCode,
+          productName: r.itemName ?? prev.productName,
+          productDescription: r.description ?? prev.productDescription,
+          drawingNumber: r.drawingNumber ?? prev.drawingNumber,
+          version: r.version != null ? String(r.version) : prev.version,
           revision: r.revision ?? prev.revision,
-          bomType: (r.bomType ?? r.bom_type ?? prev.bomType) as BOM['bomType'],
-          effectiveDate: r.effectiveDate ?? r.effective_date ?? prev.effectiveDate,
-          expiryDate: r.expiryDate ?? r.expiry_date ?? prev.expiryDate,
-          batchSize: r.batchSize ?? r.batch_size ?? prev.batchSize,
-          leadTime: r.leadTime ?? r.lead_time ?? prev.leadTime,
-          scrapPercentage: r.scrapPercentage ?? r.scrap_percentage ?? prev.scrapPercentage,
+          effectiveDate: day(r.effectiveFrom) || prev.effectiveDate,
+          expiryDate: day(r.effectiveTo) || prev.expiryDate,
+          batchSize: Number(r.quantity ?? r.batchSize ?? prev.batchSize) || 0,
+          leadTime: Number(r.leadTimeDays ?? prev.leadTime) || 0,
+          scrapPercentage: Number(r.scrapPercentage ?? prev.scrapPercentage) || 0,
           uom: r.uom ?? prev.uom,
         }));
+        setStatus(String(r.status ?? ''));
+        setOriginalProductCode(r.itemCode ?? '');
+        const tree = componentsFromItems(Array.isArray(r.items) ? r.items : []);
+        setComponents(tree);
+        setExpandedComponents(new Set(tree.map((c) => c.id)));
       })
       .catch((e) => {
         if (!cancelled) setError(e?.message || 'Failed to load BOM');
@@ -447,11 +530,37 @@ export default function BOMEditPage() {
     return errors.length === 0;
   };
 
-  const handleSave = () => {
-    if (validateBOM()) {
-      // Save BOM logic here
-      console.log('Saving BOM:', { ...bom, components });
-      router.push('/production/bom');
+  const handleSave = async () => {
+    if (!validateBOM()) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const header: Record<string, unknown> = {
+        revision: bom.revision || undefined,
+        drawingNumber: bom.drawingNumber || undefined,
+        description: bom.productDescription || undefined,
+        effectiveFrom: bom.effectiveDate || undefined,
+        effectiveTo: bom.expiryDate || undefined,
+        quantity: Number(bom.batchSize) > 0 ? Number(bom.batchSize) : undefined,
+        uom: bom.uom || undefined,
+        leadTimeDays: Number(bom.leadTime) || 0,
+        scrapPercentage: Number(bom.scrapPercentage) || 0,
+      };
+      const version = parseInt(bom.version, 10);
+      if (Number.isFinite(version) && version > 0) header.version = version;
+      if (bom.productCode && bom.productCode !== originalProductCode) {
+        // A different product: the header needs its item master id too.
+        const [hit] = await ProductionOrphanService.resolveItems([bom.productCode]);
+        if (!hit?.itemId) throw new Error(`Product ${bom.productCode} is not in the item master`);
+        Object.assign(header, { itemId: hit.itemId, itemCode: bom.productCode, itemName: bom.productName });
+      }
+      await bomService.updateHeader(bomId, header);
+      await bomService.replaceComponents(bomId, componentsToRows(components));
+      router.push(`/production/bom/view/${bomId}`);
+    } catch (e: any) {
+      setError(e?.response?.data?.message ?? e?.message ?? 'Failed to save the BOM');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -745,6 +854,11 @@ export default function BOMEditPage() {
           {error}
         </div>
       )}
+      {status && status !== 'Draft' && (
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          This BOM is {status}. Only a draft BOM can be edited: copy it as a new version from the BOM list.
+        </div>
+      )}
       {/* Header */}
       <div className="mb-3">
         <button
@@ -769,10 +883,11 @@ export default function BOMEditPage() {
           <div className="flex items-center space-x-2">
             <button
               onClick={handleSave}
-              className="flex items-center space-x-2 px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+              disabled={saving || (status !== '' && status !== 'Draft')}
+              className="flex items-center space-x-2 px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
-              <span>Save Changes</span>
+              <span>{saving ? 'Saving...' : 'Save Changes'}</span>
             </button>
             <button
               onClick={handleCancel}
