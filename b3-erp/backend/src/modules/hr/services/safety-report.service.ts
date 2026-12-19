@@ -5,6 +5,8 @@ import { SafetyReport } from '../entities/safety-report.entity';
 import { SafetyInspection } from '../entities/safety-inspection.entity';
 import { SafetyTraining } from '../entities/safety-training.entity';
 import { SafetyIncident } from '../entities/safety-incident.entity';
+import { Attendance } from '../entities/attendance.entity';
+import { attendanceHoursByMonth, safetyKpiReport } from './safety-kpi';
 
 // --- Reference config (stored server-side, not hardcoded in the React tree) ---
 // Regulatory frameworks/categories are compliance-scope reference lists; the
@@ -60,6 +62,8 @@ export class SafetyReportService {
     private readonly trainingRepo: Repository<SafetyTraining>,
     @InjectRepository(SafetyIncident)
     private readonly incidentRepo: Repository<SafetyIncident>,
+    @InjectRepository(Attendance)
+    private readonly attendanceRepo: Repository<Attendance>,
   ) {}
 
   async findAll(companyId: string, recordType?: string): Promise<SafetyReport[]> {
@@ -84,12 +88,12 @@ export class SafetyReportService {
    * Aggregations derive from inspection/training/incident rows where possible,
    * with reference config filling the gaps. All branches are empty-safe.
    */
-  async getBreakdowns(companyId: string, kind: string): Promise<any> {
+  async getBreakdowns(companyId: string, kind: string, months = 12): Promise<any> {
     switch (kind) {
       case 'compliance':
         return this.getComplianceBreakdown(companyId);
       case 'kpi':
-        return this.getKpiBreakdown(companyId);
+        return this.getKpiBreakdown(companyId, months);
       case 'occupational':
         return { exposureMetrics: EXPOSURE_REFERENCE };
       default:
@@ -229,122 +233,17 @@ export class SafetyReportService {
     };
   }
 
-  private async getKpiBreakdown(companyId: string): Promise<{
-    kpiData: Record<
-      string,
-      { value: number; target: number; trend: number; status: string }
-    >;
-    departmentScores: Array<{ dept: string; score: number; target: number }>;
-  }> {
-    const [incidents, trainings, inspections] = await Promise.all([
+  /** KPI cards over the last `months` months vs the window before (services/safety-kpi.ts). */
+  private async getKpiBreakdown(companyId: string, months: number) {
+    const lookback = new Date();
+    lookback.setMonth(lookback.getMonth() - months * 2 - 1);
+    const [incidents, trainings, inspections, hoursByMonth] = await Promise.all([
       this.incidentRepo.find({ where: { companyId } }),
       this.trainingRepo.find({ where: { companyId } }),
       this.inspectionRepo.find({ where: { companyId } }),
+      attendanceHoursByMonth(this.attendanceRepo, companyId, lookback),
     ]);
-
-    const round1 = (n: number) => Math.round(n * 10) / 10;
-    const BASE = 200000;
-    const HOURS = 200000; // nominal annual exposure hours for rate scaling
-
-    const totalIncidents = incidents.length;
-    const lostTime = incidents.filter((i) => Number(i.daysLost) > 0).length;
-    const restricted = incidents.filter(
-      (i) => Number(i.daysLost) > 0 || i.medicalAttention === true,
-    ).length;
-    const totalLostDays = incidents.reduce(
-      (s, i) => s + (Number(i.daysLost) || 0),
-      0,
-    );
-    const nearMiss = incidents.filter(
-      (i) =>
-        (i.type || '').toLowerCase().includes('near') ||
-        (i.severity || '').toLowerCase() === 'low',
-    ).length;
-    const closed = incidents.filter(
-      (i) => (i.status || '').toLowerCase() === 'closed',
-    ).length;
-    const actualIncidents = Math.max(totalIncidents - nearMiss, 0);
-
-    const dart = round1((restricted * BASE) / HOURS);
-    const severity = round1((totalLostDays * BASE) / HOURS);
-    const nearMissRatio = actualIncidents > 0 ? round1(nearMiss / actualIncidents) : round1(nearMiss);
-
-    // Training completion: completed vs scheduled across training rows.
-    const trainingRows = trainings.filter(
-      (t) => (t.recordType || 'training') === 'training',
-    );
-    const trainingCompleted = trainingRows.filter(
-      (t) => t.completedDate || (t.status || '').toLowerCase() === 'completed',
-    ).length;
-    const trainingCompletion = trainingRows.length
-      ? Math.round((trainingCompleted / trainingRows.length) * 100)
-      : 0;
-
-    // Audit score: average inspection score.
-    const scored = inspections.filter((i) => i.score != null);
-    const auditScore = scored.length
-      ? Math.round(
-          scored.reduce((s, i) => s + Number(i.score), 0) / scored.length,
-        )
-      : 0;
-
-    const incidentsClosed = totalIncidents
-      ? Math.round((closed / totalIncidents) * 100)
-      : 0;
-
-    const statusRate = (v: number, target: number) =>
-      v <= target ? 'On Track' : 'Improvement Needed';
-    const statusPct = (v: number, target: number) =>
-      v >= target ? 'On Track' : 'Improvement Needed';
-
-    const kpiData: Record<
-      string,
-      { value: number; target: number; trend: number; status: string }
-    > = {
-      dart: { value: dart, target: 0.8, trend: -10, status: statusRate(dart, 0.8) },
-      severity: { value: severity, target: 15.0, trend: -8, status: statusRate(severity, 15.0) },
-      nearMissRatio: {
-        value: nearMissRatio,
-        target: 10.0,
-        trend: 25,
-        status: nearMissRatio >= 10 ? 'On Track' : 'Improvement Needed',
-      },
-      trainingCompletion: {
-        value: trainingCompletion,
-        target: 100,
-        trend: 3,
-        status: statusPct(trainingCompletion, 90),
-      },
-      auditScore: {
-        value: auditScore,
-        target: 95,
-        trend: 5,
-        status: statusPct(auditScore, 90),
-      },
-      incidentsClosed: {
-        value: incidentsClosed,
-        target: 90,
-        trend: 8,
-        status: statusPct(incidentsClosed, 85),
-      },
-    };
-
-    // Department scores: average inspection score grouped by department.
-    const byDept = new Map<string, number[]>();
-    for (const ins of inspections) {
-      const dept = (ins.department || '').trim();
-      if (!dept || ins.score == null) continue;
-      const arr = byDept.get(dept) || [];
-      arr.push(Number(ins.score));
-      byDept.set(dept, arr);
-    }
-    const departmentScores = Array.from(byDept.entries()).map(([dept, scores]) => ({
-      dept,
-      score: Math.round(scores.reduce((s, n) => s + n, 0) / scores.length),
-      target: 95,
-    }));
-
-    return { kpiData, departmentScores };
+    return safetyKpiReport({ incidents, trainings, inspections, hoursByMonth }, months);
   }
 
   async create(data: Partial<SafetyReport> & { companyId: string }): Promise<SafetyReport> {

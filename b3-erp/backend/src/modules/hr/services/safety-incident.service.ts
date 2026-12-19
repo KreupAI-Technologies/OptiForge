@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { SafetyCorrectiveAction, SafetyIncident } from '../entities/safety-incident.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { Attendance } from '../entities/attendance.entity';
+import { attendanceHoursByMonth, isLostTime, isNearMiss, isRecordable, oshaRate } from './safety-kpi';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -16,6 +18,8 @@ export class SafetyIncidentService {
   constructor(
     @InjectRepository(SafetyIncident)
     private readonly repo: Repository<SafetyIncident>,
+    @InjectRepository(Attendance)
+    private readonly attendanceRepo: Repository<Attendance>,
   ) {}
 
   async findAll(companyId: string, status?: string, type?: string): Promise<SafetyIncident[]> {
@@ -151,8 +155,9 @@ export class SafetyIncidentService {
    * LTIR  = (lost-time incidents  * 200000) / hoursWorked
    *   recordable  => medicalAttention === true OR daysLost > 0
    *   lost-time   => daysLost > 0
-   * hoursWorked is approximated per active period when not tracked, so ratios
-   * scale with incident volume and remain comparable across months.
+   * hoursWorked = attendance working + overtime hours for the month (or
+   * hoursPerMonth when the caller passes one). A month with no hours has a
+   * null rate rather than one built on an assumed headcount.
    */
   async getTrends(
     companyId: string,
@@ -167,16 +172,18 @@ export class SafetyIncidentService {
       lostDays: number;
       recordable: number;
       lostTime: number;
-      trir: number;
-      ltir: number;
+      hoursWorked: number;
+      trir: number | null;
+      ltir: number | null;
       target: number;
     }>;
     summary: {
       totalIncidents: number;
       totalNearMisses: number;
       totalLostDays: number;
-      trir: number;
-      ltir: number;
+      hoursWorked: number;
+      trir: number | null;
+      ltir: number | null;
     };
   }> {
     const rows = await this.repo.find({ where: { companyId } });
@@ -234,41 +241,42 @@ export class SafetyIncidentService {
         parseMonthKey(r.createdAt ? r.createdAt.toISOString() : null);
       const bucket = key ? buckets.get(key) : undefined;
 
+      // Only incidents inside the window count toward the totals.
+      if (!bucket) continue;
       const days = Number(r.daysLost) || 0;
-      const isNearMiss =
-        (r.type || '').toLowerCase().includes('near') ||
-        (r.severity || '').toLowerCase() === 'low';
-      const isLostTime = days > 0;
-      const isRecordable = isLostTime || r.medicalAttention === true;
+      const nearMiss = isNearMiss(r);
+      const lostTime = isLostTime(r);
+      const recordable = isRecordable(r);
 
       totalIncidents += 1;
-      if (isNearMiss) totalNearMisses += 1;
+      if (nearMiss) totalNearMisses += 1;
       totalLostDays += days;
-      if (isRecordable) totalRecordable += 1;
-      if (isLostTime) totalLostTime += 1;
+      if (recordable) totalRecordable += 1;
+      if (lostTime) totalLostTime += 1;
 
-      if (bucket) {
-        bucket.incidents += 1;
-        if (isNearMiss) bucket.nearMisses += 1;
-        bucket.lostDays += days;
-        if (isRecordable) bucket.recordable += 1;
-        if (isLostTime) bucket.lostTime += 1;
-      }
+      bucket.incidents += 1;
+      if (nearMiss) bucket.nearMisses += 1;
+      bucket.lostDays += days;
+      if (recordable) bucket.recordable += 1;
+      if (lostTime) bucket.lostTime += 1;
     }
 
-    // OSHA base. Default assumed exposure hours per month when not supplied.
-    const BASE = 200000;
-    const hours = hoursPerMonth && hoursPerMonth > 0 ? hoursPerMonth : 20000;
-    const round2 = (n: number) => Math.round(n * 100) / 100;
-    const rate = (count: number, months = 1) =>
-      hours > 0 ? round2((count * BASE) / (hours * months)) : 0;
+    const first = new Date(now.getFullYear(), now.getMonth() - monthsBack + 1, 1);
+    const attendance =
+      hoursPerMonth && hoursPerMonth > 0 ? null : await attendanceHoursByMonth(this.attendanceRepo, companyId, first);
+    const hoursFor = (key: string) => (attendance ? attendance.get(key) ?? 0 : (hoursPerMonth as number));
 
-    const monthlyTrends = Array.from(buckets.values()).map((b) => ({
-      ...b,
-      trir: rate(b.recordable),
-      ltir: rate(b.lostTime),
-      target: 2.0,
-    }));
+    const monthlyTrends = Array.from(buckets.values()).map((b) => {
+      const hoursWorked = hoursFor(b.monthKey);
+      return {
+        ...b,
+        hoursWorked,
+        trir: oshaRate(b.recordable, hoursWorked),
+        ltir: oshaRate(b.lostTime, hoursWorked),
+        target: 2.0,
+      };
+    });
+    const totalHours = monthlyTrends.reduce((s, m) => s + m.hoursWorked, 0);
 
     return {
       monthlyTrends,
@@ -276,8 +284,9 @@ export class SafetyIncidentService {
         totalIncidents,
         totalNearMisses,
         totalLostDays,
-        trir: rate(totalRecordable, monthsBack),
-        ltir: rate(totalLostTime, monthsBack),
+        hoursWorked: totalHours,
+        trir: oshaRate(totalRecordable, totalHours),
+        ltir: oshaRate(totalLostTime, totalHours),
       },
     };
   }
