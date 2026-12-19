@@ -94,6 +94,12 @@ export class ShipmentService {
       query.andWhere('shipment.projectId = :projectId', { projectId: filters.projectId });
     }
 
+    if (filters?.transportCompanyId) {
+      query.andWhere('shipment.transportCompanyId = :carrierId', {
+        carrierId: filters.transportCompanyId,
+      });
+    }
+
     if (filters?.destinationCity) {
       query.andWhere('shipment.destinationCity = :city', {
         city: filters.destinationCity,

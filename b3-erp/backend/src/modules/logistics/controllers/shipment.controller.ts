@@ -46,6 +46,7 @@ export class ShipmentController {
   @ApiOperation({ summary: 'Get all shipments' })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'shipmentType', required: false })
+  @ApiQuery({ name: 'transportCompanyId', required: false })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'List of shipments',
@@ -57,8 +58,16 @@ export class ShipmentController {
     @Query('originCity') originCity?: string,
     @Query('destinationCity') destinationCity?: string,
     @Query('projectId') projectId?: string,
+    @Query('transportCompanyId') transportCompanyId?: string,
   ): Promise<ShipmentResponseDto[]> {
-    return this.shipmentService.findAll({ status, shipmentType, originCity, destinationCity, projectId });
+    return this.shipmentService.findAll({
+      status,
+      shipmentType,
+      originCity,
+      destinationCity,
+      projectId,
+      transportCompanyId,
+    });
   }
 
   @Get('loading-jobs')

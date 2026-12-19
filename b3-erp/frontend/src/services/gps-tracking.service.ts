@@ -141,7 +141,9 @@ export interface LogisticsShipment {
   tripId?: string | null;
   vehicleId?: string | null;
   driverId?: string | null;
+  transportCompanyId?: string | null;
   transportCompanyName?: string | null;
+  freightCharges?: string | number | null;
   totalPackages?: number;
   totalWeight?: string | number;
   weightUnit?: string;
@@ -244,8 +246,9 @@ export const gpsTrackingService = {
     return (await apiClient.post<LogisticsShipment>(`${BASE}/shipments/${shipmentId}/pod`, body)).data;
   },
   // Logistics shipments (cookie-authenticated, unlike the older LogisticsService fetch wrapper).
-  async shipments(filters?: { status?: string; projectId?: string }): Promise<LogisticsShipment[]> {
+  async shipments(filters?: { status?: string; projectId?: string; transportCompanyId?: string }): Promise<LogisticsShipment[]> {
     const qs = new URLSearchParams();
+    if (filters?.transportCompanyId) qs.set('transportCompanyId', filters.transportCompanyId);
     if (filters?.status) qs.set('status', filters.status);
     if (filters?.projectId) qs.set('projectId', filters.projectId);
     const q = qs.toString();

@@ -1,4 +1,4 @@
-import type { FleetVehicle } from '@/services/gps-tracking.service';
+import type { FleetVehicle, LogisticsShipment } from '@/services/gps-tracking.service';
 import type { DockDoorRow, FreightChargeRow, YardVehicleRow } from '@/services/logistics-insights.service';
 
 const num = (v: unknown): number => {
@@ -62,3 +62,16 @@ export function fleetSummary(fleet: FleetVehicle[]) {
     noFix: fleet.filter((v) => v.latitude == null || v.longitude == null).length,
   };
 }
+
+/** Shipment milestones of this carrier, newest first, as an activity feed. */
+export function carrierActivity(carrier: Record<string, unknown> | null, shipments: LogisticsShipment[]) {
+  const events: Array<{ at: string; text: string }> = [];
+  if (carrier?.createdAt) events.push({ at: String(carrier.createdAt), text: 'Carrier added' });
+  if (carrier?.updatedAt && carrier.updatedAt !== carrier.createdAt) events.push({ at: String(carrier.updatedAt), text: 'Carrier details last updated' });
+  for (const s of shipments) {
+    if (s.dispatchedDate) events.push({ at: s.dispatchedDate, text: `${s.shipmentNumber} dispatched to ${s.destinationName ?? s.destinationCity ?? 'destination'}` });
+    if (s.actualDeliveryDate) events.push({ at: s.actualDeliveryDate, text: `${s.shipmentNumber} delivered` });
+  }
+  return events.filter((e) => !Number.isNaN(new Date(e.at).getTime())).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50);
+}
+
