@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { LeavePeriod } from '../entities/leave-application.entity';
 
 /** Contact details an employee may change on their own record. */
@@ -71,6 +71,13 @@ export class ApplyMyLeaveDto {
   @IsString()
   @MaxLength(100)
   handoverTo?: string;
+
+  /** Supporting documents: attachments uploaded as hr-leave-document on the caller's own employee id. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5)
+  @IsUUID('all', { each: true })
+  attachmentIds?: string[];
 
   /** false keeps it as a draft; default submits it for approval. */
   @IsOptional()

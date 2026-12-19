@@ -21,6 +21,7 @@ import {
 import { EmployeeService, Employee } from '@/services/employee.service';
 import { AttendanceService, Attendance } from '@/services/attendance.service';
 import { PayrollService, SalarySlip } from '@/services/payroll.service';
+import { MyLeave, MySelfServiceApi } from '@/services/employee-self-service.service';
 import { printPayslips } from '@/components/hr/payroll/payslip-print';
 import Link from 'next/link';
 import apiClient from '@/lib/api-client';
@@ -43,10 +44,10 @@ export default function SelfServicePortal() {
     const [slips, setSlips] = useState<SalarySlip[]>([]);
     const [loading, setLoading] = useState(true);
 
-    // Set current user as Rajesh Kumar for demo
     const { user } = useAuth();
     const [notLinked, setNotLinked] = useState(false);
     const [slipError, setSlipError] = useState<string | null>(null);
+    const [myLeave, setMyLeave] = useState<MyLeave | null>(null);
 
     // The payslip is printed from the slip on record (print or save as PDF).
     const downloadSlip = (slip: SalarySlip) => {
@@ -72,6 +73,7 @@ export default function SelfServicePortal() {
                 setEmployee(empData);
                 setAttendance(attData);
                 setSlips(slipData);
+                setMyLeave(await MySelfServiceApi.leave().catch(() => null));
             } catch (err) {
                 console.error('Error loading self-service data:', err);
             } finally {
@@ -287,26 +289,40 @@ export default function SelfServicePortal() {
                                     </Link>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                                    <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                                        <p className="text-blue-600 text-sm font-bold mb-1">Casual Leave</p>
-                                        <p className="text-2xl font-black text-blue-900">8 / 12</p>
-                                        <p className="text-xs text-blue-400 mt-1">Days Remaining</p>
-                                    </div>
-                                    <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
-                                        <p className="text-emerald-600 text-sm font-bold mb-1">Sick Leave</p>
-                                        <p className="text-2xl font-black text-emerald-900">5 / 7</p>
-                                        <p className="text-xs text-emerald-400 mt-1">Days Remaining</p>
-                                    </div>
-                                    <div className="p-4 bg-purple-50 border border-purple-100 rounded-xl">
-                                        <p className="text-purple-600 text-sm font-bold mb-1">Earned Leave</p>
-                                        <p className="text-2xl font-black text-purple-900">12 / 20</p>
-                                        <p className="text-xs text-purple-400 mt-1">Days Remaining</p>
-                                    </div>
+                                    {(myLeave?.balances ?? []).map((b) => (
+                                        <div key={b.leaveTypeId} className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                                            <p className="text-blue-600 text-sm font-bold mb-1">{b.leaveType}</p>
+                                            <p className="text-2xl font-black text-blue-900">{b.free} / {b.allocated}</p>
+                                            <p className="text-xs text-blue-400 mt-1">Days free ({b.pending} pending)</p>
+                                        </div>
+                                    ))}
+                                    {myLeave && myLeave.balances.length === 0 && (
+                                        <p className="text-sm text-gray-500">No leave balances allocated for {myLeave.year}.</p>
+                                    )}
                                 </div>
                                 <h3 className="font-bold text-gray-900 mb-4">Upcoming Requests</h3>
-                                <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-                                    <p className="text-gray-400">No active leave requests</p>
-                                </div>
+                                {(() => {
+                                    const today = new Date().toISOString().slice(0, 10);
+                                    const upcoming = (myLeave?.applications ?? []).filter(
+                                        (a) => String(a.toDate).slice(0, 10) >= today && !['Cancelled', 'Rejected'].includes(a.status),
+                                    );
+                                    return upcoming.length === 0 ? (
+                                        <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                                            <p className="text-gray-400">No active leave requests</p>
+                                        </div>
+                                    ) : (
+                                        <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl">
+                                            {upcoming.map((a) => (
+                                                <li key={a.id} className="px-4 py-3 flex justify-between text-sm">
+                                                    <span>
+                                                        {a.leaveType} · {String(a.fromDate).slice(0, 10)} to {String(a.toDate).slice(0, 10)} ({a.totalDays} d)
+                                                    </span>
+                                                    <span className="font-medium text-gray-700">{a.status}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    );
+                                })()}
                             </div>
                         )}
                     </div>

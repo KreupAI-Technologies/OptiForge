@@ -20,17 +20,17 @@ function PayrollByDepartmentContent() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const raw = await fetchDomainList<any>('hr/payrolls');
+                const raw = await fetchDomainList<any>('hr/salary-slips');
                 const mapped = raw.map((r: any) => {
-                    const gross = Number(r.grossSalary ?? r.gross ?? r.totalAmount ?? 0);
-                    const deductions = Number(r.deductions ?? r.totalDeductions ?? 0);
-                    const net = Number(r.netSalary ?? r.net ?? (gross - deductions));
+                    const gross = Number(r.grossSalary ?? 0);
+                    const deductions = Number(r.totalDeductions ?? 0);
+                    const net = Number(r.netSalary ?? gross - deductions);
                     return {
                         id: r.id ?? '',
-                        employeeId: r.employeeId ?? r.employeeCode ?? '',
-                        name: r.employeeName ?? r.name ?? '',
+                        employeeId: r.employeeCode ?? r.employeeId ?? '',
+                        name: r.employeeName ?? '',
                         department: r.department ?? '',
-                        position: r.position ?? r.designation ?? '',
+                        position: r.designation ?? '',
                         gross,
                         deductions,
                         net,
@@ -58,8 +58,8 @@ function PayrollByDepartmentContent() {
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'Paid': return 'bg-green-100 text-green-800';
-            case 'Processing': return 'bg-blue-100 text-blue-800';
-            case 'Pending': return 'bg-yellow-100 text-yellow-800';
+            case 'Generated': case 'Sent': return 'bg-blue-100 text-blue-800';
+            case 'On Hold': return 'bg-yellow-100 text-yellow-800';
             default: return 'bg-gray-100 text-gray-800';
         }
     };
@@ -104,9 +104,9 @@ function PayrollByDepartmentContent() {
                                     <td className="px-3 py-2">{record.name}</td>
                                     <td className="px-3 py-2">{record.department}</td>
                                     <td className="px-3 py-2">{record.position}</td>
-                                    <td className="px-3 py-2 text-right">${record.gross.toLocaleString()}</td>
-                                    <td className="px-3 py-2 text-right text-red-600">${record.deductions.toLocaleString()}</td>
-                                    <td className="px-3 py-2 text-right font-medium text-green-600">${record.net.toLocaleString()}</td>
+                                    <td className="px-3 py-2 text-right">₹{record.gross.toLocaleString()}</td>
+                                    <td className="px-3 py-2 text-right text-red-600">₹{record.deductions.toLocaleString()}</td>
+                                    <td className="px-3 py-2 text-right font-medium text-green-600">₹{record.net.toLocaleString()}</td>
                                     <td className="px-3 py-2">
                                         <Badge className={getStatusColor(record.status)}>
                                             {record.status}

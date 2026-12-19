@@ -6,7 +6,6 @@ import {
   Search,
   FileDown,
   Eye,
-  Edit,
   CheckCircle,
   DollarSign,
   Users,
@@ -158,11 +157,7 @@ export default function PayrollPage() {
   }
 
   const handleView = (id: string) => {
-    router.push(`/hr/payroll/edit/${id}`)
-  }
-
-  const handleEdit = (id: string) => {
-    router.push(`/hr/payroll/edit/${id}`)
+    router.push(`/hr/payroll/view/${id}`)
   }
 
   // A draft slip belongs to a payroll run that has not been processed yet: process the run.
@@ -393,13 +388,6 @@ export default function PayrollPage() {
                          
                         >
                           <Eye className="h-5 w-5" />
-                        </button>
-                        <button
-                          onClick={() => handleEdit(record.id)}
-                          className="text-gray-600 hover:text-gray-800"
-                         
-                        >
-                          <Edit className="h-5 w-5" />
                         </button>
                         {record.status === 'draft' && (
                           <button

@@ -192,7 +192,14 @@ export class LeaveApplicationService {
         createdBy: actor(),
       }),
     );
-    return input.submit ? this.submit(saved.id) : saved;
+    if (!input.submit) return saved;
+    try {
+      return await this.submit(saved.id);
+    } catch (e) {
+      // Apply-and-submit is one step for the caller: a refused submission leaves no stray draft.
+      await this.repository.delete({ id: saved.id, status: S.DRAFT }).catch(() => undefined);
+      throw e;
+    }
   }
 
   async update(id: string, input: Input): Promise<LeaveApplication> {

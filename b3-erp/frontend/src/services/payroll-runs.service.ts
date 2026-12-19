@@ -159,6 +159,9 @@ export const PayrollRunsService = {
   async settleRecoveries(id: string): Promise<PayrollRun> {
     return (await apiClient.post<PayrollRun>(`/hr/payrolls/${id}/settle-recoveries`)).data;
   },
+  async slip(id: string): Promise<SalarySlip> {
+    return (await apiClient.get<SalarySlip>(`/hr/salary-slips/${id}`)).data;
+  },
   async allSlips(params: { month?: number; year?: number; payrollId?: string } = {}): Promise<SalarySlip[]> {
     const { data } = await apiClient.get<SalarySlip[]>('/hr/salary-slips', { params });
     return Array.isArray(data) ? data : [];
