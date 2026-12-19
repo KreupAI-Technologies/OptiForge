@@ -1,48 +1,20 @@
 /**
- * Advanced Features Service
- * Thin fetch wrapper backing the /advanced-features AI Insights and OCR pages.
- *
- * Endpoints live on the NestJS domain backend under /api/v1 and return raw
- * JSON (no envelope). Tenant scoping via the signed-in company (the server resolves it) +
- * a `companyId` query param, mirroring dashboard-overview.service.ts.
+ * Advanced Features Service: AI Insights and OCR documents.
+ * The server scopes everything to the signed-in company.
  */
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
-  'http://localhost:3001/api/v1';
-
-function getCompanyId(): string {
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = localStorage.getItem('user');
-      if (raw) {
-        const u = JSON.parse(raw);
-        if (u?.companyId) return String(u.companyId);
-      }
-    } catch {
-      /* ignore */
-    }
-  }
-  return process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'test';
-}
+import apiClient from '@/lib/api-client';
 
 async function request<T>(path: string): Promise<T> {
-  const companyId = getCompanyId();
-  const sep = path.includes('?') ? '&' : '?';
-  const url = `${API_BASE_URL}${path}${sep}companyId=${encodeURIComponent(companyId)}`;
-  const response = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-  if (!response.ok) {
-    throw new Error(
-      `Advanced Features API error ${response.status}: ${response.statusText}`,
-    );
+  return call<T>(() => apiClient.get(path), 'Advanced Features request failed');
+}
+
+async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promise<T> {
+  try {
+    return (await fn()).data;
+  } catch (err: any) {
+    const msg = err?.response?.data?.message;
+    throw new Error(Array.isArray(msg) ? msg.join(', ') : msg || fallback);
   }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : {}) as T;
 }
 
 // ---------------------------------------------------------------------------
@@ -76,16 +48,39 @@ export interface AiInsightStats {
 // ---------------------------------------------------------------------------
 // OCR Documents
 // ---------------------------------------------------------------------------
+export interface OcrField {
+  name: string;
+  label: string;
+  value: string;
+  /** The text line the value was read from. */
+  source: string;
+}
+
+export const OCR_DOC_TYPES = [
+  { value: 'invoice', label: 'Invoice' },
+  { value: 'purchase_order', label: 'Purchase order' },
+  { value: 'receipt', label: 'Receipt' },
+  { value: 'delivery_challan', label: 'Delivery challan' },
+  { value: 'other', label: 'Other' },
+] as const;
+
 export interface OcrDocument {
   id: string;
-  companyId: string;
   fileName: string;
   docType: string;
-  status: string;
-  extractedFields?: Record<string, unknown> | null;
+  status: 'queued' | 'processing' | 'completed' | 'failed' | string;
+  /** 0..1 */
   confidence: number;
   uploadedAt: string;
   processedAt?: string | null;
+  fileUrl?: string | null;
+  fields: OcrField[];
+  pages?: number | null;
+  method?: 'tesseract' | 'pdf-text' | 'pdf-ocr' | string | null;
+  error?: string | null;
+  uploadedBy?: string | null;
+  /** Only on the detail call. */
+  text?: string;
 }
 
 export interface OcrDocumentListResponse {
@@ -145,5 +140,20 @@ export const advancedFeaturesService = {
       failed: res?.failed ?? 0,
       avgConfidence: res?.avgConfidence ?? 0,
     };
+  },
+
+  async uploadOcrDocument(file: File, docType: string): Promise<OcrDocument> {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('docType', docType);
+    return call<OcrDocument>(() => apiClient.post('/advanced-features/ocr-documents', form), `Failed to upload ${file.name}`);
+  },
+
+  async getOcrDocument(id: string): Promise<OcrDocument> {
+    return call<OcrDocument>(() => apiClient.get(`/advanced-features/ocr-documents/${id}`), 'OCR document not found');
+  },
+
+  async reprocessOcrDocument(id: string): Promise<OcrDocument> {
+    return call<OcrDocument>(() => apiClient.post(`/advanced-features/ocr-documents/${id}/reprocess`), 'Failed to read the document again');
   },
 };

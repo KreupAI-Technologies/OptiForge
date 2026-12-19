@@ -76,21 +76,6 @@ export class AdvancedFeaturesService {
   // -------------------------------------------------------------------------
   // OCR Documents
   // -------------------------------------------------------------------------
-  async listOcrDocuments(companyId: string) {
-    try {
-      const rows = await this.prisma.ocrDocument.findMany({
-        where: { companyId },
-        orderBy: { uploadedAt: 'desc' },
-      });
-      return { data: rows, total: rows.length };
-    } catch (err) {
-      this.logger.warn(
-        `listOcrDocuments failed, returning empty (${(err as Error)?.message ?? err})`,
-      );
-      return { data: [], total: 0 };
-    }
-  }
-
   async ocrStats(companyId: string) {
     const empty = {
       total: 0,
