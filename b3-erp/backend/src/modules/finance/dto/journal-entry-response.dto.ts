@@ -14,6 +14,12 @@ export class JournalEntryLineResponseDto {
   @ApiProperty()
   accountId: string;
 
+  @ApiProperty({ nullable: true, description: 'Code of the ledger account' })
+  accountCode: string | null;
+
+  @ApiProperty({ nullable: true, description: 'Name of the ledger account' })
+  accountName: string | null;
+
   @ApiProperty()
   description: string;
 

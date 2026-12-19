@@ -4,7 +4,8 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource, EntityManager, In } from 'typeorm';
+import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { nextSequentialNumber } from '../../../common/numbering';
 import {
   JournalEntry,
@@ -173,7 +174,14 @@ export class JournalEntryService {
       throw new NotFoundException(`Journal Entry with ID ${id} not found`);
     }
 
-    return this.mapToResponseDto(journalEntry);
+    const accountIds = [...new Set((journalEntry.lines ?? []).map((l) => l.accountId).filter(Boolean))];
+    const accounts = accountIds.length
+      ? await this.dataSource.getRepository(ChartOfAccounts).find({
+          where: { id: In(accountIds) },
+          select: ['id', 'accountCode', 'accountName'],
+        })
+      : [];
+    return this.mapToResponseDto(journalEntry, new Map(accounts.map((a) => [a.id, a])));
   }
 
   async update(
@@ -499,12 +507,12 @@ export class JournalEntryService {
       await this.postWithin(
         manager,
         savedReversalJournal,
-        reverseData.reversedBy,
+        sessionActor(reverseData.reversedBy),
       );
 
       // Mark original journal as reversed
       journalEntry.isReversed = true;
-      journalEntry.reversedBy = reverseData.reversedBy;
+      journalEntry.reversedBy = sessionActor(reverseData.reversedBy);
       journalEntry.reversedAt = new Date();
       journalEntry.reversalJournalId = savedReversalJournal.id;
 
@@ -591,6 +599,7 @@ export class JournalEntryService {
 
   private mapToResponseDto(
     journalEntry: JournalEntry,
+    accounts: Map<string, Pick<ChartOfAccounts, 'accountCode' | 'accountName'>> = new Map(),
   ): JournalEntryResponseDto {
     return {
       id: journalEntry.id,
@@ -634,6 +643,8 @@ export class JournalEntryService {
           journalEntryId: line.journalEntryId,
           lineNumber: line.lineNumber,
           accountId: line.accountId,
+          accountCode: accounts.get(line.accountId)?.accountCode ?? null,
+          accountName: accounts.get(line.accountId)?.accountName ?? null,
           description: line.description,
           debitAmount: line.debitAmount,
           creditAmount: line.creditAmount,

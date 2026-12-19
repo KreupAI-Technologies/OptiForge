@@ -11,6 +11,7 @@ import {
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { JournalService } from '@/services/journal.service';
+import { journalLinesFromApi, splitJournalNotes } from '@/components/finance/journal-form';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -44,8 +45,8 @@ interface GLEntry {
   description: string;
   referenceNumber: string;
   sourceDocument: string;
-  entryType: 'Manual' | 'System' | 'Adjustment' | 'Closing' | 'Opening' | 'Reversal';
-  status: 'Draft' | 'Posted' | 'Reversed';
+  entryType: string;
+  status: string;
   totalDebit: number;
   totalCredit: number;
   isBalanced: boolean;
@@ -74,7 +75,7 @@ const emptyGLEntry: GLEntry = {
   description: '',
   referenceNumber: '',
   sourceDocument: '',
-  entryType: 'Manual',
+  entryType: 'Standard',
   status: 'Draft',
   totalDebit: 0,
   totalCredit: 0,
@@ -111,25 +112,8 @@ export default function GLEntryViewPage() {
         const raw = await FinanceService.getJournalEntry(entryId);
         if (cancelled) return;
         const m: any = raw || {};
-        // Backend returns lines[] with debit/credit; normalise to the page's
-        // debitAmount/creditAmount JournalLine shape.
-        const rawLines: any[] = Array.isArray(m.journalLines)
-          ? m.journalLines
-          : Array.isArray(m.lines)
-            ? m.lines
-            : [];
-        const lines: JournalLine[] = rawLines.map((l: any, i: number) => ({
-          id: String(l.id ?? `JL-${i + 1}`),
-          lineNumber: Number(l.lineNumber ?? i + 1),
-          accountCode: String(l.accountCode ?? ''),
-          accountName: String(l.accountName ?? ''),
-          description: String(l.description ?? ''),
-          debitAmount: Number(l.debitAmount ?? l.debit ?? 0),
-          creditAmount: Number(l.creditAmount ?? l.credit ?? 0),
-          costCenter: l.costCenter ?? l.costCenterName ?? undefined,
-          dimension1: l.dimension1 ?? undefined,
-          dimension2: l.dimension2 ?? undefined,
-        }));
+        const lines: JournalLine[] = journalLinesFromApi(m.lines, []);
+        const split = splitJournalNotes(m.notes);
         const totalDebit = m.totalDebit != null
           ? Number(m.totalDebit)
           : lines.reduce((s, l) => s + l.debitAmount, 0);
@@ -141,17 +125,16 @@ export default function GLEntryViewPage() {
         setEntry((prev) => ({
           ...prev,
           ...(m.id != null ? { id: String(m.id) } : {}),
-          ...(m.entryNumber != null ? { entryNumber: String(m.entryNumber) } : {}),
-          ...(m.entryDate != null ? { entryDate: String(m.entryDate).split('T')[0] } : {}),
+          entryNumber: String(m.journalNumber ?? ''),
+          entryDate: String(m.journalDate ?? '').slice(0, 10),
+          entryType: String(m.journalType ?? 'Standard'),
           ...(postVal != null ? { postingDate: String(postVal).split('T')[0] } : {}),
           ...(m.description != null ? { description: String(m.description) } : {}),
           ...(m.reference != null || m.referenceNumber != null
             ? { referenceNumber: String(m.reference ?? m.referenceNumber) }
             : {}),
-          ...(m.sourceDocumentType != null || m.sourceDocument != null
-            ? { sourceDocument: String(m.sourceDocumentType ?? m.sourceDocument) }
-            : {}),
-          ...(m.status != null ? { status: String(m.status).charAt(0) + String(m.status).slice(1).toLowerCase() as GLEntry['status'] } : {}),
+          sourceDocument: split.sourceDocument || (m.sourceType ? String(m.sourceType) : ''),
+          status: String(m.status ?? 'Draft'),
           totalDebit,
           totalCredit,
           difference,
@@ -160,7 +143,8 @@ export default function GLEntryViewPage() {
           ...(m.submittedBy != null || m.createdBy != null
             ? { createdBy: String(m.submittedBy ?? m.createdBy) }
             : {}),
-          ...(m.notes != null ? { notes: String(m.notes) } : {}),
+          notes: split.notes,
+          ...(m.reversedBy != null ? { reversedBy: String(m.reversedBy) } : {}),
           journalLines: lines,
         }));
       } catch (err: any) {
@@ -174,19 +158,45 @@ export default function GLEntryViewPage() {
     };
   }, [entryId]);
 
-  const statusConfig = {
+  const statusConfig: Record<string, { color: string; icon: typeof Clock }> = {
     Draft: { color: 'bg-gray-100 text-gray-700 border-gray-300', icon: Clock },
+    'Pending Approval': { color: 'bg-amber-100 text-amber-700 border-amber-300', icon: Clock },
+    Approved: { color: 'bg-blue-100 text-blue-700 border-blue-300', icon: CheckCircle },
+    Rejected: { color: 'bg-red-100 text-red-700 border-red-300', icon: AlertCircle },
     Posted: { color: 'bg-green-100 text-green-700 border-green-300', icon: CheckCircle },
     Reversed: { color: 'bg-red-100 text-red-700 border-red-300', icon: RotateCcw },
   };
 
-  const entryTypeConfig = {
-    Manual: { color: 'bg-blue-100 text-blue-700', icon: Edit },
-    System: { color: 'bg-purple-100 text-purple-700', icon: Activity },
-    Adjustment: { color: 'bg-orange-100 text-orange-700', icon: TrendingUp },
+  const entryTypeConfig: Record<string, { color: string; icon: typeof Clock }> = {
+    Standard: { color: 'bg-blue-100 text-blue-700', icon: Edit },
+    Adjusting: { color: 'bg-orange-100 text-orange-700', icon: TrendingUp },
+    Accrual: { color: 'bg-purple-100 text-purple-700', icon: Activity },
     Closing: { color: 'bg-red-100 text-red-700', icon: Archive },
-    Opening: { color: 'bg-green-100 text-green-700', icon: FileCheck },
-    Reversal: { color: 'bg-pink-100 text-pink-700', icon: RotateCcw },
+    Reversing: { color: 'bg-pink-100 text-pink-700', icon: RotateCcw },
+    Recurring: { color: 'bg-green-100 text-green-700', icon: FileCheck },
+  };
+  const statusStyle = statusConfig[entry.status] ?? statusConfig.Draft;
+  const typeStyle = entryTypeConfig[entry.entryType] ?? entryTypeConfig.Standard;
+
+  const [busy, setBusy] = useState(false);
+  /** Workflow step on the entry, then reload its status. */
+  const runStep = async (label: string, step: () => Promise<unknown>) => {
+    setBusy(true);
+    setActionMessage(null);
+    try {
+      await step();
+      const fresh: any = await FinanceService.getJournalEntry(entryId);
+      setEntry((prev) => ({ ...prev, status: String(fresh?.status ?? prev.status) }));
+      setActionMessage({ type: 'success', text: `${label} done.` });
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err instanceof Error ? err.message : `${label} failed.` });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const handleReject = () => {
+    const reason = window.prompt('Reason for rejecting this entry?')?.trim();
+    if (reason) runStep('Reject', () => JournalService.rejectJournalEntry(entryId, reason));
   };
 
   const handleReverseEntry = async () => {
@@ -231,8 +241,8 @@ export default function GLEntryViewPage() {
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
-  const StatusIcon = statusConfig[entry.status].icon;
-  const TypeIcon = entryTypeConfig[entry.entryType].icon;
+  const StatusIcon = statusStyle.icon;
+  const TypeIcon = typeStyle.icon;
 
   return (
     <div className="w-full h-full px-3 py-2">
@@ -276,11 +286,11 @@ export default function GLEntryViewPage() {
             <div>
               <div className="flex items-center space-x-3 mb-2">
                 <h1 className="text-3xl font-bold text-gray-900">{entry.entryNumber}</h1>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusConfig[entry.status].color}`}>
+                <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${statusStyle.color}`}>
                   <StatusIcon className="h-3 w-3 inline mr-1" />
                   {entry.status}
                 </span>
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${entryTypeConfig[entry.entryType].color}`}>
+                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeStyle.color}`}>
                   <TypeIcon className="h-3 w-3 inline mr-1" />
                   {entry.entryType}
                 </span>
@@ -305,7 +315,47 @@ export default function GLEntryViewPage() {
 
           {/* Action Buttons */}
           <div className="flex items-center space-x-2">
-            {entry.status === 'Draft' && (
+            {(entry.status === 'Draft' || entry.status === 'Rejected') && (
+              <button
+                onClick={() => runStep('Submit for approval', () => FinanceService.submitJournalEntry(entryId))}
+                disabled={busy}
+                className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
+              >
+                <ChevronRight className="h-4 w-4" />
+                <span>Submit for approval</span>
+              </button>
+            )}
+            {entry.status === 'Pending Approval' && (
+              <>
+                <button
+                  onClick={() => runStep('Approve', () => JournalService.approveJournalEntry(entryId))}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                >
+                  <CheckCircle className="h-4 w-4" />
+                  <span>Approve</span>
+                </button>
+                <button
+                  onClick={handleReject}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                >
+                  <AlertCircle className="h-4 w-4" />
+                  <span>Reject</span>
+                </button>
+              </>
+            )}
+            {entry.status === 'Approved' && (
+              <button
+                onClick={() => runStep('Post to ledger', () => JournalService.postJournalEntry(entryId))}
+                disabled={busy}
+                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Post to ledger</span>
+              </button>
+            )}
+            {(entry.status === 'Draft' || entry.status === 'Rejected') && (
               <button
                 onClick={() => router.push(`/finance/accounting/edit/${entryId}`)}
                 className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -436,13 +486,13 @@ export default function GLEntryViewPage() {
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-sm text-gray-600">Entry Type:</span>
-                <span className={`px-2 py-1 text-xs font-semibold rounded ${entryTypeConfig[entry.entryType].color}`}>
+                <span className={`px-2 py-1 text-xs font-semibold rounded ${typeStyle.color}`}>
                   {entry.entryType}
                 </span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-sm text-gray-600">Status:</span>
-                <span className={`px-2 py-1 text-xs font-semibold rounded border ${statusConfig[entry.status].color}`}>
+                <span className={`px-2 py-1 text-xs font-semibold rounded border ${statusStyle.color}`}>
                   {entry.status}
                 </span>
               </div>

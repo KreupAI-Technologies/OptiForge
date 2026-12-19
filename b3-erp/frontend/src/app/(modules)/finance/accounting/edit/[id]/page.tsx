@@ -8,6 +8,14 @@ import {
   TrendingUp, ArrowUpCircle, ArrowDownCircle, Edit2, Copy, Loader
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import {
+  JOURNAL_TYPES,
+  joinJournalNotes,
+  journalLinesFromApi,
+  journalLinesToApi,
+  openPeriodFor,
+  splitJournalNotes,
+} from '@/components/finance/journal-form';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -30,13 +38,14 @@ interface GLEntry {
   description: string;
   referenceNumber: string;
   sourceDocument: string;
-  entryType: 'Manual' | 'System' | 'Adjustment' | 'Closing' | 'Opening' | 'Reversal';
-  status: 'Draft' | 'Posted' | 'Reversed';
+  entryType: string;
+  status: string;
   journalLines: JournalLine[];
   notes?: string;
 }
 
 interface Account {
+  id: string;
   code: string;
   name: string;
   type: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
@@ -51,7 +60,7 @@ const emptyGLEntry: GLEntry = {
   description: '',
   referenceNumber: '',
   sourceDocument: '',
-  entryType: 'Manual',
+  entryType: 'Standard',
   status: 'Draft',
   notes: '',
   journalLines: [],
@@ -75,49 +84,39 @@ export default function GLEntryEditPage() {
     let cancelled = false;
     (async () => {
       try {
-        // Hydrate account lookup list from the backend chart of accounts.
-        try {
-          const coa = await FinanceService.getChartOfAccounts();
-          if (!cancelled && Array.isArray(coa)) {
-            const typeMap: Record<string, Account['type']> = {
-              ASSET: 'Asset',
-              LIABILITY: 'Liability',
-              EQUITY: 'Equity',
-              REVENUE: 'Income',
-              EXPENSE: 'Expense',
-            };
-            setAccounts(
-              coa.map((a: any) => ({
-                code: String(a.code ?? ''),
-                name: String(a.name ?? ''),
-                type: typeMap[String(a.type)] ?? 'Asset',
-                balance: Number(a.balance ?? 0),
-              })),
-            );
-          }
-        } catch {
-          /* accounts remain empty on error */
-        }
+        const coa = await FinanceService.getChartOfAccounts();
+        const list: Account[] = (Array.isArray(coa) ? coa : [])
+          .filter((a: any) => a.isActive !== false && a.allowPosting !== false)
+          .map((a: any) => ({
+            id: String(a.id),
+            code: a.code,
+            name: a.name,
+            type: a.type as Account['type'],
+            balance: Number(a.balance ?? 0),
+          }));
+        if (cancelled) return;
+        setAccounts(list);
 
         if (entryId) {
-          const raw = await FinanceService.getJournalEntry(entryId);
+          const m: any = (await FinanceService.getJournalEntry(entryId)) || {};
           if (cancelled) return;
-          const m: any = raw || {};
-          setEntry((prev) => ({
-            ...prev,
-            ...(m.id != null ? { id: String(m.id) } : {}),
-            ...(m.entryNumber != null ? { entryNumber: String(m.entryNumber) } : {}),
-            ...(m.entryDate != null ? { entryDate: String(m.entryDate) } : {}),
-            ...(m.description != null ? { description: String(m.description) } : {}),
-            ...(m.referenceNumber != null ? { referenceNumber: String(m.referenceNumber) } : {}),
-            ...(m.sourceDocument != null ? { sourceDocument: String(m.sourceDocument) } : {}),
-            ...(m.status != null ? { status: m.status } : {}),
-            ...(m.notes != null ? { notes: String(m.notes) } : {}),
-            ...(Array.isArray(m.journalLines) ? { journalLines: m.journalLines } : {}),
-          }));
-          if (Array.isArray(m.journalLines)) {
-            setJournalLines(m.journalLines);
-          }
+          // Lines may point at group or inactive accounts: resolve them against the whole chart.
+          const allRefs = (Array.isArray(coa) ? coa : []).map((a: any) => ({ id: String(a.id), code: a.code, name: a.name }));
+          const lines = journalLinesFromApi(m.lines, allRefs);
+          const { notes, sourceDocument } = splitJournalNotes(m.notes);
+          setEntry({
+            id: String(m.id ?? entryId),
+            entryNumber: String(m.journalNumber ?? ''),
+            entryDate: String(m.journalDate ?? '').slice(0, 10),
+            description: String(m.description ?? ''),
+            referenceNumber: String(m.referenceNumber ?? ''),
+            sourceDocument,
+            entryType: String(m.journalType ?? 'Standard'),
+            status: String(m.status ?? 'Draft'),
+            notes,
+            journalLines: lines,
+          });
+          setJournalLines(lines);
         }
       } catch (err: any) {
         if (!cancelled) setLoadError(err?.message || 'Failed to load journal entry');
@@ -135,6 +134,7 @@ export default function GLEntryEditPage() {
   const totalCredit = journalLines.reduce((sum, line) => sum + (line.creditAmount || 0), 0);
   const difference = totalDebit - totalCredit;
   const isBalanced = Math.abs(difference) < 0.01;
+  const locked = ['Posted', 'Reversed'].includes(entry.status);
 
   // Filter accounts based on search
   const filteredAccounts = accounts.filter(
@@ -250,8 +250,19 @@ export default function GLEntryEditPage() {
     setSaving(true);
 
     try {
-      await FinanceService.updateJournalEntry(entryId, { ...entry, journalLines });
-      router.push('/finance/accounting');
+      const period = openPeriodFor(await FinanceService.getFinancialPeriods(), entry.entryDate);
+      if (!period) throw new Error(`No open accounting period covers ${entry.entryDate}`);
+      await FinanceService.updateJournalEntry(entryId, {
+        journalType: entry.entryType,
+        periodId: period.id,
+        journalDate: entry.entryDate,
+        postingDate: entry.entryDate,
+        description: entry.description.trim(),
+        referenceNumber: entry.referenceNumber || undefined,
+        notes: joinJournalNotes(entry.notes ?? '', entry.sourceDocument),
+        lines: journalLinesToApi(journalLines, accounts, entry.description.trim()),
+      });
+      router.push(`/finance/accounting/view/${entryId}`);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to save entry');
     } finally {
@@ -276,6 +287,12 @@ export default function GLEntryEditPage() {
         <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {loadError}
+        </div>
+      )}
+      {locked && !isLoading && (
+        <div className="mb-3 bg-amber-50 border border-amber-200 rounded-lg p-2 text-sm text-amber-800 flex items-center">
+          <AlertCircle className="h-4 w-4 mr-1" />
+          This entry is {entry.status.toLowerCase()} and can no longer be edited. Reverse it from the entry view instead.
         </div>
       )}
       {/* Header */}
@@ -307,7 +324,7 @@ export default function GLEntryEditPage() {
             </button>
             <button
               onClick={handleSave}
-              disabled={!isBalanced || saving}
+              disabled={!isBalanced || saving || locked}
               className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
@@ -387,12 +404,7 @@ export default function GLEntryEditPage() {
               onChange={(e) => setEntry({ ...entry, entryType: e.target.value as any })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="Manual">Manual</option>
-              <option value="System">System</option>
-              <option value="Adjustment">Adjustment</option>
-              <option value="Closing">Closing</option>
-              <option value="Opening">Opening</option>
-              <option value="Reversal">Reversal</option>
+              {JOURNAL_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
 

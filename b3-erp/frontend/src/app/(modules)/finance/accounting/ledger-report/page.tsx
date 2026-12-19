@@ -60,7 +60,8 @@ const mapAccountType = (t: string): Account['type'] => {
     case 'ASSET': return 'Asset';
     case 'LIABILITY': return 'Liability';
     case 'EQUITY': return 'Equity';
-    case 'REVENUE': return 'Income';
+    case 'REVENUE':
+    case 'INCOME': return 'Income';
     case 'EXPENSE': return 'Expense';
     default: return 'Asset';
   }

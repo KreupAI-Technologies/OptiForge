@@ -43,6 +43,27 @@ export function toAccountType(v: unknown): AccountType {
   return AccountType.ASSET;
 }
 
+/**
+ * Chart-of-accounts row from the API (accountCode, accountName, accountType,
+ * currentBalance, parentAccountId, isActive...) with the screen aliases
+ * (code, name, type, balance, parentId, status) added.
+ */
+export function toLedgerAccount(raw: any): Account & Record<string, any> {
+  return {
+    ...raw,
+    code: String(raw?.accountCode ?? raw?.code ?? ''),
+    name: String(raw?.accountName ?? raw?.name ?? ''),
+    type: toAccountType(raw?.accountType ?? raw?.type),
+    parentId: raw?.parentAccountId ?? raw?.parentId ?? undefined,
+    balance: Number(raw?.currentBalance ?? raw?.balance ?? 0) || 0,
+    currency: raw?.currency ?? 'INR',
+    isReconcilable: Boolean(raw?.requiresReconciliation ?? raw?.isReconcilable),
+    isBankAccount: String(raw?.accountSubType ?? '').toLowerCase().includes('bank'),
+    status: raw?.isActive === false ? AccountStatus.INACTIVE : AccountStatus.ACTIVE,
+    children: Array.isArray(raw?.children) ? raw.children.map(toLedgerAccount) : undefined,
+  };
+}
+
 export interface Account {
   id: string;
   code: string;
@@ -321,22 +342,24 @@ export class FinanceService {
     if (filters?.type) queryParams.set('accountType', filters.type);
     if (filters?.status) queryParams.set('isActive', String(filters.status === AccountStatus.ACTIVE));
 
-    const rows = await this.request<Account[]>(`/finance/chart-of-accounts?${queryParams.toString()}`);
+    const raw = await this.request<any[]>(`/finance/chart-of-accounts?${queryParams.toString()}`);
+    const rows = (Array.isArray(raw) ? raw : []).map(toLedgerAccount);
     const q = filters?.search?.trim().toLowerCase();
-    if (!q || !Array.isArray(rows)) return rows;
-    return rows.filter((a: any) => `${a.accountCode ?? ''} ${a.accountName ?? ''}`.toLowerCase().includes(q));
+    if (!q) return rows;
+    return rows.filter((a) => `${a.code} ${a.name}`.toLowerCase().includes(q));
   }
 
   static async getAccountById(id: string): Promise<Account> {
-    return this.request<Account>(`/finance/chart-of-accounts/${id}`);
+    return toLedgerAccount(await this.request<any>(`/finance/chart-of-accounts/${id}`));
   }
 
   static async getAccountByCode(code: string): Promise<Account> {
-    return this.request<Account>(`/finance/chart-of-accounts/code/${code}`);
+    return toLedgerAccount(await this.request<any>(`/finance/chart-of-accounts/code/${code}`));
   }
 
   static async getAccountsByType(type: AccountType): Promise<Account[]> {
-    return this.request<Account[]>(`/finance/chart-of-accounts/type/${type}`);
+    const rows = await this.request<any[]>(`/finance/chart-of-accounts/type/${type}`);
+    return (Array.isArray(rows) ? rows : []).map(toLedgerAccount);
   }
 
   static async createAccount(data: CreateAccountDto): Promise<Account> {
@@ -384,7 +407,8 @@ export class FinanceService {
 
   // Hierarchical Chart of Accounts
   static async getChartOfAccountsTree(): Promise<Account[]> {
-    return this.request<Account[]>('/finance/chart-of-accounts/tree');
+    const rows = await this.request<any[]>('/finance/chart-of-accounts/tree');
+    return (Array.isArray(rows) ? rows : []).map(toLedgerAccount);
   }
 
   // Statutory Reporting

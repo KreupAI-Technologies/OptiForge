@@ -78,28 +78,27 @@ export default function AccountingPage() {
         };
         const flattened: JournalEntry[] = [];
         raw.forEach((e) => {
-          const entryDate = e.entryDate ? String(e.entryDate).split('T')[0] : '';
+          const entryDate = String(e.journalDate ?? e.entryDate ?? '').slice(0, 10);
           const postedDate = (e.postedAt ?? e.postingDate)
             ? String(e.postedAt ?? e.postingDate).split('T')[0]
             : entryDate;
           const entryType =
-            typeMap[String(e.source ?? e.type ?? '').toUpperCase()]
-            ?? typeMap[String(e.type ?? '').toUpperCase()]
+            typeMap[String(e.journalType ?? e.type ?? '').toUpperCase()]
             ?? 'journal_entry';
-          const status = statusMap[String(e.status ?? '').toUpperCase()] ?? 'draft';
+          const status = statusMap[String(e.status ?? '').toUpperCase().replace(/\s+/g, '_')] ?? 'draft';
           const lines: any[] = Array.isArray(e.lines) && e.lines.length > 0
             ? e.lines
             : [{ accountCode: '', accountName: '', debit: e.totalDebit, credit: e.totalCredit }];
           lines.forEach((line, idx) => {
             flattened.push({
               id: `${e.id ?? e.entryNumber ?? 'JE'}-${line.id ?? idx}`,
-              entryNumber: e.entryNumber ?? '',
+              entryNumber: e.journalNumber ?? e.entryNumber ?? '',
               entryDate,
               accountCode: line.accountCode ?? '',
               accountName: line.accountName ?? '',
               description: line.description ?? e.description ?? '',
-              debitAmount: Number(line.debit ?? 0),
-              creditAmount: Number(line.credit ?? 0),
+              debitAmount: Number(line.debitAmount ?? line.debit ?? 0),
+              creditAmount: Number(line.creditAmount ?? line.credit ?? 0),
               entryType,
               referenceNumber: e.reference ?? e.referenceNumber ?? '',
               postedBy: e.postedBy ?? e.submittedBy ?? '',
