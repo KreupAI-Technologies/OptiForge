@@ -7,29 +7,9 @@ export { default as CycleCountManagement } from './CycleCountManagement';
 export { default as AutomatedReplenishment } from './AutomatedReplenishment';
 export { default as MultiWarehouseOptimization } from './MultiWarehouseOptimization';
 
-// Type exports
-export type {
-  ForecastMethod,
-  DemandPattern,
-  DemandForecast,
-  SafetyStockCalculation,
-  SeasonalityAnalysis,
-} from './DemandPlanning';
-
-export type {
-  ABCClass,
-  XYZClass,
-  ABCItem,
-} from './ABCAnalysis';
-
 export type {
   TaskType,
   TaskPriority,
   TaskStatus,
   WarehouseTask,
 } from './WarehouseTasking';
-
-export type {
-  CountStatus,
-  CycleCount,
-} from './CycleCountManagement';

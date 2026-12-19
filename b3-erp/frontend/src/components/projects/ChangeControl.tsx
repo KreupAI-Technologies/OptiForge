@@ -1,7 +1,7 @@
 'use client'
 
 import { changeOrdersService, type ChangeOrderRecord } from '@/services/project-change-orders.service'
-import { LiveTabShell, StatCard, money, useLoader } from './LiveTabShell'
+import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell'
 
 const OPEN = ['Draft', 'Submitted']
 
