@@ -815,11 +815,14 @@ export default function DailyProgressPage() {
    <ViewProgressReportModal
     isOpen={showViewReportModal}
     onClose={() => setShowViewReportModal(false)}
+    entries={entries}
     pending={entries.filter((e) => e.status === 'Submitted').map((e) => ({ id: e.id, label: `${e.date} · ${e.activity}` }))}
     onReview={handleReview}
    />
 
    <CompareProgressModal
+    entries={entries}
+    target={kpis?.targetProgress ?? null}
     isOpen={showCompareModal}
     onClose={() => setShowCompareModal(false)}
    />

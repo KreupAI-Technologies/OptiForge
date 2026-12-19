@@ -13,6 +13,8 @@ export interface ItemOption {
   category: string;
   /** Last purchase price, else standard cost; 0 when neither is set. */
   price: number;
+  /** HSN/SAC code for GST ('' when not set). */
+  hsn: string;
 }
 
 let cache: Promise<ItemOption[]> | null = null;
@@ -33,6 +35,7 @@ function loadItems(): Promise<ItemOption[]> {
             uom: i.baseUOM ?? i.uom ?? '',
             category: i.category ?? '',
             price: Number(i.lastPurchasePrice) || Number(i.standardCost) || 0,
+            hsn: i.hsnCode ?? '',
           }))
           .sort((a: ItemOption, b: ItemOption) => a.code.localeCompare(b.code));
       })
