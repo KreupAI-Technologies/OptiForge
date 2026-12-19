@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageToolbar, ConfirmDialog } from '@/components/ui';
 import { AccountHierarchyTree } from '@/components/crm';
 import type { AccountNode } from '@/components/crm';
-import { AccountLinkModal, type AccountLink } from '@/components/modals';
+import { AccountLinkModal, type AccountLink, type LinkableAccount } from '@/components/modals';
 import { ArrowLeft } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
@@ -113,6 +113,16 @@ export default function AccountHierarchyPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const linkableAccounts = useMemo(() => {
+    const out: LinkableAccount[] = [];
+    const walk = (node: AccountNode) => {
+      if (node.id !== 'root') out.push({ id: node.id, name: node.name, industry: node.industry });
+      (node.children ?? []).forEach(walk);
+    };
+    if (rootAccount) walk(rootAccount);
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }, [rootAccount]);
 
   const loadHierarchy = async () => {
     setIsLoading(true);
@@ -277,6 +287,7 @@ export default function AccountHierarchyPage() {
         }}
         onSave={handleSaveAccountLink}
         currentAccountId={currentAccountId}
+        accounts={linkableAccounts}
         mode="add"
       />
     </div>

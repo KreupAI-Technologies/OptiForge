@@ -9,4 +9,4 @@ export type { Comment } from './CommentModal';
 
 
 export { default as AccountLinkModal } from './AccountLinkModal';
-export type { AccountLink } from './AccountLinkModal';
+export type { AccountLink, LinkableAccount } from './AccountLinkModal';

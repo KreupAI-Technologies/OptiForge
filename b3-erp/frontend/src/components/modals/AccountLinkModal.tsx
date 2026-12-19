@@ -19,19 +19,15 @@ interface AccountLinkModalProps {
   accountLink?: AccountLink
   mode?: 'add' | 'edit'
   currentAccountId?: string
+  /** Accounts the user can link to (the company's CRM customers). */
+  accounts: LinkableAccount[]
 }
 
-// Mock accounts for autocomplete
-const mockAccounts = [
-  { id: '1', name: 'Acme Corporation', industry: 'Technology', employees: '5000+' },
-  { id: '2', name: 'Global Industries Inc', industry: 'Manufacturing', employees: '10000+' },
-  { id: '3', name: 'TechStart Solutions', industry: 'Software', employees: '500-1000' },
-  { id: '4', name: 'MegaCorp Enterprises', industry: 'Retail', employees: '50000+' },
-  { id: '5', name: 'Innovation Labs', industry: 'Research', employees: '100-500' },
-  { id: '6', name: 'Strategic Partners LLC', industry: 'Consulting', employees: '1000-5000' },
-  { id: '7', name: 'Competitor Systems', industry: 'Technology', employees: '5000+' },
-  { id: '8', name: 'Parent Company Holdings', industry: 'Holding', employees: '100000+' }
-]
+export interface LinkableAccount {
+  id: string
+  name: string
+  industry?: string
+}
 
 const relationshipConfig = {
   parent: {
@@ -66,7 +62,8 @@ export default function AccountLinkModal({
   onSave,
   accountLink,
   mode = 'add',
-  currentAccountId = 'current-account'
+  currentAccountId = '',
+  accounts
 }: AccountLinkModalProps) {
   const [formData, setFormData] = useState<AccountLink>({
     sourceAccountId: currentAccountId,
@@ -130,7 +127,7 @@ export default function AccountLinkModal({
     }
   }
 
-  const selectAccount = (account: typeof mockAccounts[0]) => {
+  const selectAccount = (account: LinkableAccount) => {
     setFormData(prev => ({
       ...prev,
       targetAccountId: account.id,
@@ -143,11 +140,14 @@ export default function AccountLinkModal({
     }
   }
 
-  const filteredAccounts = mockAccounts.filter(account =>
-    account.id !== currentAccountId &&
-    (account.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-     account.industry.toLowerCase().includes(searchQuery.toLowerCase()))
-  )
+  const query = searchQuery.toLowerCase()
+  const filteredAccounts = accounts
+    .filter(account =>
+      account.id !== currentAccountId &&
+      (account.name.toLowerCase().includes(query) ||
+       (account.industry ?? '').toLowerCase().includes(query))
+    )
+    .slice(0, 50)
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
@@ -235,10 +235,11 @@ export default function AccountLinkModal({
                     className="w-full px-4 py-3 text-left hover:bg-gray-100 transition-colors border-b border-gray-100 last:border-0"
                   >
                     <div className="font-medium text-gray-900">{account.name}</div>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">{account.industry}</span>
-                      <span>{account.employees} employees</span>
-                    </div>
+                    {account.industry && (
+                      <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
+                        <span className="bg-gray-100 px-2 py-0.5 rounded">{account.industry}</span>
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>
