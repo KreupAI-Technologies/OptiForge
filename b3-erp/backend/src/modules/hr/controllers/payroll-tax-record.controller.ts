@@ -7,12 +7,27 @@ import {
   Post,
   Put,
   Query,
+  Res,
+  StreamableFile,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollTaxRecordService } from '../services/payroll-tax-record.service';
 import { PayrollTaxRecord } from '../entities/payroll-tax-record.entity';
 
+import { IsEmail, IsOptional, IsString, MaxLength } from 'class-validator';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+class EmailForm16Dto {
+  @IsOptional()
+  @IsEmail()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  message?: string;
+}
+
 @ApiTags('HR - Payroll Tax Records')
 @Controller('hr/tax-records')
 export class PayrollTaxRecordController {
@@ -39,6 +54,32 @@ export class PayrollTaxRecordController {
       financialYear,
       search,
     });
+  }
+
+  @Get('form16/bundle.pdf')
+  @ApiOperation({ summary: 'All generated/issued Form 16 (Part B) of a year in one PDF' })
+  @ApiQuery({ name: 'financialYear', required: false })
+  async form16Bundle(
+    @Query('financialYear') financialYear: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const { buffer, fileBase } = await this.service.form16Bundle(financialYear);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileBase}.pdf"` });
+    return new StreamableFile(buffer);
+  }
+
+  @Get(':id/form16.pdf')
+  @ApiOperation({ summary: 'Form 16 (Part B) certificate as PDF' })
+  async form16Pdf(@Param('id') id: string, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
+    const { buffer, fileBase } = await this.service.form16Pdf([id]);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileBase}.pdf"` });
+    return new StreamableFile(buffer);
+  }
+
+  @Post(':id/form16/email')
+  @ApiOperation({ summary: 'E-mail the Form 16 (Part B) PDF to the employee' })
+  emailForm16(@Param('id') id: string, @Body() body: EmailForm16Dto): Promise<{ sentTo: string; status: string }> {
+    return this.service.emailForm16(id, body?.to, body?.message);
   }
 
   @Get(':id')

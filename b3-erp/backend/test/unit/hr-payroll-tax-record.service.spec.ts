@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { PayrollTaxRecordService } from '../../src/modules/hr/services/payroll-tax-record.service';
 import { PayrollTaxRecord } from '../../src/modules/hr/entities/payroll-tax-record.entity';
+import { EmailService } from '../../src/modules/notifications/services/email.service';
 import { createMockRepository } from '../utils/test-setup';
 
 function makeQb(rows: any[]) {
@@ -24,6 +25,7 @@ describe('PayrollTaxRecordService', () => {
       providers: [
         PayrollTaxRecordService,
         { provide: getRepositoryToken(PayrollTaxRecord), useValue: repo },
+        { provide: EmailService, useValue: { sendMail: jest.fn() } },
       ],
     }).compile();
     service = module.get(PayrollTaxRecordService);

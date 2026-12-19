@@ -518,6 +518,7 @@ export default function Form16Page() {
       {/* Email Modal */}
       {showEmailModal && selectedRecord && (
         <EmailForm16Modal
+          onSent={() => { void loadForm16(); }}
           record={selectedRecord}
           onClose={() => {
             setShowEmailModal(false);
@@ -816,12 +817,29 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
 interface EmailForm16ModalProps {
   record: Form16Record;
   onClose: () => void;
+  onSent: () => void;
 }
 
-function EmailForm16Modal({ record, onClose }: EmailForm16ModalProps) {
+function EmailForm16Modal({ record, onClose, onSent }: EmailForm16ModalProps) {
   const [emailAddress, setEmailAddress] = useState('');
-  const [ccAddress, setCcAddress] = useState('');
-  const [message, setMessage] = useState(`Dear ${record.employeeName},\n\nPlease find attached your Form 16 for Financial Year ${record.financialYear}.\n\nThis is a digitally signed certificate and can be used for filing your Income Tax Return.\n\nRegards,\nHR Department\nManufacturingOS`);
+  const [message, setMessage] = useState(`Dear ${record.employeeName},\n\nPlease find attached your Form 16 (Part B) for financial year ${record.financialYear}.\n\nRegards,\nHR Department`);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  const send = async () => {
+    setSending(true);
+    setError(null);
+    try {
+      const res = await HrPayrollService.emailForm16(record.id, emailAddress.trim() || undefined, message);
+      setSentTo(res.sentTo);
+      onSent();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The e-mail could not be sent.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
@@ -839,51 +857,39 @@ function EmailForm16Modal({ record, onClose }: EmailForm16ModalProps) {
             <p className="text-sm text-gray-600">{record.form16Number} • FY {record.financialYear}</p>
           </div>
 
-          <div className="space-y-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                To Email Address *
-              </label>
-              <input
-                type="email"
-                value={emailAddress}
-                onChange={(e) => setEmailAddress(e.target.value)}
-                placeholder="employee@example.com"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
+          {sentTo ? (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
+              Form 16 sent to {sentTo}.
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                CC (Optional)
-              </label>
-              <input
-                type="email"
-                value={ccAddress}
-                onChange={(e) => setCcAddress(e.target.value)}
-                placeholder="cc@example.com"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
+          ) : (
+            <div className="space-y-2">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">To e-mail address</label>
+                <input
+                  type="email"
+                  value={emailAddress}
+                  onChange={(e) => setEmailAddress(e.target.value)}
+                  placeholder="Leave blank to use the employee's e-mail on file"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={5}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-xs text-blue-800">
+                  <strong>Attachment:</strong> Form 16 Part B as PDF. A generated certificate is marked issued once sent.
+                </p>
+              </div>
+              {error && <p className="text-sm text-red-600">{error}</p>}
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Message
-              </label>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={6}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-xs text-blue-800">
-                <strong>Attachment:</strong> Form16_{record.employeeId}_{record.financialYear}.pdf (Digitally Signed)
-              </p>
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
@@ -891,18 +897,18 @@ function EmailForm16Modal({ record, onClose }: EmailForm16ModalProps) {
             onClick={onClose}
             className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
-            Cancel
+            {sentTo ? 'Close' : 'Cancel'}
           </button>
-          <button
-            onClick={() => {
-              alert(`Form 16 sent to ${emailAddress || 'employee email'}`);
-              onClose();
-            }}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Send className="h-4 w-4" />
-            Send Email
-          </button>
+          {!sentTo && (
+            <button
+              onClick={send}
+              disabled={sending}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+              {sending ? 'Sending...' : 'Send Email'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -916,7 +922,25 @@ interface BulkDownloadModalProps {
 }
 
 function BulkDownloadModal({ records, onClose }: BulkDownloadModalProps) {
-  const issuedRecords = records.filter(r => ['issued', 'downloaded'].includes(r.status));
+  const ready = records.filter(r => ['generated', 'issued', 'downloaded'].includes(r.status));
+  const years = [...new Set(ready.map(r => r.financialYear).filter(Boolean))].sort().reverse();
+  const [year, setYear] = useState(years[0] ?? '');
+  const inYear = ready.filter(r => !year || r.financialYear === year);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await HrPayrollService.downloadForm16Bundle(year || undefined);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Download failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
@@ -930,17 +954,19 @@ function BulkDownloadModal({ records, onClose }: BulkDownloadModalProps) {
 
         <div className="p-6">
           <p className="text-sm text-gray-600 mb-3">
-            Download Form 16 for multiple employees in a single ZIP file
+            One PDF with a Part B certificate per page for every generated or issued Form 16 of the year.
           </p>
+          {years.length > 1 && (
+            <select value={year} onChange={(e) => setYear(e.target.value)} className="mb-3 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              {years.map(y => (
+                <option key={y} value={y}>FY {y}</option>
+              ))}
+            </select>
+          )}
 
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-blue-900">Available for Download</span>
-              <span className="text-2xl font-bold text-blue-900">{issuedRecords.length}</span>
-            </div>
-            <p className="text-xs text-blue-700">
-              Only issued/downloaded Form 16 certificates can be included in bulk download
-            </p>
+          <div className="bg-blue-50 rounded-lg p-3 mb-3 flex items-center justify-between">
+            <span className="text-sm font-medium text-blue-900">Certificates{year ? ` for FY ${year}` : ''}</span>
+            <span className="text-2xl font-bold text-blue-900">{inYear.length}</span>
           </div>
 
           <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-lg">
@@ -949,31 +975,24 @@ function BulkDownloadModal({ records, onClose }: BulkDownloadModalProps) {
                 <tr>
                   <th className="text-left p-3">Employee</th>
                   <th className="text-left p-3">Certificate No.</th>
-                  <th className="text-center p-3">Status</th>
+                  <th className="text-left p-3">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {issuedRecords.map(record => (
+                {inYear.map(record => (
                   <tr key={record.id} className="border-b hover:bg-gray-50">
                     <td className="p-3">
                       <p className="font-medium text-gray-900">{record.employeeName}</p>
                       <p className="text-xs text-gray-600">{record.employeeId}</p>
                     </td>
-                    <td className="p-3 text-gray-700">{record.form16Number}</td>
-                    <td className="p-3 text-center">
-                      <CheckCircle className="h-4 w-4 text-green-600" />
-                    </td>
+                    <td className="p-3 text-gray-700">{record.form16Number || '—'}</td>
+                    <td className="p-3 text-gray-700 capitalize">{record.status}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-
-          <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <p className="text-xs text-yellow-800">
-              <strong>Note:</strong> Downloaded file will be a password-protected ZIP containing all Form 16 PDFs
-            </p>
-          </div>
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
@@ -984,14 +1003,12 @@ function BulkDownloadModal({ records, onClose }: BulkDownloadModalProps) {
             Cancel
           </button>
           <button
-            onClick={() => {
-              alert(`Downloading ${issuedRecords.length} Form 16 certificates...`);
-              onClose();
-            }}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            onClick={download}
+            disabled={busy || inYear.length === 0}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
-            Download ZIP ({issuedRecords.length} files)
+            {busy ? 'Preparing...' : `Download PDF (${inYear.length})`}
           </button>
         </div>
       </div>
@@ -1224,8 +1241,21 @@ interface DownloadPDFModalProps {
 }
 
 function DownloadPDFModal({ record, onClose }: DownloadPDFModalProps) {
-  const [includeAnnexure, setIncludeAnnexure] = useState(true);
-  const [includeWatermark, setIncludeWatermark] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await HrPayrollService.downloadForm16(record.id);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Download failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
@@ -1243,66 +1273,26 @@ function DownloadPDFModal({ record, onClose }: DownloadPDFModalProps) {
             <p className="text-sm text-gray-600">{record.form16Number} • FY {record.financialYear}</p>
           </div>
 
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
-            <h4 className="font-semibold text-blue-900 mb-3">Download Options</h4>
-            <div className="space-y-3">
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={includeAnnexure}
-                  onChange={(e) => setIncludeAnnexure(e.target.checked)}
-                  className="mr-3"
-                />
-                <div>
-                  <p className="text-sm font-medium text-blue-900">Include Part A (Annexure)</p>
-                  <p className="text-xs text-blue-700">Contains TDS deposit details and quarterly summary</p>
-                </div>
-              </label>
-
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={includeWatermark}
-                  onChange={(e) => setIncludeWatermark(e.target.checked)}
-                  className="mr-3"
-                />
-                <div>
-                  <p className="text-sm font-medium text-blue-900">Add 'Copy' Watermark</p>
-                  <p className="text-xs text-blue-700">For duplicate/reference copies only</p>
-                </div>
-              </label>
-            </div>
-          </div>
-
           <div className="bg-green-50 rounded-lg p-3 mb-3">
-            <h4 className="font-semibold text-green-900 mb-2">PDF Contents</h4>
+            <h4 className="font-semibold text-green-900 mb-2">PDF contents</h4>
             <div className="space-y-1 text-xs text-green-800">
               <div className="flex items-center gap-2">
                 <CheckCircle className="h-3 w-3" />
-                <span>Part B - Salary details and tax computation</span>
-              </div>
-              {includeAnnexure && (
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-3 w-3" />
-                  <span>Part A - Annexure with quarterly TDS details</span>
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-3 w-3" />
-                <span>Digital signature and certificate number</span>
+                <span>Part B: salary, deductions and tax computation</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="h-3 w-3" />
-                <span>Employer and employee details</span>
+                <span>Employer and employee details, certificate number</span>
               </div>
             </div>
           </div>
 
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <p className="text-xs text-yellow-800">
-              <strong>File:</strong> Form16_{record.employeeId}_{record.financialYear}.pdf (Password Protected)
+              Part A (TDS deposited, quarter-wise) is downloaded from TRACES and attached separately.
             </p>
           </div>
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
@@ -1313,14 +1303,12 @@ function DownloadPDFModal({ record, onClose }: DownloadPDFModalProps) {
             Cancel
           </button>
           <button
-            onClick={() => {
-              alert('Downloading Form 16 PDF...');
-              onClose();
-            }}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            onClick={download}
+            disabled={busy}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
-            Download PDF
+            {busy ? 'Preparing...' : 'Download PDF'}
           </button>
         </div>
       </div>

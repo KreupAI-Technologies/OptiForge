@@ -19,6 +19,31 @@ const API_BASE_URL =
 const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'company-1';
 
+/** Downloads a file response under the name the server sent. */
+async function saveBlob(path: string, fallback: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' });
+  if (!res.ok) {
+    let message = `Download failed (${res.status})`;
+    try {
+      const body = await res.json();
+      message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message || message;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
+  }
+  const disposition = res.headers.get('content-disposition') ?? '';
+  const name = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? fallback;
+  const href = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
+}
+
 async function request<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
@@ -42,7 +67,14 @@ async function sendRequest<T>(
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (!res.ok) {
-    throw new Error(`API Error ${res.status}: ${res.statusText}`);
+    let message = `API Error ${res.status}: ${res.statusText}`;
+    try {
+      const err = await res.json();
+      if (err?.message) message = Array.isArray(err.message) ? err.message.join(', ') : String(err.message);
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
   }
   return res.json() as Promise<T>;
 }
@@ -136,6 +168,25 @@ export const HrPayrollService = {
 
   async createTaxRecord(data: Record<string, any>): Promise<any> {
     return sendRequest(`/hr/tax-records`, 'POST', data);
+  },
+
+  /** Form 16 Part B of one record as a PDF download. */
+  async downloadForm16(id: string): Promise<void> {
+    await saveBlob(`/hr/tax-records/${id}/form16.pdf`, 'Form16.pdf');
+  },
+
+  /** Every generated/issued Form 16 of the year in one PDF. */
+  async downloadForm16Bundle(financialYear?: string): Promise<void> {
+    const q = financialYear ? `?financialYear=${encodeURIComponent(financialYear)}` : '';
+    await saveBlob(`/hr/tax-records/form16/bundle.pdf${q}`, 'Form16.pdf');
+  },
+
+  /** Mails the Form 16 PDF; a generated certificate becomes issued. */
+  async emailForm16(id: string, to?: string, message?: string): Promise<{ sentTo: string; status: string }> {
+    return sendRequest(`/hr/tax-records/${id}/form16/email`, 'POST', {
+      ...(to ? { to } : {}),
+      ...(message?.trim() ? { message: message.trim() } : {}),
+    });
   },
 
   async getReports(category?: string): Promise<any[]> {
