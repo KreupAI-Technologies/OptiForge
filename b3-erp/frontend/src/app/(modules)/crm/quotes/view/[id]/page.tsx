@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, Building2, CheckCircle, XCircle, Clock, Package, Mail, Phone, MapPin, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import { ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { downloadQuotePdf } from '@/lib/crm/document-pdf';
 
 interface Quote {
   id: string;
@@ -40,6 +41,7 @@ export default function QuoteViewPage() {
   const router = useRouter();
   const params = useParams();
   const quoteId = params?.id as string;
+  const { addToast } = useToast();
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showSendDialog, setShowSendDialog] = useState(false);
@@ -171,28 +173,50 @@ export default function QuoteViewPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    router.push('/crm/quotes');
+  const fail = (title: string, err: unknown) =>
+    addToast({ title, message: err instanceof Error ? err.message : 'Please try again.', variant: 'error' });
+
+  const confirmDelete = async () => {
+    try {
+      await crmService.quotes.delete(quote.id);
+      router.push('/crm/quotes');
+    } catch (err) {
+      setShowDeleteDialog(false);
+      fail('Delete Failed', err);
+    }
   };
 
-  const handleDownload = () => {
-    // Simulate PDF download
-    const link = document.createElement('a');
-    link.href = '#';
-    link.download = `${quote.quoteNumber}.pdf`;
+  const handleDownload = async () => {
+    try {
+      downloadQuotePdf(await crmService.quotes.getById(quote.id));
+    } catch (err) {
+      fail('Download Failed', err);
+    }
   };
 
   const handleSend = () => {
     setShowSendDialog(true);
   };
 
-  const confirmSend = () => {
-    setShowSendDialog(false);
-    router.push('/crm/quotes');
+  const confirmSend = async () => {
+    try {
+      const sent = await crmService.quotes.send(quote.id);
+      setQuote({ ...quote, status: 'sent', sentDate: String(sent.sentDate ?? new Date().toISOString()).slice(0, 10) });
+      addToast({ title: 'Quote Sent', message: `${quote.quoteNumber} marked as sent`, variant: 'success' });
+    } catch (err) {
+      fail('Send Failed', err);
+    } finally {
+      setShowSendDialog(false);
+    }
   };
 
-  const handleCopy = () => {
-    router.push('/crm/quotes');
+  const handleCopy = async () => {
+    try {
+      const copy = await crmService.quotes.duplicate(quote.id);
+      router.push(`/crm/quotes/view/${copy.id}`);
+    } catch (err) {
+      fail('Copy Failed', err);
+    }
   };
 
   const isExpiringSoon = (validUntil: string) => {

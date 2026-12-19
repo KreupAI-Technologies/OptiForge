@@ -454,6 +454,18 @@ export class CrmMastersService {
         return this.prisma.crmQuote.update({ where: { id }, data });
     }
 
+    /** A new draft copy of a quote with its own number; sent/accepted dates are not copied. */
+    async duplicateQuote(id: string) {
+        const src: any = await this.findByIdOrThrow(this.prisma.crmQuote, id, 'Quote');
+        const {
+            id: _id, quoteNumber: _n, createdAt: _c, updatedAt: _u, sentDate: _s, acceptedDate: _a,
+            rejectedDate: _r, approvedById: _ab, approvedByName: _an, opportunity: _o, ...rest
+        } = src;
+        // Prisma refuses a plain null for Json columns: leave unset fields out.
+        const copy = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== null));
+        return this.createQuote({ ...copy, title: `${src.title} (copy)`, status: 'draft' });
+    }
+
     async deleteQuote(id: string) {
         await this.findByIdOrThrow(this.prisma.crmQuote, id, 'Quote');
         return this.prisma.crmQuote.update({

@@ -212,6 +212,12 @@ export class CrmMastersController {
         return this.crmMastersService.updateQuote(id, data);
     }
 
+    @Post('quotes/:id/duplicate')
+    @HttpCode(HttpStatus.CREATED)
+    async duplicateQuote(@Param('id') id: string) {
+        return this.crmMastersService.duplicateQuote(id);
+    }
+
     @Post('quotes/:id/send')
     async sendQuote(@Param('id') id: string) {
         return this.crmMastersService.sendQuote(id);

@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Send, Download, Copy, Trash2, FileText, DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Calendar, User } from 'lucide-react';
-import { ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService, asArray } from '@/services/crm.service';
+import { downloadProposalPdf } from '@/lib/crm/document-pdf';
 
 interface Proposal {
   id: string;
@@ -30,8 +31,33 @@ interface Proposal {
   createdDate: string;
 }
 
+const toProposal = (p: any): Proposal => ({
+  id: String(p?.id ?? ''),
+  proposalNumber: p?.proposalNumber ?? '',
+  title: p?.title ?? '',
+  customer: p?.customer ?? '',
+  customerCompany: p?.customerCompany ?? '',
+  contactPerson: p?.contactPerson ?? '',
+  status: (p?.status ?? 'draft') as Proposal['status'],
+  totalValue: Number(p?.totalValue ?? 0),
+  sections: Number(p?.sections ?? 0),
+  pages: Number(p?.pages ?? 0),
+  submittedDate: p?.submittedDate ?? undefined,
+  viewedDate: p?.viewedDate ?? undefined,
+  respondedDate: p?.respondedDate ?? undefined,
+  validUntil: p?.validUntil ?? '',
+  probability: Number(p?.probability ?? 0),
+  assignedTo: p?.assignedTo ?? '',
+  tags: Array.isArray(p?.tags) ? p.tags : [],
+  notes: p?.notes ?? '',
+  attachments: Number(p?.attachments ?? 0),
+  lastActivity: p?.lastActivity ?? '',
+  createdDate: p?.createdDate ?? (p?.createdAt ?? ''),
+});
+
 export default function ProposalsPage() {
   const router = useRouter();
+  const { addToast } = useToast();
   const [proposals, setProposals] = useState<Proposal[]>([]);
 
   useEffect(() => {
@@ -42,29 +68,7 @@ export default function ProposalsPage() {
         if (!active) return;
         const rows = asArray<any>(data);
         setProposals(
-          rows.map((p: any) => ({
-            id: String(p?.id ?? ''),
-            proposalNumber: p?.proposalNumber ?? '',
-            title: p?.title ?? '',
-            customer: p?.customer ?? '',
-            customerCompany: p?.customerCompany ?? '',
-            contactPerson: p?.contactPerson ?? '',
-            status: (p?.status ?? 'draft') as Proposal['status'],
-            totalValue: Number(p?.totalValue ?? 0),
-            sections: Number(p?.sections ?? 0),
-            pages: Number(p?.pages ?? 0),
-            submittedDate: p?.submittedDate ?? undefined,
-            viewedDate: p?.viewedDate ?? undefined,
-            respondedDate: p?.respondedDate ?? undefined,
-            validUntil: p?.validUntil ?? '',
-            probability: Number(p?.probability ?? 0),
-            assignedTo: p?.assignedTo ?? '',
-            tags: Array.isArray(p?.tags) ? p.tags : [],
-            notes: p?.notes ?? '',
-            attachments: Number(p?.attachments ?? 0),
-            lastActivity: p?.lastActivity ?? '',
-            createdDate: p?.createdDate ?? (p?.createdAt ?? ''),
-          })),
+          rows.map(toProposal),
         );
       } catch {
         if (active) setProposals([]);
@@ -153,34 +157,31 @@ export default function ProposalsPage() {
     router.push(`/crm/proposals/edit/${proposal.id}`);
   };
 
+  const fail = (title: string, err: unknown) =>
+    addToast({ title, message: err instanceof Error ? err.message : 'Please try again.', variant: 'error' });
+
   const handleDownloadProposal = (proposal: Proposal) => {
-    // Simulate PDF download
-    const link = document.createElement('a');
-    link.href = '#';
-    link.download = `${proposal.proposalNumber}.pdf`;
+    downloadProposalPdf(proposal);
   };
 
-  const handleCopyProposal = (proposal: Proposal) => {
-    const newProposal: Proposal = {
-      ...proposal,
-      id: Date.now().toString(),
-      proposalNumber: `PROP-${new Date().getFullYear()}-${(proposals.length + 1).toString().padStart(3, '0')}`,
-      status: 'draft',
-      createdDate: new Date().toISOString().split('T')[0],
-      lastActivity: new Date().toISOString().split('T')[0],
-      submittedDate: undefined,
-      viewedDate: undefined,
-      respondedDate: undefined,
-    };
-    setProposals([...proposals, newProposal]);
+  const handleCopyProposal = async (proposal: Proposal) => {
+    try {
+      const copy = toProposal(await crmService.proposals.duplicate(proposal.id));
+      setProposals((prev) => [copy, ...prev]);
+      addToast({ title: 'Proposal Copied', message: `${copy.proposalNumber} created as a draft`, variant: 'success' });
+    } catch (err) {
+      fail('Copy Failed', err);
+    }
   };
 
-  const handleSendProposal = (proposal: Proposal) => {
-    setProposals(proposals.map(p =>
-      p.id === proposal.id
-        ? { ...p, status: 'sent', submittedDate: new Date().toISOString().split('T')[0] }
-        : p
-    ));
+  const handleSendProposal = async (proposal: Proposal) => {
+    try {
+      const sent = toProposal(await crmService.proposals.send(proposal.id));
+      setProposals((prev) => prev.map((p) => (p.id === proposal.id ? sent : p)));
+      addToast({ title: 'Proposal Sent', message: `${sent.proposalNumber} marked as sent`, variant: 'success' });
+    } catch (err) {
+      fail('Send Failed', err);
+    }
   };
 
   const handleDeleteProposal = (proposal: Proposal) => {
@@ -193,10 +194,10 @@ export default function ProposalsPage() {
     const id = proposalToDelete.id;
     try {
       await crmService.proposals.delete(id);
-    } catch {
-      /* ignore API error; still remove from local list */
+      setProposals((prev) => prev.filter(p => p.id !== id));
+    } catch (err) {
+      fail('Delete Failed', err);
     } finally {
-      setProposals(proposals.filter(p => p.id !== id));
       setShowDeleteDialog(false);
       setProposalToDelete(null);
     }

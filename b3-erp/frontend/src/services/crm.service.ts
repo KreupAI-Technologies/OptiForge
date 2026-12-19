@@ -509,6 +509,9 @@ export const crmService = {
 
     send: (id: string) => request<CrmQuote>(`/crm/quotes/${id}/send`, { method: 'POST' }),
 
+    /** New draft copy with its own number. */
+    duplicate: (id: string) => request<CrmQuote>(`/crm/quotes/${id}/duplicate`, { method: 'POST' }),
+
     accept: (id: string) => request<CrmQuote>(`/crm/quotes/${id}/accept`, { method: 'POST' }),
 
     reject: (id: string) => request<CrmQuote>(`/crm/quotes/${id}/reject`, { method: 'POST' }),
@@ -1112,6 +1115,12 @@ export const crmService = {
       request<any>(`/crm/proposals/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/proposals/${id}`, { method: 'DELETE' }),
+
+    /** New draft copy with its own number. */
+    duplicate: (id: string) => request<any>(`/crm/proposals/${id}/duplicate`, { method: 'POST' }),
+
+    /** Marks a draft proposal as sent. */
+    send: (id: string) => request<any>(`/crm/proposals/${id}/send`, { method: 'POST' }),
   },
 
   // ===========================

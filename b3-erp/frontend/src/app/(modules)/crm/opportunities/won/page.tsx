@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { downloadCaseStudyPdf } from '@/lib/crm/document-pdf';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import {
@@ -154,13 +155,8 @@ export default function WonOpportunitiesPage() {
 
   // Handler for Case Study button
   const handleGenerateCaseStudy = (opp: WonOpportunity) => {
-    // In a real application, this would navigate to a case study generator or open a modal
-    addToast({
-      title: 'Case Study Generation',
-      message: `Generating case study for "${opp.name}". This feature will create a shareable success story.`,
-      variant: 'success'
-    });
-    // Future implementation: router.push(`/crm/opportunities/case-study/${opp.id}`)
+    downloadCaseStudyPdf(opp);
+    addToast({ title: 'Case Study Draft', message: `Downloaded a draft for "${opp.name}" from the deal record.`, variant: 'success' });
   };
 
   return (
