@@ -6,9 +6,7 @@ import { NotificationService } from './notification.service';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { ApprovalStep } from '../entities/approval-step.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { UserRole, UserRoleStatus } from '../../it-admin/entities/user-role.entity';
-import { RoleStatus } from '../../it-admin/entities/role.entity';
-import { UserStatus } from '../../it-admin/entities/user.entity';
+import { findUsersInRoles } from './role-members';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export interface SLADefinition {
@@ -157,24 +155,7 @@ export class SLAService {
      * code or name, case-insensitive; active, unrevoked, in-date membership).
      */
     async usersInRoles(roles: string[], companyId: string | null, now = new Date()): Promise<string[]> {
-        const wanted = [...new Set(roles.map(r => r.trim().toUpperCase()).filter(Boolean))];
-        if (!wanted.length || !this.dataSource || !companyId) return [];
-        const rows = await this.dataSource
-            .getRepository(UserRole)
-            .createQueryBuilder('ur')
-            .innerJoin('ur.role', 'r')
-            .innerJoin('ur.user', 'u')
-            .select('DISTINCT ur.userId', 'userId')
-            .where(`(UPPER(r.code) IN (:...wanted) OR UPPER(REPLACE(r.name, ' ', '_')) IN (:...wanted))`, { wanted })
-            .andWhere('r.status = :active', { active: RoleStatus.ACTIVE })
-            .andWhere('ur.status = :urActive', { urActive: UserRoleStatus.ACTIVE })
-            .andWhere('ur.revokedAt IS NULL')
-            .andWhere('(ur.effectiveFrom IS NULL OR ur.effectiveFrom <= :now)', { now })
-            .andWhere('(ur.effectiveUntil IS NULL OR ur.effectiveUntil > :now)', { now })
-            .andWhere('u.status = :uActive', { uActive: UserStatus.ACTIVE })
-            .andWhere('u.companyId = :companyId', { companyId })
-            .getRawMany<{ userId: string }>();
-        return rows.map(r => r.userId);
+        return findUsersInRoles(this.dataSource, roles, companyId, now);
     }
 
     getDefinitions(): readonly SLADefinition[] {
