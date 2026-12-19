@@ -8,6 +8,7 @@ import { Repository, Like, In } from 'typeorm';
 import { Content, ContentStatus, ContentType } from '../entities/content.entity';
 import { CreateContentDto } from '../dto/create-content.dto';
 import { UpdateContentDto } from '../dto/update-content.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface ContentFilters {
   search?: string;
@@ -64,7 +65,7 @@ export class ContentService {
       queryBuilder.andWhere('content.categoryId = :categoryId', { categoryId });
     }
 
-    queryBuilder.orderBy(`content.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'createdAt');
 
     const skip = (page - 1) * limit;
     queryBuilder.skip(skip).take(limit);

@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Category } from '../entities/category.entity';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface CategoryFilters {
   search?: string;
@@ -85,7 +86,7 @@ export class CategoryService {
     }
 
     // Apply sorting
-    queryBuilder.orderBy(`category.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'sortOrder');
     if (sortBy !== 'sortOrder') {
       queryBuilder.addOrderBy('category.sortOrder', 'ASC');
     }

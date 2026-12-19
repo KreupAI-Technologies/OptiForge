@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { UnitOfMeasure } from '../entities/uom.entity';
 import { CreateUomDto } from '../dto/create-uom.dto';
 import { UpdateUomDto } from '../dto/update-uom.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface UomFilters {
   search?: string;
@@ -69,7 +70,7 @@ export class UomService {
     }
 
     // Apply sorting
-    queryBuilder.orderBy(`uom.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'createdAt');
 
     // Apply pagination
     const skip = (page - 1) * limit;

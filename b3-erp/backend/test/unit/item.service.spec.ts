@@ -37,6 +37,8 @@ describe('ItemService', () => {
       const mockQueryBuilder = {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([items, 5]),
@@ -56,6 +58,8 @@ describe('ItemService', () => {
       const mockQueryBuilder = {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([activeItems, 3]),
@@ -76,6 +80,8 @@ describe('ItemService', () => {
       const mockQueryBuilder = {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([items, 1]),
@@ -93,6 +99,8 @@ describe('ItemService', () => {
       const mockQueryBuilder = {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([rawMaterials, 2]),
@@ -313,6 +321,8 @@ describe('ItemService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         getMany: jest.fn().mockResolvedValue(lowStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -331,6 +341,8 @@ describe('ItemService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         getMany: jest.fn().mockResolvedValue(lowStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -348,6 +360,8 @@ describe('ItemService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         getMany: jest.fn().mockResolvedValue(outOfStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -381,6 +395,8 @@ describe('ItemService', () => {
         where: jest.fn().mockReturnThis(),
         orWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        alias: 'item',
+        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
         take: jest.fn().mockReturnThis(),
         getMany: jest.fn().mockResolvedValue(items),
       };

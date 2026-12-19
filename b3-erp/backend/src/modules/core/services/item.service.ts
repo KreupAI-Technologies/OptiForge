@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Item } from '../entities/item.entity';
 import { CreateItemDto } from '../dto/create-item.dto';
 import { UpdateItemDto } from '../dto/update-item.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface ItemFilters {
   search?: string;
@@ -150,7 +151,7 @@ export class ItemService {
     }
 
     // Apply sorting
-    queryBuilder.orderBy(`item.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'createdAt');
 
     // Apply pagination
     const skip = (page - 1) * limit;

@@ -9,6 +9,7 @@ import { Repository, FindOptionsWhere, ILike } from 'typeorm';
 import { Customer } from '../entities/customer.entity';
 import { CreateCustomerDto } from '../dto/create-customer.dto';
 import { UpdateCustomerDto } from '../dto/update-customer.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface CustomerFilters {
   search?: string;
@@ -99,7 +100,7 @@ export class CustomerService {
     }
 
     // Apply sorting
-    queryBuilder.orderBy(`customer.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'createdAt');
 
     // Apply pagination
     const skip = (page - 1) * limit;
