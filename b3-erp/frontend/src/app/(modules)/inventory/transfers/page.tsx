@@ -152,28 +152,24 @@ const InventoryTransfersPage = () => {
     {
       title: 'Pending Transfers',
       value: pendingCount.toString(),
-      change: '+5.2%',
       icon: Package,
       gradient: 'from-orange-500 to-orange-600'
     },
     {
       title: 'In Transit',
       value: inTransitCount.toString(),
-      change: '+8.7%',
       icon: Truck,
       gradient: 'from-blue-500 to-blue-600'
     },
     {
       title: 'Completed',
       value: completedCount.toString(),
-      change: '+15.3%',
       icon: CheckCircle,
       gradient: 'from-green-500 to-green-600'
     },
     {
       title: 'Total Value',
       value: totalValue > 1000000 ? `₹${(totalValue / 1000000).toFixed(1)}M` : `₹${(totalValue / 1000).toFixed(0)}K`,
-      change: '+12.1%',
       icon: DollarSign,
       gradient: 'from-purple-500 to-purple-600'
     }

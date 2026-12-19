@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, TrendingDown, Target, Mail, Users, DollarSign, Eye, MousePointer, Activity, Calendar } from 'lucide-react';
+import { BarChart3, TrendingDown, Target, Mail, Users, DollarSign, Eye, MousePointer, Activity, Calendar } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 
 interface CampaignPerformance {
@@ -147,11 +147,9 @@ export default function CampaignPerformancePage() {
               <div className="p-3 bg-blue-100 rounded-lg">
                 <Mail className="w-6 h-6 text-blue-600" />
               </div>
-              <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-gray-900 mb-1">{(totals.sent / 1000).toFixed(1)}K</div>
             <div className="text-sm text-gray-600 mb-2">Total Sent</div>
-            <div className="text-xs text-green-600 font-medium">+12.5% vs last period</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -159,11 +157,9 @@ export default function CampaignPerformancePage() {
               <div className="p-3 bg-purple-100 rounded-lg">
                 <Eye className="w-6 h-6 text-purple-600" />
               </div>
-              <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-gray-900 mb-1">{totals.avgOpenRate.toFixed(1)}%</div>
             <div className="text-sm text-gray-600 mb-2">Avg Open Rate</div>
-            <div className="text-xs text-green-600 font-medium">+3.2% vs last period</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -171,11 +167,9 @@ export default function CampaignPerformancePage() {
               <div className="p-3 bg-orange-100 rounded-lg">
                 <MousePointer className="w-6 h-6 text-orange-600" />
               </div>
-              <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-gray-900 mb-1">{totals.avgClickRate.toFixed(1)}%</div>
             <div className="text-sm text-gray-600 mb-2">Avg Click Rate</div>
-            <div className="text-xs text-green-600 font-medium">+1.8% vs last period</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -183,11 +177,9 @@ export default function CampaignPerformancePage() {
               <div className="p-3 bg-green-100 rounded-lg">
                 <DollarSign className="w-6 h-6 text-green-600" />
               </div>
-              <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">${(totals.revenue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">₹{(totals.revenue / 1000000).toFixed(2)}M</div>
             <div className="text-sm text-gray-600 mb-2">Total Revenue</div>
-            <div className="text-xs text-green-600 font-medium">+18.7% vs last period</div>
           </div>
         </div>
 

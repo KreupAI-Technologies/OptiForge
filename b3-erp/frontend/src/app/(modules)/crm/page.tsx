@@ -226,6 +226,7 @@ export default function CRMDashboard() {
           ) : (
             <>
               <KPICard
+                title="Active Leads"
                
                 value={stats.activeLeads}
                 icon={Users}
@@ -233,6 +234,7 @@ export default function CRMDashboard() {
                 description={`${stats.totalLeads} total leads`}
               />
               <KPICard
+                title="Pipeline Value"
                
                 value={`₹${(stats.opportunityValue / 10000000).toFixed(1)}Cr`}
                 icon={Target}
@@ -240,6 +242,7 @@ export default function CRMDashboard() {
                 description={`${stats.activeOpportunities} active`}
               />
               <KPICard
+                title="Lead Conversion"
                
                 value={`${stats.conversionRate}%`}
                 icon={TrendingUp}
@@ -247,6 +250,7 @@ export default function CRMDashboard() {
                 description={`${stats.convertedLeads} converted`}
               />
               <KPICard
+                title="Customers"
                
                 value={stats.totalCustomers}
                 icon={CheckCircle}
@@ -383,13 +387,14 @@ export default function CRMDashboard() {
           ) : (
             <>
               <KPICard
+                title="Avg Deal Size"
                
                 value={`₹${(stats.avgDealSize / 100000).toFixed(1)}L`}
                 icon={TrendingUp}
                 color="green"
-                trend={{ value: 8, isPositive: true, label: 'from last quarter' }}
               />
               <KPICard
+                title="Meetings Scheduled"
                
                 value={stats.meetingsScheduled}
                 icon={Calendar}
@@ -397,11 +402,11 @@ export default function CRMDashboard() {
                 description="This week"
               />
               <KPICard
+                title="Interactions This Month"
                
                 value={stats.interactionsThisMonth}
                 icon={Phone}
                 color="purple"
-                trend={{ value: 15, isPositive: true, label: 'from last month' }}
               />
             </>
           )}

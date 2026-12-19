@@ -15,16 +15,18 @@ import {
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
 import { salesOrderService, SalesOrder as ServiceSalesOrder, SalesOrderStatistics } from '@/services/sales-order.service'
+import { quotationService, type Quotation } from '@/services/quotation.service'
+import { salesConfigService, type SalesTargetDto } from '@/services/sales-config.service'
 
 interface SalesStats {
   totalRevenue: number
-  revenueGrowth: number
+  revenueGrowth: number | null
   activeOrders: number
   pendingQuotations: number
   customersActive: number
   avgOrderValue: number
-  conversionRate: number
-  targetAchievement: number
+  conversionRate: number | null
+  targetAchievement: number | null
   ordersThisMonth: number
   quotationsThisMonth: number
 }
@@ -56,13 +58,13 @@ export default function SalesDashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [stats, setStats] = useState<SalesStats>({
     totalRevenue: 0,
-    revenueGrowth: 0,
+    revenueGrowth: null,
     activeOrders: 0,
     pendingQuotations: 0,
     customersActive: 0,
     avgOrderValue: 0,
-    conversionRate: 0,
-    targetAchievement: 0,
+    conversionRate: null,
+    targetAchievement: null,
     ordersThisMonth: 0,
     quotationsThisMonth: 0
   })
@@ -77,23 +79,43 @@ export default function SalesDashboard() {
         setIsLoading(true)
 
         // Fetch statistics and orders in parallel
-        const [statisticsData, ordersData] = await Promise.all([
+        const [statisticsData, ordersData, quotations, targets] = await Promise.all([
           salesOrderService.getOrderStatistics(),
-          salesOrderService.getAllOrders({ limit: 4 })
+          salesOrderService.getAllOrders({ limit: 4 }),
+          quotationService.getAllQuotations().then((r) => r.data).catch(() => [] as Quotation[]),
+          salesConfigService.getSalesTargets().catch(() => [] as SalesTargetDto[]),
         ])
+        // Month-on-month revenue from booked orders (last two months reported).
+        const months = statisticsData.ordersByMonth ?? []
+        const last = months[months.length - 1]?.revenue ?? 0
+        const prev = months[months.length - 2]?.revenue ?? 0
+        const revenueGrowth = prev > 0 ? Math.round(((last - prev) / prev) * 1000) / 10 : null
+        // Quotation conversion: converted (or accepted) out of those decided.
+        const decided = quotations.filter((q) => ['Accepted', 'Rejected', 'Expired', 'Converted'].includes(q.status))
+        const won = decided.filter((q) => q.status === 'Accepted' || q.status === 'Converted')
+        const conversionRate = decided.length ? Math.round((won.length / decided.length) * 1000) / 10 : null
+        // Target achievement: average progress of the targets running now.
+        const today = new Date().toISOString().slice(0, 10)
+        const running = targets.filter((t) => (!t.startDate || t.startDate <= today) && (!t.endDate || t.endDate >= today))
+        const targetAchievement = running.length
+          ? Math.round((running.reduce((a, t) => a + (Number(t.progress) || 0), 0) / running.length) * 10) / 10
+          : null
+        const monthStart = today.slice(0, 8) + '01'
+        const quotationsThisMonth = quotations.filter((q) => q.status !== 'Draft' && (q.quotationDate ?? '').slice(0, 10) >= monthStart).length
+        const pendingQuotations = quotations.filter((q) => q.status === 'Sent' || q.status === 'Under Review').length
 
         // Map statistics to dashboard stats format
         setStats({
           totalRevenue: statisticsData.totalRevenue,
-          revenueGrowth: 18.5, // Calculate from monthly data or add to API
+          revenueGrowth,
           activeOrders: statisticsData.confirmedOrders + statisticsData.inProductionOrders + statisticsData.shippedOrders,
-          pendingQuotations: statisticsData.pendingOrders,
+          pendingQuotations,
           customersActive: statisticsData.topCustomers?.length || 0,
           avgOrderValue: statisticsData.averageOrderValue,
-          conversionRate: 42.5, // Calculate or add to API
-          targetAchievement: 87.3, // Calculate or add to API
-          ordersThisMonth: statisticsData.ordersByMonth?.[statisticsData.ordersByMonth.length - 1]?.count || 0,
-          quotationsThisMonth: statisticsData.pendingOrders
+          conversionRate,
+          targetAchievement,
+          ordersThisMonth: last ? months[months.length - 1]?.count || 0 : 0,
+          quotationsThisMonth,
         })
 
         // Map orders to dashboard format
@@ -125,7 +147,7 @@ export default function SalesDashboard() {
         const mappedCustomers: TopCustomer[] = (statisticsData.topCustomers || []).slice(0, 4).map((customer, index) => ({
           id: customer.customerId,
           name: customer.customerName,
-          industry: 'Manufacturing', // Default - would need additional API data
+          industry: '',
           totalOrders: customer.orderCount,
           totalRevenue: customer.totalValue,
           activeOrders: Math.ceil(customer.orderCount * 0.2), // Estimate
@@ -206,13 +228,15 @@ export default function SalesDashboard() {
           ) : (
             <>
               <KPICard
+                title="Total Revenue"
 
                 value={`₹${(stats.totalRevenue / 10000000).toFixed(1)}Cr`}
                 icon={DollarSign}
                 color="green"
-                trend={{ value: stats.revenueGrowth, isPositive: true, label: 'growth' }}
+                description={stats.revenueGrowth == null ? 'No previous month to compare' : `${stats.revenueGrowth >= 0 ? '+' : ''}${stats.revenueGrowth}% vs previous month`}
               />
               <KPICard
+                title="Active Orders"
 
                 value={stats.activeOrders}
                 icon={ShoppingBag}
@@ -220,18 +244,20 @@ export default function SalesDashboard() {
                 description={`${stats.ordersThisMonth} this month`}
               />
               <KPICard
+                title="Active Customers"
 
                 value={stats.customersActive}
                 icon={Users}
                 color="purple"
-                description={`${stats.conversionRate}% conversion`}
+                description="Customers with orders"
               />
               <KPICard
+                title="Target Achievement"
 
-                value={`${stats.targetAchievement}%`}
+                value={stats.targetAchievement == null ? '—' : `${stats.targetAchievement}%`}
                 icon={Target}
                 color="yellow"
-                description="Monthly target"
+                description={stats.targetAchievement == null ? 'No running sales targets' : 'Average of running targets'}
               />
             </>
           )}
@@ -348,13 +374,14 @@ export default function SalesDashboard() {
           ) : (
             <>
               <KPICard
+                title="Avg Order Value"
 
                 value={`₹${(stats.avgOrderValue / 100000).toFixed(1)}L`}
                 icon={TrendingUp}
                 color="green"
-                trend={{ value: 12, isPositive: true, label: 'from last month' }}
               />
               <KPICard
+                title="Pending Quotations"
 
                 value={stats.pendingQuotations}
                 icon={FileText}
@@ -362,11 +389,12 @@ export default function SalesDashboard() {
                 description={`${stats.quotationsThisMonth} sent this month`}
               />
               <KPICard
+                title="Conversion Rate"
 
-                value={`${stats.conversionRate}%`}
+                value={stats.conversionRate == null ? '—' : `${stats.conversionRate}%`}
+                description="Quotations won of those decided"
                 icon={CheckCircle}
                 color="blue"
-                trend={{ value: 3.5, isPositive: true, label: 'improvement' }}
               />
             </>
           )}

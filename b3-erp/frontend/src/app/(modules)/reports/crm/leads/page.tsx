@@ -132,9 +132,6 @@ export default function LeadAnalysisReport() {
                                     <Users className="w-5 h-5 text-blue-600" />
                                 </div>
                             </div>
-                            <div className="mt-4 flex items-center gap-2 text-xs font-bold text-green-600 font-mono">
-                                <span>+12% vs last month</span>
-                            </div>
                         </CardContent>
                     </Card>
 

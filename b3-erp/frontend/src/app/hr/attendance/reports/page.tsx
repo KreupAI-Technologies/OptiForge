@@ -206,7 +206,7 @@ export default function AttendanceReportsPage() {
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
               <p className="text-2xl font-bold text-green-600">{overallStats.avgAttendanceRate.toFixed(1)}%</p>
-              <p className="text-xs text-green-600 mt-1">+2.3% vs last month</p>
+              <p className="text-xs text-gray-500 mt-1">Across employees in this report</p>
             </div>
             <TrendingUp className="h-10 w-10 text-green-400" />
           </div>

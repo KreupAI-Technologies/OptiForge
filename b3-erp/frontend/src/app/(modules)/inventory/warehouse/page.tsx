@@ -158,28 +158,24 @@ const InventoryWarehousePage = () => {
     {
       title: 'Total Warehouses',
       value: warehouses.length.toString(),
-      change: '+2 new',
       icon: WarehouseIcon,
       gradient: 'from-blue-500 to-blue-600'
     },
     {
       title: 'Active Locations',
       value: activeWarehouses.toString(),
-      change: '+1 this month',
       icon: MapPin,
       gradient: 'from-green-500 to-green-600'
     },
     {
       title: 'Total Capacity',
       value: `${(totalCapacity / 1000).toFixed(0)}K m³`,
-      change: '+5.2% vs last year',
       icon: Package,
       gradient: 'from-purple-500 to-purple-600'
     },
     {
       title: 'Utilization %',
       value: `${avgUtilization}%`,
-      change: '+3.5% this month',
       icon: TrendingUp,
       gradient: 'from-orange-500 to-orange-600'
     }

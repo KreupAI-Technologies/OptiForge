@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
+import { cpqAnalyticsLiveService, type CPQQuoteRow } from '@/services/cpq/cpq-analytics-live.service'
 import {
   Package,
   Settings,
@@ -23,8 +23,7 @@ import {
 interface DashboardMetric {
   label: string
   value: string
-  change: string
-  trend: 'up' | 'down' | 'neutral'
+  note: string
   icon: any
   color: string
 }
@@ -42,6 +41,7 @@ export default function CPQDashboardPage() {
   const router = useRouter()
 
   const [recentQuotes, setRecentQuotes] = useState<RecentQuote[]>([])
+  const [allQuotes, setAllQuotes] = useState<CPQQuoteRow[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -52,6 +52,7 @@ export default function CPQDashboardPage() {
       setLoadError(null)
       try {
         const raw = await cpqAnalyticsLiveService.getQuotes()
+        if (!cancelled) setAllQuotes(raw)
         const statusMap: Record<string, string> = {
           pending: 'pending-approval',
           'pending-approval': 'pending-approval',
@@ -83,39 +84,40 @@ export default function CPQDashboardPage() {
     }
   }, [])
 
+  // Headline figures from the quotes themselves.
+  const st = (q: CPQQuoteRow) => String(q.status ?? '')
+  const CLOSED = ['Accepted', 'Declined', 'Expired', 'Converted to Order', 'Cancelled', 'Rejected']
+  const active = allQuotes.filter((q) => !CLOSED.includes(st(q)))
+  const won = allQuotes.filter((q) => st(q) === 'Accepted' || st(q) === 'Converted to Order').length
+  const lost = allQuotes.filter((q) => st(q) === 'Declined' || st(q) === 'Expired').length
+  const activeValue = active.reduce((a, q) => a + (Number(q.totalAmount) || 0), 0)
+  const sendDays = allQuotes
+    .filter((q) => q.sentAt && (q.createdAt || q.quoteDate))
+    .map((q) => (new Date(String(q.sentAt)).getTime() - new Date(String(q.createdAt || q.quoteDate)).getTime()) / 86400000)
+    .filter((d) => d >= 0)
   const metrics: DashboardMetric[] = [
+    { label: 'Active Quotes', value: String(active.length), note: `${allQuotes.length} quotes in total`, icon: FileText, color: 'blue' },
     {
-      label: 'Active Quotes',
-      value: '48',
-      change: '+12%',
-      trend: 'up',
-      icon: FileText,
-      color: 'blue'
-    },
-    {
-      label: 'Quote Value',
-      value: '₹8.5Cr',
-      change: '+18%',
-      trend: 'up',
+      label: 'Open Quote Value',
+      value: activeValue >= 10000000 ? `₹${(activeValue / 10000000).toFixed(2)}Cr` : `₹${(activeValue / 100000).toFixed(1)}L`,
+      note: 'Quotes not yet won or lost',
       icon: DollarSign,
-      color: 'green'
+      color: 'green',
     },
     {
       label: 'Win Rate',
-      value: '68%',
-      change: '+5%',
-      trend: 'up',
+      value: won + lost ? `${Math.round((won / (won + lost)) * 100)}%` : '—',
+      note: `${won} won, ${lost} declined or expired`,
       icon: Target,
-      color: 'purple'
+      color: 'purple',
     },
     {
-      label: 'Avg Quote Time',
-      value: '2.3 days',
-      change: '-15%',
-      trend: 'up',
+      label: 'Avg Time to Send',
+      value: sendDays.length ? `${(sendDays.reduce((a, b) => a + b, 0) / sendDays.length).toFixed(1)} days` : '—',
+      note: `${sendDays.length} quotes sent`,
       icon: Clock,
-      color: 'orange'
-    }
+      color: 'orange',
+    },
   ]
 
   const quickActions = [
@@ -229,13 +231,7 @@ export default function CPQDashboardPage() {
                   <p className={`text-2xl font-bold ${getMetricIconColor(metric.color).replace('600', '900')} mt-1`}>
                     {metric.value}
                   </p>
-                  <div className="flex items-center mt-2">
-                    <TrendingUp className={`h-4 w-4 ${metric.trend === 'up' ? 'text-green-600' : 'text-red-600'} mr-1`} />
-                    <span className={`text-xs font-medium ${metric.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
-                      {metric.change}
-                    </span>
-                    <span className="text-xs text-gray-600 ml-1">vs last month</span>
-                  </div>
+                  <p className="text-xs text-gray-600 mt-2">{metric.note}</p>
                 </div>
                 <Icon className={`h-10 w-10 ${getMetricIconColor(metric.color)}`} />
               </div>
