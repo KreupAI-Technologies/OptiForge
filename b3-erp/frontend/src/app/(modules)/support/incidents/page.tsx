@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, AlertTriangle, Activity, Users, Clock, TrendingUp, Shield, Filter, Download, ArrowUpDown, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { Plus, Search, Eye, Edit, XCircle, AlertTriangle, Activity, Users, Clock, TrendingUp, Shield, Filter, Download, ArrowUpDown, ChevronLeft, ChevronRight, Zap } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
 import { exportToCsv } from '@/lib/export';
 
@@ -170,9 +170,17 @@ export default function IncidentsPage() {
     affectedUsers: incidents.filter((i) => i.status !== 'closed' && i.status !== 'resolved').reduce((sum, i) => sum + i.affectedUsers, 0),
   };
 
-  const handleDeleteIncident = (id: string) => {
-    if (confirm('Are you sure you want to delete this incident?')) {
-      setIncidents(incidents.filter((i) => i.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // Incidents stay on record (ITIL history); the list action closes one instead.
+  const handleCloseIncident = async (id: string) => {
+    if (!confirm('Close this incident?')) return;
+    setActionError(null);
+    try {
+      await ITILService.updateIncident(id, { status: 'closed' } as any);
+      setIncidents((rows) => rows.map((i) => (i.id === id ? { ...i, status: 'closed' } : i)));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not close the incident');
     }
   };
 
@@ -187,6 +195,9 @@ export default function IncidentsPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading incidents…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -443,13 +454,15 @@ export default function IncidentsPage() {
                       >
                         <Edit className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteIncident(incident.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                       
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {incident.status !== 'closed' && (
+                        <button
+                          onClick={() => handleCloseIncident(incident.id)}
+                          className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                          title="Close incident"
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

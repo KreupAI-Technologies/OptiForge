@@ -123,9 +123,16 @@ export default function BOQPage() {
     totalValue: boqs.reduce((sum, b) => sum + b.estimatedValue, 0),
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this BOQ?')) {
-      setBOQs(boqs.filter((b) => b.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this BOQ?')) return;
+    setActionError(null);
+    try {
+      await estimationBOQService.delete(id);
+      setBOQs((rows) => rows.filter((b) => b.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the BOQ');
     }
   };
 
@@ -136,6 +143,9 @@ export default function BOQPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading BOQs…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

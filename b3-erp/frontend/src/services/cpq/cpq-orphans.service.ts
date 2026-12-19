@@ -45,6 +45,11 @@ export const cpqConfigRuleService = {
       q ? `/cpq/config-rules?${q}` : '/cpq/config-rules',
     );
   },
+  create: (data: Partial<CPQConfigRuleItem>) =>
+    call<CPQConfigRuleItem>(() => apiClient.post('/cpq/config-rules', data), 'Could not create the rule'),
+  update: (id: string, data: Partial<CPQConfigRuleItem>) =>
+    patchJson<CPQConfigRuleItem>(`/cpq/config-rules/${id}`, data),
+  remove: (id: string) => deleteJson(`/cpq/config-rules/${id}`),
 };
 
 // ==================== Compatibility (products/compatibility) ============

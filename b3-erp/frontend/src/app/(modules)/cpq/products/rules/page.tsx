@@ -97,30 +97,52 @@ export default function CPQProductsRulesPage() {
     setIsViewModalOpen(true)
   }
 
-  const handleSaveRule = (ruleData: Partial<ConfigurationRule>) => {
-    if (selectedRule) {
-      // Update existing rule
-      setRules(rules.map(r =>
-        r.id === selectedRule.id
-          ? { ...r, ...ruleData }
-          : r
-      ))
-    } else {
-      // Create new rule
-      const newRule: ConfigurationRule = {
-        ...ruleData as ConfigurationRule,
-        id: `RULE-${String(rules.length + 1).padStart(3, '0')}`
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const ruleBody = (r: Partial<ConfigurationRule>) => ({
+    name: r.name,
+    type: r.type,
+    condition: r.condition || null,
+    action: r.action || null,
+    priority: Number(r.priority) || 1,
+    status: r.status,
+    affectedProducts: Number(r.affectedProducts) || 0,
+  })
+
+  const fromServer = (r: any): ConfigurationRule => ({
+    id: r.id,
+    name: r.name ?? '',
+    type: (r.type ?? 'compatibility') as ConfigurationRule['type'],
+    condition: r.condition ?? '',
+    action: r.action ?? '',
+    priority: Number(r.priority) || 1,
+    status: (r.status ?? 'active') as ConfigurationRule['status'],
+    affectedProducts: Number(r.affectedProducts) || 0,
+  })
+
+  const handleSaveRule = async (ruleData: Partial<ConfigurationRule>) => {
+    setActionError(null)
+    try {
+      if (selectedRule) {
+        const saved = await cpqConfigRuleService.update(selectedRule.id, ruleBody({ ...selectedRule, ...ruleData }) as any)
+        setRules((rows) => rows.map((r) => (r.id === selectedRule.id ? fromServer(saved) : r)))
+      } else {
+        const saved = await cpqConfigRuleService.create(ruleBody(ruleData) as any)
+        setRules((rows) => [...rows, fromServer(saved)])
       }
-      setRules([...rules, newRule])
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not save the rule')
     }
   }
 
-  const handleToggleStatus = (rule: ConfigurationRule) => {
-    setRules(rules.map(r =>
-      r.id === rule.id
-        ? { ...r, status: r.status === 'active' ? 'inactive' : 'active' }
-        : r
-    ))
+  const handleToggleStatus = async (rule: ConfigurationRule) => {
+    setActionError(null)
+    try {
+      const saved = await cpqConfigRuleService.update(rule.id, { status: rule.status === 'active' ? 'inactive' : 'active' })
+      setRules((rows) => rows.map((r) => (r.id === rule.id ? fromServer(saved) : r)))
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not change the rule status')
+    }
   }
 
   const handleExport = () => {
@@ -248,6 +270,9 @@ export default function CPQProductsRulesPage() {
         <div className="mb-3 flex items-center gap-2 text-sm text-gray-600">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading configuration rules...
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {error && !loading && (
         <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">

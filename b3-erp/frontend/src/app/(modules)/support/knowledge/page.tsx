@@ -181,9 +181,16 @@ export default function KnowledgePage() {
       : 0,
   };
 
-  const handleDeleteArticle = (id: string) => {
-    if (confirm('Are you sure you want to delete this article?')) {
-      setArticles(articles.filter((a) => a.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDeleteArticle = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this article?')) return;
+    setActionError(null);
+    try {
+      await KnowledgeBaseService.deleteArticle(id);
+      setArticles((rows) => rows.filter((a) => a.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the article');
     }
   };
 
@@ -204,6 +211,9 @@ export default function KnowledgePage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading knowledge articles…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

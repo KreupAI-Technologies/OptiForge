@@ -124,9 +124,16 @@ export default function PricingPage() {
       : 0,
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this price list?')) {
-      setPriceLists(priceLists.filter((pl) => pl.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this price list?')) return;
+    setActionError(null);
+    try {
+      await estimationPriceListService.delete(COMPANY_ID, id);
+      setPriceLists((rows) => rows.filter((pl) => pl.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the price list');
     }
   };
 
@@ -235,6 +242,9 @@ export default function PricingPage() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {isLoading && (
           <div className="px-3 py-6 text-sm text-gray-500">Loading price lists...</div>
+        )}
+        {actionError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
         )}
         {loadError && !isLoading && (
           <div className="px-3 py-6 text-sm text-red-600">{loadError}</div>

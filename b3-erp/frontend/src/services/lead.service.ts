@@ -140,7 +140,7 @@ export class LeadService {
    */
   static async updateLead(id: string, data: UpdateLeadDto): Promise<Lead> {
     return this.request<Lead>(`/crm/leads/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   }
