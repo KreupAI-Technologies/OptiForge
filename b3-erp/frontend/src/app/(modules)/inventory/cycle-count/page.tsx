@@ -306,11 +306,13 @@ export default function CycleCountPage() {
   const handleCreateSchedule = async (data: CycleCountSchedule) => {
     setActionError(null);
     try {
+      const warehouses = await inventoryService.getWarehouses().catch(() => [] as any[]);
+      const wh = warehouses.find((w: any) => w.id === data.warehouse);
       await inventoryService.createCycleCount({
         title: data.scheduleName,
         scheduledDate: data.startDate,
         warehouseId: data.warehouse,
-        warehouseName: data.warehouse,
+        warehouseName: wh?.warehouseName ?? wh?.name ?? data.warehouse,
         abcClass: data.countType === 'abc-class' ? (data.itemCategories?.[0] || undefined) : undefined,
         itemGroups: data.zones,
         assignedTo: data.assignedTo,

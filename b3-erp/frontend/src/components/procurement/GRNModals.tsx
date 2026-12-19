@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck, FileText, Upload, Eye, Edit, Truck, Calendar, User, Building2, Hash, TrendingUp, TrendingDown, Warehouse, MapPin, Printer, Download, History } from 'lucide-react'
+import { PurchaseOrderOptions, WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -258,8 +259,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                       }`}
                     >
                       <option value="">Select PO</option>
-                      <option value="PO-2025-001">PO-2025-001</option>
-                      <option value="PO-2025-002">PO-2025-002</option>
+                      <PurchaseOrderOptions />
                     </select>
                   </div>
                   {errors.poNumber && <p className="text-red-500 text-xs mt-1">{errors.poNumber}</p>}
@@ -1101,9 +1101,7 @@ export const PostToInventoryModal: React.FC<PostToInventoryModalProps> = ({
                 }`}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Distribution Center</option>
-                <option value="WH-003">Production Warehouse</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
             </div>

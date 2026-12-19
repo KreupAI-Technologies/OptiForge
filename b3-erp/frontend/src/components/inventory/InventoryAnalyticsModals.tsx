@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, Download, Filter, RefreshCw, AlertCircle, CheckCircle, DollarSign, Package } from 'lucide-react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -269,9 +270,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">All Warehouses</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
             </div>
             <div>
@@ -419,9 +418,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             >
               <option value="">All Warehouses</option>
-              <option value="WH-001">Main Warehouse</option>
-              <option value="WH-002">Production Warehouse</option>
-              <option value="WH-003">Finished Goods</option>
+              <WarehouseOptions />
             </select>
           </div>
 
@@ -600,9 +597,7 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             >
               <option value="">All Warehouses</option>
-              <option value="WH-001">Main Warehouse</option>
-              <option value="WH-002">Production Warehouse</option>
-              <option value="WH-003">Finished Goods</option>
+              <WarehouseOptions />
             </select>
           </div>
 
@@ -755,9 +750,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
               >
                 <option value="">All Warehouses</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
             </div>
             <div>
@@ -921,9 +914,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
               >
                 <option value="">All Warehouses</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
             </div>
             <div>

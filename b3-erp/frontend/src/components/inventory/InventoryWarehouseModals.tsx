@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, Plus, Trash2, Warehouse, MapPin, Grid3x3, Package, Edit, CheckCircle, AlertTriangle, Map, Building2, User } from 'lucide-react'
+import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -604,9 +605,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                 disabled={!!warehouseId}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouseId && <p className="text-red-500 text-xs mt-1">{errors.warehouseId}</p>}
             </div>

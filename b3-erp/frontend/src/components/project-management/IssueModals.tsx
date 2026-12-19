@@ -51,6 +51,7 @@ import {
   Shield,
   Calendar,
 } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -171,9 +172,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
                 >
                   <option value="">Select project</option>
-                  <option value="PRJ-2024-001">PRJ-2024-001 - Taj Hotel Kitchen</option>
-                  <option value="PRJ-2024-002">PRJ-2024-002 - BigBasket Cold Storage</option>
-                  <option value="PRJ-2024-003">PRJ-2024-003 - L&T Switchgear</option>
+                  <ProjectOptions />
                 </select>
               </div>
               <div>

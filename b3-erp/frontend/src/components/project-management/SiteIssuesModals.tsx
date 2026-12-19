@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Clock, FileText, Upload, Users, MessageSquare, TrendingUp, Calendar, Shield, Eye } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ============================================================================
 // 1. Report Issue Modal (Blue gradient)
@@ -74,10 +75,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport }: ReportIssueModal
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">Select Project</option>
-                    <option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels Kitchen</option>
-                    <option value="PRJ-2025-002">PRJ-2025-002 - BigBasket Cold Room</option>
-                    <option value="PRJ-2025-003">PRJ-2025-003 - L&T Campus Kitchen</option>
-                    <option value="PRJ-2025-004">PRJ-2025-004 - ITC Grand Bakery</option>
+                    <ProjectOptions />
                   </select>
                 </div>
                 <div>

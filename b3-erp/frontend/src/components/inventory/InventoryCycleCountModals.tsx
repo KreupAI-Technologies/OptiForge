@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { X, Plus, Trash2, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, Pause, FileText, Download, TrendingUp } from 'lucide-react'
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
+import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
 
@@ -212,9 +213,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 }`}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
             </div>
@@ -560,8 +559,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
                 }`}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
             </div>

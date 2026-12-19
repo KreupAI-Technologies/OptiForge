@@ -8,6 +8,7 @@ import {
   DollarSign, Shield, FileText, Package, Truck, CreditCard
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 
 interface Branch {
   id: string;
@@ -968,8 +969,7 @@ export default function BranchMaster() {
                     <select defaultValue={selectedBranch?.settings.warehouseLinked}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                       <option value="">None</option>
-                      <option value="WH-001">Main Warehouse</option>
-                      <option value="WH-002">Secondary Warehouse</option>
+                      <WarehouseOptions />
                     </select>
                   </div>
                 </div>

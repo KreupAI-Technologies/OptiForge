@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { X, Plus, Trash2, AlertTriangle, TrendingUp, TrendingDown, CheckCircle, FileText, Upload, Download } from 'lucide-react'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { WarehouseOptions } from '@/components/ui/MasterOptions';
 
 // ==================== INTERFACES ====================
 
@@ -241,9 +242,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                 }`}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
-                <option value="WH-003">Finished Goods</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
             </div>
@@ -627,8 +626,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                     }`}
                   >
                     <option value="">Select Warehouse</option>
-                    <option value="WH-001">Main Warehouse</option>
-                    <option value="WH-002">Production Warehouse</option>
+                    <WarehouseOptions />
                   </select>
                   {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
                 </div>
@@ -1107,8 +1105,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 }`}
               >
                 <option value="">Select Warehouse</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
+                <WarehouseOptions />
               </select>
               {errors.warehouse && <p className="text-red-500 text-xs mt-1">{errors.warehouse}</p>}
             </div>
@@ -1404,8 +1401,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               >
                 <option value="">All Warehouses</option>
-                <option value="WH-001">Main Warehouse</option>
-                <option value="WH-002">Production Warehouse</option>
+                <WarehouseOptions />
               </select>
             </div>
 

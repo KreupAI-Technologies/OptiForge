@@ -26,6 +26,7 @@ import {
   HelpIcon,
   FormProgressIndicator,
 } from '@/components/ui/FormUX';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 const FIELD_HELP = {
   inspectionType: {
@@ -230,8 +231,7 @@ export default function QualityInspectionEnhancedPage() {
                   className={`w-full px-4 py-2 border rounded-lg ${errors.project ? 'border-red-500' : 'border-gray-300'}`}
                 >
                   <option value="">Select project</option>
-                  <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-                  <option value="PRJ-002">BigBasket - Cold Room</option>
+                  <ProjectOptions />
                 </select>
                 {errors.project && <p className="mt-1 text-sm text-red-500">{errors.project}</p>}
               </div>

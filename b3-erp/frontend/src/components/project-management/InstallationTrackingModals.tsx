@@ -6,6 +6,7 @@ import { Attachment, AttachmentsService } from '@/services/attachments.service';
 /** Installation photos are attachments of the activity under this entity type. */
 export const INSTALLATION_PHOTO_ENTITY = 'installation_activity';
 import { X, Plus, Edit, Eye, Wrench, Upload, CheckCircle, AlertTriangle, Users, Calendar, FileText, TrendingUp, Package, Link, Download } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ==================== 1. Add Installation Activity Modal ====================
 interface AddInstallationActivityModalProps {
@@ -74,9 +75,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select Project</option>
-                <option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels</option>
-                <option value="PRJ-2025-002">PRJ-2025-002 - BigBasket</option>
-                <option value="PRJ-2025-003">PRJ-2025-003 - L&T Campus</option>
+                <ProjectOptions />
               </select>
             </div>
             <div className="md:col-span-2">
@@ -1623,9 +1622,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="all">All Projects</option>
-                <option value="PRJ-2025-001">PRJ-2025-001</option>
-                <option value="PRJ-2025-002">PRJ-2025-002</option>
-                <option value="PRJ-2025-003">PRJ-2025-003</option>
+                <ProjectOptions />
               </select>
             </div>
             <div>
