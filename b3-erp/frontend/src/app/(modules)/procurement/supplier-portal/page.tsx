@@ -10,6 +10,55 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import { money, useLoader } from '@/components/ui/LiveTabShell'
+
+/** GET /procurement/supplier-portal/suppliers/:id/performance. Null = no data yet. */
+interface PortalPerformance {
+  kpis: {
+    ordersThisWeek: number
+    ordersLastWeek: number
+    ordersThisMonth: number
+    ordersLastMonth: number
+    revenueYtd: number
+    revenuePriorYtd: number
+    revenueGrowth: number | null
+    onTimeRate: number | null
+    onTimeChange: number | null
+    timedReceipts: number
+    acceptanceRate: number | null
+    evaluationScore: number | null
+    qualityScore: number | null
+    evaluatedAt: string | null
+    messages: number
+    responseRate: number | null
+    avgResponseHours: number | null
+  }
+  monthly: Array<{ month: string; receipts: number; onTimeRate: number | null; acceptanceRate: number | null }>
+  activity: Array<{ kind: 'receipt' | 'invoice' | 'quote' | 'evaluation' | 'message'; date: string; text: string }>
+  nextSteps: Array<{ kind: 'overdue-po' | 'document' | 'invoice' | 'message'; text: string; tab: string }>
+  openInvoices: number
+}
+
+const pctText = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${n}%`)
+
+function Delta({ cur, prev, label }: { cur: number; prev: number; label: string }) {
+  const diff = cur - prev
+  if (diff === 0) return <span className="text-sm text-gray-500">Same as {label}</span>
+  return (
+    <span className={`text-sm flex items-center gap-1 ${diff > 0 ? 'text-green-600' : 'text-red-600'}`}>
+      {diff > 0 ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+      {Math.abs(diff)} vs {label}
+    </span>
+  )
+}
+
+const ACTIVITY_ICON = {
+  receipt: { icon: Truck, className: 'text-green-600' },
+  invoice: { icon: DollarSign, className: 'text-blue-600' },
+  quote: { icon: FileText, className: 'text-purple-600' },
+  evaluation: { icon: Star, className: 'text-amber-600' },
+  message: { icon: MessageSquare, className: 'text-teal-600' },
+} as const
 import apiClient from '@/lib/api-client'
 import { exportToCsv } from '@/lib/export'
 
@@ -22,8 +71,6 @@ interface PortalSupplier {
   rating: number
   totalSpend: number
   activeOrders: number
-  onTimeDelivery: number
-  qualityScore: number
   contact: { name: string; email: string; phone: string }
 }
 
@@ -43,6 +90,7 @@ interface PortalMessage {
   type: string
   status: string
   createdAt: string
+  respondedAt?: string | null
 }
 
 const OPEN_PO = ['draft', 'submitted', 'approved', 'in progress', 'partially received', 'pending']
@@ -63,8 +111,7 @@ export default function SupplierPortal() {
   const [showQuoteModal, setShowQuoteModal] = useState(false)
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
   const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true)
-  const [showAIInsights, setShowAIInsights] = useState(true)
-  const [autoRefresh, setAutoRefresh] = useState(false)
+  const [showNextSteps, setShowNextSteps] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
 
   // Suppliers the buyer can view the portal as (real vendor rows).
@@ -184,13 +231,14 @@ export default function SupplierPortal() {
   }, [])
 
   // Dashboard metrics from the selected supplier's live records.
+  const performance = useLoader<PortalPerformance | null>(
+    () => (supplierId ? procurementPagesService.getSupplierPortalPerformance<PortalPerformance>(supplierId) : Promise.resolve(null)),
+    [supplierId],
+  )
+  const perf = performance.data
   const metrics = {
     activePos: purchaseOrders.filter((po) => OPEN_PO.includes(po.status.toLowerCase())).length,
-    pendingInvoices: invoices.filter((i) => !['paid', 'cancelled', 'rejected'].includes(i.status.toLowerCase())).length,
-    totalRevenue: purchaseOrders.reduce((sum, po) => sum + po.value, 0),
-    onTimeDelivery: supplier?.onTimeDelivery ?? 0,
-    qualityScore: supplier?.qualityScore ?? 0,
-    responseRate: 0,
+    pendingInvoices: invoices.filter((i) => !['paid', 'cancelled', 'rejected', 'draft'].includes(i.status.toLowerCase())).length,
   }
 
   // Documents and messages exchanged with the selected supplier.
@@ -217,9 +265,15 @@ export default function SupplierPortal() {
   useEffect(() => {
     void reloadSupplierRecords()
   }, [reloadSupplierRecords])
-  if (messages.length) {
-    const answered = messages.filter((m) => ['replied', 'resolved', 'responded'].includes(m.status)).length
-    metrics.responseRate = Math.round((answered / messages.length) * 100)
+  const markAnswered = async (id: string) => {
+    setActionError(null)
+    try {
+      await procurementPagesService.respondToSupplierPortalMessage(id)
+      await reloadSupplierRecords()
+      performance.retry()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update the message')
+    }
   }
 
   const [poStatusFilter, setPoStatusFilter] = useState('all')
@@ -495,13 +549,6 @@ export default function SupplierPortal() {
     }
   }
 
-  // Performance Data (no dedicated endpoint; static illustrative trend)
-  const performanceData = [
-    { month: 'Jan', delivered: 15, onTime: 14, quality: 98 },
-    { month: 'Feb', delivered: 18, onTime: 17, quality: 97 },
-    { month: 'Mar', delivered: 12, onTime: 12, quality: 99 },
-  ]
-
   const renderDashboard = () => (
     <div className="space-y-3">
       {/* Welcome Section */}
@@ -535,19 +582,31 @@ export default function SupplierPortal() {
       </div>
 
       {/* Key Metrics */}
+      {performance.error && (
+        <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center justify-between">
+          <span>Could not load supplier performance: {performance.error}</span>
+          <button onClick={performance.retry} className="underline">Retry</button>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="bg-white rounded-lg shadow-sm p-3 border">
           <div className="flex items-center justify-between mb-2">
             <div className="p-3 bg-blue-100 rounded-lg">
               <ShoppingCart className="h-6 w-6 text-blue-600" />
             </div>
-            <span className="text-sm text-gray-500">This Month</span>
+            <span className="text-sm text-gray-500">Open now</span>
           </div>
           <h3 className="text-2xl font-bold text-gray-900">{metrics.activePos}</h3>
           <p className="text-sm text-gray-600 mt-1">Active Purchase Orders</p>
           <div className="flex items-center gap-2 mt-3">
-            <ArrowUp className="h-4 w-4 text-green-500" />
-            <span className="text-sm text-green-600">20% from last month</span>
+            {perf ? (
+              <>
+                <span className="text-sm text-gray-600">{perf.kpis.ordersThisMonth} placed this month</span>
+                <Delta cur={perf.kpis.ordersThisMonth} prev={perf.kpis.ordersLastMonth} label="last month" />
+              </>
+            ) : (
+              <span className="text-sm text-gray-400">—</span>
+            )}
           </div>
         </div>
 
@@ -558,11 +617,17 @@ export default function SupplierPortal() {
             </div>
             <span className="text-sm text-gray-500">YTD</span>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900">${(metrics.totalRevenue / 1000).toFixed(0)}K</h3>
-          <p className="text-sm text-gray-600 mt-1">Total Revenue</p>
+          <h3 className="text-2xl font-bold text-gray-900">{money(perf?.kpis.revenueYtd ?? 0)}</h3>
+          <p className="text-sm text-gray-600 mt-1">Committed order value this year</p>
           <div className="flex items-center gap-2 mt-3">
-            <ArrowUp className="h-4 w-4 text-green-500" />
-            <span className="text-sm text-green-600">15% growth</span>
+            {perf?.kpis.revenueGrowth != null ? (
+              <span className={`text-sm flex items-center gap-1 ${perf.kpis.revenueGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                {perf.kpis.revenueGrowth >= 0 ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+                {Math.abs(perf.kpis.revenueGrowth)}% vs same period last year
+              </span>
+            ) : (
+              <span className="text-sm text-gray-500">No orders in the same period last year</span>
+            )}
           </div>
         </div>
 
@@ -571,12 +636,12 @@ export default function SupplierPortal() {
             <div className="p-3 bg-purple-100 rounded-lg">
               <Truck className="h-6 w-6 text-purple-600" />
             </div>
-            <span className="text-sm text-gray-500">Performance</span>
+            <span className="text-sm text-gray-500">Last 90 days</span>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900">{metrics.onTimeDelivery}%</h3>
-          <p className="text-sm text-gray-600 mt-1">On-Time Delivery Rate</p>
+          <h3 className="text-2xl font-bold text-gray-900">{pctText(perf?.kpis.onTimeRate)}</h3>
+          <p className="text-sm text-gray-600 mt-1">On-time deliveries ({perf?.kpis.timedReceipts ?? 0} receipts against a due date)</p>
           <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-            <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${metrics.onTimeDelivery}%` }} />
+            <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${perf?.kpis.onTimeRate ?? 0}%` }} />
           </div>
         </div>
 
@@ -585,12 +650,12 @@ export default function SupplierPortal() {
             <div className="p-3 bg-amber-100 rounded-lg">
               <Award className="h-6 w-6 text-amber-600" />
             </div>
-            <span className="text-sm text-gray-500">Quality</span>
+            <span className="text-sm text-gray-500">{perf?.kpis.evaluatedAt ? `Evaluated ${perf.kpis.evaluatedAt}` : 'Not evaluated'}</span>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900">{metrics.qualityScore}%</h3>
-          <p className="text-sm text-gray-600 mt-1">Quality Score</p>
+          <h3 className="text-2xl font-bold text-gray-900">{perf?.kpis.qualityScore ?? '—'}</h3>
+          <p className="text-sm text-gray-600 mt-1">Quality score (overall {perf?.kpis.evaluationScore ?? '—'})</p>
           <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-            <div className="bg-amber-600 h-2 rounded-full" style={{ width: `${metrics.qualityScore}%` }} />
+            <div className="bg-amber-600 h-2 rounded-full" style={{ width: `${perf?.kpis.qualityScore ?? 0}%` }} />
           </div>
         </div>
 
@@ -611,13 +676,12 @@ export default function SupplierPortal() {
             <div className="p-3 bg-teal-100 rounded-lg">
               <MessageSquare className="h-6 w-6 text-teal-600" />
             </div>
-            <span className="text-sm text-gray-500">Communication</span>
+            <span className="text-sm text-gray-500">Last 90 days</span>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900">{metrics.responseRate}%</h3>
-          <p className="text-sm text-gray-600 mt-1">Response Rate</p>
-          <div className="flex items-center gap-2 mt-3">
-            <CheckCircle className="h-4 w-4 text-green-500" />
-            <span className="text-sm text-green-600">Excellent</span>
+          <h3 className="text-2xl font-bold text-gray-900">{pctText(perf?.kpis.responseRate)}</h3>
+          <p className="text-sm text-gray-600 mt-1">Messages answered ({perf?.kpis.messages ?? 0} messages)</p>
+          <div className="text-sm text-gray-600 mt-3">
+            {perf?.kpis.avgResponseHours != null ? `Average response ${perf.kpis.avgResponseHours} h` : 'No answered messages'}
           </div>
         </div>
       </div>
@@ -633,20 +697,21 @@ export default function SupplierPortal() {
           </div>
           <div className="p-6">
             <div className="space-y-2">
+              {purchaseOrders.length === 0 && <p className="text-sm text-gray-500">No purchase orders.</p>}
               {purchaseOrders.slice(0, 3).map((po) => (
-                <div key={po.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div key={po.uuid || po.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div>
                     <div className="font-medium text-gray-900">{po.id}</div>
-                    <div className="text-sm text-gray-500 mt-1">{po.items} items • ${po.value.toLocaleString()}</div>
+                    <div className="text-sm text-gray-500 mt-1">{po.items} items • {money(po.value)}</div>
                   </div>
                   <div className="text-right">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${po.status === 'Delivered' ? 'bg-green-100 text-green-700' :
-                      po.status === 'In Progress' ? 'bg-blue-100 text-blue-700' :
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${['Fully Received', 'Closed'].includes(po.status) ? 'bg-green-100 text-green-700' :
+                      ['In Progress', 'Approved', 'Partially Received'].includes(po.status) ? 'bg-blue-100 text-blue-700' :
                         'bg-amber-100 text-amber-700'
                       }`}>
                       {po.status}
                     </span>
-                    <div className="text-xs text-gray-500 mt-1">Due: {po.delivery}</div>
+                    <div className="text-xs text-gray-500 mt-1">Due: {po.delivery || '—'}</div>
                   </div>
                 </div>
               ))}
@@ -661,33 +726,32 @@ export default function SupplierPortal() {
           <div className="p-6 border-b">
             <h3 className="text-lg font-semibold flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-green-600" />
-              Performance Trend
+              Delivery Trend
             </h3>
+            <p className="text-xs text-gray-500 mt-1">Goods receipts per month: on time against the PO delivery date, accepted value</p>
           </div>
           <div className="p-6">
             <div className="space-y-2">
-              {performanceData.map((data) => (
-                <div key={data.month} className="flex items-center justify-between">
+              {(perf?.monthly ?? []).map((m) => (
+                <div key={m.month} className="flex items-center justify-between">
                   <div>
-                    <div className="font-medium text-gray-900">{data.month}</div>
-                    <div className="text-sm text-gray-500">{data.delivered} orders delivered</div>
+                    <div className="font-medium text-gray-900">{m.month}</div>
+                    <div className="text-sm text-gray-500">{m.receipts} receipt(s)</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="text-right">
-                      <div className="text-sm font-medium text-gray-900">
-                        {((data.onTime / data.delivered) * 100).toFixed(0)}%
-                      </div>
+                      <div className="text-sm font-medium text-gray-900">{pctText(m.onTimeRate)}</div>
                       <div className="text-xs text-gray-500">On-time</div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-medium text-gray-900">{data.quality}%</div>
-                      <div className="text-xs text-gray-500">Quality</div>
+                      <div className="text-sm font-medium text-gray-900">{pctText(m.acceptanceRate)}</div>
+                      <div className="text-xs text-gray-500">Accepted</div>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <Link href="/procurement/supplier-scorecard" className="block text-center w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
+            <Link href="/procurement/vendor-performance" className="block text-center w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
               View Full Report →
             </Link>
           </div>
@@ -1089,9 +1153,17 @@ export default function SupplierPortal() {
               <div key={m.id} className="p-3 bg-gray-50 rounded-lg">
                 <div className="flex justify-between">
                   <span className="font-medium text-gray-900">{m.subject}</span>
-                  <span className="text-xs text-gray-500">{String(m.createdAt).slice(0, 10)} · {m.status}</span>
+                  <span className="text-xs text-gray-500">
+                    {String(m.createdAt).slice(0, 10)} · {m.status}
+                    {m.respondedAt ? ` · answered ${String(m.respondedAt).slice(0, 10)}` : ''}
+                  </span>
                 </div>
                 <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{m.message}</p>
+                {!m.respondedAt && (
+                  <button onClick={() => markAnswered(m.id)} className="mt-2 text-xs text-blue-600 hover:underline">
+                    Mark answered
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -1187,29 +1259,18 @@ export default function SupplierPortal() {
         </div>
       </div>
 
-      {/* Real-Time Monitoring Dashboard */}
-      {showRealTimeMonitoring && (
+      {/* Recent activity with this supplier */}
+      {showRealTimeMonitoring && supplierId && (
         <div className="w-full px-3 py-2">
           <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200 mb-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-indigo-600" />
-                Real-Time Performance Dashboard
+                <Activity className="h-5 w-5 text-indigo-600" />
+                This Week
               </h3>
               <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 text-sm text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={autoRefresh}
-                    onChange={(e) => setAutoRefresh(e.target.checked)}
-                    className="rounded border-gray-300"
-                  />
-                  Auto-refresh
-                </label>
-                <button
-                  onClick={() => setShowRealTimeMonitoring(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
+                <button onClick={performance.retry} className="text-sm text-indigo-700 hover:underline">Refresh</button>
+                <button onClick={() => setShowRealTimeMonitoring(false)} className="text-gray-400 hover:text-gray-600">
                   <XCircle className="h-5 w-5" />
                 </button>
               </div>
@@ -1221,17 +1282,21 @@ export default function SupplierPortal() {
                   <span className="text-sm font-medium text-gray-600">Orders This Week</span>
                   <ShoppingCart className="h-5 w-5 text-blue-600" />
                 </div>
-                <div className="text-2xl font-bold text-gray-900">8</div>
-                <div className="text-xs text-green-600 mt-1">↑ 3 vs last week</div>
+                <div className="text-2xl font-bold text-gray-900">{perf?.kpis.ordersThisWeek ?? '—'}</div>
+                {perf && <div className="text-xs text-gray-600 mt-1">{perf.kpis.ordersLastWeek} last week</div>}
               </div>
 
               <div className="bg-white rounded-lg p-3 shadow-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-600">On-Time Delivery</span>
+                  <span className="text-sm font-medium text-gray-600">On-Time Delivery (90 days)</span>
                   <Truck className="h-5 w-5 text-green-600" />
                 </div>
-                <div className="text-2xl font-bold text-gray-900">98.5%</div>
-                <div className="text-xs text-green-600 mt-1">+1.2% improvement</div>
+                <div className="text-2xl font-bold text-gray-900">{pctText(perf?.kpis.onTimeRate)}</div>
+                {perf?.kpis.onTimeChange != null && (
+                  <div className={`text-xs mt-1 ${perf.kpis.onTimeChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {perf.kpis.onTimeChange >= 0 ? '+' : ''}{perf.kpis.onTimeChange} pts vs the 90 days before
+                  </div>
+                )}
               </div>
 
               <div className="bg-white rounded-lg p-3 shadow-sm">
@@ -1239,120 +1304,69 @@ export default function SupplierPortal() {
                   <span className="text-sm font-medium text-gray-600">Response Time</span>
                   <Clock className="h-5 w-5 text-purple-600" />
                 </div>
-                <div className="text-2xl font-bold text-gray-900">2.3h</div>
-                <div className="text-xs text-green-600 mt-1">↓ 30min faster</div>
+                <div className="text-2xl font-bold text-gray-900">{perf?.kpis.avgResponseHours != null ? `${perf.kpis.avgResponseHours}h` : '—'}</div>
+                <div className="text-xs text-gray-600 mt-1">Average to answer a portal message</div>
               </div>
 
               <div className="bg-white rounded-lg p-3 shadow-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-600">Quality Score</span>
+                  <span className="text-sm font-medium text-gray-600">Accepted on Receipt</span>
                   <Award className="h-5 w-5 text-amber-600" />
                 </div>
-                <div className="text-2xl font-bold text-gray-900">4.9/5</div>
-                <div className="text-xs text-blue-600 mt-1">Excellent rating</div>
+                <div className="text-2xl font-bold text-gray-900">{pctText(perf?.kpis.acceptanceRate)}</div>
+                <div className="text-xs text-gray-600 mt-1">Share of received value accepted (90 days)</div>
               </div>
             </div>
 
             <div className="bg-white rounded-lg p-3 shadow-sm">
               <h4 className="text-sm font-semibold text-gray-900 mb-3">Recent Activity</h4>
               <div className="space-y-2 max-h-32 overflow-y-auto">
-                <div className="flex items-center gap-3 text-sm">
-                  <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span className="text-gray-600">PO-2024-001 delivered on time</span>
-                  <span className="text-gray-400 text-xs ml-auto">1 hour ago</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <FileText className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                  <span className="text-gray-600">RFQ-2024-102 quote submitted</span>
-                  <span className="text-gray-400 text-xs ml-auto">3 hours ago</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <DollarSign className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span className="text-gray-600">Invoice INV-2024-002 paid</span>
-                  <span className="text-gray-400 text-xs ml-auto">1 day ago</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Star className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                  <span className="text-gray-600">Performance rating updated to 4.9</span>
-                  <span className="text-gray-400 text-xs ml-auto">2 days ago</span>
-                </div>
+                {(perf?.activity ?? []).length === 0 && <p className="text-sm text-gray-500">No activity recorded yet.</p>}
+                {(perf?.activity ?? []).map((a, i) => {
+                  const st = ACTIVITY_ICON[a.kind]
+                  const Icon = st.icon
+                  return (
+                    <div key={`${a.kind}-${i}`} className="flex items-center gap-3 text-sm">
+                      <Icon className={`h-4 w-4 flex-shrink-0 ${st.className}`} />
+                      <span className="text-gray-600">{a.text}</span>
+                      <span className="text-gray-400 text-xs ml-auto">{a.date}</span>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
+      {/* Things that need attention, from the supplier's records */}
+      {showNextSteps && (perf?.nextSteps ?? []).length > 0 && (
         <div className="w-full px-3 pb-6">
-          <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200 mb-3">
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl shadow-lg p-3 border border-amber-200 mb-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Zap className="h-5 w-5 text-purple-600" />
-                AI-Powered Business Insights
+                <AlertCircle className="h-5 w-5 text-amber-600" />
+                Needs Attention
               </h3>
-              <button
-                onClick={() => setShowAIInsights(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
+              <button onClick={() => setShowNextSteps(false)} className="text-gray-400 hover:text-gray-600">
                 <XCircle className="h-5 w-5" />
               </button>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-              <div className="bg-white rounded-lg p-3 shadow-sm">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="h-5 w-5 text-blue-600" />
-                  <span className="text-sm font-semibold text-gray-900">Growth Opportunity</span>
-                </div>
-                <div className="text-2xl font-bold text-green-600 mb-1">+25%</div>
-                <p className="text-xs text-gray-600">Projected revenue increase based on current order trends and customer feedback</p>
-              </div>
-
-              <div className="bg-white rounded-lg p-3 shadow-sm">
-                <div className="flex items-center gap-2 mb-2">
-                  <Target className="h-5 w-5 text-amber-600" />
-                  <span className="text-sm font-semibold text-gray-900">Tier Upgrade</span>
-                </div>
-                <div className="text-2xl font-bold text-amber-600 mb-1">Gold</div>
-                <p className="text-xs text-gray-600">On track to achieve Gold tier status within 2 months with current performance metrics</p>
-              </div>
-
-              <div className="bg-white rounded-lg p-3 shadow-sm">
-                <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="h-5 w-5 text-green-600" />
-                  <span className="text-sm font-semibold text-gray-900">Optimization Potential</span>
-                </div>
-                <div className="text-2xl font-bold text-green-600 mb-1">$18K</div>
-                <p className="text-xs text-gray-600">Potential monthly revenue increase through pricing optimization and expanded offerings</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <h4 className="text-sm font-semibold text-gray-900 mb-3">Smart Recommendations</h4>
-              <div className="space-y-2">
-                <div className="flex items-start gap-3 p-2 bg-blue-50 rounded">
-                  <Award className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                  <div className="text-sm">
-                    <span className="font-medium text-gray-900">Excellence Recognition:</span>
-                    <span className="text-gray-600"> Your 98.5% on-time delivery rate exceeds industry standard - highlight in quotes for competitive advantage</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 p-2 bg-green-50 rounded">
-                  <TrendingUp className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  <div className="text-sm">
-                    <span className="font-medium text-gray-900">Expansion Opportunity:</span>
-                    <span className="text-gray-600"> 3 active RFQs match your capabilities - submit quotes to increase win rate by 40%</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 p-2 bg-amber-50 rounded">
-                  <MessageSquare className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                  <div className="text-sm">
-                    <span className="font-medium text-gray-900">Response Time Improvement:</span>
-                    <span className="text-gray-600"> Reduce quote response time by 12 hours to improve conversion rate from 65% to 80%</span>
-                  </div>
-                </div>
-              </div>
+            <div className="space-y-2">
+              {(perf?.nextSteps ?? []).map((step, i) => (
+                <button
+                  key={`${step.kind}-${i}`}
+                  onClick={() => setActiveTab(step.tab)}
+                  className="w-full text-left flex items-start gap-3 p-2 bg-white rounded hover:bg-amber-50"
+                >
+                  {step.kind === 'overdue-po' && <Truck className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />}
+                  {step.kind === 'document' && <Shield className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />}
+                  {step.kind === 'invoice' && <DollarSign className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />}
+                  {step.kind === 'message' && <MessageSquare className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />}
+                  <span className="text-sm text-gray-700">{step.text}</span>
+                  <ChevronRight className="h-4 w-4 text-gray-400 ml-auto mt-0.5" />
+                </button>
+              ))}
             </div>
           </div>
         </div>

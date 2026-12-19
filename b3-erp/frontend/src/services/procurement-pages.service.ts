@@ -143,12 +143,19 @@ export const procurementPagesService = {
   async createSupplierPortalMessage(data: Record<string, any>): Promise<any> {
     return request('/procurement/supplier-portal/messages', { method: 'POST', body: JSON.stringify(data) });
   },
+  async respondToSupplierPortalMessage(id: string): Promise<any> {
+    return request(`/procurement/supplier-portal/messages/${encodeURIComponent(id)}/respond`, { method: 'POST' });
+  },
   async getSupplierPortalDocuments(supplierId?: string): Promise<any[]> {
     const qs = supplierId ? `?supplierId=${encodeURIComponent(supplierId)}` : '';
     return asArray(await request(`/procurement/supplier-portal/documents${qs}`));
   },
   async createSupplierPortalDocument(data: Record<string, any>): Promise<any> {
     return request('/procurement/supplier-portal/documents', { method: 'POST', body: JSON.stringify(data) });
+  },
+  // One supplier's dashboard figures (procurement/supplier-portal/suppliers/:id/performance).
+  async getSupplierPortalPerformance<T = any>(supplierId: string): Promise<T> {
+    return request<T>(`/procurement/supplier-portal/suppliers/${encodeURIComponent(supplierId)}/performance`);
   },
   // Real PO rows for a supplier (procurement/supplier-portal/purchase-orders).
   async getSupplierPortalPurchaseOrders(supplierId: string): Promise<any[]> {

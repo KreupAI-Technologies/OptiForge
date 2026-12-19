@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vendor } from '../entities/vendor.entity';
@@ -8,6 +8,10 @@ import { SupplierPortalDocument } from '../entities/supplier-portal-document.ent
 import { SupplierPortalInvoice } from '../entities/supplier-portal-invoice.entity';
 import { SupplierPortalQuote } from '../entities/supplier-portal-quote.entity';
 import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-item.entity';
+import { GoodsReceipt } from '../entities/goods-receipt.entity';
+import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
+import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
+import { SupplierPortalPerformance, supplierPortalPerformance } from './supplier-portal-performance';
 
 const DEFAULT_COMPANY = 'company-001';
 
@@ -31,7 +35,43 @@ export class SupplierPortalService {
     private readonly quoteRepo: Repository<SupplierPortalQuote>,
     @InjectRepository(SupplierPortalCatalogItem)
     private readonly catalogRepo: Repository<SupplierPortalCatalogItem>,
+    @InjectRepository(GoodsReceipt)
+    private readonly grnRepo: Repository<GoodsReceipt>,
+    @InjectRepository(VendorEvaluation)
+    private readonly evaluationRepo: Repository<VendorEvaluation>,
+    @InjectRepository(PurchaseInvoice)
+    private readonly purchaseInvoiceRepo: Repository<PurchaseInvoice>,
   ) {}
+
+  /** Dashboard figures for one supplier; see supplier-portal-performance.ts. */
+  async getPerformance(supplierId: string): Promise<SupplierPortalPerformance> {
+    const vendor = await this.vendorRepo.findOne({ where: { id: supplierId } });
+    if (!vendor) throw new NotFoundException('Supplier not found');
+    const where = { vendorId: supplierId };
+    const [orders, receipts, evaluations, messages, invoices, quotes, documents] = await Promise.all([
+      this.poRepo.find({ where, select: ['id', 'poNumber', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'] }),
+      this.grnRepo.find({
+        where,
+        select: ['grnNumber', 'purchaseOrderId', 'purchaseOrderNumber', 'vendorId', 'status', 'grnDate', 'totalAcceptedAmount', 'totalRejectedAmount'],
+      }),
+      this.evaluationRepo.find({ where }),
+      this.messageRepo.find({ where: { supplierId } }),
+      this.purchaseInvoiceRepo.find({ where }),
+      this.quoteRepo.find({ where: { supplierId } }),
+      this.documentRepo.find({ where: { supplierId } }),
+    ]);
+    return supplierPortalPerformance({
+      orders,
+      receipts,
+      evaluations,
+      messages,
+      invoices,
+      quotes,
+      documents,
+      today: new Date(),
+      monthLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    });
+  }
 
   private vendorName(v: Vendor): string {
     return v.tradeName || v.vendorName || v.vendorCode || 'Unknown Vendor';
@@ -120,10 +160,6 @@ export class SupplierPortalService {
         rating: Number(v.rating) || 0,
         totalSpend: agg?.spend ?? Number(v.totalSpendYTD) ?? 0,
         activeOrders: agg?.activeOrders ?? 0,
-        // On-time delivery / quality score aren't stored on the vendor row;
-        // returned as 0 (not fabricated). Sourced from evaluations elsewhere.
-        onTimeDelivery: 0,
-        qualityScore: 0,
         paymentTerms: this.paymentTerms(v),
         contact: this.firstContact(v),
         lastActivity: v.lastOrderDate
@@ -163,6 +199,15 @@ export class SupplierPortalService {
       attachments: data.attachments ?? 0,
     });
     return this.messageRepo.save(entity);
+  }
+
+  async markMessageResponded(id: string) {
+    const message = await this.messageRepo.findOne({ where: { id } });
+    if (!message) throw new NotFoundException('Message not found');
+    if (message.respondedAt) throw new BadRequestException('Message was already answered');
+    message.status = 'responded';
+    message.respondedAt = new Date();
+    return this.messageRepo.save(message);
   }
 
   // ---- documents (real additive table) ----
