@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { AttachmentsService } from '@/services/attachments.service'
+import { priceChangesFromRows } from './price-change-import'
 import {
   X,
   Plus,
@@ -116,35 +118,26 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
     }))
   }
 
-  const handleImportPrices = () => {
-    // Simulate importing from file/system
-    const sampleImport: PriceChange[] = [
-      {
-        productId: 'PROD-001',
-        productName: 'Manufacturing Platform License',
-        oldPrice: 50000,
-        newPrice: 52500,
-        changePercent: 5,
-        reason: 'Annual inflation adjustment'
-      },
-      {
-        productId: 'PROD-002',
-        productName: 'CRM Module',
-        oldPrice: 15000,
-        newPrice: 16125,
-        changePercent: 7.5,
-        reason: 'Enhanced features included'
-      },
-      {
-        productId: 'PROD-003',
-        productName: 'Analytics Dashboard',
-        oldPrice: 20000,
-        newPrice: 20600,
-        changePercent: 3,
-        reason: 'Market adjustment'
+  const [importNote, setImportNote] = useState<string | null>(null)
+  const importInput = useRef<HTMLInputElement>(null)
+
+  const handleImportPrices = async (file: File | undefined) => {
+    if (!file) return
+    setImportNote('Reading file…')
+    try {
+      const { rows } = await AttachmentsService.parseSpreadsheet(file)
+      const { changes, skipped } = priceChangesFromRows(rows as Record<string, unknown>[])
+      if (!changes.length) {
+        setImportNote('No price changes found. Use columns Product Code, Product Name, Old Price, New Price, Reason.')
+        return
       }
-    ]
-    setPriceChanges(sampleImport)
+      setPriceChanges(changes)
+      setImportNote(`${changes.length} price changes imported${skipped ? `, ${skipped} rows skipped (missing code, name or new price)` : ''}.`)
+    } catch (e) {
+      setImportNote(e instanceof Error ? e.message : 'Could not read the file')
+    } finally {
+      if (importInput.current) importInput.current.value = ''
+    }
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -160,9 +153,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
       changes: validChanges,
       totalItems: validChanges.length,
       avgPriceChange: avgChange,
-      createdBy: 'Current User',
-      createdAt: new Date().toISOString(),
-      lastModified: new Date().toISOString()
     }
 
     onSave(newVersion)
@@ -284,13 +274,21 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="text-lg font-semibold text-gray-900">Price Changes</h3>
               <div className="flex gap-2">
+                <input
+                  ref={importInput}
+                  type="file"
+                  accept=".csv,.xlsx,.xls"
+                  className="hidden"
+                  onChange={(e) => handleImportPrices(e.target.files?.[0])}
+                />
                 <button
                   type="button"
-                  onClick={handleImportPrices}
+                  onClick={() => importInput.current?.click()}
+                  title="Columns: Product Code, Product Name, Old Price, New Price, Reason"
                   className="flex items-center gap-2 px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
                 >
                   <Upload className="h-4 w-4" />
-                  Import Sample
+                  Import .csv / .xlsx
                 </button>
                 <button
                   type="button"
@@ -302,6 +300,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                 </button>
               </div>
             </div>
+            {importNote && <p className="text-sm text-gray-600">{importNote}</p>}
 
             <div className="space-y-3 max-h-96 overflow-y-auto">
               {priceChanges.map((change, index) => (

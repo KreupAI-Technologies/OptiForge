@@ -14,7 +14,7 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
+import { toCsv } from '@/lib/csv';
 
 interface ExchangeRate {
   id: string
@@ -72,7 +72,7 @@ export default function ExchangeRatesPage() {
       const mapped: ExchangeRate[] = (Array.isArray(data) ? data : []).map((r: any) => {
         const rate = Number(r?.rate) || 0
         const previousRate = Number(r?.previousRate) || 0
-        const change = rate - previousRate
+        const change = previousRate ? rate - previousRate : 0
         const changePercent = previousRate ? (change / previousRate) * 100 : 0
         return {
           id: String(r?.id ?? ''),
@@ -164,81 +164,42 @@ export default function ExchangeRatesPage() {
 
   const appreciatingCurrencies = exchangeRates.filter(r => r.change > 0).length
   const depreciatingCurrencies = exchangeRates.filter(r => r.change < 0).length
-  const lastUpdate = new Date().toLocaleString('en-IN')
+  const latestEffective = exchangeRates.reduce((max, r) => (r.effectiveDate > max ? r.effectiveDate : max), '')
 
-  // Handler: Export Exchange Rates to CSV
+  // Handler: Export the rates on screen to CSV (stored values only)
   const handleExportRates = () => {
+    if (exchangeRates.length === 0) {
+      alert('No exchange rates available to export.')
+      return
+    }
     setIsExporting(true)
-
-    // Simulate export process
-    setTimeout(() => {
-      try {
-        if (exchangeRates.length === 0) {
-          alert('No exchange rates available to export.')
-          return
-        }
-        // Calculate additional metrics for each rate
-        const enrichedData = exchangeRates.map(rate => {
-          const buyRate = rate.rate * 0.998 // 0.2% spread for buy
-          const sellRate = rate.rate * 1.002 // 0.2% spread for sell
-          const midRate = rate.rate
-          const variance = ((rate.change / rate.previousRate) * 100).toFixed(4)
-
-          return {
-            'Currency Pair': `${rate.fromCurrency}/${rate.toCurrency}`,
-            'Spot Rate': rate.rate.toFixed(4),
-            'Buy Rate': buyRate.toFixed(4),
-            'Sell Rate': sellRate.toFixed(4),
-            'Mid Rate': midRate.toFixed(4),
-            'Previous Rate': rate.previousRate.toFixed(4),
-            'Absolute Change': rate.change.toFixed(4),
-            'Percentage Change': `${rate.changePercent.toFixed(2)}%`,
-            'Variance from Previous': `${variance}%`,
-            'Effective Date': new Date(rate.effectiveDate).toLocaleDateString('en-IN'),
-            'Effective Time': new Date(rate.effectiveDate).toLocaleTimeString('en-IN'),
-            'Source': rate.source,
-            'Rate Type': rate.type,
-            'Trend': rate.change >= 0 ? 'Appreciating' : 'Depreciating',
-            'Export Timestamp': new Date().toLocaleString('en-IN')
-          }
-        })
-
-        // Create CSV content
-        const headers = Object.keys(enrichedData[0]).join(',')
-        const rows = enrichedData.map(row => Object.values(row).join(','))
-        const csvContent = [headers, ...rows].join('\n')
-
-        // Create and download CSV file
-        const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' })
-        const link = document.createElement('a')
-        const url = URL.createObjectURL(blob)
-        link.setAttribute('href', url)
-        link.setAttribute('download', `exchange-rates-export-${new Date().getTime()}.csv`)
-        link.style.visibility = 'hidden'
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-
-        alert(`✅ Exchange Rates Exported Successfully!\n\n` +
-          `📊 Export Details:\n` +
-          `• Total Currency Pairs: ${enrichedData.length}\n` +
-          `• Appreciating Currencies: ${appreciatingCurrencies}\n` +
-          `• Depreciating Currencies: ${depreciatingCurrencies}\n` +
-          `• Data Fields Included: 15\n` +
-          `• File Format: CSV\n` +
-          `• Export Time: ${new Date().toLocaleString('en-IN')}\n\n` +
-          `📁 Included Fields:\n` +
-          `• Currency Pair, Spot/Buy/Sell/Mid Rates\n` +
-          `• Previous Rate & Changes (Absolute & %)\n` +
-          `• Variance Analysis, Effective Date/Time\n` +
-          `• Source, Rate Type, Trend Analysis\n\n` +
-          `The file has been downloaded to your default downloads folder.`)
-      } catch (error) {
-        alert(`❌ Export Failed!\n\nError: ${error instanceof Error ? error.message : 'Unknown error occurred'}\n\nPlease try again or contact support.`)
-      } finally {
-        setIsExporting(false)
-      }
-    }, 1500)
+    try {
+      const header = ['Currency Pair', 'Rate', 'Previous Rate', 'Change', 'Change %', 'Effective Date', 'Source', 'Rate Type']
+      const rows = exchangeRates.map(rate => [
+        `${rate.fromCurrency}/${rate.toCurrency}`,
+        rate.rate.toFixed(4),
+        rate.previousRate ? rate.previousRate.toFixed(4) : '',
+        rate.previousRate ? rate.change.toFixed(4) : '',
+        rate.previousRate ? rate.changePercent.toFixed(2) : '',
+        rate.effectiveDate ? new Date(rate.effectiveDate).toISOString().slice(0, 10) : '',
+        rate.source,
+        rate.type,
+      ])
+      const blob = new Blob([toCsv([header, ...rows])], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      const url = URL.createObjectURL(blob)
+      link.setAttribute('href', url)
+      link.setAttribute('download', `exchange-rates-${new Date().toISOString().slice(0, 10)}.csv`)
+      link.style.visibility = 'hidden'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      alert(`Export failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   // Handler: Refresh rates from backend (re-fetch latest persisted rates)
@@ -457,9 +418,10 @@ export default function ExchangeRatesPage() {
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Last Update</p>
-                <p className="text-sm font-bold text-purple-900 mt-1">Just now</p>
-                <p className="text-xs text-purple-700 mt-1">{lastUpdate}</p>
+                <p className="text-sm font-medium text-purple-600">Latest Effective Date</p>
+                <p className="text-sm font-bold text-purple-900 mt-1">
+                  {latestEffective ? new Date(latestEffective).toLocaleDateString('en-IN') : '—'}
+                </p>
               </div>
               <Clock className="h-10 w-10 text-purple-600" />
             </div>
