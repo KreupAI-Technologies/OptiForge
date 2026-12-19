@@ -47,6 +47,12 @@ export class ProcurementCategoryController {
     });
   }
 
+  /** Live spend with assigned suppliers this year, budget use and savings per category. */
+  @Get('overview')
+  overview(@Headers('x-company-id') companyId: string) {
+    return this.procurementCategoryService.overview(companyId);
+  }
+
   @Get(':id')
   findOne(
     @Headers('x-company-id') companyId: string,

@@ -5,10 +5,13 @@ import { ProcurementCategory } from '../entities/procurement-category.entity';
 import { POStatus, PurchaseOrder } from '../entities/purchase-order.entity';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
+import { categoryOverview } from './category-insights';
 import {
   AssignCategorySuppliersDto,
   SetCategoryBudgetDto,
 } from '../dto/procurement-category.dto';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Purchase orders that commit spend (approved onwards, not cancelled). */
 const COMMITTED_PO_STATUSES: POStatus[] = [
@@ -90,6 +93,27 @@ export class ProcurementCategoryService {
       query.andWhere('category.status = :status', { status: filters.status });
     }
     return query.getMany();
+  }
+
+  /** Live spend, budget use and savings for every category (see category-insights.ts). */
+  async overview(companyId: string, now: Date = new Date()) {
+    const categories = await this.findAll(companyId);
+    const vendorIds = Array.from(
+      new Set(categories.flatMap((c) => (c.supplierAssignments ?? []).map((a) => a.vendorId))),
+    );
+    const [orders, initiatives] = await Promise.all([
+      vendorIds.length
+        ? this.purchaseOrders
+            .createQueryBuilder('po')
+            .select(['po.vendorId', 'po.totalAmount', 'po.exchangeRate', 'po.status', 'po.poDate'])
+            .where('po.companyId = :companyId', { companyId })
+            .andWhere('po.vendorId IN (:...vendorIds)', { vendorIds })
+            .andWhere('po.status IN (:...statuses)', { statuses: COMMITTED_PO_STATUSES })
+            .getMany()
+        : Promise.resolve([]),
+      this.savingsInitiatives.find({ where: { companyId } }),
+    ]);
+    return categoryOverview(categories, orders, initiatives, now, MONTHS);
   }
 
   async findOne(companyId: string, id: string): Promise<ProcurementCategory> {
@@ -230,8 +254,17 @@ export class ProcurementCategoryService {
     const target = Number(category.savingsTarget) || 0;
     return {
       category,
-      budgetUtilizationPct: budget ? round((Number(category.spent) / budget) * 100) : 0,
-      savingsAchievementPct: target ? round((Number(category.actualSavings) / target) * 100) : 0,
+      budgetUtilizationPct: budget ? round((supplierSpendYtd / budget) * 100) : 0,
+      // Achieved savings = the category's savings initiatives (not the stored column).
+      savingsAchievementPct: target
+        ? round(
+            (initiatives
+              .filter((i) => String(i.status).toLowerCase() !== 'cancelled')
+              .reduce((n, i) => n + (Number(i.actualSavings) || 0), 0) /
+              target) *
+              100,
+          )
+        : 0,
       supplierSpendYtd: round(supplierSpendYtd),
       purchaseOrderCount,
       supplierSpend,
