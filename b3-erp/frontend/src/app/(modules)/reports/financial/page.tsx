@@ -20,18 +20,18 @@ interface FinancialReport {
 }
 
 const defaultFinancialReports: FinancialReport[] = [
-  { id: '1', name: 'Profit & Loss Statement', description: 'Comprehensive income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', lastGenerated: '2025-10-27', href: '/reports/finance/pl' },
-  { id: '2', name: 'Balance Sheet', description: 'Statement of financial position - assets, liabilities, and equity', category: 'Financial Statements', frequency: 'Monthly', lastGenerated: '2025-10-27', href: '/reports/finance/balance-sheet' },
-  { id: '3', name: 'Cash Flow Statement', description: 'Analysis of cash inflows and outflows', category: 'Financial Statements', frequency: 'Monthly', lastGenerated: '2025-10-26', href: '/reports/finance/cash-flow' },
-  { id: '4', name: 'Trial Balance', description: 'Summary of all ledger account balances', category: 'Accounting', frequency: 'Monthly', lastGenerated: '2025-10-27', href: '/reports/finance/trial-balance' },
-  { id: '5', name: 'General Ledger Report', description: 'Detailed transactions for all accounts', category: 'Accounting', frequency: 'On-Demand', lastGenerated: '2025-10-25', href: '/reports/finance/general-ledger' },
-  { id: '6', name: 'Accounts Receivable Aging', description: 'Outstanding customer invoices by age', category: 'Receivables', frequency: 'Weekly', lastGenerated: '2025-10-27', href: '/reports/finance/ar-aging' },
-  { id: '7', name: 'Accounts Payable Aging', description: 'Outstanding vendor bills by age', category: 'Payables', frequency: 'Weekly', lastGenerated: '2025-10-27', href: '/reports/finance/ap-aging' },
-  { id: '8', name: 'Revenue Analysis', description: 'Detailed breakdown of revenue by product/service', category: 'Revenue', frequency: 'Monthly', lastGenerated: '2025-10-26', href: '/reports/finance/revenue-analysis' },
-  { id: '9', name: 'Expense Analysis', description: 'Categorized expense tracking and trends', category: 'Expenses', frequency: 'Monthly', lastGenerated: '2025-10-26', href: '/reports/finance/expense-analysis' },
-  { id: '10', name: 'Budget vs Actual', description: 'Compare actual performance against budget', category: 'Budget', frequency: 'Monthly', lastGenerated: '2025-10-25', href: '/reports/finance/budget-vs-actual' },
+  { id: '1', name: 'Profit & Loss Statement', description: 'Comprehensive income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/pl' },
+  { id: '2', name: 'Balance Sheet', description: 'Statement of financial position - assets, liabilities, and equity', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/balance-sheet' },
+  { id: '3', name: 'Cash Flow Statement', description: 'Analysis of cash inflows and outflows', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/cash-flow' },
+  { id: '4', name: 'Trial Balance', description: 'Summary of all ledger account balances', category: 'Accounting', frequency: 'Monthly', href: '/reports/finance/trial-balance' },
+  { id: '5', name: 'General Ledger Report', description: 'Detailed transactions for all accounts', category: 'Accounting', frequency: 'On-Demand', href: '/reports/finance/general-ledger' },
+  { id: '6', name: 'Accounts Receivable Aging', description: 'Outstanding customer invoices by age', category: 'Receivables', frequency: 'Weekly', href: '/reports/finance/ar-aging' },
+  { id: '7', name: 'Accounts Payable Aging', description: 'Outstanding vendor bills by age', category: 'Payables', frequency: 'Weekly', href: '/reports/finance/ap-aging' },
+  { id: '8', name: 'Revenue Analysis', description: 'Detailed breakdown of revenue by product/service', category: 'Revenue', frequency: 'Monthly', href: '/reports/finance/revenue-analysis' },
+  { id: '9', name: 'Expense Analysis', description: 'Categorized expense tracking and trends', category: 'Expenses', frequency: 'Monthly', href: '/reports/finance/expense-analysis' },
+  { id: '10', name: 'Budget vs Actual', description: 'Compare actual performance against budget', category: 'Budget', frequency: 'Monthly', href: '/reports/finance/budget-vs-actual' },
   { id: '11', name: 'Cost Center Analysis', description: 'Department-wise cost allocation and analysis', category: 'Cost Accounting', frequency: 'Monthly', href: '/reports/finance/cost-center' },
-  { id: '12', name: 'Tax Summary Report', description: 'GST/VAT collection and payment summary', category: 'Tax', frequency: 'Monthly', lastGenerated: '2025-10-20', href: '/reports/finance/tax-summary' },
+  { id: '12', name: 'Tax Summary Report', description: 'GST/VAT collection and payment summary', category: 'Tax', frequency: 'Monthly', href: '/reports/finance/tax-summary' },
 ];
 
 export default function FinancialReportsPage() {

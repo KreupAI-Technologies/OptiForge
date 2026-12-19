@@ -26,6 +26,10 @@ interface ProductionPlan {
   shiftPlan: string;
   planner: string;
   notes: string;
+  /** Recorded steps: created, submitted, approved, MRP run, frozen. */
+  events?: { label: string; at: string; by?: string }[];
+  /** MRP shortages recorded on the plan. */
+  shortages?: { itemCode?: string; itemName?: string; requiredQuantity?: number; availableQuantity?: number; shortageQuantity?: number; uom?: string }[];
 }
 
 // Maps the backend ProductionPlanStatus (Draft/Submitted/Approved/Released/
@@ -64,6 +68,46 @@ const statusLabels = {
   cancelled: 'Cancelled',
 };
 
+const day = (v: unknown) => (v ? String(v).slice(0, 10) : '');
+
+/** One production plan row (GET /production/production-plan) as this screen shows it. */
+function toPpgPlan(p: any): ProductionPlan {
+  const mrp = p.mrpResults ?? {};
+  const shortages = Array.isArray(mrp.shortages) ? mrp.shortages : [];
+  const required = Number(mrp.componentsRequired ?? 0);
+  const woTotal = Number(p.workOrdersGenerated ?? (Array.isArray(p.workOrderIds) ? p.workOrderIds.length : 0));
+  const completion = Math.round(Number(p.completionPercentage ?? 0));
+  const events = [
+    { label: 'Plan created', at: p.createdAt, by: p.createdBy },
+    { label: 'Submitted for approval', at: p.submittedAt, by: p.submittedBy },
+    { label: 'Approved', at: p.approvedAt, by: p.approvedBy },
+    { label: 'MRP run', at: p.mrpRunDate, by: p.mrpRunBy },
+    { label: 'Plan frozen', at: p.frozenDate },
+  ].filter((e) => !!e.at) as { label: string; at: string; by?: string }[];
+  return {
+    id: String(p.id ?? p.planNumber ?? ''),
+    planNumber: p.planNumber ?? '',
+    planName: p.planName ?? '',
+    productLine: [p.itemCode, p.itemName].filter(Boolean).join(' · ') || p.workCenterName || '',
+    startDate: day(p.periodStartDate),
+    endDate: day(p.periodEndDate),
+    status: mapPlanStatus(String(p.status ?? 'Draft')),
+    totalCapacity: Number(p.availableCapacityHours ?? 0),
+    usedCapacity: Number(p.requiredCapacityHours ?? 0),
+    capacityUnit: 'hours',
+    materialsReady: Math.max(0, required - shortages.length),
+    materialsRequired: required,
+    workOrdersTotal: woTotal,
+    workOrdersCompleted: Math.round((woTotal * completion) / 100),
+    onSchedulePercentage: completion,
+    shiftPlan: '',
+    planner: p.createdBy ?? '',
+    notes: p.notes ?? '',
+    events: events.sort((a, b) => String(a.at).localeCompare(String(b.at))),
+    shortages,
+  };
+}
+
 export default function PPGPage() {
   const router = useRouter();
   const [plans, setPlans] = useState<ProductionPlan[]>([]);
@@ -77,52 +121,7 @@ export default function PPGPage() {
       setLoadError(null);
       try {
         const raw = (await productionPlanService.getAllPlans()) as any[];
-        const mapped: ProductionPlan[] = (raw ?? []).map((p) => {
-          const items = Array.isArray(p.items) ? p.items : [];
-          const woTotal = items.length;
-          const woCompleted = items.filter(
-            (i: any) => i?.status === 'Completed',
-          ).length;
-          const totalCapacity = Number(
-            (Array.isArray(p.capacitySummary) ? p.capacitySummary : []).reduce(
-              (s: number, c: any) => s + Number(c?.availableCapacity ?? 0),
-              0,
-            ),
-          );
-          const usedCapacity = Number(
-            (Array.isArray(p.capacitySummary) ? p.capacitySummary : []).reduce(
-              (s: number, c: any) => s + Number(c?.plannedCapacity ?? 0),
-              0,
-            ),
-          );
-          return {
-            id: String(p.id ?? p.planNumber ?? ''),
-            planNumber: p.planNumber ?? '',
-            planName: p.planName ?? '',
-            productLine: p.plantName ?? p.planType ?? '',
-            startDate: p.startDate ?? '',
-            endDate: p.endDate ?? '',
-            status: mapPlanStatus(String(p.status ?? 'Draft')),
-            totalCapacity,
-            usedCapacity,
-            capacityUnit: 'hours',
-            materialsReady: Array.isArray(p.materialRequirements)
-              ? p.materialRequirements.filter(
-                  (m: any) => Number(m?.shortageQuantity ?? 0) <= 0,
-                ).length
-              : 0,
-            materialsRequired: Array.isArray(p.materialRequirements)
-              ? p.materialRequirements.length
-              : 0,
-            workOrdersTotal: woTotal,
-            workOrdersCompleted: woCompleted,
-            onSchedulePercentage:
-              woTotal > 0 ? Math.round((woCompleted / woTotal) * 100) : 0,
-            shiftPlan: '',
-            planner: p.createdBy ?? '',
-            notes: p.notes ?? '',
-          };
-        });
+        const mapped: ProductionPlan[] = (raw ?? []).map((p) => toPpgPlan(p));
         if (!cancelled) setPlans(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -395,13 +394,13 @@ export default function PPGPage() {
                           {plan.usedCapacity}/{plan.totalCapacity} {plan.capacityUnit}
                         </span>
                         <span className="font-bold text-blue-600">
-                          {Math.round((plan.usedCapacity / plan.totalCapacity) * 100)}%
+                          {(plan.totalCapacity > 0 ? Math.round((plan.usedCapacity / plan.totalCapacity) * 100) : 0)}%
                         </span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
                           className="h-2 rounded-full bg-blue-500"
-                          style={{ width: `${(plan.usedCapacity / plan.totalCapacity) * 100}%` }}
+                          style={{ width: `${plan.totalCapacity > 0 ? Math.min(100, (plan.usedCapacity / plan.totalCapacity) * 100) : 0}%` }}
                         ></div>
                       </div>
                     </div>
@@ -414,7 +413,7 @@ export default function PPGPage() {
                       </span>
                     </div>
                     <div className="text-xs text-gray-500 mt-0.5">
-                      {Math.round((plan.materialsReady / plan.materialsRequired) * 100)}% Ready
+                      {(plan.materialsRequired > 0 ? Math.round((plan.materialsReady / plan.materialsRequired) * 100) : 0)}% Ready
                     </div>
                   </td>
                   <td className="px-3 py-2">
@@ -422,7 +421,7 @@ export default function PPGPage() {
                       {plan.workOrdersCompleted}/{plan.workOrdersTotal}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100)}% Complete
+                      {(plan.workOrdersTotal > 0 ? Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100) : 0)}% Complete
                     </div>
                   </td>
                   <td className="px-3 py-2">
