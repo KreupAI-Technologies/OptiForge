@@ -52,6 +52,14 @@ function baseOptions(): RequestInit {
     };
 }
 
+/** JSON bodies are serialised; FormData goes as multipart (the browser sets the boundary). */
+function withBody(data: unknown): RequestInit {
+    if (typeof FormData !== 'undefined' && data instanceof FormData) {
+        return { credentials: 'include', body: data };
+    }
+    return { ...baseOptions(), body: JSON.stringify(data) };
+}
+
 export class ApiClient {
     private baseUrl: string;
 
@@ -89,8 +97,7 @@ export class ApiClient {
     async post<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             method: 'POST',
-            ...baseOptions(),
-            body: JSON.stringify(data),
+            ...withBody(data),
         });
         return this.handleResponse<T>(response);
     }
@@ -98,8 +105,7 @@ export class ApiClient {
     async put<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             method: 'PUT',
-            ...baseOptions(),
-            body: JSON.stringify(data),
+            ...withBody(data),
         });
         return this.handleResponse<T>(response);
     }
@@ -107,8 +113,7 @@ export class ApiClient {
     async patch<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             method: 'PATCH',
-            ...baseOptions(),
-            body: JSON.stringify(data),
+            ...withBody(data),
         });
         return this.handleResponse<T>(response);
     }

@@ -635,36 +635,6 @@ class FleetService {
         }
     }
 
-    /**
-     * Assign driver to vehicle
-     */
-    async assignDriverToVehicle(vehicleId: string, driverId: string): Promise<Vehicle> {
-        try {
-            const response = await apiClient.post<Vehicle>(
-                `/logistics/vehicles/${vehicleId}/assign-driver`,
-                { driverId }
-            );
-            return response.data;
-        } catch (error) {
-            console.error(`API Error assigning driver to vehicle, using mock:`, error);
-
-            const vehicleIndex = this.mockVehicles.findIndex(v => v.id === vehicleId);
-            const driver = this.mockDrivers.find(d => d.id === driverId);
-
-            if (vehicleIndex === -1) throw new Error('Vehicle not found');
-            if (!driver) throw new Error('Driver not found');
-
-            this.mockVehicles[vehicleIndex] = {
-                ...this.mockVehicles[vehicleIndex],
-                assignedDriverId: driverId,
-                assignedDriverName: driver.fullName,
-                updatedAt: new Date().toISOString(),
-            };
-
-            return this.mockVehicles[vehicleIndex];
-        }
-    }
-
     // ========================================================================
     // Driver Methods
     // ========================================================================
@@ -776,35 +746,6 @@ class FleetService {
         }
     }
 
-    /**
-     * Assign vehicle to driver
-     */
-    async assignVehicleToDriver(driverId: string, vehicleId: string): Promise<Driver> {
-        try {
-            const response = await apiClient.post<Driver>(
-                `/logistics/drivers/${driverId}/assign-vehicle`,
-                { vehicleId }
-            );
-            return response.data;
-        } catch (error) {
-            console.error(`API Error assigning vehicle to driver, using mock:`, error);
-
-            const driverIndex = this.mockDrivers.findIndex(d => d.id === driverId);
-            const vehicle = this.mockVehicles.find(v => v.id === vehicleId);
-
-            if (driverIndex === -1) throw new Error('Driver not found');
-            if (!vehicle) throw new Error('Vehicle not found');
-
-            this.mockDrivers[driverIndex] = {
-                ...this.mockDrivers[driverIndex],
-                assignedVehicleId: vehicleId,
-                assignedVehicleNumber: vehicle.vehicleNumber,
-                updatedAt: new Date().toISOString(),
-            };
-
-            return this.mockDrivers[driverIndex];
-        }
-    }
 }
 
 export const fleetService = new FleetService();

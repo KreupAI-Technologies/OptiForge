@@ -1,13 +1,7 @@
 {
-  "app/(modules)/project-management/create/page.tsx": 1,
-  "services/BOQService.ts": 1,
-  "services/campaign.service.ts": 3,
-  "services/collaboration.service.ts": 15,
-  "services/common-masters.service.ts": 7,
-  "services/core.service.ts": 7,
+  "services/common-masters.service.ts": 3,
+  "services/core.service.ts": 1,
   "services/estimation-resource-rate.service.ts": 2,
-  "services/fleet.service.ts": 2,
-  "services/ProjectManagementService.ts": 11,
-  "services/route.service.ts": 2,
+  "services/ProjectManagementService.ts": 9,
   "services/shipment.service.ts": 2
 }

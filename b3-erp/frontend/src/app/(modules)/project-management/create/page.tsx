@@ -37,6 +37,7 @@ import {
     FavoriteTemplateModal,
 } from '@/components/project-management/TemplatesModals';
 import { useProjectContext } from '@/context/ProjectContext';
+import { apiClient } from '@/services/api/client';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface TeamMember {
@@ -186,14 +187,7 @@ export default function CreateProjectPage() {
 
         try {
             // 1. Create Project
-            const response = await fetch('/api/projects', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(projectData),
-            });
-
-            if (!response.ok) throw new Error('Failed to create project');
-            const newProject = await response.json();
+            const { data: newProject } = await apiClient.post<any>('/projects', projectData);
 
             // 2. Upload Attachments if any
             if (attachments.length > 0) {
@@ -201,10 +195,7 @@ export default function CreateProjectPage() {
                 attachments.forEach(file => formData.append('files', file));
                 formData.append('category', 'confirmation');
 
-                await fetch(`/api/projects/${newProject.id}/attachments`, {
-                    method: 'POST',
-                    body: formData,
-                });
+                await apiClient.post(`/projects/${newProject.id}/attachments`, formData);
             }
 
             // 3. Initialize global ProjectContext

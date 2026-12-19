@@ -1701,7 +1701,6 @@ class ProjectManagementService {
         }
     ];
 
-
     private mockProjectBudgets: ProjectBudget[] = [
         // Project 1: Commercial Kitchen (On Track / Slightly Under)
         { id: 'BUD-001', projectId: 'proj-001', category: 'Labor', budgetAllocated: 50000, budgetSpent: 45000, forecastCost: 48000 },
@@ -1956,11 +1955,6 @@ class ProjectManagementService {
         return response.data;
     }
 
-    async updateMilestone(id: string, data: any): Promise<ProjectMilestone> {
-        const response = await apiClient.put<ProjectMilestone>(`/project-milestones/${id}`, data);
-        return response.data;
-    }
-
     async deleteMilestone(id: string): Promise<void> {
         await apiClient.delete(`/project-milestones/${id}`);
     }
@@ -1975,11 +1969,6 @@ class ProjectManagementService {
 
     async createTimeLog(data: any): Promise<TimeLog> {
         const response = await apiClient.post<TimeLog>('/time-logs', data);
-        return response.data;
-    }
-
-    async updateTimeLog(id: string, data: any): Promise<TimeLog> {
-        const response = await apiClient.put<TimeLog>(`/time-logs/${id}`, data);
         return response.data;
     }
 

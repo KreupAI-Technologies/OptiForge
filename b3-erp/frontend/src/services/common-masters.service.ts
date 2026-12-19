@@ -12,7 +12,6 @@ const unwrap = (r: unknown): any => {
     return r;
 };
 
-
 export interface CostCenter {
     id: string;
     code: string;
@@ -1091,24 +1090,6 @@ class CommonMastersService {
     // ===========================
     // COMPANY CRUD
     // ===========================
-    async getAllCompanies(): Promise<Company[]> {
-        const response = await apiClient.get<Company[]>('/common-masters/companies');
-        return unwrap(response) || [];
-    }
-
-    async createCompany(data: Partial<Company> & { name: string; taxId: string }): Promise<Company> {
-        const response = await apiClient.post<Company>('/common-masters/companies', data);
-        return unwrap(response);
-    }
-
-    async updateCompany(id: string, data: Partial<Company>): Promise<Company> {
-        const response = await apiClient.put<Company>(`/common-masters/companies/${id}`, data);
-        return unwrap(response);
-    }
-
-    async deleteCompany(id: string): Promise<void> {
-        await apiClient.delete(`/common-masters/companies/${id}`);
-    }
 
     // ===========================
     // BRANCH CRUD
@@ -1613,6 +1594,5 @@ class CommonMastersService {
         await apiClient.delete(`/common-masters/locations/${id}`);
     }
 }
-
 
 export const commonMastersService = new CommonMastersService();
