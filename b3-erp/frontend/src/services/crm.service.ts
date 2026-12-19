@@ -716,6 +716,9 @@ export const crmService = {
   // ===========================
   salesAnalytics: {
     getSummary: () => request<any>('/crm/analytics/sales/summary'),
+    /** Period metrics vs the previous period, 12-month trend, team, deal sizes, product mix. */
+    getDashboard: (range: 'week' | 'month' | 'quarter' | 'year') =>
+      request<SalesDashboard>(`/crm/analytics/sales/dashboard${buildQueryParams({ range })}`),
   },
 
   // ===========================
@@ -1398,4 +1401,33 @@ export interface ConversionReport extends ConversionPeriod {
   bySource: { source: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
   weekly: { weekStart: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
   weeklyAverageConversion: number;
+}
+
+export interface SalesDashboardMetric {
+  value: number;
+  previous: number;
+  change: number | null;
+}
+
+export interface SalesDashboard {
+  range: 'week' | 'month' | 'quarter' | 'year';
+  period: { label: string; from: string; to: string };
+  metrics: Record<'revenue' | 'deals' | 'avgDealSize' | 'winRate' | 'salesCycle' | 'newLeads', SalesDashboardMetric>;
+  quota: { total: number; attainment: number | null };
+  monthly: Array<{ month: string; year: number; revenue: number; deals: number; newLeads: number }>;
+  team: Array<{
+    id: string;
+    name: string;
+    inMaster: boolean;
+    dealsWon: number;
+    revenue: number;
+    quota: number;
+    quotaAttainment: number | null;
+    avgDealSize: number;
+    winRate: number;
+    openDeals: number;
+    pipelineValue: number;
+  }>;
+  dealSizes: Array<{ range: string; count: number; percentage: number }>;
+  productMix: Array<{ product: string; revenue: number; deals: number; avgDeal: number }>;
 }

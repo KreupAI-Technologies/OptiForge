@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Lead, LeadStatus } from '../entities/lead.entity';
+import { CrmSalesTeamMember } from '../entities/crm-sales-team-member.entity';
+import { SalesRange, salesDashboard } from '../engines/sales-dashboard';
 
 export interface SalesSummary {
   totalLeads: number;
@@ -22,7 +24,20 @@ export class SalesAnalyticsService {
   constructor(
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(CrmSalesTeamMember)
+    private readonly members: Repository<CrmSalesTeamMember>,
   ) {}
+
+  /** Period metrics against the previous period, 12-month trend, team, deal sizes and product mix. */
+  async getDashboard(range: SalesRange) {
+    const [leads, members] = await Promise.all([
+      this.leadRepository.find({
+        select: ['id', 'assignedTo', 'status', 'estimatedValue', 'productInterest', 'createdAt', 'updatedAt', 'wonAt'],
+      }),
+      this.members.find(),
+    ]);
+    return salesDashboard(leads, members, range);
+  }
 
   async getSummary(): Promise<SalesSummary> {
     const leads = await this.leadRepository.find();
