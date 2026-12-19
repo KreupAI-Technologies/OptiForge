@@ -18,29 +18,9 @@ import {
 import { boqService, BOQ, BOQItem } from '@/services/BOQService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, pmBoq, type BoqLineInput } from '@/services/pm-execution.service';
+import { boqRowToLine } from '@/components/project-management/boq-import';
 
 const EMPTY_LINE = { description: '', quantity: '1', unit: 'PCS', rate: '0', category: '', specifications: '', itemCode: '' };
-
-/** Map a spreadsheet row (any common header spelling) to a BOQ line. */
-function rowToLine(row: Record<string, string>): BoqLineInput | null {
-    const get = (...keys: string[]) => {
-        for (const k of Object.keys(row)) {
-            if (keys.includes(k.toLowerCase().replace(/[^a-z]/g, ''))) return String(row[k] ?? '').trim();
-        }
-        return '';
-    };
-    const description = get('description', 'item', 'itemdescription', 'name');
-    if (!description) return null;
-    return {
-        description,
-        quantity: Number(get('quantity', 'qty')) || 0,
-        rate: Number(get('rate', 'unitprice', 'price')) || 0,
-        unit: get('unit', 'uom') || 'PCS',
-        category: get('category') || undefined,
-        specifications: get('specifications', 'specs', 'remarks') || undefined,
-        itemCode: get('itemcode', 'code', 'sku') || undefined,
-    };
-}
 
 export default function BOQManagementPage() {
     const { id } = useParams() as { id: string };
@@ -157,7 +137,7 @@ export default function BOQManagementPage() {
 
         await act(async () => {
             const { rows } = await AttachmentsService.parseSpreadsheet(file);
-            const items = rows.map(rowToLine).filter((l): l is BoqLineInput => !!l);
+            const items = rows.map(boqRowToLine).filter((l): l is BoqLineInput => !!l);
             if (!items.length) throw new Error('No lines found. Use columns Description, Quantity, Unit, Rate.');
             await pmBoq.bulkAdd(selectedBOQ.id, items);
         }, 'Spreadsheet imported.');
