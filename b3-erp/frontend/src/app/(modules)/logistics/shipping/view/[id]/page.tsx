@@ -3,7 +3,9 @@ import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogisticsService } from '@/services/logistics.service';
+import apiClient from '@/lib/api-client';
+import { shipmentService } from '@/services/shipment.service';
+import { toShipmentView, type ApiShipmentDetail, type ShipmentView } from '@/components/logistics/shipment-view';
 import {
   ArrowLeft, Edit, Package, Truck, MapPin, Calendar,
   User, Phone, Mail, FileText, Download, Clock,
@@ -11,64 +13,6 @@ import {
 } from 'lucide-react';
 
 import { exportReport } from '@/lib/report-export';
-interface Shipment {
-  id: string;
-  shipmentNumber: string;
-  shipmentDate: string;
-  deliveryDate?: string;
-  orderNumber: string;
-  orderType: 'sales_order' | 'transfer_order' | 'return_order';
-  carrier: string;
-  carrierService: string;
-  trackingNumber: string;
-  vehicleNumber: string;
-  driverName: string;
-  driverPhone: string;
-  fromLocation: Location;
-  toLocation: Location;
-  items: ShipmentItem[];
-  totalWeight: number;
-  weightUnit: string;
-  totalVolume: number;
-  volumeUnit: string;
-  numberOfPackages: number;
-  freightCharges: number;
-  insuranceCharges: number;
-  otherCharges: number;
-  totalCharges: number;
-  status: 'draft' | 'scheduled' | 'in_transit' | 'delivered' | 'cancelled' | 'delayed';
-  priority: 'standard' | 'express' | 'urgent';
-  specialInstructions: string;
-  shipmentType: 'domestic' | 'international';
-  customsCleared: boolean;
-  podReceived: boolean;
-  createdBy: string;
-  createdDate: string;
-  dispatchedDate?: string;
-  deliveredDate?: string;
-}
-
-interface Location {
-  name: string;
-  address: string;
-  city: string;
-  state: string;
-  pincode: string;
-  country: string;
-  contactPerson: string;
-  contactPhone: string;
-}
-
-interface ShipmentItem {
-  itemCode: string;
-  itemName: string;
-  quantity: number;
-  uom: string;
-  weight: number;
-  volume: number;
-  packageNumber: string;
-}
-
 interface TrackingEvent {
   id: string;
   timestamp: string;
@@ -78,70 +22,21 @@ interface TrackingEvent {
   updatedBy: string;
 }
 
+/** Tracking event types as the shipment status they represent (for the icon). */
+const EVENT_STATUS: Record<string, string> = {
+  Delivered: 'delivered',
+  Dispatched: 'in_transit',
+  'In Transit': 'in_transit',
+  'Out for Delivery': 'in_transit',
+  'Picked Up': 'in_transit',
+};
+
 export default function ShippingViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'items' | 'tracking'>('details');
 
-  // Mock data
-  const shipment: Shipment = {
-    id: params.id,
-    shipmentNumber: 'SHP-2025-001456',
-    shipmentDate: '2025-10-16',
-    deliveryDate: '2025-10-18',
-    orderNumber: 'SO-2025-789',
-    orderType: 'sales_order',
-    carrier: 'Blue Dart Express',
-    carrierService: 'Express Delivery',
-    trackingNumber: 'BD78945612301',
-    vehicleNumber: 'MH-12-AB-1234',
-    driverName: 'Ramesh Patil',
-    driverPhone: '+91 98765 43210',
-    fromLocation: {
-      name: 'Main Warehouse - Pune',
-      address: 'Plot No. 45, Chakan Industrial Area',
-      city: 'Pune',
-      state: 'Maharashtra',
-      pincode: '410501',
-      country: 'India',
-      contactPerson: 'Rajesh Kulkarni',
-      contactPhone: '+91 20 2765 4321'
-    },
-    toLocation: {
-      name: 'Customer - ABC Industries',
-      address: '123, Industrial Estate, Whitefield',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      pincode: '560066',
-      country: 'India',
-      contactPerson: 'Suresh Kumar',
-      contactPhone: '+91 80 4567 8901'
-    },
-    items: [
-      { itemCode: 'FG-CP-1000', itemName: 'Control Panel CP-1000', quantity: 5, uom: 'PCS', weight: 125, volume: 2.5, packageNumber: 'PKG-001' },
-      { itemCode: 'FG-SG-500', itemName: 'Switch Gear SG-500', quantity: 3, uom: 'PCS', weight: 90, volume: 1.8, packageNumber: 'PKG-002' },
-      { itemCode: 'FG-MS-750', itemName: 'Motor Starter MS-750', quantity: 8, uom: 'PCS', weight: 160, volume: 3.2, packageNumber: 'PKG-003' }
-    ],
-    totalWeight: 375,
-    weightUnit: 'KG',
-    totalVolume: 7.5,
-    volumeUnit: 'CBM',
-    numberOfPackages: 3,
-    freightCharges: 12500,
-    insuranceCharges: 2500,
-    otherCharges: 1000,
-    totalCharges: 16000,
-    status: 'in_transit',
-    priority: 'express',
-    specialInstructions: 'Handle with care. Fragile electronic equipment. Delivery during business hours only.',
-    shipmentType: 'domestic',
-    customsCleared: true,
-    podReceived: false,
-    createdBy: 'Priya Sharma',
-    createdDate: '2025-10-15 16:30:00',
-    dispatchedDate: '2025-10-16 09:00:00'
-  };
-
+  const [shipment, setShipment] = useState<ShipmentView | null>(null);
   const [trackingEvents, setTrackingEvents] = useState<TrackingEvent[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -149,23 +44,32 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
     let cancelled = false;
     (async () => {
       try {
-        const res = await LogisticsService.getTrackingEvents();
-        const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
+        const [record, tracking] = await Promise.all([
+          apiClient.get<ApiShipmentDetail>(`/logistics/shipments/${params.id}`).then((r) => r.data),
+          shipmentService.getTracking(params.id),
+        ]);
         if (cancelled) return;
-        setTrackingEvents((list as any[]).map((r, i) => ({
-          id: String(r.id ?? r.eventId ?? `T${i + 1}`),
-          timestamp: r.timestamp ?? r.eventTime ?? r.createdAt ?? '',
-          location: r.location ?? '',
-          status: r.status ?? r.eventType ?? '',
-          description: r.description ?? r.notes ?? '',
-          updatedBy: r.updatedBy ?? r.recordedBy ?? 'System',
-        })));
-      } catch (e) {
-        if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load tracking events');
+        setShipment(toShipmentView(record));
+        setTrackingEvents(
+          [...tracking.events].reverse().map((e, i) => ({
+            id: `${e.eventTimestamp}-${i}`,
+            timestamp: new Date(e.eventTimestamp).toLocaleString(),
+            location: e.locationName ?? '',
+            status: EVENT_STATUS[e.eventType] ?? e.eventType,
+            description: e.description || e.eventType,
+            updatedBy: e.recordedBy || e.dataSource || '—',
+          })),
+        );
+      } catch (e: any) {
+        if (!cancelled) {
+          setLoadError(e?.response?.status === 404 ? 'Shipment not found' : 'Failed to load the shipment');
+        }
       }
     })();
-    return () => { cancelled = true; };
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [params.id]);
 
   const getStatusConfig = (status: string) => {
     switch (status) {
@@ -179,6 +83,10 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
         return { label: 'Delayed', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-5 h-5" /> };
       case 'cancelled':
         return { label: 'Cancelled', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-5 h-5" /> };
+      case 'failed':
+        return { label: 'Failed', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-5 h-5" /> };
+      case 'returned':
+        return { label: 'Returned', color: 'bg-yellow-100 text-yellow-700', icon: <AlertTriangle className="w-5 h-5" /> };
       case 'draft':
         return { label: 'Draft', color: 'bg-gray-100 text-gray-700', icon: <FileText className="w-5 h-5" /> };
       default:
@@ -194,6 +102,17 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
       default: return 'bg-gray-100 text-gray-700';
     }
   };
+
+  if (!shipment) {
+    return (
+      <div className="p-6">
+        <button onClick={() => router.back()} className="mb-3 p-2 hover:bg-gray-100 rounded-lg">
+          <ArrowLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <p className={loadError ? 'text-red-600' : 'text-gray-500'}>{loadError ?? 'Loading shipment…'}</p>
+      </div>
+    );
+  }
 
   const statusConfig = getStatusConfig(shipment.status);
 
@@ -353,7 +272,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Order Reference</span>
-                  <span className="font-mono font-semibold text-blue-600">{shipment.orderNumber}</span>
+                  <span className="font-mono font-semibold text-blue-600">{shipment.orderNumber || "—"}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Shipment Date</span>
@@ -388,23 +307,23 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Service</span>
-                  <span className="font-medium text-gray-900">{shipment.carrierService}</span>
+                  <span className="font-medium text-gray-900">{shipment.carrierService || "—"}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Tracking Number</span>
-                  <span className="font-mono font-semibold text-blue-600">{shipment.trackingNumber}</span>
+                  <span className="font-mono font-semibold text-blue-600">{shipment.trackingNumber || "—"}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Vehicle Number</span>
-                  <span className="font-mono font-semibold text-gray-900">{shipment.vehicleNumber}</span>
+                  <span className="font-mono font-semibold text-gray-900">{shipment.vehicleNumber || "—"}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100">
                   <span className="text-gray-600">Driver Name</span>
-                  <span className="font-medium text-gray-900">{shipment.driverName}</span>
+                  <span className="font-medium text-gray-900">{shipment.driverName || "—"}</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-gray-600">Driver Phone</span>
-                  <span className="font-medium text-gray-900">{shipment.driverPhone}</span>
+                  <span className="font-medium text-gray-900">{shipment.driverPhone || "—"}</span>
                 </div>
               </div>
             </div>
@@ -431,7 +350,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 </div>
                 <div>
                   <label className="text-sm text-gray-600 block mb-1">Contact</label>
-                  <p className="font-medium text-gray-900">{shipment.fromLocation.contactPerson}</p>
+                  <p className="font-medium text-gray-900">{shipment.fromLocation.contactPerson || "—"}</p>
                   <p className="text-sm text-gray-700">{shipment.fromLocation.contactPhone}</p>
                 </div>
               </div>
@@ -456,7 +375,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
                 </div>
                 <div>
                   <label className="text-sm text-gray-600 block mb-1">Contact</label>
-                  <p className="font-medium text-gray-900">{shipment.toLocation.contactPerson}</p>
+                  <p className="font-medium text-gray-900">{shipment.toLocation.contactPerson || "—"}</p>
                   <p className="text-sm text-gray-700">{shipment.toLocation.contactPhone}</p>
                 </div>
               </div>
@@ -558,6 +477,9 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
             Tracking History
           </h3>
           <div className="space-y-2">
+            {trackingEvents.length === 0 && (
+              <p className="text-sm text-gray-500">No tracking events recorded yet.</p>
+            )}
             {trackingEvents.map((event, index) => (
               <div key={event.id} className="flex gap-2">
                 <div className="flex flex-col items-center">

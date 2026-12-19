@@ -11,6 +11,8 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { TransportCompany } from '../entities/transport-company.entity';
+import { Vehicle } from '../entities/vehicle.entity';
+import { Driver } from '../entities/driver.entity';
 import { buildShipmentTimeline } from './shipment-timeline';
 import { EventSeverity, TrackingEvent, TrackingEventType } from '../entities/tracking-event.entity';
 import { deliveryAnalytics, DeliveryFilter, DeliveryShipment } from './delivery-analytics';
@@ -257,14 +259,28 @@ export class ShipmentService {
   async findOne(id: string): Promise<ShipmentResponseDto> {
     const shipment = await this.shipmentRepository.findOne({
       where: { id },
-      relations: ['items', 'trackingEvents'],
+      relations: ['items'],
     });
 
     if (!shipment) {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
 
-    return this.mapToResponseDto(shipment);
+    // The detail screen shows who is driving what; resolve the ids to names.
+    const [vehicle, driver] = await Promise.all([
+      shipment.vehicleId
+        ? this.shipmentRepository.manager.findOne(Vehicle, { where: { id: shipment.vehicleId } })
+        : null,
+      shipment.driverId
+        ? this.shipmentRepository.manager.findOne(Driver, { where: { id: shipment.driverId } })
+        : null,
+    ]);
+    return {
+      ...this.mapToResponseDto(shipment),
+      vehicleNumber: vehicle?.registrationNumber ?? null,
+      driverName: driver ? [driver.firstName, driver.lastName].filter(Boolean).join(' ') : null,
+      driverPhone: driver?.mobileNumber ?? null,
+    } as ShipmentResponseDto;
   }
 
   async update(
@@ -277,12 +293,31 @@ export class ShipmentService {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
 
-    Object.assign(shipment, updateDto);
-    if (updateDto.transportCompanyId !== undefined) {
-      shipment.transportCompanyName = (await this.carrierName(updateDto.transportCompanyId)) as string;
+    const { items, ...fields } = updateDto;
+    const editableLines = [ShipmentStatus.DRAFT, ShipmentStatus.CONFIRMED];
+    if (items !== undefined && !editableLines.includes(shipment.status)) {
+      throw new BadRequestException(`The goods of a ${shipment.status} shipment can't be changed`);
+    }
+    Object.assign(shipment, fields);
+    if (fields.transportCompanyId !== undefined) {
+      shipment.transportCompanyName = (await this.carrierName(fields.transportCompanyId)) as string;
     }
     shipment.totalAmount = shipmentChargesTotal(shipment);
-    const updated = await this.shipmentRepository.save(shipment);
+
+    // Lines are replaced as a whole (the form sends the full list).
+    const updated = await this.shipmentRepository.manager.transaction(async (em) => {
+      const saved = await em.save(Shipment, shipment);
+      if (items !== undefined) {
+        await em.delete(ShipmentItem, { shipmentId: id });
+        if (items.length) {
+          await em.save(
+            ShipmentItem,
+            items.map((i) => em.create(ShipmentItem, { ...i, shipmentId: id })),
+          );
+        }
+      }
+      return saved;
+    });
     return this.mapToResponseDto(updated);
   }
 
