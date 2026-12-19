@@ -114,6 +114,13 @@ export class TransportCompanyService {
       throw new NotFoundException(`Transport Company with ID ${id} not found`);
     }
 
+    const used = await this.shipmentRepository.count({ where: { transportCompanyId: id } });
+    if (used > 0) {
+      throw new BadRequestException(
+        `${company.companyName} carried ${used} shipment(s); deactivate or blacklist it instead of deleting`,
+      );
+    }
+
     await this.transportCompanyRepository.remove(company);
   }
 

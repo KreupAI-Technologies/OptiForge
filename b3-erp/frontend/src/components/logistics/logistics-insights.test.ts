@@ -1,4 +1,4 @@
-import { dockSummary, fleetSummary, freightBreakdown, freightByMonth } from './logistics-insights';
+import { carrierActivity, dockSummary, fleetSummary, freightBreakdown, freightByMonth } from './logistics-insights';
 
 const charge = (over: Record<string, unknown>) => ({
   id: 'x', shipmentId: 's1', chargeType: 'Base Freight', chargeName: '', totalAmount: 0, isPaid: false, createdAt: '2026-12-01T00:00:00Z', ...over,
@@ -50,5 +50,18 @@ describe('logistics insights', () => {
       { moving: false, silent: true, trip: {}, latitude: null, longitude: null } as any,
     ]);
     expect(s).toEqual({ vehicles: 2, moving: 1, onTrip: 2, silent: 1, noFix: 1 });
+  });
+});
+
+describe('carrierActivity', () => {
+  it('lists carrier and shipment milestones newest first', () => {
+    const feed = carrierActivity(
+      { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+      [
+        { id: 's', shipmentNumber: 'SHP-1', status: 'Delivered', destinationName: 'Site A', dispatchedDate: '2026-02-01T00:00:00Z', actualDeliveryDate: '2026-02-03T00:00:00Z' },
+        { id: 't', shipmentNumber: 'SHP-2', status: 'Draft' },
+      ],
+    );
+    expect(feed.map((e: { text: string }) => e.text)).toEqual(['SHP-1 delivered', 'SHP-1 dispatched to Site A', 'Carrier added']);
   });
 });

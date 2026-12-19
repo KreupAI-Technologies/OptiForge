@@ -29,6 +29,13 @@ export interface CarrierScorecardRow {
   score: CarrierScore;
 }
 
+/** Performance of one carrier (logistics/transport-companies/:id/performance). */
+export interface CarrierPerformance extends CarrierScore {
+  companyCode: string;
+  companyName: string;
+  performanceRating: number | string | null;
+}
+
 export interface FreightChargeRow {
   id: string;
   shipmentId: string | null;
@@ -74,6 +81,20 @@ export const logisticsInsightsService = {
         params: since ? { since } : undefined,
       })
     ).data;
+  },
+  async carrierPerformance(id: string): Promise<CarrierPerformance> {
+    return (await apiClient.get<CarrierPerformance>(`/logistics/transport-companies/${id}/performance`)).data;
+  },
+  /** One carrier (transport company) with every stored field. */
+  async carrier(id: string): Promise<Record<string, unknown>> {
+    return (await apiClient.get<Record<string, unknown>>(`/logistics/transport-companies/${id}`)).data;
+  },
+  async setCarrierActive(id: string, active: boolean): Promise<void> {
+    if (active) await apiClient.post(`/logistics/transport-companies/${id}/activate`);
+    else await apiClient.post(`/logistics/transport-companies/${id}/deactivate`);
+  },
+  async deleteCarrier(id: string): Promise<void> {
+    await apiClient.delete(`/logistics/transport-companies/${id}`);
   },
   async freightCharges(): Promise<FreightChargeRow[]> {
     return (await apiClient.get<FreightChargeRow[]>('/logistics/freight-charges')).data;
