@@ -37,6 +37,7 @@ import {
 } from './sourcing-insights';
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { RFQ } from '../entities/rfq.entity';
+import { budgetForecast } from './budget-insights';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -936,22 +937,16 @@ export class ProcurementInsightsService {
       0,
     );
 
-    // monthlyTrend[]: real monthly PO spend (spent) + committed vs a flat budget
-    // baseline (totalBudget / 12). No per-month budget column exists, so the
-    // budget line is the evenly-spread annual budget and forecast = spent.
+    // monthlyTrend[]: monthly PO spend against the annual budget / 12 (budgets
+    // are stored per year). No forecast or per-month committed series exists.
     const trend = await this.monthlySpendTrend(6);
     const monthlyBudget = totalBudget ? Math.round(totalBudget / 12) : 0;
-    const monthlyTrend = trend.map((t) => ({
-      month: t.month,
-      budget: monthlyBudget,
-      spent: t.spend,
-      committed: 0, // no per-month committed source
-      forecast: t.spend,
-    }));
+    const monthlyTrend = trend.map((t) => ({ month: t.month, budget: monthlyBudget, spent: t.spend }));
 
-    // quarterlyForecast[]: real spend grouped into the last 4 quarters from PO
-    // rows, against an evenly-spread quarterly budget.
-    const quarterlyForecast = await this.quarterlyForecast(totalBudget);
+    // Run-rate forecast for this calendar year (see budget-insights.ts).
+    const orders = await this.poRepo.find({ select: ['totalAmount', 'exchangeRate', 'status', 'poDate'] });
+    const forecast = budgetForecast(orders, totalBudget, new Date());
+    const quarterlyForecast = forecast.quarters;
 
     return {
       summary: {
@@ -975,47 +970,15 @@ export class ProcurementInsightsService {
       })),
       monthlyTrend,
       quarterlyForecast,
+      forecast: {
+        year: forecast.year,
+        spendYtd: forecast.spendYtd,
+        spendThisMonth: forecast.spendThisMonth,
+        runRatePerDay: forecast.runRatePerDay,
+        projectedYearEnd: forecast.projectedYearEnd,
+        projectedVariance: forecast.projectedVariance,
+      },
     };
-  }
-
-  private async quarterlyForecast(
-    totalBudget: number,
-  ): Promise<
-    Array<{
-      quarter: string;
-      budget: number;
-      actual: number;
-      forecast: number;
-      variance: number;
-    }>
-  > {
-    const pos = await this.poRepo.find({ take: 5000 });
-    const now = new Date();
-    // last 4 quarters
-    const quarters: Array<{ label: string; start: Date; end: Date }> = [];
-    for (let i = 3; i >= 0; i--) {
-      const qStartMonth = Math.floor(now.getMonth() / 3) * 3 - i * 3;
-      const start = new Date(now.getFullYear(), qStartMonth, 1);
-      const end = new Date(now.getFullYear(), qStartMonth + 3, 0, 23, 59, 59);
-      const q = Math.floor(start.getMonth() / 3) + 1;
-      quarters.push({ label: `Q${q} ${start.getFullYear()}`, start, end });
-    }
-    const quarterlyBudget = totalBudget ? Math.round(totalBudget / 4) : 0;
-    return quarters.map((q) => {
-      const actual = pos.reduce((s, po) => {
-        if (!po.poDate) return s;
-        const d = new Date(po.poDate);
-        if (d >= q.start && d <= q.end) return s + (Number(po.totalAmount) || 0);
-        return s;
-      }, 0);
-      return {
-        quarter: q.label,
-        budget: quarterlyBudget,
-        actual: Math.round(actual),
-        forecast: Math.round(actual),
-        variance: Math.round(actual - quarterlyBudget),
-      };
-    });
   }
 
   // ---- savings dashboard ----

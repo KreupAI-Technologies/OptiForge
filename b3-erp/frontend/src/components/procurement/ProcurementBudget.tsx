@@ -4,15 +4,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { procurementOperationsService } from '@/services/procurement-operations.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
-  DollarSign, TrendingUp, AlertCircle, Target, BarChart3, Plus,
-  Edit, Download, RefreshCw, Settings, Calendar, FileText, CheckCircle,
-  XCircle, TrendingDown, Activity, PieChart, ArrowUpRight, ArrowDownRight,
-  Percent, Users, Package, Clock, Filter, Search, Eye, Send, Bell, Zap, Trash2
+  DollarSign, TrendingUp, AlertCircle, Target, BarChart3, Plus, Edit, Download, RefreshCw, Settings, CheckCircle, XCircle, TrendingDown, Activity, PieChart, Users, Trash2
 } from 'lucide-react';
 import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  AreaChart, Area, ComposedChart, RadialBarChart, RadialBar
+  Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart
 } from 'recharts';
 
 // Import Budget Modals
@@ -24,6 +19,7 @@ import {
   ExportBudgetModal
 } from '@/components/procurement/BudgetModals'
 import { exportToCsv } from '@/lib/export'
+import { money } from '@/components/ui/LiveTabShell'
 
 export interface BudgetLine {
   id: string;
@@ -56,16 +52,15 @@ const ProcurementBudget: React.FC = () => {
   const [manageOwnersOpen, setManageOwnersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedBudget, setSelectedBudget] = useState<BudgetLine | null>(null);
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true);
-  const [showAIInsights, setShowAIInsights] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [showHealthPanel, setShowHealthPanel] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   const [budgetLines, setBudgetLines] = useState<BudgetLine[]>([]);
 
   const reloadBudgets = useCallback(async () => {
     try {
-      const raw = await procurementOperationsService.getBudgets('default-company-id');
+      // The server scopes budgets to the signed-in company.
+      const raw = await procurementOperationsService.getBudgets();
       if (Array.isArray(raw)) {
         setBudgetLines(raw.map((b: any, idx: number): BudgetLine => {
           const budgetAmount = Number(b.budgetAmount ?? b.totalBudget ?? b.allocated ?? b.budget ?? 0);
@@ -103,13 +98,21 @@ const ProcurementBudget: React.FC = () => {
 
   // Monthly budget trend — sourced from procurement budget insights API
   const [monthlyTrend, setMonthlyTrend] = useState<
-    { month: string; budget: number; spent: number; committed: number; forecast: number }[]
+    { month: string; budget: number; spent: number }[]
   >([]);
 
   // Quarterly forecast — sourced from procurement budget insights API
   const [quarterlyForecast, setQuarterlyForecast] = useState<
-    { quarter: string; budget: number; actual: number; forecast: number; variance: number }[]
+    { quarter: string; budget: number; actual: number; forecast: number | null; variance: number }[]
   >([]);
+  const [forecast, setForecast] = useState<{
+    year: number;
+    spendYtd: number;
+    spendThisMonth: number;
+    runRatePerDay: number;
+    projectedYearEnd: number;
+    projectedVariance: number | null;
+  } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -117,6 +120,7 @@ const ProcurementBudget: React.FC = () => {
         const data = await procurementPagesService.getBudgetInsights();
         setMonthlyTrend(Array.isArray(data?.monthlyTrend) ? data.monthlyTrend : []);
         setQuarterlyForecast(Array.isArray(data?.quarterlyForecast) ? data.quarterlyForecast : []);
+        setForecast(data?.forecast ?? null);
       } catch {
         setMonthlyTrend([]);
         setQuarterlyForecast([]);
@@ -334,7 +338,7 @@ const ProcurementBudget: React.FC = () => {
             <DollarSign className="h-8 w-8 text-blue-500" />
             <span className="text-sm text-gray-500">Total</span>
           </div>
-          <p className="text-2xl font-bold">${(totalBudget / 1000000).toFixed(2)}M</p>
+          <p className="text-2xl font-bold">{money(totalBudget)}</p>
           <p className="text-sm text-gray-600">Total Budget</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -342,7 +346,7 @@ const ProcurementBudget: React.FC = () => {
             <TrendingUp className="h-8 w-8 text-green-500" />
             <span className="text-sm text-gray-500">YTD</span>
           </div>
-          <p className="text-2xl font-bold">${(totalSpent / 1000000).toFixed(2)}M</p>
+          <p className="text-2xl font-bold">{money(totalSpent)}</p>
           <p className="text-sm text-gray-600">Spent to Date</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -350,7 +354,7 @@ const ProcurementBudget: React.FC = () => {
             <Target className="h-8 w-8 text-purple-500" />
             <span className="text-sm text-gray-500">Used</span>
           </div>
-          <p className="text-2xl font-bold">{((totalSpent / totalBudget) * 100).toFixed(1)}%</p>
+          <p className="text-2xl font-bold">{totalBudget ? `${((totalSpent / totalBudget) * 100).toFixed(1)}%` : '—'}</p>
           <p className="text-sm text-gray-600">Budget Utilization</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -358,174 +362,75 @@ const ProcurementBudget: React.FC = () => {
             <AlertCircle className="h-8 w-8 text-orange-500" />
             <span className="text-sm text-gray-500">Left</span>
           </div>
-          <p className="text-2xl font-bold">${(totalAvailable / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold">{money(totalAvailable)}</p>
           <p className="text-sm text-gray-600">Remaining Budget</p>
         </div>
       </div>
 
-      {/* Real-Time Monitoring Dashboard */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-indigo-600" />
-              Real-Time Budget Monitoring
-            </h3>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={autoRefresh}
-                  onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="rounded border-gray-300"
-                />
-                Auto-refresh
-              </label>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
+      {/* Budget health, from the budget lines and committed purchase orders */}
+      {showHealthPanel && (
+        <div className="bg-white rounded-xl shadow p-3 border border-gray-200 mb-3">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
+            <Activity className="h-5 w-5 text-indigo-600" />
+            Budget Health {forecast ? `(${forecast.year})` : ''}
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Today's Spend</span>
-                <DollarSign className="h-5 w-5 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$42.5K</div>
-              <div className="text-xs text-green-600 mt-1">↓ 12% vs yesterday</div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-sm font-medium text-gray-600">Committed spend this month</div>
+              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.spendThisMonth) : '—'}</div>
+              <div className="text-xs text-gray-500 mt-1">Approved purchase orders</div>
             </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Budget Alerts</span>
-                <AlertCircle className="h-5 w-5 text-amber-600" />
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-sm font-medium text-gray-600">Lines needing attention</div>
+              <div className="text-2xl font-bold text-gray-900">
+                {budgetLines.filter((l) => l.status !== 'healthy').length}
               </div>
-              <div className="text-2xl font-bold text-gray-900">3</div>
-              <div className="text-xs text-red-600 mt-1">2 critical</div>
+              <div className="text-xs text-red-600 mt-1">
+                {budgetLines.filter((l) => l.status === 'overspent').length} overspent,{' '}
+                {budgetLines.filter((l) => l.status === 'critical').length} at 90% or more
+              </div>
             </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Burn Rate</span>
-                <TrendingUp className="h-5 w-5 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$185K</div>
-              <div className="text-xs text-gray-600 mt-1">Per day avg</div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-sm font-medium text-gray-600">Spend rate</div>
+              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.runRatePerDay) : '—'}</div>
+              <div className="text-xs text-gray-500 mt-1">Per day, average this year</div>
             </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Forecast Variance</span>
-                <Target className="h-5 w-5 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">-2.3%</div>
-              <div className="text-xs text-green-600 mt-1">Under forecast</div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Recent Budget Activity</h4>
-            <div className="space-y-2 max-h-32 overflow-y-auto">
-              <div className="flex items-center gap-3 text-sm">
-                <DollarSign className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                <span className="text-gray-600">PO-2024-567 approved: $28,500 against Raw Materials budget</span>
-                <span className="text-gray-400 text-xs ml-auto">5 min ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <span className="text-gray-600">IT Services budget reached 85% utilization threshold</span>
-                <span className="text-gray-400 text-xs ml-auto">1 hour ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <TrendingUp className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">Budget transfer: $50K from Contingency to Manufacturing</span>
-                <span className="text-gray-400 text-xs ml-auto">2 hours ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Target className="h-4 w-4 text-purple-600 flex-shrink-0" />
-                <span className="text-gray-600">Q4 forecast updated with 3% reduction in logistics costs</span>
-                <span className="text-gray-400 text-xs ml-auto">4 hours ago</span>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-sm font-medium text-gray-600">Year-end at this rate</div>
+              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.projectedYearEnd) : '—'}</div>
+              <div
+                className={`text-xs mt-1 ${
+                  forecast?.projectedVariance == null ? 'text-gray-500' : forecast.projectedVariance < 0 ? 'text-red-600' : 'text-green-600'
+                }`}
+              >
+                {forecast?.projectedVariance == null
+                  ? 'No budget set'
+                  : forecast.projectedVariance < 0
+                    ? `${money(-forecast.projectedVariance)} over budget`
+                    : `${money(forecast.projectedVariance)} under budget`}
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Zap className="h-5 w-5 text-purple-600" />
-              AI-Powered Budget Insights
-            </h3>
-            <button
-              onClick={() => setShowAIInsights(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XCircle className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-blue-600" />
-                <span className="text-sm font-semibold text-gray-900">Forecast Accuracy</span>
+          <div className="bg-gray-50 rounded-lg p-3">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Recently changed budget lines</h4>
+            {budgetLines.length === 0 ? (
+              <p className="text-sm text-gray-500">No budgets yet.</p>
+            ) : (
+              <div className="space-y-1">
+                {[...budgetLines]
+                  .sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+                  .slice(0, 4)
+                  .map((l) => (
+                    <div key={l.id} className="flex items-center gap-3 text-sm">
+                      <DollarSign className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                      <span className="text-gray-700">
+                        {l.category} · {money(l.spentAmount + l.committedAmount)} of {money(l.budgetAmount)} used ({l.utilizationPercent}%)
+                      </span>
+                      <span className="text-gray-400 text-xs ml-auto">{l.lastModified}</span>
+                    </div>
+                  ))}
               </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">94.2%</div>
-              <p className="text-xs text-gray-600">AI predictions matching actual spend within 5% margin - high confidence for Q1 planning</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="h-5 w-5 text-amber-600" />
-                <span className="text-sm font-semibold text-gray-900">Overspend Risk</span>
-              </div>
-              <div className="text-2xl font-bold text-amber-600 mb-1">Medium</div>
-              <p className="text-xs text-gray-600">Raw Materials and IT Services budgets projected to exceed by 8-12% if current trends continue</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="h-5 w-5 text-green-600" />
-                <span className="text-sm font-semibold text-gray-900">Savings Opportunity</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">$125K</div>
-              <p className="text-xs text-gray-600">Potential savings identified through spend pattern analysis and supplier consolidation</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Smart Budget Recommendations</h4>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-2 bg-amber-50 rounded">
-                <AlertCircle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Reallocation Needed:</span>
-                  <span className="text-gray-600"> Transfer $75K from underutilized Marketing budget to Manufacturing to avoid Q4 overspend</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-blue-50 rounded">
-                <Target className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Seasonal Adjustment:</span>
-                  <span className="text-gray-600"> Historical data shows 20% spike in logistics costs during Dec-Jan - recommend budget reserve</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-green-50 rounded">
-                <DollarSign className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Cost Optimization:</span>
-                  <span className="text-gray-600"> Negotiate volume discounts with top 3 suppliers to achieve 5-7% cost reduction on $2.1M annual spend</span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -604,17 +509,17 @@ const ProcurementBudget: React.FC = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{line.department}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                      ${(line.budgetAmount / 1000).toFixed(0)}K
+                      {money(line.budgetAmount)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                      ${(line.spentAmount / 1000).toFixed(0)}K
+                      {money(line.spentAmount)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
-                      ${(line.committedAmount / 1000).toFixed(0)}K
+                      {money(line.committedAmount)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
                       <span className={line.availableAmount < 0 ? 'text-red-600' : 'text-green-600'}>
-                        ${(line.availableAmount / 1000).toFixed(0)}K
+                        {money(line.availableAmount)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -656,21 +561,21 @@ const ProcurementBudget: React.FC = () => {
                 <tr>
                   <td colSpan={2} className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">TOTAL</td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                    ${(totalBudget / 1000).toFixed(0)}K
+                    {money(totalBudget)}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                    ${(totalSpent / 1000).toFixed(0)}K
+                    {money(totalSpent)}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                    ${(totalCommitted / 1000).toFixed(0)}K
+                    {money(totalCommitted)}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold">
                     <span className={totalAvailable < 0 ? 'text-red-600' : 'text-green-600'}>
-                      ${(totalAvailable / 1000).toFixed(0)}K
+                      {money(totalAvailable)}
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                    {((totalSpent / totalBudget) * 100).toFixed(1)}%
+                    {totalBudget ? `${((totalSpent / totalBudget) * 100).toFixed(1)}%` : '—'}
                   </td>
                   <td colSpan={3}></td>
                 </tr>
@@ -684,7 +589,7 @@ const ProcurementBudget: React.FC = () => {
       {(activeTab === 'overview' || activeTab === 'forecasting') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div className="bg-white rounded-lg shadow p-3">
-            <h4 className="font-semibold mb-2">Monthly Budget Trend</h4>
+            <h4 className="font-semibold mb-2">Monthly Spend vs Budget (annual / 12)</h4>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={monthlyTrend}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -694,7 +599,6 @@ const ProcurementBudget: React.FC = () => {
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
                 <Line type="monotone" dataKey="spent" stroke="#3B82F6" strokeWidth={2} name="Actual Spent" />
-                <Line type="monotone" dataKey="forecast" stroke="#F59E0B" strokeWidth={2} strokeDasharray="5 5" name="Forecast" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -726,7 +630,7 @@ const ProcurementBudget: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow p-3">
-            <h4 className="font-semibold mb-2">Quarterly Forecast</h4>
+            <h4 className="font-semibold mb-2">Quarterly Spend and Run-Rate Forecast</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={quarterlyForecast}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -777,12 +681,12 @@ const ProcurementBudget: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <div className="font-medium">
-                        ${(line.spentAmount / 1000).toFixed(0)}K / ${(line.budgetAmount / 1000).toFixed(0)}K
+                        {money(line.spentAmount)} / {money(line.budgetAmount)}
                       </div>
                       <div className={`text-sm ${
                         line.variance > 0 ? 'text-red-600' : 'text-green-600'
                       }`}>
-                        {line.variance > 0 ? '+' : ''}${(line.variance / 1000).toFixed(0)}K ({line.variance > 0 ? '+' : ''}{line.variancePercent.toFixed(1)}%)
+                        {line.variance > 0 ? '+' : ''}{money(line.variance)} ({line.variance > 0 ? '+' : ''}{line.variancePercent.toFixed(1)}%)
                       </div>
                     </div>
                   </div>
@@ -825,7 +729,7 @@ const ProcurementBudget: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <p className={`text-sm font-bold ${line.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          {line.variance > 0 ? '+' : ''}${(Math.abs(line.variance) / 1000).toFixed(0)}K
+                          {line.variance > 0 ? '+' : '-'}{money(Math.abs(line.variance))}
                         </p>
                         <p className="text-xs text-gray-500">{line.variancePercent.toFixed(1)}%</p>
                       </div>
@@ -987,16 +891,16 @@ const ProcurementBudget: React.FC = () => {
                   {quarterlyForecast.map((q) => (
                     <tr key={q.quarter} className="border-b">
                       <td className="py-2">{q.quarter}</td>
-                      <td>${q.budget.toLocaleString()}</td>
-                      <td>${q.actual.toLocaleString()}</td>
-                      <td>${q.forecast.toLocaleString()}</td>
-                      <td className={q.variance < 0 ? 'text-red-600' : 'text-green-600'}>${q.variance.toLocaleString()}</td>
+                      <td>{money(q.budget)}</td>
+                      <td>{money(q.actual)}</td>
+                      <td>{q.forecast === null ? '—' : money(q.forecast)}</td>
+                      <td className={q.variance < 0 ? 'text-red-600' : 'text-green-600'}>{money(q.variance)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : (
-              <p className="text-sm text-gray-500">Period comparison will populate once budget insights are available. Current total budget ${totalBudget.toLocaleString()}, spent ${totalSpent.toLocaleString()}.</p>
+              <p className="text-sm text-gray-500">Period comparison will populate once budget insights are available. Current total budget {money(totalBudget)}, spent {money(totalSpent)}.</p>
             )}
           </div>
         </div>
@@ -1041,16 +945,8 @@ const ProcurementBudget: React.FC = () => {
             </div>
             <div className="space-y-3 text-sm">
               <label className="flex items-center justify-between">
-                <span>Real-time monitoring</span>
-                <input type="checkbox" checked={showRealTimeMonitoring} onChange={(e) => setShowRealTimeMonitoring(e.target.checked)} />
-              </label>
-              <label className="flex items-center justify-between">
-                <span>AI insights</span>
-                <input type="checkbox" checked={showAIInsights} onChange={(e) => setShowAIInsights(e.target.checked)} />
-              </label>
-              <label className="flex items-center justify-between">
-                <span>Auto-refresh</span>
-                <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
+                <span>Show budget health panel</span>
+                <input type="checkbox" checked={showHealthPanel} onChange={(e) => setShowHealthPanel(e.target.checked)} />
               </label>
             </div>
             <div className="mt-5 flex justify-end">
