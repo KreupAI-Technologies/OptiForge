@@ -1,9 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { TEAM_FALLBACK_ROLES, findUsersInRoles, teamRoles } from './role-members';
 import { NotificationTemplate } from '../entities/notification-template.entity';
 import { NotificationPreference } from '../entities/notification-preference.entity';
 import { User } from '../../it-admin/entities/user.entity';
@@ -26,21 +28,6 @@ export interface UserNotification extends TeamNotification {
   userId: string;
 }
 
-// Team definitions - in production, these would come from database
-const TEAM_MEMBERS: Record<string, string[]> = {
-  sales: ['sales_manager', 'sales_rep_1', 'sales_rep_2'],
-  production: ['production_manager', 'production_supervisor'],
-  production_planning: ['planning_manager', 'planner_1'],
-  shop_floor: ['shop_floor_supervisor', 'operator_lead'],
-  warehouse: ['warehouse_manager', 'warehouse_clerk'],
-  procurement: ['procurement_manager', 'buyer_1', 'buyer_2'],
-  quality: ['quality_manager', 'qc_inspector_1', 'qc_inspector_2'],
-  finance: ['finance_manager', 'accountant_1'],
-  logistics: ['logistics_manager', 'dispatcher'],
-  management: ['ceo', 'coo', 'cfo'],
-  hr: ['hr_manager'],
-};
-
 @Injectable()
 export class NotificationService {
   private readonly logger = new Logger(NotificationService.name);
@@ -55,29 +42,31 @@ export class NotificationService {
     private readonly users: Repository<User>,
     private readonly sms: SmsService,
     private readonly webPush: WebPushService,
+    @Optional() private readonly dataSource?: DataSource,
   ) { }
+
+  /** The company's users in a team (by RBAC role); administrators when nobody holds those roles. */
+  async teamMembers(teamName: string): Promise<string[]> {
+    const companyId = TenantContext.current()?.companyId ?? null;
+    const members = await findUsersInRoles(this.dataSource, teamRoles(teamName), companyId);
+    if (members.length) return members;
+    return findUsersInRoles(this.dataSource, TEAM_FALLBACK_ROLES, companyId);
+  }
 
   /**
    * Send notification to all members of a team
    */
   async notifyTeam(teamName: string, notification: TeamNotification): Promise<void> {
-    const members = TEAM_MEMBERS[teamName] || [];
+    const members = await this.teamMembers(teamName);
 
     if (members.length === 0) {
-      this.logger.warn(`No members found for team: ${teamName}`);
+      this.logger.warn(`Nobody holds the ${teamName} roles (${teamRoles(teamName).join(', ')}) or ADMIN: "${notification.title}" not delivered`);
       return;
     }
 
-    this.logger.log(`Notifying team ${teamName}: ${notification.title}`);
+    this.logger.log(`Notifying team ${teamName} (${members.length}): ${notification.title}`);
 
-    // Queue notifications for all team members
-    await this.notificationQueue.add('send-team-notification', {
-      teamName,
-      members,
-      notification,
-    });
-
-    // Also add to in-app notifications
+    // One in-app notification per member (which also pushes to their browsers).
     for (const member of members) {
       await this.notifyUser({
         userId: member,
