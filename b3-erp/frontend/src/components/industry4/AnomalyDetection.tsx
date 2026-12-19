@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   AlertTriangle,
   Activity,
@@ -54,9 +54,8 @@ export interface Anomaly {
 export interface AnomalyDetectionProps {
   onAnomalyClick?: (anomaly: Anomaly) => void;
   onAcknowledge?: (anomalyId: string) => void;
-  refreshInterval?: number;
-  /** Real anomalies (e.g. from /production/anomaly-records). When given, nothing is simulated. */
-  data?: Anomaly[];
+  /** Anomalies from /production/anomaly-records (industry4-mappers toAnomalies). */
+  data: Anomaly[];
 }
 
 // ============================================================================
@@ -412,7 +411,6 @@ function SummaryStats({ anomalies }: { anomalies: Anomaly[] }) {
 export function AnomalyDetection({
   onAnomalyClick,
   onAcknowledge,
-  refreshInterval = 5000,
   data,
 }: AnomalyDetectionProps) {
   const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
@@ -421,89 +419,10 @@ export function AnomalyDetection({
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Generate historical data
-  const generateHistoricalData = (baseValue: number, anomalyValue: number) => {
-    const data: { time: string; value: number; expected: number }[] = [];
-    for (let i = 9; i >= 0; i--) {
-      const time = new Date(Date.now() - i * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const noise = (Math.random() - 0.5) * baseValue * 0.1;
-      data.push({
-        time,
-        value: i === 0 ? anomalyValue : baseValue + noise,
-        expected: baseValue,
-      });
-    }
-    return data;
-  };
-
-  // Generate anomalies
-  const generateAnomalies = useCallback((): Anomaly[] => {
-    const types: MetricType[] = ['temperature', 'vibration', 'power', 'pressure', 'quality', 'throughput'];
-    const anomalyTypes: AnomalyType[] = ['spike', 'drop', 'drift', 'threshold'];
-    const sources = ['CNC Mill #1', 'CNC Mill #2', 'Press Line A', 'Assembly Station 3', 'Conveyor Belt 2'];
-
-    return Array.from({ length: 6 }, (_, i) => {
-      const metricType = types[i % types.length];
-      const anomalyType = anomalyTypes[Math.floor(Math.random() * anomalyTypes.length)];
-      const severity: AnomalySeverity = i < 2 ? 'critical' : i < 4 ? 'warning' : 'info';
-
-      const baseValues: Record<MetricType, { value: number; unit: string }> = {
-        temperature: { value: 65, unit: '°C' },
-        vibration: { value: 2.5, unit: 'mm/s' },
-        power: { value: 18, unit: 'kW' },
-        pressure: { value: 180, unit: 'bar' },
-        quality: { value: 98, unit: '%' },
-        throughput: { value: 120, unit: '/hr' },
-      };
-
-      const base = baseValues[metricType];
-      const deviation = (anomalyType === 'spike' || anomalyType === 'drift')
-        ? base.value * (0.2 + Math.random() * 0.3)
-        : -base.value * (0.2 + Math.random() * 0.3);
-
-      const value = base.value + deviation;
-      const deviationPercent = (deviation / base.value) * 100;
-
-      return {
-        id: `anomaly-${i + 1}`,
-        metricType,
-        anomalyType,
-        severity,
-        source: sources[Math.floor(Math.random() * sources.length)],
-        value,
-        expectedValue: base.value,
-        deviation,
-        deviationPercent,
-        unit: base.unit,
-        timestamp: new Date(Date.now() - Math.random() * 3600000),
-        description: `Detected ${anomalyType} anomaly: ${metricType} is ${Math.abs(deviationPercent).toFixed(1)}% ${deviation > 0 ? 'above' : 'below'} expected range.`,
-        acknowledged: Math.random() > 0.7,
-        autoResolved: Math.random() > 0.85,
-        historicalData: generateHistoricalData(base.value, value),
-      };
-    });
-  }, []);
-
-  // Initialize
   useEffect(() => {
-    setAnomalies(data ?? generateAnomalies());
+    setAnomalies(data);
     setIsLoading(false);
-  }, [generateAnomalies, data]);
-
-  // Simulate new anomalies
-  useEffect(() => {
-    if (data) return undefined;
-    const interval = setInterval(() => {
-      if (Math.random() > 0.7) {
-        setAnomalies(prev => {
-          const newAnomalies = generateAnomalies().slice(0, 1);
-          return [...newAnomalies, ...prev].slice(0, 10);
-        });
-      }
-    }, refreshInterval);
-
-    return () => clearInterval(interval);
-  }, [refreshInterval, generateAnomalies, data]);
+  }, [data]);
 
   // Handle acknowledge
   const handleAcknowledge = (anomalyId: string) => {
