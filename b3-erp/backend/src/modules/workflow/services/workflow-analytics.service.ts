@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { trackStep } from './sla.service';
+import { WorkflowDayKpi, WorkflowTypeKpi, workflowDayKpi, workflowTypeKpis } from './workflow-kpis';
 
 export interface WorkflowMetrics {
     totalWorkflows: number;
@@ -13,6 +14,8 @@ export interface WorkflowMetrics {
     slaComplianceRate: number; // percentage
     bottlenecks: BottleneckInfo[];
     approverPerformance: ApproverMetrics[];
+    byType: WorkflowTypeKpi[];
+    today: WorkflowDayKpi;
 }
 
 export interface BottleneckInfo {
@@ -100,6 +103,7 @@ export class WorkflowAnalyticsService {
             slaComplianceRate,
             bottlenecks: this.identifyBottlenecks(workflows),
             approverPerformance: this.calculateApproverMetrics(workflows),
+            ...this.kpis(workflows, now),
         };
     }
 
@@ -140,6 +144,18 @@ export class WorkflowAnalyticsService {
             steps,
             slaStatus: steps.some(s => s.slaStatus === 'breached') ? 'breached' : 'met',
         };
+    }
+
+    private kpis(workflows: WorkflowPerformance[], now: Date) {
+        const runs = workflows.map(wf => ({
+            workflowType: wf.workflowType,
+            startTime: new Date(wf.startTime),
+            endTime: wf.endTime,
+            totalDuration: wf.totalDuration,
+            rejected: wf.steps.some(s => s.decision === 'rejected'),
+            slaStatus: wf.slaStatus,
+        }));
+        return { byType: workflowTypeKpis(runs, now), today: workflowDayKpi(runs, now) };
     }
 
     private identifyBottlenecks(workflows: WorkflowPerformance[]): BottleneckInfo[] {

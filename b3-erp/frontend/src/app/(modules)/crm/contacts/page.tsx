@@ -196,15 +196,30 @@ export default function ContactsPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (contactToDelete) {
-      setContacts(contacts.filter((c) => c.id !== contactToDelete.id));
-      setShowDeleteDialog(false);
+  const confirmDelete = async () => {
+    if (!contactToDelete) return;
+    const target = contactToDelete;
+    try {
+      await ContactService.deleteContact(target.id);
+      setContacts((prev) => prev.filter((c) => c.id !== target.id));
+      setSelectedContacts((prev) => {
+        const next = new Set(prev);
+        next.delete(target.id);
+        return next;
+      });
       addToast({
         title: 'Contact Deleted',
-        message: `${contactToDelete.firstName} ${contactToDelete.lastName} has been removed.`,
+        message: `${target.firstName} ${target.lastName} has been removed.`,
         variant: 'success'
       });
+    } catch (err) {
+      addToast({
+        title: 'Delete Failed',
+        message: err instanceof Error ? err.message : 'The contact could not be deleted.',
+        variant: 'error'
+      });
+    } finally {
+      setShowDeleteDialog(false);
       setContactToDelete(null);
     }
   };
@@ -213,16 +228,28 @@ export default function ContactsPage() {
     setShowBulkDeleteDialog(true);
   };
 
-  const confirmBulkDelete = () => {
-    const deletedCount = selectedContacts.size;
-    setContacts(contacts.filter((c) => !selectedContacts.has(c.id)));
-    setSelectedContacts(new Set());
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedContacts);
+    const results = await Promise.allSettled(ids.map((id) => ContactService.deleteContact(id)));
+    const deleted = new Set(ids.filter((_, i) => results[i].status === 'fulfilled'));
+    const failed = ids.length - deleted.size;
+    setContacts((prev) => prev.filter((c) => !deleted.has(c.id)));
+    setSelectedContacts(new Set(ids.filter((id) => !deleted.has(id))));
     setShowBulkDeleteDialog(false);
-    addToast({
-      title: 'Contacts Deleted',
-      message: `${deletedCount} contact${deletedCount > 1 ? 's' : ''} deleted successfully.`,
-      variant: 'success'
-    });
+    if (deleted.size > 0) {
+      addToast({
+        title: 'Contacts Deleted',
+        message: `${deleted.size} contact${deleted.size > 1 ? 's' : ''} deleted.`,
+        variant: 'success'
+      });
+    }
+    if (failed > 0) {
+      addToast({
+        title: 'Some Deletes Failed',
+        message: `${failed} contact${failed > 1 ? 's' : ''} could not be deleted and stay selected.`,
+        variant: 'error'
+      });
+    }
   };
 
   const handleViewContact = (contact: Contact) => {
@@ -402,24 +429,31 @@ export default function ContactsPage() {
     });
   };
 
-  const getImpactAnalysis = (contact: Contact) => {
-    // Mock impact data - in real app, this would come from the backend
-    return [
-      { label: 'Activities', count: Math.floor(Math.random() * 20) + 5 },
-      { label: 'Meetings Scheduled', count: Math.floor(Math.random() * 10) + 1 },
-      { label: 'Emails Sent', count: Math.floor(Math.random() * 30) + 10 },
-      { label: 'Opportunities Linked', count: Math.floor(Math.random() * 5) + 1 },
-    ];
-  };
-
-  const getBulkImpactAnalysis = () => {
-    const count = selectedContacts.size;
-    return [
-      { label: 'Contacts to Delete', count },
-      { label: 'Total Activities', count: count * 15 },
-      { label: 'Linked Opportunities', count: count * 2 },
-    ];
-  };
+  // Activities logged against the contacts about to be deleted (they are kept, but lose their contact link).
+  const [deleteImpact, setDeleteImpact] = useState<{ label: string; count: number }[] | undefined>(undefined);
+  useEffect(() => {
+    const ids = showDeleteDialog && contactToDelete
+      ? [contactToDelete.id]
+      : showBulkDeleteDialog ? Array.from(selectedContacts) : [];
+    setDeleteImpact(undefined);
+    if (ids.length === 0) return;
+    let cancelled = false;
+    Promise.all(ids.map((contactId) => crmService.activityRecords.getAll({ contactId })))
+      .then((lists) => {
+        if (cancelled) return;
+        const all = lists.flat();
+        const ofType = (type: string) => all.filter((a) => (a.type || '').toLowerCase() === type).length;
+        setDeleteImpact([
+          ...(ids.length > 1 ? [{ label: 'Contacts to Delete', count: ids.length }] : []),
+          { label: 'Logged Activities', count: all.length },
+          { label: 'Meetings', count: ofType('meeting') },
+          { label: 'Emails', count: ofType('email') },
+          { label: 'Calls', count: ofType('call') },
+        ]);
+      })
+      .catch(() => { if (!cancelled) setDeleteImpact(undefined); });
+    return () => { cancelled = true; };
+  }, [showDeleteDialog, showBulkDeleteDialog, contactToDelete, selectedContacts]);
 
   // Refresh function
   const handleRefresh = async () => {
@@ -1068,7 +1102,7 @@ export default function ContactsPage() {
         message={`Are you sure you want to delete ${contactToDelete?.firstName} ${contactToDelete?.lastName}? This action cannot be undone.`}
         confirmLabel="Delete Contact"
         variant="danger"
-        impactAnalysis={contactToDelete ? getImpactAnalysis(contactToDelete) : undefined}
+        impactAnalysis={deleteImpact}
       />
 
       {/* Bulk Delete Confirmation Dialog */}
@@ -1077,10 +1111,10 @@ export default function ContactsPage() {
         onClose={() => setShowBulkDeleteDialog(false)}
         onConfirm={confirmBulkDelete}
         title="Delete Multiple Contacts"
-        message={`Are you sure you want to delete ${selectedContacts.size} contact${selectedContacts.size > 1 ? 's' : ''}? This action cannot be undone and will remove all associated data.`}
+        message={`Are you sure you want to delete ${selectedContacts.size} contact${selectedContacts.size > 1 ? 's' : ''}? This action cannot be undone. Logged activities are kept.`}
         confirmLabel="Delete Contacts"
         variant="danger"
-        impactAnalysis={getBulkImpactAnalysis()}
+        impactAnalysis={deleteImpact}
       />
 
       {/* Save Filter Dialog */}

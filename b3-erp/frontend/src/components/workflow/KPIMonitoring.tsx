@@ -1,166 +1,79 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { BarChart3, TrendingUp, TrendingDown, Clock, CheckCircle, XCircle, Zap, Activity } from 'lucide-react'
+import { BarChart3, CheckCircle, Clock, RefreshCw, TrendingDown, TrendingUp, Activity, XCircle, Zap } from 'lucide-react'
+import apiClient from '@/lib/api-client'
+import { useLoader } from '@/components/ui/LiveTabShell'
 
+/** One approval workflow type, as GET api/workflow/analytics/metrics reports it. */
 export interface WorkflowKPI {
-  workflowId: string;
-  workflowName: string;
-  totalExecutions: number;
-  successCount: number;
-  failureCount: number;
-  warningCount: number;
-  successRate: number;
-  averageDuration: number;
-  minDuration: number;
-  maxDuration: number;
-  lastExecution: string;
-  trend: 'up' | 'down' | 'stable';
+  workflowType: string;
+  total: number;
+  completed: number;
+  approved: number;
+  rejected: number;
+  pending: number;
+  approvalRate: number | null;
+  slaComplianceRate: number | null;
+  averageHours: number | null;
+  minHours: number | null;
+  maxHours: number | null;
+  lastStartedAt: string | null;
+  startedLast7Days: number;
+  startedPrior7Days: number;
 }
 
 export interface SystemMetrics {
   totalWorkflows: number;
-  activeWorkflows: number;
-  totalExecutionsToday: number;
-  successRateToday: number;
-  averageExecutionTime: number;
-  errorRateToday: number;
-  peakExecutionTime: string;
+  completedWorkflows: number;
+  pendingWorkflows: number;
+  rejectedWorkflows: number;
+  averageCompletionTime: number;
+  slaComplianceRate: number;
+  byType: WorkflowKPI[];
+  today: { startedToday: number; completedToday: number; rejectedToday: number; busiestHour: number | null };
 }
 
+const dash = '—'
+const hours = (h: number | null) => (h === null ? dash : h < 1 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`)
+const pct = (n: number | null) => (n === null ? dash : `${n.toFixed(1)}%`)
+const hourRange = (h: number | null) => (h === null ? dash : `${String(h).padStart(2, '0')}:00 - ${String((h + 1) % 24).padStart(2, '0')}:00`)
+
+function trendOf(kpi: WorkflowKPI): 'up' | 'down' | 'stable' {
+  if (kpi.startedLast7Days > kpi.startedPrior7Days) return 'up'
+  if (kpi.startedLast7Days < kpi.startedPrior7Days) return 'down'
+  return 'stable'
+}
+
+const rateColor = (rate: number | null) =>
+  rate === null ? 'text-gray-500' : rate >= 95 ? 'text-green-600' : rate >= 90 ? 'text-yellow-600' : 'text-red-600'
+const rateBar = (rate: number | null) =>
+  rate === null ? 'bg-gray-300' : rate >= 95 ? 'bg-green-600' : rate >= 90 ? 'bg-yellow-600' : 'bg-red-600'
+
+/**
+ * Approval workflow KPIs from the company's persisted approvals and their
+ * steps: volumes, approval rate, SLA compliance and completion time per type.
+ */
 export default function KPIMonitoring() {
-  const [systemMetrics, setSystemMetrics] = useState<SystemMetrics>({
-    totalWorkflows: 12,
-    activeWorkflows: 8,
-    totalExecutionsToday: 247,
-    successRateToday: 94.3,
-    averageExecutionTime: 5.8,
-    errorRateToday: 3.2,
-    peakExecutionTime: '14:00 - 15:00'
-  });
+  const { data, loading, error, retry } = useLoader(
+    async () => (await apiClient.get<{ data: SystemMetrics }>('/api/workflow/analytics/metrics')).data.data,
+  )
 
-  const [workflowKPIs] = useState<WorkflowKPI[]>([
-    {
-      workflowId: 'WF-001',
-      workflowName: 'Purchase Order Approval Flow',
-      totalExecutions: 1250,
-      successCount: 1189,
-      failureCount: 38,
-      warningCount: 23,
-      successRate: 95.1,
-      averageDuration: 7.2,
-      minDuration: 3.5,
-      maxDuration: 15.8,
-      lastExecution: '2025-01-24 14:30:32',
-      trend: 'up'
-    },
-    {
-      workflowId: 'WF-002',
-      workflowName: 'Inventory Reorder Automation',
-      totalExecutions: 890,
-      successCount: 856,
-      failureCount: 12,
-      warningCount: 22,
-      successRate: 96.2,
-      averageDuration: 8.5,
-      minDuration: 5.2,
-      maxDuration: 18.3,
-      lastExecution: '2025-01-24 13:15:18',
-      trend: 'stable'
-    },
-    {
-      workflowId: 'WF-003',
-      workflowName: 'Quality Control Routing',
-      totalExecutions: 650,
-      successCount: 589,
-      failureCount: 45,
-      warningCount: 16,
-      successRate: 90.6,
-      averageDuration: 12.3,
-      minDuration: 6.8,
-      maxDuration: 32.5,
-      lastExecution: '2025-01-24 11:45:00',
-      trend: 'down'
-    },
-    {
-      workflowId: 'WF-004',
-      workflowName: 'Invoice Processing',
-      totalExecutions: 2100,
-      successCount: 2058,
-      failureCount: 28,
-      warningCount: 14,
-      successRate: 98.0,
-      averageDuration: 4.2,
-      minDuration: 2.1,
-      maxDuration: 9.8,
-      lastExecution: '2025-01-24 15:20:45',
-      trend: 'up'
-    },
-    {
-      workflowId: 'WF-005',
-      workflowName: 'Employee Onboarding',
-      totalExecutions: 156,
-      successCount: 148,
-      failureCount: 5,
-      warningCount: 3,
-      successRate: 94.9,
-      averageDuration: 25.6,
-      minDuration: 18.2,
-      maxDuration: 45.3,
-      lastExecution: '2025-01-23 16:30:00',
-      trend: 'stable'
-    },
-    {
-      workflowId: 'WF-006',
-      workflowName: 'Leave Approval Process',
-      totalExecutions: 980,
-      successCount: 945,
-      failureCount: 15,
-      warningCount: 20,
-      successRate: 96.4,
-      averageDuration: 3.8,
-      minDuration: 1.5,
-      maxDuration: 12.5,
-      lastExecution: '2025-01-24 10:15:22',
-      trend: 'up'
-    }
-  ]);
+  if (loading) return <div className="rounded-lg bg-white p-4 text-sm text-gray-500 shadow">Loading workflow metrics…</div>
+  if (error || !data) {
+    return (
+      <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <span>{error ?? 'Workflow metrics are unavailable'}</span>
+        <button onClick={retry} className="inline-flex items-center gap-1 font-medium hover:underline">
+          <RefreshCw className="h-4 w-4" /> Retry
+        </button>
+      </div>
+    )
+  }
 
-  const [realTimeUpdate, setRealTimeUpdate] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setRealTimeUpdate(prev => prev + 1);
-
-      // Simulate real-time metric updates
-      setSystemMetrics(prev => ({
-        ...prev,
-        totalExecutionsToday: prev.totalExecutionsToday + Math.floor(Math.random() * 3),
-        successRateToday: Math.round((prev.successRateToday + (Math.random() - 0.5) * 0.1) * 10) / 10,
-        averageExecutionTime: Math.round((prev.averageExecutionTime + (Math.random() - 0.5) * 0.2) * 10) / 10,
-        errorRateToday: Math.max(0, Math.round((prev.errorRateToday + (Math.random() - 0.5) * 0.1) * 10) / 10)
-      }));
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const getTrendIcon = (trend: 'up' | 'down' | 'stable') => {
-    switch (trend) {
-      case 'up':
-        return <TrendingUp className="h-4 w-4 text-green-600" />;
-      case 'down':
-        return <TrendingDown className="h-4 w-4 text-red-600" />;
-      case 'stable':
-        return <Activity className="h-4 w-4 text-gray-600" />;
-    }
-  };
-
-  const getSuccessRateColor = (rate: number) => {
-    if (rate >= 95) return 'text-green-600';
-    if (rate >= 90) return 'text-yellow-600';
-    return 'text-red-600';
-  };
+  const kpis = data.byType
+  const decided = data.completedWorkflows
+  const rejectionRate = decided ? (data.rejectedWorkflows / decided) * 100 : null
+  const maxAvg = Math.max(1, ...kpis.map((k) => k.averageHours ?? 0))
 
   return (
     <div className="space-y-3">
@@ -171,218 +84,157 @@ export default function KPIMonitoring() {
               <BarChart3 className="h-8 w-8 text-purple-600" />
               KPI Monitoring Dashboard
             </h2>
-            <p className="text-gray-600 mt-1">Real-time workflow performance metrics and analytics</p>
+            <p className="text-gray-600 mt-1">Approval workflow performance from recorded approvals and their steps</p>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            Live
-          </div>
+          <button onClick={retry} className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+            <RefreshCw className="h-4 w-4" /> Refresh
+          </button>
         </div>
       </div>
 
-      {/* System-wide Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
-              <Zap className="h-6 w-6 text-blue-600" />
-            </div>
-            <TrendingUp className="h-5 w-5 text-green-600" />
+          <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-3">
+            <Zap className="h-6 w-6 text-blue-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900 mb-1">{systemMetrics.totalExecutionsToday}</div>
-          <div className="text-sm text-gray-600">Executions Today</div>
+          <div className="text-3xl font-bold text-gray-900 mb-1">{data.today.startedToday}</div>
+          <div className="text-sm text-gray-600">Started Today</div>
           <div className="text-xs text-gray-500 mt-2">
-            {systemMetrics.activeWorkflows} of {systemMetrics.totalWorkflows} workflows active
+            {data.today.completedToday} finished today • {data.pendingWorkflows} pending overall
           </div>
         </div>
 
         <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
-              <CheckCircle className="h-6 w-6 text-green-600" />
-            </div>
-            <TrendingUp className="h-5 w-5 text-green-600" />
+          <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-3">
+            <CheckCircle className="h-6 w-6 text-green-600" />
           </div>
-          <div className="text-3xl font-bold text-green-600 mb-1">{systemMetrics.successRateToday}%</div>
-          <div className="text-sm text-gray-600">Success Rate</div>
-          <div className="text-xs text-gray-500 mt-2">
-            Above target (90%)
+          <div className={`text-3xl font-bold mb-1 ${rateColor(data.totalWorkflows ? data.slaComplianceRate : null)}`}>
+            {data.totalWorkflows ? pct(data.slaComplianceRate) : dash}
           </div>
+          <div className="text-sm text-gray-600">SLA Compliance</div>
+          <div className="text-xs text-gray-500 mt-2">{data.totalWorkflows} approvals measured</div>
         </div>
 
         <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
-              <Clock className="h-6 w-6 text-purple-600" />
-            </div>
-            <Activity className="h-5 w-5 text-gray-600" />
+          <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-3">
+            <Clock className="h-6 w-6 text-purple-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900 mb-1">{systemMetrics.averageExecutionTime}s</div>
-          <div className="text-sm text-gray-600">Avg Execution Time</div>
-          <div className="text-xs text-gray-500 mt-2">
-            Peak: {systemMetrics.peakExecutionTime}
-          </div>
+          <div className="text-3xl font-bold text-gray-900 mb-1">{decided ? hours(data.averageCompletionTime) : dash}</div>
+          <div className="text-sm text-gray-600">Avg Completion Time</div>
+          <div className="text-xs text-gray-500 mt-2">Busiest hour today: {hourRange(data.today.busiestHour)}</div>
         </div>
 
         <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center">
-              <XCircle className="h-6 w-6 text-red-600" />
-            </div>
-            <TrendingDown className="h-5 w-5 text-green-600" />
+          <div className="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center mb-3">
+            <XCircle className="h-6 w-6 text-red-600" />
           </div>
-          <div className="text-3xl font-bold text-red-600 mb-1">{systemMetrics.errorRateToday}%</div>
-          <div className="text-sm text-gray-600">Error Rate</div>
-          <div className="text-xs text-gray-500 mt-2">
-            Below threshold (5%)
-          </div>
+          <div className="text-3xl font-bold text-red-600 mb-1">{pct(rejectionRate)}</div>
+          <div className="text-sm text-gray-600">Rejection Rate</div>
+          <div className="text-xs text-gray-500 mt-2">{data.rejectedWorkflows} of {decided} decided approvals</div>
         </div>
       </div>
 
-      {/* Workflow Performance Table */}
       <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
         <div className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">Workflow Performance</h3>
-          <p className="text-sm text-gray-600 mt-1">Detailed metrics for each workflow</p>
+          <p className="text-sm text-gray-600 mt-1">Per approval type. Trend compares runs started in the last 7 days with the 7 days before.</p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Workflow Name
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Total Executions
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Success Rate
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Avg Duration
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Last Execution
-                </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Trend
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {workflowKPIs.map((kpi) => (
-                <tr key={kpi.workflowId} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="font-medium text-gray-900">{kpi.workflowName}</div>
-                    <div className="text-xs text-gray-500">{kpi.workflowId}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="font-medium text-gray-900">{kpi.totalExecutions.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">
-                      {kpi.failureCount} failures • {kpi.warningCount} warnings
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className={`text-2xl font-bold ${getSuccessRateColor(kpi.successRate)}`}>
-                      {kpi.successRate}%
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
-                      <div
-                        className={`h-2 rounded-full ${
-                          kpi.successRate >= 95 ? 'bg-green-600' : kpi.successRate >= 90 ? 'bg-yellow-600' : 'bg-red-600'
-                        }`}
-                        style={{ width: `${kpi.successRate}%` }}
-                      />
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="font-medium text-gray-900">{kpi.averageDuration}s</div>
-                    <div className="text-xs text-gray-500">
-                      {kpi.minDuration}s - {kpi.maxDuration}s
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1 text-xs">
-                        <CheckCircle className="h-3 w-3 text-green-600" />
-                        <span className="text-gray-700">{kpi.successCount} success</span>
-                      </div>
-                      {kpi.failureCount > 0 && (
-                        <div className="flex items-center gap-1 text-xs">
-                          <XCircle className="h-3 w-3 text-red-600" />
-                          <span className="text-gray-700">{kpi.failureCount} failed</span>
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
-                    {kpi.lastExecution}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center gap-1">
-                      {getTrendIcon(kpi.trend)}
-                      <span className="text-sm text-gray-700 capitalize">{kpi.trend}</span>
-                    </div>
-                  </td>
+        {kpis.length === 0 ? (
+          <div className="p-6 text-center text-sm text-gray-500">No approval workflows have run yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  {['Workflow Type', 'Runs', 'Approval Rate', 'Completion Time', 'SLA', 'Last Started', 'Trend'].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{h}</th>
+                  ))}
                 </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {kpis.map((kpi) => {
+                  const trend = trendOf(kpi)
+                  return (
+                    <tr key={kpi.workflowType} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-3 py-2 whitespace-nowrap font-medium text-gray-900">{kpi.workflowType}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="font-medium text-gray-900">{kpi.total.toLocaleString()}</div>
+                        <div className="text-xs text-gray-500">
+                          {kpi.approved} approved • {kpi.rejected} rejected • {kpi.pending} pending
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className={`text-2xl font-bold ${rateColor(kpi.approvalRate)}`}>{pct(kpi.approvalRate)}</div>
+                        <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                          <div className={`h-2 rounded-full ${rateBar(kpi.approvalRate)}`} style={{ width: `${kpi.approvalRate ?? 0}%` }} />
+                        </div>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="font-medium text-gray-900">{hours(kpi.averageHours)}</div>
+                        <div className="text-xs text-gray-500">
+                          {kpi.minHours === null ? dash : `${hours(kpi.minHours)} - ${hours(kpi.maxHours)}`}
+                        </div>
+                      </td>
+                      <td className={`px-3 py-2 whitespace-nowrap font-medium ${rateColor(kpi.slaComplianceRate)}`}>{pct(kpi.slaComplianceRate)}</td>
+                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                        {kpi.lastStartedAt ? new Date(kpi.lastStartedAt).toLocaleString() : dash}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <div className="flex items-center gap-1 text-sm text-gray-700">
+                          {trend === 'up' ? <TrendingUp className="h-4 w-4 text-green-600" /> : trend === 'down' ? <TrendingDown className="h-4 w-4 text-red-600" /> : <Activity className="h-4 w-4 text-gray-600" />}
+                          {kpi.startedLast7Days} vs {kpi.startedPrior7Days}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {kpis.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">SLA Compliance by Type</h3>
+            <div className="space-y-2">
+              {kpis.slice(0, 5).map((kpi) => (
+                <div key={kpi.workflowType}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm text-gray-700">{kpi.workflowType}</span>
+                    <span className={`text-sm font-medium ${rateColor(kpi.slaComplianceRate)}`}>{pct(kpi.slaComplianceRate)}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-3">
+                    <div className={`h-3 rounded-full ${rateBar(kpi.slaComplianceRate)}`} style={{ width: `${kpi.slaComplianceRate ?? 0}%` }} />
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </div>
+          </div>
 
-      {/* Performance Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Success Rate Distribution</h3>
-          <div className="space-y-2">
-            {workflowKPIs.slice(0, 5).map((kpi) => (
-              <div key={kpi.workflowId}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-gray-700">{kpi.workflowName}</span>
-                  <span className={`text-sm font-medium ${getSuccessRateColor(kpi.successRate)}`}>
-                    {kpi.successRate}%
-                  </span>
+          <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Completion Time Comparison</h3>
+            <div className="space-y-2">
+              {kpis.slice(0, 5).map((kpi) => (
+                <div key={kpi.workflowType}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm text-gray-700">{kpi.workflowType}</span>
+                    <span className="text-sm font-medium text-gray-900">{hours(kpi.averageHours)}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-3">
+                    <div
+                      className="h-3 rounded-full bg-gradient-to-r from-purple-500 to-purple-600"
+                      style={{ width: `${((kpi.averageHours ?? 0) / maxAvg) * 100}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
-                  <div
-                    className={`h-3 rounded-full transition-all ${
-                      kpi.successRate >= 95 ? 'bg-gradient-to-r from-green-500 to-green-600' :
-                      kpi.successRate >= 90 ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' :
-                      'bg-gradient-to-r from-red-500 to-red-600'
-                    }`}
-                    style={{ width: `${kpi.successRate}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Execution Time Comparison</h3>
-          <div className="space-y-2">
-            {workflowKPIs.slice(0, 5).map((kpi) => (
-              <div key={kpi.workflowId}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-gray-700">{kpi.workflowName}</span>
-                  <span className="text-sm font-medium text-gray-900">{kpi.averageDuration}s</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
-                  <div
-                    className="h-3 rounded-full bg-gradient-to-r from-purple-500 to-purple-600 transition-all"
-                    style={{ width: `${Math.min((kpi.averageDuration / 30) * 100, 100)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      )}
     </div>
-  );
+  )
 }

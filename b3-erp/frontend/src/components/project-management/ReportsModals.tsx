@@ -841,25 +841,53 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
             </p>
           </div>
 
-          {/* Mock Charts */}
+          {/* Budget and status from the live project list */}
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-white border border-gray-200 rounded-lg p-3">
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">Budget Performance</h4>
-              <div className="h-48 bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center">
-                <BarChart3 className="h-16 w-16 text-blue-400" />
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Budget vs Spent</h4>
+              {rows.length === 0 && <p className="text-xs text-gray-500">No active projects.</p>}
+              <div className="space-y-2">
+                {rows.slice(0, 8).map((p) => {
+                  const budget = Number(p.budgetAllocated) || 0;
+                  const spent = Number(p.budgetSpent) || 0;
+                  const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+                  return (
+                    <div key={p.id}>
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span className="truncate">{p.name}</span>
+                        <span>{budget > 0 ? `${Math.round((spent / budget) * 100)}%` : 'no budget'}</span>
+                      </div>
+                      <div className="h-2 bg-gray-100 rounded">
+                        <div className={`h-2 rounded ${spent > budget && budget > 0 ? 'bg-red-500' : 'bg-blue-500'}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="text-xs text-gray-500 mt-2 text-center">Bar Chart - Budget vs Actual</p>
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-3">
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">Project Status Distribution</h4>
-              <div className="h-48 bg-gradient-to-br from-green-100 to-green-50 rounded-lg flex items-center justify-center">
-                <PieChart className="h-16 w-16 text-green-400" />
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Status Distribution</h4>
+              <div className="space-y-2">
+                {(['On Track', 'At Risk', 'Behind'] as const).map((h) => {
+                  const n = count(h);
+                  const pct = rows.length ? (n / rows.length) * 100 : 0;
+                  const color = h === 'On Track' ? 'bg-green-500' : h === 'At Risk' ? 'bg-yellow-500' : 'bg-red-500';
+                  return (
+                    <div key={h}>
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span>{h}</span>
+                        <span>{n}</span>
+                      </div>
+                      <div className="h-2 bg-gray-100 rounded">
+                        <div className={`h-2 rounded ${color}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="text-xs text-gray-500 mt-2 text-center">Pie Chart - Status Breakdown</p>
             </div>
           </div>
 
-          {/* Mock Data Table */}
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="bg-gray-50 px-3 py-2 border-b border-gray-200">
               <h4 className="text-sm font-semibold text-gray-900">Project Details</h4>
@@ -868,22 +896,31 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Project</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Health</th>
                   <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
                   <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Budget</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {[1, 2, 3].map((i) => (
-                  <tr key={i}>
-                    <td className="px-3 py-2 text-gray-900">Sample Project {i}</td>
-                    <td className="px-3 py-2">
-                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">On Track</span>
-                    </td>
-                    <td className="px-3 py-2 text-gray-900">75%</td>
-                    <td className="px-3 py-2 text-gray-900">₹{(Math.random() * 100).toFixed(1)}L</td>
+                {rows.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-3 text-gray-500">No active projects.</td>
                   </tr>
-                ))}
+                )}
+                {rows.map((p) => {
+                  const h = health(p);
+                  const tone = h === 'On Track' ? 'bg-green-100 text-green-800' : h === 'At Risk' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
+                  return (
+                    <tr key={p.id}>
+                      <td className="px-3 py-2 text-gray-900">{p.projectCode ? `${p.projectCode} · ` : ''}{p.name}</td>
+                      <td className="px-3 py-2">
+                        <span className={`px-2 py-1 rounded text-xs ${tone}`}>{h}</span>
+                      </td>
+                      <td className="px-3 py-2 text-gray-900">{Math.round(Number(p.progress) || 0)}%</td>
+                      <td className="px-3 py-2 text-gray-900">₹{(Number(p.budgetAllocated) || 0).toLocaleString('en-IN')}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -891,7 +928,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
           {/* Report Footer */}
           <div className="bg-gray-50 border-t border-gray-200 rounded-lg p-3 text-center">
             <p className="text-xs text-gray-500">
-              This is a preview. Download the full report for complete data and analysis.
+              Active projects from the project register. Download the full report for every column.
             </p>
           </div>
         </div>
