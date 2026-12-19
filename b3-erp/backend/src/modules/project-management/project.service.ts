@@ -90,6 +90,9 @@ export class ProjectService {
     }
 
     async updateHandoverStatus(id: string, status: HandoverStatus): Promise<Project> {
+        if (!Object.values(HandoverStatus).includes(status)) {
+            throw new BadRequestException(`Handover status must be one of ${Object.values(HandoverStatus).join(', ')}`);
+        }
         const project = await this.findOne(id);
         project.handoverStatus = status;
         return this.projectRepository.save(project);

@@ -1,7 +1,5 @@
 import { coreService } from './core.service';
 
-const USE_MOCK_DATA = false;
-
 // ============================================
 // TYPES & INTERFACES
 // ============================================
@@ -326,169 +324,6 @@ export interface ReportsSettings {
 }
 
 // ============================================
-// MOCK DATA
-// ============================================
-
-const mockReportTemplates: ReportTemplate[] = [
-  {
-    id: '1',
-    templateCode: 'TPL-FIN-001',
-    templateName: 'Balance Sheet',
-    description: 'Standard balance sheet report',
-    category: 'finance',
-    subCategory: 'balance_sheet',
-    reportType: 'summary',
-    dataSource: 'finance_accounts',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    templateCode: 'TPL-FIN-002',
-    templateName: 'Profit & Loss Statement',
-    description: 'Income statement report',
-    category: 'finance',
-    subCategory: 'pl',
-    reportType: 'summary',
-    dataSource: 'finance_transactions',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    templateCode: 'TPL-SALES-001',
-    templateName: 'Sales Performance',
-    description: 'Sales performance by salesperson',
-    category: 'sales',
-    subCategory: 'performance',
-    reportType: 'detail',
-    dataSource: 'sales_orders',
-    outputFormats: ['pdf', 'excel', 'csv'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '4',
-    templateCode: 'TPL-INV-001',
-    templateName: 'Stock Valuation',
-    description: 'Inventory valuation report',
-    category: 'inventory',
-    subCategory: 'valuation',
-    reportType: 'summary',
-    dataSource: 'inventory_items',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'excel',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '5',
-    templateCode: 'TPL-HR-001',
-    templateName: 'Payroll Summary',
-    description: 'Monthly payroll summary report',
-    category: 'hr',
-    subCategory: 'payroll',
-    reportType: 'summary',
-    dataSource: 'hr_payroll',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '6',
-    templateCode: 'TPL-PROD-001',
-    templateName: 'Production Performance',
-    description: 'Work order performance metrics',
-    category: 'production',
-    subCategory: 'performance',
-    reportType: 'detail',
-    dataSource: 'production_work_orders',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '7',
-    templateCode: 'TPL-QA-001',
-    templateName: 'Quality Metrics',
-    description: 'Quality inspection and NCR metrics',
-    category: 'quality',
-    subCategory: 'metrics',
-    reportType: 'dashboard',
-    dataSource: 'quality_inspections',
-    outputFormats: ['pdf', 'excel'],
-    defaultFormat: 'pdf',
-    isPublic: true,
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  },
-];
-
-const mockSavedReports: SavedReport[] = [
-  {
-    id: '1',
-    reportCode: 'RPT-001',
-    reportName: 'Monthly Balance Sheet',
-    description: 'End of month balance sheet',
-    category: 'finance',
-    dateRangeType: 'month',
-    outputFormat: 'pdf',
-    createdById: 'user-1',
-    createdByName: 'John Admin',
-    isShared: true,
-    sharedWith: ['all'],
-    lastRunAt: new Date().toISOString(),
-    runCount: 24,
-    isFavorite: true,
-    isActive: true,
-    groupBy: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    reportCode: 'RPT-002',
-    reportName: 'Weekly Sales Report',
-    description: 'Weekly sales performance by region',
-    category: 'sales',
-    dateRangeType: 'week',
-    outputFormat: 'excel',
-    createdById: 'user-1',
-    createdByName: 'John Admin',
-    isShared: true,
-    sharedWith: ['sales-team'],
-    lastRunAt: new Date().toISOString(),
-    runCount: 52,
-    isFavorite: true,
-    isActive: true,
-    groupBy: ['region'],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-const mockOverview: ReportsOverview = {
-  totalReports: 45,
-  favoriteReports: 8,
-  scheduledReports: 12,
-  recentExecutions: [],
-  dashboards: 6,
-};
-
-// ============================================
 // SERVICE CLASS
 // ============================================
 
@@ -504,20 +339,6 @@ class ReportsManagementService {
     reportType?: string;
     search?: string;
   }): Promise<ReportTemplate[]> {
-    if (USE_MOCK_DATA) {
-      let templates = [...mockReportTemplates];
-      if (params?.category) {
-        templates = templates.filter(t => t.category === params.category);
-      }
-      if (params?.search) {
-        const search = params.search.toLowerCase();
-        templates = templates.filter(t =>
-          t.templateName.toLowerCase().includes(search) ||
-          t.description?.toLowerCase().includes(search)
-        );
-      }
-      return templates;
-    }
     return coreService.request<ReportTemplate[]>({
       method: 'GET',
       url: `${this.baseUrl}/templates`,
@@ -526,9 +347,6 @@ class ReportsManagementService {
   }
 
   async getReportTemplateById(id: string): Promise<ReportTemplate | null> {
-    if (USE_MOCK_DATA) {
-      return mockReportTemplates.find(t => t.id === id) || null;
-    }
     return coreService.request<ReportTemplate>({
       method: 'GET',
       url: `${this.baseUrl}/templates/${id}`,
@@ -547,22 +365,6 @@ class ReportsManagementService {
     page?: number;
     limit?: number;
   }): Promise<{ reports: SavedReport[]; total: number; page: number; limit: number; totalPages: number }> {
-    if (USE_MOCK_DATA) {
-      let reports = [...mockSavedReports];
-      if (params?.category) {
-        reports = reports.filter(r => r.category === params.category);
-      }
-      if (params?.isFavorite !== undefined) {
-        reports = reports.filter(r => r.isFavorite === params.isFavorite);
-      }
-      return {
-        reports,
-        total: reports.length,
-        page: params?.page || 1,
-        limit: params?.limit || 20,
-        totalPages: 1,
-      };
-    }
     return coreService.request({
       method: 'GET',
       url: `${this.baseUrl}/saved`,
@@ -571,9 +373,6 @@ class ReportsManagementService {
   }
 
   async getSavedReportById(id: string): Promise<SavedReport | null> {
-    if (USE_MOCK_DATA) {
-      return mockSavedReports.find(r => r.id === id) || null;
-    }
     return coreService.request<SavedReport>({
       method: 'GET',
       url: `${this.baseUrl}/saved/${id}`,
@@ -581,28 +380,6 @@ class ReportsManagementService {
   }
 
   async createSavedReport(data: Partial<SavedReport>): Promise<SavedReport> {
-    if (USE_MOCK_DATA) {
-      const newReport: SavedReport = {
-        id: `${Date.now()}`,
-        reportCode: `RPT-${Date.now()}`,
-        reportName: data.reportName || 'New Report',
-        category: data.category || 'finance',
-        outputFormat: data.outputFormat || 'pdf',
-        createdById: 'user-1',
-        createdByName: 'John Admin',
-        isShared: false,
-        sharedWith: [],
-        runCount: 0,
-        isFavorite: false,
-        isActive: true,
-        groupBy: data.groupBy || [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        ...data,
-      };
-      mockSavedReports.push(newReport);
-      return newReport;
-    }
     return coreService.request<SavedReport>({
       method: 'POST',
       url: `${this.baseUrl}/saved`,
@@ -611,14 +388,6 @@ class ReportsManagementService {
   }
 
   async updateSavedReport(id: string, data: Partial<SavedReport>): Promise<SavedReport> {
-    if (USE_MOCK_DATA) {
-      const index = mockSavedReports.findIndex(r => r.id === id);
-      if (index >= 0) {
-        mockSavedReports[index] = { ...mockSavedReports[index], ...data, updatedAt: new Date().toISOString() };
-        return mockSavedReports[index];
-      }
-      throw new Error('Report not found');
-    }
     return coreService.request<SavedReport>({
       method: 'PUT',
       url: `${this.baseUrl}/saved/${id}`,
@@ -627,13 +396,6 @@ class ReportsManagementService {
   }
 
   async deleteSavedReport(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const index = mockSavedReports.findIndex(r => r.id === id);
-      if (index >= 0) {
-        mockSavedReports.splice(index, 1);
-      }
-      return;
-    }
     return coreService.request({
       method: 'DELETE',
       url: `${this.baseUrl}/saved/${id}`,
@@ -641,14 +403,6 @@ class ReportsManagementService {
   }
 
   async toggleFavorite(id: string): Promise<SavedReport> {
-    if (USE_MOCK_DATA) {
-      const report = mockSavedReports.find(r => r.id === id);
-      if (report) {
-        report.isFavorite = !report.isFavorite;
-        return report;
-      }
-      throw new Error('Report not found');
-    }
     return coreService.request<SavedReport>({
       method: 'POST',
       url: `${this.baseUrl}/saved/${id}/toggle-favorite`,
@@ -663,9 +417,6 @@ class ReportsManagementService {
     status?: string;
     frequency?: string;
   }): Promise<ReportSchedule[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<ReportSchedule[]>({
       method: 'GET',
       url: `${this.baseUrl}/schedules`,
@@ -674,9 +425,6 @@ class ReportsManagementService {
   }
 
   async createReportSchedule(data: Partial<ReportSchedule>): Promise<ReportSchedule> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<ReportSchedule>({
       method: 'POST',
       url: `${this.baseUrl}/schedules`,
@@ -685,9 +433,6 @@ class ReportsManagementService {
   }
 
   async updateReportSchedule(id: string, data: Partial<ReportSchedule>): Promise<ReportSchedule> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<ReportSchedule>({
       method: 'PUT',
       url: `${this.baseUrl}/schedules/${id}`,
@@ -696,9 +441,6 @@ class ReportsManagementService {
   }
 
   async toggleScheduleStatus(id: string): Promise<ReportSchedule> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<ReportSchedule>({
       method: 'POST',
       url: `${this.baseUrl}/schedules/${id}/toggle-status`,
@@ -716,9 +458,6 @@ class ReportsManagementService {
     page?: number;
     limit?: number;
   }): Promise<{ executions: ReportExecution[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { executions: [], total: 0 };
-    }
     return coreService.request({
       method: 'GET',
       url: `${this.baseUrl}/executions`,
@@ -731,9 +470,6 @@ class ReportsManagementService {
     dateTo?: string;
     outputFormat?: string;
   }): Promise<ReportExecution> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<ReportExecution>({
       method: 'POST',
       url: `${this.baseUrl}/saved/${savedReportId}/run`,
@@ -748,9 +484,6 @@ class ReportsManagementService {
   async getAnalyticsDashboards(params?: {
     category?: string;
   }): Promise<AnalyticsDashboard[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<AnalyticsDashboard[]>({
       method: 'GET',
       url: `${this.baseUrl}/dashboards`,
@@ -759,9 +492,6 @@ class ReportsManagementService {
   }
 
   async getAnalyticsDashboardById(id: string): Promise<AnalyticsDashboard | null> {
-    if (USE_MOCK_DATA) {
-      return null;
-    }
     return coreService.request<AnalyticsDashboard>({
       method: 'GET',
       url: `${this.baseUrl}/dashboards/${id}`,
@@ -769,9 +499,6 @@ class ReportsManagementService {
   }
 
   async createAnalyticsDashboard(data: Partial<AnalyticsDashboard>): Promise<AnalyticsDashboard> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<AnalyticsDashboard>({
       method: 'POST',
       url: `${this.baseUrl}/dashboards`,
@@ -786,9 +513,6 @@ class ReportsManagementService {
   async getKPIDefinitions(params?: {
     category?: string;
   }): Promise<KPIDefinition[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<KPIDefinition[]>({
       method: 'GET',
       url: `${this.baseUrl}/kpis`,
@@ -797,9 +521,6 @@ class ReportsManagementService {
   }
 
   async getKPIDefinitionById(id: string): Promise<KPIDefinition | null> {
-    if (USE_MOCK_DATA) {
-      return null;
-    }
     return coreService.request<KPIDefinition>({
       method: 'GET',
       url: `${this.baseUrl}/kpis/${id}`,
@@ -811,9 +532,6 @@ class ReportsManagementService {
   // ============================================
 
   async getFinanceAnalytics(periodType = 'monthly', limit = 12): Promise<FinanceAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<FinanceAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/finance`,
@@ -822,9 +540,6 @@ class ReportsManagementService {
   }
 
   async getSalesAnalytics(periodType = 'monthly', limit = 12): Promise<SalesAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<SalesAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/sales`,
@@ -833,9 +548,6 @@ class ReportsManagementService {
   }
 
   async getInventoryAnalytics(periodType = 'monthly', limit = 12): Promise<InventoryAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<InventoryAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/inventory`,
@@ -844,9 +556,6 @@ class ReportsManagementService {
   }
 
   async getHRAnalytics(periodType = 'monthly', limit = 12): Promise<HRAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<HRAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/hr`,
@@ -855,9 +564,6 @@ class ReportsManagementService {
   }
 
   async getProductionAnalytics(periodType = 'monthly', limit = 12): Promise<ProductionAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<ProductionAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/production`,
@@ -866,9 +572,6 @@ class ReportsManagementService {
   }
 
   async getQualityAnalytics(periodType = 'monthly', limit = 12): Promise<QualityAnalytics[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     return coreService.request<QualityAnalytics[]>({
       method: 'GET',
       url: `${this.baseUrl}/analytics/quality`,
@@ -881,9 +584,6 @@ class ReportsManagementService {
   // ============================================
 
   async getReportsOverview(): Promise<ReportsOverview> {
-    if (USE_MOCK_DATA) {
-      return mockOverview;
-    }
     return coreService.request<ReportsOverview>({
       method: 'GET',
       url: `${this.baseUrl}/overview`,
@@ -891,13 +591,6 @@ class ReportsManagementService {
   }
 
   async getReportsByCategory(): Promise<{ category: string; count: number }[]> {
-    if (USE_MOCK_DATA) {
-      const categories: Record<string, number> = {};
-      mockSavedReports.forEach(r => {
-        categories[r.category] = (categories[r.category] || 0) + 1;
-      });
-      return Object.entries(categories).map(([category, count]) => ({ category, count }));
-    }
     return coreService.request({
       method: 'GET',
       url: `${this.baseUrl}/by-category`,
@@ -909,22 +602,6 @@ class ReportsManagementService {
   // ============================================
 
   async getReportsSettings(): Promise<ReportsSettings> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: '1',
-        companyId: 'company-1',
-        defaultDateRange: 'month',
-        defaultOutputFormat: 'pdf',
-        fiscalYearStart: 4,
-        reportStorageDays: 90,
-        snapshotRetentionDays: 365,
-        maxScheduledReports: 50,
-        enableScheduling: true,
-        enableSharing: true,
-        enableExport: true,
-        enableDrilldown: true,
-      };
-    }
     return coreService.request<ReportsSettings>({
       method: 'GET',
       url: `${this.baseUrl}/settings`,
@@ -932,9 +609,6 @@ class ReportsManagementService {
   }
 
   async updateReportsSettings(data: Partial<ReportsSettings>): Promise<ReportsSettings> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Not implemented in mock mode');
-    }
     return coreService.request<ReportsSettings>({
       method: 'PUT',
       url: `${this.baseUrl}/settings`,

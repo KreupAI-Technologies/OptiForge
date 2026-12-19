@@ -5,7 +5,6 @@
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
 
 // ============================================================================
 // Interfaces - Support Channels
@@ -425,346 +424,6 @@ export interface SupportSettings {
 }
 
 // ============================================================================
-// Mock Data
-// ============================================================================
-
-const MOCK_CHANNELS: SupportChannel[] = [
-  {
-    id: 'ch-1',
-    code: 'EMAIL',
-    name: 'Email Support',
-    type: 'email',
-    description: 'Customer support via email',
-    priority: 3,
-    isEnabled: true,
-    autoAssign: true,
-    autoResponseEnabled: true,
-    autoResponseTemplate: 'Thank you for contacting us...',
-    ticketCount: 234,
-    avgResponseTime: 125,
-    avgResolutionTime: 480,
-    agentsOnline: 8,
-    satisfaction: 4.6,
-    volumeToday: 45,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'ch-2',
-    code: 'CHAT',
-    name: 'Live Chat',
-    type: 'chat',
-    description: 'Real-time chat support',
-    priority: 1,
-    isEnabled: true,
-    autoAssign: true,
-    autoResponseEnabled: false,
-    ticketCount: 189,
-    avgResponseTime: 3.2,
-    avgResolutionTime: 15,
-    agentsOnline: 12,
-    satisfaction: 4.8,
-    volumeToday: 23,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'ch-3',
-    code: 'PHONE',
-    name: 'Phone Support',
-    type: 'phone',
-    description: 'Voice support',
-    priority: 2,
-    isEnabled: true,
-    autoAssign: true,
-    autoResponseEnabled: false,
-    ticketCount: 156,
-    avgResponseTime: 5.8,
-    avgResolutionTime: 12,
-    agentsOnline: 15,
-    satisfaction: 4.7,
-    volumeToday: 8,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'ch-4',
-    code: 'SOCIAL',
-    name: 'Social Media',
-    type: 'social',
-    description: 'Twitter, Facebook support',
-    priority: 5,
-    isEnabled: true,
-    autoAssign: true,
-    autoResponseEnabled: false,
-    ticketCount: 67,
-    avgResponseTime: 45,
-    avgResolutionTime: 120,
-    agentsOnline: 4,
-    satisfaction: 4.5,
-    volumeToday: 12,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'ch-5',
-    code: 'PORTAL',
-    name: 'Self-Service Portal',
-    type: 'portal',
-    description: 'Customer self-service',
-    priority: 4,
-    isEnabled: true,
-    autoAssign: false,
-    autoResponseEnabled: true,
-    ticketCount: 345,
-    avgResponseTime: 60,
-    avgResolutionTime: 240,
-    volumeToday: 28,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
-
-const MOCK_ROUTING_RULES: ChannelRoutingRule[] = [
-  {
-    id: 'rule-1',
-    name: 'Critical Priority - Urgent Keywords',
-    description: 'Route urgent tickets to high priority',
-    priority: 10,
-    conditions: [{ field: 'subject', operator: 'contains', value: 'urgent' }],
-    setPriority: 'critical',
-    escalateAfter: 30,
-    addTags: [],
-    activeDays: [1, 2, 3, 4, 5],
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'rule-2',
-    name: 'Billing Category - Finance Team',
-    description: 'Route billing tickets to finance',
-    priority: 50,
-    conditions: [{ field: 'category', operator: 'equals', value: 'billing' }],
-    assignToTeamId: 'finance-team',
-    setCategory: 'billing',
-    addTags: [],
-    activeDays: [1, 2, 3, 4, 5],
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
-
-const MOCK_CATEGORIES: KnowledgeCategory[] = [
-  {
-    id: 'cat-1',
-    code: 'GETTING_STARTED',
-    name: 'Getting Started',
-    description: 'Onboarding and setup guides',
-    icon: 'rocket',
-    color: '#10B981',
-    displayOrder: 1,
-    isPublic: true,
-    isInternal: false,
-    allowedRoles: [],
-    articleCount: 15,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'cat-2',
-    code: 'TROUBLESHOOTING',
-    name: 'Troubleshooting',
-    description: 'Common issues and solutions',
-    icon: 'wrench',
-    color: '#F59E0B',
-    displayOrder: 2,
-    isPublic: true,
-    isInternal: false,
-    allowedRoles: [],
-    articleCount: 42,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'cat-3',
-    code: 'BILLING',
-    name: 'Billing & Payments',
-    description: 'Invoicing and payment info',
-    icon: 'credit-card',
-    color: '#8B5CF6',
-    displayOrder: 3,
-    isPublic: true,
-    isInternal: false,
-    allowedRoles: [],
-    articleCount: 18,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
-
-const MOCK_ARTICLES: KnowledgeArticle[] = [
-  {
-    id: 'art-1',
-    articleNumber: 'KB-00001',
-    title: 'Getting Started with ManufacturingOS',
-    content: '# Welcome to ManufacturingOS\n\nThis guide will help you get started...',
-    summary: 'Quick start guide for new users',
-    category: 'Getting Started',
-    tags: ['onboarding', 'setup', 'basics'],
-    isPublic: true,
-    isInternal: false,
-    status: 'published',
-    authorName: 'Support Team',
-    publishedDate: new Date('2024-01-15'),
-    viewCount: 1250,
-    helpfulCount: 180,
-    notHelpfulCount: 12,
-    relatedArticles: ['art-2', 'art-3'],
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'art-2',
-    articleNumber: 'KB-00002',
-    title: 'How to Reset Your Password',
-    content: '# Password Reset\n\nFollow these steps to reset your password...',
-    summary: 'Step-by-step password reset guide',
-    category: 'Troubleshooting',
-    tags: ['password', 'login', 'security'],
-    isPublic: true,
-    isInternal: false,
-    status: 'published',
-    authorName: 'Support Team',
-    publishedDate: new Date('2024-01-20'),
-    viewCount: 3456,
-    helpfulCount: 420,
-    notHelpfulCount: 8,
-    relatedArticles: [],
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
-
-const MOCK_TEMPLATES: AIResponseTemplate[] = [
-  {
-    id: 'tpl-1',
-    code: 'GREETING',
-    name: 'Standard Greeting',
-    description: 'Standard greeting for new tickets',
-    content: 'Hello {{customer_name}},\n\nThank you for contacting our support team...',
-    shortcut: '/greet',
-    category: 'general',
-    tags: ['greeting', 'opening'],
-    ticketTypes: ['issue', 'question'],
-    ticketCategories: [],
-    ticketPriorities: [],
-    useAiEnhancement: false,
-    usageCount: 1234,
-    avgRating: 4.8,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'tpl-2',
-    code: 'CLOSING',
-    name: 'Standard Closing',
-    description: 'Standard closing for resolved tickets',
-    content: 'If you have any further questions, please don\'t hesitate to reach out...',
-    shortcut: '/close',
-    category: 'general',
-    tags: ['closing', 'resolution'],
-    ticketTypes: [],
-    ticketCategories: [],
-    ticketPriorities: [],
-    useAiEnhancement: false,
-    usageCount: 987,
-    avgRating: 4.7,
-    isActive: true,
-    companyId: 'comp-1',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-];
-
-const MOCK_CSAT_METRICS: CSATMetrics = {
-  totalSent: 1450,
-  totalResponses: 1234,
-  responseRate: 85,
-  csatScore: 92,
-  avgRating: 4.7,
-  nps: 72,
-  ratingDistribution: { 1: 12, 2: 25, 3: 89, 4: 345, 5: 763 },
-};
-
-const MOCK_BACKLOG_FORECAST: BacklogForecast = {
-  currentBacklog: 156,
-  avgDailyInflow: 45,
-  avgDailyOutflow: 52,
-  forecastClearDays: 22,
-  trend: 'decreasing',
-  byPriority: {
-    critical: { current: 8, forecast7d: 3 },
-    high: { current: 34, forecast7d: 28 },
-    medium: { current: 78, forecast7d: 65 },
-    low: { current: 36, forecast7d: 30 },
-  },
-};
-
-const MOCK_SETTINGS: SupportSettings = {
-  id: 'settings-1',
-  companyId: 'comp-1',
-  ticketPrefix: 'TKT',
-  autoAssignEnabled: true,
-  autoAssignStrategy: 'round-robin',
-  businessHoursStart: '09:00',
-  businessHoursEnd: '18:00',
-  businessDays: [1, 2, 3, 4, 5],
-  timezone: 'Asia/Kolkata',
-  defaultResponseTime: 240,
-  defaultResolutionTime: 1440,
-  csatEnabled: true,
-  csatAutoSend: true,
-  csatDelay: 60,
-  aiSuggestionsEnabled: true,
-  aiAutoResponse: false,
-  aiConfidenceThreshold: 0.8,
-  itilEnabled: true,
-  incidentPrefix: 'INC',
-  problemPrefix: 'PRB',
-  changePrefix: 'CHG',
-  escalationNotifyEmail: true,
-  escalationNotifySms: false,
-  breachNotifyEmail: true,
-  breachNotifySms: false,
-};
-
-// ============================================================================
 // API Helper
 // ============================================================================
 
@@ -794,39 +453,14 @@ async function apiRequest<T>(
 
 export const ChannelService = {
   async getChannels(companyId: string): Promise<SupportChannel[]> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(MOCK_CHANNELS);
-    }
     return apiRequest<SupportChannel[]>(`/api/support/channels?companyId=${companyId}`);
   },
 
   async getChannelById(id: string): Promise<SupportChannel> {
-    if (USE_MOCK_DATA) {
-      const channel = MOCK_CHANNELS.find(c => c.id === id);
-      if (!channel) throw new Error('Channel not found');
-      return Promise.resolve(channel);
-    }
     return apiRequest<SupportChannel>(`/api/support/channels/${id}`);
   },
 
   async createChannel(data: CreateChannelDto): Promise<SupportChannel> {
-    if (USE_MOCK_DATA) {
-      const newChannel: SupportChannel = {
-        id: `ch-${Date.now()}`,
-        ...data,
-        type: data.type,
-        priority: data.priority || 5,
-        isEnabled: true,
-        autoAssign: data.autoAssign || false,
-        autoResponseEnabled: data.autoResponseEnabled || false,
-        ticketCount: 0,
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      MOCK_CHANNELS.push(newChannel);
-      return Promise.resolve(newChannel);
-    }
     return apiRequest<SupportChannel>('/api/support/channels', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -834,12 +468,6 @@ export const ChannelService = {
   },
 
   async updateChannel(id: string, data: Partial<SupportChannel>): Promise<SupportChannel> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_CHANNELS.findIndex(c => c.id === id);
-      if (index === -1) throw new Error('Channel not found');
-      MOCK_CHANNELS[index] = { ...MOCK_CHANNELS[index], ...data, updatedAt: new Date() };
-      return Promise.resolve(MOCK_CHANNELS[index]);
-    }
     return apiRequest<SupportChannel>(`/api/support/channels/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
@@ -847,11 +475,6 @@ export const ChannelService = {
   },
 
   async deleteChannel(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_CHANNELS.findIndex(c => c.id === id);
-      if (index !== -1) MOCK_CHANNELS[index].isActive = false;
-      return Promise.resolve();
-    }
     return apiRequest(`/api/support/channels/${id}`, { method: 'DELETE' });
   },
 
@@ -860,20 +483,6 @@ export const ChannelService = {
     totalTickets: number;
     byType: Record<string, number>;
   }> {
-    if (USE_MOCK_DATA) {
-      const totalTickets = MOCK_CHANNELS.reduce((sum, ch) => sum + ch.ticketCount, 0);
-      return Promise.resolve({
-        channels: MOCK_CHANNELS.map(ch => ({
-          ...ch,
-          percentage: Math.round((ch.ticketCount / totalTickets) * 100),
-        })),
-        totalTickets,
-        byType: MOCK_CHANNELS.reduce((acc, ch) => {
-          acc[ch.type] = (acc[ch.type] || 0) + ch.ticketCount;
-          return acc;
-        }, {} as Record<string, number>),
-      });
-    }
     return apiRequest(`/api/support/channels/analytics?companyId=${companyId}`);
   },
 };
@@ -884,42 +493,16 @@ export const ChannelService = {
 
 export const RoutingRuleService = {
   async getRules(companyId: string, channelId?: string): Promise<ChannelRoutingRule[]> {
-    if (USE_MOCK_DATA) {
-      let rules = MOCK_ROUTING_RULES;
-      if (channelId) {
-        rules = rules.filter(r => r.channelId === channelId);
-      }
-      return Promise.resolve(rules);
-    }
     const params = new URLSearchParams({ companyId });
     if (channelId) params.append('channelId', channelId);
     return apiRequest<ChannelRoutingRule[]>(`/api/support/routing-rules?${params}`);
   },
 
   async getRuleById(id: string): Promise<ChannelRoutingRule> {
-    if (USE_MOCK_DATA) {
-      const rule = MOCK_ROUTING_RULES.find(r => r.id === id);
-      if (!rule) throw new Error('Rule not found');
-      return Promise.resolve(rule);
-    }
     return apiRequest<ChannelRoutingRule>(`/api/support/routing-rules/${id}`);
   },
 
   async createRule(data: CreateRoutingRuleDto): Promise<ChannelRoutingRule> {
-    if (USE_MOCK_DATA) {
-      const newRule: ChannelRoutingRule = {
-        id: `rule-${Date.now()}`,
-        ...data,
-        priority: data.priority || 100,
-        addTags: data.addTags || [],
-        activeDays: data.activeDays || [],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      MOCK_ROUTING_RULES.push(newRule);
-      return Promise.resolve(newRule);
-    }
     return apiRequest<ChannelRoutingRule>('/api/support/routing-rules', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -927,12 +510,6 @@ export const RoutingRuleService = {
   },
 
   async updateRule(id: string, data: Partial<ChannelRoutingRule>): Promise<ChannelRoutingRule> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_ROUTING_RULES.findIndex(r => r.id === id);
-      if (index === -1) throw new Error('Rule not found');
-      MOCK_ROUTING_RULES[index] = { ...MOCK_ROUTING_RULES[index], ...data, updatedAt: new Date() };
-      return Promise.resolve(MOCK_ROUTING_RULES[index]);
-    }
     return apiRequest<ChannelRoutingRule>(`/api/support/routing-rules/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
@@ -940,11 +517,6 @@ export const RoutingRuleService = {
   },
 
   async deleteRule(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_ROUTING_RULES.findIndex(r => r.id === id);
-      if (index !== -1) MOCK_ROUTING_RULES[index].isActive = false;
-      return Promise.resolve();
-    }
     return apiRequest(`/api/support/routing-rules/${id}`, { method: 'DELETE' });
   },
 
@@ -963,13 +535,6 @@ export const RoutingRuleService = {
     tags?: string[];
     autoResponse?: string;
   } | null> {
-    if (USE_MOCK_DATA) {
-      // Simple mock evaluation
-      if (ticket.subject.toLowerCase().includes('urgent')) {
-        return Promise.resolve({ priority: 'critical', tags: ['urgent'] });
-      }
-      return Promise.resolve(null);
-    }
     return apiRequest(`/api/support/routing-rules/evaluate`, {
       method: 'POST',
       body: JSON.stringify({ ticket, companyId }),
@@ -986,13 +551,6 @@ export const KnowledgeBaseService = {
     parentId?: string | null;
     isPublic?: boolean;
   }): Promise<KnowledgeCategory[]> {
-    if (USE_MOCK_DATA) {
-      let categories = MOCK_CATEGORIES;
-      if (options?.isPublic !== undefined) {
-        categories = categories.filter(c => c.isPublic === options.isPublic);
-      }
-      return Promise.resolve(categories);
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.parentId) params.append('parentId', options.parentId);
     if (options?.isPublic !== undefined) params.append('isPublic', String(options.isPublic));
@@ -1000,11 +558,6 @@ export const KnowledgeBaseService = {
   },
 
   async getCategoryById(id: string): Promise<KnowledgeCategory> {
-    if (USE_MOCK_DATA) {
-      const cat = MOCK_CATEGORIES.find(c => c.id === id);
-      if (!cat) throw new Error('Category not found');
-      return Promise.resolve(cat);
-    }
     return apiRequest<KnowledgeCategory>(`/support/knowledge/categories/${id}`);
   },
 
@@ -1015,25 +568,6 @@ export const KnowledgeBaseService = {
     page?: number;
     limit?: number;
   }): Promise<{ data: KnowledgeArticle[]; total: number; page: number; limit: number }> {
-    if (USE_MOCK_DATA) {
-      let articles = MOCK_ARTICLES;
-      if (options?.category) {
-        articles = articles.filter(a => a.category === options.category);
-      }
-      if (options?.search) {
-        const search = options.search.toLowerCase();
-        articles = articles.filter(a =>
-          a.title.toLowerCase().includes(search) ||
-          a.content.toLowerCase().includes(search)
-        );
-      }
-      return Promise.resolve({
-        data: articles,
-        total: articles.length,
-        page: options?.page || 1,
-        limit: options?.limit || 20,
-      });
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.category) params.append('category', options.category);
     if (options?.status) params.append('status', options.status);
@@ -1044,35 +578,10 @@ export const KnowledgeBaseService = {
   },
 
   async getArticleById(id: string): Promise<KnowledgeArticle> {
-    if (USE_MOCK_DATA) {
-      const article = MOCK_ARTICLES.find(a => a.id === id);
-      if (!article) throw new Error('Article not found');
-      return Promise.resolve(article);
-    }
     return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}`);
   },
 
   async createArticle(data: CreateArticleDto): Promise<KnowledgeArticle> {
-    if (USE_MOCK_DATA) {
-      const newArticle: KnowledgeArticle = {
-        id: `art-${Date.now()}`,
-        articleNumber: `KB-${String(MOCK_ARTICLES.length + 1).padStart(5, '0')}`,
-        ...data,
-        tags: data.tags || [],
-        isPublic: data.isPublic ?? false,
-        isInternal: data.isInternal ?? true,
-        status: 'draft',
-        viewCount: 0,
-        helpfulCount: 0,
-        notHelpfulCount: 0,
-        relatedArticles: data.relatedArticles || [],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      MOCK_ARTICLES.push(newArticle);
-      return Promise.resolve(newArticle);
-    }
     return apiRequest<KnowledgeArticle>('/support/knowledge/articles', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1080,12 +589,6 @@ export const KnowledgeBaseService = {
   },
 
   async updateArticle(id: string, data: Partial<KnowledgeArticle>): Promise<KnowledgeArticle> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_ARTICLES.findIndex(a => a.id === id);
-      if (index === -1) throw new Error('Article not found');
-      MOCK_ARTICLES[index] = { ...MOCK_ARTICLES[index], ...data, updatedAt: new Date() };
-      return Promise.resolve(MOCK_ARTICLES[index]);
-    }
     return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
@@ -1093,30 +596,12 @@ export const KnowledgeBaseService = {
   },
 
   async publishArticle(id: string): Promise<KnowledgeArticle> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_ARTICLES.findIndex(a => a.id === id);
-      if (index === -1) throw new Error('Article not found');
-      MOCK_ARTICLES[index].status = 'published';
-      MOCK_ARTICLES[index].publishedDate = new Date();
-      return Promise.resolve(MOCK_ARTICLES[index]);
-    }
     return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}/publish`, {
       method: 'POST',
     });
   },
 
   async rateArticle(id: string, helpful: boolean): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const index = MOCK_ARTICLES.findIndex(a => a.id === id);
-      if (index !== -1) {
-        if (helpful) {
-          MOCK_ARTICLES[index].helpfulCount++;
-        } else {
-          MOCK_ARTICLES[index].notHelpfulCount++;
-        }
-      }
-      return Promise.resolve();
-    }
     return apiRequest(`/support/knowledge/articles/${id}/rate`, {
       method: 'POST',
       body: JSON.stringify({ helpful }),
@@ -1124,17 +609,6 @@ export const KnowledgeBaseService = {
   },
 
   async searchArticles(companyId: string, query: string, limit = 10): Promise<KnowledgeArticle[]> {
-    if (USE_MOCK_DATA) {
-      const search = query.toLowerCase();
-      return Promise.resolve(
-        MOCK_ARTICLES.filter(a =>
-          a.status === 'published' &&
-          (a.title.toLowerCase().includes(search) ||
-           a.content.toLowerCase().includes(search) ||
-           a.tags.some(t => t.toLowerCase().includes(search)))
-        ).slice(0, limit)
-      );
-    }
     return apiRequest<KnowledgeArticle[]>(
       `/support/knowledge/articles/search?companyId=${companyId}&query=${encodeURIComponent(query)}&limit=${limit}`
     );
@@ -1153,14 +627,6 @@ export const KnowledgeBaseService = {
   },
 
   async getPopularArticles(companyId: string, limit = 10): Promise<KnowledgeArticle[]> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(
-        [...MOCK_ARTICLES]
-          .filter(a => a.status === 'published')
-          .sort((a, b) => b.viewCount - a.viewCount)
-          .slice(0, limit)
-      );
-    }
     return apiRequest<KnowledgeArticle[]>(
       `/support/knowledge/articles/popular?companyId=${companyId}&limit=${limit}`
     );
@@ -1176,13 +642,6 @@ export const AIResponseService = {
     category?: string;
     ticketType?: string;
   }): Promise<AIResponseTemplate[]> {
-    if (USE_MOCK_DATA) {
-      let templates = MOCK_TEMPLATES;
-      if (options?.category) {
-        templates = templates.filter(t => t.category === options.category);
-      }
-      return Promise.resolve(templates);
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.category) params.append('category', options.category);
     if (options?.ticketType) params.append('ticketType', options.ticketType);
@@ -1190,18 +649,10 @@ export const AIResponseService = {
   },
 
   async getTemplateById(id: string): Promise<AIResponseTemplate> {
-    if (USE_MOCK_DATA) {
-      const template = MOCK_TEMPLATES.find(t => t.id === id);
-      if (!template) throw new Error('Template not found');
-      return Promise.resolve(template);
-    }
     return apiRequest<AIResponseTemplate>(`/api/support/ai/templates/${id}`);
   },
 
   async getTemplateByShortcut(shortcut: string, companyId: string): Promise<AIResponseTemplate | null> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(MOCK_TEMPLATES.find(t => t.shortcut === shortcut) || null);
-    }
     return apiRequest<AIResponseTemplate | null>(
       `/api/support/ai/templates/shortcut?shortcut=${shortcut}&companyId=${companyId}`
     );
@@ -1213,20 +664,6 @@ export const AIResponseService = {
     category?: string;
     priority?: string;
   }, companyId: string): Promise<AIResponseSuggestion> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id: `sug-${Date.now()}`,
-        ticketId,
-        suggestedResponse: `Thank you for reaching out regarding "${context.subject}".\n\nWe understand your concern and will look into this matter promptly.`,
-        confidence: 0.85,
-        usedArticles: ['art-1'],
-        usedTemplates: ['tpl-1'],
-        wasUsed: false,
-        wasModified: false,
-        companyId,
-        createdAt: new Date(),
-      });
-    }
     return apiRequest<AIResponseSuggestion>('/api/support/ai/suggest', {
       method: 'POST',
       body: JSON.stringify({ ticketId, context, companyId }),
@@ -1239,9 +676,6 @@ export const AIResponseService = {
     finalResponse?: string;
     feedback?: 'helpful' | 'not_helpful' | 'neutral';
   }): Promise<void> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve();
-    }
     return apiRequest(`/api/support/ai/suggestions/${suggestionId}/usage`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1255,31 +689,6 @@ export const AIResponseService = {
 
 export const CSATService = {
   async getSurveyTemplates(companyId: string): Promise<CSATSurveyTemplate[]> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve([{
-        id: 'survey-1',
-        code: 'DEFAULT',
-        name: 'Post-Resolution Survey',
-        description: 'Default survey after ticket resolution',
-        surveyType: 'post_resolution',
-        triggerEvent: 'ticket_closed',
-        questions: [
-          { id: 'q1', type: 'rating', question: 'How satisfied are you?', required: true, scale: 5, labels: { 1: 'Very Unsatisfied', 5: 'Very Satisfied' } },
-          { id: 'q2', type: 'rating', question: 'How likely to recommend?', required: true, scale: 10, isNPS: true },
-          { id: 'q3', type: 'text', question: 'What could we improve?', required: false, maxLength: 500 },
-        ],
-        sendDelay: 60,
-        expiresAfter: 168,
-        reminderEnabled: true,
-        reminderAfter: 48,
-        thankYouMessage: 'Thank you for your feedback!',
-        isDefault: true,
-        isActive: true,
-        companyId: 'comp-1',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }]);
-    }
     return apiRequest<CSATSurveyTemplate[]>(`/api/support/csat/templates?companyId=${companyId}`);
   },
 
@@ -1288,9 +697,6 @@ export const CSATService = {
     toDate?: Date;
     surveyId?: string;
   }): Promise<CSATMetrics> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(MOCK_CSAT_METRICS);
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.fromDate) params.append('fromDate', options.fromDate.toISOString());
     if (options?.toDate) params.append('toDate', options.toDate.toISOString());
@@ -1303,19 +709,6 @@ export const CSATService = {
     responses: number;
     avgRating: number;
   }[]> {
-    if (USE_MOCK_DATA) {
-      const trend = [];
-      for (let i = days; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        trend.push({
-          date: date.toISOString().split('T')[0],
-          responses: Math.floor(Math.random() * 50) + 20,
-          avgRating: 4.2 + Math.random() * 0.6,
-        });
-      }
-      return Promise.resolve(trend);
-    }
     return apiRequest(`/api/support/csat/trend?companyId=${companyId}&days=${days}`);
   },
 
@@ -1327,20 +720,6 @@ export const CSATService = {
     customerName?: string;
     companyId: string;
   }): Promise<CSATSurveyResponse> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id: `resp-${Date.now()}`,
-        surveyId: data.surveyId,
-        ticketId: data.ticketId,
-        customerId: data.customerId,
-        customerEmail: data.customerEmail,
-        customerName: data.customerName,
-        responses: {},
-        sentAt: new Date(),
-        followUpRequired: false,
-        companyId: data.companyId,
-      });
-    }
     return apiRequest<CSATSurveyResponse>('/api/support/csat/send', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1353,9 +732,6 @@ export const CSATService = {
     page?: number;
     limit?: number;
   }): Promise<{ data: CSATSurveyResponse[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({ data: [], total: 0 });
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.surveyId) params.append('surveyId', options.surveyId);
     if (options?.completed !== undefined) params.append('completed', String(options.completed));
@@ -1371,34 +747,10 @@ export const CSATService = {
 
 export const BacklogService = {
   async getForecast(companyId: string): Promise<BacklogForecast> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(MOCK_BACKLOG_FORECAST);
-    }
     return apiRequest<BacklogForecast>(`/api/support/backlog/forecast?companyId=${companyId}`);
   },
 
   async getSnapshots(companyId: string, days = 30): Promise<BacklogSnapshot[]> {
-    if (USE_MOCK_DATA) {
-      const snapshots: BacklogSnapshot[] = [];
-      for (let i = days; i >= 0; i--) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        snapshots.push({
-          id: `snap-${i}`,
-          snapshotDate: date,
-          totalOpen: 150 + Math.floor(Math.random() * 20),
-          newToday: 40 + Math.floor(Math.random() * 15),
-          closedToday: 45 + Math.floor(Math.random() * 15),
-          byPriority: { critical: 5, high: 30, medium: 80, low: 35 },
-          byCategory: { billing: 40, technical: 60, general: 50 },
-          byAge: { '0-1d': 30, '1-3d': 50, '3-7d': 40, '7d+': 30 },
-          avgAge: 2.5,
-          forecastCloseRate: 52,
-          companyId: 'comp-1',
-        });
-      }
-      return Promise.resolve(snapshots);
-    }
     return apiRequest<BacklogSnapshot[]>(`/api/support/backlog/snapshots?companyId=${companyId}&days=${days}`);
   },
 
@@ -1407,20 +759,6 @@ export const BacklogService = {
     byAgent: Record<string, { assigned: number; avgResolutionTime: number }>;
     recommendations: string[];
   }> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        byTeam: {
-          'Technical Support': { assigned: 45, capacity: 50, utilization: 90 },
-          'Billing': { assigned: 30, capacity: 40, utilization: 75 },
-          'General': { assigned: 35, capacity: 45, utilization: 78 },
-        },
-        byAgent: {},
-        recommendations: [
-          'Technical Support team is near capacity. Consider redistributing load.',
-          'Average resolution time trending upward. Review complex tickets.',
-        ],
-      });
-    }
     return apiRequest(`/api/support/backlog/workload?companyId=${companyId}`);
   },
 };
@@ -1437,27 +775,6 @@ export const ITILService = {
     page?: number;
     limit?: number;
   }): Promise<{ data: ITILIncident[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        data: [{
-          id: 'inc-1',
-          incidentNumber: 'INC-00001',
-          title: 'Email service unavailable',
-          description: 'Users unable to access email',
-          impact: 'high',
-          urgency: 'high',
-          priority: 'critical',
-          status: 'in_progress',
-          category: 'Infrastructure',
-          assignedTeam: 'IT Operations',
-          reopenedCount: 0,
-          companyId: 'comp-1',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }],
-        total: 1,
-      });
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.status) params.append('status', options.status);
     if (options?.priority) params.append('priority', options.priority);
@@ -1465,32 +782,10 @@ export const ITILService = {
   },
 
   async getIncidentById(id: string, companyId: string): Promise<ITILIncident> {
-    if (USE_MOCK_DATA) {
-      throw new Error('Incident not found');
-    }
     return apiRequest<ITILIncident>(`/support/itil/incidents/${id}?companyId=${companyId}`);
   },
 
   async createIncident(data: Partial<ITILIncident> & { companyId: string }): Promise<ITILIncident> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id: `inc-${Date.now()}`,
-        incidentNumber: `INC-${String(Date.now()).slice(-5)}`,
-        title: data.title || '',
-        description: data.description || '',
-        impact: data.impact || 'medium',
-        urgency: data.urgency || 'medium',
-        priority: data.priority || 'medium',
-        status: 'open',
-        category: data.category,
-        assignedTo: data.assignedTo,
-        assignedTeam: data.assignedTeam,
-        reopenedCount: 0,
-        companyId: data.companyId,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    }
     return apiRequest<ITILIncident>('/support/itil/incidents', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1498,22 +793,6 @@ export const ITILService = {
   },
 
   async updateIncident(id: string, data: Partial<ITILIncident>): Promise<ITILIncident> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id,
-        incidentNumber: data.incidentNumber || 'INC-00000',
-        title: data.title || '',
-        description: data.description || '',
-        impact: data.impact || 'medium',
-        urgency: data.urgency || 'medium',
-        priority: data.priority || 'medium',
-        status: data.status || 'open',
-        reopenedCount: data.reopenedCount ?? 0,
-        companyId: data.companyId || 'comp-1',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    }
     return apiRequest<ITILIncident>(`/support/itil/incidents/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -1526,48 +805,12 @@ export const ITILService = {
     page?: number;
     limit?: number;
   }): Promise<{ data: ITILProblem[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        data: [{
-          id: 'prb-1',
-          problemNumber: 'PRB-00001',
-          title: 'Recurring email service failures',
-          description: 'Multiple incidents related to email',
-          status: 'root_cause_identified',
-          priority: 'high',
-          category: 'Infrastructure',
-          rootCause: 'Memory leak in email server',
-          workaround: 'Restart service every 6 hours',
-          assignedTeam: 'IT Operations',
-          companyId: 'comp-1',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }],
-        total: 1,
-      });
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.status) params.append('status', options.status);
     return apiRequest(`/support/itil/problems?${params}`);
   },
 
   async createProblem(data: Partial<ITILProblem> & { companyId: string }): Promise<ITILProblem> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id: `prb-${Date.now()}`,
-        problemNumber: `PRB-${String(Date.now()).slice(-5)}`,
-        title: data.title || '',
-        description: data.description || '',
-        status: 'open',
-        priority: data.priority || 'medium',
-        category: data.category,
-        assignedTo: data.assignedTo,
-        assignedTeam: data.assignedTeam,
-        companyId: data.companyId,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    }
     return apiRequest<ITILProblem>('/support/itil/problems', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1581,31 +824,6 @@ export const ITILService = {
     page?: number;
     limit?: number;
   }): Promise<{ data: ITILChange[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        data: [{
-          id: 'chg-1',
-          changeNumber: 'CHG-00001',
-          title: 'Email server upgrade',
-          description: 'Upgrade email server to fix memory leak',
-          type: 'normal',
-          status: 'approved',
-          priority: 'high',
-          risk: 'medium',
-          impact: 'high',
-          category: 'Infrastructure',
-          implementationPlan: 'Upgrade during maintenance window',
-          backoutPlan: 'Restore from backup',
-          affectedServices: ['Email', 'Calendar'],
-          scheduledStart: new Date(),
-          scheduledEnd: new Date(),
-          companyId: 'comp-1',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }],
-        total: 1,
-      });
-    }
     const params = new URLSearchParams({ companyId });
     if (options?.status) params.append('status', options.status);
     if (options?.type) params.append('type', options.type);
@@ -1613,31 +831,6 @@ export const ITILService = {
   },
 
   async createChange(data: Partial<ITILChange> & { companyId: string }): Promise<ITILChange> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id: `chg-${Date.now()}`,
-        changeNumber: `CHG-${String(Date.now()).slice(-5)}`,
-        title: data.title || '',
-        description: data.description || '',
-        type: data.type || 'normal',
-        status: 'draft',
-        priority: data.priority || 'medium',
-        risk: data.risk || 'medium',
-        impact: data.impact || 'medium',
-        category: data.category,
-        implementationPlan: data.implementationPlan,
-        backoutPlan: data.backoutPlan,
-        testPlan: data.testPlan,
-        affectedServices: data.affectedServices || [],
-        requestedBy: data.requestedBy,
-        assignedTo: data.assignedTo,
-        scheduledStart: data.scheduledStart,
-        scheduledEnd: data.scheduledEnd,
-        companyId: data.companyId,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    }
     return apiRequest<ITILChange>('/support/itil/changes', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1645,22 +838,6 @@ export const ITILService = {
   },
 
   async approveChange(id: string, approver: string, notes?: string): Promise<ITILChange> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({
-        id,
-        changeNumber: 'CHG-00001',
-        title: 'Email server upgrade',
-        description: 'Upgrade email server',
-        type: 'normal',
-        status: 'approved',
-        priority: 'high',
-        risk: 'medium',
-        impact: 'high',
-        companyId: 'comp-1',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-    }
     return apiRequest<ITILChange>(`/support/itil/changes/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ approver, notes }),
@@ -1674,16 +851,10 @@ export const ITILService = {
 
 export const SupportSettingsService = {
   async getSettings(companyId: string): Promise<SupportSettings> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve(MOCK_SETTINGS);
-    }
     return apiRequest<SupportSettings>(`/api/support/settings?companyId=${companyId}`);
   },
 
   async updateSettings(companyId: string, data: Partial<SupportSettings>): Promise<SupportSettings> {
-    if (USE_MOCK_DATA) {
-      return Promise.resolve({ ...MOCK_SETTINGS, ...data });
-    }
     return apiRequest<SupportSettings>(`/api/support/settings`, {
       method: 'PATCH',
       body: JSON.stringify({ companyId, ...data }),
@@ -1691,12 +862,6 @@ export const SupportSettingsService = {
   },
 
   async isWithinBusinessHours(companyId: string): Promise<boolean> {
-    if (USE_MOCK_DATA) {
-      const now = new Date();
-      const day = now.getDay() || 7;
-      const hour = now.getHours();
-      return Promise.resolve(MOCK_SETTINGS.businessDays.includes(day) && hour >= 9 && hour < 18);
-    }
     return apiRequest<boolean>(`/api/support/settings/business-hours?companyId=${companyId}`);
   },
 };

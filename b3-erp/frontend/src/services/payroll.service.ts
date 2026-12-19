@@ -4,7 +4,6 @@
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
 
 // ============================================================================
 // Interfaces
@@ -142,105 +141,6 @@ export interface PayrollSummary {
   departmentWiseSalary: Record<string, number>;
 }
 
-// ============================================================================
-// Mock Data - Payrolls
-// ============================================================================
-
-export const MOCK_PAYROLLS: Payroll[] = [
-  {
-    id: 'pr-001',
-    payrollPeriod: 'January 2024',
-    month: 1,
-    year: 2024,
-    totalEmployees: 10,
-    totalGrossSalary: 1171000,
-    totalDeductions: 175650,
-    totalNetSalary: 995350,
-    totalTaxDeductions: 87500,
-    totalPfContributions: 70260,
-    totalOtherDeductions: 17890,
-    status: PayrollStatus.PAID,
-    processedBy: 'emp-002',
-    processedByName: 'Priya Sharma',
-    processedAt: new Date('2024-01-28'),
-    approvedBy: 'emp-006',
-    approvedByName: 'Vikram Singh',
-    approvedAt: new Date('2024-01-29'),
-    paidAt: new Date('2024-01-31'),
-    createdAt: new Date('2024-01-25'),
-    updatedAt: new Date('2024-01-31'),
-  },
-  {
-    id: 'pr-002',
-    payrollPeriod: 'December 2023',
-    month: 12,
-    year: 2023,
-    totalEmployees: 10,
-    totalGrossSalary: 1171000,
-    totalDeductions: 175650,
-    totalNetSalary: 995350,
-    totalTaxDeductions: 87500,
-    totalPfContributions: 70260,
-    totalOtherDeductions: 17890,
-    status: PayrollStatus.PAID,
-    processedBy: 'emp-002',
-    processedByName: 'Priya Sharma',
-    processedAt: new Date('2023-12-28'),
-    approvedBy: 'emp-006',
-    approvedByName: 'Vikram Singh',
-    approvedAt: new Date('2023-12-29'),
-    paidAt: new Date('2023-12-31'),
-    createdAt: new Date('2023-12-25'),
-    updatedAt: new Date('2023-12-31'),
-  },
-  {
-    id: 'pr-003',
-    payrollPeriod: 'November 2023',
-    month: 11,
-    year: 2023,
-    totalEmployees: 10,
-    totalGrossSalary: 1171000,
-    totalDeductions: 175650,
-    totalNetSalary: 995350,
-    totalTaxDeductions: 87500,
-    totalPfContributions: 70260,
-    totalOtherDeductions: 17890,
-    status: PayrollStatus.PAID,
-    processedBy: 'emp-002',
-    processedByName: 'Priya Sharma',
-    processedAt: new Date('2023-11-28'),
-    approvedBy: 'emp-006',
-    approvedByName: 'Vikram Singh',
-    approvedAt: new Date('2023-11-29'),
-    paidAt: new Date('2023-11-30'),
-    createdAt: new Date('2023-11-25'),
-    updatedAt: new Date('2023-11-30'),
-  },
-  {
-    id: 'pr-004',
-    payrollPeriod: 'February 2024',
-    month: 2,
-    year: 2024,
-    totalEmployees: 10,
-    totalGrossSalary: 1171000,
-    totalDeductions: 175650,
-    totalNetSalary: 995350,
-    totalTaxDeductions: 87500,
-    totalPfContributions: 70260,
-    totalOtherDeductions: 17890,
-    status: PayrollStatus.PENDING_APPROVAL,
-    processedBy: 'emp-002',
-    processedByName: 'Priya Sharma',
-    processedAt: new Date('2024-02-26'),
-    createdAt: new Date('2024-02-25'),
-    updatedAt: new Date('2024-02-26'),
-  },
-];
-
-// ============================================================================
-// Mock Data - Salary Slips
-// ============================================================================
-
 const generateSalarySlips = (): SalarySlip[] => {
   const employees = [
     { id: 'emp-001', name: 'Rajesh Kumar', code: 'EMP001', deptId: 'dept-001', deptName: 'Production', designation: 'Production Manager', salary: 150000 },
@@ -340,8 +240,6 @@ const generateSalarySlips = (): SalarySlip[] => {
   return slips;
 };
 
-export const MOCK_SALARY_SLIPS: SalarySlip[] = generateSalarySlips();
-
 // ============================================================================
 // Payroll Service Class
 // ============================================================================
@@ -402,35 +300,6 @@ export class PayrollService {
    * Get all payrolls with filters
    */
   static async getPayrolls(filters?: PayrollFilters): Promise<Payroll[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filteredPayrolls = [...MOCK_PAYROLLS];
-
-      if (filters?.month) {
-        filteredPayrolls = filteredPayrolls.filter((p) => p.month === filters.month);
-      }
-      if (filters?.year) {
-        filteredPayrolls = filteredPayrolls.filter((p) => p.year === filters.year);
-      }
-      if (filters?.status) {
-        filteredPayrolls = filteredPayrolls.filter((p) => p.status === filters.status);
-      }
-
-      // Sort by year and month descending
-      filteredPayrolls.sort((a, b) => {
-        if (a.year !== b.year) return b.year - a.year;
-        return b.month - a.month;
-      });
-
-      // Pagination
-      if (filters?.page && filters?.limit) {
-        const start = (filters.page - 1) * filters.limit;
-        const end = start + filters.limit;
-        filteredPayrolls = filteredPayrolls.slice(start, end);
-      }
-
-      return filteredPayrolls;
-    }
 
     const queryParams = new URLSearchParams();
     if (filters?.month) queryParams.set('month', filters.month.toString());
@@ -446,12 +315,6 @@ export class PayrollService {
    * Get payroll by ID
    */
   static async getPayrollById(id: string): Promise<Payroll> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const payroll = MOCK_PAYROLLS.find((p) => p.id === id);
-      if (!payroll) throw new Error('Payroll not found');
-      return payroll;
-    }
     return this.request<Payroll>(`/hr/payroll/${id}`);
   }
 
@@ -493,26 +356,6 @@ export class PayrollService {
     id: string,
     processedBy?: string
   ): Promise<Payroll> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      const index = MOCK_PAYROLLS.findIndex((p) => p.id === id);
-      if (index === -1) throw new Error('Payroll not found');
-
-      if (MOCK_PAYROLLS[index].status !== PayrollStatus.DRAFT) {
-        throw new Error('Only draft payrolls can be processed');
-      }
-
-      MOCK_PAYROLLS[index] = {
-        ...MOCK_PAYROLLS[index],
-        status: PayrollStatus.PENDING_APPROVAL,
-        processedBy: processedBy || 'emp-002',
-        processedByName: 'Priya Sharma',
-        processedAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      return MOCK_PAYROLLS[index];
-    }
     return this.request<Payroll>(`/hr/payroll/${id}/process`, {
       method: 'POST',
       body: JSON.stringify({ processedBy }),
@@ -526,26 +369,6 @@ export class PayrollService {
     id: string,
     approvedBy?: string
   ): Promise<Payroll> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const index = MOCK_PAYROLLS.findIndex((p) => p.id === id);
-      if (index === -1) throw new Error('Payroll not found');
-
-      if (MOCK_PAYROLLS[index].status !== PayrollStatus.PENDING_APPROVAL) {
-        throw new Error('Only pending payrolls can be approved');
-      }
-
-      MOCK_PAYROLLS[index] = {
-        ...MOCK_PAYROLLS[index],
-        status: PayrollStatus.APPROVED,
-        approvedBy: approvedBy || 'emp-006',
-        approvedByName: 'Vikram Singh',
-        approvedAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      return MOCK_PAYROLLS[index];
-    }
     return this.request<Payroll>(`/hr/payroll/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ approvedBy }),
@@ -556,24 +379,6 @@ export class PayrollService {
    * Mark payroll as paid
    */
   static async markPayrollPaid(id: string): Promise<Payroll> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const index = MOCK_PAYROLLS.findIndex((p) => p.id === id);
-      if (index === -1) throw new Error('Payroll not found');
-
-      if (MOCK_PAYROLLS[index].status !== PayrollStatus.APPROVED) {
-        throw new Error('Only approved payrolls can be marked as paid');
-      }
-
-      MOCK_PAYROLLS[index] = {
-        ...MOCK_PAYROLLS[index],
-        status: PayrollStatus.PAID,
-        paidAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      return MOCK_PAYROLLS[index];
-    }
     return this.request<Payroll>(`/hr/payroll/${id}/pay`, {
       method: 'POST',
     });
@@ -583,43 +388,6 @@ export class PayrollService {
    * Get salary slips with filters
    */
   static async getSalarySlips(filters?: SalarySlipFilters): Promise<SalarySlip[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filteredSlips = [...MOCK_SALARY_SLIPS];
-
-      if (filters?.payrollId) {
-        filteredSlips = filteredSlips.filter((s) => s.payrollId === filters.payrollId);
-      }
-      if (filters?.employeeId) {
-        filteredSlips = filteredSlips.filter((s) => s.employeeId === filters.employeeId);
-      }
-      if (filters?.departmentId) {
-        filteredSlips = filteredSlips.filter((s) => s.departmentId === filters.departmentId);
-      }
-      if (filters?.month) {
-        filteredSlips = filteredSlips.filter((s) => s.month === filters.month);
-      }
-      if (filters?.year) {
-        filteredSlips = filteredSlips.filter((s) => s.year === filters.year);
-      }
-      if (filters?.status) {
-        filteredSlips = filteredSlips.filter((s) => s.status === filters.status);
-      }
-
-      // Sort by employee name
-      filteredSlips.sort((a, b) =>
-        (a.employeeName || '').localeCompare(b.employeeName || '')
-      );
-
-      // Pagination
-      if (filters?.page && filters?.limit) {
-        const start = (filters.page - 1) * filters.limit;
-        const end = start + filters.limit;
-        filteredSlips = filteredSlips.slice(start, end);
-      }
-
-      return filteredSlips;
-    }
 
     const queryParams = new URLSearchParams();
     if (filters?.payrollId) queryParams.set('payrollId', filters.payrollId);
@@ -638,12 +406,6 @@ export class PayrollService {
    * Get salary slip by ID
    */
   static async getSalarySlipById(id: string): Promise<SalarySlip> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const slip = MOCK_SALARY_SLIPS.find((s) => s.id === id);
-      if (!slip) throw new Error('Salary slip not found');
-      return slip;
-    }
     return this.request<SalarySlip>(`/hr/salary-slips/${id}`);
   }
 
@@ -651,10 +413,6 @@ export class PayrollService {
    * Get salary slips for an employee
    */
   static async getEmployeeSalarySlips(employeeId: string): Promise<SalarySlip[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 250));
-      return MOCK_SALARY_SLIPS.filter((s) => s.employeeId === employeeId);
-    }
     return this.request<SalarySlip[]>(`/hr/salary-slips/employee/${employeeId}`);
   }
 
@@ -662,14 +420,6 @@ export class PayrollService {
    * Send salary slip to employee email
    */
   static async sendSalarySlipEmail(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const index = MOCK_SALARY_SLIPS.findIndex((s) => s.id === id);
-      if (index >= 0) {
-        MOCK_SALARY_SLIPS[index].status = SalarySlipStatus.SENT;
-      }
-      return;
-    }
     await this.request<void>(`/hr/salary-slips/${id}/send-email`, {
       method: 'POST',
     });
@@ -679,37 +429,6 @@ export class PayrollService {
    * Get payroll summary for a period
    */
   static async getPayrollSummary(month: number, year: number): Promise<PayrollSummary> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      const slips = MOCK_SALARY_SLIPS.filter(
-        (s) => s.month === month && s.year === year
-      );
-
-      const departmentWiseSalary: Record<string, number> = {};
-      slips.forEach((slip) => {
-        const deptName = slip.departmentName || 'Unknown';
-        departmentWiseSalary[deptName] =
-          (departmentWiseSalary[deptName] || 0) + slip.netSalary;
-      });
-
-      const salaries = slips.map((s) => s.netSalary);
-
-      return {
-        month,
-        year,
-        totalEmployees: slips.length,
-        totalGrossSalary: slips.reduce((sum, s) => sum + s.grossSalary, 0),
-        totalDeductions: slips.reduce((sum, s) => sum + s.totalDeductions, 0),
-        totalNetSalary: slips.reduce((sum, s) => sum + s.netSalary, 0),
-        averageSalary: salaries.length > 0
-          ? Math.round(salaries.reduce((a, b) => a + b, 0) / salaries.length)
-          : 0,
-        highestSalary: salaries.length > 0 ? Math.max(...salaries) : 0,
-        lowestSalary: salaries.length > 0 ? Math.min(...salaries) : 0,
-        departmentWiseSalary,
-      };
-    }
 
     return this.request<PayrollSummary>(
       `/hr/payroll/summary?month=${month}&year=${year}`
@@ -726,34 +445,6 @@ export class PayrollService {
     averageMonthlyPayroll: number;
     payrollsByStatus: Record<string, number>;
   }> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      const payrollsByStatus: Record<string, number> = {};
-      MOCK_PAYROLLS.forEach((p) => {
-        payrollsByStatus[p.status] = (payrollsByStatus[p.status] || 0) + 1;
-      });
-
-      const paidPayrolls = MOCK_PAYROLLS.filter(
-        (p) => p.status === PayrollStatus.PAID
-      );
-      const totalDisbursed = paidPayrolls.reduce(
-        (sum, p) => sum + p.totalNetSalary,
-        0
-      );
-
-      return {
-        totalPayrolls: MOCK_PAYROLLS.length,
-        pendingPayrolls: MOCK_PAYROLLS.filter(
-          (p) => p.status === PayrollStatus.PENDING_APPROVAL
-        ).length,
-        totalDisbursed,
-        averageMonthlyPayroll: paidPayrolls.length > 0
-          ? Math.round(totalDisbursed / paidPayrolls.length)
-          : 0,
-        payrollsByStatus,
-      };
-    }
 
     return this.request<{
       totalPayrolls: number;
@@ -828,42 +519,6 @@ export class PayrollService {
    * Create new payroll for a month
    */
   static async createPayroll(month: number, year: number): Promise<Payroll> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // Check if payroll already exists
-      const exists = MOCK_PAYROLLS.some(
-        (p) => p.month === month && p.year === year
-      );
-      if (exists) {
-        throw new Error('Payroll already exists for this period');
-      }
-
-      const monthNames = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-
-      const newPayroll: Payroll = {
-        id: `pr-${Date.now()}`,
-        payrollPeriod: `${monthNames[month - 1]} ${year}`,
-        month,
-        year,
-        totalEmployees: 10,
-        totalGrossSalary: 1171000,
-        totalDeductions: 175650,
-        totalNetSalary: 995350,
-        totalTaxDeductions: 87500,
-        totalPfContributions: 70260,
-        totalOtherDeductions: 17890,
-        status: PayrollStatus.DRAFT,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      MOCK_PAYROLLS.push(newPayroll);
-      return newPayroll;
-    }
 
     return this.request<Payroll>('/hr/payroll', {
       method: 'POST',

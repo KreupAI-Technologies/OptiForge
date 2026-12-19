@@ -101,12 +101,6 @@ export interface QuotationFilters {
   sortOrder?: 'asc' | 'desc';
 }
 
-// ============== Mock Data ==============
-
-// ============== Mock Data ==============
-
-const USE_MOCK_DATA = false;
-
 // ... (MOCK_QUOTATIONS remains for reference if needed, but not used)
 
 // ============== Service Class ==============
@@ -129,10 +123,6 @@ class QuotationService {
   }
 
   async getAllQuotations(filters?: QuotationFilters): Promise<{ data: Quotation[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      return { data: [], total: 0 };
-    }
 
     const queryString = this.buildQueryParams(filters);
     const response = await apiClient.get<Quotation[]>(
@@ -142,40 +132,24 @@ class QuotationService {
   }
 
   async getQuotationById(id: string): Promise<Quotation> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.get<Quotation>(`/sales/quotations/${id}`);
     return response.data;
   }
 
   async createQuotation(data: CreateQuotationDto): Promise<Quotation> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.post<Quotation>('/sales/quotations', data);
     return response.data;
   }
 
   async updateQuotation(id: string, data: UpdateQuotationDto): Promise<Quotation> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.put<Quotation>(`/sales/quotations/${id}`, data);
     return response.data;
   }
 
   async sendQuotation(id: string): Promise<Quotation> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.post<Quotation>(`/sales/quotations/${id}/send`, {});
     return response.data;
@@ -200,10 +174,6 @@ class QuotationService {
   }
 
   async convertToOrder(id: string): Promise<{ quotation: Quotation; orderId: string; orderNumber: string }> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.post<{ quotation: Quotation; orderId: string; orderNumber: string }>(
       `/sales/quotations/${id}/convert`,
@@ -213,10 +183,6 @@ class QuotationService {
   }
 
   async duplicateQuotation(id: string): Promise<Quotation> {
-    if (USE_MOCK_DATA) {
-      // ... mock implementation
-      throw new Error('Mock not implemented');
-    }
 
     const response = await apiClient.post<Quotation>(`/sales/quotations/${id}/duplicate`, {});
     return response.data;

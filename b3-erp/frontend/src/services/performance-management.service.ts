@@ -4,8 +4,6 @@
  * feedback, KPIs, PIPs, and performance analytics
  */
 
-const USE_MOCK_DATA = false;
-
 /**
  * NestJS domain backend base URL (b3-erp HR module). Performance goals & reviews
  * target the real NestJS controllers under `${API_BASE_URL}/hr/...`.
@@ -557,255 +555,6 @@ export interface DepartmentPerformance {
 }
 
 // ============================================================================
-// Mock Data
-// ============================================================================
-
-const mockGoals: Goal[] = [
-  {
-    id: '1',
-    goalCode: 'GOAL-001',
-    title: 'Increase Sales Revenue by 20%',
-    description: 'Achieve 20% growth in quarterly sales revenue',
-    goalType: GoalType.INDIVIDUAL,
-    category: GoalCategory.PERFORMANCE,
-    priority: GoalPriority.HIGH,
-    status: GoalStatus.IN_PROGRESS,
-    employeeId: 'E001',
-    employeeName: 'John Doe',
-    department: 'Sales',
-    targetValue: 20,
-    currentValue: 15,
-    progress: 75,
-    weightage: 30,
-    startDate: '2024-01-01',
-    dueDate: '2024-12-31',
-    keyResults: [
-      { id: 'kr1', title: 'Close 50 new deals', targetValue: 50, currentValue: 38, progress: 76, status: 'in_progress' },
-      { id: 'kr2', title: 'Upsell to 20 existing clients', targetValue: 20, currentValue: 15, progress: 75, status: 'in_progress' },
-    ],
-  },
-  {
-    id: '2',
-    goalCode: 'GOAL-002',
-    title: 'Complete Leadership Training',
-    description: 'Complete the emerging leaders program',
-    goalType: GoalType.INDIVIDUAL,
-    category: GoalCategory.DEVELOPMENT,
-    priority: GoalPriority.MEDIUM,
-    status: GoalStatus.ACTIVE,
-    employeeId: 'E001',
-    employeeName: 'John Doe',
-    department: 'Sales',
-    progress: 40,
-    weightage: 15,
-    startDate: '2024-02-01',
-    dueDate: '2024-06-30',
-    milestones: [
-      { id: 'm1', title: 'Module 1 - Self Awareness', dueDate: '2024-02-28', completedDate: '2024-02-25', status: 'completed' },
-      { id: 'm2', title: 'Module 2 - Team Leadership', dueDate: '2024-03-31', completedDate: '2024-03-28', status: 'completed' },
-      { id: 'm3', title: 'Module 3 - Strategic Thinking', dueDate: '2024-04-30', status: 'in_progress' },
-    ],
-  },
-  {
-    id: '3',
-    goalCode: 'GOAL-003',
-    title: 'Improve Customer Satisfaction Score',
-    description: 'Achieve NPS score of 80+',
-    goalType: GoalType.TEAM,
-    category: GoalCategory.PERFORMANCE,
-    priority: GoalPriority.HIGH,
-    status: GoalStatus.IN_PROGRESS,
-    employeeId: 'E002',
-    employeeName: 'Jane Smith',
-    department: 'Customer Success',
-    targetValue: 80,
-    currentValue: 72,
-    progress: 90,
-    weightage: 25,
-    startDate: '2024-01-01',
-    dueDate: '2024-12-31',
-  },
-];
-
-const mockReviewCycles: PerformanceReviewCycle[] = [
-  {
-    id: '1',
-    cycleCode: 'CYCLE-2024-Q4',
-    cycleName: 'Q4 2024 Performance Review',
-    description: 'Annual performance review cycle for Q4 2024',
-    cycleType: 'quarterly',
-    status: ReviewCycleStatus.IN_PROGRESS,
-    startDate: '2024-10-01',
-    endDate: '2024-12-31',
-    selfAppraisalStartDate: '2024-11-01',
-    selfAppraisalEndDate: '2024-11-15',
-    managerReviewStartDate: '2024-11-16',
-    managerReviewEndDate: '2024-11-30',
-    calibrationStartDate: '2024-12-01',
-    calibrationEndDate: '2024-12-15',
-    goalsWeightage: 60,
-    competenciesWeightage: 40,
-    includeGoals: true,
-    includePeerReview: true,
-    include360Review: false,
-    totalReviews: 150,
-    completedReviews: 85,
-    ratingScale: {
-      id: 'rs1',
-      name: '5-Point Scale',
-      levels: [
-        { value: 5, label: 'Exceptional', description: 'Consistently exceeds expectations', color: '#22c55e' },
-        { value: 4, label: 'Exceeds Expectations', description: 'Frequently exceeds expectations', color: '#84cc16' },
-        { value: 3, label: 'Meets Expectations', description: 'Meets all expectations', color: '#eab308' },
-        { value: 2, label: 'Needs Improvement', description: 'Partially meets expectations', color: '#f97316' },
-        { value: 1, label: 'Unsatisfactory', description: 'Does not meet expectations', color: '#ef4444' },
-      ],
-    },
-  },
-];
-
-const mockReviews: PerformanceReview[] = [
-  {
-    id: '1',
-    reviewCode: 'REV-2024-001',
-    cycleId: '1',
-    employeeId: 'E001',
-    employeeName: 'John Doe',
-    employeeCode: 'EMP001',
-    department: 'Sales',
-    designation: 'Senior Sales Executive',
-    managerId: 'M001',
-    managerName: 'Robert Wilson',
-    status: ReviewStatus.MANAGER_REVIEW_PENDING,
-    selfRating: 4,
-    selfComments: 'I have achieved most of my targets and exceeded in customer acquisition.',
-    selfAppraisalDate: '2024-11-10',
-    goalsAchievement: 85,
-    competencyScores: [
-      { competencyId: 'c1', competencyName: 'Communication', selfRating: 4 },
-      { competencyId: 'c2', competencyName: 'Leadership', selfRating: 3 },
-      { competencyId: 'c3', competencyName: 'Problem Solving', selfRating: 4 },
-    ],
-    strengths: ['Customer relationship building', 'Product knowledge', 'Negotiation skills'],
-    areasForImprovement: ['Documentation', 'Time management'],
-  },
-  {
-    id: '2',
-    reviewCode: 'REV-2024-002',
-    cycleId: '1',
-    employeeId: 'E002',
-    employeeName: 'Jane Smith',
-    employeeCode: 'EMP002',
-    department: 'Customer Success',
-    designation: 'Customer Success Manager',
-    managerId: 'M002',
-    managerName: 'Sarah Johnson',
-    status: ReviewStatus.COMPLETED,
-    selfRating: 4,
-    managerRating: 4,
-    finalRating: 4,
-    finalComments: 'Jane has shown excellent performance in customer retention.',
-    acknowledgedAt: '2024-11-28',
-    goalsAchievement: 92,
-  },
-];
-
-const mockFeedback: ContinuousFeedback[] = [
-  {
-    id: '1',
-    feedbackCode: 'FB-001',
-    fromEmployeeId: 'E003',
-    fromEmployeeName: 'Mike Johnson',
-    toEmployeeId: 'E001',
-    toEmployeeName: 'John Doe',
-    feedbackType: FeedbackType.PRAISE,
-    visibility: FeedbackVisibility.PUBLIC,
-    subject: 'Great presentation skills',
-    content: 'Your presentation at the client meeting was excellent. You handled all the tough questions with confidence.',
-    tags: ['presentation', 'client-meeting'],
-    createdAt: '2024-11-05T10:30:00Z',
-    isAnonymous: false,
-    reactions: [{ employeeId: 'E004', reactionType: '👏', createdAt: '2024-11-05T11:00:00Z' }],
-  },
-  {
-    id: '2',
-    feedbackCode: 'FB-002',
-    fromEmployeeId: 'E001',
-    fromEmployeeName: 'John Doe',
-    toEmployeeId: 'E002',
-    toEmployeeName: 'Jane Smith',
-    feedbackType: FeedbackType.RECOGNITION,
-    visibility: FeedbackVisibility.PUBLIC,
-    subject: 'Outstanding customer handling',
-    content: 'Thank you for going above and beyond to help the customer resolve their issue. Your patience was admirable.',
-    tags: ['customer-service', 'teamwork'],
-    createdAt: '2024-11-03T14:20:00Z',
-    isAnonymous: false,
-  },
-];
-
-const mockRecognitions: Recognition[] = [
-  {
-    id: '1',
-    recognitionCode: 'REC-001',
-    fromEmployeeId: 'M001',
-    fromEmployeeName: 'Robert Wilson',
-    toEmployeeId: 'E001',
-    toEmployeeName: 'John Doe',
-    recognitionType: 'spot_award',
-    category: 'Sales Excellence',
-    title: 'Top Performer of the Month',
-    message: 'Congratulations on closing the biggest deal of the quarter! Your dedication and hard work truly paid off.',
-    badges: ['star_performer', 'deal_closer'],
-    points: 500,
-    visibility: 'public',
-    createdAt: '2024-11-01T09:00:00Z',
-    likes: 25,
-    likedBy: ['E002', 'E003', 'E004'],
-  },
-];
-
-const mockKPIs: KPIMaster[] = [
-  { id: '1', kpiCode: 'KPI-001', kpiName: 'Sales Revenue', description: 'Monthly sales revenue target', category: 'Sales', kpiType: KPIType.QUANTITATIVE, measurementUnit: KPIMeasurement.CURRENCY, targetType: 'monthly', defaultTarget: 1000000, frequency: 'monthly', applicableTo: 'department', department: 'Sales', isActive: true, weightage: 30 },
-  { id: '2', kpiCode: 'KPI-002', kpiName: 'Customer Satisfaction', description: 'NPS Score', category: 'Service', kpiType: KPIType.QUANTITATIVE, measurementUnit: KPIMeasurement.NUMBER, targetType: 'quarterly', defaultTarget: 80, frequency: 'quarterly', applicableTo: 'department', department: 'Customer Success', isActive: true, weightage: 25 },
-  { id: '3', kpiCode: 'KPI-003', kpiName: 'Code Quality', description: 'Code review pass rate', category: 'Engineering', kpiType: KPIType.QUANTITATIVE, measurementUnit: KPIMeasurement.PERCENTAGE, targetType: 'monthly', defaultTarget: 95, frequency: 'monthly', applicableTo: 'team', isActive: true, weightage: 20 },
-];
-
-const mockKPIAssignments: KPIAssignment[] = [
-  { id: '1', assignmentCode: 'KPIA-001', kpiId: '1', kpi: mockKPIs[0], employeeId: 'E001', employeeName: 'John Doe', targetValue: 1000000, currentValue: 850000, achievement: 85, variance: -15, periodStart: '2024-11-01', periodEnd: '2024-11-30', status: 'at_risk', lastUpdated: '2024-11-10' },
-  { id: '2', assignmentCode: 'KPIA-002', kpiId: '2', departmentId: 'D002', departmentName: 'Customer Success', targetValue: 80, currentValue: 82, achievement: 102.5, variance: 2.5, periodStart: '2024-10-01', periodEnd: '2024-12-31', status: 'on_track', lastUpdated: '2024-11-08' },
-];
-
-const mockPIPs: PerformanceImprovementPlan[] = [
-  {
-    id: '1',
-    pipCode: 'PIP-2024-001',
-    employeeId: 'E005',
-    employeeName: 'Alex Turner',
-    employeeCode: 'EMP005',
-    department: 'Engineering',
-    designation: 'Software Developer',
-    managerId: 'M003',
-    managerName: 'David Chen',
-    hrPartnerId: 'HR001',
-    hrPartnerName: 'Emily HR',
-    status: PIPStatus.ACTIVE,
-    reason: 'Consistent underperformance in code quality and missed deadlines',
-    areasOfImprovement: ['Code quality', 'Time management', 'Communication'],
-    objectives: [
-      { id: 'obj1', objective: 'Achieve 90% code review pass rate', targetDate: '2024-12-15', status: 'in_progress', progress: 65 },
-      { id: 'obj2', objective: 'Complete all assigned tasks within deadlines', targetDate: '2024-12-31', status: 'in_progress', progress: 70 },
-      { id: 'obj3', objective: 'Provide daily status updates', targetDate: '2024-12-31', status: 'on_track', progress: 85 },
-    ],
-    supportProvided: 'Weekly 1:1 meetings with manager, code review mentorship, time management training',
-    startDate: '2024-10-15',
-    originalEndDate: '2024-12-31',
-    currentEndDate: '2024-12-31',
-    extensionCount: 0,
-  },
-];
-
-// ============================================================================
 // Service Class
 // ============================================================================
 
@@ -897,14 +646,6 @@ export class PerformanceManagementService {
     page?: number;
     limit?: number;
   }): Promise<{ data: Goal[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockGoals];
-      if (options?.employeeId) filtered = filtered.filter(g => g.employeeId === options.employeeId);
-      if (options?.goalType) filtered = filtered.filter(g => g.goalType === options.goalType);
-      if (options?.status) filtered = filtered.filter(g => g.status === options.status);
-      if (options?.category) filtered = filtered.filter(g => g.category === options.category);
-      return { data: filtered, total: filtered.length };
-    }
     // NestJS: GET /hr/performance-goals?companyId&recordType -> bare PerformanceGoal[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -920,36 +661,12 @@ export class PerformanceManagementService {
   }
 
   static async getGoalById(id: string): Promise<Goal> {
-    if (USE_MOCK_DATA) {
-      const goal = mockGoals.find(g => g.id === id);
-      if (!goal) throw new Error('Goal not found');
-      return goal;
-    }
     // NestJS: GET /hr/performance-goals/:id
     const response = await perfFetch(`/hr/performance-goals/${id}`);
     return response.json();
   }
 
   static async createGoal(data: Partial<Goal>): Promise<Goal> {
-    if (USE_MOCK_DATA) {
-      const newGoal: Goal = {
-        id: String(mockGoals.length + 1),
-        goalCode: `GOAL-${String(mockGoals.length + 1).padStart(3, '0')}`,
-        title: data.title || 'New Goal',
-        goalType: data.goalType || GoalType.INDIVIDUAL,
-        category: data.category || GoalCategory.PERFORMANCE,
-        priority: data.priority || GoalPriority.MEDIUM,
-        status: GoalStatus.DRAFT,
-        employeeId: data.employeeId || 'E001',
-        progress: 0,
-        weightage: data.weightage || 10,
-        startDate: data.startDate || new Date().toISOString().split('T')[0],
-        dueDate: data.dueDate || new Date().toISOString().split('T')[0],
-        ...data,
-      } as Goal;
-      mockGoals.push(newGoal);
-      return newGoal;
-    }
     // NestJS: POST /hr/performance-goals (companyId + recordType in body).
     const response = await perfFetch('/hr/performance-goals', {
       method: 'POST',
@@ -960,14 +677,6 @@ export class PerformanceManagementService {
   }
 
   static async updateGoal(id: string, data: Partial<Goal>): Promise<Goal> {
-    if (USE_MOCK_DATA) {
-      const index = mockGoals.findIndex(g => g.id === id);
-      if (index !== -1) {
-        mockGoals[index] = { ...mockGoals[index], ...data };
-        return mockGoals[index];
-      }
-      throw new Error('Goal not found');
-    }
     // NestJS: PUT /hr/performance-goals/:id
     const response = await perfFetch(`/hr/performance-goals/${id}`, {
       method: 'PUT',
@@ -978,14 +687,6 @@ export class PerformanceManagementService {
   }
 
   static async updateGoalProgress(id: string, progress: number, notes?: string): Promise<Goal> {
-    if (USE_MOCK_DATA) {
-      const goal = mockGoals.find(g => g.id === id);
-      if (goal) {
-        goal.progress = progress;
-        goal.currentValue = goal.targetValue ? (goal.targetValue * progress) / 100 : undefined;
-      }
-      return goal!;
-    }
     // NestJS performance-goals has no /progress action route; model it as a PUT update.
     const response = await perfFetch(`/hr/performance-goals/${id}`, {
       method: 'PUT',
@@ -1021,11 +722,6 @@ export class PerformanceManagementService {
     status?: ReviewCycleStatus;
     cycleType?: string;
   }): Promise<PerformanceReviewCycle[]> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockReviewCycles];
-      if (options?.status) filtered = filtered.filter(c => c.status === options.status);
-      return filtered;
-    }
     // NestJS: GET /hr/review-cycles?companyId&status&cycleType -> bare ReviewCycle[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1037,36 +733,12 @@ export class PerformanceManagementService {
   }
 
   static async getReviewCycleById(id: string): Promise<PerformanceReviewCycle> {
-    if (USE_MOCK_DATA) {
-      const cycle = mockReviewCycles.find(c => c.id === id);
-      if (!cycle) throw new Error('Review cycle not found');
-      return cycle;
-    }
     // NestJS: GET /hr/review-cycles/:id
     const response = await perfFetch(`/hr/review-cycles/${id}`);
     return response.json();
   }
 
   static async createReviewCycle(data: Partial<PerformanceReviewCycle>): Promise<PerformanceReviewCycle> {
-    if (USE_MOCK_DATA) {
-      const newCycle: PerformanceReviewCycle = {
-        id: String(mockReviewCycles.length + 1),
-        cycleCode: `CYCLE-${new Date().getFullYear()}-Q${Math.ceil((new Date().getMonth() + 1) / 3)}`,
-        cycleName: data.cycleName || 'New Review Cycle',
-        cycleType: data.cycleType || 'quarterly',
-        status: ReviewCycleStatus.DRAFT,
-        startDate: data.startDate || new Date().toISOString().split('T')[0],
-        endDate: data.endDate || new Date().toISOString().split('T')[0],
-        goalsWeightage: data.goalsWeightage || 60,
-        competenciesWeightage: data.competenciesWeightage || 40,
-        includeGoals: data.includeGoals ?? true,
-        includePeerReview: data.includePeerReview ?? false,
-        include360Review: data.include360Review ?? false,
-        ...data,
-      } as PerformanceReviewCycle;
-      mockReviewCycles.push(newCycle);
-      return newCycle;
-    }
     // NestJS: POST /hr/review-cycles (companyId in body).
     const response = await perfFetch('/hr/review-cycles', {
       method: 'POST',
@@ -1077,14 +749,6 @@ export class PerformanceManagementService {
   }
 
   static async updateReviewCycle(id: string, data: Partial<PerformanceReviewCycle>): Promise<PerformanceReviewCycle> {
-    if (USE_MOCK_DATA) {
-      const index = mockReviewCycles.findIndex(c => c.id === id);
-      if (index !== -1) {
-        mockReviewCycles[index] = { ...mockReviewCycles[index], ...data };
-        return mockReviewCycles[index];
-      }
-      throw new Error('Review cycle not found');
-    }
     // NestJS: PUT /hr/review-cycles/:id
     const response = await perfFetch(`/hr/review-cycles/${id}`, {
       method: 'PUT',
@@ -1103,13 +767,6 @@ export class PerformanceManagementService {
     status?: ReviewStatus;
     department?: string;
   }): Promise<{ data: PerformanceReview[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockReviews];
-      if (options?.cycleId) filtered = filtered.filter(r => r.cycleId === options.cycleId);
-      if (options?.employeeId) filtered = filtered.filter(r => r.employeeId === options.employeeId);
-      if (options?.status) filtered = filtered.filter(r => r.status === options.status);
-      return { data: filtered, total: filtered.length };
-    }
     // NestJS: GET /hr/performance-reviews?<filters> -> bare array (findAll passes @Query() through).
     const params = new URLSearchParams();
     if (options?.cycleId) params.append('cycleId', options.cycleId);
@@ -1123,11 +780,6 @@ export class PerformanceManagementService {
   }
 
   static async getPerformanceReviewById(id: string): Promise<PerformanceReview> {
-    if (USE_MOCK_DATA) {
-      const review = mockReviews.find(r => r.id === id);
-      if (!review) throw new Error('Review not found');
-      return review;
-    }
     // NestJS: GET /hr/performance-reviews/:id
     const response = await perfFetch(`/hr/performance-reviews/${id}`);
     return response.json();
@@ -1140,19 +792,6 @@ export class PerformanceManagementService {
     strengths?: string[];
     areasForImprovement?: string[];
   }): Promise<PerformanceReview> {
-    if (USE_MOCK_DATA) {
-      const review = mockReviews.find(r => r.id === id);
-      if (review) {
-        review.selfRating = data.selfRating;
-        review.selfComments = data.selfComments;
-        review.selfAppraisalDate = new Date().toISOString().split('T')[0];
-        review.status = ReviewStatus.SELF_APPRAISAL_SUBMITTED;
-        if (data.competencyScores) review.competencyScores = data.competencyScores;
-        if (data.strengths) review.strengths = data.strengths;
-        if (data.areasForImprovement) review.areasForImprovement = data.areasForImprovement;
-      }
-      return review!;
-    }
     // Stage changes go through the review workflow (/hr/performance/reviews/:id/*).
     const response = await perfAction(`/hr/performance/reviews/${id}/self-assessment`, {
       rating: data.selfRating,
@@ -1166,16 +805,6 @@ export class PerformanceManagementService {
     managerComments: string;
     competencyScores?: CompetencyScore[];
   }): Promise<PerformanceReview> {
-    if (USE_MOCK_DATA) {
-      const review = mockReviews.find(r => r.id === id);
-      if (review) {
-        review.managerRating = data.managerRating;
-        review.managerComments = data.managerComments;
-        review.managerReviewDate = new Date().toISOString().split('T')[0];
-        review.status = ReviewStatus.MANAGER_REVIEW_SUBMITTED;
-      }
-      return review!;
-    }
     const response = await perfAction(`/hr/performance/reviews/${id}/manager-review`, {
       rating: data.managerRating,
       comments: data.managerComments,
@@ -1188,17 +817,6 @@ export class PerformanceManagementService {
     finalComments: string;
     developmentPlan?: string;
   }): Promise<PerformanceReview> {
-    if (USE_MOCK_DATA) {
-      const review = mockReviews.find(r => r.id === id);
-      if (review) {
-        review.finalRating = data.finalRating;
-        review.finalComments = data.finalComments;
-        review.developmentPlan = data.developmentPlan;
-        review.status = ReviewStatus.COMPLETED;
-        review.finalizedAt = new Date().toISOString();
-      }
-      return review!;
-    }
     const response = await perfAction(`/hr/performance/reviews/${id}/finalize`, {
       calibratedRating: data.finalRating,
       notes: [data.finalComments, data.developmentPlan].filter(Boolean).join('\n') || undefined,
@@ -1207,15 +825,6 @@ export class PerformanceManagementService {
   }
 
   static async acknowledgeReview(id: string, comments?: string): Promise<PerformanceReview> {
-    if (USE_MOCK_DATA) {
-      const review = mockReviews.find(r => r.id === id);
-      if (review) {
-        review.status = ReviewStatus.ACKNOWLEDGED;
-        review.acknowledgedAt = new Date().toISOString();
-        review.acknowledgmentComments = comments;
-      }
-      return review!;
-    }
     const response = await perfAction(`/hr/performance/reviews/${id}/acknowledge`, { remarks: comments });
     return response.json();
   }
@@ -1227,9 +836,6 @@ export class PerformanceManagementService {
     employeeId?: string;
     status?: string;
   }): Promise<ReviewMeeting[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     // NestJS: GET /hr/review-meetings?companyId&reviewId&employeeId&status -> bare ReviewMeeting[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1242,16 +848,6 @@ export class PerformanceManagementService {
   }
 
   static async scheduleReviewMeeting(data: Partial<ReviewMeeting>): Promise<ReviewMeeting> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: '1',
-        reviewId: data.reviewId || '1',
-        meetingType: data.meetingType || 'review_discussion',
-        scheduledDate: data.scheduledDate || new Date().toISOString().split('T')[0],
-        status: 'scheduled',
-        ...data,
-      } as ReviewMeeting;
-    }
     // NestJS: POST /hr/review-meetings (companyId in body).
     const response = await perfFetch('/hr/review-meetings', {
       method: 'POST',
@@ -1292,13 +888,6 @@ export class PerformanceManagementService {
     feedbackType?: FeedbackType;
     visibility?: FeedbackVisibility;
   }): Promise<{ data: ContinuousFeedback[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockFeedback];
-      if (options?.toEmployeeId) filtered = filtered.filter(f => f.toEmployeeId === options.toEmployeeId);
-      if (options?.fromEmployeeId) filtered = filtered.filter(f => f.fromEmployeeId === options.fromEmployeeId);
-      if (options?.feedbackType) filtered = filtered.filter(f => f.feedbackType === options.feedbackType);
-      return { data: filtered, total: filtered.length };
-    }
     const params = new URLSearchParams();
     if (options?.toEmployeeId) params.append('toEmployeeId', options.toEmployeeId);
     if (options?.fromEmployeeId) params.append('fromEmployeeId', options.fromEmployeeId);
@@ -1313,25 +902,6 @@ export class PerformanceManagementService {
   }
 
   static async createFeedback(data: Partial<ContinuousFeedback>): Promise<ContinuousFeedback> {
-    if (USE_MOCK_DATA) {
-      const newFeedback: ContinuousFeedback = {
-        id: String(mockFeedback.length + 1),
-        feedbackCode: `FB-${String(mockFeedback.length + 1).padStart(3, '0')}`,
-        fromEmployeeId: data.fromEmployeeId || 'E001',
-        fromEmployeeName: data.fromEmployeeName || 'Employee',
-        toEmployeeId: data.toEmployeeId || 'E002',
-        toEmployeeName: data.toEmployeeName || 'Recipient',
-        feedbackType: data.feedbackType || FeedbackType.PRAISE,
-        visibility: data.visibility || FeedbackVisibility.PUBLIC,
-        subject: data.subject || 'Feedback',
-        content: data.content || '',
-        createdAt: new Date().toISOString(),
-        isAnonymous: data.isAnonymous ?? false,
-        ...data,
-      } as ContinuousFeedback;
-      mockFeedback.push(newFeedback);
-      return newFeedback;
-    }
     const response = await perfFetch('/hr/performance-goals', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1349,9 +919,6 @@ export class PerformanceManagementService {
     respondentId?: string;
     status?: string;
   }): Promise<FeedbackRequest[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     const params = new URLSearchParams();
     if (options?.requesterId) params.append('requesterId', options.requesterId);
     if (options?.respondentId) params.append('respondentId', options.respondentId);
@@ -1364,20 +931,6 @@ export class PerformanceManagementService {
   }
 
   static async createFeedbackRequest(data: Partial<FeedbackRequest>): Promise<FeedbackRequest> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: '1',
-        requestCode: 'FBR-001',
-        requesterId: data.requesterId || 'E001',
-        requesterName: 'Requester',
-        respondentId: data.respondentId || 'E002',
-        respondentName: 'Respondent',
-        requestType: data.requestType || 'general',
-        status: 'pending',
-        requestedAt: new Date().toISOString(),
-        ...data,
-      } as FeedbackRequest;
-    }
     const response = await perfFetch('/hr/performance-goals', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1395,12 +948,6 @@ export class PerformanceManagementService {
     fromEmployeeId?: string;
     recognitionType?: string;
   }): Promise<{ data: Recognition[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockRecognitions];
-      if (options?.toEmployeeId) filtered = filtered.filter(r => r.toEmployeeId === options.toEmployeeId);
-      if (options?.fromEmployeeId) filtered = filtered.filter(r => r.fromEmployeeId === options.fromEmployeeId);
-      return { data: filtered, total: filtered.length };
-    }
     // NestJS: GET /hr/recognitions?companyId&toEmployeeId&fromEmployeeId -> bare Recognition[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1413,25 +960,6 @@ export class PerformanceManagementService {
   }
 
   static async createRecognition(data: Partial<Recognition>): Promise<Recognition> {
-    if (USE_MOCK_DATA) {
-      const newRecognition: Recognition = {
-        id: String(mockRecognitions.length + 1),
-        recognitionCode: `REC-${String(mockRecognitions.length + 1).padStart(3, '0')}`,
-        fromEmployeeId: data.fromEmployeeId || 'E001',
-        fromEmployeeName: data.fromEmployeeName || 'Sender',
-        toEmployeeId: data.toEmployeeId || 'E002',
-        toEmployeeName: data.toEmployeeName || 'Recipient',
-        recognitionType: data.recognitionType || 'spot_award',
-        title: data.title || 'Recognition',
-        message: data.message || '',
-        visibility: data.visibility || 'public',
-        createdAt: new Date().toISOString(),
-        likes: 0,
-        ...data,
-      } as Recognition;
-      mockRecognitions.push(newRecognition);
-      return newRecognition;
-    }
     // NestJS: POST /hr/recognitions (companyId in body).
     const response = await perfFetch('/hr/recognitions', {
       method: 'POST',
@@ -1442,15 +970,6 @@ export class PerformanceManagementService {
   }
 
   static async likeRecognition(id: string, employeeId: string): Promise<Recognition> {
-    if (USE_MOCK_DATA) {
-      const recognition = mockRecognitions.find(r => r.id === id);
-      if (recognition) {
-        recognition.likes = (recognition.likes || 0) + 1;
-        if (!recognition.likedBy) recognition.likedBy = [];
-        recognition.likedBy.push(employeeId);
-      }
-      return recognition!;
-    }
     // NestJS: POST /hr/recognitions/:id/like
     const response = await perfFetch(`/hr/recognitions/${id}/like`, {
       method: 'POST',
@@ -1488,13 +1007,6 @@ export class PerformanceManagementService {
     applicableTo?: string;
     isActive?: boolean;
   }): Promise<KPIMaster[]> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockKPIs];
-      if (options?.category) filtered = filtered.filter(k => k.category === options.category);
-      if (options?.kpiType) filtered = filtered.filter(k => k.kpiType === options.kpiType);
-      if (options?.isActive !== undefined) filtered = filtered.filter(k => k.isActive === options.isActive);
-      return filtered;
-    }
     // NestJS: GET /hr/kpi-masters?companyId&category&kpiType -> bare KPIMaster[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1506,23 +1018,6 @@ export class PerformanceManagementService {
   }
 
   static async createKPIMaster(data: Partial<KPIMaster>): Promise<KPIMaster> {
-    if (USE_MOCK_DATA) {
-      const newKPI: KPIMaster = {
-        id: String(mockKPIs.length + 1),
-        kpiCode: `KPI-${String(mockKPIs.length + 1).padStart(3, '0')}`,
-        kpiName: data.kpiName || 'New KPI',
-        category: data.category || 'General',
-        kpiType: data.kpiType || KPIType.QUANTITATIVE,
-        measurementUnit: data.measurementUnit || KPIMeasurement.NUMBER,
-        targetType: data.targetType || 'monthly',
-        frequency: data.frequency || 'monthly',
-        applicableTo: data.applicableTo || 'individual',
-        isActive: true,
-        ...data,
-      } as KPIMaster;
-      mockKPIs.push(newKPI);
-      return newKPI;
-    }
     // NestJS: POST /hr/kpi-masters (companyId in body).
     const response = await perfFetch('/hr/kpi-masters', {
       method: 'POST',
@@ -1533,14 +1028,6 @@ export class PerformanceManagementService {
   }
 
   static async updateKPIMaster(id: string, data: Partial<KPIMaster>): Promise<KPIMaster> {
-    if (USE_MOCK_DATA) {
-      const index = mockKPIs.findIndex(k => k.id === id);
-      if (index !== -1) {
-        mockKPIs[index] = { ...mockKPIs[index], ...data };
-        return mockKPIs[index];
-      }
-      throw new Error('KPI not found');
-    }
     // NestJS: PUT /hr/kpi-masters/:id
     const response = await perfFetch(`/hr/kpi-masters/${id}`, {
       method: 'PUT',
@@ -1551,11 +1038,6 @@ export class PerformanceManagementService {
   }
 
   static async deleteKPIMaster(id: string): Promise<{ success: boolean }> {
-    if (USE_MOCK_DATA) {
-      const index = mockKPIs.findIndex(k => k.id === id);
-      if (index !== -1) mockKPIs.splice(index, 1);
-      return { success: true };
-    }
     // NestJS: DELETE /hr/kpi-masters/:id
     const response = await perfFetch(`/hr/kpi-masters/${id}`, { method: 'DELETE' });
     return response.json();
@@ -1567,13 +1049,6 @@ export class PerformanceManagementService {
     departmentId?: string;
     status?: string;
   }): Promise<{ data: KPIAssignment[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockKPIAssignments];
-      if (options?.kpiId) filtered = filtered.filter(a => a.kpiId === options.kpiId);
-      if (options?.employeeId) filtered = filtered.filter(a => a.employeeId === options.employeeId);
-      if (options?.departmentId) filtered = filtered.filter(a => a.departmentId === options.departmentId);
-      return { data: filtered, total: filtered.length };
-    }
     // NestJS: GET /hr/kpi-assignments?companyId&employeeId&status -> bare KpiAssignment[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1603,34 +1078,12 @@ export class PerformanceManagementService {
   }
 
   static async deleteKPIAssignment(id: string): Promise<{ success: boolean }> {
-    if (USE_MOCK_DATA) {
-      const index = mockKPIAssignments.findIndex(a => a.id === id);
-      if (index !== -1) mockKPIAssignments.splice(index, 1);
-      return { success: true };
-    }
     // NestJS: DELETE /hr/kpi-assignments/:id
     const response = await perfFetch(`/hr/kpi-assignments/${id}`, { method: 'DELETE' });
     return response.json();
   }
 
   static async assignKPI(data: Partial<KPIAssignment>): Promise<KPIAssignment> {
-    if (USE_MOCK_DATA) {
-      const newAssignment: KPIAssignment = {
-        id: String(mockKPIAssignments.length + 1),
-        assignmentCode: `KPIA-${String(mockKPIAssignments.length + 1).padStart(3, '0')}`,
-        kpiId: data.kpiId || '1',
-        targetValue: data.targetValue || 100,
-        currentValue: 0,
-        achievement: 0,
-        variance: -100,
-        periodStart: data.periodStart || new Date().toISOString().split('T')[0],
-        periodEnd: data.periodEnd || new Date().toISOString().split('T')[0],
-        status: 'not_started',
-        ...data,
-      } as KPIAssignment;
-      mockKPIAssignments.push(newAssignment);
-      return newAssignment;
-    }
     // NestJS: POST /hr/kpi-assignments (companyId in body).
     const response = await perfFetch('/hr/kpi-assignments', {
       method: 'POST',
@@ -1645,26 +1098,6 @@ export class PerformanceManagementService {
     notes?: string;
     evidence?: string[];
   }): Promise<KPITracking> {
-    if (USE_MOCK_DATA) {
-      const assignment = mockKPIAssignments.find(a => a.id === assignmentId);
-      if (assignment) {
-        assignment.currentValue = data.actualValue;
-        assignment.achievement = (data.actualValue / assignment.targetValue) * 100;
-        assignment.variance = data.actualValue - assignment.targetValue;
-        assignment.lastUpdated = new Date().toISOString().split('T')[0];
-      }
-      return {
-        id: '1',
-        assignmentId,
-        trackingDate: new Date().toISOString().split('T')[0],
-        actualValue: data.actualValue,
-        targetValue: assignment?.targetValue || 100,
-        achievement: assignment?.achievement || 0,
-        variance: assignment?.variance || 0,
-        notes: data.notes,
-        updatedBy: 'current_user',
-      };
-    }
     // NestJS kpi-assignments has no /track action route; model it as a PUT update.
     const achievement =
       data.actualValue != null ? data.actualValue : 0;
@@ -1694,13 +1127,6 @@ export class PerformanceManagementService {
     managerId?: string;
     status?: PIPStatus;
   }): Promise<{ data: PerformanceImprovementPlan[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let filtered = [...mockPIPs];
-      if (options?.employeeId) filtered = filtered.filter(p => p.employeeId === options.employeeId);
-      if (options?.managerId) filtered = filtered.filter(p => p.managerId === options.managerId);
-      if (options?.status) filtered = filtered.filter(p => p.status === options.status);
-      return { data: filtered, total: filtered.length };
-    }
     // NestJS: GET /hr/performance-pips?companyId&employeeId&managerId&status -> bare array.
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
@@ -1714,39 +1140,12 @@ export class PerformanceManagementService {
   }
 
   static async getPIPById(id: string): Promise<PerformanceImprovementPlan> {
-    if (USE_MOCK_DATA) {
-      const pip = mockPIPs.find(p => p.id === id);
-      if (!pip) throw new Error('PIP not found');
-      return pip;
-    }
     // NestJS: GET /hr/performance-pips/:id
     const response = await perfFetch(`/hr/performance-pips/${id}`);
     return response.json();
   }
 
   static async createPIP(data: Partial<PerformanceImprovementPlan>): Promise<PerformanceImprovementPlan> {
-    if (USE_MOCK_DATA) {
-      const newPIP: PerformanceImprovementPlan = {
-        id: String(mockPIPs.length + 1),
-        pipCode: `PIP-${new Date().getFullYear()}-${String(mockPIPs.length + 1).padStart(3, '0')}`,
-        employeeId: data.employeeId || 'E001',
-        employeeName: data.employeeName || 'Employee',
-        employeeCode: data.employeeCode || 'EMP001',
-        managerId: data.managerId || 'M001',
-        managerName: data.managerName || 'Manager',
-        status: PIPStatus.DRAFT,
-        reason: data.reason || 'Performance concerns',
-        areasOfImprovement: data.areasOfImprovement || [],
-        objectives: data.objectives || [],
-        startDate: data.startDate || new Date().toISOString().split('T')[0],
-        originalEndDate: data.originalEndDate || new Date().toISOString().split('T')[0],
-        currentEndDate: data.originalEndDate || new Date().toISOString().split('T')[0],
-        extensionCount: 0,
-        ...data,
-      } as PerformanceImprovementPlan;
-      mockPIPs.push(newPIP);
-      return newPIP;
-    }
     // NestJS: POST /hr/performance-pips (companyId in body).
     const response = await perfFetch('/hr/performance-pips', {
       method: 'POST',
@@ -1782,19 +1181,6 @@ export class PerformanceManagementService {
     evidence?: string;
     comments?: string;
   }): Promise<PerformanceImprovementPlan> {
-    if (USE_MOCK_DATA) {
-      const pip = mockPIPs.find(p => p.id === pipId);
-      if (pip) {
-        const objective = pip.objectives.find(o => o.id === objectiveId);
-        if (objective) {
-          objective.progress = data.progress;
-          objective.status = data.status;
-          objective.evidence = data.evidence;
-          objective.managerComments = data.comments;
-        }
-      }
-      return pip!;
-    }
     // NestJS performance-pips has no per-objective route; persist via a PUT that
     // merges the objective progress into the PIP's actionItems payload.
     const response = await perfFetch(`/hr/performance-pips/${pipId}`, {
@@ -1806,15 +1192,6 @@ export class PerformanceManagementService {
   }
 
   static async extendPIP(id: string, newEndDate: string, reason: string): Promise<PerformanceImprovementPlan> {
-    if (USE_MOCK_DATA) {
-      const pip = mockPIPs.find(p => p.id === id);
-      if (pip) {
-        pip.currentEndDate = newEndDate;
-        pip.extensionCount += 1;
-        pip.status = PIPStatus.EXTENDED;
-      }
-      return pip!;
-    }
     // NestJS: POST /hr/performance-pips/:id/transition (status=extended) + PUT endDate.
     await perfFetch(`/hr/performance-pips/${id}`, {
       method: 'PUT',
@@ -1830,16 +1207,6 @@ export class PerformanceManagementService {
   }
 
   static async concludePIP(id: string, outcome: 'success' | 'failure', notes: string): Promise<PerformanceImprovementPlan> {
-    if (USE_MOCK_DATA) {
-      const pip = mockPIPs.find(p => p.id === id);
-      if (pip) {
-        pip.status = outcome === 'success' ? PIPStatus.COMPLETED_SUCCESS : PIPStatus.COMPLETED_FAILURE;
-        pip.outcome = outcome;
-        pip.outcomeDate = new Date().toISOString().split('T')[0];
-        pip.outcomeNotes = notes;
-      }
-      return pip!;
-    }
     // NestJS: POST /hr/performance-pips/:id/transition (status passed/failed).
     const response = await perfFetch(`/hr/performance-pips/${id}/transition`, {
       method: 'POST',
@@ -1855,39 +1222,6 @@ export class PerformanceManagementService {
   // ========== Dashboard & Reports ==========
 
   static async getDashboard(employeeId?: string): Promise<PerformanceDashboard> {
-    if (USE_MOCK_DATA) {
-      return {
-        goalsOverview: {
-          totalGoals: mockGoals.length,
-          completedGoals: mockGoals.filter(g => g.status === GoalStatus.COMPLETED).length,
-          inProgressGoals: mockGoals.filter(g => g.status === GoalStatus.IN_PROGRESS).length,
-          overdueGoals: 1,
-          averageProgress: mockGoals.reduce((sum, g) => sum + g.progress, 0) / mockGoals.length,
-        },
-        reviewsOverview: {
-          totalReviews: mockReviews.length,
-          completedReviews: mockReviews.filter(r => r.status === ReviewStatus.COMPLETED || r.status === ReviewStatus.ACKNOWLEDGED).length,
-          pendingReviews: mockReviews.filter(r => r.status !== ReviewStatus.COMPLETED && r.status !== ReviewStatus.ACKNOWLEDGED).length,
-          averageRating: 4.0,
-        },
-        feedbackStats: {
-          givenCount: 5,
-          receivedCount: 8,
-          pendingRequests: 2,
-        },
-        kpiStats: {
-          totalKPIs: mockKPIAssignments.length,
-          onTrack: 1,
-          atRisk: 1,
-          offTrack: 0,
-        },
-        recentActivity: [
-          { id: '1', type: 'goal_progress', title: 'Goal progress updated', description: 'Sales Revenue goal progress updated to 75%', timestamp: '2024-11-10T10:00:00Z' },
-          { id: '2', type: 'feedback_received', title: 'New feedback received', description: 'Received positive feedback from Mike Johnson', timestamp: '2024-11-05T10:30:00Z' },
-          { id: '3', type: 'review_submitted', title: 'Self appraisal submitted', description: 'Q4 2024 self appraisal submitted', timestamp: '2024-11-10T14:00:00Z' },
-        ],
-      };
-    }
     // Aggregated client-side from the live goal, review, feedback and KPI records.
     const get = async (path: string) => {
       const r = await perfFetch(path);
@@ -1930,15 +1264,6 @@ export class PerformanceManagementService {
   }
 
   static async getRatingDistribution(cycleId: string): Promise<RatingDistribution[]> {
-    if (USE_MOCK_DATA) {
-      return [
-        { rating: 5, label: 'Exceptional', count: 10, percentage: 6.7 },
-        { rating: 4, label: 'Exceeds Expectations', count: 45, percentage: 30 },
-        { rating: 3, label: 'Meets Expectations', count: 75, percentage: 50 },
-        { rating: 2, label: 'Needs Improvement', count: 15, percentage: 10 },
-        { rating: 1, label: 'Unsatisfactory', count: 5, percentage: 3.3 },
-      ];
-    }
     // Computed from the finalised reviews of the cycle.
     const response = await perfFetch(`/hr/performance-reviews?reviewCycleId=${encodeURIComponent(cycleId)}`);
     const rows: any[] = await response.json().catch(() => []);
@@ -1951,14 +1276,6 @@ export class PerformanceManagementService {
   }
 
   static async getDepartmentPerformance(): Promise<DepartmentPerformance[]> {
-    if (USE_MOCK_DATA) {
-      return [
-        { departmentId: 'D001', departmentName: 'Sales', employeeCount: 25, averageRating: 3.8, goalsCompletion: 82, kpiAchievement: 95, ratingDistribution: [] },
-        { departmentId: 'D002', departmentName: 'Engineering', employeeCount: 40, averageRating: 3.5, goalsCompletion: 75, kpiAchievement: 88, ratingDistribution: [] },
-        { departmentId: 'D003', departmentName: 'Customer Success', employeeCount: 15, averageRating: 4.1, goalsCompletion: 90, kpiAchievement: 102, ratingDistribution: [] },
-        { departmentId: 'D004', departmentName: 'HR', employeeCount: 8, averageRating: 3.9, goalsCompletion: 85, kpiAchievement: 96, ratingDistribution: [] },
-      ];
-    }
     // Aggregated from the finalised reviews, grouped by department.
     const response = await perfFetch('/hr/performance-reviews');
     const rows: any[] = await response.json().catch(() => []);
@@ -1987,14 +1304,6 @@ export class PerformanceManagementService {
     fromDate?: string;
     toDate?: string;
   }): Promise<{ period: string; averageRating: number; goalsCompletion: number }[]> {
-    if (USE_MOCK_DATA) {
-      return [
-        { period: 'Q1 2024', averageRating: 3.6, goalsCompletion: 78 },
-        { period: 'Q2 2024', averageRating: 3.7, goalsCompletion: 82 },
-        { period: 'Q3 2024', averageRating: 3.8, goalsCompletion: 85 },
-        { period: 'Q4 2024', averageRating: 3.9, goalsCompletion: 88 },
-      ];
-    }
     const params = new URLSearchParams();
     if (options?.employeeId) params.append('employeeId', options.employeeId);
     if (options?.departmentId) params.append('departmentId', options.departmentId);
