@@ -12,7 +12,9 @@ import {
 } from '@/components/industry4';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { useApiList } from '@/components/production/advanced/shared';
+import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import { toSkillMatrix } from '@/components/industry4/skill-matrix';
+import apiClient from '@/lib/api-client';
 import type { CurrentJob, JobStatus, QualityCheck, WorkstationQuickAction } from '@/components/industry4/OperatorWorkstation';
 import type { QuickAction, RoleDashboard, UserRole } from '@/components/industry4/RoleBasedViews';
 import { useAuth } from '@/context/AuthContext';
@@ -160,6 +162,21 @@ export default function HumanCentricPage() {
     () => buildDashboards(workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items),
     [workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items],
   );
+  const hrList = (path: string) => async () => {
+    const res = await apiClient.get(path);
+    return Array.isArray(res.data) ? res.data : [];
+  };
+  const hrSkills = useApiList(hrList('/hr/skills'));
+  const userSkills = useApiList(hrList('/hr/user-skills'));
+  const employees = useApiList(hrList('/hr/employees'));
+  const skillGaps = useApiList(hrList('/hr/skill-gaps'));
+  const matrix = useMemo(
+    () => toSkillMatrix(hrSkills.items, userSkills.items, employees.items, skillGaps.items),
+    [hrSkills.items, userSkills.items, employees.items, skillGaps.items],
+  );
+  const ergonomic = useApiList(() => ProductionOrphanService.getErgonomicAlerts());
+  const { notice, setNotice, busy, run } = useActionRunner(ergonomic.reload);
+
   const refreshAll = () => {
     workOrders.reload();
     oee.reload();
@@ -350,11 +367,31 @@ export default function HumanCentricPage() {
           />
         );
       case 'skills':
-        return <SkillMatrixVisualization />;
+        return (
+          <SkillMatrixVisualization
+            skills={matrix.skills}
+            employees={matrix.employees}
+            onTrainingRequest={(employee, skill) =>
+              router.push(`/hr/training-development?employee=${encodeURIComponent(employee.id)}&skill=${encodeURIComponent(skill.id)}`)
+            }
+          />
+        );
       case 'workload':
         return <WorkloadBalanceCharts />;
       case 'ergonomics':
-        return <ErgonomicAlerts employeeName="Demo User" />;
+        return (
+          <>
+            <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+            <ErgonomicAlerts
+              alerts={ergonomic.items}
+              loading={ergonomic.loading}
+              busyId={busy}
+              onAcknowledge={(a) => run(a.id, () => api.acknowledgeErgonomicAlert(a.id), `${a.alertNumber} acknowledged.`)}
+              onResolve={(a, action) => run(a.id, () => api.resolveErgonomicAlert(a.id, action), `${a.alertNumber} resolved.`)}
+              onScheduleFollowUp={(a, date) => run(a.id, () => api.scheduleErgonomicFollowUp(a.id, date), `Follow-up for ${a.alertNumber} set for ${date}.`)}
+            />
+          </>
+        );
       default:
         return <PersonalizedDashboard />;
     }

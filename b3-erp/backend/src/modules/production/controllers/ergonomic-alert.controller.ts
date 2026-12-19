@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus, Req, BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ErgonomicAlertService } from '../services/ergonomic-alert.service';
@@ -72,8 +72,9 @@ export class ErgonomicAlertController {
   @Post(':id/acknowledge')
   @ApiOperation({ summary: 'Acknowledge alert' })
   @ApiParam({ name: 'id' })
-  async acknowledge(@Param('id') id: string, @Body('acknowledgedBy') acknowledgedBy: string): Promise<ErgonomicAlert> {
-    return this.ergonomicAlertService.acknowledge(id, acknowledgedBy);
+  async acknowledge(@Param('id') id: string, @Req() req: any): Promise<ErgonomicAlert> {
+    // Who acknowledged comes from the session, not the request body.
+    return this.ergonomicAlertService.acknowledge(id, req.user?.username ?? req.user?.id);
   }
 
   @Post(':id/resolve')
@@ -82,9 +83,10 @@ export class ErgonomicAlertController {
   async resolve(
     @Param('id') id: string,
     @Body('resolutionAction') resolutionAction: string,
-    @Body('resolvedBy') resolvedBy: string,
+    @Req() req: any,
   ): Promise<ErgonomicAlert> {
-    return this.ergonomicAlertService.resolve(id, resolutionAction, resolvedBy);
+    if (!resolutionAction || !String(resolutionAction).trim()) throw new BadRequestException('resolutionAction is required');
+    return this.ergonomicAlertService.resolve(id, String(resolutionAction).trim(), req.user?.username ?? req.user?.id);
   }
 
   @Post(':id/dismiss')
@@ -98,6 +100,8 @@ export class ErgonomicAlertController {
   @ApiOperation({ summary: 'Schedule follow-up' })
   @ApiParam({ name: 'id' })
   async scheduleFollowUp(@Param('id') id: string, @Body('followUpDate') followUpDate: string): Promise<ErgonomicAlert> {
-    return this.ergonomicAlertService.scheduleFollowUp(id, new Date(followUpDate));
+    const when = new Date(String(followUpDate ?? ''));
+    if (Number.isNaN(when.getTime())) throw new BadRequestException('followUpDate must be a date');
+    return this.ergonomicAlertService.scheduleFollowUp(id, when);
   }
 }
