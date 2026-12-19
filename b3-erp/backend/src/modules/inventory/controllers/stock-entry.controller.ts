@@ -90,6 +90,26 @@ export class StockEntryController {
     });
   }
 
+  @Get('movement-summary')
+  @ApiOperation({ summary: 'Receipts, issues and transfers per warehouse from posted entries' })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'warehouseId', required: false })
+  async movementSummary(
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('warehouseId') warehouseId?: string,
+  ) {
+    return this.stockEntryService.getMovementSummary({ startDate, endDate, warehouseId });
+  }
+
+  @Get(':id/impact')
+  @ApiOperation({ summary: 'Ledger quantity before and after a posted entry' })
+  @ApiParam({ name: 'id' })
+  async impact(@Param('id') id: string) {
+    return this.stockEntryService.getImpact(id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get stock entry by ID' })
   @ApiParam({ name: 'id' })

@@ -149,6 +149,24 @@ export interface CycleCountSummary {
     accuracy: number;
 }
 
+export interface MovementSummary {
+    from: string;
+    to: string;
+    warehouses: Array<{
+        warehouseId: string; warehouse: string; opening: number; receipts: number; issues: number;
+        transfersIn: number; transfersOut: number; net: number; closing: number;
+    }>;
+    totals: { opening: number; receipts: number; issues: number; transfers: number; net: number; closing: number };
+    receiptsByType: Array<{ entryType: string; quantity: number }>;
+    issuesByType: Array<{ entryType: string; quantity: number }>;
+    topItems: Array<{ itemId: string; itemCode: string; itemName: string; movements: number; quantity: number }>;
+}
+
+export interface StockEntryImpact {
+    itemId: string; itemCode: string; itemName: string; warehouseId: string; warehouse: string;
+    direction: 'in' | 'out'; quantity: number; before: number; after: number;
+}
+
 export interface StockLedgerRow {
     at: string;
     entryId: string;
@@ -721,13 +739,19 @@ class InventoryService {
     }
 
     // ---- Stock ledger (movements) ----
-    async getStockLedger(filters?: { itemId?: string; warehouseId?: string; fromDate?: string; toDate?: string }): Promise<any[]> {
+    /** Receipts, issues and transfers per warehouse from posted stock entries. */
+    async getMovementSummary(filters: { startDate?: string; endDate?: string; warehouseId?: string } = {}): Promise<MovementSummary> {
         const params = new URLSearchParams();
-        if (filters?.itemId) params.append('itemId', filters.itemId);
-        if (filters?.warehouseId) params.append('warehouseId', filters.warehouseId);
-        if (filters?.fromDate) params.append('fromDate', filters.fromDate);
-        if (filters?.toDate) params.append('toDate', filters.toDate);
-        const response = await apiClient.get<any[]>(`/inventory/stock-entries/stock-ledger?${params.toString()}`);
+        if (filters.startDate) params.append('startDate', filters.startDate);
+        if (filters.endDate) params.append('endDate', filters.endDate);
+        if (filters.warehouseId) params.append('warehouseId', filters.warehouseId);
+        const response = await apiClient.get<any>(`/inventory/stock-entries/movement-summary?${params.toString()}`);
+        return ((response as any)?.data ?? response) as MovementSummary;
+    }
+
+    /** Ledger quantity before/after a posted stock entry, per item and warehouse. */
+    async getStockEntryImpact(id: string): Promise<StockEntryImpact[]> {
+        const response = await apiClient.get<any>(`/inventory/stock-entries/${id}/impact`);
         return this.unwrapArray(response);
     }
 

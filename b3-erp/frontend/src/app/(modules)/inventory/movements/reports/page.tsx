@@ -1,364 +1,195 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { inventoryService } from '@/services/InventoryService';
-import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  Download,
-  Filter,
-  Package,
-  PackageCheck,
-  PackageMinus,
-  Warehouse,
-  FileText
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { inventoryService, MovementSummary } from '@/services/InventoryService';
+import { BarChart3, TrendingUp, TrendingDown, Download, Package, PackageCheck, PackageMinus, Warehouse } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { useLoader } from '@/components/ui/LiveTabShell';
 
-interface MovementReport {
-  warehouse: string;
-  receipts: number;
-  issues: number;
-  transfers: number;
-  netMovement: number;
-  openingStock: number;
-  closingStock: number;
+type Period = 'today' | 'this-week' | 'this-month' | 'last-month' | 'this-quarter' | 'this-year';
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Inclusive start and end dates for a period, in local time. */
+function periodDates(period: Period, today = new Date()) {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  switch (period) {
+    case 'today':
+      return { startDate: ymd(today), endDate: ymd(today) };
+    case 'this-week': {
+      const start = new Date(y, m, today.getDate() - ((today.getDay() + 6) % 7));
+      return { startDate: ymd(start), endDate: ymd(today) };
+    }
+    case 'last-month':
+      return { startDate: ymd(new Date(y, m - 1, 1)), endDate: ymd(new Date(y, m, 0)) };
+    case 'this-quarter':
+      return { startDate: ymd(new Date(y, Math.floor(m / 3) * 3, 1)), endDate: ymd(today) };
+    case 'this-year':
+      return { startDate: ymd(new Date(y, 0, 1)), endDate: ymd(today) };
+    default:
+      return { startDate: ymd(new Date(y, m, 1)), endDate: ymd(today) };
+  }
 }
 
+const q = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
 export default function MovementReportsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this-month');
+  const [selectedPeriod, setSelectedPeriod] = useState<Period>('this-month');
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
-  const [selectedMovementType, setSelectedMovementType] = useState('all');
+  const [selectedMovementType, setSelectedMovementType] = useState<'all' | 'receipts' | 'issues' | 'transfers'>('all');
+  const range = useMemo(() => periodDates(selectedPeriod), [selectedPeriod]);
 
-  const [warehouseData, setWarehouseData] = useState<MovementReport[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await inventoryService.getStockLedger();
-        const entries = Array.isArray(res) ? res : [];
-
-        // Aggregate flat ledger entries into per-warehouse movement summary
-        const byWarehouse = new Map<string, MovementReport>();
-        for (const e of entries) {
-          const warehouse = e?.warehouseName ?? e?.warehouse ?? 'Unknown';
-          const type = String(e?.entryType ?? e?.movementType ?? '').toLowerCase();
-          const qty = Math.abs(Number(e?.quantity ?? 0));
-
-          const bucket = byWarehouse.get(warehouse) ?? {
-            warehouse,
-            receipts: 0,
-            issues: 0,
-            transfers: 0,
-            netMovement: 0,
-            openingStock: 0,
-            closingStock: 0,
-          };
-
-          if (type.includes('receipt') || type.includes('in') || type.includes('purchase')) {
-            bucket.receipts += qty;
-            bucket.netMovement += qty;
-            bucket.closingStock += qty;
-          } else if (type.includes('issue') || type.includes('out') || type.includes('consumption')) {
-            bucket.issues += qty;
-            bucket.netMovement -= qty;
-            bucket.closingStock -= qty;
-          } else if (type.includes('transfer')) {
-            bucket.transfers += qty;
-          } else {
-            // Fallback: use sign of raw quantity to classify
-            const raw = Number(e?.quantity ?? 0);
-            if (raw >= 0) {
-              bucket.receipts += qty;
-              bucket.netMovement += qty;
-              bucket.closingStock += qty;
-            } else {
-              bucket.issues += qty;
-              bucket.netMovement -= qty;
-              bucket.closingStock -= qty;
-            }
-          }
-
-          byWarehouse.set(warehouse, bucket);
-        }
-
-        setWarehouseData(Array.from(byWarehouse.values()));
-      } catch (err) {
-        console.error('Failed to load stock ledger', err);
-      }
-    })();
-  }, []);
-
-  const totalReceipts = warehouseData.reduce((sum, w) => sum + w.receipts, 0);
-  const totalIssues = warehouseData.reduce((sum, w) => sum + w.issues, 0);
-  const totalTransfers = warehouseData.reduce((sum, w) => sum + w.transfers, 0);
-  const totalClosingStock = warehouseData.reduce((sum, w) => sum + w.closingStock, 0);
+  const summary = useLoader<MovementSummary>(
+    () => inventoryService.getMovementSummary({ ...range, warehouseId: selectedWarehouse === 'all' ? undefined : selectedWarehouse }),
+    [range.startDate, range.endDate, selectedWarehouse],
+  );
+  const warehouses = useLoader<any[]>(() => inventoryService.getWarehouses(), []);
+  const data = summary.data;
+  const rows = (data?.warehouses ?? []).filter((w) =>
+    selectedMovementType === 'all' ? true :
+    selectedMovementType === 'receipts' ? w.receipts > 0 :
+    selectedMovementType === 'issues' ? w.issues > 0 : w.transfersIn + w.transfersOut > 0,
+  );
+  const t = data?.totals;
 
   return (
     <div className="p-6 space-y-3">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
             <BarChart3 className="w-8 h-8 text-purple-600" />
             <span>Inventory Movement Reports</span>
           </h1>
-          <p className="text-gray-600 mt-1">Analyze inventory movements and stock trends</p>
+          <p className="text-gray-600 mt-1">Posted stock entries from {range.startDate} to {range.endDate}, in stock units</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('movement-report', warehouseData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export Report</span>
-          </button>
-        </div>
+        <button
+          onClick={() => exportToCsv(`movement-report-${range.startDate}-${range.endDate}`, rows)}
+          disabled={rows.length === 0}
+          className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export Report</span>
+        </button>
       </div>
 
-      {/* Summary Cards */}
+      {summary.error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm flex justify-between">
+          <span>{summary.error}</span>
+          <button onClick={summary.retry} className="underline">Retry</button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <div className="flex items-center justify-between mb-2">
-            <PackageCheck className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalReceipts}</span>
+        {([
+          ['Total Receipts', t?.receipts, 'Excluding transfers', PackageCheck, 'from-blue-50 to-blue-100 border-blue-200 text-blue-900'],
+          ['Total Issues', t?.issues, 'Excluding transfers', PackageMinus, 'from-orange-50 to-orange-100 border-orange-200 text-orange-900'],
+          ['Total Transfers', t?.transfers, 'Moved between locations', TrendingUp, 'from-purple-50 to-purple-100 border-purple-200 text-purple-900'],
+          ['Closing Stock', t?.closing, `Opening ${q(t?.opening ?? 0)}`, Package, 'from-green-50 to-green-100 border-green-200 text-green-900'],
+        ] as const).map(([label, value, sub, Icon, cls]) => (
+          <div key={label} className={`bg-gradient-to-br rounded-lg p-3 border ${cls}`}>
+            <div className="flex items-center justify-between mb-2">
+              <Icon className="w-8 h-8 opacity-70" />
+              <span className="text-2xl font-bold">{summary.loading && !data ? '…' : q(value ?? 0)}</span>
+            </div>
+            <div className="text-sm font-medium">{label}</div>
+            <div className="text-xs opacity-75 mt-1">{sub}</div>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Receipts</div>
-          <div className="text-xs text-blue-600 mt-1">All Warehouses</div>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <div className="flex items-center justify-between mb-2">
-            <PackageMinus className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{totalIssues}</span>
-          </div>
-          <div className="text-sm font-medium text-orange-700">Total Issues</div>
-          <div className="text-xs text-orange-600 mt-1">All Warehouses</div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalTransfers}</span>
-          </div>
-          <div className="text-sm font-medium text-purple-700">Total Transfers</div>
-          <div className="text-xs text-purple-600 mt-1">Inter-Warehouse</div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{totalClosingStock.toLocaleString()}</span>
-          </div>
-          <div className="text-sm font-medium text-green-700">Closing Stock</div>
-          <div className="text-xs text-green-600 mt-1">Total Units</div>
-        </div>
+        ))}
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="today">Today</option>
-            <option value="this-week">This Week</option>
-            <option value="this-month">This Month</option>
-            <option value="last-month">Last Month</option>
-            <option value="this-quarter">This Quarter</option>
-            <option value="this-year">This Year</option>
-          </select>
-
-          <select
-            value={selectedWarehouse}
-            onChange={(e) => setSelectedWarehouse(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">All Warehouses</option>
-            <option value="main">Main Warehouse</option>
-            <option value="rm">RM Store</option>
-            <option value="fg">FG Store</option>
-            <option value="assembly">Assembly Plant</option>
-            <option value="spares">Spares Store</option>
-          </select>
-
-          <select
-            value={selectedMovementType}
-            onChange={(e) => setSelectedMovementType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">All Movement Types</option>
-            <option value="receipts">Receipts Only</option>
-            <option value="issues">Issues Only</option>
-            <option value="transfers">Transfers Only</option>
-          </select>
-        </div>
+      <div className="bg-white rounded-lg shadow p-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+        <select value={selectedPeriod} onChange={(e) => setSelectedPeriod(e.target.value as Period)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <option value="today">Today</option>
+          <option value="this-week">This Week</option>
+          <option value="this-month">This Month</option>
+          <option value="last-month">Last Month</option>
+          <option value="this-quarter">This Quarter</option>
+          <option value="this-year">This Year</option>
+        </select>
+        <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <option value="all">All Warehouses</option>
+          {(warehouses.data ?? []).map((w: any) => (
+            <option key={w.id} value={w.id}>{w.warehouseName ?? w.name ?? w.warehouseCode ?? w.id}</option>
+          ))}
+        </select>
+        <select value={selectedMovementType} onChange={(e) => setSelectedMovementType(e.target.value as typeof selectedMovementType)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <option value="all">All Movement Types</option>
+          <option value="receipts">With receipts</option>
+          <option value="issues">With issues</option>
+          <option value="transfers">With transfers</option>
+        </select>
       </div>
 
-      {/* Movement Summary by Warehouse */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">Movement Summary by Warehouse</h3>
         </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Receipts</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issues</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transfers</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Net Movement</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Opening Stock</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Closing Stock</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {warehouseData.map((data, index) => (
-                <tr key={index} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                    <div className="flex items-center space-x-2">
-                      <Warehouse className="w-5 h-5 text-gray-400" />
-                      <span>{data.warehouse}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className="flex items-center space-x-1 text-blue-600">
-                      <PackageCheck className="w-4 h-4" />
-                      <span className="font-medium">{data.receipts}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className="flex items-center space-x-1 text-orange-600">
-                      <PackageMinus className="w-4 h-4" />
-                      <span className="font-medium">{data.issues}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className="flex items-center space-x-1 text-purple-600">
-                      <TrendingUp className="w-4 h-4" />
-                      <span className="font-medium">{data.transfers}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className={`flex items-center space-x-1 font-bold ${data.netMovement >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {data.netMovement >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-                      <span>{data.netMovement >= 0 ? '+' : ''}{data.netMovement}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
-                    {data.openingStock.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-bold">
-                    {data.closingStock.toLocaleString()}
-                  </td>
+        {rows.length === 0 ? (
+          <p className="p-4 text-sm text-gray-500">{summary.loading ? 'Loading…' : 'No posted stock movements in this period.'}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-gray-50">
+                <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-3 py-2">Warehouse</th><th className="px-3 py-2">Opening</th><th className="px-3 py-2">Receipts</th><th className="px-3 py-2">Issues</th>
+                  <th className="px-3 py-2">Transfers in / out</th><th className="px-3 py-2">Net Movement</th><th className="px-3 py-2">Closing</th>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot className="bg-gray-50">
-              <tr>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  Total
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-blue-600">
-                  {totalReceipts}
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-orange-600">
-                  {totalIssues}
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-600">
-                  {totalTransfers}
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-green-600">
-                  {totalReceipts - totalIssues >= 0 ? '+' : ''}{totalReceipts - totalIssues}
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  {warehouseData.reduce((sum, w) => sum + w.openingStock, 0).toLocaleString()}
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
-                  {totalClosingStock.toLocaleString()}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {rows.map((w) => (
+                  <tr key={w.warehouseId} className="hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium text-gray-900"><span className="flex items-center gap-2"><Warehouse className="w-5 h-5 text-gray-400" />{w.warehouse}</span></td>
+                    <td className="px-3 py-2">{q(w.opening)}</td>
+                    <td className="px-3 py-2 text-blue-600 font-medium">{q(w.receipts)}</td>
+                    <td className="px-3 py-2 text-orange-600 font-medium">{q(w.issues)}</td>
+                    <td className="px-3 py-2 text-purple-600">{q(w.transfersIn)} / {q(w.transfersOut)}</td>
+                    <td className={`px-3 py-2 font-bold ${w.net >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      <span className="flex items-center gap-1">{w.net >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}{w.net >= 0 ? '+' : ''}{q(w.net)}</span>
+                    </td>
+                    <td className="px-3 py-2 font-bold text-gray-900">{q(w.closing)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* Movement Type Distribution */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900">Receipt Breakdown</h3>
-            <PackageCheck className="w-6 h-6 text-blue-600" />
-          </div>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Purchase Orders</span>
-              <span className="text-sm font-medium text-gray-900">450 units</span>
+        {([
+          ['Receipts by Entry Type', data?.receiptsByType ?? [], PackageCheck, 'text-blue-600'],
+          ['Issues by Entry Type', data?.issuesByType ?? [], PackageMinus, 'text-orange-600'],
+        ] as const).map(([title, list, Icon, cls]) => (
+          <div key={title} className="bg-white rounded-lg shadow p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+              <Icon className={`w-6 h-6 ${cls}`} />
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Production Output</span>
-              <span className="text-sm font-medium text-gray-900">312 units</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Customer Returns</span>
-              <span className="text-sm font-medium text-gray-900">85 units</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Transfers In</span>
-              <span className="text-sm font-medium text-gray-900">140 units</span>
+            {list.length === 0 && <p className="text-sm text-gray-500">None in this period.</p>}
+            <div className="space-y-3">
+              {list.map((r) => (
+                <div key={r.entryType} className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600">{r.entryType}</span>
+                  <span className="text-sm font-medium text-gray-900">{q(r.quantity)} units</span>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900">Issue Breakdown</h3>
-            <PackageMinus className="w-6 h-6 text-orange-600" />
-          </div>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Production</span>
-              <span className="text-sm font-medium text-gray-900">520 units</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Sales Orders</span>
-              <span className="text-sm font-medium text-gray-900">285 units</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Projects</span>
-              <span className="text-sm font-medium text-gray-900">96 units</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Maintenance</span>
-              <span className="text-sm font-medium text-gray-900">20 units</span>
-            </div>
-          </div>
-        </div>
-
+        ))}
         <div className="bg-white rounded-lg shadow p-3">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-lg font-semibold text-gray-900">Top Movers</h3>
             <BarChart3 className="w-6 h-6 text-purple-600" />
           </div>
+          {(data?.topItems ?? []).length === 0 && <p className="text-sm text-gray-500">None in this period.</p>}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Steel Plates</span>
-              <span className="text-sm font-medium text-gray-900">245 movements</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Hydraulic Pumps</span>
-              <span className="text-sm font-medium text-gray-900">180 movements</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Control Panels</span>
-              <span className="text-sm font-medium text-gray-900">156 movements</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Bearing Assemblies</span>
-              <span className="text-sm font-medium text-gray-900">142 movements</span>
-            </div>
+            {(data?.topItems ?? []).map((it) => (
+              <div key={it.itemId} className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">{it.itemName} <span className="text-xs font-mono text-gray-400">{it.itemCode}</span></span>
+                <span className="text-sm font-medium text-gray-900">{it.movements} movements</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
