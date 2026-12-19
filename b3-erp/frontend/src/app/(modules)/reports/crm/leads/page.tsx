@@ -26,6 +26,10 @@ interface LeadAnalysisData {
     conversionRate: number;
     activeCampaigns: number;
     costPerLead: number;
+    bySource: Array<{ source: string; count: number; share: number; won: number; conversionRate: number }>;
+    byStatus: Array<{ status: string; count: number; share: number; avgIdleDays: number | null }>;
+    bestSource: { source: string; conversionRate: number; won: number } | null;
+    slowestStatus: { status: string; avgIdleDays: number | null; count: number } | null;
 }
 
 const DEFAULT_DATA: LeadAnalysisData = {
@@ -34,8 +38,15 @@ const DEFAULT_DATA: LeadAnalysisData = {
     qualifiedCount: 0,
     conversionRate: 0,
     activeCampaigns: 0,
-    costPerLead: 0
+    costPerLead: 0,
+    bySource: [],
+    byStatus: [],
+    bestSource: null,
+    slowestStatus: null,
 };
+
+const SOURCE_COLOURS = ['bg-blue-500', 'bg-orange-500', 'bg-green-500', 'bg-purple-500', 'bg-gray-400'];
+const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function LeadAnalysisReport() {
     const router = useRouter();
@@ -59,6 +70,10 @@ export default function LeadAnalysisReport() {
                         conversionRate: Number(payload.conversionRate ?? DEFAULT_DATA.conversionRate),
                         activeCampaigns: Number(payload.activeCampaigns ?? DEFAULT_DATA.activeCampaigns),
                         costPerLead: Number(payload.costPerLead ?? DEFAULT_DATA.costPerLead),
+                        bySource: Array.isArray(payload.bySource) ? payload.bySource : [],
+                        byStatus: Array.isArray(payload.byStatus) ? payload.byStatus : [],
+                        bestSource: payload.bestSource ?? null,
+                        slowestStatus: payload.slowestStatus ?? null,
                     });
                 }
             } catch (e) {
@@ -194,32 +209,22 @@ export default function LeadAnalysisReport() {
                             >
                                 <div className="text-center group-hover:scale-110 transition-transform">
                                     <PieChart className="w-12 h-12 text-blue-500 mb-3" />
-                                    <p className="text-blue-900 font-bold">Source Analysis Pending</p>
+                                    <p className="text-blue-900 font-bold">Lead sources</p>
                                     <p className="text-xs text-blue-600 mt-1">Click to view multi-channel attribution</p>
                                 </div>
                             </div>
                             <div className="mt-6 space-y-2">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-3 h-3 bg-blue-500 rounded-sm"></div>
-                                        <span className="text-xs font-bold text-gray-500">LinkedIn Ads</span>
+                                {data.bySource.length === 0 && <p className="text-xs text-gray-500">No leads yet.</p>}
+                                {data.bySource.slice(0, 5).map((src, i) => (
+                                    <div key={src.source} className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <div className={`w-3 h-3 rounded-sm ${SOURCE_COLOURS[i % SOURCE_COLOURS.length]}`}></div>
+                                            <span className="text-xs font-bold text-gray-500">{src.source}</span>
+                                            <span className="text-[10px] text-gray-400">{src.count} leads · {src.conversionRate}% won of closed</span>
+                                        </div>
+                                        <span className="text-xs font-black">{src.share}%</span>
                                     </div>
-                                    <span className="text-xs font-black">42%</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-3 h-3 bg-orange-500 rounded-sm"></div>
-                                        <span className="text-xs font-bold text-gray-500">Organic Search</span>
-                                    </div>
-                                    <span className="text-xs font-black">28%</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-3 h-3 bg-green-500 rounded-sm"></div>
-                                        <span className="text-xs font-bold text-gray-500">Referrals</span>
-                                    </div>
-                                    <span className="text-xs font-black">15%</span>
-                                </div>
+                                ))}
                             </div>
                         </CardContent>
                     </Card>
@@ -240,18 +245,14 @@ export default function LeadAnalysisReport() {
                                 </div>
                             </div>
                             <div className="mt-6 grid grid-cols-3 gap-2">
-                                <div className="bg-gray-50 p-2 rounded text-center">
-                                    <p className="text-[9px] font-black text-gray-400 uppercase">New</p>
-                                    <p className="text-sm font-black text-gray-900">12%</p>
-                                </div>
-                                <div className="bg-gray-50 p-2 rounded text-center">
-                                    <p className="text-[9px] font-black text-gray-400 uppercase">Contacted</p>
-                                    <p className="text-sm font-black text-gray-900">38%</p>
-                                </div>
-                                <div className="bg-gray-50 p-2 rounded text-center">
-                                    <p className="text-[9px] font-black text-gray-400 uppercase">Qualified</p>
-                                    <p className="text-sm font-black text-gray-900">26%</p>
-                                </div>
+                                {data.byStatus.length === 0 && <p className="col-span-3 text-xs text-gray-500">No leads yet.</p>}
+                                {data.byStatus.map((st) => (
+                                    <div key={st.status} className="bg-gray-50 p-2 rounded text-center">
+                                        <p className="text-[9px] font-black text-gray-400 uppercase">{label(st.status)}</p>
+                                        <p className="text-sm font-black text-gray-900">{st.share}%</p>
+                                        <p className="text-[9px] text-gray-400">{st.count} leads</p>
+                                    </div>
+                                ))}
                             </div>
                         </CardContent>
                     </Card>
@@ -266,12 +267,28 @@ export default function LeadAnalysisReport() {
                         </h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div>
-                                <p className="text-sm font-bold text-gray-700">Highest ROI Source</p>
-                                <p className="text-xs text-gray-500 mt-1">LinkedIn Ads currently provide the lowest cost-per-lead at <span className="text-orange-600 font-black italic">$18.40</span>, which is 24% below average.</p>
+                                <p className="text-sm font-bold text-gray-700">Best converting source</p>
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {data.bestSource ? (
+                                        <>
+                                            <span className="text-orange-600 font-black">{data.bestSource.source}</span> wins {data.bestSource.conversionRate}% of its closed leads ({data.bestSource.won} won).
+                                        </>
+                                    ) : (
+                                        'No lead has been won yet.'
+                                    )}
+                                </p>
                             </div>
                             <div>
-                                <p className="text-sm font-bold text-gray-700">Conversion Bottle-neck</p>
-                                <p className="text-xs text-gray-500 mt-1">Average time in 'Contacted' status has increased to <span className="text-red-600 font-black italic">4.2 days</span>. Action recommended for Sales Ops.</p>
+                                <p className="text-sm font-bold text-gray-700">Where open leads wait longest</p>
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {data.slowestStatus ? (
+                                        <>
+                                            {data.slowestStatus.count} lead(s) in <span className="text-red-600 font-black">{label(data.slowestStatus.status)}</span> have gone {data.slowestStatus.avgIdleDays} days on average since their last update.
+                                        </>
+                                    ) : (
+                                        'No open leads.'
+                                    )}
+                                </p>
                             </div>
                         </div>
                     </div>

@@ -137,6 +137,31 @@ describePg('Live report datasets', () => {
     expect((await live.build(B, 'production.performance'))!.payload).toMatchObject({ oee: 0, availability: 0 });
   });
 
+  it('lead analysis breaks leads down by source and status', async () => {
+    const lead = (i: number, source: string, status: string, idleDays: number, company = A) =>
+      ds.query(
+        `INSERT INTO crm_leads ("firstName", "lastName", company, email, status, "leadSource", "companyId", "updatedAt")
+         VALUES ('L', $1, 'Co', $2, $3, $4, $5, now() - make_interval(days => $6))`,
+        [String(i), `l${i}@x.in`, status, source, company, idleDays],
+      );
+    await lead(1, 'Web', 'won', 1);
+    await lead(2, 'Web', 'lost', 1);
+    await lead(3, 'Referral', 'won', 1);
+    await lead(4, 'Referral', 'contacted', 6);
+    await lead(5, 'Web', 'new', 2);
+    await lead(6, 'Web', 'contacted', 6, B);
+    const r = (await live.build(A, 'crm.leads'))!.payload as any;
+    expect(r.totalLeads).toBe(5);
+    expect(r.bySource).toEqual([
+      { source: 'Web', count: 3, share: 60, won: 1, conversionRate: 50 },
+      { source: 'Referral', count: 2, share: 40, won: 1, conversionRate: 100 },
+    ]);
+    expect(r.byStatus.map((x: any) => x.status)).toEqual(['new', 'contacted', 'won', 'lost']);
+    expect(r.bestSource).toEqual({ source: 'Referral', conversionRate: 100, won: 1 });
+    expect(r.slowestStatus).toMatchObject({ status: 'contacted', count: 1 });
+    expect(r.slowestStatus.avgIdleDays).toBeCloseTo(6, 0);
+  });
+
   it('a key without a live definition returns null', async () => {
     expect(await live.build(A, 'finance.balance-sheet')).toBeNull();
   });

@@ -372,7 +372,43 @@ export class ReportLiveService {
        FROM crm_campaigns WHERE "companyId" = $1`,
       c,
     );
+    const sources = await this.rows(
+      `SELECT COALESCE(NULLIF(trim("leadSource"), ''), 'Unknown') source,
+              count(*) total,
+              count(*) FILTER (WHERE status = 'won') won,
+              count(*) FILTER (WHERE status = 'lost') lost
+       FROM crm_leads WHERE "companyId" = $1
+       GROUP BY 1 ORDER BY 2 DESC, 1`,
+      c,
+    );
+    // Open leads by status, with how long they have sat since their last change.
+    const statuses = await this.rows(
+      `SELECT status, count(*) total,
+              avg(EXTRACT(EPOCH FROM (now() - "updatedAt")) / 86400) FILTER (WHERE status NOT IN ('won','lost')) idle_days
+       FROM crm_leads WHERE "companyId" = $1
+       GROUP BY status`,
+      c,
+    );
     const total = num(r.total);
+    const order = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
+    const bySource = sources.map((x) => ({
+      source: String(x.source),
+      count: num(x.total),
+      share: pct(num(x.total), total),
+      won: num(x.won),
+      conversionRate: pct(num(x.won), num(x.won) + num(x.lost)),
+    }));
+    const byStatus = statuses
+      .map((x) => ({
+        status: String(x.status),
+        count: num(x.total),
+        share: pct(num(x.total), total),
+        avgIdleDays: x.idle_days == null ? null : round(num(x.idle_days)),
+      }))
+      .sort((a, b) => (order.indexOf(a.status) + 99) % 99 - (order.indexOf(b.status) + 99) % 99);
+    const closedSources = bySource.filter((x) => x.won > 0);
+    const bestSource = closedSources.sort((a, b) => b.conversionRate - a.conversionRate || b.count - a.count)[0] ?? null;
+    const slowest = byStatus.filter((x) => x.avgIdleDays !== null).sort((a, b) => (b.avgIdleDays ?? 0) - (a.avgIdleDays ?? 0))[0] ?? null;
     return {
       totalLeads: total,
       newLeads: num(r.new_month),
@@ -380,6 +416,10 @@ export class ReportLiveService {
       conversionRate: pct(num(r.won), total),
       activeCampaigns: num(camp.active),
       costPerLead: total ? round(num(camp.cost) / total, 0) : 0,
+      bySource,
+      byStatus,
+      bestSource: bestSource ? { source: bestSource.source, conversionRate: bestSource.conversionRate, won: bestSource.won } : null,
+      slowestStatus: slowest ? { status: slowest.status, avgIdleDays: slowest.avgIdleDays, count: slowest.count } : null,
     };
   }
 
