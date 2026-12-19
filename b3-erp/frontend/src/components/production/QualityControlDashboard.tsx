@@ -57,11 +57,14 @@ interface DefectCategory {
 interface QualityMetric {
   id: string;
   name: string;
-  value: number;
+  /** null = nothing to measure in the window. */
+  value: number | null;
   target: number;
   unit: string;
+  /** When false, a falling value is an improvement (defect/scrap rates). */
+  higherIsBetter?: boolean;
   trend: 'up' | 'down' | 'stable';
-  status: 'good' | 'warning' | 'critical';
+  status: 'good' | 'warning' | 'critical' | 'unknown';
 }
 
 interface InspectionResult {
@@ -84,6 +87,17 @@ interface QualityControlDashboardProps {
   onRefresh?: () => void;
   onExport?: (type: 'spc' | 'pareto' | 'all') => void;
   refreshInterval?: number;
+  /** Controlled time range ('1h' | '8h' | '24h' | '7d' | '30d'). */
+  timeRange?: string;
+  onTimeRangeChange?: (range: string) => void;
+  /** Parameters with readings, for the SPC parameter picker. */
+  spcParameters?: Array<{ code: string; name: string; readings: number }>;
+  spcParameter?: string | null;
+  onSpcParameterChange?: (code: string) => void;
+  /** Specification limits of the SPC parameter, when recorded. */
+  specLimits?: { lsl: number | null; usl: number | null };
+  loading?: boolean;
+  error?: string | null;
 }
 
 // SPC Control Limits Calculator
@@ -144,114 +158,41 @@ function detectOutOfControl(data: SPCDataPoint[], limits: ReturnType<typeof calc
   });
 }
 
-// Sample data generators
-function generateSampleSPCData(): SPCDataPoint[] {
-  const data: SPCDataPoint[] = [];
-  const baseValue = 10;
-  const sigma = 0.5;
-
-  for (let i = 0; i < 50; i++) {
-    // Introduce some variation and occasional outliers
-    let value = baseValue + (Math.random() - 0.5) * sigma * 2;
-
-    // Add some special cause variation for demonstration
-    if (i === 15 || i === 35) value = baseValue + sigma * 3.5; // Out of control
-    if (i >= 20 && i <= 27) value = baseValue + sigma * 0.8; // Trend
-
-    data.push({
-      id: `spc-${i}`,
-      timestamp: new Date(Date.now() - (50 - i) * 3600000),
-      value: Math.round(value * 1000) / 1000,
-      sampleNumber: i + 1,
-    });
-  }
-
-  return data;
-}
-
-function generateSampleDefectData(): DefectCategory[] {
-  const defects = [
-    { category: 'Surface Scratch', count: 45 },
-    { category: 'Dimensional Error', count: 32 },
-    { category: 'Color Mismatch', count: 28 },
-    { category: 'Assembly Defect', count: 18 },
-    { category: 'Missing Component', count: 12 },
-    { category: 'Packaging Damage', count: 8 },
-    { category: 'Label Error', count: 5 },
-    { category: 'Other', count: 3 },
-  ];
-
-  const total = defects.reduce((a, b) => a + b.count, 0);
-  let cumulative = 0;
-
-  return defects.map(d => {
-    cumulative += (d.count / total) * 100;
-    return {
-      ...d,
-      percentage: Math.round((d.count / total) * 1000) / 10,
-      cumulative: Math.round(cumulative * 10) / 10,
-    };
-  });
-}
-
-function generateSampleMetrics(): QualityMetric[] {
-  return [
-    { id: '1', name: 'First Pass Yield', value: 94.5, target: 95, unit: '%', trend: 'up', status: 'warning' },
-    { id: '2', name: 'Defect Rate', value: 1.2, target: 1.5, unit: '%', trend: 'down', status: 'good' },
-    { id: '3', name: 'Cpk Index', value: 1.45, target: 1.33, unit: '', trend: 'stable', status: 'good' },
-    { id: '4', name: 'Scrap Rate', value: 2.8, target: 2.0, unit: '%', trend: 'up', status: 'critical' },
-    { id: '5', name: 'Customer Returns', value: 0.3, target: 0.5, unit: '%', trend: 'down', status: 'good' },
-    { id: '6', name: 'Inspection Pass Rate', value: 97.2, target: 98, unit: '%', trend: 'stable', status: 'warning' },
-  ];
-}
-
-function generateSampleInspections(): InspectionResult[] {
-  const statuses: ('pass' | 'fail' | 'hold')[] = ['pass', 'pass', 'pass', 'pass', 'fail', 'hold', 'pass', 'pass'];
-  const defectTypes = ['Surface Scratch', 'Dimensional Error', 'Color Mismatch', 'Assembly Defect'];
-
-  return Array.from({ length: 10 }, (_, i) => ({
-    id: `insp-${i}`,
-    partNumber: `PN-${1000 + i}`,
-    batchId: `BATCH-${2024001 + Math.floor(i / 3)}`,
-    inspector: ['John D.', 'Sarah M.', 'Mike R.'][i % 3],
-    timestamp: new Date(Date.now() - i * 1800000),
-    status: statuses[i % statuses.length],
-    defects: statuses[i % statuses.length] === 'fail'
-      ? [defectTypes[Math.floor(Math.random() * defectTypes.length)]]
-      : [],
-    measurements: [
-      { name: 'Length', value: 100 + (Math.random() - 0.5) * 2, spec: { min: 99, max: 101 } },
-      { name: 'Width', value: 50 + (Math.random() - 0.5) * 1, spec: { min: 49.5, max: 50.5 } },
-      { name: 'Height', value: 25 + (Math.random() - 0.5) * 0.5, spec: { min: 24.75, max: 25.25 } },
-    ],
-  }));
-}
-
 /**
  * QualityControlDashboard - Comprehensive quality control visualization
  * Features SPC charts, Pareto analysis, quality metrics, and inspection tracking
  */
 export function QualityControlDashboard({
-  spcData: propSpcData,
-  defectData: propDefectData,
-  qualityMetrics: propQualityMetrics,
-  inspectionResults: propInspectionResults,
+  spcData = [],
+  defectData = [],
+  qualityMetrics = [],
+  inspectionResults = [],
+  timeRange,
+  onTimeRangeChange,
+  spcParameters = [],
+  spcParameter,
+  onSpcParameterChange,
+  specLimits,
+  loading = false,
+  error,
   productLine = 'All Lines',
   onRefresh,
   onExport,
   refreshInterval = 30000,
 }: QualityControlDashboardProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'spc' | 'pareto' | 'inspections'>('overview');
-  const [selectedTimeRange, setSelectedTimeRange] = useState('24h');
+  const [localTimeRange, setLocalTimeRange] = useState('24h');
+  const selectedTimeRange = timeRange ?? localTimeRange;
+  const setSelectedTimeRange = (v: string) => {
+    setLocalTimeRange(v);
+    onTimeRangeChange?.(v);
+  };
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [inspectionFilter, setInspectionFilter] = useState<'all' | 'pass' | 'fail' | 'hold'>('all');
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
-  // Use sample data if not provided
-  const spcData = propSpcData || generateSampleSPCData();
-  const defectData = propDefectData || generateSampleDefectData();
-  const qualityMetrics = propQualityMetrics || generateSampleMetrics();
-  const inspectionResults = propInspectionResults || generateSampleInspections();
+  const defectTotal = defectData.reduce((a, b) => a + b.count, 0);
+  const passCount = inspectionResults.filter((r) => r.status === 'pass').length;
 
   // Calculate SPC control limits
   const controlLimits = useMemo(() => calculateControlLimits(spcData), [spcData]);
@@ -434,9 +375,16 @@ export function QualityControlDashboard({
 
       {/* Main Content */}
       <div className="p-6">
+        {error && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        )}
+        {loading && <p className="mb-3 text-sm text-gray-500">Loading quality data…</p>}
         {/* Overview Tab */}
         {activeTab === 'overview' && (
           <div className="space-y-3">
+            {qualityMetrics.length === 0 && !loading && (
+              <p className="text-sm text-gray-500">No inspections finished in this period.</p>
+            )}
             {/* Key Metrics */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
               {qualityMetrics.map(metric => (
@@ -445,16 +393,21 @@ export function QualityControlDashboard({
                   className={`bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 ${
                     metric.status === 'good' ? 'border-green-500' :
                     metric.status === 'warning' ? 'border-yellow-500' :
+                    metric.status === 'unknown' ? 'border-gray-300' :
                     'border-red-500'
                   }`}
                 >
                   <p className="text-sm text-gray-500 dark:text-gray-400">{metric.name}</p>
                   <div className="flex items-end gap-2 mt-1">
                     <span className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {metric.value}{metric.unit}
+                      {metric.value === null ? '—' : `${metric.value}${metric.unit}`}
                     </span>
-                    {metric.trend === 'up' && <TrendingUp className="w-4 h-4 text-green-500" />}
-                    {metric.trend === 'down' && <TrendingDown className="w-4 h-4 text-red-500" />}
+                    {metric.trend === 'up' && (
+                      <TrendingUp className={`w-4 h-4 ${metric.higherIsBetter === false ? 'text-red-500' : 'text-green-500'}`} />
+                    )}
+                    {metric.trend === 'down' && (
+                      <TrendingDown className={`w-4 h-4 ${metric.higherIsBetter === false ? 'text-green-500' : 'text-red-500'}`} />
+                    )}
                   </div>
                   <p className="text-xs text-gray-400 mt-1">Target: {metric.target}{metric.unit}</p>
                 </div>
@@ -601,6 +554,28 @@ export function QualityControlDashboard({
                   detected using Western Electric rules. Investigate and address root causes for any out-of-control points.
                 </p>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="text-sm text-gray-600 dark:text-gray-300">Parameter</label>
+              <select
+                value={spcParameter ?? ''}
+                onChange={(e) => onSpcParameterChange?.(e.target.value)}
+                className="px-3 py-2 bg-gray-100 dark:bg-gray-700 border-0 rounded-lg text-sm"
+                disabled={spcParameters.length === 0}
+              >
+                {spcParameters.length === 0 && <option value="">No numeric readings in this period</option>}
+                {spcParameters.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.name} ({p.readings} readings)
+                  </option>
+                ))}
+              </select>
+              {specLimits && (specLimits.lsl !== null || specLimits.usl !== null) && (
+                <span className="text-sm text-gray-500">
+                  Spec: {specLimits.lsl ?? '—'} to {specLimits.usl ?? '—'}
+                </span>
+              )}
             </div>
 
             {/* Control Limits Card */}
@@ -767,7 +742,7 @@ export function QualityControlDashboard({
                   {defectData.slice(0, 3).reduce((a, b) => a + b.count, 0)}
                 </p>
                 <p className="text-sm text-gray-400">
-                  ({Math.round((defectData.slice(0, 3).reduce((a, b) => a + b.count, 0) / defectData.reduce((a, b) => a + b.count, 0)) * 100)}% of total)
+                  ({defectTotal ? Math.round((defectData.slice(0, 3).reduce((a, b) => a + b.count, 0) / defectTotal) * 100) : 0}% of total)
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
@@ -903,7 +878,7 @@ export function QualityControlDashboard({
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-blue-500">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Pass Rate</p>
                 <p className="text-3xl font-bold text-blue-600">
-                  {Math.round((inspectionResults.filter(r => r.status === 'pass').length / inspectionResults.length) * 100)}%
+                  {inspectionResults.length ? `${Math.round((passCount / inspectionResults.length) * 100)}%` : '—'}
                 </p>
               </div>
             </div>

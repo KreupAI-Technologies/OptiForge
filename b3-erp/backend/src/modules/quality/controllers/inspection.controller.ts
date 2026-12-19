@@ -26,6 +26,13 @@ export class InspectionController {
     return this.inspectionService.findAll({ status, inspectionType });
   }
 
+  @Get('dashboard')
+  @ApiOperation({ summary: 'Quality control dashboard: metrics vs previous window, SPC readings, defect Pareto, latest inspections' })
+  async dashboard(@Query('hours') hours?: string, @Query('parameter') parameter?: string) {
+    const n = Number(hours);
+    return this.inspectionService.dashboard(Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 366) : 24, parameter || undefined);
+  }
+
   @Get('statistics')
   @ApiOperation({ summary: 'Inspection counts and pass rate for the quality dashboard' })
   async statistics() {
