@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -52,7 +53,10 @@ export class EventBusService {
     }
 
     // Also emit to a general channel for logging/monitoring
-    this.eventEmitter.emit('workflow.event', { type: eventType, payload: event });
+    // The live feed routes by company, so the event carries the company it
+    // happened in: the payload's own tenantId, else the signed-in company.
+    const companyId = payload.tenantId ?? TenantContext.companyId() ?? null;
+    this.eventEmitter.emit('workflow.event', { type: eventType, payload: event, companyId });
   }
 
   // Sales Events

@@ -1,5 +1,5 @@
-
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -134,6 +134,7 @@ export class StateMachineService {
 
         // Emit event
         this.eventEmitter.emit('workflow.phase.changed', {
+            companyId: (updatedPhase as any).companyId ?? TenantContext.companyId() ?? null,
             projectId,
             fromPhase,
             toPhase,
