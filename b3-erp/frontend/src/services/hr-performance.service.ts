@@ -46,6 +46,7 @@ export interface ReviewRow {
   employeeRemarks?: string | null;
   reviewPeriodFrom?: string | null;
   reviewPeriodTo?: string | null;
+  scheduledDate?: string | null;
 }
 
 export interface GoalRecord {
@@ -130,6 +131,15 @@ export const HrPerformanceService = {
   closeCycle: (id: string) => call<ReviewCycleRow>(() => apiClient.post(`/hr/performance/cycles/${id}/close`, {}), 'Failed to close the cycle'),
 
   reviews: () => list<ReviewRow>('/hr/performance-reviews'),
+  /** The signed-in employee's own reviews. */
+  myReviews: () => list<ReviewRow>('/hr/performance/my-reviews'),
+  /** Reviews at Manager Review assigned to the signed-in manager. */
+  managerQueue: () => list<ReviewRow>('/hr/performance/manager-queue'),
+  /** Colleagues' open reviews the signed-in user can give feedback on. */
+  peerRequests: () => list<ReviewRow & { feedbackGiven: boolean }>('/hr/performance/peer-requests'),
+  peerFeedback: (id: string, body: { teamwork: number; technical: number; communication: number; reliability: number; comments: string }) =>
+    call<GoalRecord>(() => apiClient.post(`/hr/performance/reviews/${id}/peer-feedback`, body), 'Failed to submit feedback'),
+  reviewPeerFeedback: (id: string) => list<GoalRecord>(`/hr/performance/reviews/${id}/peer-feedback`),
   selfAssessment: (id: string, body: { rating: number; comments: string; achievements?: string }) =>
     call<ReviewRow>(() => apiClient.post(`/hr/performance/reviews/${id}/self-assessment`, body), 'Failed to submit the self-assessment'),
   managerReview: (id: string, body: { rating: number; comments: string; strengths?: string[]; areasOfImprovement?: string[]; promotionRecommended?: boolean }) =>

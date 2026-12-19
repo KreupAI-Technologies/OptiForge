@@ -6,6 +6,7 @@ import {
   GoalProgressDto,
   LaunchCycleDto,
   ManagerReviewDto,
+  PeerFeedbackDto,
   ReasonDto,
   SelfAssessmentDto,
 } from './performance-workflow.dto';
@@ -15,6 +16,31 @@ import { PerformanceWorkflowService } from './performance-workflow.service';
 @Controller('hr/performance')
 export class PerformanceWorkflowController {
   constructor(private readonly service: PerformanceWorkflowService) {}
+
+  @Get('my-reviews')
+  myReviews() {
+    return this.service.myReviews();
+  }
+
+  @Get('manager-queue')
+  managerQueue() {
+    return this.service.managerQueue();
+  }
+
+  @Get('peer-requests')
+  peerRequests() {
+    return this.service.peerRequests();
+  }
+
+  @Get('reviews/:id/peer-feedback')
+  reviewPeerFeedback(@Param('id') id: string) {
+    return this.service.reviewPeerFeedback(id);
+  }
+
+  @Post('reviews/:id/peer-feedback')
+  peerFeedback(@Param('id') id: string, @Body() body: PeerFeedbackDto) {
+    return this.service.peerFeedback(id, body);
+  }
 
   @Get('cycles/:id/reviews')
   cycleReviews(@Param('id') id: string) {

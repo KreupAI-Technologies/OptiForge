@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Not, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
@@ -18,10 +18,14 @@ import {
   GoalProgressDto,
   LaunchCycleDto,
   ManagerReviewDto,
+  PeerFeedbackDto,
   SelfAssessmentDto,
 } from './performance-workflow.dto';
 
+/** performance-goals recordType holding colleagues' feedback on a review. */
+export const PEER_FEEDBACK = 'peer-feedback';
 const actor = () => TenantContext.current()?.username ?? 'system';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const norm = (s?: string | null) => String(s ?? '').trim().toLowerCase();
 const isoDate = (d: unknown) => (d ? new Date(d as any).toISOString().slice(0, 10) : null);
 
@@ -72,6 +76,110 @@ export class PerformanceWorkflowService {
     const r = await this.reviews.findOne({ where: { id } });
     if (!r) throw new NotFoundException('Performance review not found');
     return r;
+  }
+
+  /**
+   * The self-assessment and the acknowledgement are the employee's own steps:
+   * a signed-in user linked to an employee may only take them on their own
+   * review. (Users with no employee link, e.g. HR operators, are not limited.)
+   */
+  private async assertOwnReview(r: PerformanceReview, step: string): Promise<void> {
+    const mine = await this.myEmployeeId();
+    if (mine && r.employeeId && mine !== r.employeeId) {
+      throw new ForbiddenException(`Only ${r.employeeName || 'the employee'} can submit ${step}`);
+    }
+  }
+
+  /**
+   * Open reviews of colleagues the signed-in user can give feedback on (not
+   * their own), each with whether they already gave it.
+   */
+  async peerRequests(): Promise<Array<PerformanceReview & { feedbackGiven: boolean }>> {
+    const ctx = TenantContext.current();
+    const open = await this.reviews.find({
+      where: { status: In([ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW]) },
+      order: { scheduledDate: 'ASC' },
+    });
+    const me = await this.myEmployeeId();
+    const given = await this.goals.find({ where: { recordType: PEER_FEEDBACK } });
+    const mineGiven = new Set(given.filter((g) => g.data?.fromUserId === ctx?.userId).map((g) => g.data?.reviewId));
+    return open
+      .filter((r) => !me || r.employeeId !== me)
+      .map((r) => Object.assign(r, { feedbackGiven: mineGiven.has(r.id) }));
+  }
+
+  /** Record a colleague's feedback on an open review; once per person per review, never on one's own. */
+  async peerFeedback(id: string, dto: PeerFeedbackDto): Promise<PerformanceGoal> {
+    const ctx = TenantContext.current();
+    const r = await this.review(id);
+    if (![ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW].includes(r.status)) {
+      throw new BadRequestException(`The review is ${r.status}; feedback is closed`);
+    }
+    const me = await this.myEmployeeId();
+    if (me && me === r.employeeId) throw new BadRequestException('You cannot give feedback on your own review');
+    if (!dto.comments?.trim()) throw new BadRequestException('Add a comment');
+    const existing = await this.goals.find({ where: { recordType: PEER_FEEDBACK } });
+    if (existing.some((g) => g.data?.reviewId === id && g.data?.fromUserId === ctx?.userId)) {
+      throw new ConflictException('You already gave feedback on this review');
+    }
+    return this.goals.save(
+      this.goals.create({
+        recordType: PEER_FEEDBACK,
+        title: `Peer feedback for ${r.employeeName ?? r.employeeCode ?? 'employee'}`,
+        status: 'submitted',
+        data: {
+          reviewId: id,
+          employeeId: r.employeeId,
+          fromUserId: ctx?.userId ?? null,
+          fromEmployeeId: me,
+          fromName: actor(),
+          teamwork: dto.teamwork,
+          technical: dto.technical,
+          communication: dto.communication,
+          reliability: dto.reliability,
+          comments: dto.comments.trim(),
+          submittedAt: new Date().toISOString(),
+        },
+      } as Partial<PerformanceGoal>),
+    );
+  }
+
+  /** Feedback colleagues gave on a review (for the manager and HR). */
+  async reviewPeerFeedback(id: string): Promise<PerformanceGoal[]> {
+    await this.review(id);
+    const rows = await this.goals.find({ where: { recordType: PEER_FEEDBACK }, order: { createdAt: 'ASC' } });
+    return rows.filter((g) => g.data?.reviewId === id);
+  }
+
+  /**
+   * The signed-in user's employee id. Logins may carry the employee's id or
+   * its employee code (it_users.employeeId), so a code is looked up.
+   */
+  private async myEmployeeId(): Promise<string | null> {
+    const ref = TenantContext.current()?.employeeId;
+    if (!ref) return null;
+    if (UUID_RE.test(ref)) return ref;
+    const e = await this.dataSource.getRepository(Employee).findOne({ where: { employeeCode: ref }, select: ['id'] });
+    return e?.id ?? null;
+  }
+
+  /** The signed-in employee's own reviews, newest first. */
+  async myReviews(): Promise<PerformanceReview[]> {
+    const mine = await this.myEmployeeId();
+    if (!mine) return [];
+    return this.reviews.find({ where: { employeeId: mine }, order: { createdAt: 'DESC' } });
+  }
+
+  /**
+   * Reviews waiting for the signed-in manager: at Manager Review and assigned
+   * to them (reviewer = their employee record). Users with no employee link
+   * see every review at that stage. Never their own review.
+   */
+  async managerQueue(): Promise<PerformanceReview[]> {
+    const mine = await this.myEmployeeId();
+    const rows = await this.reviews.find({ where: { status: ReviewStatus.MANAGER_REVIEW }, order: { scheduledDate: 'ASC' } });
+    if (!mine) return rows;
+    return rows.filter((r) => r.employeeId !== mine && r.reviewerId === mine);
   }
 
   // ------------------------------------------------------------------ cycles
@@ -152,6 +260,7 @@ export class PerformanceWorkflowService {
 
   async selfAssessment(id: string, dto: SelfAssessmentDto): Promise<PerformanceReview> {
     const r = await this.review(id);
+    await this.assertOwnReview(r, 'the self-assessment');
     // A review created directly (or before the workflow) starts at "Scheduled";
     // the self-assessment is its entry step too.
     const from = r.status === ReviewStatus.SCHEDULED ? ReviewStatus.SCHEDULED : ReviewStatus.SELF_ASSESSMENT;
@@ -175,7 +284,7 @@ export class PerformanceWorkflowService {
     this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
     if (!dto.comments?.trim()) throw new BadRequestException('Add the manager comments');
     const me = norm(actor());
-    const myEmployeeId = TenantContext.current()?.employeeId;
+    const myEmployeeId = await this.myEmployeeId();
     if (
       (myEmployeeId && r.employeeId && myEmployeeId === r.employeeId) ||
       (me && (me === norm(r.employeeCode) || me === norm(r.employeeName)))
@@ -237,6 +346,7 @@ export class PerformanceWorkflowService {
   async acknowledge(id: string, remarks?: string): Promise<PerformanceReview> {
     const r = await this.review(id);
     this.expect(r, ReviewStatus.COMPLETED, 'acknowledgement');
+    await this.assertOwnReview(r, 'the acknowledgement');
     if (r.isEmployeeAcknowledged) throw new BadRequestException('The review was already acknowledged');
     r.isEmployeeAcknowledged = true;
     r.employeeAcknowledgementDate = new Date();
