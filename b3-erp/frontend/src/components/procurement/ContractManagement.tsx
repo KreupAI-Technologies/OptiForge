@@ -1,9 +1,10 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { procurementContractService } from '@/services/procurement-contract.service'
+import { procurementContractService, type ContractInsights } from '@/services/procurement-contract.service'
+import { money } from '@/components/ui/LiveTabShell'
 import { exportToCsv } from '@/lib/export'
-import { byType, compliance, deadlines, lifecycle, valueTrend } from './contract-insights'
+import { byType, deadlines, lifecycle, valueTrend } from './contract-insights'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
@@ -85,17 +86,21 @@ interface Contract {
   title: string
   supplier: string
   type: 'master' | 'purchase' | 'service' | 'nda' | 'framework'
-  status: 'draft' | 'negotiation' | 'active' | 'expiring' | 'expired' | 'terminated'
+  status: 'draft' | 'negotiation' | 'active' | 'expiring' | 'expired' | 'terminated' | 'suspended'
   value: number
   startDate: string
   endDate: string
   renewalDate?: string
   owner: string
   department: string
-  compliance: number
-  risk: 'low' | 'medium' | 'high'
+  /** Share of register checks passed (live contracts only). */
+  compliance: number | null
+  risk: 'low' | 'medium' | 'high' | null
   autoRenew: boolean
   notifications: number
+  utilization: number | null
+  orderedValue: number
+  issues: { key: string; label: string; severity: string }[]
 }
 
 interface ContractMilestone {
@@ -114,9 +119,6 @@ export default function ContractManagement() {
   const [selectedContract, setSelectedContract] = useState<Contract | null>(null)
   const [filterStatus, setFilterStatus] = useState('all')
   const [showRenewalAlert, setShowRenewalAlert] = useState(true)
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true)
-  const [showAIInsights, setShowAIInsights] = useState(true)
-  const [autoRefresh, setAutoRefresh] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -129,11 +131,18 @@ export default function ContractManagement() {
   const contractStatusMap: Record<string, Contract['status']> = {
     DRAFT: 'draft', NEGOTIATION: 'negotiation', PENDING_APPROVAL: 'negotiation', ACTIVE: 'active',
     EXPIRING: 'expiring', EXPIRED: 'expired', TERMINATED: 'terminated',
+    SUSPENDED: 'suspended', RENEWED: 'active',
   }
+  const [insights, setInsights] = useState<ContractInsights | null>(null)
 
   const loadContracts = React.useCallback(async () => {
     try {
-      const raw = await procurementContractService.getContracts()
+      const [raw, ins] = await Promise.all([
+        procurementContractService.getContracts(),
+        procurementContractService.getInsights(),
+      ])
+      setInsights(ins)
+      const checked = new Map(ins.perContract.map((p) => [p.id, p]))
       if (Array.isArray(raw) && raw.length) {
         setContracts(raw.map((c: any, idx: number): Contract => ({
           id: c.contractNumber ?? c.id ?? `CTR-${idx + 1}`,
@@ -151,10 +160,13 @@ export default function ContractManagement() {
           renewalDate: c.renewalDate ? c.renewalDate.toString().slice(0, 10) : undefined,
           owner: c.owner ?? c.ownerName ?? '—',
           department: c.department ?? '—',
-          compliance: Number(c.complianceScore ?? c.compliance ?? 100),
-          risk: (String(c.riskLevel ?? c.risk ?? 'low').toLowerCase() as Contract['risk']),
+          compliance: checked.get(c.id)?.compliance ?? null,
+          risk: checked.get(c.id)?.risk ?? null,
           autoRenew: Boolean(c.autoRenewal ?? c.autoRenew),
-          notifications: Number(c.notifications ?? 0),
+          notifications: checked.get(c.id)?.issues.length ?? 0,
+          utilization: checked.get(c.id)?.utilization ?? null,
+          orderedValue: checked.get(c.id)?.orderedValue ?? 0,
+          issues: checked.get(c.id)?.issues ?? [],
           _backendId: c.id ?? undefined,
         } as Contract & { _backendId?: string })))
       } else {
@@ -327,12 +339,14 @@ export default function ContractManagement() {
   const contractValueTrend = valueTrend(contracts)
   const contractsByType = byType(contracts)
   const contractLifecycle = lifecycle(contracts)
-  const complianceMetrics = compliance(contracts)
-
-  const upcomingRenewals = contracts
-    .filter(c => c.renewalDate && new Date(c.renewalDate) > new Date())
-    .sort((a, b) => new Date(a.renewalDate!).getTime() - new Date(b.renewalDate!).getTime())
-    .slice(0, 5)
+  const filteredContracts = contracts.filter((c) => {
+    const q = searchTerm.trim().toLowerCase()
+    return (
+      (filterStatus === 'all' || c.status === filterStatus) &&
+      (!q || [c.id, c.title, c.supplier, c.department].some((v) => String(v).toLowerCase().includes(q)))
+    )
+  })
+  const sum = insights?.summary
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
@@ -371,247 +385,41 @@ export default function ContractManagement() {
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Active Contracts</span>
-              <FileText className="w-5 h-5 text-blue-600" />
+          {[
+            { label: 'Live Contracts', value: sum ? String(sum.live) : '—', sub: `${contracts.length} in the register`, Icon: FileText, cls: 'from-blue-50 to-blue-100 text-blue-600' },
+            { label: 'Live Value', value: sum ? money(sum.liveValue) : '—', sub: 'Active and suspended', Icon: DollarSign, cls: 'from-green-50 to-green-100 text-green-600' },
+            { label: 'Ordered Under Contract', value: sum ? money(sum.orderedUnderContract) : '—', sub: 'Committed POs with the vendor in term', Icon: TrendingUp, cls: 'from-emerald-50 to-emerald-100 text-emerald-600' },
+            { label: 'Ending in 30 Days', value: sum ? String(sum.endingIn30Days) : '—', sub: `${insights?.renewals.length ?? 0} in the renewal window`, Icon: Clock, cls: 'from-amber-50 to-amber-100 text-amber-600' },
+            { label: 'Checks Passed', value: sum?.averageCompliance != null ? `${sum.averageCompliance}%` : '—', sub: `${sum?.openIssues ?? 0} open issues`, Icon: Shield, cls: 'from-purple-50 to-purple-100 text-purple-600' },
+            { label: 'High Risk', value: sum ? String(sum.highRisk) : '—', sub: `${sum?.mediumRisk ?? 0} medium`, Icon: AlertTriangle, cls: 'from-rose-50 to-rose-100 text-rose-600' },
+          ].map(({ label, value, sub, Icon, cls }) => (
+            <div key={label} className={`bg-gradient-to-br p-3 rounded-lg ${cls}`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">{label}</span>
+                <Icon className="w-5 h-5" />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">{value}</div>
+              <div className="text-sm text-gray-600">{sub}</div>
             </div>
-            <div className="text-2xl font-bold text-gray-900">86</div>
-            <div className="text-sm text-gray-600">Total active</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Total Value</span>
-              <DollarSign className="w-5 h-5 text-green-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">$12.8M</div>
-            <div className="text-sm text-green-600">↑ 8% YoY</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Expiring Soon</span>
-              <Clock className="w-5 h-5 text-amber-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">12</div>
-            <div className="text-sm text-red-600">Next 30 days</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Compliance</span>
-              <Shield className="w-5 h-5 text-purple-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">88%</div>
-            <div className="text-sm text-yellow-600">2% below target</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Risk Level</span>
-              <AlertTriangle className="w-5 h-5 text-rose-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">Medium</div>
-            <div className="text-sm text-gray-600">8 high risk</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-emerald-600 text-sm font-medium">Savings</span>
-              <TrendingUp className="w-5 h-5 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">$1.2M</div>
-            <div className="text-sm text-gray-600">Through negotiation</div>
-          </div>
+          ))}
         </div>
 
-        {/* Renewal Alert */}
-        {showRenewalAlert && (
+        {showRenewalAlert && !!insights?.renewals.length && (
           <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
             <div className="flex-1">
-              <h4 className="font-medium text-gray-900">Upcoming Renewals Require Attention</h4>
+              <h4 className="font-medium text-gray-900">Renewals need a decision</h4>
               <p className="text-sm text-gray-600 mt-1">
-                You have 12 contracts expiring in the next 30 days. 5 require immediate action for renewal negotiations.
+                {insights.renewals.length} live contracts end within 90 days or are inside their renewal notice period;{' '}
+                {insights.renewals.filter((r) => !r.autoRenewal).length} do not renew automatically.
               </p>
             </div>
-            <button
-              onClick={() => setShowRenewalAlert(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
+            <button onClick={() => setShowRenewalAlert(false)} className="text-gray-400 hover:text-gray-600">
               <XCircle className="w-5 h-5" />
             </button>
           </div>
         )}
       </div>
-
-      {/* Real-Time Monitoring Dashboard */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-indigo-600" />
-              Real-Time Contract Monitoring
-            </h3>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={autoRefresh}
-                  onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="rounded border-gray-300"
-                />
-                Auto-refresh
-              </label>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Active Changes</span>
-                <FileEdit className="h-5 w-5 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">4</div>
-              <div className="text-xs text-blue-600 mt-1">2 amendments pending</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Renewals This Week</span>
-                <RefreshCw className="h-5 w-5 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">3</div>
-              <div className="text-xs text-amber-600 mt-1">Decisions needed</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Compliance Alerts</span>
-                <AlertCircle className="h-5 w-5 text-amber-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">2</div>
-              <div className="text-xs text-red-600 mt-1">1 critical</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Contract Value Change</span>
-                <DollarSign className="h-5 w-5 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">+$1.2M</div>
-              <div className="text-xs text-green-600 mt-1">This month</div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Recent Contract Activity</h4>
-            <div className="space-y-2 max-h-32 overflow-y-auto">
-              <div className="flex items-center gap-3 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">CTR-2024-003 executed and activated</span>
-                <span className="text-gray-400 text-xs ml-auto">10 min ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <FileEdit className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                <span className="text-gray-600">Amendment #2 submitted for CTR-2024-001</span>
-                <span className="text-gray-400 text-xs ml-auto">1 hour ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <span className="text-gray-600">Insurance certificate expiring for CTR-2024-002</span>
-                <span className="text-gray-400 text-xs ml-auto">2 hours ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <RefreshCw className="h-4 w-4 text-purple-600 flex-shrink-0" />
-                <span className="text-gray-600">Renewal initiated for Software License Agreement</span>
-                <span className="text-gray-400 text-xs ml-auto">4 hours ago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Zap className="h-5 w-5 text-purple-600" />
-              AI-Powered Contract Intelligence
-            </h3>
-            <button
-              onClick={() => setShowAIInsights(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XCircle className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="h-5 w-5 text-blue-600" />
-                <span className="text-sm font-semibold text-gray-900">Renewal Prediction</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">92%</div>
-              <p className="text-xs text-gray-600">Success rate predicted for upcoming renewals based on supplier performance and market conditions</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-                <span className="text-sm font-semibold text-gray-900">Risk Alert</span>
-              </div>
-              <div className="text-2xl font-bold text-amber-600 mb-1">3</div>
-              <p className="text-xs text-gray-600">Contracts with compliance or performance issues requiring immediate attention before renewal</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="h-5 w-5 text-green-600" />
-                <span className="text-sm font-semibold text-gray-900">Savings Opportunity</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">$380K</div>
-              <p className="text-xs text-gray-600">Potential savings through renegotiation and contract consolidation opportunities identified</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Smart Contract Recommendations</h4>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-2 bg-amber-50 rounded">
-                <Clock className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Early Renewal Action:</span>
-                  <span className="text-gray-600"> Start CTR-2024-002 renewal process now (120 days out) to secure better pricing before market rates increase</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-blue-50 rounded">
-                <GitBranch className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Consolidation Opportunity:</span>
-                  <span className="text-gray-600"> Merge 3 IT service contracts into single MSA to reduce management overhead and improve terms</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-red-50 rounded">
-                <Shield className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Compliance Update Needed:</span>
-                  <span className="text-gray-600"> 5 contracts require updated data protection clauses to meet new regulatory requirements</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
@@ -641,9 +449,9 @@ export default function ContractManagement() {
                   <ComposedChart data={contractValueTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                     <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(value) => `$${ (value / 1000000).toFixed(1) } M`} />
+                    <YAxis stroke="#6B7280" tickFormatter={(value) => money(Number(value))} width={90} />
                     <Tooltip
-                      formatter={(value: number) => `$${ (value / 1000000).toFixed(2) } M`}
+                      formatter={(value: number) => money(value)}
                       contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                     />
                     <Legend />
@@ -739,6 +547,8 @@ export default function ContractManagement() {
                   <input
                     type="text"
                     placeholder="Search contracts..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -752,6 +562,9 @@ export default function ContractManagement() {
                   <option value="expiring">Expiring Soon</option>
                   <option value="negotiation">In Negotiation</option>
                   <option value="expired">Expired</option>
+                  <option value="suspended">Suspended</option>
+                  <option value="terminated">Terminated</option>
+                  <option value="draft">Draft</option>
                 </select>
                 <button
                   onClick={() => {
@@ -782,7 +595,7 @@ export default function ContractManagement() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {contracts.map((contract) => (
+                    {filteredContracts.map((contract) => (
                       <tr key={contract.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
                           <span className="font-medium text-blue-600">{contract.id}</span>
@@ -800,7 +613,10 @@ export default function ContractManagement() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-gray-900">${(contract.value / 1000000).toFixed(2)}M</span>
+                          <span className="font-medium text-gray-900">{money(contract.value)}</span>
+                          <div className="text-xs text-gray-500">
+                            {contract.utilization === null ? 'no value set' : `${contract.utilization}% used`}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <div>
@@ -824,29 +640,29 @@ export default function ContractManagement() {
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-gray-200 rounded-full h-2">
-                              <div
-                                className={`h-2 rounded-full ${
-  contract.compliance >= 90 ? 'bg-green-500' :
-    contract.compliance >= 70 ? 'bg-yellow-500' :
-      'bg-red-500'
-} `}
-                                style={{ width: `${ contract.compliance }% ` }}
-                              />
+                          {contract.compliance === null ? (
+                            <span className="text-sm text-gray-400">—</span>
+                          ) : (
+                            <div className="flex items-center gap-2" title={contract.issues.map((x) => x.label).join('\n') || 'All checks passed'}>
+                              <div className="flex-1 bg-gray-200 rounded-full h-2">
+                                <div
+                                  className={`h-2 rounded-full ${contract.compliance >= 90 ? 'bg-green-500' : contract.compliance >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                                  style={{ width: `${contract.compliance}%` }}
+                                />
+                              </div>
+                              <span className="text-sm font-medium">{contract.compliance}%</span>
                             </div>
-                            <span className="text-sm font-medium">{contract.compliance}%</span>
-                          </div>
+                          )}
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-  contract.risk === 'low' ? 'bg-green-100 text-green-700' :
-    contract.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-      'bg-red-100 text-red-700'
-} `}>
-                            <Shield className="w-3 h-3" />
-                            {contract.risk}
-                          </span>
+                          {contract.risk === null ? (
+                            <span className="text-sm text-gray-400">—</span>
+                          ) : (
+                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${contract.risk === 'low' ? 'bg-green-100 text-green-700' : contract.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
+                              <Shield className="w-3 h-3" />
+                              {contract.risk}
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -925,7 +741,7 @@ export default function ContractManagement() {
                             <button
                               onClick={() => router.push('/procurement/notifications')}
                               className="p-2 hover:bg-gray-100 rounded relative transition-colors"
-                              title={`${ contract.notifications } notification${ contract.notifications !== 1 ? 's' : '' } `}
+                              title={`${contract.notifications} open issue${contract.notifications !== 1 ? 's' : ''}`}
                             >
                               <Bell className="w-4 h-4 text-gray-600" />
                               {contract.notifications > 0 && (
@@ -988,181 +804,68 @@ export default function ContractManagement() {
               </div>
 
               {/* Lifecycle Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Average Cycle Times</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Contract Creation</span>
-                      <span className="font-medium">5 days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Negotiation</span>
-                      <span className="font-medium">15 days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Approval</span>
-                      <span className="font-medium">7 days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Total Cycle</span>
-                      <span className="font-medium">29 days</span>
-                    </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                {[
+                  { label: 'Average approval time', value: insights?.analytics.averageApprovalDays != null ? `${insights.analytics.averageApprovalDays} days` : '—', note: 'Created to approved' },
+                  { label: 'Average utilisation', value: insights?.analytics.averageUtilization != null ? `${insights.analytics.averageUtilization}%` : '—', note: 'Ordered vs contract value, live contracts' },
+                  { label: 'Live contracts with no orders', value: String(insights?.analytics.contractsWithoutOrders ?? '—'), note: 'No committed PO with the vendor in term' },
+                  { label: 'Renewal rate', value: insights?.analytics.renewalRate != null ? `${insights.analytics.renewalRate}%` : '—', note: `${insights?.analytics.renewedContracts ?? 0} renewed of contracts that reached their end` },
+                ].map((m) => (
+                  <div key={m.label} className="bg-white border border-gray-200 rounded-lg p-3">
+                    <div className="text-sm text-gray-600">{m.label}</div>
+                    <div className="text-2xl font-bold text-gray-900">{m.value}</div>
+                    <div className="text-xs text-gray-500 mt-1">{m.note}</div>
                   </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Bottleneck Analysis</h4>
-                  <div className="space-y-3">
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm text-gray-600">Legal Review</span>
-                        <span className="text-sm font-medium text-red-600">8 pending</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-red-500 h-2 rounded-full" style={{ width: '80%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm text-gray-600">Finance Approval</span>
-                        <span className="text-sm font-medium text-yellow-600">5 pending</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '50%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm text-gray-600">Signature</span>
-                        <span className="text-sm font-medium text-green-600">2 pending</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-green-500 h-2 rounded-full" style={{ width: '20%' }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Automation Opportunities</h4>
-                  <div className="space-y-3">
-                    <button
-                      onClick={() => router.push('/procurement/contracts')}
-                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
-                    >
-                      <span className="text-sm text-gray-700">Template Generation</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    </button>
-                    <button
-                      onClick={() => router.push('/procurement/approvals')}
-                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
-                    >
-                      <span className="text-sm text-gray-700">Approval Workflows</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('renewals')}
-                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
-                    >
-                      <span className="text-sm text-gray-700">Renewal Reminders</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('compliance')}
-                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
-                    >
-                      <span className="text-sm text-gray-700">Compliance Checks</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400" />
-                    </button>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
 
           {activeTab === 'compliance' && (
             <div className="space-y-3">
-              {/* Compliance Dashboard */}
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-                {complianceMetrics.map((metric) => (
-                  <div key={metric.metric} className={`p-4 rounded-lg border ${
-  metric.status === 'good' ? 'bg-green-50 border-green-200' :
-    metric.status === 'warning' ? 'bg-yellow-50 border-yellow-200' :
-      'bg-red-50 border-red-200'
-} `}>
-                    <div className="text-sm font-medium text-gray-700 mb-2">{metric.metric}</div>
-                    <div className="flex items-end gap-2">
-                      <div className="text-2xl font-bold text-gray-900">{metric.value}%</div>
-                      <div className="text-sm text-gray-500 pb-0.5">/ {metric.target}%</div>
-                    </div>
-                    <div className="mt-2 bg-gray-200 rounded-full h-2">
-                      <div
-                        className={`h-2 rounded-full ${
-  metric.status === 'good' ? 'bg-green-500' :
-    metric.status === 'warning' ? 'bg-yellow-500' :
-      'bg-red-500'
-} `}
-                        style={{ width: `${Math.min(100, metric.target ? (metric.value / metric.target) * 100 : 0)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Compliance Issues */}
               <div className="bg-white border border-gray-200 rounded-lg">
                 <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Compliance Issues & Actions</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">Register Checks</h3>
+                  <p className="text-sm text-gray-600">Every live contract is checked against these rules; its score is the share it passes.</p>
                 </div>
-                <div className="p-4 space-y-3">
-                  {[
-                    { issue: 'Missing insurance certificates', contracts: 5, severity: 'high', dueDate: '2024-03-01' },
-                    { issue: 'Expired vendor licenses', contracts: 3, severity: 'critical', dueDate: '2024-02-28' },
-                    { issue: 'Incomplete audit documentation', contracts: 8, severity: 'medium', dueDate: '2024-03-15' },
-                    { issue: 'Unsigned amendments', contracts: 2, severity: 'low', dueDate: '2024-03-30' }
-                  ].map((issue, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg ${
-  issue.severity === 'critical' ? 'bg-red-100 text-red-600' :
-    issue.severity === 'high' ? 'bg-orange-100 text-orange-600' :
-      issue.severity === 'medium' ? 'bg-yellow-100 text-yellow-600' :
-        'bg-gray-100 text-gray-600'
-} `}>
-                          <AlertTriangle className="w-5 h-5" />
+                <div className="p-4 space-y-2">
+                  {(insights?.checks ?? []).map((check) => {
+                    const hit = insights?.issueSummary.find((i) => i.key === check.key)
+                    return (
+                      <div key={check.key} className={`flex items-center justify-between p-3 rounded-lg ${hit ? 'bg-red-50' : 'bg-green-50'}`}>
+                        <div className="flex items-center gap-3">
+                          {hit ? <AlertTriangle className="w-5 h-5 text-red-600" /> : <CheckCircle className="w-5 h-5 text-green-600" />}
+                          <div>
+                            <div className="font-medium text-gray-900">{check.label}</div>
+                            <div className="text-xs text-gray-500">
+                              Severity {check.severity}
+                              {hit ? ` · ${hit.contractNumbers.slice(0, 6).join(', ')}${hit.contractNumbers.length > 6 ? '…' : ''}` : ''}
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="font-medium text-gray-900">{issue.issue}</div>
-                          <div className="text-sm text-gray-600">Affects {issue.contracts} contracts • Due: {issue.dueDate}</div>
-                        </div>
+                        <span className="text-sm font-medium">{hit ? `${hit.contracts} contracts` : 'None'}</span>
                       </div>
-                      <button
-                        onClick={() => router.push('/procurement/compliance')}
-                        className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm"
-                      >
-                        Take Action
-                      </button>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
 
-              {/* Audit Trail */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Recent Audit Activities</h3>
-                <div className="space-y-2">
-                  {[
-                    { action: 'Contract CTR-2024-001 compliance review completed', user: 'John Matthews', time: '2 hours ago' },
-                    { action: 'Risk assessment updated for supplier contracts', user: 'Sarah Chen', time: '5 hours ago' },
-                    { action: 'Quarterly compliance report generated', user: 'System', time: '1 day ago' },
-                    { action: 'Insurance certificate uploaded for CTR-2024-003', user: 'Mike Johnson', time: '2 days ago' }
-                  ].map((activity, index) => (
-                    <div key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg">
-                      <Activity className="w-4 h-4 text-gray-400 mt-0.5" />
-                      <div className="flex-1">
-                        <div className="text-sm text-gray-900">{activity.action}</div>
-                        <div className="text-xs text-gray-500">{activity.user} • {activity.time}</div>
+              <div className="bg-white border border-gray-200 rounded-lg">
+                <div className="p-4 border-b border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-900">Audit Trail</h3>
+                </div>
+                <div className="p-4 space-y-2">
+                  {!insights?.audit.length && <p className="text-sm text-gray-500">No contract events recorded yet.</p>}
+                  {insights?.audit.map((e, i) => (
+                    <div key={i} className="flex items-start justify-between text-sm border-b last:border-0 pb-2">
+                      <div>
+                        <span className="font-medium">{e.contractNumber}</span> {e.action}
+                        {e.note ? <span className="text-gray-500"> — {e.note}</span> : null}
+                      </div>
+                      <div className="text-xs text-gray-500 text-right">
+                        {e.by}
+                        <br />
+                        {new Date(e.at).toLocaleString()}
                       </div>
                     </div>
                   ))}
@@ -1173,222 +876,120 @@ export default function ContractManagement() {
 
           {activeTab === 'renewals' && (
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Renewal Management</h3>
-
-              {/* Renewal Timeline */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-semibold text-gray-900 mb-2">Upcoming Renewals Timeline</h4>
-                <div className="space-y-3">
-                  {upcomingRenewals.map((contract) => {
-                    const daysUntilRenewal = Math.ceil((new Date(contract.renewalDate!).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
-                    return (
-                      <div key={contract.id} className="bg-white p-3 rounded-lg border border-gray-200">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <span className="text-sm font-medium text-gray-500">{contract.id}</span>
-                              {contract.autoRenew && (
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                                  <RefreshCw className="w-3 h-3 mr-1" />
-                                  Auto-renew
-                                </span>
-                              )}
-                            </div>
-                            <h4 className="font-semibold text-gray-900">{contract.title}</h4>
-                            <div className="flex items-center gap-2 text-sm text-gray-600 mt-2">
-                              <span className="flex items-center gap-1">
-                                <Building2 className="w-4 h-4" />
-                                {contract.supplier}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <DollarSign className="w-4 h-4" />
-                                ${(contract.value / 1000000).toFixed(2)}M
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-4 h-4" />
-                                Expires: {contract.endDate}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className={`text-2xl font-bold ${
-  daysUntilRenewal <= 30 ? 'text-red-600' :
-    daysUntilRenewal <= 60 ? 'text-yellow-600' :
-      'text-green-600'
-} `}>
-                              {daysUntilRenewal}
-                            </div>
-                            <div className="text-sm text-gray-500">days left</div>
-                            <button
-                              onClick={() => handleRenewContract(contract)}
-                              disabled={actionBusy}
-                              className="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition disabled:opacity-50"
-                            >
-                              Start Renewal
-                            </button>
-                          </div>
-                        </div>
+              <h3 className="text-lg font-semibold text-gray-900">Renewal Window</h3>
+              <p className="text-sm text-gray-600">Live contracts ending within 90 days or inside their renewal notice period.</p>
+              {!insights?.renewals.length && <p className="text-sm text-gray-500">No contract needs a renewal decision now.</p>}
+              {insights?.renewals.map((r) => {
+                const contract = contracts.find((c) => (c as Contract & { _backendId?: string })._backendId === r.id)
+                return (
+                  <div key={r.id} className="bg-white p-3 rounded-lg border border-gray-200 flex items-start justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-medium text-gray-500">{r.contractNumber}</span>
+                        {r.autoRenewal && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                            <RefreshCw className="w-3 h-3 mr-1" />
+                            Auto-renew
+                          </span>
+                        )}
                       </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Renewal Actions */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Renewal Checklist</h4>
-                  <div className="space-y-2">
-                    {[
-                      { task: 'Review contract performance', completed: true },
-                      { task: 'Assess market rates', completed: true },
-                      { task: 'Negotiate new terms', completed: false },
-                      { task: 'Update compliance docs', completed: false },
-                      { task: 'Obtain approvals', completed: false },
-                      { task: 'Execute new contract', completed: false }
-                    ].map((task, index) => (
-                      <label key={index} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded">
-                        <input
-                          type="checkbox"
-                          checked={task.completed}
-                          className="rounded border-gray-300"
-                          readOnly
-                        />
-                        <span className={`text-sm ${ task.completed ? 'text-gray-500 line-through' : 'text-gray-900' } `}>
-                          {task.task}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Renewal Settings</h4>
-                  <div className="space-y-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Reminder Period</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>30 days before expiry</option>
-                        <option>60 days before expiry</option>
-                        <option>90 days before expiry</option>
-                      </select>
+                      <h4 className="font-semibold text-gray-900">{r.title}</h4>
+                      <div className="text-sm text-gray-600 mt-1">
+                        {r.vendorName ?? '—'} · {money(r.value)} · ends {r.endDate ?? '—'} · notice from {r.noticeOpensOn ?? '—'} ·{' '}
+                        {r.utilization === null ? 'no value set' : `${r.utilization}% used`}
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Auto-renewal Default</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>Disabled</option>
-                        <option>Enabled for low-value contracts</option>
-                        <option>Enabled for all contracts</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-2">
-                        <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                        <span className="text-sm text-gray-700">Email notifications</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                        <span className="text-sm text-gray-700">Dashboard alerts</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input type="checkbox" className="rounded border-gray-300" />
-                        <span className="text-sm text-gray-700">SMS notifications</span>
-                      </label>
+                    <div className="text-right">
+                      <div className={`text-2xl font-bold ${(r.daysToEnd ?? 0) <= 30 ? 'text-red-600' : (r.daysToEnd ?? 0) <= 60 ? 'text-yellow-600' : 'text-green-600'}`}>
+                        {r.daysToEnd}
+                      </div>
+                      <div className="text-sm text-gray-500">days left</div>
+                      {contract && (
+                        <button
+                          onClick={() => handleRenewContract(contract)}
+                          disabled={actionBusy}
+                          className="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition disabled:opacity-50"
+                        >
+                          Renew
+                        </button>
+                      )}
                     </div>
                   </div>
-                </div>
-              </div>
+                )
+              })}
             </div>
           )}
 
           {activeTab === 'analytics' && (
             <div className="space-y-3">
-              {/* Contract Analytics */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Value by Department</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={[
-                      { dept: 'IT', value: 3500000 },
-                      { dept: 'Operations', value: 4200000 },
-                      { dept: 'Procurement', value: 2800000 },
-                      { dept: 'Finance', value: 1500000 },
-                      { dept: 'HR', value: 800000 }
-                    ]}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="dept" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" tickFormatter={(value) => `$${ (value / 1000000).toFixed(1) } M`} />
-                      <Tooltip formatter={(value: number) => `$${ (value / 1000000).toFixed(2) } M`} />
-                      <Bar dataKey="value" fill="#3B82F6" />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Live Contract Value by Department</h3>
+                  {!insights?.valueByDepartment.length ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">No live contracts.</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={insights.valueByDepartment}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                        <XAxis dataKey="department" stroke="#6B7280" />
+                        <YAxis stroke="#6B7280" tickFormatter={(v) => money(Number(v))} width={90} />
+                        <Tooltip formatter={(v: number) => money(v)} />
+                        <Bar dataKey="value" fill="#3B82F6" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
-
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Performance Metrics</h3>
-                  <div className="space-y-2">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">On-time Renewals</span>
-                        <span className="font-medium">92%</span>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Utilisation of Live Contracts</h3>
+                  {(() => {
+                    const rows = contracts
+                      .filter((c) => c.utilization !== null && (c.status === 'active' || c.status === 'expiring'))
+                      .sort((a, b) => (b.utilization ?? 0) - (a.utilization ?? 0))
+                      .slice(0, 10)
+                    return rows.length === 0 ? (
+                      <p className="text-sm text-gray-500 py-12 text-center">No live contract with a value.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {rows.map((c) => (
+                          <div key={c.id}>
+                            <div className="flex items-center justify-between text-sm mb-1">
+                              <span>{c.id} · {c.supplier}</span>
+                              <span className="font-medium">{c.utilization}% ({money(c.orderedValue)} of {money(c.value)})</span>
+                            </div>
+                            <div className="bg-gray-200 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full ${(c.utilization ?? 0) > 100 ? 'bg-red-500' : 'bg-blue-500'}`}
+                                style={{ width: `${Math.min(100, c.utilization ?? 0)}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-green-500 h-2 rounded-full" style={{ width: '92%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">Cost Savings</span>
-                        <span className="font-medium">$1.2M</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-blue-500 h-2 rounded-full" style={{ width: '75%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">Supplier Satisfaction</span>
-                        <span className="font-medium">4.2/5.0</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-purple-500 h-2 rounded-full" style={{ width: '84%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">Contract Utilization</span>
-                        <span className="font-medium">78%</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-amber-500 h-2 rounded-full" style={{ width: '78%' }} />
-                      </div>
-                    </div>
-                  </div>
+                    )
+                  })()}
                 </div>
               </div>
 
-              {/* Key Insights */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Key Insights & Recommendations</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {[
-                    { insight: '15% of contracts are underutilized', action: 'Review and consolidate', impact: 'Save $200K/year' },
-                    { insight: '8 contracts expiring without renewal plans', action: 'Initiate renewal process', impact: 'Avoid disruption' },
-                    { insight: 'Compliance score below target', action: 'Update documentation', impact: 'Reduce risk' },
-                    { insight: 'Opportunity for volume discounts', action: 'Consolidate suppliers', impact: 'Save $150K/year' }
-                  ].map((item, index) => (
-                    <div key={index} className="p-4 bg-gray-50 rounded-lg">
-                      <div className="flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
-                        <div className="flex-1">
-                          <div className="font-medium text-gray-900">{item.insight}</div>
-                          <div className="text-sm text-gray-600 mt-1">Action: {item.action}</div>
-                          <div className="text-sm text-green-600 mt-1">Impact: {item.impact}</div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">What Needs Attention</h3>
+                {!insights?.issueSummary.length ? (
+                  <p className="text-sm text-gray-500">Every live contract passes every check.</p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {insights.issueSummary.map((item) => (
+                      <div key={item.key} className="p-4 bg-gray-50 rounded-lg flex items-start gap-3">
+                        <AlertCircle className={`w-5 h-5 mt-0.5 ${item.severity === 'critical' || item.severity === 'high' ? 'text-red-600' : 'text-amber-600'}`} />
+                        <div>
+                          <div className="font-medium text-gray-900">{item.issue}</div>
+                          <div className="text-sm text-gray-600 mt-1">
+                            {item.contracts} contracts: {item.contractNumbers.slice(0, 5).join(', ')}
+                            {item.contractNumbers.length > 5 ? '…' : ''}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

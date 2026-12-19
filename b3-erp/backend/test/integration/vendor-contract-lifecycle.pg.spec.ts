@@ -5,6 +5,7 @@ import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { ContractStatus, VendorContract } from '../../src/modules/procurement/entities/vendor-contract.entity';
 import { ContractService } from '../../src/modules/procurement/services/contract.service';
+import { PurchaseOrder } from '../../src/modules/procurement/entities/purchase-order.entity';
 
 /**
  * GAP-23 vendor contracts: draft -> submit -> approve/reject -> amend ->
@@ -58,7 +59,7 @@ describePg('Vendor contract lifecycle', () => {
       await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, id, id]);
     }
     const bus = { emit: async (type: string) => void events.push(type) };
-    contracts = new ContractService(bus as any, ds.getRepository(VendorContract));
+    contracts = new ContractService(bus as any, ds.getRepository(VendorContract), ds.getRepository(PurchaseOrder));
   });
 
   afterAll(async () => {

@@ -1,4 +1,4 @@
-import { byType, compliance, deadlines, lifecycle, valueTrend, type ContractLike } from './contract-insights'
+import { byType, deadlines, lifecycle, valueTrend, type ContractLike } from './contract-insights'
 
 const c = (over: Partial<ContractLike>): ContractLike => ({
   id: 'C1', title: 'Steel supply', type: 'purchase', status: 'active', value: 1000,
@@ -34,9 +34,3 @@ it('lists renewal and end dates due within 90 days, overdue ones flagged', () =>
   ])
 })
 
-it('compliance metrics come from live contracts', () => {
-  const m = compliance([c({ risk: 'high', compliance: 70 }), c({ id: 'C2', renewalDate: '2027-06-01' })], today)
-  expect(m.find((x) => x.metric === 'Average Compliance Score')!.value).toBe(80)
-  expect(m.find((x) => x.metric === 'Low or Medium Risk')!.value).toBe(50)
-  expect(m.find((x) => x.metric === 'Renewal Date Recorded')!.value).toBe(50)
-})

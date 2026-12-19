@@ -47,6 +47,12 @@ export class VendorContractController {
         return this.contractService.findAll(filters);
     }
 
+    @Get('insights')
+    @ApiOperation({ summary: 'Register checks, spend under contract, renewals and audit trail' })
+    getInsights() {
+        return this.contractService.insights();
+    }
+
     @Get('statistics')
     @ApiOperation({ summary: 'Get contract statistics' })
     getStatistics() {

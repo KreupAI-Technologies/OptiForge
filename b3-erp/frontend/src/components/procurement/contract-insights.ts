@@ -12,8 +12,8 @@ export interface ContractLike {
   endDate: string
   renewalDate?: string
   owner: string
-  compliance: number
-  risk: string
+  compliance?: number | null
+  risk?: string | null
   autoRenew: boolean
 }
 
@@ -64,21 +64,6 @@ export function lifecycle(contracts: ContractLike[]) {
       return { stage, contracts: list.length, days: terms.length ? Math.round(terms.reduce((a, b) => a + b, 0) / terms.length) : 0 }
     })
     .filter((s) => s.contracts > 0)
-}
-
-const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
-const grade = (value: number, target: number) => (value >= target ? 'good' : value >= target - 10 ? 'warning' : 'critical')
-
-export function compliance(contracts: ContractLike[], today = new Date()) {
-  const live = contracts.filter((c) => c.status === 'active' || c.status === 'expiring')
-  const now = today.getTime()
-  const metrics = [
-    { metric: 'Average Compliance Score', value: live.length ? Math.round(live.reduce((s, c) => s + c.compliance, 0) / live.length) : 0, target: 90 },
-    { metric: 'Low or Medium Risk', value: pct(live.filter((c) => c.risk !== 'high').length, live.length), target: 85 },
-    { metric: 'Renewal Date Recorded', value: pct(live.filter((c) => !!c.renewalDate || c.autoRenew).length, live.length), target: 100 },
-    { metric: 'Not Ending in 30 Days', value: pct(live.filter((c) => !(t(c.endDate) - now <= 30 * DAY)).length, live.length), target: 90 },
-  ]
-  return metrics.map((m) => ({ ...m, status: live.length ? grade(m.value, m.target) : 'good' }))
 }
 
 /** Renewal decisions and contract end dates in the next 90 days (overdue ones too). */
