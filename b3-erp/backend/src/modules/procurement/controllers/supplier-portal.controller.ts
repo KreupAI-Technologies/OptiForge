@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Headers,
+  Param,
   Post,
   Query,
 } from '@nestjs/common';
@@ -26,6 +27,11 @@ export class SupplierPortalController {
     return this.service.getSuppliers();
   }
 
+  @Get('suppliers/:id/performance')
+  performance(@Param('id') id: string) {
+    return this.service.getPerformance(id);
+  }
+
   @Get('messages')
   messages(
     @Headers('x-company-id') companyId: string,
@@ -40,6 +46,12 @@ export class SupplierPortalController {
     @Body(new EntityBodyPipe(SupplierPortalMessage)) data: Partial<SupplierPortalMessage>,
   ) {
     return this.service.createMessage(companyId, data);
+  }
+
+  /** Record that a message has been answered (status responded, respondedAt now). */
+  @Post('messages/:id/respond')
+  respondToMessage(@Param('id') id: string) {
+    return this.service.markMessageResponded(id);
   }
 
   @Get('documents')

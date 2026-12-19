@@ -25,7 +25,7 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((s, x) => s + x, 0) / xs.length) : null);
 const time = (v: Date | string | null | undefined) => (v ? new Date(v).getTime() : NaN);
 /** Calendar day as a local-midnight timestamp, so date-only strings and Date values compare alike. */
-const dayStart = (v: Date | string | null | undefined) => {
+export const dayStart = (v: Date | string | null | undefined) => {
   if (!v) return NaN;
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
     const [y, m, d] = v.split('-').map(Number);
@@ -93,7 +93,7 @@ export interface PerfInspection {
 
 type DeliveryBucket = 'early' | 'onTime' | 'late1to3' | 'lateOver3';
 
-function receiptStats(receipts: PerfReceipt[], poById: Map<string, PerfOrder>) {
+export function receiptStats(receipts: PerfReceipt[], poById: Map<string, PerfOrder>) {
   const buckets: Record<DeliveryBucket, number> = { early: 0, onTime: 0, late1to3: 0, lateOver3: 0 };
   const leadTimes: number[] = [];
   let accepted = 0;
