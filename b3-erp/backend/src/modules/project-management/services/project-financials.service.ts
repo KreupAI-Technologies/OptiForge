@@ -7,6 +7,8 @@ import { PurchaseOrder } from '../../procurement/entities/purchase-order.entity'
 import { TimeLog } from '../entities/time-log.entity';
 import { GeneralLedger } from '../../finance/entities/general-ledger.entity';
 import { ProjectBudget } from '../entities/project-budget.entity';
+import { ExpenseClaim } from '../../hr/entities/expense-claim.entity';
+import { In } from 'typeorm';
 
 @Injectable()
 export class ProjectFinancialsService {
@@ -23,6 +25,8 @@ export class ProjectFinancialsService {
         private ledgerRepository: Repository<GeneralLedger>,
         @InjectRepository(ProjectBudget)
         private budgetRepository: Repository<ProjectBudget>,
+        @InjectRepository(ExpenseClaim)
+        private claimRepository: Repository<ExpenseClaim>,
         private dataSource: DataSource,
     ) { }
 
@@ -71,8 +75,12 @@ export class ProjectFinancialsService {
         const ledgerEntries = await this.ledgerRepository.find({ where: { project: project.projectCode } });
         const miscExpenditure = ledgerEntries.reduce((sum, entry) => sum + (Number(entry.debitAmount) - Number(entry.creditAmount)), 0);
 
+        // 5. Field travel claims against the project, once approved
+        const claims = await this.claimRepository.find({ where: { projectId, status: In(['approved', 'paid']) } });
+        const travelExpenditure = claims.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+
         project.totalIncome = totalIncome;
-        project.totalExpenditure = materialExpenditure + laborExpenditure + miscExpenditure;
+        project.totalExpenditure = materialExpenditure + laborExpenditure + miscExpenditure + travelExpenditure;
         project.netProfit = project.totalIncome - project.totalExpenditure;
         project.profitMargin = project.totalIncome > 0 ? (project.netProfit / project.totalIncome) * 100 : 0;
         project.budgetSpent = project.totalExpenditure;

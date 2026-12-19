@@ -22,6 +22,9 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
     const [urgency, setUrgency] = useState<'Low' | 'Medium' | 'High' | 'Critical'>('Medium');
     const [reason, setReason] = useState('');
     const [loading, setLoading] = useState(false);
+    const [rejectingId, setRejectingId] = useState<string | null>(null);
+    const [rejectReason, setRejectReason] = useState('');
+    const [busyId, setBusyId] = useState<string | null>(null);
 
     useEffect(() => {
         loadRequests();
@@ -49,42 +52,48 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                 quantity: Number(quantity),
                 urgency,
                 reason,
-                requestedBy: 'Current User',
                 projectId,
             });
-            setRequests([...requests, newRequest]);
+            setRequests([newRequest, ...requests]);
             setPartId('');
             setQuantity('');
             setReason('');
             toast({
                 title: "Request Submitted",
-                description: "Emergency spare request has been logged.",
+                description: `${newRequest.requestNumber ?? 'Request'} is waiting for approval.`,
             });
-        } catch (error) {
+        } catch (error: any) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Failed to submit request.",
+                description: error?.message || "Failed to submit request.",
             });
         } finally {
             setLoading(false);
         }
     };
 
-    const handleAction = async (id: string, status: EmergencySpareRequest['status']) => {
+    const handleAction = async (id: string, status: EmergencySpareRequest['status'], reasonText?: string) => {
+        setBusyId(id);
         try {
-            await projectManagementService.updateSpareRequestStatus(id, status);
-            setRequests(requests.map(r => r.id === id ? { ...r, status } : r));
+            const updated = await projectManagementService.updateSpareRequestStatus(id, status, reasonText);
+            setRequests(prev => prev.map(r => r.id === id ? updated : r));
+            setRejectingId(null);
+            setRejectReason('');
             toast({
-                title: `Request ${status}`,
-                description: `Request has been ${status.toLowerCase()}.`,
+                title: `Request ${updated.status}`,
+                description: updated.purchaseRequisitionNumber
+                    ? `Emergency purchase requisition ${updated.purchaseRequisitionNumber} raised.`
+                    : `Request has been ${updated.status.toLowerCase()}.`,
             });
-        } catch (error) {
+        } catch (error: any) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Failed to update status.",
+                description: error?.message || "Failed to update status.",
             });
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -98,12 +107,12 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                     <form onSubmit={handleSubmit} className="space-y-2">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div className="space-y-2">
-                                <Label htmlFor="partId">Part ID</Label>
+                                <Label htmlFor="partId">Part / item code</Label>
                                 <Input
                                     id="partId"
                                     value={partId}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPartId(e.target.value)}
-                                    placeholder="Enter part ID"
+                                    placeholder="Item code from the item master"
                                     required
                                 />
                             </div>
@@ -162,26 +171,27 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Request ID</TableHead>
-                                <TableHead>Part ID</TableHead>
+                                <TableHead>Part</TableHead>
                                 <TableHead>Quantity</TableHead>
                                 <TableHead>Urgency</TableHead>
                                 <TableHead>Requested By</TableHead>
                                 <TableHead>Status</TableHead>
+                                <TableHead>Purchase requisition</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {requests.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                                    <TableCell colSpan={8} className="text-center text-muted-foreground">
                                         No requests found.
                                     </TableCell>
                                 </TableRow>
                             ) : (
                                 requests.map((request) => (
                                     <TableRow key={request.id}>
-                                        <TableCell>{request.id}</TableCell>
-                                        <TableCell>{request.partId}</TableCell>
+                                        <TableCell>{request.requestNumber ?? request.id}</TableCell>
+                                        <TableCell>{request.partId}{request.partName ? ` - ${request.partName}` : ''}</TableCell>
                                         <TableCell>{request.quantity}</TableCell>
                                         <TableCell>
                                             <Badge variant={request.urgency === 'Critical' || request.urgency === 'High' ? 'destructive' : 'secondary'}>
@@ -193,12 +203,28 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                                             <Badge variant={request.status === 'Approved' ? 'default' : 'secondary'}>
                                                 {request.status}
                                             </Badge>
+                                            {request.rejectionReason && (
+                                                <div className="text-xs text-muted-foreground mt-1">{request.rejectionReason}</div>
+                                            )}
                                         </TableCell>
+                                        <TableCell>{request.purchaseRequisitionNumber ?? '-'}</TableCell>
                                         <TableCell>
-                                            {request.status === 'Pending Approval' && (
+                                            {request.status === 'Pending Approval' && rejectingId !== request.id && (
                                                 <div className="flex gap-2">
-                                                    <Button size="sm" variant="outline" onClick={() => handleAction(request.id, 'Approved')}>Approve</Button>
-                                                    <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" onClick={() => handleAction(request.id, 'Rejected')}>Reject</Button>
+                                                    <Button size="sm" variant="outline" disabled={busyId === request.id} onClick={() => handleAction(request.id, 'Approved')}>Approve</Button>
+                                                    <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" disabled={busyId === request.id} onClick={() => { setRejectingId(request.id); setRejectReason(''); }}>Reject</Button>
+                                                </div>
+                                            )}
+                                            {rejectingId === request.id && (
+                                                <div className="flex gap-2 items-center">
+                                                    <Input
+                                                        value={rejectReason}
+                                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRejectReason(e.target.value)}
+                                                        placeholder="Reason"
+                                                        className="h-8 w-40"
+                                                    />
+                                                    <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" disabled={!rejectReason.trim() || busyId === request.id} onClick={() => handleAction(request.id, 'Rejected', rejectReason.trim())}>Confirm</Button>
+                                                    <Button size="sm" variant="outline" onClick={() => setRejectingId(null)}>Cancel</Button>
                                                 </div>
                                             )}
                                         </TableCell>

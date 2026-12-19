@@ -537,24 +537,52 @@ export interface TimeLog {
     description?: string;
 }
 
+/** A field engineer's travel claim (an HR travel expense claim with the project). */
 export interface TAClaim {
     id: string;
+    claimNumber?: string;
     date: string;
     amount: number;
     description: string;
-    status: 'Approved' | 'Pending' | 'Rejected';
+    status: 'Draft' | 'Pending' | 'Approved' | 'Rejected' | 'Paid';
     projectId: string;
+    employeeName?: string;
+    rejectionReason?: string;
 }
 
 export interface EmergencySpareRequest {
     id: string;
+    requestNumber?: string;
+    /** Item code of the part. */
     partId: string;
+    partName?: string;
     quantity: number;
     urgency: 'Low' | 'Medium' | 'High' | 'Critical';
     status: 'Approved' | 'Pending Approval' | 'Rejected';
     requestedBy: string;
     projectId: string;
     reason: string;
+    rejectionReason?: string;
+    /** The emergency purchase requisition raised on approval. */
+    purchaseRequisitionNumber?: string;
+}
+
+/** A spare request row as /api/project-management/emergency-spares returns it. */
+export function mapSpareRequest(r: any): EmergencySpareRequest {
+    return {
+        id: r.id,
+        requestNumber: r.requestNumber,
+        partId: r.partCode ?? '',
+        partName: r.partName ?? undefined,
+        quantity: Number(r.quantity) || 0,
+        urgency: r.urgency,
+        status: r.status,
+        requestedBy: r.requestedBy ?? '',
+        projectId: r.projectId,
+        reason: r.reason ?? '',
+        rejectionReason: r.rejectionReason ?? undefined,
+        purchaseRequisitionNumber: r.purchaseRequisitionNumber ?? undefined,
+    };
 }
 
 export interface FieldScheduleItem {
@@ -1190,17 +1218,6 @@ class ProjectManagementService {
         { id: 'ITM-002', projectId: 'proj-001', name: 'Laminate - White Gloss', category: 'Finish', requiredQty: 30, availableQty: 10, unit: 'sheets', status: 'Shortfall' },
         { id: 'ITM-003', projectId: 'proj-001', name: 'Hettich Soft Close Hinge', category: 'Hardware', requiredQty: 100, availableQty: 45, unit: 'pcs', status: 'Shortfall' },
         { id: 'ITM-004', projectId: 'proj-001', name: 'Fevicol SH', category: 'Adhesive', requiredQty: 20, availableQty: 50, unit: 'kg', status: 'Available' },
-    ];
-
-    // ... existing mock data stores ...
-    private claims: TAClaim[] = [
-        { id: 'CLM-001', date: '2023-10-25', amount: 1500, description: 'Site visit travel', status: 'Approved', projectId: 'proj-001' },
-        { id: 'CLM-002', date: '2023-10-28', amount: 800, description: 'Local conveyance', status: 'Pending', projectId: 'proj-001' },
-    ];
-
-    private spareRequests: EmergencySpareRequest[] = [
-        { id: 'SPR-001', partId: 'PT-123', quantity: 5, urgency: 'High', status: 'Approved', requestedBy: 'John Doe', projectId: 'proj-001', reason: 'Broken during install' },
-        { id: 'SPR-002', partId: 'PT-456', quantity: 2, urgency: 'Medium', status: 'Pending Approval', requestedBy: 'Jane Smith', projectId: 'proj-001', reason: 'Missing from kit' },
     ];
 
     private schedule: FieldScheduleItem[] = [
@@ -1979,53 +1996,40 @@ class ProjectManagementService {
     // ... existing methods ...
     // TA Settlement Methods
     async getClaims(projectId: string): Promise<TAClaim[]> {
-        try {
-            const response = await apiClient.get<TAClaim[]>(`/ta-claims?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            return this.claims.filter(c => c.projectId === projectId);
-        } catch (error) {
-            console.warn('API error fetching claims, using mock data:', error);
-            return this.claims.filter(c => c.projectId === projectId);
-        }
+        const response = await apiClient.get<TAClaim[]>(`/api/project-management/ta-settlement/claims?projectId=${encodeURIComponent(projectId)}`);
+        return response.data ?? [];
     }
 
+    /** Submits the signed-in engineer's claim for approval. */
     async createClaim(claim: Omit<TAClaim, 'id' | 'status'>): Promise<TAClaim> {
-        // Real persistence → NestJS ta-settlement (api/v1 prefix applied by base URL).
-        const saved = await this.pmModulePost<TAClaim>('/api/project-management/ta-settlement/claims', claim);
-        return (saved as TAClaim) ?? ({ ...claim, id: `CLM-${Date.now()}`, status: 'Pending' } as TAClaim);
+        const response = await apiClient.post<TAClaim>('/api/project-management/ta-settlement/claims', claim);
+        return response.data;
     }
 
     // Emergency Spares Methods
     async getSpareRequests(projectId: string): Promise<EmergencySpareRequest[]> {
-        try {
-            const response = await apiClient.get<EmergencySpareRequest[]>(`/spare-requests?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            return this.spareRequests.filter(r => r.projectId === projectId);
-        } catch (error) {
-            console.warn('API error fetching spare requests, using mock data:', error);
-            return this.spareRequests.filter(r => r.projectId === projectId);
-        }
+        const response = await apiClient.get<any[]>(`/api/project-management/emergency-spares?projectId=${encodeURIComponent(projectId)}`);
+        return (response.data ?? []).map(mapSpareRequest);
     }
 
-    async createSpareRequest(request: Omit<EmergencySpareRequest, 'id' | 'status'>): Promise<EmergencySpareRequest> {
-        // Real persistence → NestJS emergency-spares (service.requestSpare).
-        const r = request as any;
-        const saved = await this.pmModulePost<EmergencySpareRequest>('/api/project-management/emergency-spares', {
-            ...request,
-            partId: r.partId ?? r.partName ?? r.part ?? '',
-            urgency: r.urgency ?? r.priority ?? 'Normal',
-            reason: r.reason ?? r.justification ?? '',
+    async createSpareRequest(request: Omit<EmergencySpareRequest, 'id' | 'status' | 'requestedBy'>): Promise<EmergencySpareRequest> {
+        const response = await apiClient.post<any>('/api/project-management/emergency-spares', {
+            projectId: request.projectId,
+            partCode: request.partId,
+            partName: request.partName,
+            quantity: request.quantity,
+            urgency: request.urgency,
+            reason: request.reason,
         });
-        return (saved as EmergencySpareRequest) ?? ({ ...request, id: `SPR-${Date.now()}`, status: 'Pending Approval' } as EmergencySpareRequest);
+        return mapSpareRequest(response.data);
     }
 
-    async updateSpareRequestStatus(id: string, status: EmergencySpareRequest['status']): Promise<void> {
-        // Real persistence → emergency-spares approve/reject endpoints (PUT).
-        if (/reject/i.test(String(status))) {
-            await this.pmModulePut<any>(`/api/project-management/emergency-spares/${id}/reject`, { rejectedBy: 'current-user', reason: '' });
-        } else {
-            await this.pmModulePut<any>(`/api/project-management/emergency-spares/${id}/approve`, { approvedBy: 'current-user' });
-        }
+    /** Approve (raises an emergency purchase requisition) or reject with a reason. */
+    async updateSpareRequestStatus(id: string, status: EmergencySpareRequest['status'], reason?: string): Promise<EmergencySpareRequest> {
+        const response = status === 'Rejected'
+            ? await apiClient.put<any>(`/api/project-management/emergency-spares/${id}/reject`, { reason: reason ?? '' })
+            : await apiClient.put<any>(`/api/project-management/emergency-spares/${id}/approve`, {});
+        return mapSpareRequest(response.data);
     }
 
     // Field View Methods

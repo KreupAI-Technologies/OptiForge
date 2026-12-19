@@ -21,11 +21,12 @@ export class ExpenseClaimService {
 
   async findAll(
     companyId: string,
-    filters?: { kind?: string; status?: string },
+    filters?: { kind?: string; status?: string; projectId?: string },
   ): Promise<ExpenseClaim[]> {
     const where: Record<string, any> = { companyId };
     if (filters?.kind) where.kind = filters.kind;
     if (filters?.status) where.status = filters.status;
+    if (filters?.projectId) where.projectId = filters.projectId;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 

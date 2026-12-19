@@ -69,6 +69,11 @@ export class ExpenseClaim {
   @Column({ type: 'varchar', nullable: true })
   travelRequestId: string;
 
+  /** Set on a field engineer's travel claim against a project (project cost once approved). */
+  @Index('IDX_hr_expense_claims_projectId')
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  projectId: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   travelDates: string;
 
