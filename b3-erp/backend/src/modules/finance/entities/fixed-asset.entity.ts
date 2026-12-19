@@ -213,6 +213,7 @@ export class FixedAsset {
 }
 
 @Entity('asset_depreciation')
+@Index('UQ_asset_depreciation_asset_period_run', ['assetId', 'periodId'], { unique: true, where: `"kind" = 'run'` })
 export class AssetDepreciation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
   @Index()
@@ -231,6 +232,10 @@ export class AssetDepreciation {
 
   @Column({ length: 50 })
   depreciationNumber: string;
+
+  /** 'run' = the period's charge (one per asset and period); 'adjustment' = manual. */
+  @Column({ type: 'varchar', length: 20, default: 'run' })
+  kind: string;
 
   @Column()
   periodId: string;

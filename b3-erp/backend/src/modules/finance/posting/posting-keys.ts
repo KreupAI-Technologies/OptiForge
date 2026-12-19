@@ -19,6 +19,8 @@
  *   purchase return            Dr PURCHASE_RETURNS    Cr INVENTORY
  *   opening stock              Dr INVENTORY           Cr OPENING_BALANCE
  *   other receipts, scrap, counts, repacks: INVENTORY against INVENTORY_ADJUSTMENT
+ * - Depreciation:       Dr DEPRECIATION_EXPENSE  Cr accumulated depreciation of
+ *   the asset's category (else ACCUMULATED_DEPRECIATION)
  * - Customer receipt:   Dr BANK (+ TDS_RECEIVABLE)  Cr ACCOUNTS_RECEIVABLE
  * - Supplier payment:   Dr ACCOUNTS_PAYABLE     Cr BANK (+ TDS_PAYABLE)
  *   (BANK is the bank account's own ledger account when it has one)
@@ -46,6 +48,8 @@ export enum PostingKey {
   WORK_IN_PROGRESS = 'WORK_IN_PROGRESS',
   STOCK_CONSUMPTION = 'STOCK_CONSUMPTION',
   OPENING_BALANCE = 'OPENING_BALANCE',
+  DEPRECIATION_EXPENSE = 'DEPRECIATION_EXPENSE',
+  ACCUMULATED_DEPRECIATION = 'ACCUMULATED_DEPRECIATION',
 }
 
 /** Account code in the standard chart (data/default-chart-of-accounts.data.ts). */
@@ -72,4 +76,6 @@ export const DEFAULT_POSTING_ACCOUNT_CODES: Record<PostingKey, string> = {
   [PostingKey.WORK_IN_PROGRESS]: '1220',
   [PostingKey.STOCK_CONSUMPTION]: '5240',
   [PostingKey.OPENING_BALANCE]: '3230',
+  [PostingKey.DEPRECIATION_EXPENSE]: '6710',
+  [PostingKey.ACCUMULATED_DEPRECIATION]: '1531',
 };

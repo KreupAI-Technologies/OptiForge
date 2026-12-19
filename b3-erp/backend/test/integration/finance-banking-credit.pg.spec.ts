@@ -39,7 +39,8 @@ import { ProfitCenterService } from '../../src/modules/finance/services/profit-c
 import { CostCenter } from '../../src/modules/finance/entities/cost-accounting.entity';
 import { AssetDisposalService } from '../../src/modules/finance/services/asset-disposal.service';
 import { DisposalMethod } from '../../src/modules/finance/entities/asset-disposal.entity';
-import { AssetStatus, FixedAsset } from '../../src/modules/finance/entities/fixed-asset.entity';
+import { AssetDepreciation, AssetStatus, FixedAsset } from '../../src/modules/finance/entities/fixed-asset.entity';
+import { FixedAssetService } from '../../src/modules/finance/services/fixed-asset.service';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 import { BudgetCrudService } from '../../src/modules/finance/services/budget-crud.service';
 import { Budget, BudgetLine, BudgetStatus, BudgetType } from '../../src/modules/finance/entities/budget.entity';
@@ -652,5 +653,42 @@ describePg('Finance banking, periods and credit control', () => {
     await expect(asUser('bob', () => claims.processPayment(c.id, ''))).rejects.toThrow(/payment reference/);
     const paid = await asUser('dave', () => claims.processPayment(c.id, 'UTR-1'));
     expect(paid).toMatchObject({ status: 'paid', paidBy: 'dave', paymentReference: 'UTR-1' });
+  });
+
+  it('depreciates once per monthly period and posts the charge to the ledger', async () => {
+    const svc = new FixedAssetService(
+      ds.getRepository(FixedAsset), ds, ledger, new PostingAccountsService(ds.getRepository(PostingAccount)),
+    );
+    const asset = await as(() =>
+      ds.getRepository(FixedAsset).save({
+        assetCode: 'FA-DEP-1', assetName: 'Dishwasher tunnel', assetCategory: 'Plant and Machinery',
+        acquisitionDate: `${Y}-01-01` as any, acquisitionCost: 120000, salvageValue: 0, accumulatedDepreciation: 0,
+        netBookValue: 120000, usefulLifeYears: 5, depreciationStartDate: `${Y}-01-01` as any, status: AssetStatus.ACTIVE,
+      } as any),
+    );
+    const [open] = await as(() =>
+      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN, periodType: PeriodType.MONTH }, order: { startDate: 'ASC' }, take: 1 }),
+    );
+    const first = await as(() => svc.runDepreciation(open.id));
+    expect(first).toMatchObject({ periodId: open.id, processed: 1, alreadyDone: 0, totalDepreciation: 2000 });
+    const again = await as(() => svc.runDepreciation(open.id));
+    expect(again).toMatchObject({ processed: 0, alreadyDone: 1, totalDepreciation: 0 });
+
+    const after = await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id }));
+    expect(Number(after.accumulatedDepreciation)).toBe(2000);
+    expect(Number(after.netBookValue)).toBe(118000);
+    const [row] = await as(() => ds.getRepository(AssetDepreciation).find({ where: { assetId: asset.id } }));
+    expect(row).toMatchObject({ periodId: open.id, kind: 'run', isPosted: true });
+    const je = await as(() => ds.getRepository(JournalEntry).findOneOrFail({ where: { id: row.journalEntryId! }, relations: ['lines'] }));
+    expect(je).toMatchObject({ sourceType: 'AssetDepreciation', status: JournalStatus.POSTED });
+    const debit = je.lines.find((l: any) => Number(l.debitAmount) > 0) as any;
+    const credit = je.lines.find((l: any) => Number(l.creditAmount) > 0) as any;
+    expect(Number(debit.debitAmount)).toBe(2000);
+    expect(Number(credit.creditAmount)).toBe(2000);
+
+    await expect(as(() => svc.manualDepreciationEntry('FA-DEP-1', 500000))).rejects.toThrow(/Only 118000 is left/);
+    await expect(
+      as(() => ds.getRepository(AssetDepreciation).save({ ...row, id: undefined, depreciationNumber: `${row.depreciationNumber}-X`, journalEntryId: null } as any)),
+    ).rejects.toThrow(/UQ_asset_depreciation_asset_period_run|duplicate key/);
   });
 });

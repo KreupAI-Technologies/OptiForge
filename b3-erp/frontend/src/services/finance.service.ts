@@ -240,22 +240,33 @@ export class FinanceService {
   }
 
   // Fixed-asset depreciation
-  static async runDepreciation(): Promise<{
+  /**
+   * Books one month's depreciation for every active asset in a monthly
+   * financial period (default: the period covering today) and posts it to
+   * the ledger. Running the same period again books nothing new.
+   */
+  static async runDepreciation(periodId?: string): Promise<{
+    periodId: string;
+    periodName: string;
     processed: number;
+    alreadyDone: number;
     skipped: number;
     totalDepreciation: number;
     runDate: string;
   }> {
-    return this.request('/finance/fixed-assets/depreciation/run', { method: 'POST' });
+    const query = periodId ? `?periodId=${encodeURIComponent(periodId)}` : '';
+    return this.request(`/finance/fixed-assets/depreciation/run${query}`, { method: 'POST' });
   }
 
+  /** An extra depreciation adjustment (on top of the period run), posted to the ledger. */
   static async manualDepreciationEntry(
     assetCode: string,
     amount: number,
+    note?: string,
   ): Promise<any> {
     return this.request('/finance/fixed-assets/depreciation/manual-entry', {
       method: 'POST',
-      body: JSON.stringify({ assetCode, amount }),
+      body: JSON.stringify({ assetCode, amount, note }),
     });
   }
 

@@ -77,14 +77,15 @@ export default function DepreciationPage() {
 
   // Action handlers
   const handleRunDepreciation = async () => {
-    const confirmed = confirm('Run monthly depreciation for all active assets?');
+    const confirmed = confirm("Book this month's depreciation for all active assets and post it to the ledger?");
     if (!confirmed) return;
     showToast('Running depreciation process...', 'info');
     try {
       const res = await FinanceService.runDepreciation();
       showToast(
-        `Depreciation posted for ${res.processed} asset(s) — ₹${Number(res.totalDepreciation).toLocaleString('en-IN')} this period` +
-          (res.skipped ? ` (${res.skipped} skipped/fully depreciated).` : '.'),
+        `${res.periodName}: depreciation posted for ${res.processed} asset(s), ₹${Number(res.totalDepreciation).toLocaleString('en-IN')}` +
+          (res.alreadyDone ? `; ${res.alreadyDone} already done for this period` : '') +
+          (res.skipped ? `; ${res.skipped} fully depreciated.` : '.'),
         'success',
       );
       setRefreshKey((k) => k + 1);
@@ -110,9 +111,9 @@ export default function DepreciationPage() {
     }
     setManualSaving(true);
     try {
-      await FinanceService.manualDepreciationEntry(assetCode, Number(amount));
+      await FinanceService.manualDepreciationEntry(assetCode, Number(amount), 'Manual adjustment');
       showToast(
-        `Manual depreciation of ₹${Number(amount).toLocaleString('en-IN')} recorded for ${assetCode}`,
+        `Depreciation adjustment of ₹${Number(amount).toLocaleString('en-IN')} recorded for ${assetCode}`,
         'success',
       );
       setManualEntryOpen(false);
