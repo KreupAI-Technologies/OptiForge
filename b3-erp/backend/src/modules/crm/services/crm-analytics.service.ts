@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { Lead, LeadStatus } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InteractionsService } from '../interactions.service';
 import { conversionReport } from '../engines/conversion-report';
+import { idsToResolve, inPeriod, periodStart, sourceBreakdown } from '../engines/crm-analytics-period';
+import { User } from '../../it-admin/entities/user.entity';
 
 const num = (v: any): number => {
   const n = Number(v);
@@ -19,7 +21,21 @@ export class CrmAnalyticsService {
     @InjectRepository(CrmCustomer)
     private readonly customerRepo: Repository<CrmCustomer>,
     private readonly interactionsService: InteractionsService,
+    private readonly dataSource: DataSource,
   ) {}
+
+  /** Display names for owner keys that are user ids; other keys are kept as stored. */
+  private async ownerNames(keys: string[]): Promise<Map<string, string>> {
+    const ids = idsToResolve(keys);
+    const names = new Map<string, string>();
+    if (!ids.length) return names;
+    const users = await this.dataSource.getRepository(User).find({ where: { id: In(ids) } });
+    for (const u of users) {
+      const full = [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
+      names.set(u.id, full || u.username || u.email);
+    }
+    return names;
+  }
 
   /** Lead conversion over the last `days` days, compared with the period before. */
   async getConversion(days: number): Promise<ReturnType<typeof conversionReport>> {
@@ -175,8 +191,9 @@ export class CrmAnalyticsService {
   }
 
   /** Interaction analysis aggregated over the stored interactions. */
-  async getInteractionAnalysis(): Promise<any> {
-    const interactions = await this.interactionsService.findAll();
+  async getInteractionAnalysis(days = 0): Promise<any> {
+    const since = periodStart(days);
+    const interactions = (await this.interactionsService.findAll()).filter((i) => inPeriod(i.dateTime, since));
     const total = interactions.length;
 
     const typeMap = new Map<string, number>();
@@ -198,6 +215,7 @@ export class CrmAnalyticsService {
     }
 
     return {
+      periodDays: days,
       totalInteractions: total,
       followUpsRequiredCount: followUps,
       byType: Array.from(typeMap.entries()).map(([type, count]) => ({
@@ -355,8 +373,9 @@ export class CrmAnalyticsService {
   }
 
   /** Sales-team performance aggregated over crm_leads by owner/assignee. */
-  async getTeamAnalytics(): Promise<any> {
-    const leads = await this.leadRepo.find();
+  async getTeamAnalytics(days = 0): Promise<any> {
+    const since = periodStart(days);
+    const leads = (await this.leadRepo.find()).filter((l) => inPeriod(l.createdAt, since));
 
     const memberMap = new Map<
       string,
@@ -388,10 +407,12 @@ export class CrmAnalyticsService {
       memberMap.set(owner, m);
     }
 
+    const names = await this.ownerNames(Array.from(memberMap.keys()));
     const members = Array.from(memberMap.entries()).map(([member, v]) => {
       const closed = v.won + v.lost;
       return {
-        member,
+        member: names.get(member) ?? member,
+        memberKey: member,
         totalLeads: v.total,
         won: v.won,
         lost: v.lost,
@@ -403,6 +424,7 @@ export class CrmAnalyticsService {
     });
 
     return {
+      periodDays: days,
       teamSize: members.length,
       totalLeads: leads.length,
       totalWon: members.reduce((s, m) => s + m.won, 0),
@@ -412,11 +434,14 @@ export class CrmAnalyticsService {
   }
 
   /** CRM dashboard overview aggregated over crm_leads + crm_customers. */
-  async getOverview(): Promise<any> {
-    const [leads, customers] = await Promise.all([
+  async getOverview(days = 0): Promise<any> {
+    const since = periodStart(days);
+    const [allLeads, customers] = await Promise.all([
       this.leadRepo.find(),
       this.customerRepo.find(),
     ]);
+    // Lead flow counts only leads created in the period; customers are a stock.
+    const leads = allLeads.filter((l) => inPeriod(l.createdAt, since));
 
     const wonLeads = leads.filter((l) => l.status === LeadStatus.WON);
     const lostLeads = leads.filter((l) => l.status === LeadStatus.LOST);
@@ -432,6 +457,9 @@ export class CrmAnalyticsService {
     }
 
     return {
+      periodDays: days,
+      newCustomers: customers.filter((c) => inPeriod(c.createdAt, since)).length,
+      leadsBySource: sourceBreakdown(leads, LeadStatus.WON),
       totalLeads: leads.length,
       openLeads: openLeads.length,
       wonLeads: wonLeads.length,

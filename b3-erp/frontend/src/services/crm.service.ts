@@ -1307,8 +1307,10 @@ export const crmService = {
     getConversion: (days: number) => request<ConversionReport>(`/crm/analytics/conversion?days=${days}`),
     getCustomers: () => request<any>('/crm/analytics/customers'),
     getRevenue: () => request<any>('/crm/analytics/revenue'),
-    getTeam: () => request<any>('/crm/analytics/team'),
-    getOverview: () => request<any>('/crm/analytics/overview'),
+    getTeam: (period?: string) => request<any>(period ? `/crm/analytics/team?period=${encodeURIComponent(period)}` : '/crm/analytics/team'),
+    getOverview: (period?: string) => request<any>(period ? `/crm/analytics/overview?period=${encodeURIComponent(period)}` : '/crm/analytics/overview'),
+    getInteractionAnalysis: (period?: string) =>
+      request<any>(period ? `/crm/analytics/interaction-analysis?period=${encodeURIComponent(period)}` : '/crm/analytics/interaction-analysis'),
     getPipelineForecast: () => request<any>('/crm/analytics/pipeline-forecast'),
   },
 };
