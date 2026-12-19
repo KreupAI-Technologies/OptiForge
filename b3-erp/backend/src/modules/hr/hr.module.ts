@@ -214,6 +214,8 @@ import { CertificateRequestService } from './services/certificate-request.servic
 // HR Compliance orphan-endpoint builds (compliance certificates, POSH, remediation)
 import { ComplianceCertificate } from './entities/compliance-certificate.entity';
 import { PoshComplaint } from './entities/posh-complaint.entity';
+import { PoshCommitteeMember } from './entities/posh-committee-member.entity';
+import { PoshCommitteeController } from './controllers/posh-committee.controller';
 import { RemediationPlan } from './entities/remediation-plan.entity';
 import { ComplianceCertificateController } from './controllers/compliance-certificate.controller';
 import { PoshComplaintController } from './controllers/posh-complaint.controller';
@@ -534,6 +536,7 @@ import { CardControlsModule } from './cards/card-controls.module';
       CertificateRequest,
       ComplianceCertificate,
       PoshComplaint,
+      PoshCommitteeMember,
       RemediationPlan,
       DocumentAuditLog,
       SuccessionPlan,
@@ -677,6 +680,7 @@ import { CardControlsModule } from './cards/card-controls.module';
     CertificateRequestController,
     ComplianceCertificateController,
     PoshComplaintController,
+    PoshCommitteeController,
     RemediationPlanController,
     DocumentAuditLogController,
     AssetReportController,

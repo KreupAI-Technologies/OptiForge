@@ -7,142 +7,72 @@ import {
   DiversityMetricDto,
   LeadershipMetricsDto,
   HiringMetricsDto,
+  DepartmentDiversityDto,
 } from '@/services/hr-compliance-docs.service';
 
 type DiversityMetric = DiversityMetricDto;
 
-interface DepartmentDiversity {
-  department: string;
-  totalEmployees: number;
-  male: number;
-  female: number;
-  other: number;
-  malePercentage: number;
-  femalePercentage: number;
-  otherPercentage: number;
-}
+type DepartmentDiversity = DepartmentDiversityDto;
 
 export default function Page() {
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedYear, setSelectedYear] = useState('2025');
   const [departmentDiversity, setDepartmentDiversity] = useState<DepartmentDiversity[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await HrComplianceDocsService.getDocuments('diversity');
-        const mapped: DepartmentDiversity[] = rows.map((row) => {
-          const meta = (row.meta || {}) as any;
-          return {
-            department: meta.department ?? row.title ?? '',
-            totalEmployees: meta.totalEmployees ?? 0,
-            male: meta.male ?? 0,
-            female: meta.female ?? 0,
-            other: meta.other ?? 0,
-            malePercentage: meta.malePercentage ?? 0,
-            femalePercentage: meta.femalePercentage ?? 0,
-            otherPercentage: meta.otherPercentage ?? 0,
-          };
-        });
-        if (!cancelled) setDepartmentDiversity(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load department diversity');
-          setDepartmentDiversity([]);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const totalEmployees = 450;
-  const targetFemalePercentage = 30;
-  const currentFemalePercentage = 28.4;
-
-  // Seeded with reference defaults so the UI never renders empty; overwritten
-  // from GET /hr/diversity/breakdown?kind=metrics on load.
-  const [genderMetrics, setGenderMetrics] = useState<DiversityMetric[]>([
-    { category: 'Gender', subcategory: 'Male', total: 318, percentage: 70.7, trend: 'down', trendValue: 2.1 },
-    { category: 'Gender', subcategory: 'Female', total: 128, percentage: 28.4, trend: 'up', trendValue: 3.2 },
-    { category: 'Gender', subcategory: 'Other', total: 4, percentage: 0.9, trend: 'stable', trendValue: 0 }
-  ]);
-
-  const [ageMetrics, setAgeMetrics] = useState<DiversityMetric[]>([
-    { category: 'Age', subcategory: '18-25 years', total: 95, percentage: 21.1, trend: 'up', trendValue: 1.8 },
-    { category: 'Age', subcategory: '26-35 years', total: 198, percentage: 44.0, trend: 'stable', trendValue: 0.5 },
-    { category: 'Age', subcategory: '36-45 years', total: 112, percentage: 24.9, trend: 'down', trendValue: 1.2 },
-    { category: 'Age', subcategory: '46-55 years', total: 38, percentage: 8.4, trend: 'down', trendValue: 0.8 },
-    { category: 'Age', subcategory: '56+ years', total: 7, percentage: 1.6, trend: 'stable', trendValue: 0.1 }
-  ]);
-
-  const [disabilityMetrics, setDisabilityMetrics] = useState<DiversityMetric[]>([
-    { category: 'Disability', subcategory: 'Persons with Disabilities', total: 18, percentage: 4.0, trend: 'up', trendValue: 0.5 },
-    { category: 'Disability', subcategory: 'Without Disabilities', total: 432, percentage: 96.0, trend: 'down', trendValue: 0.5 }
-  ]);
-
-  const [educationMetrics, setEducationMetrics] = useState<DiversityMetric[]>([
-    { category: 'Education', subcategory: 'Post Graduate', total: 112, percentage: 24.9, trend: 'up', trendValue: 2.3 },
-    { category: 'Education', subcategory: 'Graduate', total: 248, percentage: 55.1, trend: 'stable', trendValue: 0.3 },
-    { category: 'Education', subcategory: 'Diploma', total: 68, percentage: 15.1, trend: 'down', trendValue: 1.5 },
-    { category: 'Education', subcategory: 'High School', total: 22, percentage: 4.9, trend: 'down', trendValue: 1.1 }
-  ]);
-
-  const [ethnicityMetrics, setEthnicityMetrics] = useState<DiversityMetric[]>([
-    { category: 'Ethnicity', subcategory: 'General', total: 265, percentage: 58.9, trend: 'stable', trendValue: 0.2 },
-    { category: 'Ethnicity', subcategory: 'OBC', total: 108, percentage: 24.0, trend: 'up', trendValue: 1.8 },
-    { category: 'Ethnicity', subcategory: 'SC', total: 54, percentage: 12.0, trend: 'up', trendValue: 1.2 },
-    { category: 'Ethnicity', subcategory: 'ST', total: 23, percentage: 5.1, trend: 'up', trendValue: 0.8 }
-  ]);
-
+  const [genderMetrics, setGenderMetrics] = useState<DiversityMetric[]>([]);
+  const [ageMetrics, setAgeMetrics] = useState<DiversityMetric[]>([]);
+  const [disabilityMetrics, setDisabilityMetrics] = useState<DiversityMetric[]>([]);
+  const [educationMetrics, setEducationMetrics] = useState<DiversityMetric[]>([]);
+  const [ethnicityMetrics, setEthnicityMetrics] = useState<DiversityMetric[]>([]);
   const [leadershipMetrics, setLeadershipMetrics] = useState<LeadershipMetricsDto>({
-    totalLeadership: 45,
-    maleLeaders: 36,
-    femaleLeaders: 9,
-    malePercentage: 80.0,
-    femalePercentage: 20.0,
-    targetFemaleLeadership: 30.0
+    totalLeadership: 0,
+    maleLeaders: 0,
+    femaleLeaders: 0,
+    malePercentage: 0,
+    femalePercentage: 0,
+    targetFemaleLeadership: 30,
   });
-
   const [hiringMetrics, setHiringMetrics] = useState<HiringMetricsDto>({
-    totalHired2025: 82,
-    maleHired: 54,
-    femaleHired: 28,
-    maleHiredPercentage: 65.9,
-    femaleHiredPercentage: 34.1,
-    diverseHires: 18,
-    diverseHiresPercentage: 22.0
+    year: new Date().getFullYear(),
+    totalHired2025: 0,
+    maleHired: 0,
+    femaleHired: 0,
+    maleHiredPercentage: 0,
+    femaleHiredPercentage: 0,
+    diverseHires: 0,
+    diverseHiresPercentage: 0,
   });
 
+  // Every figure comes from GET /hr/diversity/breakdown?kind=metrics.
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
     HrComplianceDocsService.getDiversityBreakdown('metrics')
       .then((data) => {
         if (cancelled) return;
-        if (data.genderMetrics?.length) setGenderMetrics(data.genderMetrics);
-        if (data.ageMetrics?.length) setAgeMetrics(data.ageMetrics);
-        if (data.disabilityMetrics?.length) setDisabilityMetrics(data.disabilityMetrics);
-        if (data.educationMetrics?.length) setEducationMetrics(data.educationMetrics);
-        if (data.ethnicityMetrics?.length) setEthnicityMetrics(data.ethnicityMetrics);
+        setDepartmentDiversity(data.departmentMetrics ?? []);
+        setGenderMetrics(data.genderMetrics ?? []);
+        setAgeMetrics(data.ageMetrics ?? []);
+        setDisabilityMetrics(data.disabilityMetrics ?? []);
+        setEducationMetrics(data.educationMetrics ?? []);
+        setEthnicityMetrics(data.ethnicityMetrics ?? []);
         if (data.leadershipMetrics) setLeadershipMetrics(data.leadershipMetrics);
         if (data.hiringMetrics) setHiringMetrics(data.hiringMetrics);
       })
-      .catch(() => {
-        /* keep seeded reference defaults on failure */
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load diversity metrics');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const totalEmployees = genderMetrics.reduce((sum, m) => sum + m.total, 0);
+  const targetFemalePercentage = 30;
+  const currentFemalePercentage = genderMetrics.find((m) => m.subcategory === 'Female')?.percentage ?? 0;
 
   const allMetrics = [...genderMetrics, ...ageMetrics, ...disabilityMetrics, ...educationMetrics, ...ethnicityMetrics];
 
@@ -163,7 +93,7 @@ export default function Page() {
       {loading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading department diversity…
+          Loading diversity metrics…
         </div>
       )}
       {loadError && !loading && (
@@ -200,7 +130,7 @@ export default function Page() {
             <div>
               <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Women in Leadership</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">{leadershipMetrics.femalePercentage}%</p>
-              <p className="text-xs text-purple-700 mt-1">9 of 45 leaders</p>
+              <p className="text-xs text-purple-700 mt-1">{leadershipMetrics.femaleLeaders} of {leadershipMetrics.totalLeadership} leaders</p>
             </div>
             <Users className="h-10 w-10 text-purple-600 opacity-60" />
           </div>
@@ -209,7 +139,7 @@ export default function Page() {
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Diverse Hires 2025</p>
+              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Diverse Hires {hiringMetrics.year}</p>
               <p className="text-3xl font-bold text-green-900 mt-1">{hiringMetrics.diverseHiresPercentage}%</p>
               <p className="text-xs text-green-700 mt-1">{hiringMetrics.diverseHires} of {hiringMetrics.totalHired2025}</p>
             </div>
@@ -232,13 +162,8 @@ export default function Page() {
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
-            <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-            </select>
+          <div className="text-sm text-gray-600 self-end">
+            Shares are of current employees; trends compare with the workforce of 12 months ago. Disability and ethnicity are not recorded on employee records.
           </div>
         </div>
       </div>
@@ -293,7 +218,7 @@ export default function Page() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
             <Users className="h-5 w-5 text-purple-600" />
-            <h2 className="text-lg font-bold text-gray-900">2025 Hiring Diversity</h2>
+            <h2 className="text-lg font-bold text-gray-900">{hiringMetrics.year} Hiring Diversity</h2>
           </div>
           <div className="space-y-2">
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
@@ -318,7 +243,7 @@ export default function Page() {
                 <p className="text-2xl font-bold text-green-900">{hiringMetrics.diverseHires}</p>
                 <p className="text-sm text-green-700">{hiringMetrics.diverseHiresPercentage}%</p>
               </div>
-              <p className="text-xs text-green-600 mt-2">Includes SC/ST/OBC/PwD candidates</p>
+              <p className="text-xs text-green-600 mt-2">Female and other-gender hires this year</p>
             </div>
           </div>
         </div>

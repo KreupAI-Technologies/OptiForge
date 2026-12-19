@@ -28,48 +28,40 @@ interface HiringData {
 }
 
 export default function Page() {
-  const [selectedYear, setSelectedYear] = useState('2025');
+  const selectedYear = String(new Date().getFullYear());
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  // Seeded with reference defaults so the UI never renders empty; overwritten
-  // from GET /hr/diversity/breakdown?kind=eeo on load.
-  const [eeoCategories, setEeoCategories] = useState<EEOCategory[]>([
-    { category: 'Executive/Senior Officials', male: 22, female: 6, other: 0, total: 28, targetFemale: 30, targetMet: false },
-    { category: 'Managers', male: 52, female: 18, other: 0, total: 70, targetFemale: 30, targetMet: false },
-    { category: 'Professionals', male: 85, female: 42, other: 1, total: 128, targetFemale: 35, targetMet: false },
-    { category: 'Technicians', male: 64, female: 18, other: 1, total: 83, targetFemale: 25, targetMet: false },
-    { category: 'Sales Workers', male: 28, female: 20, other: 0, total: 48, targetFemale: 40, targetMet: true },
-    { category: 'Administrative Support', male: 15, female: 22, other: 0, total: 37, targetFemale: 50, targetMet: true },
-    { category: 'Craft Workers', male: 32, female: 1, other: 1, total: 34, targetFemale: 10, targetMet: false },
-    { category: 'Operatives', male: 20, female: 1, other: 1, total: 22, targetFemale: 10, targetMet: false }
-  ]);
+  // Computed by GET /hr/diversity/breakdown?kind=eeo from employees,
+  // promotions (last 12 months) and completed training.
+  const [eeoCategories, setEeoCategories] = useState<EEOCategory[]>([]);
 
   const [promotionData, setPromotionData] = useState<PromotionDataDto>({
-    totalPromotions: 45,
-    malePromoted: 32,
-    femalePromoted: 13,
-    malePromotionRate: 71.1,
-    femalePromotionRate: 28.9,
-    targetFemalePromotionRate: 30.0
+    totalPromotions: 0,
+    malePromoted: 0,
+    femalePromoted: 0,
+    malePromotionRate: 0,
+    femalePromotionRate: 0,
+    targetFemalePromotionRate: 30,
   });
 
   const [compensationData, setCompensationData] = useState<CompensationDataDto>({
-    avgMaleSalary: 725000,
-    avgFemaleSalary: 698000,
-    genderPayGap: 3.7,
-    targetPayGap: 5.0,
-    compliant: true
+    avgMaleSalary: 0,
+    avgFemaleSalary: 0,
+    genderPayGap: 0,
+    targetPayGap: 5,
+    compliant: false,
   });
 
   const [trainingData, setTrainingData] = useState<EeoTrainingDataDto>({
-    totalTrainingHours: 8540,
-    maleTrainingHours: 5850,
-    femaleTrainingHours: 2690,
-    avgMaleTraining: 18.4,
-    avgFemaleTraining: 21.0,
-    diversityTrainingCompleted: 425,
-    diversityTrainingTarget: 450
+    totalTrainingHours: 0,
+    maleTrainingHours: 0,
+    femaleTrainingHours: 0,
+    avgMaleTraining: 0,
+    avgFemaleTraining: 0,
+    diversityTrainingCompleted: 0,
+    diversityTrainingTarget: 0,
   });
+  const [breakdownError, setBreakdownError] = useState<string | null>(null);
 
   const [hiringData2025, setHiringData2025] = useState<HiringData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,13 +72,13 @@ export default function Page() {
     HrComplianceDocsService.getDiversityBreakdown('eeo')
       .then((data) => {
         if (cancelled) return;
-        if (data.eeoCategories?.length) setEeoCategories(data.eeoCategories);
+        setEeoCategories(data.eeoCategories ?? []);
         if (data.promotionData) setPromotionData(data.promotionData);
         if (data.compensationData) setCompensationData(data.compensationData);
         if (data.trainingData) setTrainingData(data.trainingData);
       })
-      .catch(() => {
-        /* keep seeded reference defaults on failure */
+      .catch((err) => {
+        if (!cancelled) setBreakdownError(err instanceof Error ? err.message : 'Failed to load EEO figures');
       });
     return () => {
       cancelled = true;
@@ -151,7 +143,7 @@ export default function Page() {
       catHeaders.map(escape).join(','),
       ...catRows.map(row => row.map(escape).join(',')),
       '',
-      '2025 Hiring Statistics',
+      selectedYear + ' Hiring Statistics',
       hiringHeaders.map(escape).join(','),
       ...hiringRows.map(row => row.map(escape).join(',')),
       '',
@@ -209,6 +201,12 @@ export default function Page() {
           Loading EEO hiring data…
         </div>
       )}
+      {breakdownError && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {breakdownError}
+        </div>
+      )}
       {loadError && !loading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
@@ -262,13 +260,8 @@ export default function Page() {
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
-            <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-            </select>
+          <div className="self-end text-sm text-gray-600">
+            Current workforce; promotions over the last 12 months; completed training hours.
           </div>
 
           <div className="flex items-end">
@@ -345,7 +338,7 @@ export default function Page() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">2025 Hiring Statistics</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">{selectedYear} Hiring Statistics</h2>
           <div className="space-y-2">
             {hiringData2025.map((data, index) => (
               <div key={index}>
@@ -388,7 +381,7 @@ export default function Page() {
           <h2 className="text-lg font-bold text-gray-900 mb-2">Promotions & Advancement</h2>
           <div className="space-y-2">
             <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs text-purple-600 uppercase font-medium mb-2">Total Promotions (2025)</p>
+              <p className="text-xs text-purple-600 uppercase font-medium mb-2">Promotions (last 12 months)</p>
               <p className="text-3xl font-bold text-purple-900">{promotionData.totalPromotions}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -458,7 +451,7 @@ export default function Page() {
           <h2 className="text-lg font-bold text-gray-900 mb-2">Training & Development</h2>
           <div className="space-y-2">
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs text-blue-600 uppercase font-medium mb-1">Total Training Hours (2025)</p>
+              <p className="text-xs text-blue-600 uppercase font-medium mb-1">Completed Training Hours</p>
               <p className="text-3xl font-bold text-blue-900">{trainingData.totalTrainingHours.toLocaleString()}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
