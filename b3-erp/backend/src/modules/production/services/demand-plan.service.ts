@@ -3,6 +3,13 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { DemandPlan, DemandPlanStatus } from '../entities/demand-plan.entity';
 import { forecast, FitResult, MIN_HISTORY, monthLabels, StatMethod } from './forecasting';
+import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+const actor = () => {
+  const ctx = TenantContext.current();
+  return ctx?.username || ctx?.userId || 'system';
+};
 
 /** Months of history a forecast looks back over, ending the month before the plan starts. */
 const HISTORY_MONTHS = 36;
@@ -19,15 +26,38 @@ export class DemandPlanService {
   ) {}
 
   async create(createDto: Partial<DemandPlan>): Promise<DemandPlan> {
-    const existing = await this.demandPlanRepository.findOne({
-      where: { planNumber: createDto.planNumber },
-    });
-
-    if (existing) {
-      throw new BadRequestException(`Demand Plan ${createDto.planNumber} already exists`);
+    if (createDto.planNumber) {
+      const existing = await this.demandPlanRepository.findOne({
+        where: { planNumber: createDto.planNumber },
+      });
+      if (existing) {
+        throw new BadRequestException(`Demand Plan ${createDto.planNumber} already exists`);
+      }
     }
+    if (!createDto.name?.trim()) {
+      throw new BadRequestException('A demand plan needs a name');
+    }
+    const start = createDto.startDate ? new Date(createDto.startDate) : null;
+    if (!start || Number.isNaN(start.getTime())) {
+      throw new BadRequestException('A demand plan needs a valid start date');
+    }
+    const horizon = Math.max(1, Math.min(60, Number(createDto.planningHorizonMonths) || 12));
+    // End = last day of the horizon's final month.
+    const end = createDto.endDate ?? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + horizon, 0));
+    const planNumber =
+      createDto.planNumber ||
+      (await nextDocumentNumber(this.demandPlanRepository, 'planNumber', {
+        format: (n) => `DP-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`,
+      }));
 
-    const plan = this.demandPlanRepository.create(createDto);
+    const plan = this.demandPlanRepository.create({
+      ...createDto,
+      planNumber,
+      planningHorizonMonths: horizon,
+      endDate: end,
+      status: createDto.status ?? 'draft',
+      createdBy: createDto.createdBy || actor(),
+    });
     return this.demandPlanRepository.save(plan);
   }
 
