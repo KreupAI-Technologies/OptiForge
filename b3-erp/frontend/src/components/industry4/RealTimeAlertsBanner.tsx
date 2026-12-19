@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import {
   AlertTriangle,
   XCircle,
@@ -38,6 +39,9 @@ export interface ProductionAlert {
 }
 
 export interface RealTimeAlertsBannerProps {
+  /** Open alerts from recorded production data (monitoring-insights productionAlerts). */
+  alerts: ProductionAlert[];
+  loading?: boolean;
   onAlertClick?: (alert: ProductionAlert) => void;
   onAcknowledge?: (alertId: string) => void;
   soundEnabled?: boolean;
@@ -251,19 +255,20 @@ function AlertItem({
             <button
               onClick={onAcknowledge}
               className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-              title="Acknowledge"
+              title="Dismiss for this session"
             >
               <CheckCircle className="w-5 h-5" />
             </button>
           )}
           {alert.actionUrl && (
-            <button
-              onClick={onClick}
+            <Link
+              href={alert.actionUrl}
               className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               title={alert.actionLabel || 'View Details'}
+              aria-label={alert.actionLabel || 'View Details'}
             >
               <ExternalLink className="w-5 h-5" />
-            </button>
+            </Link>
           )}
         </div>
       </div>
@@ -276,68 +281,35 @@ function AlertItem({
 // ============================================================================
 
 export function RealTimeAlertsBanner({
+  alerts: source,
+  loading = false,
   onAlertClick,
   onAcknowledge,
   soundEnabled = true,
   maxVisibleAlerts = 5,
 }: RealTimeAlertsBannerProps) {
-  const [alerts, setAlerts] = useState<ProductionAlert[]>([]);
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMuted, setIsMuted] = useState(!soundEnabled);
   const [showAll, setShowAll] = useState(false);
-  const lastAlertIdRef = useRef<string | null>(null);
+  const seenRef = useRef<Set<string> | null>(null);
 
-  // Generate simulated alerts
-  const generateAlert = useCallback((): ProductionAlert => {
-    const alertTemplates = [
-      { title: 'Machine Overheating', message: 'CNC Mill #3 temperature exceeded 85°C threshold', type: 'machine' as AlertType, severity: 'critical' as AlertSeverity },
-      { title: 'Quality Deviation', message: 'Batch #4521 dimensional variance above tolerance', type: 'quality' as AlertType, severity: 'high' as AlertSeverity },
-      { title: 'Safety Interlock', message: 'Emergency stop triggered on Assembly Line 2', type: 'safety' as AlertType, severity: 'critical' as AlertSeverity },
-      { title: 'Production Delay', message: 'Work Order WO-789 behind schedule by 45 minutes', type: 'production' as AlertType, severity: 'medium' as AlertSeverity },
-      { title: 'Maintenance Due', message: 'Hydraulic Press #1 scheduled maintenance overdue', type: 'maintenance' as AlertType, severity: 'medium' as AlertSeverity },
-      { title: 'Low Material', message: 'Raw material stock below minimum threshold', type: 'production' as AlertType, severity: 'high' as AlertSeverity },
-      { title: 'Vibration Anomaly', message: 'Spindle vibration detected on Lathe #2', type: 'machine' as AlertType, severity: 'high' as AlertSeverity },
-      { title: 'Tool Wear Alert', message: 'Cutting tool lifespan at 95%, replacement needed', type: 'maintenance' as AlertType, severity: 'low' as AlertSeverity },
-      { title: 'Calibration Required', message: 'Inspection gauge requires calibration', type: 'quality' as AlertType, severity: 'low' as AlertSeverity },
-    ];
+  const alerts = source.map((a) => (dismissed.has(a.id) ? { ...a, acknowledged: true } : a));
 
-    const template = alertTemplates[Math.floor(Math.random() * alertTemplates.length)];
-    const sources = ['Machine #1', 'Machine #2', 'Line A', 'Line B', 'QC Station', 'Assembly'];
-
-    return {
-      id: `alert-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      ...template,
-      source: sources[Math.floor(Math.random() * sources.length)],
-      timestamp: new Date(),
-      acknowledged: false,
-      actionUrl: '/production/alerts',
-      actionLabel: 'View Details',
-    };
-  }, []);
-
-  // Add initial alerts
+  // Sound for alerts that appear after the first load (e.g. on refresh).
   useEffect(() => {
-    const initialAlerts = Array.from({ length: 3 }, () => generateAlert());
-    setAlerts(initialAlerts);
-  }, [generateAlert]);
+    const ids = new Set(source.map((a) => a.id));
+    const seen = seenRef.current;
+    seenRef.current = ids;
+    if (!seen || isMuted) return;
+    const fresh = source.filter((a) => !seen.has(a.id));
+    if (fresh.length) playAlertSound(fresh[0].severity);
+  }, [source, isMuted]);
 
-  // Simulate incoming alerts
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (Math.random() > 0.7) {
-        const newAlert = generateAlert();
-        setAlerts(prev => [newAlert, ...prev].slice(0, 20));
-
-        // Play sound for new alert
-        if (!isMuted && newAlert.id !== lastAlertIdRef.current) {
-          playAlertSound(newAlert.severity);
-          lastAlertIdRef.current = newAlert.id;
-        }
-      }
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [generateAlert, isMuted]);
+  const setAlerts = (update: (prev: ProductionAlert[]) => ProductionAlert[]) => {
+    const next = update(alerts);
+    setDismissed(new Set(next.filter((a) => a.acknowledged).map((a) => a.id)));
+  };
 
   const handleAcknowledge = (alertId: string) => {
     setAlerts(prev => prev.map(a =>
@@ -355,7 +327,14 @@ export function RealTimeAlertsBanner({
   const visibleAlerts = showAll ? alerts : alerts.slice(0, maxVisibleAlerts);
 
   if (alerts.length === 0) {
-    return null;
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+        <CheckCircle className="w-5 h-5 text-green-600" />
+        {loading
+          ? 'Loading production alerts…'
+          : 'No open production alerts: no ongoing downtime, poor equipment health, open anomalies or late work orders.'}
+      </div>
+    );
   }
 
   return (
@@ -421,7 +400,7 @@ export function RealTimeAlertsBanner({
                     : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500'
                 }`}
               >
-                Clear All
+                Dismiss all
               </button>
             )}
 

@@ -7,14 +7,10 @@ import {
   CheckCircle,
   AlertTriangle,
   XCircle,
-  Play,
-  Pause,
-  RefreshCw,
   Package,
   Truck,
   Factory,
   Cog,
-  Sparkles,
   ClipboardCheck,
 } from 'lucide-react';
 
@@ -45,9 +41,17 @@ export interface WorkItem {
 }
 
 export interface ProductionLineFlowProps {
-  lineId?: string;
+  /** The line's stations and open work orders (monitoring-insights lineFlow). */
+  flow: {
+    line: { id: string; name: string } | null;
+    stations: Station[];
+    items: WorkItem[];
+    produced: number;
+    rejected: number;
+    planned: number;
+  };
+  loading?: boolean;
   onStationClick?: (station: Station) => void;
-  onItemClick?: (item: WorkItem) => void;
 }
 
 // ============================================================================
@@ -198,15 +202,6 @@ function StationNode({
           )}
         </div>
 
-        {/* Processing indicator */}
-        {station.status === 'active' && station.currentItem && (
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 rounded-b-lg overflow-hidden">
-            <div
-              className="h-full bg-green-500 transition-all duration-1000"
-              style={{ width: `${(station.itemsProcessed % 10) * 10}%` }}
-            />
-          </div>
-        )}
       </button>
 
       {/* Station Label */}
@@ -252,34 +247,10 @@ function ConnectorArrow({ isActive }: { isActive: boolean }) {
 // Production Line Flow Component
 // ============================================================================
 
-export function ProductionLineFlow({
-  lineId = 'line-1',
-  onStationClick,
-  onItemClick,
-}: ProductionLineFlowProps) {
+export function ProductionLineFlow({ flow, loading = false, onStationClick }: ProductionLineFlowProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(800);
-  const [isRunning, setIsRunning] = useState(true);
-  const [stations, setStations] = useState<Station[]>([]);
-  const [workItems, setWorkItems] = useState<WorkItem[]>([]);
-  const [stats, setStats] = useState({
-    totalProduced: 0,
-    totalRejected: 0,
-    throughput: 0,
-  });
-
-  // Initialize stations
-  useEffect(() => {
-    const initialStations: Station[] = [
-      { id: 'raw-materials', name: 'Raw Materials', type: 'input', status: 'active', processTime: 5, itemsProcessed: 0, efficiency: 98 },
-      { id: 'cutting', name: 'Cutting', type: 'process', status: 'active', processTime: 8, itemsProcessed: 0, efficiency: 94 },
-      { id: 'machining', name: 'Machining', type: 'process', status: 'active', processTime: 12, itemsProcessed: 0, efficiency: 91 },
-      { id: 'assembly', name: 'Assembly', type: 'process', status: 'active', processTime: 10, itemsProcessed: 0, efficiency: 96 },
-      { id: 'qc', name: 'Quality Check', type: 'quality', status: 'active', processTime: 6, itemsProcessed: 0, efficiency: 99 },
-      { id: 'shipping', name: 'Shipping', type: 'output', status: 'active', processTime: 4, itemsProcessed: 0, efficiency: 100 },
-    ];
-    setStations(initialStations);
-  }, []);
+  const { stations, items: workItems } = flow;
 
   // Handle container resize
   useEffect(() => {
@@ -294,93 +265,6 @@ export function ProductionLineFlow({
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  // Animation loop
-  useEffect(() => {
-    if (!isRunning || stations.length === 0) return;
-
-    const interval = setInterval(() => {
-      // Randomly spawn new items
-      if (Math.random() > 0.7 && workItems.filter(w => w.currentStation === 0 && w.progress < 50).length < 2) {
-        const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-cyan-500'];
-        const newItem: WorkItem = {
-          id: `item-${Date.now()}`,
-          name: `Part #${Math.floor(Math.random() * 9000) + 1000}`,
-          status: 'processing',
-          currentStation: 0,
-          progress: 0,
-          color: colors[Math.floor(Math.random() * colors.length)],
-        };
-        setWorkItems(prev => [...prev, newItem]);
-      }
-
-      // Update items progress
-      setWorkItems(prev => {
-        const updated = prev.map(item => {
-          if (item.status === 'completed' || item.status === 'rejected') return item;
-
-          let newProgress = item.progress + 5 + Math.random() * 5;
-          let newStation = item.currentStation;
-          let newStatus: WorkItem['status'] = item.status;
-
-          if (newProgress >= 100) {
-            if (newStation >= stations.length - 1) {
-              // Item completed
-              newStatus = Math.random() > 0.95 ? 'rejected' : 'completed';
-              setStats(s => ({
-                ...s,
-                totalProduced: newStatus === 'completed' ? s.totalProduced + 1 : s.totalProduced,
-                totalRejected: newStatus === 'rejected' ? s.totalRejected + 1 : s.totalRejected,
-              }));
-            } else {
-              // Move to next station
-              newStation += 1;
-              newProgress = 0;
-
-              // Update station stats
-              setStations(prevStations => prevStations.map((s, i) =>
-                i === item.currentStation
-                  ? { ...s, itemsProcessed: s.itemsProcessed + 1 }
-                  : s
-              ));
-            }
-          }
-
-          return {
-            ...item,
-            progress: newProgress,
-            currentStation: newStation,
-            status: newStatus,
-          };
-        });
-
-        // Remove completed/rejected items after a delay
-        return updated.filter(item => {
-          if (item.status === 'processing' || item.status === 'pending') return true;
-          return item.progress < 150;
-        });
-      });
-
-      // Randomly update station status
-      if (Math.random() > 0.98) {
-        setStations(prev => {
-          const idx = Math.floor(Math.random() * (prev.length - 2)) + 1;
-          const statuses: StationStatus[] = ['active', 'idle', 'error'];
-          return prev.map((s, i) =>
-            i === idx ? { ...s, status: statuses[Math.floor(Math.random() * statuses.length)] } : s
-          );
-        });
-      }
-
-      // Calculate throughput
-      setStats(s => ({
-        ...s,
-        throughput: Math.round(s.totalProduced / ((Date.now() % 60000) / 60000 + 1)),
-      }));
-    }, 200);
-
-    return () => clearInterval(interval);
-  }, [isRunning, stations.length, workItems]);
-
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
@@ -392,42 +276,35 @@ export function ProductionLineFlow({
             </div>
             <div>
               <h2 className="text-lg font-semibold">Production Line Flow</h2>
-              <p className="text-sm text-orange-100">Line: {lineId}</p>
+              <p className="text-sm text-orange-100">{flow.line?.name ?? 'No line selected'} · open work orders by station</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Stats */}
-            <div className="flex items-center gap-2 text-sm">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-green-300" />
-                <span>{stats.totalProduced}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <XCircle className="w-4 h-4 text-red-300" />
-                <span>{stats.totalRejected}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span>{stats.throughput}/min</span>
-              </div>
+          <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-1.5" title="Produced on open work orders">
+              <CheckCircle className="w-4 h-4 text-green-300" />
+              <span>{flow.produced.toLocaleString()} / {flow.planned.toLocaleString()}</span>
             </div>
-
-            {/* Controls */}
-            <button
-              onClick={() => setIsRunning(!isRunning)}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-            >
-              {isRunning ? (
-                <Pause className="w-5 h-5" />
-              ) : (
-                <Play className="w-5 h-5" />
-              )}
-            </button>
+            <div className="flex items-center gap-1.5" title="Rejected on open work orders">
+              <XCircle className="w-4 h-4 text-red-300" />
+              <span>{flow.rejected.toLocaleString()}</span>
+            </div>
           </div>
         </div>
       </div>
 
+      {stations.length === 0 && (
+        <div className="p-6 text-sm text-gray-500 dark:text-gray-400">
+          {loading
+            ? 'Loading production lines…'
+            : flow.line
+              ? `${flow.line.name} has no work centres assigned. Add them under Production > Settings > Lines.`
+              : 'Choose a production line to see its stations.'}
+        </div>
+      )}
+
+      {stations.length > 0 && (
+      <>
       {/* Production Line Visualization */}
       <div className="p-6">
         {/* Stations */}
@@ -485,6 +362,9 @@ export function ProductionLineFlow({
           </div>
         </div>
       </div>
+
+      </>
+      )}
 
       {/* Custom Animation Styles */}
       <style jsx>{`

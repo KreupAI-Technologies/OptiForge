@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Thermometer,
   Activity,
@@ -28,21 +28,24 @@ export interface SensorReading {
 export interface SensorData {
   id: string;
   name: string;
-  type: 'temperature' | 'vibration' | 'power' | 'pressure' | 'humidity' | 'airflow';
+  type: 'temperature' | 'vibration' | 'power' | 'pressure' | 'humidity' | 'airflow' | 'other';
   unit: string;
   currentValue: number;
   readings: SensorReading[];
   minThreshold: number;
   maxThreshold: number;
+  /** False when the reading carried no threshold (min/max are then 0). */
+  hasThreshold?: boolean;
   trend: 'up' | 'down' | 'stable';
   status: 'normal' | 'warning' | 'critical';
 }
 
 export interface IoTSensorChartsProps {
-  machineId?: string;
-  refreshInterval?: number;
-  maxDataPoints?: number;
-  onThresholdAlert?: (sensor: SensorData) => void;
+  /** Sensor series from equipment health assessments (monitoring-insights sensorSeries). */
+  sensors: SensorData[];
+  /** The machine (work centre) the readings belong to; null when none is chosen. */
+  machineName?: string | null;
+  loading?: boolean;
 }
 
 // ============================================================================
@@ -97,6 +100,13 @@ const sensorConfig: Record<string, {
     bgColor: 'bg-green-100',
     gradientFrom: '#22c55e',
     gradientTo: '#86efac',
+  },
+  other: {
+    icon: Battery,
+    color: 'text-gray-500',
+    bgColor: 'bg-gray-100',
+    gradientFrom: '#6b7280',
+    gradientTo: '#d1d5db',
   },
 };
 
@@ -206,13 +216,7 @@ function MiniLineChart({
 // Sensor Card Component
 // ============================================================================
 
-function SensorCard({
-  sensor,
-  onAlertClick,
-}: {
-  sensor: SensorData;
-  onAlertClick?: () => void;
-}) {
+function SensorCard({ sensor }: { sensor: SensorData }) {
   const config = sensorConfig[sensor.type];
   const Icon = config.icon;
 
@@ -242,12 +246,12 @@ function SensorCard({
     <div className={`relative p-3 rounded-xl border-2 transition-all duration-300 ${getStatusColor()}`}>
       {/* Alert indicator */}
       {sensor.status !== 'normal' && (
-        <button
-          onClick={onAlertClick}
-          className="absolute top-2 right-2 p-1 hover:bg-red-100 rounded-full transition-colors"
+        <span
+          className="absolute top-2 right-2 p-1"
+          title={sensor.status === 'critical' ? 'Outside its threshold' : 'Near its threshold'}
         >
           <AlertTriangle className={`w-5 h-5 ${sensor.status === 'critical' ? 'text-red-500 animate-pulse' : 'text-yellow-500'}`} />
-        </button>
+        </span>
       )}
 
       {/* Header */}
@@ -288,15 +292,22 @@ function SensorCard({
           width={200}
           height={50}
           color={config.gradientFrom}
-          minThreshold={sensor.minThreshold}
-          maxThreshold={sensor.maxThreshold}
+          minThreshold={sensor.hasThreshold === false ? undefined : sensor.minThreshold}
+          maxThreshold={sensor.hasThreshold === false ? undefined : sensor.maxThreshold}
         />
       </div>
 
       {/* Threshold Info */}
       <div className="flex justify-between text-xs text-gray-500">
-        <span>Min: {sensor.minThreshold}{sensor.unit}</span>
-        <span>Max: {sensor.maxThreshold}{sensor.unit}</span>
+        {sensor.hasThreshold === false ? (
+          <span>No threshold recorded</span>
+        ) : (
+          <>
+            <span>Min: {sensor.minThreshold}{sensor.unit}</span>
+            <span>Max: {sensor.maxThreshold}{sensor.unit}</span>
+          </>
+        )}
+        <span>{sensor.readings.length} reading{sensor.readings.length === 1 ? '' : 's'}</span>
       </div>
     </div>
   );
@@ -383,112 +394,8 @@ function LargeLineChart({
 // IoT Sensor Charts Component
 // ============================================================================
 
-export function IoTSensorCharts({
-  machineId = 'machine-01',
-  refreshInterval = 2000,
-  maxDataPoints = 30,
-  onThresholdAlert,
-}: IoTSensorChartsProps) {
-  const [sensors, setSensors] = useState<SensorData[]>([]);
-  const [selectedSensor, setSelectedSensor] = useState<string | null>(null);
-
-  // Generate initial sensor data
-  const initializeSensors = useCallback((): SensorData[] => {
-    const now = new Date();
-    const sensorDefinitions = [
-      { id: 'temp-1', name: 'Motor Temperature', type: 'temperature', unit: '°C', base: 65, variance: 10, min: 40, max: 85 },
-      { id: 'vib-1', name: 'Spindle Vibration', type: 'vibration', unit: 'mm/s', base: 2.5, variance: 1, min: 0, max: 5 },
-      { id: 'power-1', name: 'Power Draw', type: 'power', unit: 'kW', base: 18, variance: 5, min: 5, max: 25 },
-      { id: 'pressure-1', name: 'Hydraulic Pressure', type: 'pressure', unit: 'bar', base: 180, variance: 20, min: 150, max: 220 },
-      { id: 'humidity-1', name: 'Enclosure Humidity', type: 'humidity', unit: '%', base: 45, variance: 10, min: 30, max: 60 },
-      { id: 'airflow-1', name: 'Cooling Airflow', type: 'airflow', unit: 'm³/h', base: 120, variance: 15, min: 80, max: 150 },
-    ];
-
-    return sensorDefinitions.map(def => {
-      const readings: SensorReading[] = [];
-      for (let i = maxDataPoints - 1; i >= 0; i--) {
-        readings.push({
-          timestamp: new Date(now.getTime() - i * refreshInterval),
-          value: def.base + (Math.random() - 0.5) * def.variance * 2,
-        });
-      }
-
-      const currentValue = readings[readings.length - 1].value;
-      const prevValue = readings[readings.length - 2]?.value || currentValue;
-
-      return {
-        id: def.id,
-        name: def.name,
-        type: def.type as SensorData['type'],
-        unit: def.unit,
-        currentValue,
-        readings,
-        minThreshold: def.min,
-        maxThreshold: def.max,
-        trend: currentValue > prevValue ? 'up' : currentValue < prevValue ? 'down' : 'stable',
-        status: currentValue > def.max || currentValue < def.min ? 'critical' :
-                currentValue > def.max * 0.9 || currentValue < def.min * 1.1 ? 'warning' : 'normal',
-      };
-    });
-  }, [maxDataPoints, refreshInterval]);
-
-  // Initialize sensors
-  useEffect(() => {
-    setSensors(initializeSensors());
-  }, [initializeSensors]);
-
-  // Update sensor data periodically
-  useEffect(() => {
-    const updateSensors = () => {
-      setSensors(prevSensors => prevSensors.map(sensor => {
-        const sensorDef = {
-          temperature: { base: 65, variance: 10, min: 40, max: 85 },
-          vibration: { base: 2.5, variance: 1, min: 0, max: 5 },
-          power: { base: 18, variance: 5, min: 5, max: 25 },
-          pressure: { base: 180, variance: 20, min: 150, max: 220 },
-          humidity: { base: 45, variance: 10, min: 30, max: 60 },
-          airflow: { base: 120, variance: 15, min: 80, max: 150 },
-        }[sensor.type];
-
-        const lastValue = sensor.currentValue;
-        // Add some continuity to the data
-        const newValue = Math.max(
-          sensorDef.min * 0.8,
-          Math.min(
-            sensorDef.max * 1.2,
-            lastValue + (Math.random() - 0.5) * sensorDef.variance
-          )
-        );
-
-        const newReadings = [
-          ...sensor.readings.slice(-maxDataPoints + 1),
-          { timestamp: new Date(), value: newValue },
-        ];
-
-        const status = newValue > sensorDef.max || newValue < sensorDef.min ? 'critical' :
-                      newValue > sensorDef.max * 0.9 || newValue < sensorDef.min * 1.1 ? 'warning' : 'normal';
-
-        const updatedSensor: SensorData = {
-          ...sensor,
-          currentValue: newValue,
-          readings: newReadings,
-          trend: newValue > lastValue ? 'up' : newValue < lastValue ? 'down' : 'stable',
-          status,
-        };
-
-        // Trigger alert callback if threshold exceeded
-        if (status === 'critical' && onThresholdAlert) {
-          onThresholdAlert(updatedSensor);
-        }
-
-        return updatedSensor;
-      }));
-    };
-
-    const interval = setInterval(updateSensors, refreshInterval);
-    return () => clearInterval(interval);
-  }, [refreshInterval, maxDataPoints, onThresholdAlert]);
-
+export function IoTSensorCharts({ sensors, machineName = null, loading = false }: IoTSensorChartsProps) {
+  const points = sensors.reduce((m, x) => Math.max(m, x.readings.length), 0);
   // Count alerts
   const alertCount = sensors.filter(s => s.status !== 'normal').length;
 
@@ -503,7 +410,7 @@ export function IoTSensorCharts({
             </div>
             <div>
               <h2 className="text-lg font-semibold">IoT Sensor Data</h2>
-              <p className="text-sm text-teal-100">Machine: {machineId}</p>
+              <p className="text-sm text-teal-100">{machineName ?? 'No machine selected'} · readings from equipment health assessments</p>
             </div>
           </div>
 
@@ -518,20 +425,26 @@ export function IoTSensorCharts({
 
       {/* Sensor Cards Grid */}
       <div className="p-6">
+        {sensors.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {loading
+              ? 'Loading sensor readings…'
+              : machineName
+                ? `No sensor readings recorded for ${machineName}. Readings arrive with equipment health assessments.`
+                : 'Choose a machine to see its sensor readings.'}
+          </p>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {sensors.map(sensor => (
-            <SensorCard
-              key={sensor.id}
-              sensor={sensor}
-              onAlertClick={() => setSelectedSensor(sensor.id)}
-            />
+            <SensorCard key={sensor.id} sensor={sensor} />
           ))}
         </div>
 
         {/* Combined Chart View */}
+        {points > 1 && (
         <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Combined Sensor Trends (Last {maxDataPoints} readings)
+            Combined Sensor Trends (last {points} assessments)
           </h3>
           <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
             <LargeLineChart sensors={sensors} height={150} />
@@ -551,6 +464,7 @@ export function IoTSensorCharts({
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

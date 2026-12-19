@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { LiveOEEDashboard } from '@/components/industry4/LiveOEEDashboard';
 import { MachineStatusGrid, Machine } from '@/components/industry4/MachineStatusGrid';
-import { IoTSensorCharts, SensorData } from '@/components/industry4/IoTSensorCharts';
+import { IoTSensorCharts } from '@/components/industry4/IoTSensorCharts';
 import { ProductionLineFlow, Station } from '@/components/industry4/ProductionLineFlow';
 import { RealTimeAlertsBanner, ProductionAlert } from '@/components/industry4/RealTimeAlertsBanner';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { productionSettingsService } from '@/services/production/production-sett
 import { exportToCsv } from '@/lib/export';
 import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toMachines } from '@/components/production/advanced/industry4-mappers';
+import { assessmentsFor, lineFlow, oeeView, productionAlerts, sensorSeries } from '@/components/industry4/monitoring-insights';
 
 // ============================================================================
 // Types
@@ -42,10 +43,10 @@ function QuickStats({ oee, machines, alerts }: { oee: number | null; machines: M
   const running = machines.filter((m) => m.status === 'running').length;
   const produced = machines.reduce((sum, m) => sum + m.partsProduced, 0);
   const stats = [
-    { label: 'Overall OEE', value: oee == null ? '—' : `${oee.toFixed(1)}%`, trend: 'average of OEE records', color: 'text-green-600', icon: Gauge },
+    { label: 'OEE (latest day)', value: oee == null ? '—' : `${oee.toFixed(1)}%`, trend: 'from recorded OEE', color: 'text-green-600', icon: Gauge },
     { label: 'Active Machines', value: `${running}/${machines.length}`, trend: 'work centres running a job', color: 'text-blue-600', icon: Cpu },
     { label: 'Produced (open jobs)', value: produced.toLocaleString(), trend: 'units on in-progress work orders', color: 'text-purple-600', icon: Activity },
-    { label: 'Equipment Alerts', value: String(alerts), trend: 'from equipment health', color: 'text-red-600', icon: AlertTriangle },
+    { label: 'Machine Alerts', value: String(alerts), trend: 'health, predicted failures, overdue maintenance', color: 'text-red-600', icon: AlertTriangle },
   ];
 
   return (
@@ -126,7 +127,7 @@ function ViewSelector({
 export default function RealTimeMonitoringPage() {
   const [currentView, setCurrentView] = useState<ViewMode>('dashboard');
   const [selectedMachine, setSelectedMachine] = useState<Machine | null>(null);
-  const [selectedProductionLine, setSelectedProductionLine] = useState('line-1');
+  const [selectedProductionLine, setSelectedProductionLine] = useState('all');
 
   // Live primary data list — equipment health from the NestJS domain backend.
   const [equipmentHealth, setEquipmentHealth] = useState<any[]>([]);
@@ -161,16 +162,71 @@ export default function RealTimeMonitoringPage() {
   const workOrders = useApiList(() => api.getWorkOrders());
   const oeeRecords = useApiList(() => api.getOeeRecords());
   const lines = useApiList(() => productionSettingsService.findAllProductionLines() as Promise<any[]>);
+  const downtime = useApiList(() => api.getDowntimeRecords());
+  const anomalies = useApiList(() => api.getAnomalies());
+
+  const selectedLine = useMemo(
+    () => lines.items.find((l: any) => l.id === selectedProductionLine) ?? null,
+    [lines.items, selectedProductionLine],
+  );
+  const lineName = selectedLine ? (selectedLine.name ?? selectedLine.code ?? 'Line') : 'All lines';
+  // Work centres on the selected line (all work centres for "All lines").
+  const lineCenters = useMemo(() => {
+    if (!selectedLine) return workCenters.items;
+    const ids = new Set((Array.isArray(selectedLine.workCenters) ? selectedLine.workCenters : []).map((w: any) => w.workCenterId));
+    return workCenters.items.filter((w: any) => ids.has(w.id));
+  }, [selectedLine, workCenters.items]);
   const machines = useMemo(
-    () => toMachines(workCenters.items, workOrders.items, equipmentHealth),
-    [workCenters.items, workOrders.items, equipmentHealth],
+    () => toMachines(lineCenters, workOrders.items, equipmentHealth),
+    [lineCenters, workOrders.items, equipmentHealth],
   );
   const machineAlerts = machines.reduce((n, m) => n + m.alerts.length, 0);
-  const [events, setEvents] = useState<{ at: Date; text: string }[]>([]);
+  const oee = useMemo(() => oeeView(oeeRecords.items, selectedLine?.id), [oeeRecords.items, selectedLine]);
+  // Line flow needs one line: the selected one, else the first line.
+  const flowLine = selectedLine ?? lines.items[0] ?? null;
+  const flow = useMemo(
+    () => lineFlow(flowLine, workCenters.items, workOrders.items, downtime.items),
+    [flowLine, workCenters.items, workOrders.items, downtime.items],
+  );
+  const alerts = useMemo(
+    () =>
+      productionAlerts({
+        downtime: downtime.items,
+        health: equipmentHealth,
+        anomalies: anomalies.items,
+        workOrders: workOrders.items,
+      }),
+    [downtime.items, equipmentHealth, anomalies.items, workOrders.items],
+  );
+  // Sensor readings: the machine picked in the grid, else the first machine with readings.
+  const sensorMachine = useMemo(() => {
+    const pick = (m: { id: string; name: string }) => {
+      const wc = workCenters.items.find((w: any) => w.id === m.id);
+      return { id: m.id, name: m.name, code: wc?.workCenterCode };
+    };
+    if (selectedMachine) return pick(selectedMachine);
+    const withReadings = machines.find((m) => {
+      const wc = workCenters.items.find((w: any) => w.id === m.id);
+      return assessmentsFor(equipmentHealth, { id: m.id, code: wc?.workCenterCode }).some(
+        (a) => Array.isArray(a.sensorReadings) && a.sensorReadings.length > 0,
+      );
+    });
+    return withReadings ? pick(withReadings) : null;
+  }, [selectedMachine, machines, workCenters.items, equipmentHealth]);
+  const sensors = useMemo(
+    () => sensorSeries(assessmentsFor(equipmentHealth, sensorMachine), 30),
+    [equipmentHealth, sensorMachine],
+  );
   const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
   const { notice, setNotice, busy, run } = useActionRunner();
-
-  const logEvent = (text: string) => setEvents((prev) => [{ at: new Date(), text }, ...prev].slice(0, 20));
+  const reloadAll = () => {
+    workCenters.reload();
+    workOrders.reload();
+    oeeRecords.reload();
+    downtime.reload();
+    anomalies.reload();
+    lines.reload();
+  };
 
   const raiseMaintenance = (machineId: string, description: string) => {
     const wc = workCenters.items.find((w: any) => w.id === machineId);
@@ -207,14 +263,6 @@ export default function RealTimeMonitoringPage() {
     setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString()})` });
   };
 
-  const handleSensorThresholdAlert = (sensor: SensorData) => {
-    logEvent(`${sensor.name} outside its threshold`);
-  };
-
-  const handleOEEAlert = (type: string, value: number) => {
-    logEvent(`OEE ${type} at ${value.toFixed(1)}%`);
-  };
-
   const handleExport = () =>
     exportToCsv('equipment-health', equipmentHealth, [
       { key: 'equipmentCode', label: 'Code' },
@@ -224,27 +272,21 @@ export default function RealTimeMonitoringPage() {
       { key: 'assessmentDate', label: 'Assessed' },
     ]);
 
-  const oeeAvg = avg(oeeRecords.items.map((r: any) => r.oee));
+  const oeeAvg = oee ? oee.oee : avg(oeeRecords.items.map((r: any) => r.oee));
 
   const renderContent = () => {
     switch (currentView) {
       case 'oee':
         return (
           <div className="space-y-3">
-            <LiveOEEDashboard
-              productionLineId={selectedProductionLine}
-              refreshInterval={3000}
-              showDetails
-              onAlert={handleOEEAlert}
-            />
+            <LiveOEEDashboard data={oee} lineName={lineName} loading={oeeRecords.loading} showDetails />
           </div>
         );
 
       case 'machines':
         return (
           <MachineStatusGrid
-            productionLineId={selectedProductionLine}
-            refreshInterval={3000}
+            lineName={lineName}
             onMachineClick={handleMachineClick}
             data={machines}
             onRefresh={() => { workCenters.reload(); workOrders.reload(); }}
@@ -254,25 +296,19 @@ export default function RealTimeMonitoringPage() {
 
       case 'sensors':
         return (
-          <IoTSensorCharts
-            machineId={selectedMachine?.id || 'machine-01'}
-            refreshInterval={2000}
-            maxDataPoints={30}
-            onThresholdAlert={handleSensorThresholdAlert}
-          />
+          <IoTSensorCharts sensors={sensors} machineName={sensorMachine?.name ?? null} loading={healthLoading} />
         );
 
       case 'flow':
         return (
-          <ProductionLineFlow
-            lineId={selectedProductionLine}
-            onStationClick={handleStationClick}
-          />
+          <ProductionLineFlow flow={flow} loading={lines.loading} onStationClick={handleStationClick} />
         );
 
       case 'alerts':
         return (
           <RealTimeAlertsBanner
+            alerts={alerts}
+            loading={downtime.loading || anomalies.loading}
             soundEnabled
             maxVisibleAlerts={10}
             onAlertClick={handleAlertClick}
@@ -339,6 +375,8 @@ export default function RealTimeMonitoringPage() {
 
             {/* Alerts Banner */}
             <RealTimeAlertsBanner
+              alerts={alerts}
+              loading={downtime.loading || anomalies.loading}
               soundEnabled
               maxVisibleAlerts={3}
               onAlertClick={handleAlertClick}
@@ -346,15 +384,9 @@ export default function RealTimeMonitoringPage() {
 
             {/* OEE and Machine Grid */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-              <LiveOEEDashboard
-                productionLineId={selectedProductionLine}
-                refreshInterval={5000}
-                showDetails
-                onAlert={handleOEEAlert}
-              />
+              <LiveOEEDashboard data={oee} lineName={lineName} loading={oeeRecords.loading} showDetails />
               <MachineStatusGrid
-                productionLineId={selectedProductionLine}
-                refreshInterval={5000}
+                lineName={lineName}
                 data={machines}
                 onRefresh={() => { workCenters.reload(); workOrders.reload(); }}
                 onMachineClick={handleMachineClick}
@@ -363,18 +395,10 @@ export default function RealTimeMonitoringPage() {
             </div>
 
             {/* Production Flow */}
-            <ProductionLineFlow
-              lineId={selectedProductionLine}
-              onStationClick={handleStationClick}
-            />
+            <ProductionLineFlow flow={flow} loading={lines.loading} onStationClick={handleStationClick} />
 
             {/* IoT Sensors */}
-            <IoTSensorCharts
-              machineId="machine-01"
-              refreshInterval={3000}
-              maxDataPoints={20}
-              onThresholdAlert={handleSensorThresholdAlert}
-            />
+            <IoTSensorCharts sensors={sensors} machineName={sensorMachine?.name ?? null} loading={healthLoading} />
           </div>
         );
     }
@@ -392,7 +416,7 @@ export default function RealTimeMonitoringPage() {
             Real-Time Monitoring Dashboard
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-13">
-            Industry 4.0 Smart Manufacturing - Live production monitoring and IoT data visualization
+            Machines, OEE, line flow, sensor readings and alerts from recorded production data
           </p>
         </div>
 
@@ -437,22 +461,6 @@ export default function RealTimeMonitoringPage() {
         </Card>
       )}
 
-      {events.length > 0 && (
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">Threshold events this session</p>
-              <Button variant="outline" size="sm" onClick={() => setEvents([])}>Clear</Button>
-            </div>
-            <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-0.5 max-h-32 overflow-y-auto">
-              {events.map((e, i) => (
-                <li key={i}>{e.at.toLocaleTimeString()} — {e.text}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
       {/* View Selector */}
       <div className="flex items-center justify-between">
         <ViewSelector currentView={currentView} onViewChange={setCurrentView} />
@@ -460,11 +468,7 @@ export default function RealTimeMonitoringPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => {
-            workCenters.reload();
-            workOrders.reload();
-            oeeRecords.reload();
-          }}
+          onClick={reloadAll}
         >
           <RefreshCw className="w-4 h-4 mr-2" /> Refresh
         </Button>
@@ -475,7 +479,7 @@ export default function RealTimeMonitoringPage() {
         {renderContent()}
       </div>
 
-      {/* Machine Detail Modal - Placeholder */}
+      {/* Machine detail */}
       {selectedMachine && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setSelectedMachine(null)}>
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
@@ -505,12 +509,7 @@ export default function RealTimeMonitoringPage() {
               </Button>
             </div>
             <div className="p-6">
-              <IoTSensorCharts
-                machineId={selectedMachine.id}
-                refreshInterval={2000}
-                maxDataPoints={30}
-                onThresholdAlert={handleSensorThresholdAlert}
-              />
+              <IoTSensorCharts sensors={sensors} machineName={selectedMachine.name} loading={healthLoading} />
             </div>
           </div>
         </div>
