@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { inventoryService } from '@/services/InventoryService'
 import { X, TruckIcon, Package, ArrowRight, CheckCircle, Clock, MapPin, AlertCircle, FileText, User, Calendar, Edit, Printer, Download } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
+import { ItemPicker } from '@/components/inventory/StockPickers'
 
 // ==================== INTERFACES ====================
 
@@ -25,6 +26,7 @@ export interface CreateTransferData {
 
 export interface TransferItem {
   itemId: string
+  itemCode?: string
   itemName: string
   availableQty: number
   transferQty: number
@@ -241,7 +243,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
         formData.fromWarehouse ? { itemId: ref, warehouseId: formData.fromWarehouse } : { itemId: ref }
       )
       const total = (balances || []).reduce(
-        (sum: number, b: any) => sum + Number(b.availableQuantity ?? b.available ?? b.quantity ?? 0),
+        (sum: number, b: any) => sum + Number(b.freeQuantity ?? b.availableQuantity ?? 0),
         0
       )
       const uom = (balances || [])[0]?.uom ?? ''
@@ -516,16 +518,18 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                     {itemRows.map((item, index) => (
                       <tr key={index}>
                         <td className="px-4 py-3">
-                          <input
-                            type="text"
-                            value={item.itemName}
-                            onChange={(e) => {
-                              updateItemRow(index, 'itemName', e.target.value)
-                              updateItemRow(index, 'itemId', e.target.value)
+                          <ItemPicker
+                            value={item.itemId ? { id: item.itemId, code: item.itemCode ?? '', name: item.itemName, uom: item.uom } : null}
+                            onPick={(it) => {
+                              setItemRows((rows) =>
+                                rows.map((r, i) =>
+                                  i === index
+                                    ? { ...r, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? '', availableQty: 0 }
+                                    : r,
+                                ),
+                              )
+                              if (it) lookupAvailableQty(index, it.id)
                             }}
-                            onBlur={(e) => lookupAvailableQty(index, e.target.value)}
-                            placeholder="Item code / name"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           />
                         </td>
                         <td className="px-4 py-3">

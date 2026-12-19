@@ -9,6 +9,7 @@ import {
 } from '@/components/inventory/InventoryStockModals';
 import { ExportStockDataModal, ExportStockDataConfig } from '@/components/inventory/InventoryExportModals';
 import { inventoryService, StockBalance } from '@/services/InventoryService';
+import { addStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
 
 interface StockItem {
@@ -142,25 +143,36 @@ export default function StockPage() {
     setActionError(null);
     setActionSuccess(null);
     try {
-      await inventoryService.createStockEntry({
-        entryType: 'Material Receipt',
-        status: isDraft ? 'Draft' : 'Submitted',
-        postingDate: new Date().toISOString().slice(0, 10),
-        remarks: data.description,
-        lines: [
-          {
-            lineNumber: 1,
-            itemId: data.itemCode,
-            itemCode: data.itemCode,
-            itemName: data.itemName,
-            description: data.description,
-            quantity: data.initialQuantity ?? 0,
-            uom: data.uom,
-          },
-        ],
+      const result = await addStockItem({
+        itemCode: data.itemCode,
+        itemName: data.itemName,
+        description: data.description,
+        category: data.category,
+        uom: data.uom,
+        barcode: data.barcode,
+        reorderLevel: data.reorderPoint,
+        reorderQuantity: data.reorderQuantity,
+        safetyStock: data.safetyStock,
+        maxLevel: data.maxLevel,
+        leadTimeDays: data.leadTime,
+        minOrderQty: data.minOrderQty,
+        costPrice: data.costPrice,
+        sellingPrice: data.sellingPrice,
+        valuationMethod: data.valuationMethod,
+        enableSerial: data.enableSerial,
+        enableBatch: data.enableBatch,
+        trackExpiry: data.trackExpiry,
+        supplier: data.supplier,
+        initialQuantity: Number(data.initialQuantity) || 0,
+        warehouseId: data.warehouse,
       });
       setIsAddItemOpen(false);
-      setActionSuccess(isDraft ? 'Stock item saved as draft.' : 'Stock item added successfully.');
+      setActionSuccess(
+        [
+          result.created ? `Item ${result.item.code} added to the item master.` : `Item ${result.item.code} already exists.`,
+          result.entryNumber ? `Opening stock entry ${result.entryNumber} is a draft: submit and post it from Movements.` : '',
+        ].filter(Boolean).join(' '),
+      );
       await fetchStockData(); // Refresh data
     } catch (err) {
       console.error('Failed to create stock item', err);

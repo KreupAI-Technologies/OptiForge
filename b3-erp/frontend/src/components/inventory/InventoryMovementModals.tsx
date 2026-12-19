@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { inventoryService } from '@/services/InventoryService'
+import { ItemPicker, WarehouseSelect, useWarehouseOptions, type PickedItem } from '@/components/inventory/StockPickers'
 import { exportToCsv, printCurrentView } from '@/lib/export'
 import {
   Package,
@@ -42,6 +43,7 @@ export interface ReceiveStockData {
 
 export interface ReceiveItem {
   itemId: string
+  itemCode: string
   itemName: string
   expectedQuantity?: number
   receivedQuantity: number
@@ -68,6 +70,7 @@ export interface IssueStockData {
 
 export interface IssueItem {
   itemId: string
+  itemCode: string
   itemName: string
   availableQuantity: number
   issueQuantity: number
@@ -91,10 +94,12 @@ export interface ReturnStockData {
 
 export interface ReturnItem {
   itemId: string
+  itemCode: string
   itemName: string
   issuedQuantity: number
   returnQuantity: number
   condition: 'good' | 'damaged' | 'scrap'
+  uom?: string
   toWarehouse: string
   toZone: string
   toBin: string
@@ -259,6 +264,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
         ...formData.items,
         {
           itemId: '',
+          itemCode: '',
           itemName: '',
           receivedQuantity: 0,
           uom: '',
@@ -277,6 +283,15 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
       items: formData.items.filter((_, i) => i !== index)
     })
   }
+
+  const { warehouses } = useWarehouseOptions()
+  const pickItem = (index: number, it: PickedItem | null) =>
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.map((row, i) =>
+        i === index ? { ...row, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? row.uom } : row,
+      ),
+    }))
 
   const updateItem = (index: number, field: keyof ReceiveItem, value: any) => {
     const newItems = [...formData.items]
@@ -409,12 +424,10 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
                   {formData.items.map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-3 py-2">
-                        <input
-                          type="text"
-                          value={item.itemName}
-                          onChange={(e) => updateItem(index, 'itemName', e.target.value)}
-                          placeholder="Select item"
-                          className="w-40 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-green-500"
+                        <ItemPicker
+                          className="w-48"
+                          value={item.itemId ? { id: item.itemId, code: item.itemCode, name: item.itemName, uom: item.uom } : null}
+                          onPick={(it) => pickItem(index, it)}
                         />
                         {errors[`item_${index}_id`] && (
                           <p className="text-xs text-red-600 mt-1">{errors[`item_${index}_id`]}</p>
@@ -462,12 +475,11 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
                       </td>
                       <td className="px-3 py-2">
                         <div className="space-y-1">
-                          <input
-                            type="text"
+                          <WarehouseSelect
+                            className="w-36"
                             value={item.warehouse}
-                            onChange={(e) => updateItem(index, 'warehouse', e.target.value)}
-                            placeholder="Warehouse"
-                            className="w-28 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-green-500"
+                            onChange={(id) => updateItem(index, 'warehouse', id)}
+                            warehouses={warehouses}
                           />
                           <div className="flex gap-1">
                             <input
@@ -606,6 +618,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
         ...formData.items,
         {
           itemId: '',
+          itemCode: '',
           itemName: '',
           availableQuantity: 0,
           issueQuantity: 0,
@@ -624,6 +637,42 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
       ...formData,
       items: formData.items.filter((_, i) => i !== index)
     })
+  }
+
+  const { warehouses } = useWarehouseOptions()
+  /** Free quantity of the picked item in the picked warehouse. */
+  const refreshAvailable = async (index: number, itemId: string, warehouseId: string) => {
+    if (!itemId || !warehouseId) return
+    try {
+      const rows = await inventoryService.getStockBalances({ itemId, warehouseId })
+      const free = rows.reduce((sum, b: any) => sum + Number(b.freeQuantity ?? b.availableQuantity ?? 0), 0)
+      setFormData((prev) => ({
+        ...prev,
+        items: prev.items.map((row, i) => (i === index && row.itemId === itemId ? { ...row, availableQuantity: free } : row)),
+      }))
+    } catch {
+      /* leave the last known figure */
+    }
+  }
+  const pickItem = (index: number, it: PickedItem | null) => {
+    let warehouseId = ''
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.map((row, i) => {
+        if (i !== index) return row
+        warehouseId = row.fromWarehouse
+        return { ...row, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? row.uom, availableQuantity: 0 }
+      }),
+    }))
+    if (it) refreshAvailable(index, it.id, warehouseId || formData.items[index]?.fromWarehouse || '')
+  }
+  const pickWarehouse = (index: number, warehouseId: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.map((row, i) => (i === index ? { ...row, fromWarehouse: warehouseId, availableQuantity: 0 } : row)),
+    }))
+    const row = formData.items[index]
+    if (row?.itemId) refreshAvailable(index, row.itemId, warehouseId)
   }
 
   const updateItem = (index: number, field: keyof IssueItem, value: any) => {
@@ -763,12 +812,10 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
                   {formData.items.map((item, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-3 py-2">
-                        <input
-                          type="text"
-                          value={item.itemName}
-                          onChange={(e) => updateItem(index, 'itemName', e.target.value)}
-                          placeholder="Select item"
-                          className="w-40 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-red-500"
+                        <ItemPicker
+                          className="w-48"
+                          value={item.itemId ? { id: item.itemId, code: item.itemCode, name: item.itemName, uom: item.uom } : null}
+                          onPick={(it) => pickItem(index, it)}
                         />
                         {errors[`item_${index}_id`] && (
                           <p className="text-xs text-red-600 mt-1">{errors[`item_${index}_id`]}</p>
@@ -811,12 +858,11 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
                       </td>
                       <td className="px-3 py-2">
                         <div className="space-y-1">
-                          <input
-                            type="text"
+                          <WarehouseSelect
+                            className="w-36"
                             value={item.fromWarehouse}
-                            onChange={(e) => updateItem(index, 'fromWarehouse', e.target.value)}
-                            placeholder="Warehouse"
-                            className="w-28 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-red-500"
+                            onChange={(id) => pickWarehouse(index, id)}
+                            warehouses={warehouses}
                           />
                           <div className="flex gap-1">
                             <input
@@ -968,6 +1014,8 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
   const [loadingIssue, setLoadingIssue] = useState(false)
   const [loadError, setLoadError] = useState('')
 
+  const { warehouses } = useWarehouseOptions()
+
   const updateItem = (index: number, field: keyof ReturnItem, value: any) => {
     const newItems = [...formData.items]
     newItems[index] = { ...newItems[index], [field]: value }
@@ -1036,12 +1084,14 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
       }
       const sourceItems: any[] = match.items ?? match.lines ?? match.entryItems ?? []
       const items: ReturnItem[] = sourceItems.map((it) => ({
-        itemId: String(it.itemId ?? it.id ?? it.itemCode ?? ''),
+        itemId: String(it.itemId ?? ''),
+        itemCode: String(it.itemCode ?? ''),
         itemName: String(it.itemName ?? it.name ?? it.itemCode ?? ''),
         issuedQuantity: Number(it.quantity ?? it.issueQuantity ?? it.qty ?? 0),
         returnQuantity: 0,
+        uom: String(it.uom ?? it.stockUom ?? ''),
         condition: 'good',
-        toWarehouse: String(it.warehouse ?? it.fromWarehouse ?? ''),
+        toWarehouse: String(match.fromWarehouseId ?? ''),
         toZone: String(it.zone ?? it.fromZone ?? ''),
         toBin: String(it.bin ?? it.fromBin ?? '')
       }))
@@ -1178,12 +1228,11 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                       </td>
                       <td className="px-3 py-2">
                         <div className="space-y-1">
-                          <input
-                            type="text"
+                          <WarehouseSelect
+                            className="w-36"
                             value={item.toWarehouse}
-                            onChange={(e) => updateItem(index, 'toWarehouse', e.target.value)}
-                            placeholder="Warehouse"
-                            className="w-28 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            onChange={(id) => updateItem(index, 'toWarehouse', id)}
+                            warehouses={warehouses}
                           />
                           <div className="flex gap-1">
                             <input

@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
+import { stockTransferService } from '@/services/stock-transfer.service';
+import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
 import {
   TruckIcon,
   Plus,
@@ -19,6 +21,7 @@ import {
 
 interface TransferItem {
   id: number;
+  itemId: string;
   itemCode: string;
   itemName: string;
   quantity: number;
@@ -43,6 +46,7 @@ export default function CreateTransferPage() {
   const [transferItems, setTransferItems] = useState<TransferItem[]>([]);
   const [warehouseOptions, setWarehouseOptions] = useState<WarehouseOption[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -69,15 +73,57 @@ export default function CreateTransferPage() {
       ...transferItems,
       {
         id: Date.now(),
+        itemId: '',
         itemCode: '',
         itemName: '',
         quantity: 0,
-        uom: 'Nos',
+        uom: '',
         availableQty: 0,
         batchNumber: ''
       }
     ]);
   };
+
+  /** Free stock of an item in the source warehouse. */
+  const availableIn = async (itemId: string, warehouseId: string): Promise<number> => {
+    if (!itemId || !warehouseId) return 0;
+    try {
+      const rows = await inventoryService.getStockBalances({ itemId, warehouseId });
+      return rows.reduce((sum, b: any) => sum + Number(b.freeQuantity ?? b.availableQuantity ?? 0), 0);
+    } catch {
+      return 0;
+    }
+  };
+
+  const pickItem = async (rowId: number, it: PickedItem | null) => {
+    setTransferItems((rows) =>
+      rows.map((r) =>
+        r.id === rowId
+          ? { ...r, itemId: it?.id ?? '', itemCode: it?.code ?? '', itemName: it?.name ?? '', uom: it?.uom ?? '', availableQty: 0 }
+          : r,
+      ),
+    );
+    if (!it) return;
+    const qty = await availableIn(it.id, fromWarehouse);
+    setTransferItems((rows) => rows.map((r) => (r.id === rowId && r.itemId === it.id ? { ...r, availableQty: qty } : r)));
+  };
+
+  // Source warehouse changed: refresh every line's available quantity.
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const ids = transferItems.filter((r) => r.itemId).map((r) => [r.id, r.itemId] as const);
+      for (const [rowId, itemId] of ids) {
+        const qty = await availableIn(itemId, fromWarehouse);
+        if (!live) return;
+        setTransferItems((rows) => rows.map((r) => (r.id === rowId && r.itemId === itemId ? { ...r, availableQty: qty } : r)));
+      }
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromWarehouse]);
 
   const removeTransferItem = (id: number) => {
     setTransferItems(transferItems.filter(item => item.id !== id));
@@ -89,50 +135,56 @@ export default function CreateTransferPage() {
     ));
   };
 
+  const validate = (): string | null => {
+    if (!fromWarehouse || !toWarehouse) return 'Choose the source and destination warehouses';
+    if (fromWarehouse === toWarehouse) return 'Source and destination must differ';
+    if (transferItems.length === 0) return 'Add at least one item';
+    const bad = transferItems.findIndex((i) => !i.itemId || !(i.quantity > 0));
+    if (bad >= 0) return `Line ${bad + 1} needs an item and a quantity`;
+    const over = transferItems.findIndex((i) => i.quantity > i.availableQty);
+    if (over >= 0) return `Line ${over + 1}: only ${transferItems[over].availableQty} available in the source warehouse`;
+    return null;
+  };
+
   const buildPayload = () => ({
     transferType: 'Warehouse to Warehouse',
     transferDate: transferDate || new Date().toISOString().split('T')[0],
     fromWarehouseId: fromWarehouse,
     toWarehouseId: toWarehouse,
     purpose: transferType,
-    remarks: notes,
-    requestedBy,
+    remarks: [requestedBy ? `Requested by ${requestedBy}` : '', notes].filter(Boolean).join(' · ') || undefined,
     lines: transferItems.map((item, idx) => ({
       lineNumber: idx + 1,
-      itemId: item.itemCode,
+      itemId: item.itemId,
       itemCode: item.itemCode,
       itemName: item.itemName,
       requestedQuantity: item.quantity,
       uom: item.uom,
-      batchNumber: item.batchNumber,
+      remarks: item.batchNumber ? `Batch: ${item.batchNumber}` : undefined,
     })),
   });
 
-  const handleSaveDraft = async () => {
+  const save = async (submit: boolean) => {
     if (submitting) return;
+    const problem = validate();
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
     setSubmitting(true);
+    setFormError(null);
     try {
-      await inventoryService.createStockTransfer({ ...buildPayload(), status: 'Draft' });
+      const created = await inventoryService.createStockTransfer(buildPayload());
+      if (submit && created?.id) await stockTransferService.submitTransfer(created.id);
       router.push('/inventory/transfers');
     } catch (err) {
-      console.error('Failed to save draft transfer', err);
+      setFormError(err instanceof Error ? err.message : 'Failed to save the transfer');
     } finally {
       setSubmitting(false);
     }
   };
-
-  const handleSubmit = async () => {
-    if (submitting) return;
-    setSubmitting(true);
-    try {
-      await inventoryService.createStockTransfer(buildPayload());
-      router.push('/inventory/transfers');
-    } catch (err) {
-      console.error('Failed to submit transfer', err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const handleSaveDraft = () => save(false);
+  const handleSubmit = () => save(true);
 
   return (
     <div className="p-6 space-y-3">
@@ -148,6 +200,7 @@ export default function CreateTransferPage() {
         <div className="flex items-center space-x-3">
           <button
             onClick={handleSaveDraft}
+            disabled={submitting}
             className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
@@ -155,6 +208,7 @@ export default function CreateTransferPage() {
           </button>
           <button
             onClick={handleSubmit}
+            disabled={submitting}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
             <Send className="w-4 h-4" />
@@ -162,6 +216,13 @@ export default function CreateTransferPage() {
           </button>
         </div>
       </div>
+
+      {formError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {formError}
+        </div>
+      )}
 
       {/* Transfer Information */}
       <div className="bg-white rounded-lg shadow p-3">
@@ -316,25 +377,14 @@ export default function CreateTransferPage() {
                 {transferItems.map((item) => (
                   <tr key={item.id}>
                     <td className="px-3 py-2">
-                      <div className="relative">
-                        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={item.itemCode}
-                          onChange={(e) => updateTransferItem(item.id, 'itemCode', e.target.value)}
-                          className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
-                          placeholder="Search..."
-                        />
-                      </div>
+                      <ItemPicker
+                        className="w-56"
+                        value={item.itemId ? { id: item.itemId, code: item.itemCode, name: item.itemName, uom: item.uom } : null}
+                        onPick={(it) => pickItem(item.id, it)}
+                      />
                     </td>
                     <td className="px-3 py-2">
-                      <input
-                        type="text"
-                        value={item.itemName}
-                        onChange={(e) => updateTransferItem(item.id, 'itemName', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                        placeholder="Item name"
-                      />
+                      <span className="text-sm text-gray-900">{item.itemName || '—'}</span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="text-sm font-semibold text-gray-900">{item.availableQty}</span>
@@ -349,17 +399,7 @@ export default function CreateTransferPage() {
                       />
                     </td>
                     <td className="px-3 py-2">
-                      <select
-                        value={item.uom}
-                        onChange={(e) => updateTransferItem(item.id, 'uom', e.target.value)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      >
-                        <option value="Nos">Nos</option>
-                        <option value="Kg">Kg</option>
-                        <option value="Ltrs">Ltrs</option>
-                        <option value="Mtrs">Mtrs</option>
-                        <option value="Pcs">Pcs</option>
-                      </select>
+                      <span className="text-sm text-gray-700">{item.uom || '—'}</span>
                     </td>
                     <td className="px-3 py-2">
                       <input
