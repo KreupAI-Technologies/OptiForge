@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, listProjectRefs, pmBoq } from '@/services/pm-execution.service';
+import { boqLineIssues, boqName, boqRowToLine, isSpreadsheet } from '@/components/project-management/boq-import';
 import { useRouter } from 'next/navigation';
 import {
   Upload,
@@ -33,11 +35,7 @@ import { SearchableSelect } from '@/components/ui/SearchableSelect';
 const FIELD_HELP = {
   project: {
     title: 'Project Selection',
-    content: 'Select the project this BOQ belongs to. The BOQ will be linked to all project phases and procurement workflows.',
-  },
-  phase: {
-    title: 'Project Phase',
-    content: 'Select the phase this BOQ is for. Different phases may have different BOQ structures and approval workflows.',
+    content: 'Select the project this BOQ belongs to. It is saved as a draft BOQ version of that project.',
   },
   version: {
     title: 'Version Number',
@@ -45,11 +43,11 @@ const FIELD_HELP = {
   },
   fileFormat: {
     title: 'Supported Formats',
-    content: 'Excel files (.xlsx, .xls) can be previewed and validated. PDF/Word files will be stored for reference only.',
+    content: 'Spreadsheets (.xlsx, .xls, .csv) are read into BOQ lines (columns Description, Quantity, Unit, Rate). PDF/Word files are stored on the project for reference only.',
   },
   validation: {
     title: 'Validation Rules',
-    content: 'The system validates quantities, rates, and calculations. Discrepancies will be highlighted for review before submission.',
+    content: 'Each line needs a description, a quantity above 0 and a rate of 0 or more. Fix flagged lines before continuing.',
   },
 };
 
@@ -64,54 +62,37 @@ interface BOQItem {
   amount: number;
   isValid: boolean;
   issues?: string[];
+  itemCode?: string;
 }
 
 interface FormData {
   project: string;
   projectName: string;
-  phase: string;
   version: string;
   description: string;
   file: File | null;
   fileName: string;
   fileSize: number;
   boqItems: BOQItem[];
-  notes: string;
 }
 
 const STEPS = [
   { id: 'details', label: 'Document Details', description: 'Project and version info' },
   { id: 'upload', label: 'File Upload', description: 'Upload BOQ file' },
   { id: 'preview', label: 'Preview & Validate', description: 'Review extracted data' },
-  { id: 'confirm', label: 'Confirm', description: 'Submit for approval' },
+  { id: 'confirm', label: 'Confirm', description: 'Save and send for approval' },
 ];
 
 const initialFormData: FormData = {
   project: '',
   projectName: '',
-  phase: '',
   version: '1.0',
   description: '',
   file: null,
   fileName: '',
   fileSize: 0,
   boqItems: [],
-  notes: '',
 };
-
-// Mock data for preview
-const PROJECTS = [
-  { label: 'PRJ-2025-001 - Taj Hotels - Commercial Kitchen', value: 'PRJ-2025-001' },
-  { label: 'PRJ-2025-002 - BigBasket - Cold Room', value: 'PRJ-2025-002' },
-  { label: 'PRJ-2025-003 - L&T Campus - Industrial Kitchen', value: 'PRJ-2025-003' },
-];
-
-const PHASES = [
-  { label: 'Phase 1 - Project Initiation', value: 'phase-1' },
-  { label: 'Phase 2 - Design & Site Assessment', value: 'phase-2' },
-  { label: 'Phase 3 - Technical Design & BOM', value: 'phase-3' },
-  { label: 'Phase 4 - Procurement', value: 'phase-4' },
-];
 
 export default function UploadBOQEnhancedPage() {
   const router = useRouter();
@@ -121,28 +102,20 @@ export default function UploadBOQEnhancedPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [editingItem, setEditingItem] = useState<string | null>(null);
-  const [boqTemplate, setBoqTemplate] = useState<BOQItem[]>([]);
+  const [projects, setProjects] = useState<{ label: string; value: string }[]>([]);
+  const [projectsError, setProjectsError] = useState<string | null>(null);
+  const [parsing, setParsing] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [sendForApproval, setSendForApproval] = useState(true);
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      try {
-        const rows = await projectManagementService.listBoqLineTemplates();
-        if (!active || !rows || rows.length === 0) return;
-        setBoqTemplate(rows.map((r) => ({
-          id: r.id,
-          item: r.item || '',
-          description: r.description || '',
-          unit: r.unit || '',
-          quantity: r.quantity ?? 0,
-          rate: r.rate ?? 0,
-          amount: r.amount ?? 0,
-          isValid: r.isValid ?? true,
-        })));
-      } catch {
-        // keep static fallback
-      }
-    })();
+    listProjectRefs()
+      .then((rows) => {
+        if (!active) return;
+        setProjects(rows.map((p) => ({ label: p.projectCode ? `${p.projectCode} - ${p.name}` : p.name, value: p.id })));
+      })
+      .catch((e) => active && setProjectsError(apiErrorMessage(e, 'Could not load projects')));
     return () => { active = false; };
   }, []);
 
@@ -171,7 +144,6 @@ export default function UploadBOQEnhancedPage() {
   // Form fields for progress indicator
   const formFields = useMemo(() => [
     { name: 'project', required: true },
-    { name: 'phase', required: true },
     { name: 'version', required: true },
     { name: 'file', required: true, validate: () => formData.file !== null },
   ], [formData.file]);
@@ -204,17 +176,42 @@ export default function UploadBOQEnhancedPage() {
     }
   };
 
-  // Handle file selection
-  const handleFileSelect = useCallback((file: File) => {
-    setFormData(prev => ({
-      ...prev,
-      file,
-      fileName: file.name,
-      fileSize: file.size,
-      // Mock parsing - in real app, this would parse the file
-      boqItems: file.name.endsWith('.xlsx') || file.name.endsWith('.xls') ? boqTemplate : [],
-    }));
-  }, [boqTemplate]);
+  // Handle file selection: spreadsheets are read into lines on the server
+  const handleFileSelect = useCallback(async (file: File) => {
+    setFormData(prev => ({ ...prev, file, fileName: file.name, fileSize: file.size, boqItems: [] }));
+    setErrors(prev => ({ ...prev, file: '' }));
+    if (!isSpreadsheet(file.name)) return;
+    setParsing(true);
+    try {
+      const { rows } = await AttachmentsService.parseSpreadsheet(file);
+      const items: BOQItem[] = [];
+      rows.forEach((row, i) => {
+        const line = boqRowToLine(row as Record<string, unknown>);
+        if (!line) return;
+        const issues = boqLineIssues(line);
+        items.push({
+          id: `row-${i + 1}`,
+          item: line.itemCode || String(items.length + 1),
+          description: line.description,
+          unit: line.unit || 'PCS',
+          quantity: line.quantity,
+          rate: line.rate,
+          amount: Number.isFinite(line.quantity * line.rate) ? line.quantity * line.rate : 0,
+          isValid: issues.length === 0,
+          issues,
+          itemCode: line.itemCode,
+        });
+      });
+      setFormData(prev => (prev.file === file ? { ...prev, boqItems: items } : prev));
+      if (!items.length) {
+        setErrors(prev => ({ ...prev, file: 'No lines found. Use columns Description, Quantity, Unit, Rate.' }));
+      }
+    } catch (e) {
+      setErrors(prev => ({ ...prev, file: apiErrorMessage(e, 'Could not read the spreadsheet') }));
+    } finally {
+      setParsing(false);
+    }
+  }, []);
 
   // Handle file input change
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -251,8 +248,10 @@ export default function UploadBOQEnhancedPage() {
           const updated = { ...item, [field]: value };
           // Recalculate amount if quantity or rate changed
           if (field === 'quantity' || field === 'rate') {
-            updated.amount = updated.quantity * updated.rate;
+            updated.amount = Number.isFinite(updated.quantity * updated.rate) ? updated.quantity * updated.rate : 0;
           }
+          updated.issues = boqLineIssues(updated);
+          updated.isValid = updated.issues.length === 0;
           return updated;
         }
         return item;
@@ -267,11 +266,12 @@ export default function UploadBOQEnhancedPage() {
     switch (step) {
       case 0: // Document Details
         if (!formData.project) newErrors.project = 'Please select a project';
-        if (!formData.phase) newErrors.phase = 'Please select a phase';
         if (!formData.version.trim()) newErrors.version = 'Version is required';
         break;
       case 1: // File Upload
         if (!formData.file) newErrors.file = 'Please upload a BOQ file';
+        else if (parsing) newErrors.file = 'Still reading the file';
+        else if (isSpreadsheet(formData.fileName) && formData.boqItems.length === 0) newErrors.file = 'No lines found. Use columns Description, Quantity, Unit, Rate.';
         break;
       case 2: // Preview
         if (formData.boqItems.some(item => !item.isValid)) {
@@ -295,17 +295,31 @@ export default function UploadBOQEnhancedPage() {
     setCurrentStep(prev => Math.max(prev - 1, 0));
   };
 
-  // Submit
+  // Submit: draft BOQ + lines, original file on the project, then (optionally) send for approval
   const handleSubmit = async () => {
+    if (!formData.file) return;
     setIsSubmitting(true);
+    setSubmitError(null);
+    let boqId: string | null = null;
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      console.log('BOQ uploaded:', formData);
+      const created = await pmBoq.create(formData.project, boqName(formData.version, formData.description));
+      boqId = String(created.id);
+      if (formData.boqItems.length) {
+        await pmBoq.bulkAdd(boqId, formData.boqItems.map((i) => ({
+          description: i.description.trim(),
+          quantity: i.quantity,
+          rate: i.rate,
+          unit: i.unit || 'PCS',
+          itemCode: i.itemCode,
+        })));
+      }
+      await AttachmentsService.upload(formData.file, 'project-doc-boq', formData.project);
+      if (sendForApproval && formData.boqItems.length) await pmBoq.submit(boqId);
       clearDraft();
-      router.push('/project-management/documents');
+      router.push(`/project-management/${formData.project}/boq`);
     } catch (error) {
-      console.error('Error uploading BOQ:', error);
+      const msg = apiErrorMessage(error, 'Could not save the BOQ');
+      setSubmitError(boqId ? `The BOQ draft was created, but a later step failed: ${msg}. Open the project's BOQ page to finish it.` : msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -327,19 +341,11 @@ export default function UploadBOQEnhancedPage() {
                   <HelpIcon content={FIELD_HELP.project.content} title={FIELD_HELP.project.title} />
                 </label>
                 <SearchableSelect
-                  options={PROJECTS}
+                  options={projects}
                   value={formData.project}
                   onChange={(val) => {
                     updateFormData('project', val);
-                    const selectedProject = PROJECTS.find(p => p.value === val);
-                    if (selectedProject) {
-                      const projectNames: Record<string, string> = {
-                        'PRJ-2025-001': 'Taj Hotels - Commercial Kitchen',
-                        'PRJ-2025-002': 'BigBasket - Cold Room',
-                        'PRJ-2025-003': 'L&T Campus - Industrial Kitchen',
-                      };
-                      updateFormData('projectName', projectNames[val] || '');
-                    }
+                    updateFormData('projectName', projects.find(p => p.value === val)?.label ?? '');
                   }}
                   placeholder="Select a project"
                   addNewLabel="Create Project"
@@ -347,21 +353,7 @@ export default function UploadBOQEnhancedPage() {
                   error={!!errors.project}
                 />
                 {errors.project && <p className="mt-1 text-sm text-red-500">{errors.project}</p>}
-              </div>
-
-              <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-                  Project Phase <span className="text-red-500">*</span>
-                  <HelpIcon content={FIELD_HELP.phase.content} title={FIELD_HELP.phase.title} />
-                </label>
-                <SearchableSelect
-                  options={PHASES}
-                  value={formData.phase}
-                  onChange={(val) => updateFormData('phase', val)}
-                  placeholder="Select phase"
-                  error={!!errors.phase}
-                />
-                {errors.phase && <p className="mt-1 text-sm text-red-500">{errors.phase}</p>}
+                {projectsError && <p className="mt-1 text-sm text-red-500">{projectsError}</p>}
               </div>
 
               <div>
@@ -451,7 +443,7 @@ export default function UploadBOQEnhancedPage() {
 
             {formData.file && (
               <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
-                {formData.fileName.endsWith('x') ? (
+                {isSpreadsheet(formData.fileName) ? (
                   <FileSpreadsheet className="w-10 h-10 text-green-600" />
                 ) : (
                   <FileText className="w-10 h-10 text-blue-600" />
@@ -471,14 +463,14 @@ export default function UploadBOQEnhancedPage() {
               </div>
             )}
 
-            {formData.file && (formData.fileName.endsWith('.xlsx') || formData.fileName.endsWith('.xls')) && (
+            {formData.file && isSpreadsheet(formData.fileName) && (
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <div className="flex items-center gap-2 text-blue-700">
                   <CheckCircle className="w-5 h-5" />
-                  <span className="font-medium">Excel file detected</span>
+                  <span className="font-medium">Spreadsheet</span>
                 </div>
                 <p className="text-sm text-blue-600 mt-1">
-                  {formData.boqItems.length} items extracted. Click Next to preview and validate.
+                  {parsing ? 'Reading lines…' : `${formData.boqItems.length} lines read. Click Next to preview and validate.`}
                 </p>
               </div>
             )}
@@ -640,10 +632,6 @@ export default function UploadBOQEnhancedPage() {
                     <p className="font-medium text-gray-900">{formData.projectName || formData.project}</p>
                   </div>
                   <div>
-                    <span className="text-gray-500">Phase:</span>
-                    <p className="font-medium text-gray-900">{formData.phase}</p>
-                  </div>
-                  <div>
                     <span className="text-gray-500">Version:</span>
                     <p className="font-medium text-gray-900">{formData.version}</p>
                   </div>
@@ -673,19 +661,15 @@ export default function UploadBOQEnhancedPage() {
                 </div>
               </div>
 
-              {/* Notes */}
-              <div className="border-t pt-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Additional Notes (Optional)
-                </label>
-                <textarea
-                  value={formData.notes}
-                  onChange={(e) => updateFormData('notes', e.target.value)}
-                  rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Any additional notes for the approver..."
+              <label className="flex items-center gap-2 border-t pt-4 text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={sendForApproval && formData.boqItems.length > 0}
+                  disabled={formData.boqItems.length === 0}
+                  onChange={(e) => setSendForApproval(e.target.checked)}
                 />
-              </div>
+                Send for approval now (otherwise it stays a draft you can edit)
+              </label>
 
               {/* Approval Notice */}
               <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
@@ -694,7 +678,7 @@ export default function UploadBOQEnhancedPage() {
                   <div>
                     <p className="text-sm font-medium text-yellow-800">Approval Required</p>
                     <p className="text-sm text-yellow-700 mt-1">
-                      This BOQ will be sent for approval to the Project Manager. You will be notified once it's approved.
+                      {formData.boqItems.length === 0 ? 'This file has no lines to approve. It is stored on the project and an empty draft BOQ is created; add lines on the project BOQ page.' : 'The BOQ is approved on the project BOQ page by someone other than you.'}
                     </p>
                   </div>
                 </div>
@@ -758,6 +742,7 @@ export default function UploadBOQEnhancedPage() {
         {/* Form Content */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
           {renderStepContent()}
+          {submitError && <p className="mt-3 text-sm text-red-600">{submitError}</p>}
         </div>
 
         {/* Navigation */}
@@ -805,12 +790,12 @@ export default function UploadBOQEnhancedPage() {
                   {isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Submitting...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Save className="w-5 h-5" />
-                      Submit for Approval
+                      {sendForApproval && formData.boqItems.length > 0 ? 'Save and send for approval' : 'Save draft BOQ'}
                     </>
                   )}
                 </button>

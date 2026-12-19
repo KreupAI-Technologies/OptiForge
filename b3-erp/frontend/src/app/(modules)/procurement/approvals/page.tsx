@@ -732,6 +732,17 @@ export default function ApprovalsPage() {
         isOpen={isBulkActionsModalOpen}
         onClose={() => setIsBulkActionsModalOpen(false)}
         selectedCount={selectedApprovals.length}
+        onExecute={async (action, comments) => {
+          const results = await Promise.allSettled(
+            selectedApprovals.map((id) => approvalService.processAction(id, user?.id ?? '', action, comments)),
+          )
+          const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+          if (rejected.length) await fetchApprovals()
+          return {
+            failed: rejected.length,
+            firstError: rejected[0]?.reason instanceof Error ? rejected[0].reason.message : undefined,
+          }
+        }}
         onComplete={handleActionComplete}
       />
 

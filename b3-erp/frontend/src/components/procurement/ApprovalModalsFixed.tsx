@@ -80,6 +80,8 @@ interface BulkActionsModalProps {
   isOpen: boolean
   onClose: () => void
   selectedCount: number
+  /** Runs the action on every selected request; resolves with how many failed. */
+  onExecute: (action: 'approve' | 'reject', comments: string) => Promise<{ failed: number; firstError?: string }>
   onComplete: () => void
 }
 
@@ -992,19 +994,32 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
 
 // ==================== BULK ACTIONS MODAL ====================
 
-export function BulkActionsModal({ isOpen, onClose, selectedCount, onComplete }: BulkActionsModalProps) {
+export function BulkActionsModal({ isOpen, onClose, selectedCount, onExecute, onComplete }: BulkActionsModalProps) {
   const [action, setAction] = useState<'approve' | 'reject'>('approve')
   const [comments, setComments] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   if (!isOpen) return null
 
   const handleExecute = async () => {
+    if (!comments.trim()) {
+      setError('Comments are required for a bulk action.')
+      return
+    }
     setIsProcessing(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setIsProcessing(false)
-    onComplete()
+    setError(null)
+    try {
+      const { failed, firstError } = await onExecute(action, comments.trim())
+      if (failed > 0) {
+        setError(`${selectedCount - failed} done, ${failed} failed${firstError ? `: ${firstError}` : ''}`)
+        return
+      }
+      setComments('')
+      onComplete()
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   return (
@@ -1072,6 +1087,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedCount, onComplete }:
               required
             />
           </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
         <div className="px-3 py-2 border-t flex justify-end gap-3 bg-gray-50 rounded-b-xl">
