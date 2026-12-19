@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  NotImplementedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -92,43 +93,23 @@ export class AutomationWorkflowService {
     return this.automationWorkflowRepository.save(workflow);
   }
 
-  async execute(id: string): Promise<any> {
+  /**
+   * No step runner is installed for production automation workflows: their
+   * steps are free-form (stepType/action/parameters) and nothing executes
+   * them. Refuse instead of recording a run that did nothing as a success.
+   */
+  async execute(id: string): Promise<never> {
     const workflow = await this.findOne(id);
 
     if (workflow.status !== 'active') {
       throw new BadRequestException('Workflow is not active');
     }
 
-    const executionId = `EXEC-${Date.now()}`;
-    const startTime = new Date();
-
-    // Mock execution
-    workflow.executionCount++;
-    workflow.successCount++;
-    workflow.lastExecutionAt = new Date();
-    workflow.lastExecutionStatus = 'success';
-
-    if (!workflow.executionHistory) {
-      workflow.executionHistory = [];
-    }
-
-    workflow.executionHistory.push({
-      executionId,
-      startTime: startTime.toISOString(),
-      endTime: new Date().toISOString(),
-      status: 'success',
-      stepsCompleted: workflow.steps?.length || 0,
-      error: null,
-    });
-
-    await this.automationWorkflowRepository.save(workflow);
-
-    return {
-      executionId,
-      workflowId: workflow.id,
-      status: 'success',
-      stepsExecuted: workflow.steps?.length || 0,
-    };
+    const actions = Array.from(new Set((workflow.steps ?? []).map((s) => s.action).filter(Boolean)));
+    throw new NotImplementedException(
+      `No step runner is installed, so ${workflow.workflowName} cannot run yet` +
+        (actions.length ? ` (actions: ${actions.join(', ')})` : ''),
+    );
   }
 
   async getExecutionHistory(id: string): Promise<any> {
