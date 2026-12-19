@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
 import { VendorEvaluation, EvaluationStatus, VendorPerformanceGrade } from '../entities/vendor-evaluation.entity';
+import { Vendor } from '../entities/vendor.entity';
 import { CreateVendorEvaluationDto, UpdateVendorEvaluationDto, VendorEvaluationResponseDto } from '../dto';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
@@ -49,8 +50,17 @@ export class VendorEvaluationService {
     if (!evaluator.id) {
       throw new BadRequestException('evaluatorId is required');
     }
+    // Code and category come from the vendor master when the caller leaves them out.
+    const vendor = await this.evaluationRepository.manager
+      .getRepository(Vendor)
+      .findOne({ where: { id: createDto.vendorId } });
+    if (!vendor) {
+      throw new BadRequestException('Unknown vendor');
+    }
     const evaluation = this.evaluationRepository.create({
       ...createDto,
+      vendorCode: createDto.vendorCode || vendor.vendorCode,
+      vendorCategory: createDto.vendorCategory || vendor.category || undefined,
       evaluatorId: evaluator.id,
       evaluatorName: evaluator.name,
       createdBy: evaluator.id,

@@ -189,6 +189,7 @@ export const procurementPagesService = {
     return request('/procurement/purchase-invoices', { method: 'POST', body: JSON.stringify(data) });
   },
   async getCollaborationInsights(): Promise<any> { return request('/procurement/insights/collaboration'); },
+  async getRelationshipInsights<T = any>(): Promise<T> { return request<T>('/procurement/insights/relationships'); },
   async getOnboardingInsights(): Promise<any> { return request('/procurement/insights/onboarding'); },
   async getVendorActivities(): Promise<any[]> { return asArray(await request('/procurement/insights/vendor-activities')); },
   async getVendorRisk(): Promise<any[]> { return asArray(await request('/procurement/insights/vendor-risk')); },

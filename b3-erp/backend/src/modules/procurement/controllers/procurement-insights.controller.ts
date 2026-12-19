@@ -56,6 +56,11 @@ export class ProcurementInsightsController {
     return this.service.getSavings();
   }
 
+  @Get('relationships')
+  relationships() {
+    return this.service.getRelationshipInsights();
+  }
+
   @Get('collaboration')
   collaboration() {
     return this.service.getCollaboration();
