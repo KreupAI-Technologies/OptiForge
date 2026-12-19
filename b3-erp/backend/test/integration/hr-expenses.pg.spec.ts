@@ -3,6 +3,8 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
+import { ExpenseApprovalRule } from '../../src/modules/hr/entities/expense-approval-rule.entity';
+import { ExpenseCategory } from '../../src/modules/hr/entities/expense-category.entity';
 import { ExpenseClaim } from '../../src/modules/hr/entities/expense-claim.entity';
 import { TravelAdvance } from '../../src/modules/hr/entities/travel-advance.entity';
 import { TravelRequest } from '../../src/modules/hr/entities/travel-request.entity';
@@ -56,7 +58,12 @@ describePg('HR expenses and travel', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
-    claims = new ExpenseClaimService(ds.getRepository(ExpenseClaim));
+    claims = new ExpenseClaimService(
+      ds.getRepository(ExpenseClaim),
+      ds.getRepository(ExpenseCategory),
+      ds.getRepository(ExpenseApprovalRule),
+      ds,
+    );
     trips = new TravelRequestService(ds.getRepository(TravelRequest));
     advances = new TravelAdvanceService(ds.getRepository(TravelAdvance), ds.getRepository(TravelRequest));
   });
@@ -129,5 +136,35 @@ describePg('HR expenses and travel', () => {
 
     await emp(() => trips.complete(t.id));
     await expect(emp(() => trips.cancel(t.id))).rejects.toThrow(/completed/);
+  });
+  it('enforces category policy and multi-level approval rules', async () => {
+    const sys = <T>(username: string, fn: () => Promise<T>) =>
+      TenantContext.run({ companyId: A, userId: username, username, isSystemAdmin: true }, fn);
+    await emp(() =>
+      ds.getRepository(ExpenseCategory).save({ companyId: A, name: 'Hotel', maxAmount: 8000, requiresReceipt: true, receiptThreshold: 1000 } as any),
+    );
+    await emp(() =>
+      ds.getRepository(ExpenseApprovalRule).save({
+        companyId: A,
+        name: 'Big hotel bills',
+        category: 'Hotel',
+        minAmount: 5000,
+        levels: [{ level: 1, role: 'MANAGER' }, { level: 2, role: 'FINANCE' }],
+      } as any),
+    );
+    await expect(emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'hotel', amount: 9000, receiptAttached: true }))).rejects.toThrow(/capped at 8000/);
+    await expect(emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 2000 }))).rejects.toThrow(/need a receipt/);
+    const small = await emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 800 }));
+    expect((await mgr(() => claims.approve(small.id))).status).toBe('approved');
+
+    const big = await emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 6000, receiptAttached: true }));
+    await expect(mgr(() => claims.approve(big.id))).rejects.toThrow(/needs a holder of the MANAGER role/);
+    const l1 = await sys('boss', () => claims.approve(big.id));
+    expect(l1.status).toBe('pending');
+    expect(l1.approvalLevel).toBe(1);
+    await expect(sys('boss', () => claims.approve(big.id))).rejects.toThrow(/already approved an earlier level/);
+    const l2 = await sys('cfo', () => claims.approve(big.id));
+    expect(l2.status).toBe('approved');
+    expect(l2.approvalTrail?.map((t) => t.by)).toEqual(['boss', 'cfo']);
   });
 });

@@ -1,455 +1,278 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { HrPagesService } from '@/services/hr-pages.service';
-import { List, Plus, Edit2, Trash2, X, Check, AlertCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { List, Plus, Edit2, Trash2, X, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import {
+  amountOrNull,
+  ExpenseCategory,
+  ExpenseCategoryInput,
+  ExpenseSettingsService,
+} from '@/services/expense-settings.service';
 
-interface ExpenseCategory {
-  id: string;
-  name: string;
-  description: string;
-  requiresReceipt: boolean;
-  requiresApproval: boolean;
-  maxAmount: number | null;
-  isActive: boolean;
-  usageCount: number;
-}
+const EMPTY: ExpenseCategoryInput = {
+  name: '',
+  description: '',
+  maxAmount: null,
+  requiresReceipt: true,
+  receiptThreshold: null,
+  submissionWindowDays: null,
+  isActive: true,
+};
+
+const money = (v: unknown) => {
+  const n = amountOrNull(v);
+  return n === null ? 'No limit' : `₹${n.toLocaleString('en-IN')}`;
+};
+
+const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 
 export default function ExpenseCategoriesPage() {
   const [categories, setCategories] = useState<ExpenseCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<ExpenseCategory | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [form, setForm] = useState<ExpenseCategoryInput>(EMPTY);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<ExpenseCategory | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await HrPagesService.expenseBudgets<any[]>();
-        if (!cancelled) setCategories(Array.isArray(rows) ? (rows as any) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load data');
-          setCategories([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setCategories(await ExpenseSettingsService.categories());
+    } catch (err) {
+      setLoadError(errText(err, 'Failed to load expense categories'));
+      setCategories([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | null>(null);
-  const [formData, setFormData] = useState<Partial<ExpenseCategory>>({
-    name: '',
-    description: '',
-    requiresReceipt: true,
-    requiresApproval: false,
-    maxAmount: null,
-    isActive: true
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const handleAdd = () => {
-    setFormData({
-      name: '',
-      description: '',
-      requiresReceipt: true,
-      requiresApproval: false,
-      maxAmount: null,
-      isActive: true
+  const openAdd = () => {
+    setEditing(null);
+    setForm(EMPTY);
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (c: ExpenseCategory) => {
+    setEditing(c);
+    setForm({
+      name: c.name,
+      description: c.description ?? '',
+      maxAmount: amountOrNull(c.maxAmount),
+      requiresReceipt: c.requiresReceipt,
+      receiptThreshold: amountOrNull(c.receiptThreshold),
+      submissionWindowDays: c.submissionWindowDays,
+      isActive: c.isActive,
     });
-    setShowAddModal(true);
+    setFormError(null);
+    setFormOpen(true);
   };
 
-  const handleEdit = (category: ExpenseCategory) => {
-    setSelectedCategory(category);
-    setFormData(category);
-    setShowEditModal(true);
-  };
-
-  const handleDelete = (category: ExpenseCategory) => {
-    setSelectedCategory(category);
-    setShowDeleteModal(true);
-  };
-
-  const handleSaveAdd = () => {
-    if (!formData.name || !formData.description) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields",
-        variant: "destructive"
-      });
+  const save = async () => {
+    if (!form.name?.trim()) {
+      setFormError('Enter a category name');
       return;
     }
-
-    const newCategory: ExpenseCategory = {
-      id: `cat-${Date.now()}`,
-      name: formData.name,
-      description: formData.description,
-      requiresReceipt: formData.requiresReceipt || false,
-      requiresApproval: formData.requiresApproval || false,
-      maxAmount: formData.maxAmount || null,
-      isActive: formData.isActive !== undefined ? formData.isActive : true,
-      usageCount: 0
-    };
-
-    setCategories([...categories, newCategory]);
-    setShowAddModal(false);
-    toast({
-      title: "Category Added",
-      description: `${newCategory.name} has been created successfully`
-    });
-  };
-
-  const handleSaveEdit = () => {
-    if (!selectedCategory || !formData.name || !formData.description) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields",
-        variant: "destructive"
-      });
-      return;
+    setSaving(true);
+    setFormError(null);
+    try {
+      if (editing) await ExpenseSettingsService.updateCategory(editing.id, form);
+      else await ExpenseSettingsService.createCategory(form);
+      setFormOpen(false);
+      toast({ title: editing ? 'Category updated' : 'Category added', description: form.name });
+      await load();
+    } catch (err) {
+      setFormError(errText(err, 'Could not save the category'));
+    } finally {
+      setSaving(false);
     }
-
-    setCategories(categories.map(cat =>
-      cat.id === selectedCategory.id
-        ? { ...cat, ...formData }
-        : cat
-    ));
-
-    setShowEditModal(false);
-    toast({
-      title: "Category Updated",
-      description: `${formData.name} has been updated successfully`
-    });
   };
 
-  const handleConfirmDelete = () => {
-    if (!selectedCategory) return;
-
-    if (selectedCategory.usageCount > 0) {
-      toast({
-        title: "Cannot Delete",
-        description: `This category has ${selectedCategory.usageCount} expenses. Deactivate instead.`,
-        variant: "destructive"
-      });
-      setShowDeleteModal(false);
-      return;
+  const toggleActive = async (c: ExpenseCategory) => {
+    try {
+      await ExpenseSettingsService.updateCategory(c.id, { isActive: !c.isActive });
+      await load();
+    } catch (err) {
+      toast({ title: 'Could not change the category', description: errText(err, ''), variant: 'destructive' });
     }
-
-    setCategories(categories.filter(cat => cat.id !== selectedCategory.id));
-    setShowDeleteModal(false);
-    toast({
-      title: "Category Deleted",
-      description: `${selectedCategory.name} has been deleted`
-    });
   };
 
-  const toggleActive = (category: ExpenseCategory) => {
-    setCategories(categories.map(cat =>
-      cat.id === category.id
-        ? { ...cat, isActive: !cat.isActive }
-        : cat
-    ));
-
-    toast({
-      title: category.isActive ? "Category Deactivated" : "Category Activated",
-      description: `${category.name} is now ${category.isActive ? 'inactive' : 'active'}`
-    });
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    try {
+      await ExpenseSettingsService.deleteCategory(deleting.id);
+      toast({ title: 'Category deleted', description: deleting.name });
+      setDeleting(null);
+      await load();
+    } catch (err) {
+      toast({ title: 'Could not delete', description: errText(err, ''), variant: 'destructive' });
+      setDeleting(null);
+    }
   };
 
-  const CategoryModal = ({ title, onSave, onClose }: { title: string; onSave: () => void; onClose: () => void }) => (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="border-b border-gray-200 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">{title}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Category Name*</label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              placeholder="e.g., Travel, Meals, Supplies"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description*</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              rows={3}
-              placeholder="Describe what expenses fall under this category"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Maximum Amount (₹)</label>
-            <input
-              type="number"
-              value={formData.maxAmount || ''}
-              onChange={(e) => setFormData({ ...formData, maxAmount: e.target.value ? parseInt(e.target.value) : null })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              placeholder="Leave empty for no limit"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.requiresReceipt}
-                onChange={(e) => setFormData({ ...formData, requiresReceipt: e.target.checked })}
-                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-              />
-              <span className="text-sm text-gray-700">Requires Receipt</span>
-            </label>
-
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.requiresApproval}
-                onChange={(e) => setFormData({ ...formData, requiresApproval: e.target.checked })}
-                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-              />
-              <span className="text-sm text-gray-700">Requires Approval</span>
-            </label>
-          </div>
-
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={formData.isActive}
-              onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-              className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-            />
-            <span className="text-sm text-gray-700">Active Category</span>
-          </label>
-        </div>
-
-        <div className="border-t border-gray-200 px-3 py-2 flex gap-3 justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onSave}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center gap-2"
-          >
-            <Check className="h-4 w-4" />
-            Save Category
-          </button>
-        </div>
-      </div>
+  const numberInput = (key: 'maxAmount' | 'receiptThreshold' | 'submissionWindowDays', label: string, hint: string) => (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input
+        type="number"
+        min={0}
+        value={form[key] ?? ''}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value === '' ? null : Number(e.target.value) })}
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+        placeholder={hint}
+      />
     </div>
   );
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex justify-between items-start">
+    <div className="p-6 space-y-4">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <List className="h-7 w-7 text-purple-600" />
+            <List className="h-6 w-6 text-purple-600" />
             Expense Categories
           </h1>
-          <p className="text-sm text-gray-600 mt-1">Manage expense categories and rules</p>
+          <p className="text-sm text-gray-600 mt-1">
+            Claims pick one of these categories. Submitting a claim checks its cap, receipt rule and submission window.
+          </p>
         </div>
-        <button
-          onClick={handleAdd}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 font-medium"
-        >
-          <Plus className="h-5 w-5" />
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+          <Plus className="h-4 w-4" />
           Add Category
         </button>
       </div>
 
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
-          <div className="text-sm text-purple-700">Total Categories</div>
-          <div className="text-3xl font-bold text-purple-900 mt-1">{categories.length}</div>
+      {loadError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {loadError}
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
-          <div className="text-sm text-green-700">Active</div>
-          <div className="text-3xl font-bold text-green-900 mt-1">{categories.filter(c => c.isActive).length}</div>
-        </div>
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-sm border border-gray-200 p-3">
-          <div className="text-sm text-gray-700">Inactive</div>
-          <div className="text-3xl font-bold text-gray-900 mt-1">{categories.filter(c => !c.isActive).length}</div>
-        </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
-          <div className="text-sm text-blue-700">Total Usage</div>
-          <div className="text-3xl font-bold text-blue-900 mt-1">{categories.reduce((sum, c) => sum + c.usageCount, 0)}</div>
-        </div>
-      </div>
+      )}
 
-      {/* Categories List */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Max Amount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rules</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Usage</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {categories.map((category) => (
-                <tr key={category.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{category.name}</div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-700 max-w-xs truncate">{category.description}</div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">
-                      {category.maxAmount ? `₹${category.maxAmount.toLocaleString('en-IN')}` : 'No limit'}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex gap-2">
-                      {category.requiresReceipt && (
-                        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">Receipt</span>
-                      )}
-                      {category.requiresApproval && (
-                        <span className="px-2 py-1 text-xs bg-orange-100 text-orange-800 rounded">Approval</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-700">{category.usageCount} expenses</div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <button
-                      onClick={() => toggleActive(category)}
-                      className={`px-2 py-1 text-xs font-semibold rounded ${
-                        category.isActive
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {category.isActive ? 'Active' : 'Inactive'}
-                    </button>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEdit(category)}
-                        className="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg transition-colors"
-                        title="Edit"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(category)}
-                        className="p-2 text-red-600 hover:text-red-900 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Delete"
-                        disabled={category.usageCount > 0}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              {['Category', 'Description', 'Cap per claim', 'Receipt', 'Submit within', 'Claims', 'Status', 'Actions'].map((h) => (
+                <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {isLoading && (
+              <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">Loading…</td></tr>
+            )}
+            {!isLoading && categories.length === 0 && !loadError && (
+              <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">No categories yet. Claims without a configured category are not policy-checked.</td></tr>
+            )}
+            {categories.map((c) => (
+              <tr key={c.id} className="hover:bg-gray-50">
+                <td className="px-3 py-2 text-sm font-medium text-gray-900">{c.name}</td>
+                <td className="px-3 py-2 text-sm text-gray-700 max-w-xs truncate">{c.description}</td>
+                <td className="px-3 py-2 text-sm text-gray-900">{money(c.maxAmount)}</td>
+                <td className="px-3 py-2 text-sm text-gray-700">
+                  {!c.requiresReceipt ? 'Not needed' : amountOrNull(c.receiptThreshold) === null ? 'Always' : `Above ${money(c.receiptThreshold)}`}
+                </td>
+                <td className="px-3 py-2 text-sm text-gray-700">{c.submissionWindowDays == null ? 'No limit' : `${c.submissionWindowDays} days`}</td>
+                <td className="px-3 py-2 text-sm text-gray-700">{c.usageCount ?? 0}</td>
+                <td className="px-3 py-2">
+                  <button
+                    onClick={() => toggleActive(c)}
+                    className={`px-2 py-1 text-xs font-semibold rounded ${c.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
+                  >
+                    {c.isActive ? 'Active' : 'Inactive'}
+                  </button>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="flex gap-2">
+                    <button onClick={() => openEdit(c)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => setDeleting(c)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Delete">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Info Box */}
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <div className="flex items-start gap-2">
-          <AlertCircle className="h-5 w-5 text-purple-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <h3 className="text-sm font-semibold text-purple-900 mb-1">Category Management Guidelines</h3>
-            <ul className="text-sm text-purple-800 space-y-1">
-              <li>• Categories with existing expenses cannot be deleted, only deactivated</li>
-              <li>• Requires Receipt: Employees must attach receipt to claim expenses</li>
-              <li>• Requires Approval: Expenses need manager approval before processing</li>
-              <li>• Max Amount: System will flag expenses exceeding this limit</li>
-              <li>• Inactive categories won't appear in expense submission form</li>
-            </ul>
+      {formOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg">
+            <div className="flex items-center justify-between px-4 py-3 border-b">
+              <h2 className="text-lg font-semibold">{editing ? 'Edit Category' : 'Add Category'}</h2>
+              <button onClick={() => setFormOpen(false)} className="p-1 hover:bg-gray-100 rounded"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="p-4 space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                <input
+                  value={form.name ?? ''}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  placeholder="Travel"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  value={form.description ?? ''}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={2}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {numberInput('maxAmount', 'Cap per claim (₹)', 'No limit')}
+                {numberInput('submissionWindowDays', 'Submit within (days of bill)', 'No limit')}
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={!!form.requiresReceipt}
+                  onChange={(e) => setForm({ ...form, requiresReceipt: e.target.checked })}
+                />
+                Receipt required
+              </label>
+              {form.requiresReceipt && numberInput('receiptThreshold', 'Only above (₹)', 'Every claim')}
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
+                Active
+              </label>
+              {formError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}
+            </div>
+            <div className="flex justify-end gap-2 px-4 py-3 border-t">
+              <button onClick={() => setFormOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+              <button onClick={save} disabled={saving} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                {saving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Add/Edit Modal */}
-      {showAddModal && (
-        <CategoryModal
-          title="Add New Category"
-          onSave={handleSaveAdd}
-          onClose={() => setShowAddModal(false)}
-        />
       )}
 
-      {showEditModal && (
-        <CategoryModal
-          title="Edit Category"
-          onSave={handleSaveEdit}
-          onClose={() => setShowEditModal(false)}
-        />
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && selectedCategory && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-            <div className="p-6">
-              <div className="flex items-start gap-3">
-                <div className="bg-red-100 p-3 rounded-full">
-                  <AlertCircle className="h-6 w-6 text-red-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Category</h3>
-                  <p className="text-sm text-gray-700">
-                    Are you sure you want to delete "{selectedCategory.name}"?
-                  </p>
-                  {selectedCategory.usageCount > 0 && (
-                    <p className="text-sm text-red-600 mt-2">
-                      This category has {selectedCategory.usageCount} expenses and cannot be deleted.
-                      Please deactivate it instead.
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="border-t border-gray-200 px-3 py-2 flex gap-3 justify-end">
-              <button
-                onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
-              >
-                Cancel
-              </button>
-              {selectedCategory.usageCount === 0 && (
-                <button
-                  onClick={handleConfirmDelete}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
-                >
-                  Delete
-                </button>
-              )}
+      {deleting && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-4 space-y-3">
+            <h2 className="text-lg font-semibold">Delete {deleting.name}?</h2>
+            <p className="text-sm text-gray-600">
+              A category that claims already use can't be deleted; deactivate it instead.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setDeleting(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+              <button onClick={confirmDelete} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button>
             </div>
           </div>
         </div>

@@ -5,6 +5,9 @@ import { AssetItemService } from '../../src/modules/hr/services/asset-item.servi
 import { AssetItem } from '../../src/modules/hr/entities/asset-item.entity';
 import { ExpenseClaimService } from '../../src/modules/hr/services/expense-claim.service';
 import { ExpenseClaim } from '../../src/modules/hr/entities/expense-claim.entity';
+import { ExpenseCategory } from '../../src/modules/hr/entities/expense-category.entity';
+import { ExpenseApprovalRule } from '../../src/modules/hr/entities/expense-approval-rule.entity';
+import { DataSource } from 'typeorm';
 import { TravelRequestService } from '../../src/modules/hr/services/travel-request.service';
 import { TravelRequest } from '../../src/modules/hr/entities/travel-request.entity';
 import { createMockRepository } from '../utils/test-setup';
@@ -70,6 +73,9 @@ describe('ExpenseClaimService', () => {
       providers: [
         ExpenseClaimService,
         { provide: getRepositoryToken(ExpenseClaim), useValue: repo },
+        { provide: getRepositoryToken(ExpenseCategory), useValue: createMockRepository<ExpenseCategory>() },
+        { provide: getRepositoryToken(ExpenseApprovalRule), useValue: createMockRepository<ExpenseApprovalRule>() },
+        { provide: DataSource, useValue: {} },
       ],
     }).compile();
     service = module.get(ExpenseClaimService);

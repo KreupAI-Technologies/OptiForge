@@ -35,6 +35,9 @@ export interface Claim {
   paymentMethod?: string;
   paymentReference?: string;
   rejectionReason?: string;
+  /** Levels already approved under the matching approval rule. */
+  approvalLevel?: number;
+  approvalTrail?: { level: number; role: string | null; by: string; at: string }[] | null;
   createdBy?: string;
   createdAt: string;
 }

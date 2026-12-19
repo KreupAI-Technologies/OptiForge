@@ -10,6 +10,8 @@ import { ElearningCourse } from './entities/elearning-course.entity';
 import { SkillAssessment } from './entities/skill-assessment.entity';
 import { PerDiemRate } from './entities/per-diem-rate.entity';
 import { ExpenseBudget } from './entities/expense-budget.entity';
+import { ExpenseCategory } from './entities/expense-category.entity';
+import { ExpenseApprovalRule } from './entities/expense-approval-rule.entity';
 import { PolicyAcknowledgment } from './entities/policy-acknowledgment.entity';
 import { Timesheet } from './entities/timesheet.entity';
 import { HrTeamController } from './controllers/hr-team.controller';
@@ -19,6 +21,7 @@ import { ElearningCourseController } from './controllers/elearning-course.contro
 import { SkillAssessmentController } from './controllers/skill-assessment.controller';
 import { PerDiemRateController } from './controllers/per-diem-rate.controller';
 import { ExpenseBudgetController } from './controllers/expense-budget.controller';
+import { ExpenseCategoryController, ExpenseApprovalRuleController } from './controllers/expense-settings.controller';
 import { PolicyAcknowledgmentController } from './controllers/policy-acknowledgment.controller';
 import { TimesheetController } from './controllers/timesheet.controller';
 import { HrTeamService } from './services/hr-team.service';
@@ -464,6 +467,8 @@ import { CardControlsModule } from './cards/card-controls.module';
       SkillAssessment,
       PerDiemRate,
       ExpenseBudget,
+      ExpenseCategory,
+      ExpenseApprovalRule,
       PolicyAcknowledgment,
       Timesheet,
       AttendancePolicy,
@@ -603,6 +608,8 @@ import { CardControlsModule } from './cards/card-controls.module';
     SkillAssessmentController,
     PerDiemRateController,
     ExpenseBudgetController,
+    ExpenseCategoryController,
+    ExpenseApprovalRuleController,
     PolicyAcknowledgmentController,
     TimesheetController,
     AttendancePolicyController,
