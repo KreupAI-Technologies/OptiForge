@@ -383,7 +383,7 @@ export default function CustomerCategoryMasterPage() {
     searchTerm !== ''
   ].filter(Boolean).length;
 
-  const stats = useMemo(() => getCustomerCategoryStats(), [categories]);
+  const stats = useMemo(() => getCustomerCategoryStats(categories), [categories]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-rose-50 to-pink-50">

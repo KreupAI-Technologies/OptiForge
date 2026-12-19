@@ -385,7 +385,7 @@ export default function HSNSACMasterPage() {
     searchTerm !== ''
   ].filter(Boolean).length;
 
-  const stats = useMemo(() => getHSNSACStats(), [hsnSacRecords]);
+  const stats = useMemo(() => getHSNSACStats(hsnSacRecords), [hsnSacRecords]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-yellow-50 to-amber-50">

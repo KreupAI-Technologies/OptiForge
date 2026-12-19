@@ -416,7 +416,7 @@ export default function VendorCategoryMasterPage() {
     searchTerm !== ''
   ].filter(Boolean).length;
 
-  const stats = useMemo(() => getVendorCategoryStats(), [categories]);
+  const stats = useMemo(() => getVendorCategoryStats(categories), [categories]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-violet-50 to-purple-50">

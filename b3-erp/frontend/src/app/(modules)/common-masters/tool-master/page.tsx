@@ -379,8 +379,8 @@ export default function ToolMasterPage() {
   ].filter(Boolean).length;
 
   // Statistics
-  const stats = useMemo(() => getToolStats(), [tools]);
-  const lowStockCount = useMemo(() => getLowStockTools().length, [tools]);
+  const stats = useMemo(() => getToolStats(tools), [tools]);
+  const lowStockCount = useMemo(() => getLowStockTools(tools).length, [tools]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-orange-50 to-amber-50">

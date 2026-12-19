@@ -259,7 +259,7 @@ export default function ItemGroupMasterPage() {
 
   // Hierarchical display helper
   const renderGroupName = (group: ItemGroup) => {
-    const hasChildren = getChildGroups(group.id).length > 0;
+    const hasChildren = getChildGroups(itemGroups, group.id).length > 0;
     const isExpanded = expandedGroups.has(group.id);
     const indent = group.level * 24;
 
@@ -438,7 +438,7 @@ export default function ItemGroupMasterPage() {
   ].filter(Boolean).length;
 
   // Statistics
-  const stats = useMemo(() => getItemGroupStats(), [itemGroups]);
+  const stats = useMemo(() => getItemGroupStats(itemGroups), [itemGroups]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-amber-50 to-orange-50">

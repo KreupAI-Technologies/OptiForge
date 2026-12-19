@@ -202,7 +202,7 @@ export default function TerritoryMasterPage() {
 
   // Hierarchical display helper
   const renderTerritoryName = (territory: Territory) => {
-    const hasChildren = getChildTerritories(territory.id).length > 0;
+    const hasChildren = getChildTerritories(territories, territory.id).length > 0;
     const isExpanded = expandedTerritories.has(territory.id);
     const indent = territory.level * 24;
 
