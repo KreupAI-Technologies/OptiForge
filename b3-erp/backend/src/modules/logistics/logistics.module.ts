@@ -69,11 +69,13 @@ import { GatePassService } from './services/gate-pass.service';
 import { LogisticsManagementService } from './services/logistics-management.service';
 import { LogisticsManagementController } from './controllers/logistics-management.controller';
 import { NotificationLogService } from './services/notification-log.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-yard.entity';
 
 @Module({
   imports: [
     PrismaModule,
+    NotificationsModule,
     TypeOrmModule.forFeature([
       Shipment,
       ShipmentItem,

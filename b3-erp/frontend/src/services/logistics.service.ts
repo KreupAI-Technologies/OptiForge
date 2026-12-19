@@ -666,6 +666,23 @@ export class LogisticsService {
   // Notifications — records a notification event (no external provider).
   // ==========================================================================
 
+  /** Carriers, drivers, installers and site contact on record for a project. */
+  static async getNotifyRecipients(
+    projectId: string,
+    audience: 'transporter' | 'site',
+    woNumber?: string,
+  ): Promise<NotifyRecipientDto[]> {
+    const params = new URLSearchParams({ projectId, audience });
+    if (woNumber) params.set('woNumber', woNumber);
+    return request<NotifyRecipientDto[]>(`/logistics/notifications/recipients?${params.toString()}`);
+  }
+
+  /** Shipments of a project (raw API shape). */
+  static async getProjectShipments(projectId: string): Promise<any[]> {
+    return request<any[]>(`/logistics/shipments?projectId=${encodeURIComponent(projectId)}`);
+  }
+
+  /** Emails the recipients; the log says per recipient whether it went out. */
   static async notify(data: LogisticsNotifyDto): Promise<NotificationLogDto> {
     return request<NotificationLogDto>(`/logistics/notifications/notify`, {
       method: 'POST',
@@ -706,16 +723,24 @@ export interface DockDoorDto {
   updatedAt?: string;
 }
 
+export interface NotifyRecipientDto {
+  name: string;
+  role?: string;
+  phone?: string;
+  email?: string;
+  source?: string;
+}
+
 export interface LogisticsNotifyDto {
   audience: 'site' | 'transporter' | 'customer' | 'other';
-  channel?: 'sms' | 'email' | 'whatsapp' | 'push' | 'in_app';
+  /** Email is the only channel that is delivered. */
+  channel?: 'email';
   projectId?: string;
   woNumber?: string;
   coordinationId?: string;
-  subject?: string;
-  message?: string;
-  recipients?: unknown[];
-  createdBy?: string;
+  subject: string;
+  message: string;
+  recipients: NotifyRecipientDto[];
 }
 
 export interface NotificationLogDto {
