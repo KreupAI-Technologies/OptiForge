@@ -2,9 +2,9 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { costEstimateService } from '@/services/estimation-cost-estimate.service'
+import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Save, FileText, Plus, Trash2, Calculator } from 'lucide-react'
 
 const companyId = 'default-company-id'
@@ -20,6 +20,24 @@ interface EstimateItem {
   amount: number
 }
 
+/** Estimate lines from the API as rows of this screen. */
+function rowsFromItems(lines: CostEstimateItem[]): EstimateItem[] {
+  return lines.map((l, i) => {
+    const quantity = Number(l.quantity) || 0
+    const rate = Number(l.unitCost) || 0
+    return {
+      id: l.id || `line-${i}`,
+      itemCode: l.itemNumber || '',
+      description: l.description || '',
+      category: l.category || '',
+      quantity,
+      unit: l.unit || 'Unit',
+      rate,
+      amount: Number(l.totalCost) || quantity * rate,
+    }
+  })
+}
+
 export default function CreateDraftPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -32,6 +50,31 @@ export default function CreateDraftPage() {
   const [notes, setNotes] = useState('')
   const [items, setItems] = useState<EstimateItem[]>([])
   const [saving, setSaving] = useState(false)
+  const [copyError, setCopyError] = useState<string | null>(null)
+
+  // "Copy" from the drafts list: start from the source draft's header and lines.
+  useEffect(() => {
+    if (!copyFromId) return
+    let alive = true
+    ;(async () => {
+      try {
+        const [source, lines] = await Promise.all([
+          costEstimateService.findOne(companyId, copyFromId),
+          costEstimateService.findItems(copyFromId),
+        ])
+        if (!alive) return
+        setProjectName(source.title ? `${source.title} (copy)` : '')
+        setCustomerName(source.customerName || '')
+        setNotes(source.description || '')
+        setItems(rowsFromItems(lines).map((row, i) => ({ ...row, id: `copy-${i}` })))
+      } catch {
+        if (alive) setCopyError('Could not load the draft to copy; start from a blank draft.')
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [copyFromId])
 
   const categories = [
     'Modular Kitchen',
@@ -163,7 +206,7 @@ export default function CreateDraftPage() {
                 {copyFromId ? 'Copy Estimate Draft' : 'Create New Estimate Draft'}
               </h1>
               <p className="text-sm text-gray-500 mt-1">
-                {copyFromId ? `Creating copy from draft ${copyFromId}` : 'Start building your estimate'}
+                {copyError ?? (copyFromId ? 'Starting from a copy of the selected draft' : 'Start building your estimate')}
               </p>
             </div>
           </div>

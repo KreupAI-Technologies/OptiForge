@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -13,6 +13,40 @@ import {
   ReportFormat,
 } from '../../../common/utils/report-render.util';
 import { nextDocumentNumber } from '../../../common/numbering';
+
+const COST_TYPES = ['Material', 'Labor', 'Equipment', 'Overhead', 'Subcontractor'] as const;
+
+/**
+ * One estimate line as stored. The columns are required but the estimate
+ * screens leave some blank: cost type defaults to Material, category to
+ * General, unit to Unit, item number to the line number; the line total is
+ * quantity x unit cost when not given.
+ */
+export function estimateLine(
+  item: Partial<CostEstimateItem>,
+  costEstimateId: string,
+  index = 0,
+): Partial<CostEstimateItem> {
+  const quantity = Number(item.quantity) || 0;
+  const unitCost = Number(item.unitCost) || 0;
+  const costType = (COST_TYPES as readonly string[]).includes(String(item.costType))
+    ? item.costType
+    : 'Material';
+  const { id: _id, ...rest } = item;
+  void _id;
+  return {
+    ...rest,
+    costEstimateId,
+    itemNumber: String(item.itemNumber ?? '').trim() || String(index + 1),
+    description: item.description ?? '',
+    category: String(item.category ?? '').trim() || 'General',
+    unit: String(item.unit ?? '').trim() || 'Unit',
+    costType: costType as CostEstimateItem['costType'],
+    quantity,
+    unitCost,
+    totalCost: item.totalCost != null && item.totalCost !== ('' as unknown) ? Number(item.totalCost) : quantity * unitCost,
+  };
+}
 
 @Injectable()
 export class CostEstimateService {
@@ -41,11 +75,8 @@ export class CostEstimateService {
     const savedEstimate = await this.costEstimateRepository.save(estimate);
 
     if (items && items.length > 0) {
-      const estimateItems = items.map((item) =>
-        this.costEstimateItemRepository.create({
-          ...item,
-          costEstimateId: savedEstimate.id,
-        }),
+      const estimateItems = items.map((item, i) =>
+        this.costEstimateItemRepository.create(estimateLine(item, savedEstimate.id, i)),
       );
       await this.costEstimateItemRepository.save(estimateItems);
       await this.recalculateTotals(savedEstimate.id);
@@ -185,13 +216,20 @@ export class CostEstimateService {
     costEstimateId: string,
     items: Partial<CostEstimateItem>[],
   ): Promise<CostEstimateItem[]> {
+    // Only an estimate of the signed-in company (tenant-scoped read) that is
+    // still being worked on can have its lines replaced.
+    const estimate = await this.costEstimateRepository.findOne({ where: { id: costEstimateId } });
+    if (!estimate) throw new NotFoundException(`Cost Estimate with ID ${costEstimateId} not found`);
+    if (estimate.status !== CostEstimateStatus.DRAFT && estimate.status !== CostEstimateStatus.REJECTED) {
+      throw new BadRequestException(
+        `Estimate ${estimate.estimateNumber} is ${estimate.status}: create a new version to change its lines`,
+      );
+    }
+    if (!Array.isArray(items)) throw new BadRequestException('items must be an array');
     await this.costEstimateItemRepository.delete({ costEstimateId });
 
-    const newItems = items.map((item) =>
-      this.costEstimateItemRepository.create({
-        ...item,
-        costEstimateId,
-      }),
+    const newItems = items.map((item, i) =>
+      this.costEstimateItemRepository.create(estimateLine(item, costEstimateId, i)),
     );
 
     const savedItems = await this.costEstimateItemRepository.save(newItems);

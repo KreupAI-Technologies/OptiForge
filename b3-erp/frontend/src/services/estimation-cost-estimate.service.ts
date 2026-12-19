@@ -116,6 +116,18 @@ class CostEstimateService {
     return response.data;
   }
 
+  /** The estimate's lines (GET /:id/items). */
+  async findItems(id: string): Promise<CostEstimateItem[]> {
+    const response = await apiClient.get<CostEstimateItem[]>(`${this.baseUrl}/${id}/items`);
+    return Array.isArray(response.data) ? response.data : [];
+  }
+
+  /** Replace the lines of a draft or rejected estimate; totals are recalculated. */
+  async replaceItems(id: string, items: Partial<CostEstimateItem>[]): Promise<CostEstimateItem[]> {
+    const response = await apiClient.patch<CostEstimateItem[]>(`${this.baseUrl}/${id}/items`, items);
+    return response.data;
+  }
+
   async getCostBreakdown(companyId: string, id: string): Promise<CostBreakdown> {
     const response = await apiClient.get<CostBreakdown>(
       `${this.baseUrl}/${id}/cost-breakdown`
