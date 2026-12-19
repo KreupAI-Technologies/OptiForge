@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { pendingActions, vendorActivities, vendorOperations, vendorRisks, vendorSummary } from './vendor-management-insights';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vendor } from '../entities/vendor.entity';
@@ -1007,107 +1008,34 @@ export class ProcurementInsightsService {
     return violations(records, evaluations, (id) => (id ? names.get(id) ?? '' : ''), new Date());
   }
 
-  // ---- vendor-management: recent activity feed (real POs) ----
-  async getVendorActivities(limit = 20) {
-    const pos = await this.poRepo.find({
-      order: { poDate: 'DESC' },
-      take: limit,
-    });
-    const statusMap: Record<string, string> = {
-      draft: 'info',
-      pending_approval: 'warning',
-      approved: 'success',
-      sent: 'info',
-      acknowledged: 'success',
-      partially_received: 'warning',
-      received: 'success',
-      cancelled: 'error',
-      closed: 'success',
-    };
-    return pos.map((po) => {
-      const d = po.poDate ? new Date(po.poDate) : new Date();
-      return {
-        id: po.id,
-        vendor_name: po.vendorName || 'Unknown Vendor',
-        activity_type: 'po_created',
-        description: `PO ${po.poNumber} — ${po.status}`,
-        date: d.toISOString().slice(0, 10),
-        time: d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-        status: statusMap[String(po.status).toLowerCase()] || 'info',
-      };
-    });
-  }
 
-  // ---- vendor-management: at-risk vendors (derived from rating) ----
-  async getVendorRisk() {
-    const vendors = await this.loadVendors();
-    const { byVendor } = await this.poAggregate();
-    return vendors
-      .map((v) => {
-        const rating = Number(v.rating) || 0;
-        const score = Math.max(10, Math.min(95, Math.round(100 - rating * 15)));
-        const level: 'low' | 'medium' | 'high' =
-          score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low';
-        const issues: string[] = [];
-        if (rating < 3) issues.push(`Low rating (${rating.toFixed(1)}/5)`);
-        if ((byVendor.get(v.id)?.count ?? 0) === 0) issues.push('No recent purchase orders');
-        if (v.status && v.status !== 'active') issues.push(`Status: ${v.status}`);
-        if (!issues.length) issues.push('Monitoring recommended');
-        return {
-          vendor_name: this.vendorName(v),
-          risk_level: level,
-          issues,
-          last_delivery_delay: 0,
-          rejection_rate: Math.round((100 - rating * 20) * 10) / 10,
-          financial_risk: rating < 2.5,
-        };
-      })
-      .filter((r) => r.risk_level !== 'low')
-      .slice(0, 20);
-  }
-
-  // ---- vendor-management: pending actions (approvals + reviews) ----
-  async getPendingActions() {
-    const [pos, vendors] = await Promise.all([
-      this.poRepo.find({ order: { poDate: 'DESC' }, take: 100 }),
-      this.loadVendors(),
+  // ---- vendor-management dashboard; see vendor-management-insights.ts ----
+  async getVendorManagement() {
+    const [vendors, orders, evaluations, receipts, contracts] = await Promise.all([
+      this.vendorRepo.find({ select: ['id', 'vendorName', 'tradeName', 'vendorCode', 'status', 'createdAt'] }),
+      this.poRepo.find({ select: ['id', 'poNumber', 'vendorId', 'vendorName', 'status', 'poDate', 'deliveryDate', 'totalAmount', 'createdAt'] }),
+      this.evaluationRepo.find({
+        select: ['id', 'vendorId', 'vendorName', 'evaluationDate', 'status', 'overallScore', 'rejectionRate', 'averageDeliveryDelay', 'qualityScore', 'deliveryScore', 'priceScore'],
+      }),
+      this.grnRepo.find({ select: ['id', 'grnNumber', 'vendorId', 'vendorName', 'grnDate', 'status', 'purchaseOrderId'] }),
+      this.contractRepo.find(),
     ]);
-    const actions: Array<{
-      id: string;
-      action_type: string;
-      vendor_name: string;
-      description: string;
-      due_date: string;
-      priority: string;
-    }> = [];
-    for (const po of pos) {
-      const st = String(po.status).toLowerCase();
-      if (st === 'draft' || st === 'pending_approval') {
-        actions.push({
-          id: po.id,
-          action_type: 'approval',
-          vendor_name: po.vendorName || 'Unknown Vendor',
-          description: `PO ${po.poNumber} pending approval`,
-          due_date: po.deliveryDate
-            ? new Date(po.deliveryDate).toISOString().slice(0, 10)
-            : '',
-          priority: 'high',
-        });
-      }
-    }
-    for (const v of vendors) {
-      if ((Number(v.rating) || 0) < 3) {
-        actions.push({
-          id: `vendor-${v.id}`,
-          action_type: 'review',
-          vendor_name: this.vendorName(v),
-          description: 'Performance review due — low rating',
-          due_date: '',
-          priority: 'medium',
-        });
-      }
-    }
-    return actions.slice(0, 25);
+    const now = new Date();
+    const vm = vendors.map((v) => ({ id: v.id, name: this.vendorName(v), status: String(v.status ?? ''), createdAt: v.createdAt }));
+    const ops = vendorOperations(orders as any, receipts as any, evaluations as any);
+    return {
+      summary: vendorSummary(vm, orders as any, evaluations as any, now),
+      operations: [...ops.entries()].map(([vendorId, o]) => ({ vendorId, ...o })),
+      risks: vendorRisks(vm, orders as any, evaluations as any),
+      actions: pendingActions(
+        vm,
+        orders as any,
+        evaluations as any,
+        contracts.map((c: any) => ({ id: c.id, contractNumber: c.contractNumber, vendorId: c.vendorId, vendorName: c.vendorName, status: String(c.status ?? ''), endDate: c.endDate })),
+        now,
+      ),
+      activities: vendorActivities(orders as any, receipts as any, evaluations as any),
+    };
   }
 
   private groupCount<T>(

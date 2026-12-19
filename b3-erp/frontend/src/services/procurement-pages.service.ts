@@ -198,9 +198,8 @@ export const procurementPagesService = {
   async getCollaborationInsights(): Promise<any> { return request('/procurement/insights/collaboration'); },
   async getRelationshipInsights<T = any>(): Promise<T> { return request<T>('/procurement/insights/relationships'); },
   async getOnboardingInsights(): Promise<any> { return request('/procurement/insights/onboarding'); },
-  async getVendorActivities(): Promise<any[]> { return asArray(await request('/procurement/insights/vendor-activities')); },
-  async getVendorRisk(): Promise<any[]> { return asArray(await request('/procurement/insights/vendor-risk')); },
-  async getPendingActions(): Promise<any[]> { return asArray(await request('/procurement/insights/pending-actions')); },
+  /** Vendor-management dashboard: summary, operations, risks, pending actions, activity. */
+  async getVendorManagement(): Promise<any> { return request('/procurement/insights/vendor-management'); },
   async getComplianceViolations(): Promise<any[]> { return asArray(await request('/procurement/insights/compliance-violations')); },
 
   // ---- Spend analysis (procurement/spend-analysis/*) ----
