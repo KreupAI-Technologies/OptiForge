@@ -1,4 +1,4 @@
-import { estimateFreight, shipmentBody } from './shipment-form';
+import { estimateFreight, shipmentBody, shipmentToForm } from './shipment-form';
 
 const form = {
   referenceType: 'Sales Order', referenceNumber: 'SO-1', trackingNumber: '', carrierService: 'Air Express',
@@ -43,5 +43,30 @@ describe('estimateFreight', () => {
   });
   it('has no estimate outside the weight bands', () => {
     expect(estimateFreight(rates, { weightKg: 5000, destinationCity: 'Delhi', on })).toBeNull();
+  });
+});
+
+describe('shipmentToForm', () => {
+  it('reads back what shipmentBody wrote', () => {
+    const items = [{ itemId: 'i1', itemCode: 'OVN', itemName: 'Oven', quantity: 2, weight: 40, volume: 0.5, packageType: 'Crates', remarks: 'Top load' }];
+    const body = shipmentBody(form, items, { transportCompanyId: 'tc1', warehouseName: 'Main', salesOrderId: 'so-uuid' });
+    const back = shipmentToForm({ ...body, originId: 'WH-1', transportCompanyName: 'Blue Dart' } as never);
+    expect(back.form).toMatchObject({
+      referenceType: 'Sales Order', referenceNumber: 'SO-1', carrier: 'Blue Dart', carrierService: 'Air Express',
+      vehicleNumber: 'MH01AB1234', vehicleType: '14 Feet', driverName: 'Ravi', driverPhone: '99', driverLicense: '',
+      fromWarehouse: 'WH-1', toCustomer: 'Taj', priority: 'urgent',
+      scheduledPickupDate: '2026-12-20', scheduledPickupTime: '09:00', expectedDeliveryDate: '2026-12-21', expectedDeliveryTime: '17:00',
+      shipmentType: 'Domestic', serviceType: 'Door to Door', paymentTerms: 'Prepaid',
+      insuranceRequired: true, insuranceValue: 50000, freightCharges: 1000, loadingCharges: 150, remarks: 'Fragile',
+    });
+    expect(back.items).toEqual(items);
+    expect(back.refs).toEqual({ transportCompanyId: 'tc1', salesOrderId: 'so-uuid' });
+    // Saving the read-back form writes the same notes again, not twice.
+    expect(shipmentBody(back.form, back.items, back.refs).notes).toBe(body.notes);
+  });
+
+  it('keeps a driver licence apart from the phone', () => {
+    const back = shipmentToForm({ notes: 'Driver Ravi, licence KA123' });
+    expect(back.form).toMatchObject({ driverName: 'Ravi', driverPhone: '', driverLicense: 'KA123' });
   });
 });
