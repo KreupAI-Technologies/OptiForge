@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { CertificateRequest } from '../entities/certificate-request.entity';
-import { Employee } from '../entities/employee.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { sessionEmployee } from './session-employee';
 
 @Injectable()
 export class CertificateRequestService {
@@ -32,9 +32,7 @@ export class CertificateRequestService {
   }
 
   private async callerEmployeeCode(): Promise<string | undefined> {
-    const employeeId = TenantContext.current()?.employeeId;
-    if (!employeeId) return undefined;
-    const e = await this.repo.manager.getRepository(Employee).findOne({ where: { id: employeeId }, select: ['id', 'employeeCode'] });
+    const e = await sessionEmployee(this.repo.manager);
     return e?.employeeCode || undefined;
   }
 
