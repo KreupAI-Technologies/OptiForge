@@ -84,3 +84,15 @@ export class ReasonDto {
   @MaxLength(2000)
   reason!: string;
 }
+
+/** A colleague's feedback on an open review: four 1-5 ratings and comments. */
+export class PeerFeedbackDto {
+  @IsInt() @Min(1) @Max(5) teamwork!: number;
+  @IsInt() @Min(1) @Max(5) technical!: number;
+  @IsInt() @Min(1) @Max(5) communication!: number;
+  @IsInt() @Min(1) @Max(5) reliability!: number;
+
+  @IsString()
+  @MaxLength(5000)
+  comments!: string;
+}

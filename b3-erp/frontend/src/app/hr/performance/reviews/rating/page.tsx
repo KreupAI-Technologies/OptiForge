@@ -62,15 +62,15 @@ export default function ReviewRatingPage() {
         const raw = (await HrPagesService.performanceReviews<any[]>()) as any[];
         const mapped: ReviewRating[] = (raw ?? []).map((r, i) => ({
           id: String(r?.id ?? `${i}`),
-          reviewCode: r?.reviewCode ?? r?.code ?? `REV-${i + 1}`,
-          employeeName: r?.employeeName ?? r?.employee?.name ?? 'Unknown',
+          reviewCode: r?.reviewNumber ?? r?.reviewCode ?? '—',
+          employeeName: r?.employeeName ?? r?.employee?.fullName ?? 'Unknown',
           employeeCode: r?.employeeCode ?? String(r?.employeeId ?? ''),
           department: r?.department ?? r?.departmentName ?? '—',
           designation: r?.designation ?? '—',
           status: String(r?.status ?? 'not_started'),
           selfRating: numOrNull(r?.selfRating),
           managerRating: numOrNull(r?.managerRating),
-          finalRating: numOrNull(r?.finalRating ?? r?.overallRating ?? r?.rating),
+          finalRating: numOrNull(r?.calibratedRating ?? r?.finalRating),
         }));
         if (!cancelled) setReviews(mapped);
       } catch (err) {

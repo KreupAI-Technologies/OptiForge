@@ -1,344 +1,193 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { HrPagesService } from '@/services/hr-pages.service';
-import { HrTalentService } from '@/services/hr-talent.service';
-import { Users, Search, Filter, CheckCircle, Clock } from 'lucide-react';
-import DataTable from '@/components/DataTable';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle, Clock, Search, Star, Users } from 'lucide-react';
+import { HrPerformanceService, type ReviewRow } from '@/services/hr-performance.service';
+import { periodLabel } from '@/components/hr/performance/review-view';
 
-interface PeerReview {
-  id: string;
-  peerName: string;
-  department: string;
-  role: string;
-  relationship: string;
-  dueDate: string;
-  status: 'pending' | 'completed';
-  submittedDate?: string;
-}
-
-interface ReviewForm {
-  teamwork: number;
-  technical: number;
-  communication: number;
-  reliability: number;
-  comments: string;
-}
+/**
+ * Peer reviews: colleagues whose performance review is open. Feedback is
+ * stored once per person per review and shown to the manager and HR.
+ */
+type Row = ReviewRow & { feedbackGiven: boolean };
+const CRITERIA = [
+  ['teamwork', 'Teamwork'],
+  ['technical', 'Technical skills'],
+  ['communication', 'Communication'],
+  ['reliability', 'Reliability'],
+] as const;
+type Ratings = Record<(typeof CRITERIA)[number][0], number>;
+const EMPTY: Ratings = { teamwork: 0, technical: 0, communication: 0, reliability: 0 };
 
 export default function PeerReviewsPage() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [showModal, setShowModal] = useState(false);
-  const [selectedPeer, setSelectedPeer] = useState<PeerReview | null>(null);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'pending' | 'given'>('all');
+  const [active, setActive] = useState<Row | null>(null);
+  const [ratings, setRatings] = useState<Ratings>(EMPTY);
+  const [comments, setComments] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  // Mock Data
-  const [reviews, setReviews] = useState<PeerReview[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await HrPagesService.performanceReviews<any[]>();
-        if (!cancelled) setReviews(Array.isArray(rows) ? (rows as any) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load data');
-          setReviews([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setRows(await HrPerformanceService.peerRequests());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load reviews');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const [formData, setFormData] = useState<ReviewForm>({
-    teamwork: 0,
-    technical: 0,
-    communication: 0,
-    reliability: 0,
-    comments: ''
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const stats = {
-    total: reviews.length,
-    pending: reviews.filter(r => r.status === 'pending').length,
-    completed: reviews.filter(r => r.status === 'completed').length
-  };
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter(
+      (r) =>
+        (filter === 'all' || (filter === 'given') === r.feedbackGiven) &&
+        (!q || `${r.employeeName ?? ''} ${r.department ?? ''}`.toLowerCase().includes(q)),
+    );
+  }, [rows, search, filter]);
 
-  const handleOpenReview = (peer: PeerReview) => {
-    setSelectedPeer(peer);
-    setFormData({
-      teamwork: 0,
-      technical: 0,
-      communication: 0,
-      reliability: 0,
-      comments: ''
-    });
-    setShowModal(true);
-  };
+  const stats = { total: rows.length, given: rows.filter((r) => r.feedbackGiven).length };
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedPeer) return;
-    setIsSubmitting(true);
-    setSubmitError(null);
-    const submittedDate = new Date().toISOString().split('T')[0];
+  const submit = async () => {
+    if (!active) return;
+    if (Object.values(ratings).some((v) => !v)) return setError('Rate all four areas');
+    if (!comments.trim()) return setError('Add a comment');
+    setBusy(true);
+    setError(null);
     try {
-      await HrTalentService.createPerformance(
-        {
-          peerReviewId: selectedPeer.id,
-          peerName: selectedPeer.peerName,
-          department: selectedPeer.department,
-          role: selectedPeer.role,
-          relationship: selectedPeer.relationship,
-          ...formData,
-          submittedDate,
-        },
-        { recordType: 'peer-review', status: 'completed' }
-      );
-
-      setReviews(prev => prev.map(r =>
-        r.id === selectedPeer.id
-          ? { ...r, status: 'completed', submittedDate }
-          : r
-      ));
-
-      setShowModal(false);
-      setSelectedPeer(null);
+      await HrPerformanceService.peerFeedback(active.id, { ...ratings, comments: comments.trim() });
+      setNotice(`Feedback for ${active.employeeName ?? 'your colleague'} submitted.`);
+      setActive(null);
+      await load();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to submit review');
+      setError(err instanceof Error ? err.message : 'Failed to submit feedback');
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
   };
-
-  const filteredReviews = reviews.filter(review => {
-    const matchesSearch = review.peerName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterStatus === 'all' || review.status === filterStatus;
-    return matchesSearch && matchesFilter;
-  });
-
-  const columns = [
-    {
-      key: 'peerName',
-      label: 'Peer',
-      sortable: true,
-      render: (value: string, row: PeerReview) => (
-        <div>
-          <div className="font-semibold text-gray-900">{value}</div>
-          <div className="text-xs text-gray-500">{row.role} • {row.department}</div>
-        </div>
-      )
-    },
-    { key: 'relationship', label: 'Relationship', sortable: true },
-    {
-      key: 'dueDate',
-      label: 'Due Date',
-      sortable: true,
-      render: (value: string) => (
-        <span className="text-sm text-gray-600">
-          {new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-        </span>
-      )
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      sortable: true,
-      render: (value: string) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${value === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-          }`}>
-          {value === 'completed' ? 'Completed' : 'Pending'}
-        </span>
-      )
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      render: (_: any, row: PeerReview) => (
-        row.status === 'pending' ? (
-          <button
-            onClick={() => handleOpenReview(row)}
-            className="text-purple-600 hover:text-purple-900 font-medium text-sm"
-          >
-            Review
-          </button>
-        ) : (
-          <span className="text-gray-400 text-sm">Submitted</span>
-        )
-      )
-    }
-  ];
 
   return (
     <div className="p-6 space-y-3">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="h-8 w-8 text-purple-600" />
-            Peer Reviews
-          </h1>
-          <p className="text-gray-500 mt-1">Provide feedback for your colleagues to help them grow.</p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <Users className="w-7 h-7 text-purple-600" /> Peer Reviews
+        </h1>
+        <p className="text-sm text-gray-600">Give feedback on colleagues whose performance review is open.</p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500">Pending Reviews</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.pending}</p>
-            </div>
-            <div className="h-12 w-12 bg-yellow-50 rounded-lg flex items-center justify-center">
-              <Clock className="h-6 w-6 text-yellow-600" />
-            </div>
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          ['Open reviews', stats.total, Users],
+          ['Feedback given', stats.given, CheckCircle],
+          ['Still to give', stats.total - stats.given, Clock],
+        ].map(([label, value, Icon]: any) => (
+          <div key={label} className="bg-white rounded-xl border border-gray-200 p-3">
+            <p className="text-sm text-gray-600 flex items-center gap-2"><Icon className="w-4 h-4" /> {label}</p>
+            <p className="text-2xl font-bold text-gray-900">{value}</p>
           </div>
-        </div>
-        <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500">Completed</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.completed}</p>
-            </div>
-            <div className="h-12 w-12 bg-green-50 rounded-lg flex items-center justify-center">
-              <CheckCircle className="h-6 w-6 text-green-600" />
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500">Total Requests</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
-            </div>
-            <div className="h-12 w-12 bg-purple-50 rounded-lg flex items-center justify-center">
-              <Users className="h-6 w-6 text-purple-600" />
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Filters & Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200 flex flex-col sm:flex-row gap-2 justify-between items-center">
-          <div className="relative w-full sm:w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search peers..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
-            />
-          </div>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <div className="relative">
-              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none appearance-none bg-white"
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
-          </div>
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" /> {error}
         </div>
+      )}
+      {notice && (
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <CheckCircle className="h-4 w-4" /> {notice}
+        </div>
+      )}
 
-        <DataTable columns={columns} data={filteredReviews} />
+      <div className="flex flex-wrap gap-2">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search colleague…" className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm w-64" />
+        </div>
+        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <option value="all">All</option>
+          <option value="pending">Still to give</option>
+          <option value="given">Given</option>
+        </select>
       </div>
 
-      {/* Review Modal */}
-      {showModal && selectedPeer && (
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+            <tr>
+              <th className="px-3 py-2 text-left">Colleague</th>
+              <th className="px-3 py-2 text-left">Department</th>
+              <th className="px-3 py-2 text-left">Period</th>
+              <th className="px-3 py-2 text-left">Review due</th>
+              <th className="px-3 py-2" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {loading && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
+            {!loading && visible.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">No open reviews to give feedback on.</td></tr>}
+            {visible.map((r) => (
+              <tr key={r.id} className="hover:bg-gray-50">
+                <td className="px-3 py-2 font-medium text-gray-900">{r.employeeName || r.employeeCode || '—'}</td>
+                <td className="px-3 py-2">{r.department || '—'}</td>
+                <td className="px-3 py-2">{periodLabel(r.reviewPeriodFrom, r.reviewPeriodTo) || '—'}</td>
+                <td className="px-3 py-2">{r.scheduledDate ? String(r.scheduledDate).slice(0, 10) : '—'}</td>
+                <td className="px-3 py-2 text-right">
+                  {r.feedbackGiven ? (
+                    <span className="text-xs text-green-700 font-medium">Given</span>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setActive(r);
+                        setRatings(EMPTY);
+                        setComments('');
+                        setNotice(null);
+                        setError(null);
+                      }}
+                      className="px-3 py-1.5 bg-purple-600 text-white rounded-lg text-xs hover:bg-purple-700"
+                    >
+                      Give feedback
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {active && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900">Review for {selectedPeer.peerName}</h2>
-                <p className="text-sm text-gray-500">{selectedPeer.role} • {selectedPeer.department}</p>
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-4 space-y-3">
+            <h2 className="text-lg font-bold text-gray-900">Feedback for {active.employeeName}</h2>
+            {CRITERIA.map(([key, label]) => (
+              <div key={key} className="flex items-center justify-between">
+                <span className="text-sm text-gray-700">{label}</span>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} type="button" onClick={() => setRatings((r) => ({ ...r, [key]: n }))} aria-label={`${label} ${n} of 5`}>
+                      <Star className={`w-6 h-6 ${n <= ratings[key] ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                    </button>
+                  ))}
+                </div>
               </div>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-500 text-2xl"
-              >
-                &times;
+            ))}
+            <textarea rows={4} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="What should they keep doing, and what could they do better?" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setActive(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+              <button disabled={busy} onClick={submit} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700 disabled:opacity-50">
+                {busy ? 'Submitting…' : 'Submit feedback'}
               </button>
             </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-3">
-              <div className="space-y-2">
-                <h3 className="font-medium text-gray-900 border-b pb-2">Competency Assessment</h3>
-
-                {[
-                  { key: 'teamwork', label: 'Teamwork & Collaboration' },
-                  { key: 'technical', label: 'Technical Skills' },
-                  { key: 'communication', label: 'Communication' },
-                  { key: 'reliability', label: 'Reliability & Dependability' }
-                ].map((metric) => (
-                  <div key={metric.key} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="text-gray-700">{metric.label}</label>
-                    <div className="flex gap-2">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, [metric.key]: star }))}
-                          className={`text-2xl transition-colors ${star <= (formData as any)[metric.key] ? 'text-yellow-400' : 'text-gray-200'
-                            } hover:text-yellow-400`}
-                        >
-                          ★
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-2">
-                <label className="block font-medium text-gray-900">Qualitative Feedback</label>
-                <textarea
-                  required
-                  rows={4}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
-                  placeholder="Share specific examples of what this person does well and areas where they could improve..."
-                  value={formData.comments}
-                  onChange={(e) => setFormData(prev => ({ ...prev, comments: e.target.value }))}
-                />
-              </div>
-
-              {submitError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {submitError}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-6 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
-                >
-                  {isSubmitting ? 'Submitting…' : 'Submit Review'}
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}
