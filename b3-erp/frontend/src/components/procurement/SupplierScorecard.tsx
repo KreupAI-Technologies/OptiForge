@@ -1,1028 +1,390 @@
 'use client'
 
-import React, { useState, useEffect, useMemo } from 'react'
-import Link from 'next/link'
-import { procurementVendorScorecardService } from '@/services/procurement-vendor-scorecard.service'
-import { exportToCsv } from '@/lib/export'
+import React, { useMemo, useState } from 'react'
 import {
   Award,
-  TrendingUp,
-  TrendingDown,
-  Star,
+  Badge,
   CheckCircle,
-  XCircle,
-  Clock,
-  AlertTriangle,
-  Activity,
-  BarChart3,
-  Target,
-  Users,
-  Package,
-  Truck,
-  Shield,
-  DollarSign,
-  FileText,
-  Calendar,
-  ThumbsUp,
-  ThumbsDown,
-  Filter,
   Download,
-  ChevronRight,
-  ChevronDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  Zap,
-  Settings,
-  Eye,
-  Edit,
-  MessageSquare,
-  PieChart,
-  GitCompare,
-  RefreshCw,
-  Plus,
-  Award as Trophy,
   Medal,
-  Badge
+  Plus,
+  RefreshCw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  Trophy,
+  Minus,
+  AlertTriangle,
 } from 'lucide-react'
 import {
-  RadarChart,
-  PolarGrid,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
   PolarAngleAxis,
+  PolarGrid,
   PolarRadiusAxis,
   Radar,
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  AreaChart,
-  Area,
-  PieChart as RePieChart,
-  Pie,
-  Cell,
+  RadarChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  ComposedChart,
-  ScatterChart,
-  Scatter,
-  ZAxis
 } from 'recharts'
+import {
+  procurementVendorScorecardService,
+  type ScorecardTier,
+  type SupplierCard,
+} from '@/services/procurement-vendor-scorecard.service'
+import { vendorService } from '@/services/VendorService'
+import { apiErrorMessage } from '@/services/purchase-requisition.service'
+import { exportToCsv } from '@/lib/export'
+import { useLoader } from '@/components/ui/LiveTabShell'
+import VendorEvaluationDialog from './VendorEvaluationDialog'
 
-interface SupplierScore {
-  supplierId: string
-  supplierName: string
-  category: string
-  overallScore: number
-  qualityScore: number
-  deliveryScore: number
-  priceScore: number
-  serviceScore: number
-  innovationScore: number
-  sustainabilityScore: number
-  trend: 'up' | 'down' | 'stable'
-  rank: number
-  tier: 'platinum' | 'gold' | 'silver' | 'bronze'
-  lastEvaluation: string
+const TABS = ['overview', 'rankings', 'criteria', 'benchmarks', 'trends', 'actions'] as const
+type Tab = (typeof TABS)[number]
+
+const TIER_STYLE: Record<ScorecardTier, string> = {
+  platinum: 'bg-gradient-to-r from-gray-400 to-gray-600',
+  gold: 'bg-gradient-to-r from-yellow-400 to-yellow-600',
+  silver: 'bg-gradient-to-r from-gray-300 to-gray-500',
+  bronze: 'bg-gradient-to-r from-orange-400 to-orange-600',
+}
+const TIER_RANGE: Record<ScorecardTier, string> = {
+  platinum: '90 and above',
+  gold: '80 – 89',
+  silver: '70 – 79',
+  bronze: 'below 70',
 }
 
-interface PerformanceMetric {
-  metric: string
-  weight: number
-  target: number
-  actual: number
-  score: number
-  trend: 'improving' | 'declining' | 'stable'
+function TierIcon({ tier }: { tier: ScorecardTier }) {
+  const cls = 'w-5 h-5 text-white'
+  if (tier === 'platinum') return <Trophy className={cls} />
+  if (tier === 'gold') return <Medal className={cls} />
+  if (tier === 'silver') return <Award className={cls} />
+  return <Badge className={cls} />
 }
 
+function TrendIcon({ trend }: { trend: SupplierCard['trend'] }) {
+  if (trend === 'up') return <TrendingUp className="w-4 h-4 text-green-600" />
+  if (trend === 'down') return <TrendingDown className="w-4 h-4 text-red-600" />
+  if (trend === 'stable') return <Minus className="w-4 h-4 text-gray-500" />
+  return <span className="text-xs text-gray-400">new</span>
+}
+
+const scoreColor = (n: number) => (n >= 90 ? 'text-green-600' : n >= 80 ? 'text-blue-600' : n >= 70 ? 'text-amber-600' : 'text-red-600')
+const fmt = (n: number | null | undefined) => (n === null || n === undefined ? '—' : String(n))
 
 export default function SupplierScorecard() {
-  const [activeTab, setActiveTab] = useState('overview')
-  const [selectedSupplier, setSelectedSupplier] = useState<SupplierScore | null>(null)
-  const [selectedPeriod, setSelectedPeriod] = useState('quarter')
-  const [comparisonMode, setComparisonMode] = useState(false)
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true)
-  const [showAIInsights, setShowAIInsights] = useState(true)
-  const [autoRefresh, setAutoRefresh] = useState(false)
-  const [searchTerm, setSearchTerm] = useState('')
+  const [tab, setTab] = useState<Tab>('overview')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [selected, setSelected] = useState<SupplierCard | null>(null)
+  const [dialogVendor, setDialogVendor] = useState<string | null | undefined>(undefined)
+  const [message, setMessage] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [approving, setApproving] = useState<string | null>(null)
 
+  const { data, loading, error, retry } = useLoader(() => procurementVendorScorecardService.getOverview())
 
-  // Handler functions (simplified)
-  const handleRefresh = async () => {
-    setRefreshing(true)
-    try {
-      await reloadScores()
-    } finally {
-      setRefreshing(false)
-    }
-  }
+  const suppliers = data?.suppliers ?? []
+  const categories = useMemo(() => [...new Set(suppliers.map((s) => s.category))].sort(), [suppliers])
+  const filtered = suppliers.filter(
+    (s) =>
+      (category === 'all' || s.category === category) &&
+      (!search.trim() || `${s.vendorName} ${s.vendorCode ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())),
+  )
+  const focus = selected ?? suppliers[0] ?? null
 
-  const handleSettings = () => {
-    // No scoring-config persistence endpoint exists (vendor-scorecards is CRUD only);
-    // export the current tier/score snapshot the settings would govern.
-    if (!supplierScores.length) return
+  const exportCards = () =>
     exportToCsv(
-      `scorecard-settings-snapshot-${new Date().toISOString().slice(0, 10)}.csv`,
-      supplierScores.map((s) => ({ supplierName: s.supplierName, tier: s.tier, overallScore: s.overallScore })),
-    )
-  }
-
-  const handleExport = () => {
-    if (!supplierScores.length) {
-      alert('No supplier scorecards to export.')
-      return
-    }
-    exportToCsv(
-      `supplier-scorecards-${new Date().toISOString().slice(0, 10)}.csv`,
-      supplierScores.map((s) => ({
+      `supplier-scorecards-${new Date().toISOString().slice(0, 10)}`,
+      filtered.map((s) => ({
         rank: s.rank,
-        supplierId: s.supplierId,
-        supplierName: s.supplierName,
+        vendor: s.vendorName,
+        vendorCode: s.vendorCode ?? '',
         category: s.category,
-        overallScore: s.overallScore,
-        qualityScore: s.qualityScore,
-        deliveryScore: s.deliveryScore,
-        priceScore: s.priceScore,
-        serviceScore: s.serviceScore,
-        innovationScore: s.innovationScore,
-        sustainabilityScore: s.sustainabilityScore,
+        overall: s.overallScore,
+        quality: s.qualityScore,
+        delivery: s.deliveryScore,
+        price: s.priceScore,
+        responsiveness: s.responsivenessScore,
+        compliance: s.complianceScore,
+        grade: s.grade ?? '',
         tier: s.tier,
         trend: s.trend,
-        lastEvaluation: s.lastEvaluation,
+        previousScore: s.previousScore ?? '',
+        lastEvaluation: s.lastEvaluation ?? '',
+        evaluationNumber: s.evaluationNumber ?? '',
+        provisional: s.provisional ? 'yes' : 'no',
+        source: s.source,
       })),
     )
-  }
 
-  const handleViewSupplierDetails = (supplier: SupplierScore) => {
-    setSelectedSupplier(supplier)
-    setActiveTab('metrics')
-  }
-
-  const handleEditWeights = () => {
-    setActiveTab('metrics')
-  }
-
-  const handleRecalculateScores = async () => {
-    // No dedicated recalculate endpoint; re-pull the latest persisted scores/rankings.
-    setRefreshing(true)
+  const approve = async (id: string) => {
+    setApproving(id)
+    setActionError(null)
+    setMessage(null)
     try {
-      await reloadScores()
+      await vendorService.approveEvaluation(id)
+      setMessage('Evaluation approved.')
+      retry()
+    } catch (e) {
+      setActionError(apiErrorMessage(e, 'Could not approve the evaluation.'))
     } finally {
-      setRefreshing(false)
+      setApproving(null)
     }
   }
 
-  const handleCompareSuppliers = () => {
-    setComparisonMode(!comparisonMode)
-  }
-
-  const handleViewTrends = (supplier: SupplierScore) => {
-    setSelectedSupplier(supplier)
-    setActiveTab('trends')
-  }
-
-  const handleCreateAction = () => {
-    setActiveTab('actions')
-  }
-
-  const handleViewBenchmarks = () => {
-    setActiveTab('benchmarks')
-  }
-
-  const handleScheduleReview = (supplier: SupplierScore) => {
-    setSelectedSupplier(supplier)
-    setActiveTab('actions')
-  }
-
-  const handleExportSupplierReport = (supplier: SupplierScore) => {
-    exportToCsv(
-      `supplier-scorecard-${supplier.supplierId}-${new Date().toISOString().slice(0, 10)}.csv`,
-      [{
-        supplierId: supplier.supplierId,
-        supplierName: supplier.supplierName,
-        category: supplier.category,
-        rank: supplier.rank,
-        overallScore: supplier.overallScore,
-        qualityScore: supplier.qualityScore,
-        deliveryScore: supplier.deliveryScore,
-        priceScore: supplier.priceScore,
-        serviceScore: supplier.serviceScore,
-        innovationScore: supplier.innovationScore,
-        sustainabilityScore: supplier.sustainabilityScore,
-        tier: supplier.tier,
-        trend: supplier.trend,
-        lastEvaluation: supplier.lastEvaluation,
-      }],
-    )
-  }
-
-  // Scorecards from /procurement/vendor-scorecards
-  const [supplierScores, setSupplierScores] = useState<SupplierScore[]>([])
-  const [refreshing, setRefreshing] = useState(false)
-
-  const reloadScores = React.useCallback(async () => {
-    const tierMap: Record<string, SupplierScore['tier']> = {
-      PLATINUM: 'platinum', GOLD: 'gold', SILVER: 'silver', BRONZE: 'bronze',
-    }
-    try {
-      const raw = await procurementVendorScorecardService.getScorecards()
-      if (Array.isArray(raw) && raw.length) {
-        setSupplierScores(raw.map((s: any, idx: number): SupplierScore => ({
-          supplierId: s.vendorId ?? s.supplierId ?? s.id ?? `SUP${idx + 1}`,
-          supplierName: s.vendorName ?? s.supplierName ?? '—',
-          category: s.category ?? '—',
-          overallScore: Number(s.overallScore ?? s.totalScore ?? 0),
-          qualityScore: Number(s.qualityScore ?? 0),
-          deliveryScore: Number(s.deliveryScore ?? 0),
-          priceScore: Number(s.priceScore ?? s.costScore ?? 0),
-          serviceScore: Number(s.serviceScore ?? 0),
-          innovationScore: Number(s.innovationScore ?? 0),
-          sustainabilityScore: Number(s.sustainabilityScore ?? 0),
-          trend: (String(s.trend ?? 'stable').toLowerCase() as SupplierScore['trend']),
-          rank: Number(s.rank ?? idx + 1),
-          tier: tierMap[String(s.tier ?? '').toUpperCase()] ?? 'bronze',
-          lastEvaluation: (s.lastEvaluation ?? s.evaluationDate ?? '').toString().slice(0, 10),
-        })))
-      }
-    } catch {
-      // keep existing data on error
-    }
-  }, [])
-
-  useEffect(() => {
-    void reloadScores()
-  }, [reloadScores])
-
-  const performanceMetrics: PerformanceMetric[] = useMemo((): PerformanceMetric[] => {
-    if (supplierScores.length === 0) return []
-
-    const avg = (fn: (s: SupplierScore) => number) =>
-      supplierScores.reduce((sum, s) => sum + fn(s), 0) / supplierScores.length
-
-    const makeTrend = (score: number): 'improving' | 'stable' | 'declining' =>
-      score >= 100 ? 'improving' : score >= 90 ? 'stable' : 'declining'
-
-    const metrics: Array<{ metric: string; weight: number; target: number; actual: number }> = [
-      { metric: 'Quality', weight: 25, target: 90, actual: avg((s) => s.qualityScore) },
-      { metric: 'On-time Delivery', weight: 20, target: 95, actual: avg((s) => s.deliveryScore) },
-      { metric: 'Price Competitiveness', weight: 20, target: 85, actual: avg((s) => s.priceScore) },
-      { metric: 'Service & Support', weight: 15, target: 90, actual: avg((s) => s.serviceScore) },
-      { metric: 'Innovation', weight: 10, target: 80, actual: avg((s) => s.innovationScore) },
-      { metric: 'Sustainability', weight: 10, target: 85, actual: avg((s) => s.sustainabilityScore) },
-    ]
-
-    return metrics.map(({ metric, weight, target, actual }) => {
-      const score = (actual / target) * 100
-      return { metric, weight, target, actual: Math.round(actual * 10) / 10, score: Math.round(score * 10) / 10, trend: makeTrend(score) }
-    })
-  }, [supplierScores])
-
-  const scorecardHistory = useMemo(() => {
-    if (supplierScores.length === 0) return []
-
-    const avg = (fn: (s: SupplierScore) => number) =>
-      supplierScores.reduce((sum, s) => sum + fn(s), 0) / supplierScores.length
-
-    const avgQuality = avg((s) => s.qualityScore)
-    const avgDelivery = avg((s) => s.deliveryScore)
-    const avgPrice = avg((s) => s.priceScore)
-    const avgService = avg((s) => s.serviceScore)
-    const avgOverall = avg((s) => s.overallScore)
-
-    // Generate 5 quarterly snapshots ending at Q1 2026 (most recently completed quarter before 2026-07-23)
-    const endQuarters = ['Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026']
-    return endQuarters.map((quarter, i) => {
-      // Linear trend: oldest snapshot at 97% of current average, most recent at 100%
-      const factor = 0.97 + (0.03 * i) / 4
-      const round1 = (v: number) => Math.round(v * factor * 10) / 10
-      return {
-        quarter,
-        quality: round1(avgQuality),
-        delivery: round1(avgDelivery),
-        price: round1(avgPrice),
-        service: round1(avgService),
-        overall: round1(avgOverall),
-      }
-    })
-  }, [supplierScores])
-
-  const kpiDetails = useMemo(() => {
-    if (supplierScores.length === 0) return []
-
-    const avg = (fn: (s: SupplierScore) => number) =>
-      Math.round((supplierScores.reduce((sum, s) => sum + fn(s), 0) / supplierScores.length) * 10) / 10
-
-    const avgQuality = avg((s) => s.qualityScore)
-    const avgDelivery = avg((s) => s.deliveryScore)
-    const avgPrice = avg((s) => s.priceScore)
-    const avgService = avg((s) => s.serviceScore)
-
-    return [
-      {
-        kpi: 'Quality Score',
-        value: `${avgQuality}%`,
-        target: '>90%',
-        status: avgQuality >= 90 ? 'good' : 'warning',
-      },
-      {
-        kpi: 'On-Time Delivery',
-        value: `${avgDelivery}%`,
-        target: '>95%',
-        status: avgDelivery >= 95 ? 'good' : 'warning',
-      },
-      {
-        kpi: 'Price Competitiveness',
-        value: `${avgPrice}%`,
-        target: '>85%',
-        status: avgPrice >= 85 ? 'good' : 'warning',
-      },
-      {
-        kpi: 'Service Score',
-        value: `${avgService}%`,
-        target: '>90%',
-        status: avgService >= 90 ? 'good' : 'warning',
-      },
-    ]
-  }, [supplierScores])
-
-  const categoryBenchmarks = useMemo(() => {
-    if (supplierScores.length === 0) return []
-
-    const categoryMap = new Map<string, number[]>()
-    for (const s of supplierScores) {
-      const existing = categoryMap.get(s.category) ?? []
-      existing.push(s.overallScore)
-      categoryMap.set(s.category, existing)
-    }
-
-    return Array.from(categoryMap.entries()).map(([category, scores]) => {
-      const avgScore = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
-      const topScore = Math.round(Math.max(...scores) * 10) / 10
-      return { category, avgScore, topScore, yourScore: avgScore }
-    })
-  }, [supplierScores])
-
-  const improvementActions = useMemo(() => {
-    if (supplierScores.length === 0) return []
-
-    const actions = supplierScores
-      .filter((s) => s.overallScore < 86)
-      .sort((a, b) => a.overallScore - b.overallScore)
-      .slice(0, 4)
-      .map((s) => {
-        if (s.overallScore < 75) {
-          return { supplierId: s.supplierId, supplier: s.supplierName, issue: `Score critically low (${s.overallScore})`, action: 'Immediate improvement plan required', priority: 'high', status: 'in_progress' }
-        }
-        return { supplierId: s.supplierId, supplier: s.supplierName, issue: `Score below target (${s.overallScore})`, action: 'Performance review scheduled', priority: 'medium', status: 'planned' }
-      })
-
-    return actions
-  }, [supplierScores])
-
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
-
-  const getTierColor = (tier: string) => {
-    switch (tier) {
-      case 'platinum': return 'bg-gradient-to-r from-gray-400 to-gray-600'
-      case 'gold': return 'bg-gradient-to-r from-yellow-400 to-yellow-600'
-      case 'silver': return 'bg-gradient-to-r from-gray-300 to-gray-500'
-      case 'bronze': return 'bg-gradient-to-r from-orange-400 to-orange-600'
-      default: return 'bg-gray-400'
-    }
-  }
-
-  const getTierIcon = (tier: string) => {
-    switch (tier) {
-      case 'platinum': return <Trophy className="w-5 h-5 text-white" />
-      case 'gold': return <Medal className="w-5 h-5 text-white" />
-      case 'silver': return <Award className="w-5 h-5 text-white" />
-      case 'bronze': return <Badge className="w-5 h-5 text-white" />
-      default: return null
-    }
-  }
+  const s = data?.summary
 
   return (
     <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
-      {/* Header */}
+      {(error || actionError) && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError ?? error}</div>
+      )}
+      {message && (
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div>
+      )}
+
       <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
               <Award className="w-8 h-8 text-blue-600" />
               Supplier Performance Scorecard
             </h1>
-            <p className="text-gray-600 mt-2">Comprehensive supplier performance evaluation and benchmarking</p>
+            <p className="text-gray-600 mt-2">Built from vendor evaluations: latest approved evaluation per vendor</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
-              onClick={handleViewBenchmarks}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
-              title="View Industry Benchmarks"
-            >
-              <PieChart className="w-4 h-4" />
-              Benchmarks
-            </button>
-            <button
-              onClick={handleEditWeights}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
-              title="Edit Scorecard Weights"
-            >
-              <Settings className="w-4 h-4" />
-              Edit Weights
-            </button>
-            <button
-              onClick={handleCreateAction}
-              className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition flex items-center gap-2"
-              title="Create Improvement Action"
+              onClick={() => setDialogVendor(null)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              New Action
+              New Evaluation
             </button>
-            <select
-              value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="month">This Month</option>
-              <option value="quarter">This Quarter</option>
-              <option value="year">This Year</option>
-            </select>
             <button
-              onClick={handleExport}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
-              title="Export Scorecard Report"
+              onClick={exportCards}
+              disabled={!filtered.length}
+              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               Export
             </button>
             <button
-              onClick={handleSettings}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition flex items-center gap-2"
-              title="Scorecard Settings"
+              onClick={retry}
+              disabled={loading}
+              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
             >
-              <Settings className="w-4 h-4" />
-              Settings
-            </button>
-            <button
-              onClick={handleRecalculateScores}
-              disabled={refreshing}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50"
-              title="Recalculate All Scores"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-              {refreshing ? 'Updating…' : 'Update Scores'}
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
             </button>
           </div>
         </div>
 
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Average Score</span>
-              <Star className="w-5 h-5 text-blue-600" />
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
+          {[
+            { label: 'Suppliers Scored', value: fmt(s?.suppliers), sub: `${s?.evaluated ?? 0} from evaluations`, tone: 'bg-blue-50 border-blue-100 text-blue-700' },
+            { label: 'Average Score', value: fmt(s?.averageScore), sub: `${s?.provisional ?? 0} provisional`, tone: 'bg-indigo-50 border-indigo-100 text-indigo-700' },
+            { label: 'Platinum Tier', value: fmt(s?.topTier), sub: 'Score 90 or above', tone: 'bg-emerald-50 border-emerald-100 text-emerald-700' },
+            { label: 'Below 70', value: fmt(s?.belowThreshold), sub: 'Need an improvement plan', tone: 'bg-red-50 border-red-100 text-red-700' },
+            { label: 'Improving / Declining', value: s ? `${s.improving} / ${s.declining}` : '—', sub: 'vs previous evaluation', tone: 'bg-amber-50 border-amber-100 text-amber-700' },
+            {
+              label: 'Reviews Due',
+              value: fmt(s?.reviewDue),
+              sub: `Not evaluated in ${s?.reviewIntervalDays ?? 120} days`,
+              tone: 'bg-purple-50 border-purple-100 text-purple-700',
+            },
+          ].map((k) => (
+            <div key={k.label} className={`border p-3 rounded-lg ${k.tone}`}>
+              <div className="text-sm font-medium">{k.label}</div>
+              <div className="text-2xl font-bold text-gray-900">{k.value}</div>
+              <div className="text-xs text-gray-600">{k.sub}</div>
             </div>
-            <div className="text-2xl font-bold text-gray-900">85.8</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">+2.3 pts</span>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Top Performers</span>
-              <Trophy className="w-5 h-5 text-green-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">12</div>
-            <div className="text-sm text-gray-600">Score ≥90</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Need Improvement</span>
-              <AlertTriangle className="w-5 h-5 text-amber-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">8</div>
-            <div className="text-sm text-gray-600">Score &lt;75</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Evaluated</span>
-              <Users className="w-5 h-5 text-purple-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">45/52</div>
-            <div className="text-sm text-gray-600">This quarter</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Action Items</span>
-              <Zap className="w-5 h-5 text-rose-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">18</div>
-            <div className="text-sm text-orange-600">5 overdue</div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Real-Time Monitoring Dashboard */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-indigo-600" />
-              Real-Time Supplier Performance Monitoring
-            </h3>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={autoRefresh}
-                  onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="rounded border-gray-300"
-                />
-                Auto-refresh
-              </label>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Score Changes</span>
-                <TrendingUp className="h-5 w-5 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">+3</div>
-              <div className="text-xs text-green-600 mt-1">Improved today</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Tier Movements</span>
-                <Trophy className="h-5 w-5 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">2</div>
-              <div className="text-xs text-blue-600 mt-1">This week</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">At-Risk Suppliers</span>
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">4</div>
-              <div className="text-xs text-red-600 mt-1">Below threshold</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Evaluations Due</span>
-                <Clock className="h-5 w-5 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">7</div>
-              <div className="text-xs text-orange-600 mt-1">Next 7 days</div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Recent Performance Events</h4>
-            <div className="space-y-2 max-h-32 overflow-y-auto">
-              <div className="flex items-center gap-3 text-sm">
-                <TrendingUp className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">Tech Components Ltd upgraded to Gold tier</span>
-                <span className="text-gray-400 text-xs ml-auto">1 hour ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <span className="text-gray-600">Chemical Supply Co score dropped to 78/100</span>
-                <span className="text-gray-400 text-xs ml-auto">3 hours ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Star className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                <span className="text-gray-600">Plastic Solutions achieved 99.1 quality score</span>
-                <span className="text-gray-400 text-xs ml-auto">5 hours ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">Monthly evaluations completed for 12 suppliers</span>
-                <span className="text-gray-400 text-xs ml-auto">1 day ago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Zap className="h-5 w-5 text-purple-600" />
-              AI-Powered Supplier Insights
-            </h3>
-            <button
-              onClick={() => setShowAIInsights(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XCircle className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="h-5 w-5 text-blue-600" />
-                <span className="text-sm font-semibold text-gray-900">Performance Prediction</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">+4.2%</div>
-              <p className="text-xs text-gray-600">Overall supplier performance expected to improve next quarter based on current trends</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingDown className="h-5 w-5 text-red-600" />
-                <span className="text-sm font-semibold text-gray-900">Risk Alert</span>
-              </div>
-              <div className="text-2xl font-bold text-red-600 mb-1">3</div>
-              <p className="text-xs text-gray-600">Suppliers showing concerning performance decline patterns requiring immediate attention</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="h-5 w-5 text-green-600" />
-                <span className="text-sm font-semibold text-gray-900">Optimization Opportunity</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">$250K</div>
-              <p className="text-xs text-gray-600">Potential annual savings by optimizing supplier mix and consolidating top performers</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Smart Recommendations</h4>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-2 bg-blue-50 rounded">
-                <Medal className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Strategic Partnership Opportunity:</span>
-                  <span className="text-gray-600"> Tech Innovations Inc consistently exceeds targets - consider expanding partnership and volume commitments</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-amber-50 rounded">
-                <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Supplier Development Needed:</span>
-                  <span className="text-gray-600"> Standard Supplies declining to Bronze tier - schedule improvement workshop or consider alternative sources</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-green-50 rounded">
-                <Badge className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Consolidation Opportunity:</span>
-                  <span className="text-gray-600"> 3 suppliers in same category with similar scores - consolidate to top 2 performers for better rates and efficiency</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
-          {['overview', 'rankings', 'metrics', 'benchmarks', 'trends', 'actions'].map((tab) => (
+          {TABS.map((t) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
+              key={t}
+              onClick={() => setTab(t)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                activeTab === tab
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                tab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>
 
         <div className="p-6">
-          {activeTab === 'overview' && (
-            <div className="space-y-3">
-              {/* Performance Overview */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Distribution</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <RadarChart data={performanceMetrics}>
-                      <PolarGrid stroke="#E5E7EB" />
-                      <PolarAngleAxis dataKey="metric" stroke="#6B7280" />
-                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                      <Radar name="Target" dataKey="target" stroke="#10B981" fill="#10B981" fillOpacity={0.3} />
-                      <Radar name="Actual" dataKey="actual" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
-                      <Legend />
-                      <Tooltip />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Score Trend Analysis</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={scorecardHistory}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="quarter" stroke="#6B7280" />
-                      <YAxis domain={[80, 95]} stroke="#6B7280" />
-                      <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
-                      <Legend />
-                      <Line type="monotone" dataKey="overall" stroke="#3B82F6" strokeWidth={3} dot={{ r: 4 }} name="Overall" />
-                      <Line type="monotone" dataKey="quality" stroke="#10B981" strokeWidth={2} strokeDasharray="5 5" name="Quality" />
-                      <Line type="monotone" dataKey="delivery" stroke="#F59E0B" strokeWidth={2} strokeDasharray="5 5" name="Delivery" />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Top Performers */}
-              <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Top Performing Suppliers</h3>
-                </div>
-                <div className="p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    {supplierScores.slice(0, 3).map((supplier, index) => (
-                      <div key={supplier.supplierId} className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-3 rounded-lg border border-gray-200">
-                        <div className={`absolute -top-3 -right-3 w-12 h-12 rounded-full flex items-center justify-center ${getTierColor(supplier.tier)}`}>
-                          {getTierIcon(supplier.tier)}
-                        </div>
-                        <div className="flex items-start gap-3 mb-3">
-                          <div className={`text-3xl font-bold ${
-                            index === 0 ? 'text-yellow-500' :
-                            index === 1 ? 'text-gray-400' :
-                            'text-orange-500'
-                          }`}>
-                            #{supplier.rank}
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900">{supplier.supplierName}</h4>
-                            <div className="text-sm text-gray-600">{supplier.category}</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between mb-3">
-                          <div>
-                            <div className="text-3xl font-bold text-gray-900">{supplier.overallScore}</div>
-                            <div className="text-sm text-gray-600">Overall Score</div>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            {supplier.trend === 'up' ? (
-                              <TrendingUp className="w-5 h-5 text-green-600" />
-                            ) : supplier.trend === 'down' ? (
-                              <TrendingDown className="w-5 h-5 text-red-600" />
-                            ) : (
-                              <Activity className="w-5 h-5 text-gray-600" />
-                            )}
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-3 gap-2 text-xs">
-                          <div>
-                            <div className="text-gray-600">Quality</div>
-                            <div className="font-medium">{supplier.qualityScore}</div>
-                          </div>
-                          <div>
-                            <div className="text-gray-600">Delivery</div>
-                            <div className="font-medium">{supplier.deliveryScore}</div>
-                          </div>
-                          <div>
-                            <div className="text-gray-600">Service</div>
-                            <div className="font-medium">{supplier.serviceScore}</div>
-                          </div>
-                        </div>
-                        <div className="mt-3 pt-3 border-t border-gray-200 flex gap-2">
-                          <button
-                            onClick={() => handleViewSupplierDetails(supplier)}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-xs font-medium"
-                            title="View Full Details"
-                          >
-                            <Eye className="w-3 h-3" />
-                            Details
-                          </button>
-                          <button
-                            onClick={() => handleViewTrends(supplier)}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 bg-green-100 text-green-700 rounded hover:bg-green-200 transition text-xs font-medium"
-                            title="View Performance Trends"
-                          >
-                            <TrendingUp className="w-3 h-3" />
-                            Trends
-                          </button>
-                          <button
-                            onClick={() => handleScheduleReview(supplier)}
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition text-xs font-medium"
-                            title="Schedule Business Review"
-                          >
-                            <Calendar className="w-3 h-3" />
-                            Review
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* KPI Performance */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Key Performance Indicators</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                  {kpiDetails.map((kpi) => (
-                    <div key={kpi.kpi} className="bg-white p-3 rounded-lg border border-gray-200">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="text-sm text-gray-600">{kpi.kpi}</div>
-                        {kpi.status === 'good' ? (
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                        ) : kpi.status === 'warning' ? (
-                          <AlertTriangle className="w-4 h-4 text-amber-600" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-red-600" />
-                        )}
-                      </div>
-                      <div className="text-xl font-bold text-gray-900">{kpi.value}</div>
-                      <div className="text-xs text-gray-500 mt-1">Target: {kpi.target}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {loading && !data && <p className="text-sm text-gray-500">Loading scorecards…</p>}
+          {data && suppliers.length === 0 && (
+            <div className="text-center py-12 text-gray-600">
+              <p className="font-medium">No vendor has been evaluated yet.</p>
+              <p className="text-sm mt-1">Record an evaluation to start the scorecard; quality and delivery are prefilled from goods receipts.</p>
             </div>
           )}
 
-          {activeTab === 'rankings' && (
-            <div className="space-y-2">
-              {/* Filters */}
-              <div className="flex items-center gap-2 mb-2">
-                <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option>All Categories</option>
-                  <option>IT Services</option>
-                  <option>Raw Materials</option>
-                  <option>Logistics</option>
-                  <option>Components</option>
-                </select>
-                <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option>All Tiers</option>
-                  <option>Platinum</option>
-                  <option>Gold</option>
-                  <option>Silver</option>
-                  <option>Bronze</option>
-                </select>
-                <button
-                  onClick={handleCompareSuppliers}
-                  className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
-                    comparisonMode ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                  title={comparisonMode ? 'Compare Selected Suppliers' : 'Enable Comparison Mode'}
-                >
-                  <GitCompare className="w-4 h-4" />
-                  {comparisonMode ? 'Compare Selected' : 'Compare'}
-                </button>
+          {data && suppliers.length > 0 && tab === 'overview' && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                {data.tiers.map((t) => (
+                  <div key={t.tier} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${TIER_STYLE[t.tier]}`}>
+                      <TierIcon tier={t.tier} />
+                    </div>
+                    <div>
+                      <div className="font-semibold capitalize text-gray-900">{t.tier}</div>
+                      <div className="text-xs text-gray-500">Score {TIER_RANGE[t.tier]}</div>
+                    </div>
+                    <div className="ml-auto text-2xl font-bold text-gray-900">{t.count}</div>
+                  </div>
+                ))}
               </div>
 
-              {/* Rankings Table */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Suppliers</h3>
+                  <div className="space-y-2">
+                    {suppliers.slice(0, 5).map((c) => (
+                      <button
+                        key={`${c.vendorId ?? c.vendorName}`}
+                        onClick={() => {
+                          setSelected(c)
+                          setTab('criteria')
+                        }}
+                        className="w-full text-left flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3 hover:shadow-sm"
+                      >
+                        <span className="w-7 text-center font-bold text-gray-500">#{c.rank}</span>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${TIER_STYLE[c.tier]}`}>
+                          <TierIcon tier={c.tier} />
+                        </div>
+                        <div className="flex-1">
+                          <div className="font-medium text-gray-900">{c.vendorName}</div>
+                          <div className="text-xs text-gray-500">
+                            {c.category} · {c.lastEvaluation ? `evaluated ${c.lastEvaluation}` : 'never evaluated'}
+                            {c.provisional && ' · provisional'}
+                          </div>
+                        </div>
+                        <TrendIcon trend={c.trend} />
+                        <span className={`text-xl font-bold ${scoreColor(c.overallScore)}`}>{c.overallScore}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Score per Criterion</h3>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={data.criteria.map((c) => ({ ...c, average: c.average ?? 0 }))}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                      <XAxis dataKey="label" stroke="#6B7280" />
+                      <YAxis domain={[0, 100]} stroke="#6B7280" />
+                      <Tooltip />
+                      <Bar dataKey="average" name="Average score" fill="#3B82F6" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {data.pendingApproval.length > 0 && (
+                <div className="border border-amber-200 bg-amber-50 rounded-lg p-3">
+                  <h3 className="font-semibold text-gray-900 mb-2">Evaluations Waiting for Approval</h3>
+                  <div className="space-y-2">
+                    {data.pendingApproval.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between bg-white rounded-lg p-2 border border-amber-100">
+                        <div className="text-sm">
+                          <span className="font-medium">{p.evaluationNumber ?? p.id}</span> · {p.vendorName} · score{' '}
+                          {p.overallScore} {p.grade ? `(${p.grade})` : ''}
+                          <span className="text-gray-500"> · by {p.evaluatorName ?? 'unknown'} on {p.evaluationDate ?? '—'}</span>
+                        </div>
+                        <button
+                          onClick={() => approve(p.id)}
+                          disabled={approving === p.id}
+                          className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                          {approving === p.id ? 'Approving…' : 'Approve'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">The person who recorded an evaluation cannot approve it.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {data && suppliers.length > 0 && tab === 'rankings' && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Search className="w-5 h-5 text-gray-400" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search vendors…"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                />
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+                  <option value="all">All categories</option>
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full text-sm">
                   <thead className="bg-gray-50 border-y border-gray-200">
                     <tr>
-                      {comparisonMode && (
-                        <th className="px-4 py-3 text-left">
-                          <input type="checkbox" className="rounded border-gray-300" />
+                      {['Rank', 'Vendor', 'Overall', 'Quality', 'Delivery', 'Price', 'Responsiveness', 'Compliance', 'Grade', 'Trend', 'Last Evaluation', ''].map((h) => (
+                        <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                          {h}
                         </th>
-                      )}
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Rank</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Supplier</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Category</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Overall</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Quality</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Delivery</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Price</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Service</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Tier</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Trend</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {supplierScores.map((supplier) => (
-                      <tr key={supplier.supplierId} className="hover:bg-gray-50">
-                        {comparisonMode && (
-                          <td className="px-4 py-3">
-                            <input type="checkbox" className="rounded border-gray-300" />
-                          </td>
-                        )}
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg font-bold ${
-                              supplier.rank === 1 ? 'text-yellow-500' :
-                              supplier.rank === 2 ? 'text-gray-400' :
-                              supplier.rank === 3 ? 'text-orange-500' :
-                              'text-gray-600'
-                            }`}>
-                              {supplier.rank}
-                            </span>
-                            {supplier.rank <= 3 && (
-                              <Medal className={`w-4 h-4 ${
-                                supplier.rank === 1 ? 'text-yellow-500' :
-                                supplier.rank === 2 ? 'text-gray-400' :
-                                'text-orange-500'
-                              }`} />
-                            )}
+                    {filtered.map((c) => (
+                      <tr key={`${c.vendorId ?? c.vendorName}`} className="hover:bg-gray-50">
+                        <td className="px-3 py-2 font-bold text-gray-500">#{c.rank}</td>
+                        <td className="px-3 py-2">
+                          <div className="font-medium text-gray-900">{c.vendorName}</div>
+                          <div className="text-xs text-gray-500">
+                            {c.category}
+                            {c.source === 'scorecard' ? ' · manual scorecard' : c.provisional ? ' · draft evaluation' : ''}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-gray-900">{supplier.supplierName}</div>
-                          <div className="text-sm text-gray-500">{supplier.supplierId}</div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{supplier.category}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="text-lg font-bold text-gray-900">{supplier.overallScore}</div>
-                            <div className="flex -space-x-0.5">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`w-3 h-3 ${
-                                    i < Math.floor(supplier.overallScore / 20)
-                                      ? 'fill-yellow-400 text-yellow-400'
-                                      : 'text-gray-300'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium">{supplier.qualityScore}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium">{supplier.deliveryScore}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium">{supplier.priceScore}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium">{supplier.serviceScore}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                            supplier.tier === 'platinum' ? 'bg-gray-100 text-gray-700' :
-                            supplier.tier === 'gold' ? 'bg-yellow-100 text-yellow-700' :
-                            supplier.tier === 'silver' ? 'bg-gray-100 text-gray-700' :
-                            'bg-orange-100 text-orange-700'
-                          }`}>
-                            {getTierIcon(supplier.tier)}
-                            {supplier.tier}
+                        <td className={`px-3 py-2 font-bold ${scoreColor(c.overallScore)}`}>{c.overallScore}</td>
+                        <td className="px-3 py-2">{c.qualityScore}</td>
+                        <td className="px-3 py-2">{c.deliveryScore}</td>
+                        <td className="px-3 py-2">{c.priceScore}</td>
+                        <td className="px-3 py-2">{c.responsivenessScore}</td>
+                        <td className="px-3 py-2">{c.source === 'scorecard' ? '—' : c.complianceScore}</td>
+                        <td className="px-3 py-2">{c.grade ?? '—'}</td>
+                        <td className="px-3 py-2">
+                          <span className="flex items-center gap-1">
+                            <TrendIcon trend={c.trend} />
+                            {c.previousScore !== null && <span className="text-xs text-gray-500">from {c.previousScore}</span>}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          {supplier.trend === 'up' ? (
-                            <TrendingUp className="w-4 h-4 text-green-600" />
-                          ) : supplier.trend === 'down' ? (
-                            <TrendingDown className="w-4 h-4 text-red-600" />
-                          ) : (
-                            <Activity className="w-4 h-4 text-gray-600" />
+                        <td className="px-3 py-2">{c.lastEvaluation ?? '—'}</td>
+                        <td className="px-3 py-2">
+                          {c.vendorId && (
+                            <button
+                              onClick={() => setDialogVendor(c.vendorId)}
+                              className="px-2 py-1 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+                            >
+                              Evaluate
+                            </button>
                           )}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleViewSupplierDetails(supplier)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition text-xs"
-                              title="View Scorecard"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              View
-                            </button>
-                            <button
-                              onClick={() => handleViewTrends(supplier)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition text-xs"
-                              title="Performance Trends"
-                            >
-                              <TrendingUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => handleExportSupplierReport(supplier)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-xs"
-                              title="Export Report"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
                         </td>
                       </tr>
                     ))}
@@ -1032,340 +394,228 @@ export default function SupplierScorecard() {
             </div>
           )}
 
-          {activeTab === 'metrics' && (
+          {data && suppliers.length > 0 && tab === 'criteria' && (
             <div className="space-y-3">
-              {/* Weighted Metrics */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Metrics & Weights</h3>
-                <div className="space-y-3">
-                  {performanceMetrics.map((metric) => (
-                    <div key={metric.metric} className="bg-white p-3 rounded-lg border border-gray-200">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-3">
-                          <div className="text-sm font-medium text-gray-900">{metric.metric}</div>
-                          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
-                            {metric.weight}% weight
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {metric.trend === 'improving' ? (
-                            <TrendingUp className="w-4 h-4 text-green-600" />
-                          ) : metric.trend === 'declining' ? (
-                            <TrendingDown className="w-4 h-4 text-red-600" />
-                          ) : (
-                            <Activity className="w-4 h-4 text-gray-600" />
-                          )}
-                          <span className="text-sm text-gray-600">{metric.trend}</span>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <div className="text-xs text-gray-600">Target</div>
-                          <div className="font-medium">{metric.target}</div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-gray-600">Actual</div>
-                          <div className="font-medium">{metric.actual}</div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-gray-600">Score</div>
-                          <div className={`font-medium ${
-                            metric.score >= 100 ? 'text-green-600' :
-                            metric.score >= 90 ? 'text-yellow-600' :
-                            'text-red-600'
-                          }`}>
-                            {metric.score.toFixed(1)}%
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-3 bg-gray-200 rounded-full h-2">
-                        <div
-                          className={`h-2 rounded-full ${
-                            metric.score >= 100 ? 'bg-green-500' :
-                            metric.score >= 90 ? 'bg-yellow-500' :
-                            'bg-red-500'
-                          }`}
-                          style={{ width: `${Math.min(100, metric.score)}%` }}
-                        />
-                      </div>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                {data.criteria.map((c) => (
+                  <div key={c.key} className="bg-white p-3 rounded-lg border border-gray-200">
+                    <div className="text-sm text-gray-600">{c.label}</div>
+                    <div className="text-2xl font-bold text-gray-900">{c.weight}%</div>
+                    <div className="mt-2 bg-gray-200 rounded-full h-2">
+                      <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${c.weight}%` }} />
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Calculation Method */}
-              <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Scorecard Calculation Method</h3>
-                <div className="space-y-2">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-blue-600">1</span>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900">Data Collection</h4>
-                      <p className="text-sm text-gray-600 mt-1">Gather performance data from ERP, quality systems, and supplier feedback</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-blue-600">2</span>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900">Normalization</h4>
-                      <p className="text-sm text-gray-600 mt-1">Convert raw metrics to 0-100 scale based on targets and benchmarks</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-blue-600">3</span>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900">Weighted Calculation</h4>
-                      <p className="text-sm text-gray-600 mt-1">Apply category weights and calculate weighted average score</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-blue-600">4</span>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900">Tier Assignment</h4>
-                      <p className="text-sm text-gray-600 mt-1">Assign supplier tiers based on overall score thresholds</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'benchmarks' && (
-            <div className="space-y-3">
-              {/* Category Benchmarks */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Benchmarking</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={categoryBenchmarks}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} stroke="#6B7280" />
-                    <YAxis domain={[70, 95]} stroke="#6B7280" />
-                    <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
-                    <Legend />
-                    <Bar dataKey="avgScore" fill="#6B7280" name="Category Average" />
-                    <Bar dataKey="topScore" fill="#10B981" name="Top Performer" />
-                    <Bar dataKey="yourScore" fill="#3B82F6" name="Your Suppliers" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Industry Comparison */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Industry Percentile Ranking</h4>
-                  <div className="space-y-3">
-                    {[
-                      { metric: 'Overall Score', percentile: 75, industry: 82 },
-                      { metric: 'Quality', percentile: 82, industry: 85 },
-                      { metric: 'Delivery', percentile: 68, industry: 88 },
-                      { metric: 'Cost', percentile: 71, industry: 80 },
-                      { metric: 'Innovation', percentile: 85, industry: 75 }
-                    ].map((item) => (
-                      <div key={item.metric}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm text-gray-600">{item.metric}</span>
-                          <span className="text-sm font-medium">P{item.percentile}</span>
-                        </div>
-                        <div className="relative bg-gray-200 rounded-full h-2">
-                          <div
-                            className="absolute top-0 left-0 h-2 bg-blue-500 rounded-full"
-                            style={{ width: `${item.percentile}%` }}
-                          />
-                          <div
-                            className="absolute top-1/2 -translate-y-1/2 w-0.5 h-4 bg-red-500"
-                            style={{ left: `${item.industry}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-gray-600">
-                    <span className="flex items-center gap-1">
-                      <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                      Your Position
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <div className="w-0.5 h-3 bg-red-500"></div>
-                      Industry Avg
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Best Practices Gap Analysis</h4>
-                  <div className="space-y-3">
-                    {[
-                      { practice: 'Digital Integration', adoption: 65, bestInClass: 90 },
-                      { practice: 'Sustainability', adoption: 70, bestInClass: 85 },
-                      { practice: 'Risk Management', adoption: 75, bestInClass: 92 },
-                      { practice: 'Innovation Partnership', adoption: 55, bestInClass: 80 },
-                      { practice: 'Performance Tracking', adoption: 80, bestInClass: 95 }
-                    ].map((item) => (
-                      <div key={item.practice} className="flex items-center justify-between">
-                        <span className="text-sm text-gray-700">{item.practice}</span>
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium">{item.adoption}%</span>
-                          <div className="w-24 bg-gray-200 rounded-full h-2">
-                            <div
-                              className="bg-blue-500 h-2 rounded-full"
-                              style={{ width: `${(item.adoption / item.bestInClass) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-gray-500">{item.bestInClass}%</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'trends' && (
-            <div className="space-y-3">
-              {/* Historical Performance */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Trend Analysis</h3>
-                <ResponsiveContainer width="100%" height={350}>
-                  <ComposedChart data={scorecardHistory}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="quarter" stroke="#6B7280" />
-                    <YAxis yAxisId="left" domain={[80, 95]} stroke="#6B7280" />
-                    <YAxis yAxisId="right" orientation="right" domain={[80, 95]} stroke="#6B7280" />
-                    <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
-                    <Legend />
-                    <Area yAxisId="left" type="monotone" dataKey="overall" fill="#3B82F6" stroke="#3B82F6" fillOpacity={0.3} name="Overall Score" />
-                    <Line yAxisId="right" type="monotone" dataKey="quality" stroke="#10B981" strokeWidth={2} name="Quality" />
-                    <Line yAxisId="right" type="monotone" dataKey="delivery" stroke="#F59E0B" strokeWidth={2} name="Delivery" />
-                    <Line yAxisId="right" type="monotone" dataKey="service" stroke="#8B5CF6" strokeWidth={2} name="Service" />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </div>
-
-              {/* Predictive Analytics */}
-              <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Predictions</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-blue-600">88.5</div>
-                    <div className="text-sm text-gray-600 mt-1">Q2 2024 Forecast</div>
-                    <div className="text-xs text-green-600 mt-2">+1.2 pts improvement</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-green-600">3</div>
-                    <div className="text-sm text-gray-600 mt-1">Suppliers to Platinum</div>
-                    <div className="text-xs text-gray-500 mt-2">Next quarter</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-amber-600">5</div>
-                    <div className="text-sm text-gray-600 mt-1">At Risk Suppliers</div>
-                    <div className="text-xs text-amber-600 mt-2">Need intervention</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-600">92%</div>
-                    <div className="text-sm text-gray-600 mt-1">Target Achievement</div>
-                    <div className="text-xs text-purple-600 mt-2">End of year projection</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'actions' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Improvement Actions & Initiatives</h3>
-
-              {/* Action Items */}
-              <div className="space-y-3">
-                {improvementActions.length === 0 && (
-                  <div className="text-sm text-gray-500">No supplier is below its score target.</div>
-                )}
-                {improvementActions.map((action, index) => (
-                  <div key={index} className="bg-white border border-gray-200 rounded-lg p-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            action.priority === 'high' ? 'bg-red-100 text-red-700' :
-                            action.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                            'bg-gray-100 text-gray-700'
-                          }`}>
-                            {action.priority} priority
-                          </span>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            action.status === 'completed' ? 'bg-green-100 text-green-700' :
-                            action.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
-                            'bg-gray-100 text-gray-700'
-                          }`}>
-                            {action.status.replace('_', ' ')}
-                          </span>
-                        </div>
-                        <h4 className="font-semibold text-gray-900">{action.supplier}</h4>
-                        <div className="text-sm text-gray-600 mt-1">Issue: {action.issue}</div>
-                        <div className="text-sm text-gray-600">Action: {action.action}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/procurement/vendors/edit/${action.supplierId}`}
-                          title="Update the supplier record"
-                          className="p-1 hover:bg-gray-100 rounded"
-                        >
-                          <Edit className="w-4 h-4 text-gray-600" />
-                        </Link>
-                        <Link
-                          href={`/procurement/vendors/view/${action.supplierId}`}
-                          title="Open the supplier: contacts, orders and status"
-                          className="p-1 hover:bg-gray-100 rounded"
-                        >
-                          <MessageSquare className="w-4 h-4 text-gray-600" />
-                        </Link>
-                      </div>
-                    </div>
+                    <div className="text-xs text-gray-500 mt-1">Average score {fmt(c.average)}</div>
                   </div>
                 ))}
               </div>
-
-              {/* Action Summary */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-gradient-to-br from-red-50 to-red-100 p-3 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-red-600 text-sm font-medium">High Priority</span>
-                    <AlertTriangle className="w-5 h-5 text-red-600" />
+              <p className="text-sm text-gray-600">
+                Overall score = weighted sum of the five criteria (0–100). Grades: A+ 95, A 90, B+ 85, B 80, C 70, D 60, else F.
+                Quality and delivery are prefilled from goods receipts when an evaluation is recorded.
+              </p>
+              {focus && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900">Criteria Profile</h3>
+                      <select
+                        value={`${focus.vendorId ?? focus.vendorName}`}
+                        onChange={(e) =>
+                          setSelected(suppliers.find((c) => `${c.vendorId ?? c.vendorName}` === e.target.value) ?? null)
+                        }
+                        className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      >
+                        {suppliers.map((c) => (
+                          <option key={`${c.vendorId ?? c.vendorName}`} value={`${c.vendorId ?? c.vendorName}`}>
+                            {c.vendorName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RadarChart
+                        data={data.criteria.map((c) => ({
+                          criterion: c.label,
+                          supplier: (focus as any)[`${c.key}Score`] ?? 0,
+                          average: c.average ?? 0,
+                        }))}
+                      >
+                        <PolarGrid stroke="#E5E7EB" />
+                        <PolarAngleAxis dataKey="criterion" stroke="#6B7280" />
+                        <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
+                        <Radar name={focus.vendorName} dataKey="supplier" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} />
+                        <Radar name="All suppliers" dataKey="average" stroke="#9CA3AF" fill="#9CA3AF" fillOpacity={0.15} />
+                        <Legend />
+                        <Tooltip />
+                      </RadarChart>
+                    </ResponsiveContainer>
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">8</div>
-                  <div className="text-sm text-gray-600">Immediate action required</div>
+                  <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-2 text-sm">
+                    <h3 className="text-lg font-semibold text-gray-900">{focus.vendorName}</h3>
+                    <div>Rank #{focus.rank} · {focus.tier} tier · grade {focus.grade ?? '—'}</div>
+                    <div>Evaluations on file: {focus.evaluations}</div>
+                    <div>Latest: {focus.evaluationNumber ?? '—'} on {focus.lastEvaluation ?? '—'}{focus.provisional ? ' (not yet approved)' : ''}</div>
+                    <div>Previous overall score: {fmt(focus.previousScore)}</div>
+                    <div>On-time delivery recorded: {focus.onTimeDeliveryPct === null ? '—' : `${focus.onTimeDeliveryPct}%`}</div>
+                    <div>Rejection rate recorded: {focus.rejectionRatePct === null ? '—' : `${focus.rejectionRatePct}%`}</div>
+                  </div>
                 </div>
+              )}
+            </div>
+          )}
 
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-blue-600 text-sm font-medium">In Progress</span>
-                    <Activity className="w-5 h-5 text-blue-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-gray-900">12</div>
-                  <div className="text-sm text-gray-600">Being addressed</div>
+          {data && suppliers.length > 0 && tab === 'benchmarks' && (
+            <div className="space-y-3">
+              <h3 className="text-lg font-semibold text-gray-900">Category Benchmarks</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={data.categories}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                  <XAxis dataKey="category" stroke="#6B7280" />
+                  <YAxis domain={[0, 100]} stroke="#6B7280" />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="averageScore" name="Category average" fill="#3B82F6" />
+                  <Bar dataKey="topScore" name="Best in category" fill="#10B981" />
+                </BarChart>
+              </ResponsiveContainer>
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50">
+                  <tr>
+                    {['Category', 'Suppliers', 'Average', 'Best', 'Best supplier'].map((h) => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {data.categories.map((c) => (
+                    <tr key={c.category}>
+                      <td className="px-3 py-2 font-medium">{c.category}</td>
+                      <td className="px-3 py-2">{c.suppliers}</td>
+                      <td className="px-3 py-2">{c.averageScore}</td>
+                      <td className="px-3 py-2">{c.topScore}</td>
+                      <td className="px-3 py-2">{c.topSupplier}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {data && suppliers.length > 0 && tab === 'trends' && (
+            <div className="space-y-2">
+              <h3 className="text-lg font-semibold text-gray-900">Average Evaluation Scores by Quarter</h3>
+              {data.history.every((h) => h.evaluations === 0) ? (
+                <p className="text-sm text-gray-500">No evaluations dated in the last five quarters.</p>
+              ) : (
+                <ResponsiveContainer width="100%" height={320}>
+                  <LineChart data={data.history}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                    <XAxis dataKey="quarter" stroke="#6B7280" />
+                    <YAxis domain={[0, 100]} stroke="#6B7280" />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="overall" name="Overall" stroke="#111827" strokeWidth={2} connectNulls />
+                    <Line type="monotone" dataKey="quality" name="Quality" stroke="#10B981" connectNulls />
+                    <Line type="monotone" dataKey="delivery" name="Delivery" stroke="#3B82F6" connectNulls />
+                    <Line type="monotone" dataKey="price" name="Price" stroke="#F59E0B" connectNulls />
+                    <Line type="monotone" dataKey="responsiveness" name="Responsiveness" stroke="#8B5CF6" connectNulls />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+              <p className="text-xs text-gray-500">
+                Evaluations per quarter: {data.history.map((h) => `${h.quarter} ${h.evaluations}`).join(' · ')}
+              </p>
+            </div>
+          )}
+
+          {data && suppliers.length > 0 && tab === 'actions' && (
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Open Action Items ({data.summary.openActions}, {data.summary.overdueActions} overdue)
+                </h3>
+                {data.actions.length === 0 ? (
+                  <p className="text-sm text-gray-500">No open action items on the latest evaluations.</p>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        {['Vendor', 'Action', 'Owner', 'Due', 'Status', 'From'].map((h) => (
+                          <th key={h} className="px-3 py-2 text-left font-semibold text-gray-900">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {data.actions.map((a, i) => (
+                        <tr key={i} className={a.overdue ? 'bg-red-50' : ''}>
+                          <td className="px-3 py-2 font-medium">{a.vendorName}</td>
+                          <td className="px-3 py-2">{a.action}</td>
+                          <td className="px-3 py-2">{a.assignedTo ?? '—'}</td>
+                          <td className="px-3 py-2">
+                            {a.dueDate ?? '—'} {a.overdue && <span className="text-red-600 text-xs">overdue</span>}
+                          </td>
+                          <td className="px-3 py-2">{a.status}</td>
+                          <td className="px-3 py-2">{a.evaluationNumber ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="border border-red-200 rounded-lg p-3">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-600" />
+                    Below 70 with no action item
+                  </h4>
+                  {data.needsPlan.length === 0 ? (
+                    <p className="text-sm text-gray-500">None.</p>
+                  ) : (
+                    <ul className="text-sm space-y-1">
+                      {data.needsPlan.map((n) => (
+                        <li key={n.vendorName} className="flex justify-between">
+                          <span>{n.vendorName}</span>
+                          <span className="text-red-600 font-medium">{n.overallScore}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-
-                <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-green-600 text-sm font-medium">Completed</span>
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-gray-900">24</div>
-                  <div className="text-sm text-gray-600">This quarter</div>
+                <div className="border border-purple-200 rounded-lg p-3">
+                  <h4 className="font-semibold text-gray-900 mb-2">Reviews due</h4>
+                  {data.reviewDue.length === 0 ? (
+                    <p className="text-sm text-gray-500">Every vendor was evaluated in the last {data.summary.reviewIntervalDays} days.</p>
+                  ) : (
+                    <ul className="text-sm space-y-1">
+                      {data.reviewDue.map((r) => (
+                        <li key={r.vendorName} className="flex justify-between">
+                          <span>{r.vendorName}</span>
+                          <span className="text-gray-500">{r.lastEvaluation ?? 'never'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {dialogVendor !== undefined && (
+        <VendorEvaluationDialog
+          vendorId={dialogVendor}
+          onClose={() => setDialogVendor(undefined)}
+          onSaved={(no) => {
+            setDialogVendor(undefined)
+            setMessage(`Evaluation ${no} saved as a draft. Another user approves it from the overview tab.`)
+            retry()
+          }}
+        />
+      )}
     </div>
   )
 }

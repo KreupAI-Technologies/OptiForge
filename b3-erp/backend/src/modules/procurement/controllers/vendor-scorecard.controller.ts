@@ -41,6 +41,12 @@ export class VendorScorecardController {
     });
   }
 
+  /** Scorecards from vendor evaluations: ranks, tiers, trend, criteria, history, open actions. */
+  @Get('overview')
+  overview() {
+    return this.vendorScorecardService.overview();
+  }
+
   @Get(':id')
   findOne(
     @Headers('x-company-id') companyId: string,
