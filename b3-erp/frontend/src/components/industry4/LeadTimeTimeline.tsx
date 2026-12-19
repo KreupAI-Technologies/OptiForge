@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Clock,
   Package,
@@ -62,139 +62,12 @@ export interface LeadTimeStats {
 }
 
 export interface LeadTimeTimelineProps {
+  /** Committed purchase orders as timelines (supply-chain-insights leadTimeOrders). */
+  orders: Order[];
+  loading?: boolean;
   onOrderClick?: (order: Order) => void;
   onMilestoneClick?: (order: Order, milestone: Milestone) => void;
 }
-
-// ============================================================================
-// Mock Data Generator
-// ============================================================================
-
-const generateMockOrders = (): Order[] => [
-  {
-    id: 'order-1',
-    poNumber: 'PO-2024-001234',
-    vendor: 'Precision Components Ltd',
-    item: 'Electronic Control Units',
-    quantity: 500,
-    orderDate: '2024-11-01',
-    expectedDelivery: '2024-12-10',
-    status: 'in-transit',
-    leadTimeDays: 40,
-    variance: 0,
-    priority: 'high',
-    milestones: [
-      { id: 'm1', name: 'Order Placed', expectedDate: '2024-11-01', actualDate: '2024-11-01', status: 'completed', location: 'Internal' },
-      { id: 'm2', name: 'Order Confirmed', expectedDate: '2024-11-02', actualDate: '2024-11-02', status: 'completed', location: 'Supplier' },
-      { id: 'm3', name: 'Production Started', expectedDate: '2024-11-05', actualDate: '2024-11-06', status: 'completed', location: 'Factory', notes: '1 day delay' },
-      { id: 'm4', name: 'Quality Check', expectedDate: '2024-11-25', actualDate: '2024-11-26', status: 'completed', location: 'Factory' },
-      { id: 'm5', name: 'Shipped', expectedDate: '2024-11-28', actualDate: '2024-11-28', status: 'completed', location: 'Shanghai Port' },
-      { id: 'm6', name: 'In Transit', expectedDate: '2024-12-01', actualDate: '2024-12-01', status: 'current', location: 'Pacific Ocean' },
-      { id: 'm7', name: 'Customs Clearance', expectedDate: '2024-12-08', status: 'upcoming', location: 'LA Port' },
-      { id: 'm8', name: 'Delivered', expectedDate: '2024-12-10', status: 'upcoming', location: 'Warehouse' },
-    ],
-  },
-  {
-    id: 'order-2',
-    poNumber: 'PO-2024-001235',
-    vendor: 'Eastern Electronics Co',
-    item: 'Semiconductor Chips',
-    quantity: 10000,
-    orderDate: '2024-10-15',
-    expectedDelivery: '2024-11-30',
-    actualDelivery: '2024-12-05',
-    status: 'delayed',
-    leadTimeDays: 45,
-    actualLeadTimeDays: 50,
-    variance: 5,
-    priority: 'critical',
-    milestones: [
-      { id: 'm1', name: 'Order Placed', expectedDate: '2024-10-15', actualDate: '2024-10-15', status: 'completed', location: 'Internal' },
-      { id: 'm2', name: 'Order Confirmed', expectedDate: '2024-10-16', actualDate: '2024-10-18', status: 'completed', location: 'Supplier', notes: '2 day delay' },
-      { id: 'm3', name: 'Production Started', expectedDate: '2024-10-20', actualDate: '2024-10-22', status: 'completed', location: 'Factory' },
-      { id: 'm4', name: 'Quality Check', expectedDate: '2024-11-10', actualDate: '2024-11-15', status: 'completed', location: 'Factory', notes: 'Quality issues found' },
-      { id: 'm5', name: 'Shipped', expectedDate: '2024-11-15', actualDate: '2024-11-20', status: 'delayed', location: 'Shanghai Port', notes: 'Port congestion' },
-      { id: 'm6', name: 'In Transit', expectedDate: '2024-11-20', actualDate: '2024-11-25', status: 'completed', location: 'Pacific Ocean' },
-      { id: 'm7', name: 'Customs Clearance', expectedDate: '2024-11-28', actualDate: '2024-12-03', status: 'completed', location: 'LA Port', notes: 'Customs delay' },
-      { id: 'm8', name: 'Delivered', expectedDate: '2024-11-30', actualDate: '2024-12-05', status: 'delayed', location: 'Warehouse' },
-    ],
-  },
-  {
-    id: 'order-3',
-    poNumber: 'PO-2024-001236',
-    vendor: 'Nordic Plastics AB',
-    item: 'Injection Molded Parts',
-    quantity: 2000,
-    orderDate: '2024-11-10',
-    expectedDelivery: '2024-12-05',
-    actualDelivery: '2024-12-03',
-    status: 'delivered',
-    leadTimeDays: 25,
-    actualLeadTimeDays: 23,
-    variance: -2,
-    priority: 'medium',
-    milestones: [
-      { id: 'm1', name: 'Order Placed', expectedDate: '2024-11-10', actualDate: '2024-11-10', status: 'completed', location: 'Internal' },
-      { id: 'm2', name: 'Order Confirmed', expectedDate: '2024-11-11', actualDate: '2024-11-11', status: 'completed', location: 'Supplier' },
-      { id: 'm3', name: 'Production Started', expectedDate: '2024-11-13', actualDate: '2024-11-12', status: 'completed', location: 'Factory' },
-      { id: 'm4', name: 'Quality Check', expectedDate: '2024-11-25', actualDate: '2024-11-24', status: 'completed', location: 'Factory' },
-      { id: 'm5', name: 'Shipped', expectedDate: '2024-11-27', actualDate: '2024-11-26', status: 'completed', location: 'Gothenburg' },
-      { id: 'm6', name: 'In Transit', expectedDate: '2024-11-30', actualDate: '2024-11-29', status: 'completed', location: 'Atlantic' },
-      { id: 'm7', name: 'Customs Clearance', expectedDate: '2024-12-03', actualDate: '2024-12-02', status: 'completed', location: 'NY Port' },
-      { id: 'm8', name: 'Delivered', expectedDate: '2024-12-05', actualDate: '2024-12-03', status: 'completed', location: 'Warehouse' },
-    ],
-  },
-  {
-    id: 'order-4',
-    poNumber: 'PO-2024-001237',
-    vendor: 'Pacific Motors',
-    item: 'Motor Assemblies',
-    quantity: 300,
-    orderDate: '2024-11-20',
-    expectedDelivery: '2024-12-20',
-    status: 'processing',
-    leadTimeDays: 30,
-    variance: 0,
-    priority: 'high',
-    milestones: [
-      { id: 'm1', name: 'Order Placed', expectedDate: '2024-11-20', actualDate: '2024-11-20', status: 'completed', location: 'Internal' },
-      { id: 'm2', name: 'Order Confirmed', expectedDate: '2024-11-21', actualDate: '2024-11-21', status: 'completed', location: 'Supplier' },
-      { id: 'm3', name: 'Production Started', expectedDate: '2024-11-25', actualDate: '2024-11-25', status: 'current', location: 'Factory' },
-      { id: 'm4', name: 'Quality Check', expectedDate: '2024-12-08', status: 'upcoming', location: 'Factory' },
-      { id: 'm5', name: 'Shipped', expectedDate: '2024-12-10', status: 'upcoming', location: 'Tokyo Port' },
-      { id: 'm6', name: 'In Transit', expectedDate: '2024-12-13', status: 'upcoming', location: 'Pacific Ocean' },
-      { id: 'm7', name: 'Customs Clearance', expectedDate: '2024-12-18', status: 'upcoming', location: 'LA Port' },
-      { id: 'm8', name: 'Delivered', expectedDate: '2024-12-20', status: 'upcoming', location: 'Warehouse' },
-    ],
-  },
-  {
-    id: 'order-5',
-    poNumber: 'PO-2024-001238',
-    vendor: 'Global Steel Works',
-    item: 'Steel Frames',
-    quantity: 150,
-    orderDate: '2024-10-25',
-    expectedDelivery: '2024-12-01',
-    status: 'delayed',
-    leadTimeDays: 37,
-    variance: 8,
-    priority: 'critical',
-    milestones: [
-      { id: 'm1', name: 'Order Placed', expectedDate: '2024-10-25', actualDate: '2024-10-25', status: 'completed', location: 'Internal' },
-      { id: 'm2', name: 'Order Confirmed', expectedDate: '2024-10-26', actualDate: '2024-10-28', status: 'completed', location: 'Supplier', notes: 'Late confirmation' },
-      { id: 'm3', name: 'Production Started', expectedDate: '2024-10-30', actualDate: '2024-11-05', status: 'delayed', location: 'Factory', notes: 'Material shortage' },
-      { id: 'm4', name: 'Quality Check', expectedDate: '2024-11-15', actualDate: '2024-11-25', status: 'delayed', location: 'Factory', notes: 'Rework required' },
-      { id: 'm5', name: 'Shipped', expectedDate: '2024-11-20', status: 'delayed', location: 'Mumbai Port', notes: 'Awaiting shipment' },
-      { id: 'm6', name: 'In Transit', expectedDate: '2024-11-25', status: 'upcoming', location: 'Indian Ocean' },
-      { id: 'm7', name: 'Customs Clearance', expectedDate: '2024-11-30', status: 'upcoming', location: 'NY Port' },
-      { id: 'm8', name: 'Delivered', expectedDate: '2024-12-01', status: 'upcoming', location: 'Warehouse' },
-    ],
-  },
-];
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
 
 const getStatusColor = (status: OrderStatus) => {
   switch (status) {
@@ -259,16 +132,24 @@ const getPriorityBadge = (priority: Order['priority']) => {
 
 function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
   const stats = useMemo(() => {
-    const delivered = orders.filter(o => o.status === 'delivered' || o.actualLeadTimeDays);
-    const avgLeadTime = Math.round(orders.reduce((sum, o) => sum + o.leadTimeDays, 0) / orders.length);
-    const avgActualLeadTime = delivered.length > 0
-      ? Math.round(delivered.reduce((sum, o) => sum + (o.actualLeadTimeDays || o.leadTimeDays), 0) / delivered.length)
-      : avgLeadTime;
-    const onTime = orders.filter(o => o.variance <= 0).length;
+    const n = orders.length;
+    const delivered = orders.filter(o => o.actualLeadTimeDays != null);
+    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : null);
+    const avgLeadTime = avg(orders.map(o => o.leadTimeDays)) ?? '—';
+    const avgActualLeadTime = avg(delivered.map(o => o.actualLeadTimeDays as number)) ?? '—';
+    // On-time rate over delivered orders only; open orders have no outcome yet.
+    const onTime = delivered.filter(o => o.variance <= 0).length;
     const delayed = orders.filter(o => o.status === 'delayed' || o.variance > 0).length;
-    const avgVariance = Math.round(orders.reduce((sum, o) => sum + o.variance, 0) / orders.length * 10) / 10;
+    const avgVariance = avg(orders.filter(o => o.variance !== 0 || o.actualLeadTimeDays != null).map(o => o.variance)) ?? 0;
 
-    return { avgLeadTime, avgActualLeadTime, onTimeRate: Math.round((onTime / orders.length) * 100), delayed, avgVariance };
+    return {
+      avgLeadTime,
+      avgActualLeadTime,
+      onTimeRate: delivered.length ? Math.round((onTime / delivered.length) * 100) : '—',
+      delayed,
+      avgVariance,
+      n,
+    };
   }, [orders]);
 
   return (
@@ -302,7 +183,7 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
           <div className="flex items-center gap-3">
             <CheckCircle className="w-8 h-8 text-green-500" />
             <div>
-              <p className="text-2xl font-bold text-green-600">{stats.onTimeRate}%</p>
+              <p className="text-2xl font-bold text-green-600">{stats.onTimeRate}{typeof stats.onTimeRate === 'number' ? '%' : ''}</p>
               <p className="text-xs text-gray-500">On-Time Rate</p>
             </div>
           </div>
@@ -534,6 +415,7 @@ function OrderCard({
 // ============================================================================
 
 function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (order: Order) => void }) {
+  if (orders.length === 0) return null;
   // Find date range
   const allDates = orders.flatMap(o => [o.orderDate, o.expectedDelivery, o.actualDelivery].filter(Boolean)) as string[];
   const minDate = new Date(Math.min(...allDates.map(d => new Date(d).getTime())));
@@ -638,19 +520,14 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
 // ============================================================================
 
 export function LeadTimeTimeline({
+  orders,
+  loading = false,
   onOrderClick,
   onMilestoneClick,
 }: LeadTimeTimelineProps) {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'list' | 'gantt'>('list');
   const [filterStatus, setFilterStatus] = useState<OrderStatus | 'all'>('all');
   const [filterPriority, setFilterPriority] = useState<Order['priority'] | 'all'>('all');
-
-  useEffect(() => {
-    setOrders(generateMockOrders());
-    setIsLoading(false);
-  }, []);
 
   const filteredOrders = useMemo(() => {
     let result = [...orders];
@@ -669,7 +546,7 @@ export function LeadTimeTimeline({
     return result;
   }, [orders, filterStatus, filterPriority]);
 
-  if (isLoading) {
+  if (loading && orders.length === 0) {
     return (
       <Card>
         <CardContent className="h-[400px] flex items-center justify-center">
@@ -757,7 +634,7 @@ export function LeadTimeTimeline({
       {filteredOrders.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center text-gray-500">
-            No orders match the selected filters
+            {orders.length === 0 ? 'No committed purchase orders yet.' : 'No orders match the selected filters'}
           </CardContent>
         </Card>
       )}

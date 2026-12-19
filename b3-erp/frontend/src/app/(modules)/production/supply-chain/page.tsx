@@ -17,7 +17,11 @@ import {
   TrendingUp,
   Link,
 } from 'lucide-react';
-import { SupplyChainMap, Shipment, SupplyNode } from '@/components/industry4/SupplyChainMap';
+import { SupplyChainMap } from '@/components/industry4/SupplyChainMap';
+import { leadTimeOrders, supplyFlow, type InboundSupplier, type OutboundShipment } from '@/components/industry4/supply-chain-insights';
+import { procurementPagesService } from '@/services/procurement-pages.service';
+import { shipmentService } from '@/services/shipment.service';
+import apiClient from '@/lib/api-client';
 import { VendorRiskHeatmap, Vendor } from '@/components/industry4/VendorRiskHeatmap';
 import { LeadTimeTimeline, Order, Milestone } from '@/components/industry4/LeadTimeTimeline';
 import { InventoryOptimization, ReorderSuggestion } from '@/components/industry4/InventoryOptimization';
@@ -26,7 +30,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { exportToCsv } from '@/lib/export';
-import { NoticeBar, useActionRunner } from '@/components/production/advanced/shared';
+import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toReorderSuggestions, toVendors } from '@/components/production/advanced/industry4-mappers';
 
 // ============================================================================
@@ -156,6 +160,14 @@ export default function SupplyChainPage() {
 
   const router = useRouter();
   const vendors = useMemo(() => toVendors(risks), [risks]);
+  const purchaseOrders = useApiList(() => procurementPagesService.getPurchaseOrders());
+  const receipts = useApiList(async () => {
+    const res = await apiClient.get('/procurement/goods-receipts');
+    return Array.isArray(res.data) ? res.data : [];
+  });
+  const shipments = useApiList(async () => (await shipmentService.getAllShipments()).data);
+  const orders = useMemo(() => leadTimeOrders(purchaseOrders.items, receipts.items), [purchaseOrders.items, receipts.items]);
+  const flow = useMemo(() => supplyFlow(purchaseOrders.items, shipments.items), [purchaseOrders.items, shipments.items]);
   const reorder = useMemo(() => toReorderSuggestions(risks), [risks]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const suggestions = useMemo(() => reorder.suggestions.filter((s) => !hidden.has(s.id)), [reorder.suggestions, hidden]);
@@ -165,15 +177,19 @@ export default function SupplyChainPage() {
   });
 
   // Event handlers
-  const handleShipmentClick = (shipment: Shipment) => {
+  const handleShipmentClick = (shipment: OutboundShipment) => {
     setDetail({
-      title: `Shipment ${shipment.id} (order ${shipment.orderId})`,
-      text: `${shipment.origin.name} → ${shipment.destination.name} by ${shipment.transportMode}, now near ${shipment.currentLocation.name}; ${shipment.status}, ${Math.round(shipment.progress)}% of the way.`,
+      title: `Shipment ${shipment.number}`,
+      text: `${shipment.customer}, ${shipment.destination}; ${shipment.status}, due ${shipment.expected || 'not set'}${shipment.late ? ' (late)' : ''}; carrier ${shipment.carrier}.`,
     });
   };
 
-  const handleNodeClick = (node: SupplyNode) => {
-    setDetail({ title: node.name, text: `${node.type} in ${node.location.name}, ${node.location.country}: ${node.status}, ${node.activeShipments} active shipments.` });
+  const handleSupplierClick = (supplier: InboundSupplier) => {
+    const pos = purchaseOrders.items.filter((p: any) => supplier.poIds.includes(String(p.id)));
+    setDetail({
+      title: supplier.vendor,
+      text: `${supplier.openOrders} open purchase order(s): ${pos.map((p: any) => `${p.poNumber} due ${String(p.deliveryDate ?? '').slice(0, 10) || 'not set'}`).join('; ')}.`,
+    });
   };
 
   const handleVendorClick = (vendor: Vendor) => {
@@ -272,9 +288,10 @@ export default function SupplyChainPage() {
       case 'supply-chain':
         return (
           <SupplyChainMap
+            flow={flow}
+            loading={purchaseOrders.loading || shipments.loading}
             onShipmentClick={handleShipmentClick}
-            onNodeClick={handleNodeClick}
-            refreshInterval={30000}
+            onSupplierClick={handleSupplierClick}
           />
         );
 
@@ -290,6 +307,8 @@ export default function SupplyChainPage() {
       case 'lead-time':
         return (
           <LeadTimeTimeline
+            orders={orders}
+            loading={purchaseOrders.loading}
             onOrderClick={handleOrderClick}
             onMilestoneClick={handleMilestoneClick}
           />
@@ -369,10 +388,11 @@ export default function SupplyChainPage() {
 
             {/* Supply Chain Map - Featured */}
             <SupplyChainMap
-              onShipmentClick={handleShipmentClick}
-              onNodeClick={handleNodeClick}
-              refreshInterval={60000}
-            />
+            flow={flow}
+            loading={purchaseOrders.loading || shipments.loading}
+            onShipmentClick={handleShipmentClick}
+            onSupplierClick={handleSupplierClick}
+          />
 
             {/* Vendor Risk and Lead Time side by side */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
@@ -382,9 +402,11 @@ export default function SupplyChainPage() {
                 onAlertClick={handleVendorAlertClick}
               />
               <LeadTimeTimeline
-                onOrderClick={handleOrderClick}
-                onMilestoneClick={handleMilestoneClick}
-              />
+            orders={orders}
+            loading={purchaseOrders.loading}
+            onOrderClick={handleOrderClick}
+            onMilestoneClick={handleMilestoneClick}
+          />
             </div>
 
             {/* Inventory Optimization */}
