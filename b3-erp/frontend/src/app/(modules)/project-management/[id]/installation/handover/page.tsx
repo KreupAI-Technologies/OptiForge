@@ -82,23 +82,32 @@ export default function ProjectClosureDashboard() {
 
     if (loading) return <div className="p-8 text-center">Loading closure status...</div>;
 
+    const openCount = (...keys: ClosureStatus['openItems'][number]['key'][]) =>
+        keys.reduce((sum, k) => sum + (status?.openItems?.find((i) => i.key === k)?.open ?? 0), 0);
+    const gate = (open: number) => (status ? (open === 0 ? 'cleared' : 'pending') : 'pending');
     const gates = [
         {
             title: 'Snag List Clearance',
-            description: 'All installation snags and tasks must be marked as passed.',
-            status: status?.snagClearance ? 'cleared' : 'pending',
+            description: `Installation tasks done and site issues closed${openCount('installation', 'snags') ? ` (${openCount('installation', 'snags')} open)` : ''}.`,
+            status: gate(openCount('installation', 'snags')),
+            icon: ClipboardList
+        },
+        {
+            title: 'Project Tasks',
+            description: `Every project task completed${openCount('tasks') ? ` (${openCount('tasks')} open)` : ''}.`,
+            status: gate(openCount('tasks')),
             icon: ClipboardList
         },
         {
             title: 'Billing & Payments',
-            description: 'Verify all milestone payments and claims are processed.',
-            status: status?.billingCleared ? 'cleared' : 'pending',
+            description: `No project invoice with a balance due${openCount('billing') ? ` (${openCount('billing')} unpaid)` : ''}.`,
+            status: gate(openCount('billing')),
             icon: CreditCard
         },
         {
             title: 'Asset & Tool Returns',
-            description: 'All deployed site tools must be returned and verified.',
-            status: 'cleared', // Simulated for now
+            description: `All tools issued to site returned${openCount('tools') ? ` (${openCount('tools')} still on site)` : ''}.`,
+            status: gate(openCount('tools')),
             icon: Sparkles
         }
     ];

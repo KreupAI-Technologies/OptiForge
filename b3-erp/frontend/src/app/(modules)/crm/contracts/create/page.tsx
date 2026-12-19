@@ -48,56 +48,34 @@ export default function CreateContractPage() {
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [templateError, setTemplateError] = useState<string | null>(null);
 
+  // A template (crm/contract-templates) pre-fills the contract terms.
   useEffect(() => {
-    // If templateId is provided, load template data
-    if (templateId) {
-      // Mock template data - in a real app, fetch from API
-      const templates: { [key: string]: any } = {
-        '1': {
-          name: 'Enterprise Software License Agreement',
-          category: 'license',
-          defaultDuration: 36,
-          defaultValue: 450000,
-          billingCycle: 'annually',
-          autoRenew: true,
-          renewalNoticeDays: 90,
-          paymentTerms: 'Net 30',
-          description: 'Comprehensive software licensing agreement for enterprise customers with multi-year terms',
-        },
-        '2': {
-          name: 'SaaS Subscription Agreement',
-          category: 'subscription',
-          defaultDuration: 12,
-          defaultValue: 24000,
-          billingCycle: 'monthly',
-          autoRenew: true,
-          renewalNoticeDays: 30,
-          paymentTerms: 'Credit Card - Immediate',
-          description: 'Standard monthly or annual SaaS subscription contract with auto-renewal',
-        },
-      };
-
-      const template = templates[templateId];
-      if (template) {
+    if (!templateId) return;
+    let cancelled = false;
+    crmService.contractTemplates
+      .getById(templateId)
+      .then((template) => {
+        if (cancelled || !template) return;
         const endDate = new Date();
-        endDate.setMonth(endDate.getMonth() + template.defaultDuration);
-
+        endDate.setMonth(endDate.getMonth() + (Number(template.defaultDuration) || 12));
         setFormData(prev => ({
           ...prev,
           templateId,
           templateName: template.name,
-          category: template.category,
+          category: template.category ?? prev.category,
           endDate: endDate.toISOString().split('T')[0],
-          value: template.defaultValue,
-          billingCycle: template.billingCycle,
-          paymentTerms: template.paymentTerms,
-          autoRenew: template.autoRenew,
-          renewalNoticeDays: template.renewalNoticeDays,
-          description: template.description,
+          value: Number(template.defaultValue) || prev.value,
+          billingCycle: template.billingCycle ?? prev.billingCycle,
+          paymentTerms: template.paymentTerms ?? prev.paymentTerms,
+          autoRenew: !!template.autoRenew,
+          renewalNoticeDays: Number(template.renewalNoticeDays) || prev.renewalNoticeDays,
+          description: template.description ?? prev.description,
         }));
-      }
-    }
+      })
+      .catch((e) => !cancelled && setTemplateError(e instanceof Error ? e.message : 'Could not load the template'));
+    return () => { cancelled = true; };
   }, [templateId]);
 
   const handleChange = (field: keyof ContractFormData, value: any) => {
@@ -203,6 +181,9 @@ export default function CreateContractPage() {
               <h1 className="text-3xl font-bold text-gray-900">Create New Contract</h1>
               {formData.templateName && (
                 <p className="text-gray-600 mt-2">Using template: <span className="font-medium">{formData.templateName}</span></p>
+              )}
+              {templateError && (
+                <p className="text-red-600 mt-2 text-sm">{templateError}</p>
               )}
             </div>
           </div>
