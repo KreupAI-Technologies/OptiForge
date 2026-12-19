@@ -6,6 +6,10 @@ import { procurementPagesService } from '@/services/procurement-pages.service';
 import { purchaseOrderService } from '@/services/purchase-order.service';
 import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
+import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
+import { useItemOptions } from '@/lib/use-item-options';
+import { gstSupplyType } from '@/lib/gst-supply';
+import { currentActorName } from '@/lib/current-actor';
 import {
   ArrowLeft,
   Save,
@@ -138,38 +142,16 @@ const incotermsOptions = ['Ex-Works', 'FOB', 'CIF', 'DDP', 'DDU', 'FCA', 'CPT', 
 const freightTermsOptions = ['Vendor Paid', 'Buyer Paid', 'Shared', 'FOB Destination', 'FOB Origin'];
 const unitsOptions = ['MT', 'KG', 'PC', 'BOX', 'LTR', 'SQM', 'CFT', 'SET', 'BAG', 'ROLL', 'BUNDLE', 'DRUM', 'TON', 'METER'];
 
-const materialItems = [
-  { name: 'Hot Rolled Steel Coils - IS 2062 E250', hsn: '7208', unit: 'MT' },
-  { name: 'Cold Rolled Steel Sheets - IS 513 CR4', hsn: '7209', unit: 'MT' },
-  { name: 'TMT Steel Bars - Fe 500D Grade', hsn: '7214', unit: 'MT' },
-  { name: 'Stainless Steel Plates - Grade 304', hsn: '7219', unit: 'MT' },
-  { name: 'Aluminum Sheets - Grade 1100', hsn: '7606', unit: 'MT' },
-  { name: 'Copper Wire Rods - 8mm diameter', hsn: '7408', unit: 'MT' },
-  { name: 'Portland Cement - Grade 53', hsn: '2523', unit: 'MT' },
-  { name: 'Ready Mix Concrete - M25 Grade', hsn: '3824', unit: 'CFT' },
-  { name: 'Industrial Paint - Epoxy Based', hsn: '3208', unit: 'LTR' },
-  { name: 'Hydraulic Oil - ISO VG 68', hsn: '2710', unit: 'LTR' },
-  { name: 'Industrial Chemicals - Sulphuric Acid', hsn: '2807', unit: 'LTR' },
-  { name: 'Packaging Materials - Corrugated Boxes', hsn: '4819', unit: 'PC' },
-  { name: 'Welding Electrodes - E7018', hsn: '8311', unit: 'KG' },
-  { name: 'Industrial Fasteners - M12 Bolts', hsn: '7318', unit: 'PC' },
-  { name: 'PVC Pipes - 110mm diameter', hsn: '3917', unit: 'METER' },
-];
-
-const approversList = [
-  'Priya Desai - Procurement Manager',
-  'Rajesh Kumar - Operations Head',
-  'Amit Sharma - Finance Controller',
-  'Suresh Patel - Plant Manager',
-  'Neha Gupta - Supply Chain Director',
-];
-
 export default function AddPurchaseOrderPage() {
   const router = useRouter();
   const [showPreview, setShowPreview] = useState(false);
   const [createFromRequisition, setCreateFromRequisition] = useState(false);
   const [createFromRFQ, setCreateFromRFQ] = useState(false);
-  const [companyState] = useState('Maharashtra'); // Our company state
+  // Tax type from our GSTIN vs the vendor's (same state = CGST+SGST).
+  const letterhead = useCompanyLetterhead();
+  const items = useItemOptions();
+  const taxTypeFor = (vendorGst?: string): 'CGST+SGST' | 'IGST' =>
+    gstSupplyType(letterhead?.taxId, vendorGst ?? formData.vendorGST) ?? 'CGST+SGST';
   const [indianVendors, setIndianVendors] = useState<VendorOption[]>([]);
   const [selectedVendorId, setSelectedVendorId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
@@ -239,24 +221,9 @@ export default function AddPurchaseOrderPage() {
     buyerName: '',
     requisitionRef: '',
     rfqRef: '',
-    vendorAddress: {
-      street: '',
-      city: '',
-      state: 'Maharashtra',
-      pincode: '',
-    },
-    billingAddress: {
-      street: 'Plot No. 45, MIDC Industrial Area',
-      city: 'Pune',
-      state: 'Maharashtra',
-      pincode: '411019',
-    },
-    deliveryAddress: {
-      street: 'Manufacturing Unit 2, Talegaon Industrial Park',
-      city: 'Pune',
-      state: 'Maharashtra',
-      pincode: '410507',
-    },
+    vendorAddress: { street: '', city: '', state: '', pincode: '' },
+    billingAddress: { street: '', city: '', state: '', pincode: '' },
+    deliveryAddress: { street: '', city: '', state: '', pincode: '' },
     lineItems: [
       {
         id: Math.random().toString(36).substr(2, 9),
@@ -276,7 +243,7 @@ export default function AddPurchaseOrderPage() {
         id: Math.random().toString(36).substr(2, 9),
         deliveryDate: '',
         quantity: '0',
-        location: 'Pune Manufacturing Unit 2',
+        location: '',
       },
     ],
     qualitySpecs: [
@@ -298,6 +265,16 @@ export default function AddPurchaseOrderPage() {
     approvalRequired: false,
     approver: '',
   });
+
+  // Bill to the company's registered address; the buyer is the signed-in user.
+  useEffect(() => {
+    const street = (letterhead?.address ?? []).filter(Boolean).join(', ');
+    setFormData((prev) => ({
+      ...prev,
+      buyerName: prev.buyerName || currentActorName(),
+      billingAddress: prev.billingAddress.street || !street ? prev.billingAddress : { ...prev.billingAddress, street },
+    }));
+  }, [letterhead]);
 
   const updateFormData = (field: keyof POFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -329,7 +306,7 @@ export default function AddPurchaseOrderPage() {
       updateAddress('vendorAddress', 'pincode', addressParts[addressParts.length - 1]);
 
       // Auto-determine tax type based on state
-      const taxType = companyState === vendor.state ? 'CGST+SGST' : 'IGST';
+      const taxType = taxTypeFor(vendor.gst);
       const updatedItems = formData.lineItems.map(item => ({
         ...item,
         taxType: taxType as 'CGST+SGST' | 'IGST',
@@ -371,7 +348,7 @@ export default function AddPurchaseOrderPage() {
         unit: it.unit || 'MT',
         unitPrice: String(it.estimatedUnitPrice ?? 0),
         taxRate: '18',
-        taxType: companyState === formData.vendorAddress.state ? 'CGST+SGST' : 'IGST',
+        taxType: taxTypeFor(),
         discountPercent: '0',
       }));
       if (items.length) updateFormData('lineItems', items);
@@ -408,7 +385,7 @@ export default function AddPurchaseOrderPage() {
         unit: it.unit || 'MT',
         unitPrice: String(it.targetPrice ?? 0),
         taxRate: '18',
-        taxType: companyState === formData.vendorAddress.state ? 'CGST+SGST' : 'IGST',
+        taxType: taxTypeFor(),
         discountPercent: '0',
       }));
       if (items.length) updateFormData('lineItems', items);
@@ -454,7 +431,7 @@ export default function AddPurchaseOrderPage() {
       unit: String(r.unit ?? r.uom ?? 'MT'),
       unitPrice: String(r.unitPrice ?? r.price ?? 0),
       taxRate: String(r.taxRate ?? r.tax ?? '18'),
-      taxType: companyState === formData.vendorAddress.state ? 'CGST+SGST' : 'IGST',
+      taxType: taxTypeFor(),
       discountPercent: String(r.discount ?? r.discountPercentage ?? 0),
     }));
 
@@ -475,7 +452,7 @@ export default function AddPurchaseOrderPage() {
       unit: 'MT',
       unitPrice: '0',
       taxRate: '18',
-      taxType: companyState === formData.vendorAddress.state ? 'CGST+SGST' : 'IGST',
+      taxType: taxTypeFor(),
       discountPercent: '0',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);
@@ -504,13 +481,21 @@ export default function AddPurchaseOrderPage() {
     updateFormData('lineItems', updated);
   };
 
-  const handleMaterialSelect = (index: number, materialName: string) => {
-    const material = materialItems.find(m => m.name === materialName);
-    if (material) {
-      updateLineItem(index, 'description', material.name);
-      updateLineItem(index, 'hsn', material.hsn);
-      updateLineItem(index, 'unit', material.unit);
-    }
+  const handleMaterialSelect = (index: number, itemId: string) => {
+    const item = items.find((m) => m.id === itemId);
+    if (!item) return;
+    // One update: three separate updateLineItem calls would each start from
+    // the same stale line list and only the last would stick.
+    const updated = [...formData.lineItems];
+    updated[index] = {
+      ...updated[index],
+      itemCode: item.code,
+      description: item.name,
+      hsn: item.hsn || updated[index].hsn,
+      unit: item.uom || updated[index].unit,
+      unitPrice: item.price ? String(item.price) : updated[index].unitPrice,
+    };
+    updateFormData('lineItems', updated);
   };
 
   // Delivery Schedule Management
@@ -675,10 +660,6 @@ export default function AddPurchaseOrderPage() {
   const handleSubmitForApproval = async () => {
     setSubmitError(null);
     setSuccessMessage(null);
-    if (!formData.approver) {
-      setSubmitError('Please select an approver');
-      return;
-    }
     try {
       setSubmitting(true);
       const id = await persistPO();
@@ -1174,15 +1155,22 @@ export default function AddPurchaseOrderPage() {
                         <div className="md:col-span-4">
                           <label className="block text-xs font-medium text-gray-700 mb-1">Description / Select Material</label>
                           <select
-                            value={item.description}
+                            value={items.find((m) => m.code === item.itemCode)?.id ?? ''}
                             onChange={(e) => handleMaterialSelect(index, e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                           >
-                            <option value="">Select material or enter custom description</option>
-                            {materialItems.map(material => (
-                              <option key={material.name} value={material.name}>{material.name}</option>
+                            <option value="">Pick from item master…</option>
+                            {items.map((m) => (
+                              <option key={m.id} value={m.id}>{m.code} - {m.name}</option>
                             ))}
                           </select>
+                          <input
+                            type="text"
+                            value={item.description}
+                            onChange={(e) => updateLineItem(index, 'description', e.target.value)}
+                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder="Description"
+                          />
                         </div>
 
                         <div>
@@ -1444,23 +1432,6 @@ export default function AddPurchaseOrderPage() {
                     <label className="text-sm font-medium text-gray-700">Multi-Level Approval Required</label>
                   </div>
 
-                  {formData.approvalRequired && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Select Approver <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={formData.approver}
-                        onChange={(e) => updateFormData('approver', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="">Select Approver</option>
-                        {approversList.map(approver => (
-                          <option key={approver} value={approver}>{approver}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
 
                   {formData.approvalRequired && (
                     <div className="bg-white rounded-lg p-3 border border-yellow-300">
@@ -1468,7 +1439,7 @@ export default function AddPurchaseOrderPage() {
                         <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
                         <div className="text-sm text-gray-700">
                           <p className="font-semibold">Approval Required</p>
-                          <p className="mt-1">This PO will be sent for approval before being sent to the vendor. The approver will receive a notification.</p>
+                          <p className="mt-1">Submitting sends this PO for approval before it goes to the vendor. Approvers are chosen by the company's approval rules for the PO value.</p>
                         </div>
                       </div>
                     </div>
