@@ -146,6 +146,13 @@ export class HrPagesService {
     return request<T>('/hr/performance-reviews');
   }
 
+  /** Review KPIs, monthly trend, rating bands, departments (YoY) and competencies for a calendar year. */
+  static performanceAnalytics(year: number, department?: string): Promise<PerformanceAnalytics> {
+    const q = new URLSearchParams({ year: String(year) });
+    if (department) q.set('department', department);
+    return request<PerformanceAnalytics>(`/hr/performance-analytics?${q.toString()}`);
+  }
+
   // ---- Travel ------------------------------------------------------------
   static travelRequests<T = any[]>(): Promise<T> {
     return request<T>('/hr/travel-requests');
@@ -269,4 +276,34 @@ export class HrPagesService {
       body: JSON.stringify(payload),
     });
   }
+}
+
+export interface PerformanceAnalytics {
+  year: number;
+  department: string | null;
+  departments: string[];
+  kpis: {
+    reviews: number;
+    completed: number;
+    completionRate: number | null;
+    avgScore: number | null;
+    prevAvgScore: number | null;
+    highPerformerShare: number | null;
+    promotionRecommended: number;
+    activePips: number;
+  };
+  trend: Array<{ month: string; score: number | null; organisation: number | null; reviews: number }>;
+  distribution: Array<{ rating: string; count: number }>;
+  departmentScores: Array<{
+    name: string;
+    reviews: number;
+    completed: number;
+    avgScore: number | null;
+    prevScore: number | null;
+    completionRate: number | null;
+    promotionReady: number;
+    activePips: number;
+    monthly: Array<{ month: string; score: number | null }>;
+  }>;
+  competencies: Array<{ competency: string; selected: number | null; organisation: number | null }>;
 }
