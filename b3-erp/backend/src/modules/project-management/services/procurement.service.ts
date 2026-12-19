@@ -10,6 +10,7 @@ import { BOMDetail } from '../entities/bom-detail.entity';
 import { Item } from '../../core/entities/item.entity';
 import { StockBalance } from '../../inventory/entities/stock-balance.entity';
 import { planReservations } from './reservation-plan';
+import { bomStage, stockCheck, StockLineStatus } from './stock-check';
 import { buildRequisitionItems, RequestedLine } from './project-pr-lines';
 import { Project } from '../../project/entities/project.entity';
 import { PurchaseRequisition as ProcurementRequisition, PRType } from '../../procurement/entities/purchase-requisition.entity';
@@ -42,6 +43,9 @@ export class ProcurementService {
      * without enough stock are left for a purchase requisition.
      */
     async reserveBOMItems(projectId: string, bomHeaderId: string): Promise<number> {
+        const header = await this.bomHeaderRepository.findOne({ where: { id: bomHeaderId } });
+        if (!header || header.projectId !== projectId) throw new NotFoundException('BOM not found for this project');
+        if (header.status !== BOMStatus.RELEASED) throw new BadRequestException('Only a released BOM can reserve stock');
         const bomDetails = await this.bomDetailRepository.find({ where: { headerId: bomHeaderId } });
         if (bomDetails.length === 0) return 0;
 
@@ -200,35 +204,108 @@ export class ProcurementService {
         unit: string;
         preferredVendor: string;
     }>> {
-        const header = await this.bomHeaderRepository.findOne({
-            where: { projectId },
-            order: { version: 'DESC', createdAt: 'DESC' },
-        });
-        if (!header) return [];
+        const { lines } = await this.stockCheck(projectId);
+        return lines
+            .filter((l) => l.status === 'Shortfall')
+            .map((l) => ({
+                id: l.bomDetailId,
+                itemId: l.itemId,
+                name: l.name,
+                category: l.category,
+                shortfallQty: l.shortfallQty,
+                orderQty: l.shortfallQty,
+                unit: l.unit,
+                preferredVendor: l.preferredVendor,
+            }));
+    }
 
-        const details = await this.bomDetailRepository.find({
-            where: { headerId: header.id },
-            relations: ['item'],
-            order: { createdAt: 'ASC' },
-        });
+    /** The BOM a project procures from: the given one, else the latest released, else the latest. */
+    private async procurementBom(projectId: string, bomHeaderId?: string): Promise<BOMHeader | null> {
+        if (bomHeaderId) {
+            const header = await this.bomHeaderRepository.findOne({ where: { id: bomHeaderId } });
+            if (!header || header.projectId !== projectId) throw new NotFoundException('BOM not found for this project');
+            return header;
+        }
+        return (
+            (await this.bomHeaderRepository.findOne({ where: { projectId, status: BOMStatus.RELEASED }, order: { version: 'DESC', createdAt: 'DESC' } })) ??
+            (await this.bomHeaderRepository.findOne({ where: { projectId }, order: { version: 'DESC', createdAt: 'DESC' } }))
+        );
+    }
 
-        return details
-            .map((d) => {
-                const requiredQty = Number(d.quantity) || 0;
-                const availableQty = Number(d.item?.currentStock) || 0;
-                const shortfallQty = Math.max(0, requiredQty - availableQty);
+    /** Available stock per item and every pending reservation (what reserveBOMItems uses). */
+    private async stockPosition(itemIds: string[]) {
+        const stock = itemIds.length
+            ? await this.reservationRepository.manager
+                  .getRepository(StockBalance)
+                  .createQueryBuilder('sb')
+                  .select('sb.itemId', 'itemId')
+                  .addSelect('COALESCE(SUM(sb.availableQuantity), 0)', 'qty')
+                  .where('sb.itemId IN (:...itemIds)', { itemIds })
+                  .groupBy('sb.itemId')
+                  .getRawMany()
+            : [];
+        const held = await this.reservationRepository.find({ where: { status: ReservationStatus.PENDING } });
+        return {
+            available: new Map<string, number>(stock.map((r: any) => [String(r.itemId), Number(r.qty) || 0])),
+            held: held.map((h) => ({ projectId: h.projectId, bomDetailId: h.bomDetailId, itemId: h.itemId, quantity: Number(h.quantityReserved) || 0 })),
+        };
+    }
+
+    /** BOM lines of the project's procurement BOM against stock and reservations. */
+    async stockCheck(projectId: string, bomHeaderId?: string): Promise<{
+        bom: { id: string; name: string; version: number; status: string } | null;
+        lines: Array<{
+            bomDetailId: string; itemId: string; itemCode: string; name: string; category: string; unit: string;
+            requiredQty: number; reservedQty: number; freeQty: number; shortfallQty: number; status: StockLineStatus;
+            preferredVendor: string;
+        }>;
+    }> {
+        const header = await this.procurementBom(projectId, bomHeaderId);
+        if (!header) return { bom: null, lines: [] };
+        const details = await this.bomDetailRepository.find({ where: { headerId: header.id }, relations: ['item'], order: { createdAt: 'ASC' } });
+        const { available, held } = await this.stockPosition([...new Set(details.map((d) => d.itemId).filter(Boolean))]);
+        const results = stockCheck(projectId, details.map((d) => ({ id: d.id, itemId: d.itemId, quantity: Number(d.quantity) || 0 })), available, held);
+        const byId = new Map(details.map((d) => [d.id, d]));
+        return {
+            bom: { id: header.id, name: header.name, version: header.version, status: header.status },
+            lines: results.map((r) => {
+                const d = byId.get(r.bomDetailId)!;
                 return {
-                    id: d.id,
-                    itemId: d.itemId,
-                    name: d.item?.itemName ?? d.item?.itemDescription ?? 'Item',
-                    category: d.item?.category ?? d.item?.itemType ?? 'General',
-                    shortfallQty,
-                    orderQty: shortfallQty,
-                    unit: d.uom ?? d.item?.baseUOM ?? 'nos',
-                    preferredVendor: d.item?.preferredVendorName ?? 'Generic',
+                    ...r,
+                    itemCode: d.item?.itemCode ?? '',
+                    name: d.item?.itemName ?? d.item?.itemDescription ?? d.itemId,
+                    category: d.item?.category ?? d.item?.itemType ?? '',
+                    unit: d.uom ?? d.item?.baseUOM ?? '',
+                    preferredVendor: d.item?.preferredVendorName ?? '',
                 };
-            })
-            .filter((line) => line.shortfallQty > 0);
+            }),
+        };
+    }
+
+    /** The project's BOMs (archived left out) with where each stands against stock. */
+    async projectBoms(projectId: string) {
+        const headers = await this.bomHeaderRepository.find({ where: { projectId }, order: { version: 'DESC', createdAt: 'DESC' } });
+        const live = headers.filter((h) => h.status !== BOMStatus.ARCHIVED);
+        const out = [];
+        for (const h of live) {
+            const { lines } = await this.stockCheck(projectId, h.id);
+            out.push({
+                id: h.id,
+                name: h.name,
+                version: h.version,
+                status: h.status,
+                isLatest: h.isLatest,
+                verifiedBy: h.verifiedBy ?? null,
+                verifiedAt: h.verifiedAt ?? null,
+                createdAt: h.createdAt,
+                itemsCount: lines.length,
+                reservedLines: lines.filter((l) => l.status === 'Reserved').length,
+                availableLines: lines.filter((l) => l.status === 'Available').length,
+                shortfallLines: lines.filter((l) => l.status === 'Shortfall').length,
+                stage: bomStage(lines),
+            });
+        }
+        return out;
     }
 
     // --- Goods Receipt (GRN) ---

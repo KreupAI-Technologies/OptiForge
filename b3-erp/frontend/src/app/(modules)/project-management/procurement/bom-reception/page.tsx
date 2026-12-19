@@ -75,27 +75,31 @@ export default function BOMReceptionPage() {
     }
   };
 
-  const handleInitiate = async (bom: BOMReception) => {
-    try {
-      const updatedBom: BOMReception = { ...bom, status: 'Processing' };
-      await projectManagementService.updateBOMReception(updatedBom);
-      setBoms(boms.map(b => b.id === bom.id ? updatedBom : b));
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const stockCheckHref = (bomId: string) =>
+    `/project-management/procurement/stock-check?projectId=${encodeURIComponent(projectId ?? '')}&bomHeaderId=${encodeURIComponent(bomId)}`;
 
+  // Reserve free stock for every line it covers, then open the stock check.
+  const handleInitiate = async (bom: BOMReception) => {
+    if (!projectId) return;
+    setBusyId(bom.id);
+    try {
+      const reserved = await projectManagementService.reserveBomStock(projectId, bom.id);
       toast({
         title: "Procurement Initiated",
-        description: `Started procurement process for ${bom.id}`,
+        description: reserved
+          ? `${reserved} line(s) reserved from stock for ${bom.name}.`
+          : `No line could be reserved from free stock for ${bom.name}; raise a requisition for the shortfall.`,
       });
-
-      // Simulate navigation to next step
-      setTimeout(() => {
-        router.push('/project-management/procurement/stock-check');
-      }, 1000);
+      router.push(stockCheckHref(bom.id));
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to initiate procurement.",
+        description: error instanceof Error ? error.message : "Failed to initiate procurement.",
       });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -194,8 +198,8 @@ export default function BOMReceptionPage() {
                 <Clock className="h-4 w-4 text-orange-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{boms.filter(b => b.status === 'Pending').length}</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Requires immediate attention</p>
+                <div className="text-2xl font-bold">{boms.filter(b => b.stage === 'Pending').length}</div>
+                <p className="text-[10px] text-muted-foreground font-medium">Nothing reserved yet</p>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm ring-1 ring-gray-200">
@@ -204,8 +208,8 @@ export default function BOMReceptionPage() {
                 <AlertCircle className="h-4 w-4 text-blue-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{boms.filter(b => b.status === 'Processing').length}</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Stock check in progress</p>
+                <div className="text-2xl font-bold">{boms.filter(b => b.stage === 'Processing').length}</div>
+                <p className="text-[10px] text-muted-foreground font-medium">Some lines reserved</p>
               </CardContent>
             </Card>
             <Card className="border-none shadow-sm ring-1 ring-gray-200">
@@ -214,8 +218,8 @@ export default function BOMReceptionPage() {
                 <CheckCircle className="h-4 w-4 text-green-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{boms.filter(b => b.status === 'Completed').length}</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Sent for PO creation</p>
+                <div className="text-2xl font-bold">{boms.filter(b => b.stage === 'Completed').length}</div>
+                <p className="text-[10px] text-muted-foreground font-medium">Every line reserved</p>
               </CardContent>
             </Card>
           </div>
@@ -227,8 +231,8 @@ export default function BOMReceptionPage() {
                   <FileText className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold tracking-tight">Incoming BOM Requests</CardTitle>
-                  <CardDescription className="text-xs font-medium">Manage and initiate procurement for new projects</CardDescription>
+                  <CardTitle className="text-lg font-bold tracking-tight">Project BOMs</CardTitle>
+                  <CardDescription className="text-xs font-medium">Released BOMs reserve free stock; the rest goes to a purchase requisition</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -236,12 +240,12 @@ export default function BOMReceptionPage() {
               <Table>
                 <TableHeader className="bg-gray-50/30">
                   <TableRow>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">BOM ID</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Submitted By</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Date</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Items</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Priority</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">BOM</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">BOM Status</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Created</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Lines</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Reserved / Free / Short</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Stage</TableHead>
                     <TableHead className="text-right text-[10px] font-bold uppercase tracking-widest pr-6">Action</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -249,51 +253,36 @@ export default function BOMReceptionPage() {
                   {boms.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="h-32 text-center text-gray-500 font-medium">
-                        No BOM requests found for this project.
+                        This project has no BOM yet.
                       </TableCell>
                     </TableRow>
                   ) : (
                     boms.map((bom) => (
                       <TableRow key={bom.id} className="hover:bg-blue-50/20 transition-colors">
-                        <TableCell className="font-bold text-gray-900">{bom.id}</TableCell>
-                        <TableCell className="text-sm text-gray-600 font-medium">{bom.submittedBy}</TableCell>
-                        <TableCell className="text-sm text-gray-600 font-medium">{bom.date}</TableCell>
+                        <TableCell className="font-bold text-gray-900">{bom.name} <span className="text-xs text-gray-500">v{bom.version}</span></TableCell>
+                        <TableCell className="text-sm text-gray-600 font-medium capitalize">{bom.status}</TableCell>
+                        <TableCell className="text-sm text-gray-600 font-medium">{bom.createdAt ? new Date(bom.createdAt).toLocaleDateString('en-IN') : '—'}</TableCell>
                         <TableCell className="text-sm font-bold text-gray-900">{bom.itemsCount}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={bom.priority === 'High' ? 'destructive' : 'secondary'}
-                            className="text-[10px] font-bold px-2 py-0"
-                          >
-                            {bom.priority}
-                          </Badge>
-                        </TableCell>
+                        <TableCell className="text-sm text-gray-700">{bom.reservedLines} / {bom.availableLines} / {bom.shortfallLines}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className={
-                            bom.status === 'Pending' ? 'bg-orange-100 text-orange-800 border-orange-200 font-bold text-[10px]' :
-                              bom.status === 'Processing' ? 'bg-blue-100 text-blue-800 border-blue-200 font-bold text-[10px]' :
+                            bom.stage === 'Pending' ? 'bg-orange-100 text-orange-800 border-orange-200 font-bold text-[10px]' :
+                              bom.stage === 'Processing' ? 'bg-blue-100 text-blue-800 border-blue-200 font-bold text-[10px]' :
                                 'bg-green-100 text-green-800 border-green-200 font-bold text-[10px]'
                           }>
-                            {bom.status}
+                            {bom.stage}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right pr-6">
-                          {bom.status === 'Pending' && (
-                            <Button size="sm" onClick={() => handleInitiate(bom)} className="bg-blue-600 hover:bg-blue-700 font-bold h-8 text-xs">
-                              Initiate
+                          {bom.stage !== 'Completed' && bom.status === 'released' && bom.availableLines > 0 && (
+                            <Button size="sm" disabled={busyId === bom.id} onClick={() => handleInitiate(bom)} className="bg-blue-600 hover:bg-blue-700 font-bold h-8 text-xs mr-2">
+                              {busyId === bom.id ? 'Reserving…' : 'Reserve Stock'}
                               <ArrowRight className="w-4 h-4 ml-2" />
                             </Button>
                           )}
-                          {bom.status === 'Processing' && (
-                            <Button size="sm" variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50 font-bold h-8 text-xs" onClick={() => router.push('/project-management/procurement/stock-check')}>
-                              Continue
-                            </Button>
-                          )}
-                          {bom.status === 'Completed' && (
-                            <Button size="sm" variant="ghost" disabled className="text-green-600 font-bold h-8 text-xs">
-                              <CheckCircle className="w-4 h-4 mr-2" />
-                              Ready
-                            </Button>
-                          )}
+                          <Button size="sm" variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50 font-bold h-8 text-xs" onClick={() => router.push(stockCheckHref(bom.id))}>
+                            Stock Check
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))
@@ -304,7 +293,7 @@ export default function BOMReceptionPage() {
             <CardFooter className="bg-gray-50/30 border-t py-3 flex justify-between items-center px-6">
               <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-wider">
                 <Info className="w-3.5 h-3.5" />
-                All BOMs must be stock-checked before PO generation
+                Only a released BOM can reserve stock or raise a requisition
               </div>
             </CardFooter>
           </Card>

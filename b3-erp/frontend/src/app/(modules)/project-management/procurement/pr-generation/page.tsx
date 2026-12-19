@@ -77,8 +77,8 @@ export default function GeneratePRPage() {
         projectManagementService.getPrShortfallItems(id).catch(() => []),
       ]);
       setSelectedProject(project);
-      // Use the latest released/processed BOM as the requisition source.
-      setBomHeaderId(receptions[0]?.id ?? null);
+      // Requisitions are raised against the latest released BOM (newest first).
+      setBomHeaderId(receptions.find((b) => b.status === 'released')?.id ?? null);
 
       // Prefer the project's real BOM-vs-stock shortfall lines from the backend.
       // Shortfall lines of the latest BOM; ids are BOM detail ids, which the
