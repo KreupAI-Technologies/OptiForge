@@ -9,6 +9,7 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -67,6 +68,19 @@ export class TransportCompanyController {
   })
   async findActive(): Promise<TransportCompanyResponseDto[]> {
     return this.transportCompanyService.findActive();
+  }
+
+  @Get('scorecard')
+  @ApiOperation({
+    summary: 'Carriers with on-time rate, volume and freight cost computed from their shipments',
+  })
+  @ApiQuery({ name: 'since', required: false, description: 'ISO date: only shipments and charges created from this date' })
+  scorecard(@Query('since') since?: string) {
+    const from = since ? new Date(since) : undefined;
+    if (from && Number.isNaN(from.getTime())) {
+      throw new BadRequestException('since must be an ISO date');
+    }
+    return this.transportCompanyService.scorecard(from);
   }
 
   @Get(':id')
@@ -144,7 +158,7 @@ export class TransportCompanyController {
   @ApiResponse({
     status: HttpStatus.OK,
   })
-  async getPerformance(@Param('id') id: string): Promise<any> {
+  async getPerformance(@Param('id') id: string) {
     return this.transportCompanyService.getPerformance(id);
   }
 }
