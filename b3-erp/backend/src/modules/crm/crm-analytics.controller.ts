@@ -1,5 +1,6 @@
 import { Controller, Get, ParseIntPipe, DefaultValuePipe, Query } from '@nestjs/common';
 import { CrmAnalyticsService } from './services/crm-analytics.service';
+import { periodDays } from './engines/crm-analytics-period';
 
 @Controller('crm/analytics')
 export class CrmAnalyticsController {
@@ -21,8 +22,8 @@ export class CrmAnalyticsController {
   }
 
   @Get('interaction-analysis')
-  getInteractionAnalysis() {
-    return this.service.getInteractionAnalysis();
+  getInteractionAnalysis(@Query('period') period?: string) {
+    return this.service.getInteractionAnalysis(periodDays(period));
   }
 
   @Get('customers')
@@ -36,13 +37,13 @@ export class CrmAnalyticsController {
   }
 
   @Get('team')
-  getTeamAnalytics() {
-    return this.service.getTeamAnalytics();
+  getTeamAnalytics(@Query('period') period?: string) {
+    return this.service.getTeamAnalytics(periodDays(period));
   }
 
   @Get('overview')
-  getOverview() {
-    return this.service.getOverview();
+  getOverview(@Query('period') period?: string) {
+    return this.service.getOverview(periodDays(period));
   }
 
   @Get('pipeline-forecast')

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Activity, CheckSquare, Calendar, Phone, Mail, Users, Clock, TrendingUp, Target, AlertCircle, CheckCircle, XCircle, BarChart3, PieChart, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { crmService } from '@/services/crm.service';
+import { teamActivity } from '@/components/crm/team-activity';
 
 interface ActivityStats {
   type: string;
@@ -101,39 +102,8 @@ export default function ActivitiesPage() {
         }));
         if (!cancelled) setActivities(mapped);
 
-        // Team performance from live CRM team analytics.
-        const teamRaw = await crmService.analyticsViews.getTeam().catch(() => null);
-        const teamList: any[] = Array.isArray(teamRaw)
-          ? teamRaw
-          : Array.isArray(teamRaw?.members)
-            ? teamRaw.members
-            : [];
-        if (!cancelled) {
-          setTeamMembers(
-            teamList.map((m, i): TeamMember => {
-              const name: string = m?.name ?? m?.memberName ?? '';
-              return {
-                id: String(m?.id ?? i),
-                name,
-                avatar:
-                  m?.avatar ??
-                  name
-                    .split(' ')
-                    .map((p: string) => p.charAt(0))
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase(),
-                role: m?.role ?? '',
-                tasksCompleted: Number(m?.tasksCompleted ?? 0),
-                tasksTotal: Number(m?.tasksTotal ?? 0),
-                meetingsToday: Number(m?.meetingsToday ?? 0),
-                callsToday: Number(m?.callsToday ?? 0),
-                emailsSent: Number(m?.emailsSent ?? 0),
-                productivityScore: Number(m?.productivityScore ?? 0),
-              };
-            }),
-          );
-        }
+        // Team panel: counted from the activities above, per assignee.
+        if (!cancelled) setTeamMembers(teamActivity(mapped));
       } catch (err) {
         if (!cancelled) setLoadError('Failed to load activities. Please try again.');
       } finally {
@@ -462,7 +432,7 @@ export default function ActivitiesPage() {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900">{member.name}</h3>
-                      <p className="text-xs text-gray-600">{member.role}</p>
+                      {member.role && <p className="text-xs text-gray-600">{member.role}</p>}
                     </div>
                   </div>
 
