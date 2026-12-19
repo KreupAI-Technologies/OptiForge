@@ -420,26 +420,7 @@ export class CAPAService {
   }
 
   // Add action to CAPA
-  static async addAction(id: string, action: Omit<CAPAAction, 'id'>): Promise<CAPA> {
-
-    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/actions`, {
-      method: 'POST',
-      body: JSON.stringify(action),
-    }));
-  }
-
   // Add effectiveness review
-  static async addEffectivenessReview(
-    id: string,
-    review: Omit<EffectivenessReview, 'id'>
-  ): Promise<CAPA> {
-
-    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/effectiveness-review`, {
-      method: 'POST',
-      body: JSON.stringify(review),
-    }));
-  }
-
   // Delete CAPA
   // Approve a CAPA that was submitted for approval.
   static async approveCAPA(id: string, approvedBy?: string): Promise<CAPA> {

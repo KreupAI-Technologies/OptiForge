@@ -189,30 +189,8 @@ export class PaymentService {
   }
 
   // Allocate Payment to Invoices
-  static async allocatePayment(id: string, data: AllocatePaymentDto): Promise<Payment> {
-
-    return this.request<Payment>(`/finance/payments/${id}/allocate`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
   // Remove Payment Allocation
-  static async removeAllocation(paymentId: string, allocationId: string): Promise<Payment> {
-
-    return this.request<Payment>(`/finance/payments/${paymentId}/allocations/${allocationId}`, {
-      method: 'DELETE',
-    });
-  }
-
   // Complete Payment (mark as completed)
-  static async completePayment(id: string): Promise<Payment> {
-
-    return this.request<Payment>(`/finance/payments/${id}/complete`, {
-      method: 'POST',
-    });
-  }
-
   // Approve / verify a payment (verification-queue gate)
   static async approvePayment(id: string, notes?: string): Promise<Payment> {
     return this.request<Payment>(`/finance/payments/${id}/approve`, {

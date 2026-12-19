@@ -99,13 +99,6 @@ export class DepartmentService {
   }
 
   /**
-   * Get department by code
-   */
-  static async getDepartmentByCode(code: string): Promise<Department> {
-    return this.request<Department>(`/hr/departments/code/${code}`);
-  }
-
-  /**
    * Create a new department
    */
   static async createDepartment(data: CreateDepartmentDto): Promise<Department> {
@@ -132,13 +125,6 @@ export class DepartmentService {
     await this.request<void>(`/hr/departments/${id}`, {
       method: 'DELETE',
     });
-  }
-
-  /**
-   * Get sub-departments for a parent department
-   */
-  static async getSubDepartments(parentId: string): Promise<Department[]> {
-    return this.request<Department[]>(`/hr/departments/${parentId}/sub-departments`);
   }
 
   /**

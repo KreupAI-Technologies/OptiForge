@@ -381,23 +381,7 @@ export class NCRService {
   }
 
   // Add containment action
-  static async addContainmentAction(id: string, action: Omit<ContainmentAction, 'id'>): Promise<NCR> {
-
-    return this.request<NCR>(`/quality/ncr/${id}/containment`, {
-      method: 'POST',
-      body: JSON.stringify(action),
-    });
-  }
-
   // Add disposition
-  static async addDisposition(id: string, disposition: Omit<NCRDisposition, 'id'>): Promise<NCR> {
-
-    return this.request<NCR>(`/quality/ncr/${id}/disposition`, {
-      method: 'POST',
-      body: JSON.stringify(disposition),
-    });
-  }
-
   // Close NCR
   static async closeNCR(id: string, closureData: { closedBy: string; closedByName: string; closureNotes: string }): Promise<NCR> {
 

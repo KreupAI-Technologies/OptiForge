@@ -265,14 +265,6 @@ export class FinancialReportsService {
   }
 
   // Get Report Periods (for period selectors)
-  static async getReportPeriods(fiscalYear?: number): Promise<ReportPeriod[]> {
-
-    const queryParams = new URLSearchParams();
-    if (fiscalYear) queryParams.set('fiscalYear', fiscalYear.toString());
-
-    return this.request<ReportPeriod[]>(`/finance/report-periods?${queryParams.toString()}`);
-  }
-
   // Export Report to PDF
   static async exportToPdf(
     reportType: 'balance-sheet' | 'profit-loss' | 'cash-flow' | 'trial-balance',

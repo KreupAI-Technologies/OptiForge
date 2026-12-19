@@ -264,6 +264,15 @@ export class SystemConfigService {
     return updated;
   }
 
+  /** Puts the value back to the configuration's default (editable configs only). */
+  async resetToDefault(id: string, updatedBy?: string): Promise<SystemConfig> {
+    const config = await this.findOne(id);
+    if (config.defaultValue === null || config.defaultValue === undefined) {
+      throw new BadRequestException('This configuration has no default value');
+    }
+    return this.update(id, { value: config.defaultValue } as UpdateSystemConfigDto, updatedBy);
+  }
+
   async getByCategory(category: ConfigCategory): Promise<SystemConfig[]> {
     return await this.repository.find({
       where: { category },

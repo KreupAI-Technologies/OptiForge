@@ -1,18 +1,1 @@
-{
-  "services/after-sales-management.service.ts": 1,
-  "services/after-sales-pages.service.ts": 7,
-  "services/asset.service.ts": 8,
-  "services/capa.service.ts": 2,
-  "services/crm.service.ts": 1,
-  "services/department.service.ts": 2,
-  "services/finance.service.ts": 2,
-  "services/financial-reports.service.ts": 1,
-  "services/journal.service.ts": 2,
-  "services/leave.service.ts": 3,
-  "services/ncr.service.ts": 2,
-  "services/packaging.service.ts": 2,
-  "services/payment.service.ts": 3,
-  "services/qc-template.service.ts": 2,
-  "services/support.service.ts": 28,
-  "services/system-config.service.ts": 1
-}
+{}
