@@ -2,19 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  DollarSign, TrendingUp, Target, Zap, BarChart3, Award, Plus,
-  Edit, Trash2, Download, RefreshCw, CheckCircle, XCircle,
-  AlertCircle, FileText, Calendar, Star, TrendingDown, Activity,
-  Percent, Package, Clock, Filter, Search, Eye, Send, ArrowUpRight
+  DollarSign, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, Download, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity
 } from 'lucide-react';
 import { procurementSavingsService } from '@/services/procurement-savings.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { exportToCsv } from '@/lib/export';
+import { money } from '@/components/ui/LiveTabShell';
 import { ComparePeriodsModal, SavingsBaselinesModal } from './ProcurementSavingsModals';
 import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  AreaChart, Area, ComposedChart, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
+  Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart
 } from 'recharts';
 
 export interface SavingsInitiative {
@@ -29,14 +25,13 @@ export interface SavingsInitiative {
   startDate: string;
   endDate: string;
   progress: number;
+  /** From the last Calculate run (baseline vs current cost), 0 when never calculated. */
+  projectedSavings: number;
+  updatedAt: string;
 }
 
 const ProcurementSavings: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
-  const [selectedPeriod, setSelectedPeriod] = useState('ytd');
-  const [showForecast, setShowForecast] = useState(true);
-  const [showRealTimeTracking, setShowRealTimeTracking] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(false);
 
   // Savings initiatives — real fetch from the procurement savings service
   // (NestJS domain backend). Backend returns raw ORM shape; map onto the
@@ -64,6 +59,8 @@ const ProcurementSavings: React.FC = () => {
           startDate: i.startDate ?? '',
           endDate: i.endDate ?? '',
           progress: t > 0 ? Math.min(Math.round((a / t) * 100), 100) : 0,
+          projectedSavings: Number(i.projectedSavings ?? 0),
+          updatedAt: String(i.updatedAt ?? ''),
         };
       });
       setSavingsInitiatives(mapped);
@@ -130,6 +127,20 @@ const ProcurementSavings: React.FC = () => {
   const totalTargetSavings = savingsInitiatives.reduce((sum, i) => sum + i.targetSavings, 0);
   const totalActualSavings = savingsInitiatives.reduce((sum, i) => sum + i.actualSavings, 0);
   const totalInitiatives = savingsInitiatives.length;
+
+  // Status of the initiative portfolio, from the initiatives themselves.
+  const today = new Date().toISOString().slice(0, 10);
+  const live = savingsInitiatives.filter((i) => i.status !== 'cancelled');
+  const active = live.filter((i) => i.status === 'active');
+  const completed = live.filter((i) => i.status === 'completed');
+  const onHold = live.filter((i) => i.status === 'on-hold');
+  const overdue = active.filter((i) => i.endDate && i.endDate.slice(0, 10) < today);
+  const remaining = (rows: SavingsInitiative[]) => rows.reduce((n, i) => n + Math.max(0, i.targetSavings - i.actualSavings), 0);
+  const projected = active.reduce((n, i) => n + i.projectedSavings, 0);
+  const best = live
+    .filter((i) => i.targetSavings > 0)
+    .sort((a, b) => b.actualSavings / b.targetSavings - a.actualSavings / a.targetSavings)[0];
+  const achievementPct = totalTargetSavings ? Math.round((totalActualSavings / totalTargetSavings) * 100) : null;
 
   const [calculating, setCalculating] = useState(false);
   const [baselinesOpen, setBaselinesOpen] = useState(false);
@@ -308,17 +319,17 @@ const ProcurementSavings: React.FC = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="h-8 w-8 text-green-500" />
-            <span className="text-sm text-gray-500">YTD</span>
+            <span className="text-sm text-gray-500">{totalInitiatives} initiatives</span>
           </div>
-          <p className="text-2xl font-bold">${(totalActualSavings / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold">{money(totalActualSavings)}</p>
           <p className="text-sm text-gray-600">Actual Savings</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
           <div className="flex items-center justify-between mb-2">
             <Target className="h-8 w-8 text-blue-500" />
-            <span className="text-sm text-gray-500">Annual</span>
+            <span className="text-sm text-gray-500">All initiatives</span>
           </div>
-          <p className="text-2xl font-bold">${(totalTargetSavings / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold">{money(totalTargetSavings)}</p>
           <p className="text-sm text-gray-600">Target Savings</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -326,7 +337,7 @@ const ProcurementSavings: React.FC = () => {
             <TrendingUp className="h-8 w-8 text-purple-500" />
             <span className="text-sm text-gray-500">Rate</span>
           </div>
-          <p className="text-2xl font-bold">{((totalActualSavings / totalTargetSavings) * 100).toFixed(0)}%</p>
+          <p className="text-2xl font-bold">{achievementPct === null ? '—' : `${achievementPct}%`}</p>
           <p className="text-sm text-gray-600">Achievement</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -339,200 +350,56 @@ const ProcurementSavings: React.FC = () => {
         </div>
       </div>
 
-      {/* Real-Time Tracking Dashboard */}
-      {showRealTimeTracking && (
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-lg p-3 mb-3 border border-green-200">
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-600 rounded-lg">
-                <Activity className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                  Real-Time Savings Tracking
-                  {autoRefresh && (
-                    <span className="flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                      <RefreshCw className="w-3 h-3 animate-spin" />
-                      Live
-                    </span>
-                  )}
-                </h2>
-                <p className="text-sm text-gray-600">Automated tracking and validation • Last updated: {new Date().toLocaleTimeString()}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={`px-3 py-1 rounded-lg text-sm flex items-center gap-1 transition ${
-                  autoRefresh ? 'bg-green-600 text-white' : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                <RefreshCw className="w-4 h-4" />
-                Auto-Refresh
-              </button>
-              <button
-                onClick={() => setShowRealTimeTracking(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                ×
-              </button>
-            </div>
+      {/* Portfolio status */}
+      <div className="bg-white rounded-lg shadow p-3 mb-3">
+        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-green-600" />
+          Initiative Status
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border-l-4 border-blue-500 bg-gray-50">
+            <div className="text-sm font-medium text-gray-600">Active</div>
+            <div className="text-2xl font-bold text-gray-900">{active.length}</div>
+            <div className="text-xs text-gray-600 mt-1">{money(remaining(active))} still to save</div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Today's Progress</span>
-                <Clock className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$12.4K</div>
-              <div className="text-xs text-green-600 mt-1">↑ $3.2K vs yesterday</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-1.5">
-                  <div className="bg-green-500 h-1.5 rounded-full" style={{ width: '68%' }} />
-                </div>
-                <span className="text-xs text-gray-600">68%</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">This Week</span>
-                <TrendingUp className="w-5 h-5 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$58.9K</div>
-              <div className="text-xs text-blue-600 mt-1">Target: $65K (91%)</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-1.5">
-                  <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: '91%' }} />
-                </div>
-                <span className="text-xs text-gray-600">91%</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-purple-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">This Month</span>
-                <Target className="w-5 h-5 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$187K</div>
-              <div className="text-xs text-purple-600 mt-1">Target: $200K (94%)</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-1.5">
-                  <div className="bg-purple-500 h-1.5 rounded-full" style={{ width: '94%' }} />
-                </div>
-                <span className="text-xs text-gray-600">94%</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-amber-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Pending Validation</span>
-                <AlertCircle className="w-5 h-5 text-amber-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">$24.5K</div>
-              <div className="text-xs text-amber-600 mt-1">8 initiatives awaiting</div>
-              <button
-                onClick={() => setActiveTab('initiatives')}
-                className="mt-2 text-xs text-amber-700 hover:text-amber-800 font-medium"
-              >
-                Review Now →
-              </button>
-            </div>
+          <div className="rounded-lg p-3 border-l-4 border-green-500 bg-gray-50">
+            <div className="text-sm font-medium text-gray-600">Completed</div>
+            <div className="text-2xl font-bold text-gray-900">{completed.length}</div>
+            <div className="text-xs text-gray-600 mt-1">{money(completed.reduce((n, i) => n + i.actualSavings, 0))} saved</div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-green-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Auto-Validated</h4>
-                <p className="text-xs text-gray-600 mt-1">$42K in savings automatically validated via system integration</p>
-              </div>
+          <div className="rounded-lg p-3 border-l-4 border-amber-500 bg-gray-50">
+            <div className="text-sm font-medium text-gray-600">Past end date, still active</div>
+            <div className="text-2xl font-bold text-gray-900">{overdue.length}</div>
+            <div className="text-xs text-gray-600 mt-1">
+              {overdue.length ? `${money(remaining(overdue))} of target not yet reached` : 'None overdue'}
             </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Activity className="w-5 h-5 text-blue-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">In Progress</h4>
-                <p className="text-xs text-gray-600 mt-1">14 active initiatives tracking toward $285K annual target</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Star className="w-5 h-5 text-purple-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Top Performer</h4>
-                <p className="text-xs text-gray-600 mt-1">Supplier Consolidation initiative at 132% of target</p>
-              </div>
-            </div>
+            {overdue.length > 0 && (
+              <button onClick={() => setActiveTab('initiatives')} className="mt-1 text-xs text-amber-700 hover:text-amber-800 font-medium">
+                Review →
+              </button>
+            )}
+          </div>
+          <div className="rounded-lg p-3 border-l-4 border-purple-500 bg-gray-50">
+            <div className="text-sm font-medium text-gray-600">Projected by cost tracking</div>
+            <div className="text-2xl font-bold text-gray-900">{money(projected)}</div>
+            <div className="text-xs text-gray-600 mt-1">Active initiatives, from the last Calculate run</div>
           </div>
         </div>
-      )}
-
-      {/* Forecasting Dashboard */}
-      {showForecast && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg shadow-lg p-3 mb-3 border border-indigo-200">
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-600 rounded-lg">
-                <TrendingUp className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">AI-Powered Savings Forecast</h2>
-                <p className="text-sm text-gray-600">Predictive analytics and trend analysis • Confidence: 89%</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowForecast(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              ×
-            </button>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 text-sm text-gray-700">
+          <div className="flex items-start gap-2">
+            <Star className="w-4 h-4 text-purple-500 mt-0.5" />
+            {best
+              ? `Best against target: ${best.name} at ${Math.round((best.actualSavings / best.targetSavings) * 100)}%`
+              : 'No initiative has a target yet.'}
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-white rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Calendar className="w-5 h-5 text-indigo-600" />
-                <span className="text-sm font-medium text-gray-600">Q2 Forecast</span>
-              </div>
-              <div className="text-3xl font-bold text-gray-900">$425K</div>
-              <div className="text-xs text-indigo-600 mt-1">↑ 15% vs Q1 actual</div>
-              <div className="text-xs text-gray-500 mt-1">Based on 12 initiatives</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="w-5 h-5 text-green-600" />
-                <span className="text-sm font-medium text-gray-600">EOY Projection</span>
-              </div>
-              <div className="text-3xl font-bold text-gray-900">$1.72M</div>
-              <div className="text-xs text-green-600 mt-1">On track for 108% of goal</div>
-              <div className="text-xs text-gray-500 mt-1">High confidence (92%)</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-5 h-5 text-purple-600" />
-                <span className="text-sm font-medium text-gray-600">Quick Wins</span>
-              </div>
-              <div className="text-3xl font-bold text-gray-900">$156K</div>
-              <div className="text-xs text-purple-600 mt-1">Available within 30 days</div>
-              <div className="text-xs text-gray-500 mt-1">6 opportunities identified</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Award className="w-5 h-5 text-amber-600" />
-                <span className="text-sm font-medium text-gray-600">Risk-Adjusted</span>
-              </div>
-              <div className="text-3xl font-bold text-gray-900">$1.54M</div>
-              <div className="text-xs text-amber-600 mt-1">Conservative estimate</div>
-              <div className="text-xs text-gray-500 mt-1">Accounts for 10% risk</div>
-            </div>
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
+            {onHold.length
+              ? `${onHold.length} on hold with ${money(remaining(onHold))} of target outstanding`
+              : 'Nothing on hold.'}
           </div>
         </div>
-      )}
+      </div>
 
       {/* Navigation Tabs */}
       <div className="flex gap-1 mb-3 border-b">
@@ -615,16 +482,16 @@ const ProcurementSavings: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                      ${(initiative.targetSavings / 1000).toFixed(0)}K
+                      {money(initiative.targetSavings)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                      ${(initiative.actualSavings / 1000).toFixed(0)}K
+                      {money(initiative.actualSavings)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className={`text-sm font-medium ${
                         initiative.actualSavings >= initiative.targetSavings ? 'text-green-600' : 'text-orange-600'
                       }`}>
-                        {((initiative.actualSavings / initiative.targetSavings) * 100).toFixed(0)}%
+                        {initiative.targetSavings ? `${((initiative.actualSavings / initiative.targetSavings) * 100).toFixed(0)}%` : '—'}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -781,7 +648,7 @@ const ProcurementSavings: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <div className="font-medium">
-                        ${(initiative.actualSavings / 1000).toFixed(0)}K / ${(initiative.targetSavings / 1000).toFixed(0)}K
+                        {money(initiative.actualSavings)} / {money(initiative.targetSavings)}
                       </div>
                       <div className={`text-sm ${
                         initiative.actualSavings >= initiative.targetSavings ? 'text-green-600' : 'text-orange-600'
@@ -825,7 +692,7 @@ const ProcurementSavings: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-green-600">${(init.actualSavings / 1000).toFixed(0)}K</p>
+                      <p className="text-sm font-bold text-green-600">{money(init.actualSavings)}</p>
                       <p className="text-xs text-gray-500">{((init.actualSavings / init.targetSavings) * 100).toFixed(0)}%</p>
                     </div>
                   </div>
@@ -905,7 +772,7 @@ const ProcurementSavings: React.FC = () => {
                   <div key={type.type} className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">{type.type}</span>
                     <div className="text-right">
-                      <p className="text-sm font-medium">${(type.savings / 1000).toFixed(0)}K</p>
+                      <p className="text-sm font-medium">{money(type.savings)}</p>
                       <p className="text-xs text-gray-500">{type.percentage}%</p>
                     </div>
                   </div>
@@ -943,29 +810,28 @@ const ProcurementSavings: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow p-3">
-            <h4 className="font-semibold mb-2">Recent Activity</h4>
-            <div className="space-y-3">
-              <div className="flex items-start p-3 bg-gray-50 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Initiative completed above target</p>
-                  <p className="text-xs text-gray-500 mt-1">{savingsInitiatives.filter(i => i.status === 'completed' && i.actualSavings > i.targetSavings)[0]?.name} - {((savingsInitiatives.filter(i => i.status === 'completed' && i.actualSavings > i.targetSavings)[0]?.actualSavings / savingsInitiatives.filter(i => i.status === 'completed' && i.actualSavings > i.targetSavings)[0]?.targetSavings - 1) * 100).toFixed(0)}% over target</p>
-                </div>
-              </div>
-              <div className="flex items-start p-3 bg-gray-50 rounded-lg">
-                <ArrowUpRight className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Monthly target exceeded</p>
-                  <p className="text-xs text-gray-500 mt-1">{monthlySavings[monthlySavings.length - 2]?.month ?? '—'}: ${(monthlySavings[monthlySavings.length - 2]?.actual ?? 0).toLocaleString()} (Target: ${(monthlySavings[monthlySavings.length - 2]?.target ?? 0).toLocaleString()})</p>
-                </div>
-              </div>
-              <div className="flex items-start p-3 bg-gray-50 rounded-lg">
-                <Plus className="h-5 w-5 text-purple-500 mr-3 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">New initiative created</p>
-                  <p className="text-xs text-gray-500 mt-1">{savingsInitiatives.filter(i => i.status === 'active')[savingsInitiatives.filter(i => i.status === 'active').length - 1]?.name} - Target: ${(savingsInitiatives.filter(i => i.status === 'active')[savingsInitiatives.filter(i => i.status === 'active').length - 1]?.targetSavings / 1000).toFixed(0)}K</p>
-                </div>
-              </div>
+            <h4 className="font-semibold mb-2">Recently Updated Initiatives</h4>
+            <div className="space-y-2">
+              {savingsInitiatives.length === 0 && <p className="text-sm text-gray-500">No savings initiatives yet.</p>}
+              {[...savingsInitiatives]
+                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+                .slice(0, 5)
+                .map((i) => (
+                  <div key={i.id} className="flex items-start p-3 bg-gray-50 rounded-lg">
+                    {i.status === 'completed' ? (
+                      <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-0.5" />
+                    ) : (
+                      <Activity className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
+                    )}
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">{i.name}</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {i.status} · {money(i.actualSavings)} of {money(i.targetSavings)}
+                        {i.updatedAt ? ` · updated ${i.updatedAt.slice(0, 10)}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
         </div>

@@ -1030,25 +1030,27 @@ export class ProcurementInsightsService {
       0,
     );
 
-    // monthlySavings[]: real actual savings bucketed by initiative endDate month,
-    // with a cumulative running total. Target line = totalTarget / 12 baseline.
+    // monthlySavings[]: target and actual savings of the initiatives due in
+    // each month (end date, else start date), with a cumulative actual total.
     const window = this.lastMonths(6);
-    const byMonth = new Map<string, number>();
-    for (const w of window) byMonth.set(w.key, 0);
+    const byMonth = new Map<string, { target: number; actual: number }>();
+    for (const w of window) byMonth.set(w.key, { target: 0, actual: 0 });
     for (const i of savings) {
+      if (String(i.status).toLowerCase() === 'cancelled') continue;
       const key = this.monthKey(i.endDate) || this.monthKey(i.startDate);
-      if (!key || !byMonth.has(key)) continue;
-      byMonth.set(key, byMonth.get(key)! + (Number(i.actualSavings) || 0));
+      const b = key ? byMonth.get(key) : undefined;
+      if (!b) continue;
+      b.target += Number(i.targetSavings) || 0;
+      b.actual += Number(i.actualSavings) || 0;
     }
-    const monthlyTargetBaseline = totalTarget ? Math.round(totalTarget / 12) : 0;
     let cumulative = 0;
     const monthlySavings = window.map((w) => {
-      const actual = Math.round(byMonth.get(w.key)!);
-      cumulative += actual;
+      const m = byMonth.get(w.key)!;
+      cumulative += Math.round(m.actual);
       return {
         month: w.label,
-        target: monthlyTargetBaseline,
-        actual,
+        target: Math.round(m.target),
+        actual: Math.round(m.actual),
         cumulative,
       };
     });
