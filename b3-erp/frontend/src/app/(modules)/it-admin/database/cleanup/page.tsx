@@ -1,457 +1,326 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Trash2, Database, AlertTriangle, CheckCircle, Play, BarChart3, HardDrive, Clock, Archive } from 'lucide-react';
-import { ItAdminService, CleanupTaskDto } from '@/services/it-admin.service';
+import { AlertTriangle, ArrowLeft, CheckCircle, Copy, Database, HardDrive, Play, RefreshCw, Trash2, XCircle } from 'lucide-react';
+import {
+  BackupRecordDto,
+  CleanupDuplicateGroupDto,
+  CleanupTaskDto,
+  ItAdminService,
+} from '@/services/it-admin.service';
 
-interface CleanupTask {
-  id: string;
-  name: string;
-  description: string;
-  category: 'logs' | 'temp' | 'orphaned' | 'duplicates' | 'archived';
-  estimatedSpace: string;
-  recordCount: number;
-  lastRun?: string;
-  impact: 'low' | 'medium' | 'high';
-  automated: boolean;
-  enabled: boolean;
-}
-
-interface CleanupHistory {
-  id: string;
-  taskName: string;
-  executedAt: string;
-  recordsDeleted: number;
-  spaceFreed: string;
-  duration: string;
-  status: 'success' | 'partial' | 'failed';
-}
+const impactStyle: Record<string, string> = {
+  low: 'bg-green-100 text-green-700',
+  medium: 'bg-yellow-100 text-yellow-700',
+  high: 'bg-red-100 text-red-700',
+};
 
 export default function DatabaseCleanupPage() {
   const router = useRouter();
-  const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
-  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [tasks, setTasks] = useState<CleanupTaskDto[]>([]);
+  const [history, setHistory] = useState<BackupRecordDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  const [confirming, setConfirming] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [report, setReport] = useState<{ task: CleanupTaskDto; groups: CleanupDuplicateGroupDto[] } | null>(null);
 
-  const [cleanupTasks, setCleanupTasks] = useState<CleanupTask[]>([]);
-
-  const mapTask = (dto: CleanupTaskDto): CleanupTask => ({
-    id: dto.id,
-    name: dto.name,
-    description: dto.description ?? '',
-    category: (dto.category as CleanupTask['category']) ?? 'logs',
-    estimatedSpace: dto.estimatedSpace ?? '',
-    recordCount: Number(dto.recordCount ?? 0),
-    lastRun: dto.lastRunAt ? dto.lastRunAt.split('T')[0] : undefined,
-    impact: (dto.impact as CleanupTask['impact']) ?? 'low',
-    automated: !!dto.automated,
-    enabled: !!dto.enabled,
-  });
-
-  const loadCleanupTasks = useCallback(async () => {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
-      const rows = await ItAdminService.getCleanupTasks();
-      setCleanupTasks((Array.isArray(rows) ? rows : []).map(mapTask));
-    } catch {
-      setCleanupTasks([]);
+      const [rows, records] = await Promise.all([
+        ItAdminService.getCleanupTasks(),
+        ItAdminService.getBackupRecords({ type: 'cleanup' }).catch(() => [] as BackupRecordDto[]),
+      ]);
+      setTasks(rows ?? []);
+      setHistory(records ?? []);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadCleanupTasks();
-  }, [loadCleanupTasks]);
+    load();
+  }, [load]);
 
-  const [cleanupHistory, setCleanupHistory] = useState<CleanupHistory[]>([]);
+  const purgeTasks = tasks.filter((t) => t.action === 'purge');
+  const reviewTasks = tasks.filter((t) => t.action === 'review');
+  const runnable = (t: CleanupTaskDto) => t.enabled && Number(t.recordCount) > 0;
 
-  const loadCleanupHistory = useCallback(async () => {
+  const toggleSelected = (id: string) =>
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  const toggleEnabled = async (task: CleanupTaskDto) => {
     try {
-      const records = await ItAdminService.getBackupRecords({ type: 'cleanup' });
-      const mapped: CleanupHistory[] = (records ?? []).map((rec) => {
-        const status: CleanupHistory['status'] =
-          rec.status === 'success' || rec.status === 'partial' || rec.status === 'failed'
-            ? rec.status
-            : rec.status === 'completed'
-              ? 'success'
-              : 'partial';
-        return {
-          id: rec.id,
-          taskName: rec.name,
-          executedAt: rec.completedAt ?? rec.startedAt ?? rec.createdAt,
-          recordsDeleted: 0,
-          spaceFreed: rec.size ?? '',
-          duration: rec.duration ?? '',
-          status,
-        };
-      });
-      setCleanupHistory(mapped);
-    } catch {
-      setCleanupHistory([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadCleanupHistory();
-  }, [loadCleanupHistory]);
-
-  const categories = [
-    { id: 'logs', name: 'Logs & History', icon: BarChart3, color: 'blue' },
-    { id: 'temp', name: 'Temporary Data', icon: Clock, color: 'green' },
-    { id: 'orphaned', name: 'Orphaned Data', icon: AlertTriangle, color: 'orange' },
-    { id: 'duplicates', name: 'Duplicates', icon: CheckCircle, color: 'purple' },
-    { id: 'archived', name: 'Archiving', icon: Archive, color: 'indigo' }
-  ];
-
-  const toggleTask = (taskId: string) => {
-    setSelectedTasks(prev =>
-      prev.includes(taskId)
-        ? prev.filter(id => id !== taskId)
-        : [...prev, taskId]
-    );
-  };
-
-  const handleRunCleanup = () => {
-    if (selectedTasks.length > 0) {
-      setShowConfirmation(true);
+      const updated = await ItAdminService.setCleanupTaskEnabled(task.id, !task.enabled);
+      setTasks((list) => list.map((t) => (t.id === task.id ? { ...t, ...updated, action: t.action } : t)));
+      if (task.enabled) setSelected((s) => s.filter((x) => x !== task.id));
+    } catch (e) {
+      setError((e as Error).message);
     }
   };
 
-  const confirmCleanup = async () => {
+  const runSelected = async () => {
+    setRunning(true);
+    setError('');
+    let total = 0;
+    const failures: string[] = [];
+    for (const id of selected) {
+      try {
+        total += (await ItAdminService.runCleanupTask(id)).recordsAffected;
+      } catch (e) {
+        failures.push((e as Error).message);
+      }
+    }
+    setRunning(false);
+    setConfirming(false);
+    setSelected([]);
+    setNotice(`Deleted ${total.toLocaleString()} rows.`);
+    if (failures.length) setError(failures.join('; '));
+    await load();
+  };
+
+  const openReport = async (task: CleanupTaskDto) => {
     try {
-      // Run each selected cleanup task (stamps lastRunAt + returns a summary).
-      await Promise.all(
-        selectedTasks.map((id) => ItAdminService.runCleanupTask(id)),
-      );
-      // Record the batch in the backup/history ledger for the "Recent Cleanups"
-      // panel, then refresh both tasks (updated lastRun) and history.
-      await ItAdminService.createBackupRecord({
-        name: 'Cleanup ' + new Date().toISOString(),
-        type: 'cleanup',
-        status: 'completed',
-        automated: false,
-      });
-      await Promise.all([loadCleanupTasks(), loadCleanupHistory()]);
-    } catch {
-      // best-effort; ignore failures
-    }
-    setShowConfirmation(false);
-    setSelectedTasks([]);
-  };
-
-  const handleToggleEnabled = async (task: CleanupTask) => {
-    try {
-      const updated = await ItAdminService.updateCleanupTask(task.id, {
-        enabled: !task.enabled,
-      });
-      setCleanupTasks((prev) =>
-        prev.map((t) => (t.id === task.id ? mapTask(updated) : t)),
-      );
-    } catch {
-      // best-effort; ignore failures
+      setReport(await ItAdminService.getCleanupReport(task.id));
+    } catch (e) {
+      setError((e as Error).message);
     }
   };
 
-  const getImpactColor = (impact: string) => {
-    const colors = {
-      low: 'bg-green-100 text-green-700 border-green-300',
-      medium: 'bg-yellow-100 text-yellow-700 border-yellow-300',
-      high: 'bg-red-100 text-red-700 border-red-300'
-    };
-    return colors[impact as keyof typeof colors] || colors.low;
-  };
-
-  const getCategoryColor = (color: string) => {
-    const colors = {
-      blue: 'text-blue-600',
-      green: 'text-green-600',
-      orange: 'text-orange-600',
-      purple: 'text-purple-600',
-      indigo: 'text-indigo-600'
-    };
-    return colors[color as keyof typeof colors] || colors.blue;
-  };
-
-  const totalEstimatedSpace = cleanupTasks
-    .filter(task => selectedTasks.includes(task.id))
-    .reduce((acc, task) => {
-      const sizeInGB = parseFloat(task.estimatedSpace.replace(' GB', '').replace(' MB', '')) * (task.estimatedSpace.includes('MB') ? 0.001 : 1);
-      return acc + sizeInGB;
-    }, 0);
-
-  const totalRecords = cleanupTasks
-    .filter(task => selectedTasks.includes(task.id))
-    .reduce((acc, task) => acc + task.recordCount, 0);
-
-  const stats = {
-    totalSpace: '18.9 GB',
-    automatedTasks: cleanupTasks.filter(t => t.automated).length,
-    enabledTasks: cleanupTasks.filter(t => t.enabled).length,
-    lastCleanup: cleanupHistory[0]?.executedAt.split(' ')[0] || 'Never'
-  };
+  const selectedTasks = tasks.filter((t) => selected.includes(t.id));
+  const selectedRows = selectedTasks.reduce((n, t) => n + Number(t.recordCount), 0);
+  const purgeRows = purgeTasks.reduce((n, t) => n + Number(t.recordCount), 0);
+  const duplicateRecords = reviewTasks.reduce((n, t) => n + Number(t.recordCount), 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
+    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full space-y-3">
+      <div className="flex items-center gap-2">
+        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
           <ArrowLeft className="w-5 h-5 text-gray-600" />
         </button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900">Database Cleanup</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage data retention and optimize database storage</p>
+          <p className="text-sm text-gray-500 mt-1">
+            Counts are measured now for your company. Purges delete only rows that are safe to drop; duplicate checks
+            only list records for you to review.
+          </p>
         </div>
+        <button onClick={load} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Refresh">
+          <RefreshCw className={`w-5 h-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
+        </button>
         <button
-          onClick={handleRunCleanup}
-          disabled={selectedTasks.length === 0}
-          className="px-6 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
+          onClick={() => setConfirming(true)}
+          disabled={selected.length === 0}
+          className="px-5 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
           <Play className="w-4 h-4" />
-          Run Cleanup {selectedTasks.length > 0 && `(${selectedTasks.length})`}
+          Run cleanup {selected.length > 0 && `(${selected.length})`}
         </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-purple-50 rounded-lg">
-              <HardDrive className="w-6 h-6 text-purple-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Cleanable Space</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalSpace}</p>
-            </div>
-          </div>
+      {error && (
+        <div className="flex items-start gap-2 p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">
+          <XCircle className="w-4 h-4 mt-0.5" />
+          <span>{error}</span>
         </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <Database className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Automated Tasks</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.automatedTasks}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-green-50 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Enabled Tasks</p>
-              <p className="text-2xl font-bold text-green-600">{stats.enabledTasks}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-orange-50 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Last Cleanup</p>
-              <p className="text-lg font-bold text-gray-900">{stats.lastCleanup}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {selectedTasks.length > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-blue-900">
-                {selectedTasks.length} task{selectedTasks.length > 1 ? 's' : ''} selected
-              </p>
-              <p className="text-sm text-blue-700">
-                Estimated space to free: <span className="font-bold">{totalEstimatedSpace.toFixed(2)} GB</span> ({totalRecords.toLocaleString()} records)
-              </p>
-            </div>
-            <button
-              onClick={() => setSelectedTasks([])}
-              className="text-sm text-blue-700 hover:text-blue-800 font-medium"
-            >
-              Clear Selection
-            </button>
-          </div>
+      )}
+      {notice && (
+        <div className="flex items-start gap-2 p-3 rounded-lg border border-green-200 bg-green-50 text-sm text-green-700">
+          <CheckCircle className="w-4 h-4 mt-0.5" />
+          <span>{notice}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-        {/* Cleanup History */}
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Recent Cleanups</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <Stat icon={<Trash2 className="w-6 h-6 text-purple-600" />} label="Rows that can be purged" value={purgeRows.toLocaleString()} />
+        <Stat icon={<Copy className="w-6 h-6 text-orange-600" />} label="Records in duplicate groups" value={duplicateRecords.toLocaleString()} />
+        <Stat
+          icon={<Database className="w-6 h-6 text-blue-600" />}
+          label="Last cleanup"
+          value={history[0]?.completedAt ? new Date(history[0].completedAt).toLocaleDateString() : 'Never'}
+        />
+      </div>
 
-          <div className="space-y-3">
-            {cleanupHistory.map((history) => (
-              <div key={history.id} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className={`w-4 h-4 ${history.status === 'success' ? 'text-green-600' : 'text-yellow-600'}`} />
-                  <p className="font-semibold text-sm text-gray-900">{history.taskName}</p>
-                </div>
-                <div className="space-y-1 text-xs text-gray-600">
-                  <p>{history.executedAt}</p>
-                  <p className="text-green-700 font-medium">{history.spaceFreed} freed</p>
-                  <p>{history.recordsDeleted.toLocaleString()} records • {history.duration}</p>
+      <section className="bg-white rounded-xl border border-gray-200 p-3">
+        <h2 className="font-semibold text-gray-900 mb-2">Purges</h2>
+        {loading && !tasks.length ? (
+          <p className="text-sm text-gray-500">Measuring…</p>
+        ) : (
+          <div className="space-y-2">
+            {purgeTasks.map((task) => (
+              <div key={task.id} className={`border rounded-lg p-3 ${selected.includes(task.id) ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}>
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={selected.includes(task.id)}
+                    disabled={!runnable(task)}
+                    onChange={() => toggleSelected(task.id)}
+                    aria-label={`Select ${task.name}`}
+                  />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-medium text-gray-900">{task.name}</h3>
+                      <span className={`px-2 py-0.5 text-xs rounded ${impactStyle[task.impact] ?? impactStyle.low}`}>{task.impact} impact</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+                    <div className="flex flex-wrap gap-4 text-xs text-gray-600 mt-2">
+                      <span>
+                        Rows now: <strong>{Number(task.recordCount).toLocaleString()}</strong>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <HardDrive className="w-3 h-3" /> {task.estimatedSpace || '0 B'}
+                      </span>
+                      <span>
+                        Last run:{' '}
+                        {task.lastRunAt
+                          ? `${new Date(task.lastRunAt).toLocaleString()} (${Number(task.recordsAffected).toLocaleString()} rows)`
+                          : 'never'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => toggleEnabled(task)}
+                    className={`px-3 py-1 text-xs rounded-lg border ${task.enabled ? 'border-green-300 text-green-700 bg-green-50' : 'border-gray-300 text-gray-600'}`}
+                  >
+                    {task.enabled ? 'Enabled' : 'Disabled'}
+                  </button>
                 </div>
               </div>
             ))}
           </div>
+        )}
+      </section>
 
-          <div className="mt-6 bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-3">
-            <h3 className="text-sm font-bold text-purple-900 mb-2">Total Freed</h3>
-            <p className="text-3xl font-bold text-purple-900">3.7 GB</p>
-            <p className="text-xs text-purple-700 mt-1">Last 30 days</p>
-          </div>
-        </div>
-
-        {/* Cleanup Tasks */}
-        <div className="lg:col-span-3 space-y-3">
-          {categories.map((category) => {
-            const categoryTasks = cleanupTasks.filter(t => t.category === category.id);
-            if (categoryTasks.length === 0) return null;
-
-            const IconComponent = category.icon;
-
-            return (
-              <div key={category.id} className="bg-white rounded-xl border border-gray-200 p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <IconComponent className={`w-5 h-5 ${getCategoryColor(category.color)}`} />
-                  <h2 className="text-lg font-bold text-gray-900">{category.name}</h2>
-                  <span className="text-sm text-gray-600">({categoryTasks.length})</span>
-                </div>
-
-                <div className="space-y-3">
-                  {categoryTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${selectedTasks.includes(task.id)
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-blue-300'
-                        }`}
-                      onClick={() => toggleTask(task.id)}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <input
-                              type="checkbox"
-                              checked={selectedTasks.includes(task.id)}
-                              onChange={() => toggleTask(task.id)}
-                              className="w-4 h-4 text-blue-600 rounded"
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                            <h3 className="font-bold text-gray-900">{task.name}</h3>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getImpactColor(task.impact)}`}>
-                              {task.impact.charAt(0).toUpperCase() + task.impact.slice(1)} Impact
-                            </span>
-                            {task.automated && (
-                              <span className="px-2 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium border border-green-200">
-                                Automated
-                              </span>
-                            )}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleToggleEnabled(task);
-                              }}
-                              className={`ml-auto px-2 py-1 rounded-full text-xs font-medium border ${
-                                task.enabled
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : 'bg-gray-100 text-gray-600 border-gray-300'
-                              }`}
-                            >
-                              {task.enabled ? 'Enabled' : 'Disabled'}
-                            </button>
-                          </div>
-
-                          <p className="text-sm text-gray-600 mb-3 ml-7">{task.description}</p>
-
-                          <div className="grid grid-cols-3 gap-2 ml-7">
-                            <div>
-                              <p className="text-xs text-gray-600">Estimated Space</p>
-                              <p className="font-semibold text-gray-900">{task.estimatedSpace}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs text-gray-600">Records</p>
-                              <p className="font-semibold text-gray-900">{task.recordCount.toLocaleString()}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs text-gray-600">Last Run</p>
-                              <p className="font-semibold text-gray-900">{task.lastRun || 'Never'}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+      <section className="bg-white rounded-xl border border-gray-200 p-3">
+        <h2 className="font-semibold text-gray-900 mb-2">Duplicate checks</h2>
+        <div className="space-y-2">
+          {reviewTasks.map((task) => (
+            <div key={task.id} className="border border-gray-200 rounded-lg p-3 flex items-start gap-3">
+              <div className="flex-1">
+                <h3 className="font-medium text-gray-900">{task.name}</h3>
+                <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+                <p className="text-xs text-gray-600 mt-2">
+                  Records involved: <strong>{Number(task.recordCount).toLocaleString()}</strong>
+                </p>
               </div>
-            );
-          })}
-
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h3 className="text-sm font-semibold text-yellow-900 mb-1">Cleanup Safety Guidelines</h3>
-                <ul className="text-sm text-yellow-700 space-y-1">
-                  <li>• <strong>High Impact:</strong> Review carefully before running - may affect operations</li>
-                  <li>• <strong>Medium Impact:</strong> May require data validation after cleanup</li>
-                  <li>• <strong>Low Impact:</strong> Safe to run - minimal operational impact</li>
-                  <li>• Always create a backup before running cleanup tasks</li>
-                  <li>• Test cleanup tasks on staging environment first</li>
-                  <li>• Automated tasks run according to configured schedules</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Confirmation Modal */}
-      {showConfirmation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-md w-full p-3">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-3 bg-red-100 rounded-full">
-                <AlertTriangle className="w-6 h-6 text-red-600" />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900">Confirm Cleanup</h2>
-            </div>
-
-            <p className="text-gray-600 mb-2">
-              You are about to run {selectedTasks.length} cleanup task{selectedTasks.length > 1 ? 's' : ''}.
-              This will delete approximately <strong>{totalEstimatedSpace.toFixed(2)} GB</strong> of data
-              ({totalRecords.toLocaleString()} records).
-            </p>
-
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
-              <p className="text-sm text-yellow-800">
-                <strong>Warning:</strong> This action cannot be undone. Ensure you have a recent backup.
-              </p>
-            </div>
-
-            <div className="flex gap-3">
               <button
-                onClick={confirmCleanup}
-                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+                onClick={() => openReport(task)}
+                disabled={Number(task.recordCount) === 0}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                Confirm & Run
+                Review
               </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-white rounded-xl border border-gray-200 p-3">
+        <h2 className="font-semibold text-gray-900 mb-2">Cleanup history</h2>
+        {history.length === 0 ? (
+          <p className="text-sm text-gray-500">No cleanups run yet.</p>
+        ) : (
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-gray-500">
+                <th className="py-1">Task</th>
+                <th className="py-1">Result</th>
+                <th className="py-1">Finished</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((h) => (
+                <tr key={h.id} className="border-t border-gray-100">
+                  <td className="py-1">{h.name}</td>
+                  <td className="py-1">{h.size ?? ''}</td>
+                  <td className="py-1">{h.completedAt ? new Date(h.completedAt).toLocaleString() : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      {confirming && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+              <h2 className="text-lg font-semibold">Delete {selectedRows.toLocaleString()} rows?</h2>
+            </div>
+            <ul className="text-sm text-gray-700 list-disc pl-5 mb-3">
+              {selectedTasks.map((t) => (
+                <li key={t.id}>
+                  {t.name}: {Number(t.recordCount).toLocaleString()} rows
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm text-gray-600 mb-4">This cannot be undone. Take a company export first if you may need these rows.</p>
+            <div className="flex gap-2">
               <button
-                onClick={() => setShowConfirmation(false)}
-                className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                onClick={runSelected}
+                disabled={running}
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
               >
+                {running ? 'Deleting…' : 'Delete'}
+              </button>
+              <button onClick={() => setConfirming(false)} disabled={running} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
                 Cancel
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {report && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-5 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold">{report.task.name}</h2>
+              <button onClick={() => setReport(null)} className="p-1 hover:bg-gray-100 rounded" aria-label="Close">
+                <XCircle className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+            <div className="overflow-y-auto space-y-2">
+              {report.groups.length === 0 && <p className="text-sm text-gray-500">No duplicates now.</p>}
+              {report.groups.map((g, i) => (
+                <div key={i} className="border border-gray-200 rounded-lg p-2">
+                  <p className="text-xs text-gray-500">
+                    Same {g.match}: <span className="font-medium text-gray-800">{g.value}</span>
+                  </p>
+                  <ul className="text-sm mt-1">
+                    {g.records.map((r) => (
+                      <li key={r.id}>
+                        <span className="font-mono text-xs text-gray-600">{r.code}</span> {r.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-3 flex items-center gap-3">
+      <div className="p-3 bg-gray-50 rounded-lg">{icon}</div>
+      <div>
+        <p className="text-sm text-gray-600">{label}</p>
+        <p className="text-2xl font-bold text-gray-900">{value}</p>
+      </div>
     </div>
   );
 }
