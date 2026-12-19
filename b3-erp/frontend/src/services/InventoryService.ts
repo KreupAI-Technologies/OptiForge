@@ -149,6 +149,52 @@ export interface CycleCountSummary {
     accuracy: number;
 }
 
+export interface StockLedgerRow {
+    at: string;
+    entryId: string;
+    entryNumber: string;
+    entryType: string;
+    warehouseId: string;
+    location: string | null;
+    direction: 'in' | 'out';
+    quantity: number;
+    rate: number;
+    value: number;
+    reference: string | null;
+    party: string | null;
+    postedBy: string | null;
+    remarks: string | null;
+    transfer: boolean;
+    inQty: number;
+    outQty: number;
+    balanceAfter: number;
+}
+
+export interface StockItemInsights {
+    balance: Record<string, any> & {
+        itemCode: string; itemName: string; warehouseName: string; uom: string; currency: string; valuationMethod: string;
+    };
+    ledger: { summary: { openingBalance: number; totalIn: number; totalOut: number; closingBalance: number }; rows: StockLedgerRow[] };
+    locations: Array<{
+        id: string; warehouseId: string; warehouseName: string; locationName: string | null; batchNumber: string | null;
+        quantity: number; available: number; lastCycleCountDate: string | null; current: boolean;
+    }>;
+    analytics: {
+        consumedLast365: number;
+        consumedLast90: number;
+        averageDailyUsage: number;
+        averageStock: number;
+        turnover: number | null;
+        daysOfCover: number | null;
+        daysToReorder: number | null;
+        projectedStockOut: string | null;
+        monthly: Array<{ month: string; received: number; issued: number }>;
+        receiptRates: { receipts: number; min: number; max: number; latest: number; average: number | null } | null;
+        stockValue: number;
+        recentReceipts: Omit<StockLedgerRow, 'inQty' | 'outQty' | 'balanceAfter'>[];
+    };
+}
+
 class InventoryService {
     async getStockBalances(filters?: { itemId?: string; warehouseId?: string; locationId?: string }): Promise<StockBalance[]> {
         const params = new URLSearchParams();
@@ -337,6 +383,12 @@ class InventoryService {
     async getExpiringBatches(): Promise<any[]> {
         const response = await apiClient.get<any[]>('/inventory/batch-numbers/expiring-soon');
         return this.unwrapArray(response);
+    }
+
+    /** Balance row + its warehouse ledger, the item's other balances and movement analytics. */
+    async getStockBalanceInsights(id: string): Promise<StockItemInsights> {
+        const response = await apiClient.get<any>(`/inventory/stock-balances/${id}/insights`);
+        return ((response as any)?.data ?? response) as StockItemInsights;
     }
 
     async getStockBalance(id: string): Promise<any> {

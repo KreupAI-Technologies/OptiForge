@@ -3,6 +3,8 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateStockBalanceDto, UpdateStockBalanceDto, StockBalanceResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
+import { StockEntryType } from '../entities/stock-entry.entity';
+import { itemStockAnalytics, ledgerMoves, LedgerEntryInput, stockLedger } from './stock-ledger';
 import { abcAnalysis, agingBuckets, belowReorder, valuationByCategory, type BalanceRow } from './stock-analytics';
 
 @Injectable()
@@ -116,6 +118,56 @@ export class StockBalanceService {
     }
 
     return this.mapToResponseDto(balance);
+  }
+
+  /**
+   * One balance row with its ledger (posted stock entries for the item in that
+   * warehouse), the item's other balance rows and movement analytics.
+   */
+  async insights(id: string) {
+    const balance = await this.prisma.stockBalance.findUnique({ where: { id } });
+    if (!balance) {
+      throw new NotFoundException(`Stock balance with ID ${id} not found`);
+    }
+    const [entries, locations] = await Promise.all([
+      this.prisma.stockEntry.findMany({
+        where: { isPosted: true, lines: { some: { itemId: balance.itemId } } },
+        include: { lines: true },
+      }),
+      this.prisma.stockBalance.findMany({ where: { itemId: balance.itemId }, orderBy: { totalQuantity: 'desc' } }),
+    ]);
+    const ledgerInput = entries.map((e) => ({
+      ...e,
+      entryType: (StockEntryType as Record<string, string>)[e.entryType] ?? e.entryType,
+    })) as unknown as LedgerEntryInput[];
+    const scope = { itemId: balance.itemId, warehouseId: balance.warehouseId };
+    const moves = ledgerMoves(ledgerInput, scope);
+    const ledger = stockLedger(ledgerInput, scope);
+    return {
+      balance: this.mapToResponseDto(balance),
+      ledger: { summary: ledger.summary, rows: ledger.entries.slice(-100).reverse() },
+      locations: locations.map((l) => ({
+        id: l.id,
+        warehouseId: l.warehouseId,
+        warehouseName: l.warehouseName,
+        locationName: l.locationName,
+        batchNumber: l.batchNumber,
+        quantity: Number(l.totalQuantity),
+        available: Number(l.availableQuantity),
+        lastCycleCountDate: l.lastCycleCountDate,
+        current: l.id === balance.id,
+      })),
+      analytics: itemStockAnalytics(
+        moves,
+        {
+          quantity: Number(balance.totalQuantity),
+          reorderLevel: balance.reorderLevel === null ? null : Number(balance.reorderLevel),
+          valuationRate: Number(balance.valuationRate),
+        },
+        new Date(),
+        ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      ),
+    };
   }
 
   async update(id: string, updateDto: UpdateStockBalanceDto): Promise<StockBalanceResponseDto> {
