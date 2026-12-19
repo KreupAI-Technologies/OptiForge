@@ -17,6 +17,7 @@ import { PolicyAcknowledgment } from './entities/policy-acknowledgment.entity';
 import { Timesheet } from './entities/timesheet.entity';
 import { HrTeamController } from './controllers/hr-team.controller';
 import { LeaveEncashmentController } from './controllers/leave-encashment.controller';
+import { LeaveAnalyticsController } from './controllers/leave-analytics.controller';
 import { TrainingEnrollmentController } from './controllers/training-enrollment.controller';
 import { ElearningCourseController } from './controllers/elearning-course.controller';
 import { SkillAssessmentController } from './controllers/skill-assessment.controller';
@@ -605,6 +606,7 @@ import { CardControlsModule } from './cards/card-controls.module';
     // HR mock-page wiring (orphan-endpoint build)
     HrTeamController,
     LeaveEncashmentController,
+    LeaveAnalyticsController,
     TrainingEnrollmentController,
     ElearningCourseController,
     SkillAssessmentController,
