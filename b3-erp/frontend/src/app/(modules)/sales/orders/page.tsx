@@ -110,7 +110,7 @@ export default function SalesOrdersPage() {
             deliveryDate: order.expectedDeliveryDate,
             status: pageStatus,
             totalAmount: order.totalAmount,
-            paidAmount: paymentStatus === 'paid' ? order.totalAmount : (paymentStatus === 'partial' ? order.totalAmount * 0.5 : 0),
+            paidAmount: order.paidAmount,
             paymentStatus: paymentStatus,
             items: order.items.length,
             assignedTo: order.salesPersonName || 'Unassigned',
