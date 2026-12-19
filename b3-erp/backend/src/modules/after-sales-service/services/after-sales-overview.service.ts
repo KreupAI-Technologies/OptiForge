@@ -2,6 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ServiceRequestRecord } from '../entities/service-request-record.entity';
+import { ServiceContractRecord } from '../entities/service-contract-record.entity';
+import { WarrantyRecord } from '../entities/warranty-record.entity';
+import { WarrantyClaimRecord } from '../entities/warranty-claim-record.entity';
+import { InstallationRecord } from '../entities/installation-record.entity';
+import { FieldServiceJobRecord } from '../entities/field-service-job.entity';
+import { ServiceInvoiceRecord } from '../entities/service-invoice-record.entity';
+import { afterSalesDashboard } from './after-sales-dashboard';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 import { ServiceRequestsService } from '../service-requests/service-requests.service';
 
 const OPEN = ['open', 'acknowledged', 'in_progress', 'on_hold'];
@@ -15,7 +24,55 @@ export class AfterSalesOverviewService {
   constructor(
     @InjectRepository(ServiceRequestRecord) private readonly repo: Repository<ServiceRequestRecord>,
     private readonly requests: ServiceRequestsService,
+    @InjectRepository(ServiceContractRecord) private readonly contracts: Repository<ServiceContractRecord>,
+    @InjectRepository(WarrantyRecord) private readonly warranties: Repository<WarrantyRecord>,
+    @InjectRepository(WarrantyClaimRecord) private readonly claims: Repository<WarrantyClaimRecord>,
+    @InjectRepository(InstallationRecord) private readonly installations: Repository<InstallationRecord>,
+    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(ServiceInvoiceRecord) private readonly invoices: Repository<ServiceInvoiceRecord>,
   ) {}
+
+  /** Landing dashboard: contracts, warranties, tickets + SLA, installations, field jobs, billing. */
+  async getDashboard() {
+    const active = { where: { isActive: true } };
+    const [contracts, warranties, claims, requests, installations, jobs, invoices, sla] = await Promise.all([
+      this.contracts.find({ ...active, select: ['id', 'status', 'startDate', 'endDate', 'totalAmount', 'createdAt'] }),
+      this.warranties.find({ ...active, select: ['id', 'status', 'warrantyEndDate', 'extendedWarrantyEnd'] }),
+      this.claims.find({ ...active, select: ['id', 'status', 'claimDate'] }),
+      this.repo.find(active),
+      this.installations.find({ ...active, select: ['id', 'status', 'scheduledDate'] }),
+      this.jobs.find({ ...active, select: ['id', 'status', 'scheduledDate', 'actualEndTime'] }),
+      this.invoices.find({ ...active, select: ['id', 'status', 'invoiceDate', 'dueDate', 'grandTotal', 'amountPaid', 'balanceDue'] }),
+      this.requests.slaDashboard(),
+    ]);
+    const dashboard = afterSalesDashboard({
+      today: new Date(),
+      monthLabels: MONTHS,
+      contracts,
+      warranties,
+      claims,
+      requests: requests.map((r) => {
+        const v = this.requests.view(r);
+        return { status: r.status, priority: r.priority, createdAt: r.createdAt, completedAt: r.completedAt, slaStatus: v.slaStatus };
+      }),
+      installations,
+      jobs,
+      invoices,
+    });
+    return {
+      ...dashboard,
+      sla: {
+        complianceRate: sla.slaComplianceRate,
+        responseComplianceRate: sla.responseComplianceRate,
+        averageResponseHours: sla.averageResponseHours,
+        averageResolutionHours: sla.averageResolutionHours,
+        byPriority: sla.byPriority,
+        totalRequests: sla.totalRequests,
+        breachedOpen: sla.breachedOpen,
+        atRisk: sla.atRisk,
+      },
+    };
+  }
 
   async getOverview() {
     const all = await this.repo.find({ where: { isActive: true }, order: { createdAt: 'DESC' } });

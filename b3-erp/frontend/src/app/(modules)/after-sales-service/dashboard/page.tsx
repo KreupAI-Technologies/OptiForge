@@ -1,9 +1,29 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
+import { AfterSalesPagesService, type AfterSalesDashboard } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
 import { FileText, Shield, AlertCircle, Wrench, Navigation, DollarSign, TrendingUp, TrendingDown, CheckCircle, Clock, Users, ArrowRight, X, Eye, Calendar, Package } from 'lucide-react';
+
+const PRIORITIES = [
+  { key: 'critical', label: 'Critical', tone: 'bg-red-100 text-red-700 border-red-300' },
+  { key: 'high', label: 'High', tone: 'bg-orange-100 text-orange-700 border-orange-300' },
+  { key: 'medium', label: 'Medium', tone: 'bg-yellow-100 text-yellow-700 border-yellow-300' },
+  { key: 'low', label: 'Low', tone: 'bg-blue-100 text-blue-700 border-blue-300' },
+] as const;
+
+/** Change vs last calendar month; hidden when there is nothing to compare. */
+function TrendBadge({ value, upIsBad = false }: { value: number | null | undefined; upIsBad?: boolean }) {
+  if (value == null) return null;
+  const good = upIsBad ? value <= 0 : value >= 0;
+  const Icon = value >= 0 ? TrendingUp : TrendingDown;
+  return (
+    <span className={`text-sm font-medium flex items-center gap-1 ${good ? 'text-green-600' : 'text-red-600'}`} title="vs last month">
+      <Icon className="h-4 w-4" />
+      {value > 0 ? '+' : ''}{value}%
+    </span>
+  );
+}
 
 export default function AfterSalesDashboard() {
   const router = useRouter();
@@ -13,31 +33,32 @@ export default function AfterSalesDashboard() {
   const [selectedTicket, setSelectedTicket] = useState<any>(null);
   const [selectedInstallation, setSelectedInstallation] = useState<any>(null);
 
-  // Mock dashboard data
+  // Dashboard figures from GET /after-sales/overview/dashboard.
+  const [dash, setDash] = useState<AfterSalesDashboard | null>(null);
   const stats = {
-    activeContracts: 6,
-    contractValue: 4250000,
-    expiringIn30Days: 2,
-    activeWarranties: 7,
-    totalClaims: 12,
-    openTickets: 3,
-    p1Critical: 2,
-    slaCompliance: 87.5,
-    scheduledInstallations: 3,
-    inProgressInstallations: 2,
-    activeFieldJobs: 3,
-    completedJobs: 4,
-    totalInvoiced: 3264347,
-    totalCollected: 1612716,
-    outstanding: 1651631,
-    overdueInvoices: 2,
+    activeContracts: dash?.contracts.active ?? 0,
+    contractValue: dash?.contracts.value ?? 0,
+    expiringIn30Days: dash?.contracts.expiringIn30Days ?? 0,
+    activeWarranties: dash?.warranties.active ?? 0,
+    totalClaims: dash?.warranties.claims ?? 0,
+    openTickets: dash?.tickets.open ?? 0,
+    p1Critical: dash?.tickets.critical ?? 0,
+    slaCompliance: dash?.sla.complianceRate ?? 0,
+    hasSla: dash?.sla.complianceRate != null,
+    scheduledInstallations: dash?.installations.scheduled ?? 0,
+    inProgressInstallations: dash?.installations.inProgress ?? 0,
+    activeFieldJobs: dash?.fieldService.active ?? 0,
+    completedJobs: dash?.fieldService.completedThisMonth ?? 0,
+    totalInvoiced: dash?.billing.invoiced ?? 0,
+    totalCollected: dash?.billing.collected ?? 0,
+    outstanding: dash?.billing.outstanding ?? 0,
+    overdueInvoices: dash?.billing.overdue ?? 0,
   };
 
+  const fmtTrend = (v: number | null | undefined, unit = '%') =>
+    v == null ? '' : `${v > 0 ? '+' : ''}${v}${unit}`;
   const trends = {
-    contracts: '+12%',
-    tickets: '+8%',
-    revenue: '+15%',
-    sla: '-3%',
+    sla: fmtTrend(dash?.trends.slaPoints, ' pts'),
   };
 
   // Recent tickets loaded from the after-sales service-requests endpoint.
@@ -53,10 +74,12 @@ export default function AfterSalesDashboard() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [srRaw, insRaw] = await Promise.all([
+        const [srRaw, insRaw, dashboard] = await Promise.all([
           AfterSalesPagesService.serviceRequests().catch(() => []),
           AfterSalesPagesService.installations().catch(() => []),
+          AfterSalesPagesService.dashboard(),
         ]);
+        if (!cancelled) setDash(dashboard);
         const tickets = (Array.isArray(srRaw) ? srRaw : []).slice(0, 5).map((r: any) => ({
           id: r?.ticketNumber ?? r?.requestNumber ?? r?.id ?? '',
           customer: r?.customerName ?? r?.customer ?? '',
@@ -85,17 +108,9 @@ export default function AfterSalesDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  const revenueData = [
-    { month: 'Apr', amount: 245000 },
-    { month: 'May', amount: 312000 },
-    { month: 'Jun', amount: 289000 },
-    { month: 'Jul', amount: 356000 },
-    { month: 'Aug', amount: 421000 },
-    { month: 'Sep', amount: 389000 },
-    { month: 'Oct', amount: 458000 },
-  ];
+  const revenueData = dash?.revenueByMonth ?? [];
 
-  const maxRevenue = Math.max(...revenueData.map(d => d.amount));
+  const maxRevenue = Math.max(1, ...revenueData.map(d => d.amount));
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -131,10 +146,7 @@ export default function AfterSalesDashboard() {
             onClick={() => router.push('/after-sales-service/service-contracts')}>
             <div className="flex items-center justify-between mb-2">
               <FileText className="h-8 w-8 text-blue-600" />
-              <span className="text-sm text-green-600 font-medium flex items-center gap-1">
-                <TrendingUp className="h-4 w-4" />
-                {trends.contracts}
-              </span>
+              <TrendBadge value={dash?.trends.contracts} upIsBad={false} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Active Contracts</h3>
             <p className="text-3xl font-bold text-gray-900 mb-1">{stats.activeContracts}</p>
@@ -163,10 +175,7 @@ export default function AfterSalesDashboard() {
             onClick={() => router.push('/after-sales-service/service-requests')}>
             <div className="flex items-center justify-between mb-2">
               <AlertCircle className="h-8 w-8 text-orange-600" />
-              <span className="text-sm text-green-600 font-medium flex items-center gap-1">
-                <TrendingUp className="h-4 w-4" />
-                {trends.tickets}
-              </span>
+              <TrendBadge value={dash?.trends.tickets} upIsBad={true} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Open Tickets</h3>
             <p className="text-3xl font-bold text-gray-900 mb-1">{stats.openTickets}</p>
@@ -183,10 +192,7 @@ export default function AfterSalesDashboard() {
             onClick={() => router.push('/after-sales-service/billing')}>
             <div className="flex items-center justify-between mb-2">
               <DollarSign className="h-8 w-8 text-purple-600" />
-              <span className="text-sm text-green-600 font-medium flex items-center gap-1">
-                <TrendingUp className="h-4 w-4" />
-                {trends.revenue}
-              </span>
+              <TrendBadge value={dash?.trends.revenue} upIsBad={false} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Total Revenue</h3>
             <p className="text-2xl font-bold text-gray-900 mb-1">{formatCurrency(stats.totalInvoiced)}</p>
@@ -263,7 +269,7 @@ export default function AfterSalesDashboard() {
           {/* Revenue Trend Chart */}
           <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">Revenue Trend (Last 7 Months)</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Invoiced, last 6 months</h2>
               <button
                 onClick={() => router.push('/after-sales-service/dashboard/analytics')}
                 className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
@@ -329,8 +335,8 @@ export default function AfterSalesDashboard() {
               </div>
               <div className="mt-6 w-full space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Target:</span>
-                  <span className="font-medium text-gray-900">95%</span>
+                  <span className="text-gray-600">Vs last month:</span>
+                  <span className="font-medium text-gray-900">{trends.sla || 'n/a'}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Status:</span>
@@ -732,10 +738,10 @@ export default function AfterSalesDashboard() {
                             stats.slaCompliance >= 75 ? 'text-yellow-700' :
                               'text-red-700'
                           }`}>
-                          Current compliance: {stats.slaCompliance}% | Target: 95%
+                          {stats.hasSla ? `${stats.slaCompliance}% of completed requests resolved within SLA` : 'No completed requests yet'}
                         </p>
                         <p className="text-xs text-gray-600 mt-1">
-                          Gap to target: {(95 - stats.slaCompliance).toFixed(1)}%
+                          Change vs last month: {trends.sla || 'n/a'}
                         </p>
                       </div>
                     </div>
@@ -752,66 +758,31 @@ export default function AfterSalesDashboard() {
                     <AlertCircle className="h-5 w-5" />
                     SLA Performance by Priority
                   </h4>
-                  <div className="space-y-2">
-                    {/* P1 Critical */}
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-700 border border-red-300">P1</span>
-                          <span className="text-sm font-medium text-gray-900">Critical (2 Hour Response)</span>
+                  <p className="text-xs text-blue-700 mb-3">Compliance = completed requests resolved within their SLA.</p>
+                  <div className="space-y-3">
+                    {PRIORITIES.map(({ key, label, tone }) => {
+                      const p = dash?.sla.byPriority?.[key];
+                      const c = p?.compliance;
+                      return (
+                        <div key={key}>
+                          <div className="flex justify-between items-center mb-2">
+                            <span className={`px-2 py-1 rounded text-xs font-medium border ${tone}`}>{label}</span>
+                            <span className={`text-sm font-bold ${c == null ? 'text-gray-400' : c >= 90 ? 'text-green-600' : c >= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
+                              {c == null ? 'n/a' : `${c}%`}
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-3">
+                            <div
+                              className={`h-3 rounded-full ${c == null ? 'bg-gray-300' : c >= 90 ? 'bg-green-500' : c >= 75 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                              style={{ width: `${c ?? 0}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-gray-600 mt-1">
+                            {p ? `${p.total} requests, ${p.open} open, ${p.breached} breached` : 'No requests'}
+                          </p>
                         </div>
-                        <span className="text-sm font-bold text-green-600">95%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full" style={{ width: '95%' }}></div>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">19 out of 20 tickets met SLA</p>
-                    </div>
-
-                    {/* P2 High */}
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-1 rounded text-xs font-medium bg-orange-100 text-orange-700 border border-orange-300">P2</span>
-                          <span className="text-sm font-medium text-gray-900">High (4 Hour Response)</span>
-                        </div>
-                        <span className="text-sm font-bold text-yellow-600">88%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-gradient-to-r from-yellow-500 to-orange-500 h-3 rounded-full" style={{ width: '88%' }}></div>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">22 out of 25 tickets met SLA</p>
-                    </div>
-
-                    {/* P3 Medium */}
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-1 rounded text-xs font-medium bg-yellow-100 text-yellow-700 border border-yellow-300">P3</span>
-                          <span className="text-sm font-medium text-gray-900">Medium (8 Hour Response)</span>
-                        </div>
-                        <span className="text-sm font-bold text-green-600">92%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full" style={{ width: '92%' }}></div>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">46 out of 50 tickets met SLA</p>
-                    </div>
-
-                    {/* P4 Low */}
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-700 border border-blue-300">P4</span>
-                          <span className="text-sm font-medium text-gray-900">Low (24 Hour Response)</span>
-                        </div>
-                        <span className="text-sm font-bold text-green-600">98%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full" style={{ width: '98%' }}></div>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">39 out of 40 tickets met SLA</p>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -819,45 +790,21 @@ export default function AfterSalesDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                     <p className="text-sm text-purple-700 font-medium mb-1">Average Response Time</p>
-                    <p className="text-2xl font-bold text-purple-900">2.3 hrs</p>
-                    <p className="text-xs text-purple-600 mt-1">Target: 2.0 hrs</p>
+                    <p className="text-2xl font-bold text-purple-900">{dash?.sla.averageResponseHours ?? 0} hrs</p>
+                    <p className="text-xs text-purple-600 mt-1">
+                      {dash?.sla.responseComplianceRate == null ? 'No responses yet' : `${dash.sla.responseComplianceRate}% answered within SLA`}
+                    </p>
                   </div>
                   <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-sm text-green-700 font-medium mb-1">Tickets Met SLA</p>
-                    <p className="text-2xl font-bold text-green-900">126 / 135</p>
-                    <p className="text-xs text-green-600 mt-1">93.3% compliance</p>
+                    <p className="text-sm text-green-700 font-medium mb-1">Average Resolution Time</p>
+                    <p className="text-2xl font-bold text-green-900">{dash?.sla.averageResolutionHours ?? 0} hrs</p>
+                    <p className="text-xs text-green-600 mt-1">{dash?.sla.totalRequests ?? 0} requests in total</p>
                   </div>
                   <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                    <p className="text-sm text-red-700 font-medium mb-1">Tickets Breached SLA</p>
-                    <p className="text-2xl font-bold text-red-900">9</p>
-                    <p className="text-xs text-red-600 mt-1">6.7% breach rate</p>
+                    <p className="text-sm text-red-700 font-medium mb-1">Open: breached / at risk</p>
+                    <p className="text-2xl font-bold text-red-900">{dash?.sla.breachedOpen ?? 0} / {dash?.sla.atRisk ?? 0}</p>
+                    <p className="text-xs text-red-600 mt-1">Open requests past or near their SLA</p>
                   </div>
-                </div>
-
-                {/* Recommendations */}
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-5 border border-indigo-200">
-                  <h4 className="font-bold text-indigo-900 mb-3 flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
-                    Recommendations
-                  </h4>
-                  <ul className="space-y-2 text-sm text-gray-700">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-                      <span>Focus on improving P2 priority response times to reach 95% target</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-                      <span>Review the 9 breached tickets to identify common patterns</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-                      <span>Consider additional technician resources during peak hours</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-                      <span>Implement proactive monitoring for high-priority customers</span>
-                    </li>
-                  </ul>
                 </div>
               </div>
 
