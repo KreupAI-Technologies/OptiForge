@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PushConfig, PushSubscriptionService } from '@/services/push-subscription.service';
 import Link from 'next/link';
 import {
   Bell,
@@ -106,6 +107,10 @@ const moduleConfig = [
 
 export default function NotificationPreferencesPage() {
   const { preferences, updatePreferences, requestPushPermission, isPushSupported, isPushEnabled } = useNotifications();
+  const [pushConfig, setPushConfig] = useState<PushConfig | null>(null);
+  useEffect(() => {
+    PushSubscriptionService.config().then(setPushConfig).catch(() => setPushConfig(null));
+  }, []);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -176,6 +181,12 @@ export default function NotificationPreferencesPage() {
 
     try {
       await userNotificationService.savePreferences<NotificationPreferences>(userId, localPrefs);
+      // Browser push follows the switch: off removes this browser's subscription.
+      if (!localPrefs.pushEnabled || !localPrefs.enabled) {
+        await PushSubscriptionService.unsubscribe().catch(() => undefined);
+      } else if (isPushEnabled) {
+        await PushSubscriptionService.subscribe().catch(() => false);
+      }
       setHasChanges(false);
       toast({
         title: 'Preferences saved',
@@ -284,6 +295,11 @@ export default function NotificationPreferencesPage() {
               <div>
                 <h4 className="font-medium text-gray-900">Push Notifications</h4>
                 <p className="text-sm text-gray-500">Receive browser push notifications for critical alerts</p>
+                {pushConfig && !pushConfig.pushEnabled && (
+                  <p className="text-xs text-amber-700 mt-1">
+                    Push delivery is not set up on this server, so alerts show only while OptiForge is open.
+                  </p>
+                )}
               </div>
             </div>
             {isPushSupported ? (

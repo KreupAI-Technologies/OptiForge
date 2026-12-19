@@ -20,6 +20,8 @@ Related guides:
 | Frontend | Node 22 | Image: `b3-erp/frontend/Dockerfile` (standalone) or `b3-erp/docker/frontend/Dockerfile`. Port 3000. `NEXT_PUBLIC_*` values are baked in at build time. |
 | Router | any L7 proxy | Serves UI and API on one origin: `/api/` and `/socket.io/` to the backend, the rest to the frontend. |
 | SMTP | optional | Notifications and scheduled reports. |
+| Web Push (VAPID keys) | optional | Browser push for new notifications. Generate once with `npx web-push generate-vapid-keys`; set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` contact). Keep the pair: a new pair drops every browser's subscription. |
+| Twilio | optional | SMS. `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` or `TWILIO_MESSAGING_SERVICE_SID`. Recipients need an international number (`+91...`) on their user account. |
 
 ## Backend settings
 

@@ -38,6 +38,7 @@ import { ProductionModule } from '../production/production.module';
 import { InventoryModule } from '../inventory/inventory.module';
 import { ProjectManagementModule } from '../project-management/project-management.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { User } from '../it-admin/entities/user.entity';
 import { SalesModule } from '../sales/sales.module';
 import { QualityModule } from '../quality/quality.module';
 
@@ -119,6 +120,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
 
     // Database entities
     TypeOrmModule.forFeature([
+      User,
       OrderTracking,
       WorkflowDefinition,
       WorkflowInstance,

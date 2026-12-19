@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Notification as PrismaNotification } from '@prisma/client';
 import { EmailService } from './email.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { WebPushService } from './web-push.service';
 
 export interface CreateNotificationDto {
     userId: string;
@@ -21,7 +22,28 @@ export class NotificationService {
         private prisma: PrismaService,
         private emailService: EmailService,
         private eventEmitter: EventEmitter2,
+        @Optional() private readonly webPush?: WebPushService,
     ) { }
+
+    private readonly logger = new Logger(NotificationService.name);
+
+    /** Browser push for a new notification, unless the user turned push off. Never fails the caller. */
+    private async pushQuietly(notification: PrismaNotification): Promise<void> {
+        if (!this.webPush?.isConfigured()) return;
+        try {
+            const { preferences } = await this.getPreferences(notification.userId);
+            if (preferences?.enabled === false || preferences?.pushEnabled === false) return;
+            if (preferences?.categories?.[notification.type]?.push === false) return;
+            const url = notification.actionUrl && notification.actionUrl.startsWith('/') ? notification.actionUrl : '/notifications';
+            await this.webPush.sendToUser(notification.userId, {
+                title: notification.title,
+                body: notification.message,
+                url,
+            });
+        } catch (e) {
+            this.logger.warn(`Push for notification ${notification.id} failed: ${(e as Error).message}`);
+        }
+    }
 
     /**
      * Create a new notification
@@ -44,6 +66,8 @@ export class NotificationService {
             userId: dto.userId,
             notification,
         });
+
+        void this.pushQuietly(notification);
 
         // Send email if requested
         if (dto.sendEmail) {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode, useRef } from 'react';
+import { PushSubscriptionService } from '@/services/push-subscription.service';
 
 // ============================================================================
 // Types
@@ -394,6 +395,8 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
       setIsPushEnabled(granted);
       if (granted) {
         updatePreferences({ pushEnabled: true });
+        // Also reach this browser when no tab is open (when the server has push set up).
+        await PushSubscriptionService.subscribe().catch(() => false);
       }
       return granted;
     } catch {
