@@ -19,6 +19,7 @@ import {
   Calendar,
   AlertCircle
 } from 'lucide-react'
+import { currentActorName } from '@/lib/current-actor';
 
 interface PendingEstimate {
   id: string
@@ -106,7 +107,7 @@ export default function EstimateWorkflowPendingPage() {
   const handleApprove = async (estimateId: string, projectName: string) => {
     if (!confirm(`Are you sure you want to approve "${projectName}"?`)) return
     try {
-      await costEstimateService.approve(COMPANY_ID, estimateId, 'Current User')
+      await costEstimateService.approve(COMPANY_ID, estimateId, currentActorName())
       setPendingEstimates(prev => prev.filter(e => e.id !== estimateId))
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to approve estimate.')
@@ -116,7 +117,7 @@ export default function EstimateWorkflowPendingPage() {
   const handleReject = async (estimateId: string, projectName: string) => {
     if (!confirm(`Are you sure you want to reject "${projectName}"? Please provide a reason in comments.`)) return
     try {
-      await costEstimateService.reject(COMPANY_ID, estimateId, 'Current User')
+      await costEstimateService.reject(COMPANY_ID, estimateId, currentActorName())
       setPendingEstimates(prev => prev.filter(e => e.id !== estimateId))
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to reject estimate.')

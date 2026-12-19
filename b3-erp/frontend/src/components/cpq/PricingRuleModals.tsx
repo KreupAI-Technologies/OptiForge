@@ -27,6 +27,7 @@ import type {
   RuleCondition,
   RuleActionConfig
 } from './PricingRulesEngine'
+import { currentActorName } from '@/lib/current-actor';
 
 interface CreateRuleModalProps {
   isOpen: boolean
@@ -143,7 +144,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
       ...formData,
       conditions,
       actions,
-      createdBy: 'Current User',
+      createdBy: currentActorName(),
       createdAt: new Date().toISOString(),
       lastModified: new Date().toISOString(),
       executionCount: 0

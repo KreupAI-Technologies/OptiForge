@@ -40,6 +40,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { currentActorName } from '@/lib/current-actor';
 
 
 export default function MEPManagementPage() {
@@ -144,7 +145,7 @@ export default function MEPManagementPage() {
         discipline: newDrawing.drawingType,
         status: 'Draft',
         revision: 'R0',
-        createdBy: 'Current User',
+        createdBy: currentActorName(),
       });
       setDrawings([mapDrawing(created, selectedProject?.name), ...drawings]);
       setIsCreateOpen(false);

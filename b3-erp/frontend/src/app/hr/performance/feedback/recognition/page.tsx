@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { Award, ThumbsUp, Heart, Star, Plus, User } from 'lucide-react';
+import { currentActorName } from '@/lib/current-actor';
 
 interface Recognition {
   id: string;
@@ -76,7 +77,7 @@ export default function RecognitionPage() {
     setSubmitError(null);
     try {
       const created = await PerformanceManagementService.createRecognition({
-        fromEmployeeName: 'Current User',
+        fromEmployeeName: currentActorName(),
         toEmployeeName: formData.recipient,
         category: formData.coreValue,
         recognitionType: 'spot_award',
@@ -130,7 +131,7 @@ export default function RecognitionPage() {
     setCommentError(null);
     try {
       await PerformanceManagementService.createRecognitionComment(commentTarget.id, {
-        authorName: 'Current User',
+        authorName: currentActorName(),
         body: commentBody.trim(),
       });
       setCommentTarget(null);
@@ -168,7 +169,7 @@ export default function RecognitionPage() {
             <div>
               <p className="text-sm font-medium text-gray-500">Received This Month</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                {recognitions.filter(r => r.recipient === 'Current User').length}
+                {recognitions.filter(r => r.recipient === currentActorName()).length}
               </p>
             </div>
             <div className="h-12 w-12 bg-purple-50 rounded-lg flex items-center justify-center">
@@ -181,7 +182,7 @@ export default function RecognitionPage() {
             <div>
               <p className="text-sm font-medium text-gray-500">Given This Month</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                {recognitions.filter(r => r.sender === 'Current User').length}
+                {recognitions.filter(r => r.sender === currentActorName()).length}
               </p>
             </div>
             <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">

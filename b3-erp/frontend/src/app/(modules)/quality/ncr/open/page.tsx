@@ -29,6 +29,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { currentActorName } from '@/lib/current-actor';
 
 interface ProjectInfo {
   id: string;
@@ -125,7 +126,7 @@ export default function OpenNCRsPage() {
     try {
       await NCRService.closeNCR(quickCloseTarget.id, {
         closedBy: 'current-user',
-        closedByName: 'Current User',
+        closedByName: currentActorName(),
         closureNotes,
       });
       toast({ title: 'NCR Closed', description: `${quickCloseTarget.ncrNumber} has been closed successfully.` });

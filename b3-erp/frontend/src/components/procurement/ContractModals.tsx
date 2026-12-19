@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Building2, User, Clock, RefreshCw, Scale, Award, Send, Download, History, Trash2, Copy, FilePlus } from 'lucide-react'
+import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
 
@@ -124,7 +125,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
     startDate: '',
     endDate: '',
     department: '',
-    owner: 'Current User',
+    owner: currentActorName(),
     category: '',
     paymentTerms: '',
     autoRenew: false,

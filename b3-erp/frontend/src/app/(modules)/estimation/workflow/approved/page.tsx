@@ -18,6 +18,7 @@ import {
   Calendar,
   ArrowRight
 } from 'lucide-react'
+import { currentActorName } from '@/lib/current-actor';
 
 interface ApprovedEstimate {
   id: string
@@ -163,7 +164,7 @@ export default function EstimateWorkflowApprovedPage() {
         recipient: estimate.contactPerson || undefined,
         validityDays: estimate.daysToExpiry || undefined,
         includeTerms: true,
-        sentBy: 'Current User',
+        sentBy: currentActorName(),
       })
       // Reflect sent status without a full reload, then refetch to stay in sync.
       setApprovedEstimates((prev) =>

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 import {
   CostEstimate,
   CostEstimateItem,
@@ -248,8 +249,11 @@ export class CostEstimateService {
     submittedBy: string,
   ): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
+    if (![CostEstimateStatus.DRAFT, CostEstimateStatus.REJECTED].includes(estimate.status)) {
+      throw new BadRequestException(`Only draft or rejected estimates can be submitted (this one is ${estimate.status}).`);
+    }
     estimate.status = CostEstimateStatus.PENDING_APPROVAL;
-    estimate.submittedBy = submittedBy;
+    estimate.submittedBy = actorOr(submittedBy);
     estimate.submittedAt = new Date();
     return this.costEstimateRepository.save(estimate);
   }
@@ -261,8 +265,9 @@ export class CostEstimateService {
     notes?: string,
   ): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
+    this.assertPending(estimate);
     estimate.status = CostEstimateStatus.APPROVED;
-    estimate.approvedBy = approvedBy;
+    estimate.approvedBy = actorOr(approvedBy);
     estimate.approvedAt = new Date();
     if (notes !== undefined) estimate.approvalNotes = notes;
     return this.costEstimateRepository.save(estimate);
@@ -275,9 +280,17 @@ export class CostEstimateService {
     notes?: string,
   ): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
+    this.assertPending(estimate);
     estimate.status = CostEstimateStatus.REJECTED;
-    if (notes !== undefined) estimate.approvalNotes = notes;
+    const by = actorOr(rejectedBy);
+    estimate.approvalNotes = notes !== undefined ? notes : `Rejected by ${by}`;
     return this.costEstimateRepository.save(estimate);
+  }
+
+  private assertPending(estimate: CostEstimate): void {
+    if (estimate.status !== CostEstimateStatus.PENDING_APPROVAL) {
+      throw new BadRequestException(`Only estimates pending approval can be approved or rejected (this one is ${estimate.status}).`);
+    }
   }
 
   async createVersion(
@@ -296,7 +309,7 @@ export class CostEstimateService {
         version: version + 1,
         parentEstimateId: id,
         status: CostEstimateStatus.DRAFT,
-        createdBy,
+        createdBy: actorOr(createdBy),
       },
       items.map(({ id: __, costEstimateId, ...itemData }) => itemData),
     );

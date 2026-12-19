@@ -22,6 +22,7 @@ import {
 } from '@/services/estimation-cost-estimate-live.service'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
 import { exportToCsv } from '@/lib/export'
+import { currentActorName } from '@/lib/current-actor';
 
 const COMPANY_ID = 'default-company-id'
 
@@ -118,7 +119,7 @@ export default function EstimateWorkflowRejectedPage() {
   const handleRevise = async (estimateId: string, projectName: string) => {
     if (!confirm(`Create a new revision of "${projectName}"?`)) return
     try {
-      const version = await costEstimateService.createVersion(COMPANY_ID, estimateId, 'Current User')
+      const version = await costEstimateService.createVersion(COMPANY_ID, estimateId, currentActorName())
       router.push(`/estimation/workflow/drafts/edit/${version.id}`)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create revision.')

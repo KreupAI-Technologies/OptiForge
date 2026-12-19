@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck, FileText, Upload, Eye, Edit, Truck, Calendar, User, Building2, Hash, TrendingUp, TrendingDown, Warehouse, MapPin, Printer, Download, History } from 'lucide-react'
 import { PurchaseOrderOptions, WarehouseOptions } from '@/components/ui/MasterOptions'
+import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
 
@@ -126,7 +127,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
     vendorCode: '',
     receiptDate: new Date().toISOString().split('T')[0],
     deliveryNote: '',
-    receivedBy: 'Current User',
+    receivedBy: currentActorName(),
     items: [],
     status: 'draft',
     qualityStatus: 'pending',
@@ -135,7 +136,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
     totalAcceptedQty: 0,
     totalRejectedQty: 0,
     invoiceValue: 0,
-    createdBy: 'Current User',
+    createdBy: currentActorName(),
     createdDate: new Date().toISOString().split('T')[0]
   })
 
@@ -559,7 +560,7 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
 }) => {
   const [formData, setFormData] = useState<QualityInspectionData>({
     grnNumber: grn?.grnNumber || '',
-    inspector: 'Current User',
+    inspector: currentActorName(),
     inspectionDate: new Date().toISOString().split('T')[0],
     inspectionType: 'visual',
     samplingMethod: 'random',

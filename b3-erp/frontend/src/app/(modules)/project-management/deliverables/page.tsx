@@ -201,13 +201,6 @@ export default function DeliverablesListPage() {
         () => { setShowEditDeliverable(false); setSelectedDeliverable(null); },
     );
 
-    const handleUploadDocument = (_document: any) => {
-        // NEEDS BACKEND: no document-upload endpoint for deliverables; multipart upload must be server-side.
-        alert('Document upload is not available yet.');
-        setShowUploadDocument(false);
-        setSelectedDeliverable(null);
-    };
-
     const handleReviewApproval = (decision: string, comments: string) => runSave(
         () => updateSelected({ status: decision, notes: comments }),
         () => { setShowReviewApproval(false); setSelectedDeliverable(null); },
@@ -639,7 +632,6 @@ export default function DeliverablesListPage() {
                                 setSelectedDeliverable(null);
                             }}
                             deliverable={selectedDeliverable}
-                            onUpload={handleUploadDocument}
                         />
 
                         <VersionHistoryModal
