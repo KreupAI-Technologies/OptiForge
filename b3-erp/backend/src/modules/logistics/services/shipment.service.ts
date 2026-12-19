@@ -10,6 +10,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { deliveryAnalytics, DeliveryFilter, DeliveryShipment } from './delivery-analytics';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -32,6 +33,19 @@ export class ShipmentService {
     private readonly shipmentItemRepository: Repository<ShipmentItem>,
     @Optional() private readonly events?: EventEmitter2,
   ) {}
+
+  /** Delivery performance for the analytics screen (see delivery-analytics.ts). */
+  async deliveryAnalytics(days: number, filter: DeliveryFilter = {}) {
+    const span = Math.max(1, days);
+    // The trend needs six months; the comparison needs two periods.
+    const lookbackDays = Math.max(span * 2, 186);
+    const since = new Date(Date.now() - lookbackDays * 86_400_000);
+    const rows = await this.shipmentRepository
+      .createQueryBuilder('s')
+      .where('(s.dispatchedDate >= :since OR (s.dispatchedDate IS NULL AND s.plannedDeliveryDate >= :since))', { since })
+      .getMany();
+    return deliveryAnalytics(rows as unknown as DeliveryShipment[], span, filter);
+  }
 
   async create(createDto: CreateShipmentDto): Promise<ShipmentResponseDto> {
     if (createDto.shipmentNumber) {

@@ -1,234 +1,116 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
-  TrendingUp,
-  Package,
-  Clock,
-  MapPin,
-  Truck,
-  CheckCircle,
-  XCircle,
+  AlertCircle,
   AlertTriangle,
-  Calendar,
+  CheckCircle,
+  Clock,
   Download,
-  Filter,
-  BarChart3,
-  PieChart,
+  Package,
   TrendingDown,
-  AlertCircle
+  TrendingUp,
 } from 'lucide-react';
-import { LogisticsService } from '@/services/logistics.service';
-
 import { exportReport } from '@/lib/report-export';
-interface DeliveryMetrics {
-  period: string;
-  totalDeliveries: number;
-  onTimeDeliveries: number;
-  lateDeliveries: number;
-  failedDeliveries: number;
-  onTimePercentage: number;
-  avgDeliveryTime: number; // hours
-  totalDistance: number; // km
-  avgDistance: number; // km
-  totalCost: number; // ₹
-  costPerDelivery: number; // ₹
-  customerSatisfaction: number; // out of 5
+import { money } from '@/components/ui/LiveTabShell';
+import {
+  logisticsInsightsService,
+  type DeliveryAnalytics,
+  type DeliveryLane,
+} from '@/services/logistics-insights.service';
+
+const PERIODS = [
+  { value: 7, label: 'Last 7 Days' },
+  { value: 30, label: 'Last 30 Days' },
+  { value: 90, label: 'Last 90 Days' },
+  { value: 182, label: 'Last 6 Months' },
+  { value: 365, label: 'Last Year' },
+];
+
+const RATING_STYLE: Record<DeliveryLane['rating'], string> = {
+  excellent: 'text-green-600 bg-green-50 border-green-200',
+  good: 'text-blue-600 bg-blue-50 border-blue-200',
+  average: 'text-yellow-600 bg-yellow-50 border-yellow-200',
+  poor: 'text-red-600 bg-red-50 border-red-200',
+  unmeasured: 'text-gray-600 bg-gray-50 border-gray-200',
+};
+
+/** Percent change vs the previous period; null when there is nothing to compare. */
+function change(current: number | null, previous: number | null): number | null {
+  if (current === null || previous === null || previous === 0) return null;
+  return Math.round(((current - previous) / previous) * 1000) / 10;
 }
 
-interface RoutePerformance {
-  id: number;
-  routeName: string;
-  origin: string;
-  destination: string;
-  totalDeliveries: number;
-  onTimeDeliveries: number;
-  avgDeliveryTime: number; // hours
-  avgDistance: number; // km
-  onTimePercentage: number;
-  fuelEfficiency: number; // km/L
-  avgCostPerTrip: number; // ₹
-  rating: number; // out of 5
-  performance: 'excellent' | 'good' | 'average' | 'poor';
+function Delta({ value, lowerIsBetter = false }: { value: number | null; lowerIsBetter?: boolean }) {
+  if (value === null) return <span className="text-xs text-gray-400">no prior data</span>;
+  const good = lowerIsBetter ? value <= 0 : value >= 0;
+  const Icon = value >= 0 ? TrendingUp : TrendingDown;
+  return (
+    <span className={`flex items-center gap-1 text-sm ${good ? 'text-green-600' : 'text-red-600'}`}>
+      <Icon className="w-4 h-4" />
+      {Math.abs(value)}%
+    </span>
+  );
 }
 
-interface DeliveryTrend {
-  month: string;
-  total: number;
-  onTime: number;
-  late: number;
-  failed: number;
-  onTimePercentage: number;
-}
+const show = (n: number | null | undefined, suffix = '') => (n === null || n === undefined ? '—' : `${n.toLocaleString('en-IN')}${suffix}`);
 
 export default function DeliveryAnalyticsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('last-30-days');
-  const [selectedRegion, setSelectedRegion] = useState('all');
-  const [selectedVehicleType, setSelectedVehicleType] = useState('all');
-
-  const currentMetrics: DeliveryMetrics = {
-    period: 'Last 30 Days',
-    totalDeliveries: 1842,
-    onTimeDeliveries: 1703,
-    lateDeliveries: 115,
-    failedDeliveries: 24,
-    onTimePercentage: 92.5,
-    avgDeliveryTime: 18.5,
-    totalDistance: 458900,
-    avgDistance: 249,
-    totalCost: 27534000,
-    costPerDelivery: 14950,
-    customerSatisfaction: 4.3
-  };
-
-  const previousMetrics: DeliveryMetrics = {
-    period: 'Previous 30 Days',
-    totalDeliveries: 1756,
-    onTimeDeliveries: 1568,
-    lateDeliveries: 142,
-    failedDeliveries: 46,
-    onTimePercentage: 89.3,
-    avgDeliveryTime: 20.2,
-    totalDistance: 442800,
-    avgDistance: 252,
-    totalCost: 26553600,
-    costPerDelivery: 15120,
-    customerSatisfaction: 4.1
-  };
-
-  const [trends, setTrends] = useState<DeliveryTrend[]>([
-    {
-      month: 'Apr 2024',
-      total: 1654,
-      onTime: 1428,
-      late: 178,
-      failed: 48,
-      onTimePercentage: 86.3
-    },
-    {
-      month: 'May 2024',
-      total: 1702,
-      onTime: 1487,
-      late: 165,
-      failed: 50,
-      onTimePercentage: 87.4
-    },
-    {
-      month: 'Jun 2024',
-      total: 1756,
-      onTime: 1568,
-      late: 142,
-      failed: 46,
-      onTimePercentage: 89.3
-    },
-    {
-      month: 'Jul 2024',
-      total: 1798,
-      onTime: 1612,
-      late: 138,
-      failed: 48,
-      onTimePercentage: 89.6
-    },
-    {
-      month: 'Aug 2024',
-      total: 1820,
-      onTime: 1656,
-      late: 125,
-      failed: 39,
-      onTimePercentage: 91.0
-    },
-    {
-      month: 'Sep 2024',
-      total: 1842,
-      onTime: 1703,
-      late: 115,
-      failed: 24,
-      onTimePercentage: 92.5
-    }
-  ]);
-
-  const [routePerformance, setRoutePerformance] = useState<RoutePerformance[]>([]);
+  const [days, setDays] = useState(30);
+  const [state, setState] = useState('all');
+  const [mode, setMode] = useState('all');
+  const [data, setData] = useState<DeliveryAnalytics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await LogisticsService.getShipments()) as any[];
-        const list = Array.isArray(raw) ? raw : [];
-        const mapped: RoutePerformance[] = list.map((r, idx) => ({
-          id: idx + 1,
-          routeName: r?.routeName ?? '',
-          origin: r?.origin ?? '',
-          destination: r?.destination ?? '',
-          totalDeliveries: Number(r?.totalDeliveries ?? 0),
-          onTimeDeliveries: Number(r?.onTimeDeliveries ?? 0),
-          avgDeliveryTime: Number(r?.avgDeliveryTime ?? 0),
-          avgDistance: Number(r?.avgDistance ?? 0),
-          onTimePercentage: Number(r?.onTimePercentage ?? 0),
-          fuelEfficiency: Number(r?.fuelEfficiency ?? 0),
-          avgCostPerTrip: Number(r?.avgCostPerTrip ?? 0),
-          rating: Number(r?.rating ?? 0),
-          performance: (r?.performance ?? 'average') as RoutePerformance['performance'],
-        }));
-        if (!cancelled) setRoutePerformance(mapped);
-      } catch (err) {
+    setIsLoading(true);
+    setLoadError(null);
+    logisticsInsightsService
+      .deliveryAnalytics(days, state, mode)
+      .then((res) => {
+        if (!cancelled) setData(res);
+      })
+      .catch((err) => {
         if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load deliveries');
-          setRoutePerformance([]);
+          setData(null);
+          setLoadError(err instanceof Error ? err.message : 'Failed to load delivery analytics');
         }
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [days, state, mode]);
 
-  const getPerformanceColor = (performance: string) => {
-    const colors: { [key: string]: string } = {
-      'excellent': 'text-green-600 bg-green-50 border-green-200',
-      'good': 'text-blue-600 bg-blue-50 border-blue-200',
-      'average': 'text-yellow-600 bg-yellow-50 border-yellow-200',
-      'poor': 'text-red-600 bg-red-50 border-red-200'
-    };
-    return colors[performance] || 'text-gray-600 bg-gray-50 border-gray-200';
-  };
-
-  const calculateChange = (current: number, previous: number) => {
-    return ((current - previous) / previous * 100).toFixed(1);
-  };
-
-  const getTrendIcon = (current: number, previous: number, reverse: boolean = false) => {
-    const change = current - previous;
-    if (reverse) {
-      return change < 0 ? <TrendingUp className="w-4 h-4 text-green-600" /> : <TrendingDown className="w-4 h-4 text-red-600" />;
-    }
-    return change > 0 ? <TrendingUp className="w-4 h-4 text-green-600" /> : <TrendingDown className="w-4 h-4 text-red-600" />;
-  };
+  const cur = data?.current;
+  const prev = data?.previous;
+  const periodLabel = PERIODS.find((p) => p.value === days)?.label ?? `Last ${days} days`;
 
   return (
     <div className="p-6 space-y-3">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
             <Package className="w-8 h-8 text-blue-600" />
             <span>Delivery Analytics</span>
           </h1>
-          <p className="text-gray-600 mt-1">Comprehensive delivery performance metrics and KPIs</p>
+          <p className="text-gray-600 mt-1">
+            Outbound shipments dispatched in the period. On time = delivered on or before the planned delivery day.
+          </p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportReport('Delivery Performance', { trends, routePerformance })} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export Report</span>
-          </button>
-        </div>
+        <button
+          onClick={() => exportReport('Delivery Performance', { period: periodLabel, ...(data ?? {}) })}
+          disabled={!data}
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center space-x-2"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export Report</span>
+        </button>
       </div>
 
       {isLoading && (
@@ -244,288 +126,161 @@ export default function DeliveryAnalyticsPage() {
         </div>
       )}
 
-      {/* Filters */}
       <div className="bg-white rounded-lg shadow p-3">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="last-7-days">Last 7 Days</option>
-            <option value="last-30-days">Last 30 Days</option>
-            <option value="last-90-days">Last 90 Days</option>
-            <option value="last-6-months">Last 6 Months</option>
-            <option value="last-year">Last Year</option>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="px-4 py-2 border border-gray-300 rounded-lg">
+            {PERIODS.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
           </select>
-
-          <select
-            value={selectedRegion}
-            onChange={(e) => setSelectedRegion(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">All Regions</option>
-            <option value="north">North India</option>
-            <option value="south">South India</option>
-            <option value="east">East India</option>
-            <option value="west">West India</option>
+          <select value={state} onChange={(e) => setState(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+            <option value="all">All destination states</option>
+            {(data?.filters.states ?? []).map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
           </select>
-
-          <select
-            value={selectedVehicleType}
-            onChange={(e) => setSelectedVehicleType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">All Vehicle Types</option>
-            <option value="truck">Trucks</option>
-            <option value="container">Containers</option>
-            <option value="trailer">Trailers</option>
+          <select value={mode} onChange={(e) => setMode(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+            <option value="all">All modes</option>
+            {(data?.filters.modes ?? []).map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
           </select>
-
         </div>
       </div>
 
-      {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
           <div className="flex items-center justify-between mb-2">
             <CheckCircle className="w-8 h-8 text-green-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(currentMetrics.onTimePercentage, previousMetrics.onTimePercentage)}
-              <span className="text-sm text-green-600">
-                {calculateChange(currentMetrics.onTimePercentage, previousMetrics.onTimePercentage)}%
-              </span>
-            </div>
+            <Delta value={change(cur?.onTimeRate ?? null, prev?.onTimeRate ?? null)} />
           </div>
-          <div className="text-3xl font-bold text-green-900">{currentMetrics.onTimePercentage}%</div>
+          <div className="text-3xl font-bold text-green-900">{show(cur?.onTimeRate, '%')}</div>
           <div className="text-sm font-medium text-green-700">On-Time Delivery Rate</div>
-          <div className="text-xs text-green-600 mt-1">{currentMetrics.onTimeDeliveries} of {currentMetrics.totalDeliveries} deliveries</div>
+          <div className="text-xs text-green-600 mt-1">
+            {cur?.onTime ?? 0} of {cur?.measured ?? 0} measured deliveries
+          </div>
         </div>
-
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
           <div className="flex items-center justify-between mb-2">
             <Clock className="w-8 h-8 text-blue-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(previousMetrics.avgDeliveryTime, currentMetrics.avgDeliveryTime, true)}
-              <span className="text-sm text-blue-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.avgDeliveryTime, previousMetrics.avgDeliveryTime)))}%
-              </span>
-            </div>
+            <Delta value={change(cur?.avgTransitHours ?? null, prev?.avgTransitHours ?? null)} lowerIsBetter />
           </div>
-          <div className="text-3xl font-bold text-blue-900">{currentMetrics.avgDeliveryTime}h</div>
-          <div className="text-sm font-medium text-blue-700">Avg Delivery Time</div>
-          <div className="text-xs text-blue-600 mt-1">Target: ≤20 hours</div>
+          <div className="text-3xl font-bold text-blue-900">{show(cur?.avgTransitHours, 'h')}</div>
+          <div className="text-sm font-medium text-blue-700">Avg Transit Time</div>
+          <div className="text-xs text-blue-600 mt-1">Dispatch to delivery</div>
         </div>
-
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <div className="flex items-center justify-between mb-2">
             <Package className="w-8 h-8 text-purple-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(currentMetrics.totalDeliveries, previousMetrics.totalDeliveries)}
-              <span className="text-sm text-purple-600">
-                {calculateChange(currentMetrics.totalDeliveries, previousMetrics.totalDeliveries)}%
-              </span>
-            </div>
+            <Delta value={change(cur?.shipments ?? null, prev?.shipments ?? null)} />
           </div>
-          <div className="text-3xl font-bold text-purple-900">{currentMetrics.totalDeliveries.toLocaleString()}</div>
-          <div className="text-sm font-medium text-purple-700">Total Deliveries</div>
-          <div className="text-xs text-purple-600 mt-1">{currentMetrics.totalDistance.toLocaleString()} km covered</div>
+          <div className="text-3xl font-bold text-purple-900">{show(cur?.shipments)}</div>
+          <div className="text-sm font-medium text-purple-700">Shipments</div>
+          <div className="text-xs text-purple-600 mt-1">
+            {show(cur?.delivered)} delivered · {show(cur?.inTransit)} in transit · {show(cur?.totalDistance, ' km')}
+          </div>
         </div>
-
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <div className="flex items-center justify-between mb-2">
             <AlertTriangle className="w-8 h-8 text-orange-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(previousMetrics.failedDeliveries, currentMetrics.failedDeliveries, true)}
-              <span className="text-sm text-orange-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.failedDeliveries, previousMetrics.failedDeliveries)))}%
-              </span>
-            </div>
+            <Delta value={change(cur?.failed ?? null, prev?.failed ?? null)} lowerIsBetter />
           </div>
-          <div className="text-3xl font-bold text-orange-900">{currentMetrics.failedDeliveries}</div>
-          <div className="text-sm font-medium text-orange-700">Failed Deliveries</div>
-          <div className="text-xs text-orange-600 mt-1">{((currentMetrics.failedDeliveries/currentMetrics.totalDeliveries)*100).toFixed(1)}% failure rate</div>
+          <div className="text-3xl font-bold text-orange-900">{show(cur?.failed)}</div>
+          <div className="text-sm font-medium text-orange-700">Failed / Returned</div>
+          <div className="text-xs text-orange-600 mt-1">
+            {cur?.shipments ? `${((cur.failed / cur.shipments) * 100).toFixed(1)}% of shipments` : 'No shipments'} · cost{' '}
+            {cur?.costPerShipment === null || cur?.costPerShipment === undefined ? '—' : money(cur.costPerShipment)} each
+          </div>
         </div>
       </div>
 
-      {/* Delivery Trends Chart */}
       <div className="bg-white rounded-lg shadow p-3">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Delivery Performance Trends</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Last 6 Months</h2>
           <div className="flex items-center space-x-4 text-sm">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-green-500 rounded"></div>
-              <span className="text-gray-600">On-Time</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-yellow-500 rounded"></div>
-              <span className="text-gray-600">Late</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-red-500 rounded"></div>
-              <span className="text-gray-600">Failed</span>
-            </div>
+            <span className="flex items-center gap-2"><span className="w-3 h-3 bg-green-500 rounded"></span>On-Time</span>
+            <span className="flex items-center gap-2"><span className="w-3 h-3 bg-yellow-500 rounded"></span>Late</span>
+            <span className="flex items-center gap-2"><span className="w-3 h-3 bg-red-500 rounded"></span>Failed</span>
           </div>
         </div>
         <div className="space-y-2">
-          {trends.map((trend, index) => (
-            <div key={index} className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-700 w-24">{trend.month}</span>
-                <span className="text-gray-600">{trend.total} deliveries</span>
-                <span className="font-semibold text-green-600">{trend.onTimePercentage}% on-time</span>
-              </div>
-              <div className="flex items-center space-x-1 h-8">
-                <div 
-                  className="bg-green-500 h-full rounded-l flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.onTime / trend.total) * 100}%` }}
-                >
-                  {trend.onTime > 0 && trend.onTime}
+          {(data?.trend ?? []).map((t) => {
+            const base = Math.max(1, t.onTime + t.late + t.failed);
+            return (
+              <div key={t.month} className="space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-gray-700 w-24">{t.month}</span>
+                  <span className="text-gray-600">{t.shipments} shipments</span>
+                  <span className="font-semibold text-green-600">{show(t.onTimeRate, '%')} on-time</span>
                 </div>
-                <div 
-                  className="bg-yellow-500 h-full flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.late / trend.total) * 100}%` }}
-                >
-                  {trend.late > 0 && trend.late}
-                </div>
-                <div 
-                  className="bg-red-500 h-full rounded-r flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.failed / trend.total) * 100}%` }}
-                >
-                  {trend.failed > 0 && trend.failed}
+                <div className="flex items-center h-6 bg-gray-100 rounded overflow-hidden">
+                  <div className="bg-green-500 h-full" style={{ width: `${(t.onTime / base) * 100}%` }} />
+                  <div className="bg-yellow-500 h-full" style={{ width: `${(t.late / base) * 100}%` }} />
+                  <div className="bg-red-500 h-full" style={{ width: `${(t.failed / base) * 100}%` }} />
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* Route Performance */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Route Performance Analysis</h2>
-          <p className="text-sm text-gray-600 mt-1">Performance metrics by route</p>
+          <h2 className="text-lg font-semibold text-gray-900">Lanes</h2>
+          <p className="text-sm text-gray-600 mt-1">Origin city to destination city, {periodLabel.toLowerCase()}</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deliveries</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">On-Time %</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Time</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Distance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fuel Efficiency</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {routePerformance.map((route) => (
-                <tr key={route.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div className="font-medium text-gray-900">{route.routeName}</div>
-                    <div className="text-sm text-gray-600">{route.origin} → {route.destination}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{route.totalDeliveries}</div>
-                    <div className="text-xs text-green-600">{route.onTimeDeliveries} on-time</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-lg font-bold text-green-600">{route.onTimePercentage}%</div>
-                    <div className="w-20 bg-gray-200 rounded-full h-2 mt-1">
-                      <div
-                        className="bg-green-500 h-2 rounded-full"
-                        style={{ width: `${route.onTimePercentage}%` }}
-                      />
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    {route.avgDeliveryTime}h
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    {route.avgDistance} km
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    {route.fuelEfficiency} km/L
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    ₹{route.avgCostPerTrip.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center space-x-1">
-                      <span className="text-yellow-500">★</span>
-                      <span className="text-sm font-medium text-gray-900">{route.rating}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPerformanceColor(route.performance)}`}>
-                      {route.performance.toUpperCase()}
-                    </span>
-                  </td>
+        {!isLoading && (data?.lanes.length ?? 0) === 0 ? (
+          <p className="p-6 text-sm text-gray-500">
+            No shipments dispatched in this period. <Link href="/logistics/shipments" className="text-blue-600 hover:underline">Open shipments</Link>
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  {['Lane', 'Shipments', 'On-Time %', 'Avg Transit', 'Avg Distance', 'Cost / Shipment', 'Rating'].map((h) => (
+                    <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">On-Time Performance</h3>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {(data?.lanes ?? []).map((lane) => (
+                  <tr key={lane.lane} className="hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium text-gray-900">{lane.lane}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{lane.shipments}</div>
+                      <div className="text-xs text-green-600">{lane.onTime} on-time · {lane.failed} failed</div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <div className="text-lg font-bold text-green-600">{show(lane.onTimeRate, '%')}</div>
+                      {lane.onTimeRate !== null && (
+                        <div className="w-20 bg-gray-200 rounded-full h-2 mt-1">
+                          <div className="bg-green-500 h-2 rounded-full" style={{ width: `${lane.onTimeRate}%` }} />
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{show(lane.avgTransitHours, 'h')}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{show(lane.avgDistance, ' km')}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                      {lane.costPerShipment === null ? '—' : money(lane.costPerShipment)}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${RATING_STYLE[lane.rating]}`}>
+                        {lane.rating.toUpperCase()}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track on-time delivery rates with trend analysis and route-wise performance metrics.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time on-time percentage tracking</div>
-            <div>• Historical trend analysis</div>
-            <div>• Route performance comparison</div>
-            <div>• Driver performance impact</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Clock className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Delivery Time Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor average delivery times, delays, and identify bottlenecks in the delivery process.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Average delivery time by route</div>
-            <div>• Delay pattern identification</div>
-            <div>• Time zone impact analysis</div>
-            <div>• Seasonal variations tracking</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Failure Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Analyze failed deliveries, identify root causes, and implement corrective actions.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Failed delivery tracking</div>
-            <div>• Root cause analysis</div>
-            <div>• Customer feedback integration</div>
-            <div>• Corrective action monitoring</div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
