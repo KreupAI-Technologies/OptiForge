@@ -37,6 +37,7 @@ export default function MRPPlannedOrdersPage() {
   const router = useRouter();
   const [filterOrderType, setFilterOrderType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Modal state hooks
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -63,6 +64,7 @@ export default function MRPPlannedOrdersPage() {
           Transfer: 'transfer', transfer: 'transfer',
         };
         const statusMap: Record<string, PlannedOrder['status']> = {
+          planned: 'pending-approval', firmed: 'approved',
           Planned: 'pending-approval', PendingApproval: 'pending-approval', 'pending-approval': 'pending-approval',
           Approved: 'approved', approved: 'approved',
           Firmed: 'approved', Released: 'released', released: 'released',
@@ -91,7 +93,10 @@ export default function MRPPlannedOrdersPage() {
             leadTimeDays: Number(o?.leadTimeDays ?? 0),
             supplier: o?.supplierName ?? o?.supplierId ?? '',
             estimatedCost: Number(o?.estimatedCost ?? 0),
-            priority: prioMap[o?.priority] ?? 'medium',
+            priority:
+              typeof o?.priority === 'number'
+                ? o.priority <= 1 ? 'urgent' : o.priority <= 3 ? 'high' : o.priority <= 6 ? 'medium' : 'low'
+                : prioMap[o?.priority] ?? 'medium',
             orderType: typeMap[o?.orderType ?? o?.type] ?? 'purchase',
             status: statusMap[o?.status] ?? 'pending-approval',
             sourceRequirements: srcs,
@@ -199,10 +204,9 @@ export default function MRPPlannedOrdersPage() {
       return;
     }
     try {
-      await ProductionOrphanService.updatePlannedOrder(order.id, {
-        status: 'Approved',
-        ...(data ?? {}),
-      });
+      // Approving a planned order firms it (MRP won't replan it); the server records who.
+      void data;
+      await ProductionOrphanService.firmPlannedOrder(order.id);
       setPlannedOrders(prev =>
         prev.map(o => (o.id === order.id ? { ...o, status: 'approved' } : o)),
       );
@@ -214,22 +218,18 @@ export default function MRPPlannedOrdersPage() {
     }
   };
 
-  const handleConvertSubmit = async (data: any) => {
+  const handleConvertSubmit = async () => {
     const order = selectedOrder;
-    if (!order) {
-      setIsConvertOpen(false);
-      return;
+    if (!order) return;
+    // Errors surface in the dialog; on success the created document is named here.
+    const res = await ProductionOrphanService.releasePlannedOrder(order.id);
+    const doc = res?.document;
+    if (doc) {
+      setNotice(
+        `${order.plannedOrderNumber} released as ${doc.type === 'work_order' ? 'work order' : 'purchase requisition'} ${doc.number}`,
+      );
     }
-    try {
-      // Releasing a planned order is the convert-to-PO action.
-      await ProductionOrphanService.releasePlannedOrder(order.id);
-      await loadPlannedOrders();
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to convert order to PO');
-    } finally {
-      setIsConvertOpen(false);
-      setSelectedOrder(null);
-    }
+    await loadPlannedOrders();
   };
 
   return (
@@ -238,6 +238,12 @@ export default function MRPPlannedOrdersPage() {
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading planned orders…
+        </div>
+      )}
+      {notice && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-green-700">Dismiss</button>
         </div>
       )}
       {loadError && !isLoading && (

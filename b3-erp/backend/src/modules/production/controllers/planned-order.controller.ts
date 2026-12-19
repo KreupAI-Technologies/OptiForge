@@ -1,4 +1,5 @@
 import {
+  ParseUUIDPipe,
   Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
@@ -56,20 +57,14 @@ export class PlannedOrderController {
   @Post(':id/release')
   @ApiOperation({ summary: 'Release planned order' })
   @ApiParam({ name: 'id' })
-  async release(
-    @Param('id') id: string,
-    @Body() releaseDto: { releasedOrderId: string },
-  ): Promise<PlannedOrder> {
-    return this.plannedOrderService.release(id, releaseDto.releasedOrderId);
+  async release(@Param('id', ParseUUIDPipe) id: string) {
+    return this.plannedOrderService.release(id);
   }
 
   @Post(':id/firm')
   @ApiOperation({ summary: 'Firm planned order' })
   @ApiParam({ name: 'id' })
-  async firm(
-    @Param('id') id: string,
-    @Body() firmDto: { firmedBy: string },
-  ): Promise<PlannedOrder> {
-    return this.plannedOrderService.firm(id, firmDto.firmedBy);
+  async firm(@Param('id', ParseUUIDPipe) id: string): Promise<PlannedOrder> {
+    return this.plannedOrderService.firm(id);
   }
 }
