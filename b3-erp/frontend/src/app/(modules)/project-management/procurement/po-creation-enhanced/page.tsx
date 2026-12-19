@@ -34,7 +34,8 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { useAuth } from '@/context/AuthContext';
 import { apiErrorMessage, pmRequisitions } from '@/services/pm-execution.service';
 import { PrintPreview } from '@/components/print/PrintPreview';
-import { POTemplate, CompanyInfo } from '@/components/print/PDFTemplates';
+import { POTemplate } from '@/components/print/PDFTemplates';
+import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
 
 // Field help content
 const FIELD_HELP = {
@@ -152,19 +153,6 @@ const initialFormData: FormData = {
   termsAndConditions: '1. Delivery within specified date is mandatory.\n2. Quality as per approved samples.\n3. Packing must be adequate for safe transport.',
 };
 
-const MOCK_COMPANY: CompanyInfo = {
-  name: 'OptiForge Manufacturing Solutions',
-  logo: 'https://img.freepik.com/free-vector/industrial-factory-logo-template_23-2148111956.jpg',
-  address: [
-    'Plot No. 42, Industrial Model Township (IMT)',
-    'Sector 15, Manesar, Gurugram',
-    'Haryana, India - 122051',
-  ],
-  phone: '+91 124 456 7890',
-  email: 'ops@optiforge.in',
-  website: 'www.optiforge.in',
-  taxId: '06AAXCO1234F1ZN',
-};
 
 // Reference-data types (wired to NestJS backend at runtime)
 type VendorOption = { label: string; value: string; gstin: string; address: string; contact: string };
@@ -214,6 +202,7 @@ export default function POCreationEnhancedPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const { user } = useAuth();
+  const letterhead = useCompanyLetterhead();
   const [searchTerm, setSearchTerm] = useState('');
   const [showPrintPreview, setShowPrintPreview] = useState(false);
 
@@ -983,8 +972,8 @@ export default function POCreationEnhancedPage() {
         title={`Purchase Order Preview - ${formData.vendorName || 'New PO'}`}
       >
         <POTemplate
-          company={MOCK_COMPANY}
-          poNumber={`PO-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`}
+          company={letterhead ?? { name: 'Company letterhead not set' }}
+          poNumber="DRAFT"
           poDate={new Date(formData.poDate)}
           prReference={formData.prReference}
           projectId={formData.projectId}

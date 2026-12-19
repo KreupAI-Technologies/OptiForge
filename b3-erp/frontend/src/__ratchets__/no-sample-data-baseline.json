@@ -25,8 +25,6 @@
   "app/(modules)/project-management/dispatch-planning-enhanced/page.tsx": 2,
   "app/(modules)/project-management/edit/[id]/page.tsx": 1,
   "app/(modules)/project-management/installation-tracking-enhanced/page.tsx": 2,
-  "app/(modules)/project-management/procurement/po-creation-enhanced/page.tsx": 1,
-  "app/(modules)/project-management/production/work-order-enhanced/page.tsx": 1,
   "app/(modules)/project-management/site-visit/photos/page.tsx": 1,
   "components/accessibility/KeyboardShortcuts.tsx": 1,
   "components/micro-interactions/SuccessAnimations.tsx": 7,

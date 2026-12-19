@@ -13,6 +13,34 @@ import { WorkOrder } from '../entities/work-order.entity';
 import { Item } from '../../core/entities/item.entity';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** One component row of a BOM import or a BOM edit. */
+export interface BomComponentInput {
+  itemId?: string;
+  itemCode: string;
+  itemName: string;
+  description?: string;
+  quantity: number;
+  uom?: string;
+  itemType?: string;
+  supplyType?: string;
+  scrapPercentage?: number;
+  unitCost?: number;
+  level?: number;
+  sequenceNumber?: number;
+  makeOrBuy?: string;
+}
+
+/** Screen item types (raw_material, assembly, ...) or enum values onto BOMItemType. */
+export function bomItemType(t?: string): BOMItemType {
+  const values = Object.values(BOMItemType) as string[];
+  if (t && values.includes(t)) return t as BOMItemType;
+  const key = (t || '').toLowerCase();
+  if (key.includes('assembl') || key.includes('semi')) return BOMItemType.SUB_ASSEMBLY;
+  if (key.includes('consum')) return BOMItemType.CONSUMABLE;
+  return BOMItemType.COMPONENT;
+}
 
 @Injectable()
 export class BOMService {
@@ -458,21 +486,7 @@ export class BOMService {
     quantity?: number;
     description?: string;
     createdBy?: string;
-    components: {
-      itemId?: string;
-      itemCode: string;
-      itemName: string;
-      description?: string;
-      quantity: number;
-      uom?: string;
-      itemType?: string;
-      supplyType?: string;
-      scrapPercentage?: number;
-      unitCost?: number;
-      level?: number;
-      sequenceNumber?: number;
-      makeOrBuy?: string;
-    }[];
+    components: BomComponentInput[];
   }): Promise<BOMResponseDto> {
     if (!payload.components || payload.components.length === 0) {
       throw new BadRequestException('At least one component is required for import');
@@ -494,37 +508,7 @@ export class BOMService {
     const resolved = await this.resolveItems(codesToResolve);
     const resolvedByCode = new Map(resolved.map((r) => [r.itemCode, r]));
 
-    let materialCost = 0;
-    const items = payload.components.map((c, index) => {
-      const scrap = c.scrapPercentage ?? 0;
-      const qty = Number(c.quantity) || 0;
-      const netQuantity = qty * (1 + scrap / 100);
-      const unitCost = c.unitCost ?? 0;
-      const totalCost = netQuantity * unitCost;
-      materialCost += totalCost;
-
-      const supply =
-        c.supplyType ||
-        (c.makeOrBuy === 'make' ? SupplyType.MANUFACTURE : SupplyType.PURCHASE);
-
-      return this.bomItemRepository.create({
-        itemId: c.itemId || resolvedByCode.get(c.itemCode)?.itemId || c.itemCode,
-        itemCode: c.itemCode,
-        itemName: c.itemName,
-        description: c.description ?? undefined,
-        itemType: (c.itemType as BOMItemType) ?? BOMItemType.COMPONENT,
-        supplyType: supply as SupplyType,
-        sequenceNumber: c.sequenceNumber ?? index + 1,
-        level: c.level ?? 1,
-        quantity: qty,
-        uom: c.uom ?? 'PCS',
-        scrapPercentage: scrap,
-        netQuantity,
-        unitCost,
-        totalCost,
-        createdBy: payload.createdBy ?? undefined,
-      }) as BOMItem;
-    });
+    const { items, materialCost } = this.buildItems(payload.components, resolvedByCode, payload.createdBy);
 
     const headerItemId =
       payload.itemId || resolvedByCode.get(payload.itemCode)?.itemId || payload.itemCode;
@@ -553,6 +537,86 @@ export class BOMService {
       relations: ['items'],
     });
     return this.mapToResponseDto(full ?? saved);
+  }
+
+  /**
+   * BOM lines from component rows: net quantity with scrap, cost, supply type
+   * from make/buy, item ids from the item master where the row has none.
+   * Screen item types (raw_material, assembly, ...) map onto the BOM enum.
+   */
+  private buildItems(
+    components: BomComponentInput[],
+    resolvedByCode: Map<string, { itemId: string | null }>,
+    createdBy?: string,
+  ): { items: BOMItem[]; materialCost: number } {
+    let materialCost = 0;
+    const items = components.map((c, index) => {
+      const scrap = Number(c.scrapPercentage) || 0;
+      const qty = Number(c.quantity) || 0;
+      const netQuantity = qty * (1 + scrap / 100);
+      const unitCost = Number(c.unitCost) || 0;
+      const totalCost = netQuantity * unitCost;
+      materialCost += totalCost;
+      const supply =
+        c.supplyType || (c.makeOrBuy === 'make' ? SupplyType.MANUFACTURE : SupplyType.PURCHASE);
+      return this.bomItemRepository.create({
+        itemId: c.itemId || resolvedByCode.get(c.itemCode)?.itemId || c.itemCode,
+        itemCode: c.itemCode,
+        itemName: c.itemName,
+        description: c.description ?? undefined,
+        itemType: bomItemType(c.itemType),
+        supplyType: supply as SupplyType,
+        sequenceNumber: c.sequenceNumber ?? index + 1,
+        level: c.level ?? 1,
+        quantity: qty,
+        uom: c.uom ?? 'PCS',
+        scrapPercentage: scrap,
+        netQuantity,
+        unitCost,
+        totalCost,
+        createdBy: createdBy ?? undefined,
+      }) as BOMItem;
+    });
+    return { items, materialCost };
+  }
+
+  /**
+   * Replace the components of a draft BOM (the BOM edit screen). Active and
+   * submitted BOMs are locked: start a new version instead. Costs are rolled
+   * up again from the new lines.
+   */
+  async replaceComponents(id: string, components: BomComponentInput[]): Promise<BOMResponseDto> {
+    if (!Array.isArray(components) || components.length === 0) {
+      throw new BadRequestException('A BOM needs at least one component');
+    }
+    for (const c of components) {
+      if (!c?.itemCode || !(Number(c.quantity) > 0)) {
+        throw new BadRequestException('Every component needs an item code and a quantity above 0');
+      }
+    }
+    const resolved = await this.resolveItems(components.filter((c) => !c.itemId).map((c) => c.itemCode));
+    const resolvedByCode = new Map(resolved.map((r) => [r.itemCode, r]));
+    const actor = TenantContext.current()?.username;
+    await this.bomRepository.manager.transaction(async (em) => {
+      const bom = await em.getRepository(BOM).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!bom) throw new NotFoundException(`BOM with ID ${id} not found`);
+      if (bom.status !== BOMStatus.DRAFT) {
+        throw new BadRequestException(
+          `BOM ${bom.bomCode} is ${bom.status}: only a draft BOM's components can change (copy it as a new version)`,
+        );
+      }
+      const { items, materialCost } = this.buildItems(components, resolvedByCode, actor);
+      await em.getRepository(BOMItem).delete({ bomId: bom.id });
+      await em.getRepository(BOMItem).save(items.map((i) => ({ ...i, bomId: bom.id })));
+      const qty = Number(bom.quantity) || 1;
+      const other = (Number(bom.totalCost) || 0) - (Number(bom.materialCost) || 0);
+      bom.materialCost = materialCost;
+      bom.totalCost = materialCost + Math.max(other, 0);
+      bom.costPerUnit = qty > 0 ? bom.totalCost / qty : bom.totalCost;
+      if (actor) bom.updatedBy = actor;
+      await em.getRepository(BOM).save(bom);
+    });
+    return this.findOne(id);
   }
 
   /**

@@ -40,7 +40,7 @@ const productionStations: ProductionStation[] = [
     name: 'Work Orders',
     description: 'Create and manage production work orders',
     icon: <ClipboardList className="w-6 h-6" />,
-    href: '/project-management/production/work-order-enhanced',
+    href: '/production/work-orders/add',
   },
   {
     id: 'laser-cutting',
