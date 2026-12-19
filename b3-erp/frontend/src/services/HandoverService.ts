@@ -20,8 +20,11 @@ export interface HandoverCertificate {
 
 export interface ClosureStatus {
     snagClearance: boolean;
+    tasksComplete: boolean;
     billingCleared: boolean;
     handoverReady: boolean;
+    /** What still blocks handover, counted per kind. */
+    openItems: { key: 'installation' | 'snags' | 'tasks' | 'billing' | 'tools'; label: string; open: number }[];
 }
 
 export class HandoverService {
