@@ -1,274 +1,360 @@
 'use client';
-import { exportToCsv } from '@/lib/export';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { AlertTriangle, BarChart3, Download, Loader2, Plus, Trash2, X } from 'lucide-react';
 import {
-  BarChart3,
-  Search,
-  Filter,
-  Download,
-  TrendingDown,
-  TrendingUp,
-  DollarSign,
-  Users,
-  Lightbulb,
-  AlertCircle
-} from 'lucide-react';
-import { HrPagesService } from '@/services/hr-pages.service';
-import {
-  BarChart,
+  Area,
+  AreaChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-  AreaChart,
-  Area
 } from 'recharts';
+import { exportToCsv } from '@/lib/export';
+import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell';
+import {
+  CostRangeKind,
+  HrTrainingService,
+  TRAINING_COST_TYPES,
+  num,
+} from '@/services/hr-training.service';
 
-// Mock Data
-const costPerEmployeeData = [
-  { month: 'Jan', cost: 120 },
-  { month: 'Feb', cost: 145 },
-  { month: 'Mar', cost: 130 },
-  { month: 'Apr', cost: 180 },
-  { month: 'May', cost: 160 },
-  { month: 'Jun', cost: 155 },
+const COLORS = ['#8b5cf6', '#ec4899', '#06b6d4', '#f59e0b', '#10b981', '#94a3b8'];
+const RANGES: Array<{ value: CostRangeKind; label: string }> = [
+  { value: 'ytd', label: 'Year to date' },
+  { value: 'last-quarter', label: 'Last quarter' },
+  { value: 'last-year', label: 'Last year' },
 ];
 
-interface VendorSpend {
-  name: string;
-  value: number;
-  color: string;
+const fmt = (n: number | null) => (n === null ? '—' : money(n));
+function Delta({ value, lowerIsBetter = true }: { value: number | null; lowerIsBetter?: boolean }) {
+  if (value === null) return <span className="text-xs text-gray-400">no prior figure</span>;
+  const good = lowerIsBetter ? value <= 0 : value >= 0;
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${good ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+      {value > 0 ? '+' : ''}
+      {value}% vs prior period
+    </span>
+  );
 }
 
-const VENDOR_COLORS = ['#8b5cf6', '#ec4899', '#06b6d4', '#f59e0b', '#10b981'];
+function RecordCostDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const refs = useLoader(async () => {
+    const [budgets, programs] = await Promise.all([HrTrainingService.budgets(), HrTrainingService.programs()]);
+    return { budgets, programs };
+  });
+  const [f, setF] = useState({
+    costType: 'program',
+    description: '',
+    amount: '',
+    taxAmount: '',
+    costDate: new Date().toISOString().slice(0, 10),
+    budgetId: '',
+    programId: '',
+    vendorName: '',
+    invoiceNumber: '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm';
 
-const optimizationInsights = [
-  { id: 1, title: 'Consolidate Vendor Licenses', impact: 'High', savings: '$12,000/yr', description: 'Merging Coursera and LinkedIn Learning licenses could reduce overhead.' },
-  { id: 2, title: 'Early Bird Conference Booking', impact: 'Medium', savings: '$5,000/yr', description: 'Booking annual summits 3 months in advance secures 20% discount.' },
-  { id: 3, title: 'Switch to Annual Billing', impact: 'Low', savings: '$2,500/yr', description: 'Moving monthly SaaS subscriptions to annual plans.' },
-];
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await HrTrainingService.recordCost({
+        costType: f.costType,
+        description: f.description.trim(),
+        amount: Number(f.amount),
+        taxAmount: f.taxAmount ? Number(f.taxAmount) : undefined,
+        costDate: f.costDate,
+        budgetId: f.budgetId || undefined,
+        programId: f.programId || undefined,
+        vendorName: f.vendorName.trim() || undefined,
+        invoiceNumber: f.invoiceNumber.trim() || undefined,
+      });
+      onSaved();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to record the cost');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const valid = f.description.trim() && Number(f.amount) > 0 && f.costDate;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b p-4">
+          <h2 className="text-lg font-semibold">Record training cost</h2>
+          <button type="button" onClick={onClose} aria-label="Close"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 p-4 text-sm">
+          <label className="col-span-2">Description
+            <input className={input} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Trainer fee for welding batch 3" />
+          </label>
+          <label>Type
+            <select className={input} value={f.costType} onChange={(e) => setF({ ...f, costType: e.target.value })}>
+              {TRAINING_COST_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+          <label>Date
+            <input type="date" className={input} value={f.costDate} onChange={(e) => setF({ ...f, costDate: e.target.value })} />
+          </label>
+          <label>Amount
+            <input type="number" min={0} step="0.01" className={input} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} />
+          </label>
+          <label>Tax
+            <input type="number" min={0} step="0.01" className={input} value={f.taxAmount} onChange={(e) => setF({ ...f, taxAmount: e.target.value })} />
+          </label>
+          <label>Vendor
+            <input className={input} value={f.vendorName} onChange={(e) => setF({ ...f, vendorName: e.target.value })} placeholder="Leave blank for internal" />
+          </label>
+          <label>Invoice no.
+            <input className={input} value={f.invoiceNumber} onChange={(e) => setF({ ...f, invoiceNumber: e.target.value })} />
+          </label>
+          <label className="col-span-2">Program
+            <select className={input} value={f.programId} onChange={(e) => setF({ ...f, programId: e.target.value })}>
+              <option value="">Not for one program</option>
+              {(refs.data?.programs ?? []).map((p) => <option key={p.id} value={p.id}>{p.title || p.code}</option>)}
+            </select>
+          </label>
+          <label className="col-span-2">Charge to budget
+            <select className={input} value={f.budgetId} onChange={(e) => setF({ ...f, budgetId: e.target.value })}>
+              <option value="">No budget</option>
+              {(refs.data?.budgets ?? []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.budgetCode} · {b.departmentName || b.budgetType} · {b.fiscalYear} (left {money(num(b.remainingAmount))})
+                </option>
+              ))}
+            </select>
+          </label>
+          {error && <p className="col-span-2 rounded bg-red-50 p-2 text-red-700">{error}</p>}
+        </div>
+        <div className="flex justify-end gap-2 border-t p-4">
+          <button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
+          <button type="button" disabled={!valid || saving} onClick={save} className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />} Record cost
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function CostsPage() {
-  const [timeRange, setTimeRange] = useState('YTD');
-  const [vendorSpendData, setVendorSpendData] = useState<VendorSpend[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [range, setRange] = useState<CostRangeKind>('ytd');
+  const [dialog, setDialog] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const a = useLoader(() => HrTrainingService.costAnalytics(range), [range]);
+  const costs = useLoader(
+    () => (a.data ? HrTrainingService.costs({ from: a.data.range.from, to: a.data.range.to }) : Promise.resolve([])),
+    [a.data?.range.from, a.data?.range.to],
+  );
+  const d = a.data;
+  const reload = () => {
+    a.retry();
+    costs.retry();
+  };
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await HrPagesService.expenseBudgets()) as any[];
-        const mapped: VendorSpend[] = (Array.isArray(raw) ? raw : []).map((r, i) => ({
-          name: r.name ?? r.vendor ?? r.category ?? r.department ?? '',
-          value: Number(r.value ?? r.amount ?? r.spend ?? r.spent ?? 0),
-          color: r.color ?? VENDOR_COLORS[i % VENDOR_COLORS.length],
-        }));
-        if (!cancelled) setVendorSpendData(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load vendor spend');
-          setVendorSpendData([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
+  const remove = async (id: string) => {
+    setBusy(id);
+    setActionError(null);
+    try {
+      await HrTrainingService.deleteCost(id);
+      reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to delete');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
-    <div className="p-6 space-y-3">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="space-y-3 p-6">
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
             <BarChart3 className="h-8 w-8 text-purple-600" />
             Training Cost Analysis
           </h1>
-          <p className="text-gray-500 mt-1">Deep dive into training expenses and ROI</p>
+          <p className="mt-1 text-gray-500">Recorded training costs against who was trained and for how long</p>
         </div>
         <div className="flex gap-3">
-          <select
-            className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5"
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-          >
-            <option>Year to Date (YTD)</option>
-            <option>Last Quarter</option>
-            <option>Last Year</option>
+          <select className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm" value={range} onChange={(e) => setRange(e.target.value as CostRangeKind)}>
+            {RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
-          <button type="button" onClick={() => exportToCsv('training-vendor-spend', vendorSpendData.map(({ name, value }) => ({ vendor: name, spend: value })))} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Download className="w-4 h-4 mr-2" />
-            Export Data
+          <button
+            type="button"
+            disabled={!costs.data?.length}
+            onClick={() => exportToCsv('training-costs', (costs.data ?? []).map((c) => ({
+              code: c.costCode, date: String(c.costDate).slice(0, 10), type: c.costType, description: c.description,
+              program: c.programName ?? '', vendor: c.vendorName ?? '', amount: num(c.amount), tax: num(c.taxAmount), total: num(c.totalAmount),
+            })))}
+            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            <Download className="mr-2 h-4 w-4" /> Export
+          </button>
+          <button type="button" onClick={() => setDialog(true)} className="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700">
+            <Plus className="mr-2 h-4 w-4" /> Record cost
           </button>
         </div>
       </div>
 
-      {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading vendor spend…
-        </div>
-      )}
-      {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4" />
-          {loadError}
-        </div>
-      )}
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-gray-500 text-sm font-medium">Avg. Cost per Employee</h3>
-            <div className="p-2 bg-purple-50 rounded-lg">
-              <Users className="w-5 h-5 text-purple-600" />
+      <LiveTabShell
+        title={d ? `${d.label}: ${d.range.from} to ${d.range.to}` : 'Training costs'}
+        description="Cost per employee counts approved and later enrolments; hours are the enrolled programs' durations."
+        href="/hr/training/budget/tracking"
+        hrefLabel="Budget tracking"
+        loading={a.loading}
+        error={a.error}
+        empty={!!d && d.entries === 0 && d.participants === 0}
+        emptyText="No training costs or enrolments in this period. Record a cost to start."
+        onRetry={a.retry}
+      >
+        {d && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <StatCard label="Total spend" value={<>{money(d.totalSpend)} <Delta value={d.spendChange} /></>} />
+              <StatCard label={`Cost per employee (${d.participants} trained)`} value={<>{fmt(d.costPerEmployee)} <Delta value={d.costPerEmployeeChange} /></>} />
+              <StatCard label={`Cost per training hour (${d.trainingHours} h)`} value={<>{fmt(d.costPerHour)} <Delta value={d.costPerHourChange} /></>} />
+              <StatCard label="Spend not charged to a budget" value={money(d.unbudgetedSpend)} tone={d.unbudgetedSpend > 0 ? 'text-amber-600' : 'text-gray-900'} />
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-3xl font-bold text-gray-900">$1,250</h2>
-            <span className="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded-full font-medium flex items-center">
-              <TrendingUp className="w-3 h-3 mr-1" /> +5%
-            </span>
-          </div>
-          <p className="text-xs text-gray-400 mt-2">Industry Avg: $1,100</p>
-        </div>
 
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-gray-500 text-sm font-medium">Cost per Training Hour</h3>
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <DollarSign className="w-5 h-5 text-blue-600" />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-3xl font-bold text-gray-900">$45</h2>
-            <span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full font-medium flex items-center">
-              <TrendingDown className="w-3 h-3 mr-1" /> -12%
-            </span>
-          </div>
-          <p className="text-xs text-gray-400 mt-2">Previous Year: $51</p>
-        </div>
-
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-gray-500 text-sm font-medium">Potential Savings</h3>
-            <div className="p-2 bg-amber-50 rounded-lg">
-              <Lightbulb className="w-5 h-5 text-amber-600" />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-3xl font-bold text-gray-900">$19,500</h2>
-            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full font-medium">
-              Identified
-            </span>
-          </div>
-          <p className="text-xs text-gray-400 mt-2">See optimization insights below</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Cost Trend Chart */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Cost per Employee Trend</h3>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={costPerEmployeeData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorCost" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.1} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} tickFormatter={(val) => `$${val}`} />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }} formatter={(val: number) => [`$${val}`, 'Avg Cost']} />
-                <Area type="monotone" dataKey="cost" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorCost)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Vendor Spend Breakdown */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col sm:flex-row items-center gap-8">
-          <div className="w-full sm:w-1/2 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={vendorSpendData}
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {vendorSpendData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value: number) => formatCurrency(value)} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="w-full sm:w-1/2 space-y-3">
-            <h3 className="font-bold text-gray-900 mb-2">Vendor Spend Top 5</h3>
-            {vendorSpendData.map((item, index) => (
-              <div key={index} className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                  <span className="text-gray-600 truncate max-w-[120px]">{item.name}</span>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+                <h3 className="mb-3 font-bold text-gray-900">Spend and cost per employee by month</h3>
+                <div className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={d.trend}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                      <XAxis dataKey="month" tick={{ fill: '#6b7280' }} />
+                      <YAxis tick={{ fill: '#6b7280' }} tickFormatter={(v) => money(v)} />
+                      <Tooltip formatter={(v: number, k: string) => [money(v), k === 'spend' ? 'Spend' : 'Per employee']} />
+                      <Area type="monotone" dataKey="spend" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.1} strokeWidth={2} />
+                      <Area type="monotone" dataKey="costPerEmployee" stroke="#06b6d4" fill="#06b6d4" fillOpacity={0.05} strokeWidth={2} connectNulls />
+                    </AreaChart>
+                  </ResponsiveContainer>
                 </div>
-                <span className="font-medium text-gray-900">{formatCurrency(item.value)}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
 
-      {/* Optimization Insights */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div className="p-6 border-b border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <Lightbulb className="w-5 h-5 text-amber-500" />
-            Cost Optimization Insights
-          </h3>
-        </div>
-        <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-3">
-          {optimizationInsights.map((insight) => (
-            <div key={insight.id} className="p-4 border rounded-xl bg-gray-50 border-gray-200 hover:border-purple-300 transition-colors">
-              <div className="flex justify-between items-start mb-3">
-                <span className={`px-2 py-1 rounded text-xs font-semibold ${insight.impact === 'High' ? 'bg-green-100 text-green-700' :
-                    insight.impact === 'Medium' ? 'bg-blue-100 text-blue-700' :
-                      'bg-gray-200 text-gray-700'
-                  }`}>
-                  {insight.impact} Impact
-                </span>
-                <span className="text-sm font-bold text-gray-900">{insight.savings}</span>
+              <div className="flex flex-col items-center gap-6 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row">
+                <div className="h-64 w-full sm:w-1/2">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={d.byVendor} innerRadius={60} outerRadius={80} paddingAngle={4} dataKey="value" nameKey="name">
+                        {d.byVendor.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                      </Pie>
+                      <Tooltip formatter={(v: number) => money(v)} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="w-full space-y-2 sm:w-1/2">
+                  <h3 className="font-bold text-gray-900">Spend by vendor</h3>
+                  {d.byVendor.length === 0 && <p className="text-sm text-gray-500">No costs recorded.</p>}
+                  {d.byVendor.map((v, i) => (
+                    <div key={v.name} className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-2 text-gray-600">
+                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                        {v.name}
+                      </span>
+                      <span className="font-medium">{money(v.value)}</span>
+                    </div>
+                  ))}
+                  {d.topVendorShare !== null && d.topVendorShare >= 50 && (
+                    <p className="rounded bg-amber-50 p-2 text-xs text-amber-800">One vendor takes {d.topVendorShare}% of spend.</p>
+                  )}
+                </div>
               </div>
-              <h4 className="font-bold text-gray-900 mb-1">{insight.title}</h4>
-              <p className="text-sm text-gray-600">{insight.description}</p>
             </div>
-          ))}
-        </div>
-      </div>
+
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+              <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+                <h3 className="mb-3 font-bold text-gray-900">Spend by cost type</h3>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={d.byType} layout="vertical">
+                      <XAxis type="number" tickFormatter={(v) => money(v)} />
+                      <YAxis type="category" dataKey="name" width={90} />
+                      <Tooltip formatter={(v: number) => money(v)} />
+                      <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+              <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm lg:col-span-2">
+                <h3 className="mb-3 font-bold text-gray-900">Programs by spend</h3>
+                <table className="w-full text-sm">
+                  <thead className="text-left text-xs text-gray-500">
+                    <tr><th className="py-1">Program</th><th className="text-right">Spend</th><th className="text-right">Trained</th><th className="text-right">Per participant</th></tr>
+                  </thead>
+                  <tbody>
+                    {d.byProgram.length === 0 && <tr><td colSpan={4} className="py-3 text-gray-500">No costs linked to a program.</td></tr>}
+                    {d.byProgram.map((p) => (
+                      <tr key={p.program} className="border-t">
+                        <td className="py-1.5">{p.program}</td>
+                        <td className="text-right">{money(p.spend)}</td>
+                        <td className="text-right">{p.participants}</td>
+                        <td className="text-right">{fmt(p.costPerParticipant)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {d.budgetWatch.length > 0 && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <h3 className="mb-2 flex items-center gap-2 font-bold text-amber-900"><AlertTriangle className="h-4 w-4" /> Budgets at 80% or more</h3>
+                <ul className="space-y-1 text-sm text-amber-900">
+                  {d.budgetWatch.map((b) => (
+                    <li key={b.id}>{b.name}: {money(b.utilized)} of {money(b.allocated)} used ({b.utilization}%)</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+              <h3 className="border-b p-3 font-bold text-gray-900">Costs recorded in this period</h3>
+              {actionError && <p className="m-3 rounded bg-red-50 p-2 text-sm text-red-700">{actionError}</p>}
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+                  <tr><th className="p-2">Code</th><th>Date</th><th>Description</th><th>Type</th><th>Vendor</th><th className="text-right">Total</th><th /></tr>
+                </thead>
+                <tbody>
+                  {(costs.data ?? []).map((c) => (
+                    <tr key={c.id} className="border-t">
+                      <td className="p-2 font-mono text-xs">{c.costCode}</td>
+                      <td>{String(c.costDate).slice(0, 10)}</td>
+                      <td>{c.description}{c.programName ? <span className="text-gray-500"> · {c.programName}</span> : null}</td>
+                      <td>{c.costType}</td>
+                      <td>{c.vendorName || '—'}</td>
+                      <td className="text-right">{money(num(c.totalAmount))}</td>
+                      <td className="p-2 text-right">
+                        {c.paymentStatus !== 'paid' && (
+                          <button type="button" disabled={busy === c.id} onClick={() => remove(c.id)} className="text-red-600 hover:text-red-800 disabled:opacity-50" aria-label="Delete cost">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {!costs.loading && !costs.data?.length && <tr><td colSpan={7} className="p-3 text-gray-500">No costs recorded in this period.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </LiveTabShell>
+
+      {dialog && <RecordCostDialog onClose={() => setDialog(false)} onSaved={() => { setDialog(false); reload(); }} />}
     </div>
   );
 }
