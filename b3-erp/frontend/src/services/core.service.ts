@@ -907,20 +907,6 @@ class CoreServiceClass {
   // UOM Methods
   // ==========================================================================
 
-  /**
-   * Get all Currencies
-   */
-  static async getAllCurrencies(): Promise < any[] > {
-  if(USE_MOCK_DATA) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return []; // Add mock currencies if needed
-  }
-    // Assuming 'this.request' is a static method or 'apiClient' is accessible
-    // For this change, we'll adapt to the existing 'apiClient.get' pattern
-    const response = await apiClient.get<any[]>('/core/currencies'); // Assuming '/core/currencies' is the endpoint
-  return response.data;
-}
-
   // ==========================================================================
   // Category Methods
   // ==========================================================================

@@ -1,7 +1,4 @@
 {
-  "services/common-masters.service.ts": 3,
-  "services/core.service.ts": 1,
-  "services/estimation-resource-rate.service.ts": 2,
-  "services/ProjectManagementService.ts": 9,
+  "services/ProjectManagementService.ts": 7,
   "services/shipment.service.ts": 2
 }

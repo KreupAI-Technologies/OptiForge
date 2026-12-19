@@ -1,3 +1,4 @@
+import { loadRateHistory, RateHistoryEntry } from './rate-history';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -274,6 +275,22 @@ export class ResourceRateService {
     }
 
     return query.getMany();
+  }
+
+  /** Price changes of a rate row, from the audit trail (the row must belong to the company). */
+  async resourceRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
+    await this.findResourceRateById(companyId, id);
+    return loadRateHistory(this.resourceRateRepository.manager, this.resourceRateRepository.metadata.tableName, id);
+  }
+
+  async equipmentRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
+    await this.findEquipmentRateById(companyId, id);
+    return loadRateHistory(this.equipmentRateRepository.manager, this.equipmentRateRepository.metadata.tableName, id);
+  }
+
+  async subcontractorRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
+    await this.findSubcontractorRateById(companyId, id);
+    return loadRateHistory(this.subcontractorRateRepository.manager, this.subcontractorRateRepository.metadata.tableName, id);
   }
 
   async findEquipmentRateById(

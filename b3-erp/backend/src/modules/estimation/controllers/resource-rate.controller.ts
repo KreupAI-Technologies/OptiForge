@@ -55,6 +55,14 @@ export class ResourceRateController {
     return this.resourceRateService.findResourceRateById(companyId, id);
   }
 
+  @Get(':id/history')
+  resourceRateHistory(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ) {
+    return this.resourceRateService.resourceRateHistory(companyId, id);
+  }
+
   @Get(':id/effective-rate')
   getEffectiveRate(
     @Headers('x-company-id') companyId: string,
@@ -204,6 +212,14 @@ export class ResourceRateController {
     return this.resourceRateService.findEquipmentRateById(companyId, id);
   }
 
+  @Get('equipment/:id/history')
+  equipmentRateHistory(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ) {
+    return this.resourceRateService.equipmentRateHistory(companyId, id);
+  }
+
   @Get('equipment/:id/calculate-cost')
   calculateEquipmentCost(
     @Headers('x-company-id') companyId: string,
@@ -266,6 +282,14 @@ export class ResourceRateController {
       companyId,
       serviceName,
     );
+  }
+
+  @Get('subcontractors/:id/history')
+  subcontractorRateHistory(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ) {
+    return this.resourceRateService.subcontractorRateHistory(companyId, id);
   }
 
   @Get('subcontractors/:id')
