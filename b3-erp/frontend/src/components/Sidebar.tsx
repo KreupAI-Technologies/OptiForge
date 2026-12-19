@@ -105,7 +105,7 @@ const menuItems: MenuItem[] = [
                 href: '#',
                 description: 'BOQ, drawings, renders',
                 subItems: [
-                  { id: 'p1-upload-boq', name: 'Upload BOQ', href: '/project-management/documents/upload/boq', description: 'Bill of Quantities' },
+                  { id: 'p1-upload-boq', name: 'Upload BOQ', href: '/project-management/documents/upload/boq-enhanced', description: 'Bill of Quantities' },
                   { id: 'p1-upload-drawings', name: 'Upload Drawings', href: '/project-management/documents/upload/drawings', description: 'Technical Drawings' },
                   { id: 'p1-upload-renders', name: 'Upload Renders', href: '/project-management/documents/upload/renders', description: '3D Visualizations' },
                   { id: 'p1-all-docs', name: 'All Documents', href: '/project-management/documents', description: 'View all project docs' },

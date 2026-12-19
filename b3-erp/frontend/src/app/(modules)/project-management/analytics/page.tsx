@@ -172,15 +172,39 @@ export default function ProjectAnalyticsPage() {
   const d = String(ref).slice(0, 10);
   return (!period.start || d >= period.start) && (!period.end || d <= period.end);
  };
- const scoped = projects.filter(inPeriod);
  const st = (p: Project) => String(p.status).toLowerCase();
- const sum = (f: (p: Project) => number) => scoped.reduce((a, p) => a + (Number(f(p)) || 0), 0);
- const durations = scoped
-  .filter((p) => p.startDate && p.endDate)
-  .map((p) => (new Date(p.endDate!).getTime() - new Date(p.startDate!).getTime()) / 86400000)
-  .filter((d) => d > 0);
- const avgDuration = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
  const overdue = (p: Project) => p.endDate && new Date(p.endDate) < new Date() && !['completed', 'cancelled', 'archived'].includes(st(p));
+ // Metrics of a set of projects (a time period, or a comparison period).
+ const metricsOf = (list: Project[]): ProjectMetrics => {
+  const sum = (f: (p: Project) => number) => list.reduce((a, p) => a + (Number(f(p)) || 0), 0);
+  const durations = list
+   .filter((p) => p.startDate && p.endDate)
+   .map((p) => (new Date(p.endDate!).getTime() - new Date(p.startDate!).getTime()) / 86400000)
+   .filter((d) => d > 0);
+  const revenue = sum((p) => p.budgetAllocated);
+  const cost = sum((p) => p.budgetSpent);
+  return {
+   totalProjects: list.length,
+   activeProjects: list.filter((p) => st(p) === 'active').length,
+   completedProjects: list.filter((p) => st(p) === 'completed').length,
+   delayedProjects: list.filter((p) => st(p) === 'on_hold' || overdue(p)).length,
+   totalRevenue: revenue,
+   totalCost: cost,
+   profitMargin: revenue > 0 ? Math.round(((revenue - cost) / revenue) * 1000) / 10 : 0,
+   avgProjectDuration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0,
+   onTimeDelivery: list.length ? Math.round((list.filter((p) => !overdue(p)).length / list.length) * 100) : 0,
+   customerSatisfaction: 0,
+  };
+ };
+ const inRange = (range: { start?: string; end?: string }) => (p: Project) => {
+  const ref = p.endDate || p.startDate;
+  if (!ref) return false;
+  const d = String(ref).slice(0, 10);
+  return (!range.start || d >= range.start) && (!range.end || d <= range.end);
+ };
+ const metricsForRange = (range: { start: string; end: string }) => metricsOf(projects.filter(inRange(range)));
+ const scoped = projects.filter(inPeriod);
+ const scopedMetrics = metricsOf(scoped);
  const computedMetrics: ProjectMetrics = summary && !period ? {
   totalProjects: summary.metrics.totalProjects,
   activeProjects: summary.metrics.activeProjects,
@@ -189,23 +213,10 @@ export default function ProjectAnalyticsPage() {
   totalRevenue: summary.metrics.totalRevenue,
   totalCost: summary.metrics.totalCost,
   profitMargin: summary.metrics.profitMargin,
-  avgProjectDuration: avgDuration,
+  avgProjectDuration: scopedMetrics.avgProjectDuration,
   onTimeDelivery: summary.metrics.onTimeDelivery,
   customerSatisfaction: 0,
- } : {
-  totalProjects: scoped.length,
-  activeProjects: scoped.filter((p) => st(p) === 'active').length,
-  completedProjects: scoped.filter((p) => st(p) === 'completed').length,
-  delayedProjects: scoped.filter((p) => st(p) === 'on_hold' || overdue(p)).length,
-  totalRevenue: sum((p) => p.budgetAllocated),
-  totalCost: sum((p) => p.budgetSpent),
-  profitMargin: sum((p) => p.budgetAllocated) > 0
-   ? Math.round(((sum((p) => p.budgetAllocated) - sum((p) => p.budgetSpent)) / sum((p) => p.budgetAllocated)) * 1000) / 10
-   : 0,
-  avgProjectDuration: avgDuration,
-  onTimeDelivery: scoped.length ? Math.round((scoped.filter((p) => !overdue(p)).length / scoped.length) * 100) : 0,
-  customerSatisfaction: 0,
- };
+ } : scopedMetrics;
 
  const metrics = computedMetrics;
 
@@ -933,12 +944,13 @@ export default function ProjectAnalyticsPage() {
     onClose={() => setIsDrillDownDetailsModalOpen(false)}
     metric={drillDownMetric}
     data={drillDownData}
+    breakdown={projectTypeMetrics}
    />
 
    <ComparisonAnalysisModal
     isOpen={isComparisonAnalysisModalOpen}
     onClose={() => setIsComparisonAnalysisModalOpen(false)}
-    metrics={metrics}
+    metricsFor={metricsForRange}
    />
 
    <AlertThresholdModal

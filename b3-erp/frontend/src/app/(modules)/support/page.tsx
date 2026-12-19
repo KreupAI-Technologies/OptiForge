@@ -30,6 +30,9 @@ export default function SupportDashboard() {
     overdueTickets: number
     resolvedToday: number
     avgResponseTimeMinutes: number
+    agentsWithOpenTickets: number
+    csat: number | null
+    createdThisMonth: number
   } | null>(null)
   const [slaMetrics, setSlaMetrics] = useState<Array<{ metric: string; value: number; target: number; status: string }>>([])
   const [categoryStats, setCategoryStats] = useState<Array<{ category: string; count: number; percentage: number }>>([])
@@ -44,15 +47,21 @@ export default function SupportDashboard() {
         if (cancelled) return
         const open = all.filter((t) => ['new', 'assigned', 'in_progress', 'pending'].includes(t.status))
         const today = new Date().toDateString()
+        const rated = all.filter((t) => t.csatScore != null)
+        const csat = rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length : null
+        const monthStart = new Date()
+        monthStart.setDate(1)
+        monthStart.setHours(0, 0, 0, 0)
         setDashboard({
           totalOpenTickets: open.length,
           unassignedTickets: open.filter((t) => !t.assignedAgentId).length,
           overdueTickets: open.filter((t) => t.slaStatus === 'breached').length,
           resolvedToday: all.filter((t) => t.resolvedAt && new Date(t.resolvedAt).toDateString() === today).length,
           avgResponseTimeMinutes: sla.averageFirstResponseMinutes,
+          agentsWithOpenTickets: new Set(open.map((t) => t.assignedAgentId).filter(Boolean)).size,
+          csat,
+          createdThisMonth: all.filter((t) => new Date(t.createdAt) >= monthStart).length,
         })
-        const rated = all.filter((t) => t.csatScore != null)
-        const csat = rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length : null
         const status = (v: number, target: number, near: number) => (v >= target ? 'met' : v >= near ? 'near' : 'breach')
         const metrics: Array<{ metric: string; value: number; target: number; status: string }> = []
         if (sla.firstResponseCompliance != null)
@@ -171,62 +180,24 @@ export default function SupportDashboard() {
           </>
         ) : (
           <>
+            <KPICard title="Open Tickets" value={dashboard?.totalOpenTickets ?? 0} icon={Ticket} color="blue" />
+            <KPICard title="Unassigned" value={dashboard?.unassignedTickets ?? 0} icon={AlertCircle} color="red" />
+            <KPICard title="Resolved Today" value={dashboard?.resolvedToday ?? 0} icon={CheckCircle} color="green" />
             <KPICard
-
-              value={dashboard?.totalOpenTickets ?? 0}
-              icon={Ticket}
-              color="blue"
-              trend={{ value: 12.5, isPositive: false }}
-            />
-            <KPICard
-
-              value={dashboard?.unassignedTickets ?? 0}
-              icon={AlertCircle}
-              color="red"
-              trend={{ value: 25.0, isPositive: false }}
-            />
-            <KPICard
-
-              value={dashboard?.resolvedToday ?? 0}
-              icon={CheckCircle}
-              color="green"
-              trend={{ value: 18.4, isPositive: true }}
-            />
-            <KPICard
-
-              value={dashboard ? `${dashboard.avgResponseTimeMinutes}m` : '—'}
+              title="Avg First Response"
+              value={dashboard?.avgResponseTimeMinutes != null ? `${Math.round(dashboard.avgResponseTimeMinutes)}m` : '—'}
               icon={Clock}
               color="purple"
-              trend={{ value: 15.2, isPositive: false, label: 'faster' }}
             />
+            <KPICard title="SLA Breached (open)" value={dashboard?.overdueTickets ?? 0} icon={AlertCircle} color="red" />
+            <KPICard title="Agents With Open Tickets" value={dashboard?.agentsWithOpenTickets ?? 0} icon={Users} color="indigo" />
             <KPICard
-
-              value={dashboard?.overdueTickets ?? 0}
-              icon={AlertCircle}
-              color="red"
-              trend={{ value: 33.3, isPositive: false }}
-            />
-            <KPICard
-             
-              value={24}
-              icon={Users}
-              color="indigo"
-              trend={{ value: 4.3, isPositive: true }}
-            />
-            <KPICard
-             
-              value="94%"
+              title="Customer Satisfaction"
+              value={dashboard?.csat != null ? `${dashboard.csat.toFixed(1)} / 5` : 'No ratings yet'}
               icon={Target}
               color="green"
-              trend={{ value: 2.1, isPositive: true }}
             />
-            <KPICard
-             
-              value={156}
-              icon={FileText}
-              color="yellow"
-              trend={{ value: 12.0, isPositive: true }}
-            />
+            <KPICard title="Tickets This Month" value={dashboard?.createdThisMonth ?? 0} icon={FileText} color="yellow" />
           </>
         )}
       </div>
