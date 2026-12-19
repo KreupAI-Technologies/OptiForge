@@ -3,7 +3,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Armchair, User, MapPin } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
-import { AssetManagementService } from '@/services/asset-management.service';
 
 interface FurnitureAsset {
   id: string;
@@ -41,15 +40,16 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      const asset = await AssetManagementService.createAsset({
-        assetName: addForm.item,
+      const asset = await HrAssetsService.createAssetItem('furniture', {
+        item: addForm.item,
+        category: addForm.category,
         brand: addForm.brand,
-        purchasePrice: Number(addForm.cost) || undefined,
+        cost: Number(addForm.cost) || 0,
         location: addForm.location,
       });
       const newRow: FurnitureAsset = {
-        id: asset?.id || Date.now().toString(),
-        assetTag: asset?.assetCode || '',
+        id: asset.id,
+        assetTag: asset.assetTag ?? '',
         item: addForm.item,
         category: addForm.category,
         brand: addForm.brand,
@@ -74,12 +74,10 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      await AssetManagementService.allocateAsset({
-        assetId: allocateTarget.id,
+      await HrAssetsService.allocateAssetItem(allocateTarget.id, {
         employeeName: allocForm.employeeName,
-        employeeCode: allocForm.employeeCode,
-        department: allocForm.department,
-        allocationType: 'permanent',
+        employeeCode: allocForm.employeeCode || undefined,
+        department: allocForm.department || undefined,
       });
       setMockFurniture((prev) =>
         prev.map((f) =>

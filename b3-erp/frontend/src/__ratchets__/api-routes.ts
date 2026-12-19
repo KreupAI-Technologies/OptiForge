@@ -70,8 +70,8 @@ function served(routes: Route[], method: string, segs: string[]) {
   );
 }
 
-const CALL = /\.(get|post|put|patch|delete)\s*(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(\s*([`'"])(.*?)\2/gs;
-const FETCH = /fetch\(\s*`([^`]*)`(?:\s*,\s*\{[^}]*?method:\s*['"](\w+)['"])?/gs;
+const CALL = /\.(get|post|put|patch|delete)\s*(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(\s*([`'"])([\s\S]*?)\2/g;
+const FETCH = /fetch\(\s*`([^`]*)`(?:\s*,\s*\{[^}]*?method:\s*['"](\w+)['"])?/g;
 const CONST =
   /(?:const|private\s+(?:readonly\s+)?|readonly\s+)\s*(\w+)\s*[:=][^=\n]*?=?\s*(?:`((?:\/|\$\{)[^`]*)`|['"](\/[^'"]*)['"])/g;
 

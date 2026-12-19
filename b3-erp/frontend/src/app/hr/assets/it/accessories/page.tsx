@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Headphones, Package, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
-import { AssetManagementService } from '@/services/asset-management.service';
 
 interface AccessoryAsset {
   id: string;
@@ -36,16 +35,21 @@ export default function Page() {
     setLoadError(null);
     try {
       const qty = Number(addForm.quantity) || 0;
-      const asset = await AssetManagementService.createAsset({
+      const asset = await HrAssetsService.createInventoryItem({
         assetName: addForm.name,
+        category: addForm.category,
         brand: addForm.brand,
         model: addForm.model,
-        purchasePrice: Number(addForm.unitCost) || undefined,
+        totalQuantity: qty,
+        allocated: 0,
+        available: qty,
+        unitCost: Number(addForm.unitCost) || 0,
+        totalValue: qty * (Number(addForm.unitCost) || 0),
         location: addForm.location,
       });
       const newRow: AccessoryAsset = {
-        id: asset?.id || Date.now().toString(),
-        assetCode: asset?.assetCode || '',
+        id: asset.id,
+        assetCode: asset.assetCode ?? '',
         name: addForm.name,
         category: addForm.category,
         brand: addForm.brand,
