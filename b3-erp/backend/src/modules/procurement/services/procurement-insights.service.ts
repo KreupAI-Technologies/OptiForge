@@ -46,6 +46,9 @@ import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } 
 // Aggregates real Vendor + PurchaseOrder rows where possible and derives the
 // remaining structured metrics deterministically so the dashboards render with
 // live-shaped data instead of hard-coded arrays.
+/** Purchase-order statuses that count as spend (approved onwards). */
+const COMMITTED_PO_STATUSES = ['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed'];
+
 @Injectable()
 export class ProcurementInsightsService {
   private static readonly MONTH_LABELS = [
@@ -145,6 +148,9 @@ export class ProcurementInsightsService {
       .select('po.vendorId', 'vendorId')
       .addSelect('COUNT(po.id)', 'count')
       .addSelect('COALESCE(SUM(po.totalAmount), 0)', 'spend')
+      // Committed spend only: drafts, submissions awaiting approval,
+      // rejected and cancelled orders are not spend.
+      .where('po.status IN (:...committed)', { committed: COMMITTED_PO_STATUSES })
       .groupBy('po.vendorId')
       .getRawMany();
     const byVendor = new Map<string, { spend: number; count: number }>();
@@ -178,6 +184,7 @@ export class ProcurementInsightsService {
       .select('po.vendorId', 'vendorId')
       .addSelect('item.costCenter', 'costCenter')
       .addSelect('COALESCE(SUM(item.lineTotal), 0)', 'amount')
+      .where('po.status IN (:...committed)', { committed: COMMITTED_PO_STATUSES })
       .groupBy('po.vendorId')
       .addGroupBy('item.costCenter')
       .getRawMany();
@@ -209,6 +216,7 @@ export class ProcurementInsightsService {
       .createQueryBuilder('po')
       .select('po.poDate', 'poDate')
       .addSelect('po.totalAmount', 'totalAmount')
+      .where('po.status IN (:...committed)', { committed: COMMITTED_PO_STATUSES })
       .getRawMany();
     const byMonth = new Map<string, { spend: number; orders: number }>();
     for (const r of rows) {
@@ -236,17 +244,6 @@ export class ProcurementInsightsService {
     const { totalSpend, orderCount, byVendor } = await this.poAggregate();
     const activeVendors = vendors.filter((v) => v.status === 'active').length;
     const avgOrderValue = orderCount ? totalSpend / orderCount : 0;
-    const topVendors = vendors
-      .map((v) => ({
-        vendorId: v.id,
-        vendorName: this.vendorName(v),
-        spend: byVendor.get(v.id)?.spend ?? 0,
-        orders: byVendor.get(v.id)?.count ?? 0,
-        rating: Number(v.rating) || 0,
-      }))
-      .sort((a, b) => b.spend - a.spend)
-      .slice(0, 10);
-
     const [spendByCategory, monthlyTrend, evaluations, contracts, savings] =
       await Promise.all([
         this.spendByCategory(),
@@ -255,6 +252,20 @@ export class ProcurementInsightsService {
         this.contractRepo.find(),
         this.savingsRepo.find(),
       ]);
+    const scores = latestScores(evaluations);
+    const topVendors = vendors
+      .map((v) => ({
+        vendorId: v.id,
+        vendorName: this.vendorName(v),
+        spend: byVendor.get(v.id)?.spend ?? 0,
+        orders: byVendor.get(v.id)?.count ?? 0,
+        rating: Number(v.rating) || 0,
+        /** Latest vendor evaluation overall score (0-100), null when never evaluated. */
+        evaluationScore: scores.has(v.id) ? Math.round(scores.get(v.id)!) : null,
+      }))
+      .filter((v) => v.spend > 0)
+      .sort((a, b) => b.spend - a.spend)
+      .slice(0, 10);
 
     // spendByCategory[] with a real month-over-month trend flag.
     const spendByCategoryOut = spendByCategory.map((c) => ({
@@ -294,8 +305,14 @@ export class ProcurementInsightsService {
       ? Math.round((activeContracts / contracts.length) * 1000) / 10
       : 0;
 
-    // cycleTimeAnalysis[]: PO -> approval -> delivery days from real timestamps.
-    const cycleTimeAnalysis = await this.cycleTimeAnalysis();
+    // Stage times over the last 90 days vs the 90 before (see automation-insights.ts).
+    const cycleSince = new Date(Date.now() - 400 * 86_400_000);
+    const [cyclePos, receipts, invoices] = await Promise.all([
+      this.poRepo.find({ where: { poDate: MoreThanOrEqual(cycleSince) }, select: ['id', 'poDate', 'approvedAt'] }),
+      this.grnRepo.find({ where: { grnDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'grnDate'] }),
+      this.invoiceRepo.find({ where: { invoiceDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'invoiceDate'] }),
+    ]);
+    const cycleTimeAnalysis = cycleTimes({ pos: cyclePos, receipts, invoices }, new Date());
 
     // savingsOpportunities[]: planned/active savings initiatives not yet fully
     // realised (real rows). Difficulty inferred from target size band.
@@ -335,23 +352,15 @@ export class ProcurementInsightsService {
       score >= 85 ? 'good' : score >= 70 ? 'warning' : 'critical';
     const complianceMetrics = evaluations.length
       ? [
-          { key: 'Quality', score: evalAvg((e) => e.qualityScore), target: 95 },
-          { key: 'Delivery', score: evalAvg((e) => e.deliveryScore), target: 90 },
-          { key: 'Pricing', score: evalAvg((e) => e.priceScore), target: 85 },
-          {
-            key: 'Compliance',
-            score: evalAvg((e) => e.complianceScore),
-            target: 95,
-          },
-          {
-            key: 'Responsiveness',
-            score: evalAvg((e) => e.responsivenessScore),
-            target: 88,
-          },
+          { key: 'Quality', score: evalAvg((e) => e.qualityScore) },
+          { key: 'Delivery', score: evalAvg((e) => e.deliveryScore) },
+          { key: 'Pricing', score: evalAvg((e) => e.priceScore) },
+          { key: 'Compliance', score: evalAvg((e) => e.complianceScore) },
+          { key: 'Responsiveness', score: evalAvg((e) => e.responsivenessScore) },
         ].map((m) => ({
           metric: m.key,
           score: m.score,
-          target: m.target,
+          evaluations: evaluations.length,
           status: statusOf(m.score),
         }))
       : []; // no vendor evaluations on file yet -> empty (not fabricated)
@@ -383,50 +392,6 @@ export class ProcurementInsightsService {
       savingsOpportunities,
       complianceMetrics,
     };
-  }
-
-  // Procurement cycle-time (avg days) across real PO lifecycle stages.
-  // Requisition->PO and Approval and Delivery are derived from PO timestamps.
-  private async cycleTimeAnalysis(): Promise<
-    Array<{ stage: string; avgDays: number; target: number; efficiency: number }>
-  > {
-    const pos = await this.poRepo.find({ take: 2000 });
-    if (!pos.length) return [];
-    const days = (a?: Date | string, b?: Date | string): number | null => {
-      if (!a || !b) return null;
-      const da = new Date(a).getTime();
-      const db = new Date(b).getTime();
-      if (Number.isNaN(da) || Number.isNaN(db)) return null;
-      const diff = (db - da) / 86400000;
-      return diff >= 0 ? diff : null;
-    };
-    const avg = (vals: number[]) =>
-      vals.length
-        ? Math.round((vals.reduce((s, n) => s + n, 0) / vals.length) * 10) / 10
-        : 0;
-
-    const approvalDays: number[] = [];
-    const deliveryDays: number[] = [];
-    for (const po of pos) {
-      const ad = days(po.createdAt, po.approvedAt);
-      if (ad !== null) approvalDays.push(ad);
-      const dd = days(po.poDate, po.deliveryDate);
-      if (dd !== null) deliveryDays.push(dd);
-    }
-    const stages = [
-      { stage: 'Approval', vals: approvalDays, target: 2 },
-      { stage: 'Delivery', vals: deliveryDays, target: 14 },
-    ].filter((s) => s.vals.length > 0); // only stages with real data
-    return stages.map((s) => {
-      const avgDays = avg(s.vals);
-      const efficiency = avgDays > 0 ? Math.round((s.target / avgDays) * 100) : 100;
-      return {
-        stage: s.stage,
-        avgDays,
-        target: s.target,
-        efficiency: Math.min(100, efficiency),
-      };
-    });
   }
 
   // ---- automation dashboard ----
