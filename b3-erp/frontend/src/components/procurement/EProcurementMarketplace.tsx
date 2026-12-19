@@ -18,6 +18,35 @@ import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { exportToCsv } from '@/lib/export';
 import { MarketplaceCartModal, type CartLine } from './MarketplaceCart';
+import { money } from '@/components/ui/LiveTabShell';
+
+interface MarketplaceSupplier {
+  id: string;
+  name: string;
+  catalogItems: number;
+  categories: string[];
+  rating: number | null;
+  memberSince: string | null;
+  onTimeDelivery: number | null;
+  marketplaceOrders: number;
+  inVendorMaster: boolean;
+}
+
+/** GET procurement/insights/marketplace (services/marketplace-insights.ts). */
+interface MarketplaceInsights {
+  summary: { connectedSuppliers: number; catalogItems: number; categories: number; marketplaceOrders: number };
+  suppliers: MarketplaceSupplier[];
+  suppliersByCategory: { category: string; suppliers: number }[];
+  ratingDistribution: { name: string; value: number }[];
+  supplierPerformance: { evaluatedSuppliers: number; criteria: { metric: string; value: number | null }[] };
+  orderSummary: { ordersThisMonth: number; valueThisMonth: number; awaitingApproval: number; approvedNotOrdered: number; convertedToPo: number; totalOrders: number };
+  orderTrend: { month: string; orders: number; value: number }[];
+  categoryDistribution: { name: string; value: number }[];
+  recentOrders: { id: string; prId: string; date: string; supplier: string; items: number; total: number; status: string; purchaseOrders: { poId: string; poNumber: string }[]; requester: string | null }[];
+  trendingProducts: { id: string; name: string; supplier: string; orders: number; quantity: number; growth: number | null }[];
+  priceCheck: { sku: string; name: string; supplier: string; catalogPrice: number; lastPaid: number; lastPaidOn: string; lastPaidFrom: string | null; differencePct: number | null }[];
+  savings: { alternatives: { sku: string; name: string; boughtFrom: string; cheaperFrom: string; quantity: number; saving: number }[]; alternativeSaving: number; multiSourcedSkus: number };
+}
 
 interface EProcurementMarketplaceProps {}
 
@@ -61,13 +90,11 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     category: string;
     price: number;
     unit: string;
-    rating: number;
-    reviews: number;
+    rating: number | null;
     inStock: boolean;
     leadTime: string;
+    leadDays: number | null;
     minOrder: number;
-    discount: number;
-    certifications: string[];
     description: string;
     image?: string;
     ordered?: number;
@@ -79,33 +106,23 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const [categories, setCategories] = useState<Array<{ id: string; name: string; count: number }>>([]);
 
   // Supplier stores (connected suppliers) loaded from backend
-  const [supplierStores, setSupplierStores] = useState<any[]>([]);
+  const [supplierStores, setSupplierStores] = useState<MarketplaceSupplier[]>([]);
+
+  const [insights, setInsights] = useState<MarketplaceInsights | null>(null);
+  const [insightsError, setInsightsError] = useState<string | null>(null);
+  const supplierRating = React.useMemo(
+    () => new Map((insights?.suppliers ?? []).map((s) => [s.id, s.rating])),
+    [insights],
+  );
 
   const loadMarketplaceInsights = React.useCallback(async () => {
     try {
-      const data = await procurementPagesService.getMarketplaceInsights();
-      const catalogs = data?.catalogs ?? [];
-      if (Array.isArray(catalogs) && catalogs.length > 0) {
-        setSupplierStores(
-          catalogs.map((c: any) => ({
-            id: c?.vendorId ?? '',
-            name: c?.vendorName ?? '',
-            rating: c?.rating ?? 0,
-            products: c?.catalogItems ?? 0,
-            responseTime: c?.punchoutEnabled ? 'Punch-out enabled' : 'Standard',
-            onTimeDelivery: 0,
-            categories: [],
-            certifications: [],
-            joinedDate: '',
-            orders: c?.ordersYtd ?? 0,
-            punchout: c?.punchoutEnabled ?? false,
-          }))
-        );
-      }
-      setRecentOrders(Array.isArray(data?.recentOrders) ? data.recentOrders : []);
-      setTrendingProducts(Array.isArray(data?.trendingProducts) ? data.trendingProducts : []);
+      const data: MarketplaceInsights = await procurementPagesService.getMarketplaceInsights();
+      setInsights(data);
+      setSupplierStores(Array.isArray(data?.suppliers) ? data.suppliers : []);
+      setInsightsError(null);
     } catch (err) {
-      console.error('Failed to load marketplace insights', err);
+      setInsightsError(err instanceof Error ? err.message : 'Failed to load marketplace figures');
     }
   }, []);
 
@@ -122,13 +139,11 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         category: c.category || 'Uncategorised',
         price: Number(c.unitPrice) || 0,
         unit: c.uom || 'EA',
-        rating: 0,
-        reviews: 0,
+        rating: null,
         inStock: c.status === 'active',
         leadTime: c.leadTimeDays != null ? `${c.leadTimeDays} days` : '—',
+        leadDays: c.leadTimeDays != null ? Number(c.leadTimeDays) : null,
         minOrder: 1,
-        discount: 0,
-        certifications: [] as string[],
         description: c.description || '',
       }));
       setMarketplaceProducts(products);
@@ -150,6 +165,9 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   }, [loadMarketplaceInsights, loadCatalog]);
 
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [maxPrice, setMaxPrice] = useState('');
+  const [fastShip, setFastShip] = useState(false);
+  const [minRating, setMinRating] = useState(0);
   const [selectedSupplier, setSelectedSupplier] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -161,6 +179,9 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
     if (selectedSupplier && p.supplierId !== selectedSupplier) return false;
     if (!showOutOfStock && !p.inStock) return false;
+    if (maxPrice !== '' && p.price > Number(maxPrice)) return false;
+    if (fastShip && (p.leadDays === null || p.leadDays > 7)) return false;
+    if (minRating > 0 && (supplierRating.get(p.supplierId ?? '') ?? 0) < minRating) return false;
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
       return [p.name, p.supplier, p.category, p.sku ?? '', p.description].some((v) => v.toLowerCase().includes(q));
@@ -170,25 +191,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pagedProducts = filteredProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
-  // Recent orders (loaded from backend getMarketplaceInsights().recentOrders)
-  const [recentOrders, setRecentOrders] = useState<Array<{
-    id: string;
-    poId?: string;
-    date: string;
-    supplier: string;
-    items: number;
-    total: number;
-    status: string;
-    rating: number;
-  }>>([]);
-
-  // Trending products (loaded from backend getMarketplaceInsights().trendingProducts)
-  const [trendingProducts, setTrendingProducts] = useState<Array<{
-    name: string;
-    growth: number;
-    orders: number;
-  }>>([]);
 
   const addToCart = (product: any) => {
     setCartItems((prev) => {
@@ -238,72 +240,53 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
             </div>
           </div>
 
-          {/* Price Range */}
+          {/* Price */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Price Range</h4>
-            <div className="space-y-2">
-              <input type="range" min="0" max="5000" className="w-full" />
-              <div className="flex justify-between text-xs text-gray-600">
-                <span>$0</span>
-                <span>$5,000+</span>
-              </div>
-            </div>
+            <h4 className="text-sm font-medium mb-3">Maximum Unit Price</h4>
+            <input
+              type="number"
+              min={0}
+              value={maxPrice}
+              onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
+              placeholder="Any"
+              className="w-full px-3 py-2 border rounded-lg text-sm"
+            />
           </div>
 
-          {/* Availability */}
+          {/* Lead time */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Availability</h4>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">In Stock</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Ships within 7 days</span>
-              </label>
-            </div>
+            <h4 className="text-sm font-medium mb-3">Lead Time</h4>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" className="rounded" checked={fastShip} onChange={(e) => { setFastShip(e.target.checked); setPage(1); }} />
+              <span className="text-sm">Ships within 7 days</span>
+            </label>
           </div>
 
-          {/* Rating */}
+          {/* Supplier rating */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Minimum Rating</h4>
+            <h4 className="text-sm font-medium mb-3">Minimum Supplier Rating</h4>
             <div className="space-y-2">
-              {[4, 3, 2, 1].map((rating) => (
+              {[0, 4, 3, 2].map((rating) => (
                 <label key={rating} className="flex items-center gap-2">
-                  <input type="radio" name="rating" className="rounded" />
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-4 w-4 ${
-                          i < rating ? 'text-yellow-400 fill-current' : 'text-gray-300'
-                        }`}
-                      />
-                    ))}
-                    <span className="text-sm ml-1">& up</span>
-                  </div>
+                  <input
+                    type="radio"
+                    name="rating"
+                    className="rounded"
+                    checked={minRating === rating}
+                    onChange={() => { setMinRating(rating); setPage(1); }}
+                  />
+                  {rating === 0 ? (
+                    <span className="text-sm">Any</span>
+                  ) : (
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className={`h-4 w-4 ${i < rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} />
+                      ))}
+                      <span className="text-sm ml-1">& up</span>
+                    </div>
+                  )}
                 </label>
               ))}
-            </div>
-          </div>
-
-          {/* Certifications */}
-          <div className="mb-3">
-            <h4 className="text-sm font-medium mb-3">Certifications</h4>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">ISO 9001</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">CE Certified</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">RoHS Compliant</span>
-              </label>
             </div>
           </div>
         </div>
@@ -429,32 +412,24 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   <p className="text-xs text-gray-500">{product.description}</p>
                 </div>
 
-                {/* Rating */}
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-4 w-4 ${
-                          i < Math.floor(product.rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm">{product.rating}</span>
-                  <span className="text-sm text-gray-500">({product.reviews} reviews)</span>
+                {/* Supplier rating (vendor master) */}
+                <div className="flex items-center gap-2 mb-3 text-sm">
+                  {supplierRating.get(product.supplierId ?? '') != null ? (
+                    <>
+                      <Star className="h-4 w-4 text-yellow-400 fill-current" />
+                      <span>{supplierRating.get(product.supplierId ?? '')}</span>
+                      <span className="text-gray-500">supplier rating</span>
+                    </>
+                  ) : (
+                    <span className="text-gray-400">Supplier not rated</span>
+                  )}
                 </div>
 
                 {/* Price and Stock */}
                 <div className="mb-3">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-bold">${product.price}</span>
+                    <span className="text-2xl font-bold">{money(product.price)}</span>
                     <span className="text-sm text-gray-600">{product.unit}</span>
-                    {product.discount > 0 && (
-                      <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">
-                        -{product.discount}%
-                      </span>
-                    )}
                   </div>
                   <div className="flex items-center gap-2 mt-2 text-sm">
                     <span className={`flex items-center gap-1 ${product.inStock ? 'text-green-600' : 'text-red-600'}`}>
@@ -462,17 +437,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                       {product.inStock ? 'In Stock' : 'Out of Stock'}
                     </span>
                     <span className="text-gray-600">Lead: {product.leadTime}</span>
-                    <span className="text-gray-600">Min: {product.minOrder}</span>
                   </div>
-                </div>
-
-                {/* Certifications */}
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {product.certifications.map((cert, index) => (
-                    <span key={index} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                      {cert}
-                    </span>
-                  ))}
                 </div>
 
                 {/* Actions */}
@@ -533,497 +498,375 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     </div>
   );
 
+  const [supplierSearch, setSupplierSearch] = useState('');
+  const [supplierCategory, setSupplierCategory] = useState('all');
+  const supplierCategories = React.useMemo(
+    () => [...new Set(supplierStores.flatMap((s: MarketplaceSupplier) => s.categories))].sort(),
+    [supplierStores],
+  );
+  const visibleSuppliers = supplierStores.filter(
+    (s: MarketplaceSupplier) =>
+      (supplierCategory === 'all' || s.categories.includes(supplierCategory)) &&
+      (!supplierSearch.trim() || s.name.toLowerCase().includes(supplierSearch.trim().toLowerCase())),
+  );
+  const PIE = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#9CA3AF'];
+  const noData = (text: string) => <p className="text-sm text-gray-500 py-10 text-center">{text}</p>;
+
   const renderSuppliers = () => (
     <div className="space-y-3">
-      {/* Featured Suppliers */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-3 text-white">
-        <h3 className="text-xl font-semibold mb-2">Featured Suppliers</h3>
-        <p className="mb-2">Discover top-rated suppliers with excellent track records</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {supplierStores.slice(0, 3).map((store) => (
-            <div key={store.id} className="bg-white/10 backdrop-blur rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="font-semibold">{store.name}</h4>
-                <Award className="h-5 w-5 text-yellow-300" />
-              </div>
-              <div className="flex items-center gap-1 mb-2">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-4 w-4 ${
-                      i < Math.floor(store.rating) ? 'text-yellow-300 fill-current' : 'text-white/30'
-                    }`}
-                  />
-                ))}
-                <span className="text-sm ml-1">{store.rating}</span>
-              </div>
-              <p className="text-sm mb-2">{store.products} Products</p>
-              <button
-                onClick={() => {
-                  setSelectedSupplier(store.id);
-                  setPage(1);
-                  setActiveTab('marketplace');
-                }}
-                className="text-sm underline"
-              >
-                Visit Store →
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Supplier Directory */}
+      {insightsError && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{insightsError}</div>}
       <div className="bg-white rounded-lg shadow p-3">
-        <div className="flex justify-between items-center mb-3">
+        <div className="flex justify-between items-center mb-3 gap-2 flex-wrap">
           <h3 className="text-lg font-semibold">Supplier Directory</h3>
           <div className="flex gap-2">
             <div className="flex items-center border rounded-lg px-3 py-2">
               <Search className="h-4 w-4 text-gray-400 mr-2" />
               <input
                 type="text"
+                value={supplierSearch}
+                onChange={(e) => setSupplierSearch(e.target.value)}
                 placeholder="Search suppliers..."
                 className="outline-none"
               />
             </div>
-            <select className="px-3 py-2 border rounded-lg">
-              <option>All Categories</option>
-              <option>Raw Materials</option>
-              <option>Electronics</option>
-              <option>Components</option>
+            <select value={supplierCategory} onChange={(e) => setSupplierCategory(e.target.value)} className="px-3 py-2 border rounded-lg">
+              <option value="all">All Categories</option>
+              {supplierCategories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
             </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {supplierStores.map((store) => (
-            <div key={store.id} className="border rounded-lg p-3">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
-                    <Store className="h-8 w-8 text-gray-400" />
+        {visibleSuppliers.length === 0 ? (
+          noData(supplierStores.length ? 'No supplier matches the filters.' : 'No supplier has active catalogue items yet.')
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {visibleSuppliers.map((store: MarketplaceSupplier) => (
+              <div key={store.id} className="border rounded-lg p-3">
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                      <Store className="h-6 w-6 text-gray-400" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-lg">{store.name}</h4>
+                      <p className="text-sm text-gray-600">
+                        {store.memberSince ? `Vendor since ${store.memberSince}` : store.inVendorMaster ? 'Vendor' : 'Not in the vendor master'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-sm">
+                    {store.rating !== null ? (
+                      <>
+                        <Star className="h-4 w-4 text-yellow-400 fill-current" />
+                        {store.rating}
+                      </>
+                    ) : (
+                      <span className="text-gray-400">Not rated</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
+                  <div>
+                    <p className="text-gray-600">Catalogue items</p>
+                    <p className="font-semibold">{store.catalogItems}</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-lg">{store.name}</h4>
-                    <p className="text-sm text-gray-600">Member since {store.joinedDate}</p>
+                    <p className="text-gray-600">Marketplace orders</p>
+                    <p className="font-semibold">{store.marketplaceOrders}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">On-time delivery</p>
+                    <p className="font-semibold">{store.onTimeDelivery === null ? 'No evaluation' : `${store.onTimeDelivery}%`}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">Categories</p>
+                    <p>{store.categories.join(', ') || '—'}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < Math.floor(store.rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'
-                      }`}
-                    />
-                  ))}
-                  <span className="text-sm ml-1">{store.rating}</span>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                <div>
-                  <p className="text-sm text-gray-600">Products</p>
-                  <p className="font-semibold">{store.products}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Response Time</p>
-                  <p className="font-semibold">{store.responseTime}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">On-Time Delivery</p>
-                  <p className="font-semibold">{store.onTimeDelivery}%</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Categories</p>
-                  <p className="text-sm">{store.categories.join(', ')}</p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setSelectedSupplier(store.id);
+                      setPage(1);
+                      setActiveTab('marketplace');
+                    }}
+                    className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
+                  >
+                    Browse Items
+                  </button>
+                  <button
+                    onClick={() => router.push('/procurement/supplier-portal')}
+                    className="flex-1 border border-gray-300 py-2 rounded hover:bg-gray-50"
+                  >
+                    Message Supplier
+                  </button>
                 </div>
               </div>
-
-              <div className="flex flex-wrap gap-2 mb-2">
-                {store.certifications.map((cert: any, index: number) => (
-                  <span key={index} className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
-                    {cert}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleViewSupplierProfile(store.name)}
-                  className="flex-1 bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
-                  title="View Supplier Profile"
-                >
-                  Visit Store
-                </button>
-                <button
-                  onClick={() => handleViewSupplierProfile(store.name)}
-                  className="flex-1 border border-gray-300 py-2 rounded hover:bg-gray-50"
-                  title="Contact Supplier"
-                >
-                  Contact Supplier
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Supplier Performance Metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Top Suppliers by Category</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={[
-              { category: 'Electronics', suppliers: 45 },
-              { category: 'Raw Materials', suppliers: 38 },
-              { category: 'Components', suppliers: 32 },
-              { category: 'Chemicals', suppliers: 28 },
-              { category: 'Machinery', suppliers: 24 }
-            ]}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="category" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="suppliers" fill="#3B82F6" />
-            </BarChart>
-          </ResponsiveContainer>
+          <h4 className="font-semibold mb-2">Suppliers by Category</h4>
+          {!insights?.suppliersByCategory.length ? noData('No catalogue items yet.') : (
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={insights.suppliersByCategory}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="category" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="suppliers" name="Suppliers" fill="#3B82F6" />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Supplier Rating Distribution</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <RePieChart>
-              <Pie
-                data={[
-                  { name: '4.5-5.0', value: 45, color: '#10B981' },
-                  { name: '4.0-4.5', value: 32, color: '#3B82F6' },
-                  { name: '3.5-4.0', value: 18, color: '#F59E0B' },
-                  { name: '< 3.5', value: 5, color: '#EF4444' }
-                ]}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, value }) => `${name}: ${value}%`}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {[
-                  { color: '#10B981' },
-                  { color: '#3B82F6' },
-                  { color: '#F59E0B' },
-                  { color: '#EF4444' }
-                ].map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </RePieChart>
-          </ResponsiveContainer>
+          <h4 className="font-semibold mb-2">Supplier Rating (vendor master)</h4>
+          {!insights?.ratingDistribution.length ? noData('No suppliers yet.') : (
+            <ResponsiveContainer width="100%" height={250}>
+              <RePieChart>
+                <Pie data={insights.ratingDistribution} cx="50%" cy="50%" labelLine={false} label={({ name, value }) => `${name}: ${value}`} outerRadius={80} dataKey="value">
+                  {insights.ratingDistribution.map((d, i) => (
+                    <Cell key={d.name} fill={PIE[i % PIE.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </RePieChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-3">
+          <h4 className="font-semibold mb-2">Supplier Performance</h4>
+          {!insights?.supplierPerformance.evaluatedSuppliers ? noData('No catalogue supplier has a vendor evaluation yet.') : (
+            <>
+              <ResponsiveContainer width="100%" height={230}>
+                <RadarChart data={insights.supplierPerformance.criteria.map((c) => ({ ...c, value: c.value ?? 0 }))}>
+                  <PolarGrid />
+                  <PolarAngleAxis dataKey="metric" />
+                  <PolarRadiusAxis angle={90} domain={[0, 100]} />
+                  <Radar name="Average score" dataKey="value" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
+                </RadarChart>
+              </ResponsiveContainer>
+              <p className="text-xs text-gray-500">Latest evaluation of {insights.supplierPerformance.evaluatedSuppliers} catalogue suppliers</p>
+            </>
+          )}
         </div>
       </div>
     </div>
   );
 
-  const renderOrders = () => (
-    <div className="space-y-3">
-      {/* Order Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <ShoppingBag className="h-8 w-8 text-blue-500" />
-            <span className="text-sm text-gray-500">This Month</span>
-          </div>
-          <p className="text-2xl font-bold">23</p>
-          <p className="text-sm text-gray-600">Total Orders</p>
+  const renderOrders = () => {
+    const o = insights?.orderSummary;
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          {[
+            { icon: <ShoppingBag className="h-8 w-8 text-blue-500" />, tag: 'This Month', value: o ? String(o.ordersThisMonth) : '—', label: 'Cart orders' },
+            { icon: <Clock className="h-8 w-8 text-amber-500" />, tag: 'Open', value: o ? String(o.awaitingApproval) : '—', label: 'Awaiting approval' },
+            { icon: <DollarSign className="h-8 w-8 text-purple-500" />, tag: 'This Month', value: o ? money(o.valueThisMonth) : '—', label: 'Order value' },
+            { icon: <Truck className="h-8 w-8 text-green-500" />, tag: 'All time', value: o ? `${o.convertedToPo} / ${o.totalOrders}` : '—', label: 'Turned into POs' },
+          ].map((c) => (
+            <div key={c.label} className="bg-white rounded-lg shadow p-3">
+              <div className="flex items-center justify-between mb-2">
+                {c.icon}
+                <span className="text-sm text-gray-500">{c.tag}</span>
+              </div>
+              <p className="text-2xl font-bold">{c.value}</p>
+              <p className="text-sm text-gray-600">{c.label}</p>
+            </div>
+          ))}
         </div>
 
         <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <Truck className="h-8 w-8 text-green-500" />
-            <span className="text-sm text-gray-500">Active</span>
+          <div className="flex justify-between items-center mb-3">
+            <h3 className="text-lg font-semibold">Recent Cart Orders</h3>
+            <button onClick={() => router.push('/procurement/purchase-requisition')} className="text-blue-600 hover:text-blue-800">
+              All requisitions
+            </button>
           </div>
-          <p className="text-2xl font-bold">7</p>
-          <p className="text-sm text-gray-600">In Transit</p>
+          {!insights?.recentOrders.length ? noData('No order has been placed from the marketplace cart yet.') : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b">
+                    {['Requisition', 'Date', 'Supplier', 'Lines', 'Total', 'Status', 'Purchase Orders', ''].map((h) => (
+                      <th key={h} className="text-left py-2">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {insights.recentOrders.map((order) => (
+                    <tr key={order.prId} className="border-b hover:bg-gray-50">
+                      <td className="py-2">{order.id}</td>
+                      <td className="py-2">{order.date}</td>
+                      <td className="py-2">{order.supplier}</td>
+                      <td className="py-2">{order.items}</td>
+                      <td className="py-2">{money(order.total)}</td>
+                      <td className="py-2">
+                        <span className="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">{order.status}</span>
+                      </td>
+                      <td className="py-2 text-sm">
+                        {order.purchaseOrders.length === 0 ? '—' : order.purchaseOrders.map((p) => (
+                          <button key={p.poId} onClick={() => router.push(`/procurement/purchase-orders/view/${p.poId}`)} className="text-blue-600 hover:underline mr-2">
+                            {p.poNumber}
+                          </button>
+                        ))}
+                      </td>
+                      <td className="py-2">
+                        <button
+                          onClick={() => router.push(`/procurement/requisitions/view/${order.prId}`)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                        >
+                          <Eye className="h-4 w-4 text-gray-600" />
+                          <span className="text-gray-700">View</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-8 w-8 text-purple-500" />
-            <span className="text-sm text-gray-500">Total</span>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="bg-white rounded-lg shadow p-3">
+            <h4 className="font-semibold mb-2">Cart Orders by Month</h4>
+            <ResponsiveContainer width="100%" height={250}>
+              <AreaChart data={insights?.orderTrend ?? []}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis yAxisId="left" allowDecimals={false} />
+                <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => money(Number(v))} width={80} />
+                <Tooltip />
+                <Legend />
+                <Area yAxisId="left" type="monotone" dataKey="orders" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} name="Orders" />
+                <Area yAxisId="right" type="monotone" dataKey="value" stroke="#10B981" fill="#10B981" fillOpacity={0.1} name="Value" />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
-          <p className="text-2xl font-bold">$125,430</p>
-          <p className="text-sm text-gray-600">Order Value</p>
-        </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-8 w-8 text-orange-500" />
-            <span className="text-sm text-gray-500">Savings</span>
+          <div className="bg-white rounded-lg shadow p-3">
+            <h4 className="font-semibold mb-2">Order Value by Category</h4>
+            {!insights?.categoryDistribution.length ? noData('No cart orders yet.') : (
+              <>
+                <ResponsiveContainer width="100%" height={220}>
+                  <RePieChart>
+                    <Pie data={insights.categoryDistribution} cx="50%" cy="50%" innerRadius={55} outerRadius={80} dataKey="value">
+                      {insights.categoryDistribution.map((d, i) => (
+                        <Cell key={d.name} fill={PIE[i % PIE.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(v: number) => money(v)} />
+                  </RePieChart>
+                </ResponsiveContainer>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  {insights.categoryDistribution.map((d, i) => (
+                    <div key={d.name} className="flex items-center gap-2 text-sm">
+                      <div className="w-3 h-3 rounded" style={{ backgroundColor: PIE[i % PIE.length] }} />
+                      {d.name}: {money(d.value)}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-          <p className="text-2xl font-bold">$8,750</p>
-          <p className="text-sm text-gray-600">This Month</p>
         </div>
       </div>
+    );
+  };
 
-      {/* Recent Orders */}
+  const renderAnalytics = () => (
+    <div className="space-y-3">
       <div className="bg-white rounded-lg shadow p-3">
-        <div className="flex justify-between items-center mb-3">
-          <h3 className="text-lg font-semibold">Recent Orders</h3>
-          <button
-            onClick={() => router.push('/procurement/purchase-orders')}
-            className="text-blue-600 hover:text-blue-800"
-          >
-            View All
-          </button>
-        </div>
+        <h3 className="text-lg font-semibold mb-2">Most Ordered Items (last 90 days)</h3>
+        {!insights?.trendingProducts.length ? noData('Nothing ordered from the cart in the last 90 days.') : (
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+            {insights.trendingProducts.map((p) => (
+              <div key={p.id} className="text-center border rounded-lg p-3">
+                <Package className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                <p className="font-medium text-sm">{p.name}</p>
+                <p className="text-xs text-gray-600">{p.supplier}</p>
+                <p className="text-xs text-gray-600">{p.quantity} units · {p.orders} orders</p>
+                <p className="text-xs text-gray-500">
+                  {p.growth === null ? 'not ordered in the 90 days before' : `${p.growth > 0 ? '+' : ''}${p.growth}% vs previous 90 days`}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      <div className="bg-white rounded-lg shadow p-3">
+        <h4 className="font-semibold mb-2">Catalogue Price vs Last Price Paid</h4>
+        {!insights?.priceCheck.length ? noData('No catalogue SKU has been bought on a purchase order yet.') : (
+          <table className="w-full text-sm">
             <thead>
               <tr className="border-b">
-                <th className="text-left py-2">Order ID</th>
-                <th className="text-left py-2">Date</th>
-                <th className="text-left py-2">Supplier</th>
-                <th className="text-left py-2">Items</th>
-                <th className="text-left py-2">Total</th>
-                <th className="text-left py-2">Status</th>
-                <th className="text-left py-2">Rating</th>
-                <th className="text-left py-2">Actions</th>
+                {['SKU', 'Item', 'Catalogue supplier', 'Catalogue price', 'Last paid', 'Paid on', 'Difference'].map((h) => (
+                  <th key={h} className="text-left py-2">{h}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {recentOrders.map((order) => (
-                <tr key={order.id} className="border-b hover:bg-gray-50">
-                  <td className="py-2">{order.id}</td>
-                  <td className="py-2">{order.date}</td>
-                  <td className="py-2">{order.supplier}</td>
-                  <td className="py-2">{order.items} items</td>
-                  <td className="py-2">${order.total.toLocaleString()}</td>
-                  <td className="py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs ${
-                      order.status === 'delivered' ? 'bg-green-100 text-green-800' :
-                      order.status === 'in_transit' ? 'bg-blue-100 text-blue-800' :
-                      'bg-yellow-100 text-yellow-800'
-                    }`}>
-                      {order.status.replace('_', ' ').toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="py-2">
-                    {order.rating ? (
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${
-                              i < order.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => router.push('/procurement/supplier-scorecard')}
-                        className="text-blue-600 hover:text-blue-800 text-sm"
-                      >
-                        Rate
-                      </button>
-                    )}
-                  </td>
-                  <td className="py-2">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => order.poId && router.push(`/procurement/purchase-orders/view/${order.poId}`)}
-                        disabled={!order.poId}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
-                      >
-                        <Eye className="h-4 w-4 text-gray-600" />
-                        <span className="text-gray-700">View</span>
-                      </button>
-                      <button
-                        onClick={() =>
-                          exportToCsv(`order-${order.id}.csv`, [
-                            { order: order.id, date: order.date, supplier: order.supplier, total: order.total, status: order.status },
-                          ])
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
-                      >
-                        <Download className="h-4 w-4 text-gray-600" />
-                        <span className="text-gray-700">Download</span>
-                      </button>
-                    </div>
+              {insights.priceCheck.map((p) => (
+                <tr key={`${p.sku}-${p.supplier}`} className="border-b">
+                  <td className="py-2">{p.sku}</td>
+                  <td className="py-2">{p.name}</td>
+                  <td className="py-2">{p.supplier}</td>
+                  <td className="py-2">{money(p.catalogPrice)}</td>
+                  <td className="py-2">{money(p.lastPaid)}{p.lastPaidFrom ? ` (${p.lastPaidFrom})` : ''}</td>
+                  <td className="py-2">{p.lastPaidOn}</td>
+                  <td className={`py-2 ${p.differencePct !== null && p.differencePct > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                    {p.differencePct === null ? '—' : `${p.differencePct > 0 ? '+' : ''}${p.differencePct}%`}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        )}
       </div>
 
-      {/* Order Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Order Trends</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={[
-              { month: 'Jul', orders: 18, value: 85000 },
-              { month: 'Aug', orders: 22, value: 95000 },
-              { month: 'Sep', orders: 19, value: 88000 },
-              { month: 'Oct', orders: 25, value: 112000 },
-              { month: 'Nov', orders: 28, value: 128000 },
-              { month: 'Dec', orders: 23, value: 125430 }
-            ]}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis yAxisId="left" />
-              <YAxis yAxisId="right" orientation="right" />
-              <Tooltip />
-              <Legend />
-              <Area yAxisId="left" type="monotone" dataKey="orders" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} name="Orders" />
-              <Line yAxisId="right" type="monotone" dataKey="value" stroke="#10B981" name="Value ($)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Category Distribution</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <RePieChart>
-              <Pie
-                data={[
-                  { name: 'Electronics', value: 35, color: '#3B82F6' },
-                  { name: 'Raw Materials', value: 28, color: '#10B981' },
-                  { name: 'Components', value: 20, color: '#F59E0B' },
-                  { name: 'Chemicals', value: 10, color: '#EF4444' },
-                  { name: 'Other', value: 7, color: '#8B5CF6' }
-                ]}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {[
-                  { color: '#3B82F6' },
-                  { color: '#10B981' },
-                  { color: '#F59E0B' },
-                  { color: '#EF4444' },
-                  { color: '#8B5CF6' }
-                ].map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
+      <div className="bg-white rounded-lg shadow p-3">
+        <h3 className="text-lg font-semibold mb-2">Cheaper Alternatives</h3>
+        <p className="text-sm text-gray-600 mb-2">
+          Cart lines in the last 90 days where another supplier lists the same SKU for less.{' '}
+          {insights ? `${insights.savings.multiSourcedSkus} SKUs are offered by more than one supplier.` : ''}
+        </p>
+        {!insights?.savings.alternatives.length ? noData('No cheaper alternative found for recent orders.') : (
+          <>
+            <p className="text-2xl font-bold text-green-600 mb-2">{money(insights.savings.alternativeSaving)}</p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b">
+                  {['SKU', 'Item', 'Bought from', 'Cheaper from', 'Quantity', 'Saving'].map((h) => (
+                    <th key={h} className="text-left py-2">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {insights.savings.alternatives.map((a, i) => (
+                  <tr key={i} className="border-b">
+                    <td className="py-2">{a.sku}</td>
+                    <td className="py-2">{a.name}</td>
+                    <td className="py-2">{a.boughtFrom}</td>
+                    <td className="py-2">{a.cheaperFrom}</td>
+                    <td className="py-2">{a.quantity}</td>
+                    <td className="py-2 text-green-600">{money(a.saving)}</td>
+                  </tr>
                 ))}
-              </Pie>
-              <Tooltip />
-            </RePieChart>
-          </ResponsiveContainer>
-          <div className="grid grid-cols-2 gap-2 mt-4">
-            {[
-              { name: 'Electronics', value: 35, color: '#3B82F6' },
-              { name: 'Raw Materials', value: 28, color: '#10B981' },
-              { name: 'Components', value: 20, color: '#F59E0B' },
-              { name: 'Chemicals', value: 10, color: '#EF4444' },
-              { name: 'Other', value: 7, color: '#8B5CF6' }
-            ].map((item, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded" style={{ backgroundColor: item.color }} />
-                <span className="text-sm">{item.name}: {item.value}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderAnalytics = () => (
-    <div className="space-y-3">
-      {/* Trending Products */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Trending Products</h3>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          {trendingProducts.map((product, index) => (
-            <div key={index} className="text-center">
-              <div className="bg-gray-200 rounded-lg h-24 mb-2 flex items-center justify-center">
-                <Package className="h-8 w-8 text-gray-400" />
-              </div>
-              <p className="font-medium text-sm">{product.name}</p>
-              <p className="text-xs text-gray-600">{product.orders} orders</p>
-              <p className="text-xs text-green-600">+{product.growth}%</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Marketplace Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Price Trends</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={[
-              { month: 'Jul', steel: 420, electronics: 1180, chemicals: 850 },
-              { month: 'Aug', steel: 430, electronics: 1200, chemicals: 860 },
-              { month: 'Sep', steel: 435, electronics: 1220, chemicals: 870 },
-              { month: 'Oct', steel: 440, electronics: 1230, chemicals: 880 },
-              { month: 'Nov', steel: 445, electronics: 1245, chemicals: 885 },
-              { month: 'Dec', steel: 450, electronics: 1250, chemicals: 890 }
-            ]}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="steel" stroke="#3B82F6" name="Steel ($/ton)" />
-              <Line type="monotone" dataKey="electronics" stroke="#10B981" name="Electronics ($/unit)" />
-              <Line type="monotone" dataKey="chemicals" stroke="#F59E0B" name="Chemicals ($/barrel)" />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Supplier Performance</h4>
-          <ResponsiveContainer width="100%" height={250}>
-            <RadarChart data={[
-              { metric: 'Quality', value: 92 },
-              { metric: 'Delivery', value: 88 },
-              { metric: 'Price', value: 85 },
-              { metric: 'Service', value: 90 },
-              { metric: 'Flexibility', value: 87 },
-              { metric: 'Innovation', value: 82 }
-            ]}>
-              <PolarGrid />
-              <PolarAngleAxis dataKey="metric" />
-              <PolarRadiusAxis angle={90} domain={[0, 100]} />
-              <Radar name="Average Score" dataKey="value" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.6} />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Savings Analysis */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Savings Opportunities</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="border rounded-lg p-3">
-            <Tag className="h-8 w-8 text-green-500 mb-2" />
-            <h4 className="font-semibold mb-2">Volume Discounts</h4>
-            <p className="text-2xl font-bold text-green-600 mb-1">$12,450</p>
-            <p className="text-sm text-gray-600">Potential savings by consolidating orders</p>
-          </div>
-          <div className="border rounded-lg p-3">
-            <Zap className="h-8 w-8 text-blue-500 mb-2" />
-            <h4 className="font-semibold mb-2">Early Payment</h4>
-            <p className="text-2xl font-bold text-blue-600 mb-1">$8,200</p>
-            <p className="text-sm text-gray-600">Available discounts for early payment</p>
-          </div>
-          <div className="border rounded-lg p-3">
-            <Globe className="h-8 w-8 text-purple-500 mb-2" />
-            <h4 className="font-semibold mb-2">Alternative Suppliers</h4>
-            <p className="text-2xl font-bold text-purple-600 mb-1">$15,300</p>
-            <p className="text-sm text-gray-600">Savings from competitive pricing</p>
-          </div>
-        </div>
+              </tbody>
+            </table>
+          </>
+        )}
       </div>
     </div>
   );
@@ -1278,14 +1121,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                     <tbody>
                       {[
                         { label: 'Supplier', key: 'supplier' },
-                        { label: 'Price', key: 'price', format: (v: any) => `$${v}` },
+                        { label: 'SKU', key: 'sku' },
+                        { label: 'Price', key: 'price', format: (v: any) => money(Number(v)) },
                         { label: 'Unit', key: 'unit' },
-                        { label: 'Rating', key: 'rating', format: (v: any) => `${v} / 5` },
+                        { label: 'Supplier rating', key: 'supplierId', format: (v: any) => String(supplierRating.get(v) ?? 'not rated') },
                         { label: 'Lead Time', key: 'leadTime' },
-                        { label: 'Min Order', key: 'minOrder' },
-                        { label: 'In Stock', key: 'inStock', format: (v: any) => v ? 'Yes' : 'No' },
-                        { label: 'Discount', key: 'discount', format: (v: any) => v > 0 ? `${v}%` : '—' },
-                        { label: 'Certifications', key: 'certifications', format: (v: any) => Array.isArray(v) ? v.join(', ') || '—' : '—' },
+                        { label: 'Category', key: 'category' },
                       ].map(({ label, key, format }) => (
                         <tr key={key} className="hover:bg-gray-50">
                           <td className="p-3 border font-medium text-sm text-gray-600">{label}</td>
@@ -1346,29 +1187,15 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
               <h2 className="text-2xl font-bold mb-1">{selectedProduct.name}</h2>
               <p className="text-gray-600 mb-4">{selectedProduct.supplier}</p>
 
-              {/* Rating */}
-              <div className="flex items-center gap-2 mb-4">
-                <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-5 w-5 ${i < Math.floor(selectedProduct.rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
-                    />
-                  ))}
-                </div>
-                <span className="font-medium">{selectedProduct.rating}</span>
-                <span className="text-gray-500">({selectedProduct.reviews} reviews)</span>
-              </div>
+              <p className="text-sm text-gray-600 mb-4">
+                Supplier rating: {supplierRating.get(selectedProduct.supplierId) ?? 'not rated'}
+                {selectedProduct.sku ? ` · SKU ${selectedProduct.sku}` : ''}
+              </p>
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mb-4">
-                <span className="text-3xl font-bold text-blue-600">${selectedProduct.price}</span>
+                <span className="text-3xl font-bold text-blue-600">{money(selectedProduct.price)}</span>
                 <span className="text-gray-500">{selectedProduct.unit}</span>
-                {selectedProduct.discount > 0 && (
-                  <span className="bg-red-100 text-red-700 text-sm px-2 py-0.5 rounded">
-                    -{selectedProduct.discount}% off
-                  </span>
-                )}
               </div>
 
               {/* Description */}
@@ -1389,10 +1216,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   </p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500 mb-1">Minimum Order</p>
-                  <p className="font-semibold">{selectedProduct.minOrder || '—'}</p>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-500 mb-1">Availability</p>
                   <p className={`font-semibold flex items-center gap-1 ${selectedProduct.inStock ? 'text-green-600' : 'text-red-600'}`}>
                     {selectedProduct.inStock ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
@@ -1405,20 +1228,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 </div>
               </div>
 
-              {/* Certifications */}
-              {selectedProduct.certifications?.length > 0 && (
-                <div className="mb-4">
-                  <h4 className="font-semibold mb-2">Certifications</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProduct.certifications.map((cert: string, i: number) => (
-                      <span key={i} className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full flex items-center gap-1">
-                        <Shield className="h-3 w-3" />
-                        {cert}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             <div className="flex gap-3 p-4 border-t">
               <button
@@ -1487,7 +1296,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                           <h4 className="font-semibold truncate">{product.name}</h4>
                           <p className="text-sm text-gray-500">{product.supplier}</p>
                           <div className="flex items-center gap-3 mt-1">
-                            <span className="text-blue-600 font-bold">${product.price} {product.unit}</span>
+                            <span className="text-blue-600 font-bold">{money(product.price)} {product.unit}</span>
                             <span className={`text-xs ${product.inStock ? 'text-green-600' : 'text-red-600'}`}>
                               {product.inStock ? 'In Stock' : 'Out of Stock'}
                             </span>

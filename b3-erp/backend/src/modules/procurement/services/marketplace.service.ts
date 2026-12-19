@@ -7,6 +7,7 @@ import { PRPriority, PRType } from '../entities/purchase-requisition.entity';
 import { MarketplaceCheckoutDto } from '../dto/marketplace.dto';
 import { CreatePurchaseRequisitionDto, PurchaseRequisitionResponseDto } from '../dto';
 import { PurchaseRequisitionService } from './purchase-requisition.service';
+import { MARKETPLACE_PR_NOTE } from './marketplace-insights';
 
 const DAY = 24 * 60 * 60 * 1000;
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -98,7 +99,7 @@ export class MarketplaceService {
       department: dto.department,
       items,
       purpose: dto.purpose?.trim() || `E-marketplace order from ${suppliers}`,
-      notes: 'Created from the e-marketplace cart',
+      notes: MARKETPLACE_PR_NOTE,
     };
     return this.requisitions.create(payload);
   }

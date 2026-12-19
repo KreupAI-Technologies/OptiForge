@@ -6,6 +6,8 @@ import { procurementStatus } from './vendor.service';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
+import { PurchaseRequisition } from '../entities/purchase-requisition.entity';
+import { MARKETPLACE_PR_NOTE, marketplaceInsights } from './marketplace-insights';
 import { VendorContract } from '../entities/vendor-contract.entity';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-item.entity';
@@ -95,6 +97,8 @@ export class ProcurementInsightsService {
     private readonly strategyRepo: Repository<SourcingStrategy>,
     @InjectRepository(RFQ)
     private readonly rfqRepo: Repository<RFQ>,
+    @InjectRepository(PurchaseRequisition)
+    private readonly prRepo: Repository<PurchaseRequisition>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -734,112 +738,31 @@ export class ProcurementInsightsService {
 
   // ---- e-marketplace dashboard ----
   async getMarketplace() {
-    const vendors = await this.loadVendors();
-    const { byVendor } = await this.poAggregate();
-    // catalogs[]: suppliers with active catalogue items (supplier portal).
-    const catalogRows: Array<{ supplierId: string; supplierName: string; items: string }> =
-      await this.catalogRepo
-        .createQueryBuilder('c')
-        .select('c.supplierId', 'supplierId')
-        .addSelect('MAX(c.supplierName)', 'supplierName')
-        .addSelect('COUNT(*)', 'items')
-        .where("c.status = 'active'")
-        .groupBy('c.supplierId')
-        .getRawMany();
-    const catalogs = catalogRows.map((r) => {
-      const v = vendors.find((x) => x.id === r.supplierId);
-      return {
-        vendorId: r.supplierId,
-        vendorName: r.supplierName || (v ? this.vendorName(v) : r.supplierId),
-        catalogItems: Number(r.items) || 0,
-        punchoutEnabled: false, // no punch-out integration exists
-        rating: v ? Number(v.rating) || 0 : 0,
-        ordersYtd: byVendor.get(r.supplierId)?.count ?? 0,
-      };
+    const [vendors, catalog, requisitions, evaluations, paid] = await Promise.all([
+      this.loadVendors(),
+      this.catalogRepo.find(),
+      this.prRepo
+        .createQueryBuilder('pr')
+        .where('pr.notes ILIKE :n', { n: `%${MARKETPLACE_PR_NOTE}%` })
+        .getMany(),
+      this.evaluationRepo.find(),
+      this.poItemRepo
+        .createQueryBuilder('item')
+        .innerJoin(PurchaseOrder, 'po', 'po.id = item.purchaseOrderId')
+        .select('item.itemCode', 'itemCode')
+        .addSelect('item.unitPrice', 'unitPrice')
+        .addSelect('po.poDate', 'poDate')
+        .addSelect('po.vendorName', 'vendorName')
+        .where('po.status IN (:...st)', { st: COMMITTED_PO_STATUSES })
+        .getRawMany(),
+    ]);
+    return marketplaceInsights({
+      catalog,
+      requisitions,
+      vendors: vendors.map((v) => ({ id: v.id, name: this.vendorName(v), rating: v.rating, createdAt: v.createdAt })),
+      evaluations,
+      paidPrices: paid,
     });
-    // products[]: SKU-level rows aggregated from real PurchaseOrderItem data
-    // (no dedicated product/catalog table exists). Keyed by itemCode.
-    const itemRows = await this.poItemRepo
-      .createQueryBuilder('item')
-      .innerJoin(PurchaseOrder, 'po', 'po.id = item.purchaseOrderId')
-      .select('item.itemCode', 'itemCode')
-      .addSelect('MAX(item.itemName)', 'itemName')
-      .addSelect('MAX(item.uom)', 'uom')
-      .addSelect('MAX(item.costCenter)', 'costCenter')
-      .addSelect('AVG(item.unitPrice)', 'avgPrice')
-      .addSelect('MAX(po.vendorName)', 'vendorName')
-      .addSelect('COALESCE(SUM(item.orderedQuantity), 0)', 'qty')
-      .addSelect('COUNT(item.id)', 'lines')
-      .groupBy('item.itemCode')
-      .getRawMany();
-
-    const vendorById = new Map(vendors.map((v) => [v.id, v]));
-    const products = itemRows.slice(0, 60).map((r, i) => ({
-      id: String(r.itemCode || `item-${i + 1}`),
-      sku: String(r.itemCode || `SKU-${i + 1}`),
-      name: String(r.itemName || 'Catalog Item'),
-      supplier: String(r.vendorName || 'Unknown Vendor'),
-      category: String((r.costCenter && String(r.costCenter).trim()) || 'general'),
-      price: Math.round((Number(r.avgPrice) || 0) * 100) / 100,
-      unit: String(r.uom || 'EA'),
-      rating: 0, // no per-item rating source
-      reviews: Number(r.lines) || 0,
-      inStock: true,
-      leadTime: '—',
-      minOrder: 1,
-      discount: 0,
-      certifications: [] as string[],
-      description: String(r.itemName || ''),
-      ordered: Number(r.qty) || 0,
-    }));
-
-    // categories[]: distinct cost-centre categories with real product counts.
-    const catCount = new Map<string, number>();
-    for (const p of products)
-      catCount.set(p.category, (catCount.get(p.category) || 0) + 1);
-    const categories = Array.from(catCount.entries()).map(([name, count], i) => ({
-      id: `cat-${i + 1}`,
-      name,
-      count,
-    }));
-
-    // trendingProducts[]: most-ordered real items by quantity.
-    const trendingProducts = [...products]
-      .sort((a, b) => b.ordered - a.ordered)
-      .slice(0, 5)
-      .map((p) => ({ name: p.name, growth: 0, orders: p.reviews }));
-
-    // recentOrders[]: real recent PO rows.
-    const recentPos = await this.poRepo.find({
-      order: { poDate: 'DESC' },
-      take: 10,
-    });
-    const recentOrders = recentPos.map((po) => ({
-      id: po.poNumber,
-      poId: po.id,
-      date: po.poDate ? new Date(po.poDate).toISOString().slice(0, 10) : '',
-      supplier: po.vendorName || 'Unknown Vendor',
-      items: 0, // item count not loaded here; kept 0 (not fabricated)
-      total: Number(po.totalAmount) || 0,
-      status: String(po.status),
-      rating: vendorById.get(po.vendorId)
-        ? Number(vendorById.get(po.vendorId)!.rating) || 0
-        : 0,
-    }));
-
-    return {
-      summary: {
-        connectedSuppliers: catalogs.length,
-        punchoutSuppliers: catalogs.filter((c) => c.punchoutEnabled).length,
-        catalogItems: catalogs.reduce((s, c) => s + c.catalogItems, 0),
-        ordersYtd: catalogs.reduce((s, c) => s + c.ordersYtd, 0),
-      },
-      catalogs,
-      products,
-      categories,
-      trendingProducts,
-      recentOrders,
-    };
   }
 
   // ---- collaboration dashboard ----

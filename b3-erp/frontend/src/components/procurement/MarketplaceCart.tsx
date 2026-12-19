@@ -14,7 +14,7 @@ export interface CartLine {
   quantity: number;
 }
 
-const money = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
  * The marketplace cart: change quantities, remove lines, and check out. Checkout
