@@ -131,6 +131,8 @@ export interface CourseProgress {
   totalLessons?: number;
   status?: string;
   enrollmentDate?: string;
+  timeSpentMinutes?: number | null;
+  updatedAt?: string;
 }
 
 export interface TrainingBudget {

@@ -17,8 +17,6 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 import {
-    TrendingUp,
-    TrendingDown,
     Clock,
     CheckCircle,
     AlertCircle,
@@ -205,10 +203,7 @@ export default function SLAAnalyticsPage() {
                         <div>
                             <p className="text-sm text-gray-500">SLA Compliance</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.complianceRate}%</p>
-                            <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
-                                <TrendingUp className="h-4 w-4" />
-                                +2.3% vs last month
-                            </p>
+                            <p className="text-sm text-gray-500 mt-1">On time vs all approvals</p>
                         </div>
                         <div className="p-3 bg-green-100 rounded-full">
                             <CheckCircle className="h-8 w-8 text-green-600" />
@@ -250,10 +245,7 @@ export default function SLAAnalyticsPage() {
                         <div>
                             <p className="text-sm text-gray-500">Breached</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">{metrics?.breachedApprovals}</p>
-                            <p className="text-sm text-red-600 mt-1 flex items-center gap-1">
-                                <TrendingDown className="h-4 w-4" />
-                                -1.2% vs last month
-                            </p>
+                            <p className="text-sm text-red-600 mt-1">Past their SLA deadline</p>
                         </div>
                         <div className="p-3 bg-red-100 rounded-full">
                             <XCircle className="h-8 w-8 text-red-600" />

@@ -25,9 +25,8 @@ interface LogisticsStats {
   inTransit: number
   delivered: number
   pending: number
-  avgDeliveryTime: number
-  onTimeDeliveryRate: number
-  totalDistance: number
+  avgDeliveryTime: number | null
+  onTimeDeliveryRate: number | null
   vehiclesActive: number
   delayedShipments: number
   shipmentsToday: number
@@ -96,9 +95,8 @@ export default function LogisticsDashboard() {
     inTransit: 0,
     delivered: 0,
     pending: 0,
-    avgDeliveryTime: 0,
-    onTimeDeliveryRate: 0,
-    totalDistance: 0,
+    avgDeliveryTime: null,
+    onTimeDeliveryRate: null,
     vehiclesActive: 0,
     delayedShipments: 0,
     shipmentsToday: 0
@@ -114,33 +112,34 @@ export default function LogisticsDashboard() {
       setError(null)
       try {
         // Fetch all shipments
-        const { data: shipments, total } = await shipmentService.getAllShipments()
+        const { data: shipments } = await shipmentService.getAllShipments()
 
-        // Calculate stats from shipments
-        const inTransitCount = shipments.filter(s => s.status === 'In Transit' || s.status === 'Dispatched').length
-        const deliveredCount = shipments.filter(s => s.status === 'Delivered').length
+        // Stats from the shipments themselves; nothing assumed.
+        const today = new Date().toISOString().slice(0, 10)
+        const day = (v?: string) => (v ? String(v).slice(0, 10) : '')
+        const closed = ['Delivered', 'Cancelled', 'Returned']
+        const open = shipments.filter(s => !closed.includes(s.status))
+        const inTransit = shipments.filter(s => s.status === 'In Transit' || s.status === 'Dispatched')
+        const delivered = shipments.filter(s => s.status === 'Delivered')
         const pendingCount = shipments.filter(s => s.status === 'Pending' || s.status === 'Draft').length
-        const delayedCount = shipments.filter(s => s.status === 'Cancelled' || s.status === 'Returned').length
-        const totalWeight = shipments.reduce((sum, s) => sum + s.totalWeight, 0)
-        const onTimeDeliveries = shipments.filter(s => s.status === 'Delivered').length
-        const totalDeliveries = deliveredCount + delayedCount
-        const onTimeRate = totalDeliveries > 0 ? (onTimeDeliveries / totalDeliveries) * 100 : 0
-        const vehiclesInUse = new Set(shipments.filter(s => s.vehicleNumber).map(s => s.vehicleNumber)).size
+        const measured = delivered.filter(s => s.actualDeliveryDate && s.expectedDeliveryDate)
+        const onTime = measured.filter(s => day(s.actualDeliveryDate) <= day(s.expectedDeliveryDate))
+        const lateOpen = open.filter(s => s.expectedDeliveryDate && day(s.expectedDeliveryDate) < today)
+        const transitDays = delivered
+          .filter(s => s.actualDeliveryDate && (s.dispatchDate || s.shipmentDate))
+          .map(s => (new Date(s.actualDeliveryDate!).getTime() - new Date((s.dispatchDate || s.shipmentDate)!).getTime()) / 86400000)
+          .filter(d => d >= 0)
 
         setStats({
-          activeShipments: total,
-          inTransit: inTransitCount,
-          delivered: deliveredCount,
+          activeShipments: open.length,
+          inTransit: inTransit.length,
+          delivered: delivered.length,
           pending: pendingCount,
-          avgDeliveryTime: 2.5, // This would come from historical data
-          onTimeDeliveryRate: Math.round(onTimeRate * 10) / 10 || 92.5,
-          totalDistance: totalWeight * 10, // Approximate
-          vehiclesActive: vehiclesInUse || 5,
-          delayedShipments: delayedCount,
-          shipmentsToday: shipments.filter(s => {
-            const today = new Date().toISOString().split('T')[0]
-            return s.shipmentDate === today
-          }).length
+          avgDeliveryTime: transitDays.length ? Math.round((transitDays.reduce((a, b) => a + b, 0) / transitDays.length) * 10) / 10 : null,
+          onTimeDeliveryRate: measured.length ? Math.round((onTime.length / measured.length) * 1000) / 10 : null,
+          vehiclesActive: new Set(inTransit.filter(s => s.vehicleNumber).map(s => s.vehicleNumber)).size,
+          delayedShipments: lateOpen.length + (measured.length - onTime.length),
+          shipmentsToday: shipments.filter(s => day(s.shipmentDate) === today).length,
         })
 
         // Get outstanding shipments for active display
@@ -256,6 +255,7 @@ export default function LogisticsDashboard() {
           ) : (
             <>
               <KPICard
+                title="Active Shipments"
 
                 value={stats.activeShipments}
                 icon={Truck}
@@ -263,22 +263,25 @@ export default function LogisticsDashboard() {
                 description={`${stats.inTransit} in transit`}
               />
               <KPICard
+                title="On-Time Delivery"
 
-                value={`${stats.onTimeDeliveryRate}%`}
+                value={stats.onTimeDeliveryRate == null ? '—' : `${stats.onTimeDeliveryRate}%`}
                 icon={CheckCircle}
                 color="green"
                 description={`${stats.delivered} delivered`}
               />
               <KPICard
+                title="Active Vehicles"
 
                 value={stats.vehiclesActive}
                 icon={Navigation}
                 color="purple"
-                description={`${stats.totalDistance} km today`}
+                description={`${stats.shipmentsToday} shipments dated today`}
               />
               <KPICard
+                title="Avg Delivery Time"
 
-                value={`${stats.avgDeliveryTime} days`}
+                value={stats.avgDeliveryTime == null ? '—' : `${stats.avgDeliveryTime} days`}
                 icon={Clock}
                 color="yellow"
                 description={`${stats.delayedShipments} delayed`}

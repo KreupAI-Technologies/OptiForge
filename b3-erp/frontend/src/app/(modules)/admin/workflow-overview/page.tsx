@@ -191,10 +191,7 @@ export default function WorkflowOverviewPage() {
                         <div>
                             <p className="text-sm text-gray-500">SLA Compliance</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">{stats.slaCompliance}%</p>
-                            <p className="text-sm text-green-600 mt-1 flex items-center gap-1">
-                                <TrendingUp className="h-4 w-4" />
-                                +2.3% vs last month
-                            </p>
+                            <p className="text-sm text-gray-500 mt-1">Approvals decided within SLA</p>
                         </div>
                         <div className="p-3 bg-green-100 rounded-full">
                             <BarChart3 className="h-8 w-8 text-green-600" />
