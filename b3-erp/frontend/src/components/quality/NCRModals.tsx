@@ -111,7 +111,6 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     }
 
     const ncrData: Partial<NCR> = {
-      ncrNumber: `NCR-${Date.now()}`,
       ...formData,
       status: 'Open',
       createdDate: new Date().toISOString(),

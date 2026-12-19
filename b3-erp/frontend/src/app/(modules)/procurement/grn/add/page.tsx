@@ -192,7 +192,7 @@ const GRNAddPage = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<GRNFormData>({
-    grn_number: `GRN-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(5, '0')}`,
+    grn_number: '',
     grn_date: new Date().toISOString().split('T')[0],
     grn_time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
     po_id: '',
@@ -560,7 +560,7 @@ const GRNAddPage = () => {
               </button>
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Create New GRN</h1>
-                <p className="text-sm text-gray-600 mt-1">GRN Number: {formData.grn_number}</p>
+                <p className="text-sm text-gray-600 mt-1">GRN Number: {formData.grn_number || 'assigned on save'}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">

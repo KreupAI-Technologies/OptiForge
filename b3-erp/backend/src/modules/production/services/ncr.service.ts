@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { nextDocumentNumber } from '../../../common/numbering';
 import { Ncr } from '../entities/ncr.entity';
 
 @Injectable()
@@ -11,7 +12,11 @@ export class NcrService {
   ) {}
 
   async create(createDto: Partial<Ncr>): Promise<Ncr> {
-    const entity = this.repo.create(createDto);
+    // The number is the server's: a client-sent one is ignored.
+    const ncrNumber = await nextDocumentNumber(this.repo, 'ncrNumber', {
+      format: (next) => `PNCR-${new Date().getFullYear()}-${String(next).padStart(4, '0')}`,
+    });
+    const entity = this.repo.create({ ...createDto, ncrNumber });
     return this.repo.save(entity);
   }
 
@@ -40,7 +45,9 @@ export class NcrService {
 
   async update(id: string, updateDto: Partial<Ncr>): Promise<Ncr> {
     const entity = await this.findOne(id);
-    Object.assign(entity, updateDto);
+    const changes = { ...updateDto };
+    delete changes.ncrNumber; // assigned once, on create
+    Object.assign(entity, changes);
     return this.repo.save(entity);
   }
 

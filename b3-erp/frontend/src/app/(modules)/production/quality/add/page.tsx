@@ -4,6 +4,11 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProductionOrphanService } from "@/services/production/production-orphan.service";
 import {
+  inspectionService,
+  InspectionResult,
+  InspectionType,
+} from "@/services/inspection.service";
+import {
   Save,
   X,
   Plus,
@@ -50,6 +55,7 @@ interface TestParameter {
 
 interface WorkOrder {
   id: string;
+  number: string;
   product: string;
   productCode: string;
   quantity: number;
@@ -66,7 +72,6 @@ interface Defect {
 const QualityInspectionAddPage = () => {
   const router = useRouter();
 
-  const [inspectionId, setInspectionId] = useState("");
   const [inspectionType, setInspectionType] = useState("final");
   const [workOrderId, setWorkOrderId] = useState("");
   const [workOrderSearch, setWorkOrderSearch] = useState("");
@@ -88,6 +93,8 @@ const QualityInspectionAddPage = () => {
   const [overallDisposition, setOverallDisposition] = useState("Accept");
   const [inspectorSignature, setInspectorSignature] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [remarks, setRemarks] = useState("");
   const [loadingSpecs, setLoadingSpecs] = useState(false);
   const [specsError, setSpecsError] = useState<string | null>(null);
 
@@ -99,12 +106,7 @@ const QualityInspectionAddPage = () => {
   const [preventiveAction, setPreventiveAction] = useState("");
   const [disposition, setDisposition] = useState("rework");
 
-  // Generate Inspection ID on mount
   useEffect(() => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 9000) + 1000;
-    setInspectionId(`QC-${year}-${random}`);
-
     // Set default date to today
     const today = new Date();
     const dateString = today.toISOString().slice(0, 16);
@@ -118,6 +120,7 @@ const QualityInspectionAddPage = () => {
         const mapped: WorkOrder[] = Array.isArray(data)
           ? data.map((wo: any) => ({
               id: wo?.id ?? "",
+              number: wo?.workOrderNumber ?? wo?.woNumber ?? "",
               product: wo?.product ?? wo?.productName ?? "",
               productCode:
                 wo?.productCode ?? wo?.workOrderNumber ?? wo?.woNumber ?? wo?.code ?? "",
@@ -157,9 +160,9 @@ const QualityInspectionAddPage = () => {
     // Load quality specs from product/WO
     if (wo.qualitySpecs && wo.qualitySpecs.length > 0) {
       setTestParameters(
-        wo.qualitySpecs.map((spec) => ({
+        wo.qualitySpecs.map((spec, i) => ({
           ...spec,
-          id: `tp-${Date.now()}-${Math.random()}`,
+          id: `tp-${Date.now()}-${i}`,
         }))
       );
     }
@@ -288,91 +291,169 @@ const QualityInspectionAddPage = () => {
     );
   };
 
-  const buildPayload = () => ({
-    inspectionId,
-    inspectionType,
-    workOrderId,
-    product,
-    productCode,
-    inspector,
-    inspectionDate,
-    shift,
-    lotSize,
-    sampleSize,
-    samplingPlan,
-    aqlLevel,
-    lotNumber,
-    batchNumber,
-    equipmentUsed,
-    testParameters,
-    overallDisposition,
-    inspectorSignature,
-    defects,
-    rootCause,
-    correctiveAction,
-    preventiveAction,
-    disposition,
-  });
+  const INSPECTION_TYPES: Record<string, InspectionType> = {
+    final: InspectionType.FINAL,
+    "in-process": InspectionType.IN_PROCESS,
+    in_process: InspectionType.IN_PROCESS,
+    incoming: InspectionType.INCOMING,
+    "first-article": InspectionType.FIRST_ARTICLE,
+    first_article: InspectionType.FIRST_ARTICLE,
+  };
+  const DISPOSITION_RESULT: Record<string, InspectionResult> = {
+    Accept: InspectionResult.PASS,
+    Reject: InspectionResult.FAIL,
+    "Conditional Accept": InspectionResult.CONDITIONAL,
+    Rework: InspectionResult.FAIL,
+  };
+  const SEVERITY_RANK = { minor: 1, major: 2, critical: 3 } as const;
+
+  const selectedWO = availableWOs.find((wo) => wo.id === workOrderId);
+
+  // Everything on the form that has no column of its own goes into the
+  // inspection notes, so nothing the inspector typed is lost.
+  const inspectionNotes = () => {
+    const lines: string[] = [];
+    lines.push(`Shift: ${shift}; sampling plan: ${samplingPlan}; AQL ${aqlLevel}`);
+    if (equipmentUsed.length) lines.push(`Equipment: ${equipmentUsed.join(", ")}`);
+    for (const p of testParameters) {
+      if (!p.parameterName) continue;
+      const tol = `${p.lowerTolerance}..${p.upperTolerance}${p.unit ? " " + p.unit : ""}`;
+      const actual = p.actualMeasurement === "" ? "not measured" : `${p.actualMeasurement}${p.unit ? " " + p.unit : ""}`;
+      lines.push(`${p.parameterName} [${tol}]: ${actual}${p.result ? ` (${p.result})` : ""}`);
+    }
+    if (inspectorSignature) lines.push(`Signed: ${inspectorSignature}`);
+    if (remarks.trim()) lines.push(remarks.trim());
+    return lines.join("\n");
+  };
+
+  const createInspection = () =>
+    inspectionService.createInspection({
+      type: INSPECTION_TYPES[inspectionType] ?? InspectionType.FINAL,
+      workOrderId: workOrderId || undefined,
+      workOrderNumber: selectedWO?.number || undefined,
+      productName: product,
+      productCode,
+      lotNumber: lotNumber || undefined,
+      batchNumber: batchNumber || undefined,
+      totalQuantity: Number(lotSize) || 0,
+      sampledQuantity: Number(sampleSize) || 0,
+      scheduledDate: new Date(inspectionDate || Date.now()),
+      inspectorId: "",
+      inspectorName: inspector,
+      notes: inspectionNotes(),
+    });
+
+  const defectCount = (severity: Defect["severity"]) =>
+    defects.filter((d) => d.severity === severity).reduce((s, d) => s + (Number(d.quantity) || 0), 0);
+
+  // A rejected (or rework) lot, or any recorded defect, raises an NCR on the
+  // production NCR register with the inspection's facts.
+  const raiseNcr = async (inspectionNumber: string) => {
+    const affected = defects.reduce((s, d) => s + (Number(d.quantity) || 0), 0);
+    const worst = defects.reduce<Defect["severity"]>(
+      (w, d) => (SEVERITY_RANK[d.severity] > SEVERITY_RANK[w] ? d.severity : w),
+      "minor",
+    );
+    const defectLines = defects
+      .filter((d) => d.type || d.quantity)
+      .map((d) => `${d.quantity} x ${d.type || "defect"}${d.location ? ` at ${d.location}` : ""} (${d.severity})`);
+    const failed = testParameters.filter((p) => p.result === "fail").map((p) => p.parameterName).filter(Boolean);
+    return ProductionOrphanService.createNcr({
+      title: `${overallDisposition} at ${inspectionType} inspection ${inspectionNumber}`,
+      productCode: productCode || null,
+      productName: product || null,
+      workOrder: selectedWO?.number || workOrderId || null,
+      lotNumber: lotNumber || batchNumber || null,
+      quantityAffected: affected || (overallDisposition === "Accept" ? 0 : Number(sampleSize) || 0),
+      detectedBy: inspector || null,
+      detectedDate: (inspectionDate || new Date().toISOString()).slice(0, 10),
+      detectedStage: inspectionType,
+      severity: defects.length ? worst : "major",
+      status: "open",
+      description: [
+        `Disposition: ${overallDisposition}${overallDisposition === "Accept" ? "" : ` (${disposition})`}`,
+        failed.length ? `Out of tolerance: ${failed.join(", ")}` : "",
+        ...defectLines,
+      ].filter(Boolean).join("\n"),
+      rootCause: rootCause || null,
+      correctiveAction: correctiveAction || null,
+      preventiveAction: preventiveAction || null,
+    });
+  };
+
+  const validate = (needMeasurements: boolean) => {
+    if (!workOrderId) return "Please select a work order";
+    if (!product && !productCode) return "Product is missing for this work order";
+    if (!inspector.trim()) return "Please enter the inspector";
+    if (needMeasurements && testParameters.some((p) => p.actualMeasurement === "")) {
+      return "Please complete all measurements";
+    }
+    return null;
+  };
 
   const handleSaveDraft = async () => {
+    const problem = validate(false);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setSaving(true);
+    setError(null);
     try {
-      await ProductionOrphanService.createNcr({
-        ...buildPayload(),
-        status: "draft",
-      });
-      router.push("/production/quality");
-    } catch (err) {
-      alert("Failed to save draft. Please try again.");
+      const created = await createInspection();
+      router.push(`/quality/inspections/${created.id}`);
+    } catch (err: any) {
+      setError(err?.message ?? "Failed to save the inspection.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleSubmit = async () => {
-    if (!workOrderId) {
-      alert("Please select a work order");
+  // Records the result (the inspection then waits for QC approval) and raises
+  // an NCR when the lot is not accepted or defects were found.
+  const recordInspection = async (needMeasurements: boolean) => {
+    const problem = validate(needMeasurements);
+    if (problem) {
+      setError(problem);
       return;
     }
-
     setSaving(true);
+    setError(null);
     try {
-      await ProductionOrphanService.createNcr({
-        ...buildPayload(),
-        status: "open",
+      const created = await createInspection();
+      const sample = Number(sampleSize) || 0;
+      const defective = Math.min(
+        sample,
+        defects.reduce((s, d) => s + (Number(d.quantity) || 0), 0),
+      );
+      const rejectedQuantity =
+        overallDisposition === "Reject" || overallDisposition === "Rework"
+          ? Math.max(defective, sample ? 1 : 0)
+          : defective;
+      await inspectionService.recordResult(created.id, {
+        result: DISPOSITION_RESULT[overallDisposition] ?? InspectionResult.PASS,
+        acceptedQuantity: Math.max(sample - rejectedQuantity, 0),
+        rejectedQuantity,
+        criticalDefects: defectCount("critical"),
+        majorDefects: defectCount("major"),
+        minorDefects: defectCount("minor"),
       });
-      router.push("/production/quality");
-    } catch (err) {
-      alert("Failed to submit. Please try again.");
+      const needsNcr = overallDisposition !== "Accept" || defects.some((d) => Number(d.quantity) > 0);
+      if (needsNcr) {
+        await raiseNcr(created.inspectionNumber ?? created.id);
+        router.push("/production/quality");
+      } else {
+        router.push(`/quality/inspections/${created.id}`);
+      }
+    } catch (err: any) {
+      setError(err?.message ?? "Failed to record the inspection.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleCompleteInspection = async () => {
-    if (!workOrderId) {
-      alert("Please select a work order");
-      return;
-    }
-
-    if (testParameters.some((p) => p.actualMeasurement === "")) {
-      alert("Please complete all measurements");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await ProductionOrphanService.createNcr({
-        ...buildPayload(),
-        status: "closed",
-      });
-      router.push("/production/quality");
-    } catch (err) {
-      alert("Failed to complete inspection. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const handleSubmit = () => recordInspection(false);
+  const handleCompleteInspection = () => recordInspection(true);
 
   const calculatePassRate = () => {
     const passed = testParameters.filter((p) => p.result === "pass").length;
@@ -398,10 +479,9 @@ const QualityInspectionAddPage = () => {
               Create Quality Inspection
             </h1>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg font-medium">
-                {inspectionId}
+              <span className="text-gray-600">
+                The inspection number is assigned on save
               </span>
-              <span className="text-gray-600">Auto-generated</span>
             </div>
           </div>
           <div className="flex gap-2">
@@ -443,6 +523,12 @@ const QualityInspectionAddPage = () => {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-12 gap-3">
         {/* Left Panel - Basic Info */}
@@ -1188,6 +1274,8 @@ const QualityInspectionAddPage = () => {
                 Inspector Remarks
               </label>
               <textarea
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 rows={3}
                 placeholder="Additional notes or observations..."

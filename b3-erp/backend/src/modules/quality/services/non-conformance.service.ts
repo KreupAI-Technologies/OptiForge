@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { nextDocumentNumber } from '../../../common/numbering';
 import { NonConformance, NCRStatus } from '../entities/non-conformance.entity';
 import { CreateNonConformanceDto, UpdateNonConformanceDto, NonConformanceResponseDto } from '../dto';
 
@@ -16,18 +17,15 @@ export class NonConformanceService {
   ) {}
 
   async create(createDto: CreateNonConformanceDto): Promise<NonConformanceResponseDto> {
-    const existing = await this.ncrRepository.findOne({
-      where: { ncrNumber: createDto.ncrNumber },
+    // The number is the server's (per company); a client-sent one is ignored.
+    const { ncrNumber: _ignored, ...fields } = createDto;
+    void _ignored;
+    const ncrNumber = await nextDocumentNumber(this.ncrRepository, 'ncrNumber', {
+      format: (next) => `NC-${new Date().getFullYear()}-${String(next).padStart(4, '0')}`,
     });
-
-    if (existing) {
-      throw new BadRequestException(
-        `NCR ${createDto.ncrNumber} already exists`,
-      );
-    }
-
     const ncr = this.ncrRepository.create({
-      ...createDto,
+      ...fields,
+      ncrNumber,
       status: NCRStatus.DRAFT,
     });
 
@@ -84,7 +82,9 @@ export class NonConformanceService {
       throw new NotFoundException(`NCR with ID ${id} not found`);
     }
 
-    Object.assign(ncr, updateDto);
+    const { ncrNumber: _fixed, ...changes } = updateDto;
+    void _fixed; // assigned once, on create
+    Object.assign(ncr, changes);
     const updatedNcr = await this.ncrRepository.save(ncr);
     return this.mapToResponseDto(updatedNcr);
   }

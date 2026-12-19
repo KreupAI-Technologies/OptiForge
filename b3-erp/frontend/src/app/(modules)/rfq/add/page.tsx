@@ -148,7 +148,7 @@ export default function AddRFQPage() {
   const defaultClosing = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
   const [formData, setFormData] = useState<RFQFormData>({
-    rfqNumber: `RFQ-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+    rfqNumber: '',
     title: '',
     category: '',
     linkedPR: '',
@@ -463,7 +463,7 @@ export default function AddRFQPage() {
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">New Request for Quotation</h1>
-              <p className="text-sm text-gray-600">Auto-generated RFQ Number: <span className="font-semibold text-blue-600">{formData.rfqNumber}</span></p>
+              <p className="text-sm text-gray-600">RFQ Number: <span className="font-semibold text-blue-600">{formData.rfqNumber || 'assigned on save'}</span></p>
             </div>
             <div className="flex items-center space-x-2">
               <button
@@ -1067,13 +1067,13 @@ export default function AddRFQPage() {
 
           {showEmailPreview && (
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <p className="text-sm font-semibold text-gray-900 mb-2">Subject: {formData.title} - RFQ {formData.rfqNumber}</p>
+              <p className="text-sm font-semibold text-gray-900 mb-2">Subject: {formData.title}</p>
               <div className="text-sm text-gray-700 space-y-2">
                 <p>Dear Vendor,</p>
                 <p>We invite you to submit a quotation for the following items:</p>
                 <p className="font-semibold">{formData.title}</p>
                 <ul className="list-disc list-inside ml-4">
-                  <li>RFQ Number: {formData.rfqNumber}</li>
+                  <li>RFQ Number: {formData.rfqNumber || 'assigned on save'}</li>
                   <li>Closing Date: {formData.closingDate}</li>
                   <li>Number of Items: {formData.items.length}</li>
                 </ul>

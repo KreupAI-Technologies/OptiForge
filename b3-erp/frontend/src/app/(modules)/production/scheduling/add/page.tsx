@@ -89,7 +89,6 @@ interface SchedulePreview {
 const ProductionSchedulingAddPage = () => {
   const router = useRouter();
 
-  const [scheduleId, setScheduleId] = useState("");
   const [planningPeriod, setPlanningPeriod] = useState("this_week");
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
@@ -111,13 +110,6 @@ const ProductionSchedulingAddPage = () => {
   const [woLoading, setWoLoading] = useState(true);
   const [woError, setWoError] = useState<string | null>(null);
   const [formMessage, setFormMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Generate Schedule ID on mount
-  useEffect(() => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 9000) + 1000;
-    setScheduleId(`SCH-${year}-${random}`);
-  }, []);
 
   // Load available work orders from the backend
   useEffect(() => {
@@ -342,7 +334,6 @@ const ProductionSchedulingAddPage = () => {
     setFormMessage(null);
     try {
       const payload = {
-        scheduleCode: scheduleId,
         planningPeriod,
         plannedStart: periodDates.start,
         plannedEnd: periodDates.end,
@@ -383,7 +374,6 @@ const ProductionSchedulingAddPage = () => {
     setFormMessage(null);
     try {
       const payload = {
-        scheduleCode: scheduleId,
         planningPeriod,
         plannedStart: periodDates.start,
         plannedEnd: periodDates.end,
@@ -459,10 +449,7 @@ const ProductionSchedulingAddPage = () => {
               Create Production Schedule
             </h1>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-lg font-medium">
-                {scheduleId}
-              </span>
-              <span className="text-gray-600">Auto-generated</span>
+              <span className="text-gray-600">The schedule code is assigned on save</span>
             </div>
           </div>
           <div className="flex gap-2">

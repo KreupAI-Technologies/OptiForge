@@ -48,7 +48,7 @@ export default function AddBOQPage() {
   const router = useRouter();
 
   const [formData, setFormData] = useState<BOQFormData>({
-    boqNumber: `BOQ-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+    boqNumber: '',
     projectName: '',
     clientName: '',
     projectLocation: '',
@@ -167,7 +167,6 @@ export default function AddBOQPage() {
 
   const buildPayload = () => ({
     boq: {
-      boqNumber: formData.boqNumber,
       projectName: formData.projectName,
       clientName: formData.clientName,
       projectLocation: formData.projectLocation,
@@ -251,14 +250,15 @@ export default function AddBOQPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  BOQ Number <span className="text-red-500">*</span>
+                  BOQ Number
                 </label>
                 <input
                   type="text"
                   value={formData.boqNumber}
-                  onChange={(e) => updateFormData('boqNumber', e.target.value)}
+                  readOnly
+                  disabled
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
-                  placeholder="BOQ-2025-001"
+                  placeholder="Assigned on save"
                 />
               </div>
 

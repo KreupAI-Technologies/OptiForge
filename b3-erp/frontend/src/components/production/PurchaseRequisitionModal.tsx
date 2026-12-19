@@ -24,7 +24,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
   const shortageItems = materials.filter(m => m.stockStatus === 'shortage' || m.stockStatus === 'critical')
 
   const [prFormData, setPrFormData] = useState({
-    prNumber: `PR-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(5, '0')}`,
+    prNumber: '',
     requestedBy: '',
     department: 'Production',
     requiredDate: '',
@@ -98,6 +98,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                 <input
                   type="text"
                   value={prFormData.prNumber}
+                  placeholder="Assigned on save"
                   disabled
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 text-sm"
                 />
