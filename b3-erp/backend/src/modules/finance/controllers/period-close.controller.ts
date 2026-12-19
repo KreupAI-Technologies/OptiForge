@@ -24,6 +24,13 @@ export class PeriodCloseController {
     return this.service.getChecklist(periodId);
   }
 
+  @Get(':periodId/evidence')
+  @ApiOperation({ summary: 'What each close step is checked against: figures, warnings and what blocks completion' })
+  @ApiParam({ name: 'periodId', description: 'Financial period ID' })
+  async getEvidence(@Param('periodId') periodId: string): Promise<any> {
+    return this.service.getEvidence(periodId);
+  }
+
   @Patch(':periodId/checklist/:stepKey')
   @ApiOperation({ summary: 'Update a single period-close checklist step' })
   @ApiParam({ name: 'periodId', description: 'Financial period ID' })

@@ -9,6 +9,7 @@ import {
 } from '../entities/financial-period.entity';
 import { GeneralLedger } from '../entities/general-ledger.entity';
 import { JournalEntry, JournalStatus } from '../entities/journal-entry.entity';
+import { PeriodCloseStep } from '../entities/period-close-step.entity';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (d: Date | string) => String(d instanceof Date ? d.toISOString() : d).slice(0, 10);
@@ -101,6 +102,19 @@ export class FinancialPeriodService {
           `${pending.length} journal(s) dated in ${p.periodName} are not posted: ${pending
             .slice(0, 5)
             .map((j) => `${j.journalNumber} (${j.status})`)
+            .join(', ')}`,
+        );
+      }
+      const closeSteps = await manager.find(PeriodCloseStep, { where: { financialPeriodId: p.id } });
+      if (!closeSteps.length) {
+        throw new BadRequestException(`Work through the period-close checklist of ${p.periodName} first`);
+      }
+      const openSteps = closeSteps.filter((s) => s.status !== 'completed');
+      if (openSteps.length) {
+        throw new BadRequestException(
+          `Complete the period-close steps first: ${openSteps
+            .sort((a, b) => a.sortOrder - b.sortOrder)
+            .map((s) => s.stepName)
             .join(', ')}`,
         );
       }

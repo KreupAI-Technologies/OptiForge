@@ -1297,6 +1297,10 @@ export class FinanceService {
     return this.request<any>(`/finance/period-close/${periodId}/checklist`);
   }
 
+  static async getPeriodCloseEvidence(periodId: string): Promise<any> {
+    return this.request<any>(`/finance/period-close/${periodId}/evidence`);
+  }
+
   static async updatePeriodCloseStep(
     periodId: string,
     stepKey: string,

@@ -33,6 +33,7 @@ import { BankAccountService } from '../../src/modules/finance/services/bank-acco
 import { BankReconciliationService } from '../../src/modules/finance/services/bank-reconciliation.service';
 import { CreditControlService } from '../../src/modules/finance/services/credit-control.service';
 import { FinancialPeriodService } from '../../src/modules/finance/services/financial-period.service';
+import { PeriodCloseStep } from '../../src/modules/finance/entities/period-close-step.entity';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { ProfitCenterService } from '../../src/modules/finance/services/profit-center.service';
 import { CostCenter } from '../../src/modules/finance/entities/cost-accounting.entity';
@@ -371,6 +372,18 @@ describePg('Finance banking, periods and credit control', () => {
     await as(() => ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.APPROVED }));
     await expect(as(() => periods.close(june.id))).rejects.toThrow(/not posted/);
     await as(() => ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.REJECTED }));
+
+    // The period-close checklist must be worked through and completed.
+    await expect(as(() => periods.close(june.id))).rejects.toThrow(/Work through the period-close checklist/);
+    const steps = ds.getRepository(PeriodCloseStep);
+    await as(() =>
+      steps.save([
+        steps.create({ financialPeriodId: june.id, stepKey: 'bank_reconciliation', stepName: 'Bank Reconciliation', sortOrder: 1, status: 'in-progress' }),
+        steps.create({ financialPeriodId: june.id, stepKey: 'management_review', stepName: 'Management Review', sortOrder: 2, status: 'completed' }),
+      ]),
+    );
+    await expect(as(() => periods.close(june.id))).rejects.toThrow(/Complete the period-close steps first: Bank Reconciliation$/);
+    await as(() => steps.update({ financialPeriodId: june.id }, { status: 'completed' }));
 
     const closed = await as(() => periods.close(june.id, 'June books final'));
     expect(closed).toMatchObject({ status: PeriodStatus.CLOSED, closedBy: 'alice' });
