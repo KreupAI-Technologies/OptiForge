@@ -7,7 +7,6 @@ import {
   TrendingUp,
   Target,
   Users,
-  FileText,
   BarChart3,
   PieChart,
   Activity,
@@ -17,23 +16,12 @@ import {
   Edit,
   CheckCircle,
   Clock,
-  AlertTriangle,
-  AlertCircle,
   DollarSign,
   Package,
-  Zap,
   Shield,
-  Globe,
   Award,
-  ArrowUpRight,
-  ArrowDownRight,
   Calendar,
-  MapPin,
-  Star,
-  ChevronRight,
-  RefreshCw,
-  Settings,
-  TrendingDown
+  RefreshCw
 } from 'lucide-react'
 import {
   CreateSourcingProjectModal,
@@ -43,6 +31,7 @@ import {
 } from '@/components/procurement/StrategicSourcingModals'
 import { procurementPagesService } from '@/services/procurement-pages.service'
 import { exportToCsv } from '@/lib/export'
+import { money } from '@/components/ui/LiveTabShell'
 import {
   EditStrategyModal,
   STRATEGY_STATUSES,
@@ -70,8 +59,6 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   Radar,
-  Treemap,
-  Sankey
 } from 'recharts'
 
 interface SourcingStrategy {
@@ -125,19 +112,76 @@ interface CategorySpend {
   category: string
   current: number
   previous: number
-  budget: number
-  variance: number
+  budget: number | null
+  variance: number | null
   trend: 'up' | 'down' | 'stable'
+  suppliersBefore: number
+  suppliersNow: number
+}
+
+interface CategoryRisk {
+  category: string
+  value: number
+  impact: number
+  probability: number | null
+  evaluatedVendors: number
+  quadrant: 'high' | 'medium' | 'low' | 'unassessed'
+}
+
+interface SourcingInsights {
+  summary: {
+    spendUnderManagement: number
+    targetSavings: number
+    achievedSavings: number
+    achievement: number | null
+    active: number
+    planned: number
+    underReview: number
+    spend12m: number
+    managedShare: number | null
+    consolidation: { before: number; now: number; reduction: number | null }
+    openOpportunities: number
+    openOpportunityValue: number
+    highRiskSpend: number
+    openRfqs: number
+    openRfqValue: number
+    avgSupplierScore: number | null
+    scoredSuppliers: number
+  }
+  categorySpendData: CategorySpend[]
+  opportunities: SupplierOpportunity[]
+  pipeline: { stage: SupplierOpportunity['status']; count: number; value: number }[]
+  spendTrendData: { month: string; actual: number; budget: number | null }[]
+  quarterlySavings: { quarter: string; target: number; actual: number }[]
+  riskMatrixData: CategoryRisk[]
+  topSuppliers: { vendorId: string; supplier: string; spend: number; score: number | null; contracts: number }[]
+  mitigations: {
+    id: string
+    category: string
+    supplier: string | null
+    riskLevel: string
+    mitigationPlan: string
+    status: string
+    reviewDate: string | null
+  }[]
+}
+
+const QUADRANT_STYLE: Record<CategoryRisk['quadrant'], string> = {
+  high: 'bg-red-50 border-red-200 text-red-700',
+  medium: 'bg-yellow-50 border-yellow-200 text-yellow-700',
+  low: 'bg-green-50 border-green-200 text-green-700',
+  unassessed: 'bg-gray-50 border-gray-200 text-gray-600',
 }
 
 interface SupplierOpportunity {
   id: string
-  supplier: string
+  title: string
+  owner: string
   category: string
   opportunityType: string
   potentialSavings: number
+  realizedSavings: number
   implementation: string
-  risk: 'low' | 'medium' | 'high'
   priority: 'high' | 'medium' | 'low'
   status: 'identified' | 'evaluating' | 'implementing' | 'realized'
 }
@@ -153,10 +197,7 @@ export default function StrategicSourcing() {
   const [selectedProject, setSelectedProject] = useState<any>(null)
   const [selectedStrategy, setSelectedStrategy] = useState<SourcingStrategy | null>(null)
   const [filterCategory, setFilterCategory] = useState('all')
-  const [dateRange, setDateRange] = useState('quarter')
   const [searchTerm, setSearchTerm] = useState('')
-  const [showAIInsights, setShowAIInsights] = useState(true)
-  const [showAlerts, setShowAlerts] = useState(true)
 
   // Sourcing strategies (procurement/sourcing-strategies)
   const [strategies, setStrategies] = useState<SourcingStrategy[]>([])
@@ -186,10 +227,7 @@ export default function StrategicSourcing() {
     const loadInsights = async () => {
       try {
         const data = await procurementPagesService.getStrategicSourcingInsights()
-        setCategorySpendData(Array.isArray(data?.categorySpendData) ? data.categorySpendData : [])
-        setSpendTrendData(Array.isArray(data?.spendTrendData) ? data.spendTrendData : [])
-        setOpportunities(Array.isArray(data?.opportunities) ? data.opportunities : [])
-        setRiskMatrixData(Array.isArray(data?.riskMatrixData) ? data.riskMatrixData : [])
+        setInsights(data as SourcingInsights)
       } catch (error) {
         setLoadError(error instanceof Error ? error.message : 'Failed to load sourcing insights')
       }
@@ -197,29 +235,15 @@ export default function StrategicSourcing() {
     void loadInsights()
   }, [])
 
-  // Category spend data — wired to real API (categorySpendData from getStrategicSourcingInsights)
-  const [categorySpendData, setCategorySpendData] = useState<CategorySpend[]>([])
-
-  // Sourcing opportunities — wired to real API (opportunities from getStrategicSourcingInsights)
-  const [opportunities, setOpportunities] = useState<SupplierOpportunity[]>([])
-
-  // Spend trend data — wired to real API (spendTrendData from getStrategicSourcingInsights)
-  const [spendTrendData, setSpendTrendData] = useState<
-    { month: string; actual: number; budget: number; forecast: number }[]
-  >([])
-
-  const supplierConsolidationData = [
-    { category: 'Raw Materials', before: 25, after: 12, reduction: 52 },
-    { category: 'IT Services', before: 18, after: 8, reduction: 55 },
-    { category: 'Logistics', before: 22, after: 15, reduction: 32 },
-    { category: 'MRO Supplies', before: 45, after: 25, reduction: 44 },
-    { category: 'Professional Services', before: 30, after: 18, reduction: 40 }
-  ]
-
-  // Risk matrix data — wired to real API (riskMatrixData from getStrategicSourcingInsights)
-  const [riskMatrixData, setRiskMatrixData] = useState<
-    { category: string; impact: number; probability: number; value: number }[]
-  >([])
+  // Everything below comes from GET /procurement/insights/strategic-sourcing.
+  const [insights, setInsights] = useState<SourcingInsights | null>(null)
+  const summary = insights?.summary
+  const categorySpendData = insights?.categorySpendData ?? []
+  const opportunities = insights?.opportunities ?? []
+  const spendTrendData = insights?.spendTrendData ?? []
+  const riskMatrixData = insights?.riskMatrixData ?? []
+  const assessedRisk = riskMatrixData.filter((r) => r.probability !== null)
+  const pct = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${n}%`)
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
@@ -235,7 +259,7 @@ export default function StrategicSourcing() {
       ...categorySpendData.map((c) => ({ section: 'Category spend', name: c.category, value: c.current, detail: c.trend })),
       ...opportunities.map((o) => ({
         section: 'Opportunity',
-        name: `${o.supplier} - ${o.category}`,
+        name: `${o.title} - ${o.category}`,
         value: o.potentialSavings,
         detail: `${o.opportunityType} (${o.status})`,
       })),
@@ -304,25 +328,23 @@ export default function StrategicSourcing() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Total Spend Under Management</span>
+              <span className="text-blue-600 text-sm font-medium">Spend Under Management</span>
               <DollarSign className="w-5 h-5 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">$15.45M</div>
-            <div className="flex items-center gap-1 mt-2">
-              <TrendingUp className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">8.2% optimized</span>
+            <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.spendUnderManagement) : '—'}</div>
+            <div className="text-sm text-blue-700 mt-2">
+              {summary?.managedShare != null ? `${summary.managedShare}% of last 12 months' spend` : 'No purchase orders in the last 12 months'}
             </div>
           </div>
 
           <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Realized Savings YTD</span>
+              <span className="text-green-600 text-sm font-medium">Achieved Savings (strategies)</span>
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">$1.22M</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">108% of target</span>
+            <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.achievedSavings) : '—'}</div>
+            <div className="text-sm text-green-700 mt-2">
+              {summary?.achievement != null ? `${summary.achievement}% of ${money(summary.targetSavings)} target` : 'No savings target set'}
             </div>
           </div>
 
@@ -331,10 +353,9 @@ export default function StrategicSourcing() {
               <span className="text-amber-600 text-sm font-medium">Active Strategies</span>
               <Target className="w-5 h-5 text-amber-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">24</div>
-            <div className="flex items-center gap-1 mt-2">
-              <Activity className="w-4 h-4 text-amber-600" />
-              <span className="text-sm text-amber-600">6 under review</span>
+            <div className="text-2xl font-bold text-gray-900">{summary ? summary.active : '—'}</div>
+            <div className="text-sm text-amber-700 mt-2">
+              {summary ? `${summary.planned} planned, ${summary.underReview} on hold` : ''}
             </div>
           </div>
 
@@ -343,96 +364,13 @@ export default function StrategicSourcing() {
               <span className="text-purple-600 text-sm font-medium">Supplier Consolidation</span>
               <Users className="w-5 h-5 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">43%</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowDownRight className="w-4 h-4 text-purple-600" />
-              <span className="text-sm text-purple-600">185 → 105 suppliers</span>
+            <div className="text-2xl font-bold text-gray-900">{pct(summary?.consolidation.reduction)}</div>
+            <div className="text-sm text-purple-700 mt-2">
+              {summary ? `${summary.consolidation.before} → ${summary.consolidation.now} suppliers ordered from (prior vs last 12 months)` : ''}
             </div>
           </div>
         </div>
       </div>
-
-      {/* AI Insights & Alerts */}
-      {showAlerts && (
-        <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl shadow-sm p-3 border border-purple-200">
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-purple-600 rounded-lg">
-                <Zap className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">AI-Powered Insights</h2>
-                <p className="text-sm text-gray-600">Real-time recommendations and predictive analytics</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowAlerts(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              ×
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            {/* Critical Alert */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-red-500">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5" />
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900 mb-1">High Risk: Logistics Suppliers</h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    AI predicts 78% probability of price increase in Q2. Consider locking rates now.
-                  </p>
-                  <button
-                    onClick={() => setActiveTab('risk')}
-                    className="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-1"
-                  >
-                    View Details <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Opportunity Alert */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-              <div className="flex items-start gap-3">
-                <TrendingUp className="w-5 h-5 text-green-500 mt-0.5" />
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900 mb-1">Savings Opportunity: $420K</h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    Consolidate 8 MRO suppliers to 3 preferred vendors. Projected 18% cost reduction.
-                  </p>
-                  <button
-                    onClick={() => setIsCreateProjectModalOpen(true)}
-                    className="text-sm text-green-600 hover:text-green-700 font-medium flex items-center gap-1"
-                  >
-                    Start Initiative <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Performance Insight */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
-              <div className="flex items-start gap-3">
-                <Award className="w-5 h-5 text-blue-500 mt-0.5" />
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900 mb-1">Performance Excellence</h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    IT Services strategy outperforming by 32%. Best practices identified for replication.
-                  </p>
-                  <button
-                    onClick={() => setIsDevelopStrategyModalOpen(true)}
-                    className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
-                  >
-                    Apply Template <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
@@ -455,18 +393,10 @@ export default function StrategicSourcing() {
         <div className="p-6">
           {activeTab === 'overview' && (
             <div className="space-y-3">
-              {/* Predictive Analytics Section */}
-              <div className="bg-gradient-to-r from-indigo-50 to-purple-50 p-3 rounded-lg border border-indigo-200">
+              {/* Pipeline figures */}
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-indigo-600 rounded-lg">
-                      <Zap className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">Predictive Analytics Dashboard</h3>
-                      <p className="text-sm text-gray-600">AI-powered forecasting and recommendations</p>
-                    </div>
-                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900">Sourcing Pipeline</h3>
                   <button
                     onClick={handleExportInsights}
                     className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
@@ -475,46 +405,28 @@ export default function StrategicSourcing() {
                     Export Insights
                   </button>
                 </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                  <div className="bg-white p-3 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <TrendingUp className="w-5 h-5 text-green-600" />
-                      <span className="text-sm font-medium text-gray-600">Projected Savings (Q2)</span>
-                    </div>
-                    <div className="text-2xl font-bold text-gray-900">$1.85M</div>
-                    <div className="text-xs text-green-600 mt-1">↑ 22% vs. Q1 forecast</div>
-                    <div className="text-xs text-gray-500 mt-1">Confidence: 87%</div>
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-gray-600 mb-1">Open savings opportunities</div>
+                    <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.openOpportunityValue) : '—'}</div>
+                    <div className="text-xs text-gray-500 mt-1">{summary ? `${summary.openOpportunities} initiatives not yet realised` : ''}</div>
                   </div>
-
-                  <div className="bg-white p-3 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <AlertTriangle className="w-5 h-5 text-amber-600" />
-                      <span className="text-sm font-medium text-gray-600">Risk Exposure</span>
-                    </div>
-                    <div className="text-2xl font-bold text-gray-900">$3.2M</div>
-                    <div className="text-xs text-amber-600 mt-1">↑ 15% increase detected</div>
-                    <div className="text-xs text-gray-500 mt-1">Action required</div>
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-gray-600 mb-1">Spend in high-risk categories</div>
+                    <div className="text-2xl font-bold text-gray-900">{summary ? money(summary.highRiskSpend) : '—'}</div>
+                    <div className="text-xs text-gray-500 mt-1">20%+ of spend and weak supplier evaluations</div>
                   </div>
-
-                  <div className="bg-white p-3 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Target className="w-5 h-5 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-600">Untapped Opportunities</span>
-                    </div>
-                    <div className="text-2xl font-bold text-gray-900">$2.1M</div>
-                    <div className="text-xs text-blue-600 mt-1">12 initiatives identified</div>
-                    <div className="text-xs text-gray-500 mt-1">Ready to implement</div>
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-gray-600 mb-1">Open RFQs</div>
+                    <div className="text-2xl font-bold text-gray-900">{summary ? summary.openRfqs : '—'}</div>
+                    <div className="text-xs text-gray-500 mt-1">{summary ? `${money(summary.openRfqValue)} estimated` : ''}</div>
                   </div>
-
-                  <div className="bg-white p-3 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Award className="w-5 h-5 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-600">Optimal Supplier Score</span>
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-gray-600 mb-1">Average supplier score</div>
+                    <div className="text-2xl font-bold text-gray-900">{summary?.avgSupplierScore != null ? `${summary.avgSupplierScore}/100` : '—'}</div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      {summary ? `Latest evaluation of ${summary.scoredSuppliers} ordered-from suppliers` : ''}
                     </div>
-                    <div className="text-2xl font-bold text-gray-900">8.4/10</div>
-                    <div className="text-xs text-purple-600 mt-1">↑ 0.8 improvement</div>
-                    <div className="text-xs text-gray-500 mt-1">Above industry avg</div>
                   </div>
                 </div>
               </div>
@@ -524,15 +436,6 @@ export default function StrategicSourcing() {
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-semibold text-gray-900">Spend Trend Analysis</h3>
                   <div className="flex items-center gap-2">
-                    <select
-                      value={dateRange}
-                      onChange={(e) => setDateRange(e.target.value)}
-                      className="px-3 py-1 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="month">Monthly</option>
-                      <option value="quarter">Quarterly</option>
-                      <option value="year">Yearly</option>
-                    </select>
                     <button
                       onClick={handleExportSpendTrend}
                       disabled={spendTrendData.length === 0}
@@ -547,15 +450,14 @@ export default function StrategicSourcing() {
                   <LineChart data={spendTrendData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                     <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(value) => `$${(value / 1000000).toFixed(1)}M`} />
+                    <YAxis stroke="#6B7280" tickFormatter={(value) => money(value)} />
                     <Tooltip
-                      formatter={(value: number) => `$${(value / 1000000).toFixed(2)}M`}
+                      formatter={(value: number) => money(value)}
                       contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                     />
                     <Legend />
                     <Line type="monotone" dataKey="actual" stroke="#3B82F6" strokeWidth={2} dot={{ r: 4 }} />
-                    <Line type="monotone" dataKey="budget" stroke="#10B981" strokeWidth={2} strokeDasharray="5 5" />
-                    <Line type="monotone" dataKey="forecast" stroke="#F59E0B" strokeWidth={2} strokeDasharray="3 3" />
+                    <Line type="monotone" dataKey="budget" name="budget (department budgets / 12)" stroke="#10B981" strokeWidth={2} strokeDasharray="5 5" connectNulls />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -581,23 +483,23 @@ export default function StrategicSourcing() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value: number) => `$${(value / 1000000).toFixed(2)}M`} />
+                      <Tooltip formatter={(value: number) => money(value)} />
                     </RePieChart>
                   </ResponsiveContainer>
                 </div>
 
                 {/* Supplier Consolidation Progress */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Consolidation Progress</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Suppliers per Category (prior vs last 12 months)</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={supplierConsolidationData}>
+                    <BarChart data={categorySpendData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} stroke="#6B7280" />
                       <YAxis stroke="#6B7280" />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Bar dataKey="before" fill="#EF4444" name="Before" />
-                      <Bar dataKey="after" fill="#10B981" name="After" />
+                      <Bar dataKey="suppliersBefore" fill="#9CA3AF" name="Prior 12 months" />
+                      <Bar dataKey="suppliersNow" fill="#3B82F6" name="Last 12 months" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -708,13 +610,13 @@ export default function StrategicSourcing() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-gray-900">${(strategy.spend / 1000000).toFixed(2)}M</span>
+                          <span className="font-medium text-gray-900">{money(strategy.spend)}</span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="text-gray-900">${(strategy.savingsTarget / 1000).toFixed(0)}K</span>
+                          <span className="text-gray-900">{money(strategy.savingsTarget)}</span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-green-600">${(strategy.actualSavings / 1000).toFixed(0)}K</span>
+                          <span className="font-medium text-green-600">{money(strategy.actualSavings)}</span>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -780,39 +682,31 @@ export default function StrategicSourcing() {
 
           {activeTab === 'opportunities' && (
             <div className="space-y-3">
-              {/* Opportunity Pipeline */}
+              {/* Opportunity Pipeline (savings initiatives by status) */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-                <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-                  <div className="text-blue-600 text-sm font-medium mb-1">Identified</div>
-                  <div className="text-2xl font-bold text-gray-900">8</div>
-                  <div className="text-sm text-gray-600">$1.2M potential</div>
-                </div>
-                <div className="bg-amber-50 p-3 rounded-lg border border-amber-200">
-                  <div className="text-amber-600 text-sm font-medium mb-1">Evaluating</div>
-                  <div className="text-2xl font-bold text-gray-900">5</div>
-                  <div className="text-sm text-gray-600">$750K potential</div>
-                </div>
-                <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
-                  <div className="text-purple-600 text-sm font-medium mb-1">Implementing</div>
-                  <div className="text-2xl font-bold text-gray-900">3</div>
-                  <div className="text-sm text-gray-600">$430K potential</div>
-                </div>
-                <div className="bg-green-50 p-3 rounded-lg border border-green-200">
-                  <div className="text-green-600 text-sm font-medium mb-1">Realized</div>
-                  <div className="text-2xl font-bold text-gray-900">12</div>
-                  <div className="text-sm text-gray-600">$1.22M actual</div>
-                </div>
+                {(insights?.pipeline ?? []).map((p) => (
+                  <div key={p.stage} className="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                    <div className="text-gray-600 text-sm font-medium mb-1 capitalize">{p.stage}</div>
+                    <div className="text-2xl font-bold text-gray-900">{p.count}</div>
+                    <div className="text-sm text-gray-600">
+                      {money(p.value)} {p.stage === 'realized' ? 'realised' : 'still to save'}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               {/* Opportunities List */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Active Opportunities</h3>
+                <h3 className="text-lg font-semibold text-gray-900">Savings Initiatives</h3>
+                {opportunities.length === 0 && (
+                  <div className="text-sm text-gray-500">No savings initiatives recorded yet.</div>
+                )}
                 {opportunities.map((opp) => (
                   <div key={opp.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <span className="text-sm font-medium text-gray-500">{opp.id}</span>
+                          <span className="text-sm font-medium text-gray-700">{opp.title}</span>
                           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                             opp.priority === 'high' ? 'bg-red-100 text-red-700' :
                             opp.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -833,7 +727,7 @@ export default function StrategicSourcing() {
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="flex items-center gap-1">
                             <Users className="w-4 h-4" />
-                            {opp.supplier}
+                            {opp.owner}
                           </span>
                           <span className="flex items-center gap-1">
                             <Package className="w-4 h-4" />
@@ -846,16 +740,11 @@ export default function StrategicSourcing() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-green-600">${(opp.potentialSavings / 1000).toFixed(0)}K</div>
-                        <div className="text-sm text-gray-500">Potential Savings</div>
-                        <div className={`mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                          opp.risk === 'low' ? 'bg-green-100 text-green-700' :
-                          opp.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                          'bg-red-100 text-red-700'
-                        }`}>
-                          <AlertTriangle className="w-3 h-3" />
-                          {opp.risk} risk
-                        </div>
+                        <div className="text-2xl font-bold text-green-600">{money(opp.potentialSavings)}</div>
+                        <div className="text-sm text-gray-500">Still to save</div>
+                        {opp.realizedSavings > 0 && (
+                          <div className="text-xs text-gray-500 mt-1">{money(opp.realizedSavings)} realised</div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -870,19 +759,13 @@ export default function StrategicSourcing() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {/* Savings Performance by Quarter */}
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Quarterly Savings Performance</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Savings by Quarter (initiative end date)</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <AreaChart data={[
-                      { quarter: 'Q1 2023', target: 250000, actual: 280000, forecast: 260000 },
-                      { quarter: 'Q2 2023', target: 300000, actual: 320000, forecast: 310000 },
-                      { quarter: 'Q3 2023', target: 350000, actual: 310000, forecast: 340000 },
-                      { quarter: 'Q4 2023', target: 400000, actual: 450000, forecast: 420000 },
-                      { quarter: 'Q1 2024', target: 450000, actual: 480000, forecast: 460000 }
-                    ]}>
+                    <AreaChart data={insights?.quarterlySavings ?? []}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="quarter" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`} />
-                      <Tooltip formatter={(value: number) => `$${(value / 1000).toFixed(0)}K`} />
+                      <YAxis stroke="#6B7280" tickFormatter={(value) => money(value)} />
+                      <Tooltip formatter={(value: number) => money(value)} />
                       <Legend />
                       <Area type="monotone" dataKey="target" stackId="1" stroke="#F59E0B" fill="#FEF3C7" />
                       <Area type="monotone" dataKey="actual" stackId="2" stroke="#10B981" fill="#D1FAE5" />
@@ -894,7 +777,7 @@ export default function StrategicSourcing() {
                 <div className="bg-gray-50 p-3 rounded-lg">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Risk Assessment</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <RadarChart data={riskMatrixData}>
+                    <RadarChart data={assessedRisk}>
                       <PolarGrid stroke="#E5E7EB" />
                       <PolarAngleAxis dataKey="category" stroke="#6B7280" />
                       <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
@@ -909,36 +792,26 @@ export default function StrategicSourcing() {
 
               {/* Supplier Performance Metrics */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Supplier Performance Metrics</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Suppliers by Spend (last 12 months)</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  {[
-                    { supplier: 'Global Materials Inc', score: 92, trend: 'up', contracts: 8, spend: 2.3 },
-                    { supplier: 'TechPro Solutions', score: 88, trend: 'stable', contracts: 5, spend: 1.8 },
-                    { supplier: 'FastTrack Logistics', score: 85, trend: 'up', contracts: 12, spend: 3.1 }
-                  ].map((supplier) => (
-                    <div key={supplier.supplier} className="bg-white p-3 rounded-lg border border-gray-200">
+                  {(insights?.topSuppliers ?? []).length === 0 && (
+                    <div className="text-sm text-gray-500">No purchase orders in the last 12 months.</div>
+                  )}
+                  {(insights?.topSuppliers ?? []).map((supplier) => (
+                    <div key={supplier.vendorId} className="bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h4 className="font-semibold text-gray-900">{supplier.supplier}</h4>
                           <div className="text-sm text-gray-500">{supplier.contracts} active contracts</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-blue-600">{supplier.score}</div>
-                          <div className="flex items-center gap-1">
-                            {supplier.trend === 'up' ? (
-                              <TrendingUp className="w-4 h-4 text-green-600" />
-                            ) : supplier.trend === 'down' ? (
-                              <TrendingDown className="w-4 h-4 text-red-600" />
-                            ) : (
-                              <Activity className="w-4 h-4 text-gray-600" />
-                            )}
-                            <span className="text-xs text-gray-600">Performance</span>
-                          </div>
+                          <div className="text-2xl font-bold text-blue-600">{supplier.score ?? '—'}</div>
+                          <span className="text-xs text-gray-600">{supplier.score === null ? 'Not evaluated' : 'Latest evaluation'}</span>
                         </div>
                       </div>
                       <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                        <span className="text-sm text-gray-600">Annual Spend</span>
-                        <span className="font-medium text-gray-900">${supplier.spend}M</span>
+                        <span className="text-sm text-gray-600">Spend</span>
+                        <span className="font-medium text-gray-900">{money(supplier.spend)}</span>
                       </div>
                     </div>
                   ))}
@@ -949,119 +822,84 @@ export default function StrategicSourcing() {
 
           {activeTab === 'risk' && (
             <div className="space-y-3">
-              {/* Risk Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-red-50 p-3 rounded-lg border border-red-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-red-600 text-sm font-medium">High Risk Items</span>
-                    <AlertTriangle className="w-5 h-5 text-red-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-gray-900">3</div>
-                  <div className="text-sm text-gray-600">Immediate attention required</div>
-                </div>
-                <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-yellow-600 text-sm font-medium">Medium Risk Items</span>
-                    <AlertCircle className="w-5 h-5 text-yellow-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-gray-900">8</div>
-                  <div className="text-sm text-gray-600">Monitor closely</div>
-                </div>
-                <div className="bg-green-50 p-3 rounded-lg border border-green-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-green-600 text-sm font-medium">Low Risk Items</span>
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-gray-900">15</div>
-                  <div className="text-sm text-gray-600">Under control</div>
-                </div>
+              {/* Risk Overview: categories by spend share x supplier evaluation */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                {(['high', 'medium', 'low', 'unassessed'] as const).map((q) => {
+                  const rows = riskMatrixData.filter((r) => r.quadrant === q)
+                  return (
+                    <div key={q} className={`p-3 rounded-lg border ${QUADRANT_STYLE[q]}`}>
+                      <div className="text-sm font-medium capitalize mb-1">{q === 'unassessed' ? 'Not evaluated' : `${q} risk`}</div>
+                      <div className="text-2xl font-bold text-gray-900">{rows.length}</div>
+                      <div className="text-sm text-gray-600">{money(rows.reduce((n, r) => n + r.value, 0))} spend</div>
+                    </div>
+                  )
+                })}
               </div>
 
-              {/* Risk Matrix Visualization */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Risk Impact Matrix</h3>
-                <div className="grid grid-cols-3 gap-2">
-                  <div></div>
-                  <div className="text-center text-sm font-medium text-gray-600">Low Impact</div>
-                  <div className="text-center text-sm font-medium text-gray-600">High Impact</div>
-
-                  <div className="text-sm font-medium text-gray-600">High Probability</div>
-                  <div className="bg-yellow-100 border-2 border-yellow-300 rounded-lg p-3 min-h-[120px]">
-                    <div className="text-sm font-medium text-yellow-700 mb-2">Medium Risk</div>
-                    <div className="space-y-1">
-                      <div className="text-xs text-gray-600">• MRO Supplies</div>
-                      <div className="text-xs text-gray-600">• Office Supplies</div>
-                    </div>
-                  </div>
-                  <div className="bg-red-100 border-2 border-red-300 rounded-lg p-3 min-h-[120px]">
-                    <div className="text-sm font-medium text-red-700 mb-2">High Risk</div>
-                    <div className="space-y-1">
-                      <div className="text-xs text-gray-600">• Raw Materials</div>
-                      <div className="text-xs text-gray-600">• Logistics</div>
-                    </div>
-                  </div>
-
-                  <div className="text-sm font-medium text-gray-600">Low Probability</div>
-                  <div className="bg-green-100 border-2 border-green-300 rounded-lg p-3 min-h-[120px]">
-                    <div className="text-sm font-medium text-green-700 mb-2">Low Risk</div>
-                    <div className="space-y-1">
-                      <div className="text-xs text-gray-600">• Professional Services</div>
-                      <div className="text-xs text-gray-600">• Marketing</div>
-                    </div>
-                  </div>
-                  <div className="bg-yellow-100 border-2 border-yellow-300 rounded-lg p-3 min-h-[120px]">
-                    <div className="text-sm font-medium text-yellow-700 mb-2">Medium Risk</div>
-                    <div className="space-y-1">
-                      <div className="text-xs text-gray-600">• IT Services</div>
-                      <div className="text-xs text-gray-600">• Facilities</div>
-                    </div>
-                  </div>
-                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">Category Risk</h3>
+                <p className="text-xs text-gray-500 mb-2">
+                  Impact = share of last 12 months&apos; spend (high at 20% or more). Probability = 100 minus the average latest
+                  evaluation score of the category&apos;s suppliers (high at 50 or more).
+                </p>
+                {riskMatrixData.length === 0 ? (
+                  <div className="text-sm text-gray-500">No purchase orders in the last 12 months.</div>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-gray-500">
+                        <th className="py-1">Category</th>
+                        <th className="py-1 text-right">Spend</th>
+                        <th className="py-1 text-right">Impact</th>
+                        <th className="py-1 text-right">Probability</th>
+                        <th className="py-1 text-right">Evaluated suppliers</th>
+                        <th className="py-1 text-right">Risk</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {riskMatrixData.map((r) => (
+                        <tr key={r.category} className="border-t border-gray-200">
+                          <td className="py-1">{r.category}</td>
+                          <td className="py-1 text-right">{money(r.value)}</td>
+                          <td className="py-1 text-right">{r.impact}%</td>
+                          <td className="py-1 text-right">{r.probability ?? '—'}</td>
+                          <td className="py-1 text-right">{r.evaluatedVendors}</td>
+                          <td className="py-1 text-right">
+                            <span className={`px-2 py-0.5 rounded-full text-xs border ${QUADRANT_STYLE[r.quadrant]}`}>
+                              {r.quadrant === 'unassessed' ? 'not evaluated' : r.quadrant}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
 
-              {/* Mitigation Strategies */}
+              {/* Mitigation plans from the risk register */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Active Mitigation Strategies</h3>
-                <div className="space-y-3">
-                  {[
-                    { risk: 'Supply Chain Disruption - Raw Materials', strategy: 'Dual sourcing implementation', status: 'in-progress', completion: 65 },
-                    { risk: 'Price Volatility - Commodities', strategy: 'Long-term contracts with price caps', status: 'completed', completion: 100 },
-                    { risk: 'Supplier Financial Instability', strategy: 'Quarterly financial health monitoring', status: 'active', completion: 80 },
-                    { risk: 'Quality Issues - Critical Components', strategy: 'Enhanced QA processes and audits', status: 'planning', completion: 25 }
-                  ].map((item, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex-1">
-                        <div className="font-medium text-gray-900">{item.risk}</div>
-                        <div className="text-sm text-gray-600">{item.strategy}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-32">
-                          <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
-                            <span>Progress</span>
-                            <span>{item.completion}%</span>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Open Mitigation Plans</h3>
+                {(insights?.mitigations ?? []).length === 0 ? (
+                  <div className="text-sm text-gray-500">No open risk-register entries with a mitigation plan.</div>
+                ) : (
+                  <div className="space-y-2">
+                    {(insights?.mitigations ?? []).map((m) => (
+                      <div key={m.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex-1">
+                          <div className="font-medium text-gray-900">
+                            {m.category}
+                            {m.supplier ? ` · ${m.supplier}` : ''}
                           </div>
-                          <div className="bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${
-                                item.completion === 100 ? 'bg-green-500' :
-                                item.completion >= 50 ? 'bg-blue-500' :
-                                'bg-yellow-500'
-                              }`}
-                              style={{ width: `${item.completion}%` }}
-                            />
-                          </div>
+                          <div className="text-sm text-gray-600">{m.mitigationPlan}</div>
                         </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          item.status === 'completed' ? 'bg-green-100 text-green-700' :
-                          item.status === 'active' || item.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
-                          {item.status}
-                        </span>
+                        <div className="text-right text-xs text-gray-600">
+                          <div className="capitalize">{m.riskLevel} · {m.status}</div>
+                          {m.reviewDate && <div>Review {m.reviewDate}</div>}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

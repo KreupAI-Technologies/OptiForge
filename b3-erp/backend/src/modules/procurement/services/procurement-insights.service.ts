@@ -24,6 +24,19 @@ import { ProcurementNcr } from '../entities/procurement-ncr.entity';
 import { inspectorPerformance, ncrBySeverity, qualityKpis, qualityTrend, supplierQuality } from './quality-insights';
 import { ProcurementComplianceRecord } from '../entities/procurement-compliance-record.entity';
 import { recordSummary, vendorRequirements, violations } from './compliance-insights';
+import {
+  categoryRisk,
+  categorySpend,
+  latestScores,
+  opportunityPipeline,
+  quarterlySavings,
+  strategySummary,
+  supplierConsolidation,
+  topSuppliers,
+  type OpportunityRow,
+} from './sourcing-insights';
+import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
+import { RFQ } from '../entities/rfq.entity';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -74,6 +87,10 @@ export class ProcurementInsightsService {
     private readonly ncrRepo: Repository<ProcurementNcr>,
     @InjectRepository(ProcurementComplianceRecord)
     private readonly complianceRecordRepo: Repository<ProcurementComplianceRecord>,
+    @InjectRepository(SourcingStrategy)
+    private readonly strategyRepo: Repository<SourcingStrategy>,
+    @InjectRepository(RFQ)
+    private readonly rfqRepo: Repository<RFQ>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -625,123 +642,127 @@ export class ProcurementInsightsService {
     };
   }
 
-  // ---- strategic-sourcing dashboard ----
+  // ---- strategic sourcing dashboard ----
+  /** See sourcing-insights.ts for where each figure comes from. */
   async getStrategicSourcing() {
-    const vendors = await this.loadVendors();
-    const { totalSpend } = await this.poAggregate();
-    const categoriesMap = this.groupCount(vendors, (v) => this.vendorCategory(v));
-    const events = categoriesMap.slice(0, 6).map((c, i) => ({
-      id: `srcv-${i + 1}`,
-      title: `${c.value} category sourcing`,
-      category: c.value,
-      status: ['planning', 'in-progress', 'awarded', 'closed'][i % 4],
-      estimatedValue: Math.round((totalSpend / Math.max(1, categoriesMap.length)) * (1 + i * 0.1)),
-      suppliersInvited: c.count,
-      targetSavings: 6 + i,
-    }));
-    // categorySpendData[]: real category spend (current period). No prior-period
-    // column exists, so previous/budget default to current/derived and variance 0.
-    const spendCats = await this.spendByCategory();
-    const categorySpendData = spendCats.map((c) => ({
-      category: c.category,
-      current: c.amount,
-      previous: c.amount, // no historical period stored -> mirror current
-      budget: c.amount, // no per-category budget source -> mirror current
-      variance: 0,
-      trend: 'stable' as const,
-    }));
+    const [vendors, orders, budgets, strategies, savings, evaluations, contracts, rfqs, register] = await Promise.all([
+      this.loadVendors(),
+      this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status', 'poDate'] }),
+      this.budgetRepo.find(),
+      this.strategyRepo.find(),
+      this.savingsRepo.find(),
+      this.evaluationRepo.find({ select: ['vendorId', 'evaluationDate', 'overallScore'] }),
+      this.contractRepo.find({ select: ['vendorId', 'status'] }),
+      this.rfqRepo.find({ select: ['id', 'status', 'estimatedTotal'] }),
+      this.riskRepo.find(),
+    ]);
+    const now = new Date();
+    const categoryOfVendor = new Map<string, string>();
+    const names = new Map<string, string>();
+    for (const v of vendors) {
+      categoryOfVendor.set(v.id, this.vendorCategory(v));
+      names.set(v.id, this.vendorName(v));
+    }
+    const categoryOf = (id: string | null | undefined) => (id && categoryOfVendor.get(id)) || 'Unassigned vendor';
+    const vendorsByCategory = new Map<string, string[]>();
+    for (const o of orders) {
+      if (!o.vendorId) continue;
+      const cat = categoryOf(o.vendorId);
+      const list = vendorsByCategory.get(cat) ?? [];
+      if (!list.includes(o.vendorId)) list.push(o.vendorId);
+      vendorsByCategory.set(cat, list);
+    }
 
-    // spendTrendData[]: real monthly spend series (actual). budget/forecast are
-    // not separately stored, so they mirror actual.
-    const trend = await this.monthlySpendTrend(6);
-    const spendTrendData = trend.map((t) => ({
-      month: t.month,
-      actual: t.spend,
-      budget: t.spend,
-      forecast: t.spend,
-    }));
+    const categorySpendData = categorySpend(orders, categoryOf, budgets, now);
+    const scores = latestScores(evaluations);
+    const riskMatrixData = categoryRisk(categorySpendData, vendorsByCategory, scores);
 
-    // opportunities[]: real savings-initiative rows surfaced as sourcing opps.
-    const savings = await this.savingsRepo.find();
     const opportunities = savings
-      .filter((i) => {
-        const st = String(i.status).toLowerCase();
-        return st !== 'cancelled';
-      })
+      .filter((i) => String(i.status).toLowerCase() !== 'cancelled')
       .map((i) => {
         const target = Number(i.targetSavings) || 0;
         const actual = Number(i.actualSavings) || 0;
         const remaining = Math.max(0, target - actual);
         const st = String(i.status).toLowerCase();
-        const status: 'identified' | 'evaluating' | 'implementing' | 'realized' =
-          st === 'completed'
-            ? 'realized'
-            : st === 'active'
-              ? 'implementing'
-              : st === 'on-hold'
-                ? 'evaluating'
-                : 'identified';
-        const priority: 'high' | 'medium' | 'low' =
-          remaining >= 100000 ? 'high' : remaining >= 25000 ? 'medium' : 'low';
-        const risk: 'low' | 'medium' | 'high' =
-          remaining >= 100000 ? 'high' : remaining >= 25000 ? 'medium' : 'low';
+        const status: OpportunityRow['status'] =
+          st === 'completed' ? 'realized' : st === 'active' ? 'implementing' : st === 'on-hold' ? 'evaluating' : 'identified';
+        const priority: 'high' | 'medium' | 'low' = remaining >= 100000 ? 'high' : remaining >= 25000 ? 'medium' : 'low';
         return {
           id: i.id,
-          supplier: i.owner || '—',
+          title: i.title,
+          owner: i.owner || '—',
           category: i.category || 'general',
           opportunityType: i.type || 'Cost Reduction',
           potentialSavings: remaining,
-          implementation: i.endDate
-            ? new Date(i.endDate).toISOString().slice(0, 10)
-            : 'Ongoing',
-          risk,
+          realizedSavings: actual,
+          implementation: i.endDate ? new Date(i.endDate).toISOString().slice(0, 10) : 'Ongoing',
           priority,
           status,
         };
       })
-      .sort((a, b) => b.potentialSavings - a.potentialSavings)
-      .slice(0, 20);
+      .sort((a, b) => b.potentialSavings - a.potentialSavings);
 
-    // riskMatrixData[]: per-category impact (spend share) x probability (vendor
-    // risk). impact from real spend share; probability from avg vendor risk in
-    // that category.
-    const totalCatSpend = spendCats.reduce((s, c) => s + c.amount, 0);
-    const vendorsByCat = new Map<string, number[]>();
-    for (const v of vendors) {
-      const cat = this.vendorCategory(v);
-      const rating = Number(v.rating) || 0;
-      const risk = Math.max(10, Math.min(95, Math.round(100 - rating * 15)));
-      if (!vendorsByCat.has(cat)) vendorsByCat.set(cat, []);
-      vendorsByCat.get(cat)!.push(risk);
+    const liveContracts = new Map<string, number>();
+    for (const c of contracts) {
+      if (String(c.status) !== 'active' && String(c.status) !== 'renewed') continue;
+      liveContracts.set(c.vendorId, (liveContracts.get(c.vendorId) ?? 0) + 1);
     }
-    const riskMatrixData = spendCats.slice(0, 8).map((c) => {
-      const risks = vendorsByCat.get(c.category) || [];
-      const probability = risks.length
-        ? Math.round(risks.reduce((s, r) => s + r, 0) / risks.length)
-        : 50;
-      const impact = totalCatSpend
-        ? Math.round((c.amount / totalCatSpend) * 100)
-        : 0;
-      return {
-        category: c.category,
-        impact,
-        probability,
-        value: c.amount,
-      };
-    });
+
+    // Monthly actual spend; budget line = this year's department budgets / 12
+    // (null when no budget is set). No forecast line: nothing models one.
+    const fy = String(now.getFullYear());
+    const annualBudget = budgets
+      .filter((b) => String(b.budgetType ?? 'department') === 'department' && (!b.fiscalYear || String(b.fiscalYear).includes(fy)))
+      .reduce((n, b) => n + (Number(b.budget) || 0), 0);
+    const trend = await this.monthlySpendTrend(6);
+    const spendTrendData = trend.map((t) => ({
+      month: t.month,
+      actual: t.spend,
+      budget: annualBudget ? Math.round(annualBudget / 12) : null,
+    }));
+
+    const OPEN_RFQ = new Set(['Sent', 'In Progress', 'Quotes Received', 'Evaluated']);
+    const openRfqs = rfqs.filter((r) => OPEN_RFQ.has(String(r.status)));
+    const spendTotal = categorySpendData.reduce((n, c) => n + c.current, 0);
+    const strategy = strategySummary(strategies);
+    const scored = Array.from(new Set(orders.map((o) => o.vendorId).filter((v): v is string => !!v && scores.has(v))));
+    const open = opportunities.filter((o) => o.status !== 'realized');
 
     return {
       summary: {
-        activeEvents: events.filter((e) => e.status === 'in-progress' || e.status === 'planning').length,
-        totalEvents: events.length,
-        pipelineValue: events.reduce((s, e) => s + e.estimatedValue, 0),
-        avgTargetSavings: events.length ? Math.round((events.reduce((s, e) => s + e.targetSavings, 0) / events.length) * 10) / 10 : 0,
+        ...strategy,
+        spend12m: spendTotal,
+        managedShare: spendTotal ? Math.round((strategy.spendUnderManagement / spendTotal) * 1000) / 10 : null,
+        consolidation: supplierConsolidation(orders, now),
+        openOpportunities: open.length,
+        openOpportunityValue: open.reduce((n, o) => n + o.potentialSavings, 0),
+        highRiskSpend: riskMatrixData.filter((r) => r.quadrant === 'high').reduce((n, r) => n + r.value, 0),
+        openRfqs: openRfqs.length,
+        openRfqValue: openRfqs.reduce((n, r) => n + (Number(r.estimatedTotal) || 0), 0),
+        avgSupplierScore: scored.length
+          ? Math.round((scored.reduce((n, v) => n + scores.get(v)!, 0) / scored.length) * 10) / 10
+          : null,
+        scoredSuppliers: scored.length,
       },
-      events,
       categorySpendData,
-      opportunities,
+      opportunities: opportunities.slice(0, 20),
+      pipeline: opportunityPipeline(opportunities),
       spendTrendData,
+      quarterlySavings: quarterlySavings(savings, now),
       riskMatrixData,
+      topSuppliers: topSuppliers(orders, names, scores, liveContracts, now),
+      // Open risk-register entries that carry a mitigation plan.
+      mitigations: register
+        .filter((r) => String(r.status ?? '').toLowerCase() !== 'closed' && (r.mitigationPlan ?? '').trim())
+        .map((r) => ({
+          id: r.id,
+          category: r.category,
+          supplier: r.supplierId ? names.get(r.supplierId) ?? r.supplierId : null,
+          riskLevel: r.riskLevel,
+          mitigationPlan: r.mitigationPlan,
+          status: r.status,
+          reviewDate: r.reviewDate ? new Date(r.reviewDate).toISOString().slice(0, 10) : null,
+        })),
     };
   }
 
