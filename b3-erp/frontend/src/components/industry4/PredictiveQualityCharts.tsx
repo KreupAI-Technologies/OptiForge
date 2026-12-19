@@ -47,8 +47,11 @@ export interface QualityMetric {
 }
 
 export interface PredictiveQualityChartsProps {
-  productLine?: string;
-  timeRange?: '7d' | '14d' | '30d' | '90d';
+  /** Metrics of a recorded quality forecast (quality-forecast-insights qualityForecastView). */
+  metrics: QualityMetric[];
+  /** What the metrics come from, e.g. "QF-00012 · 2026-12-01 to 2026-12-31". */
+  sourceLabel?: string;
+  loading?: boolean;
   onMetricClick?: (metric: QualityMetric) => void;
 }
 
@@ -335,127 +338,13 @@ function MetricSummaryCard({
 // ============================================================================
 
 export function PredictiveQualityCharts({
-  productLine = 'All Lines',
-  timeRange = '14d',
+  metrics,
+  sourceLabel = 'Quality forecast',
+  loading = false,
   onMetricClick,
 }: PredictiveQualityChartsProps) {
-  const [metrics, setMetrics] = useState<QualityMetric[]>([]);
-  const [selectedMetric, setSelectedMetric] = useState<QualityMetric | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Generate sample data
-  useEffect(() => {
-    const generateData = (baseValue: number, volatility: number, trend: number, days: number): QualityDataPoint[] => {
-      const data: QualityDataPoint[] = [];
-      let value = baseValue;
-
-      for (let i = 0; i < days; i++) {
-        value += trend + (Math.random() - 0.5) * volatility;
-        value = Math.max(0, Math.min(100, value));
-
-        const date = new Date();
-        date.setDate(date.getDate() - (days - i));
-
-        data.push({
-          date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          actual: value,
-          target: 95,
-        });
-      }
-      return data;
-    };
-
-    const generateForecast = (lastValue: number, trend: number, days: number): QualityDataPoint[] => {
-      const data: QualityDataPoint[] = [];
-      let value = lastValue;
-      let uncertainty = 0.5;
-
-      for (let i = 0; i < days; i++) {
-        value += trend + (Math.random() - 0.5) * 2;
-        value = Math.max(0, Math.min(100, value));
-        uncertainty += 0.3;
-
-        const date = new Date();
-        date.setDate(date.getDate() + i + 1);
-
-        data.push({
-          date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          predicted: value,
-          upperBound: Math.min(100, value + uncertainty * 2),
-          lowerBound: Math.max(0, value - uncertainty * 2),
-          target: 95,
-        });
-      }
-      return data;
-    };
-
-    const sampleMetrics: QualityMetric[] = [
-      {
-        id: 'yield',
-        name: 'First Pass Yield',
-        unit: '%',
-        currentValue: 96.2,
-        predictedValue: 97.1,
-        target: 95,
-        trend: 'improving',
-        confidence: 89,
-        riskLevel: 'low',
-        historicalData: generateData(94, 3, 0.15, 14),
-        forecastData: generateForecast(96.2, 0.1, 7),
-      },
-      {
-        id: 'defect',
-        name: 'Defect Rate',
-        unit: '%',
-        currentValue: 1.8,
-        predictedValue: 2.3,
-        target: 2,
-        trend: 'declining',
-        confidence: 82,
-        riskLevel: 'medium',
-        historicalData: generateData(1.5, 0.5, 0.02, 14),
-        forecastData: generateForecast(1.8, 0.05, 7),
-      },
-      {
-        id: 'cpk',
-        name: 'Process Capability (Cpk)',
-        unit: '',
-        currentValue: 1.45,
-        predictedValue: 1.42,
-        target: 1.33,
-        trend: 'stable',
-        confidence: 91,
-        riskLevel: 'low',
-        historicalData: generateData(1.4, 0.1, 0.005, 14),
-        forecastData: generateForecast(1.45, -0.003, 7),
-      },
-      {
-        id: 'rework',
-        name: 'Rework Rate',
-        unit: '%',
-        currentValue: 3.2,
-        predictedValue: 3.8,
-        target: 3,
-        trend: 'declining',
-        confidence: 76,
-        riskLevel: 'high',
-        historicalData: generateData(2.8, 0.8, 0.03, 14),
-        forecastData: generateForecast(3.2, 0.08, 7),
-      },
-    ];
-
-    setMetrics(sampleMetrics);
-    setSelectedMetric(sampleMetrics[0]);
-    setIsLoading(false);
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-indigo-600" />
-      </div>
-    );
-  }
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedMetric = metrics.find((m) => m.id === selectedId) ?? metrics[0] ?? null;
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -468,16 +357,11 @@ export function PredictiveQualityCharts({
             </div>
             <div>
               <h2 className="text-lg font-semibold">Predictive Quality Charts</h2>
-              <p className="text-sm text-green-100">Quality trend forecasting with confidence intervals</p>
+              <p className="text-sm text-green-100">{sourceLabel}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <select className="px-3 py-1.5 bg-white/10 border border-white/20 rounded-lg text-sm">
-              <option value="7d">Last 7 days</option>
-              <option value="14d">Last 14 days</option>
-              <option value="30d">Last 30 days</option>
-            </select>
             <button
               onClick={() =>
                 exportToCsv('quality-metrics', metrics.map(m => ({
@@ -498,6 +382,11 @@ export function PredictiveQualityCharts({
       </div>
 
       <div className="p-6">
+        {metrics.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {loading ? 'Loading quality forecasts…' : 'No quality forecast recorded yet. Forecasts with a historical baseline and forecast periods appear here.'}
+          </p>
+        )}
         {/* Metric Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
           {metrics.map(metric => (
@@ -505,7 +394,7 @@ export function PredictiveQualityCharts({
               key={metric.id}
               metric={metric}
               onClick={() => {
-                setSelectedMetric(metric);
+                setSelectedId(metric.id);
                 onMetricClick?.(metric);
               }}
             />
@@ -521,7 +410,7 @@ export function PredictiveQualityCharts({
                   {selectedMetric.name} Trend & Forecast
                 </h3>
                 <p className="text-sm text-gray-500">
-                  {productLine} | 14-day history + 7-day forecast
+                  {selectedMetric.historicalData.length} recorded period{selectedMetric.historicalData.length === 1 ? '' : 's'} + {selectedMetric.forecastData.length} forecast
                 </p>
               </div>
               <div className="flex items-center gap-2 text-sm">
@@ -536,7 +425,11 @@ export function PredictiveQualityCharts({
               </div>
             </div>
 
-            <QualityTrendChart metric={selectedMetric} width={800} height={250} />
+            {selectedMetric.historicalData.length + selectedMetric.forecastData.length >= 2 ? (
+              <QualityTrendChart metric={selectedMetric} width={800} height={250} />
+            ) : (
+              <p className="text-sm text-gray-500">Not enough periods to draw a trend.</p>
+            )}
 
             {/* Forecast Summary */}
             <div className="mt-4 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
@@ -550,12 +443,12 @@ export function PredictiveQualityCharts({
                     {selectedMetric.trend === 'improving' ? (
                       <>
                         <CheckCircle className="w-4 h-4 inline text-green-500 mr-1" />
-                        {selectedMetric.name} is trending positively. Expected to reach {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} within 7 days.
+                        {selectedMetric.name} is trending positively. Forecast to reach {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} by the last forecast period.
                       </>
                     ) : selectedMetric.trend === 'declining' ? (
                       <>
                         <AlertTriangle className="w-4 h-4 inline text-red-500 mr-1" />
-                        {selectedMetric.name} shows declining trend. May fall to {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} within 7 days. Intervention recommended.
+                        {selectedMetric.name} shows declining trend. Forecast at {selectedMetric.predictedValue.toFixed(2)}{selectedMetric.unit} by the last forecast period. Intervention recommended.
                       </>
                     ) : (
                       <>

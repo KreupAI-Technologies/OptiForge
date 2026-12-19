@@ -29,6 +29,7 @@ import { ProductionAdvancedService as api } from '@/services/production/producti
 import { exportToCsv } from '@/lib/export';
 import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toAnomalies, toInsights, toRecommendations } from '@/components/production/advanced/industry4-mappers';
+import { qualityForecastView } from '@/components/industry4/quality-forecast-insights';
 import { answerProductionQuery } from '@/components/production/advanced/production-query';
 
 // ============================================================================
@@ -162,6 +163,11 @@ export default function SmartAnalyticsPage() {
   const insights = useMemo(() => toInsights(aiInsights.items), [aiInsights.items]);
   const recommendations = useMemo(() => toRecommendations(aiInsights.items), [aiInsights.items]);
   const anomalies = useMemo(() => toAnomalies(anomalyRecords.items), [anomalyRecords.items]);
+  const qualityForecasts = useApiList(() => api.getQualityForecasts());
+  const quality = useMemo(() => qualityForecastView(qualityForecasts.items), [qualityForecasts.items]);
+  const qualitySource = quality.forecast
+    ? `${quality.forecast.number} ${quality.forecast.title} · ${quality.forecast.start} to ${quality.forecast.end} (${quality.forecast.status})`
+    : 'Quality forecasts';
   const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
   const { notice, setNotice, run } = useActionRunner(async () => {
     await Promise.all([aiInsights.reload(), anomalyRecords.reload()]);
@@ -230,15 +236,15 @@ export default function SmartAnalyticsPage() {
             data={anomalies}
             onAnomalyClick={handleAnomalyClick}
             onAcknowledge={handleAnomalyAcknowledge}
-            refreshInterval={5000}
           />
         );
 
       case 'quality':
         return (
           <PredictiveQualityCharts
-            productLine="All Lines"
-            timeRange="14d"
+            metrics={quality.metrics}
+            sourceLabel={qualitySource}
+            loading={qualityForecasts.loading}
             onMetricClick={handleQualityMetricClick}
           />
         );
@@ -356,16 +362,16 @@ export default function SmartAnalyticsPage() {
             data={anomalies}
                 onAnomalyClick={handleAnomalyClick}
                 onAcknowledge={handleAnomalyAcknowledge}
-                refreshInterval={10000}
               />
             </div>
 
             {/* Quality Charts */}
             <PredictiveQualityCharts
-              productLine="All Lines"
-              timeRange="14d"
-              onMetricClick={handleQualityMetricClick}
-            />
+            metrics={quality.metrics}
+            sourceLabel={qualitySource}
+            loading={qualityForecasts.loading}
+            onMetricClick={handleQualityMetricClick}
+          />
 
             {/* Recommendations */}
             <SmartRecommendations
