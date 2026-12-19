@@ -1,7 +1,19 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { procurementRFQService } from '@/services/procurement-rfq.service'
+import React, { useState, useEffect, useMemo } from 'react'
+import { procurementRFQService, type ProcurementRFQ } from '@/services/procurement-rfq.service'
+import { money } from '@/components/ui/LiveTabShell'
+import {
+  byDepartment,
+  processEfficiency,
+  quoteComparison,
+  receivedQuotes,
+  responseTimes,
+  rfqKpis,
+  rfqTrend,
+  savingsSummary,
+  supplierParticipation,
+} from './rfq-insights'
 import {
   FileText,
   Send,
@@ -87,6 +99,7 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface RFQ {
   id: string
+  number: string
   title: string
   type: 'RFQ' | 'RFP' | 'RFI'
   status: 'draft' | 'published' | 'bidding' | 'evaluation' | 'awarded' | 'cancelled'
@@ -108,12 +121,8 @@ interface BidResponse {
   supplier: string
   submittedDate: string
   totalAmount: number
-  leadTime: string
-  score: number
   status: 'submitted' | 'under_review' | 'shortlisted' | 'rejected' | 'awarded'
-  compliance: number
-  technicalScore: number
-  commercialScore: number
+  notes?: string
 }
 
 // Client-side CSV export of the RFQ/RFP rows currently in state. No backend endpoint exists.
@@ -309,6 +318,8 @@ export default function RFQRFPManagement() {
   };
 
   const [rfqList, setRfqList] = useState<RFQ[]>([])
+  const [rawRfqs, setRawRfqs] = useState<ProcurementRFQ[]>([])
+  const [compareRfqId, setCompareRfqId] = useState('')
 
   const loadTemplates = async () => {
     setTemplatesLoading(true)
@@ -349,12 +360,8 @@ export default function RFQRFPManagement() {
         supplier: b.supplierName ?? '—',
         submittedDate: (b.createdAt ?? '').toString().slice(0, 10),
         totalAmount: Number(b.amount ?? 0),
-        leadTime: '—',
-        score: 0,
         status: (b.status as BidResponse['status']) ?? 'submitted',
-        compliance: 0,
-        technicalScore: 0,
-        commercialScore: 0,
+        notes: b.notes ?? undefined,
       })))
     } catch (err) {
       setBidResponses([])
@@ -376,8 +383,10 @@ export default function RFQRFPManagement() {
     try {
       const res = await procurementRFQService.getAllRFQs()
       const list = Array.isArray((res as any)?.data) ? (res as any).data : (Array.isArray(res) ? res : [])
+      setRawRfqs(list)
       setRfqList(list.map((r: any, idx: number): RFQ => ({
         id: r.id ?? r.rfqNumber ?? `RFQ-${idx + 1}`,
+        number: r.rfqNumber ?? r.id ?? `RFQ-${idx + 1}`,
         title: r.title ?? '—',
         type: (String(r.type ?? 'RFQ').toUpperCase() as RFQ['type']),
         status: statusMap[String(r.status ?? '').toUpperCase()] ?? 'draft',
@@ -403,47 +412,25 @@ export default function RFQRFPManagement() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const rfqMetrics = {
-    totalRFQs: 45,
-    activeRFQs: 12,
-    totalValue: 8500000,
-    avgResponseRate: 72,
-    avgCycletime: 18,
-    savingsAchieved: 1250000
+  const kpi = useMemo(() => rfqKpis(rawRfqs), [rawRfqs])
+  const trend = useMemo(() => rfqTrend(rawRfqs), [rawRfqs])
+  const departments = useMemo(() => byDepartment(rawRfqs), [rawRfqs])
+  const suppliers = useMemo(() => supplierParticipation(rawRfqs), [rawRfqs])
+  const responses = useMemo(() => responseTimes(rawRfqs), [rawRfqs])
+  const savings = useMemo(() => savingsSummary(rawRfqs), [rawRfqs])
+  const efficiency = useMemo(() => processEfficiency(rawRfqs), [rawRfqs])
+  const comparable = useMemo(() => rawRfqs.filter((r) => receivedQuotes(r).length > 0), [rawRfqs])
+  const compareRfq = comparable.find((r) => r.id === compareRfqId) ?? comparable[0]
+  const comparison = useMemo(() => (compareRfq ? quoteComparison(compareRfq) : []), [compareRfq])
+  const rfqNumberById = useMemo(() => new Map(rawRfqs.map((r) => [r.id, r.rfqNumber])), [rawRfqs])
+  const bidCounts = {
+    total: bidResponses.length,
+    open: bidResponses.filter((b) => b.status === 'submitted' || b.status === 'under_review').length,
+    shortlisted: bidResponses.filter((b) => b.status === 'shortlisted').length,
+    awarded: bidResponses.filter((b) => b.status === 'awarded').length,
   }
-
-  const rfqTrend = [
-    { month: 'Jan', created: 8, awarded: 6, cancelled: 1 },
-    { month: 'Feb', created: 10, awarded: 7, cancelled: 2 },
-    { month: 'Mar', created: 9, awarded: 8, cancelled: 1 },
-    { month: 'Apr', created: 12, awarded: 9, cancelled: 1 },
-    { month: 'May', created: 11, awarded: 10, cancelled: 2 },
-    { month: 'Jun', created: 14, awarded: 11, cancelled: 1 }
-  ]
-
-  const categoryDistribution = [
-    { category: 'IT Services', count: 12, value: 2500000 },
-    { category: 'Raw Materials', count: 18, value: 3200000 },
-    { category: 'Logistics', count: 8, value: 1800000 },
-    { category: 'Professional Services', count: 5, value: 800000 },
-    { category: 'Office Supplies', count: 2, value: 200000 }
-  ]
-
-  const supplierParticipation = [
-    { supplier: 'TechPro Solutions', participated: 15, won: 8, winRate: 53 },
-    { supplier: 'Global Supplies Inc', participated: 12, won: 5, winRate: 42 },
-    { supplier: 'Premier Manufacturing', participated: 10, won: 6, winRate: 60 },
-    { supplier: 'Express Logistics', participated: 8, won: 3, winRate: 38 },
-    { supplier: 'Innovation Systems', participated: 18, won: 7, winRate: 39 }
-  ]
-
-  const evaluationCriteria = [
-    { criteria: 'Price', weight: 30 },
-    { criteria: 'Quality', weight: 25 },
-    { criteria: 'Delivery', weight: 20 },
-    { criteria: 'Technical', weight: 15 },
-    { criteria: 'Service', weight: 10 }
-  ]
+  const pct = (v: number | null) => (v === null ? '—' : `${v}%`)
+  const dayText = (v: number | null) => (v === null ? '—' : `${v} days`)
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
@@ -500,53 +487,48 @@ export default function RFQRFPManagement() {
               <span className="text-blue-600 text-sm font-medium">Total RFQs</span>
               <FileText className="w-5 h-5 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{rfqMetrics.totalRFQs}</div>
-            <div className="text-sm text-gray-600">This quarter</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.total}</div>
+            <div className="text-sm text-gray-600">{kpi.awarded} awarded</div>
           </div>
-
           <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-green-600 text-sm font-medium">Active RFQs</span>
               <Clock className="w-5 h-5 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{rfqMetrics.activeRFQs}</div>
-            <div className="text-sm text-orange-600">3 closing soon</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.active}</div>
+            <div className="text-sm text-orange-600">{kpi.closingSoon} closing within 7 days</div>
           </div>
-
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Total Value</span>
+              <span className="text-purple-600 text-sm font-medium">Open Value</span>
               <DollarSign className="w-5 h-5 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">${(rfqMetrics.totalValue / 1000000).toFixed(1)}M</div>
-            <div className="text-sm text-gray-600">Under bidding</div>
+            <div className="text-2xl font-bold text-gray-900">{money(kpi.openValue)}</div>
+            <div className="text-sm text-gray-600">Estimated budget out for quotes</div>
           </div>
-
           <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-amber-600 text-sm font-medium">Response Rate</span>
               <Users className="w-5 h-5 text-amber-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{rfqMetrics.avgResponseRate}%</div>
-            <div className="text-sm text-green-600">↑ 5% vs last</div>
+            <div className="text-2xl font-bold text-gray-900">{pct(kpi.responseRate)}</div>
+            <div className="text-sm text-gray-600">{kpi.responded} quotes / {kpi.invited} invitations</div>
           </div>
-
           <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-rose-600 text-sm font-medium">Cycle Time</span>
               <Timer className="w-5 h-5 text-rose-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">{rfqMetrics.avgCycletime}d</div>
-            <div className="text-sm text-green-600">↓ 3 days</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.avgCycleDays === null ? '—' : `${kpi.avgCycleDays}d`}</div>
+            <div className="text-sm text-gray-600">RFQ date to award</div>
           </div>
-
           <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-emerald-600 text-sm font-medium">Savings</span>
+              <span className="text-emerald-600 text-sm font-medium">Savings vs Budget</span>
               <TrendingUp className="w-5 h-5 text-emerald-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">${(rfqMetrics.savingsAchieved / 1000000).toFixed(2)}M</div>
-            <div className="text-sm text-gray-600">YTD achieved</div>
+            <div className="text-2xl font-bold text-gray-900">{savings.basis ? money(savings.total) : '—'}</div>
+            <div className="text-sm text-gray-600">{savings.basis} awarded RFQs with a budget</div>
           </div>
         </div>
       </div>
@@ -577,40 +559,43 @@ export default function RFQRFPManagement() {
                 <div className="bg-gray-50 p-3 rounded-lg">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">RFQ Activity Trend</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <AreaChart data={rfqTrend}>
+                    <AreaChart data={trend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" />
+                      <YAxis stroke="#6B7280" allowDecimals={false} />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
                       <Area type="monotone" dataKey="created" stackId="1" stroke="#3B82F6" fill="#DBEAFE" name="Created" />
                       <Area type="monotone" dataKey="awarded" stackId="2" stroke="#10B981" fill="#D1FAE5" name="Awarded" />
-                      <Area type="monotone" dataKey="cancelled" stackId="3" stroke="#EF4444" fill="#FEE2E2" name="Cancelled" />
+                      <Area type="monotone" dataKey="cancelled" stackId="3" stroke="#EF4444" fill="#FEE2E2" name="Cancelled / expired" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Distribution</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <RePieChart>
-                      <Pie
-                        data={categoryDistribution}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ category, percent }) => `${category}: ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {categoryDistribution.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value) => `$${(Number(value) / 1000000).toFixed(2)}M`} />
-                    </RePieChart>
-                  </ResponsiveContainer>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">RFQs by Department</h3>
+                  {departments.length === 0 ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">No RFQs yet.</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RePieChart>
+                        <Pie
+                          data={departments}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ department, percent }) => `${department}: ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={100}
+                          dataKey="count"
+                        >
+                          {departments.map((d, index) => (
+                            <Cell key={d.department} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={(value, _n, item: any) => [`${value} RFQs · ${money(item?.payload?.value ?? 0)}`, item?.payload?.department]} />
+                      </RePieChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
 
@@ -624,7 +609,7 @@ export default function RFQRFPManagement() {
                     <div key={rfq.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-1">
-                          <span className="font-medium text-gray-900">{rfq.id}</span>
+                          <span className="font-medium text-gray-900">{rfq.number}</span>
                           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                             rfq.type === 'RFP' ? 'bg-purple-100 text-purple-700' :
                             rfq.type === 'RFQ' ? 'bg-blue-100 text-blue-700' :
@@ -654,14 +639,14 @@ export default function RFQRFPManagement() {
                           </span>
                           <span className="flex items-center gap-1">
                             <DollarSign className="w-3 h-3" />
-                            ${(rfq.estimatedValue / 1000).toFixed(0)}K
+                            {money(rfq.estimatedValue)}
                           </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="text-right mr-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {Math.ceil((new Date(rfq.responseDeadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left
+                            {rfq.responseDeadline ? `${Math.ceil((new Date(rfq.responseDeadline).getTime() - Date.now()) / 86_400_000)} days left` : 'No deadline'}
                           </div>
                           <div className={`text-xs ${
                             rfq.status === 'evaluation' ? 'text-amber-600' :
@@ -747,7 +732,7 @@ export default function RFQRFPManagement() {
                       .map((rfq) => (
                       <tr key={rfq.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
-                          <span className="font-medium text-blue-600">{rfq.id}</span>
+                          <span className="font-medium text-blue-600">{rfq.number}</span>
                         </td>
                         <td className="px-4 py-3">
                           <div>
@@ -835,23 +820,23 @@ export default function RFQRFPManagement() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
                 <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                   <div className="text-blue-600 text-sm font-medium mb-1">Total Responses</div>
-                  <div className="text-2xl font-bold text-gray-900">48</div>
+                  <div className="text-2xl font-bold text-gray-900">{bidCounts.total}</div>
                   <div className="text-sm text-gray-600">Across all RFQs</div>
                 </div>
                 <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
                   <div className="text-yellow-600 text-sm font-medium mb-1">Under Review</div>
-                  <div className="text-2xl font-bold text-gray-900">12</div>
-                  <div className="text-sm text-gray-600">Pending evaluation</div>
+                  <div className="text-2xl font-bold text-gray-900">{bidCounts.open}</div>
+                  <div className="text-sm text-gray-600">Not yet shortlisted or rejected</div>
                 </div>
                 <div className="bg-green-50 p-3 rounded-lg border border-green-200">
                   <div className="text-green-600 text-sm font-medium mb-1">Shortlisted</div>
-                  <div className="text-2xl font-bold text-gray-900">8</div>
+                  <div className="text-2xl font-bold text-gray-900">{bidCounts.shortlisted}</div>
                   <div className="text-sm text-gray-600">For final selection</div>
                 </div>
                 <div className="bg-purple-50 p-3 rounded-lg border border-purple-200">
-                  <div className="text-purple-600 text-sm font-medium mb-1">Avg Score</div>
-                  <div className="text-2xl font-bold text-gray-900">82.5</div>
-                  <div className="text-sm text-gray-600">Quality rating</div>
+                  <div className="text-purple-600 text-sm font-medium mb-1">Awarded</div>
+                  <div className="text-2xl font-bold text-gray-900">{bidCounts.awarded}</div>
+                  <div className="text-sm text-gray-600">Winning bids</div>
                 </div>
               </div>
 
@@ -889,8 +874,7 @@ export default function RFQRFPManagement() {
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Supplier</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">RFQ</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Amount</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Lead Time</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Score</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Notes</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
                       </tr>
@@ -908,35 +892,13 @@ export default function RFQRFPManagement() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-sm text-blue-600">{bid.rfqId}</span>
+                            <span className="text-sm text-blue-600">{rfqNumberById.get(bid.rfqId) ?? bid.rfqId}</span>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="font-medium text-gray-900">${(bid.totalAmount / 1000).toFixed(0)}K</span>
+                            <span className="font-medium text-gray-900">{money(bid.totalAmount)}</span>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-sm text-gray-900">{bid.leadTime}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                                  <div
-                                    className={`h-2 rounded-full ${
-                                      bid.score >= 85 ? 'bg-green-500' :
-                                      bid.score >= 70 ? 'bg-yellow-500' :
-                                      'bg-red-500'
-                                    }`}
-                                    style={{ width: `${bid.score}%` }}
-                                  />
-                                </div>
-                                <span className="text-sm font-medium">{bid.score}</span>
-                              </div>
-                              <div className="flex gap-2 text-xs text-gray-500 mt-1">
-                                <span>T: {bid.technicalScore}</span>
-                                <span>C: {bid.commercialScore}</span>
-                                <span>Comp: {bid.compliance}%</span>
-                              </div>
-                            </div>
+                            <span className="text-sm text-gray-600">{bid.notes || '—'}</span>
                           </td>
                           <td className="px-4 py-3">
                             <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
@@ -990,90 +952,71 @@ export default function RFQRFPManagement() {
 
           {activeTab === 'evaluation' && (
             <div className="space-y-3">
-              {/* Evaluation Criteria */}
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Evaluation Criteria Weights</h3>
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-                  {evaluationCriteria.map((criteria) => (
-                    <div key={criteria.criteria} className="bg-white p-3 rounded-lg border border-gray-200">
-                      <div className="text-sm text-gray-600 mb-2">{criteria.criteria}</div>
-                      <div className="text-2xl font-bold text-gray-900">{criteria.weight}%</div>
-                      <div className="mt-2 bg-gray-200 rounded-full h-2">
-                        <div
-                          className="bg-blue-500 h-2 rounded-full"
-                          style={{ width: `${criteria.weight}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bid Comparison Matrix */}
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Bid Comparison Matrix</h3>
+                <div className="p-4 border-b border-gray-200 flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-semibold text-gray-900">Quote Comparison</h3>
+                  {comparable.length > 0 && (
+                    <select
+                      value={compareRfq?.id ?? ''}
+                      onChange={(e) => setCompareRfqId(e.target.value)}
+                      className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    >
+                      {comparable.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.rfqNumber} · {r.title}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
-                <div className="p-6">
-                  <ResponsiveContainer width="100%" height={400}>
-                    <RadarChart data={[
-                      { criteria: 'Price', supplierA: 85, supplierB: 90, supplierC: 75 },
-                      { criteria: 'Quality', supplierA: 90, supplierB: 85, supplierC: 92 },
-                      { criteria: 'Delivery', supplierA: 80, supplierB: 88, supplierC: 85 },
-                      { criteria: 'Technical', supplierA: 92, supplierB: 78, supplierC: 88 },
-                      { criteria: 'Service', supplierA: 88, supplierB: 82, supplierC: 90 }
-                    ]}>
-                      <PolarGrid stroke="#E5E7EB" />
-                      <PolarAngleAxis dataKey="criteria" stroke="#6B7280" />
-                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                      <Radar name="TechPro Solutions" dataKey="supplierA" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} />
-                      <Radar name="Global Tech Services" dataKey="supplierB" stroke="#10B981" fill="#10B981" fillOpacity={0.3} />
-                      <Radar name="Innovation Systems" dataKey="supplierC" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.3} />
-                      <Legend />
-                      <Tooltip />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Scoring Details */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Technical Evaluation</h4>
-                  <div className="space-y-3">
-                    {['Solution Architecture', 'Implementation Plan', 'Team Expertise', 'Innovation', 'Risk Management'].map((item) => (
-                      <div key={item} className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">{item}</span>
-                        <div className="flex items-center gap-2">
-                          <div className="flex gap-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star key={i} className={`w-4 h-4 ${i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                <div className="p-4">
+                  {!compareRfq ? (
+                    <p className="text-sm text-gray-500">No RFQ has received a quote yet.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      <ResponsiveContainer width="100%" height={260}>
+                        <BarChart data={comparison}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                          <XAxis dataKey="vendorName" stroke="#6B7280" />
+                          <YAxis stroke="#6B7280" tickFormatter={(v) => money(Number(v))} width={90} />
+                          <Tooltip formatter={(v: number) => money(v)} />
+                          <Bar dataKey="total" name="Quoted total">
+                            {comparison.map((c) => (
+                              <Cell key={c.id} fill={c.awarded ? '#10B981' : '#3B82F6'} />
                             ))}
-                          </div>
-                          <span className="text-sm font-medium">4.0</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Commercial Evaluation</h4>
-                  <div className="space-y-3">
-                    {['Price Competitiveness', 'Payment Terms', 'Warranty', 'Value for Money', 'Cost Breakdown'].map((item) => (
-                      <div key={item} className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">{item}</span>
-                        <div className="flex items-center gap-2">
-                          <div className="flex gap-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star key={i} className={`w-4 h-4 ${i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
-                            ))}
-                          </div>
-                          <span className="text-sm font-medium">4.2</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                      <table className="w-full">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Vendor</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Quoted Total</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">vs Budget</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Longest Lead Time</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Payment Terms</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Evaluation Score</th>
+                            <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200">
+                          {comparison.map((c) => (
+                            <tr key={c.id}>
+                              <td className="px-4 py-2 font-medium">{c.vendorName}</td>
+                              <td className="px-4 py-2">{money(c.total)}</td>
+                              <td className={`px-4 py-2 ${c.vsBudgetPct !== null && c.vsBudgetPct > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                                {c.vsBudgetPct === null ? '—' : `${c.vsBudgetPct > 0 ? '+' : ''}${c.vsBudgetPct}%`}
+                              </td>
+                              <td className="px-4 py-2">{c.leadTimeDays === null ? '—' : `${c.leadTimeDays} days`}</td>
+                              <td className="px-4 py-2">{c.paymentTerms}</td>
+                              <td className="px-4 py-2">{c.score ?? 'Not evaluated'}</td>
+                              <td className="px-4 py-2">{c.awarded ? 'Awarded' : c.status}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1081,89 +1024,72 @@ export default function RFQRFPManagement() {
 
           {activeTab === 'analytics' && (
             <div className="space-y-3">
-              {/* Supplier Win Rate Analysis */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Performance Analytics</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={supplierParticipation}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="supplier" angle={-45} textAnchor="end" height={80} stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" />
-                    <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
-                    <Legend />
-                    <Bar dataKey="participated" fill="#3B82F6" name="Participated" />
-                    <Bar dataKey="won" fill="#10B981" name="Won" />
-                  </BarChart>
-                </ResponsiveContainer>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Participation</h3>
+                {suppliers.length === 0 ? (
+                  <p className="text-sm text-gray-500 py-12 text-center">No vendors invited yet.</p>
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={suppliers}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                      <XAxis dataKey="supplier" angle={-30} textAnchor="end" height={80} stroke="#6B7280" />
+                      <YAxis stroke="#6B7280" allowDecimals={false} />
+                      <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
+                      <Legend />
+                      <Bar dataKey="invited" fill="#9CA3AF" name="Invited" />
+                      <Bar dataKey="quoted" fill="#3B82F6" name="Quoted" />
+                      <Bar dataKey="won" fill="#10B981" name="Won" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
 
-              {/* Performance Metrics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Response Time Analysis</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Average Days to Respond</span>
-                      <span className="font-medium">5.2</span>
+                {[
+                  {
+                    title: 'Response Time Analysis',
+                    rows: [
+                      ['Average days to respond', dayText(responses.avgDays)],
+                      ['Fastest response', dayText(responses.fastestDays)],
+                      ['Slowest response', dayText(responses.slowestDays)],
+                      ['Quotes received by deadline', pct(responses.onTimeRate)],
+                    ],
+                    note: `${responses.quotes} received quotes`,
+                  },
+                  {
+                    title: 'Savings vs Budget',
+                    rows: [
+                      ['Total saved on awards', savings.basis ? money(savings.total) : '—'],
+                      ['Average saving', savings.avgPct === null ? '—' : `${savings.avgPct}%`],
+                      ['Best saving', savings.bestPct === null ? '—' : `${savings.bestPct}%`],
+                    ],
+                    note: `${savings.basis} awarded RFQs with an estimated budget`,
+                  },
+                  {
+                    title: 'Process Efficiency',
+                    rows: [
+                      ['Average cycle time', dayText(efficiency.avgCycleDays)],
+                      ['Award rate', pct(efficiency.awardRate)],
+                      ['Cancellation rate', pct(efficiency.cancellationRate)],
+                      ['Expiry rate', pct(efficiency.expiryRate)],
+                      ['Sent RFQs with no quote yet', String(efficiency.awaitingFirstQuote)],
+                    ],
+                    note: `${efficiency.closed} closed RFQs`,
+                  },
+                ].map((panel) => (
+                  <div key={panel.title} className="bg-white border border-gray-200 rounded-lg p-3">
+                    <h4 className="font-semibold text-gray-900 mb-2">{panel.title}</h4>
+                    <div className="space-y-3">
+                      {panel.rows.map(([label, value]) => (
+                        <div key={label} className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600">{label}</span>
+                          <span className="font-medium">{value}</span>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Fastest Response</span>
-                      <span className="font-medium">1 day</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Slowest Response</span>
-                      <span className="font-medium">14 days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">On-Time Response Rate</span>
-                      <span className="font-medium">92%</span>
-                    </div>
+                    <p className="text-xs text-gray-500 mt-2">{panel.note}</p>
                   </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Cost Savings Analysis</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Total Savings YTD</span>
-                      <span className="font-medium text-green-600">$1.25M</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Average Savings %</span>
-                      <span className="font-medium">12.3%</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Best Negotiation</span>
-                      <span className="font-medium">28% saved</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Target Achievement</span>
-                      <span className="font-medium">115%</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Process Efficiency</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Avg Cycle Time</span>
-                      <span className="font-medium">18 days</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">First-Time Award Rate</span>
-                      <span className="font-medium">78%</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Cancellation Rate</span>
-                      <span className="font-medium text-red-600">5%</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Re-bid Rate</span>
-                      <span className="font-medium">8%</span>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
