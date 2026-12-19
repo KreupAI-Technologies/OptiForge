@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { stageState } from '@/lib/stage-progress';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Calendar, TrendingUp, X, Globe, Clock, CheckCircle, MessageSquare, FileText, PhoneCall, Video, Send, Activity, ArrowRight, Circle, ChevronLeft, ChevronRight, Download, RefreshCw, Upload, Filter, Save, Check, UserPlus, MoreVertical, FileSpreadsheet, ArrowUpDown } from 'lucide-react';
 import { DataTable, EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
@@ -37,18 +38,22 @@ interface SavedFilter {
 }
 
 
-const getLeadStages = (lead: Lead): LeadStage[] => {
-  const stages: LeadStage[] = [
-    { id: 'new', name: 'New Lead', status: 'completed', date: lead.createdAt, icon: Circle, color: 'blue' },
-    { id: 'contacted', name: 'Contacted', status: 'completed', date: '2025-10-02', icon: PhoneCall, color: 'purple' },
-    { id: 'qualified', name: 'Qualified', status: 'current', date: '2025-10-08', icon: CheckCircle, color: 'green' },
-    { id: 'proposal', name: 'Proposal Sent', status: 'pending', icon: FileText, color: 'yellow' },
-    { id: 'negotiation', name: 'Negotiation', status: 'pending', icon: MessageSquare, color: 'orange' },
-    { id: 'won', name: 'Won', status: 'pending', icon: TrendingUp, color: 'emerald' }
-  ];
+const STAGE_META = [
+  { id: 'new', name: 'New Lead', icon: Circle, color: 'blue' },
+  { id: 'contacted', name: 'Contacted', icon: PhoneCall, color: 'purple' },
+  { id: 'qualified', name: 'Qualified', icon: CheckCircle, color: 'green' },
+  { id: 'proposal', name: 'Proposal Sent', icon: FileText, color: 'yellow' },
+  { id: 'negotiation', name: 'Negotiation', icon: MessageSquare, color: 'orange' },
+  { id: 'won', name: 'Won', icon: TrendingUp, color: 'emerald' },
+];
 
-  return stages;
-};
+/** Pipeline position from the lead's status; only the creation date is recorded per stage. */
+const getLeadStages = (lead: Lead): LeadStage[] =>
+  STAGE_META.map((m) => ({
+    ...m,
+    status: stageState(STAGE_META.map((x) => x.id), lead.status, m.id),
+    date: m.id === 'new' && lead.createdAt ? String(lead.createdAt).slice(0, 10) : undefined,
+  }));
 
 const activityIcons = {
   call: PhoneCall,

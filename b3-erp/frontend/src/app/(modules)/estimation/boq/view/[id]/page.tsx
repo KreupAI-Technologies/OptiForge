@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { estimationBOQService } from '@/services/estimation-boq.service';
+import { stageState } from '@/lib/stage-progress';
 import {
   ArrowLeft, Edit, FileText, Calendar, TrendingUp, DollarSign,
   CheckCircle, Clock, Activity, User, Building2, Package,
@@ -68,17 +69,21 @@ interface BOQStage {
   color: string;
 }
 
-const getBOQStages = (boq: BOQ): BOQStage[] => {
-  const stages: BOQStage[] = [
-    { id: 'draft', name: 'Draft', status: 'completed', date: boq.createdDate, icon: FileText, color: 'gray' },
-    { id: 'under_review', name: 'Under Review', status: 'completed', date: '2025-09-20', icon: AlertCircle, color: 'yellow' },
-    { id: 'approved', name: 'Approved', status: 'current', date: boq.approvedDate || undefined, icon: CheckCircle, color: 'green' },
-    { id: 'in_costing', name: 'In Costing', status: boq.linkedEstimation ? 'completed' : 'pending', date: boq.linkedEstimation ? '2025-10-05' : undefined, icon: DollarSign, color: 'blue' },
-    { id: 'completed', name: 'Completed', status: 'pending', icon: TrendingUp, color: 'emerald' },
-  ];
+const BOQ_STAGES = [
+  { id: 'draft', name: 'Draft', icon: FileText, color: 'gray' },
+  { id: 'under_review', name: 'Under Review', icon: AlertCircle, color: 'yellow' },
+  { id: 'approved', name: 'Approved', icon: CheckCircle, color: 'green' },
+  { id: 'in_costing', name: 'In Costing', icon: DollarSign, color: 'blue' },
+  { id: 'completed', name: 'Completed', icon: TrendingUp, color: 'emerald' },
+];
 
-  return stages;
-};
+/** Progress from the BOQ status; only the created and approved dates are recorded. */
+const getBOQStages = (boq: BOQ): BOQStage[] =>
+  BOQ_STAGES.map((m) => ({
+    ...m,
+    status: stageState(BOQ_STAGES.map((x) => x.id), boq.status, m.id),
+    date: m.id === 'draft' ? boq.createdDate || undefined : m.id === 'approved' ? boq.approvedDate || undefined : undefined,
+  }));
 
 const activityIcons = {
   status_change: Activity,
