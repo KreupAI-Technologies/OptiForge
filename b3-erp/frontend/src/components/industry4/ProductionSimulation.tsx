@@ -285,14 +285,13 @@ export function ProductionSimulation({
     if (totalOutput < p.demandForecast) recommendations.push('Consider adding a second shift');
     if (profit < totalCost * 0.1) recommendations.push('Review material sourcing for cost reduction');
 
-    // Generate timeline data
+    // Timeline: a level schedule (same output and demand every day), so the
+    // same inputs always give the same result.
     const timeline: TimelinePoint[] = [];
-    let cumulativeProduction = 0;
     let inventory = 0;
     for (let day = 1; day <= daysInPeriod; day++) {
-      const dayProduction = dailyOutput * (0.9 + Math.random() * 0.2);
-      cumulativeProduction += dayProduction;
-      const dayDemand = p.demandForecast / daysInPeriod * (0.8 + Math.random() * 0.4);
+      const dayProduction = dailyOutput;
+      const dayDemand = p.demandForecast / daysInPeriod;
       inventory = Math.max(0, inventory + dayProduction - dayDemand);
 
       timeline.push({

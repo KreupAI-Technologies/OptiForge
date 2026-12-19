@@ -66,8 +66,8 @@ export interface Equipment {
 export interface EquipmentHealthCardsProps {
   onEquipmentClick?: (equipment: Equipment) => void;
   onMaintenanceSchedule?: (equipmentId: string, prediction: MaintenancePrediction) => void;
-  /** Real equipment (e.g. from /production/equipment-health). When given, no simulated data is shown. */
-  data?: Equipment[];
+  /** Equipment from /production/equipment-health (latest assessment each). */
+  data: Equipment[];
 }
 
 // ============================================================================
@@ -404,64 +404,8 @@ export function EquipmentHealthCards({
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<HealthStatus | 'all'>('all');
 
-  // Generate simulated equipment data
   useEffect(() => {
-    const generateEquipment = (): Equipment[] => {
-      const types = ['CNC Mill', 'CNC Lathe', 'Press', 'Welder', 'Grinder', 'Assembly Station'];
-      const locations = ['Production Hall A', 'Production Hall B', 'Assembly Area', 'Quality Zone'];
-
-      return Array.from({ length: 8 }, (_, i) => {
-        const healthScore = Math.floor(40 + Math.random() * 60);
-        const status: HealthStatus =
-          healthScore >= 90 ? 'excellent' :
-          healthScore >= 75 ? 'good' :
-          healthScore >= 60 ? 'fair' :
-          healthScore >= 40 ? 'poor' : 'critical';
-
-        const predictions: MaintenancePrediction[] = [];
-        if (healthScore < 80) {
-          predictions.push({
-            component: ['Spindle bearing', 'Drive belt', 'Hydraulic pump', 'Motor brushes'][Math.floor(Math.random() * 4)],
-            predictedFailure: new Date(Date.now() + (healthScore < 50 ? 7 : 30) * 24 * 60 * 60 * 1000),
-            confidence: 70 + Math.floor(Math.random() * 25),
-            recommendation: 'Schedule preventive maintenance to avoid unplanned downtime',
-            severity: healthScore < 50 ? 'critical' : healthScore < 60 ? 'high' : 'medium',
-          });
-        }
-        if (healthScore < 60) {
-          predictions.push({
-            component: ['Coolant system', 'Air filter', 'Lubrication system'][Math.floor(Math.random() * 3)],
-            predictedFailure: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-            confidence: 60 + Math.floor(Math.random() * 30),
-            recommendation: 'Inspect and replace worn components',
-            severity: 'medium',
-          });
-        }
-
-        return {
-          id: `equip-${i + 1}`,
-          name: `${types[i % types.length]} ${String(i + 1).padStart(2, '0')}`,
-          type: types[i % types.length],
-          location: locations[i % locations.length],
-          healthScore,
-          status,
-          metrics: [
-            { name: 'Temperature', value: 45 + Math.random() * 30, unit: '°C', min: 0, max: 100, optimal: { min: 40, max: 70 }, trend: 'stable', icon: Thermometer },
-            { name: 'Vibration', value: 1 + Math.random() * 4, unit: 'mm/s', min: 0, max: 10, optimal: { min: 0, max: 3 }, trend: 'up', icon: Activity },
-            { name: 'Power Draw', value: 10 + Math.random() * 15, unit: 'kW', min: 0, max: 30, optimal: { min: 8, max: 22 }, trend: 'stable', icon: Zap },
-            { name: 'Pressure', value: 150 + Math.random() * 50, unit: 'bar', min: 100, max: 250, optimal: { min: 140, max: 200 }, trend: 'down', icon: Gauge },
-          ],
-          predictions,
-          lastMaintenance: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
-          nextScheduledMaintenance: new Date(Date.now() + Math.random() * 60 * 24 * 60 * 60 * 1000),
-          totalRuntime: Math.floor(5000 + Math.random() * 15000),
-          meanTimeBetweenFailures: Math.floor(500 + Math.random() * 1500),
-          reliabilityScore: Math.floor(85 + Math.random() * 15),
-        };
-      });
-    };
-
-    setEquipment(data ?? generateEquipment());
+    setEquipment(data);
     setIsLoading(false);
   }, [data]);
 
@@ -564,7 +508,7 @@ export function EquipmentHealthCards({
       {filteredEquipment.length === 0 && (
         <div className="text-center py-12 text-gray-500">
           <Cpu className="w-12 h-12 mb-3 text-gray-300" />
-          <p>No equipment matches the selected filter</p>
+          <p>{equipment.length === 0 ? 'No equipment health assessments recorded yet.' : 'No equipment matches the selected filter'}</p>
         </div>
       )}
     </div>
