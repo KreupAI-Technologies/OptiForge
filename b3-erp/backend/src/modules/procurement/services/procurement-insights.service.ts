@@ -19,6 +19,9 @@ import { cycleTimes, runTrend } from './automation-insights';
 import { SupplierDiversityProgram } from '../entities/supplier-diversity-program.entity';
 import { ProcurementRiskAssessment } from '../entities/procurement-risk-assessment.entity';
 import { registerSummary, registerTrend, vendorSignals } from './risk-insights';
+import { ProcurementInspection } from '../entities/procurement-inspection.entity';
+import { ProcurementNcr } from '../entities/procurement-ncr.entity';
+import { inspectorPerformance, ncrBySeverity, qualityKpis, qualityTrend, supplierQuality } from './quality-insights';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -63,6 +66,10 @@ export class ProcurementInsightsService {
     private readonly diversityRepo: Repository<SupplierDiversityProgram>,
     @InjectRepository(ProcurementRiskAssessment)
     private readonly riskRepo: Repository<ProcurementRiskAssessment>,
+    @InjectRepository(ProcurementInspection)
+    private readonly inspectionRepo: Repository<ProcurementInspection>,
+    @InjectRepository(ProcurementNcr)
+    private readonly ncrRepo: Repository<ProcurementNcr>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -574,75 +581,18 @@ export class ProcurementInsightsService {
   }
 
   // ---- quality-assurance dashboard ----
+  /** Inspections and NCRs (quality-insights.ts) plus vendor-evaluation compliance. */
   async getQualityAssurance() {
-    const vendors = await this.loadVendors();
-    const scored = vendors.map((v) => {
-      const rating = Number(v.rating) || 0;
-      const qualityScore = Math.round(60 + rating * 8);
-      return {
-        vendorId: v.id,
-        vendorName: this.vendorName(v),
-        qualityScore,
-        defectRate: Math.max(0, Math.round((100 - qualityScore) * 0.4 * 10) / 10),
-        inspectionsPassed: Math.round(qualityScore),
-        inspectionsTotal: 100,
-        certifications: qualityScore >= 85 ? ['ISO 9001', 'ISO 14001'] : ['ISO 9001'],
-      };
-    });
-    const avg = scored.length ? scored.reduce((s, v) => s + v.qualityScore, 0) / scored.length : 0;
-
+    const now = new Date();
+    const [inspections, ncrs] = await Promise.all([this.inspectionRepo.find(), this.ncrRepo.find()]);
     const evaluations = await this.evaluationRepo.find();
 
-    // qualityTrends[]: monthly pass/defect rate + inspection count from real
-    // vendor-evaluation rows (evaluationDate, qualityScore, defectRate,
-    // totalDeliveries). Empty when no evaluations exist.
-    const window = this.lastMonths(6);
-    const qMap = new Map<
-      string,
-      { pass: number[]; defect: number[]; inspections: number }
-    >();
-    for (const w of window)
-      qMap.set(w.key, { pass: [], defect: [], inspections: 0 });
-    for (const e of evaluations) {
-      const key = this.monthKey(e.evaluationDate);
-      if (!key || !qMap.has(key)) continue;
-      const b = qMap.get(key)!;
-      b.pass.push(Number(e.qualityScore) || 0);
-      b.defect.push(Number(e.defectRate) || 0);
-      b.inspections += Number(e.totalDeliveries) || 0;
-    }
     const avgOf = (arr: number[]) =>
-      arr.length
-        ? Math.round((arr.reduce((s, n) => s + n, 0) / arr.length) * 10) / 10
-        : 0;
-    const qualityTrends = evaluations.length
-      ? window.map((w) => {
-          const b = qMap.get(w.key)!;
-          return {
-            month: w.label,
-            passRate: avgOf(b.pass),
-            defectRate: avgOf(b.defect),
-            inspections: b.inspections,
-          };
-        })
-      : []; // no evaluation history -> empty (not fabricated)
-
-    // defectCategories[]: real defect distribution across evaluation defect
-    // sub-metrics (quality complaints, rejections, doc/packaging issues).
-    const palette = ['#ef4444', '#f97316', '#eab308', '#3b82f6', '#8b5cf6'];
-    const defectAgg = [
-      { name: 'Rejections', value: evaluations.reduce((s, e) => s + (Number(e.qualityComplaints) || 0), 0) },
-      { name: 'Late Delivery', value: evaluations.reduce((s, e) => s + (Number(e.lateDeliveries) || 0), 0) },
-      { name: 'Documentation', value: evaluations.reduce((s, e) => s + (Number(e.documentationIssues) || 0), 0) },
-      { name: 'Packaging', value: evaluations.reduce((s, e) => s + (Number(e.packagingIssues) || 0), 0) },
-      { name: 'Regulatory', value: evaluations.reduce((s, e) => s + (Number(e.regulatoryViolations) || 0), 0) },
-    ];
-    const defectCategories =
-      defectAgg.reduce((s, d) => s + d.value, 0) > 0
-        ? defectAgg
-            .filter((d) => d.value > 0)
-            .map((d, i) => ({ ...d, color: palette[i % palette.length] }))
-        : []; // no defect data recorded -> empty (not fabricated)
+      arr.length ? Math.round((arr.reduce((s, n) => s + n, 0) / arr.length) * 10) / 10 : 0;
+    const lastAudit = evaluations
+      .map((e) => (e.evaluationDate ? new Date(e.evaluationDate).toISOString().slice(0, 10) : ''))
+      .sort()
+      .pop() ?? '';
 
     // complianceStandards[]: real certification validity across evaluations.
     const totalEval = evaluations.length;
@@ -653,7 +603,7 @@ export class ProcurementInsightsService {
             standard: 'ISO 9001 (Quality)',
             status: certValid >= totalEval * 0.9 ? 'compliant' : 'at-risk',
             score: Math.round((certValid / totalEval) * 100),
-            lastAudit: '',
+            lastAudit,
           },
           {
             standard: 'Delivery SLA',
@@ -664,7 +614,7 @@ export class ProcurementInsightsService {
             score: avgOf(
               evaluations.map((e) => Number(e.onTimeDeliveryPercentage) || 0),
             ),
-            lastAudit: '',
+            lastAudit,
           },
           {
             standard: 'Regulatory Compliance',
@@ -676,21 +626,18 @@ export class ProcurementInsightsService {
                 ? 'compliant'
                 : 'non-compliant',
             score: avgOf(evaluations.map((e) => Number(e.complianceScore) || 0)),
-            lastAudit: '',
+            lastAudit,
           },
         ]
       : []; // no evaluations -> empty (not fabricated)
 
+    const kpis = qualityKpis(inspections, ncrs, now);
     return {
-      summary: {
-        avgQualityScore: Math.round(avg * 10) / 10,
-        avgDefectRate: scored.length ? Math.round((scored.reduce((s, v) => s + v.defectRate, 0) / scored.length) * 10) / 10 : 0,
-        certifiedVendors: scored.filter((v) => v.qualityScore >= 85).length,
-        totalVendors: scored.length,
-      },
-      vendors: scored.sort((a, b) => b.qualityScore - a.qualityScore),
-      qualityTrends,
-      defectCategories,
+      kpis,
+      vendors: supplierQuality(inspections, ncrs),
+      inspectors: inspectorPerformance(inspections),
+      qualityTrends: qualityTrend(inspections, now, ProcurementInsightsService.MONTH_LABELS),
+      defectCategories: ncrBySeverity(ncrs),
       complianceStandards,
     };
   }

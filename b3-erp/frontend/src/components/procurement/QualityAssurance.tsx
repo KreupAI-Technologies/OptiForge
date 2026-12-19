@@ -34,10 +34,26 @@ interface QualityAssuranceProps {}
 
 interface SupplierQualityScore {
   supplier: string;
-  score: number;
+  /** Pass rate of completed inspections; null when none completed. */
+  score: number | null;
   trend: string;
   inspections: number;
+  openNcrs: number;
 }
+
+interface QualityKpis {
+  current: { inspections: number; passed: number; passRate: number | null; defectRate: number | null };
+  previous: { inspections: number; passed: number; passRate: number | null; defectRate: number | null };
+  completedToday: number;
+  pending: number;
+  overdue: number;
+  avgDaysToInspect: number | null;
+  openNcrs: number;
+  openNcrQuantity: number;
+  avgNcrCloseDays: number | null;
+}
+
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v}%`);
 
 type QAModal =
   | { type: 'create-inspection' }
@@ -113,9 +129,6 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true);
-  const [showAIInsights, setShowAIInsights] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(false);
 
   const [modal, setModal] = useState<QAModal | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -123,14 +136,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   const closeModal = () => { setModal(null); setFormError(null); setSubmitting(false); };
 
   // Quality metrics - loaded from API (falls back to derived defaults)
-  const [qualityMetrics, setQualityMetrics] = useState({
-    passRate: 96.5,
-    defectRate: 3.5,
-    inspectionsToday: 45,
-    pendingInspections: 12,
-    avgInspectionTime: '24 min',
-    complianceScore: 98.2
-  });
+  const [kpis, setKpis] = useState<QualityKpis | null>(null);
+  const [inspectors, setInspectors] = useState<Array<{ inspector: string; completed: number; onTimeRate: number | null; failRate: number }>>([]);
 
   // Inspection queue — loaded from the procurement quality backend.
   const [inspectionQueue, setInspectionQueue] = useState<ProcurementInspection[]>([]);
@@ -183,33 +190,21 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     const loadSupplierQualityScores = async () => {
       try {
         const data = await procurementPagesService.getQualityAssuranceInsights();
-        const vendors = data?.vendors ?? [];
-        if (Array.isArray(vendors) && vendors.length > 0) {
-          setSupplierQualityScores(
-            vendors.map((v: any) => ({
-              supplier: v?.vendorName ?? '',
-              score: v?.qualityScore ?? 0,
-              trend: 'stable',
-              inspections: v?.inspectionsTotal ?? 0,
-            }))
-          );
-        }
+        const vendors = Array.isArray(data?.vendors) ? data.vendors : [];
+        setSupplierQualityScores(
+          vendors.map((v: any) => ({
+            supplier: String(v?.supplier ?? ''),
+            score: v?.passRate ?? null,
+            trend: String(v?.trend ?? 'stable'),
+            inspections: Number(v?.inspections ?? 0),
+            openNcrs: Number(v?.openNcrs ?? 0),
+          }))
+        );
+        setKpis(data?.kpis ?? null);
+        setInspectors(Array.isArray(data?.inspectors) ? data.inspectors : []);
         setQualityTrends(Array.isArray(data?.qualityTrends) ? data.qualityTrends : []);
         setDefectCategories(Array.isArray(data?.defectCategories) ? data.defectCategories : []);
         setComplianceStandards(Array.isArray(data?.complianceStandards) ? data.complianceStandards : []);
-        const summary = data?.summary;
-        if (summary) {
-          setQualityMetrics((prev) => ({
-            ...prev,
-            passRate: summary.avgQualityScore ?? prev.passRate,
-            defectRate: summary.avgDefectRate ?? prev.defectRate,
-            complianceScore: summary.avgQualityScore ?? prev.complianceScore,
-            pendingInspections:
-              typeof summary.totalVendors === 'number' && typeof summary.certifiedVendors === 'number'
-                ? summary.totalVendors - summary.certifiedVendors
-                : prev.pendingInspections,
-          }));
-        }
       } catch (error) {
         console.error('Failed to load supplier quality scores:', error);
       }
@@ -659,8 +654,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm">Pass Rate</p>
-              <p className="text-2xl font-bold">{qualityMetrics.passRate}%</p>
+              <p className="text-green-100 text-sm">Pass rate (90 days)</p>
+              <p className="text-2xl font-bold">{pct(kpis?.current.passRate)}</p>
             </div>
             <CheckCircle className="h-8 w-8 text-green-200" />
           </div>
@@ -669,8 +664,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-red-500 to-red-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-100 text-sm">Defect Rate</p>
-              <p className="text-2xl font-bold">{qualityMetrics.defectRate}%</p>
+              <p className="text-red-100 text-sm">Defects per 100 units</p>
+              <p className="text-2xl font-bold">{pct(kpis?.current.defectRate)}</p>
             </div>
             <XCircle className="h-8 w-8 text-red-200" />
           </div>
@@ -679,8 +674,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm">Today's Inspections</p>
-              <p className="text-2xl font-bold">{qualityMetrics.inspectionsToday}</p>
+              <p className="text-blue-100 text-sm">Completed today</p>
+              <p className="text-2xl font-bold">{kpis?.completedToday ?? '—'}</p>
             </div>
             <ClipboardCheck className="h-8 w-8 text-blue-200" />
           </div>
@@ -689,8 +684,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm">Pending</p>
-              <p className="text-2xl font-bold">{qualityMetrics.pendingInspections}</p>
+              <p className="text-yellow-100 text-sm">Waiting</p>
+              <p className="text-2xl font-bold">{kpis ? `${kpis.pending} (${kpis.overdue} overdue)` : '—'}</p>
             </div>
             <Clock className="h-8 w-8 text-yellow-200" />
           </div>
@@ -699,8 +694,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm">Avg Time</p>
-              <p className="text-2xl font-bold">{qualityMetrics.avgInspectionTime}</p>
+              <p className="text-purple-100 text-sm">Avg days to inspect</p>
+              <p className="text-2xl font-bold">{kpis?.avgDaysToInspect == null ? '—' : `${kpis.avgDaysToInspect} d`}</p>
             </div>
             <Clock className="h-8 w-8 text-purple-200" />
           </div>
@@ -709,8 +704,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-100 text-sm">Compliance</p>
-              <p className="text-2xl font-bold">{qualityMetrics.complianceScore}%</p>
+              <p className="text-indigo-100 text-sm">Open NCRs</p>
+              <p className="text-2xl font-bold">{kpis?.openNcrs ?? '—'}</p>
             </div>
             <Shield className="h-8 w-8 text-indigo-200" />
           </div>
@@ -768,9 +763,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             <thead>
               <tr className="border-b">
                 <th className="text-left py-2">Supplier</th>
-                <th className="text-left py-2">Quality Score</th>
+                <th className="text-left py-2">Pass rate</th>
                 <th className="text-left py-2">Trend</th>
                 <th className="text-left py-2">Inspections</th>
+                <th className="text-left py-2">Open NCRs</th>
                 <th className="text-left py-2">Actions</th>
               </tr>
             </thead>
@@ -780,14 +776,14 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                   <td className="py-2">{supplier.supplier}</td>
                   <td className="py-2">
                     <div className="flex items-center">
-                      <span className="font-semibold">{supplier.score}%</span>
+                      <span className="font-semibold">{pct(supplier.score)}</span>
                       <div className="ml-2 w-32 bg-gray-200 rounded-full h-2">
                         <div
                           className={`h-2 rounded-full ${
-                            supplier.score >= 98 ? 'bg-green-500' :
-                            supplier.score >= 95 ? 'bg-yellow-500' : 'bg-red-500'
+                            (supplier.score ?? 0) >= 98 ? 'bg-green-500' :
+                            (supplier.score ?? 0) >= 95 ? 'bg-yellow-500' : 'bg-red-500'
                           }`}
-                          style={{ width: `${supplier.score}%` }}
+                          style={{ width: `${supplier.score ?? 0}%` }}
                         />
                       </div>
                     </div>
@@ -803,6 +799,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                     </span>
                   </td>
                   <td className="py-2">{supplier.inspections}</td>
+                  <td className="py-2">{supplier.openNcrs}</td>
                   <td className="py-2">
                     <button
                       onClick={() => handleViewSupplierReport(supplier.supplier)}
@@ -971,12 +968,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <h4 className="font-semibold mb-2">Priority Distribution</h4>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={[
-              { priority: 'Critical', count: 5 },
-              { priority: 'High', count: 12 },
-              { priority: 'Medium', count: 18 },
-              { priority: 'Low', count: 10 }
-            ]}>
+            <BarChart data={['critical', 'high', 'medium', 'low'].map((p) => ({
+              priority: p.charAt(0).toUpperCase() + p.slice(1),
+              count: inspectionQueue.filter((i) => i.priority === p).length,
+            }))}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="priority" />
               <YAxis />
@@ -988,35 +983,30 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
 
         <div className="bg-white rounded-lg shadow p-3">
           <h4 className="font-semibold mb-2">Inspector Performance</h4>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm">John Smith</span>
-              <div className="flex items-center gap-2">
-                <div className="w-24 bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '85%' }} />
-                </div>
-                <span className="text-sm text-gray-600">85%</span>
-              </div>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm">Jane Doe</span>
-              <div className="flex items-center gap-2">
-                <div className="w-24 bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '92%' }} />
-                </div>
-                <span className="text-sm text-gray-600">92%</span>
-              </div>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm">Mike Johnson</span>
-              <div className="flex items-center gap-2">
-                <div className="w-24 bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '78%' }} />
-                </div>
-                <span className="text-sm text-gray-600">78%</span>
-              </div>
-            </div>
-          </div>
+          {inspectors.length ? (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-gray-500">
+                  <th className="py-1">Inspector</th>
+                  <th className="py-1 text-right">Done</th>
+                  <th className="py-1 text-right">On time</th>
+                  <th className="py-1 text-right">Failed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inspectors.map((p) => (
+                  <tr key={p.inspector} className="border-t">
+                    <td className="py-1">{p.inspector}</td>
+                    <td className="py-1 text-right">{p.completed}</td>
+                    <td className="py-1 text-right">{pct(p.onTimeRate)}</td>
+                    <td className="py-1 text-right">{p.failRate}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-sm text-gray-500">No inspections with results yet.</p>
+          )}
         </div>
       </div>
     </div>
@@ -1388,47 +1378,24 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="bg-white rounded-lg shadow p-3">
           <h4 className="font-semibold mb-2">Quality KPI Summary</h4>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Target className="h-5 w-5 text-blue-500" />
-                <span>First Pass Yield</span>
+          <div className="space-y-2 text-sm">
+            {[
+              { icon: <Target className="h-5 w-5 text-blue-500" />, label: 'First-pass rate (90 days)', value: pct(kpis?.current.passRate), before: pct(kpis?.previous.passRate) },
+              { icon: <Gauge className="h-5 w-5 text-purple-500" />, label: 'Defects per 100 units', value: pct(kpis?.current.defectRate), before: pct(kpis?.previous.defectRate) },
+              { icon: <AlertCircle className="h-5 w-5 text-yellow-500" />, label: 'Units held on open NCRs', value: String(kpis?.openNcrQuantity ?? '—'), before: null },
+              { icon: <Award className="h-5 w-5 text-green-500" />, label: 'Avg days to close an NCR', value: kpis?.avgNcrCloseDays == null ? '—' : `${kpis.avgNcrCloseDays} d`, before: null },
+            ].map((k) => (
+              <div key={k.label} className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {k.icon}
+                  <span>{k.label}</span>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold">{k.value}</p>
+                  {k.before !== null && <p className="text-xs text-gray-500">previous 90 days: {k.before}</p>}
+                </div>
               </div>
-              <div className="text-right">
-                <p className="font-semibold">96.5%</p>
-                <p className="text-xs text-green-600">↑ 2.3%</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Gauge className="h-5 w-5 text-purple-500" />
-                <span>Customer Satisfaction</span>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold">4.8/5.0</p>
-                <p className="text-xs text-green-600">↑ 0.2</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <AlertCircle className="h-5 w-5 text-yellow-500" />
-                <span>Cost of Quality</span>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold">$45,230</p>
-                <p className="text-xs text-red-600">↑ 5.1%</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Award className="h-5 w-5 text-green-500" />
-                <span>Supplier Quality Rating</span>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold">97.2%</p>
-                <p className="text-xs text-green-600">↑ 1.8%</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -1586,173 +1553,6 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
           Compliance
         </button>
       </div>
-
-      {/* Real-Time Monitoring Dashboard */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-indigo-600" />
-              Real-Time Quality Monitoring
-            </h3>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={autoRefresh}
-                  onChange={(e) => setAutoRefresh(e.target.checked)}
-                  className="rounded border-gray-300"
-                />
-                Auto-refresh
-              </label>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Active Inspections</span>
-                <ClipboardCheck className="h-5 w-5 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">8</div>
-              <div className="text-xs text-green-600 mt-1">↑ 2 in last hour</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Pass Rate Today</span>
-                <CheckCircle className="h-5 w-5 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">97.2%</div>
-              <div className="text-xs text-green-600 mt-1">↑ 0.7% vs yesterday</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Defects Detected</span>
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">3</div>
-              <div className="text-xs text-red-600 mt-1">Critical: 1</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Avg Inspection Time</span>
-                <Clock className="h-5 w-5 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">22m</div>
-              <div className="text-xs text-green-600 mt-1">↓ 2m faster</div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Live Activity Feed</h4>
-            <div className="space-y-2 max-h-32 overflow-y-auto">
-              <div className="flex items-center gap-3 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">INS-2024-0456 passed inspection</span>
-                <span className="text-gray-400 text-xs ml-auto">2 min ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <span className="text-gray-600">Defect detected in batch BATCH-789</span>
-                <span className="text-gray-400 text-xs ml-auto">5 min ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <ClipboardCheck className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                <span className="text-gray-600">New inspection INS-2024-0457 created</span>
-                <span className="text-gray-400 text-xs ml-auto">8 min ago</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                <span className="text-gray-600">Quality check completed for PO-2024-123</span>
-                <span className="text-gray-400 text-xs ml-auto">12 min ago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200 mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <Zap className="h-5 w-5 text-purple-600" />
-              AI-Powered Quality Insights
-            </h3>
-            <button
-              onClick={() => setShowAIInsights(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XCircle className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="h-5 w-5 text-blue-600" />
-                <span className="text-sm font-semibold text-gray-900">Defect Prediction</span>
-              </div>
-              <div className="text-2xl font-bold text-amber-600 mb-1">18%</div>
-              <p className="text-xs text-gray-600">Predicted defect rate for next batch from Tech Components Ltd based on historical trends</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-                <span className="text-sm font-semibold text-gray-900">Quality Trend</span>
-              </div>
-              <div className="text-2xl font-bold text-green-600 mb-1">+2.3%</div>
-              <p className="text-xs text-gray-600">Overall quality improvement expected this month with current supplier performance</p>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="h-5 w-5 text-red-600" />
-                <span className="text-sm font-semibold text-gray-900">Risk Alert</span>
-              </div>
-              <div className="text-2xl font-bold text-red-600 mb-1">High</div>
-              <p className="text-xs text-gray-600">Chemical Supply Co showing declining quality trends - recommend additional inspection</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Smart Recommendations</h4>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-2 bg-blue-50 rounded">
-                <Award className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Optimize Inspection Frequency:</span>
-                  <span className="text-gray-600"> Reduce inspections for Plastic Solutions (99.1% score) to quarterly - save 12 hours/month</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-purple-50 rounded">
-                <Shield className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Strengthen Controls:</span>
-                  <span className="text-gray-600"> Implement 100% inspection for Chemical Supply Co due to recent quality decline</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-2 bg-green-50 rounded">
-                <Gauge className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                <div className="text-sm">
-                  <span className="font-medium text-gray-900">Process Improvement:</span>
-                  <span className="text-gray-600"> Update Electronics Inspection template - dimensional checks taking 30% longer than standard</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Navigation Tabs */}
       <div className="flex gap-1 mb-3 border-b">
