@@ -1,8 +1,22 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service'
+import {
+  purchaseRequisitionService,
+  apiErrorMessage,
+  type PurchaseRequisition,
+} from '@/services/purchase-requisition.service'
+import { money } from '@/components/ui/LiveTabShell'
+import {
+  performance,
+  requisitionKpis,
+  requisitionTrend,
+  spendByDepartment,
+  stageTimes,
+  statusDistribution,
+  topRequesters,
+} from './requisition-insights'
 import { exportToCsv } from '@/lib/export'
 import ConvertRequisitionToPoModal from './ConvertRequisitionToPoModal'
 import {
@@ -76,25 +90,14 @@ interface Requisition {
   date: string
   dueDate: string
   priority: 'low' | 'medium' | 'high' | 'urgent'
-  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'ordered' | 'received'
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'ordered' | 'received' | 'cancelled'
   totalAmount: number
   items: number
   approvalLevel: number
   currentApprover: string
   category: string
   supplier?: string
-}
-
-interface RequisitionItem {
-  id: string
-  description: string
-  category: string
-  quantity: number
-  unit: string
-  unitPrice: number
-  totalPrice: number
-  supplier?: string
-  notes?: string
+  lines: { name: string; quantity: number; unit: string; total: number }[]
 }
 
 export default function PurchaseRequisitionWorkflow() {
@@ -111,10 +114,8 @@ export default function PurchaseRequisitionWorkflow() {
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // Advanced features state
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true)
-  const [showAIInsights, setShowAIInsights] = useState(true)
-  const [autoRefresh, setAutoRefresh] = useState(false)
+  const [raw, setRaw] = useState<PurchaseRequisition[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [showMoreFilters, setShowMoreFilters] = useState(false)
   const [filterPriority, setFilterPriority] = useState('all')
@@ -126,14 +127,15 @@ export default function PurchaseRequisitionWorkflow() {
       DRAFT: 'draft', SUBMITTED: 'pending', PENDING_APPROVAL: 'pending',
       'PENDING APPROVAL': 'pending', APPROVED: 'approved',
       REJECTED: 'rejected', CONVERTED: 'ordered', 'CONVERTED TO PO': 'ordered',
-      ORDERED: 'ordered', RECEIVED: 'received',
+      ORDERED: 'ordered', RECEIVED: 'received', CANCELLED: 'cancelled',
     }
     const priorityMap: Record<string, Requisition['priority']> = {
       LOW: 'low', MEDIUM: 'medium', HIGH: 'high', URGENT: 'urgent',
     }
     try {
       const res = await purchaseRequisitionService.getAllRequisitions()
-      const list = Array.isArray((res as any)?.data) ? (res as any).data : (Array.isArray(res) ? res : [])
+      const list: PurchaseRequisition[] = Array.isArray(res?.data) ? res.data : []
+      setRaw(list)
       setRequisitions(list.map((r: any, idx: number): Requisition => ({
         id: r.id ?? r.prNumber ?? `PR-${idx + 1}`,
         prNumber: r.prNumber ?? r.id ?? `PR-${idx + 1}`,
@@ -148,11 +150,19 @@ export default function PurchaseRequisitionWorkflow() {
         items: Array.isArray(r.items) ? r.items.length : Number(r.itemCount ?? 0),
         approvalLevel: Number(r.approvalLevel ?? 1),
         currentApprover: r.approvedByName ?? r.currentApprover ?? '—',
-        category: r.category ?? '—',
+        category: r.projectName ?? r.department ?? '—',
         supplier: r.suggestedVendor ?? undefined,
+        lines: (r.items ?? []).map((it: any) => ({
+          name: it.itemName || it.description || it.itemCode || 'Item',
+          quantity: Number(it.quantity) || 0,
+          unit: it.unit ?? '',
+          total: Number(it.estimatedTotalPrice) || 0,
+        })),
       })))
     } catch (err) {
       setActionError(apiErrorMessage(err, 'Could not load requisitions.'))
+    } finally {
+      setLoaded(true)
     }
   }
 
@@ -161,74 +171,13 @@ export default function PurchaseRequisitionWorkflow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const requisitionItems: RequisitionItem[] = [
-    {
-      id: 'ITEM-001',
-      description: 'Laptop - Dell Latitude 5520',
-      category: 'IT Equipment',
-      quantity: 5,
-      unit: 'units',
-      unitPrice: 1200,
-      totalPrice: 6000,
-      supplier: 'Dell Direct',
-      notes: '16GB RAM, 512GB SSD'
-    },
-    {
-      id: 'ITEM-002',
-      description: 'Monitor - 27" 4K Display',
-      category: 'IT Equipment',
-      quantity: 5,
-      unit: 'units',
-      unitPrice: 450,
-      totalPrice: 2250,
-      supplier: 'Tech Supplies Co',
-      notes: 'USB-C connectivity required'
-    },
-    {
-      id: 'ITEM-003',
-      description: 'Office Chair - Ergonomic',
-      category: 'Furniture',
-      quantity: 10,
-      unit: 'units',
-      unitPrice: 350,
-      totalPrice: 3500,
-      supplier: 'Office Furniture Plus',
-      notes: 'Lumbar support, adjustable height'
-    }
-  ]
-
-  const approvalWorkflow = [
-    { level: 1, role: 'Department Manager', threshold: 5000, approver: 'Tom Wilson', status: 'approved' },
-    { level: 2, role: 'Finance Manager', threshold: 25000, approver: 'Sarah Johnson', status: 'pending' },
-    { level: 3, role: 'CFO', threshold: 50000, approver: 'David Lee', status: 'waiting' },
-    { level: 4, role: 'CEO', threshold: 100000, approver: 'Emily Chen', status: 'waiting' }
-  ]
-
-  const spendByCategory = [
-    { category: 'IT Equipment', amount: 125000, requisitions: 24 },
-    { category: 'Raw Materials', amount: 450000, requisitions: 18 },
-    { category: 'Office Supplies', amount: 35000, requisitions: 52 },
-    { category: 'Safety Equipment', amount: 65000, requisitions: 15 },
-    { category: 'Professional Services', amount: 180000, requisitions: 8 },
-    { category: 'Facilities', amount: 95000, requisitions: 12 }
-  ]
-
-  const requisitionTrend = [
-    { month: 'Jan', submitted: 45, approved: 42, rejected: 3 },
-    { month: 'Feb', submitted: 52, approved: 48, rejected: 4 },
-    { month: 'Mar', submitted: 48, approved: 45, rejected: 3 },
-    { month: 'Apr', submitted: 55, approved: 51, rejected: 4 },
-    { month: 'May', submitted: 58, approved: 54, rejected: 4 },
-    { month: 'Jun', submitted: 62, approved: 58, rejected: 4 }
-  ]
-
-  const cycleTimeData = [
-    { stage: 'Submission', time: 0.5, color: '#3B82F6' },
-    { stage: 'Manager Approval', time: 1.2, color: '#10B981' },
-    { stage: 'Finance Review', time: 2.3, color: '#F59E0B' },
-    { stage: 'Final Approval', time: 1.5, color: '#8B5CF6' },
-    { stage: 'PO Creation', time: 0.8, color: '#EC4899' }
-  ]
+  const kpi = useMemo(() => requisitionKpis(raw), [raw])
+  const trend = useMemo(() => requisitionTrend(raw), [raw])
+  const statuses = useMemo(() => statusDistribution(raw), [raw])
+  const stages = useMemo(() => stageTimes(raw), [raw])
+  const byDepartment = useMemo(() => spendByDepartment(raw), [raw])
+  const requesters = useMemo(() => topRequesters(raw), [raw])
+  const perf = useMemo(() => performance(raw), [raw])
 
   const filteredRequisitions = requisitions.filter((r) => {
     const q = searchTerm.trim().toLowerCase()
@@ -258,8 +207,6 @@ export default function PurchaseRequisitionWorkflow() {
       })),
     )
   }
-
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
   return (
     <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
@@ -308,8 +255,8 @@ export default function PurchaseRequisitionWorkflow() {
               <span className="text-blue-600 text-sm font-medium">Total Requisitions</span>
               <FileText className="w-5 h-5 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">234</div>
-            <div className="text-sm text-gray-600">This month</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.total}</div>
+            <div className="text-sm text-gray-600">{kpi.raisedThisMonth} raised this month</div>
           </div>
 
           <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 p-3 rounded-lg">
@@ -317,8 +264,10 @@ export default function PurchaseRequisitionWorkflow() {
               <span className="text-yellow-600 text-sm font-medium">Pending Approval</span>
               <Clock className="w-5 h-5 text-yellow-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">18</div>
-            <div className="text-sm text-red-600">3 urgent</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.pending}</div>
+            <div className={`text-sm ${kpi.urgentPending || kpi.overduePending ? 'text-red-600' : 'text-gray-600'}`}>
+              {kpi.urgentPending} urgent · {kpi.overduePending} past required date
+            </div>
           </div>
 
           <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
@@ -326,214 +275,31 @@ export default function PurchaseRequisitionWorkflow() {
               <span className="text-green-600 text-sm font-medium">Approved</span>
               <CheckCircle className="w-5 h-5 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">196</div>
-            <div className="text-sm text-green-600">95% approval rate</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.approved}</div>
+            <div className="text-sm text-gray-600">
+              {kpi.approvalRate === null ? 'No decisions yet' : `${kpi.approvalRate}% approval rate`}
+            </div>
           </div>
 
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">Avg Cycle Time</span>
+              <span className="text-purple-600 text-sm font-medium">Avg Decision Time</span>
               <Activity className="w-5 h-5 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">3.2d</div>
-            <div className="text-sm text-green-600">↓ 18% vs last month</div>
+            <div className="text-2xl font-bold text-gray-900">{kpi.avgDecisionDays === null ? '—' : `${kpi.avgDecisionDays}d`}</div>
+            <div className="text-sm text-gray-600">Raised to approved or rejected</div>
           </div>
 
           <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Total Value</span>
+              <span className="text-rose-600 text-sm font-medium">Approved Value</span>
               <DollarSign className="w-5 h-5 text-rose-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">$1.8M</div>
-            <div className="text-sm text-gray-600">Approved this month</div>
+            <div className="text-2xl font-bold text-gray-900">{money(kpi.approvedValueThisMonth)}</div>
+            <div className="text-sm text-gray-600">This month · {money(kpi.pendingValue)} awaiting</div>
           </div>
         </div>
       </div>
-
-      {/* Real-Time Workflow Monitoring */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-lg p-3 border border-indigo-200">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Activity className="w-6 h-6 text-indigo-600" />
-                Live Workflow Monitor
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Real-time requisition processing and approval status</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {autoRefresh && (
-                <span className="flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                  Live
-                </span>
-              )}
-              <button
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                  autoRefresh ? 'bg-green-600 text-white' : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                {autoRefresh ? 'Auto-Refresh ON' : 'Auto-Refresh OFF'}
-              </button>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-white rounded-lg p-3 border border-indigo-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Processing Now</span>
-                <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-              </div>
-              <div className="text-2xl font-bold text-gray-900">7</div>
-              <div className="text-xs text-gray-500 mt-1">Avg time: 45 min</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-indigo-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Awaiting Action</span>
-                <Clock className="w-4 h-4 text-yellow-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">12</div>
-              <div className="text-xs text-yellow-600 mt-1">2 approaching SLA</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-indigo-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Completed Today</span>
-                <CheckCircle className="w-4 h-4 text-green-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">24</div>
-              <div className="text-xs text-green-600 mt-1">↑ 20% vs yesterday</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-indigo-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Bottlenecks</span>
-                <AlertTriangle className="w-4 h-4 text-red-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">2</div>
-              <div className="text-xs text-red-600 mt-1">Finance review stage</div>
-            </div>
-          </div>
-
-          {/* Live Activity Feed */}
-          <div className="mt-6 bg-white rounded-lg p-3 border border-indigo-100">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-yellow-500" />
-              Recent Activity
-            </h3>
-            <div className="space-y-2">
-              {[
-                { action: 'Approved', id: 'PR-2024-089', by: 'Sarah Johnson', time: '2 min ago', color: 'green' },
-                { action: 'Submitted', id: 'PR-2024-090', by: 'Mike Chen', time: '5 min ago', color: 'blue' },
-                { action: 'Rejected', id: 'PR-2024-087', by: 'David Lee', time: '8 min ago', color: 'red' },
-                { action: 'Approved', id: 'PR-2024-088', by: 'Tom Wilson', time: '12 min ago', color: 'green' }
-              ].map((activity, idx) => (
-                <div key={idx} className="flex items-center justify-between text-sm py-2 border-b last:border-0">
-                  <div className="flex items-center gap-3">
-                    <span className={`w-2 h-2 rounded-full bg-${activity.color}-500`}></span>
-                    <span className="font-medium text-gray-900">{activity.id}</span>
-                    <span className="text-gray-600">{activity.action} by {activity.by}</span>
-                  </div>
-                  <span className="text-xs text-gray-500">{activity.time}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI-Powered Insights */}
-      {showAIInsights && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Activity className="w-6 h-6 text-purple-600" />
-                AI-Powered Insights & Predictions
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Intelligent analysis and workflow optimization recommendations</p>
-            </div>
-            <button
-              onClick={() => setShowAIInsights(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <XCircle className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-5 h-5 text-purple-600" />
-                <span className="font-semibold text-gray-900">Approval Prediction</span>
-              </div>
-              <div className="text-3xl font-bold text-green-600 mb-1">94%</div>
-              <p className="text-xs text-gray-600">Expected approval rate this week</p>
-              <div className="mt-2 text-xs text-gray-500">
-                <span className="font-medium">Confidence:</span> High (89%)
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-blue-600" />
-                <span className="font-semibold text-gray-900">Cycle Time Forecast</span>
-              </div>
-              <div className="text-3xl font-bold text-blue-600 mb-1">2.8d</div>
-              <p className="text-xs text-gray-600">Predicted avg for next month</p>
-              <div className="mt-2 text-xs text-green-600">
-                ↓ 12% improvement expected
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-5 h-5 text-orange-600" />
-                <span className="font-semibold text-gray-900">Risk Detection</span>
-              </div>
-              <div className="text-3xl font-bold text-orange-600 mb-1">3</div>
-              <p className="text-xs text-gray-600">High-risk requisitions flagged</p>
-              <div className="mt-2 text-xs text-gray-500">
-                <span className="font-medium">Reasons:</span> Budget overrun
-              </div>
-            </div>
-          </div>
-
-          {/* Smart Recommendations */}
-          <div className="bg-white rounded-lg p-3 border border-purple-100">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-purple-600" />
-              Smart Recommendations
-            </h3>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
-                <CheckSquare className="w-5 h-5 text-blue-600 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Optimize Finance Review Stage</p>
-                  <p className="text-xs text-gray-600 mt-1">Reduce bottleneck by implementing parallel approval for requests under $10K</p>
-                </div>
-                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">High Impact</span>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                <CheckSquare className="w-5 h-5 text-green-600 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Automate Low-Value Requisitions</p>
-                  <p className="text-xs text-gray-600 mt-1">Auto-approve requisitions under $500 to save 12 hours weekly</p>
-                </div>
-                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Quick Win</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
@@ -639,7 +405,7 @@ export default function PurchaseRequisitionWorkflow() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-gray-900">${req.totalAmount.toLocaleString()}</span>
+                          <span className="font-medium text-gray-900">{money(req.totalAmount)}</span>
                         </td>
                         <td className="px-4 py-3">
                           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
@@ -714,140 +480,80 @@ export default function PurchaseRequisitionWorkflow() {
 
           {activeTab === 'workflow' && (
             <div className="space-y-3">
-              {/* Approval Workflow Visualization */}
+              {/* Requisition lifecycle as it is enforced by the API */}
               <div className="bg-gray-50 p-3 rounded-lg">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Workflow Process</h3>
-                <div className="relative">
-                  <div className="absolute top-8 left-0 right-0 h-0.5 bg-gray-300"></div>
-                  <div className="flex justify-between relative">
-                    {approvalWorkflow.map((step, index) => (
-                      <div key={step.level} className="flex flex-col items-center">
-                        <div className={`w-16 h-16 rounded-full flex items-center justify-center z-10 ${
-                          step.status === 'approved' ? 'bg-green-500 text-white' :
-                          step.status === 'pending' ? 'bg-yellow-500 text-white animate-pulse' :
-                          'bg-gray-300 text-gray-600'
-                        }`}>
-                          {step.status === 'approved' ? (
-                            <CheckCircle className="w-8 h-8" />
-                          ) : step.status === 'pending' ? (
-                            <Clock className="w-8 h-8" />
-                          ) : (
-                            <span className="text-lg font-bold">{step.level}</span>
-                          )}
-                        </div>
-                        <div className="mt-3 text-center">
-                          <div className="font-medium text-gray-900">{step.role}</div>
-                          <div className="text-sm text-gray-600">{step.approver}</div>
-                          <div className="text-xs text-gray-500 mt-1">≤ ${(step.threshold / 1000).toFixed(0)}K</div>
-                        </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { label: 'Draft', hint: 'Raised by the requester', status: 'Draft' },
+                    { label: 'Pending approval', hint: 'Any approver except the requester', status: 'Pending' },
+                    { label: 'Approved', hint: 'Ready to become a PO', status: 'Approved' },
+                    { label: 'Ordered', hint: 'Draft PO created', status: 'Ordered' },
+                  ].map((step, index) => (
+                    <div key={step.label} className="bg-white border border-gray-200 rounded-lg p-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
+                          {index + 1}
+                        </span>
+                        {step.hint}
                       </div>
-                    ))}
-                  </div>
+                      <div className="mt-2 font-medium text-gray-900">{step.label}</div>
+                      <div className="text-2xl font-bold text-gray-900">
+                        {statuses.find((s) => s.name === step.status)?.value ?? 0}
+                      </div>
+                    </div>
+                  ))}
                 </div>
+                <p className="mt-2 text-xs text-gray-500">
+                  Rejected: {kpi.rejected}. A requisition sent back for information returns to the requester, who edits and resubmits it.
+                </p>
               </div>
 
-              {/* Cycle Time Analysis */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Cycle Time by Stage</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={cycleTimeData} layout="horizontal">
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis type="number" stroke="#6B7280" />
-                      <YAxis dataKey="stage" type="category" stroke="#6B7280" />
-                      <Tooltip
-                        formatter={(value: number) => `${value} days`}
-                        contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
-                      />
-                      <Bar dataKey="time" fill="#3B82F6" />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Average Time per Step</h3>
+                  {stages.every((st) => st.days === null) ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">No requisition has been decided yet.</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={stages.map((st) => ({ ...st, days: st.days ?? 0 }))} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                        <XAxis type="number" stroke="#6B7280" />
+                        <YAxis dataKey="stage" type="category" stroke="#6B7280" width={140} />
+                        <Tooltip
+                          formatter={(value: number, _n, item: any) => [`${value} days (${item?.payload?.count ?? 0} requisitions)`, 'Average']}
+                          contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
+                        />
+                        <Bar dataKey="days" fill="#3B82F6" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisition Status Distribution</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <RePieChart>
-                      <Pie
-                        data={[
-                          { name: 'Approved', value: 196, color: '#10B981' },
-                          { name: 'Pending', value: 18, color: '#F59E0B' },
-                          { name: 'Rejected', value: 8, color: '#EF4444' },
-                          { name: 'Draft', value: 12, color: '#6B7280' }
-                        ]}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {[
-                          { name: 'Approved', value: 196, color: '#10B981' },
-                          { name: 'Pending', value: 18, color: '#F59E0B' },
-                          { name: 'Rejected', value: 8, color: '#EF4444' },
-                          { name: 'Draft', value: 12, color: '#6B7280' }
-                        ].map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </RePieChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Approval Rules */}
-              <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Approval Rules & Thresholds</h3>
-                </div>
-                <div className="p-4">
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Category</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Threshold</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Approval Levels</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Auto-Approve</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      <tr>
-                        <td className="px-4 py-2">Office Supplies</td>
-                        <td className="px-4 py-2">$1,000</td>
-                        <td className="px-4 py-2">1 Level</td>
-                        <td className="px-4 py-2">
-                          <span className="text-green-600">✓ Under $500</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2">IT Equipment</td>
-                        <td className="px-4 py-2">$25,000</td>
-                        <td className="px-4 py-2">2 Levels</td>
-                        <td className="px-4 py-2">
-                          <span className="text-gray-400">✗ Disabled</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2">Raw Materials</td>
-                        <td className="px-4 py-2">$50,000</td>
-                        <td className="px-4 py-2">3 Levels</td>
-                        <td className="px-4 py-2">
-                          <span className="text-gray-400">✗ Disabled</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2">Professional Services</td>
-                        <td className="px-4 py-2">$100,000</td>
-                        <td className="px-4 py-2">4 Levels</td>
-                        <td className="px-4 py-2">
-                          <span className="text-gray-400">✗ Disabled</span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  {statuses.length === 0 ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">{loaded ? 'No requisitions yet.' : 'Loading…'}</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RePieChart>
+                        <Pie
+                          data={statuses}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={100}
+                          dataKey="value"
+                        >
+                          {statuses.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </RePieChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
             </div>
@@ -855,117 +561,96 @@ export default function PurchaseRequisitionWorkflow() {
 
           {activeTab === 'analytics' && (
             <div className="space-y-3">
-              {/* Requisition Trends */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisition Trend Analysis</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisitions in the Last 6 Months</h3>
                 <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={requisitionTrend}>
+                  <AreaChart data={trend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                     <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" />
+                    <YAxis stroke="#6B7280" allowDecimals={false} />
                     <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                     <Legend />
-                    <Area type="monotone" dataKey="submitted" stackId="1" stroke="#3B82F6" fill="#DBEAFE" />
-                    <Area type="monotone" dataKey="approved" stackId="2" stroke="#10B981" fill="#D1FAE5" />
-                    <Area type="monotone" dataKey="rejected" stackId="3" stroke="#EF4444" fill="#FEE2E2" />
+                    <Area type="monotone" dataKey="submitted" name="Raised" stroke="#3B82F6" fill="#DBEAFE" />
+                    <Area type="monotone" dataKey="approved" name="Approved" stroke="#10B981" fill="#D1FAE5" />
+                    <Area type="monotone" dataKey="rejected" name="Rejected" stroke="#EF4444" fill="#FEE2E2" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
 
-              {/* Category Spend Analysis */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Spend by Category</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={spendByCategory}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`} />
-                      <Tooltip
-                        formatter={(value: number) => `$${(value / 1000).toFixed(0)}K`}
-                        contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
-                      />
-                      <Bar dataKey="amount" fill="#3B82F6" />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Requisition Value by Department</h3>
+                  {byDepartment.length === 0 ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">No submitted requisitions yet.</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={byDepartment}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                        <XAxis dataKey="department" angle={-30} textAnchor="end" height={80} stroke="#6B7280" />
+                        <YAxis stroke="#6B7280" tickFormatter={(value) => money(Number(value))} width={90} />
+                        <Tooltip
+                          formatter={(value: number) => money(value)}
+                          contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
+                        />
+                        <Bar dataKey="amount" fill="#3B82F6" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance Metrics</h3>
-                  <div className="space-y-2">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">Approval Rate</span>
-                        <span className="font-medium">95%</span>
+                  <div className="space-y-3">
+                    {perf.map((m, i) => (
+                      <div key={m.label}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm text-gray-600">{m.label}</span>
+                          <span className="font-medium">{m.value === null ? '—' : `${m.value}%`}</span>
+                        </div>
+                        <div className="bg-gray-200 rounded-full h-2">
+                          <div
+                            className={`h-2 rounded-full ${['bg-green-500', 'bg-blue-500', 'bg-purple-500'][i % 3]}`}
+                            style={{ width: `${m.value ?? 0}%` }}
+                          />
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1">{m.basis}</div>
                       </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-green-500 h-2 rounded-full" style={{ width: '95%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">On-Time Processing</span>
-                        <span className="font-medium">88%</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-blue-500 h-2 rounded-full" style={{ width: '88%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">Budget Compliance</span>
-                        <span className="font-medium">92%</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-purple-500 h-2 rounded-full" style={{ width: '92%' }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-600">First-Time Approval</span>
-                        <span className="font-medium">78%</span>
-                      </div>
-                      <div className="bg-gray-200 rounded-full h-2">
-                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '78%' }} />
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>
 
-              {/* Top Requestors */}
               <div className="bg-white border border-gray-200 rounded-lg">
                 <div className="p-4 border-b border-gray-200">
                   <h3 className="text-lg font-semibold text-gray-900">Top Requestors</h3>
                 </div>
                 <div className="p-4">
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requestor</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Department</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requisitions</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Total Value</th>
-                        <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Avg Cycle Time</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {[
-                        { name: 'John Smith', dept: 'IT', count: 24, value: 125000, cycle: 2.8 },
-                        { name: 'Mike Chen', dept: 'Production', count: 18, value: 450000, cycle: 3.5 },
-                        { name: 'Lisa Wong', dept: 'Admin', count: 52, value: 35000, cycle: 1.2 },
-                        { name: 'Robert Taylor', dept: 'Operations', count: 15, value: 65000, cycle: 2.4 }
-                      ].map((requestor) => (
-                        <tr key={requestor.name}>
-                          <td className="px-4 py-2 font-medium">{requestor.name}</td>
-                          <td className="px-4 py-2">{requestor.dept}</td>
-                          <td className="px-4 py-2">{requestor.count}</td>
-                          <td className="px-4 py-2">${(requestor.value / 1000).toFixed(0)}K</td>
-                          <td className="px-4 py-2">{requestor.cycle} days</td>
+                  {requesters.length === 0 ? (
+                    <p className="text-sm text-gray-500">No submitted requisitions yet.</p>
+                  ) : (
+                    <table className="w-full">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requestor</th>
+                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Department</th>
+                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Requisitions</th>
+                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Total Value</th>
+                          <th className="px-4 py-2 text-left text-sm font-semibold text-gray-900">Avg Decision Time</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200">
+                        {requesters.map((r) => (
+                          <tr key={r.name}>
+                            <td className="px-4 py-2 font-medium">{r.name}</td>
+                            <td className="px-4 py-2">{r.department}</td>
+                            <td className="px-4 py-2">{r.count}</td>
+                            <td className="px-4 py-2">{money(r.value)}</td>
+                            <td className="px-4 py-2">{r.avgDecisionDays === null ? '—' : `${r.avgDecisionDays} days`}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </div>
             </div>
@@ -1018,21 +703,22 @@ export default function PurchaseRequisitionWorkflow() {
                             </Link>
                           </div>
                           <div className="space-y-1 text-sm">
-                            <div className="flex items-center justify-between">
-                              <span className="text-gray-600">Laptop - Dell Latitude 5520 x5</span>
-                              <span className="font-medium">$6,000</span>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-gray-600">Monitor - 27" 4K Display x5</span>
-                              <span className="font-medium">$2,250</span>
-                            </div>
+                            {req.lines.length === 0 && <div className="text-gray-500">No item lines.</div>}
+                            {req.lines.slice(0, 3).map((line, idx) => (
+                              <div key={idx} className="flex items-center justify-between">
+                                <span className="text-gray-600">
+                                  {line.name} x{line.quantity}{line.unit ? ` ${line.unit}` : ''}
+                                </span>
+                                <span className="font-medium">{money(line.total)}</span>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       </div>
 
                       <div className="ml-6">
                         <div className="text-right mb-3">
-                          <div className="text-2xl font-bold text-gray-900">${req.totalAmount.toLocaleString()}</div>
+                          <div className="text-2xl font-bold text-gray-900">{money(req.totalAmount)}</div>
                           <div className="text-sm text-gray-500">Total Amount</div>
                         </div>
                         <div className="flex flex-col gap-2">
