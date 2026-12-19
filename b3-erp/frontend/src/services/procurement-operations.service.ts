@@ -57,23 +57,59 @@ export interface BudgetSummary {
   }[];
 }
 
+export type PerformancePeriod = 'month' | 'quarter' | 'year';
+
+/** One vendor in GET /procurement/vendor-performance/overview. Null = no data in the period. */
 export interface VendorPerformanceMetric {
   vendorId: string;
   vendorName: string;
   vendorCode: string;
   category: string;
-  overallScore: number;
-  qualityScore: number;
-  deliveryScore: number;
-  priceScore: number;
-  serviceScore: number;
-  complianceScore: number;
-  onTimeDeliveryRate: number;
-  defectRate: number;
+  evaluatedAt: string | null;
+  overallScore: number | null;
+  qualityScore: number | null;
+  deliveryScore: number | null;
+  priceScore: number | null;
+  serviceScore: number | null;
+  complianceScore: number | null;
   orderVolume: number;
   totalSpend: number;
-  riskLevel: 'low' | 'medium' | 'high';
-  trend: 'improving' | 'stable' | 'declining';
+  receipts: number;
+  onTimeDeliveryRate: number | null;
+  averageLeadTime: number | null;
+  acceptanceRate: number | null;
+  inspections: number;
+  defectRate: number | null;
+  riskLevel: 'low' | 'medium' | 'high' | null;
+  trend: 'improving' | 'stable' | 'declining' | null;
+}
+
+export interface VendorPerformanceOverview {
+  period: { name: PerformancePeriod; from: string; to: string };
+  categories: string[];
+  stats: {
+    avgScore: number | null;
+    avgScoreChange: number | null;
+    onTimeRate: number | null;
+    onTimeChange: number | null;
+    acceptanceRate: number | null;
+    acceptanceChange: number | null;
+    totalSpend: number;
+    previousSpend: number;
+    orders: number;
+    receipts: number;
+    timedReceipts: number;
+    avgLeadTime: number | null;
+    evaluated: number;
+    highRiskVendors: number;
+    improvingVendors: number;
+    decliningVendors: number;
+  };
+  trend: Array<{ month: string; evaluations: number; quality: number | null; delivery: number | null; price: number | null; service: number | null }>;
+  categoryPerformance: Array<{ category: string; score: number; vendors: number }>;
+  deliveryDistribution: Array<{ name: string; key: string; value: number }>;
+  inspectionResults: Array<{ supplier: string; passed: number; failed: number; defectRate: number | null }>;
+  vendors: VendorPerformanceMetric[];
 }
 
 async function getJson<T>(url: string): Promise<T> {
@@ -198,15 +234,15 @@ class ProcurementOperationsService {
     };
   }
 
-  async getVendorPerformanceMetrics(
+  async getVendorPerformanceOverview(
+    period: PerformancePeriod,
     category?: string,
-  ): Promise<VendorPerformanceMetric[]> {
-    const params = new URLSearchParams();
+  ): Promise<VendorPerformanceOverview> {
+    const params = new URLSearchParams({ period });
     if (category && category !== 'all') params.append('category', category);
-    const data = await getJson<VendorPerformanceMetric[]>(
-      `${API_BASE_URL}/procurement/vendor-performance/metrics?${params.toString()}`,
+    return getJson<VendorPerformanceOverview>(
+      `${API_BASE_URL}/procurement/vendor-performance/overview?${params.toString()}`,
     );
-    return Array.isArray(data) ? data : [];
   }
 }
 
