@@ -21,6 +21,9 @@
  *   other receipts, scrap, counts, repacks: INVENTORY against INVENTORY_ADJUSTMENT
  * - Depreciation:       Dr DEPRECIATION_EXPENSE  Cr accumulated depreciation of
  *   the asset's category (else ACCUMULATED_DEPRECIATION)
+ * - Asset disposal:     Dr accumulated depreciation + BANK (net proceeds)
+ *   (+ LOSS_ON_ASSET_DISPOSAL)  Cr the category's asset cost account (else
+ *   FIXED_ASSET) (+ GAIN_ON_ASSET_DISPOSAL)
  * - Customer receipt:   Dr BANK (+ TDS_RECEIVABLE)  Cr ACCOUNTS_RECEIVABLE
  * - Supplier payment:   Dr ACCOUNTS_PAYABLE     Cr BANK (+ TDS_PAYABLE)
  *   (BANK is the bank account's own ledger account when it has one)
@@ -50,6 +53,9 @@ export enum PostingKey {
   OPENING_BALANCE = 'OPENING_BALANCE',
   DEPRECIATION_EXPENSE = 'DEPRECIATION_EXPENSE',
   ACCUMULATED_DEPRECIATION = 'ACCUMULATED_DEPRECIATION',
+  FIXED_ASSET = 'FIXED_ASSET',
+  GAIN_ON_ASSET_DISPOSAL = 'GAIN_ON_ASSET_DISPOSAL',
+  LOSS_ON_ASSET_DISPOSAL = 'LOSS_ON_ASSET_DISPOSAL',
 }
 
 /** Account code in the standard chart (data/default-chart-of-accounts.data.ts). */
@@ -78,4 +84,7 @@ export const DEFAULT_POSTING_ACCOUNT_CODES: Record<PostingKey, string> = {
   [PostingKey.OPENING_BALANCE]: '3230',
   [PostingKey.DEPRECIATION_EXPENSE]: '6710',
   [PostingKey.ACCUMULATED_DEPRECIATION]: '1531',
+  [PostingKey.FIXED_ASSET]: '1530',
+  [PostingKey.GAIN_ON_ASSET_DISPOSAL]: '7040',
+  [PostingKey.LOSS_ON_ASSET_DISPOSAL]: '7530',
 };

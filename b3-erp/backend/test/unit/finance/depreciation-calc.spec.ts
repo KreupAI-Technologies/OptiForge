@@ -26,3 +26,15 @@ describe('depreciation arithmetic', () => {
     expect(accumulatedDepreciationCode('Land')).toBeNull();
   });
 });
+
+describe('fixedAssetCostCode', () => {
+  it('maps a category to its cost account in the standard chart', () => {
+    const { fixedAssetCostCode } = require('../../../src/modules/finance/services/depreciation-calc');
+    expect(fixedAssetCostCode('Plant and Machinery')).toBe('1530');
+    expect(fixedAssetCostCode('Buildings')).toBe('1520');
+    expect(fixedAssetCostCode('Vehicles')).toBe('1550');
+    expect(fixedAssetCostCode('Computer Hardware')).toBe('1570');
+    expect(fixedAssetCostCode('Land')).toBe('1511');
+    expect(fixedAssetCostCode('Artwork')).toBeNull();
+  });
+});

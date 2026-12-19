@@ -1,10 +1,15 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, In } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { AssetDisposal, DisposalMethod, DisposalStatus } from '../entities/asset-disposal.entity';
 import { AssetStatus, FixedAsset } from '../entities/fixed-asset.entity';
+import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
+import { TransactionType } from '../entities/general-ledger.entity';
+import { LedgerPostingService } from '../posting/ledger-posting.service';
+import { PostingKey } from '../posting/posting-keys';
+import { accumulatedDepreciationCode, fixedAssetCostCode } from './depreciation-calc';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -29,7 +34,19 @@ export interface DisposalInput {
 /** Fixed-asset disposals: request, approval by another user, completion. */
 @Injectable()
 export class AssetDisposalService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly ledger: LedgerPostingService,
+  ) {}
+
+  /** The category's own account in the chart when it can take postings, else the posting key's account. */
+  private async account(m: EntityManager, code: string | null, key: PostingKey): Promise<{ accountId?: string; key?: PostingKey }> {
+    if (code) {
+      const acc = await m.findOne(ChartOfAccounts, { where: { accountCode: code } });
+      if (acc && acc.isActive && acc.allowPosting) return { accountId: acc.id };
+    }
+    return { key };
+  }
 
   private actor() {
     return TenantContext.current()?.username ?? 'system';
@@ -142,7 +159,29 @@ export class AssetDisposalService {
         netBookValue: 0,
         nextDepreciationDate: null as any,
       });
+      // Take the asset off the books: clear its cost and accumulated
+      // depreciation, record net proceeds, and the difference is the gain or loss.
+      const netProceeds = round2(Number(d.saleProceeds) - Number(d.disposalCost));
+      const label = `${asset.assetCode} ${asset.assetName}`;
+      const je = await this.ledger.post(m, {
+        sourceType: 'AssetDisposal',
+        sourceId: d.id,
+        reference: d.disposalNumber,
+        date: new Date(d.disposalDate),
+        description: `Disposal ${d.disposalNumber} (${d.disposalMethod}) of ${label}`,
+        transactionType: TransactionType.ADJUSTMENT,
+        lines: [
+          { ...(await this.account(m, accumulatedDepreciationCode(asset.assetCategory), PostingKey.ACCUMULATED_DEPRECIATION)), debit: accumulated, description: `${asset.assetCode} accumulated depreciation` },
+          { key: PostingKey.BANK, debit: netProceeds, description: `${asset.assetCode} proceeds net of disposal cost` },
+          { ...(await this.account(m, fixedAssetCostCode(asset.assetCategory), PostingKey.FIXED_ASSET)), credit: cost, description: `${asset.assetCode} cost` },
+          gainLoss >= 0
+            ? { key: PostingKey.GAIN_ON_ASSET_DISPOSAL, credit: gainLoss, description: `${asset.assetCode} gain on disposal` }
+            : { key: PostingKey.LOSS_ON_ASSET_DISPOSAL, debit: -gainLoss, description: `${asset.assetCode} loss on disposal` },
+        ],
+        postedBy: this.actor(),
+      });
       await m.update(AssetDisposal, { id }, {
+        journalEntryId: je.id,
         status: DisposalStatus.COMPLETED,
         originalCost: cost,
         accumulatedDepreciation: accumulated,

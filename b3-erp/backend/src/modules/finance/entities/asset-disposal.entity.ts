@@ -95,6 +95,10 @@ export class AssetDisposal {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  /** The journal that took the asset off the books. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  journalEntryId: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

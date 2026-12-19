@@ -60,3 +60,12 @@ export function accumulatedDepreciationCode(category: string | null | undefined)
   if (/office/.test(c)) return '1561';
   return null;
 }
+
+/** Cost account of an asset category in the standard chart, or null when it has no specific one. */
+export function fixedAssetCostCode(category: string | null | undefined): string | null {
+  const c = (category ?? '').toLowerCase();
+  if (/^land$|\bland\b/.test(c) && !/build/.test(c)) return '1511';
+  const accumulated = accumulatedDepreciationCode(category);
+  // In the standard chart each category's cost account sits just before its accumulated depreciation account.
+  return accumulated ? String(Number(accumulated) - 1) : null;
+}
