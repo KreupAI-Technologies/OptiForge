@@ -21,6 +21,7 @@ import {
 import { EmployeeService, Employee } from '@/services/employee.service';
 import { AttendanceService, Attendance } from '@/services/attendance.service';
 import { PayrollService, SalarySlip } from '@/services/payroll.service';
+import { printPayslips } from '@/components/hr/payroll/payslip-print';
 import Link from 'next/link';
 import apiClient from '@/lib/api-client';
 import { useAuth } from '@/context/AuthContext';
@@ -50,26 +51,7 @@ export default function SelfServicePortal() {
     // The payslip is printed from the slip on record (print or save as PDF).
     const downloadSlip = (slip: SalarySlip) => {
         setSlipError(null);
-        const win = window.open('', '_blank');
-        if (!win) {
-            setSlipError('Allow pop-ups to download the payslip');
-            return;
-        }
-        const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-        const amt = (v: unknown) => Number(v ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
-        const earn: [string, unknown][] = [['Basic', slip.basicSalary], ['HRA', slip.houseRentAllowance], ['DA', slip.dearnessAllowance], ['Conveyance', slip.conveyanceAllowance], ['Medical', slip.medicalAllowance], ['Special', slip.specialAllowance], ['Overtime', slip.overtimePay], ['Bonus', slip.bonus], ['Other', slip.otherEarnings]];
-        const ded: [string, unknown][] = [['Provident fund', slip.providentFund], ['ESI', slip.esiContribution], ['Professional tax', slip.professionalTax], ['Income tax', slip.incomeTax], ['Loan', slip.loanDeduction], ['Other', slip.otherDeductions]];
-        const rows = (list: [string, unknown][]) => list.filter(([, v]) => Number(v ?? 0) !== 0).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${amt(v)}</td></tr>`).join('');
-        win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Payslip ${slip.month}/${slip.year}</title>
-<style>body{font-family:Arial,sans-serif;max-width:760px;margin:32px auto;color:#111}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 10px}.r{text-align:right}.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}</style></head><body>
-<h2>Payslip for ${esc(slip.month)}/${esc(slip.year)}</h2>
-<p>${esc(employee?.firstName)} ${esc(employee?.lastName)} (${esc(employee?.employeeCode ?? slip.employeeCode)}) · ${esc(slip.designation ?? employee?.designation)} · ${esc(slip.departmentName ?? employee?.departmentName)}</p>
-<p>Working days ${esc(slip.workingDays)} · Present ${esc(slip.presentDays)} · Leave ${esc(slip.leaveDays)}</p>
-<div class="g"><table><tr><th colspan="2">Earnings</th></tr>${rows(earn)}<tr><th>Gross</th><th class="r">${amt(slip.grossSalary)}</th></tr></table>
-<table><tr><th colspan="2">Deductions</th></tr>${rows(ded)}<tr><th>Total</th><th class="r">${amt(slip.totalDeductions)}</th></tr></table></div>
-<h3>Net pay: ${amt(slip.netSalary)}</h3>
-<script>window.onload=function(){window.print()}</script></body></html>`);
-        win.document.close();
+        if (!printPayslips([slip])) setSlipError('Allow pop-ups to download the payslip');
     };
 
     useEffect(() => {
@@ -284,7 +266,7 @@ export default function SelfServicePortal() {
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-gray-900">Salary Slip - {slip.month}/{slip.year}</p>
-                                                    <p className="text-sm text-gray-500">Net Pay: ₹{slip.netSalary.toLocaleString()}</p>
+                                                    <p className="text-sm text-gray-500">Net Pay: ₹{Number(slip.netSalary).toLocaleString('en-IN')}</p>
                                                 </div>
                                             </div>
                                             <button onClick={() => downloadSlip(slip)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all flex items-center gap-2 font-medium">

@@ -3,6 +3,8 @@
  * Handles all payroll-related API operations for the HR module
  */
 
+import { PayrollRunsService, type SalarySlip, type PayrollRun } from './payroll-runs.service';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -64,50 +66,8 @@ export interface SalaryComponent {
   type: 'EARNING' | 'DEDUCTION';
 }
 
-export interface SalarySlip {
-  id: string;
-  payrollId: string;
-  employeeId: string;
-  employeeName?: string;
-  employeeCode?: string;
-  departmentId?: string;
-  departmentName?: string;
-  designation?: string;
-  month: number;
-  year: number;
-  workingDays: number;
-  presentDays: number;
-  leaveDays: number;
-  basicSalary: number;
-  houseRentAllowance: number;
-  dearnessAllowance: number;
-  conveyanceAllowance: number;
-  medicalAllowance: number;
-  specialAllowance: number;
-  otherEarnings: number;
-  overtimePay: number;
-  bonus: number;
-  grossSalary: number;
-  providentFund: number;
-  professionalTax: number;
-  incomeTax: number;
-  esiContribution: number;
-  loanDeduction: number;
-  otherDeductions: number;
-  totalDeductions: number;
-  netSalary: number;
-  paymentMethod: PaymentMethod;
-  bankAccountNumber?: string;
-  bankName?: string;
-  ifscCode?: string;
-  paymentReferenceNumber?: string;
-  paidAt?: Date;
-  status: SalarySlipStatus;
-  earnings: SalaryComponent[];
-  deductions: SalaryComponent[];
-  createdAt: Date;
-  updatedAt: Date;
-}
+// Salary slips are the rows payroll runs generate (hr_salary_slips).
+export type { SalarySlip, SalarySlipLine } from './payroll-runs.service';
 
 export interface PayrollFilters {
   month?: number;
@@ -141,104 +101,6 @@ export interface PayrollSummary {
   departmentWiseSalary: Record<string, number>;
 }
 
-const generateSalarySlips = (): SalarySlip[] => {
-  const employees = [
-    { id: 'emp-001', name: 'Rajesh Kumar', code: 'EMP001', deptId: 'dept-001', deptName: 'Production', designation: 'Production Manager', salary: 150000 },
-    { id: 'emp-002', name: 'Priya Sharma', code: 'EMP002', deptId: 'dept-002', deptName: 'Human Resources', designation: 'HR Manager', salary: 120000 },
-    { id: 'emp-003', name: 'Amit Patel', code: 'EMP003', deptId: 'dept-003', deptName: 'Quality Control', designation: 'Quality Engineer', salary: 85000 },
-    { id: 'emp-004', name: 'Sneha Reddy', code: 'EMP004', deptId: 'dept-004', deptName: 'Finance', designation: 'Finance Analyst', salary: 95000 },
-    { id: 'emp-005', name: 'Mohammed Khan', code: 'EMP005', deptId: 'dept-001', deptName: 'Production', designation: 'Senior Technician', salary: 75000 },
-    { id: 'emp-006', name: 'Vikram Singh', code: 'EMP006', deptId: 'dept-004', deptName: 'Finance', designation: 'Finance Director', salary: 200000 },
-    { id: 'emp-007', name: 'Anita Desai', code: 'EMP007', deptId: 'dept-005', deptName: 'Sales', designation: 'Sales Executive', salary: 55000 },
-    { id: 'emp-008', name: 'Deepak Verma', code: 'EMP008', deptId: 'dept-006', deptName: 'IT', designation: 'Software Developer', salary: 90000 },
-    { id: 'emp-009', name: 'Sanjay Gupta', code: 'EMP009', deptId: 'dept-005', deptName: 'Sales', designation: 'Sales Manager', salary: 140000 },
-    { id: 'emp-010', name: 'Kavita Nair', code: 'EMP010', deptId: 'dept-006', deptName: 'IT', designation: 'IT Manager', salary: 160000 },
-  ];
-
-  const slips: SalarySlip[] = [];
-
-  // Generate for January 2024 payroll
-  for (const emp of employees) {
-    const basicSalary = Math.round(emp.salary * 0.4);
-    const hra = Math.round(emp.salary * 0.2);
-    const da = Math.round(emp.salary * 0.1);
-    const conveyance = Math.round(emp.salary * 0.05);
-    const medical = Math.round(emp.salary * 0.05);
-    const special = Math.round(emp.salary * 0.15);
-    const otherEarnings = Math.round(emp.salary * 0.05);
-
-    const grossSalary = basicSalary + hra + da + conveyance + medical + special + otherEarnings;
-
-    const pf = Math.round(basicSalary * 0.12);
-    const pt = emp.salary > 50000 ? 200 : 0;
-    const incomeTax = Math.round(emp.salary * 0.05);
-    const esi = emp.salary <= 21000 ? Math.round(grossSalary * 0.0075) : 0;
-    const otherDeductions = 0;
-
-    const totalDeductions = pf + pt + incomeTax + esi + otherDeductions;
-    const netSalary = grossSalary - totalDeductions;
-
-    slips.push({
-      id: `ss-001-${emp.id}`,
-      payrollId: 'pr-001',
-      employeeId: emp.id,
-      employeeName: emp.name,
-      employeeCode: emp.code,
-      departmentId: emp.deptId,
-      departmentName: emp.deptName,
-      designation: emp.designation,
-      month: 1,
-      year: 2024,
-      workingDays: 22,
-      presentDays: 20 + Math.floor(Math.random() * 3),
-      leaveDays: Math.floor(Math.random() * 3),
-      basicSalary,
-      houseRentAllowance: hra,
-      dearnessAllowance: da,
-      conveyanceAllowance: conveyance,
-      medicalAllowance: medical,
-      specialAllowance: special,
-      otherEarnings,
-      overtimePay: 0,
-      bonus: 0,
-      grossSalary,
-      providentFund: pf,
-      professionalTax: pt,
-      incomeTax,
-      esiContribution: esi,
-      loanDeduction: 0,
-      otherDeductions,
-      totalDeductions,
-      netSalary,
-      paymentMethod: PaymentMethod.BANK_TRANSFER,
-      bankAccountNumber: `${Math.floor(Math.random() * 9000000000) + 1000000000}`,
-      bankName: 'HDFC Bank',
-      ifscCode: 'HDFC0001234',
-      paymentReferenceNumber: `TXN${Date.now()}${emp.code}`,
-      paidAt: new Date('2024-01-31'),
-      status: SalarySlipStatus.SENT,
-      earnings: [
-        { name: 'Basic Salary', code: 'BASIC', amount: basicSalary, type: 'EARNING' },
-        { name: 'House Rent Allowance', code: 'HRA', amount: hra, type: 'EARNING' },
-        { name: 'Dearness Allowance', code: 'DA', amount: da, type: 'EARNING' },
-        { name: 'Conveyance Allowance', code: 'CA', amount: conveyance, type: 'EARNING' },
-        { name: 'Medical Allowance', code: 'MA', amount: medical, type: 'EARNING' },
-        { name: 'Special Allowance', code: 'SA', amount: special, type: 'EARNING' },
-        { name: 'Other Earnings', code: 'OE', amount: otherEarnings, type: 'EARNING' },
-      ],
-      deductions: [
-        { name: 'Provident Fund', code: 'PF', amount: pf, type: 'DEDUCTION' },
-        { name: 'Professional Tax', code: 'PT', amount: pt, type: 'DEDUCTION' },
-        { name: 'Income Tax', code: 'IT', amount: incomeTax, type: 'DEDUCTION' },
-        { name: 'ESI Contribution', code: 'ESI', amount: esi, type: 'DEDUCTION' },
-      ],
-      createdAt: new Date('2024-01-28'),
-      updatedAt: new Date('2024-01-31'),
-    });
-  }
-
-  return slips;
-};
 
 // ============================================================================
 // Payroll Service Class
@@ -298,28 +160,6 @@ export class PayrollService {
   }
 
   /**
-   * Get all payrolls with filters
-   */
-  static async getPayrolls(filters?: PayrollFilters): Promise<Payroll[]> {
-
-    const queryParams = new URLSearchParams();
-    if (filters?.month) queryParams.set('month', filters.month.toString());
-    if (filters?.year) queryParams.set('year', filters.year.toString());
-    if (filters?.status) queryParams.set('status', filters.status);
-    if (filters?.page) queryParams.set('page', filters.page.toString());
-    if (filters?.limit) queryParams.set('limit', filters.limit.toString());
-
-    return this.request<Payroll[]>(`/hr/payroll?${queryParams.toString()}`);
-  }
-
-  /**
-   * Get payroll by ID
-   */
-  static async getPayrollById(id: string): Promise<Payroll> {
-    return this.request<Payroll>(`/hr/payroll/${id}`);
-  }
-
-  /**
    * Get a payroll record by ID directly from the NestJS HR backend
    * (GET /hr/payrolls/:id). Returns the raw ORM row; callers should
    * defensively map to their view model.
@@ -351,93 +191,27 @@ export class PayrollService {
   }
 
   /**
-   * Process payroll (generate salary slips)
-   */
-  static async processPayroll(
-    id: string,
-    processedBy?: string
-  ): Promise<Payroll> {
-    return this.request<Payroll>(`/hr/payroll/${id}/process`, {
-      method: 'POST',
-      body: JSON.stringify({ processedBy }),
-    });
-  }
-
-  /**
-   * Approve payroll
-   */
-  static async approvePayroll(
-    id: string,
-    approvedBy?: string
-  ): Promise<Payroll> {
-    return this.request<Payroll>(`/hr/payroll/${id}/approve`, {
-      method: 'POST',
-      body: JSON.stringify({ approvedBy }),
-    });
-  }
-
-  /**
-   * Mark payroll as paid
-   */
-  static async markPayrollPaid(id: string): Promise<Payroll> {
-    return this.request<Payroll>(`/hr/payroll/${id}/pay`, {
-      method: 'POST',
-    });
-  }
-
-  /**
-   * Get salary slips with filters
+   * Salary slips generated by payroll runs (newest month first).
    */
   static async getSalarySlips(filters?: SalarySlipFilters): Promise<SalarySlip[]> {
-
-    const queryParams = new URLSearchParams();
-    if (filters?.payrollId) queryParams.set('payrollId', filters.payrollId);
-    if (filters?.employeeId) queryParams.set('employeeId', filters.employeeId);
-    if (filters?.departmentId) queryParams.set('departmentId', filters.departmentId);
-    if (filters?.month) queryParams.set('month', filters.month.toString());
-    if (filters?.year) queryParams.set('year', filters.year.toString());
-    if (filters?.status) queryParams.set('status', filters.status);
-    if (filters?.page) queryParams.set('page', filters.page.toString());
-    if (filters?.limit) queryParams.set('limit', filters.limit.toString());
-
-    return this.request<SalarySlip[]>(`/hr/salary-slips?${queryParams.toString()}`);
-  }
-
-  /**
-   * Get salary slip by ID
-   */
-  static async getSalarySlipById(id: string): Promise<SalarySlip> {
-    return this.request<SalarySlip>(`/hr/salary-slips/${id}`);
-  }
-
-  /**
-   * Get salary slips for an employee
-   */
-  static async getEmployeeSalarySlips(employeeId: string): Promise<SalarySlip[]> {
-    return this.request<SalarySlip[]>(`/hr/salary-slips/employee/${employeeId}`);
-  }
-
-  /**
-   * Send salary slip to employee email
-   */
-  static async sendSalarySlipEmail(id: string): Promise<void> {
-    await this.request<void>(`/hr/salary-slips/${id}/send-email`, {
-      method: 'POST',
+    return PayrollRunsService.allSlips({
+      month: filters?.month,
+      year: filters?.year,
+      payrollId: filters?.payrollId,
     });
   }
 
   /**
-   * Get payroll summary for a period
+   * One employee's salary slips (self-service).
    */
-  static async getPayrollSummary(month: number, year: number): Promise<PayrollSummary> {
-
-    return this.request<PayrollSummary>(
-      `/hr/payroll/summary?month=${month}&year=${year}`
-    );
+  static async getEmployeeSalarySlips(employeeId: string): Promise<SalarySlip[]> {
+    const rows = await this.request<SalarySlip[]>(`/hr/salary-slips?employeeId=${encodeURIComponent(employeeId)}`);
+    return Array.isArray(rows) ? rows : [];
   }
 
   /**
-   * Get payroll statistics
+   * Payroll figures from the payroll runs: cancelled runs are left out;
+   * "disbursed" is net pay of runs marked paid.
    */
   static async getStatistics(): Promise<{
     totalPayrolls: number;
@@ -446,14 +220,18 @@ export class PayrollService {
     averageMonthlyPayroll: number;
     payrollsByStatus: Record<string, number>;
   }> {
-
-    return this.request<{
-      totalPayrolls: number;
-      pendingPayrolls: number;
-      totalDisbursed: number;
-      averageMonthlyPayroll: number;
-      payrollsByStatus: Record<string, number>;
-    }>('/hr/payroll/statistics');
+    const runs: PayrollRun[] = (await PayrollRunsService.list()).filter((r) => r.status !== 'Cancelled');
+    const net = (r: PayrollRun) => Number(r.totalNetSalary) || 0;
+    const payrollsByStatus: Record<string, number> = {};
+    for (const r of runs) payrollsByStatus[r.status] = (payrollsByStatus[r.status] ?? 0) + 1;
+    const paid = runs.filter((r) => r.status === 'Paid');
+    return {
+      totalPayrolls: runs.length,
+      pendingPayrolls: runs.filter((r) => r.status !== 'Paid').length,
+      totalDisbursed: paid.reduce((s, r) => s + net(r), 0),
+      averageMonthlyPayroll: runs.length ? Math.round(runs.reduce((s, r) => s + net(r), 0) / runs.length) : 0,
+      payrollsByStatus,
+    };
   }
 
   /**
@@ -536,16 +314,6 @@ export class PayrollService {
     return this.request<any>(`/hr/payroll-calendar/${id}`, { method: 'PUT', headers: {}, body: JSON.stringify(data) });
   }
 
-  /**
-   * Create new payroll for a month
-   */
-  static async createPayroll(month: number, year: number): Promise<Payroll> {
-
-    return this.request<Payroll>('/hr/payroll', {
-      method: 'POST',
-      body: JSON.stringify({ month, year }),
-    });
-  }
 }
 
 // Export singleton instance

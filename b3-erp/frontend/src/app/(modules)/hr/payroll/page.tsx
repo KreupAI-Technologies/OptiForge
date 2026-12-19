@@ -14,16 +14,13 @@ import {
   TrendingUp,
   Loader2
 } from 'lucide-react'
-import {
-  PayrollService,
-  SalarySlip,
-  SalarySlipStatus,
-  PaymentMethod
-} from '@/services/payroll.service'
+import { PayrollService, SalarySlip } from '@/services/payroll.service'
+import { PayrollRunsService, apiError } from '@/services/payroll-runs.service'
 import { exportToCsv } from '@/lib/export'
 
 interface PayrollRecord {
   id: string
+  payrollId: string
   employeeId: string
   employeeName: string
   department: string
@@ -37,48 +34,42 @@ interface PayrollRecord {
   insurance: number
   netSalary: number
   paymentMethod: string
-  status: 'draft' | 'processed' | 'paid' | 'on_hold'
+  status: 'draft' | 'processed' | 'paid' | 'on_hold' | 'cancelled'
 }
 
-// Transform service salary slip to page format
-const transformSalarySlip = (slip: SalarySlip): PayrollRecord => {
-  const statusMap: Record<SalarySlipStatus, PayrollRecord['status']> = {
-    [SalarySlipStatus.DRAFT]: 'draft',
-    [SalarySlipStatus.GENERATED]: 'processed',
-    [SalarySlipStatus.SENT]: 'paid',
-    [SalarySlipStatus.ACKNOWLEDGED]: 'paid',
-  }
+// A generated salary slip (earnings/deductions are component lines) in page format.
+const line = (lines: { component: string; amount: number }[] | undefined, re: RegExp) =>
+  (lines ?? []).filter((l) => re.test(l.component)).reduce((sum, l) => sum + (Number(l.amount) || 0), 0)
 
-  const paymentMethodMap: Record<PaymentMethod, string> = {
-    [PaymentMethod.BANK_TRANSFER]: 'Bank Transfer',
-    [PaymentMethod.CHEQUE]: 'Check',
-    [PaymentMethod.CASH]: 'Cash',
-    [PaymentMethod.UPI]: 'UPI',
-  }
-
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ]
-
-  return {
-    id: slip.id,
-    employeeId: slip.employeeCode || slip.employeeId,
-    employeeName: slip.employeeName || 'Unknown',
-    department: slip.departmentName || 'Unknown',
-    payPeriod: `${monthNames[slip.month - 1]} ${slip.year}`,
-    basicSalary: slip.basicSalary,
-    hra: slip.houseRentAllowance,
-    transportAllowance: slip.conveyanceAllowance,
-    medicalAllowance: slip.medicalAllowance,
-    taxDeduction: slip.incomeTax,
-    pfDeduction: slip.providentFund,
-    insurance: slip.esiContribution,
-    netSalary: slip.netSalary,
-    paymentMethod: paymentMethodMap[slip.paymentMethod],
-    status: statusMap[slip.status],
-  }
+const SLIP_STATUS: Record<string, PayrollRecord['status']> = {
+  Draft: 'draft',
+  Generated: 'processed',
+  Sent: 'processed',
+  Paid: 'paid',
+  'On Hold': 'on_hold',
+  Cancelled: 'cancelled',
 }
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const transformSalarySlip = (slip: SalarySlip): PayrollRecord => ({
+  id: slip.id,
+  payrollId: slip.payrollId,
+  employeeId: slip.employeeCode || slip.employeeId,
+  employeeName: slip.employeeName || 'Unknown',
+  department: slip.department || 'Unassigned',
+  payPeriod: `${MONTHS[slip.month - 1] ?? slip.month} ${slip.year}`,
+  basicSalary: line(slip.earnings, /basic/i),
+  hra: line(slip.earnings, /hra|house rent/i),
+  transportAllowance: line(slip.earnings, /convey|transport/i),
+  medicalAllowance: line(slip.earnings, /medical/i),
+  taxDeduction: Number(slip.tds) || 0,
+  pfDeduction: Number(slip.pfEmployeeContribution) || 0,
+  insurance: Number(slip.esiEmployeeContribution) || 0,
+  netSalary: Number(slip.netSalary) || 0,
+  paymentMethod: slip.paymentMode || '—',
+  status: SLIP_STATUS[slip.status] ?? 'draft',
+})
 
 export default function PayrollPage() {
   const [payrollData, setPayrollData] = useState<PayrollRecord[]>([])
@@ -105,10 +96,7 @@ export default function PayrollPage() {
       setError(null)
 
       // Fetch salary slips and statistics
-      const [salarySlips] = await Promise.all([
-        PayrollService.getSalarySlips(),
-        PayrollService.getStatistics()
-      ])
+      const salarySlips = await PayrollService.getSalarySlips()
 
       const records = salarySlips.map(transformSalarySlip)
       setPayrollData(records)
@@ -160,6 +148,7 @@ export default function PayrollPage() {
       case 'processed': return 'bg-blue-100 text-blue-700'
       case 'paid': return 'bg-green-100 text-green-700'
       case 'on_hold': return 'bg-yellow-100 text-yellow-700'
+      case 'cancelled': return 'bg-red-100 text-red-700'
       default: return 'bg-gray-100 text-gray-700'
     }
   }
@@ -176,15 +165,15 @@ export default function PayrollPage() {
     router.push(`/hr/payroll/edit/${id}`)
   }
 
-  const handleProcess = async (id: string) => {
+  // A draft slip belongs to a payroll run that has not been processed yet: process the run.
+  const handleProcess = async (record: PayrollRecord) => {
     if (processingId) return
-    setProcessingId(id)
+    setProcessingId(record.id)
     try {
-      await PayrollService.processPayroll(id)
+      await PayrollRunsService.process(record.payrollId)
       await loadPayrollData()
     } catch (err) {
-      console.error('Error processing payroll:', err)
-      setError('Failed to process payroll. Please try again.')
+      setError(apiError(err, 'Failed to process the payroll run'))
     } finally {
       setProcessingId(null)
     }
@@ -414,7 +403,7 @@ export default function PayrollPage() {
                         </button>
                         {record.status === 'draft' && (
                           <button
-                            onClick={() => handleProcess(record.id)}
+                            onClick={() => handleProcess(record)}
                             disabled={processingId === record.id}
                             className="text-green-600 hover:text-green-800 disabled:opacity-50"
                           >

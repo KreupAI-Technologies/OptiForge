@@ -12,7 +12,6 @@
   "services/ncr.service.ts": 2,
   "services/packaging.service.ts": 2,
   "services/payment.service.ts": 3,
-  "services/payroll.service.ts": 10,
   "services/qc-template.service.ts": 2,
   "services/support.service.ts": 28,
   "services/system-config.service.ts": 1
