@@ -2,6 +2,31 @@
 
 import React, { useEffect, useState } from 'react';
 import { projectIssuesService, IssueAttachment, IssueActivity, IssueLink } from '@/services/project-issues.service';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
+
+const ASSIGNEE_TEAMS = ['Project Manager', 'Technical Team', 'Procurement Team', 'QC Team', 'Installation Team'];
+
+/** Teams plus the company's employees (with designation), for the assignee pickers. */
+function useAssigneeOptions(enabled: boolean, current?: string): string[] {
+  const [people, setPeople] = useState<string[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    projectPortfolioService
+      .employees()
+      .then((list) => {
+        if (!cancelled) setPeople(list.map((e) => (e.designation ? `${e.name} - ${e.designation}` : e.name)));
+      })
+      .catch(() => {
+        if (!cancelled) setPeople([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+  const options = [...ASSIGNEE_TEAMS, ...people];
+  return current && !options.includes(current) ? [current, ...options] : options;
+}
 import {
   X,
   Plus,
@@ -84,6 +109,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
     costImpact: 0,
     scheduleImpact: 0,
   });
+  const assigneeOptions = useAssigneeOptions(isOpen, formData.assignedTo);
 
   if (!isOpen) return null;
 
@@ -272,10 +298,9 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
                 >
                   <option value="">Select person/team</option>
-                  <option value="Technical Team">Technical Team</option>
-                  <option value="Project Manager">Project Manager</option>
-                  <option value="Procurement Team">Procurement Team</option>
-                  <option value="QC Team">QC Team</option>
+                  {assigneeOptions.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -480,6 +505,7 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
     notifyUser: true,
     comment: '',
   });
+  const teamMembers = useAssigneeOptions(isOpen, issue.assignedTo);
 
   if (!isOpen) return null;
 
@@ -489,15 +515,6 @@ export function AssignIssueModal({ isOpen, onClose, issue, onSubmit }: AssignIss
     onClose();
   };
 
-  const teamMembers = [
-    'Rajesh Kumar - Project Manager',
-    'Priya Sharma - Project Manager',
-    'Amit Patel - Electrical Engineer',
-    'Technical Team',
-    'Procurement Team',
-    'QC Team',
-    'Installation Team',
-  ];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">

@@ -9,22 +9,18 @@
  *   GET /projects/:id                        — single project
  *   GET /project-tasks?projectId=<id>        — tasks for the project
  *   GET /project-milestones?projectId=<id>   — milestones for the project
+ *   GET /project-resources?projectId=<id>    — team (names from /hr/employees)
+ *   GET /project-management/deliverables     — deliverables, matched by project name/code
+ *   GET /project-management/issues           — issues, matched by project name
  *
  * Backend returns bare JSON (no envelope); reads are defensive.
  */
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import apiClient from '@/lib/api-client';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
-  }
-  return res.json() as Promise<T>;
+  const res = await apiClient.get<T>(path);
+  return res.data;
 }
 
 function toArray<T = any>(raw: unknown): T[] {
@@ -95,4 +91,62 @@ export const ProjectViewService = {
       await getJson(`/project-milestones?projectId=${encodeURIComponent(projectId)}`),
     );
   },
+  async getTeam(projectId: string): Promise<ProjectTeamMember[]> {
+    const [team, employees] = await Promise.all([
+      projectPortfolioService.team(projectId),
+      projectPortfolioService.employees().catch(() => []),
+    ]);
+    return (Array.isArray(team) ? team : []).map((m) => {
+      const e = employees.find((x) => x.id === m.userId);
+      return {
+        id: m.id,
+        name: e?.name ?? m.userId,
+        role: m.role || '—',
+        email: e?.email ?? '',
+        allocation: Number(m.allocationPercentage) || 0,
+      };
+    });
+  },
+  async getDeliverables(project: { name?: string; projectCode?: string }): Promise<ProjectDeliverableItem[]> {
+    const rows = toArray<any>(await getJson('/project-management/deliverables'));
+    return rows
+      .filter((d) => matchesProject(d, project))
+      .map((d) => ({
+        id: String(d.id),
+        name: d.deliverableName ?? d.deliverableNumber ?? 'Deliverable',
+        type: d.type ?? '—',
+        status: d.status ?? 'Pending',
+        date: d.actualDate ?? d.plannedDate ?? '',
+      }));
+  },
+  async getIssues(project: { name?: string; projectCode?: string }): Promise<{ status?: string }[]> {
+    return toArray<any>(await getJson('/project-management/issues')).filter((i) => matchesProject(i, project));
+  },
 };
+
+export interface ProjectTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  allocation: number;
+}
+
+export interface ProjectDeliverableItem {
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+  date: string;
+}
+
+/** Deliverables and issues name their project by name or code, not by id. */
+function matchesProject(row: any, project: { name?: string; projectCode?: string }): boolean {
+  const norm = (v: unknown) => String(v ?? '').trim().toLowerCase();
+  const name = norm(project.name);
+  const code = norm(project.projectCode);
+  return (
+    (!!name && norm(row?.projectName) === name) ||
+    (!!code && (norm(row?.projectNumber) === code || norm(row?.projectCode) === code))
+  );
+}

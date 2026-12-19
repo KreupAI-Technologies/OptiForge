@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 import {
   Gauge,
-  GitBranch,
   DollarSign,
   Users,
   FileEdit,
@@ -16,7 +15,6 @@ import {
 
 import {
   ProjectHealthScoring,
-  CrossProjectDependencies,
   FinancialRollup,
   ResourceLeveling,
   ChangeControl,
@@ -80,7 +78,6 @@ export default function ProjectsAdvancedFeatures() {
 
   const tabs: Tab[] = [
     { id: 'health', label: 'Project Health', icon: Gauge, component: ProjectHealthScoring },
-    { id: 'dependencies', label: 'Dependencies', icon: GitBranch, component: CrossProjectDependencies },
     { id: 'financial', label: 'Financial Rollup', icon: DollarSign, component: FinancialRollup },
     { id: 'resources', label: 'Resource Leveling', icon: Users, component: ResourceLeveling },
     { id: 'changes', label: 'Change Control', icon: FileEdit, component: ChangeControl },
@@ -113,7 +110,7 @@ export default function ProjectsAdvancedFeatures() {
                 Projects Advanced Features
               </h1>
               <p className="text-gray-600">
-                Enterprise-grade project portfolio management with real-time health scoring, cross-project dependencies, and financial rollup
+                Enterprise-grade project portfolio management with live health scoring, financial rollup, resource load, change control and stakeholders
               </p>
             </div>
           </div>
@@ -202,7 +199,7 @@ export default function ProjectsAdvancedFeatures() {
         {/* Footer */}
         <div className="bg-white shadow-lg p-3 text-center">
           <p className="text-sm text-gray-600">
-            Projects Advanced Features • Real-time health scoring, dependency tracking, financial consolidation, resource optimization, change management, and stakeholder engagement
+            Projects Advanced Features • Health scoring, financial consolidation, resource optimization, change management, and stakeholder engagement
           </p>
         </div>
       </div>
