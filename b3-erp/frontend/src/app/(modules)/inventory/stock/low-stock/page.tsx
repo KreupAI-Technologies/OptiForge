@@ -40,6 +40,9 @@ interface LowStockItem {
   avgConsumption: number;
   priority: 'critical' | 'high' | 'medium';
   status: 'pending' | 'ordered' | 'ignored';
+  itemId: string;
+  /** Open replenishment requisition covering the item, when there is one. */
+  prNumber?: string;
 }
 
 export default function LowStockPage() {
@@ -81,6 +84,10 @@ export default function LowStockPage() {
         if (b?.itemId) balanceByItem.set(String(b.itemId), b);
       });
 
+      // Items already on an open replenishment requisition show as ordered.
+      const open = await inventoryService.getOpenReplenishment().catch(() => []);
+      const prByItem = new Map(open.map((l) => [String(l.itemId), l.prNumber]));
+
       const mapped: LowStockItem[] = below.map((it, idx) => {
         const bal = balanceByItem.get(String(it?.itemId)) ?? {};
         const currentStock = it?.currentQuantity ?? 0;
@@ -104,7 +111,9 @@ export default function LowStockPage() {
           lastOrderDate: '—',
           avgConsumption: 0,
           priority,
-          status: 'pending',
+          status: prByItem.has(String(it?.itemId)) ? 'ordered' : 'pending',
+          itemId: String(it?.itemId ?? ''),
+          prNumber: prByItem.get(String(it?.itemId)),
         };
       });
 
@@ -173,18 +182,31 @@ export default function LowStockPage() {
     return matchesSearch && matchesPriority && matchesStatus;
   });
 
-  const handleCreatePO = (itemId: number) => {
-    // Mark the item as ordered locally; PO creation flow is handled via the
-    // procurement module. Kept as a local state transition here.
-    handleMarkOrdered(itemId);
+  /**
+   * Raises a draft replenishment requisition per item (procurement turns it into
+   * a PO). The server returns the open one instead when the item already has it.
+   */
+  const raiseRequisitions = async (ids: number[]) => {
+    const targets = lowStockItems.filter((i) => ids.includes(i.id) && i.itemId);
+    if (targets.length === 0) return;
+    setIsSubmitting(true);
+    setActionError(null);
+    setActionSuccess(null);
+    const results = await Promise.allSettled(
+      targets.map((i) => inventoryService.createPurchaseRequisition(i.itemId, i.suggestedQty || undefined)),
+    );
+    const failed = results
+      .map((r, k) => (r.status === 'rejected' ? `${targets[k].itemCode}: ${r.reason instanceof Error ? r.reason.message : 'failed'}` : null))
+      .filter(Boolean);
+    setIsSubmitting(false);
+    if (failed.length) setActionError(`Requisition not raised for ${failed.join('; ')}`);
+    const done = targets.length - failed.length;
+    if (done > 0) setActionSuccess(`Purchase requisition raised for ${done} item${done > 1 ? 's' : ''} (draft, in Procurement).`);
+    await loadLowStock();
   };
 
-  const handleMarkOrdered = (itemId: number) => {
-    setLowStockItems(prev =>
-      prev.map(item =>
-        item.id === itemId ? { ...item, status: 'ordered' as const } : item
-      )
-    );
+  const handleCreatePO = (itemId: number) => {
+    void raiseRequisitions([itemId]);
   };
 
   const handleIgnore = (itemId: number) => {
@@ -258,13 +280,8 @@ export default function LowStockPage() {
   };
 
   const handleCreatePurchaseOrders = (itemIds: string[]) => {
-    // Mark selected items as ordered. PO creation is handled by procurement.
-    const numericIds = itemIds.map(id => parseInt(id));
-    setLowStockItems(prev =>
-      prev.map(item =>
-        numericIds.includes(item.id) ? { ...item, status: 'ordered' as const } : item
-      )
-    );
+    setIsLowStockAlertOpen(false);
+    void raiseRequisitions(itemIds.map((id) => parseInt(id, 10)));
   };
 
   const handleAdjustLevels = (_itemIds: string[]) => {
@@ -506,32 +523,26 @@ export default function LowStockPage() {
                         <button
                           onClick={() => handleCreatePO(item.id)}
                           className="text-blue-600 hover:text-blue-800 flex items-center space-x-1"
-                          title="Create Purchase Order"
+                          title="Raise a purchase requisition"
+                          disabled={isSubmitting}
                         >
                           <ShoppingCart className="w-4 h-4" />
                           <span>Order</span>
                         </button>
                         <button
-                          onClick={() => handleMarkOrdered(item.id)}
-                          className="text-green-600 hover:text-green-800"
-                          title="Mark as Ordered"
-                        >
-                          <CheckCircle className="w-4 h-4" />
-                        </button>
-                        <button
                           onClick={() => handleIgnore(item.id)}
                           className="text-gray-600 hover:text-gray-800"
-                          title="Ignore Alert"
+                          title="Hide until the page is reloaded"
                         >
                           <XCircle className="w-4 h-4" />
                         </button>
                       </div>
                     )}
                     {item.status === 'ordered' && (
-                      <span className="text-gray-500 text-xs">Order Placed</span>
+                      <span className="text-gray-500 text-xs">On requisition {item.prNumber ?? ''}</span>
                     )}
                     {item.status === 'ignored' && (
-                      <span className="text-gray-500 text-xs">Ignored</span>
+                      <span className="text-gray-500 text-xs">Hidden</span>
                     )}
                   </td>
                 </tr>

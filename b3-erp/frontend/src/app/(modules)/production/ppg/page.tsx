@@ -28,6 +28,8 @@ interface ProductionPlan {
   notes: string;
   /** Recorded steps: created, submitted, approved, MRP run, frozen. */
   events?: { label: string; at: string; by?: string }[];
+  /** Free-form plan fields (product line, shift plan, planner). */
+  customFields?: Record<string, any>;
   /** MRP shortages recorded on the plan. */
   shortages?: { itemCode?: string; itemName?: string; requiredQuantity?: number; availableQuantity?: number; shortageQuantity?: number; uom?: string }[];
 }
@@ -88,7 +90,7 @@ function toPpgPlan(p: any): ProductionPlan {
     id: String(p.id ?? p.planNumber ?? ''),
     planNumber: p.planNumber ?? '',
     planName: p.planName ?? '',
-    productLine: [p.itemCode, p.itemName].filter(Boolean).join(' · ') || p.workCenterName || '',
+    productLine: p.customFields?.productLine || [p.itemCode, p.itemName].filter(Boolean).join(' · ') || p.workCenterName || '',
     startDate: day(p.periodStartDate),
     endDate: day(p.periodEndDate),
     status: mapPlanStatus(String(p.status ?? 'Draft')),
@@ -100,8 +102,9 @@ function toPpgPlan(p: any): ProductionPlan {
     workOrdersTotal: woTotal,
     workOrdersCompleted: Math.round((woTotal * completion) / 100),
     onSchedulePercentage: completion,
-    shiftPlan: '',
-    planner: p.createdBy ?? '',
+    shiftPlan: p.customFields?.shiftPlan ?? '',
+    planner: p.customFields?.planner || p.createdBy || '',
+    customFields: p.customFields ?? {},
     notes: p.notes ?? '',
     events: events.sort((a, b) => String(a.at).localeCompare(String(b.at))),
     shortages,
@@ -178,43 +181,49 @@ export default function PPGPage() {
     onSchedule: plans.filter((p) => p.onSchedulePercentage >= 90).length,
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this production plan?')) {
-      setPlans(plans.filter((p) => p.id !== id));
+  const reload = async () => {
+    const raw = (await productionPlanService.getAllPlans()) as any[];
+    setPlans((raw ?? []).map((p) => toPpgPlan(p)));
+  };
+
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this production plan?')) return;
+    setActionError(null);
+    try {
+      await productionPlanService.deletePlan(id);
+      await reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the plan');
     }
   };
 
-  const handleCreatePlan = (planData: Partial<ProductionPlan>) => {
-    const newPlan: ProductionPlan = {
-      id: `PPG-${String(plans.length + 1).padStart(3, '0')}`,
-      planNumber: planData.planNumber || '',
-      planName: planData.planName || '',
-      productLine: planData.productLine || '',
-      startDate: planData.startDate || '',
-      endDate: planData.endDate || '',
-      status: planData.status as any || 'draft',
-      totalCapacity: planData.totalCapacity || 0,
-      usedCapacity: planData.usedCapacity || 0,
-      capacityUnit: planData.capacityUnit || 'hours',
-      materialsReady: 0,
-      materialsRequired: 100,
-      workOrdersTotal: 0,
-      workOrdersCompleted: 0,
-      onSchedulePercentage: 100,
-      shiftPlan: planData.shiftPlan || '',
-      planner: planData.planner || '',
-      notes: planData.notes || '',
-    };
-    setPlans([...plans, newPlan]);
+  /** Modal fields -> CreateProductionPlanDto; line, shift and planner live in customFields. */
+  const toPlanBody = (d: Partial<ProductionPlan>, existing?: ProductionPlan | null) => ({
+    planNumber: d.planNumber,
+    planName: d.planName,
+    periodStartDate: d.startDate,
+    periodEndDate: d.endDate,
+    availableCapacityHours: Number(d.totalCapacity ?? existing?.totalCapacity ?? 0),
+    notes: d.notes ?? '',
+    customFields: {
+      ...(existing?.customFields ?? {}),
+      productLine: d.productLine ?? '',
+      shiftPlan: d.shiftPlan ?? '',
+      planner: d.planner ?? '',
+    },
+  });
+
+  const handleCreatePlan = async (planData: Partial<ProductionPlan>) => {
+    await productionPlanService.createPlan(toPlanBody(planData));
+    await reload();
   };
 
-  const handleEditPlan = (planData: Partial<ProductionPlan>) => {
+  const handleEditPlan = async (planData: Partial<ProductionPlan>) => {
     if (!selectedPlan) return;
-    setPlans(
-      plans.map((p) =>
-        p.id === selectedPlan.id ? { ...p, ...planData } : p
-      )
-    );
+    await productionPlanService.updatePlan(selectedPlan.id, toPlanBody(planData, selectedPlan));
+    await reload();
   };
 
   const handleViewPlan = (plan: ProductionPlan) => {
@@ -238,6 +247,9 @@ export default function PPGPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading production plans…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -520,6 +532,7 @@ export default function PPGPage() {
       />
 
       <PlanModal
+        key={selectedPlan?.id ?? 'edit'}
         isOpen={isEditModalOpen}
         onClose={() => {
           setIsEditModalOpen(false);
