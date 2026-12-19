@@ -88,19 +88,14 @@ export default function AddJournalEntryPage() {
       try {
         const coa = await FinanceService.getChartOfAccounts();
         if (cancelled) return;
-        const typeMap: Record<string, Account['type']> = {
-          ASSET: 'Asset',
-          LIABILITY: 'Liability',
-          EQUITY: 'Equity',
-          REVENUE: 'Income',
-          EXPENSE: 'Expense',
-        };
         setAccounts(
-          (Array.isArray(coa) ? coa : []).map((a: any) => ({
+          (Array.isArray(coa) ? coa : [])
+            .filter((a: any) => a.isActive !== false && a.allowPosting !== false)
+            .map((a: any) => ({
             id: String(a.id ?? ''),
             code: String(a.code ?? ''),
             name: String(a.name ?? ''),
-            type: typeMap[String(a.type)] ?? 'Asset',
+            type: a.type as Account['type'],
             balance: Number(a.balance ?? 0),
           })),
         );

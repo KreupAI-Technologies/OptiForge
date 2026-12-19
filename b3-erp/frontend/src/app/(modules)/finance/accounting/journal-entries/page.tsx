@@ -23,7 +23,7 @@ interface GLEntry {
   referenceNumber: string;
   totalDebit: number;
   totalCredit: number;
-  status: 'Draft' | 'Posted' | 'Reversed';
+  status: 'Draft' | 'Pending Approval' | 'Approved' | 'Rejected' | 'Posted' | 'Reversed';
   createdBy: string;
   postedBy?: string;
   linesCount: number;
@@ -52,26 +52,21 @@ export default function JournalEntriesPage() {
         REVERSING: 'Reversal', REVERSAL: 'Reversal',
         SYSTEM: 'System', RECURRING: 'System',
       };
-      const statusMap: Record<string, GLEntry['status']> = {
-        DRAFT: 'Draft', PENDING_APPROVAL: 'Draft', APPROVED: 'Draft',
-        POSTED: 'Posted', REVERSED: 'Reversed', CANCELLED: 'Draft',
-      };
+      const STATUSES: GLEntry['status'][] = ['Draft', 'Pending Approval', 'Approved', 'Rejected', 'Posted', 'Reversed'];
       const mapped: GLEntry[] = raw.map((e) => {
-        const dateVal = e.entryDate ? String(e.entryDate).split('T')[0] : '';
+        const dateVal = String(e.journalDate ?? e.entryDate ?? '').slice(0, 10);
         const postVal = e.postedAt ?? e.postingDate;
         return {
-          id: String(e.id ?? e.entryNumber ?? ''),
-          entryNumber: e.entryNumber ?? '',
+          id: String(e.id ?? ''),
+          entryNumber: e.journalNumber ?? e.entryNumber ?? '',
           entryDate: dateVal,
           postingDate: postVal ? String(postVal).split('T')[0] : undefined,
-          entryType: typeMap[String(e.source ?? e.type ?? '').toUpperCase()]
-            ?? typeMap[String(e.type ?? '').toUpperCase()]
-            ?? 'Manual',
+          entryType: e.sourceType ? 'System' : typeMap[String(e.journalType ?? '').toUpperCase()] ?? 'Manual',
           description: e.description ?? '',
           referenceNumber: e.reference ?? e.referenceNumber ?? '',
           totalDebit: Number(e.totalDebit ?? 0),
           totalCredit: Number(e.totalCredit ?? 0),
-          status: statusMap[String(e.status ?? '').toUpperCase()] ?? 'Draft',
+          status: STATUSES.find((st) => st === e.status) ?? 'Draft',
           createdBy: e.submittedBy ?? e.createdBy ?? '',
           postedBy: e.postedBy ?? undefined,
           linesCount: Array.isArray(e.lines) ? e.lines.length : Number(e.linesCount ?? 0),
@@ -132,6 +127,9 @@ export default function JournalEntriesPage() {
   // Status configuration
   const statusConfig = {
     Draft: { color: 'bg-gray-100 text-gray-700', icon: Clock },
+    'Pending Approval': { color: 'bg-amber-100 text-amber-700', icon: Clock },
+    Approved: { color: 'bg-blue-100 text-blue-700', icon: CheckCircle },
+    Rejected: { color: 'bg-red-100 text-red-700', icon: XCircle },
     Posted: { color: 'bg-green-100 text-green-700', icon: CheckCircle },
     Reversed: { color: 'bg-red-100 text-red-700', icon: RotateCcw },
   };
@@ -299,6 +297,9 @@ export default function JournalEntriesPage() {
                 >
                   <option value="all">All Status</option>
                   <option value="Draft">Draft</option>
+                  <option value="Pending Approval">Pending Approval</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
                   <option value="Posted">Posted</option>
                   <option value="Reversed">Reversed</option>
                 </select>
@@ -463,7 +464,7 @@ export default function JournalEntriesPage() {
                             >
                               <Eye className="h-4 w-4" />
                             </button>
-                            {entry.status === 'Draft' && (
+                            {(entry.status === 'Draft' || entry.status === 'Rejected') && (
                               <>
                                 <button
                                   onClick={() => router.push(`/finance/accounting/edit/${entry.id}`)}
@@ -472,6 +473,10 @@ export default function JournalEntriesPage() {
                                 >
                                   <Edit className="h-4 w-4" />
                                 </button>
+                              </>
+                            )}
+                            {entry.status === 'Approved' && (
+                              <>
                                 <button
                                   onClick={() => handlePostEntry(entry.id)}
                                   disabled={isProcessing}

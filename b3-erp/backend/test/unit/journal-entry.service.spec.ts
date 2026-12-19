@@ -30,7 +30,7 @@ describe('JournalEntryService', () => {
     query: jest.Mock;
     connection: { getMetadata: () => any };
   };
-  let dataSource: { transaction: jest.Mock };
+  let dataSource: { transaction: jest.Mock; getRepository: jest.Mock };
 
   const line = (n: number, accountId: string, debit: number, credit: number) =>
     ({ lineNumber: n, accountId, description: `line ${n}`, debitAmount: debit, creditAmount: credit }) as any;
@@ -80,7 +80,12 @@ describe('JournalEntryService', () => {
         }),
       },
     };
-    dataSource = { transaction: jest.fn(async (cb: any) => cb(manager)) };
+    dataSource = {
+      transaction: jest.fn(async (cb: any) => cb(manager)),
+      getRepository: jest.fn(() => ({
+        find: jest.fn(async () => [{ id: 'acc-cash', accountCode: '1100', accountName: 'Cash' }]),
+      })),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
