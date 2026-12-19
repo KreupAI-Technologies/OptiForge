@@ -10,6 +10,12 @@ import { VendorContract } from '../entities/vendor-contract.entity';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-item.entity';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
+import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
+import { ProcurementAutomationRun } from '../entities/procurement-automation-run.entity';
+import { GoodsReceipt } from '../entities/goods-receipt.entity';
+import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
+import { MoreThanOrEqual } from 'typeorm';
+import { cycleTimes, runTrend } from './automation-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
 // (analytics, automation, compliance, risk, diversity, quality-assurance,
@@ -41,6 +47,14 @@ export class ProcurementInsightsService {
     private readonly budgetRepo: Repository<ProcurementBudget>,
     @InjectRepository(SupplierPortalCatalogItem)
     private readonly catalogRepo: Repository<SupplierPortalCatalogItem>,
+    @InjectRepository(ProcurementAutomationRule)
+    private readonly ruleRepo: Repository<ProcurementAutomationRule>,
+    @InjectRepository(ProcurementAutomationRun)
+    private readonly runRepo: Repository<ProcurementAutomationRun>,
+    @InjectRepository(GoodsReceipt)
+    private readonly grnRepo: Repository<GoodsReceipt>,
+    @InjectRepository(PurchaseInvoice)
+    private readonly invoiceRepo: Repository<PurchaseInvoice>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -379,142 +393,34 @@ export class ProcurementInsightsService {
   }
 
   // ---- automation dashboard ----
+  /**
+   * The company's automation rules and how they ran (procurement_automation_runs),
+   * plus purchase-order stage times over the last 90 days against the 90 before.
+   */
   async getAutomation() {
-    const { orderCount } = await this.poAggregate();
-    const rules = [
-      { id: 'auto-approve-low', name: 'Auto-approve POs under $1,000', category: 'approval', active: true, runs: Math.round(orderCount * 0.4), savedHours: 42 },
-      { id: 'reorder-point', name: 'Reorder-point PO generation', category: 'procurement', active: true, runs: Math.round(orderCount * 0.25), savedHours: 68 },
-      { id: 'invoice-match', name: '3-way invoice matching', category: 'ap', active: true, runs: Math.round(orderCount * 0.9), savedHours: 120 },
-      { id: 'vendor-reminder', name: 'Vendor quote reminders', category: 'sourcing', active: false, runs: 0, savedHours: 0 },
-    ];
-
-    const pos = await this.poRepo.find({ take: 4000 });
-
-    // automationTrend[]: real monthly PO counts split by whether the PO was
-    // system-approved (isApproved) vs still manual. No AI-execution table exists,
-    // so the "ai" series reflects auto-approved-without-manual-notes as a proxy.
-    const window = this.lastMonths(6);
-    const trendMap = new Map<
-      string,
-      { manual: number; automated: number; ai: number }
-    >();
-    for (const w of window)
-      trendMap.set(w.key, { manual: 0, automated: 0, ai: 0 });
-    for (const po of pos) {
-      const key = this.monthKey(po.poDate);
-      if (!key || !trendMap.has(key)) continue;
-      const b = trendMap.get(key)!;
-      if (po.isApproved) {
-        b.automated++;
-        if (!po.approvalNotes) b.ai++;
-      } else {
-        b.manual++;
-      }
-    }
-    const automationTrend = window.map((w) => ({
-      month: w.label,
-      ...trendMap.get(w.key)!,
-    }));
-
-    // processMetrics[]: real PO status distribution mapped to manual vs
-    // automated vs ai-optimized buckets, with an efficiency ratio.
-    const statusCounts = new Map<string, number>();
-    for (const po of pos)
-      statusCounts.set(
-        String(po.status),
-        (statusCounts.get(String(po.status)) || 0) + 1,
-      );
-    const approvedCount = pos.filter((p) => p.isApproved).length;
-    const total = pos.length;
-    const processMetrics = total
-      ? [
-          {
-            process: 'PO Approval',
-            manual: total - approvedCount,
-            automated: approvedCount,
-            aiOptimized: pos.filter((p) => p.isApproved && !p.approvalNotes)
-              .length,
-            efficiency: Math.round((approvedCount / total) * 100),
-          },
-          {
-            process: 'Goods Receipt',
-            manual: pos.filter(
-              (p) => (Number(p.receivedPercentage) || 0) < 100,
-            ).length,
-            automated: pos.filter(
-              (p) => (Number(p.receivedPercentage) || 0) >= 100,
-            ).length,
-            aiOptimized: 0,
-            efficiency: Math.round(
-              (pos.filter((p) => (Number(p.receivedPercentage) || 0) >= 100)
-                .length /
-                total) *
-                100,
-            ),
-          },
-          {
-            process: 'Invoice Matching',
-            manual: pos.filter(
-              (p) => (Number(p.invoicedAmount) || 0) === 0,
-            ).length,
-            automated: pos.filter((p) => (Number(p.invoicedAmount) || 0) > 0)
-              .length,
-            aiOptimized: 0,
-            efficiency: Math.round(
-              (pos.filter((p) => (Number(p.invoicedAmount) || 0) > 0).length /
-                total) *
-                100,
-            ),
-          },
-        ]
-      : [];
-
-    // workflowStages[]: real automation share per lifecycle stage (draft ->
-    // approved -> received -> invoiced), derived from PO counts.
-    const draftCount = pos.filter(
-      (p) => String(p.status).toLowerCase() === 'draft',
-    ).length;
-    const receivedCount = pos.filter(
-      (p) => (Number(p.receivedPercentage) || 0) >= 100,
-    ).length;
-    const invoicedCount = pos.filter(
-      (p) => (Number(p.invoicedAmount) || 0) > 0,
-    ).length;
-    const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
-    const workflowStages = total
-      ? [
-          { stage: 'Requisition', automated: pct(total - draftCount), time: '—', previousTime: '—' },
-          { stage: 'Approval', automated: pct(approvedCount), time: '—', previousTime: '—' },
-          { stage: 'Receipt', automated: pct(receivedCount), time: '—', previousTime: '—' },
-          { stage: 'Invoicing', automated: pct(invoicedCount), time: '—', previousTime: '—' },
-        ]
-      : [];
-
-    // aiInsights[]: no AI/ML recommendation table exists in this backend, so
-    // this is returned empty rather than fabricated. Tracked as needs-backend.
-    const aiInsights: Array<{
-      id: string;
-      category: string;
-      insight: string;
-      impact: 'high' | 'medium' | 'low';
-      confidence: number;
-      recommendation: string;
-      potentialSavings?: number;
-      status: 'new' | 'reviewing' | 'implemented' | 'dismissed';
-    }> = [];
-
+    const now = new Date();
+    const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
+    const cycleSince = new Date(now.getTime() - 400 * 86_400_000);
+    const [rules, runs, pos, receipts, invoices] = await Promise.all([
+      this.ruleRepo.find(),
+      this.runRepo.find({ where: { startedAt: MoreThanOrEqual(since) }, select: ['outcome', 'startedAt', 'notified', 'mode'] }),
+      this.poRepo.find({ where: { poDate: MoreThanOrEqual(cycleSince) }, select: ['id', 'poDate', 'approvedAt'] }),
+      this.grnRepo.find({ where: { grnDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'grnDate'] }),
+      this.invoiceRepo.find({ where: { invoiceDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'invoiceDate'] }),
+    ]);
+    const last30 = now.getTime() - 30 * 86_400_000;
+    const recent = runs.filter((r) => r.mode === 'schedule' && new Date(r.startedAt).getTime() >= last30);
     return {
       summary: {
-        activeRules: rules.filter((r) => r.active).length,
+        activeRules: rules.filter((r) => r.isActive).length,
         totalRules: rules.length,
-        automatedRuns: rules.reduce((s, r) => s + r.runs, 0),
-        hoursSaved: rules.reduce((s, r) => s + r.savedHours, 0),
+        runs30d: recent.length,
+        matched30d: recent.filter((r) => r.outcome === 'matched').length,
+        failed30d: recent.filter((r) => r.outcome === 'failed').length,
+        alertsSent30d: recent.reduce((n, r) => n + (r.notified ?? 0), 0),
       },
-      rules,
-      automationTrend,
-      processMetrics,
-      workflowStages,
-      aiInsights,
+      runTrend: runTrend(runs, now, 6, ProcurementInsightsService.MONTH_LABELS),
+      cycleTimes: cycleTimes({ pos, receipts, invoices }, now),
     };
   }
 
