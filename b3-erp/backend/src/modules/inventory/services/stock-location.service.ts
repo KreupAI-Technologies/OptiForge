@@ -4,11 +4,12 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import {
   StockLocation,
   LocationStatus,
 } from '../entities/stock-location.entity';
+import { WarehouseBinStock } from '../entities/warehouse-task.entity';
 import {
   CreateStockLocationDto,
   UpdateStockLocationDto,
@@ -34,6 +35,8 @@ export class StockLocationService {
   constructor(
     @InjectRepository(StockLocation)
     private readonly stockLocationRepository: Repository<StockLocation>,
+    @InjectRepository(WarehouseBinStock)
+    private readonly binStockRepository: Repository<WarehouseBinStock>,
   ) {}
 
   async create(
@@ -131,17 +134,30 @@ export class StockLocationService {
     return this.mapToResponseDto(location);
   }
 
+  /** What is stored in this location (bin stock kept by putaway and picking tasks). */
   async getStockBalance(id: string): Promise<any> {
     const location = await this.findOne(id);
-
-    // Placeholder for actual stock balance calculation
+    const rows = await this.binStockRepository.find({
+      where: { locationId: id, quantity: MoreThan(0) },
+      order: { itemCode: 'ASC' },
+    });
+    const items = rows.map((b) => ({
+      itemId: b.itemId,
+      itemCode: b.itemCode ?? undefined,
+      itemName: b.itemName ?? undefined,
+      quantity: Number(b.quantity) || 0,
+      uom: b.uom ?? undefined,
+      updatedAt: b.updatedAt,
+    }));
     return {
       locationId: id,
       locationCode: location.locationCode,
       currentCapacity: location.currentCapacity,
       maxCapacity: location.maxCapacity,
       utilizationPercentage: location.utilizationPercentage,
-      items: [],
+      itemCount: items.length,
+      totalQuantity: items.reduce((sum, i) => sum + i.quantity, 0),
+      items,
     };
   }
 
