@@ -2,14 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Package, TrendingUp, DollarSign, Users, BarChart3, Plus,
-  Edit, Trash2, Eye, Download, RefreshCw, AlertCircle,
-  CheckCircle, Target, Activity, PieChart, Layers, Tag, Shield,
-  FileText, Share2, Filter, Search, ArrowUpRight, ArrowDownRight,
-  AlertTriangle, Award
+  Package, TrendingUp, DollarSign, Users, BarChart3, Plus, Edit, Trash2, Download, RefreshCw, AlertCircle, CheckCircle, Target, PieChart
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { procurementCategoryService } from '@/services/procurement-category.service';
+import { procurementCategoryService, type CategoryOverview } from '@/services/procurement-category.service';
+import { money } from '@/components/ui/LiveTabShell';
 import {
   AssignSuppliersModal,
   BudgetForecastModal,
@@ -20,7 +17,7 @@ import { exportToCsv } from '@/lib/export';
 import {
   LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
+  AreaChart, Area
 } from 'recharts';
 
 export interface Category {
@@ -36,17 +33,21 @@ export interface Category {
   priority: 'low' | 'medium' | 'high' | 'critical';
   savingsTarget: number;
   actualSavings: number;
+  /** Spent / budget in %, null when no budget is set. */
+  utilization: number | null;
+  orders: number;
+  activeInitiatives: number;
 }
+
+const pctOf = (a: number, b: number) => (b ? (a / b) * 100 : null);
+const fmtPct = (n: number | null) => (n === null ? '—' : `${n.toFixed(0)}%`);
+const SERIES_COLORS = ['#3B82F6', '#10B981', '#F59E0B'];
 
 const CategoryManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  // Advanced features state
-  const [showRealTimeInsights, setShowRealTimeInsights] = useState(true);
-  const [showAIRecommendations, setShowAIRecommendations] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [overview, setOverview] = useState<CategoryOverview | null>(null);
 
   // Categories — real fetch from the procurement category service (NestJS
   // domain backend). Backend returns raw ORM shape; map onto the Category
@@ -62,24 +63,34 @@ const CategoryManagement: React.FC = () => {
 
   const loadCategories = React.useCallback(async () => {
     try {
-      const raw = (await procurementCategoryService.getCategories()) as any[];
+      const [raw, live] = await Promise.all([
+        procurementCategoryService.getCategories() as Promise<any[]>,
+        procurementCategoryService.getOverview(),
+      ]);
+      setOverview(live);
+      const byId = new Map(live.categories.map((r) => [r.id, r]));
       const mapped: Category[] = raw.map((c) => ({
         id: c.id,
         name: c.name ?? '',
         description: c.description ?? '',
         budget: Number(c.budget ?? 0),
-        spent: Number(c.spent ?? 0),
+        // Spend and savings are live figures, not the stored columns.
+        spent: byId.get(c.id)?.spentYtd ?? 0,
         suppliers: Number(c.suppliers ?? 0),
         items: Number(c.items ?? 0),
         status: (c.status ?? 'active') as Category['status'],
         manager: c.manager ?? '',
         priority: (c.priority ?? 'medium') as Category['priority'],
         savingsTarget: Number(c.savingsTarget ?? 0),
-        actualSavings: Number(c.actualSavings ?? 0),
+        actualSavings: byId.get(c.id)?.actualSavings ?? 0,
+        utilization: byId.get(c.id)?.utilization ?? null,
+        orders: byId.get(c.id)?.orders ?? 0,
+        activeInitiatives: byId.get(c.id)?.activeInitiatives ?? 0,
       }));
       setCategories(mapped);
-    } catch {
+    } catch (err) {
       setCategories([]);
+      setActionError(err instanceof Error ? err.message : 'Failed to load categories');
     }
   }, []);
 
@@ -87,15 +98,25 @@ const CategoryManagement: React.FC = () => {
     void loadCategories();
   }, [loadCategories]);
 
-  // Mock data - Category performance
-  const categoryPerformance = [
-    { month: 'Jul', rawMaterials: 120000, electronics: 65000, office: 15000 },
-    { month: 'Aug', rawMaterials: 125000, electronics: 68000, office: 16000 },
-    { month: 'Sep', rawMaterials: 118000, electronics: 62000, office: 14000 },
-    { month: 'Oct', rawMaterials: 130000, electronics: 70000, office: 17000 },
-    { month: 'Nov', rawMaterials: 128000, electronics: 67000, office: 16500 },
-    { month: 'Dec', rawMaterials: 135000, electronics: 72000, office: 18000 }
-  ];
+  // Monthly spend of the three largest categories (by spend this year).
+  const topThree = [...categories].sort((a, b) => b.spent - a.spent).slice(0, 3).filter((c) => c.spent > 0);
+  const categoryPerformance = (overview?.categories[0]?.monthly ?? []).map((m, i) => {
+    const row: Record<string, string | number> = { month: m.month };
+    for (const c of topThree) {
+      row[c.name] = overview?.categories.find((r) => r.id === c.id)?.monthly[i]?.spend ?? 0;
+    }
+    return row;
+  });
+  const totalTarget = categories.reduce((sum, c) => sum + c.savingsTarget, 0);
+  const totalAchieved = categories.reduce((sum, c) => sum + c.actualSavings, 0);
+  const attention = categories.flatMap((c) => {
+    const out: { name: string; issue: string; severity: 'high' | 'medium' | 'low' }[] = [];
+    if (c.utilization !== null && c.utilization > 90)
+      out.push({ name: c.name, issue: `Budget ${c.utilization.toFixed(0)}% used`, severity: c.utilization > 100 ? 'high' : 'medium' });
+    if (!c.budget) out.push({ name: c.name, issue: 'No budget set', severity: 'low' });
+    if (!c.suppliers) out.push({ name: c.name, issue: 'No suppliers assigned, so no spend is measured', severity: 'low' });
+    return out;
+  });
 
   const getPriorityColor = (priority: string): string => {
     switch (priority) {
@@ -187,8 +208,8 @@ const CategoryManagement: React.FC = () => {
         status: c.status,
         priority: c.priority,
         budget: c.budget,
-        spent: c.spent,
-        utilizationPct: c.budget ? ((c.spent / c.budget) * 100).toFixed(1) : '0',
+        spentThisYear: c.spent,
+        utilizationPct: c.utilization ?? '',
         suppliers: c.suppliers,
         items: c.items,
         savingsTarget: c.savingsTarget,
@@ -289,9 +310,9 @@ const CategoryManagement: React.FC = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="h-8 w-8 text-green-500" />
-            <span className="text-sm text-gray-500">YTD</span>
+            <span className="text-sm text-gray-500">{money(categories.reduce((s, c) => s + c.spent, 0))} spent</span>
           </div>
-          <p className="text-2xl font-bold">${(categories.reduce((sum, cat) => sum + cat.budget, 0) / 1000000).toFixed(1)}M</p>
+          <p className="text-2xl font-bold">{money(categories.reduce((sum, cat) => sum + cat.budget, 0))}</p>
           <p className="text-sm text-gray-600">Total Category Budget</p>
         </div>
         <div className="bg-white rounded-lg shadow p-3">
@@ -307,229 +328,34 @@ const CategoryManagement: React.FC = () => {
             <TrendingUp className="h-8 w-8 text-orange-500" />
             <span className="text-sm text-gray-500">Achieved</span>
           </div>
-          <p className="text-2xl font-bold">${(categories.reduce((sum, cat) => sum + cat.actualSavings, 0) / 1000).toFixed(0)}K</p>
-          <p className="text-sm text-gray-600">Total Savings</p>
+          <p className="text-2xl font-bold">{money(totalAchieved)}</p>
+          <p className="text-sm text-gray-600">
+            Savings from initiatives{totalTarget ? ` (${fmtPct(pctOf(totalAchieved, totalTarget))} of target)` : ''}
+          </p>
         </div>
       </div>
 
-      {/* Real-Time Category Insights */}
-      {showRealTimeInsights && (
-        <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl shadow-lg p-3 border border-blue-200 mb-3">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Activity className="w-6 h-6 text-blue-600" />
-                Real-Time Category Intelligence
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Live insights into category performance and spending patterns</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {autoRefresh && (
-                <span className="flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                  Live
-                </span>
-              )}
-              <button
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                  autoRefresh ? 'bg-green-600 text-white' : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                {autoRefresh ? 'Auto-Refresh ON' : 'Auto-Refresh OFF'}
-              </button>
-              <button
-                onClick={() => setShowRealTimeInsights(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <AlertCircle className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Budget at Risk</span>
-                <AlertTriangle className="w-4 h-4 text-orange-500" />
-              </div>
-              <div className="text-2xl font-bold text-orange-600">$245K</div>
-              <div className="text-xs text-gray-500 mt-1">3 categories over 85%</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Savings Achieved</span>
-                <TrendingUp className="w-4 h-4 text-green-500" />
-              </div>
-              <div className="text-2xl font-bold text-green-600">108%</div>
-              <div className="text-xs text-green-600 mt-1">Above target by $28K</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Active Initiatives</span>
-                <Target className="w-4 h-4 text-purple-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">14</div>
-              <div className="text-xs text-gray-500 mt-1">8 completed this quarter</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Health Score</span>
-                <Activity className="w-4 h-4 text-blue-500" />
-              </div>
-              <div className="text-2xl font-bold text-blue-600">8.4/10</div>
-              <div className="text-xs text-blue-600 mt-1">Excellent performance</div>
-            </div>
-          </div>
-
+      {/* Needs attention, from budgets and supplier assignments */}
+      {attention.length > 0 && (
+        <div className="bg-white rounded-lg shadow p-3 mb-3">
+          <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-orange-600" />
+            Needs Attention
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Award className="w-4 h-4 text-green-600" />
-                Top Performing Categories
-              </h3>
-              <div className="space-y-2">
-                {[
-                  { name: 'Raw Materials', performance: 108, color: 'green' },
-                  { name: 'Office Supplies', performance: 120, color: 'green' },
-                  { name: 'Safety Equipment', performance: 105, color: 'green' }
-                ].map((cat, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-700">{cat.name}</span>
-                    <span className={`font-medium text-${cat.color}-600`}>{cat.performance}% of target</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-orange-600" />
-                Needs Attention
-              </h3>
-              <div className="space-y-2">
-                {[
-                  { name: 'Electronic Components', issue: 'Budget utilization: 89%', severity: 'medium' },
-                  { name: 'IT Equipment', issue: 'Supplier consolidation needed', severity: 'low' },
-                  { name: 'Packaging Materials', issue: 'Price increase: 12%', severity: 'high' }
-                ].map((cat, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-sm">
-                    <span className={`w-2 h-2 rounded-full mt-1.5 ${
-                      cat.severity === 'high' ? 'bg-red-500' :
-                      cat.severity === 'medium' ? 'bg-orange-500' : 'bg-yellow-500'
-                    }`}></span>
-                    <div className="flex-1">
-                      <div className="font-medium text-gray-900">{cat.name}</div>
-                      <div className="text-gray-600 text-xs">{cat.issue}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI-Powered Recommendations */}
-      {showAIRecommendations && (
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl shadow-lg p-3 border border-purple-200 mb-3">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Target className="w-6 h-6 text-purple-600" />
-                AI-Powered Strategic Recommendations
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">Intelligent insights for category optimization and cost reduction</p>
-            </div>
-            <button
-              onClick={() => setShowAIRecommendations(false)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <AlertCircle className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="w-5 h-5 text-purple-600" />
-                <span className="font-semibold text-gray-900">Savings Potential</span>
-              </div>
-              <div className="text-3xl font-bold text-purple-600 mb-1">$186K</div>
-              <p className="text-xs text-gray-600">Identified opportunities</p>
-              <div className="mt-2 text-xs text-gray-500">
-                <span className="font-medium">Confidence:</span> High (92%)
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <Users className="w-5 h-5 text-blue-600" />
-                <span className="font-semibold text-gray-900">Supplier Optimization</span>
-              </div>
-              <div className="text-3xl font-bold text-blue-600 mb-1">8</div>
-              <p className="text-xs text-gray-600">Consolidation opportunities</p>
-              <div className="mt-2 text-xs text-blue-600">
-                Est. savings: $42K annually
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
-              <div className="flex items-center gap-2 mb-2">
-                <Shield className="w-5 h-5 text-green-600" />
-                <span className="font-semibold text-gray-900">Risk Mitigation</span>
-              </div>
-              <div className="text-3xl font-bold text-green-600 mb-1">5</div>
-              <p className="text-xs text-gray-600">Action items identified</p>
-              <div className="mt-2 text-xs text-gray-500">
-                Priority: 3 high, 2 medium
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-3 border border-purple-100">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Tag className="w-4 h-4 text-purple-600" />
-              Recommended Strategic Actions
-            </h3>
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+            {attention.slice(0, 8).map((a, idx) => (
+              <div key={idx} className="flex items-start gap-2 text-sm">
+                <span
+                  className={`w-2 h-2 rounded-full mt-1.5 ${
+                    a.severity === 'high' ? 'bg-red-500' : a.severity === 'medium' ? 'bg-orange-500' : 'bg-yellow-500'
+                  }`}
+                ></span>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Consolidate Electronic Components Suppliers</p>
-                  <p className="text-xs text-gray-600 mt-1">Reduce from 8 to 3 preferred suppliers to gain volume discounts</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">$58K savings</span>
-                  <div className="text-xs text-gray-500 mt-1">High Impact</div>
+                  <span className="font-medium text-gray-900">{a.name}</span>
+                  <span className="text-gray-600"> · {a.issue}</span>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Implement Automated Reordering for Office Supplies</p>
-                  <p className="text-xs text-gray-600 mt-1">Reduce admin time by 15 hours/month with smart inventory triggers</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Quick Win</span>
-                  <div className="text-xs text-gray-500 mt-1">Medium Impact</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-3 bg-purple-50 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-purple-600 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Renegotiate Raw Materials Contracts</p>
-                  <p className="text-xs text-gray-600 mt-1">Market prices down 7% - opportunity to lock in better rates</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">$128K savings</span>
-                  <div className="text-xs text-gray-500 mt-1">High Impact</div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       )}
@@ -584,39 +410,38 @@ const CategoryManagement: React.FC = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{category.manager}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
-                      ${(category.budget / 1000).toFixed(0)}K
+                      {category.budget ? money(category.budget) : <span className="text-gray-400">not set</span>}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                      ${(category.spent / 1000).toFixed(0)}K
+                      {money(category.spent)}
+                      <div className="text-xs text-gray-500">{category.orders} POs this year</div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
                           <div
                             className={`h-2 rounded-full ${
-                              (category.spent / category.budget) * 100 > 90
+                              (category.utilization ?? 0) > 90
                                 ? 'bg-red-500'
-                                : (category.spent / category.budget) * 100 > 75
+                                : (category.utilization ?? 0) > 75
                                 ? 'bg-yellow-500'
                                 : 'bg-green-500'
                             }`}
-                            style={{ width: `${Math.min((category.spent / category.budget) * 100, 100)}%` }}
+                            style={{ width: `${Math.min(category.utilization ?? 0, 100)}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm text-gray-700">
-                          {((category.spent / category.budget) * 100).toFixed(0)}%
-                        </span>
+                        <span className="text-sm text-gray-700">{fmtPct(category.utilization)}</span>
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{category.suppliers}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm font-medium text-gray-900">
-                        ${(category.actualSavings / 1000).toFixed(0)}K
+                        {money(category.actualSavings)}
                       </div>
                       <div className={`text-xs ${
                         category.actualSavings >= category.savingsTarget ? 'text-green-600' : 'text-red-600'
                       }`}>
-                        {((category.actualSavings / category.savingsTarget) * 100).toFixed(0)}% of target
+                        {category.savingsTarget ? `${fmtPct(pctOf(category.actualSavings, category.savingsTarget))} of target` : 'no target'}
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -686,17 +511,17 @@ const CategoryManagement: React.FC = () => {
       {activeTab === 'performance' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div className="bg-white rounded-lg shadow p-3">
-            <h4 className="font-semibold mb-2">Spend by Category (6 Months)</h4>
+            <h4 className="font-semibold mb-2">Monthly Spend, Largest Categories (assigned suppliers)</h4>
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={categoryPerformance}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
+                <YAxis tickFormatter={(v) => money(v)} />
+                <Tooltip formatter={(v: number) => money(v)} />
                 <Legend />
-                <Area type="monotone" dataKey="rawMaterials" stackId="1" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.6} name="Raw Materials" />
-                <Area type="monotone" dataKey="electronics" stackId="1" stroke="#10B981" fill="#10B981" fillOpacity={0.6} name="Electronics" />
-                <Area type="monotone" dataKey="office" stackId="1" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.6} name="Office" />
+                {topThree.map((c, i) => (
+                  <Area key={c.id} type="monotone" dataKey={c.name} stackId="1" stroke={SERIES_COLORS[i]} fill={SERIES_COLORS[i]} fillOpacity={0.6} />
+                ))}
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -704,18 +529,16 @@ const CategoryManagement: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-3">
             <h4 className="font-semibold mb-2">Budget Utilization by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={categories.map(cat => ({
+              <BarChart data={categories.filter((c) => c.utilization !== null).map(cat => ({
                 name: cat.name.split(' ')[0],
-                utilization: ((cat.spent / cat.budget) * 100).toFixed(1),
-                target: 85
+                utilization: cat.utilization,
               }))}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="utilization" fill="#3B82F6" name="Current %" />
-                <Bar dataKey="target" fill="#E5E7EB" name="Target %" />
+                <Bar dataKey="utilization" fill="#3B82F6" name="Budget used %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -725,16 +548,16 @@ const CategoryManagement: React.FC = () => {
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={categories.map(cat => ({
                 name: cat.name.split(' ')[0],
-                target: cat.savingsTarget / 1000,
-                actual: cat.actualSavings / 1000
+                target: cat.savingsTarget,
+                actual: cat.actualSavings
               }))}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="target" fill="#E5E7EB" name="Target ($K)" />
-                <Bar dataKey="actual" fill="#10B981" name="Actual ($K)" />
+                <Bar dataKey="target" fill="#E5E7EB" name="Target" />
+                <Bar dataKey="actual" fill="#10B981" name="Achieved" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -779,25 +602,23 @@ const CategoryManagement: React.FC = () => {
                   <div className="flex justify-between items-center mb-2">
                     <div>
                       <span className="font-medium">{category.name}</span>
-                      <span className="text-sm text-gray-500 ml-2">Budget: ${(category.budget / 1000).toFixed(0)}K</span>
+                      <span className="text-sm text-gray-500 ml-2">Budget: {category.budget ? money(category.budget) : 'not set'}</span>
                     </div>
                     <div className="text-right">
-                      <span className="font-medium">${(category.spent / 1000).toFixed(0)}K</span>
-                      <span className="text-sm text-gray-500 ml-2">
-                        ({((category.spent / category.budget) * 100).toFixed(1)}%)
-                      </span>
+                      <span className="font-medium">{money(category.spent)}</span>
+                      <span className="text-sm text-gray-500 ml-2">({fmtPct(category.utilization)})</span>
                     </div>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div
                       className={`h-3 rounded-full ${
-                        (category.spent / category.budget) * 100 > 95
+                        (category.utilization ?? 0) > 95
                           ? 'bg-red-500'
-                          : (category.spent / category.budget) * 100 > 80
+                          : (category.utilization ?? 0) > 80
                           ? 'bg-yellow-500'
                           : 'bg-green-500'
                       }`}
-                      style={{ width: `${Math.min((category.spent / category.budget) * 100, 100)}%` }}
+                      style={{ width: `${Math.min(category.utilization ?? 0, 100)}%` }}
                     ></div>
                   </div>
                 </div>
@@ -807,20 +628,15 @@ const CategoryManagement: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div className="bg-white rounded-lg shadow p-3">
-              <h4 className="font-semibold mb-2">Quarterly Budget Trend</h4>
+              <h4 className="font-semibold mb-2">Quarterly Spend vs Budget ({overview?.year ?? ''}, category budgets / 4)</h4>
               <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={[
-                  { quarter: 'Q1', budget: 612500, spent: 580000 },
-                  { quarter: 'Q2', budget: 612500, spent: 595000 },
-                  { quarter: 'Q3', budget: 612500, spent: 610000 },
-                  { quarter: 'Q4', budget: 612500, spent: 520000 }
-                ]}>
+                <LineChart data={overview?.quarterly ?? []}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="quarter" />
-                  <YAxis />
-                  <Tooltip />
+                  <YAxis tickFormatter={(v) => money(v)} />
+                  <Tooltip formatter={(v: number) => money(v)} />
                   <Legend />
-                  <Line type="monotone" dataKey="budget" stroke="#E5E7EB" strokeWidth={2} name="Budget" />
+                  <Line type="monotone" dataKey="budget" stroke="#9CA3AF" strokeWidth={2} name="Budget" />
                   <Line type="monotone" dataKey="spent" stroke="#3B82F6" strokeWidth={2} name="Actual Spend" />
                 </LineChart>
               </ResponsiveContainer>
@@ -829,25 +645,25 @@ const CategoryManagement: React.FC = () => {
             <div className="bg-white rounded-lg shadow p-3">
               <h4 className="font-semibold mb-2">Budget Alerts</h4>
               <div className="space-y-3">
-                {categories.filter(cat => (cat.spent / cat.budget) > 0.8).map((category) => (
+                {categories.filter(cat => (cat.utilization ?? 0) > 80).map((category) => (
                   <div key={category.id} className={`p-3 rounded-lg ${
-                    (category.spent / category.budget) > 0.95 ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'
+                    (category.utilization ?? 0) > 95 ? 'bg-red-50 border border-red-200' : 'bg-yellow-50 border border-yellow-200'
                   }`}>
                     <div className="flex items-start">
                       <AlertCircle className={`h-5 w-5 mt-0.5 mr-3 ${
-                        (category.spent / category.budget) > 0.95 ? 'text-red-500' : 'text-yellow-500'
+                        (category.utilization ?? 0) > 95 ? 'text-red-500' : 'text-yellow-500'
                       }`} />
                       <div className="flex-1">
                         <p className="font-medium text-sm">{category.name}</p>
                         <p className="text-xs text-gray-600 mt-1">
-                          {((category.spent / category.budget) * 100).toFixed(1)}% of budget utilized
-                          {(category.spent / category.budget) > 0.95 && ' - Immediate action required'}
+                          {fmtPct(category.utilization)} of budget used
+                          {(category.utilization ?? 0) > 95 && ' - Immediate action required'}
                         </p>
                       </div>
                     </div>
                   </div>
                 ))}
-                {categories.filter(cat => (cat.spent / cat.budget) > 0.8).length === 0 && (
+                {categories.filter(cat => (cat.utilization ?? 0) > 80).length === 0 && (
                   <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-center">
                     <CheckCircle className="h-6 w-6 text-green-500 mb-2" />
                     <p className="text-sm text-gray-600">All categories within budget thresholds</p>
@@ -867,7 +683,11 @@ const CategoryManagement: React.FC = () => {
             <div className="bg-white rounded-lg shadow p-3">
               <h4 className="font-semibold mb-2">Top Performing Categories</h4>
               <div className="space-y-3">
-                {categories
+                {categories.filter((c) => c.savingsTarget > 0).length === 0 && (
+                  <p className="text-sm text-gray-500">No category has a savings target yet.</p>
+                )}
+                {[...categories]
+                  .filter((c) => c.savingsTarget > 0)
                   .sort((a, b) => (b.actualSavings / b.savingsTarget) - (a.actualSavings / a.savingsTarget))
                   .slice(0, 3)
                   .map((cat, idx) => (
@@ -879,7 +699,7 @@ const CategoryManagement: React.FC = () => {
                         <span className="text-sm font-medium">{cat.name}</span>
                       </div>
                       <span className="text-sm text-green-600 font-medium">
-                        {((cat.actualSavings / cat.savingsTarget) * 100).toFixed(0)}%
+                        {fmtPct(pctOf(cat.actualSavings, cat.savingsTarget))}
                       </span>
                     </div>
                   ))}
@@ -892,19 +712,19 @@ const CategoryManagement: React.FC = () => {
                 <div className="flex items-center justify-between p-2 bg-red-50 rounded">
                   <span className="text-sm">Over 90% utilized</span>
                   <span className="text-sm font-bold text-red-600">
-                    {categories.filter(c => (c.spent / c.budget) > 0.9).length}
+                    {categories.filter(c => (c.utilization ?? 0) > 90).length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-2 bg-yellow-50 rounded">
                   <span className="text-sm">75-90% utilized</span>
                   <span className="text-sm font-bold text-yellow-600">
-                    {categories.filter(c => (c.spent / c.budget) > 0.75 && (c.spent / c.budget) <= 0.9).length}
+                    {categories.filter(c => (c.utilization ?? 0) > 75 && (c.utilization ?? 0) <= 90).length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-2 bg-green-50 rounded">
                   <span className="text-sm">Below 75%</span>
                   <span className="text-sm font-bold text-green-600">
-                    {categories.filter(c => (c.spent / c.budget) <= 0.75).length}
+                    {categories.filter(c => c.utilization !== null && c.utilization <= 75).length}
                   </span>
                 </div>
               </div>
@@ -916,25 +736,19 @@ const CategoryManagement: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Target</span>
                   <span className="text-sm font-medium">
-                    ${(categories.reduce((sum, cat) => sum + cat.savingsTarget, 0) / 1000).toFixed(0)}K
+                    {money(totalTarget)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Achieved</span>
                   <span className="text-sm font-medium">
-                    ${(categories.reduce((sum, cat) => sum + cat.actualSavings, 0) / 1000).toFixed(0)}K
+                    {money(totalAchieved)}
                   </span>
                 </div>
                 <div className="flex justify-between pt-2 border-t">
                   <span className="text-sm font-semibold">Achievement</span>
-                  <span className={`text-sm font-bold ${
-                    (categories.reduce((sum, cat) => sum + cat.actualSavings, 0) /
-                     categories.reduce((sum, cat) => sum + cat.savingsTarget, 0)) >= 1
-                      ? 'text-green-600'
-                      : 'text-orange-600'
-                  }`}>
-                    {((categories.reduce((sum, cat) => sum + cat.actualSavings, 0) /
-                       categories.reduce((sum, cat) => sum + cat.savingsTarget, 0)) * 100).toFixed(0)}%
+                  <span className={`text-sm font-bold ${totalTarget && totalAchieved >= totalTarget ? 'text-green-600' : 'text-orange-600'}`}>
+                    {fmtPct(pctOf(totalAchieved, totalTarget))}
                   </span>
                 </div>
               </div>

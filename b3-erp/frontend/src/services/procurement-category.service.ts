@@ -69,6 +69,22 @@ export type UpsertProcurementCategoryPayload = Partial<
   Omit<ProcurementCategory, 'id' | 'createdAt' | 'updatedAt'>
 > & { name: string };
 
+export interface CategoryOverview {
+  year: number;
+  categories: Array<{
+    id: string;
+    spentYtd: number;
+    orders: number;
+    utilization: number | null;
+    actualSavings: number;
+    initiatives: number;
+    activeInitiatives: number;
+    monthly: Array<{ month: string; spend: number }>;
+    quarters: number[];
+  }>;
+  quarterly: Array<{ quarter: string; budget: number; spent: number }>;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
@@ -137,6 +153,11 @@ export const procurementCategoryService = {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
+  },
+
+  /** Live spend with assigned suppliers this year, budget use and savings per category. */
+  async getOverview(): Promise<CategoryOverview> {
+    return request<CategoryOverview>('/procurement/categories/overview');
   },
 
   async getAnalytics(id: string): Promise<CategoryAnalytics> {

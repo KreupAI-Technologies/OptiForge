@@ -123,10 +123,16 @@ describePg('ProcurementCategoryService on a real PostgreSQL', () => {
     ]);
     expect(a.supplierSpend[0].vendorName).toBe('Steel Co');
     expect(a.supplierSpend[1].vendorName).toBe('Vendor V2');
-    expect(a.budgetUtilizationPct).toBe(12.5);
+    // Utilisation from live supplier spend (1100 of 2000), not the stored `spent`.
+    expect(a.budgetUtilizationPct).toBe(55);
     expect(a.savingsAchievementPct).toBe(20);
     expect(a.savingsInitiatives.map((i) => i.title)).toEqual(['Renegotiate steel']);
     expect(a.sourcingStrategies.map((s) => s.name)).toEqual(['Dual source steel']);
+
+    const o = await service.overview(C, new Date('2026-12-16T00:00:00Z'));
+    const row = o.categories.find((r) => r.id === cat.id)!;
+    expect(row).toMatchObject({ spentYtd: 1100, orders: 3, utilization: 55, actualSavings: 40, initiatives: 1 });
+    expect(row.monthly.map((m) => m.month)).toEqual(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
   });
 
   it('refuses duplicate suppliers, two primaries and over-allocation', async () => {
