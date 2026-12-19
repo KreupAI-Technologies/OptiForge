@@ -18,6 +18,7 @@ import { Timesheet } from './entities/timesheet.entity';
 import { HrTeamController } from './controllers/hr-team.controller';
 import { LeaveEncashmentController } from './controllers/leave-encashment.controller';
 import { LeaveAnalyticsController } from './controllers/leave-analytics.controller';
+import { PerformanceAnalyticsController } from './controllers/performance-analytics.controller';
 import { TrainingEnrollmentController } from './controllers/training-enrollment.controller';
 import { ElearningCourseController } from './controllers/elearning-course.controller';
 import { SkillAssessmentController } from './controllers/skill-assessment.controller';
@@ -607,6 +608,7 @@ import { CardControlsModule } from './cards/card-controls.module';
     HrTeamController,
     LeaveEncashmentController,
     LeaveAnalyticsController,
+    PerformanceAnalyticsController,
     TrainingEnrollmentController,
     ElearningCourseController,
     SkillAssessmentController,
