@@ -15,6 +15,12 @@ export class PmAnalyticsController {
     return this.analyticsService.getSummary();
   }
 
+  /** Per-project SPI/CPI, milestones, quality, issues and health with portfolio trends. */
+  @Get('performance')
+  getPerformance() {
+    return this.analyticsService.getPerformance();
+  }
+
   /** Saved dashboards, KPI targets, alert thresholds and schedules. kind filters. */
   @Get('configs')
   listConfigs(@Query('kind') kind?: string) {
