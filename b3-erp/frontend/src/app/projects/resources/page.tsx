@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { projectManagementService } from "@/services/ProjectManagementService";
+import { projectManagementService, type ResourceWorkload } from "@/services/ProjectManagementService";
 import {
   Users,
   Search,
@@ -38,7 +38,7 @@ import {
   ResourceForecastModal,
 } from "@/components/projects/ProjectResourcesModals";
 
-type Res = { id: string; name: string; role: string; dept: string; utilization: number };
+type Res = { id: string; userId: string; name: string; role: string; dept: string; utilization: number };
 
 export default function ResourceAllocationPage() {
   const { toast } = useToast();
@@ -47,17 +47,27 @@ export default function ResourceAllocationPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [headcount, setHeadcount] = useState(0);
+  const [workload, setWorkload] = useState<ResourceWorkload | null>(null);
 
   const loadResources = async () => {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const raw = await projectManagementService.getProjectsResourcesList();
+      const [raw, people, wl] = await Promise.all([
+        projectManagementService.getProjectsResourcesList(),
+        projectManagementService.getResourcePeople().catch(() => []),
+        projectManagementService.getResourceWorkload().catch(() => null),
+      ]);
+      setHeadcount(people.length);
+      setWorkload(wl);
+      const personOf = new Map(people.map((p) => [p.id, p]));
       const mapped: Res[] = raw.map((r: any) => ({
         id: r.id ?? r.userId ?? r.resourceId ?? '',
-        name: r.resourceName ?? r.userName ?? r.name ?? r.userId ?? 'Unknown',
-        role: r.role ?? r.designation ?? '-',
-        dept: r.department ?? r.dept ?? '-',
+        userId: r.userId ?? r.id ?? '',
+        name: personOf.get(r.userId)?.name ?? r.resourceName ?? r.userName ?? r.name ?? r.userId ?? 'Unknown',
+        role: r.role ?? personOf.get(r.userId)?.designation ?? '-',
+        dept: personOf.get(r.userId)?.department ?? r.department ?? r.dept ?? '-',
         utilization: Number(r.utilization ?? r.allocationPercentage ?? r.allocation ?? 0),
       }));
       setResources(mapped);
@@ -77,6 +87,18 @@ export default function ResourceAllocationPage() {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const stats = useMemo(() => {
+    const ppl = workload?.people ?? [];
+    const booked = ppl.filter((p) => p.allocation > 0);
+    return {
+      booked: booked.length,
+      full: ppl.filter((p) => p.allocation >= 100).length,
+      avg: booked.length ? Math.round(booked.reduce((s, p) => s + p.allocation, 0) / booked.length) : 0,
+      departments: new Set(ppl.map((p) => p.department || 'Unassigned')).size,
+      assignments: ppl.reduce((s, p) => s + p.assignments.filter((a) => a.inWindow).length, 0),
+    };
+  }, [workload]);
 
   // Top overutilized: sort by utilization desc, take top rows.
   const list = useMemo(
@@ -230,7 +252,7 @@ export default function ResourceAllocationPage() {
     try {
       await projectManagementService.transferResource({
         resourceId: selectedResource?.id,
-        userId: selectedResource?.id,
+        userId: selectedResource?.userId,
         role: selectedResource?.role,
         fromProject: data.fromProject,
         toProject: data.toProject,
@@ -470,7 +492,7 @@ export default function ResourceAllocationPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-teal-600 text-sm font-medium">Total Resources</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">142</p>
+              <p className="text-3xl font-bold text-teal-900 mt-1">{headcount}</p>
             </div>
             <Users className="h-12 w-12 text-teal-600 opacity-50" />
           </div>
@@ -478,8 +500,8 @@ export default function ResourceAllocationPage() {
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Allocated</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">98</p>
+              <p className="text-blue-600 text-sm font-medium">Booked, next 30 days</p>
+              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.booked}</p>
             </div>
             <Users className="h-12 w-12 text-blue-600 opacity-50" />
           </div>
@@ -487,8 +509,8 @@ export default function ResourceAllocationPage() {
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Available</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">44</p>
+              <p className="text-green-600 text-sm font-medium">With free time</p>
+              <p className="text-3xl font-bold text-green-900 mt-1">{Math.max(0, headcount - stats.full)}</p>
             </div>
             <Users className="h-12 w-12 text-green-600 opacity-50" />
           </div>
@@ -497,7 +519,7 @@ export default function ResourceAllocationPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-red-600 text-sm font-medium">Over-allocated</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">6</p>
+              <p className="text-3xl font-bold text-red-900 mt-1">{workload?.summary.over ?? 0}</p>
             </div>
             <Users className="h-12 w-12 text-red-600 opacity-50" />
           </div>
@@ -510,31 +532,31 @@ export default function ResourceAllocationPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Utilization</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">78%</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.avg}%</p>
             </div>
             <ChevronRight className="h-6 w-6 text-gray-400" />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Avg. across active resources</p>
+          <p className="text-xs text-gray-500 mt-1">Average booking of people on live projects</p>
         </a>
         <a href="/projects/resources/team" className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Team Members</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">68</p>
+              <p className="text-sm text-gray-600">On project teams</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{workload?.summary.people ?? 0}</p>
             </div>
             <ChevronRight className="h-6 w-6 text-gray-400" />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Across 12 departments</p>
+          <p className="text-xs text-gray-500 mt-1">Across {stats.departments} department{stats.departments === 1 ? '' : 's'}</p>
         </a>
         <a href="/projects/resources/calendar" className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Bookings This Week</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">112</p>
+              <p className="text-sm text-gray-600">Live assignments</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.assignments}</p>
             </div>
             <ChevronRight className="h-6 w-6 text-gray-400" />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Meetings, installs, surveys</p>
+          <p className="text-xs text-gray-500 mt-1">Overlapping the next 30 days</p>
         </a>
       </div>
 
@@ -718,8 +740,6 @@ export default function ResourceAllocationPage() {
       <ResourceAvailabilityModal
         isOpen={isResourceAvailabilityModalOpen}
         onClose={() => setIsResourceAvailabilityModalOpen(false)}
-        startDate="2025-02-01"
-        endDate="2025-02-28"
       />
 
       <WorkloadBalancingModal
@@ -758,8 +778,6 @@ export default function ResourceAllocationPage() {
       <ResourceForecastModal
         isOpen={isResourceForecastModalOpen}
         onClose={() => setIsResourceForecastModalOpen(false)}
-        startDate="2025-02-01"
-        endDate="2025-05-31"
       />
     </div>
   );
