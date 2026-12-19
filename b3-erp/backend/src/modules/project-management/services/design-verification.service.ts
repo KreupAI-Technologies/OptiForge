@@ -14,6 +14,7 @@ import { ExternalApproval, ApprovalStatus } from '../../project/entities/externa
 import { Project } from '../../project/entities/project.entity';
 import { SiteSurvey } from '../../project/entities/site-survey.entity';
 import { DrawingVerification } from '../entities/drawing-verification.entity';
+import { PmDesignAssetEntity } from '../entities/pm-design-asset.entity';
 
 @Injectable()
 export class DesignVerificationService {
@@ -30,6 +31,8 @@ export class DesignVerificationService {
     private boqItemRepository: Repository<BOQItem>,
     @InjectRepository(DrawingVerification)
     private drawingVerificationRepository: Repository<DrawingVerification>,
+    @InjectRepository(PmDesignAssetEntity)
+    private designAssetRepository: Repository<PmDesignAssetEntity>,
   ) {}
 
   /**
@@ -38,23 +41,53 @@ export class DesignVerificationService {
    */
   async verifyDrawing(
     drawingId: string,
-    data: { status?: string; notes?: string; verifiedBy?: string; projectId?: string },
+    data: { status?: string; notes?: string; projectId?: string },
   ): Promise<DrawingVerification> {
+    const status = data.status ?? 'Verified';
+    if (!['Verified', 'Rejected', 'Pending'].includes(status)) {
+      throw new BadRequestException('Status must be Verified, Rejected or Pending');
+    }
+    if (status === 'Rejected' && !data.notes?.trim()) {
+      throw new BadRequestException('Say why the drawing is rejected');
+    }
+    const asset = await this.designAssetRepository.findOne({ where: { id: drawingId } });
     let row = await this.drawingVerificationRepository.findOne({ where: { drawingId } });
     if (!row) {
       row = this.drawingVerificationRepository.create({ drawingId });
     }
-    row.status = data.status ?? 'Verified';
+    row.status = status;
     if (data.notes !== undefined) {
       row.notes = data.notes;
     }
-    if (data.verifiedBy !== undefined) {
-      row.verifiedBy = data.verifiedBy;
-    }
-    if (data.projectId !== undefined) {
-      row.projectId = data.projectId;
-    }
+    row.verifiedBy = this.actor();
+    row.projectId = asset?.projectId ?? data.projectId ?? row.projectId;
     return this.drawingVerificationRepository.save(row);
+  }
+
+  /**
+   * The project's drawings (latest version of each design asset) with their
+   * verification status.
+   */
+  async getProjectDrawings(projectId: string) {
+    const [assets, checks] = await Promise.all([
+      this.designAssetRepository.find({ where: { projectId }, order: { uploadDate: 'DESC' } }),
+      this.drawingVerificationRepository.find({ where: { projectId } }),
+    ]);
+    const byDrawing = new Map(checks.map((c) => [c.drawingId, c]));
+    return assets
+      .filter((a) => a.isLatest !== false)
+      .map((a) => ({
+        id: a.id,
+        projectId: a.projectId,
+        name: a.fileName,
+        category: a.category,
+        version: a.version,
+        uploadDate: a.uploadDate,
+        fileUrl: a.fileUrl,
+        status: byDrawing.get(a.id)?.status ?? 'Pending',
+        notes: byDrawing.get(a.id)?.notes ?? null,
+        verifiedBy: byDrawing.get(a.id)?.verifiedBy ?? null,
+      }));
   }
 
   async getDrawingVerifications(projectId: string): Promise<DrawingVerification[]> {
@@ -73,8 +106,15 @@ export class DesignVerificationService {
     });
   }
 
-  async createDiscrepancy(data: Partial<DiscrepancyLog>): Promise<DiscrepancyLog> {
-    const log = this.discrepancyRepository.create(data);
+  async createDiscrepancy(data: Partial<DiscrepancyLog>, automatic = false): Promise<DiscrepancyLog> {
+    if (!data.projectId) throw new BadRequestException('projectId is required');
+    if (!data.description?.trim()) throw new BadRequestException('Describe the discrepancy');
+    const log = this.discrepancyRepository.create({
+      ...data,
+      type: data.type ?? DiscrepancyType.SPEC_MISMATCH,
+      status: DiscrepancyStatus.OPEN,
+      reportedBy: automatic ? null : this.actor(),
+    });
     return this.discrepancyRepository.save(log);
   }
 
@@ -272,6 +312,7 @@ export class DesignVerificationService {
 
     const findings: string[] = [];
     const severities: DiscrepancySeverity[] = [];
+    const checkedLines: BOQItem[] = [];
     for (const b of boqItems) {
       const label = b.itemCode ? `${b.itemCode} ${b.description}` : b.description;
       const line = findLine(b);
@@ -282,6 +323,11 @@ export class DesignVerificationService {
         continue;
       }
       const dwgQty = Number(line.quantity);
+      b.drawingQty = dwgQty;
+      b.drawingCheckNotes = line.notes?.trim() || null;
+      b.drawingCheckedAt = new Date();
+      b.drawingCheckedBy = this.actor();
+      checkedLines.push(b);
       if (dwgQty !== boqQty) {
         findings.push(`BOQ item ${label}: BOQ qty ${boqQty}, ${ref} qty ${dwgQty}.`);
         // More on the drawing than quoted is under-quoted scope.
@@ -299,6 +345,10 @@ export class DesignVerificationService {
       severities.push(DiscrepancySeverity.CRITICAL);
     });
 
+    if (checkedLines.length) {
+      await this.boqItemRepository.save(checkedLines);
+    }
+
     const open = await this.discrepancyRepository.find({
       where: { projectId, type: DiscrepancyType.BOQ_VS_DWG, status: DiscrepancyStatus.OPEN },
     });
@@ -309,12 +359,15 @@ export class DesignVerificationService {
         continue;
       }
       created.push(
-        await this.createDiscrepancy({
-          projectId,
-          type: DiscrepancyType.BOQ_VS_DWG,
-          description: findings[i],
-          severity: severities[i],
-        }),
+        await this.createDiscrepancy(
+          {
+            projectId,
+            type: DiscrepancyType.BOQ_VS_DWG,
+            description: findings[i],
+            severity: severities[i],
+          },
+          true,
+        ),
       );
     }
     return {
@@ -331,4 +384,6 @@ export interface DrawingLine {
   itemCode?: string;
   description?: string;
   quantity: number;
+  /** Why the drawing differs; kept on the BOQ line. */
+  notes?: string;
 }

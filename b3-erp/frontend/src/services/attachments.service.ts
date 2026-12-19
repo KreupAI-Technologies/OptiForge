@@ -98,6 +98,17 @@ export class AttachmentsService {
     return asJson<Attachment[]>(res);
   }
 
+  /**
+   * A stored file's link as the API returns it ("/api/v1/attachments/:id/download")
+   * made absolute against the API host, so it opens when the API is on
+   * another origin. Other URLs pass through.
+   */
+  static resolveUrl(url: string | null | undefined): string {
+    if (!url) return '';
+    if (url.startsWith('/api/v1/')) return `${API_BASE_URL.replace(/\/api\/v1\/?$/, '')}${url}`;
+    return url;
+  }
+
   /** Absolute URL to stream/download a stored file. */
   static downloadUrl(id: string): string {
     return `${API_BASE_URL}/attachments/${id}/download`;

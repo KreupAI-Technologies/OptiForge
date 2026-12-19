@@ -265,12 +265,17 @@ import { PmProjectCategoriesService } from './services/pm-project-categories.ser
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ProjectSpareRequest } from './entities/project-spare-request.entity';
 import { ExpenseClaim } from '../hr/entities/expense-claim.entity';
+import { Attendance } from '../hr/entities/attendance.entity';
+import { Employee } from '../hr/entities/employee.entity';
+import { FieldAttendanceService } from './services/field-attendance.service';
 
 @Module({
     imports: [TypeOrmModule.forFeature([
         Project,
         ProjectSpareRequest,
         ExpenseClaim,
+        Attendance,
+        Employee,
         ProjectTask,
         ProjectResource,
         PmResourceRequest,
@@ -441,6 +446,7 @@ import { ExpenseClaim } from '../hr/entities/expense-claim.entity';
         PmProjectCategoriesController
     ],
     providers: [
+        FieldAttendanceService,
         ProjectService,
         ProjectFinancialsService,
         TASettlementService,

@@ -6,21 +6,27 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Camera, Clock, Wifi, WifiOff, Navigation, Image as ImageIcon, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { projectManagementService, FieldScheduleItem } from '@/services/ProjectManagementService';
+import { projectManagementService, FieldScheduleItem, FieldAttendance } from '@/services/ProjectManagementService';
 
 export default function MobileFieldViewPage() {
   const { toast } = useToast();
-  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [attendance, setAttendance] = useState<FieldAttendance | null>(null);
+  const [attendanceError, setAttendanceError] = useState<string | null>(null);
+  const [siteProjectId, setSiteProjectId] = useState('');
+  const [workSummary, setWorkSummary] = useState('');
   const [schedule, setSchedule] = useState<FieldScheduleItem[]>([]);
+  const isCheckedIn = !!attendance?.openVisit;
   const [loading, setLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(true);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [watchId, setWatchId] = useState<number | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     loadSchedule();
+    loadAttendance();
 
     // Offline Mode Detection
     setIsOnline(navigator.onLine);
@@ -37,10 +43,20 @@ export default function MobileFieldViewPage() {
     };
   }, []);
 
+  const loadAttendance = async () => {
+    try {
+      setAttendance(await projectManagementService.getFieldAttendance());
+      setAttendanceError(null);
+    } catch (error: any) {
+      setAttendanceError(error?.message || 'Attendance is not available for your account.');
+    }
+  };
+
   const loadSchedule = async () => {
     try {
       const data = await projectManagementService.getSchedule();
       setSchedule(data);
+      if (data.length === 1) setSiteProjectId(data[0].projectId);
     } catch (error) {
       console.error("Failed to load schedule", error);
       // Don't show error toast on initial load if offline, just show cached/empty
@@ -58,18 +74,21 @@ export default function MobileFieldViewPage() {
       });
       return;
     }
+    if (!siteProjectId) {
+      toast({ variant: "destructive", title: "Choose a site", description: "Pick the project you are at." });
+      return;
+    }
     try {
-      await projectManagementService.checkIn({ location: location ?? undefined });
-      setIsCheckedIn(true);
+      setAttendance(await projectManagementService.checkIn({ projectId: siteProjectId, location: location ?? undefined }));
       toast({
         title: "Checked In",
-        description: "You have successfully checked in.",
+        description: "Your site check-in is on today's attendance.",
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to check in.",
+        description: error?.message || "Failed to check in.",
       });
     }
   };
@@ -84,17 +103,17 @@ export default function MobileFieldViewPage() {
       return;
     }
     try {
-      await projectManagementService.checkOut({ location: location ?? undefined });
-      setIsCheckedIn(false);
+      setAttendance(await projectManagementService.checkOut({ location: location ?? undefined, workSummary }));
+      setWorkSummary('');
       toast({
         title: "Checked Out",
         description: "You have successfully checked out.",
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to check out.",
+        description: error?.message || "Failed to check out.",
       });
     }
   };
@@ -130,6 +149,7 @@ export default function MobileFieldViewPage() {
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setPhotoFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPhotoPreview(reader.result as string);
@@ -140,24 +160,31 @@ export default function MobileFieldViewPage() {
 
   const clearPhoto = () => {
     setPhotoPreview(null);
+    setPhotoFile(null);
   };
 
   const handleUploadPhoto = async () => {
-    if (!photoPreview) return;
+    if (!photoFile) return;
     if (!isOnline) {
       toast({ variant: "destructive", title: "Offline", description: "Cannot upload while offline." });
       return;
     }
-    // Attribute the photo to today's scheduled project when available.
-    const projectId = (schedule[0] as any)?.projectId || (schedule[0] as any)?.id || 'field';
+    // The site checked in to, else the one picked.
+    const projectId = attendance?.openVisit?.projectId || siteProjectId;
+    if (!projectId) {
+      toast({ variant: "destructive", title: "Choose a site", description: "Check in or pick the project first." });
+      return;
+    }
     setUploadingPhoto(true);
     try {
-      await projectManagementService.uploadSitePhoto(String(projectId), {
-        photoUrl: photoPreview,
-        description: location ? `Site photo @ ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : 'Site photo',
-      });
+      await projectManagementService.uploadSitePhoto(
+        projectId,
+        photoFile,
+        location ? `Site photo @ ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : 'Site photo',
+      );
       toast({ title: "Photo Uploaded", description: "Site photo uploaded successfully." });
       setPhotoPreview(null);
+      setPhotoFile(null);
     } catch (error) {
       toast({ variant: "destructive", title: "Upload failed", description: error instanceof Error ? error.message : "Could not upload the photo." });
     } finally {
@@ -227,32 +254,64 @@ export default function MobileFieldViewPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
+          {attendanceError && <p className="text-sm text-red-600">{attendanceError}</p>}
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
               <Badge variant={isCheckedIn ? 'default' : 'secondary'}>
-                {isCheckedIn ? 'Checked In' : 'Not Checked In'}
+                {isCheckedIn ? `Checked in at ${attendance?.openVisit?.projectName} (${attendance?.openVisit?.checkIn})` : 'Not Checked In'}
               </Badge>
+              {attendance?.checkInTime && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Today: in {attendance.checkInTime}{attendance.checkOutTime ? `, out ${attendance.checkOutTime}` : ''}
+                  {attendance.workingHours ? ` (${attendance.workingHours} h)` : ''}
+                </p>
+              )}
             </div>
             {!isCheckedIn ? (
-              <Button onClick={handleCheckIn} disabled={!isOnline}>Check In</Button>
+              <Button onClick={handleCheckIn} disabled={!isOnline || !!attendanceError}>Check In</Button>
             ) : (
               <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={handleCheckOut} disabled={!isOnline}>Check Out</Button>
             )}
           </div>
+          {!isCheckedIn ? (
+            <select
+              aria-label="Site"
+              className="w-full border rounded-md h-9 px-2 text-sm"
+              value={siteProjectId}
+              onChange={(e) => setSiteProjectId(e.target.value)}
+            >
+              <option value="">Choose the site you are at…</option>
+              {schedule.map((item) => (
+                <option key={item.id} value={item.projectId}>{item.project}</option>
+              ))}
+            </select>
+          ) : (
+            <textarea
+              aria-label="Work summary"
+              className="w-full border rounded-md p-2 text-sm"
+              rows={2}
+              placeholder="What was done on site (optional)"
+              value={workSummary}
+              onChange={(e) => setWorkSummary(e.target.value)}
+            />
+          )}
         </CardContent>
       </Card>
 
       {/* Today's Schedule */}
       <Card>
         <CardHeader>
-          <CardTitle>Today's Schedule</CardTitle>
+          <CardTitle>My Projects</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <p className="text-center text-muted-foreground">Loading schedule...</p>
           ) : (
             <div className="space-y-3">
+              {schedule.length === 0 && (
+                <p className="text-sm text-muted-foreground">You are not on any open project team.</p>
+              )}
               {schedule.map((item) => (
                 <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
@@ -261,7 +320,7 @@ export default function MobileFieldViewPage() {
                       <MapPin className="h-3 w-3" />
                       {item.location}
                     </p>
-                    <p className="text-sm text-muted-foreground">{item.time}</p>
+                    <p className="text-sm text-muted-foreground">{item.time}{item.role ? ` · ${item.role}` : ''}</p>
                   </div>
                   <Badge variant="outline">{item.status}</Badge>
                 </div>

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Drawing, Project } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams } from 'next/navigation';
 import { LayoutGrid, List } from 'lucide-react';
 
@@ -208,7 +209,13 @@ export default function DrawingVerificationPage() {
                         <FileText className="w-6 h-6 text-blue-600" />
                       </div>
                       <div>
-                        <h3 className="font-medium text-gray-900">{drawing.name}</h3>
+                        <h3 className="font-medium text-gray-900">
+                          {drawing.url ? (
+                            <a href={AttachmentsService.resolveUrl(drawing.url)} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                              {drawing.name}
+                            </a>
+                          ) : drawing.name}
+                        </h3>
                         <p className="text-sm text-gray-500">{drawing.type} • {drawing.version} • {drawing.uploadDate}</p>
                         {drawing.status === 'Rejected' && (
                           <p className="text-xs text-red-500 mt-1">Reason: {drawing.notes}</p>

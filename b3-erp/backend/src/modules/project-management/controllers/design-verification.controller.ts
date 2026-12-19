@@ -19,9 +19,10 @@ export class DesignVerificationController {
     return this.service.createDiscrepancy(data);
   }
 
+  /** The project's latest drawings (design assets) with verification status. */
   @Get('drawings/:projectId')
-  getDrawingVerifications(@Param('projectId') projectId: string) {
-    return this.service.getDrawingVerifications(projectId);
+  getDrawings(@Param('projectId') projectId: string) {
+    return this.service.getProjectDrawings(projectId);
   }
 
   @Patch('drawings/:id/verify')

@@ -13,6 +13,7 @@ import {
 import { ExternalApproval } from '../../src/modules/project/entities/external-approval.entity';
 import { Project } from '../../src/modules/project/entities/project.entity';
 import { SiteSurvey } from '../../src/modules/project/entities/site-survey.entity';
+import { PmDesignAssetEntity } from '../../src/modules/project-management/entities/pm-design-asset.entity';
 import { DrawingVerification } from '../../src/modules/project-management/entities/drawing-verification.entity';
 import { DesignVerificationService } from '../../src/modules/project-management/services/design-verification.service';
 import { Defect } from '../../src/modules/workflow/entities/defect.entity';
@@ -47,6 +48,7 @@ describePg('Design discrepancy detection on a real PostgreSQL', () => {
         SiteSurvey,
         ExternalApproval,
         DrawingVerification,
+        PmDesignAssetEntity,
         ProjectPhase,
         WorkflowDocument,
         QualityGate,
@@ -76,6 +78,7 @@ describePg('Design discrepancy detection on a real PostgreSQL', () => {
       repo(Project),
       repo(BOQItem),
       repo(DrawingVerification),
+      repo(PmDesignAssetEntity),
     );
 
     const [p] = await ds.query(

@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Project, projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -82,7 +83,7 @@ export default function PhotoDocumentationPage() {
           (rows || []).map((r: any) => ({
             id: r.id,
             name: r.description || 'Site photo',
-            url: r.photoUrl || '',
+            url: AttachmentsService.resolveUrl(r.photoUrl),
             size: '',
             date: r.createdAt
               ? new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -121,32 +122,26 @@ export default function PhotoDocumentationPage() {
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     }));
 
-    if (projectId) {
-      try {
-        // Persist each photo and adopt the server-assigned id so deletes can hit the backend.
-        const saved = await Promise.all(
-          newPhotos.map(async (p) => {
-            const row = await projectManagementService.uploadSitePhoto(projectId, {
-              photoUrl: p.url,
-              description: p.name,
-            });
-            return { ...p, id: row?.id ?? p.id };
-          })
-        );
-        setPhotos((prev) => [...saved, ...prev]);
-        toast({
-          title: "Photos Uploaded",
-          description: `Successfully uploaded ${fileArr.length} photo(s).`,
-        });
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Upload failed",
-          description: error instanceof Error ? error.message : "Could not upload photos.",
-        });
-      }
-    } else {
-      setPhotos((prev) => [...newPhotos, ...prev]);
+    if (!projectId) return;
+    try {
+      // Upload each file; the server keeps it and returns the stored row.
+      const saved = await Promise.all(
+        fileArr.map(async (file, i) => {
+          const row = await projectManagementService.uploadSitePhoto(projectId, file, file.name);
+          return { ...newPhotos[i], id: row?.id ?? newPhotos[i].id, url: AttachmentsService.resolveUrl(row?.photoUrl) || newPhotos[i].url };
+        })
+      );
+      setPhotos((prev) => [...saved, ...prev]);
+      toast({
+        title: "Photos Uploaded",
+        description: `Successfully uploaded ${fileArr.length} photo(s).`,
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Could not upload photos.",
+      });
     }
 
     // Reset input
