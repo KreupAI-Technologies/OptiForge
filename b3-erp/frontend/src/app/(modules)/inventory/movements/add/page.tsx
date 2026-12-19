@@ -3,12 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
+import { useToast } from '@/components/ui';
+import { movementEntry } from '@/components/inventory/movement-entry';
 import {
   ArrowLeft, Save, Package, Calendar, MapPin, FileText,
   Plus, Minus, AlertTriangle, Info, Search, Upload
 } from 'lucide-react';
 
 interface StockMovementForm {
+  itemId: string;
   movementType: 'receipt' | 'issue' | 'adjustment' | 'return' | '';
   movementDate: string;
   itemCode: string;
@@ -30,6 +33,8 @@ interface StockMovementForm {
 }
 
 interface StockItem {
+  itemId: string;
+  warehouseId: string;
   itemCode: string;
   itemName: string;
   category: string;
@@ -44,12 +49,15 @@ interface StockItem {
 
 export default function StockMovementAddPage() {
   const router = useRouter();
+  const { addToast } = useToast();
+  const [warehouses, setWarehouses] = useState<Array<{ id: string; name: string }>>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showItemSearch, setShowItemSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [formData, setFormData] = useState<StockMovementForm>({
+    itemId: '',
     movementType: '',
     movementDate: new Date().toISOString().split('T')[0],
     itemCode: '',
@@ -82,6 +90,8 @@ export default function StockMovementAddPage() {
           const available = Number(b.availableQuantity ?? b.freeQuantity ?? 0);
           const value = Number(b.stockValue ?? 0);
           return {
+            itemId: String(b.itemId ?? ''),
+            warehouseId: String(b.warehouseId ?? ''),
             itemCode: b.itemCode ?? '',
             itemName: b.itemName ?? '',
             category: b.category ?? b.itemCategory ?? '',
@@ -94,7 +104,11 @@ export default function StockMovementAddPage() {
             serialEnabled: Boolean(b.serialEnabled ?? false),
           };
         });
-        if (!cancelled) setStockItems(mapped);
+        if (!cancelled) setStockItems(mapped.filter((m) => m.itemId));
+        const whs = (await inventoryService.getWarehouses()) as any[];
+        if (!cancelled) {
+          setWarehouses((whs || []).map((w: any) => ({ id: String(w.id), name: w.warehouseName || w.name || w.warehouseCode || String(w.id) })));
+        }
       } catch {
         if (!cancelled) setStockItems([]);
       }
@@ -119,12 +133,6 @@ export default function StockMovementAddPage() {
     return: ['Work Order Return', 'Customer Return', 'Vendor Return']
   };
 
-  const warehouses = [
-    'Main Warehouse - Pune',
-    'Auxiliary Storage - Pune',
-    'Bangalore Warehouse',
-    'Chennai Warehouse'
-  ];
 
   const handleInputChange = (field: keyof StockMovementForm, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -140,13 +148,14 @@ export default function StockMovementAddPage() {
   const selectItem = (item: StockItem) => {
     setFormData(prev => ({
       ...prev,
+      itemId: item.itemId,
       itemCode: item.itemCode,
       itemName: item.itemName,
       category: item.category,
       currentStock: item.currentStock,
       uom: item.uom,
       unitCost: item.unitCost,
-      warehouse: item.warehouse,
+      warehouse: item.warehouseId,
       fromLocation: item.location,
       toLocation: item.location
     }));
@@ -208,13 +217,32 @@ export default function StockMovementAddPage() {
       return;
     }
 
-    setIsSaving(true);
+    if (!formData.movementType) return;
+    const entry = movementEntry({ ...formData, movementType: formData.movementType, warehouseId: formData.warehouse });
+    if (!entry.ok) {
+      setErrors((prev) => ({ ...prev, quantity: entry.error }));
+      return;
+    }
 
-    // Simulate API call
-    setTimeout(() => {
+    setIsSaving(true);
+    try {
+      const created = await inventoryService.createStockEntry(entry.body);
+      addToast({
+        title: 'Movement Recorded',
+        message: `${created?.entryNumber ?? 'Stock entry'} saved as a draft. Submit and post it to update stock.`,
+        variant: 'success',
+      });
+      router.push(created?.id ? `/inventory/movements/view/${created.id}` : '/inventory/movements');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message;
+      addToast({
+        title: 'Movement Not Saved',
+        message: Array.isArray(msg) ? msg.join('; ') : msg || (err instanceof Error ? err.message : 'Please try again.'),
+        variant: 'error',
+      });
+    } finally {
       setIsSaving(false);
-      router.push('/inventory/movements');
-    }, 1500);
+    }
   };
 
   const handleCancel = () => {
@@ -306,7 +334,7 @@ export default function StockMovementAddPage() {
                   >
                     <option value="">Select Warehouse</option>
                     {warehouses.map(wh => (
-                      <option key={wh} value={wh}>{wh}</option>
+                      <option key={wh.id} value={wh.id}>{wh.name}</option>
                     ))}
                   </select>
                   {errors.warehouse && (
