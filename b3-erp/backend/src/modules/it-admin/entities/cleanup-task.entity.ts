@@ -7,9 +7,8 @@ import {
   Index,
 } from 'typeorm';
 
-// Database-maintenance cleanup tasks shown on the database/cleanup page.
-// Seeded with a default catalog on first read (installation-checklist pattern).
-// run/:id stamps lastRunAt + returns a summary; PUT /:id toggles enabled.
+// Per-company state of the database cleanup checks (services/cleanup-checks.ts):
+// enabled flag and last run. recordCount/estimatedSpace are re-measured on read.
 @Entity('it_cleanup_tasks')
 @Index(['companyId'])
 @Index(['category'])

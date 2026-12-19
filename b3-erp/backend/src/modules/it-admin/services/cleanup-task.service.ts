@@ -1,93 +1,168 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { BackupRecord } from '../entities/backup-record.entity';
 import { CleanupTask } from '../entities/cleanup-task.entity';
+import {
+  CLEANUP_CHECKS,
+  CleanupCheck,
+  countSql,
+  deleteSql,
+  duplicatesSql,
+  formatBytes,
+  ReviewCheck,
+} from './cleanup-checks';
 
+export interface DuplicateGroup {
+  match: string;
+  value: string;
+  records: Array<{ id: string; code: string; name: string }>;
+}
+
+/**
+ * Runs the cleanup catalogue (cleanup-checks.ts) for the signed-in company.
+ * The cleanup_tasks rows only keep per-company state (enabled, last run); the
+ * counts and sizes are measured on every read.
+ */
 @Injectable()
 export class CleanupTaskService {
+  private readonly logger = new Logger(CleanupTaskService.name);
+
   constructor(
-    @InjectRepository(CleanupTask)
-    private readonly repository: Repository<CleanupTask>,
+    @InjectRepository(CleanupTask) private readonly repository: Repository<CleanupTask>,
+    @InjectRepository(BackupRecord) private readonly history: Repository<BackupRecord>,
+    @InjectDataSource() private readonly db: DataSource,
   ) {}
 
-  private defaults(): Partial<CleanupTask>[] {
-    return [
-      { name: 'Old Application Logs', description: 'Delete application logs older than 90 days', category: 'logs', impact: 'low', estimatedSpace: '2.4 GB', recordCount: 1245678, automated: true, enabled: true },
-      { name: 'System Error Logs', description: 'Delete system error logs older than 60 days', category: 'logs', impact: 'low', estimatedSpace: '856 MB', recordCount: 345789, automated: true, enabled: true },
-      { name: 'Temporary Files', description: 'Remove temporary upload files and cache', category: 'temp', impact: 'low', estimatedSpace: '1.2 GB', recordCount: 8934, automated: true, enabled: true },
-      { name: 'Session Data', description: 'Clean expired user sessions older than 7 days', category: 'temp', impact: 'low', estimatedSpace: '145 MB', recordCount: 45678, automated: true, enabled: true },
-      { name: 'Orphaned Records', description: 'Delete records with missing foreign key references', category: 'orphaned', impact: 'medium', estimatedSpace: '345 MB', recordCount: 2345, automated: false, enabled: false },
-      { name: 'Orphaned Attachments', description: 'Remove files without database references', category: 'orphaned', impact: 'low', estimatedSpace: '678 MB', recordCount: 1234, automated: false, enabled: false },
-      { name: 'Duplicate Customers', description: 'Find and merge duplicate customer records', category: 'duplicates', impact: 'high', estimatedSpace: '12 MB', recordCount: 156, automated: false, enabled: false },
-      { name: 'Duplicate Products', description: 'Identify duplicate product SKUs and consolidate', category: 'duplicates', impact: 'high', estimatedSpace: '8 MB', recordCount: 89, automated: false, enabled: false },
-      { name: 'Archived Orders', description: 'Move completed orders older than 1 year to archive', category: 'archived', impact: 'low', estimatedSpace: '3.4 GB', recordCount: 12456, automated: true, enabled: true },
-      { name: 'Archived Transactions', description: 'Archive financial transactions older than 2 years', category: 'archived', impact: 'low', estimatedSpace: '2.8 GB', recordCount: 45678, automated: true, enabled: true },
-      { name: 'Old Email Queue', description: 'Delete sent emails older than 30 days', category: 'logs', impact: 'low', estimatedSpace: '456 MB', recordCount: 234567, automated: true, enabled: true },
-      { name: 'Audit Trail', description: 'Archive audit logs older than 3 years', category: 'archived', impact: 'low', estimatedSpace: '5.6 GB', recordCount: 2345678, automated: true, enabled: true },
-    ];
+  private company(): string {
+    const id = TenantContext.companyId();
+    if (!id) throw new BadRequestException('Choose a company first');
+    return id;
   }
 
-  // Seed the default catalog on first read when empty (installation-checklist pattern).
-  private async ensureSeeded(companyId?: string): Promise<void> {
-    const count = await this.repository.count(
-      companyId ? { where: { companyId } } : {},
-    );
-    if (count > 0) return;
-    await this.repository.save(
-      this.defaults().map((d) => this.repository.create({ ...d, companyId })),
-    );
+  private check(task: CleanupTask): CleanupCheck {
+    const c = CLEANUP_CHECKS.find((x) => x.name === task.name);
+    if (!c) throw new NotFoundException(`Cleanup task ${task.id} is no longer offered`);
+    return c;
   }
 
-  async findAll(filters?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<CleanupTask[]> {
-    await this.ensureSeeded(filters?.companyId);
-    const where: Record<string, any> = {};
-    if (filters?.companyId) where.companyId = filters.companyId;
-    if (filters?.category && filters.category !== 'all')
-      where.category = filters.category;
-    return this.repository.find({ where, order: { category: 'ASC', name: 'ASC' } });
+  /** Brings the company's rows in line with the catalogue (drops retired tasks). */
+  private async sync(companyId: string): Promise<CleanupTask[]> {
+    const rows = await this.repository.find({ where: { companyId } });
+    const names = new Set(CLEANUP_CHECKS.map((c) => c.name));
+    const retired = rows.filter((r) => !names.has(r.name));
+    if (retired.length) await this.repository.remove(retired);
+    const kept = rows.filter((r) => names.has(r.name));
+    const missing = CLEANUP_CHECKS.filter((c) => !kept.some((r) => r.name === c.name));
+    if (missing.length) {
+      kept.push(
+        ...(await this.repository.save(
+          missing.map((c) =>
+            this.repository.create({
+              companyId,
+              name: c.name,
+              description: c.description,
+              category: c.category,
+              impact: c.impact,
+              automated: false,
+              enabled: c.kind === 'purge',
+            }),
+          ),
+        )),
+      );
+    }
+    return kept;
+  }
+
+  private async duplicates(c: ReviewCheck, companyId: string): Promise<DuplicateGroup[]> {
+    return this.db.query(duplicatesSql(c), [companyId]);
+  }
+
+  /** Measures a task now: rows it would delete (or records in duplicate groups) and their size. */
+  private async measure(task: CleanupTask, companyId: string): Promise<CleanupTask> {
+    const c = this.check(task);
+    task.description = c.description;
+    task.category = c.category;
+    task.impact = c.impact;
+    if (c.kind === 'purge') {
+      const [r] = await this.db.query(countSql(c), [companyId]);
+      task.recordCount = Number(r?.n ?? 0);
+      task.estimatedSpace = formatBytes(Number(r?.bytes ?? 0));
+    } else {
+      const ids = new Set((await this.duplicates(c, companyId)).flatMap((g) => g.records.map((x) => x.id)));
+      task.recordCount = ids.size;
+      task.estimatedSpace = null as unknown as string;
+    }
+    return task;
+  }
+
+  async findAll(filters?: { category?: string }): Promise<Array<CleanupTask & { action: 'purge' | 'review' }>> {
+    const companyId = this.company();
+    const rows = await this.sync(companyId);
+    const out: Array<CleanupTask & { action: 'purge' | 'review' }> = [];
+    for (const row of rows) {
+      if (filters?.category && filters.category !== 'all' && row.category !== filters.category) continue;
+      const measured = await this.measure(row, companyId);
+      out.push(Object.assign(measured, { action: this.check(row).kind }));
+    }
+    const order = CLEANUP_CHECKS.map((c) => c.name);
+    return out.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   }
 
   async findOne(id: string): Promise<CleanupTask> {
-    const item = await this.repository.findOne({ where: { id } });
+    const companyId = this.company();
+    const item = await this.repository.findOne({ where: { id, companyId } });
     if (!item) throw new NotFoundException(`Cleanup task ${id} not found`);
     return item;
   }
 
-  async create(data: Partial<CleanupTask>): Promise<CleanupTask> {
-    return this.repository.save(this.repository.create(data));
+  /** Only the enabled flag can change; the rest comes from the catalogue. */
+  async setEnabled(id: string, enabled: boolean): Promise<CleanupTask> {
+    const item = await this.findOne(id);
+    item.enabled = enabled;
+    await this.repository.save(item);
+    return this.measure(item, this.company());
   }
 
-  async update(id: string, data: Partial<CleanupTask>): Promise<CleanupTask> {
+  /** Duplicate groups for a review task. */
+  async report(id: string): Promise<{ task: CleanupTask; groups: DuplicateGroup[] }> {
     const item = await this.findOne(id);
-    Object.assign(item, data);
-    return this.repository.save(item);
+    const c = this.check(item);
+    if (c.kind !== 'review') throw new BadRequestException(`${item.name} deletes rows; it has no review list`);
+    return { task: item, groups: await this.duplicates(c, this.company()) };
   }
 
-  // Records a run: stamps lastRunAt and returns a summary. No real deletion is
-  // performed — this backs the operational console's "Run" action.
-  async run(id: string): Promise<{
-    task: CleanupTask;
-    ranAt: string;
-    recordsAffected: number;
-    estimatedSpace: string;
-  }> {
+  /** Deletes the rows a purge task matches, now, and records the run in history. */
+  async run(id: string): Promise<{ task: CleanupTask; ranAt: string; recordsAffected: number; estimatedSpace: string }> {
+    const companyId = this.company();
     const item = await this.findOne(id);
+    const c = this.check(item);
+    if (c.kind !== 'purge') throw new BadRequestException(`${item.name} only lists records to review; nothing is deleted`);
+    if (!item.enabled) throw new BadRequestException(`${item.name} is disabled`);
+    const startedAt = new Date();
+    const [before] = await this.db.query(countSql(c), [companyId]);
+    const result = await this.db.query(deleteSql(c), [companyId]);
+    // pg driver through TypeORM returns [rows, affectedCount] for DELETE.
+    const affected = Array.isArray(result) && typeof result[1] === 'number' ? result[1] : Number(before?.n ?? 0);
+    const freed = formatBytes(Number(before?.bytes ?? 0));
     item.lastRunAt = new Date();
-    item.recordsAffected = Number(item.recordCount ?? 0);
-    const saved = await this.repository.save(item);
-    return {
-      task: saved,
-      ranAt: saved.lastRunAt.toISOString(),
-      recordsAffected: Number(saved.recordsAffected ?? 0),
-      estimatedSpace: saved.estimatedSpace ?? '',
-    };
-  }
-
-  async remove(id: string): Promise<void> {
-    const item = await this.findOne(id);
-    await this.repository.remove(item);
+    item.recordsAffected = affected;
+    await this.repository.save(item);
+    await this.history.save(
+      this.history.create({
+        name: `Cleanup: ${item.name}`,
+        type: 'cleanup',
+        status: 'completed',
+        automated: false,
+        size: `${affected} rows, ~${freed}`,
+        startedAt: startedAt.toISOString(),
+        completedAt: item.lastRunAt.toISOString(),
+        duration: `${Math.round((item.lastRunAt.getTime() - startedAt.getTime()) / 1000)}s`,
+      }),
+    );
+    this.logger.log(`Company ${companyId}: cleanup "${item.name}" deleted ${affected} rows`);
+    const task = await this.measure(item, companyId);
+    return { task, ranAt: item.lastRunAt.toISOString(), recordsAffected: affected, estimatedSpace: freed };
   }
 }

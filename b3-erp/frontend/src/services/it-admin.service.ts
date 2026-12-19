@@ -510,8 +510,16 @@ export interface CleanupTaskDto {
   enabled: boolean;
   lastRunAt?: string;
   recordsAffected: number;
+  /** purge = deletes matching rows when run; review = lists duplicates only. */
+  action: 'purge' | 'review';
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CleanupDuplicateGroupDto {
+  match: string;
+  value: string;
+  records: Array<{ id: string; code: string; name: string }>;
 }
 
 export interface CleanupRunResultDto {
@@ -1717,10 +1725,7 @@ class ItAdminServiceClass {
   }
 
   // --- Cleanup Tasks (database/cleanup page) ---
-  async getCleanupTasks(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<CleanupTaskDto[]> {
+  async getCleanupTasks(params?: { category?: string }): Promise<CleanupTaskDto[]> {
     return request<CleanupTaskDto[]>(`/it-admin/cleanup-tasks${qs(params)}`);
   }
 
@@ -1730,14 +1735,15 @@ class ItAdminServiceClass {
     });
   }
 
-  async updateCleanupTask(
-    id: string,
-    data: Partial<CleanupTaskDto>,
-  ): Promise<CleanupTaskDto> {
+  async setCleanupTaskEnabled(id: string, enabled: boolean): Promise<CleanupTaskDto> {
     return request<CleanupTaskDto>(`/it-admin/cleanup-tasks/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ enabled }),
     });
+  }
+
+  async getCleanupReport(id: string): Promise<{ task: CleanupTaskDto; groups: CleanupDuplicateGroupDto[] }> {
+    return request<{ task: CleanupTaskDto; groups: CleanupDuplicateGroupDto[] }>(`/it-admin/cleanup-tasks/${id}/report`);
   }
 
   // --- Export Templates (database/export page) ---
