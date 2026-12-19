@@ -70,6 +70,21 @@ export class ShipmentController {
     });
   }
 
+  @Get('delivery-analytics')
+  @ApiOperation({ summary: 'Delivery performance: on-time, transit, distance, cost, lanes, 6-month trend' })
+  async deliveryAnalytics(
+    @Query('days') days?: string,
+    @Query('state') state?: string,
+    @Query('mode') mode?: string,
+  ) {
+    const n = Number(days);
+    const span = Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 730) : 30;
+    return this.shipmentService.deliveryAnalytics(span, {
+      state: state && state !== 'all' ? state : undefined,
+      mode: mode && mode !== 'all' ? mode : undefined,
+    });
+  }
+
   @Get('loading-jobs')
   @ApiOperation({ summary: 'Get loading jobs (aggregated over shipments)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'List of loading jobs' })

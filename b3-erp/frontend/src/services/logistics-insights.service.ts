@@ -73,7 +73,49 @@ export interface YardVehicleRow {
   waitTime: number | string | null;
 }
 
+/** Delivery performance (logistics/shipments/delivery-analytics). */
+export interface DeliveryMetrics {
+  shipments: number;
+  delivered: number;
+  inTransit: number;
+  failed: number;
+  measured: number;
+  onTime: number;
+  late: number;
+  onTimeRate: number | null;
+  avgTransitHours: number | null;
+  totalDistance: number;
+  avgDistance: number | null;
+  totalCost: number;
+  costPerShipment: number | null;
+}
+
+export interface DeliveryLane extends DeliveryMetrics {
+  lane: string;
+  origin: string;
+  destination: string;
+  rating: 'excellent' | 'good' | 'average' | 'poor' | 'unmeasured';
+}
+
+export interface DeliveryAnalytics {
+  periodDays: number;
+  from: string;
+  to: string;
+  current: DeliveryMetrics;
+  previous: DeliveryMetrics;
+  lanes: DeliveryLane[];
+  trend: Array<{ month: string; shipments: number; onTime: number; late: number; failed: number; onTimeRate: number | null }>;
+  filters: { states: string[]; modes: string[] };
+}
+
 export const logisticsInsightsService = {
+  async deliveryAnalytics(days: number, state = 'all', mode = 'all'): Promise<DeliveryAnalytics> {
+    const params = new URLSearchParams({ days: String(days) });
+    if (state !== 'all') params.set('state', state);
+    if (mode !== 'all') params.set('mode', mode);
+    return (await apiClient.get<DeliveryAnalytics>(`/logistics/shipments/delivery-analytics?${params.toString()}`)).data;
+  },
+
   /** Carriers with their scorecard; `since` (ISO date) limits it to shipments created from then. */
   async carrierScorecard(since?: string): Promise<CarrierScorecardRow[]> {
     return (
