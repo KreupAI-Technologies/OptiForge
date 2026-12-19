@@ -7,6 +7,7 @@ import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { Vendor } from '../entities/vendor.entity';
 import { EmailService } from '../../notifications/services/email.service';
 import { csvCell } from '../../../common/utils/csv.util';
+import { runAsCompany } from '../../../common/tenancy';
 
 /**
  * ProcurementReportSchedulerService — runs active scheduled report templates.
@@ -61,8 +62,12 @@ export class ProcurementReportSchedulerService {
     this.logger.log(`Report scheduler: ${due.length} template(s) due`);
 
     for (const template of due) {
+      // A template with no company would report every company's orders: never run it.
+      if (!template.companyId) continue;
       try {
-        await this.executeTemplate(template);
+        await runAsCompany(template.companyId, 'procurement-report-scheduler', () =>
+          this.executeTemplate(template),
+        );
       } catch (error) {
         this.logger.error(
           `Report template ${template.id} (${template.name}) failed: ${error?.message}`,
@@ -112,7 +117,7 @@ export class ProcurementReportSchedulerService {
     lines.push('');
 
     try {
-      // Purchase orders grouped by status (PO entity has no companyId — global).
+      // Purchase orders grouped by status, for the template's company (runAsCompany).
       const poByStatus = await this.poRepo
         .createQueryBuilder('po')
         .select('po.status', 'status')

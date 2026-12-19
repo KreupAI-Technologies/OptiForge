@@ -5,10 +5,11 @@ import { Repository } from 'typeorm';
 import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { EmailService } from '../../notifications/services/email.service';
+import { runAsCompany } from '../../../common/tenancy';
 
 /**
  * ProcurementAutomationEvaluatorService — scheduled evaluation of automation rules.
- * Every 30 min it loads active rules, performs a bounded, defensive evaluation of
+ * Every 30 min it loads active rules and evaluates each as its own company, performs a bounded, defensive evaluation of
  * the rule's trigger + conditions (jsonb), and on a match executes the action:
  * emailing the recipients listed in the rule's actions jsonb via EmailService.
  * Scope is intentionally scheduled evaluation only — no deep domain-event hooks.
@@ -39,25 +40,31 @@ export class ProcurementAutomationEvaluatorService {
     this.logger.log(`Automation evaluator: evaluating ${rules.length} active rule(s)`);
 
     for (const rule of rules) {
+      // A rule with no company would total every company's orders: never run it.
+      if (!rule.companyId) continue;
+      await runAsCompany(rule.companyId, 'procurement-automation', () => this.runRule(rule));
+    }
+  }
+
+  private async runRule(rule: ProcurementAutomationRule): Promise<void> {
+    try {
+      const matched = await this.evaluateRule(rule);
+      if (matched.matched) {
+        await this.executeAction(rule, matched.summary);
+      }
+    } catch (error) {
+      this.logger.error(
+        `Automation rule ${rule.id} (${rule.name}) evaluation failed: ${error?.message}`,
+      );
+    } finally {
+      // Always stamp last_evaluated_at, even on non-match, for observability.
       try {
-        const matched = await this.evaluateRule(rule);
-        if (matched.matched) {
-          await this.executeAction(rule, matched.summary);
-        }
-      } catch (error) {
-        this.logger.error(
-          `Automation rule ${rule.id} (${rule.name}) evaluation failed: ${error?.message}`,
+        rule.lastEvaluatedAt = new Date();
+        await this.ruleRepo.save(rule);
+      } catch (saveErr) {
+        this.logger.warn(
+          `Could not persist lastEvaluatedAt for rule ${rule.id}: ${saveErr?.message}`,
         );
-      } finally {
-        // Always stamp last_evaluated_at, even on non-match, for observability.
-        try {
-          rule.lastEvaluatedAt = new Date();
-          await this.ruleRepo.save(rule);
-        } catch (saveErr) {
-          this.logger.warn(
-            `Could not persist lastEvaluatedAt for rule ${rule.id}: ${saveErr?.message}`,
-          );
-        }
       }
     }
   }
