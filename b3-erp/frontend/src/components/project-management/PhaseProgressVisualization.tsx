@@ -59,165 +59,6 @@ interface PhaseProgressVisualizationProps {
 }
 
 // Default 8-phase manufacturing workflow
-const defaultPhases: Phase[] = [
-  {
-    id: 'phase-1',
-    number: 1,
-    name: 'Project Initiation',
-    shortName: 'Initiation',
-    description: 'Project setup, document upload, and sales handover',
-    icon: FileText,
-    status: 'completed',
-    progress: 100,
-    startDate: new Date('2025-01-02'),
-    endDate: new Date('2025-01-05'),
-    color: 'blue',
-    tasks: [
-      { id: 't1-1', name: 'Project Setup', status: 'completed', progress: 100 },
-      { id: 't1-2', name: 'Upload BOQ', status: 'completed', progress: 100 },
-      { id: 't1-3', name: 'Upload Drawings', status: 'completed', progress: 100 },
-      { id: 't1-4', name: 'Sales Handover', status: 'completed', progress: 100 },
-    ],
-  },
-  {
-    id: 'phase-2',
-    number: 2,
-    name: 'Design & Site Assessment',
-    shortName: 'Site Assessment',
-    description: 'Site verification, measurements, and design validation',
-    icon: Ruler,
-    status: 'completed',
-    progress: 100,
-    startDate: new Date('2025-01-06'),
-    endDate: new Date('2025-01-12'),
-    color: 'indigo',
-    tasks: [
-      { id: 't2-1', name: 'Drawing Verification', status: 'completed', progress: 100 },
-      { id: 't2-2', name: 'BOQ Cross-Check', status: 'completed', progress: 100 },
-      { id: 't2-3', name: 'Site Visit', status: 'completed', progress: 100 },
-      { id: 't2-4', name: 'Site Measurements', status: 'completed', progress: 100 },
-      { id: 't2-5', name: 'Revise Drawings', status: 'completed', progress: 100 },
-    ],
-  },
-  {
-    id: 'phase-3',
-    number: 3,
-    name: 'Technical Design & BOM',
-    shortName: 'Technical Design',
-    description: 'Technical drawings and bill of materials creation',
-    icon: Cog,
-    status: 'completed',
-    progress: 100,
-    startDate: new Date('2025-01-13'),
-    endDate: new Date('2025-01-20'),
-    color: 'purple',
-    tasks: [
-      { id: 't3-1', name: 'Technical Drawings', status: 'completed', progress: 100 },
-      { id: 't3-2', name: 'Accessories BOM', status: 'completed', progress: 100 },
-      { id: 't3-3', name: 'Shutter Specs', status: 'completed', progress: 100 },
-      { id: 't3-4', name: 'BOM Validation', status: 'completed', progress: 100 },
-    ],
-  },
-  {
-    id: 'phase-4',
-    number: 4,
-    name: 'Procurement',
-    shortName: 'Procurement',
-    description: 'Material procurement and vendor management',
-    icon: ShoppingCart,
-    status: 'in-progress',
-    progress: 75,
-    startDate: new Date('2025-01-21'),
-    endDate: new Date('2025-02-05'),
-    color: 'orange',
-    tasks: [
-      { id: 't4-1', name: 'BOM Reception', status: 'completed', progress: 100 },
-      { id: 't4-2', name: 'Stock Check', status: 'completed', progress: 100 },
-      { id: 't4-3', name: 'Generate PR', status: 'completed', progress: 100 },
-      { id: 't4-4', name: 'Vendor Tracking', status: 'in-progress', progress: 60, assignee: 'Sarah M.' },
-      { id: 't4-5', name: 'Material Receipt', status: 'pending', progress: 0 },
-    ],
-  },
-  {
-    id: 'phase-5',
-    number: 5,
-    name: 'Production',
-    shortName: 'Production',
-    description: 'Manufacturing execution across all work centers',
-    icon: Factory,
-    status: 'in-progress',
-    progress: 45,
-    startDate: new Date('2025-02-01'),
-    endDate: new Date('2025-02-28'),
-    color: 'red',
-    tasks: [
-      { id: 't5-1', name: 'Laser Cutting', status: 'completed', progress: 100 },
-      { id: 't5-2', name: 'Bending', status: 'in-progress', progress: 80, assignee: 'Team A' },
-      { id: 't5-3', name: 'Fabrication', status: 'in-progress', progress: 40, assignee: 'Team B' },
-      { id: 't5-4', name: 'Welding', status: 'pending', progress: 0 },
-      { id: 't5-5', name: 'Buffing', status: 'pending', progress: 0 },
-      { id: 't5-6', name: 'Shutter Work', status: 'pending', progress: 0 },
-    ],
-  },
-  {
-    id: 'phase-6',
-    number: 6,
-    name: 'Quality & Packaging',
-    shortName: 'QC & Packaging',
-    description: 'Quality control inspections and packaging',
-    icon: PackageCheck,
-    status: 'pending',
-    progress: 0,
-    startDate: new Date('2025-02-25'),
-    endDate: new Date('2025-03-05'),
-    color: 'green',
-    tasks: [
-      { id: 't6-1', name: 'Inspection Checklists', status: 'pending', progress: 0 },
-      { id: 't6-2', name: 'NCR Management', status: 'pending', progress: 0 },
-      { id: 't6-3', name: 'Packaging', status: 'pending', progress: 0 },
-      { id: 't6-4', name: 'Labeling', status: 'pending', progress: 0 },
-    ],
-  },
-  {
-    id: 'phase-7',
-    number: 7,
-    name: 'Logistics & Delivery',
-    shortName: 'Logistics',
-    description: 'Dispatch planning and delivery coordination',
-    icon: Truck,
-    status: 'pending',
-    progress: 0,
-    startDate: new Date('2025-03-06'),
-    endDate: new Date('2025-03-10'),
-    color: 'cyan',
-    tasks: [
-      { id: 't7-1', name: 'Dispatch Planning', status: 'pending', progress: 0 },
-      { id: 't7-2', name: 'Load Optimization', status: 'pending', progress: 0 },
-      { id: 't7-3', name: 'Delivery Tracking', status: 'pending', progress: 0 },
-      { id: 't7-4', name: 'Site Delivery', status: 'pending', progress: 0 },
-    ],
-  },
-  {
-    id: 'phase-8',
-    number: 8,
-    name: 'Installation & Handover',
-    shortName: 'Installation',
-    description: 'Site installation and customer handover',
-    icon: Home,
-    status: 'pending',
-    progress: 0,
-    startDate: new Date('2025-03-11'),
-    endDate: new Date('2025-03-20'),
-    color: 'emerald',
-    tasks: [
-      { id: 't8-1', name: 'Site Preparation', status: 'pending', progress: 0 },
-      { id: 't8-2', name: 'Installation', status: 'pending', progress: 0 },
-      { id: 't8-3', name: 'Testing', status: 'pending', progress: 0 },
-      { id: 't8-4', name: 'Customer Training', status: 'pending', progress: 0 },
-      { id: 't8-5', name: 'Handover', status: 'pending', progress: 0 },
-    ],
-  },
-];
 
 // Color mapping
 const colorClasses = {
@@ -237,15 +78,23 @@ const colorClasses = {
  */
 export function PhaseProgressVisualization({
   projectId,
-  projectName = 'Project PRJ-2025-001',
-  phases = defaultPhases,
-  currentPhase = 5,
+  projectName = '',
+  phases = [],
+  currentPhase = 1,
   onPhaseClick,
   onTaskClick,
   variant = 'horizontal',
   showDetails = true,
 }: PhaseProgressVisualizationProps) {
   const [expandedPhase, setExpandedPhase] = useState<string | null>(null);
+
+  if (phases.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+        No phase progress recorded yet.
+      </div>
+    );
+  }
 
   // Calculate overall progress
   const overallProgress = Math.round(

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import apiClient from '@/lib/api-client';
 import {
   X,
   Plus,
@@ -796,22 +797,76 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, proj
 // 4. RESOURCE CALENDAR MODAL
 // ==============================================
 interface ResourceCalendarModalProps extends BaseModalProps {
+  allocations?: AllocationRow[];
   resource: Resource;
 }
 
-export function ResourceCalendarModal({ isOpen, onClose, resource }: ResourceCalendarModalProps) {
+interface LeaveRow {
+  id: string;
+  type: string;
+  start: string;
+  end: string;
+  status: string;
+}
+
+/** Approved or pending leave for an employee, from HR leave applications. */
+function useEmployeeLeaves(employeeId: string | undefined, enabled: boolean) {
+  const [leaves, setLeaves] = useState<LeaveRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || !employeeId) {
+      setLeaves([]);
+      return;
+    }
+    let cancelled = false;
+    setError(null);
+    Promise.all([
+      apiClient.get('/hr/leave-applications', { params: { employeeId } }),
+      apiClient.get('/hr/leave-types').catch(() => ({ data: [] })),
+    ])
+      .then(([apps, types]) => {
+        if (cancelled) return;
+        const typeList: any[] = Array.isArray(types.data) ? types.data : types.data?.data ?? [];
+        const nameOf = (id: string) => typeList.find((t) => t.id === id)?.name ?? 'Leave';
+        const rows: any[] = Array.isArray(apps.data) ? apps.data : apps.data?.data ?? [];
+        const today = new Date().toISOString().slice(0, 10);
+        setLeaves(
+          rows
+            .filter((r) => ['Approved', 'Submitted'].includes(r.status) && String(r.toDate ?? '').slice(0, 10) >= today)
+            .map((r) => ({
+              id: String(r.id),
+              type: nameOf(r.leaveTypeId),
+              start: String(r.fromDate ?? '').slice(0, 10),
+              end: String(r.toDate ?? '').slice(0, 10),
+              status: r.status,
+            })),
+        );
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e?.response?.data?.message ?? 'Could not load leave');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [employeeId, enabled]);
+  return { leaves, error };
+}
+
+export function ResourceCalendarModal({ isOpen, onClose, resource, allocations = [] }: ResourceCalendarModalProps) {
+  const { leaves, error: leaveError } = useEmployeeLeaves(resource?.employeeId, isOpen);
   if (!isOpen) return null;
 
-  const mockBookings = [
-    { id: 1, project: 'Taj Hotel Kitchen', start: '2024-01-15', end: '2024-03-30', allocation: 100, status: 'Active' },
-    { id: 2, project: 'ITC Grand Design', start: '2024-04-01', end: '2024-05-15', allocation: 60, status: 'Scheduled' },
-    { id: 3, project: 'Prestige Modular Kitchen', start: '2024-05-20', end: '2024-06-30', allocation: 80, status: 'Scheduled' },
-  ];
-
-  const mockLeaves = [
-    { id: 1, type: 'Annual Leave', start: '2024-03-10', end: '2024-03-15' },
-    { id: 2, type: 'Sick Leave', start: '2024-04-20', end: '2024-04-22' },
-  ];
+  const bookings = [...allocations]
+    .filter((a) => a.status !== 'cancelled' && a.status !== 'completed')
+    .sort((a, b) => String(a.startDate ?? '').localeCompare(String(b.startDate ?? '')))
+    .map((a) => ({
+      id: a.id,
+      project: a.projectName || a.projectPhase || 'Unassigned',
+      start: a.startDate ? String(a.startDate).slice(0, 10) : '—',
+      end: a.endDate ? String(a.endDate).slice(0, 10) : '—',
+      allocation: Number(a.allocation || 0),
+      status: a.status === 'active' ? 'Active' : a.status.charAt(0).toUpperCase() + a.status.slice(1),
+    }));
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -861,7 +916,8 @@ export function ResourceCalendarModal({ isOpen, onClose, resource }: ResourceCal
               Project Bookings
             </h3>
             <div className="space-y-3">
-              {mockBookings.map(booking => (
+              {bookings.length === 0 && <p className="text-sm text-gray-500">No current or upcoming project bookings.</p>}
+              {bookings.map(booking => (
                 <div key={booking.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">{booking.project}</h4>
@@ -887,7 +943,7 @@ export function ResourceCalendarModal({ isOpen, onClose, resource }: ResourceCal
                   </div>
                   <div className="mt-2">
                     <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${booking.allocation}%` }}></div>
+                      <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${Math.min(booking.allocation, 100)}%` }}></div>
                     </div>
                   </div>
                 </div>
@@ -902,13 +958,19 @@ export function ResourceCalendarModal({ isOpen, onClose, resource }: ResourceCal
               Scheduled Leaves
             </h3>
             <div className="space-y-3">
-              {mockLeaves.map(leave => (
+              {leaveError && <p className="text-sm text-red-600">{leaveError}</p>}
+              {!leaveError && leaves.length === 0 && (
+                <p className="text-sm text-gray-500">
+                  {resource.employeeId ? 'No upcoming leave.' : 'This resource is not linked to an employee record.'}
+                </p>
+              )}
+              {leaves.map(leave => (
                 <div key={leave.id} className="border border-orange-200 bg-orange-50 rounded-lg p-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-gray-900">{leave.type}</h4>
                       <p className="text-sm text-gray-600 mt-1">
-                        {leave.start} to {leave.end}
+                        {leave.start} to {leave.end} · {leave.status}
                       </p>
                     </div>
                     <AlertCircle className="w-5 h-5 text-orange-600" />

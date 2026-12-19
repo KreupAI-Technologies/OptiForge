@@ -22,9 +22,14 @@ import {
  MoreVertical,
  AlertCircle,
 } from 'lucide-react';
-import { ProjectViewService } from '@/services/project-view.service';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
+import { ProjectViewService, type ProjectTeamMember, type ProjectDeliverableItem } from '@/services/project-view.service';
 
 // Map a raw backend status onto the page's display status vocabulary.
+function pct(part: number, whole: number): number {
+ return whole > 0 ? Math.round((part / whole) * 100) : 0;
+}
+
 function normalizeStatus(status?: string): string {
  switch ((status || '').toLowerCase()) {
   case 'completed':
@@ -52,9 +57,8 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
  const [isLoading, setIsLoading] = useState(true);
  const [loadError, setLoadError] = useState<string | null>(null);
 
- // Fields the backend does not model (team, deliverables, activity feed,
- // contract/invoicing) keep their showcase defaults; project header, financials,
- // milestones and task counts are wired to live data.
+ // Everything below is read from the project and its related records; invoicing
+ // figures stay 0 until the project is linked to finance invoices.
  const [project, setProject] = useState({
   id: params.id,
   projectNumber: '',
@@ -83,13 +87,16 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
   department: 'Project Management',
   completedTasks: 0,
   totalTasks: 0,
-  completedDeliverables: 5,
-  totalDeliverables: 8,
-  openIssues: 2,
-  totalIssues: 7,
+  completedDeliverables: 0,
+  totalDeliverables: 0,
+  openIssues: 0,
+  totalIssues: 0,
  });
 
  const [milestones, setMilestones] = useState<{ id: string; name: string; date: string; status: string }[]>([]);
+ const [teamMembers, setTeamMembers] = useState<ProjectTeamMember[]>([]);
+ const [deliverables, setDeliverables] = useState<ProjectDeliverableItem[]>([]);
+ const [activities, setActivities] = useState<{ id: string; date: string; type: string; description: string; user: string }[]>([]);
 
  useEffect(() => {
   let cancelled = false;
@@ -128,6 +135,45 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
       totalTasks: tasks.length,
      }));
     }
+    if (p) {
+     const ref = { name: p.name, projectCode: p.projectCode };
+     const [team, dels, issues] = await Promise.all([
+      ProjectViewService.getTeam(params.id).catch(() => [] as ProjectTeamMember[]),
+      ProjectViewService.getDeliverables(ref).catch(() => [] as ProjectDeliverableItem[]),
+      ProjectViewService.getIssues(ref).catch(() => [] as { status?: string }[]),
+     ]);
+     if (cancelled) return;
+     setTeamMembers(team);
+     const managerId = p.projectManagerId ? String(p.projectManagerId) : '';
+     if (managerId) {
+      const managerName = await projectPortfolioService
+       .employees()
+       .then((list) => list.find((e) => e.id === managerId)?.name ?? managerId)
+       .catch(() => managerId);
+      if (cancelled) return;
+      setProject((prev) => ({ ...prev, projectManager: managerName }));
+     }
+     setDeliverables(dels);
+     const notes: any[] = Array.isArray(p.metadata?.notes) ? p.metadata.notes : [];
+     setActivities(
+      [...notes]
+       .sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? '')))
+       .map((n, i) => ({
+        id: String(n.id ?? i),
+        date: n.at ?? '',
+        type: n.category || 'Note',
+        description: n.text ?? '',
+        user: n.by || '—',
+       })),
+     );
+     setProject((prev) => ({
+      ...prev,
+      completedDeliverables: dels.filter((d) => normalizeStatus(d.status) === 'Completed').length,
+      totalDeliverables: dels.length,
+      openIssues: issues.filter((i) => !['Resolved', 'Closed'].includes(String(i.status ?? ''))).length,
+      totalIssues: issues.length,
+     }));
+    }
     setMilestones(
      ms.map((m, i) => ({
       id: String(m.id ?? i),
@@ -147,36 +193,6 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
   load();
   return () => { cancelled = true; };
  }, [params.id]);
-
- // Team members (no backend endpoint — showcase defaults)
- const teamMembers = [
-  { id: '1', name: 'Rajesh Kumar', role: 'Project Manager', allocation: 100, email: 'rajesh.kumar@b3macbis.com' },
-  { id: '2', name: 'Suresh Patel', role: 'Installation Supervisor', allocation: 100, email: 'suresh.patel@b3macbis.com' },
-  { id: '3', name: 'Ramesh Nair', role: 'Civil Engineer', allocation: 50, email: 'ramesh.nair@b3macbis.com' },
-  { id: '4', name: 'Anjali Verma', role: 'Quality Inspector', allocation: 30, email: 'anjali.verma@b3macbis.com' },
-  { id: '5', name: 'Installation Team', role: 'Technicians', allocation: 100, email: 'operations@b3macbis.com' },
- ];
-
- // Recent activities (no backend endpoint — showcase defaults)
- const activities = [
-  { id: '1', date: '2024-03-14', type: 'Progress Update', description: 'Equipment installation 70% complete', user: 'Suresh Patel' },
-  { id: '2', date: '2024-03-12', type: 'Issue Reported', description: 'Delay in equipment delivery from supplier', user: 'Rajesh Kumar' },
-  { id: '3', date: '2024-03-10', type: 'Milestone Completed', description: 'Civil work and foundation completed', user: 'Ramesh Nair' },
-  { id: '4', date: '2024-03-08', type: 'Payment Received', description: 'Second milestone payment received (₹12L)', user: 'Finance Team' },
-  { id: '5', date: '2024-03-05', type: 'Quality Check', description: 'Installation quality inspection passed', user: 'Anjali Verma' },
- ];
-
- // Deliverables
- const deliverables = [
-  { id: '1', name: 'Kitchen Equipment Delivery', type: 'Equipment', status: 'Completed', date: '2024-02-14' },
-  { id: '2', name: 'Site Preparation & Civil Work', type: 'Installation', status: 'Completed', date: '2024-03-03' },
-  { id: '3', name: 'Equipment Installation', type: 'Installation', status: 'In Progress', date: '2024-03-20' },
-  { id: '4', name: 'Exhaust System Installation', type: 'Installation', status: 'Pending', date: '2024-04-05' },
-  { id: '5', name: 'Testing Documentation', type: 'Documentation', status: 'Pending', date: '2024-04-18' },
-  { id: '6', name: 'Staff Training Program', type: 'Training', status: 'Pending', date: '2024-04-25' },
-  { id: '7', name: 'Final Commissioning', type: 'Service', status: 'Pending', date: '2024-04-28' },
-  { id: '8', name: 'Project Handover', type: 'Documentation', status: 'Pending', date: '2024-04-30' },
- ];
 
  const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
@@ -443,7 +459,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
           {project.completedTasks}/{project.totalTasks}
          </p>
          <p className="text-xs text-blue-600 mt-1">
-          {Math.round((project.completedTasks / project.totalTasks) * 100)}% complete
+          {pct(project.completedTasks, project.totalTasks)}% complete
          </p>
         </div>
 
@@ -456,7 +472,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
           {project.completedDeliverables}/{project.totalDeliverables}
          </p>
          <p className="text-xs text-green-600 mt-1">
-          {Math.round((project.completedDeliverables / project.totalDeliverables) * 100)}% complete
+          {pct(project.completedDeliverables, project.totalDeliverables)}% complete
          </p>
         </div>
 
@@ -477,18 +493,21 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      {/* Team Tab */}
      {activeTab === 'team' && (
       <div className="space-y-2">
+       {teamMembers.length === 0 && <p className="text-sm text-gray-500">No team members assigned yet.</p>}
        {teamMembers.map((member) => (
         <div key={member.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
          <div className="flex items-center gap-2">
           <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
-           {member.name.split(' ').map(n => n[0]).join('')}
+           {member.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
           </div>
           <div>
            <p className="font-semibold text-gray-900">{member.name}</p>
            <p className="text-sm text-gray-600">{member.role}</p>
-           <a href={`mailto:${member.email}`} className="text-xs text-blue-600 hover:text-blue-700">
-            {member.email}
-           </a>
+           {member.email && (
+            <a href={`mailto:${member.email}`} className="text-xs text-blue-600 hover:text-blue-700">
+             {member.email}
+            </a>
+           )}
           </div>
          </div>
          <div className="text-right">
@@ -503,6 +522,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      {/* Deliverables Tab */}
      {activeTab === 'deliverables' && (
       <div className="space-y-3">
+       {deliverables.length === 0 && <p className="text-sm text-gray-500">No deliverables recorded for this project.</p>}
        {deliverables.map((deliverable) => (
         <div key={deliverable.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
          <div className="flex-1">
@@ -532,6 +552,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
       <div className="relative">
        <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
        <div className="space-y-3">
+        {milestones.length === 0 && <p className="text-sm text-gray-500">No milestones yet.</p>}
         {milestones.map((milestone, index) => (
          <div key={milestone.id} className="flex items-start gap-2 relative">
           <div className={`w-12 h-12 rounded-full flex items-center justify-center z-10 ${
@@ -574,7 +595,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
          <p className="text-sm text-gray-600 mb-1">Actual Cost</p>
          <p className="text-2xl font-bold text-gray-900">{formatCurrency(project.actualCost)}</p>
          <p className="text-sm text-gray-500 mt-1">
-          {Math.round((project.actualCost / project.budget) * 100)}% of budget
+          {pct(project.actualCost, project.budget)}% of budget
          </p>
         </div>
         <div className="bg-green-50 rounded-lg p-3">
@@ -588,14 +609,14 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
          <p className="text-sm text-blue-700 mb-1">Invoiced Amount</p>
          <p className="text-2xl font-bold text-blue-900">{formatCurrency(project.invoicedAmount)}</p>
          <p className="text-sm text-blue-700 mt-1">
-          {Math.round((project.invoicedAmount / project.contractValue) * 100)}% of contract
+          {pct(project.invoicedAmount, project.contractValue)}% of contract
          </p>
         </div>
         <div className="bg-purple-50 rounded-lg p-3">
          <p className="text-sm text-purple-700 mb-1">Received Amount</p>
          <p className="text-2xl font-bold text-purple-900">{formatCurrency(project.receivedAmount)}</p>
          <p className="text-sm text-purple-700 mt-1">
-          {Math.round((project.receivedAmount / project.invoicedAmount) * 100)}% collected
+          {pct(project.receivedAmount, project.invoicedAmount)}% collected
          </p>
         </div>
        </div>
@@ -605,6 +626,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
      {/* Activity Tab */}
      {activeTab === 'activity' && (
       <div className="space-y-2">
+       {activities.length === 0 && <p className="text-sm text-gray-500">No notes or activity recorded yet.</p>}
        {activities.map((activity) => (
         <div key={activity.id} className="flex items-start gap-2 p-3 bg-gray-50 rounded-lg">
          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">

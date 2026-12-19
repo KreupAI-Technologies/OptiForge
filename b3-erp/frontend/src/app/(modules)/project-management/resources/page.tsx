@@ -799,6 +799,7 @@ export default function ResourcesListPage() {
       isOpen={modals.resourceCalendar}
       onClose={() => closeModal('resourceCalendar')}
       resource={selectedResource}
+      allocations={allocationsOf(selectedResource)}
      />
 
      <ResourceWorkloadModal
