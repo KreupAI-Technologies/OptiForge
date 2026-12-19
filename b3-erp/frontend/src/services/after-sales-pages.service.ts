@@ -108,10 +108,41 @@ export interface AfterSalesSlaLive {
   };
 }
 
+export interface AfterSalesPriorityStat {
+  total: number;
+  open: number;
+  breached: number;
+  compliance: number | null;
+}
+
+export interface AfterSalesDashboard {
+  contracts: { active: number; value: number; expiringIn30Days: number };
+  warranties: { active: number; claims: number; openClaims: number };
+  tickets: { open: number; critical: number; atRisk: number; breachedOpen: number };
+  installations: { scheduled: number; inProgress: number; pending: number };
+  fieldService: { active: number; completedThisMonth: number };
+  billing: { invoiced: number; collected: number; outstanding: number; overdue: number };
+  revenueByMonth: { month: string; amount: number }[];
+  trends: { contracts: number | null; tickets: number | null; revenue: number | null; slaPoints: number | null };
+  sla: {
+    complianceRate: number | null;
+    responseComplianceRate: number | null;
+    averageResponseHours: number;
+    averageResolutionHours: number;
+    byPriority: Record<'critical' | 'high' | 'medium' | 'low', AfterSalesPriorityStat>;
+    totalRequests: number;
+    breachedOpen: number;
+    atRisk: number;
+  };
+}
+
 export class AfterSalesPagesService {
   // ---- Overview (landing + advanced-features) ----------------------------
   static overview(): Promise<AfterSalesOverview> {
     return request<AfterSalesOverview>('/after-sales/overview');
+  }
+  static dashboard(): Promise<AfterSalesDashboard> {
+    return request<AfterSalesDashboard>('/after-sales/overview/dashboard');
   }
   static slaLive(): Promise<AfterSalesSlaLive> {
     return request<AfterSalesSlaLive>('/after-sales/overview/sla-live');

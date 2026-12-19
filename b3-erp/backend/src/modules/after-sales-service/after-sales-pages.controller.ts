@@ -403,6 +403,11 @@ export class AfterSalesOverviewController {
     return this.overview.getOverview();
   }
 
+  @Get('dashboard')
+  getDashboard() {
+    return this.overview.getDashboard();
+  }
+
   @Get('sla-live')
   getSlaLive() {
     return this.overview.getSlaLive();
