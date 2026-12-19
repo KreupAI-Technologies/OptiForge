@@ -8,7 +8,7 @@ describe('stock locations: clearing fields and bin stock', () => {
       findOne: jest.fn().mockResolvedValue(row),
       save: jest.fn(async (r) => r),
     };
-    const service = new StockLocationService(repo as any);
+    const service = new StockLocationService(repo as any, {} as any);
     await service.update('l1', { zone: null, maxCapacity: null, fixedItemId: '', locationName: 'A 01' } as any);
     const saved = repo.save.mock.calls[0][0];
     expect(saved).toMatchObject({ zone: null, maxCapacity: null, fixedItemId: null, bin: 'B1', locationName: 'A 01' });

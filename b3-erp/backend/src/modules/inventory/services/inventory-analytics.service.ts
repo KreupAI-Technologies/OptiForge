@@ -18,7 +18,7 @@ export class InventoryAnalyticsService {
      * Runs daily at midnight.
      */
     @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
-    async runStockAgingAnalysis(): Promise<void> {
+    async runStockAgingAnalysis(): Promise<number> {
         this.logger.log('Starting daily stock aging analysis...');
 
         const balances = await this.stockBalanceRepository.find();
@@ -61,15 +61,14 @@ export class InventoryAnalyticsService {
         }
 
         this.logger.log(`Stock aging analysis complete. Updated ${updatedCount} records.`);
+        return updatedCount;
     }
 
     /**
      * Manual trigger for aging analysis.
      */
     async analyzeAging(): Promise<{ updated: number }> {
-        const initialCount = 0; // Simplified for return
-        await this.runStockAgingAnalysis();
-        return { updated: 0 }; // Placeholder
+        return { updated: await this.runStockAgingAnalysis() };
     }
 
     // ---------------------------------------------------------------------------

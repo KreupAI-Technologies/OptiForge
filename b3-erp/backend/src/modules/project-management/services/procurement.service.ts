@@ -7,6 +7,8 @@ import { GRN, GRNStatus } from '../entities/grn.entity';
 import { BOMHeader, BOMStatus } from '../entities/bom-header.entity';
 import { BOMDetail } from '../entities/bom-detail.entity';
 import { Item } from '../../core/entities/item.entity';
+import { StockBalance } from '../../inventory/entities/stock-balance.entity';
+import { planReservations } from './reservation-plan';
 
 @Injectable()
 export class ProcurementService {
@@ -27,26 +29,51 @@ export class ProcurementService {
 
     // --- Stock Reservation ---
 
+    /**
+     * Reserves each BOM line for the project when free stock covers it: free =
+     * available stock across warehouses minus what pending project reservations
+     * already hold. Lines already reserved for this project are skipped; lines
+     * without enough stock are left for a purchase requisition.
+     */
     async reserveBOMItems(projectId: string, bomHeaderId: string): Promise<number> {
-        const bomDetails = await this.bomDetailRepository.find({ where: { headerId: bomHeaderId }, relations: ['item'] });
-        let reservedCount = 0;
+        const bomDetails = await this.bomDetailRepository.find({ where: { headerId: bomHeaderId } });
+        if (bomDetails.length === 0) return 0;
 
-        for (const detail of bomDetails) {
-            // Simulated stock check: Reserve if item quantity in stock > requested
-            // In a real system, we'd check item.currentStock
-            if (detail.item.itemName.includes('Steel')) { // Mock logic
-                const reservation = this.reservationRepository.create({
-                    projectId,
-                    bomDetailId: detail.id,
-                    itemId: detail.itemId,
-                    quantityReserved: detail.quantity,
-                    status: ReservationStatus.PENDING,
-                });
-                await this.reservationRepository.save(reservation);
-                reservedCount++;
+        return this.reservationRepository.manager.transaction(async (em) => {
+            const itemIds = [...new Set(bomDetails.map((d) => d.itemId).filter(Boolean))];
+            const stock = itemIds.length
+                ? await em
+                      .getRepository(StockBalance)
+                      .createQueryBuilder('sb')
+                      .select('sb.itemId', 'itemId')
+                      .addSelect('COALESCE(SUM(sb.availableQuantity), 0)', 'qty')
+                      .where('sb.itemId IN (:...itemIds)', { itemIds })
+                      .groupBy('sb.itemId')
+                      .getRawMany()
+                : [];
+            const held = await em.getRepository(InventoryReservation).find({
+                where: { status: ReservationStatus.PENDING },
+                lock: { mode: 'pessimistic_write' },
+            });
+            const plan = planReservations(
+                projectId,
+                bomDetails.map((d) => ({ id: d.id, itemId: d.itemId, quantity: Number(d.quantity) || 0 })),
+                new Map(stock.map((r: any) => [String(r.itemId), Number(r.qty) || 0])),
+                held.map((h) => ({ projectId: h.projectId, bomDetailId: h.bomDetailId, itemId: h.itemId, quantity: Number(h.quantityReserved) || 0 })),
+            );
+            for (const line of plan) {
+                await em.getRepository(InventoryReservation).save(
+                    em.getRepository(InventoryReservation).create({
+                        projectId,
+                        bomDetailId: line.bomDetailId,
+                        itemId: line.itemId,
+                        quantityReserved: line.quantity,
+                        status: ReservationStatus.PENDING,
+                    }),
+                );
             }
-        }
-        return reservedCount;
+            return plan.length;
+        });
     }
 
     // --- Purchase Requisition (PR) ---
