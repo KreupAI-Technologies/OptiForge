@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
+import { monthRange } from '@/lib/local-day';
 
 // TypeScript Interfaces
 interface LedgerTransaction {
@@ -82,8 +83,8 @@ export default function LedgerReportPage() {
   const searchParams = useSearchParams();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<string>('');
-  const [dateFrom, setDateFrom] = useState('2025-10-01');
-  const [dateTo, setDateTo] = useState('2025-10-31');
+  const [dateFrom, setDateFrom] = useState(() => monthRange().from);
+  const [dateTo, setDateTo] = useState(() => monthRange().to);
   const [transactionTypeFilter, setTransactionTypeFilter] = useState<string>('all');
   const [transactions, setTransactions] = useState<LedgerTransaction[]>([]);
   const [monthBreakdown, setMonthBreakdown] = useState<MonthBreakdown[]>([]);

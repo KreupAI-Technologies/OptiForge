@@ -19,6 +19,7 @@ import {
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
+import { isToday } from '@/lib/local-day';
 
 interface Issue {
   id: number;
@@ -154,7 +155,7 @@ export default function InventoryIssuePage() {
 
   const totalIssues = issues.length;
   const pendingIssues = issues.filter(i => i.status === 'pending').length;
-  const completedToday = issues.filter(i => i.status === 'completed' && i.issueDate === '2025-01-22').length;
+  const completedToday = issues.filter(i => i.status === 'completed' && isToday(i.issueDate)).length;
   const urgentIssues = issues.filter(i => i.priority === 'urgent' && i.status !== 'completed').length;
 
   const filteredIssues = issues.filter(issue => {

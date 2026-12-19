@@ -62,6 +62,8 @@ export interface PurchaseRequisition {
   /** The approver sent it back with a question; the requester edits and resubmits. */
   infoRequested?: boolean;
   infoRequestMessage?: string;
+  infoRequestedBy?: string;
+  infoRequestedAt?: string;
   convertedToPOId?: string;
   convertedToPONumber?: string;
   convertedAt?: string;
@@ -179,6 +181,8 @@ interface BackendPR {
   rejectionReason?: string;
   infoRequested?: boolean;
   infoRequestMessage?: string;
+  infoRequestedBy?: string;
+  infoRequestedAt?: string;
   purchaseOrders?: { poId: string; poNumber: string; createdAt: string }[];
   notes?: string;
   createdAt: string;
@@ -249,6 +253,8 @@ export function fromBackend(pr: BackendPR): PurchaseRequisition {
     rejectionReason: pr.rejectionReason ?? undefined,
     infoRequested: !!pr.infoRequested,
     infoRequestMessage: pr.infoRequestMessage ?? undefined,
+    infoRequestedBy: pr.infoRequestedBy ?? undefined,
+    infoRequestedAt: pr.infoRequestedAt ?? undefined,
     convertedToPOId: firstPo?.poId,
     convertedToPONumber: firstPo?.poNumber,
     convertedAt: firstPo?.createdAt,

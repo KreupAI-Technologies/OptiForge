@@ -16,6 +16,7 @@ import {
   PieChart,
 } from 'lucide-react';
 import { FinancialReportsService } from '@/services/financial-reports.service';
+import { localDay } from '@/lib/local-day';
 
 const INITIAL_BALANCE_SHEET_DATA = {
     assets: {
@@ -63,7 +64,7 @@ const INITIAL_BALANCE_SHEET_DATA = {
   };
 
 export default function BalanceSheetPage() {
-  const [asOfDate, setAsOfDate] = useState('2025-10-31');
+  const [asOfDate, setAsOfDate] = useState(() => localDay());
   const [showComparison, setShowComparison] = useState(true);
   const [expandedSections, setExpandedSections] = useState<string[]>([
     'current-assets',

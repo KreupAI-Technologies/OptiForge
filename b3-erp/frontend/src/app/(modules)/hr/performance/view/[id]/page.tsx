@@ -1,148 +1,70 @@
 'use client';
-import { use } from 'react';
 
-import React, { useState, useEffect } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, Edit, Download, User, Building2, Calendar, Star, Target, Award, AlertCircle, ThumbsUp, MessageSquare, Clock, Workflow } from 'lucide-react';
 import { printCurrentView } from '@/lib/export';
-import { HrMovementsService } from '@/services/hr-movements.service';
-import {
-  ArrowLeft,
-  Edit,
-  Download,
-  User,
-  Building2,
-  Briefcase,
-  Calendar,
-  Star,
-  TrendingUp,
-  Target,
-  Award,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
-  ThumbsUp,
-  MessageSquare,
-  Clock,
-} from 'lucide-react';
+import { PerformanceManagementService } from '@/services/performance-management.service';
+import { reviewActivity, toReviewView, type ReviewActivity, type ReviewView } from '@/components/hr/performance/review-view';
 
-interface PerformanceReview {
-  id: string;
-  reviewNumber: string;
-  employeeId: string;
-  employeeName: string;
-  department: string;
-  position: string;
-  reviewPeriod: string;
-  reviewDate: string;
-  reviewerName: string;
-  reviewerPosition: string;
-  status: 'draft' | 'submitted' | 'approved' | 'completed';
-  overallRating: number;
-  technicalSkills: number;
-  communication: number;
-  teamwork: number;
-  leadership: number;
-  problemSolving: number;
-  productivity: number;
-  attendance: number;
-  punctuality: number;
-  strengths: string;
-  areasForImprovement: string;
-  achievements: string[];
-  goals: string[];
-  trainingNeeds: string[];
-  comments: string;
-  employeeComments: string;
-  nextReviewDate: string;
+const stageClass: Record<ReviewView['stage'], string> = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  in_progress: 'bg-blue-100 text-blue-800',
+  completed: 'bg-green-100 text-green-800',
+  overdue: 'bg-red-100 text-red-800',
+  cancelled: 'bg-gray-100 text-gray-700',
+};
+
+const fmt = (n: number | null, digits = 1) => (n === null ? '—' : n.toFixed(digits));
+
+function Stars({ rating }: { rating: number | null }) {
+  const r = rating ?? 0;
+  return (
+    <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} className={`w-4 h-4 ${i <= Math.round(r) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+      ))}
+    </div>
+  );
 }
 
-interface Activity {
-  id: string;
-  action: string;
-  user: string;
-  timestamp: string;
-  details: string;
+function Section({ title, icon: Icon, children }: { title: string; icon: React.ElementType; children: React.ReactNode }) {
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+      <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+        <Icon className="w-5 h-5 text-blue-600" />
+        {title}
+      </h3>
+      {children}
+    </div>
+  );
 }
+
+const Empty = ({ text }: { text: string }) => <p className="text-sm text-gray-500">{text}</p>;
 
 export default function ViewPerformancePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'ratings' | 'feedback' | 'activity'>('overview');
-
-  // Mock data - replace with API call
-  const review: PerformanceReview = {
-    id: params.id,
-    reviewNumber: 'PR-2025-0001',
-    employeeId: 'B3-0001',
-    employeeName: 'Rajesh Kumar',
-    department: 'Production',
-    position: 'Production Supervisor',
-    reviewPeriod: 'Q3 2025 (Jul - Sep)',
-    reviewDate: '2025-10-15',
-    reviewerName: 'Anil Mehta',
-    reviewerPosition: 'Production Manager',
-    status: 'completed',
-    overallRating: 4.2,
-    technicalSkills: 4.5,
-    communication: 4.0,
-    teamwork: 4.5,
-    leadership: 4.0,
-    problemSolving: 4.5,
-    productivity: 4.0,
-    attendance: 5.0,
-    punctuality: 4.5,
-    strengths: 'Excellent technical knowledge, strong problem-solving abilities, and exceptional team leadership. Consistently meets deadlines and maintains high quality standards.',
-    areasForImprovement: 'Could improve on documentation practices and formal communication with other departments. More focus needed on long-term strategic planning.',
-    achievements: [
-      'Successfully implemented new production scheduling system, improving efficiency by 15%',
-      'Led team of 12 workers to achieve zero defects for 3 consecutive months',
-      'Completed advanced manufacturing certification',
-      'Mentored 3 junior supervisors, all promoted within review period',
-    ],
-    goals: [
-      'Complete Six Sigma Green Belt certification by Q1 2026',
-      'Reduce production downtime by 20% in next quarter',
-      'Implement preventive maintenance schedule',
-      'Develop cross-training program for team members',
-    ],
-    trainingNeeds: [
-      'Advanced Lean Manufacturing',
-      'Leadership and People Management',
-      'Technical Documentation',
-      'Strategic Planning',
-    ],
-    comments: 'Rajesh has shown exceptional performance throughout the review period. His technical expertise and leadership capabilities have been instrumental in improving team productivity. Recommended for consideration for Assistant Manager role.',
-    employeeComments: 'Thank you for the positive feedback. I am committed to working on the improvement areas identified and look forward to taking on more leadership responsibilities.',
-    nextReviewDate: '2026-01-15',
-  };
-
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [review, setReview] = useState<ReviewView | null>(null);
+  const [activity, setActivity] = useState<ReviewActivity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      setIsLoading(true);
-      setLoadError(null);
+      setLoading(true);
+      setError(null);
       try {
-        const raw = await HrMovementsService.getTransfersPromotions();
-        const rows: any[] = Array.isArray(raw) ? raw : [];
-        const mapped: Activity[] = rows.map((r) => ({
-          id: r?.id ?? '',
-          action: r?.action ?? r?.type ?? r?.status ?? 'Activity',
-          user: r?.user ?? r?.requestedBy ?? r?.approvedBy ?? '',
-          timestamp: r?.timestamp ?? r?.effectiveDate ?? r?.createdAt ?? '',
-          details: r?.details ?? r?.remarks ?? r?.reason ?? '',
-        }));
-        if (!cancelled) setActivities(mapped);
-      } catch (e) {
-        if (!cancelled) {
-          setLoadError(e instanceof Error ? e.message : 'Failed to load');
-          setActivities([]);
-        }
+        const raw = await PerformanceManagementService.getHrPerformanceReviewById(params.id);
+        if (cancelled) return;
+        setReview(toReviewView(raw));
+        setActivity(reviewActivity(raw));
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load the review');
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
     return () => {
@@ -150,465 +72,209 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
     };
   }, [params.id]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-100 text-green-700 border-green-200';
-      case 'approved':
-        return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'submitted':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'draft':
-        return 'bg-gray-100 text-gray-700 border-gray-200';
-      default:
-        return 'bg-gray-100 text-gray-700 border-gray-200';
-    }
-  };
-
-  const renderStars = (rating: number) => {
+  if (loading) {
+    return <div className="p-6 text-sm text-gray-600">Loading review…</div>;
+  }
+  if (error || !review) {
     return (
-      <div className="flex gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={`w-5 h-5 ${
-              star <= rating
-                ? 'fill-yellow-400 text-yellow-400'
-                : star - 0.5 <= rating
-                ? 'fill-yellow-400 text-yellow-400 opacity-50'
-                : 'text-gray-300'
-            }`}
-          />
-        ))}
+      <div className="p-6">
+        <button onClick={() => router.back()} className="mb-3 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {error ?? 'Review not found'}
+        </div>
       </div>
     );
-  };
+  }
 
-  const handleDownloadReport = () => {
-    printCurrentView();
-  };
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'ratings', label: 'Ratings' },
+    { id: 'feedback', label: 'Feedback' },
+    { id: 'activity', label: 'Activity' },
+  ] as const;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
-      <div className="w-full">
-        {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => router.back()}
-              className="p-2 hover:bg-white rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
+    <div className="min-h-screen bg-gray-50 p-3">
+      <div className="w-full space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <button onClick={() => router.back()} className="p-2 hover:bg-white rounded-lg" aria-label="Back">
+              <ArrowLeft className="w-5 h-5 text-gray-600" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{review.reviewNumber}</h1>
-              <p className="text-gray-600 mt-1">{review.reviewPeriod} Performance Review</p>
+              <h1 className="text-2xl font-bold text-gray-900">{review.reviewNumber || 'Performance review'}</h1>
+              <p className="text-sm text-gray-600">
+                {review.employeeName || review.employeeCode} {review.period && `· ${review.period}`}
+              </p>
             </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${stageClass[review.stage]}`}>{review.status || '—'}</span>
           </div>
-          <div className="flex gap-3">
-            <button
-              onClick={handleDownloadReport}
-              className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              Download Report
+          <div className="flex gap-2">
+            <button onClick={() => printCurrentView()} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2">
+              <Download className="w-4 h-4" /> Print
             </button>
-            <button
-              onClick={() => router.push(`/hr/performance/edit/${params.id}`)}
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 shadow-lg shadow-blue-500/30"
-            >
-              <Edit className="w-4 h-4" />
-              Edit
+            <button onClick={() => router.push('/hr/performance-management')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2">
+              <Workflow className="w-4 h-4" /> Review workflow
             </button>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl p-3 text-white shadow-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Star className="w-8 h-8 opacity-80" />
-            </div>
-            <div className="text-2xl font-bold">{review.overallRating.toFixed(1)}/5.0</div>
-            <div className="text-yellow-100 text-sm mt-1">Overall Rating</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Award className="w-8 h-8 opacity-80" />
-            </div>
-            <div className="text-2xl font-bold">{review.achievements.length}</div>
-            <div className="text-green-100 text-sm mt-1">Key Achievements</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Target className="w-8 h-8 opacity-80" />
-            </div>
-            <div className="text-2xl font-bold">{review.goals.length}</div>
-            <div className="text-blue-100 text-sm mt-1">Goals Set</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Calendar className="w-8 h-8 opacity-80" />
-            </div>
-            <div className="text-2xl font-bold">
-              {new Date(review.nextReviewDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-            </div>
-            <div className="text-purple-100 text-sm mt-1">Next Review</div>
-          </div>
-        </div>
-
-        {/* Status Banner */}
-        <div className={`px-4 py-3 rounded-lg border mb-3 ${getStatusColor(review.status)}`}>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5" />
-            <span className="font-semibold">
-              Status: {review.status.charAt(0).toUpperCase() + review.status.slice(1)}
-            </span>
-            {review.status === 'completed' && (
-              <span className="ml-auto text-sm">
-                Completed on {new Date(review.reviewDate).toLocaleDateString('en-IN')}
-              </span>
+            {review.stage !== 'cancelled' && (
+              <button onClick={() => router.push(`/hr/performance/edit/${params.id}`)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2">
+                <Edit className="w-4 h-4" /> Edit notes
+              </button>
             )}
           </div>
         </div>
 
-        {isLoading && (
-          <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-            Loading…
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <p className="text-xs text-gray-500 flex items-center gap-1"><User className="w-3 h-3" /> Employee</p>
+            <p className="font-semibold text-gray-900">{review.employeeName || '—'}</p>
+            <p className="text-xs text-gray-500">{review.employeeCode}</p>
           </div>
-        )}
-        {loadError && !isLoading && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {loadError}
+          <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <p className="text-xs text-gray-500 flex items-center gap-1"><Building2 className="w-3 h-3" /> Department</p>
+            <p className="font-semibold text-gray-900">{review.department || '—'}</p>
+            <p className="text-xs text-gray-500">Reviewer: {review.reviewer || '—'}</p>
           </div>
-        )}
+          <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <p className="text-xs text-gray-500 flex items-center gap-1"><Calendar className="w-3 h-3" /> Dates</p>
+            <p className="text-sm text-gray-900">Scheduled {review.scheduledDate || '—'}</p>
+            <p className="text-xs text-gray-500">Next review {review.nextReviewDate || '—'}</p>
+          </div>
+          <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <p className="text-xs text-gray-500 flex items-center gap-1"><Star className="w-3 h-3" /> Current rating</p>
+            <p className="text-2xl font-bold text-gray-900">{fmt(review.rating)}</p>
+            <p className="text-xs text-gray-500">{review.ratingLabel || (review.rating === null ? 'Not rated yet' : '')}</p>
+          </div>
+        </div>
 
-        {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-          <div className="border-b border-gray-200">
-            <div className="flex gap-8 px-6">
+        <div className="bg-white rounded-xl border border-gray-200">
+          <div className="flex border-b border-gray-200">
+            {tabs.map((t) => (
               <button
-                onClick={() => setActiveTab('overview')}
-                className={`py-4 border-b-2 font-medium transition-colors ${
-                  activeTab === 'overview'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`px-4 py-3 text-sm font-medium border-b-2 ${activeTab === t.id ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
               >
-                Overview
+                {t.label}
               </button>
-              <button
-                onClick={() => setActiveTab('ratings')}
-                className={`py-4 border-b-2 font-medium transition-colors ${
-                  activeTab === 'ratings'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Detailed Ratings
-              </button>
-              <button
-                onClick={() => setActiveTab('feedback')}
-                className={`py-4 border-b-2 font-medium transition-colors ${
-                  activeTab === 'feedback'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Feedback & Goals
-              </button>
-              <button
-                onClick={() => setActiveTab('activity')}
-                className={`py-4 border-b-2 font-medium transition-colors ${
-                  activeTab === 'activity'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Activity
-              </button>
-            </div>
+            ))}
           </div>
-
-          <div className="p-6">
-            {/* Overview Tab */}
+          <div className="p-3 space-y-3">
             {activeTab === 'overview' && (
-              <div className="space-y-3">
-                {/* Employee Information */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <User className="w-5 h-5 text-blue-600" />
-                    Employee Information
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-sm text-gray-600">Employee ID</label>
-                      <p className="font-semibold text-gray-900">{review.employeeId}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Employee Name</label>
-                      <p className="font-semibold text-gray-900">{review.employeeName}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Department</label>
-                      <p className="font-semibold text-gray-900 flex items-center gap-2">
-                        <Building2 className="w-4 h-4 text-gray-400" />
-                        {review.department}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Position</label>
-                      <p className="font-semibold text-gray-900 flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-gray-400" />
-                        {review.position}
-                      </p>
-                    </div>
-                  </div>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Section title="Strengths" icon={ThumbsUp}>
+                    {review.strengths.length ? (
+                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{review.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                    ) : <Empty text="None recorded." />}
+                  </Section>
+                  <Section title="Areas of improvement" icon={AlertCircle}>
+                    {review.areasOfImprovement.length ? (
+                      <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">{review.areasOfImprovement.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                    ) : <Empty text="None recorded." />}
+                  </Section>
                 </div>
-
-                {/* Review Details */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-blue-600" />
-                    Review Details
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-sm text-gray-600">Review Period</label>
-                      <p className="font-semibold text-gray-900">{review.reviewPeriod}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Review Date</label>
-                      <p className="font-semibold text-gray-900">
-                        {new Date(review.reviewDate).toLocaleDateString('en-IN', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Reviewer Name</label>
-                      <p className="font-semibold text-gray-900">{review.reviewerName}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Reviewer Position</label>
-                      <p className="font-semibold text-gray-900">{review.reviewerPosition}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm text-gray-600">Next Review Date</label>
-                      <p className="font-semibold text-gray-900">
-                        {new Date(review.nextReviewDate).toLocaleDateString('en-IN', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
-                  </div>
+                <Section title="Achievements" icon={Award}>
+                  {review.achievements ? <p className="text-sm text-gray-700 whitespace-pre-line">{review.achievements}</p> : <Empty text="None recorded." />}
+                </Section>
+                <Section title="Goals" icon={Target}>
+                  {review.goals.length ? (
+                    <table className="w-full text-sm">
+                      <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Goal</th><th className="text-left">Target date</th><th className="text-right">Achievement</th><th className="text-right">Rating</th></tr></thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {review.goals.map((g, i) => (
+                          <tr key={i}><td className="py-1">{g.description}</td><td>{g.targetDate || '—'}</td><td className="text-right">{g.achievement === null ? '—' : `${g.achievement}%`}</td><td className="text-right">{fmt(g.rating)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : <Empty text="No goals on this review." />}
+                </Section>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Section title="Development" icon={Target}>
+                    <p className="text-sm text-gray-700"><span className="text-gray-500">Needs:</span> {review.developmentNeeds || '—'}</p>
+                    <p className="text-sm text-gray-700 mt-1"><span className="text-gray-500">Career aspirations:</span> {review.careerAspirations || '—'}</p>
+                    <p className="text-sm text-gray-700 mt-1"><span className="text-gray-500">Plan:</span> {review.careerDevelopmentPlan || '—'}</p>
+                    {review.promotionRecommended && <p className="text-sm text-green-700 mt-2 font-medium">Promotion recommended</p>}
+                  </Section>
+                  <Section title="Attendance in period" icon={Clock}>
+                    {review.attendance.workingDays === null ? <Empty text="Not recorded on this review." /> : (
+                      <div className="grid grid-cols-5 gap-2 text-center text-sm">
+                        {[['Working', review.attendance.workingDays], ['Present', review.attendance.present], ['Absent', review.attendance.absent], ['Late', review.attendance.late], ['Leave', review.attendance.leaves]].map(([l, v]) => (
+                          <div key={String(l)}><p className="font-bold text-gray-900">{v ?? '—'}</p><p className="text-xs text-gray-500">{l}</p></div>
+                        ))}
+                      </div>
+                    )}
+                  </Section>
                 </div>
-
-                {/* Overall Rating */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Star className="w-5 h-5 text-yellow-500" />
-                    Overall Rating
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    {renderStars(review.overallRating)}
-                    <span className="text-2xl font-bold text-gray-900">{review.overallRating.toFixed(1)}</span>
-                    <span className="text-gray-500">/ 5.0</span>
-                  </div>
-                </div>
-
-                {/* Quick Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <p className="text-sm text-blue-700 mb-1">Technical Skills</p>
-                    <p className="text-2xl font-bold text-blue-900">{review.technicalSkills.toFixed(1)}</p>
-                  </div>
-                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                    <p className="text-sm text-green-700 mb-1">Teamwork</p>
-                    <p className="text-2xl font-bold text-green-900">{review.teamwork.toFixed(1)}</p>
-                  </div>
-                  <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                    <p className="text-sm text-purple-700 mb-1">Leadership</p>
-                    <p className="text-2xl font-bold text-purple-900">{review.leadership.toFixed(1)}</p>
-                  </div>
-                  <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
-                    <p className="text-sm text-orange-700 mb-1">Productivity</p>
-                    <p className="text-2xl font-bold text-orange-900">{review.productivity.toFixed(1)}</p>
-                  </div>
-                </div>
-              </div>
+              </>
             )}
 
-            {/* Detailed Ratings Tab */}
             {activeTab === 'ratings' && (
-              <div className="space-y-2">
-                {[
-                  { label: 'Technical Skills', value: review.technicalSkills, icon: TrendingUp },
-                  { label: 'Communication', value: review.communication, icon: MessageSquare },
-                  { label: 'Teamwork', value: review.teamwork, icon: ThumbsUp },
-                  { label: 'Leadership', value: review.leadership, icon: Award },
-                  { label: 'Problem Solving', value: review.problemSolving, icon: Target },
-                  { label: 'Productivity', value: review.productivity, icon: TrendingUp },
-                  { label: 'Attendance', value: review.attendance, icon: CheckCircle2 },
-                  { label: 'Punctuality', value: review.punctuality, icon: Clock },
-                ].map((item, index) => (
-                  <div key={index} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <item.icon className="w-5 h-5 text-blue-600" />
-                        <span className="font-semibold text-gray-900">{item.label}</span>
-                      </div>
-                      <span className="text-lg font-bold text-gray-900">{item.value.toFixed(1)}</span>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {[['Self rating', review.selfRating], ['Manager rating', review.managerRating], ['Final rating', review.finalRating]].map(([label, value]) => (
+                    <div key={String(label)} className="bg-gray-50 rounded-lg p-3">
+                      <p className="text-xs text-gray-500">{label}</p>
+                      <p className="text-xl font-bold text-gray-900">{fmt(value as number | null)}</p>
+                      <Stars rating={value as number | null} />
                     </div>
-                    <div className="flex items-center gap-3">
-                      {renderStars(item.value)}
-                      <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all"
-                          style={{ width: `${(item.value / 5) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+                <Section title="Competencies" icon={Star}>
+                  {review.competencies.length ? (
+                    <table className="w-full text-sm">
+                      <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Competency</th><th className="text-left">Category</th><th className="text-right">Self</th><th className="text-right">Manager</th><th className="text-right">Rating</th></tr></thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {review.competencies.map((c, i) => (
+                          <tr key={i}><td className="py-1">{c.name}</td><td>{c.category || '—'}</td><td className="text-right">{fmt(c.selfRating)}</td><td className="text-right">{fmt(c.managerRating)}</td><td className="text-right">{fmt(c.rating)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : <Empty text="No competencies on this review." />}
+                </Section>
+                <Section title="KPIs" icon={Target}>
+                  {review.kpis.length ? (
+                    <table className="w-full text-sm">
+                      <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">KPI</th><th className="text-right">Target</th><th className="text-right">Actual</th><th className="text-right">Score</th></tr></thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {review.kpis.map((k, i) => (
+                          <tr key={i}><td className="py-1">{k.name}</td><td className="text-right">{k.target ?? '—'} {k.unit}</td><td className="text-right">{k.actual ?? '—'} {k.unit}</td><td className="text-right">{fmt(k.score)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : <Empty text="No KPIs on this review." />}
+                </Section>
+              </>
             )}
 
-            {/* Feedback & Goals Tab */}
             {activeTab === 'feedback' && (
               <div className="space-y-3">
-                {/* Strengths */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <ThumbsUp className="w-5 h-5 text-green-600" />
-                    Strengths
-                  </h3>
-                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                    <p className="text-gray-700">{review.strengths}</p>
-                  </div>
-                </div>
-
-                {/* Areas for Improvement */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 text-orange-600" />
-                    Areas for Improvement
-                  </h3>
-                  <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
-                    <p className="text-gray-700">{review.areasForImprovement}</p>
-                  </div>
-                </div>
-
-                {/* Key Achievements */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Award className="w-5 h-5 text-blue-600" />
-                    Key Achievements
-                  </h3>
-                  <div className="space-y-2">
-                    {review.achievements.map((achievement, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                        <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-gray-700">{achievement}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Goals for Next Period */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Target className="w-5 h-5 text-purple-600" />
-                    Goals for Next Period
-                  </h3>
-                  <div className="space-y-2">
-                    {review.goals.map((goal, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                        <Target className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-gray-700">{goal}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Training Needs */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-indigo-600" />
-                    Training Needs
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {review.trainingNeeds.map((training, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium"
-                      >
-                        {training}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Reviewer Comments */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-blue-600" />
-                    Reviewer Comments
-                  </h3>
-                  <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                    <p className="text-gray-700">{review.comments}</p>
-                  </div>
-                </div>
-
-                {/* Employee Comments */}
-                {review.employeeComments && (
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                      <User className="w-5 h-5 text-green-600" />
-                      Employee Comments
-                    </h3>
-                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                      <p className="text-gray-700">{review.employeeComments}</p>
-                    </div>
-                  </div>
-                )}
+                {[['Employee self-assessment', review.selfComments], ['Manager', review.managerComments], ['HR / calibration', review.hrComments], ['Employee acknowledgement', review.employeeRemarks]].map(([label, text]) => (
+                  <Section key={String(label)} title={String(label)} icon={MessageSquare}>
+                    {text ? <p className="text-sm text-gray-700 whitespace-pre-line">{text}</p> : <Empty text="Nothing recorded yet." />}
+                  </Section>
+                ))}
               </div>
             )}
 
-            {/* Activity Tab */}
             {activeTab === 'activity' && (
-              <div className="space-y-2">
-                {activities.map((activity, index) => (
-                  <div
-                    key={activity.id}
-                    className="flex gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200"
-                  >
-                    <div className="flex flex-col items-center">
-                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                        <FileText className="w-5 h-5 text-blue-600" />
+              activity.length ? (
+                <ul className="space-y-2">
+                  {activity.map((a, i) => (
+                    <li key={i} className="flex items-start gap-3 border border-gray-200 rounded-lg p-3">
+                      <Clock className="w-4 h-4 text-gray-400 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900">{a.action}</p>
+                        {a.details && <p className="text-xs text-gray-600">{a.details}</p>}
                       </div>
-                      {index < activities.length - 1 && (
-                        <div className="w-0.5 flex-1 bg-gray-300 mt-2" />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between mb-1">
-                        <h4 className="font-semibold text-gray-900">{activity.action}</h4>
-                        <span className="text-sm text-gray-500">{activity.timestamp}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-1">{activity.details}</p>
-                      <p className="text-sm text-gray-500">by {activity.user}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      <span className="text-xs text-gray-500">{new Date(a.at).toLocaleString('en-IN')}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <Empty text="No recorded steps yet." />
             )}
           </div>
         </div>

@@ -99,24 +99,31 @@ export class TrainingReportService {
     trainings: {
       programName: string;
       category: string;
+      startDate?: string;
       completionDate?: string;
       status: string;
       score?: number;
+      hours: number;
       certificateIssued: boolean;
     }[];
   }> {
     const enrollments = await this.enrollmentRepo.find({
       where: { companyId, employeeId },
+      order: { startDate: 'DESC' },
     });
     const totalHours = enrollments.reduce(
       (sum, e) => sum + (Number(e.duration) || 0),
       0,
     );
+    const scores = enrollments
+      .map((e) => (e.score === null || e.score === undefined ? null : Number(e.score)))
+      .filter((n): n is number => n !== null && Number.isFinite(n));
+    const first = enrollments[0];
     return {
       employeeId,
-      employeeName: enrollments[0]?.employeeName || '',
-      employeeCode: '',
-      department: '',
+      employeeName: first?.employeeName || '',
+      employeeCode: first?.employeeCode || '',
+      department: first?.department || '',
       designation: '',
       totalTrainings: enrollments.length,
       completedTrainings: enrollments.filter((e) => e.status === 'completed')
@@ -126,12 +133,21 @@ export class TrainingReportService {
       ).length,
       totalHours,
       certifications: enrollments.filter((e) => e.certification).length,
-      averageScore: 0,
+      averageScore: scores.length
+        ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
+        : 0,
       trainings: enrollments.map((e) => ({
         programName: e.programTitle || '',
         category: e.category || '',
-        completionDate: e.endDate || undefined,
+        startDate: e.startDate || undefined,
+        completionDate: e.completedAt
+          ? new Date(e.completedAt).toISOString().slice(0, 10)
+          : e.status === 'completed'
+            ? e.endDate || undefined
+            : undefined,
         status: e.status,
+        score: e.score === null || e.score === undefined ? undefined : Number(e.score),
+        hours: Number(e.duration) || 0,
         certificateIssued: Boolean(e.certification),
       })),
     };

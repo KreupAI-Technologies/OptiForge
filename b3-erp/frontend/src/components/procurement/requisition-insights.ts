@@ -190,3 +190,46 @@ export function performance(rows: PrLike[]) {
     },
   ]
 }
+
+export type TimelineKind = 'raised' | 'info' | 'approved' | 'rejected' | 'ordered'
+export interface TimelineEvent {
+  kind: TimelineKind
+  at: string
+  action: string
+  user: string
+  note?: string
+}
+
+/**
+ * The requisition's history as the record stores it: raised, information
+ * requested, approved or rejected, and each purchase order made from it.
+ * Oldest first. Steps the record has no timestamp for are left out.
+ */
+export function requisitionTimeline(r: PurchaseRequisition): TimelineEvent[] {
+  const events: TimelineEvent[] = []
+  const raisedAt = r.createdAt || r.requestDate
+  if (raisedAt) {
+    events.push({ kind: 'raised', at: raisedAt, action: 'Requisition raised', user: r.requestedByName || r.requestedBy || '—', note: r.justification })
+  }
+  if (r.infoRequestedAt) {
+    events.push({ kind: 'info', at: r.infoRequestedAt, action: 'Information requested', user: r.infoRequestedBy || '—', note: r.infoRequestMessage })
+  }
+  if (r.approvedAt) {
+    events.push({ kind: 'approved', at: r.approvedAt, action: 'Approved', user: r.approvedByName || r.approvedBy || '—', note: r.approvalNotes })
+  }
+  if (r.rejectedAt) {
+    events.push({ kind: 'rejected', at: r.rejectedAt, action: 'Rejected', user: r.rejectedByName || r.rejectedBy || '—', note: r.rejectionReason })
+  }
+  for (const po of r.purchaseOrders ?? []) {
+    if (po.createdAt) events.push({ kind: 'ordered', at: po.createdAt, action: `Purchase order ${po.poNumber} created`, user: '—' })
+  }
+  return events.sort((a, b) => (time(a.at) ?? 0) - (time(b.at) ?? 0))
+}
+
+/** Whole days from raising to the decision (or to today while still open). */
+export function daysInProcess(r: PurchaseRequisition, today = new Date()): number | null {
+  const from = time(r.requestDate) ?? time(r.createdAt)
+  const to = time(r.approvedAt) ?? time(r.rejectedAt) ?? today.getTime()
+  const d = days(from, to)
+  return d === null ? null : Math.floor(d)
+}
