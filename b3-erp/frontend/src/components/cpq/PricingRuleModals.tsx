@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { testRule } from './pricing-rule-eval'
 import {
   X,
   Plus,
@@ -562,19 +563,20 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
   const handleRunTest = () => {
     if (!rule) return
 
-    // Simulate rule evaluation
-    const passed = Math.random() > 0.3 // 70% pass rate for demo
+    // Evaluate the rule's own conditions and actions against the test values.
+    const result = testRule(rule, testData)
+    const failed = result.checks.filter((c) => !c.matched).map((c) => `${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`)
 
     setTestResult({
-      passed,
-      message: passed
-        ? 'Rule conditions matched! Actions would be applied.'
-        : 'Rule conditions did not match. No actions would be applied.',
+      passed: result.matched,
+      message: result.matched
+        ? 'Rule conditions matched. These actions would be applied.'
+        : `Rule conditions did not match${failed.length ? ` (${failed.join('; ')})` : ''}. No actions would be applied.`,
       calculations: [
-        { field: 'Original Price', value: `₹${testData.totalPrice.toLocaleString()}` },
-        { field: 'Discount Applied', value: passed ? '10%' : '0%' },
-        { field: 'Final Price', value: passed ? `₹${(testData.totalPrice * 0.9).toLocaleString()}` : `₹${testData.totalPrice.toLocaleString()}` },
-        { field: 'Savings', value: passed ? `₹${(testData.totalPrice * 0.1).toLocaleString()}` : '₹0' }
+        { field: 'Original Price', value: `₹${result.originalPrice.toLocaleString()}` },
+        { field: 'Final Price', value: `₹${result.finalPrice.toLocaleString()}` },
+        { field: result.difference >= 0 ? 'Savings' : 'Increase', value: `₹${Math.abs(result.difference).toLocaleString()}` },
+        ...result.checks.map((c) => ({ field: `Condition: ${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`, value: c.matched ? 'matches' : 'no match' })),
       ]
     })
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { estimateSegment, type SegmentCustomer } from '@/components/crm/segment-criteria';
 
 interface CriteriaRule {
   id: string;
@@ -52,7 +53,6 @@ const OPERATOR_OPTIONS = [
   { value: 'in_list', label: 'In List' },
 ];
 
-// Mock existing segment data
 const emptySegmentData: SegmentFormData = {
   name: '',
   description: '',
@@ -67,7 +67,14 @@ export default function EditSegmentPage() {
   const segmentId = params.id as string;
 
   const [formData, setFormData] = useState<SegmentFormData>(emptySegmentData);
-  const [estimatedCount, setEstimatedCount] = useState(0);
+  const [customers, setCustomers] = useState<SegmentCustomer[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    crmService.customers.getAll()
+      .then((rows) => { if (!cancelled) setCustomers(Array.isArray(rows) ? rows : []); })
+      .catch(() => { if (!cancelled) setCustomers(null); });
+    return () => { cancelled = true; };
+  }, []);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -112,8 +119,6 @@ export default function EditSegmentPage() {
             criteria,
           };
           setFormData(mapped);
-          const count = Number((data as any)?.customerCount ?? (data as any)?.memberCount);
-          if (Number.isFinite(count)) setEstimatedCount(count);
           setHasUnsavedChanges(false);
         }
       } catch (e) {
@@ -126,6 +131,12 @@ export default function EditSegmentPage() {
       cancelled = true;
     };
   }, [segmentId]);
+
+  // Customers matching the rules, counted over the CRM customer records.
+  const estimate = useMemo(
+    () => (customers ? estimateSegment(formData.criteria, customers) : null),
+    [customers, formData.criteria],
+  );
 
   const handleFieldChange = (field: keyof SegmentFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -140,8 +151,6 @@ export default function EditSegmentPage() {
       ),
     }));
     setHasUnsavedChanges(true);
-    // Simulate recalculating estimated count
-    setEstimatedCount(Math.floor(Math.random() * 200) + 100);
   };
 
   const handleAddCriteria = () => {
@@ -442,11 +451,17 @@ export default function EditSegmentPage() {
                 <Target className="h-5 w-5 text-blue-600" />
               </div>
               <div className="text-3xl font-bold text-gray-900 mb-1">
-                {estimatedCount.toLocaleString()}
+                {estimate?.count != null ? estimate.count.toLocaleString() : '—'}
               </div>
               <div className="flex items-center gap-1 text-sm text-gray-500">
                 <Users className="h-4 w-4" />
-                <span>matching all criteria</span>
+                <span>
+                  {!estimate
+                    ? 'customer records unavailable'
+                    : estimate.unmeasurable.length
+                      ? `not recorded on customers: ${estimate.unmeasurable.join(', ')}`
+                      : 'matching all criteria'}
+                </span>
               </div>
             </div>
 

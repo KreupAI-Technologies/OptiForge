@@ -93,7 +93,10 @@ export class ContactService {
       throw new Error(`API Error: ${response.statusText}`);
     }
 
-    return response.json();
+    // DELETE answers 204 No Content.
+    if (response.status === 204) return undefined as T;
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   }
 
   /**
