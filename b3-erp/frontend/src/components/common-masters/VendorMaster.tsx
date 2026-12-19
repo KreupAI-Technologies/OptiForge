@@ -36,6 +36,15 @@ const VendorMaster: React.FC = () => {
     loadVendors();
   }, []);
 
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    commonMastersService.getAllVendorCategories()
+      .then((rows) => setCategories(rows.map((c: any) => ({ id: String(c.id), name: String(c.name ?? c.code ?? c.id) }))))
+      .catch(() => setCategories([]));
+  }, []);
+
   const loadVendors = async () => {
     try {
       setIsLoading(true);
@@ -47,12 +56,6 @@ const VendorMaster: React.FC = () => {
       setIsLoading(false);
     }
   };
-
-  const vendorCategories = ['Hardware', 'Wood Materials', 'Appliances', 'Countertops', 'Flooring', 'Electrical', 'Plumbing', 'Tools'];
-  const suppliedCategories = [
-    'Cabinet Hardware', 'Hinges', 'Handles', 'Slides', 'Plywood', 'Hardwood', 'MDF', 'Particle Board',
-    'Appliances', 'Countertops', 'Tile', 'Hardwood Flooring', 'Electrical Components', 'Plumbing Fixtures'
-  ];
 
   const filteredVendors = vendors.filter(vendor => {
       const matchesSearch = vendor.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -66,40 +69,47 @@ const VendorMaster: React.FC = () => {
     });
 
     const handleAddVendor = () => {
+      setSaveError(null);
       setEditingVendor(null);
       setShowModal(true);
       setActiveTab('basic');
     };
 
     const handleEditVendor = (vendor: Vendor) => {
+      setSaveError(null);
       setEditingVendor(vendor);
       setShowModal(true);
       setActiveTab('basic');
     };
 
-    const handleDeleteVendor = (id: string) => {
-      if (confirm('Are you sure you want to delete this vendor?')) {
-        setVendors(vendors.filter(vendor => vendor.id !== id));
+    const handleDeleteVendor = async (id: string) => {
+      if (!confirm('Are you sure you want to delete this vendor?')) return;
+      setSaveError(null);
+      try {
+        await commonMastersService.deleteVendor(id);
+        await loadVendors();
+      } catch (err) {
+        setSaveError(err instanceof Error ? err.message : 'Could not delete the vendor');
       }
     };
 
-    const handleSaveVendor = (vendorData: any) => {
-      if (editingVendor) {
-        setVendors(vendors.map(vendor =>
-          vendor.id === editingVendor.id
-            ? { ...vendor, ...vendorData, updatedAt: new Date().toISOString().split('T')[0] }
-            : vendor
-        ));
-      } else {
-        const newVendor: Vendor = {
-          id: Date.now().toString(),
-          ...vendorData,
-          createdAt: new Date().toISOString().split('T')[0],
-          updatedAt: new Date().toISOString().split('T')[0]
-        };
-        setVendors([...vendors, newVendor]);
+    const handleSaveVendor = async (vendorData: Record<string, any>) => {
+      const fields = ['vendorCode', 'vendorName', 'vendorType', 'status', 'categoryId', 'contactPerson', 'email', 'phone', 'mobile', 'website', 'address', 'taxInfo', 'paymentInfo', 'qualifications', 'supplierInfo', 'performance'];
+      const body: Record<string, any> = {};
+      for (const key of fields) {
+        if (vendorData[key] !== undefined) body[key] = vendorData[key];
       }
-      setShowModal(false);
+      body.categoryId = body.categoryId || null;
+      setSaveError(null);
+      try {
+        if (editingVendor) await commonMastersService.updateVendor(editingVendor.id, body);
+        else await commonMastersService.createVendor(body as any);
+        setShowModal(false);
+        await loadVendors();
+      } catch (err) {
+        setSaveError(err instanceof Error ? err.message : 'Could not save the vendor');
+        throw err;
+      }
     };
 
     const getStatusBadge = (status: string) => {
@@ -183,8 +193,7 @@ const VendorMaster: React.FC = () => {
               className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="all">All Categories</option>
-              {vendorCategories.map(category => (
-                <option key={category} value={category}>{category}</option>
+              {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
               ))}
             </select>
             <select
@@ -355,9 +364,14 @@ const VendorMaster: React.FC = () => {
           </div>
         )}
 
+        {saveError && !showModal && (
+          <div className="fixed bottom-4 right-4 z-40 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm shadow">{saveError}</div>
+        )}
         {showModal && (
           <VendorModal
             vendor={editingVendor}
+            categories={categories}
+            saveError={saveError}
             onSave={handleSaveVendor}
             onClose={() => setShowModal(false)}
             activeTab={activeTab}
@@ -369,18 +383,20 @@ const VendorMaster: React.FC = () => {
 
   interface VendorModalProps {
     vendor: Vendor | null;
-    onSave: (vendor: any) => void;
+    categories: { id: string; name: string }[];
+    saveError: string | null;
+    onSave: (vendor: Record<string, any>) => Promise<void>;
     onClose: () => void;
     activeTab: string;
     setActiveTab: (tab: string) => void;
   }
 
-  function VendorModal({ vendor, onSave, onClose, activeTab, setActiveTab }: VendorModalProps) {
+  function VendorModal({ vendor, categories, saveError, onSave, onClose, activeTab, setActiveTab }: VendorModalProps) {
     const [formData, setFormData] = useState({
       vendorCode: vendor?.vendorCode || '',
       vendorName: vendor?.vendorName || '',
       vendorType: vendor?.vendorType || 'supplier',
-      category: vendor?.category?.name || '',
+      categoryId: vendor?.categoryId || '',
       status: vendor?.status || 'active',
       contactPerson: vendor?.contactPerson || '',
       email: vendor?.email || '',
@@ -430,9 +446,9 @@ const VendorMaster: React.FC = () => {
       }
     });
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      onSave(formData);
+      await onSave(formData).catch(() => undefined);
     };
 
     const tabs = [
@@ -475,6 +491,9 @@ const VendorMaster: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="overflow-y-auto max-h-96">
+            {saveError && (
+              <div className="m-4 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">{saveError}</div>
+            )}
             <div className="px-3 py-2">
               {activeTab === 'basic' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -514,13 +533,12 @@ const VendorMaster: React.FC = () => {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                     <select
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      value={formData.categoryId}
+                      onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     >
                       <option value="">Select Category</option>
-                      {vendorCategories.map(category => (
-                        <option key={category} value={category}>{category}</option>
+                      {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
                       ))}
                     </select>
                   </div>

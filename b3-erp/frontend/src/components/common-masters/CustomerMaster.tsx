@@ -6,11 +6,37 @@ import { commonMastersService, Customer } from '@/services/common-masters.servic
 import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { exportReport } from '@/lib/report-export';
+import { HrPagesService } from '@/services/hr-pages.service';
 
-const customerCategories = ['Enterprise', 'SMB', 'Residential', 'Government', 'Contractor', 'Dealer'];
-const territories = ['Northeast', 'Southeast', 'Midwest', 'Southwest', 'West', 'International'];
-const salesReps = ['Alice Johnson', 'Bob Wilson', 'Carol Davis', 'David Brown', 'Eva Garcia'];
-const priceLists = ['Enterprise', 'SMB', 'Retail', 'Contractor', 'Government'];
+/** Names for the pick lists, with the record's current value kept as an option. */
+const withCurrent = (names: string[], current?: string) =>
+  current && !names.includes(current) ? [current, ...names] : names;
+
+const names = (rows: unknown, label: (r: any) => unknown): string[] =>
+  Array.from(new Set((Array.isArray(rows) ? rows : []).map(label).filter(Boolean).map(String))).sort();
+
+function useCustomerPickLists() {
+  const [lists, setLists] = useState<{ priceLists: string[]; territories: string[]; salesReps: string[] }>({
+    priceLists: [],
+    territories: [],
+    salesReps: [],
+  });
+  useEffect(() => {
+    Promise.allSettled([
+      commonMastersService.getAllPriceLists(),
+      commonMastersService.getAllTerritories(),
+      HrPagesService.employees<any[]>(),
+    ]).then(([p, t, e]) => {
+      const value = (r: PromiseSettledResult<unknown>) => (r.status === 'fulfilled' ? r.value : []);
+      setLists({
+        priceLists: names(value(p), (r) => r.priceListName ?? r.name ?? r.priceListCode),
+        territories: names(value(t), (r) => r.name ?? r.code),
+        salesReps: names(value(e), (r) => r.fullName ?? [r.firstName, r.lastName].filter(Boolean).join(' ')),
+      });
+    });
+  }, []);
+  return lists;
+}
 
 const CustomerMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -41,6 +67,15 @@ const CustomerMaster: React.FC = () => {
     loadCustomers();
   }, []);
 
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    commonMastersService.getAllCustomerCategories()
+      .then((rows) => setCategories(rows.map((c: any) => ({ id: String(c.id), name: String(c.name ?? c.code ?? c.id) }))))
+      .catch(() => setCategories([]));
+  }, []);
+
   const loadCustomers = async () => {
     try {
       setIsLoading(true);
@@ -65,40 +100,48 @@ const CustomerMaster: React.FC = () => {
   });
 
   const handleAddCustomer = () => {
+    setSaveError(null);
     setEditingCustomer(null);
     setShowModal(true);
     setActiveTab('basic');
   };
 
   const handleEditCustomer = (customer: Customer) => {
+    setSaveError(null);
     setEditingCustomer(customer);
     setShowModal(true);
     setActiveTab('basic');
   };
 
-  const handleDeleteCustomer = (id: string) => {
-    if (confirm('Are you sure you want to delete this customer?')) {
-      setCustomers(customers.filter(customer => customer.id !== id));
+  const handleDeleteCustomer = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this customer?')) return;
+    setSaveError(null);
+    try {
+      await commonMastersService.deleteCustomer(id);
+      await loadCustomers();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not delete the customer');
     }
   };
 
-  const handleSaveCustomer = (customerData: any) => {
-    if (editingCustomer) {
-      setCustomers(customers.map(customer =>
-        customer.id === editingCustomer.id
-          ? { ...customer, ...customerData, updatedAt: new Date().toISOString().split('T')[0] }
-          : customer
-      ));
-    } else {
-      const newCustomer: Customer = {
-        id: Date.now().toString(),
-        ...customerData,
-        createdAt: new Date().toISOString().split('T')[0],
-        updatedAt: new Date().toISOString().split('T')[0]
-      };
-      setCustomers([...customers, newCustomer]);
+  const handleSaveCustomer = async (customerData: Record<string, any>) => {
+    const fields = ['customerCode', 'customerName', 'customerType', 'status', 'categoryId', 'contactPerson', 'email', 'phone', 'mobile', 'website', 'address', 'billingAddress', 'taxInfo', 'creditInfo', 'pricing', 'salesInfo'];
+    const body: Record<string, any> = {};
+    for (const key of fields) {
+      if (customerData[key] !== undefined) body[key] = customerData[key];
     }
-    setShowModal(false);
+    body.categoryId = body.categoryId || null;
+    setSaveError(null);
+    try {
+      if (editingCustomer) await commonMastersService.updateCustomer(editingCustomer.id, body);
+      else await commonMastersService.createCustomer(body as any);
+      setShowModal(false);
+      await loadCustomers();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not save the customer';
+      setSaveError(message);
+      throw err;
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -180,8 +223,7 @@ const CustomerMaster: React.FC = () => {
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="all">All Categories</option>
-            {customerCategories.map(category => (
-              <option key={category} value={category}>{category}</option>
+            {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
             ))}
           </select>
           <select
@@ -351,9 +393,14 @@ const CustomerMaster: React.FC = () => {
         </div>
       )}
 
+      {saveError && !showModal && (
+        <div className="fixed bottom-4 right-4 z-40 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm shadow">{saveError}</div>
+      )}
       {showModal && (
         <CustomerModal
           customer={editingCustomer}
+        categories={categories}
+        saveError={saveError}
           onSave={handleSaveCustomer}
           onClose={() => setShowModal(false)}
           activeTab={activeTab}
@@ -368,18 +415,21 @@ export default CustomerMaster;
 
 interface CustomerModalProps {
   customer: Customer | null;
-  onSave: (customer: any) => void;
+  categories: { id: string; name: string }[];
+  saveError: string | null;
+  onSave: (customer: Record<string, any>) => Promise<void>;
   onClose: () => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
-function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: CustomerModalProps) {
+function CustomerModal({ customer, categories, saveError, onSave, onClose, activeTab, setActiveTab }: CustomerModalProps) {
+  const { priceLists, territories, salesReps } = useCustomerPickLists();
   const [formData, setFormData] = useState({
     customerCode: customer?.customerCode || '',
     customerName: customer?.customerName || '',
     customerType: customer?.customerType || 'business',
-    category: customer?.category?.name || '',
+    categoryId: customer?.categoryId || '',
     status: customer?.status || 'active',
     contactPerson: customer?.contactPerson || '',
     email: customer?.email || '',
@@ -413,7 +463,7 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
       creditRating: 'good'
     },
     pricing: customer?.pricing || {
-      priceList: 'Retail',
+      priceList: '',
       discountPercentage: 0,
       currency: 'USD'
     },
@@ -426,9 +476,9 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
     }
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    await onSave(formData).catch(() => undefined);
   };
 
   const tabs = [
@@ -471,6 +521,9 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
         </div>
 
         <form onSubmit={handleSubmit} className="overflow-y-auto max-h-96">
+          {saveError && (
+            <div className="m-4 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">{saveError}</div>
+          )}
           <div className="px-3 py-2">
             {activeTab === 'basic' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -509,13 +562,12 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                   <select
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    value={formData.categoryId}
+                    onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select Category</option>
-                    {customerCategories.map(category => (
-                      <option key={category} value={category}>{category}</option>
+                    {categories.map(category => (<option key={category.id} value={category.id}>{category.name}</option>
                     ))}
                   </select>
                 </div>
@@ -734,7 +786,8 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, priceList: e.target.value } })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
-                    {priceLists.map(priceList => (
+                    <option value="">Select Price List</option>
+                    {withCurrent(priceLists, formData.pricing.priceList).map(priceList => (
                       <option key={priceList} value={priceList}>{priceList}</option>
                     ))}
                   </select>
@@ -758,6 +811,7 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, currency: e.target.value } })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
+                    <option value="INR">INR</option>
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
                     <option value="GBP">GBP</option>
@@ -777,7 +831,7 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select Sales Rep</option>
-                    {salesReps.map(rep => (
+                    {withCurrent(salesReps, formData.salesInfo.salesRep).map(rep => (
                       <option key={rep} value={rep}>{rep}</option>
                     ))}
                   </select>
@@ -790,7 +844,7 @@ function CustomerModal({ customer, onSave, onClose, activeTab, setActiveTab }: C
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select Territory</option>
-                    {territories.map(territory => (
+                    {withCurrent(territories, formData.salesInfo.territory).map(territory => (
                       <option key={territory} value={territory}>{territory}</option>
                     ))}
                   </select>
