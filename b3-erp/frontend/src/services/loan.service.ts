@@ -124,6 +124,7 @@ export interface CreateEmployeeLoanDto {
 export class LoanService {
   private static async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      credentials: 'include',
       ...options,
       headers: {
         'Content-Type': 'application/json',

@@ -31,7 +31,7 @@ export default function TeamLeaveBalancePage() {
     let cancelled = false;
     const load = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/hr/leave-balances?companyId=default-company-id`);
+        const res = await fetch(`${API_BASE_URL}/hr/leave-balances`, { credentials: 'include' });
         if (!res.ok) {
           if (!cancelled) setTeamMembers([]);
           return;

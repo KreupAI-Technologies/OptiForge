@@ -29,6 +29,7 @@ function normalizeList<T>(payload: unknown): T[] {
 async function getList<T>(path: string): Promise<T[]> {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -43,6 +44,7 @@ async function getList<T>(path: string): Promise<T[]> {
 async function getOne<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },

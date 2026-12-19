@@ -21,6 +21,7 @@ const DEFAULT_COMPANY_ID =
 
 async function request<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });
   if (!res.ok) {
@@ -35,6 +36,7 @@ async function sendRequest<T>(
   body?: Record<string, any>,
 ): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
     method,
     headers: { 'Content-Type': 'application/json' },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
