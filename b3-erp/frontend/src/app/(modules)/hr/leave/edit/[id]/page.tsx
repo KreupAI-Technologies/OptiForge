@@ -3,7 +3,7 @@ import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LeaveService } from '@/services/leave.service';
+import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 import {
   ArrowLeft,
   Save,
@@ -109,12 +109,12 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
           position: app.position ?? '',
           email: app.email ?? '',
           phone: app.phone ?? '',
-          leaveType: app.leaveTypeName ?? app.leaveType ?? '',
+          leaveType: app.leaveTypeName ?? '',
           startDate: toDateInput(app.startDate),
           endDate: toDateInput(app.endDate),
           totalDays: app.totalDays ?? 0,
           reason: app.reason ?? '',
-          status: (app.status ? String(app.status).toLowerCase() : 'pending') as LeaveRequest['status'],
+          status: leaveStatusKey(app.status) as LeaveRequest['status'],
           contactDuringLeave: app.contactDuringLeave ?? '',
           emergencyContact: app.emergencyContact ?? '',
           emergencyPhone: app.emergencyPhone ?? '',

@@ -8,7 +8,7 @@ import {
     Users,
     Filter
 } from 'lucide-react';
-import { LeaveService } from '@/services/leave.service';
+import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 
 const capitalizeStatus = (s: any): TeamLeave['status'] =>
     String(s ?? '').toUpperCase() === 'APPROVED' ? 'Approved' : 'Pending';
@@ -40,11 +40,12 @@ export default function TeamLeaveCalendarPage() {
         (async () => {
             setIsLoading(true); setLoadError(null);
             try {
-                const raw = await LeaveService.getAllLeaveApplicationsRaw();
-                const mapped: TeamLeave[] = (raw as any[]).map((r, i) => ({
+                const raw = await LeaveService.getLeaveApplications();
+                const live = raw.filter((r) => ['pending', 'approved'].includes(leaveStatusKey(r.status)));
+                const mapped: TeamLeave[] = live.map((r, i) => ({
                     id: String(r?.id ?? i),
                     employeeName: r?.employeeName ?? '',
-                    leaveType: r?.leaveTypeName ?? r?.leaveType ?? '',
+                    leaveType: r?.leaveTypeName ?? '',
                     startDate: fmtDate(r?.startDate),
                     endDate: fmtDate(r?.endDate),
                     status: capitalizeStatus(r?.status),

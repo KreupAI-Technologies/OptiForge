@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, Search, Filter, X, Calendar, AlertCircle, User, FileText, Clock } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { LeaveTransaction } from '@/data/hr/leave-balances';
-import { LeaveService } from '@/services/leave.service';
+import { LeaveService, isLeaveAwaitingDecision } from '@/services/leave.service';
 
 const toDateStr = (d: any): string => {
   if (!d) return '';
@@ -39,10 +39,8 @@ export default function LeaveApprovalsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const rows = await LeaveService.getAllLeaveApplicationsRaw();
-        const pending = (rows as any[]).filter(
-          (r) => String(r.status ?? '').toUpperCase() === 'PENDING',
-        );
+        const rows = await LeaveService.getLeaveApplications();
+        const pending = rows.filter((r) => isLeaveAwaitingDecision(r.status));
         if (!cancelled) setApplications(pending.map(mapToTransaction));
       } catch (err) {
         if (!cancelled) {

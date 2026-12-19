@@ -11,7 +11,7 @@ import {
     User,
     ArrowRight
 } from 'lucide-react';
-import { LeaveService } from '@/services/leave.service';
+import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 
 interface LeaveRequest {
     id: string;
@@ -66,7 +66,7 @@ export default function LeaveStatusPage() {
                         startDate: la.startDate ?? '',
                         endDate: la.endDate ?? '',
                         days: Number(la.totalDays ?? 0),
-                        status: (la.status ?? 'Pending') as LeaveRequest['status'],
+                        status: ({ approved: 'Approved', rejected: 'Rejected' } as Record<string, LeaveRequest['status']>)[leaveStatusKey(la.status)] ?? 'Pending',
                         reason: la.reason ?? '',
                         appliedDate: la.appliedAt ?? la.createdAt ?? '',
                         approvalSteps: approverStep ? [approverStep] : [],

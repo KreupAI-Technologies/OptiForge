@@ -73,12 +73,31 @@ export class LeaveApplicationService {
     private readonly dataSource: DataSource,
   ) {}
 
+  /** Applications with the employee's name/department and the leave type name (no other employee data). */
+  private withNames() {
+    return this.repository
+      .createQueryBuilder('entity')
+      .leftJoin('entity.employee', 'employee')
+      .addSelect(['employee.id', 'employee.employeeCode', 'employee.firstName', 'employee.lastName', 'employee.fullName', 'employee.departmentId'])
+      .leftJoin('employee.department', 'department')
+      .addSelect(['department.id', 'department.name'])
+      .leftJoin('entity.leaveType', 'leaveType')
+      .addSelect(['leaveType.id', 'leaveType.name', 'leaveType.code']);
+  }
+
   async findAll(filters?: { employeeId?: string; status?: string }): Promise<LeaveApplication[]> {
-    const query = this.repository.createQueryBuilder('entity');
+    const query = this.withNames();
     if (filters?.employeeId) query.andWhere('entity.employeeId = :employeeId', { employeeId: filters.employeeId });
     if (filters?.status) query.andWhere('entity.status = :status', { status: filters.status });
     query.orderBy('entity.applicationDate', 'DESC').addOrderBy('entity.createdAt', 'DESC');
     return query.getMany();
+  }
+
+  /** For reads only: entities carrying the partial employee relation must not be saved. */
+  async findOneWithNames(id: string): Promise<LeaveApplication> {
+    const entity = await this.withNames().where('entity.id = :id', { id }).getOne();
+    if (!entity) throw new NotFoundException(`Leave Application with ID ${id} not found`);
+    return entity;
   }
 
   async findOne(id: string): Promise<LeaveApplication> {

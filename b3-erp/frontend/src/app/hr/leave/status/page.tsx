@@ -27,7 +27,7 @@ export default function LeaveStatusPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LeaveService.getAllLeaveApplicationsRaw()) as any[];
+        const raw = (await LeaveService.getLeaveApplications()) as any[];
         const mapped: LeaveTransaction[] = raw.map((r) => ({
           id: r.id,
           employeeId: r.employeeId ?? '',
@@ -40,12 +40,12 @@ export default function LeaveStatusPage() {
           days: Number(r.totalDays ?? r.days ?? 0),
           durationType: 'full-day',
           reason: r.reason ?? '',
-          status: STATUS_MAP[r.status] ?? 'pending',
+          status: STATUS_MAP[String(r.status ?? '').toUpperCase()] ?? 'pending',
           appliedOn: r.appliedAt ?? r.createdAt ?? '',
           approvedBy: r.approverName ?? r.approvedBy,
           approvedOn: r.approvedAt,
-          rejectedBy: r.status === 'REJECTED' ? r.approverName ?? r.approvedBy : undefined,
-          rejectedOn: r.status === 'REJECTED' ? r.approvedAt : undefined,
+          rejectedBy: String(r.status ?? '').toUpperCase() === 'REJECTED' ? r.rejectedBy ?? undefined : undefined,
+          rejectedOn: String(r.status ?? '').toUpperCase() === 'REJECTED' ? r.rejectedDate ?? undefined : undefined,
           rejectionReason: r.rejectionReason,
           hasAttachment: !!r.attachmentUrl,
         }));
@@ -75,7 +75,7 @@ export default function LeaveStatusPage() {
 
   const reload = async () => {
     try {
-      const raw = (await LeaveService.getAllLeaveApplicationsRaw()) as any[];
+      const raw = (await LeaveService.getLeaveApplications()) as any[];
       const mapped: LeaveTransaction[] = raw.map((r) => ({
         id: r.id,
         employeeId: r.employeeId ?? '',
@@ -88,12 +88,12 @@ export default function LeaveStatusPage() {
         days: Number(r.totalDays ?? r.days ?? 0),
         durationType: 'full-day',
         reason: r.reason ?? '',
-        status: STATUS_MAP[r.status] ?? 'pending',
+        status: STATUS_MAP[String(r.status ?? '').toUpperCase()] ?? 'pending',
         appliedOn: r.appliedAt ?? r.createdAt ?? '',
         approvedBy: r.approverName ?? r.approvedBy,
         approvedOn: r.approvedAt,
-        rejectedBy: r.status === 'REJECTED' ? r.approverName ?? r.approvedBy : undefined,
-        rejectedOn: r.status === 'REJECTED' ? r.approvedAt : undefined,
+        rejectedBy: String(r.status ?? '').toUpperCase() === 'REJECTED' ? r.rejectedBy ?? undefined : undefined,
+        rejectedOn: String(r.status ?? '').toUpperCase() === 'REJECTED' ? r.rejectedDate ?? undefined : undefined,
         rejectionReason: r.rejectionReason,
         hasAttachment: !!r.attachmentUrl,
       }));

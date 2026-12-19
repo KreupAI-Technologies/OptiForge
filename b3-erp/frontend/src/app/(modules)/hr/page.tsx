@@ -24,7 +24,7 @@ import { KPICard, CardSkeleton } from '@/components/ui';
 import { EmployeeService } from '@/services/employee.service';
 import { DepartmentService } from '@/services/department.service';
 import { AttendanceService } from '@/services/attendance.service';
-import { LeaveService, LeaveApplicationStatus } from '@/services/leave.service';
+import { LeaveService, LeaveApplicationStatus, isLeaveAwaitingDecision } from '@/services/leave.service';
 import { PayrollService } from '@/services/payroll.service';
 import { fetchUpcomingHrEvents, type UpcomingHrEvent } from '@/services/hr-upcoming-events.service';
 
@@ -131,13 +131,13 @@ export default function HRDashboardPage() {
         setDepartmentStats(deptStats);
 
         // Transform recent leave applications to activities
-        const activities: RecentActivity[] = recentLeaves.map(leave => ({
+        const activities: RecentActivity[] = recentLeaves.slice(0, 4).map(leave => ({
           id: leave.id,
           type: 'leave' as const,
           title: leave.leaveTypeName || 'Leave Request',
           description: `${leave.employeeName} requested ${leave.totalDays} day(s) leave`,
-          timestamp: new Date(leave.appliedAt).toLocaleDateString(),
-          status: leave.status === LeaveApplicationStatus.PENDING ? 'pending' :
+          timestamp: leave.appliedAt ? new Date(leave.appliedAt).toLocaleDateString() : '',
+          status: isLeaveAwaitingDecision(leave.status) ? 'pending' :
                  leave.status === LeaveApplicationStatus.APPROVED ? 'approved' :
                  leave.status === LeaveApplicationStatus.REJECTED ? 'rejected' : 'completed'
         }));
