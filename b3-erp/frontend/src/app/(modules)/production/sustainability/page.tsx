@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   CarbonFootprintTracker,
   EnergyConsumptionDashboard,
@@ -9,7 +9,6 @@ import {
   SustainabilityScorecard,
   GreenSupplierBadges,
 } from '@/components/industry4';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { useApiList } from '@/components/production/advanced/shared';
 import { toEsgView } from '@/components/production/advanced/industry4-mappers';
@@ -43,34 +42,6 @@ export default function SustainabilityPage() {
       />
     </>
   );
-
-  // Live energy-consumption data (NestJS domain backend, raw ORM array).
-  const [energyRecords, setEnergyRecords] = useState<any[]>([]);
-  const [energyLoading, setEnergyLoading] = useState(true);
-  const [energyError, setEnergyError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setEnergyLoading(true);
-      setEnergyError(null);
-      try {
-        const raw = await ProductionOrphanService.getEnergyConsumption();
-        if (!cancelled) setEnergyRecords(Array.isArray(raw) ? raw : []);
-      } catch (err) {
-        if (!cancelled) {
-          setEnergyError(err instanceof Error ? err.message : 'Failed to load energy consumption');
-          setEnergyRecords([]);
-        }
-      } finally {
-        if (!cancelled) setEnergyLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const views: { id: ViewType; name: string; icon: string; description: string }[] = [
     { id: 'scorecard', name: 'Sustainability Scorecard', icon: '📊', description: 'ESG KPIs & targets' },
@@ -154,75 +125,6 @@ export default function SustainabilityPage() {
 
       {/* Main Content */}
       <div className="p-6">
-        {/* Live Energy Consumption (primary live data list) */}
-        <div className="mb-3 bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">⚡</span>
-              <h3 className="text-lg font-semibold text-white">Live Energy Consumption</h3>
-            </div>
-            <span className="flex items-center gap-2 text-xs text-gray-400">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              {energyLoading ? 'Loading…' : `${energyRecords.length} records`}
-            </span>
-          </div>
-
-          {energyLoading && (
-            <div className="flex items-center gap-2 px-4 py-4 text-sm text-gray-400">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-600 border-t-green-500" />
-              Loading energy consumption…
-            </div>
-          )}
-
-          {energyError && !energyLoading && (
-            <div className="px-4 py-4 text-sm text-red-400">
-              {energyError}
-            </div>
-          )}
-
-          {!energyLoading && !energyError && energyRecords.length === 0 && (
-            <div className="px-4 py-4 text-sm text-gray-400">
-              No energy consumption records
-            </div>
-          )}
-
-          {!energyLoading && !energyError && energyRecords.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs uppercase tracking-wider text-gray-500 border-b border-gray-800">
-                    <th className="px-4 py-2 font-medium">Zone</th>
-                    <th className="px-4 py-2 font-medium">Consumption</th>
-                    <th className="px-4 py-2 font-medium">Cost</th>
-                    <th className="px-4 py-2 font-medium">Period</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {energyRecords.map((r: any, i: number) => (
-                    <tr
-                      key={r.id ?? i}
-                      className="border-b border-gray-800/60 hover:bg-gray-800/40 transition-colors"
-                    >
-                      <td className="px-4 py-2 text-white">
-                        {r.zone ?? r.zoneName ?? r.name ?? r.id ?? '—'}
-                      </td>
-                      <td className="px-4 py-2 text-green-400">
-                        {r.consumption ?? r.kwh ?? '—'}
-                      </td>
-                      <td className="px-4 py-2 text-gray-300">
-                        {r.cost ?? '—'}
-                      </td>
-                      <td className="px-4 py-2 text-gray-400">
-                        {r.period ?? r.recordDate ?? '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
         {/* Feature Info Card */}
         <div className="mb-3 bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-700/50 rounded-xl p-3">
           <div className="flex items-start gap-2">
@@ -237,15 +139,15 @@ export default function SustainabilityPage() {
                 {currentView === 'scorecard' &&
                   'Track your organization\'s Environmental, Social, and Governance (ESG) performance. Monitor sustainability KPIs, view quarterly trends, and generate compliance reports for stakeholders.'}
                 {currentView === 'carbon' &&
-                  'Real-time CO₂ emissions visualization across all operations. Track Scope 1, 2, and 3 emissions, analyze product-level carbon footprints, and monitor progress toward reduction targets.'}
+                  'Recorded Scope 1, 2 and 3 emissions, product-level footprints where recorded, offsets, and progress against the targets entered with each record.'}
                 {currentView === 'energy' &&
-                  'Monitor power consumption patterns, renewable energy usage, and cost projections. Identify energy-saving opportunities and track efficiency improvements across facility zones.'}
+                  'Recorded meter readings: consumption, cost, renewable share, peak demand and use by zone.'}
                 {currentView === 'waste' &&
-                  'Track waste streams, recycling rates, and material efficiency. Monitor scrap reduction progress, analyze waste by type, and identify opportunities for circular economy initiatives.'}
+                  'Recorded waste by type and disposal method: diversion from landfill, net cost and production scrap reasons.'}
                 {currentView === 'water' &&
-                  'Monitor water consumption across all operations. Track usage by zone, identify leaks, measure recycling rates, and optimize water efficiency for sustainable manufacturing.'}
+                  'Recorded water readings: use by zone and purpose, recycling, discharge, cost and open leaks.'}
                 {currentView === 'suppliers' &&
-                  'Evaluate supplier sustainability credentials. View eco-certifications, compare environmental performance metrics, and track your supply chain\'s green credentials.'}
+                  'Vendor sustainability profiles: tiers, ESG scores, certificates and their expiry, and assessments due.'}
               </p>
             </div>
             <div className="flex-shrink-0 flex items-center gap-2">
@@ -277,10 +179,7 @@ export default function SustainabilityPage() {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-2 text-gray-400">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              ESG Monitoring Active
-            </span>
+
           </div>
         </div>
       </div>
