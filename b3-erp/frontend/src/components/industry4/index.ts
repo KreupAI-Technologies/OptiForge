@@ -45,7 +45,7 @@ export type { QueryResult, SuggestedQuery, NaturalLanguageQueryProps } from './N
 
 // Connected Supply Chain Components
 export { SupplyChainMap } from './SupplyChainMap';
-export type { Shipment, SupplyNode, GeoLocation, ShipmentStatus, TransportMode, LocationType, SupplyChainMapProps } from './SupplyChainMap';
+export type { SupplyChainMapProps } from './SupplyChainMap';
 
 export { VendorRiskHeatmap } from './VendorRiskHeatmap';
 export type { Vendor, RiskScore, RiskLevel as VendorRiskLevel, RiskCategory, VendorTier, VendorRiskHeatmapProps } from './VendorRiskHeatmap';
