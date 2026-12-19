@@ -180,10 +180,11 @@ const TRACK_STATUS: Record<string, TrackStatus> = {
 };
 
 export function toTrackedAssets(trackers: any[]): TrackedAsset[] {
-  return trackers.map((t, i) => {
+  return trackers.map((t) => {
     const loc = t.currentLocation ?? {};
-    const x = num(loc.coordinates?.x, 10 + ((i * 37) % 80));
-    const y = num(loc.coordinates?.y, 10 + ((i * 53) % 80));
+    const coords = loc.coordinates && loc.coordinates.x != null && loc.coordinates.y != null
+      ? { x: num(loc.coordinates.x), y: num(loc.coordinates.y) }
+      : undefined;
     const method = t.rfidTag ? 'rfid' : t.barcode ? 'barcode' : 'manual';
     return {
       id: t.id,
@@ -192,10 +193,11 @@ export function toTrackedAssets(trackers: any[]): TrackedAsset[] {
       trackingId: t.rfidTag ?? t.barcode ?? t.assetCode,
       trackingMethod: method,
       status: TRACK_STATUS[t.status] ?? 'stationary',
-      location: { zone: loc.zone ?? '—', x: Math.min(95, Math.max(5, x)), y: Math.min(95, Math.max(5, y)) },
+      // x/y are placed by AssetTrackingMap from the zone.
+      location: { zone: loc.zone || 'Unassigned', x: 0, y: 0, coordinates: coords },
       lastUpdate: date(loc.lastUpdated ?? t.updatedAt),
       workOrder: t.currentWorkOrder ?? undefined,
-      history: (t.locationHistory ?? []).slice(-10).map((h: any) => ({ zone: h.location, x: Math.min(95, Math.max(5, x)), y: Math.min(95, Math.max(5, y)), timestamp: date(h.timestamp) })),
+      history: (t.locationHistory ?? []).slice(-10).map((h: any) => ({ zone: h.location, x: 0, y: 0, timestamp: date(h.timestamp) })),
     };
   });
 }

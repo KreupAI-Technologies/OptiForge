@@ -299,7 +299,6 @@ export default function DigitalTwinPage() {
             data={assets}
             onAssetClick={handleAssetClick}
             onZoneClick={handleTrackingZoneClick}
-            refreshInterval={3000}
           />
         );
 
@@ -398,7 +397,6 @@ export default function DigitalTwinPage() {
             data={assets}
                 onAssetClick={handleAssetClick}
                 onZoneClick={handleTrackingZoneClick}
-                refreshInterval={5000}
               />
             </div>
           </div>

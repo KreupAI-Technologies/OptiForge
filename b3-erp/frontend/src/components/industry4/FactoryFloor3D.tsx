@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   Box,
   RotateCcw,
@@ -56,9 +56,9 @@ export interface FactoryFloor3DProps {
   floorId?: string;
   onMachineClick?: (machine: FloorMachine) => void;
   onZoneClick?: (zone: FloorZone) => void;
-  /** Real machines (e.g. work centres). When given, the floor shows these and nothing is simulated. */
-  machines?: FloorMachine[];
-  zones?: FloorZone[];
+  /** Work centres laid out on the floor (industry4-mappers toFloor). */
+  machines: FloorMachine[];
+  zones: FloorZone[];
 }
 
 // ============================================================================
@@ -282,7 +282,7 @@ function FloorZone3D({
 // ============================================================================
 
 export function FactoryFloor3D({
-  floorId = 'floor-1',
+  floorId = 'Plant',
   onMachineClick,
   onZoneClick,
   machines: machinesProp,
@@ -297,58 +297,8 @@ export function FactoryFloor3D({
   const [showLabels, setShowLabels] = useState(true);
   const [showZones, setShowZones] = useState(true);
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('3d');
-  const [machines, setMachines] = useState<FloorMachine[]>([]);
-  const [zones, setZones] = useState<FloorZone[]>([]);
-
-  // Initialize floor data
-  useEffect(() => {
-    const initialZones: FloorZone[] = [
-      { id: 'z1', name: 'CNC Production', type: 'production', x: 5, y: 5, width: 40, height: 40, color: 'blue' },
-      { id: 'z2', name: 'Assembly Area', type: 'production', x: 50, y: 5, width: 45, height: 25, color: 'blue' },
-      { id: 'z3', name: 'Raw Material Storage', type: 'storage', x: 5, y: 50, width: 25, height: 25, color: 'purple' },
-      { id: 'z4', name: 'Staging Area', type: 'staging', x: 35, y: 50, width: 20, height: 25, color: 'yellow' },
-      { id: 'z5', name: 'Quality Control', type: 'quality', x: 60, y: 35, width: 35, height: 20, color: 'green' },
-      { id: 'z6', name: 'Finished Goods', type: 'storage', x: 60, y: 60, width: 35, height: 20, color: 'purple' },
-      { id: 'z7', name: 'Maintenance Bay', type: 'maintenance', x: 5, y: 80, width: 20, height: 15, color: 'orange' },
-    ];
-
-    const initialMachines: FloorMachine[] = [
-      { id: 'm1', name: 'CNC Mill 01', type: 'CNC Mill', x: 8, y: 10, width: 10, height: 12, rotation: 0, status: 'running', efficiency: 92, currentJob: 'WO-4521', operator: 'John D.' },
-      { id: 'm2', name: 'CNC Mill 02', type: 'CNC Mill', x: 22, y: 10, width: 10, height: 12, rotation: 0, status: 'running', efficiency: 88, currentJob: 'WO-4522', operator: 'Sarah M.' },
-      { id: 'm3', name: 'CNC Lathe 01', type: 'CNC Lathe', x: 8, y: 28, width: 10, height: 12, rotation: 0, status: 'idle', efficiency: 0, operator: 'Mike R.' },
-      { id: 'm4', name: 'CNC Lathe 02', type: 'CNC Lathe', x: 22, y: 28, width: 10, height: 12, rotation: 0, status: 'warning', efficiency: 65, currentJob: 'WO-4523' },
-      { id: 'm5', name: 'Press 01', type: 'Press', x: 36, y: 15, width: 8, height: 10, rotation: 0, status: 'running', efficiency: 95, currentJob: 'WO-4524' },
-      { id: 'm6', name: 'Welder 01', type: 'Welder', x: 55, y: 10, width: 8, height: 8, rotation: 0, status: 'running', efficiency: 90, currentJob: 'WO-4525' },
-      { id: 'm7', name: 'Welder 02', type: 'Welder', x: 68, y: 10, width: 8, height: 8, rotation: 0, status: 'maintenance', efficiency: 0 },
-      { id: 'm8', name: 'Assembly Station 1', type: 'Assembly', x: 82, y: 10, width: 10, height: 8, rotation: 0, status: 'running', efficiency: 85, currentJob: 'WO-4526' },
-      { id: 'm9', name: 'QC Station', type: 'Inspection', x: 70, y: 40, width: 12, height: 10, rotation: 0, status: 'running', efficiency: 98 },
-      { id: 'm10', name: 'Grinder 01', type: 'Grinder', x: 36, y: 30, width: 7, height: 8, rotation: 0, status: 'error', efficiency: 0 },
-      { id: 'm11', name: 'Packaging', type: 'Packaging', x: 75, y: 65, width: 15, height: 10, rotation: 0, status: 'running', efficiency: 91, currentJob: 'WO-4527' },
-    ];
-
-    setZones(machinesProp ? zonesProp ?? [] : initialZones);
-    setMachines(machinesProp ?? initialMachines);
-  }, [machinesProp, zonesProp]);
-
-  // Simulate status updates
-  useEffect(() => {
-    if (machinesProp) return undefined;
-    const interval = setInterval(() => {
-      setMachines(prev => prev.map(m => {
-        if (Math.random() > 0.9) {
-          const statuses: MachineStatus[] = ['running', 'running', 'running', 'idle', 'warning'];
-          return {
-            ...m,
-            status: m.status === 'error' || m.status === 'maintenance' ? m.status : statuses[Math.floor(Math.random() * statuses.length)],
-            efficiency: m.status === 'running' ? 75 + Math.random() * 25 : m.efficiency,
-          };
-        }
-        return m;
-      }));
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [machinesProp]);
+  const machines = machinesProp;
+  const zones = zonesProp;
 
   // Handle zoom
   const handleZoom = useCallback((delta: number) => {
@@ -404,7 +354,7 @@ export function FactoryFloor3D({
             </div>
             <div>
               <h2 className="text-lg font-semibold">3D Factory Floor View</h2>
-              <p className="text-sm text-slate-300">Floor: {floorId} | {machines.length} machines</p>
+              <p className="text-sm text-slate-300">{floorId} | {machines.length} work centres</p>
             </div>
           </div>
 
@@ -488,6 +438,11 @@ export function FactoryFloor3D({
         onMouseLeave={handleMouseUp}
         onWheel={(e) => handleZoom(e.deltaY > 0 ? -0.05 : 0.05)}
       >
+        {machines.length === 0 && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+            No work centres set up yet. Add them under Production &gt; Work Centres; each department becomes a zone.
+          </div>
+        )}
         {/* Grid Pattern */}
         <svg
           className="absolute inset-0 w-full h-full"

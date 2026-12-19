@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   MapPin,
   Package,
@@ -40,8 +40,11 @@ export interface TrackedAsset {
   status: AssetStatus;
   location: {
     zone: string;
+    /** Map position, % of the map. Set by the map from the asset's zone. */
     x: number;
     y: number;
+    /** Coordinates as recorded by the tracker, when it reports them. */
+    coordinates?: { x: number; y: number };
   };
   lastUpdate: Date;
   destination?: string;
@@ -71,9 +74,8 @@ export interface Zone {
 export interface AssetTrackingMapProps {
   onAssetClick?: (asset: TrackedAsset) => void;
   onZoneClick?: (zone: Zone) => void;
-  refreshInterval?: number;
-  /** Real tracked assets (e.g. from /production/asset-trackers). When given, nothing is simulated. */
-  data?: TrackedAsset[];
+  /** Tracked assets from /production/asset-trackers (industry4-mappers toTrackedAssets). */
+  data: TrackedAsset[];
 }
 
 // ============================================================================
@@ -405,7 +407,9 @@ function AssetDetailPanel({
             Current Location
           </p>
           <p className="font-medium text-gray-900 dark:text-white">{asset.location.zone}</p>
-          <p className="text-xs text-gray-500">Position: ({asset.location.x.toFixed(1)}, {asset.location.y.toFixed(1)})</p>
+          {asset.location.coordinates && (
+            <p className="text-xs text-gray-500">Coordinates: ({asset.location.coordinates.x}, {asset.location.coordinates.y})</p>
+          )}
         </div>
 
         {/* Destination */}
@@ -471,6 +475,53 @@ function AssetDetailPanel({
   );
 }
 
+const ZONE_COLOURS = ['#3b82f6', '#8b5cf6', '#f97316', '#22c55e', '#eab308', '#06b6d4', '#ef4444', '#6b7280'];
+
+/**
+ * Schematic layout: one rectangle per zone the trackers report, assets
+ * spread inside their zone, trails drawn between the zones in each
+ * asset's location history.
+ */
+export function layoutByZone(data: TrackedAsset[]): { zones: Zone[]; assets: TrackedAsset[] } {
+  const names = Array.from(
+    new Set(data.flatMap((a) => [a.location.zone, ...a.history.map((h) => h.zone)]).filter(Boolean)),
+  ).sort();
+  const cols = Math.max(1, Math.ceil(Math.sqrt(names.length)));
+  const rows = Math.max(1, Math.ceil(names.length / cols));
+  const w = 96 / cols;
+  const h = 96 / rows;
+  const zones: Zone[] = names.map((name, i) => ({
+    id: `zone-${i}`,
+    name,
+    x: 2 + (i % cols) * w,
+    y: 2 + Math.floor(i / cols) * h,
+    width: w - 2,
+    height: h - 2,
+    color: ZONE_COLOURS[i % ZONE_COLOURS.length],
+  }));
+  const byName = new Map(zones.map((z) => [z.name, z]));
+  const centre = (zone: string) => {
+    const z = byName.get(zone);
+    return z ? { x: z.x + z.width / 2, y: z.y + z.height / 2 } : { x: 50, y: 50 };
+  };
+  const seen = new Map<string, number>();
+  const counts = data.reduce((m, a) => m.set(a.location.zone, (m.get(a.location.zone) ?? 0) + 1), new Map<string, number>());
+  const assets = data.map((a) => {
+    const z = byName.get(a.location.zone);
+    const index = seen.get(a.location.zone) ?? 0;
+    seen.set(a.location.zone, index + 1);
+    const per = Math.max(1, Math.ceil(Math.sqrt(counts.get(a.location.zone) ?? 1)));
+    const x = z ? z.x + ((index % per) + 0.5) * (z.width / per) : 50;
+    const y = z ? z.y + 4 + (Math.floor(index / per) + 0.5) * ((z.height - 4) / per) : 50;
+    return {
+      ...a,
+      location: { ...a.location, x, y },
+      history: a.history.map((p) => ({ ...p, ...centre(p.zone) })),
+    };
+  });
+  return { zones, assets };
+}
+
 // ============================================================================
 // Asset Tracking Map Component
 // ============================================================================
@@ -478,113 +529,13 @@ function AssetDetailPanel({
 export function AssetTrackingMap({
   onAssetClick,
   onZoneClick,
-  refreshInterval = 3000,
   data,
 }: AssetTrackingMapProps) {
-  const [assets, setAssets] = useState<TrackedAsset[]>([]);
-  const [zones, setZones] = useState<Zone[]>([]);
+  const { zones, assets } = useMemo(() => layoutByZone(data), [data]);
   const [selectedAsset, setSelectedAsset] = useState<TrackedAsset | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<AssetType | 'all'>('all');
   const [showTrails, setShowTrails] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Initialize zones
-  useEffect(() => {
-    const initialZones: Zone[] = [
-      { id: 'z1', name: 'Receiving', x: 2, y: 2, width: 20, height: 20, color: '#3b82f6' },
-      { id: 'z2', name: 'Raw Material Storage', x: 2, y: 25, width: 20, height: 35, color: '#8b5cf6' },
-      { id: 'z3', name: 'Production Floor', x: 25, y: 2, width: 45, height: 55, color: '#f97316' },
-      { id: 'z4', name: 'Quality Control', x: 73, y: 2, width: 25, height: 25, color: '#22c55e' },
-      { id: 'z5', name: 'Staging Area', x: 2, y: 65, width: 30, height: 32, color: '#eab308' },
-      { id: 'z6', name: 'Finished Goods', x: 35, y: 60, width: 30, height: 37, color: '#22c55e' },
-      { id: 'z7', name: 'Shipping', x: 68, y: 30, width: 30, height: 67, color: '#06b6d4' },
-    ];
-    setZones(initialZones);
-  }, []);
-
-  // Generate simulated asset data
-  const generateAssets = useCallback((): TrackedAsset[] => {
-    const types: AssetType[] = ['material', 'wip', 'finished', 'container'];
-    const methods: TrackingMethod[] = ['rfid', 'rfid', 'rfid', 'gps', 'barcode'];
-    const statuses: AssetStatus[] = ['in-transit', 'stationary', 'processing', 'staging'];
-    const zoneNames = ['Receiving', 'Raw Material Storage', 'Production Floor', 'Quality Control', 'Staging Area', 'Finished Goods', 'Shipping'];
-
-    return Array.from({ length: 15 }, (_, i) => {
-      const type = types[i % types.length];
-      const zone = zoneNames[Math.floor(Math.random() * zoneNames.length)];
-
-      // Generate movement history
-      const history: LocationHistoryPoint[] = [];
-      for (let j = 0; j < 5; j++) {
-        history.push({
-          zone: zoneNames[Math.floor(Math.random() * zoneNames.length)],
-          x: 10 + Math.random() * 80,
-          y: 10 + Math.random() * 80,
-          timestamp: new Date(Date.now() - (5 - j) * 10 * 60 * 1000),
-        });
-      }
-
-      return {
-        id: `asset-${i + 1}`,
-        name: type === 'material' ? `Material Batch ${i + 1}` :
-              type === 'wip' ? `WIP-${1000 + i}` :
-              type === 'finished' ? `FG-${2000 + i}` :
-              `Container C-${100 + i}`,
-        type,
-        trackingId: `${methods[i % methods.length].toUpperCase()}-${String(10000 + i).padStart(6, '0')}`,
-        trackingMethod: methods[i % methods.length],
-        status: statuses[Math.floor(Math.random() * statuses.length)],
-        location: {
-          zone,
-          x: 10 + Math.random() * 80,
-          y: 10 + Math.random() * 80,
-        },
-        lastUpdate: new Date(Date.now() - Math.random() * 300000),
-        destination: Math.random() > 0.5 ? zoneNames[Math.floor(Math.random() * zoneNames.length)] : undefined,
-        workOrder: Math.random() > 0.5 ? `WO-${Math.floor(4000 + Math.random() * 1000)}` : undefined,
-        quantity: Math.floor(10 + Math.random() * 90),
-        unit: 'units',
-        history,
-      };
-    });
-  }, []);
-
-  // Initialize assets
-  useEffect(() => {
-    setAssets(data ?? generateAssets());
-    setIsLoading(false);
-  }, [generateAssets, data]);
-
-  // Simulate asset movement
-  useEffect(() => {
-    if (data) return undefined;
-    const interval = setInterval(() => {
-      setAssets(prev => prev.map(asset => {
-        if (asset.status === 'in-transit' || Math.random() > 0.9) {
-          const newX = Math.max(5, Math.min(95, asset.location.x + (Math.random() - 0.5) * 10));
-          const newY = Math.max(5, Math.min(95, asset.location.y + (Math.random() - 0.5) * 10));
-
-          return {
-            ...asset,
-            location: {
-              ...asset.location,
-              x: newX,
-              y: newY,
-            },
-            lastUpdate: new Date(),
-            history: [
-              ...asset.history.slice(-9),
-              { zone: asset.location.zone, x: newX, y: newY, timestamp: new Date() },
-            ],
-          };
-        }
-        return asset;
-      }));
-    }, refreshInterval);
-
-    return () => clearInterval(interval);
-  }, [refreshInterval, data]);
 
   // Filter assets
   const filteredAssets = assets.filter(asset => {
@@ -605,14 +556,6 @@ export function AssetTrackingMap({
     onAssetClick?.(asset);
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
-      </div>
-    );
-  }
-
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
@@ -624,14 +567,14 @@ export function AssetTrackingMap({
             </div>
             <div>
               <h2 className="text-lg font-semibold">Asset Tracking Map</h2>
-              <p className="text-sm text-cyan-100">{assets.length} assets tracked | GPS & RFID enabled</p>
+              <p className="text-sm text-cyan-100">{assets.length} assets tracked · positions by reported zone</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1.5">
-              <Wifi className="w-4 h-4 animate-pulse" />
-              <span className="text-sm">Live Tracking</span>
+              <Wifi className="w-4 h-4" />
+              <span className="text-sm">{zones.length} zone{zones.length === 1 ? '' : 's'}</span>
             </div>
           </div>
         </div>
@@ -685,6 +628,11 @@ export function AssetTrackingMap({
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-0">
         {/* Map View */}
         <div className="lg:col-span-3 relative h-[500px] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800">
+          {assets.length === 0 && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+              No asset trackers registered yet.
+            </div>
+          )}
           <svg className="absolute inset-0 w-full h-full">
             {/* Grid */}
             <defs>
