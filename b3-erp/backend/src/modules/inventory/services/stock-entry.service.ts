@@ -147,6 +147,11 @@ export class StockEntryService {
     })) as unknown as LedgerEntryInput[];
   }
 
+  /** Ledger moves of posted entries, optionally for one item or warehouse. */
+  async ledgerMovesFor(filter: { itemId?: string; warehouseId?: string } = {}) {
+    return ledgerMoves(await this.postedForLedger(filter.itemId ? [filter.itemId] : undefined), filter);
+  }
+
   /** Receipts, issues and transfers per warehouse in a date range (default: this month). */
   async getMovementSummary(filters: { startDate?: string; endDate?: string; warehouseId?: string } = {}) {
     const now = new Date();

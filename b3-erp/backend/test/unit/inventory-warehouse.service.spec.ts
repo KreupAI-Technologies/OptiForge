@@ -4,6 +4,9 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { WarehouseService } from '../../src/modules/inventory/services/warehouse.service';
 import { Warehouse } from '../../src/modules/inventory/entities/warehouse.entity';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { StockLocation } from '../../src/modules/inventory/entities/stock-location.entity';
+import { WarehouseBinStock } from '../../src/modules/inventory/entities/warehouse-task.entity';
+import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { createMockRepository } from '../utils/test-setup';
 
 describe('WarehouseService', () => {
@@ -24,6 +27,9 @@ describe('WarehouseService', () => {
         WarehouseService,
         { provide: getRepositoryToken(Warehouse), useValue: repo },
         { provide: PrismaService, useValue: prisma },
+        { provide: getRepositoryToken(StockLocation), useValue: createMockRepository<StockLocation>() },
+        { provide: getRepositoryToken(WarehouseBinStock), useValue: createMockRepository<WarehouseBinStock>() },
+        { provide: StockEntryService, useValue: { ledgerMovesFor: jest.fn().mockResolvedValue([]) } },
       ],
     }).compile();
     service = module.get(WarehouseService);

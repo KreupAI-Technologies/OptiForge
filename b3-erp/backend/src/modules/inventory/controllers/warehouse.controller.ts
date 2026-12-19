@@ -124,6 +124,13 @@ export class WarehouseController {
     return this.warehouseService.getLocations(id);
   }
 
+  @Get(':id/insights')
+  @ApiOperation({ summary: 'Layout, occupancy, stock by category and movement for a warehouse' })
+  @ApiParam({ name: 'id', description: 'Warehouse ID' })
+  async insights(@Param('id') id: string): Promise<any> {
+    return this.warehouseService.insights(id);
+  }
+
   @Get(':id/stock-summary')
   @ApiOperation({ summary: 'Get stock summary for a warehouse' })
   @ApiParam({ name: 'id', description: 'Warehouse ID' })

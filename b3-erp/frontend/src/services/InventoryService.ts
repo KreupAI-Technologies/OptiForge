@@ -213,6 +213,41 @@ export interface StockItemInsights {
     };
 }
 
+export interface WarehouseZoneRow {
+    zone: string;
+    locations: number;
+    occupiedLocations: number;
+    aisles: number;
+    capacity: number;
+    utilized: number;
+    itemsStored: number;
+    utilizationPercentage: number;
+}
+
+export interface WarehouseInsights {
+    layout: { zones: number; aisles: number; racks: number; bins: number; locations: number; occupiedLocations: number };
+    capacity: { storageCapacity: number; locationCapacity: number; quantityInBins: number; quantityOnHand: number; utilizationPercentage: number };
+    zones: WarehouseZoneRow[];
+    stock: {
+        items: number;
+        quantity: number;
+        value: number;
+        byCategory: { category: string; itemCount: number; totalQuantity: number; totalValue: number; percentage: number }[];
+    };
+    movement: {
+        receiptsLast30: number;
+        issuesLast30: number;
+        entriesLast30: number;
+        consumedLast365: number;
+        averageStock: number;
+        turnover: number | null;
+        daysOfCover: number | null;
+        monthly: { month: string; received: number; issued: number }[];
+    };
+    activity: { at: string; entryId: string; entryNumber: string; entryType: string; inQty: number; outQty: number; lines: number; postedBy: string | null; transfer: boolean }[];
+    attention: { severity: 'critical' | 'warning' | 'info'; title: string; detail: string }[];
+}
+
 class InventoryService {
     async getStockBalances(filters?: { itemId?: string; warehouseId?: string; locationId?: string }): Promise<StockBalance[]> {
         const params = new URLSearchParams();
@@ -332,6 +367,11 @@ class InventoryService {
     async getWarehouseLocations(id: string): Promise<any[]> {
         const response = await apiClient.get<any[]>(`/inventory/warehouses/${id}/locations`);
         return this.unwrapArray(response);
+    }
+
+    async getWarehouseInsights(id: string): Promise<WarehouseInsights> {
+        const response = await apiClient.get<WarehouseInsights>(`/inventory/warehouses/${id}/insights`);
+        return ((response as any)?.data ?? response) as WarehouseInsights;
     }
 
     async getWarehouseStockSummary(id: string): Promise<any> {
