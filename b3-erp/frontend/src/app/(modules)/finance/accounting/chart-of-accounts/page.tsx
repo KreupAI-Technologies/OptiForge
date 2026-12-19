@@ -15,7 +15,7 @@ import {
   ToggleAccountStatusModal,
   BulkImportAccountsModal
 } from '@/components/finance/accounting/ChartOfAccountsModals';
-import { FinanceService } from '@/services/finance.service';
+import { FinanceService, AccountStatus, toAccountType } from '@/services/finance.service';
 import { exportToCsv } from '@/lib/export';
 import {
   ExportChartModal
@@ -131,7 +131,7 @@ export default function ChartOfAccountsPage() {
       await FinanceService.createAccount({
         code: String(data.code),
         name: String(data.name),
-        type: (PAGE_TYPE_TO_ENUM[data.type as Account['type']] ?? 'ASSET') as any,
+        type: toAccountType(PAGE_TYPE_TO_ENUM[data.type as Account['type']] ?? data.type),
         parentId: parent?.id || undefined,
         description: data.description || undefined,
         currency: data.currency || undefined,
@@ -158,7 +158,7 @@ export default function ChartOfAccountsPage() {
       await FinanceService.updateAccount(selectedAccount.id, {
         name: data.name,
         description: data.description,
-        status: data.isActive === false ? ('INACTIVE' as any) : ('ACTIVE' as any),
+        status: data.isActive === false ? AccountStatus.INACTIVE : AccountStatus.ACTIVE,
       });
       setIsEditModalOpen(false);
       setActionMessage({ type: 'success', text: `Account ${selectedAccount.code} updated.` });
@@ -179,7 +179,7 @@ export default function ChartOfAccountsPage() {
     setActionMessage(null);
     try {
       await FinanceService.updateAccount(selectedAccount.id, {
-        status: (selectedAccount.isActive ? 'INACTIVE' : 'ACTIVE') as any,
+        status: selectedAccount.isActive ? AccountStatus.INACTIVE : AccountStatus.ACTIVE,
       });
       setIsToggleStatusModalOpen(false);
       setActionMessage({

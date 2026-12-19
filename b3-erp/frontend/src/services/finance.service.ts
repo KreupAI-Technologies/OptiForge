@@ -9,18 +9,38 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Type Definitions
 // ============================================================================
 
+/** Values stored by the backend (chart_of_accounts.accountType). */
 export enum AccountType {
-  ASSET = 'ASSET',
-  LIABILITY = 'LIABILITY',
-  EQUITY = 'EQUITY',
-  REVENUE = 'REVENUE',
-  EXPENSE = 'EXPENSE',
+  ASSET = 'Asset',
+  LIABILITY = 'Liability',
+  EQUITY = 'Equity',
+  REVENUE = 'Income',
+  EXPENSE = 'Expense',
 }
 
+/** Screen status; the API stores isActive. */
 export enum AccountStatus {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
-  ARCHIVED = 'ARCHIVED',
+}
+
+/** Default sub-type and normal balance per account type (chart_of_accounts rules). */
+const ACCOUNT_DEFAULTS: Record<AccountType, { subType: string; balance: 'Debit' | 'Credit' }> = {
+  [AccountType.ASSET]: { subType: 'Current Asset', balance: 'Debit' },
+  [AccountType.LIABILITY]: { subType: 'Current Liability', balance: 'Credit' },
+  [AccountType.EQUITY]: { subType: 'Reserves', balance: 'Credit' },
+  [AccountType.REVENUE]: { subType: 'Operating Income', balance: 'Credit' },
+  [AccountType.EXPENSE]: { subType: 'Operating Expense', balance: 'Debit' },
+};
+
+/** Accepts 'ASSET', 'asset', 'Asset', 'revenue', 'Income'... */
+export function toAccountType(v: unknown): AccountType {
+  const k = String(v ?? '').trim().toLowerCase();
+  if (k === 'liability') return AccountType.LIABILITY;
+  if (k === 'equity') return AccountType.EQUITY;
+  if (k === 'revenue' || k === 'income') return AccountType.REVENUE;
+  if (k === 'expense') return AccountType.EXPENSE;
+  return AccountType.ASSET;
 }
 
 export interface Account {
@@ -141,19 +161,30 @@ export interface CreateAccountDto {
   code: string;
   name: string;
   type: AccountType;
+  /** One of the ledger's sub-types; defaults per type. */
+  subType?: string;
   parentId?: string;
   description?: string;
   currency?: string;
   isReconcilable?: boolean;
-  isBankAccount?: boolean;
+  allowPosting?: boolean;
+  isActive?: boolean;
 }
 
 export interface UpdateAccountDto {
   name?: string;
+  subType?: string;
   description?: string;
   status?: AccountStatus;
   isReconcilable?: boolean;
+  allowPosting?: boolean;
+  currency?: string;
 }
+
+const dropUndefined = (o: Record<string, unknown>) => {
+  for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
+  return o;
+};
 
 export interface StatutoryComplianceReport {
   companyId: string;
@@ -287,11 +318,13 @@ export class FinanceService {
     search?: string;
   }): Promise<Account[]> {
     const queryParams = new URLSearchParams();
-    if (filters?.type) queryParams.set('type', filters.type);
-    if (filters?.status) queryParams.set('status', filters.status);
-    if (filters?.search) queryParams.set('search', filters.search);
+    if (filters?.type) queryParams.set('accountType', filters.type);
+    if (filters?.status) queryParams.set('isActive', String(filters.status === AccountStatus.ACTIVE));
 
-    return this.request<Account[]>(`/finance/chart-of-accounts?${queryParams.toString()}`);
+    const rows = await this.request<Account[]>(`/finance/chart-of-accounts?${queryParams.toString()}`);
+    const q = filters?.search?.trim().toLowerCase();
+    if (!q || !Array.isArray(rows)) return rows;
+    return rows.filter((a: any) => `${a.accountCode ?? ''} ${a.accountName ?? ''}`.toLowerCase().includes(q));
   }
 
   static async getAccountById(id: string): Promise<Account> {
@@ -307,16 +340,39 @@ export class FinanceService {
   }
 
   static async createAccount(data: CreateAccountDto): Promise<Account> {
+    const type = toAccountType(data.type);
+    const body = dropUndefined({
+      accountCode: data.code,
+      accountName: data.name,
+      accountType: type,
+      accountSubType: data.subType || ACCOUNT_DEFAULTS[type].subType,
+      normalBalance: ACCOUNT_DEFAULTS[type].balance,
+      parentAccountId: data.parentId,
+      description: data.description,
+      currency: data.currency,
+      requiresReconciliation: data.isReconcilable,
+      allowPosting: data.allowPosting,
+      isActive: data.isActive,
+    });
     return this.request<Account>('/finance/chart-of-accounts', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(body),
     });
   }
 
   static async updateAccount(id: string, data: UpdateAccountDto): Promise<Account> {
+    const body = dropUndefined({
+      accountName: data.name,
+      accountSubType: data.subType,
+      description: data.description,
+      isActive: data.status === undefined ? undefined : String(data.status).toUpperCase() === AccountStatus.ACTIVE,
+      requiresReconciliation: data.isReconcilable,
+      allowPosting: data.allowPosting,
+      currency: data.currency,
+    });
     return this.request<Account>(`/finance/chart-of-accounts/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(body),
     });
   }
 

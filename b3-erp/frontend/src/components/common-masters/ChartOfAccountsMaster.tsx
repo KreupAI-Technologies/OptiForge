@@ -3,19 +3,20 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, Download, Upload, Grid, List } from 'lucide-react';
 import type { Account } from '@/services/common-masters.service';
-import { FinanceService, AccountType, AccountStatus } from '@/services/finance.service';
+import { FinanceService, AccountStatus, toAccountType } from '@/services/finance.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { exportReport } from '@/lib/report-export';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
+/** Sub-types the ledger accepts (chart_of_accounts.accountSubType). */
 const accountSubTypes = {
-  asset: ['Current Assets', 'Fixed Assets', 'Intangible Assets', 'Investments'],
-  liability: ['Current Liabilities', 'Long-term Liabilities', 'Deferred Liabilities'],
-  equity: ['Share Capital', 'Retained Earnings', 'Other Equity'],
-  revenue: ['Operating Revenue', 'Non-operating Revenue', 'Other Income'],
-  expense: ['Operating Expenses', 'Administrative Expenses', 'Financial Expenses', 'Other Expenses']
+  asset: ['Current Asset', 'Fixed Asset', 'Intangible Asset', 'Other Asset'],
+  liability: ['Current Liability', 'Long-term Liability'],
+  equity: ['Share Capital', 'Reserves', 'Retained Earnings'],
+  revenue: ['Operating Income', 'Non-operating Income'],
+  expense: ['Cost of Goods Sold', 'Operating Expense', 'Financial Expense', 'Other Expense']
 };
-const currencies = ['USD', 'EUR', 'GBP', 'CAD'];
+const currencies = ['INR', 'USD', 'EUR', 'GBP'];
 const taxCategories = ['Standard Rate', 'Reduced Rate', 'Zero Rate', 'Exempt', 'Non-taxable'];
 
 const TYPE_KEY: Record<string, string> = {
@@ -168,35 +169,35 @@ export default function ChartOfAccountsMaster() {
   };
 
   const handleSaveAccount = async (accountData: any) => {
-    const typeMap: Record<string, AccountType> = {
-      asset: AccountType.ASSET,
-      liability: AccountType.LIABILITY,
-      equity: AccountType.EQUITY,
-      revenue: AccountType.REVENUE,
-      expense: AccountType.EXPENSE,
-    };
+    const subTypes = accountSubTypes[(accountData.accountType as keyof typeof accountSubTypes)] ?? accountSubTypes.asset;
+    const subType = subTypes.includes(accountData.accountSubType) ? accountData.accountSubType : subTypes[0];
     try {
       if (editingAccount?.id) {
         await FinanceService.updateAccount(editingAccount.id, {
           name: accountData.accountName,
+          subType,
           description: accountData.description || undefined,
           status: accountData.status === 'inactive' ? AccountStatus.INACTIVE : AccountStatus.ACTIVE,
+          allowPosting: accountData.allowPosting !== false,
+          currency: accountData.currency || undefined,
         });
       } else {
         await FinanceService.createAccount({
           code: accountData.accountCode,
           name: accountData.accountName,
-          type: typeMap[accountData.accountType] ?? AccountType.ASSET,
+          type: toAccountType(accountData.accountType),
+          subType,
           parentId: accountData.parentId || undefined,
           description: accountData.description || undefined,
           currency: accountData.currency || undefined,
+          allowPosting: accountData.allowPosting !== false,
+          isActive: accountData.status !== 'inactive',
         });
       }
       setShowModal(false);
       await fetchAccounts();
     } catch (error) {
-      console.error('Failed to save account:', error);
-      alert('Failed to save account.');
+      alert(`Failed to save account: ${error instanceof Error ? error.message : 'unknown error'}`);
     }
   };
 
