@@ -1,7 +1,23 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Employee, Gender } from '../entities/employee.entity';
+import { EmployeeMovement } from '../entities/employee-movement.entity';
+import { TrainingEnrollment } from '../entities/training-enrollment.entity';
+import { TrainingSchedule } from '../entities/training-schedule.entity';
+import { TrainingProgram } from '../entities/training-program.entity';
+import { TrainingAttendance } from '../entities/training-attendance.entity';
+import { PoshCommitteeMember } from '../entities/posh-committee-member.entity';
+import {
+  POSH_TOPIC,
+  employedAt,
+  hiringStats,
+  promotionStats,
+  sexOf,
+  trainingStats,
+  trendOf,
+  type Sex,
+} from './diversity-calc';
 import { Designation, DesignationLevel } from '../entities/designation.entity';
 import {
   CompensationDataDto,
@@ -18,24 +34,31 @@ import {
 } from '../dto/diversity-breakdown.dto';
 
 /**
- * Aggregates workforce diversity / EEO figures for the
- * /hr/compliance/diversity/* pages.
- *
- * Sourcing strategy (see DTO file for the contract):
- *  - LIVE aggregation from hr_employees where the column exists:
- *      gender, dateOfBirth (age bands), education[].degree, grossSalary/ctc,
- *      and designation.level (EEO job category + leadership).
- *  - STABLE reference constants (below) for demographics the schema does not
- *    capture: ethnicity, disability status, the POSH Internal Committee roster
- *    and POSH training sessions, plus diversity-training targets. These are
- *    deterministic — no Math.random — so the frontend can drop its hardcoded
- *    arrays and still render meaningful, repeatable values.
+ * Aggregates workforce diversity / EEO / POSH figures for the
+ * /hr/compliance/diversity/* pages, all from the company's own records:
+ * hr_employees (gender, dateOfBirth, education, salary, designation level,
+ * joining/relieving dates), employee movements (promotions), training
+ * enrollments and schedules, and the POSH committee roster. Trends compare a
+ * share with the workforce of 12 months ago. Demographics the schema does not
+ * capture (disability, ethnicity) are returned empty, not invented.
  */
 @Injectable()
 export class DiversityService {
   constructor(
     @InjectRepository(Employee)
     private readonly employeeRepo: Repository<Employee>,
+    @InjectRepository(EmployeeMovement)
+    private readonly movementRepo: Repository<EmployeeMovement>,
+    @InjectRepository(TrainingEnrollment)
+    private readonly enrollmentRepo: Repository<TrainingEnrollment>,
+    @InjectRepository(TrainingSchedule)
+    private readonly scheduleRepo: Repository<TrainingSchedule>,
+    @InjectRepository(TrainingAttendance)
+    private readonly attendanceRepo: Repository<TrainingAttendance>,
+    @InjectRepository(TrainingProgram)
+    private readonly programRepo: Repository<TrainingProgram>,
+    @InjectRepository(PoshCommitteeMember)
+    private readonly committeeRepo: Repository<PoshCommitteeMember>,
   ) {}
 
   // --- Stable reference config (schema has no column for these) -------------
@@ -64,55 +87,9 @@ export class DiversityService {
     'Operatives',
   ];
 
-  /** Reference disability split (no `disability` column on Employee yet). */
-  private static readonly DISABILITY_REFERENCE: DiversityMetricDto[] = [
-    {
-      category: 'Disability',
-      subcategory: 'Persons with Disabilities',
-      total: 18,
-      percentage: 4.0,
-      trend: 'up',
-      trendValue: 0.5,
-    },
-    {
-      category: 'Disability',
-      subcategory: 'Without Disabilities',
-      total: 432,
-      percentage: 96.0,
-      trend: 'down',
-      trendValue: 0.5,
-    },
-  ];
 
-  /** Reference ethnicity split (no `ethnicity`/`category` column yet). */
-  private static readonly ETHNICITY_REFERENCE: DiversityMetricDto[] = [
-    { category: 'Ethnicity', subcategory: 'General', total: 265, percentage: 58.9, trend: 'stable', trendValue: 0.2 },
-    { category: 'Ethnicity', subcategory: 'OBC', total: 108, percentage: 24.0, trend: 'up', trendValue: 1.8 },
-    { category: 'Ethnicity', subcategory: 'SC', total: 54, percentage: 12.0, trend: 'up', trendValue: 1.2 },
-    { category: 'Ethnicity', subcategory: 'ST', total: 23, percentage: 5.1, trend: 'up', trendValue: 0.8 },
-  ];
 
-  /** POSH Internal Committee roster — governance config, not payroll data. */
-  private static readonly POSH_IC_MEMBERS: PoshBreakdownDto['icMembers'] = [
-    { name: 'Priya Sharma', designation: 'HR Director', role: 'Presiding Officer', gender: 'Female', tenure: '2024-2026' },
-    { name: 'Neha Desai', designation: 'Legal Counsel', role: 'Member', gender: 'Female', tenure: '2024-2026' },
-    { name: 'Rajesh Kumar', designation: 'Operations Head', role: 'Member', gender: 'Male', tenure: '2024-2026' },
-    {
-      name: "Dr. Anita Rao (NGO Representative)",
-      designation: "Women's Rights Advocate",
-      role: 'External Member',
-      gender: 'Female',
-      tenure: '2024-2026',
-    },
-  ];
 
-  /** POSH awareness-training sessions — reference config. */
-  private static readonly POSH_TRAINING: PoshBreakdownDto['trainingData'] = [
-    { id: '1', date: '2025-01-15', topic: 'POSH Awareness & Prevention', attendees: 125, trainer: 'Dr. Anita Rao', department: 'All Departments' },
-    { id: '2', date: '2024-12-10', topic: 'Bystander Intervention Training', attendees: 85, trainer: 'Legal Team', department: 'Manufacturing' },
-    { id: '3', date: '2024-11-20', topic: 'ICC Process & Procedures', attendees: 45, trainer: 'HR Team', department: 'Management' },
-    { id: '4', date: '2024-10-05', topic: 'Creating Respectful Workplaces', attendees: 200, trainer: 'External Consultant', department: 'All Departments' },
-  ];
 
   // --- Public entry point ---------------------------------------------------
 
@@ -246,43 +223,46 @@ export class DiversityService {
           )
         : 0;
     const targetPayGap = 5.0;
-    // Reference figures when live salary data is not yet seeded.
-    const compensationData: CompensationDataDto =
-      avgMaleSalary > 0 && avgFemaleSalary > 0
-        ? {
-            avgMaleSalary,
-            avgFemaleSalary,
-            genderPayGap,
-            targetPayGap,
-            compliant: genderPayGap <= targetPayGap,
-          }
-        : {
-            avgMaleSalary: 725000,
-            avgFemaleSalary: 698000,
-            genderPayGap: 3.7,
-            targetPayGap,
-            compliant: true,
-          };
+    // Pay gap only when both groups have salaries recorded; zeros otherwise.
+    const measured = avgMaleSalary > 0 && avgFemaleSalary > 0;
+    const compensationData: CompensationDataDto = {
+      avgMaleSalary,
+      avgFemaleSalary,
+      genderPayGap: measured ? genderPayGap : 0,
+      targetPayGap,
+      compliant: measured && genderPayGap <= targetPayGap,
+    };
 
-    // Promotions & training — reference config (no promotion/training-hours
-    // columns on Employee today).
+    // Promotions in the last 12 months (approved / implemented movements).
+    const sexByCode = new Map<string, Sex>();
+    const sexById = new Map<string, Sex>();
+    for (const e of employees) {
+      if (e.employeeCode) sexByCode.set(e.employeeCode, sexOf(e.gender));
+      sexById.set(e.id, sexOf(e.gender));
+    }
+    const yearAgo = new Date(Date.now() - 365 * 86_400_000);
+    const movements = await this.movementRepo.find({
+      select: ['employeeCode', 'type', 'status', 'effectiveDate'],
+    });
     const promotionData: PromotionDataDto = {
-      totalPromotions: 45,
-      malePromoted: 32,
-      femalePromoted: 13,
-      malePromotionRate: 71.1,
-      femalePromotionRate: 28.9,
+      ...promotionStats(movements, sexByCode, yearAgo),
       targetFemalePromotionRate: 30.0,
     };
-    const trainingData: EeoTrainingDataDto = {
-      totalTrainingHours: 8540,
-      maleTrainingHours: 5850,
-      femaleTrainingHours: 2690,
-      avgMaleTraining: 18.4,
-      avgFemaleTraining: 21.0,
-      diversityTrainingCompleted: 425,
-      diversityTrainingTarget: 450,
-    };
+
+    // Completed training hours of current employees, by sex.
+    const enrollments = employees.length
+      ? await this.enrollmentRepo.find({
+          where: { employeeId: In(employees.map((e) => e.id)) },
+          select: ['employeeId', 'status', 'duration', 'category', 'programTitle'],
+        })
+      : [];
+    const activeFemale = employees.filter((e) => sexOf(e.gender) === 'female').length;
+    const trainingData: EeoTrainingDataDto = trainingStats(
+      enrollments,
+      sexById,
+      employees.length - activeFemale,
+      activeFemale,
+    );
 
     return { eeoCategories, promotionData, compensationData, trainingData };
   }
@@ -290,27 +270,43 @@ export class DiversityService {
   // --- Metrics --------------------------------------------------------------
 
   private async buildMetrics(): Promise<MetricsBreakdownDto> {
-    const employees = await this.loadActiveEmployees();
-    const total = employees.length;
-    const pct = (n: number): number =>
-      total > 0 ? DiversityService.round1((n / total) * 100) : 0;
+    const all = await this.employeeRepo.find({ relations: ['designation', 'department'] });
+    const now = new Date();
+    const yearAgo = new Date(now.getTime() - 365 * 86_400_000);
+    const employees = employedAt(all, now);
+    const before = employedAt(all, yearAgo);
 
-    // Gender — LIVE.
-    let male = 0;
-    let female = 0;
-    let other = 0;
-    for (const e of employees) {
-      if (e.gender === Gender.FEMALE) female += 1;
-      else if (e.gender === Gender.OTHER) other += 1;
-      else male += 1;
-    }
-    const genderMetrics: DiversityMetricDto[] = [
-      { category: 'Gender', subcategory: 'Male', total: male, percentage: pct(male), trend: 'down', trendValue: 2.1 },
-      { category: 'Gender', subcategory: 'Female', total: female, percentage: pct(female), trend: 'up', trendValue: 3.2 },
-      { category: 'Gender', subcategory: 'Other', total: other, percentage: pct(other), trend: 'stable', trendValue: 0 },
-    ];
+    /** Counts per bucket now, with the share change against a year ago. */
+    const metric = (
+      category: string,
+      buckets: string[],
+      classify: (e: Employee, at: Date) => string | null,
+      denominator?: (pop: Employee[], at: Date) => number,
+    ): DiversityMetricDto[] => {
+      const count = (pop: Employee[], at: Date) => {
+        const m = new Map<string, number>(buckets.map((b) => [b, 0]));
+        for (const e of pop) {
+          const k = classify(e, at);
+          if (k != null && m.has(k)) m.set(k, m.get(k)! + 1);
+        }
+        return m;
+      };
+      const nowC = count(employees, now);
+      const thenC = count(before, yearAgo);
+      const nowD = denominator ? denominator(employees, now) : employees.length;
+      const thenD = denominator ? denominator(before, yearAgo) : before.length;
+      return buckets.map((b) => {
+        const total = nowC.get(b) ?? 0;
+        const percentage = nowD > 0 ? DiversityService.round1((total / nowD) * 100) : 0;
+        const thenPct = thenD > 0 ? ((thenC.get(b) ?? 0) / thenD) * 100 : null;
+        return { category, subcategory: b, total, percentage, ...trendOf(percentage, thenPct) };
+      });
+    };
 
-    // Age — LIVE from dateOfBirth.
+    const genderMetrics = metric('Gender', ['Male', 'Female', 'Other'], (e) =>
+      e.gender === Gender.FEMALE ? 'Female' : e.gender === Gender.OTHER ? 'Other' : 'Male',
+    );
+
     const ageBands = [
       { key: '18-25 years', min: 18, max: 25 },
       { key: '26-35 years', min: 26, max: 35 },
@@ -318,120 +314,88 @@ export class DiversityService {
       { key: '46-55 years', min: 46, max: 55 },
       { key: '56+ years', min: 56, max: 200 },
     ];
-    const ageCounts = new Map<string, number>(ageBands.map((b) => [b.key, 0]));
-    const now = Date.now();
-    for (const e of employees) {
-      if (!e.dateOfBirth) continue;
-      const dob = new Date(e.dateOfBirth).getTime();
-      if (Number.isNaN(dob)) continue;
-      const age = Math.floor((now - dob) / (365.25 * 24 * 3600 * 1000));
-      const band = ageBands.find((b) => age >= b.min && age <= b.max);
-      if (band) ageCounts.set(band.key, (ageCounts.get(band.key) ?? 0) + 1);
-    }
-    const ageMetrics: DiversityMetricDto[] = ageBands.map((b, i) => ({
-      category: 'Age',
-      subcategory: b.key,
-      total: ageCounts.get(b.key) ?? 0,
-      percentage: pct(ageCounts.get(b.key) ?? 0),
-      trend: (['up', 'stable', 'down', 'down', 'stable'] as const)[i],
-      trendValue: [1.8, 0.5, 1.2, 0.8, 0.1][i],
-    }));
+    const ageMetrics = metric(
+      'Age',
+      ageBands.map((b) => b.key),
+      (e, at) => {
+        if (!e.dateOfBirth) return null;
+        const dob = new Date(e.dateOfBirth).getTime();
+        if (Number.isNaN(dob)) return null;
+        const age = Math.floor((at.getTime() - dob) / (365.25 * 86_400_000));
+        return ageBands.find((b) => age >= b.min && age <= b.max)?.key ?? null;
+      },
+    );
 
-    // Education — LIVE from education[].degree (highest qualification).
+    // Education: highest qualification from education[].degree; shares are of
+    // employees with a recognised degree recorded.
     const eduBuckets = [
       { key: 'Post Graduate', match: /post\s*grad|master|m\.?tech|m\.?sc|m\.?a|mba|phd|doctor/i },
       { key: 'Graduate', match: /grad|bachelor|b\.?tech|b\.?e|b\.?sc|b\.?a|b\.?com|degree/i },
       { key: 'Diploma', match: /diploma/i },
       { key: 'High School', match: /high\s*school|hsc|ssc|12th|10th|secondary/i },
     ];
-    const eduCounts = new Map<string, number>(eduBuckets.map((b) => [b.key, 0]));
-    let eduClassified = 0;
-    for (const e of employees) {
+    const eduOf = (e: Employee): string | null => {
       const degrees = Array.isArray(e.education)
         ? e.education.map((d) => d?.degree ?? '').filter(Boolean)
         : [];
-      if (!degrees.length) continue;
-      // Highest bucket that any degree matches (buckets ordered high→low).
-      const bucket = eduBuckets.find((b) =>
-        degrees.some((deg) => b.match.test(deg)),
-      );
-      if (bucket) {
-        eduCounts.set(bucket.key, (eduCounts.get(bucket.key) ?? 0) + 1);
-        eduClassified += 1;
-      }
-    }
-    const educationMetrics: DiversityMetricDto[] =
-      eduClassified > 0
-        ? eduBuckets.map((b, i) => ({
-            category: 'Education',
-            subcategory: b.key,
-            total: eduCounts.get(b.key) ?? 0,
-            percentage: pct(eduCounts.get(b.key) ?? 0),
-            trend: (['up', 'stable', 'down', 'down'] as const)[i],
-            trendValue: [2.3, 0.3, 1.5, 1.1][i],
-          }))
-        : [
-            // Reference when no education JSON has been captured yet.
-            { category: 'Education', subcategory: 'Post Graduate', total: 112, percentage: 24.9, trend: 'up', trendValue: 2.3 },
-            { category: 'Education', subcategory: 'Graduate', total: 248, percentage: 55.1, trend: 'stable', trendValue: 0.3 },
-            { category: 'Education', subcategory: 'Diploma', total: 68, percentage: 15.1, trend: 'down', trendValue: 1.5 },
-            { category: 'Education', subcategory: 'High School', total: 22, percentage: 4.9, trend: 'down', trendValue: 1.1 },
-          ];
+      return eduBuckets.find((b) => degrees.some((deg) => b.match.test(deg)))?.key ?? null;
+    };
+    const educationMetrics = metric(
+      'Education',
+      eduBuckets.map((b) => b.key),
+      eduOf,
+      (pop) => pop.filter((e) => eduOf(e) != null).length,
+    );
 
-    // Leadership — LIVE from designation.level.
     let totalLeadership = 0;
-    let maleLeaders = 0;
     let femaleLeaders = 0;
     for (const e of employees) {
       if (!DiversityService.isLeadershipLevel(e.designation?.level)) continue;
       totalLeadership += 1;
       if (e.gender === Gender.FEMALE) femaleLeaders += 1;
-      else maleLeaders += 1;
     }
-    const leadershipMetrics: LeadershipMetricsDto =
-      totalLeadership > 0
-        ? {
-            totalLeadership,
-            maleLeaders,
-            femaleLeaders,
-            malePercentage: DiversityService.round1(
-              (maleLeaders / totalLeadership) * 100,
-            ),
-            femalePercentage: DiversityService.round1(
-              (femaleLeaders / totalLeadership) * 100,
-            ),
-            targetFemaleLeadership: 30.0,
-          }
-        : {
-            totalLeadership: 45,
-            maleLeaders: 36,
-            femaleLeaders: 9,
-            malePercentage: 80.0,
-            femalePercentage: 20.0,
-            targetFemaleLeadership: 30.0,
-          };
-
-    // Disability & ethnicity — reference (no schema columns).
-    const disabilityMetrics = DiversityService.DISABILITY_REFERENCE.map((m) => ({ ...m }));
-    const ethnicityMetrics = DiversityService.ETHNICITY_REFERENCE.map((m) => ({ ...m }));
-
-    // Hiring — reference config (recruitment stats not modelled on Employee).
-    const hiringMetrics: HiringMetricsDto = {
-      totalHired2025: 82,
-      maleHired: 54,
-      femaleHired: 28,
-      maleHiredPercentage: 65.9,
-      femaleHiredPercentage: 34.1,
-      diverseHires: 18,
-      diverseHiresPercentage: 22.0,
+    const maleLeaders = totalLeadership - femaleLeaders;
+    const leadershipMetrics: LeadershipMetricsDto = {
+      totalLeadership,
+      maleLeaders,
+      femaleLeaders,
+      malePercentage: totalLeadership ? DiversityService.round1((maleLeaders / totalLeadership) * 100) : 0,
+      femalePercentage: totalLeadership ? DiversityService.round1((femaleLeaders / totalLeadership) * 100) : 0,
+      targetFemaleLeadership: 30.0,
     };
 
+    const hiringMetrics: HiringMetricsDto = hiringStats(all, now.getUTCFullYear());
+
+    const byDept = new Map<string, { male: number; female: number; other: number }>();
+    for (const e of employees) {
+      const name = e.department?.name ?? 'No department';
+      const d = byDept.get(name) ?? { male: 0, female: 0, other: 0 };
+      d[sexOf(e.gender)] += 1;
+      byDept.set(name, d);
+    }
+    const share = (n: number, d: number) => (d ? DiversityService.round1((n / d) * 100) : 0);
+    const departmentMetrics = [...byDept.entries()]
+      .map(([department, d]) => {
+        const totalEmployees = d.male + d.female + d.other;
+        return {
+          department,
+          totalEmployees,
+          ...d,
+          malePercentage: share(d.male, totalEmployees),
+          femalePercentage: share(d.female, totalEmployees),
+          otherPercentage: share(d.other, totalEmployees),
+        };
+      })
+      .sort((a, b) => b.totalEmployees - a.totalEmployees);
+
     return {
+      departmentMetrics,
       genderMetrics,
       ageMetrics,
-      disabilityMetrics,
+      // Not captured on the employee record: nothing to report.
+      disabilityMetrics: [],
       educationMetrics,
-      ethnicityMetrics,
+      ethnicityMetrics: [],
       leadershipMetrics,
       hiringMetrics,
     };
@@ -440,11 +404,46 @@ export class DiversityService {
   // --- POSH -----------------------------------------------------------------
 
   private async buildPosh(): Promise<PoshBreakdownDto> {
-    // Governance roster + awareness sessions are reference config; the live
-    // complaint list is already served by /hr/grievances?caseType=posh.
-    return {
-      icMembers: DiversityService.POSH_IC_MEMBERS.map((m) => ({ ...m })),
-      trainingData: DiversityService.POSH_TRAINING.map((s) => ({ ...s })),
-    };
+    const members = await this.committeeRepo.find({ order: { role: 'DESC', name: 'ASC' } });
+    const icMembers = members.map((m) => ({
+      id: m.id,
+      employeeId: m.employeeId,
+      name: m.name,
+      designation: m.designation ?? '',
+      role: m.role,
+      gender: m.gender ?? '',
+      termFrom: m.termFrom,
+      termTo: m.termTo,
+      tenure: [m.termFrom?.slice(0, 4), m.termTo?.slice(0, 4)].filter(Boolean).join('-'),
+    }));
+
+    // Awareness sessions = training schedules on a POSH topic (schedule or
+    // program title); attendees are the present attendance marks, else the
+    // enrolled count.
+    const programs = new Map((await this.programRepo.find({ select: ['id', 'title', 'department'] })).map((p) => [p.id, p]));
+    const schedules = (await this.scheduleRepo.find({ order: { startDate: 'DESC' } })).filter((s) =>
+      POSH_TOPIC.test(`${s.title ?? ''} ${programs.get(s.programId)?.title ?? ''}`),
+    );
+    const present = new Map<string, number>();
+    if (schedules.length) {
+      const marks = await this.attendanceRepo.find({
+        where: { scheduleId: In(schedules.map((s) => s.id)) },
+        select: ['scheduleId', 'status'],
+      });
+      for (const a of marks) {
+        if ((a.status ?? '').toLowerCase() !== 'present') continue;
+        present.set(a.scheduleId, (present.get(a.scheduleId) ?? 0) + 1);
+      }
+    }
+    const trainingData = schedules.map((s) => ({
+      id: s.id,
+      date: s.startDate,
+      topic: s.title,
+      attendees: present.get(s.id) ?? Number(s.enrolled ?? 0),
+      trainer: s.trainer ?? '',
+      department: programs.get(s.programId)?.department ?? '',
+    }));
+
+    return { icMembers, trainingData };
   }
 }

@@ -5,9 +5,10 @@ import { Shield, Users, Clock, CheckCircle, AlertCircle, FileText, Calendar } fr
 import {
   HrComplianceDocsService,
   HrGrievance,
-  IcMemberDto,
   PoshTrainingSessionDto,
 } from '@/services/hr-compliance-docs.service';
+import PoshCommittee from '@/components/hr/PoshCommittee';
+import { avgResolutionDays } from '@/services/hr-posh-committee.service';
 
 interface POSHComplaint {
   id: string;
@@ -30,13 +31,6 @@ interface POSHComplaint {
   remarks?: string;
 }
 
-interface ICMember {
-  name: string;
-  designation: string;
-  role: 'Presiding Officer' | 'Member' | 'External Member';
-  gender: 'Male' | 'Female';
-  tenure: string;
-}
 
 interface TrainingSession {
   id: string;
@@ -49,7 +43,6 @@ interface TrainingSession {
 
 export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [selectedYear, setSelectedYear] = useState('2025');
   const [items, setItems] = useState<POSHComplaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,33 +100,18 @@ export default function Page() {
     }
   };
 
-  // Seeded with reference defaults so the UI never renders empty; overwritten
-  // from GET /hr/diversity/breakdown?kind=posh on load. The complaint list and
-  // status action continue to use getGrievances('posh') / updatePoshComplaint.
-  const [icMembers, setIcMembers] = useState<ICMember[]>([
-    { name: 'Priya Sharma', designation: 'HR Director', role: 'Presiding Officer', gender: 'Female', tenure: '2024-2026' },
-    { name: 'Neha Desai', designation: 'Legal Counsel', role: 'Member', gender: 'Female', tenure: '2024-2026' },
-    { name: 'Rajesh Kumar', designation: 'Operations Head', role: 'Member', gender: 'Male', tenure: '2024-2026' },
-    { name: 'Dr. Anita Rao (NGO Representative)', designation: 'Women\'s Rights Advocate', role: 'External Member', gender: 'Female', tenure: '2024-2026' }
-  ]);
-
-  const [trainingData, setTrainingData] = useState<TrainingSession[]>([
-    { id: '1', date: '2025-01-15', topic: 'POSH Awareness & Prevention', attendees: 125, trainer: 'Dr. Anita Rao', department: 'All Departments' },
-    { id: '2', date: '2024-12-10', topic: 'Bystander Intervention Training', attendees: 85, trainer: 'Legal Team', department: 'Manufacturing' },
-    { id: '3', date: '2024-11-20', topic: 'ICC Process & Procedures', attendees: 45, trainer: 'HR Team', department: 'Management' },
-    { id: '4', date: '2024-10-05', topic: 'Creating Respectful Workplaces', attendees: 200, trainer: 'External Consultant', department: 'All Departments' }
-  ]);
+  const [committee, setCommittee] = useState<{ count: number; compliant: boolean }>({ count: 0, compliant: false });
+  const [trainingData, setTrainingData] = useState<TrainingSession[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     HrComplianceDocsService.getDiversityBreakdown('posh')
       .then((data) => {
         if (cancelled) return;
-        if (data.icMembers?.length) setIcMembers(data.icMembers as ICMember[]);
-        if (data.trainingData?.length) setTrainingData(data.trainingData as TrainingSession[]);
+        setTrainingData((data.trainingData ?? []) as TrainingSession[]);
       })
       .catch(() => {
-        /* keep seeded reference defaults on failure */
+        /* training list stays empty; complaints still load */
       });
     return () => {
       cancelled = true;
@@ -149,13 +127,14 @@ export default function Page() {
     });
   }, [selectedStatus, sourceComplaints]);
 
+  const thisYear = String(new Date().getFullYear());
   const stats = {
     totalComplaints: sourceComplaints.length,
     pending: sourceComplaints.filter(c => c.status === 'filed' || c.status === 'preliminary_inquiry' || c.status === 'formal_inquiry').length,
     resolved: sourceComplaints.filter(c => c.status === 'resolved' || c.status === 'closed').length,
-    icMembers: icMembers.length,
-    trainingAttendees2025: trainingData.filter(t => t.date.startsWith('2025')).reduce((sum, t) => sum + t.attendees, 0),
-    complianceRate: 100
+    icMembers: committee.count,
+    trainingAttendees: trainingData.filter(t => (t.date ?? '').startsWith(thisYear)).reduce((sum, t) => sum + t.attendees, 0),
+    avgResolution: avgResolutionDays(sourceComplaints)
   };
 
   const severityColors = {
@@ -188,7 +167,7 @@ export default function Page() {
       )}
       {error && (
         <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          {error} — showing sample data.
+          {error}
         </div>
       )}
 
@@ -234,34 +213,7 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3 mb-3">
-        <div className="flex items-center gap-2 mb-2">
-          <Shield className="h-6 w-6 text-purple-600" />
-          <h2 className="text-lg font-bold text-purple-900">Internal Complaints Committee (ICC)</h2>
-        </div>
-        <p className="text-sm text-purple-700 mb-2">As per POSH Act 2013, the committee comprises of at least 50% women members including an external member from NGO</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          {icMembers.map((member, index) => (
-            <div key={index} className="bg-white rounded-lg p-3 border border-purple-200">
-              <div className="flex items-start justify-between mb-2">
-                <div>
-                  <p className="text-sm font-bold text-gray-900">{member.name}</p>
-                  <p className="text-xs text-gray-600">{member.designation}</p>
-                </div>
-                <span className={`px-2 py-1 text-xs font-medium rounded ${member.gender === 'Female' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                  {member.gender}
-                </span>
-              </div>
-              <div className="flex items-center justify-between mt-3">
-                <span className="px-2 py-1 text-xs font-medium rounded bg-purple-100 text-purple-700">
-                  {member.role}
-                </span>
-                <p className="text-xs text-gray-600">Tenure: {member.tenure}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <PoshCommittee onChange={(count, compliant) => setCommittee({ count, compliant })} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -284,13 +236,13 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                 <p className="text-xs text-red-600 uppercase font-medium mb-1">Avg Resolution Time</p>
-                <p className="text-2xl font-bold text-red-900">62 days</p>
+                <p className="text-2xl font-bold text-red-900">{stats.avgResolution == null ? '—' : `${stats.avgResolution} days`}</p>
                 <p className="text-xs text-red-700 mt-1">Target: &lt;90 days</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <p className="text-xs text-green-600 uppercase font-medium mb-1">Compliance Rate</p>
-                <p className="text-2xl font-bold text-green-900">{stats.complianceRate}%</p>
-                <p className="text-xs text-green-700 mt-1">All statutory requirements met</p>
+                <p className="text-xs text-green-600 uppercase font-medium mb-1">Committee</p>
+                <p className="text-2xl font-bold text-green-900">{committee.compliant ? 'Compliant' : 'Action needed'}</p>
+                <p className="text-xs text-green-700 mt-1">Composition under section 4 of the Act</p>
               </div>
             </div>
           </div>
@@ -299,13 +251,13 @@ export default function Page() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-2">
             <Calendar className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-bold text-gray-900">Awareness Training (2025)</h2>
+            <h2 className="text-lg font-bold text-gray-900">Awareness Training ({thisYear})</h2>
           </div>
           <div className="space-y-3">
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
               <p className="text-xs text-blue-600 uppercase font-medium mb-1">Total Employees Trained</p>
-              <p className="text-3xl font-bold text-blue-900">{stats.trainingAttendees2025}</p>
-              <p className="text-xs text-blue-700 mt-1">Across {trainingData.filter(t => t.date.startsWith('2025')).length} sessions</p>
+              <p className="text-3xl font-bold text-blue-900">{stats.trainingAttendees}</p>
+              <p className="text-xs text-blue-700 mt-1">Across {trainingData.filter(t => (t.date ?? '').startsWith(thisYear)).length} sessions this year</p>
             </div>
             {trainingData.slice(0, 3).map((session) => (
               <div key={session.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">

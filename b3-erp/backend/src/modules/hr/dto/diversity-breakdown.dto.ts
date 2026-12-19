@@ -75,6 +75,8 @@ export interface LeadershipMetricsDto {
 }
 
 export interface HiringMetricsDto {
+  /** Calendar year the hiring figures cover (field name kept for the existing screens). */
+  year: number;
   totalHired2025: number;
   maleHired: number;
   femaleHired: number;
@@ -84,7 +86,19 @@ export interface HiringMetricsDto {
   diverseHiresPercentage: number;
 }
 
+export interface DepartmentDiversityDto {
+  department: string;
+  totalEmployees: number;
+  male: number;
+  female: number;
+  other: number;
+  malePercentage: number;
+  femalePercentage: number;
+  otherPercentage: number;
+}
+
 export interface MetricsBreakdownDto {
+  departmentMetrics: DepartmentDiversityDto[];
   genderMetrics: DiversityMetricDto[];
   ageMetrics: DiversityMetricDto[];
   disabilityMetrics: DiversityMetricDto[];
@@ -95,10 +109,14 @@ export interface MetricsBreakdownDto {
 }
 
 export interface IcMemberDto {
+  id: string;
+  employeeId: string | null;
   name: string;
   designation: string;
-  role: 'Presiding Officer' | 'Member' | 'External Member';
-  gender: 'Male' | 'Female';
+  role: string;
+  gender: string;
+  termFrom: string | null;
+  termTo: string | null;
   tenure: string;
 }
 
