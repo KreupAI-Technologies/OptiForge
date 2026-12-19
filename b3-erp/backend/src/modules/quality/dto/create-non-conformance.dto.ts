@@ -11,11 +11,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { NCRType, NCRSeverity, NCRPriority } from '../entities/non-conformance.entity';
 
 export class CreateNonConformanceDto {
-  @ApiProperty({ description: 'NCR number', maxLength: 50 })
+  @ApiPropertyOptional({ description: 'Ignored: the server assigns the NCR number', maxLength: 50 })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(50)
-  ncrNumber: string;
+  ncrNumber?: string;
 
   @ApiProperty({ description: 'Title', maxLength: 255 })
   @IsString()

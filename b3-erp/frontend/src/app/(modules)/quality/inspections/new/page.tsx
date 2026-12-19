@@ -17,7 +17,7 @@ export default function CreateInspectionPage() {
     const { addToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
-        inspectionNumber: `INS-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+        inspectionNumber: '',
         inspectionName: '',
         inspectionType: '',
         priority: 'medium',
@@ -99,13 +99,14 @@ export default function CreateInspectionPage() {
                     <form onSubmit={handleSubmit} className="space-y-3">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-2">
-                                <Label htmlFor="inspectionNumber">Inspection Number *</Label>
+                                <Label htmlFor="inspectionNumber">Inspection Number</Label>
                                 <Input
                                     id="inspectionNumber"
                                     name="inspectionNumber"
                                     value={formData.inspectionNumber}
-                                    onChange={handleChange}
-                                    required
+                                    placeholder="Assigned on save"
+                                    readOnly
+                                    disabled
                                 />
                             </div>
 

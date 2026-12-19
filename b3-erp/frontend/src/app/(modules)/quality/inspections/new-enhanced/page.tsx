@@ -61,7 +61,7 @@ interface InspectionFormData {
 }
 
 const getInitialForm = (): InspectionFormData => ({
-  inspectionNumber: `INS-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+  inspectionNumber: '',
   inspectionName: '',
   inspectionType: 'incoming',
   priority: 'medium',
@@ -346,7 +346,7 @@ export default function NewInspectionEnhancedPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Schedule Inspection</h1>
-              <p className="text-gray-600 text-sm font-mono">{formData.inspectionNumber}</p>
+              <p className="text-gray-600 text-sm font-mono">{formData.inspectionNumber || 'Assigned on save'}</p>
             </div>
           </div>
           <AutoSaveIndicator lastSaved={lastSaved} isSaving={isSaving} />
@@ -686,7 +686,7 @@ export default function NewInspectionEnhancedPage() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <h4 className="font-semibold text-gray-900 mb-3">Inspection Details</h4>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-gray-500">Number:</span><span className="font-mono">{formData.inspectionNumber}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Number:</span><span className="font-mono">{formData.inspectionNumber || 'Assigned on save'}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Name:</span><span className="font-medium">{formData.inspectionName}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Type:</span><span className="capitalize">{formData.inspectionType}</span></div>
                   <div className="flex justify-between items-center">

@@ -92,7 +92,7 @@ interface RequisitionForm {
 }
 
 const initialForm: RequisitionForm = {
-  prNumber: 'PR-2025-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+  prNumber: '',
   requestDate: new Date().toISOString().split('T')[0],
   department: '',
   requestedBy: '',
@@ -354,7 +354,7 @@ export default function AddRequisitionPage() {
   }
 
   const buildRequisitionDto = (): CreatePurchaseRequisitionDto => ({
-    title: form.purpose || form.prNumber,
+    title: form.purpose || 'Purchase requisition',
     description: form.notes,
     department: form.department,
     priority: priorityToDto[form.priority],
@@ -409,11 +409,11 @@ export default function AddRequisitionPage() {
               {/* PR Number */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  PR Number <span className="text-gray-400">(Auto-generated)</span>
+                  PR Number
                 </label>
                 <input
                   type="text"
-                  value={form.prNumber}
+                  value={form.prNumber || 'Assigned on save'}
                   disabled
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
                 />
@@ -1075,7 +1075,7 @@ export default function AddRequisitionPage() {
                   <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-600">PR Number:</span>
-                      <span className="font-medium text-gray-900">{form.prNumber}</span>
+                      <span className="font-medium text-gray-900">{form.prNumber || 'Assigned on save'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Department:</span>

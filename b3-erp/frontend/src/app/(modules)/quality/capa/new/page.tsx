@@ -18,7 +18,7 @@ export default function CreateCAPAPage() {
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         title: '',
-        capaNumber: `CAPA-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
+        capaNumber: '',
         type: '',
         priority: '',
         description: '',
@@ -121,13 +121,14 @@ export default function CreateCAPAPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="capaNumber">CAPA Number *</Label>
+                                <Label htmlFor="capaNumber">CAPA Number</Label>
                                 <Input
                                     id="capaNumber"
                                     name="capaNumber"
                                     value={formData.capaNumber}
-                                    onChange={handleChange}
-                                    required
+                                    placeholder="Assigned on save"
+                                    readOnly
+                                    disabled
                                 />
                             </div>
 

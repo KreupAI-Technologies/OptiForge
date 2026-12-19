@@ -300,7 +300,7 @@ export default function AddCustomerPage() {
   const { addToast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<CustomerFormData>({
-    customerNumber: `CUST-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+    customerNumber: '',
     customerName: '',
     legalName: '',
     tradeName: '',
@@ -561,7 +561,7 @@ export default function AddCustomerPage() {
       await crmService.customers.create(payload);
       addToast({
         title: 'Customer Created',
-        message: `${formData.customerName} (${formData.customerNumber}) has been added successfully`,
+        message: `${formData.customerName} has been added successfully`,
         variant: 'success'
       });
       router.push('/crm/customers');
@@ -662,14 +662,14 @@ export default function AddCustomerPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Customer Number <span className="text-red-500">*</span>
+                      Customer Number
                     </label>
                     <input
                       type="text"
                       value={formData.customerNumber}
                       onChange={(e) => updateFormData('customerNumber', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
-                      placeholder="Auto-generated"
+                      placeholder="Assigned on save"
                       readOnly
                     />
                   </div>

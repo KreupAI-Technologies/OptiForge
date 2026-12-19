@@ -82,7 +82,7 @@ interface RequisitionForm {
 }
 
 const getInitialForm = (): RequisitionForm => ({
-  prNumber: 'PR-2025-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+  prNumber: '',
   requestDate: new Date().toISOString().split('T')[0],
   department: '',
   requestedBy: '',
@@ -347,7 +347,7 @@ export default function AddRequisitionEnhancedPage() {
       low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent',
     };
     return {
-      title: form.purpose || form.prNumber,
+      title: form.purpose || 'Purchase requisition',
       description: form.notes || undefined,
       department: form.department,
       priority: priorityMap[form.priority] ?? 'Medium',
@@ -433,7 +433,7 @@ export default function AddRequisitionEnhancedPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">New Purchase Requisition</h1>
-              <p className="text-gray-600 text-sm">{form.prNumber}</p>
+              <p className="text-gray-600 text-sm">{form.prNumber || 'Assigned on save'}</p>
             </div>
           </div>
           <AutoSaveIndicator lastSaved={lastSaved} isSaving={isSaving} />
@@ -807,7 +807,7 @@ export default function AddRequisitionEnhancedPage() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <h4 className="font-semibold text-gray-900 mb-3">Requisition Details</h4>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-gray-500">PR Number:</span><span className="font-medium">{form.prNumber}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">PR Number:</span><span className="font-medium">{form.prNumber || 'Assigned on save'}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Department:</span><span className="font-medium">{form.department}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Requested By:</span><span className="font-medium">{form.requestedBy}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Priority:</span><span className={`font-medium capitalize ${form.priority === 'urgent' ? 'text-red-600' : form.priority === 'high' ? 'text-orange-600' : ''}`}>{form.priority}</span></div>

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { nextDocumentNumber } from '../../../common/numbering';
 import { ScheduleLine } from '../entities/schedule-line.entity';
 
 @Injectable()
@@ -11,7 +12,11 @@ export class ScheduleLineService {
   ) {}
 
   async create(createDto: Partial<ScheduleLine>): Promise<ScheduleLine> {
-    const entity = this.repo.create(createDto);
+    // The number is the server's: a client-sent one is ignored.
+    const scheduleCode = await nextDocumentNumber(this.repo, 'scheduleCode', {
+      format: (next) => `SCH-${new Date().getFullYear()}-${String(next).padStart(4, '0')}`,
+    });
+    const entity = this.repo.create({ ...createDto, scheduleCode });
     return this.repo.save(entity);
   }
 
@@ -37,7 +42,9 @@ export class ScheduleLineService {
 
   async update(id: string, updateDto: Partial<ScheduleLine>): Promise<ScheduleLine> {
     const entity = await this.findOne(id);
-    Object.assign(entity, updateDto);
+    const changes = { ...updateDto };
+    delete changes.scheduleCode; // assigned once, on create
+    Object.assign(entity, changes);
     return this.repo.save(entity);
   }
 

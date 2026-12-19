@@ -48,8 +48,8 @@ export class DefectService {
   }
 
   // Create a defect (non-conformance record) via POST /quality/non-conformance.
-  // Backend CreateNonConformanceDto requires: ncrNumber, title, description,
-  // ncrType, severity, reportedDate. Optional: reportedByName, defectDescription, notes.
+  // Backend CreateNonConformanceDto requires: title, description, ncrType,
+  // severity, reportedDate (the server assigns the NCR number).
   static async create(data: {
     title: string;
     description: string;
@@ -58,11 +58,9 @@ export class DefectService {
     reportedByName?: string;
     reportedDate?: string;
   }): Promise<RawNonConformance> {
-    const ncrNumber = `NCR-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
     return this.request<RawNonConformance>('/quality/non-conformance', {
       method: 'POST',
       body: JSON.stringify({
-        ncrNumber,
         title: data.title,
         description: data.description,
         ncrType: data.ncrType,
