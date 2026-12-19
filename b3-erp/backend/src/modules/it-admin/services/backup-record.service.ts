@@ -48,18 +48,6 @@ export class BackupRecordService {
   }
 
   /**
-   * Records a restore of a backup. Realistic no-op: marks the record as
-   * restored and stamps the completion time, then returns the updated record.
-   * Actual data-plane restore is out of scope for this control-plane API.
-   */
-  async restore(id: string): Promise<BackupRecord> {
-    const item = await this.findOne(id);
-    item.status = 'restored';
-    item.completedAt = new Date().toISOString();
-    return this.repository.save(item);
-  }
-
-  /**
    * Pauses a running import job. Control-plane status transition only:
    * an active job (running/in_progress/importing) is moved to 'paused'.
    */

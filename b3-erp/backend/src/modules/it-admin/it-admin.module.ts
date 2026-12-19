@@ -1,3 +1,5 @@
+import { CompanyExportController } from './controllers/company-export.controller';
+import { CompanyExportService } from './services/company-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -183,6 +185,7 @@ import { EmailSettingsController } from './controllers/email-settings.controller
     ]),
   ],
   controllers: [
+    CompanyExportController,
     UserController,
     RoleController,
     PermissionController,
@@ -222,6 +225,7 @@ import { EmailSettingsController } from './controllers/email-settings.controller
     EmailSettingsController,
   ],
   providers: [
+    CompanyExportService,
     UserService,
     RoleService,
     PermissionService,

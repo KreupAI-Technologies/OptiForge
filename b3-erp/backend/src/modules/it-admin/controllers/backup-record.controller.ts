@@ -54,12 +54,6 @@ export class BackupRecordController {
     return this.service.update(id, data);
   }
 
-  @Post(':id/restore')
-  @ApiOperation({ summary: 'Restore a backup record' })
-  async restore(@Param('id') id: string): Promise<BackupRecord> {
-    return this.service.restore(id);
-  }
-
   @Post(':id/pause')
   @ApiOperation({ summary: 'Pause a running import/backup job' })
   async pause(@Param('id') id: string): Promise<BackupRecord> {
