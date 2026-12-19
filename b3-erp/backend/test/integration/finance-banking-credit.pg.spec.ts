@@ -542,7 +542,7 @@ describePg('Finance banking, periods and credit control', () => {
         netBookValue: 70000, usefulLifeYears: 5, depreciationStartDate: `${Y}-01-01` as any, status: AssetStatus.ACTIVE,
       } as any),
     );
-    const svc = new AssetDisposalService(ds);
+    const svc = new AssetDisposalService(ds, ledger);
     const d = await as(() =>
       svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SALE, disposalDate: `${Y}-08-01`, saleProceeds: 65000, disposalCost: 1000, buyer: 'Kitchen Resale', reason: 'Replaced' }),
     );
@@ -554,6 +554,15 @@ describePg('Finance banking, periods and credit control', () => {
     expect(done).toMatchObject({ status: 'completed' });
     expect(Number(done.bookValue)).toBe(70000);
     expect(Number(done.gainLoss)).toBe(-6000);
+    // Off the books: Dr acc. dep 30000 + bank 64000 + loss 6000 = Cr cost 100000.
+    const je = await as(() => ds.getRepository(JournalEntry).findOneOrFail({ where: { id: done.journalEntryId! }, relations: ['lines'] }));
+    expect(je).toMatchObject({ sourceType: 'AssetDisposal', sourceId: d.id, status: JournalStatus.POSTED });
+    const codes = await as(() => ds.getRepository(ChartOfAccounts).find());
+    const codeOf = (accountId: string) => codes.find((c) => c.id === accountId)?.accountCode;
+    const sides = je.lines
+      .map((l: any) => [codeOf(l.accountId), Number(l.debitAmount) - Number(l.creditAmount)])
+      .sort((a: any, b: any) => String(a[0]).localeCompare(String(b[0])));
+    expect(sides).toEqual([['1021', 64000], ['1530', -100000], ['1531', 30000], ['7530', 6000]]);
     expect(await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id }))).toMatchObject({ status: AssetStatus.SOLD });
     await expect(
       as(() => svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SCRAP, disposalDate: `${Y}-08-02`, reason: 'x' })),
