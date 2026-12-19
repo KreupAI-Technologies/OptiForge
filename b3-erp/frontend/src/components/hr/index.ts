@@ -15,14 +15,6 @@ export type {
   ComplianceAlert,
 } from './ComplianceTracking';
 
-// Type exports from OnboardingWorkflow
-export type {
-  OnboardingStage,
-  TaskStatus,
-  OnboardingTask,
-  OnboardingEmployee,
-} from './OnboardingWorkflow';
-
 // Type exports from PerformanceReview
 export type {
   ReviewStatus,
