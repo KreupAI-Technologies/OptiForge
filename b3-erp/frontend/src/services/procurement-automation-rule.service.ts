@@ -33,6 +33,26 @@ export interface ProcurementAutomationSettings {
   updatedAt?: string;
 }
 
+export interface AutomationRun {
+  id: string;
+  ruleId: string;
+  mode: 'schedule' | 'test';
+  outcome: 'matched' | 'no_match' | 'skipped' | 'failed';
+  summary: string | null;
+  error: string | null;
+  notified: number;
+  startedAt: string;
+  durationMs: number;
+}
+
+export interface AutomationRunStats {
+  ruleId: string;
+  runs: number;
+  matched: number;
+  failed: number;
+  lastRunAt: string | null;
+}
+
 export type UpsertAutomationRulePayload = Partial<
   Omit<ProcurementAutomationRule, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>
 > & { name: string; trigger: string };
@@ -96,6 +116,21 @@ export const procurementAutomationRuleService = {
     await request<void>(`/procurement/automation-rules/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  /** The rule's run log, newest first. */
+  async getRuns(id: string, limit = 100): Promise<AutomationRun[]> {
+    return request<AutomationRun[]>(`/procurement/automation-rules/${id}/runs?limit=${limit}`);
+  },
+
+  /** Scheduled run counts per rule over the last `days` days. */
+  async getRunStats(days = 7): Promise<AutomationRunStats[]> {
+    return request<AutomationRunStats[]>(`/procurement/automation-rules/runs/stats?days=${days}`);
+  },
+
+  /** Evaluates the rule now without sending alerts; the result is logged. */
+  async testRule(id: string): Promise<AutomationRun> {
+    return request<AutomationRun>(`/procurement/automation-rules/${id}/test`, { method: 'POST' });
   },
 
   async getSettings(): Promise<ProcurementAutomationSettings> {

@@ -5,6 +5,7 @@ import { WorkflowModule } from '../workflow/workflow.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ProcurementReportSchedulerService } from './services/procurement-report-scheduler.service';
 import { ProcurementAutomationEvaluatorService } from './services/procurement-automation-evaluator.service';
+import { ProcurementAutomationRun } from './entities/procurement-automation-run.entity';
 import {
   AuditTrailController,
   BomReceiptController,
@@ -170,6 +171,7 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
       SupplierEngagement,
       ProcurementReportTemplate,
       ProcurementAutomationRule,
+      ProcurementAutomationRun,
       ProcurementRiskAssessment,
       ProcurementComplianceRecord,
       SupplierDiversityProgram,
