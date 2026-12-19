@@ -184,7 +184,7 @@ describePg('Salary revisions and tax declarations', () => {
       as('emp', () => declarations.save({ employeeId: e.id, financialYear: fy, regime: 'old', declared: { '80C': 1 } })),
     ).rejects.toThrow(/no longer be edited/);
     // The generic tax-record endpoints cannot write declarations.
-    const records = new PayrollTaxRecordService(ds.getRepository(PayrollTaxRecord));
+    const records = new PayrollTaxRecordService(ds.getRepository(PayrollTaxRecord), {} as any);
     await expect(
       as('hr', () => records.create({ category: 'declarations', status: 'approved', employeeId: e.id, financialYear: fy } as any)),
     ).rejects.toThrow(/declaration workflow/);

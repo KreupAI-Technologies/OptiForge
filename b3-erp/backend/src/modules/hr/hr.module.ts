@@ -446,6 +446,7 @@ import { EmployeeSelfServiceModule } from './self-service/employee-self-service.
 import { PerformanceWorkflowModule } from './performance/performance-workflow.module';
 import { ComplianceWorkflowModule } from './compliance/compliance-workflow.module';
 import { CardControlsModule } from './cards/card-controls.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -461,6 +462,8 @@ import { CardControlsModule } from './cards/card-controls.module';
     CardControlsModule,
     // LedgerPostingService: payroll posts its salary and payment journals (GAP-23).
     forwardRef(() => FinanceModule),
+    // EmailService: Form 16 certificates are mailed to employees.
+    NotificationsModule,
     TypeOrmModule.forFeature([
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,

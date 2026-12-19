@@ -38,7 +38,8 @@ interface RouteDetails {
   frequency: 'daily' | 'weekly' | 'bi-weekly' | 'monthly' | 'on-demand';
   activeTrips: number;
   avgDelay: number; // in minutes
-  reliability: number; // percentage
+  reliability: number | null; // on-time share of completed trips; null without completed trips
+  completedTrips: number;
   status: 'active' | 'inactive' | 'under-review';
   lastUsed: string;
   createdDate: string;
@@ -55,9 +56,8 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
     ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + d.duration, 0) || 0), 0) / delayedTrips.length
     : 0;
 
-  const reliability = completedTrips.length > 0
-    ? Math.round(((completedTrips.length - delayedTrips.length) / completedTrips.length) * 100)
-    : 95;
+  const onTime = completedTrips.filter(t => !(t.delays && t.delays.length > 0)).length;
+  const reliability = completedTrips.length > 0 ? Math.round((onTime / completedTrips.length) * 100) : null;
 
   const routeTypeMap: Record<ServiceRoute['routeType'], RouteDetails['routeType']> = {
     'Regular': 'primary',
@@ -82,13 +82,14 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
     estimatedTime: Math.round(route.estimatedDuration / 60), // Convert minutes to hours
     routeType: route.routeType === 'Express' ? 'primary' : routeTypeMap[route.routeType] || 'primary',
     transportMode: 'road', // Default to road
-    routeCost: (route.tollCost || 0) + (route.fuelCostEstimate || 0) + 2000, // Add base cost
+    routeCost: (route.tollCost || 0) + (route.fuelCostEstimate || 0),
     fuelCost: route.fuelCostEstimate || 0,
     tollCost: route.tollCost || 0,
     frequency: activeTrips > 5 ? 'daily' : activeTrips > 2 ? 'weekly' : 'on-demand',
     activeTrips,
     avgDelay: Math.round(avgDelay),
-    reliability: reliability > 100 ? 95 : reliability,
+    reliability,
+    completedTrips: completedTrips.length,
     status: statusMap[route.status] || 'active',
     lastUsed: routeTrips.length > 0 ? routeTrips[0].createdAt.split('T')[0] : route.updatedAt.split('T')[0],
     createdDate: route.createdAt.split('T')[0]
@@ -96,6 +97,7 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
 };
 
 export default function RoutePlanningPage() {
+  const [viewingRoute, setViewingRoute] = useState<RouteDetails | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedMode, setSelectedMode] = useState('all');
@@ -206,83 +208,7 @@ export default function RoutePlanningPage() {
     }
   };
 
-  const handleViewRoute = (route: RouteDetails) => {
-    alert(`Route Details - ${route.routeCode}
-
-ROUTE INFORMATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Route Code: ${route.routeCode}
-Route Name: ${route.routeName}
-Route Type: ${route.routeType.toUpperCase()}
-Transport Mode: ${route.transportMode.toUpperCase()}
-Status: ${route.status.toUpperCase()}
-
-ORIGIN & DESTINATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Origin: ${route.origin}
-Destination: ${route.destination}
-${route.waypoints.length > 0 ? `Waypoints:\n${route.waypoints.map((w, i) => `  ${i + 1}. ${w}`).join('\n')}` : 'No waypoints'}
-
-DISTANCE & TIME
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total Distance: ${route.distance.toLocaleString()} km
-Estimated Time: ${route.estimatedTime} hours
-Average Speed: ${Math.round(route.distance / route.estimatedTime)} km/h
-Average Delay: ${route.avgDelay} minutes
-
-COST BREAKDOWN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total Route Cost: ₹${route.routeCost.toLocaleString()}
-├─ Fuel Cost: ₹${route.fuelCost.toLocaleString()} (${((route.fuelCost/route.routeCost)*100).toFixed(1)}%)
-├─ Toll Cost: ₹${route.tollCost.toLocaleString()} (${((route.tollCost/route.routeCost)*100).toFixed(1)}%)
-└─ Other Costs: ₹${(route.routeCost - route.fuelCost - route.tollCost).toLocaleString()}
-
-Cost Per Kilometer: ₹${(route.routeCost / route.distance).toFixed(2)}/km
-Fuel Efficiency: ₹${(route.fuelCost / route.distance).toFixed(2)}/km
-
-OPERATIONAL METRICS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Frequency: ${route.frequency.toUpperCase()}
-Active Trips: ${route.activeTrips} shipments currently in transit
-Reliability: ${route.reliability}% (on-time delivery rate)
-Last Used: ${route.lastUsed}
-Created: ${route.createdDate}
-
-PERFORMANCE ANALYSIS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total Trips (Last 30 days): ${route.activeTrips * 4}
-On-Time Deliveries: ${Math.round((route.activeTrips * 4 * route.reliability) / 100)}
-Delayed Deliveries: ${Math.round((route.activeTrips * 4 * (100 - route.reliability)) / 100)}
-Average Delay Time: ${route.avgDelay} minutes
-Revenue Generated: ₹${(route.routeCost * route.activeTrips * 4 * 1.2).toLocaleString()}
-
-ROUTE HEALTH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Overall Score: ${route.reliability >= 95 ? 'Excellent ⭐⭐⭐⭐⭐' : route.reliability >= 90 ? 'Good ⭐⭐⭐⭐' : 'Fair ⭐⭐⭐'}
-${route.reliability >= 95 ? '✓ Highly reliable route' : route.reliability >= 90 ? '⚠ Minor delays observed' : '⚠ Requires optimization'}
-${route.avgDelay < 20 ? '✓ Minimal average delay' : route.avgDelay < 40 ? '⚠ Moderate delay concerns' : '⚠ High delay - investigate causes'}
-${route.activeTrips > 5 ? '✓ High utilization rate' : route.activeTrips > 2 ? '○ Moderate utilization' : '○ Low utilization'}
-
-SAFETY & COMPLIANCE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Permits & Licenses: Valid
-• Insurance Coverage: Active
-• Safety Inspections: Up to date
-• Driver Certifications: Verified
-• Vehicle Fitness: Approved
-• Hazmat Clearance: ${route.transportMode === 'air' ? 'Required' : 'Not Applicable'}
-
-WEATHER & TRAFFIC
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Current Conditions: Normal
-Traffic Status: Moderate
-Weather Impact: None
-Recommended Departure: As scheduled
-
-Actions Available:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[Edit Route] [Duplicate Route] [Generate Report] [View Map] [View History] [Optimize] [Deactivate]`);
-  };
+  const handleViewRoute = (route: RouteDetails) => setViewingRoute(route);
 
   const handleEditRoute = (route: RouteDetails) => {
     // Find the raw service route matching this UI row (match on routeCode which is stable)
@@ -352,7 +278,10 @@ Actions Available:
 
   const activeRoutes = routes.filter(r => r.status === 'active').length;
   const totalActiveTrips = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.activeTrips, 0);
-  const avgReliability = (routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.reliability, 0) / activeRoutes).toFixed(1);
+  const measured = routes.filter(r => r.status === 'active' && r.reliability !== null);
+  const avgReliability = measured.length
+    ? (measured.reduce((sum, r) => sum + (r.reliability ?? 0), 0) / measured.length).toFixed(1)
+    : null;
   const totalDistance = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.distance, 0);
 
   const filteredRoutes = routes.filter(route => {
@@ -419,7 +348,7 @@ Actions Available:
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgReliability}%</span>
+            <span className="text-2xl font-bold text-purple-900">{avgReliability === null ? '—' : `${avgReliability}%`}</span>
           </div>
           <div className="text-sm font-medium text-purple-700">Avg Reliability</div>
           <div className="text-xs text-purple-600 mt-1">On-Time Performance</div>
@@ -596,9 +525,11 @@ Actions Available:
                       <Truck className="w-4 h-4 text-gray-400" />
                       <span className="text-sm font-bold text-gray-900">{route.activeTrips}</span>
                     </div>
-                    <div className="text-xs text-gray-500">{route.frequency}</div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    {route.reliability === null ? (
+                      <span className="text-xs text-gray-500">No completed trips</span>
+                    ) : (
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">
                         <div
@@ -614,6 +545,7 @@ Actions Available:
                         {route.reliability}%
                       </span>
                     </div>
+                    )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(route.status)}`}>
@@ -896,6 +828,41 @@ Actions Available:
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {viewingRoute && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setViewingRoute(null)}>
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">{viewingRoute.routeCode}, {viewingRoute.routeName}</h2>
+              <button onClick={() => setViewingRoute(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+            </div>
+            <dl className="p-5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm">
+              {([
+                ['Status', viewingRoute.status.replace('-', ' ')],
+                ['Origin', viewingRoute.origin],
+                ['Destination', viewingRoute.destination],
+                ['Stops', viewingRoute.waypoints.length ? viewingRoute.waypoints.join(', ') : 'None'],
+                ['Distance', `${viewingRoute.distance.toLocaleString('en-IN')} km`],
+                ['Estimated time', `${viewingRoute.estimatedTime} h`],
+                ['Fuel estimate', `₹${viewingRoute.fuelCost.toLocaleString('en-IN')}`],
+                ['Tolls', `₹${viewingRoute.tollCost.toLocaleString('en-IN')}`],
+                ['Cost per km', viewingRoute.distance ? `₹${(viewingRoute.routeCost / viewingRoute.distance).toFixed(2)}` : '—'],
+                ['Open trips', String(viewingRoute.activeTrips)],
+                ['Completed trips', String(viewingRoute.completedTrips)],
+                ['On time', viewingRoute.reliability === null ? 'No completed trips yet' : `${viewingRoute.reliability}% of completed trips`],
+                ['Average delay', `${viewingRoute.avgDelay} min (delayed trips)`],
+                ['Last used', viewingRoute.lastUsed || '—'],
+                ['Created', viewingRoute.createdDate],
+              ] as [string, string][]).map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <dt className="text-gray-500">{k}</dt>
+                  <dd className="col-span-2 text-gray-900">{v}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
           </div>
         </div>
       )}
