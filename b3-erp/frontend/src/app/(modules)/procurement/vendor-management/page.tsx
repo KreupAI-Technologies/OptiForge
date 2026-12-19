@@ -69,8 +69,8 @@ interface VendorPerformance {
   status: 'active' | 'inactive' | 'blacklisted' | 'under_review';
   last_po_date: string;
   pending_pos: number;
-  avg_delivery_days: number;
-  rejection_rate: number;
+  avg_delivery_days: number | null;
+  rejection_rate: number | null;
   risk_level: 'low' | 'medium' | 'high';
   contract_expiry?: string;
 }
@@ -86,32 +86,37 @@ interface VendorActivity {
 }
 
 interface VendorMetrics {
-  total_vendors: number;
-  active_vendors: number;
-  new_this_month: number;
-  average_rating: number;
-  total_spend_ytd: number;
-  total_pos_this_month: number;
-  vendors_under_review: number;
-  blacklisted_vendors: number;
+  totalVendors: number;
+  activeVendors: number;
+  newThisMonth: number;
+  inOnboarding: number;
+  blocked: number;
+  evaluatedVendors: number;
+  /** Average latest evaluation score (0-100); null when no vendor is evaluated. */
+  averageScore: number | null;
+  spendYtd: number;
+  posThisMonth: number;
 }
 
 interface RiskVendor {
   vendor_name: string;
   risk_level: 'high' | 'medium' | 'low';
   issues: string[];
-  last_delivery_delay: number;
-  rejection_rate: number;
-  financial_risk: boolean;
+  evaluation_score: number | null;
+  evaluated_at: string | null;
+  rejection_rate: number | null;
+  average_delivery_delay: number | null;
+  spend_share: number;
 }
 
 interface PendingAction {
   id: string;
-  action_type: 'approval' | 'review' | 'contract_renewal';
+  action_type: 'approval' | 'review' | 'contract_renewal' | 'onboarding';
   vendor_name: string;
   description: string;
   due_date: string;
   priority: 'high' | 'medium' | 'low';
+  link: string;
 }
 
 const VendorManagementDashboard = () => {
@@ -126,15 +131,17 @@ const VendorManagementDashboard = () => {
   const [selectedVendor, setSelectedVendor] = useState<string | null>(null);
 
   const [metrics, setMetrics] = useState<VendorMetrics>({
-    total_vendors: 0,
-    active_vendors: 0,
-    new_this_month: 0,
-    average_rating: 0,
-    total_spend_ytd: 0,
-    total_pos_this_month: 0,
-    vendors_under_review: 0,
-    blacklisted_vendors: 0
+    totalVendors: 0,
+    activeVendors: 0,
+    newThisMonth: 0,
+    inOnboarding: 0,
+    blocked: 0,
+    evaluatedVendors: 0,
+    averageScore: null,
+    spendYtd: 0,
+    posThisMonth: 0,
   });
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [vendors, setVendors] = useState<VendorPerformance[]>([]);
   const [activities, setActivities] = useState<VendorActivity[]>([]);
@@ -145,136 +152,103 @@ const VendorManagementDashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-
-      // Simulate API call
-      setTimeout(async () => {
-        // Mock Metrics
-        setMetrics({
-          total_vendors: 147,
-          active_vendors: 132,
-          new_this_month: 8,
-          average_rating: 4.2,
-          total_spend_ytd: 125750000,
-          total_pos_this_month: 89,
-          vendors_under_review: 5,
-          blacklisted_vendors: 3
+      setLoadError(null);
+      try {
+        const [raw, vm] = await Promise.all([
+          procurementVendorScorecardService.getScorecards() as Promise<any[]>,
+          procurementPagesService.getVendorManagement(),
+        ]);
+        setMetrics(vm.summary);
+        const ops = new Map<string, any>((vm.operations ?? []).map((o: any) => [String(o.vendorId), o]));
+        const toGrade = (score: number): VendorPerformance['grade'] => {
+          if (score >= 90) return 'A';
+          if (score >= 80) return 'B';
+          if (score >= 70) return 'C';
+          return 'D';
+        };
+        const toStatus = (s: string): VendorPerformance['status'] => {
+          switch (s) {
+            case 'active':
+            case 'inactive':
+            case 'blacklisted':
+            case 'under_review':
+              return s;
+            default:
+              return 'active';
+          }
+        };
+        const toRisk = (r: string): VendorPerformance['risk_level'] => {
+          switch (r) {
+            case 'low':
+            case 'medium':
+            case 'high':
+              return r;
+            default:
+              return 'low';
+          }
+        };
+        const mappedVendors: VendorPerformance[] = raw.map((v) => {
+          const op = ops.get(String(v.vendorId ?? v.id));
+          const overall = Number(v.overallScore ?? 0);
+          const spend = Number(v.totalSpend ?? 0);
+          return {
+            vendor_id: v.id,
+            vendor_code: v.vendorCode ?? '',
+            vendor_name: v.vendorName ?? '',
+            category: v.category ?? '',
+            total_pos: Number(v.totalOrders ?? 0),
+            total_spend: spend,
+            ytd_spend: spend,
+            on_time_delivery_rate: Number(v.deliveryScore ?? 0),
+            quality_acceptance_rate: Number(v.qualityScore ?? 0),
+            price_competitiveness: Number(v.costScore ?? 0),
+            overall_rating: overall,
+            grade: toGrade(overall),
+            status: toStatus(v.status),
+            last_po_date: op?.lastPoDate ?? '',
+            pending_pos: op?.openPOs ?? 0,
+            avg_delivery_days: op?.avgLeadDays ?? null,
+            rejection_rate: op?.rejectionRate ?? null,
+            risk_level: toRisk(v.riskLevel),
+          };
         });
-
-        // Vendor Performance Data — real fetch from the vendor scorecards
-        // service (NestJS domain backend). Backend returns raw ORM shape; map
-        // it onto the page's VendorPerformance model by best-fit. Wrapped in its
-        // own try/catch so the secondary mock widgets below still populate even
-        // if this fetch fails or the table is unseeded (returns []).
-        try {
-          const raw = (await procurementVendorScorecardService.getScorecards()) as any[];
-          const toGrade = (score: number): VendorPerformance['grade'] => {
-            if (score >= 90) return 'A';
-            if (score >= 80) return 'B';
-            if (score >= 70) return 'C';
-            return 'D';
+        setVendors(mappedVendors);
+        setRiskVendors((vm.risks ?? []).map((r: any) => ({
+          vendor_name: r.vendorName,
+          risk_level: r.riskLevel,
+          issues: r.issues ?? [],
+          evaluation_score: r.evaluationScore,
+          evaluated_at: r.evaluatedAt,
+          rejection_rate: r.rejectionRate,
+          average_delivery_delay: r.averageDeliveryDelay,
+          spend_share: r.spendShare,
+        })));
+        setPendingActions((vm.actions ?? []).map((a: any) => ({
+          id: a.id,
+          action_type: a.actionType,
+          vendor_name: a.vendorName,
+          description: a.description,
+          due_date: a.dueDate,
+          priority: a.priority,
+          link: a.link,
+        })));
+        setActivities((vm.activities ?? []).map((a: any) => {
+          const at = new Date(a.at);
+          return {
+            id: a.id,
+            vendor_name: a.vendorName,
+            activity_type: a.activityType,
+            description: a.description,
+            date: at.toLocaleDateString(),
+            time: at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: a.status,
           };
-          const toStatus = (s: string): VendorPerformance['status'] => {
-            switch (s) {
-              case 'active':
-              case 'inactive':
-              case 'blacklisted':
-              case 'under_review':
-                return s;
-              default:
-                return 'active';
-            }
-          };
-          const toRisk = (r: string): VendorPerformance['risk_level'] => {
-            switch (r) {
-              case 'low':
-              case 'medium':
-              case 'high':
-                return r;
-              default:
-                return 'low';
-            }
-          };
-          const mappedVendors: VendorPerformance[] = raw.map((v) => {
-            const overall = Number(v.overallScore ?? 0);
-            const spend = Number(v.totalSpend ?? 0);
-            return {
-              vendor_id: v.id,
-              vendor_code: v.vendorCode ?? '',
-              vendor_name: v.vendorName ?? '',
-              category: v.category ?? '',
-              total_pos: Number(v.totalOrders ?? 0),
-              total_spend: spend,
-              ytd_spend: spend,
-              on_time_delivery_rate: Number(v.deliveryScore ?? 0),
-              quality_acceptance_rate: Number(v.qualityScore ?? 0),
-              price_competitiveness: Number(v.costScore ?? 0),
-              overall_rating: overall,
-              grade: toGrade(overall),
-              status: toStatus(v.status),
-              last_po_date: v.lastEvaluated ?? '',
-              pending_pos: 0,
-              avg_delivery_days: 0,
-              rejection_rate: 0,
-              risk_level: toRisk(v.riskLevel),
-            };
-          });
-          setVendors(mappedVendors);
-        } catch {
-          setVendors([]);
-        }
-
-        // Activities, at-risk vendors, and pending actions from procurement insights
-        try {
-          const acts = await procurementPagesService.getVendorActivities();
-          setActivities(
-            (acts || []).map((a: any) => ({
-              id: String(a.id),
-              vendor_name: a.vendor_name ?? '',
-              activity_type: a.activity_type ?? 'po_created',
-              description: a.description ?? '',
-              date: a.date ?? '',
-              time: a.time ?? '',
-              status: a.status ?? 'info',
-            })) as VendorActivity[]
-          );
-        } catch {
-          setActivities([]);
-        }
-
-        try {
-          const risk = await procurementPagesService.getVendorRisk();
-          setRiskVendors(
-            (risk || []).map((r: any) => ({
-              vendor_name: r.vendor_name ?? '',
-              risk_level: r.risk_level ?? 'medium',
-              issues: Array.isArray(r.issues) ? r.issues : [],
-              last_delivery_delay: Number(r.last_delivery_delay ?? 0),
-              rejection_rate: Number(r.rejection_rate ?? 0),
-              financial_risk: Boolean(r.financial_risk),
-            })) as RiskVendor[]
-          );
-        } catch {
-          setRiskVendors([]);
-        }
-
-        try {
-          const actions = await procurementPagesService.getPendingActions();
-          setPendingActions(
-            (actions || []).map((a: any) => ({
-              id: String(a.id),
-              action_type: a.action_type ?? 'approval',
-              vendor_name: a.vendor_name ?? '',
-              description: a.description ?? '',
-              due_date: a.due_date ?? '',
-              priority: a.priority ?? 'medium',
-            })) as PendingAction[]
-          );
-        } catch {
-          setPendingActions([]);
-        }
-
+        }));
+      } catch (err) {
+        setLoadError(err instanceof Error ? err.message : 'Failed to load vendor data');
+      } finally {
         setLoading(false);
-      }, 1200);
+      }
     };
 
     fetchData();
@@ -364,6 +338,9 @@ const VendorManagementDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
+        {loadError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+        )}
         {/* Header */}
         <div className="mb-3">
           <div className="flex items-center justify-between mb-2">
@@ -475,14 +452,12 @@ const VendorManagementDashboard = () => {
               <div className="p-3 bg-blue-100 rounded-lg">
                 <Building2 className="w-6 h-6 text-blue-600" />
               </div>
-              <span className="text-xs font-medium text-green-600 flex items-center gap-1">
-                <ArrowUpRight className="w-3 h-3" />
-                +5.2%
-              </span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">{metrics.active_vendors}</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{metrics.activeVendors}</h3>
             <p className="text-sm text-gray-600 mt-1">Active Vendors</p>
-            <p className="text-xs text-gray-500 mt-2">Out of {metrics.total_vendors} total</p>
+            <p className="text-xs text-gray-500 mt-2">
+              Out of {metrics.totalVendors} total · {metrics.blocked} blocked
+            </p>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -490,14 +465,10 @@ const VendorManagementDashboard = () => {
               <div className="p-3 bg-green-100 rounded-lg">
                 <Plus className="w-6 h-6 text-green-600" />
               </div>
-              <span className="text-xs font-medium text-green-600 flex items-center gap-1">
-                <ArrowUpRight className="w-3 h-3" />
-                New
-              </span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">{metrics.new_this_month}</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{metrics.newThisMonth}</h3>
             <p className="text-sm text-gray-600 mt-1">New This Month</p>
-            <p className="text-xs text-gray-500 mt-2">Vendors onboarded</p>
+            <p className="text-xs text-gray-500 mt-2">{metrics.inOnboarding} still in onboarding</p>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -505,21 +476,12 @@ const VendorManagementDashboard = () => {
               <div className="p-3 bg-yellow-100 rounded-lg">
                 <Star className="w-6 h-6 text-yellow-600" />
               </div>
-              <span className="text-xs font-medium text-green-600 flex items-center gap-1">
-                <ArrowUpRight className="w-3 h-3" />
-                +0.3
-              </span>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">{metrics.average_rating.toFixed(1)}</h3>
-            <p className="text-sm text-gray-600 mt-1">Avg Rating</p>
-            <div className="flex mt-2">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`w-3 h-3 ${star <= metrics.average_rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
-                />
-              ))}
-            </div>
+            <h3 className="text-2xl font-bold text-gray-900">
+              {metrics.averageScore === null ? '—' : `${metrics.averageScore}/100`}
+            </h3>
+            <p className="text-sm text-gray-600 mt-1">Avg Evaluation Score</p>
+            <p className="text-xs text-gray-500 mt-2">Latest evaluation of {metrics.evaluatedVendors} vendors</p>
           </div>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -527,16 +489,12 @@ const VendorManagementDashboard = () => {
               <div className="p-3 bg-purple-100 rounded-lg">
                 <DollarSign className="w-6 h-6 text-purple-600" />
               </div>
-              <span className="text-xs font-medium text-green-600 flex items-center gap-1">
-                <ArrowUpRight className="w-3 h-3" />
-                +12.8%
-              </span>
             </div>
             <h3 className="text-2xl font-bold text-gray-900">
-              {(metrics.total_spend_ytd / 10000000).toFixed(1)}Cr
+              {new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(metrics.spendYtd)}
             </h3>
-            <p className="text-sm text-gray-600 mt-1">Total Spend (YTD)</p>
-            <p className="text-xs text-gray-500 mt-2">Across {metrics.total_pos_this_month} POs</p>
+            <p className="text-sm text-gray-600 mt-1">Committed Spend (YTD)</p>
+            <p className="text-xs text-gray-500 mt-2">{metrics.posThisMonth} POs committed this month</p>
           </div>
         </div>
 
@@ -684,8 +642,8 @@ const VendorManagementDashboard = () => {
                       </span>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-gray-600">Rejection Rate</p>
-                      <p className="text-lg font-bold text-red-600">{vendor.rejection_rate}%</p>
+                      <p className="text-xs text-gray-600">Evaluation</p>
+                      <p className="text-lg font-bold text-red-600">{vendor.evaluation_score === null ? '—' : vendor.evaluation_score}</p>
                     </div>
                   </div>
                   <div className="space-y-1 mb-2">
@@ -696,14 +654,11 @@ const VendorManagementDashboard = () => {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-gray-600">
-                    <span>Last delay: {vendor.last_delivery_delay} days</span>
-                    {vendor.financial_risk && (
-                      <span className="flex items-center gap-1 text-red-600">
-                        <XOctagon className="w-3 h-3" />
-                        Financial risk
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                    <span>Spend share: {vendor.spend_share}%</span>
+                    {vendor.rejection_rate !== null && <span>Rejection: {vendor.rejection_rate}%</span>}
+                    {vendor.average_delivery_delay !== null && <span>Avg delay: {vendor.average_delivery_delay} days</span>}
+                    <span>{vendor.evaluated_at ? `Evaluated ${vendor.evaluated_at}` : 'Not evaluated'}</span>
                   </div>
                 </div>
               ))}
@@ -741,7 +696,7 @@ const VendorManagementDashboard = () => {
           </h3>
           <div className="space-y-2">
             {pendingActions.map((action) => (
-              <div key={action.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors">
+              <div key={action.id} onClick={() => router.push(action.link)} className="flex cursor-pointer items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors">
                 <div className="flex items-center gap-3 flex-1">
                   <div className={`p-2 rounded-lg ${action.priority === 'high' ? 'bg-red-100' :
                       action.priority === 'medium' ? 'bg-yellow-100' :
@@ -750,6 +705,7 @@ const VendorManagementDashboard = () => {
                     {action.action_type === 'approval' && <CheckSquare className="w-4 h-4 text-red-600" />}
                     {action.action_type === 'review' && <Target className="w-4 h-4 text-yellow-600" />}
                     {action.action_type === 'contract_renewal' && <FileCheck className="w-4 h-4 text-blue-600" />}
+                    {action.action_type === 'onboarding' && <Users className="w-4 h-4 text-blue-600" />}
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium text-gray-900">{action.vendor_name}</p>
@@ -759,7 +715,7 @@ const VendorManagementDashboard = () => {
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Due Date</p>
-                    <p className="text-sm font-medium text-gray-900">{action.due_date}</p>
+                    <p className="text-sm font-medium text-gray-900">{action.due_date || '—'}</p>
                   </div>
                   <span className={`px-2 py-1 text-xs font-medium rounded-full ${action.priority === 'high' ? 'bg-red-100 text-red-700' :
                       action.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
