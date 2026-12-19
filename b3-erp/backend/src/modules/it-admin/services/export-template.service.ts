@@ -3,56 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ExportTemplate } from '../entities/export-template.entity';
 
-// Static column-schema mapping per dataset. Backs the database/import page's
-// column-mapping preview. Computed/static (no table): the source columns are a
-// sensible default mapping for the given target dataset.
-const IMPORT_COLUMN_SCHEMAS: Record<
-  string,
-  Array<{
-    sourceColumn: string;
-    targetColumn: string;
-    dataType: string;
-    required: boolean;
-  }>
-> = {
-  customers: [
-    { sourceColumn: 'customer_name', targetColumn: 'name', dataType: 'string', required: true },
-    { sourceColumn: 'email_address', targetColumn: 'email', dataType: 'string', required: true },
-    { sourceColumn: 'phone', targetColumn: 'phone', dataType: 'string', required: false },
-    { sourceColumn: 'company', targetColumn: 'company_name', dataType: 'string', required: false },
-    { sourceColumn: 'address', targetColumn: 'address', dataType: 'text', required: false },
-    { sourceColumn: 'tax_id', targetColumn: 'tax_number', dataType: 'string', required: false },
-  ],
-  users: [
-    { sourceColumn: 'full_name', targetColumn: 'name', dataType: 'string', required: true },
-    { sourceColumn: 'email', targetColumn: 'email', dataType: 'string', required: true },
-    { sourceColumn: 'department', targetColumn: 'department', dataType: 'string', required: false },
-    { sourceColumn: 'role', targetColumn: 'role', dataType: 'string', required: false },
-  ],
-  products: [
-    { sourceColumn: 'sku', targetColumn: 'sku', dataType: 'string', required: true },
-    { sourceColumn: 'product_name', targetColumn: 'name', dataType: 'string', required: true },
-    { sourceColumn: 'unit_price', targetColumn: 'price', dataType: 'number', required: false },
-    { sourceColumn: 'category', targetColumn: 'category', dataType: 'string', required: false },
-  ],
-  inventory: [
-    { sourceColumn: 'sku', targetColumn: 'sku', dataType: 'string', required: true },
-    { sourceColumn: 'warehouse', targetColumn: 'warehouse_id', dataType: 'string', required: true },
-    { sourceColumn: 'quantity', targetColumn: 'quantity', dataType: 'number', required: true },
-  ],
-  suppliers: [
-    { sourceColumn: 'supplier_name', targetColumn: 'name', dataType: 'string', required: true },
-    { sourceColumn: 'email', targetColumn: 'email', dataType: 'string', required: false },
-    { sourceColumn: 'phone', targetColumn: 'phone', dataType: 'string', required: false },
-  ],
-  sales_orders: [
-    { sourceColumn: 'order_number', targetColumn: 'order_number', dataType: 'string', required: true },
-    { sourceColumn: 'customer', targetColumn: 'customer_id', dataType: 'string', required: true },
-    { sourceColumn: 'total', targetColumn: 'total_amount', dataType: 'number', required: false },
-    { sourceColumn: 'status', targetColumn: 'status', dataType: 'string', required: false },
-  ],
-};
-
 @Injectable()
 export class ExportTemplateService {
   constructor(
@@ -124,12 +74,4 @@ export class ExportTemplateService {
 
   // Static column schema for a target dataset (no DB access). Empty array when
   // the dataset is unknown — never fabricated for arbitrary tables.
-  columnSchema(dataset: string): Array<{
-    sourceColumn: string;
-    targetColumn: string;
-    dataType: string;
-    required: boolean;
-  }> {
-    return IMPORT_COLUMN_SCHEMAS[dataset] ?? [];
-  }
 }

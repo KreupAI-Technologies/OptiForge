@@ -536,11 +536,34 @@ export interface ExportTemplateDto {
   updatedAt: string;
 }
 
-export interface ImportColumnMappingDto {
-  sourceColumn: string;
-  targetColumn: string;
-  dataType: string;
-  required: boolean;
+export interface ImportColumnDto {
+  name: string;
+  type: 'string' | 'number' | 'boolean' | 'enum';
+  required?: boolean;
+  values?: string[];
+}
+
+export interface ImportDatasetDto {
+  key: string;
+  label: string;
+  keyColumn: string;
+  columns: ImportColumnDto[];
+}
+
+export interface ImportPreviewDto {
+  dataset: string;
+  total: number;
+  valid: number;
+  errors: Array<{ row: number; messages: string[] }>;
+  unknownColumns: string[];
+  rows: Array<Record<string, unknown>>;
+}
+
+export interface ImportResultDto {
+  dataset: string;
+  total: number;
+  imported: number;
+  failure: { row: number; message: string } | null;
 }
 
 export interface MonitoredServerDto {
@@ -704,6 +727,20 @@ async function downloadFile(url: string, fallbackName: string): Promise<{ blob: 
   const disposition = res.headers.get('Content-Disposition') ?? '';
   const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallbackName;
   return { blob: await res.blob(), filename };
+}
+
+/** Posts a file as multipart (cookie auth); errors carry the server's message. */
+async function uploadImport<T>(url: string, file: File): Promise<T> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(url, { method: 'POST', body: form, credentials: 'include' });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error(body?.message ?? `Upload failed (${res.status})`) as Error & { rowErrors?: ImportPreviewDto['errors'] };
+    err.rowErrors = body?.errors;
+    throw err;
+  }
+  return (body?.data ?? body) as T;
 }
 
 /** Saves a downloaded blob through the browser. */
@@ -1221,22 +1258,26 @@ class ItAdminServiceClass {
     return downloadFile(`${API_BASE_URL}/it-admin/company-export/tables/${encodeURIComponent(table)}`, `${table}.csv`);
   }
 
-  async pauseImport(id: string): Promise<BackupRecordDto> {
-    return request<BackupRecordDto>(`/it-admin/backup-records/${id}/pause`, {
-      method: 'POST',
-    });
+
+
+
+  // --- Master data import (database/import page) ---
+  async getImportDatasets(): Promise<ImportDatasetDto[]> {
+    return request<ImportDatasetDto[]>('/it-admin/data-import/datasets');
   }
 
-  async resumeImport(id: string): Promise<BackupRecordDto> {
-    return request<BackupRecordDto>(`/it-admin/backup-records/${id}/resume`, {
-      method: 'POST',
-    });
+  async downloadImportTemplate(dataset: string): Promise<{ blob: Blob; filename: string }> {
+    return downloadFile(`${API_BASE_URL}/it-admin/data-import/${encodeURIComponent(dataset)}/template`, `${dataset}-template.csv`);
   }
 
-  async retryImport(id: string): Promise<BackupRecordDto> {
-    return request<BackupRecordDto>(`/it-admin/backup-records/${id}/retry`, {
-      method: 'POST',
-    });
+  /** Validates a file without importing it. */
+  async previewImport(dataset: string, file: File): Promise<ImportPreviewDto> {
+    return uploadImport<ImportPreviewDto>(`${API_BASE_URL}/it-admin/data-import/${encodeURIComponent(dataset)}/preview`, file);
+  }
+
+  /** Imports a file; the server refuses it while any row is invalid. */
+  async commitImport(dataset: string, file: File): Promise<ImportResultDto> {
+    return uploadImport<ImportResultDto>(`${API_BASE_URL}/it-admin/data-import/${encodeURIComponent(dataset)}/commit`, file);
   }
 
   async deleteBackupRecord(id: string): Promise<void> {
@@ -1725,14 +1766,6 @@ class ItAdminServiceClass {
     });
   }
 
-  // --- Import column-schema (database/import page) ---
-  async getImportColumnSchema(
-    dataset: string,
-  ): Promise<ImportColumnMappingDto[]> {
-    return request<ImportColumnMappingDto[]>(
-      `/it-admin/export-templates/column-schema/${encodeURIComponent(dataset)}`,
-    );
-  }
 
   // --- Monitored Servers (monitoring/health page) ---
   async getMonitoredServers(params?: {
