@@ -71,6 +71,12 @@ function served(routes: Route[], method: string, segs: string[]) {
 }
 
 const CALL = /\.(get|post|put|patch|delete)\s*(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(\s*([`'"])([\s\S]*?)\2/g;
+// request('/x', { method: 'PUT', ... }) through any helper (this.request, apiRequest, ...).
+const WRAPPED =
+  /\b(?!fetch\b)\w+\s*(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(\s*([`'"])(\/[^`'"]*|\$\{[^}]*\}\/[^`'"]*)\1\s*,\s*\{[^{}]*?\bmethod:\s*['"](\w+)['"]/g;
+// request('/x') / apiRequest('/x') with no options object is a GET.
+const WRAPPED_GET =
+  /\b(?:request|apiRequest)\s*(?:<[^>()]*(?:<[^>]*>)?[^>()]*>)?\(\s*([`'"])(\/[^`'"]*)\1\s*\)/g;
 const FETCH = /fetch\(\s*`([^`]*)`(?:\s*,\s*\{[^}]*?method:\s*['"](\w+)['"])?/g;
 const CONST =
   /(?:const|private\s+(?:readonly\s+)?|readonly\s+)\s*(\w+)\s*[:=][^=\n]*?=?\s*(?:`((?:\/|\$\{)[^`]*)`|['"](\/[^'"]*)['"])/g;
@@ -131,6 +137,10 @@ export function findBrokenCalls(frontendSrc: string, backendSrc: string): Broken
     };
     CALL.lastIndex = 0;
     while ((m = CALL.exec(src))) check(m[1].toUpperCase(), m[3], m.index);
+    WRAPPED.lastIndex = 0;
+    while ((m = WRAPPED.exec(src))) check(m[3].toUpperCase(), m[2], m.index);
+    WRAPPED_GET.lastIndex = 0;
+    while ((m = WRAPPED_GET.exec(src))) check('GET', m[2], m.index);
     FETCH.lastIndex = 0;
     while ((m = FETCH.exec(src))) check((m[2] ?? 'GET').toUpperCase(), m[1], m.index);
   }
