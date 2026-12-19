@@ -8,6 +8,8 @@ import {
     UseInterceptors,
     UploadedFile,
     Query,
+    Req,
+    BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentService } from '../services/document.service';
@@ -22,13 +24,22 @@ export class DocumentController {
     @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter }))
 
     async uploadDocument(
+        @Req() req: any,
         @UploadedFile() file: any,
         @Body('projectId') projectId: string,
         @Body('documentType') documentType: string,
-        @Body('userId') userId: string,
         @Body('metadata') metadata: string,
     ) {
-        const parsedMetadata = metadata ? JSON.parse(metadata) : {};
+        // The uploader is whoever is signed in, not a body field.
+        const userId = req.user?.id;
+        let parsedMetadata: Record<string, unknown> = {};
+        if (metadata) {
+            try {
+                parsedMetadata = JSON.parse(metadata);
+            } catch {
+                throw new BadRequestException('metadata must be JSON');
+            }
+        }
         return this.documentService.uploadDocument(
             file,
             projectId,
@@ -43,10 +54,11 @@ export class DocumentController {
 
     async createVersion(
         @Param('id') id: string,
+        @Req() req: any,
         @UploadedFile() file: any,
-        @Body('userId') userId: string,
         @Body('changeDescription') changeDescription: string,
     ) {
+        const userId = req.user?.id;
         return this.documentService.createVersion(
             id,
             file,

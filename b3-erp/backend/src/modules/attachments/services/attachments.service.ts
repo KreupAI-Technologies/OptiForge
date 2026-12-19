@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
@@ -72,6 +72,33 @@ export class AttachmentsService {
       uploadedBy: uploadedBy ?? null,
     });
     return this.repo.save(row);
+  }
+
+  /**
+   * The API path that serves an attachment's bytes (redirects to S3 or
+   * streams the local file). Rows of other modules store it as their fileUrl.
+   */
+  static downloadPath(id: string): string {
+    const prefix = (process.env.API_PREFIX || 'api/v1').replace(/^\/+|\/+$/g, '');
+    return `/${prefix}/attachments/${id}/download`;
+  }
+
+  /**
+   * Store an uploaded file for another module's record and return it with
+   * its download path. Refuses an empty upload instead of recording a row
+   * that points at nothing.
+   */
+  async storeForRecord(
+    file: UploadedFileLike | undefined,
+    entityType: string,
+    entityId: string,
+    uploadedBy?: string | null,
+  ): Promise<{ attachment: Attachment; fileUrl: string }> {
+    if (!file || (!file.buffer && !file.path)) {
+      throw new BadRequestException('File is required');
+    }
+    const attachment = await this.store(file, entityType, entityId, uploadedBy);
+    return { attachment, fileUrl: AttachmentsService.downloadPath(attachment.id) };
   }
 
   /** List attachments for an owning record. */

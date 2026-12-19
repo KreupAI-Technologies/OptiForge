@@ -94,9 +94,10 @@ export class ApprovalController {
     async addAttachment(
         @Param('id') id: string,
         @UploadedFile() file: any,
-        @Body('userId') userId?: string,
         @Body('documentType') documentType?: string,
     ) {
+        // The uploader is whoever is signed in, not a body field.
+        const userId = TenantContext.current()?.userId;
         return this.approvalService.addAttachment(id, file, userId, documentType);
     }
 

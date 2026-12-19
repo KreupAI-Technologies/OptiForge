@@ -61,6 +61,7 @@ describePg('Workflow task inbox on approval_steps', () => {
       ds.getRepository(WorkflowDocument),
       { emit: jest.fn() } as any,
       ds,
+      {} as any,
     );
     tasks = new UserTaskService(ds.getRepository(WorkflowApproval), approvals);
   });

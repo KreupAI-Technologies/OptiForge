@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProjectService } from './project.service';
+import { AttachmentsModule } from '../attachments/attachments.module';
 import { ProjectController } from './project.controller';
 import { MobileController } from './controllers/mobile-api.controller';
 import { ProjectFinancialsController } from './controllers/project-financials.controller';
@@ -360,7 +361,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
         DrawingVerification,
         PmReportTemplateEntity,
         PmProjectCategoryEntity
-    ]), NotificationsModule],
+    ]), NotificationsModule, AttachmentsModule],
     controllers: [
         ProjectController,
         MobileController,

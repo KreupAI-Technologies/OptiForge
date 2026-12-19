@@ -28,6 +28,7 @@ describe('ApprovalService list and identity', () => {
       {} as any,
       { emit: jest.fn() } as any,
       {} as any,
+      {} as any,
     );
     return { service, approvals, steps };
   };

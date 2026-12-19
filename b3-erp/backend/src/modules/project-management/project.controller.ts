@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseInterceptors, UploadedFiles } from '@nestjs/common';
 import { ArchiveProjectDto, AssignManagerDto, BulkUpdateProjectsDto, CloneProjectDto, ProjectNoteDto } from './dto/project-actions.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { documentFileFilter } from '../../common/utils/file-upload.util';
 import { ProjectService } from './project.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -81,7 +82,7 @@ export class ProjectController {
     }
 
     @Post(':id/attachments')
-    @UseInterceptors(FilesInterceptor('files'))
+    @UseInterceptors(FilesInterceptor('files', 20, { fileFilter: documentFileFilter }))
     uploadAttachments(
         @Param('id') id: string,
         @UploadedFiles() files: Array<Express.Multer.File>,

@@ -87,7 +87,7 @@ describePg('Sales handover creates production work orders', () => {
       },
     } as any;
     orders = new OrderService(prisma, bus, undefined, ds);
-    const projects = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment));
+    const projects = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any);
     handovers = new HandoverService(
       ds.getRepository(Handover),
       ds.getRepository(HandoverPackageDocument),

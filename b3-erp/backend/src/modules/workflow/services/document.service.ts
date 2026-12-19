@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WorkflowDocument } from '../entities/workflow-document.entity';
 import { ApprovalService } from './approval.service';
-import { v4 as uuidv4 } from 'uuid';
+import { AttachmentsService } from '../../attachments/services/attachments.service';
 
 @Injectable()
 export class DocumentService {
@@ -14,6 +14,7 @@ export class DocumentService {
         @InjectRepository(WorkflowDocument)
         private documentRepository: Repository<WorkflowDocument>,
         private readonly approvalService: ApprovalService,
+        private readonly attachments: AttachmentsService,
     ) { }
 
     /**
@@ -26,8 +27,12 @@ export class DocumentService {
         userId: string,
         metadata: any = {},
     ): Promise<WorkflowDocument> {
-        // Mock S3 upload
-        const fileUrl = await this.mockS3Upload(file);
+        const { fileUrl } = await this.attachments.storeForRecord(
+            file,
+            'workflow-document',
+            projectId,
+            userId,
+        );
 
         const document = this.documentRepository.create({
             projectId,
@@ -59,8 +64,12 @@ export class DocumentService {
             throw new NotFoundException(`Document ${documentId} not found`);
         }
 
-        // Mock S3 upload
-        const fileUrl = await this.mockS3Upload(file);
+        const { fileUrl } = await this.attachments.storeForRecord(
+            file,
+            'workflow-document',
+            existingDoc.projectId,
+            userId,
+        );
 
         // Increment version
         const newVersion = this.incrementVersion(existingDoc.version);
@@ -121,11 +130,6 @@ export class DocumentService {
         return count > 0;
     }
 
-    private async mockS3Upload(file: any): Promise<string> {
-        // Simulate upload delay
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        return `https://s3.amazonaws.com/bucket/${uuidv4()}-${file.originalname}`;
-    }
 
     private incrementVersion(version: string): string {
         const parts = version.split('.');
@@ -138,8 +142,8 @@ export class DocumentService {
     }
 
     /**
-     * Compare two versions of a document
-     * Returns a mock diff for now
+     * Compare two versions of a document: file details and metadata. File
+     * contents are not diffed (most uploads are binary: PDF, CAD, images).
      */
     async compareVersions(docId1: string, docId2: string): Promise<any> {
         const doc1 = await this.getDocument(docId1);
@@ -148,7 +152,6 @@ export class DocumentService {
         return {
             doc1: { version: doc1.version, fileName: doc1.fileName, size: doc1.fileSize },
             doc2: { version: doc2.version, fileName: doc2.fileName, size: doc2.fileSize },
-            diff: 'Binary comparison not implemented in mock',
             metadataDiff: this.getMetadataDiff(doc1.metadata, doc2.metadata),
         };
     }
