@@ -2,12 +2,15 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
+import { ProcurementAutomationRun } from '../entities/procurement-automation-run.entity';
 
 @Injectable()
 export class ProcurementAutomationRuleService {
   constructor(
     @InjectRepository(ProcurementAutomationRule)
     private readonly repository: Repository<ProcurementAutomationRule>,
+    @InjectRepository(ProcurementAutomationRun)
+    private readonly runs: Repository<ProcurementAutomationRun>,
   ) {}
 
   async create(
@@ -70,6 +73,7 @@ export class ProcurementAutomationRuleService {
 
   async delete(companyId: string, id: string): Promise<void> {
     const entity = await this.findOne(companyId, id);
+    await this.runs.delete({ companyId: entity.companyId, ruleId: entity.id });
     await this.repository.remove(entity);
   }
 }

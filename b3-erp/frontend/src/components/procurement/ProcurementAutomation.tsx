@@ -6,7 +6,9 @@ import { procurementPagesService } from '@/services/procurement-pages.service'
 import { AutomationSettingsPanel } from './AutomationSettingsPanel'
 import {
   procurementAutomationRuleService,
-  type ProcurementAutomationRule
+  type ProcurementAutomationRule,
+  type AutomationRun,
+  type AutomationRunStats,
 } from '@/services/procurement-automation-rule.service'
 import {
   Cpu,
@@ -51,7 +53,7 @@ import {
   LineChart,
   Gauge
 } from 'lucide-react'
-import { ViewLogsModal } from '@/components/procurement/AutomationModals'
+import { AutomationRunLog } from '@/components/procurement/AutomationRunLog'
 import {
   LineChart as ReLineChart,
   Line,
@@ -68,8 +70,6 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  RadialBarChart,
-  RadialBar,
   ScatterChart,
   Scatter,
   ZAxis,
@@ -82,11 +82,11 @@ interface AutomationRule {
   name: string
   type: 'workflow' | 'approval' | 'matching' | 'prediction' | 'optimization'
   status: 'active' | 'paused' | 'testing' | 'disabled'
-  triggersPerDay: number
-  successRate: number
-  timeSaved: number
+  /** Scheduled evaluations in the last 7 days. */
+  runs7d: number
+  matches7d: number
+  failed7d: number
   lastRun: string
-  nextRun?: string
   aiEnabled: boolean
 }
 
@@ -116,8 +116,8 @@ export default function ProcurementAutomation() {
   const [showAIConfig, setShowAIConfig] = useState(false)
 
   // Modal states — only the read-only logs modal remains; rule CRUD is prompt-driven.
-  const [isLogsModalOpen, setIsLogsModalOpen] = useState(false)
-  const [selectedAutomation, setSelectedAutomation] = useState<AutomationRule | null>(null)
+  const [logRule, setLogRule] = useState<AutomationRule | null>(null)
+  const [testResult, setTestResult] = useState<{ rule: string; run: AutomationRun } | null>(null)
 
   // Automation rules — sourced from the real NestJS backend (procurement/automation-rules).
   const [automationRules, setAutomationRules] = useState<AutomationRule[]>([])
@@ -132,16 +132,15 @@ export default function ProcurementAutomation() {
 
   // Map the backend rule shape to the component's AutomationRule view model.
   // isActive true => 'active', false => 'paused'.
-  const mapRule = (r: ProcurementAutomationRule): AutomationRule => ({
+  const mapRule = (r: ProcurementAutomationRule, s?: AutomationRunStats): AutomationRule => ({
     id: String(r.id),
     name: r.name || 'Untitled Rule',
     type: 'workflow',
     status: r.isActive ? 'active' : 'paused',
-    triggersPerDay: 0,
-    successRate: 100,
-    timeSaved: 0,
-    lastRun: '—',
-    nextRun: 'Continuous',
+    runs7d: s?.runs ?? 0,
+    matches7d: s?.matched ?? 0,
+    failed7d: s?.failed ?? 0,
+    lastRun: s?.lastRunAt ? new Date(s.lastRunAt).toLocaleString() : 'never',
     aiEnabled: false
   })
 
@@ -149,8 +148,12 @@ export default function ProcurementAutomation() {
     setRulesBusy(true)
     setRulesError(null)
     try {
-      const rules = await procurementAutomationRuleService.getRules()
-      setAutomationRules(rules.map(mapRule))
+      const [rules, stats] = await Promise.all([
+        procurementAutomationRuleService.getRules(),
+        procurementAutomationRuleService.getRunStats(7).catch(() => [] as AutomationRunStats[]),
+      ])
+      const byRule = new Map(stats.map((s) => [s.ruleId, s]))
+      setAutomationRules(rules.map((r) => mapRule(r, byRule.get(String(r.id)))))
     } catch (err) {
       setRulesError(err instanceof Error ? err.message : 'Failed to load automation rules')
     } finally {
@@ -178,10 +181,20 @@ export default function ProcurementAutomation() {
     loadInsights()
   }, [])
 
-  // View execution logs (read-only diagnostics modal).
-  const handleViewLogs = (rule: AutomationRule) => {
-    setSelectedAutomation(rule)
-    setIsLogsModalOpen(true)
+  const handleViewLogs = (rule: AutomationRule) => setLogRule(rule)
+
+  // Evaluate a rule now (no alerts sent); the result is also written to its log.
+  const handleTestRule = async (rule: AutomationRule) => {
+    setRulesBusy(true)
+    setRulesError(null)
+    try {
+      const run = await procurementAutomationRuleService.testRule(rule.id)
+      setTestResult({ rule: rule.name, run })
+    } catch (err) {
+      setRulesError(err instanceof Error ? err.message : `Failed to test ${rule.name}`)
+    } finally {
+      setRulesBusy(false)
+    }
   }
 
   // ---- Real backend actions (window.prompt input, try/finally + reload). ----
@@ -264,30 +277,11 @@ export default function ProcurementAutomation() {
     }
   }
 
-  const aiPredictions = [
-    { metric: 'Demand Forecast', accuracy: 87, improvement: 12 },
-    { metric: 'Price Prediction', accuracy: 82, improvement: 8 },
-    { metric: 'Supplier Risk', accuracy: 91, improvement: 15 },
-    { metric: 'Lead Time', accuracy: 85, improvement: 10 },
-    { metric: 'Quality Issues', accuracy: 89, improvement: 18 }
-  ]
 
-  const costSavings = [
-    { area: 'Process Automation', savings: 450000, hours: 2400 },
-    { area: 'AI Optimization', savings: 320000, hours: 1200 },
-    { area: 'Error Reduction', savings: 180000, hours: 800 },
-    { area: 'Cycle Time', savings: 150000, hours: 600 }
-  ]
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
-  const calculateTotalTimeSaved = () => {
-    return automationRules.reduce((sum, rule) => sum + rule.timeSaved, 0)
-  }
 
-  const calculateTotalSavings = () => {
-    return costSavings.reduce((sum, item) => sum + item.savings, 0)
-  }
 
   // ---- Client-side artifact helpers.
   // The procurement backend exposes no automation-rule CRUD/test/log endpoints
@@ -323,13 +317,6 @@ export default function ProcurementAutomation() {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => handleViewLogs(automationRules[0])}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
-            >
-              <FileSearch className="w-4 h-4" />
-              View Logs
-            </button>
-            <button
               onClick={handleCreateRule}
               disabled={rulesBusy}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -340,67 +327,22 @@ export default function ProcurementAutomation() {
           </div>
         </div>
 
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-600 text-sm font-medium">Automation Rate</span>
-              <Bot className="w-5 h-5 text-blue-600" />
+        {/* Key Metrics: rules and their scheduled evaluations over the last 7 days */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {[
+            { label: 'Active rules', value: automationRules.filter((r) => r.status === 'active').length, icon: <Zap className="w-5 h-5 text-rose-600" /> },
+            { label: 'Evaluations (7 days)', value: automationRules.reduce((n, r) => n + r.runs7d, 0), icon: <Activity className="w-5 h-5 text-blue-600" /> },
+            { label: 'Matches (7 days)', value: automationRules.reduce((n, r) => n + r.matches7d, 0), icon: <CheckCircle className="w-5 h-5 text-green-600" /> },
+            { label: 'Failures (7 days)', value: automationRules.reduce((n, r) => n + r.failed7d, 0), icon: <XCircle className="w-5 h-5 text-red-600" /> },
+          ].map((m) => (
+            <div key={m.label} className="bg-gray-50 border border-gray-200 p-3 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-600 text-sm font-medium">{m.label}</span>
+                {m.icon}
+              </div>
+              <div className="text-2xl font-bold text-gray-900">{m.value}</div>
             </div>
-            <div className="text-2xl font-bold text-gray-900">72%</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">+15% YoY</span>
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-600 text-sm font-medium">AI Adoption</span>
-              <Brain className="w-5 h-5 text-purple-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">45%</div>
-            <div className="text-sm text-gray-600">Of processes</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-green-600 text-sm font-medium">Time Saved</span>
-              <Clock className="w-5 h-5 text-green-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">{(calculateTotalTimeSaved() / 60).toFixed(0)}h</div>
-            <div className="text-sm text-gray-600">Per day</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Cost Savings</span>
-              <Calculator className="w-5 h-5 text-amber-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">${(calculateTotalSavings() / 1000000).toFixed(1)}M</div>
-            <div className="text-sm text-gray-600">Annual</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-rose-600 text-sm font-medium">Active Rules</span>
-              <Zap className="w-5 h-5 text-rose-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">28</div>
-            <div className="text-sm text-green-600">3 new this week</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 p-3 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-indigo-600 text-sm font-medium">AI Accuracy</span>
-              <Target className="w-5 h-5 text-indigo-600" />
-            </div>
-            <div className="text-2xl font-bold text-gray-900">87%</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">+5% improvement</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -489,41 +431,8 @@ export default function ProcurementAutomation() {
                   </div>
                 </div>
 
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">AI Prediction Accuracy</h3>
-                  <ResponsiveContainer width="100%" height={250}>
-                    <RadialBarChart cx="50%" cy="50%" innerRadius="10%" outerRadius="100%" data={aiPredictions}>
-                      <RadialBar background dataKey="accuracy">
-                        {aiPredictions.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </RadialBar>
-                      <Legend iconSize={10} layout="vertical" verticalAlign="middle" align="right" />
-                      <Tooltip />
-                    </RadialBarChart>
-                  </ResponsiveContainer>
-                </div>
               </div>
 
-              {/* Cost Savings Impact */}
-              <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Automation Impact & Savings</h3>
-                </div>
-                <div className="p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    {costSavings.map((item) => (
-                      <div key={item.area} className="text-center p-3 bg-gray-50 rounded-lg">
-                        <div className="text-2xl font-bold text-green-600">
-                          ${(item.savings / 1000).toFixed(0)}K
-                        </div>
-                        <div className="text-sm text-gray-600 mt-1">{item.area}</div>
-                        <div className="text-xs text-gray-500 mt-2">{item.hours.toLocaleString()} hours saved</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
             </div>
           )}
 
@@ -532,6 +441,18 @@ export default function ProcurementAutomation() {
               {rulesError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {rulesError}
+                </div>
+              )}
+              {testResult && (
+                <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800 flex items-start justify-between gap-2">
+                  <span>
+                    Test of {testResult.rule}: <strong>{testResult.run.outcome.replace('_', ' ')}</strong>
+                    {testResult.run.summary ? ` (${testResult.run.summary})` : ''}
+                    {testResult.run.error ? ` Error: ${testResult.run.error}` : ''}
+                  </span>
+                  <button onClick={() => setTestResult(null)} aria-label="Dismiss">
+                    <XCircle className="w-4 h-4" />
+                  </button>
                 </div>
               )}
               {/* Automation Rules */}
@@ -569,16 +490,16 @@ export default function ProcurementAutomation() {
 
                         <div className="grid grid-cols-4 gap-2 mt-3">
                           <div>
-                            <div className="text-xs text-gray-500">Triggers/Day</div>
-                            <div className="font-medium">{rule.triggersPerDay}</div>
+                            <div className="text-xs text-gray-500">Evaluations (7d)</div>
+                            <div className="font-medium">{rule.runs7d}</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Success Rate</div>
-                            <div className="font-medium text-green-600">{rule.successRate}%</div>
+                            <div className="text-xs text-gray-500">Matches (7d)</div>
+                            <div className="font-medium text-green-600">{rule.matches7d}</div>
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500">Time Saved</div>
-                            <div className="font-medium">{rule.timeSaved} min/day</div>
+                            <div className="text-xs text-gray-500">Failures (7d)</div>
+                            <div className={`font-medium ${rule.failed7d ? 'text-red-600' : ''}`}>{rule.failed7d}</div>
                           </div>
                           <div>
                             <div className="text-xs text-gray-500">Last Run</div>
@@ -618,11 +539,19 @@ export default function ProcurementAutomation() {
                               : <Play className="w-4 h-4 text-green-600" />}
                           </button>
                           <button
-                            disabled
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm opacity-50 cursor-not-allowed"
-                            title="Test automation (no backend test endpoint available)"
+                            onClick={() => handleTestRule(rule)}
+                            disabled={rulesBusy}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Test: evaluate now without sending alerts"
                           >
-                            <Activity className="w-4 h-4 text-gray-400" />
+                            <Activity className="w-4 h-4 text-blue-600" />
+                          </button>
+                          <button
+                            onClick={() => handleViewLogs(rule)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                            title="Run log"
+                          >
+                            <FileSearch className="w-4 h-4 text-gray-600" />
                           </button>
                           <button
                             onClick={() => handleDeleteRule(rule)}
@@ -953,26 +882,10 @@ export default function ProcurementAutomation() {
         </div>
       </div>
 
-      {/* Automation execution logs (read-only diagnostics) */}
-      <ViewLogsModal
-        isOpen={isLogsModalOpen}
-        onClose={() => setIsLogsModalOpen(false)}
-        automation={selectedAutomation ? {
-          id: selectedAutomation.id,
-          name: selectedAutomation.name,
-          type: selectedAutomation.type,
-          status: selectedAutomation.status,
-          triggersPerDay: selectedAutomation.triggersPerDay,
-          successRate: selectedAutomation.successRate,
-          timeSaved: selectedAutomation.timeSaved,
-          lastRun: selectedAutomation.lastRun,
-          nextRun: selectedAutomation.nextRun,
-          aiEnabled: selectedAutomation.aiEnabled
-        } : undefined}
-        onExport={(data) => {
-          downloadJson('automation-logs', data);
-          setIsLogsModalOpen(false);
-        }}
+      <AutomationRunLog
+        rule={logRule}
+        onClose={() => setLogRule(null)}
+        onExport={(data) => downloadJson('automation-runs', data)}
       />
     </div>
   )
