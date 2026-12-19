@@ -71,9 +71,14 @@ export class BOMService {
     }
 
     query.orderBy('bom.createdAt', 'DESC');
+    // Lists show how many components each BOM has without loading them all.
+    query.loadRelationCountAndMap('bom.componentCount', 'bom.items');
 
     const boms = await query.getMany();
-    return boms.map((bom) => this.mapToResponseDto(bom));
+    return boms.map((bom) => ({
+      ...this.mapToResponseDto(bom),
+      componentCount: (bom as BOM & { componentCount?: number }).componentCount ?? 0,
+    }));
   }
 
   async findOne(id: string): Promise<BOMResponseDto> {

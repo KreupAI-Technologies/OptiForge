@@ -127,4 +127,7 @@ export class BOMResponseDto {
 
   @ApiPropertyOptional({ description: 'BOM lines, on the single-BOM read' })
   items?: any[];
+
+  @ApiPropertyOptional({ description: 'Number of component lines, on the list read' })
+  componentCount?: number;
 }

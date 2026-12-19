@@ -72,6 +72,8 @@ export interface BOM {
   approvedBy?: string;
   approvedAt?: string;
   approvalComments?: string;
+  /** Component lines; the list read gives only this count, not the lines. */
+  componentCount: number;
 }
 
 export interface ExplodedBOMItem {
@@ -114,21 +116,6 @@ export interface CostRollupResult {
   calculatedAt: string;
 }
 
-export interface CreateBOMDto {
-  productId: string;
-  bomType: BOMType;
-  baseQuantity: number;
-  description?: string;
-  effectiveDate: string;
-  expiryDate?: string;
-  components: Omit<BOMComponent, 'id' | 'totalCost'>[];
-  operations?: Omit<BOMOperation, 'id'>[];
-}
-
-export interface UpdateBOMDto extends Partial<CreateBOMDto> {
-  status?: BOMStatus;
-}
-
 export interface BOMFilters {
   status?: BOMStatus;
   bomType?: BOMType;
@@ -139,6 +126,50 @@ export interface BOMFilters {
 // ============================================================================
 // SERVICE CLASS
 // ============================================================================
+
+/** An item from the item master, as the BOM dialogs pick it. */
+export interface BomItemOption {
+  id: string;
+  itemCode: string;
+  itemName: string;
+  baseUOM?: string;
+}
+
+/** What the BOM screen's create dialog collects. */
+export interface BomCreateDialogData {
+  productId: string;
+  productCode?: string;
+  productName?: string;
+  uom?: string;
+  bomCode: string;
+  version: string;
+  revision: number;
+  effectiveDateFrom: string;
+  effectiveDateTo: string;
+  notes: string;
+}
+
+/** What the BOM screen's edit dialog collects. */
+export interface BomEditDialogData {
+  version: string;
+  revision: number;
+  effectiveDateFrom: string;
+  effectiveDateTo: string;
+  status: 'draft' | 'active' | 'inactive' | 'obsolete';
+  notes: string;
+}
+
+/** What the BOM screen's copy dialog collects. */
+export interface BomCopyDialogData {
+  targetProductId: string;
+  targetProductCode?: string;
+  targetProductName?: string;
+  newBomCode: string;
+  newVersion: string;
+  copyNotes: boolean;
+}
+
+const versionNumber = (v: string) => Math.max(1, Math.floor(Number(v) || 1));
 
 /** A BOM as GET /production/bom returns it. */
 interface ApiBOM {
@@ -168,6 +199,7 @@ interface ApiBOM {
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
+  componentCount?: number;
   items?: Array<{
     id: string;
     sequenceNumber?: number;
@@ -236,6 +268,7 @@ export function mapApiBOM(b: ApiBOM): BOM {
     submittedAt: o(b.submittedAt),
     approvedBy: o(b.approvedBy),
     approvedAt: o(b.approvedAt),
+    componentCount: b.componentCount ?? b.items?.length ?? 0,
   };
 }
 
@@ -257,19 +290,113 @@ class BOMService {
     return mapApiBOM(response.data);
   }
 
-  async createBOM(data: CreateBOMDto): Promise<BOM> {
-    const response = await apiClient.post<BOM>('/production/bom', data);
-    return response.data;
+  /** Items from the item master for the BOM dialogs' product pickers. */
+  async searchItems(search?: string): Promise<BomItemOption[]> {
+    const params = new URLSearchParams({ limit: '200' });
+    if (search) params.set('search', search);
+    const response = await apiClient.get<BomItemOption[] | { data: BomItemOption[] }>(`/core/items?${params}`);
+    const body = response.data as BomItemOption[] | { data: BomItemOption[] } | undefined;
+    return Array.isArray(body) ? body : (body?.data ?? []);
   }
 
-  async updateBOM(id: string, data: UpdateBOMDto): Promise<BOM> {
-    const response = await apiClient.put<BOM>(`/production/bom/${id}`, data);
-    return response.data;
+  /** Create from the BOM screen's dialog: a draft BOM for the picked item. */
+  async createFromDialog(data: BomCreateDialogData): Promise<BOM> {
+    if (!data.productCode || !data.productName) {
+      throw new Error('Pick the product from the list');
+    }
+    const response = await apiClient.post<ApiBOM>('/production/bom', {
+      bomCode: data.bomCode,
+      bomName: `${data.productName} BOM`,
+      itemId: data.productId,
+      itemCode: data.productCode,
+      itemName: data.productName,
+      uom: data.uom || undefined,
+      version: versionNumber(data.version),
+      revision: String(data.revision ?? ''),
+      effectiveFrom: data.effectiveDateFrom || undefined,
+      effectiveTo: data.effectiveDateTo || undefined,
+      notes: data.notes || undefined,
+    });
+    return mapApiBOM(response.data);
   }
+
+  /**
+   * Save the edit dialog. Making a BOM active goes through submit and approve,
+   * so the dialog can only retire one (inactive/obsolete) directly.
+   */
+  async updateFromDialog(id: string, data: BomEditDialogData): Promise<BOM> {
+    const status =
+      data.status === 'inactive' ? 'Inactive' : data.status === 'obsolete' ? 'Obsolete' : undefined;
+    const response = await apiClient.put<ApiBOM>(`/production/bom/${id}`, {
+      version: versionNumber(data.version),
+      revision: String(data.revision ?? ''),
+      effectiveFrom: data.effectiveDateFrom || undefined,
+      effectiveTo: data.effectiveDateTo || undefined,
+      notes: data.notes,
+      ...(status ? { status } : {}),
+    });
+    return mapApiBOM(response.data);
+  }
+
+  /** Copy a BOM (components and costs) as a new draft for the target item. */
+  async copyFromDialog(sourceId: string, data: BomCopyDialogData): Promise<BOM> {
+    const copied = await apiClient.post<ApiBOM>(`/production/bom/${sourceId}/copy`, {});
+    const target = copied.data;
+    const changes: Record<string, unknown> = {
+      bomCode: data.newBomCode,
+      version: versionNumber(data.newVersion),
+    };
+    if (data.targetProductId && data.targetProductId !== target.itemId) {
+      changes.itemId = data.targetProductId;
+      changes.itemCode = data.targetProductCode;
+      changes.itemName = data.targetProductName;
+      changes.bomName = `${data.targetProductName} BOM`;
+    }
+    if (!data.copyNotes) changes.notes = '';
+    const response = await apiClient.put<ApiBOM>(`/production/bom/${target.id}`, changes);
+    return mapApiBOM(response.data);
+  }
+
+  /**
+   * Save the BOM builder: POST /production/bom/import creates the header and
+   * its components in one go (item ids resolved from the item codes). Then
+   * it is submitted when asked; approval is someone else's step.
+   */
+  async createWithComponents(
+    payload: {
+      bomCode: string;
+      bomName: string;
+      itemCode: string;
+      itemName: string;
+      uom?: string;
+      quantity?: number;
+      description?: string;
+      components: Array<{
+        itemCode: string;
+        itemName: string;
+        description?: string;
+        quantity: number;
+        uom?: string;
+        itemType?: string;
+        scrapPercentage?: number;
+        unitCost?: number;
+        level?: number;
+        sequenceNumber?: number;
+        makeOrBuy?: string;
+      }>;
+    },
+    submit: boolean,
+  ): Promise<BOM> {
+    const created = await apiClient.post<ApiBOM>('/production/bom/import', payload);
+    const bom = mapApiBOM(created.data);
+    return submit ? this.submitBOM(bom.id) : bom;
+  }
+
+
 
   async submitBOM(id: string): Promise<BOM> {
-    const response = await apiClient.post<BOM>(`/production/bom/${id}/submit`, {});
-    return response.data;
+    const response = await apiClient.post<ApiBOM>(`/production/bom/${id}/submit`, {});
+    return mapApiBOM(response.data);
   }
 
   async approveBOM(id: string, comments?: string): Promise<BOM> {

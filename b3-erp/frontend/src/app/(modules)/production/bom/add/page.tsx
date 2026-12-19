@@ -530,18 +530,35 @@ export default function BOMAddPage() {
     setSaving(true);
     setSaveError(null);
     try {
-      const payload = {
-        ...bom,
-        productId: bom.productCode,
-        bomType: bom.bomType,
-        baseQuantity: bom.batchSize,
-        effectiveDate: bom.effectiveDate,
-        expiryDate: bom.expiryDate || undefined,
-        description: bom.productDescription,
-        components,
-        status,
-      };
-      await bomService.createBOM(payload as any);
+      // Components are a tree; the API takes them flat with their level.
+      const flatten = (comps: BOMComponent[]): BOMComponent[] =>
+        comps.flatMap((c) => [c, ...(c.children ? flatten(c.children) : [])]);
+      await bomService.createWithComponents(
+        {
+          bomCode: bom.bomNumber,
+          bomName: `${bom.productName} BOM`,
+          itemCode: bom.productCode,
+          itemName: bom.productName,
+          uom: bom.uom || undefined,
+          quantity: bom.batchSize || 1,
+          description: bom.productDescription || undefined,
+          components: flatten(components).map((c, index) => ({
+            itemCode: c.itemCode,
+            itemName: c.itemName,
+            description: c.description || undefined,
+            quantity: c.quantity,
+            uom: c.uom || undefined,
+            itemType: c.itemType === 'assembly' || c.itemType === 'semi_finished' ? 'Sub-Assembly' : 'Component',
+            scrapPercentage: c.scrapPercent,
+            unitCost: c.costPerUnit,
+            level: c.level,
+            sequenceNumber: index + 1,
+            makeOrBuy: c.makeOrBuy,
+          })),
+        },
+        // "Activate" also starts at submit: an approver activates it.
+        status !== 'draft',
+      );
       router.push('/production/bom');
     } catch (error) {
       console.error('Failed to create BOM:', error);

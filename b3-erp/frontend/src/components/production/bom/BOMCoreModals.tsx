@@ -1,11 +1,62 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { bomService, BomItemOption } from '@/services/bom.service'
 import { X, Plus, Edit, Copy, Eye, Package, Calendar, DollarSign, Users, CheckCircle, AlertTriangle, FileText, Layers } from 'lucide-react'
 
 // ============================================================================
 // INTERFACES
 // ============================================================================
+
+/**
+ * Item master picker (core items). The BOM is for the chosen item, so the
+ * dialog passes its code, name and unit along with the id.
+ */
+function ItemPicker({
+  value,
+  onChange,
+  placeholder,
+  hasError,
+  ringClass,
+}: {
+  value: string
+  onChange: (item: BomItemOption | null) => void
+  placeholder: string
+  hasError?: boolean
+  ringClass: string
+}) {
+  const [items, setItems] = useState<BomItemOption[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    bomService
+      .searchItems()
+      .then((list) => { if (!cancelled) setItems(list) })
+      .catch(() => { if (!cancelled) setLoadError('Could not load items') })
+    return () => { cancelled = true }
+  }, [])
+
+  return (
+    <>
+      <select
+        value={value}
+        onChange={(e) => onChange(items.find((i) => i.id === e.target.value) ?? null)}
+        className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 ${ringClass} ${
+          hasError ? 'border-red-500' : 'border-gray-300'
+        }`}
+      >
+        <option value="">{placeholder}</option>
+        {items.map((i) => (
+          <option key={i.id} value={i.id}>
+            {i.itemName} - {i.itemCode}
+          </option>
+        ))}
+      </select>
+      {loadError && <p className="text-xs text-red-500 mt-1">{loadError}</p>}
+    </>
+  )
+}
 
 // Create BOM Modal
 interface CreateBOMModalProps {
@@ -16,6 +67,9 @@ interface CreateBOMModalProps {
 
 export interface CreateBOMData {
   productId: string
+  productCode?: string
+  productName?: string
+  uom?: string
   bomCode: string
   version: string
   revision: number
@@ -53,10 +107,10 @@ interface CopyBOMModalProps {
 export interface CopyBOMData {
   sourceId: string
   targetProductId: string
+  targetProductCode?: string
+  targetProductName?: string
   newBomCode: string
   newVersion: string
-  copyComponents: boolean
-  copyCosts: boolean
   copyNotes: boolean
 }
 
@@ -185,18 +239,21 @@ export function CreateBOMModal({ isOpen, onClose, onCreate }: CreateBOMModalProp
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Product <span className="text-red-500">*</span>
             </label>
-            <select
+            <ItemPicker
               value={formData.productId}
-              onChange={(e) => setFormData({ ...formData, productId: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                errors.productId ? 'border-red-500' : 'border-gray-300'
-              }`}
-            >
-              <option value="">Select a product</option>
-              <option value="prod-001">Assembly Product A - PROD-A001</option>
-              <option value="prod-002">Manufacturing Item B - PROD-B002</option>
-              <option value="prod-003">Finished Goods C - PROD-C003</option>
-            </select>
+              onChange={(item) =>
+                setFormData({
+                  ...formData,
+                  productId: item?.id ?? '',
+                  productCode: item?.itemCode,
+                  productName: item?.itemName,
+                  uom: item?.baseUOM,
+                })
+              }
+              placeholder="Select a product"
+              hasError={!!errors.productId}
+              ringClass="focus:ring-green-500"
+            />
             {errors.productId && <p className="text-xs text-red-500 mt-1">{errors.productId}</p>}
           </div>
 
@@ -609,8 +666,6 @@ export function CopyBOMModal({ isOpen, onClose, onCopy, sourceBOM }: CopyBOMModa
     targetProductId: '',
     newBomCode: `BOM-${Date.now().toString().slice(-8)}`,
     newVersion: '1.0',
-    copyComponents: true,
-    copyCosts: true,
     copyNotes: false
   })
 
@@ -683,18 +738,20 @@ export function CopyBOMModal({ isOpen, onClose, onCopy, sourceBOM }: CopyBOMModa
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Target Product <span className="text-red-500">*</span>
             </label>
-            <select
+            <ItemPicker
               value={formData.targetProductId}
-              onChange={(e) => setFormData({ ...formData, targetProductId: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 ${
-                errors.targetProductId ? 'border-red-500' : 'border-gray-300'
-              }`}
-            >
-              <option value="">Select target product</option>
-              <option value="prod-101">New Product X - PROD-X101</option>
-              <option value="prod-102">Assembly Y - PROD-Y102</option>
-              <option value="prod-103">Variant Z - PROD-Z103</option>
-            </select>
+              onChange={(item) =>
+                setFormData({
+                  ...formData,
+                  targetProductId: item?.id ?? '',
+                  targetProductCode: item?.itemCode,
+                  targetProductName: item?.itemName,
+                })
+              }
+              placeholder="Select target product"
+              hasError={!!errors.targetProductId}
+              ringClass="focus:ring-purple-500"
+            />
             {errors.targetProductId && <p className="text-xs text-red-500 mt-1">{errors.targetProductId}</p>}
           </div>
 
@@ -738,32 +795,9 @@ export function CopyBOMModal({ isOpen, onClose, onCopy, sourceBOM }: CopyBOMModa
               Copy Options
             </label>
             <div className="space-y-3">
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 border border-gray-200">
-                <input
-                  type="checkbox"
-                  checked={formData.copyComponents}
-                  onChange={(e) => setFormData({ ...formData, copyComponents: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-700">Copy Components</span>
-                  <p className="text-xs text-gray-500">Include all component items and quantities</p>
-                </div>
-              </label>
-
-              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 border border-gray-200">
-                <input
-                  type="checkbox"
-                  checked={formData.copyCosts}
-                  onChange={(e) => setFormData({ ...formData, copyCosts: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-700">Copy Costs</span>
-                  <p className="text-xs text-gray-500">Include cost information from source BOM</p>
-                </div>
-              </label>
-
+              <p className="text-xs text-gray-500">
+                Components, quantities and costs are always copied from the source BOM.
+              </p>
               <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50 border border-gray-200">
                 <input
                   type="checkbox"
