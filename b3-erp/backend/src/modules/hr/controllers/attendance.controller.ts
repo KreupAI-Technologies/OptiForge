@@ -20,6 +20,8 @@ import {
 import { AttendanceService } from '../services/attendance.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { Attendance } from '../entities/attendance.entity';
+import { BulkAttendanceDto } from '../dto/bulk-attendance.dto';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - Attendance')
 @Controller('hr/attendances')
@@ -46,6 +48,27 @@ export class AttendanceController {
     @Query() filters: any,
   ): Promise<any[]> {
     return this.service.findAll(filters);
+  }
+
+  /** Today's counts (APP_TIMEZONE); unmarked active employees count as absent. */
+  @Get('today/statistics')
+  async today(): Promise<any> {
+    return this.service.todayStatistics();
+  }
+
+  @Get('summary/:employeeId')
+  async summary(
+    @Param('employeeId') employeeId: string,
+    @Query('month') month: string,
+    @Query('year') year: string,
+  ): Promise<any> {
+    return this.service.monthSummary(employeeId, Number(month), Number(year));
+  }
+
+  /** Mark one or many employees for a day (updates an existing row for that employee and date). */
+  @Post('bulk')
+  async bulk(@Body() dto: BulkAttendanceDto): Promise<any> {
+    return this.service.bulkMark(dto.records, TenantContext.current()?.username ?? undefined);
   }
 
   @Get(':id')

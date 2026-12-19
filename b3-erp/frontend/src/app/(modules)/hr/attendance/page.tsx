@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, Filter, Download, Clock, CheckCircle, XCircle, AlertCircle, Loader2, Fingerprint, RefreshCw } from 'lucide-react';
 import {
   AttendanceService,
@@ -74,6 +75,7 @@ const transformAttendance = (att: Attendance): AttendanceRecord => {
 };
 
 export default function AttendancePage() {
+  const router = useRouter();
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +83,6 @@ export default function AttendancePage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [stats, setStats] = useState({
     present: 0,
     onLeave: 0,
@@ -159,19 +160,9 @@ export default function AttendancePage() {
     );
   };
 
-  const handleBiometricSync = async () => {
-    try {
-      setIsSyncing(true);
-      // Trigger a device-side pull; the backend fetches raw logs from the
-      // configured biometric device and reconciles them into attendance.
-      await AttendanceService.syncBiometricLogs('DEV-8829', []);
-      alert('Biometric synchronization completed successfully!');
-    } catch (err) {
-      console.error('Sync error:', err);
-      alert('Failed to sync biometric data.');
-    } finally {
-      setIsSyncing(false);
-    }
+  // Biometric devices are registered and their logs reviewed on the biometric screen.
+  const handleBiometricSync = () => {
+    router.push('/hr/attendance/biometric');
   };
 
   const statsCards = [
@@ -341,15 +332,10 @@ export default function AttendancePage() {
           <div className="flex justify-end mt-4 space-x-2">
             <button
               onClick={handleBiometricSync}
-              disabled={isSyncing}
               className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg hover:from-blue-600 hover:to-indigo-700 transition-all disabled:opacity-50"
             >
-              {isSyncing ? (
-                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Fingerprint className="w-4 h-4 mr-2" />
-              )}
-              {isSyncing ? 'Syncing...' : 'Sync Biometric Data'}
+              <Fingerprint className="w-4 h-4 mr-2" />
+              Biometric Devices
             </button>
             <button
               onClick={() => exportToCsv('attendance', filteredAttendance as unknown as Record<string, unknown>[])}
