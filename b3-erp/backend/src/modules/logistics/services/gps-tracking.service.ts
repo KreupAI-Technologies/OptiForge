@@ -27,6 +27,7 @@ import {
 import { Trip, TripStatus } from '../entities/trip.entity';
 import { Vehicle } from '../entities/vehicle.entity';
 import { PositionSource, VehiclePosition } from '../entities/vehicle-position.entity';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 /** A fix within this many metres of the destination counts as arrival. */
 export const ARRIVAL_RADIUS_METERS = Number(process.env.GPS_ARRIVAL_RADIUS_METERS ?? 300);
@@ -734,6 +735,7 @@ export class GpsTrackingService {
 
   /** Every 10 minutes: scan each company that has trips or shipments on the road. */
   @Cron(CronExpression.EVERY_10_MINUTES)
+  @RunOncePerSchedule('logistics.sweep')
   async sweep(): Promise<void> {
     try {
       const companies = new Set<string>();

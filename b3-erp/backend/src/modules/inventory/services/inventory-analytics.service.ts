@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StockBalance } from '../entities/stock-balance.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 @Injectable()
 export class InventoryAnalyticsService {
@@ -18,6 +19,7 @@ export class InventoryAnalyticsService {
      * Runs daily at midnight.
      */
     @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+    @RunOncePerSchedule('inventory.runStockAgingAnalysis')
     async runStockAgingAnalysis(): Promise<number> {
         this.logger.log('Starting daily stock aging analysis...');
 

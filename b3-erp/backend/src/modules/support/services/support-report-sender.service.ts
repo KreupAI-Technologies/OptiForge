@@ -14,6 +14,7 @@ import {
 import { EmailService } from '../../notifications/services/email.service';
 import { SupportReportSchedule } from '../entities/support-report-schedule.entity';
 import { SupportAnalyticsService } from './support-analytics.service';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export const SCHEDULE_FREQUENCIES = ['daily', 'weekly', 'monthly', 'quarterly'] as const;
 /** Index = Date.getUTCDay(). */
@@ -105,6 +106,7 @@ export class SupportReportSenderService {
   ) {}
 
   @Cron(CronExpression.EVERY_10_MINUTES)
+  @RunOncePerSchedule('support.runDue')
   async runDue(now = new Date()): Promise<number> {
     let due: SupportReportSchedule[];
     try {

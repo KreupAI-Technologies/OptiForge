@@ -7,6 +7,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { In } from 'typeorm';
 import { PaymentReminder } from '../entities/payment-reminder.entity';
 import { runAsCompany } from '../../../common/tenancy';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export const FINANCE_REMINDERS_QUEUE = 'finance-reminders';
 const MAX_ATTEMPTS = 3;
@@ -66,6 +67,7 @@ export class PaymentReminderService {
    * Covers Redis outages at create time and transient send failures.
    */
   @Cron(CronExpression.EVERY_30_MINUTES)
+  @RunOncePerSchedule('finance.sweepStuckReminders')
   async sweepStuckReminders(): Promise<void> {
     try {
       const stuck = await this.repo.find({

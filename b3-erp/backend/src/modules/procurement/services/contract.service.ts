@@ -78,6 +78,7 @@ export interface PriceRevision {
 
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { contractInsights, type ContractInsights } from './contract-insights';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 @Injectable()
 export class ContractService {
@@ -356,6 +357,7 @@ export class ContractService {
    * the caller's company by the tenant filter).
    */
   @Cron(CronExpression.EVERY_DAY_AT_1AM)
+  @RunOncePerSchedule('procurement.expireDueContracts')
   async expireDueContracts(): Promise<number> {
     const due = await this.contractRepository.find({
       where: { status: ContractStatus.ACTIVE, endDate: LessThan(startOfToday()) },

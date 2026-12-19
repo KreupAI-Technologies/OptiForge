@@ -8,6 +8,7 @@ import { AutomationRunOutcome, ProcurementAutomationRun } from '../entities/proc
 import { EmailService } from '../../notifications/services/email.service';
 import { runAsCompany } from '../../../common/tenancy';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 /** Orders still committing spend: sent to the vendor and not yet closed out. */
 export const OPEN_PO_STATUSES: string[] = [
@@ -42,6 +43,7 @@ export class ProcurementAutomationEvaluatorService {
   ) {}
 
   @Cron(CronExpression.EVERY_30_MINUTES)
+  @RunOncePerSchedule('procurement.evaluateRules')
   async evaluateRules(): Promise<void> {
     let rules: ProcurementAutomationRule[];
     try {
