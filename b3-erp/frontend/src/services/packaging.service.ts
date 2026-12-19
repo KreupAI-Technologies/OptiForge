@@ -165,7 +165,7 @@ export class PackagingService {
     projectId?: string,
   ): Promise<PackagingMaterialRequestDto[]> {
     const res = await request<{ success: boolean; data: PackagingMaterialRequestDto[] }>(
-      `/packaging/material-requests${qs(projectId)}`,
+      `/api/packaging/material-requests${qs(projectId)}`,
     );
     return res?.data ?? [];
   }
@@ -174,7 +174,7 @@ export class PackagingService {
     data: Partial<PackagingMaterialRequestDto>,
   ): Promise<PackagingMaterialRequestDto> {
     const res = await request<{ success: boolean; data: PackagingMaterialRequestDto }>(
-      `/packaging/material-requests`,
+      `/api/packaging/material-requests`,
       {
         method: 'POST',
         body: JSON.stringify(data),
@@ -183,19 +183,6 @@ export class PackagingService {
     return res?.data;
   }
 
-  static async updateMaterialRequestStatus(
-    id: string,
-    data: Partial<PackagingMaterialRequestDto>,
-  ): Promise<PackagingMaterialRequestDto> {
-    const res = await request<{ success: boolean; data: PackagingMaterialRequestDto }>(
-      `/packaging/material-requests/${id}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      },
-    );
-    return res?.data;
-  }
 }
 
 export const packagingService = PackagingService;

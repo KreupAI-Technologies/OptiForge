@@ -904,10 +904,6 @@ export class AfterSalesManagementService {
   }
 
   // Billing - Payment collections (persisted via NestJS)
-  static async getServicePayments(): Promise<ServicePayment[]> {
-    return apiRequest<ServicePayment[]>(`/after-sales/billing/payments`);
-  }
-
   // Service Requests (live via NestJS domain backend)
   static async getServiceRequestsLive(filters?: {
     status?: string;

@@ -447,100 +447,7 @@ async function apiRequest<T>(
   return response.json();
 }
 
-// ============================================================================
-// Channel Service
-// ============================================================================
 
-export const ChannelService = {
-  async getChannels(companyId: string): Promise<SupportChannel[]> {
-    return apiRequest<SupportChannel[]>(`/api/support/channels?companyId=${companyId}`);
-  },
-
-  async getChannelById(id: string): Promise<SupportChannel> {
-    return apiRequest<SupportChannel>(`/api/support/channels/${id}`);
-  },
-
-  async createChannel(data: CreateChannelDto): Promise<SupportChannel> {
-    return apiRequest<SupportChannel>('/api/support/channels', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  },
-
-  async updateChannel(id: string, data: Partial<SupportChannel>): Promise<SupportChannel> {
-    return apiRequest<SupportChannel>(`/api/support/channels/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
-  },
-
-  async deleteChannel(id: string): Promise<void> {
-    return apiRequest(`/api/support/channels/${id}`, { method: 'DELETE' });
-  },
-
-  async getChannelAnalytics(companyId: string): Promise<{
-    channels: (SupportChannel & { percentage: number })[];
-    totalTickets: number;
-    byType: Record<string, number>;
-  }> {
-    return apiRequest(`/api/support/channels/analytics?companyId=${companyId}`);
-  },
-};
-
-// ============================================================================
-// Routing Rule Service
-// ============================================================================
-
-export const RoutingRuleService = {
-  async getRules(companyId: string, channelId?: string): Promise<ChannelRoutingRule[]> {
-    const params = new URLSearchParams({ companyId });
-    if (channelId) params.append('channelId', channelId);
-    return apiRequest<ChannelRoutingRule[]>(`/api/support/routing-rules?${params}`);
-  },
-
-  async getRuleById(id: string): Promise<ChannelRoutingRule> {
-    return apiRequest<ChannelRoutingRule>(`/api/support/routing-rules/${id}`);
-  },
-
-  async createRule(data: CreateRoutingRuleDto): Promise<ChannelRoutingRule> {
-    return apiRequest<ChannelRoutingRule>('/api/support/routing-rules', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  },
-
-  async updateRule(id: string, data: Partial<ChannelRoutingRule>): Promise<ChannelRoutingRule> {
-    return apiRequest<ChannelRoutingRule>(`/api/support/routing-rules/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
-  },
-
-  async deleteRule(id: string): Promise<void> {
-    return apiRequest(`/api/support/routing-rules/${id}`, { method: 'DELETE' });
-  },
-
-  async evaluateRouting(ticket: {
-    channel: string;
-    subject: string;
-    category?: string;
-    priority?: string;
-    customerId?: string;
-    tags?: string[];
-  }, companyId: string): Promise<{
-    assignToTeamId?: string;
-    assignToAgentId?: string;
-    priority?: string;
-    category?: string;
-    tags?: string[];
-    autoResponse?: string;
-  } | null> {
-    return apiRequest(`/api/support/routing-rules/evaluate`, {
-      method: 'POST',
-      body: JSON.stringify({ ticket, companyId }),
-    });
-  },
-};
 
 // ============================================================================
 // Knowledge Base Service
@@ -633,135 +540,8 @@ export const KnowledgeBaseService = {
   },
 };
 
-// ============================================================================
-// AI Response Service
-// ============================================================================
 
-export const AIResponseService = {
-  async getTemplates(companyId: string, options?: {
-    category?: string;
-    ticketType?: string;
-  }): Promise<AIResponseTemplate[]> {
-    const params = new URLSearchParams({ companyId });
-    if (options?.category) params.append('category', options.category);
-    if (options?.ticketType) params.append('ticketType', options.ticketType);
-    return apiRequest<AIResponseTemplate[]>(`/api/support/ai/templates?${params}`);
-  },
 
-  async getTemplateById(id: string): Promise<AIResponseTemplate> {
-    return apiRequest<AIResponseTemplate>(`/api/support/ai/templates/${id}`);
-  },
-
-  async getTemplateByShortcut(shortcut: string, companyId: string): Promise<AIResponseTemplate | null> {
-    return apiRequest<AIResponseTemplate | null>(
-      `/api/support/ai/templates/shortcut?shortcut=${shortcut}&companyId=${companyId}`
-    );
-  },
-
-  async generateSuggestion(ticketId: string, context: {
-    subject: string;
-    description: string;
-    category?: string;
-    priority?: string;
-  }, companyId: string): Promise<AIResponseSuggestion> {
-    return apiRequest<AIResponseSuggestion>('/api/support/ai/suggest', {
-      method: 'POST',
-      body: JSON.stringify({ ticketId, context, companyId }),
-    });
-  },
-
-  async recordSuggestionUsage(suggestionId: string, data: {
-    wasUsed: boolean;
-    wasModified?: boolean;
-    finalResponse?: string;
-    feedback?: 'helpful' | 'not_helpful' | 'neutral';
-  }): Promise<void> {
-    return apiRequest(`/api/support/ai/suggestions/${suggestionId}/usage`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  },
-};
-
-// ============================================================================
-// CSAT Service
-// ============================================================================
-
-export const CSATService = {
-  async getSurveyTemplates(companyId: string): Promise<CSATSurveyTemplate[]> {
-    return apiRequest<CSATSurveyTemplate[]>(`/api/support/csat/templates?companyId=${companyId}`);
-  },
-
-  async getMetrics(companyId: string, options?: {
-    fromDate?: Date;
-    toDate?: Date;
-    surveyId?: string;
-  }): Promise<CSATMetrics> {
-    const params = new URLSearchParams({ companyId });
-    if (options?.fromDate) params.append('fromDate', options.fromDate.toISOString());
-    if (options?.toDate) params.append('toDate', options.toDate.toISOString());
-    if (options?.surveyId) params.append('surveyId', options.surveyId);
-    return apiRequest<CSATMetrics>(`/api/support/csat/metrics?${params}`);
-  },
-
-  async getTrend(companyId: string, days = 30): Promise<{
-    date: string;
-    responses: number;
-    avgRating: number;
-  }[]> {
-    return apiRequest(`/api/support/csat/trend?companyId=${companyId}&days=${days}`);
-  },
-
-  async sendSurvey(data: {
-    surveyId: string;
-    ticketId?: string;
-    customerId?: string;
-    customerEmail?: string;
-    customerName?: string;
-    companyId: string;
-  }): Promise<CSATSurveyResponse> {
-    return apiRequest<CSATSurveyResponse>('/api/support/csat/send', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  },
-
-  async getResponses(companyId: string, options?: {
-    surveyId?: string;
-    completed?: boolean;
-    page?: number;
-    limit?: number;
-  }): Promise<{ data: CSATSurveyResponse[]; total: number }> {
-    const params = new URLSearchParams({ companyId });
-    if (options?.surveyId) params.append('surveyId', options.surveyId);
-    if (options?.completed !== undefined) params.append('completed', String(options.completed));
-    if (options?.page) params.append('page', String(options.page));
-    if (options?.limit) params.append('limit', String(options.limit));
-    return apiRequest(`/api/support/csat/responses?${params}`);
-  },
-};
-
-// ============================================================================
-// Backlog Service
-// ============================================================================
-
-export const BacklogService = {
-  async getForecast(companyId: string): Promise<BacklogForecast> {
-    return apiRequest<BacklogForecast>(`/api/support/backlog/forecast?companyId=${companyId}`);
-  },
-
-  async getSnapshots(companyId: string, days = 30): Promise<BacklogSnapshot[]> {
-    return apiRequest<BacklogSnapshot[]>(`/api/support/backlog/snapshots?companyId=${companyId}&days=${days}`);
-  },
-
-  async getWorkloadAnalysis(companyId: string): Promise<{
-    byTeam: Record<string, { assigned: number; capacity: number; utilization: number }>;
-    byAgent: Record<string, { assigned: number; avgResolutionTime: number }>;
-    recommendations: string[];
-  }> {
-    return apiRequest(`/api/support/backlog/workload?companyId=${companyId}`);
-  },
-};
 
 // ============================================================================
 // ITIL Service
@@ -845,26 +625,6 @@ export const ITILService = {
   },
 };
 
-// ============================================================================
-// Settings Service
-// ============================================================================
-
-export const SupportSettingsService = {
-  async getSettings(companyId: string): Promise<SupportSettings> {
-    return apiRequest<SupportSettings>(`/api/support/settings?companyId=${companyId}`);
-  },
-
-  async updateSettings(companyId: string, data: Partial<SupportSettings>): Promise<SupportSettings> {
-    return apiRequest<SupportSettings>(`/api/support/settings`, {
-      method: 'PATCH',
-      body: JSON.stringify({ companyId, ...data }),
-    });
-  },
-
-  async isWithinBusinessHours(companyId: string): Promise<boolean> {
-    return apiRequest<boolean>(`/api/support/settings/business-hours?companyId=${companyId}`);
-  },
-};
 
 // ============================================================================
 // Ticket Category Service (net-new: /support/tickets/categories)
@@ -1687,14 +1447,8 @@ export const OmnichannelService = {
 // ============================================================================
 
 export const SupportService = {
-  channels: ChannelService,
-  routing: RoutingRuleService,
   knowledge: KnowledgeBaseService,
-  ai: AIResponseService,
-  csat: CSATService,
-  backlog: BacklogService,
   itil: ITILService,
-  settings: SupportSettingsService,
   ticketCategories: TicketCategoryService,
   responseTemplates: ResponseTemplateService,
   slaSettings: SlaSettingsService,

@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   Controller,
   Get,
@@ -124,6 +125,13 @@ export class SystemConfigController {
     @Body() body: { value: any },
   ): Promise<any> {
     return this.configService.setValue(key, body.value);
+  }
+
+  @Post(':id/reset')
+  @ApiOperation({ summary: 'Reset a config to its default value' })
+  @ApiParam({ name: 'id', description: 'Config ID' })
+  async reset(@Param('id') id: string): Promise<any> {
+    return this.configService.resetToDefault(id, TenantContext.current()?.username ?? undefined);
   }
 
   @Put(':id')

@@ -321,15 +321,6 @@ export class FinanceService {
   }
 
   // Statutory Reporting
-  static async getStatutoryComplianceReport(params: {
-    companyId: string;
-    reportType: 'GST' | 'TDS';
-    startDate: string;
-    endDate: string;
-  }): Promise<StatutoryComplianceReport> {
-    return this.request<StatutoryComplianceReport>(`/finance/reports/statutory?${new URLSearchParams(params).toString()}`);
-  }
-
   // Financial Reports
   // Backend returns an envelope: { reportType, data: [...], generatedAt }.
   // Returns the raw `data` array (may be empty) for the caller to transform.
@@ -400,17 +391,6 @@ export class FinanceService {
 
   static async deleteJobCostSheet(id: string): Promise<void> {
     await this.request<void>(`/finance/cost-sheets/${id}`, { method: 'DELETE' });
-  }
-
-  static async exportFinancialReport(params: {
-    reportType: string;
-    format: 'excel' | 'pdf';
-    filters: any;
-  }): Promise<{ downloadUrl: string }> {
-    return this.request<{ downloadUrl: string }>('/finance/reports/export', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    });
   }
 
   // Budgets (finance/budgets)

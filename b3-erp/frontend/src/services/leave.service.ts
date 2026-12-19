@@ -383,33 +383,6 @@ export class LeaveService {
   }
 
   /**
-   * Get leave balance for an employee
-   */
-  static async getLeaveBalance(employeeId: string): Promise<LeaveBalance[]> {
-    return this.request<LeaveBalance[]>(`/hr/leave-balances/employee/${employeeId}`);
-  }
-
-  /**
-   * Get leave balance for a specific leave type
-   */
-  static async getLeaveBalanceByType(
-    employeeId: string,
-    leaveTypeId: string
-  ): Promise<LeaveBalance | null> {
-    return this.request<LeaveBalance | null>(
-      `/hr/leave-balances/employee/${employeeId}/type/${leaveTypeId}`
-    );
-  }
-
-  /**
-   * Get pending leave applications count
-   */
-  static async getPendingCount(): Promise<number> {
-    const response = await this.request<{ count: number }>('/hr/leave-applications/pending/count');
-    return response.count;
-  }
-
-  /**
    * Get leave statistics
    */
   static async getStatistics(): Promise<{

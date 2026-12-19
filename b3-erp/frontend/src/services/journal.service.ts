@@ -236,14 +236,6 @@ export class JournalService {
   }
 
   // Cancel Journal Entry
-  static async cancelJournalEntry(id: string, reason?: string): Promise<JournalEntry> {
-
-    return this.request<JournalEntry>(`/finance/journal-entries/${id}/cancel`, {
-      method: 'POST',
-      body: JSON.stringify({ reason }),
-    });
-  }
-
   // Delete Journal Entry (only drafts)
   static async deleteJournalEntry(id: string): Promise<void> {
 
@@ -253,32 +245,6 @@ export class JournalService {
   }
 
   // Get Account Transactions (General Ledger)
-  static async getAccountTransactions(
-    accountId: string,
-    filters?: { fromDate?: Date; toDate?: Date }
-  ): Promise<{
-    accountId: string;
-    accountCode: string;
-    accountName: string;
-    openingBalance: number;
-    closingBalance: number;
-    transactions: {
-      date: Date;
-      entryNumber: string;
-      description: string;
-      debit: number;
-      credit: number;
-      balance: number;
-    }[];
-  }> {
-
-    const queryParams = new URLSearchParams();
-    if (filters?.fromDate) queryParams.set('fromDate', filters.fromDate.toISOString());
-    if (filters?.toDate) queryParams.set('toDate', filters.toDate.toISOString());
-
-    return this.request(`/finance/journal-entries/account/${accountId}?${queryParams.toString()}`);
-  }
-
   // Get Journal Entry Statistics
   static async getJournalStatistics(): Promise<{
     totalEntries: number;

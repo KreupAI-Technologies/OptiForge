@@ -678,20 +678,6 @@ export class QCTemplateService {
   }
 
   // Clone a template
-  static async cloneTemplate(
-    id: string,
-    newCode: string,
-    newName: string,
-    createdBy: string,
-    createdByName: string
-  ): Promise<QCTemplate> {
-
-    return this.request<QCTemplate>(`/quality/qc-template/${id}/clone`, {
-      method: 'POST',
-      body: JSON.stringify({ newCode, newName, createdBy, createdByName }),
-    });
-  }
-
   // Delete a template
   static async deleteTemplate(id: string): Promise<void> {
 
@@ -701,11 +687,6 @@ export class QCTemplateService {
   }
 
   // Get active templates by type
-  static async getActiveTemplatesByType(type: QCTemplateType): Promise<QCTemplate[]> {
-
-    return this.request<QCTemplate[]>(`/quality/qc-template/active/${type}`);
-  }
-
   // Get template statistics
   static async getTemplateStatistics(): Promise<{
     total: number;

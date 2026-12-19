@@ -193,9 +193,6 @@ export class AfterSalesPagesService {
   static fieldJobs<T = any[]>(): Promise<T> {
     return request<T>('/after-sales/field-service/jobs');
   }
-  static engineersSchedule<T = any[]>(): Promise<T> {
-    return request<T>('/after-sales/field-service/engineers/schedule');
-  }
   static serviceRequests<T = any[]>(): Promise<T> {
     return request<T>('/after-sales/service-requests');
   }
@@ -204,12 +201,6 @@ export class AfterSalesPagesService {
   }
   static installations<T = any[]>(): Promise<T> {
     return request<T>('/after-sales/installations');
-  }
-  static contracts<T = any[]>(): Promise<T> {
-    return request<T>('/after-sales/contracts');
-  }
-  static contract<T = any>(id: string): Promise<T> {
-    return request<T>(`/after-sales/contracts/${encodeURIComponent(id)}`);
   }
   static invoices<T = any[]>(): Promise<T> {
     return request<T>('/after-sales/billing/invoices');
@@ -265,39 +256,13 @@ export class AfterSalesPagesService {
       body: JSON.stringify(body),
     });
   }
-  static createContract<T = any>(body: any): Promise<T> {
-    return request<T>('/after-sales/contracts', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
   static createInvoice<T = any>(body: any): Promise<T> {
     return request<T>('/after-sales/billing/invoices', {
       method: 'POST',
       body: JSON.stringify(body),
     });
   }
-  static renewContract<T = any>(id: string, body: any): Promise<T> {
-    return request<T>(
-      `/after-sales/contracts/${encodeURIComponent(id)}/renew`,
-      { method: 'POST', body: JSON.stringify(body) },
-    );
-  }
-
   // ---- Updates -----------------------------------------------------------
-  static updateInvoice<T = any>(id: string, body: any): Promise<T> {
-    return request<T>(
-      `/after-sales/billing/invoices/${encodeURIComponent(id)}`,
-      { method: 'PUT', body: JSON.stringify(body) },
-    );
-  }
-  static extendWarranty<T = any>(id: string, body: any): Promise<T> {
-    return request<T>(
-      `/after-sales/warranties/${encodeURIComponent(id)}`,
-      { method: 'PUT', body: JSON.stringify(body) },
-    );
-  }
-
   // ---- Parts detail reads (backend exposes list routes only; resolve the
   //      single record from the list by id — no dedicated by-id route) ------
   static async partsRequisition<T = any>(id: string): Promise<T | undefined> {
