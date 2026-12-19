@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Brain, ScanText, Wifi, ArrowRight, Activity, Cpu, FileText, Loader2, AlertCircle } from 'lucide-react';
-import { dashboardOverviewService, type DashboardOverviewMetrics } from '@/services/dashboard-overview.service';
+import { dashboardOverviewService, formatCount, type DashboardOverviewMetrics } from '@/services/dashboard-overview.service';
 import { advancedFeaturesService, type AiInsightStats, type OcrStats } from '@/services/advanced-features.service';
 
 export default function AdvancedFeaturesPage() {
@@ -90,7 +90,7 @@ export default function AdvancedFeaturesPage() {
                         { label: 'AI Insights', value: insightStats?.total ?? 0 },
                         { label: 'OCR Documents', value: ocrStats?.total ?? 0 },
                         { label: 'Docs Completed', value: ocrStats?.completed ?? 0 },
-                        { label: 'Inventory Items', value: metrics?.inventoryItems ?? 0 },
+                        { label: 'Inventory Items', value: formatCount(metrics?.inventoryItems) },
                     ].map((kpi) => (
                         <div key={kpi.label} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
                             <p className="text-2xl font-bold text-gray-900">{kpi.value}</p>
@@ -210,7 +210,7 @@ export default function AdvancedFeaturesPage() {
                                 <div className="w-2 h-2 mt-2 rounded-full bg-green-500" />
                                 <div>
                                     <p className="text-sm text-gray-900">
-                                        {metrics?.production ?? 0} production work centers · {metrics?.inventoryItems ?? 0} inventory items
+                                        {formatCount(metrics?.production)} active work orders · {formatCount(metrics?.inventoryItems)} inventory items
                                     </p>
                                     <p className="text-xs text-gray-500 mt-0.5">From cross-module overview</p>
                                 </div>

@@ -5,8 +5,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   dashboardOverviewService,
-  type DashboardOverviewMetrics,
+  formatCount,
+  timeAgo,
+  type DashboardOverviewResponse,
 } from '@/services/dashboard-overview.service';
+import { userNotificationService, type UserNotification } from '@/services/notification.service';
+import { useAuth } from '@/context/AuthContext';
 import {
   Users,
   ShoppingCart,
@@ -36,7 +40,6 @@ const modules = [
     icon: Users,
     href: '/crm',
     color: 'bg-blue-500',
-    stats: { total: 1234, new: 45 },
   },
   {
     id: 'sales',
@@ -45,7 +48,6 @@ const modules = [
     icon: ShoppingCart,
     href: '/sales',
     color: 'bg-green-500',
-    stats: { total: 856, new: 23 },
   },
   {
     id: 'estimation',
@@ -54,7 +56,6 @@ const modules = [
     icon: Calculator,
     href: '/estimation',
     color: 'bg-purple-500',
-    stats: { total: 432, new: 12 },
   },
   {
     id: 'inventory',
@@ -63,7 +64,6 @@ const modules = [
     icon: Package,
     href: '/inventory',
     color: 'bg-orange-500',
-    stats: { total: 3421, new: 87 },
   },
   {
     id: 'production',
@@ -72,7 +72,6 @@ const modules = [
     icon: Factory,
     href: '/production',
     color: 'bg-red-500',
-    stats: { total: 234, new: 15 },
   },
   {
     id: 'procurement',
@@ -81,7 +80,6 @@ const modules = [
     icon: ShoppingBag,
     href: '/procurement',
     color: 'bg-indigo-500',
-    stats: { total: 567, new: 28 },
   },
   {
     id: 'finance',
@@ -90,7 +88,6 @@ const modules = [
     icon: DollarSign,
     href: '/finance',
     color: 'bg-yellow-500',
-    stats: { total: 2341, new: 156 },
   },
   {
     id: 'hr',
@@ -99,7 +96,6 @@ const modules = [
     icon: UserCog,
     href: '/hr',
     color: 'bg-pink-500',
-    stats: { total: 145, new: 3 },
   },
   {
     id: 'workflow',
@@ -108,7 +104,6 @@ const modules = [
     icon: Workflow,
     href: '/workflow',
     color: 'bg-cyan-500',
-    stats: { total: 89, new: 7 },
   },
   {
     id: 'reports',
@@ -117,7 +112,6 @@ const modules = [
     icon: BarChart3,
     href: '/reports',
     color: 'bg-teal-500',
-    stats: { total: 432, new: 21 },
   },
   {
     id: 'logistics',
@@ -126,7 +120,6 @@ const modules = [
     icon: Truck,
     href: '/logistics',
     color: 'bg-lime-500',
-    stats: { total: 312, new: 18 },
   },
   {
     id: 'support',
@@ -135,7 +128,6 @@ const modules = [
     icon: Headphones,
     href: '/support',
     color: 'bg-rose-500',
-    stats: { total: 156, new: 9 },
   },
   {
     id: 'it-admin',
@@ -144,29 +136,43 @@ const modules = [
     icon: Settings,
     href: '/it-admin',
     color: 'bg-gray-500',
-    stats: { total: 45, new: 2 },
   },
 ];
 
-function formatCount(n: number): string {
-  if (!Number.isFinite(n)) return '0';
-  return n.toLocaleString('en-IN');
-}
+
+/** Modules shown under each category tab ('all' shows everything). */
+const CATEGORY_MODULES: Record<string, string[]> = {
+  operations: ['crm', 'sales', 'estimation', 'inventory', 'production', 'procurement', 'logistics', 'support'],
+  finance: ['finance', 'estimation', 'sales', 'reports'],
+  admin: ['hr', 'workflow', 'reports', 'it-admin'],
+};
 
 export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [metrics, setMetrics] = useState<DashboardOverviewMetrics | null>(null);
+  const [overview, setOverview] = useState<(DashboardOverviewResponse & { error?: string }) | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
+  const metrics = overview?.metrics ?? null;
+  const { user, logout } = useAuth();
+  const [notifications, setNotifications] = useState<UserNotification[] | null>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    userNotificationService
+      .getUnreadCount(user.id)
+      .then((n) => setUnreadCount(Number(n) || 0))
+      .catch(() => setUnreadCount(0));
+  }, [user?.id]);
 
   useEffect(() => {
     let active = true;
     dashboardOverviewService
       .getOverview()
       .then((res) => {
-        if (active) setMetrics(res.metrics);
+        if (active) setOverview(res);
       })
       .finally(() => {
         if (active) setMetricsLoading(false);
@@ -179,7 +185,8 @@ export default function DashboardPage() {
   const filteredModules = modules.filter((module) => {
     const matchesSearch = module.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       module.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
+    const group = CATEGORY_MODULES[selectedCategory];
+    return matchesSearch && (!group || group.includes(module.id));
   });
 
   const categories = [
@@ -227,12 +234,26 @@ export default function DashboardPage() {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <button
-                  onClick={() => setShowNotifications(!showNotifications)}
+                  onClick={() => {
+                    const open = !showNotifications;
+                    setShowNotifications(open);
+                    if (open && user?.id) {
+                      setNotifications(null);
+                      userNotificationService
+                        .getForUser(user.id, 1, 5)
+                        .then((res) => setNotifications(res?.notifications ?? []))
+                        .catch(() => setNotifications([]));
+                    }
+                  }}
                   className="relative inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
                   <Bell className="h-5 w-5 text-gray-600" />
                   <span className="text-gray-700">Notifications</span>
-                  <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-500 text-white text-[10px] leading-[1.1rem] text-center">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
                 </button>
 
                 {/* Notifications Dropdown */}
@@ -242,36 +263,25 @@ export default function DashboardPage() {
                       <h3 className="font-semibold text-gray-900">Notifications</h3>
                     </div>
                     <div className="max-h-96 overflow-y-auto">
-                      <div className="p-4 hover:bg-gray-50 border-b border-gray-100 cursor-pointer">
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900">New order received</p>
-                            <p className="text-xs text-gray-600 mt-1">Order #1234 has been placed</p>
-                            <p className="text-xs text-gray-400 mt-1">2 hours ago</p>
+                      {notifications === null && <p className="p-4 text-sm text-gray-500">Loading…</p>}
+                      {notifications?.length === 0 && <p className="p-4 text-sm text-gray-500">No notifications.</p>}
+                      {notifications?.map((n) => {
+                        const body = (
+                          <div className="flex items-start gap-3">
+                            <div className={`w-2 h-2 rounded-full mt-2 ${n.isRead ? 'bg-gray-300' : n.priority === 'urgent' ? 'bg-red-500' : n.priority === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'}`}></div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-gray-900">{n.title}</p>
+                              <p className="text-xs text-gray-600 mt-1">{n.message}</p>
+                              <p className="text-xs text-gray-400 mt-1">{timeAgo(n.createdAt)}</p>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div className="p-4 hover:bg-gray-50 border-b border-gray-100 cursor-pointer">
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900">Production completed</p>
-                            <p className="text-xs text-gray-600 mt-1">Batch #567 is ready for shipment</p>
-                            <p className="text-xs text-gray-400 mt-1">5 hours ago</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="p-4 hover:bg-gray-50 cursor-pointer">
-                        <div className="flex items-start gap-3">
-                          <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900">Low stock alert</p>
-                            <p className="text-xs text-gray-600 mt-1">Item #789 stock below threshold</p>
-                            <p className="text-xs text-gray-400 mt-1">1 day ago</p>
-                          </div>
-                        </div>
-                      </div>
+                        );
+                        return n.actionUrl ? (
+                          <Link key={n.id} href={n.actionUrl} className="block p-4 hover:bg-gray-50 border-b border-gray-100">{body}</Link>
+                        ) : (
+                          <div key={n.id} className="p-4 border-b border-gray-100">{body}</div>
+                        );
+                      })}
                     </div>
                     <div className="p-3 border-t border-gray-200 text-center">
                       <Link href="/notifications" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
@@ -288,7 +298,7 @@ export default function DashboardPage() {
                   className="flex items-center space-x-2 p-2 text-gray-700 hover:text-gray-900"
                 >
                   <User className="h-6 w-6" />
-                  <span className="hidden md:block">Admin</span>
+                  <span className="hidden md:block">{user?.fullName || user?.username || 'Account'}</span>
                 </button>
 
                 {/* User Menu Dropdown */}
@@ -315,10 +325,7 @@ export default function DashboardPage() {
                       </Link>
                       <div className="border-t border-gray-200 my-1"></div>
                       <button
-                        onClick={() => {
-                          // Add logout logic here
-                          console.log('Logout clicked');
-                        }}
+                        onClick={() => logout()}
                         className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded"
                       >
                         Logout
@@ -344,6 +351,12 @@ export default function DashboardPage() {
           </p>
         </div>
 
+        {overview?.error && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            Could not load the overview ({overview.error}).
+          </div>
+        )}
+
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
           <div className="bg-white rounded-lg shadow p-3">
@@ -351,7 +364,7 @@ export default function DashboardPage() {
               <div>
                 <p className="text-sm text-gray-600">Total Orders</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {metricsLoading ? '—' : formatCount(metrics?.totalOrders ?? 0)}
+                  {metricsLoading ? '—' : formatCount(metrics?.totalOrders)}
                 </p>
               </div>
               <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -359,7 +372,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.customers ?? 0)} customers`}
+              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.customers)} customers`}
             </p>
           </div>
 
@@ -368,7 +381,7 @@ export default function DashboardPage() {
               <div>
                 <p className="text-sm text-gray-600">Invoices</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {metricsLoading ? '—' : formatCount(metrics?.totalInvoices ?? 0)}
+                  {metricsLoading ? '—' : formatCount(metrics?.totalInvoices)}
                 </p>
               </div>
               <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -376,16 +389,16 @@ export default function DashboardPage() {
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.openTickets ?? 0)} open tickets`}
+              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.openTickets)} open tickets`}
             </p>
           </div>
 
           <div className="bg-white rounded-lg shadow p-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Production</p>
+                <p className="text-sm text-gray-600">Active Work Orders</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {metricsLoading ? '—' : formatCount(metrics?.production ?? 0)}
+                  {metricsLoading ? '—' : formatCount(metrics?.production)}
                 </p>
               </div>
               <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
@@ -393,7 +406,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.employees ?? 0)} employees`}
+              {metricsLoading ? 'Loading…' : `${formatCount(metrics?.employees)} employees`}
             </p>
           </div>
 
@@ -402,7 +415,7 @@ export default function DashboardPage() {
               <div>
                 <p className="text-sm text-gray-600">Inventory Items</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {metricsLoading ? '—' : formatCount(metrics?.inventoryItems ?? 0)}
+                  {metricsLoading ? '—' : formatCount(metrics?.inventoryItems)}
                 </p>
               </div>
               <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
@@ -410,7 +423,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-2">
-              {metricsLoading ? 'Loading…' : 'Live stock catalog'}
+              {metricsLoading ? 'Loading…' : 'Items in the item master'}
             </p>
           </div>
         </div>
@@ -465,12 +478,12 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                     <div className="flex items-center space-x-4">
                       <div>
-                        <p className="text-xs text-gray-500">Total</p>
-                        <p className="text-sm font-semibold text-gray-900">{module.stats.total}</p>
+                        <p className="text-xs text-gray-500 capitalize">{overview?.modules?.[module.id]?.unit ?? 'Total'}</p>
+                        <p className="text-sm font-semibold text-gray-900">{metricsLoading ? '—' : formatCount(overview?.modules?.[module.id]?.total)}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500">New</p>
-                        <p className="text-sm font-semibold text-blue-600">+{module.stats.new}</p>
+                        <p className="text-xs text-gray-500">New ({overview?.newWindowDays ?? 7}d)</p>
+                        <p className="text-sm font-semibold text-blue-600">{metricsLoading ? '—' : `+${formatCount(overview?.modules?.[module.id]?.new)}`}</p>
                       </div>
                     </div>
                     <div className="text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
