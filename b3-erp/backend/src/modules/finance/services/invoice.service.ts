@@ -24,6 +24,24 @@ const OPEN = [
   InvoiceStatus.OVERDUE,
 ];
 
+/**
+ * A line's tax: the amount the caller sent, else its rate applied to the line
+ * net of discount. A line sent with only a taxRate used to go out untaxed.
+ */
+export function lineTax(line: {
+  quantity: number;
+  unitPrice: number;
+  discountAmount?: number | null;
+  taxRate?: number | null;
+  taxAmount?: number | null;
+}): number {
+  if (line.taxAmount !== undefined && line.taxAmount !== null) return round2(Number(line.taxAmount));
+  const rate = Number(line.taxRate || 0);
+  if (!rate) return 0;
+  const net = Number(line.quantity) * Number(line.unitPrice) - Number(line.discountAmount || 0);
+  return round2((net * rate) / 100);
+}
+
 @Injectable()
 export class InvoiceService {
   constructor(
@@ -72,7 +90,7 @@ export class InvoiceService {
         0,
       ),
     );
-    const taxAmount = round2(lines.reduce((sum, l) => sum + Number(l.taxAmount || 0), 0));
+    const taxAmount = round2(lines.reduce((sum, l) => sum + lineTax(l), 0));
     const totalAmount = round2(
       subtotal +
         taxAmount +
@@ -92,12 +110,14 @@ export class InvoiceService {
       InvoiceLine,
       lines.map((lineDto, i) => {
         const amount = round2(lineDto.quantity * lineDto.unitPrice);
+        const taxAmount = lineTax(lineDto);
         return manager.create(InvoiceLine, {
           ...lineDto,
           lineNumber: lineDto.lineNumber ?? i + 1,
           invoiceId,
           amount,
-          totalAmount: round2(amount - (lineDto.discountAmount || 0) + (lineDto.taxAmount || 0)),
+          taxAmount,
+          totalAmount: round2(amount - (lineDto.discountAmount || 0) + taxAmount),
         });
       }),
     );
