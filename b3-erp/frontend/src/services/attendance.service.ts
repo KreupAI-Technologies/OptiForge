@@ -45,6 +45,10 @@ export interface Attendance {
   checkOutMethod?: CheckInMethod;
   location?: string;
   remarks?: string;
+  /** Minutes late against the shift start. */
+  lateByMinutes?: number;
+  /** Minutes left before the shift end. */
+  earlyLeavingMinutes?: number;
   approvedBy?: string;
   approvedAt?: Date;
   createdAt: Date;
@@ -174,6 +178,8 @@ function fromApi(r: any): Attendance {
     checkInMethod: r.isManualEntry === false ? CheckInMethod.BIOMETRIC : CheckInMethod.MANUAL,
     location: r.location || undefined,
     remarks: r.remarks || undefined,
+    lateByMinutes: Number(r.lateBy) || 0,
+    earlyLeavingMinutes: Number(r.earlyLeaving) || 0,
     approvedBy: r.regularizedBy || undefined,
     approvedAt: r.regularizedAt ? new Date(r.regularizedAt) : undefined,
     createdAt: new Date(r.createdAt),
