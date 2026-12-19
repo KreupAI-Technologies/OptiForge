@@ -33,6 +33,8 @@ export interface LedgerEntryInput {
   postingTime?: Date | string | null;
   referenceType?: string | null;
   referenceNumber?: string | null;
+  fromWarehouseName?: string | null;
+  toWarehouseName?: string | null;
   supplierName?: string | null;
   customerName?: string | null;
   postedBy?: string | null;
@@ -49,6 +51,7 @@ export interface LedgerMove {
   itemCode: string;
   itemName: string;
   warehouseId: string;
+  warehouseName: string | null;
   location: string | null;
   direction: 'in' | 'out';
   quantity: number;
@@ -106,6 +109,7 @@ export function ledgerMoves(entries: LedgerEntryInput[], filter: { itemId?: stri
           itemCode: l.itemCode ?? '',
           itemName: l.itemName ?? '',
           warehouseId,
+          warehouseName: (direction === 'in' ? e.toWarehouseName : e.fromWarehouseName) ?? null,
           location: name ?? null,
           direction,
           quantity,
@@ -229,4 +233,88 @@ export function itemStockAnalytics(
     stockValue: r2(current.quantity * num(current.valuationRate)),
     recentReceipts: moves.filter((m) => m.direction === 'in' && !m.transfer).slice(-5).reverse(),
   };
+}
+
+/** Per-warehouse receipts, issues and transfers in a date range, with opening and closing quantity. */
+export function movementSummary(moves: LedgerMove[], range: { from: Date; to: Date }) {
+  const from = range.from.getTime();
+  const to = range.to.getTime();
+  type Row = {
+    warehouseId: string;
+    warehouse: string;
+    opening: number;
+    receipts: number;
+    issues: number;
+    transfersIn: number;
+    transfersOut: number;
+    net: number;
+    closing: number;
+  };
+  const rows = new Map<string, Row>();
+  const receiptsByType = new Map<string, number>();
+  const issuesByType = new Map<string, number>();
+  const items = new Map<string, { itemId: string; itemCode: string; itemName: string; movements: number; quantity: number }>();
+  for (const m of moves) {
+    const t = new Date(m.at).getTime();
+    if (t >= to) continue;
+    const r = rows.get(m.warehouseId) ?? {
+      warehouseId: m.warehouseId, warehouse: m.warehouseName || m.warehouseId,
+      opening: 0, receipts: 0, issues: 0, transfersIn: 0, transfersOut: 0, net: 0, closing: 0,
+    };
+    if (!r.warehouse || r.warehouse === r.warehouseId) r.warehouse = m.warehouseName || r.warehouse;
+    const signed = m.direction === 'in' ? m.quantity : -m.quantity;
+    if (t < from) {
+      r.opening += signed;
+    } else {
+      const it = items.get(m.itemId) ?? { itemId: m.itemId, itemCode: m.itemCode, itemName: m.itemName, movements: 0, quantity: 0 };
+      it.movements++;
+      it.quantity += m.quantity;
+      items.set(m.itemId, it);
+      if (m.transfer) {
+        if (m.direction === 'in') r.transfersIn += m.quantity;
+        else r.transfersOut += m.quantity;
+      } else if (m.direction === 'in') {
+        r.receipts += m.quantity;
+        receiptsByType.set(m.entryType, (receiptsByType.get(m.entryType) ?? 0) + m.quantity);
+      } else {
+        r.issues += m.quantity;
+        issuesByType.set(m.entryType, (issuesByType.get(m.entryType) ?? 0) + m.quantity);
+      }
+      r.net += signed;
+    }
+    r.closing = r.opening + r.net;
+    rows.set(m.warehouseId, r);
+  }
+  const byType = (m: Map<string, number>) =>
+    Array.from(m.entries()).map(([entryType, quantity]) => ({ entryType, quantity })).sort((a, b) => b.quantity - a.quantity);
+  const list = Array.from(rows.values()).sort((a, b) => a.warehouse.localeCompare(b.warehouse));
+  return {
+    warehouses: list,
+    totals: list.reduce(
+      (s, r) => ({
+        opening: s.opening + r.opening, receipts: s.receipts + r.receipts, issues: s.issues + r.issues,
+        transfers: s.transfers + r.transfersIn, net: s.net + r.net, closing: s.closing + r.closing,
+      }),
+      { opening: 0, receipts: 0, issues: 0, transfers: 0, net: 0, closing: 0 },
+    ),
+    receiptsByType: byType(receiptsByType),
+    issuesByType: byType(issuesByType),
+    topItems: Array.from(items.values()).sort((a, b) => b.movements - a.movements || b.quantity - a.quantity).slice(0, 5),
+  };
+}
+
+/** Quantity before and after one entry, per item and warehouse it touched (posted entries only). */
+export function entryImpact(moves: LedgerMove[], entryId: string) {
+  const balance = new Map<string, number>();
+  const out: Array<{ itemId: string; itemCode: string; itemName: string; warehouseId: string; warehouse: string; direction: 'in' | 'out'; quantity: number; before: number; after: number }> = [];
+  for (const m of moves) {
+    const key = `${m.itemId}:${m.warehouseId}`;
+    const before = balance.get(key) ?? 0;
+    const after = before + (m.direction === 'in' ? m.quantity : -m.quantity);
+    balance.set(key, after);
+    if (m.entryId === entryId) {
+      out.push({ itemId: m.itemId, itemCode: m.itemCode, itemName: m.itemName, warehouseId: m.warehouseId, warehouse: m.warehouseName || m.warehouseId, direction: m.direction, quantity: m.quantity, before, after });
+    }
+  }
+  return out;
 }

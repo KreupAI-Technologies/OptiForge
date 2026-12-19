@@ -1,4 +1,4 @@
-import { itemStockAnalytics, ledgerMoves, movedAt, stockLedger } from '../../../src/modules/inventory/services/stock-ledger';
+import { entryImpact, itemStockAnalytics, ledgerMoves, movedAt, movementSummary, stockLedger } from '../../../src/modules/inventory/services/stock-ledger';
 
 const LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const today = new Date(2026, 11, 19);
@@ -46,5 +46,26 @@ describe('movedAt', () => {
     expect(movedAt({ postingDate: '2026-11-05' })?.toISOString()).toBe('2026-11-05T00:00:00.000Z');
     expect(movedAt({ postingTime: new Date('2026-12-19T09:30:00Z') })?.toISOString()).toBe('2026-12-19T09:30:00.000Z');
     expect(movedAt({})).toBeNull();
+  });
+});
+
+describe('movement summary and entry impact', () => {
+  const moves = ledgerMoves(entries.map((e) => ({ ...e, toWarehouseName: 'Main', fromWarehouseName: 'Main' })));
+  it('per warehouse in a range, transfers kept apart from receipts/issues', () => {
+    const r = movementSummary(moves, { from: new Date(2026, 10, 1), to: new Date(2027, 0, 1) });
+    const w1 = r.warehouses.find((w) => w.warehouseId === 'W1')!;
+    expect(w1).toMatchObject({ opening: 100, receipts: 57, issues: 45, transfersIn: 0, transfersOut: 20, net: -8, closing: 92 });
+    const w2 = r.warehouses.find((w) => w.warehouseId === 'W2')!;
+    expect(w2).toMatchObject({ opening: 0, transfersIn: 20, closing: 20 });
+    expect(r.totals).toMatchObject({ receipts: 57, issues: 45, transfers: 20, closing: 112 });
+    expect(r.receiptsByType).toEqual([{ entryType: 'Purchase Receipt', quantity: 57 }]);
+    expect(r.issuesByType).toEqual([{ entryType: 'Material Issue', quantity: 45 }]);
+    expect(r.topItems[0]).toMatchObject({ itemId: 'i1', movements: 5, quantity: 135 });
+  });
+  it('quantity before and after one entry', () => {
+    expect(entryImpact(moves, 'e3')).toEqual([
+      expect.objectContaining({ itemId: 'i1', warehouseId: 'W1', direction: 'out', quantity: 20, before: 70, after: 50 }),
+      expect.objectContaining({ itemId: 'i1', warehouseId: 'W2', direction: 'in', quantity: 20, before: 0, after: 20 }),
+    ]);
   });
 });

@@ -74,28 +74,6 @@ export interface StockEntry {
   updatedAt: string;
 }
 
-export interface StockLedgerEntry {
-  id: string;
-  entryDate: string;
-  entryType: StockEntryType;
-  entryNumber: string;
-  itemId: string;
-  itemCode: string;
-  itemName: string;
-  warehouseId: string;
-  warehouseName: string;
-  locationId?: string;
-  locationName?: string;
-  inQuantity: number;
-  outQuantity: number;
-  balanceQuantity: number;
-  unitCost: number;
-  totalValue: number;
-  runningBalance: number;
-  referenceType?: string;
-  referenceNumber?: string;
-}
-
 export interface CreateStockEntryDto {
   entryType: StockEntryType;
   warehouseId: string;
@@ -129,14 +107,6 @@ export interface StockEntryFilters {
   search?: string;
 }
 
-export interface StockLedgerFilters {
-  itemId?: string;
-  warehouseId?: string;
-  locationId?: string;
-  fromDate?: string;
-  toDate?: string;
-  entryType?: StockEntryType;
-}
 
 // ============================================================================
 // Stock Entry Service
@@ -256,22 +226,6 @@ class StockEntryService {
   }
 
   /**
-   * Get stock ledger with filters
-   */
-  async getStockLedger(filters: StockLedgerFilters): Promise<StockLedgerEntry[]> {
-    const params = new URLSearchParams();
-    if (filters.itemId) params.append('itemId', filters.itemId);
-    if (filters.warehouseId) params.append('warehouseId', filters.warehouseId);
-    if (filters.locationId) params.append('locationId', filters.locationId);
-    if (filters.fromDate) params.append('fromDate', filters.fromDate);
-    if (filters.toDate) params.append('toDate', filters.toDate);
-    if (filters.entryType) params.append('entryType', filters.entryType);
-
-    const response = await apiClient.get<StockLedgerEntry[]>(`/inventory/stock-entries/stock-ledger?${params.toString()}`);
-    return response.data || [];
-  }
-
-  /**
    * Create a new stock entry
    */
   async createStockEntry(data: CreateStockEntryDto): Promise<StockEntry> {
@@ -292,6 +246,12 @@ class StockEntryService {
    */
   async postStockEntry(id: string): Promise<StockEntry> {
     const response = await apiClient.post<StockEntry>(`/inventory/stock-entries/${id}/post`, {});
+    return response.data;
+  }
+
+  /** Cancel a draft or submitted entry (posted entries can't be cancelled). */
+  async cancelStockEntry(id: string): Promise<StockEntry> {
+    const response = await apiClient.post<StockEntry>(`/inventory/stock-entries/${id}/cancel`, {});
     return response.data;
   }
 }
