@@ -69,11 +69,12 @@ export class CreateShipmentItemDto {
 }
 
 export class CreateShipmentDto {
-  @ApiProperty()
+  /** Left out: the next SHP- number of the company. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(50)
-  shipmentNumber: string;
+  shipmentNumber?: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -133,15 +134,17 @@ export class CreateShipmentDto {
   @IsOptional()
   originId?: string;
 
-  @ApiProperty()
+  /** Left out on an outbound shipment: the company's own name and address. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  originName: string;
+  @IsOptional()
+  originName?: string;
 
-  @ApiProperty()
+  /** Left out on an outbound shipment: the company's own name and address. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  originAddress: string;
+  @IsOptional()
+  originAddress?: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -189,10 +192,10 @@ export class CreateShipmentDto {
   @IsNotEmpty()
   destinationName: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  destinationAddress: string;
+  @IsOptional()
+  destinationAddress?: string;
 
   @ApiPropertyOptional()
   @IsString()

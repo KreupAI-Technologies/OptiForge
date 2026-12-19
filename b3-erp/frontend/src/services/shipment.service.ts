@@ -61,6 +61,9 @@ export interface ShipmentFilters {
 
 export interface CreateShipmentDto {
     orderId?: string;
+    orderNumber?: string;
+    /** Total weight in kg when the shipment has no item lines. */
+    totalWeight?: number;
     customerId: string;
     customerName: string;
     deliveryAddress: string;
@@ -85,541 +88,232 @@ export interface UpdateShipmentDto extends Partial<CreateShipmentDto> {
 }
 
 // ============================================================================
-// Mock Data
+// API mapping (/logistics/shipments)
 // ============================================================================
 
-const MOCK_SHIPMENTS: Shipment[] = [
-    {
-        id: 'SHIP-001',
-        shipmentNumber: 'SHP-2025-0001',
-        orderId: 'ORD-001',
-        orderNumber: 'SO-2025-0145',
-        customerId: 'CUST-001',
-        customerName: 'Taj Hotels Limited',
-        deliveryAddress: '123 Marine Drive, Colaba',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400001',
-        country: 'India',
-        shipmentDate: '2025-01-20',
-        expectedDeliveryDate: '2025-01-25',
-        status: 'In Transit',
-        priority: 'High',
-        carrierId: 'CARR-001',
-        carrierName: 'Blue Dart Express',
-        vehicleId: 'VEH-001',
-        vehicleNumber: 'MH-01-AB-1234',
-        driverId: 'DRV-001',
-        driverName: 'Rajesh Kumar',
-        trackingNumber: 'BD2025012001',
-        items: [
-            { id: 'ITEM-001', productId: 'PRD-001', productCode: 'KIT-COMM-001', productName: 'Commercial Range Hood', quantity: 2, uom: 'PCS', weight: 45 },
-            { id: 'ITEM-002', productId: 'PRD-002', productCode: 'KIT-COMM-002', productName: 'Industrial Refrigerator', quantity: 1, uom: 'PCS', weight: 120 },
-        ],
-        totalWeight: 210,
-        totalVolume: 3.5,
-        totalItems: 3,
-        shippingCost: 15000,
-        notes: 'Handle with care - fragile equipment',
-        createdAt: '2025-01-19T10:30:00Z',
-        updatedAt: '2025-01-20T14:00:00Z',
-    },
-    {
-        id: 'SHIP-002',
-        shipmentNumber: 'SHP-2025-0002',
-        orderId: 'ORD-002',
-        orderNumber: 'SO-2025-0146',
-        customerId: 'CUST-002',
-        customerName: 'BigBasket Pvt Ltd',
-        deliveryAddress: '456 Koramangala Industrial Area',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        postalCode: '560034',
-        country: 'India',
-        shipmentDate: '2025-01-18',
-        expectedDeliveryDate: '2025-01-22',
-        actualDeliveryDate: '2025-01-21',
-        dispatchDate: '2025-01-18',
-        status: 'Delivered',
-        priority: 'Urgent',
-        carrierId: 'CARR-002',
-        carrierName: 'Delhivery',
-        vehicleId: 'VEH-002',
-        vehicleNumber: 'KA-05-MN-5678',
-        driverId: 'DRV-002',
-        driverName: 'Suresh Babu',
-        trackingNumber: 'DEL2025011801',
-        items: [
-            { id: 'ITEM-003', productId: 'PRD-003', productCode: 'COLD-001', productName: 'Walk-in Cooler Panel', quantity: 10, uom: 'PCS', weight: 25 },
-            { id: 'ITEM-004', productId: 'PRD-004', productCode: 'COLD-002', productName: 'Refrigeration Compressor', quantity: 2, uom: 'PCS', weight: 80 },
-        ],
-        totalWeight: 410,
-        totalVolume: 8.2,
-        totalItems: 12,
-        shippingCost: 22000,
-        createdAt: '2025-01-17T09:00:00Z',
-        updatedAt: '2025-01-21T16:30:00Z',
-    },
-    {
-        id: 'SHIP-003',
-        shipmentNumber: 'SHP-2025-0003',
-        orderId: 'ORD-003',
-        orderNumber: 'SO-2025-0147',
-        customerId: 'CUST-003',
-        customerName: 'ITC Grand Chola',
-        deliveryAddress: '63 Mount Road, Guindy',
-        city: 'Chennai',
-        state: 'Tamil Nadu',
-        postalCode: '600032',
-        country: 'India',
-        shipmentDate: '2025-01-22',
-        expectedDeliveryDate: '2025-01-27',
-        status: 'Pending',
-        priority: 'Normal',
-        items: [
-            { id: 'ITEM-005', productId: 'PRD-005', productCode: 'KIT-COMM-003', productName: 'Commercial Dishwasher', quantity: 3, uom: 'PCS', weight: 95 },
-        ],
-        totalWeight: 285,
-        totalVolume: 4.8,
-        totalItems: 3,
-        shippingCost: 12500,
-        notes: 'Customer requested weekend delivery',
-        createdAt: '2025-01-21T11:00:00Z',
-        updatedAt: '2025-01-21T11:00:00Z',
-    },
-    {
-        id: 'SHIP-004',
-        shipmentNumber: 'SHP-2025-0004',
-        orderId: 'ORD-004',
-        orderNumber: 'SO-2025-0148',
-        customerId: 'CUST-004',
-        customerName: 'Zomato Kitchens',
-        deliveryAddress: '789 Sector 44, Gurugram',
-        city: 'Gurugram',
-        state: 'Haryana',
-        postalCode: '122003',
-        country: 'India',
-        shipmentDate: '2025-01-19',
-        expectedDeliveryDate: '2025-01-23',
-        dispatchDate: '2025-01-19',
-        status: 'Dispatched',
-        priority: 'High',
-        carrierId: 'CARR-001',
-        carrierName: 'Blue Dart Express',
-        vehicleId: 'VEH-003',
-        vehicleNumber: 'HR-26-CD-9012',
-        driverId: 'DRV-003',
-        driverName: 'Amit Singh',
-        trackingNumber: 'BD2025011902',
-        items: [
-            { id: 'ITEM-006', productId: 'PRD-006', productCode: 'KIT-PREP-001', productName: 'Prep Table Stainless Steel', quantity: 5, uom: 'PCS', weight: 35 },
-            { id: 'ITEM-007', productId: 'PRD-007', productCode: 'KIT-PREP-002', productName: 'Commercial Blender', quantity: 4, uom: 'PCS', weight: 8 },
-        ],
-        totalWeight: 207,
-        totalVolume: 2.8,
-        totalItems: 9,
-        shippingCost: 8500,
-        createdAt: '2025-01-18T14:00:00Z',
-        updatedAt: '2025-01-19T08:00:00Z',
-    },
-    {
-        id: 'SHIP-005',
-        shipmentNumber: 'SHP-2025-0005',
-        orderId: 'ORD-005',
-        orderNumber: 'SO-2025-0149',
-        customerId: 'CUST-005',
-        customerName: 'Marriott International',
-        deliveryAddress: '101 DLF Phase 5',
-        city: 'Gurugram',
-        state: 'Haryana',
-        postalCode: '122002',
-        country: 'India',
-        shipmentDate: '2025-01-15',
-        expectedDeliveryDate: '2025-01-20',
-        actualDeliveryDate: '2025-01-19',
-        dispatchDate: '2025-01-15',
-        status: 'Delivered',
-        priority: 'Normal',
-        carrierId: 'CARR-003',
-        carrierName: 'DTDC Express',
-        vehicleId: 'VEH-004',
-        vehicleNumber: 'DL-01-EF-3456',
-        driverId: 'DRV-004',
-        driverName: 'Vikram Chauhan',
-        trackingNumber: 'DTDC2025011501',
-        items: [
-            { id: 'ITEM-008', productId: 'PRD-008', productCode: 'KIT-VENT-001', productName: 'Exhaust Hood System', quantity: 1, uom: 'SET', weight: 180 },
-        ],
-        totalWeight: 180,
-        totalVolume: 5.2,
-        totalItems: 1,
-        shippingCost: 18000,
-        createdAt: '2025-01-14T10:00:00Z',
-        updatedAt: '2025-01-19T15:00:00Z',
-    },
-    {
-        id: 'SHIP-006',
-        shipmentNumber: 'SHP-2025-0006',
-        orderId: 'ORD-006',
-        orderNumber: 'SO-2025-0150',
-        customerId: 'CUST-006',
-        customerName: 'Swiggy Instamart',
-        deliveryAddress: '234 Electronic City Phase 2',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        postalCode: '560100',
-        country: 'India',
-        shipmentDate: '2025-01-23',
-        expectedDeliveryDate: '2025-01-28',
-        status: 'Draft',
-        priority: 'Low',
-        items: [
-            { id: 'ITEM-009', productId: 'PRD-009', productCode: 'STOR-001', productName: 'Storage Rack Heavy Duty', quantity: 8, uom: 'PCS', weight: 45 },
-            { id: 'ITEM-010', productId: 'PRD-010', productCode: 'STOR-002', productName: 'Wire Shelving Unit', quantity: 12, uom: 'PCS', weight: 15 },
-        ],
-        totalWeight: 540,
-        totalVolume: 12.5,
-        totalItems: 20,
-        notes: 'Awaiting final confirmation from customer',
-        createdAt: '2025-01-22T09:00:00Z',
-        updatedAt: '2025-01-22T09:00:00Z',
-    },
-    {
-        id: 'SHIP-007',
-        shipmentNumber: 'SHP-2025-0007',
-        orderId: 'ORD-007',
-        orderNumber: 'SO-2025-0151',
-        customerId: 'CUST-007',
-        customerName: 'Oberoi Hotels',
-        deliveryAddress: '567 Nariman Point',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400021',
-        country: 'India',
-        shipmentDate: '2025-01-16',
-        expectedDeliveryDate: '2025-01-18',
-        status: 'Cancelled',
-        priority: 'Urgent',
-        items: [
-            { id: 'ITEM-011', productId: 'PRD-011', productCode: 'KIT-COMM-004', productName: 'Convection Oven', quantity: 2, uom: 'PCS', weight: 120 },
-        ],
-        totalWeight: 240,
-        totalVolume: 3.0,
-        totalItems: 2,
-        shippingCost: 10000,
-        notes: 'Cancelled by customer - order revised',
-        createdAt: '2025-01-15T12:00:00Z',
-        updatedAt: '2025-01-16T10:00:00Z',
-    },
-    {
-        id: 'SHIP-008',
-        shipmentNumber: 'SHP-2025-0008',
-        orderId: 'ORD-008',
-        orderNumber: 'SO-2025-0152',
-        customerId: 'CUST-008',
-        customerName: 'Haldiram Foods',
-        deliveryAddress: '890 Mathura Road, Faridabad',
-        city: 'Faridabad',
-        state: 'Haryana',
-        postalCode: '121003',
-        country: 'India',
-        shipmentDate: '2025-01-21',
-        expectedDeliveryDate: '2025-01-26',
-        dispatchDate: '2025-01-21',
-        status: 'In Transit',
-        priority: 'High',
-        carrierId: 'CARR-002',
-        carrierName: 'Delhivery',
-        vehicleId: 'VEH-005',
-        vehicleNumber: 'HR-51-GH-7890',
-        driverId: 'DRV-005',
-        driverName: 'Manoj Tiwari',
-        trackingNumber: 'DEL2025012101',
-        items: [
-            { id: 'ITEM-012', productId: 'PRD-012', productCode: 'FOOD-001', productName: 'Food Processing Line', quantity: 1, uom: 'SET', weight: 850 },
-            { id: 'ITEM-013', productId: 'PRD-013', productCode: 'FOOD-002', productName: 'Packaging Machine', quantity: 2, uom: 'PCS', weight: 220 },
-        ],
-        totalWeight: 1290,
-        totalVolume: 18.5,
-        totalItems: 3,
-        shippingCost: 45000,
-        notes: 'Requires crane for unloading',
-        createdAt: '2025-01-20T08:00:00Z',
-        updatedAt: '2025-01-21T10:00:00Z',
-    },
-    {
-        id: 'SHIP-009',
-        shipmentNumber: 'SHP-2025-0009',
-        orderId: 'ORD-009',
-        orderNumber: 'SO-2025-0153',
-        customerId: 'CUST-009',
-        customerName: 'Hyatt Regency',
-        deliveryAddress: '321 Ring Road, Bhikaji Cama Place',
-        city: 'New Delhi',
-        state: 'Delhi',
-        postalCode: '110066',
-        country: 'India',
-        shipmentDate: '2025-01-24',
-        expectedDeliveryDate: '2025-01-29',
-        status: 'Pending',
-        priority: 'Normal',
-        items: [
-            { id: 'ITEM-014', productId: 'PRD-014', productCode: 'KIT-COMM-005', productName: 'Commercial Griddle', quantity: 3, uom: 'PCS', weight: 65 },
-            { id: 'ITEM-015', productId: 'PRD-015', productCode: 'KIT-COMM-006', productName: 'Deep Fryer Commercial', quantity: 4, uom: 'PCS', weight: 28 },
-        ],
-        totalWeight: 307,
-        totalVolume: 4.2,
-        totalItems: 7,
-        shippingCost: 14000,
-        createdAt: '2025-01-23T11:00:00Z',
-        updatedAt: '2025-01-23T11:00:00Z',
-    },
-    {
-        id: 'SHIP-010',
-        shipmentNumber: 'SHP-2025-0010',
-        orderId: 'ORD-010',
-        orderNumber: 'SO-2025-0154',
-        customerId: 'CUST-010',
-        customerName: 'Reliance Retail',
-        deliveryAddress: '654 Jio World Centre, BKC',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400051',
-        country: 'India',
-        shipmentDate: '2025-01-12',
-        expectedDeliveryDate: '2025-01-17',
-        status: 'Returned',
-        priority: 'High',
-        carrierId: 'CARR-001',
-        carrierName: 'Blue Dart Express',
-        vehicleId: 'VEH-001',
-        vehicleNumber: 'MH-01-AB-1234',
-        driverId: 'DRV-001',
-        driverName: 'Rajesh Kumar',
-        trackingNumber: 'BD2025011201',
-        items: [
-            { id: 'ITEM-016', productId: 'PRD-016', productCode: 'DISP-001', productName: 'Display Freezer', quantity: 2, uom: 'PCS', weight: 150 },
-        ],
-        totalWeight: 300,
-        totalVolume: 6.0,
-        totalItems: 2,
-        shippingCost: 16000,
-        notes: 'Returned due to damage during transit',
-        createdAt: '2025-01-11T14:00:00Z',
-        updatedAt: '2025-01-18T09:00:00Z',
-    },
-];
+/** A shipment as /logistics/shipments returns it (only the fields used here). */
+export interface ApiShipment {
+    id: string;
+    shipmentNumber: string;
+    referenceNumber?: string | null;
+    trackingNumber?: string | null;
+    status: string;
+    priority?: string | null;
+    salesOrderId?: string | null;
+    destinationId?: string | null;
+    destinationName?: string | null;
+    destinationAddress?: string | null;
+    destinationCity?: string | null;
+    destinationState?: string | null;
+    destinationPostalCode?: string | null;
+    destinationCountry?: string | null;
+    plannedPickupDate?: string | null;
+    plannedDeliveryDate?: string | null;
+    actualDeliveryDate?: string | null;
+    dispatchedDate?: string | null;
+    transportCompanyId?: string | null;
+    transportCompanyName?: string | null;
+    vehicleId?: string | null;
+    driverId?: string | null;
+    totalWeight?: number | string | null;
+    totalVolume?: number | string | null;
+    totalPackages?: number | string | null;
+    freightCharges?: number | string | null;
+    totalAmount?: number | string | null;
+    specialInstructions?: string | null;
+    items?: Array<{
+        id: string;
+        itemId: string;
+        itemCode: string;
+        itemName: string;
+        shippedQuantity?: number | string;
+        orderedQuantity?: number | string;
+        unit?: string;
+        weight?: number | string | null;
+        volume?: number | string | null;
+    }>;
+    createdAt: string;
+    updatedAt: string;
+}
+
+const num = (v: unknown) => Number(v ?? 0) || 0;
+const opt = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
+const day = (v: string | null | undefined) => (v ? String(v).slice(0, 10) : '');
+
+const STATUS: Record<string, Shipment['status']> = {
+    Draft: 'Draft',
+    Confirmed: 'Pending',
+    Dispatched: 'Dispatched',
+    'In Transit': 'In Transit',
+    'Out for Delivery': 'In Transit',
+    Delivered: 'Delivered',
+    'Partially Delivered': 'Delivered',
+    Failed: 'Returned',
+    Returned: 'Returned',
+    Cancelled: 'Cancelled',
+};
+
+export function mapApiShipment(s: ApiShipment): Shipment {
+    const items: ShipmentItem[] = (s.items ?? []).map((i) => ({
+        id: i.id,
+        productId: i.itemId,
+        productCode: i.itemCode,
+        productName: i.itemName,
+        quantity: num(i.shippedQuantity ?? i.orderedQuantity),
+        uom: i.unit ?? '',
+        weight: num(i.weight),
+        volume: i.volume == null ? undefined : num(i.volume),
+    }));
+    return {
+        id: s.id,
+        shipmentNumber: s.shipmentNumber,
+        orderId: opt(s.salesOrderId),
+        orderNumber: opt(s.referenceNumber),
+        customerId: s.destinationId ?? '',
+        customerName: s.destinationName ?? '',
+        deliveryAddress: s.destinationAddress ?? '',
+        city: s.destinationCity ?? '',
+        state: s.destinationState ?? '',
+        postalCode: s.destinationPostalCode ?? '',
+        country: s.destinationCountry ?? '',
+        shipmentDate: day(s.plannedPickupDate ?? s.createdAt),
+        expectedDeliveryDate: day(s.plannedDeliveryDate),
+        actualDeliveryDate: day(s.actualDeliveryDate) || undefined,
+        dispatchDate: day(s.dispatchedDate) || undefined,
+        status: STATUS[s.status] ?? 'Draft',
+        priority: (['Low', 'Normal', 'High', 'Urgent'].includes(String(s.priority)) ? s.priority : 'Normal') as Shipment['priority'],
+        carrierId: opt(s.transportCompanyId),
+        carrierName: opt(s.transportCompanyName),
+        vehicleId: opt(s.vehicleId),
+        driverId: opt(s.driverId),
+        trackingNumber: opt(s.trackingNumber),
+        items,
+        totalWeight: num(s.totalWeight) || items.reduce((sum, i) => sum + i.weight * i.quantity, 0),
+        totalVolume: s.totalVolume == null ? undefined : num(s.totalVolume),
+        totalItems: items.reduce((sum, i) => sum + i.quantity, 0),
+        shippingCost: s.totalAmount == null && s.freightCharges == null ? undefined : num(s.totalAmount ?? s.freightCharges),
+        notes: opt(s.specialInstructions),
+        createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
+    };
+}
+
+/** The screen's create form as a /logistics/shipments body (outbound, to the customer). */
+export function toApiShipment(data: CreateShipmentDto): Record<string, unknown> {
+    return {
+        shipmentType: 'Outbound',
+        priority: data.priority ?? 'Normal',
+        salesOrderId: data.orderId || undefined,
+        referenceNumber: data.orderNumber || undefined,
+        destinationType: 'Customer',
+        destinationId: data.customerId || undefined,
+        destinationName: data.customerName,
+        destinationAddress: data.deliveryAddress,
+        destinationCity: data.city,
+        destinationState: data.state,
+        destinationPostalCode: data.postalCode,
+        destinationCountry: data.country,
+        plannedDeliveryDate: data.expectedDeliveryDate || undefined,
+        transportCompanyId: data.carrierId || undefined,
+        vehicleId: data.vehicleId || undefined,
+        driverId: data.driverId || undefined,
+        totalWeight: data.totalWeight ?? data.items.reduce((sum, i) => sum + (i.weight || 0) * (i.quantity || 0), 0),
+        totalPackages: data.items.reduce((sum, i) => sum + (i.quantity || 0), 0),
+        specialInstructions: data.notes || undefined,
+        items: data.items.map((i) => ({
+            itemId: i.productId,
+            itemCode: i.productCode,
+            itemName: i.productName,
+            orderedQuantity: i.quantity,
+            shippedQuantity: i.quantity,
+            unit: i.uom,
+            weight: i.weight,
+            volume: i.volume,
+        })),
+    };
+}
 
 // ============================================================================
 // Service Class
 // ============================================================================
 
+const BASE = '/logistics/shipments';
+const OUTSTANDING: Shipment['status'][] = ['Pending', 'Dispatched', 'In Transit'];
+
 class ShipmentService {
-    private mockShipments: Shipment[] = [...MOCK_SHIPMENTS];
-
-    /**
-     * Get all shipments with optional filters
-     */
     async getAllShipments(filters?: ShipmentFilters): Promise<{ data: Shipment[]; total: number }> {
-        try {
-            const params = new URLSearchParams();
-            if (filters?.status) params.append('status', filters.status);
-            if (filters?.customerId) params.append('customerId', filters.customerId);
-            if (filters?.dateFrom) params.append('dateFrom', filters.dateFrom);
-            if (filters?.dateTo) params.append('dateTo', filters.dateTo);
-            if (filters?.priority) params.append('priority', filters.priority);
-            if (filters?.search) params.append('search', filters.search);
-
-            const response = await apiClient.get<{ data: Shipment[]; total: number }>(
-                `/sales-masters/shipments?${params.toString()}`
+        const response = await apiClient.get<ApiShipment[]>(BASE);
+        let rows = (response.data ?? []).map(mapApiShipment);
+        if (filters?.status) rows = rows.filter((s) => s.status === filters.status);
+        if (filters?.customerId) rows = rows.filter((s) => s.customerId === filters.customerId);
+        if (filters?.priority) rows = rows.filter((s) => s.priority === filters.priority);
+        if (filters?.dateFrom) rows = rows.filter((s) => s.shipmentDate >= filters.dateFrom!);
+        if (filters?.dateTo) rows = rows.filter((s) => s.shipmentDate <= filters.dateTo!);
+        if (filters?.search) {
+            const q = filters.search.toLowerCase();
+            rows = rows.filter((s) =>
+                [s.shipmentNumber, s.customerName, s.trackingNumber ?? ''].some((v) => v.toLowerCase().includes(q)),
             );
-            return response.data;
-        } catch (error) {
-            console.error('API Error fetching shipments, using mock data:', error);
-
-            // Filter mock data
-            let filteredShipments = [...this.mockShipments];
-
-            if (filters?.status) {
-                filteredShipments = filteredShipments.filter(s => s.status === filters.status);
-            }
-            if (filters?.customerId) {
-                filteredShipments = filteredShipments.filter(s => s.customerId === filters.customerId);
-            }
-            if (filters?.priority) {
-                filteredShipments = filteredShipments.filter(s => s.priority === filters.priority);
-            }
-            if (filters?.dateFrom) {
-                filteredShipments = filteredShipments.filter(s => s.shipmentDate >= filters.dateFrom!);
-            }
-            if (filters?.dateTo) {
-                filteredShipments = filteredShipments.filter(s => s.shipmentDate <= filters.dateTo!);
-            }
-            if (filters?.search) {
-                const searchLower = filters.search.toLowerCase();
-                filteredShipments = filteredShipments.filter(s =>
-                    s.shipmentNumber.toLowerCase().includes(searchLower) ||
-                    s.customerName.toLowerCase().includes(searchLower) ||
-                    s.trackingNumber?.toLowerCase().includes(searchLower)
-                );
-            }
-
-            return { data: filteredShipments, total: filteredShipments.length };
         }
+        return { data: rows, total: rows.length };
     }
 
-    /**
-     * Get shipment by ID
-     */
     async getShipmentById(id: string): Promise<Shipment> {
-        try {
-            const response = await apiClient.get<Shipment>(`/sales-masters/shipments/${id}`);
-            return response.data;
-        } catch (error) {
-            console.error(`API Error fetching shipment ${id}, using mock data:`, error);
-            const shipment = this.mockShipments.find(s => s.id === id);
-            if (!shipment) throw new Error('Shipment not found');
-            return shipment;
-        }
+        const response = await apiClient.get<ApiShipment>(`${BASE}/${id}`);
+        return mapApiShipment(response.data);
     }
 
-    /**
-     * Get outstanding shipments (Pending, Dispatched, In Transit)
-     */
+    /** Confirmed, dispatched and in-transit shipments. */
     async getOutstandingShipments(): Promise<Shipment[]> {
-        try {
-            const response = await apiClient.get<Shipment[]>('/sales-masters/shipments/outstanding');
-            return response.data;
-        } catch (error) {
-            console.error('API Error fetching outstanding shipments, using mock data:', error);
-            return this.mockShipments.filter(s =>
-                ['Pending', 'Dispatched', 'In Transit'].includes(s.status)
-            );
-        }
+        const { data } = await this.getAllShipments();
+        return data.filter((s) => OUTSTANDING.includes(s.status));
     }
 
-    /**
-     * Create a new shipment
-     */
     async createShipment(data: CreateShipmentDto): Promise<Shipment> {
-        try {
-            const response = await apiClient.post<Shipment>('/sales-masters/shipments', data);
-            return response.data;
-        } catch (error) {
-            console.error('API Error creating shipment, using mock:', error);
-
-            const newShipment: Shipment = {
-                id: `SHIP-${Date.now()}`,
-                shipmentNumber: `SHP-2025-${String(this.mockShipments.length + 1).padStart(4, '0')}`,
-                ...data,
-                shipmentDate: new Date().toISOString().split('T')[0],
-                status: 'Draft',
-                priority: data.priority || 'Normal',
-                items: data.items.map((item, index) => ({
-                    ...item,
-                    id: `ITEM-${Date.now()}-${index}`,
-                })),
-                totalWeight: data.items.reduce((sum, item) => sum + item.weight * item.quantity, 0),
-                totalItems: data.items.reduce((sum, item) => sum + item.quantity, 0),
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            };
-
-            this.mockShipments.push(newShipment);
-            return newShipment;
-        }
+        const response = await apiClient.post<ApiShipment>(BASE, toApiShipment(data));
+        return mapApiShipment(response.data);
     }
 
     /**
-     * Update an existing shipment
+     * Status changes go through the shipment lifecycle (confirm, in transit,
+     * cancel); dispatch and delivery have their own methods. Notes are saved
+     * as special instructions.
      */
     async updateShipment(id: string, data: UpdateShipmentDto): Promise<Shipment> {
-        try {
-            const response = await apiClient.put<Shipment>(`/sales-masters/shipments/${id}`, data);
-            return response.data;
-        } catch (error) {
-            console.error(`API Error updating shipment ${id}, using mock:`, error);
-
-            const index = this.mockShipments.findIndex(s => s.id === id);
-            if (index === -1) throw new Error('Shipment not found');
-
-            this.mockShipments[index] = {
-                ...this.mockShipments[index],
-                ...data,
-                items: data.items
-                    ? data.items.map((item, i) => ({ ...item, id: `ITEM-${Date.now()}-${i}` }))
-                    : this.mockShipments[index].items,
-                updatedAt: new Date().toISOString(),
+        let latest: ApiShipment | undefined;
+        if (data.status) {
+            const step: Partial<Record<Shipment['status'], () => Promise<{ data: ApiShipment }>>> = {
+                Pending: () => apiClient.post<ApiShipment>(`${BASE}/${id}/confirm`, {}),
+                Dispatched: () => apiClient.post<ApiShipment>(`${BASE}/${id}/dispatch`, {}),
+                'In Transit': () => apiClient.post<ApiShipment>(`${BASE}/${id}/in-transit`, {}),
+                Delivered: () => apiClient.post<ApiShipment>(`${BASE}/${id}/deliver`, {}),
+                Cancelled: () => apiClient.post<ApiShipment>(`${BASE}/${id}/cancel`, { reason: data.notes ?? '' }),
             };
-
-            return this.mockShipments[index];
+            const run = step[data.status];
+            if (!run) throw new Error(`A shipment can't be set to ${data.status} here`);
+            latest = (await run()).data;
         }
+        if (data.notes !== undefined && data.status !== 'Cancelled') {
+            latest = (await apiClient.put<ApiShipment>(`${BASE}/${id}`, { specialInstructions: data.notes })).data;
+        }
+        return latest ? mapApiShipment(latest) : this.getShipmentById(id);
     }
 
-    /**
-     * Dispatch a shipment
-     */
+    /** Loads it and sets off; the sales order moves to shipped. */
     async dispatchShipment(id: string): Promise<Shipment> {
-        try {
-            const response = await apiClient.post<Shipment>(`/sales-masters/shipments/${id}/dispatch`, {});
-            return response.data;
-        } catch (error) {
-            console.error(`API Error dispatching shipment ${id}, using mock:`, error);
-
-            const index = this.mockShipments.findIndex(s => s.id === id);
-            if (index === -1) throw new Error('Shipment not found');
-
-            this.mockShipments[index] = {
-                ...this.mockShipments[index],
-                status: 'Dispatched',
-                dispatchDate: new Date().toISOString().split('T')[0],
-                updatedAt: new Date().toISOString(),
-            };
-
-            return this.mockShipments[index];
-        }
+        const response = await apiClient.post<ApiShipment>(`${BASE}/${id}/dispatch`, {});
+        return mapApiShipment(response.data);
     }
 
-    /**
-     * Delete a shipment
-     */
     async deleteShipment(id: string): Promise<{ success: boolean }> {
-        try {
-            await apiClient.delete(`/sales-masters/shipments/${id}`);
-            return { success: true };
-        } catch (error) {
-            console.error(`API Error deleting shipment ${id}, using mock:`, error);
-
-            const index = this.mockShipments.findIndex(s => s.id === id);
-            if (index !== -1) {
-                this.mockShipments.splice(index, 1);
-            }
-            return { success: true };
-        }
+        await apiClient.delete(`${BASE}/${id}`);
+        return { success: true };
     }
 
-    /**
-     * Mark shipment as delivered
-     */
+    /** Marks it delivered; the sales order moves to delivered. */
     async deliverShipment(id: string): Promise<Shipment> {
-        try {
-            const response = await apiClient.post<Shipment>(`/sales-masters/shipments/${id}/deliver`, {});
-            return response.data;
-        } catch (error) {
-            console.error(`API Error delivering shipment ${id}, using mock:`, error);
-
-            const index = this.mockShipments.findIndex(s => s.id === id);
-            if (index === -1) throw new Error('Shipment not found');
-
-            this.mockShipments[index] = {
-                ...this.mockShipments[index],
-                status: 'Delivered',
-                actualDeliveryDate: new Date().toISOString().split('T')[0],
-                updatedAt: new Date().toISOString(),
-            };
-
-            return this.mockShipments[index];
-        }
+        const response = await apiClient.post<ApiShipment>(`${BASE}/${id}/deliver`, {});
+        return mapApiShipment(response.data);
     }
 }
 

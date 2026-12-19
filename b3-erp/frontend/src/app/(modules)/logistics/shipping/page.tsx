@@ -314,16 +314,10 @@ export default function LogisticsShippingPage() {
       country: 'India',
       expectedDeliveryDate: createFormData.expected_delivery,
       priority: toServicePriority(createFormData.priority),
-      items: [
-        {
-          productId: '',
-          productCode: createFormData.order_number || 'SHIP-ITEM',
-          productName: createFormData.order_number || 'Shipment',
-          quantity: 1,
-          uom: 'PCS',
-          weight: Number(createFormData.weight_kg) || 0,
-        },
-      ],
+      // No line items on this quick form: the order reference and weight go on the shipment.
+      orderNumber: createFormData.order_number || undefined,
+      totalWeight: Number(createFormData.weight_kg) || 0,
+      items: [],
       notes: createFormData.notes || undefined,
     };
 
