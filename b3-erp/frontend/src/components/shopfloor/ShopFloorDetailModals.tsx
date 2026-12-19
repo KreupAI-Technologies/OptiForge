@@ -26,8 +26,10 @@ export interface OperatorDetail {
   rejectedParts: number
   qualityRate: number
   defectCount: number
-  reworkCount: number
-  totalOperations: number
+  /** Left out when not recorded. */
+  reworkCount?: number
+  /** Left out when not recorded. */
+  totalOperations?: number
   totalPartsToday: number
   totalDowntime: string
   lastActivityTime: string
@@ -449,7 +451,7 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
                 <label className="text-sm font-medium text-gray-500">Rework Count</label>
                 <div className="flex items-center space-x-2">
                   <AlertTriangle className="h-5 w-5 text-yellow-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.reworkCount}</p>
+                  <p className="text-2xl font-bold text-gray-900">{operator.reworkCount ?? '—'}</p>
                 </div>
               </div>
             </div>
@@ -466,7 +468,7 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
                 <label className="text-sm font-medium text-gray-500">Total Operations</label>
                 <div className="flex items-center space-x-2">
                   <Activity className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.totalOperations}</p>
+                  <p className="text-2xl font-bold text-gray-900">{operator.totalOperations ?? '—'}</p>
                 </div>
               </div>
               <div>

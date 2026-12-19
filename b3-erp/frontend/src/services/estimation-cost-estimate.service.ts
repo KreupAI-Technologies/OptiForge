@@ -221,13 +221,13 @@ class CostEstimateService {
     return { blob, filename };
   }
 
-  // Record that an estimate was sent to a customer (email/whatsapp). Persists a
-  // delivery record on the backend; no real email provider is integrated.
+  // Emails the estimate PDF to the customer; the returned record says whether
+  // it was delivered (status 'sent') or not ('failed').
   async sendToCustomer(
     companyId: string,
     estimateId: string,
     data: {
-      channel: 'email' | 'whatsapp';
+      channel: 'email';
       recipient?: string;
       subject?: string;
       message?: string;

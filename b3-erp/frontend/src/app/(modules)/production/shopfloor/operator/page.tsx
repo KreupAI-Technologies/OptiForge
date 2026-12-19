@@ -172,23 +172,17 @@ export default function ShopFloorOperatorPage() {
       operationStartTime: operator.shiftStartTime,
       elapsedTime: `${operator.activeHours}h`,
       efficiency: operator.todayEfficiency,
-      targetParts: Math.round(operator.todayProduced / (operator.todayEfficiency / 100)),
+      targetParts: operator.todayEfficiency > 0 ? Math.round(operator.todayProduced / (operator.todayEfficiency / 100)) : 0,
       actualParts: operator.todayProduced,
       goodParts: operator.todayProduced - operator.todayRejected,
       rejectedParts: operator.todayRejected,
       qualityRate: operator.qualityScore,
       defectCount: operator.todayRejected,
-      reworkCount: Math.round(operator.todayRejected * 0.5),
-      totalOperations: operator.status === 'active' ? Math.floor(Math.random() * 5) + 3 : 0,
       totalPartsToday: operator.todayProduced,
       totalDowntime: `${operator.breakHours}h`,
       lastActivityTime: operator.lastActivity,
       skillLevel: operator.skillLevel.charAt(0).toUpperCase() + operator.skillLevel.slice(1),
       certifications: operator.certifications,
-      contactInfo: {
-        phone: '+91 98765 43210',
-        email: `${operator.operatorName.toLowerCase().replace(' ', '.')}@company.com`,
-      },
     };
     setSelectedOperator(operatorDetail);
     setIsDetailOpen(true);
