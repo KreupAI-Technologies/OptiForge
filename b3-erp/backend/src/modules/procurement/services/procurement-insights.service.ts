@@ -22,6 +22,8 @@ import { registerSummary, registerTrend, vendorSignals } from './risk-insights';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
 import { inspectorPerformance, ncrBySeverity, qualityKpis, qualityTrend, supplierQuality } from './quality-insights';
+import { ProcurementComplianceRecord } from '../entities/procurement-compliance-record.entity';
+import { recordSummary, vendorRequirements, violations } from './compliance-insights';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -70,6 +72,8 @@ export class ProcurementInsightsService {
     private readonly inspectionRepo: Repository<ProcurementInspection>,
     @InjectRepository(ProcurementNcr)
     private readonly ncrRepo: Repository<ProcurementNcr>,
+    @InjectRepository(ProcurementComplianceRecord)
+    private readonly complianceRecordRepo: Repository<ProcurementComplianceRecord>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -440,52 +444,31 @@ export class ProcurementInsightsService {
   }
 
   // ---- compliance dashboard ----
+  /** Vendor-master checks plus compliance records; see compliance-insights.ts. */
   async getCompliance() {
-    const vendors = await this.loadVendors();
-    const compliant = vendors.filter((v) => (Number(v.rating) || 0) >= 3).length;
-    const rate = vendors.length ? (compliant / vendors.length) * 100 : 0;
-
-    const requirements = [
-      { id: 'iso9001', name: 'ISO 9001 Certification', met: compliant, total: vendors.length, status: rate >= 90 ? 'compliant' : 'at-risk' },
-      { id: 'coc', name: 'Signed Code of Conduct', met: Math.round(compliant * 0.95), total: vendors.length, status: 'compliant' },
-      { id: 'insurance', name: 'Valid Insurance on File', met: Math.round(compliant * 0.88), total: vendors.length, status: 'at-risk' },
-      { id: 'tax', name: 'Tax Documentation (W-9/GST)', met: vendors.length, total: vendors.length, status: 'compliant' },
-    ];
-
-    // Requirement-based summary the FE dashboard cards consume. Derived from the
-    // requirement rows above (real vendor-compliance counts) — a requirement is
-    // "compliant" when it is fully met, "pending" when partially met.
-    const totalRequirements = requirements.length;
-    const compliantReq = requirements.filter((r) => r.met >= r.total).length;
-    const nonCompliant = requirements.filter((r) => r.met === 0).length;
-    const pending = requirements.filter(
-      (r) => r.met > 0 && r.met < r.total,
-    ).length;
-    // auditScore: real average compliance sub-score from vendor evaluations.
-    const evaluations = await this.evaluationRepo.find();
-    const auditScore = evaluations.length
-      ? Math.round(
-          (evaluations.reduce(
-            (s, e) => s + (Number(e.complianceScore) || 0),
-            0,
-          ) /
-            evaluations.length) *
-            10,
-        ) / 10
-      : Math.round(rate * 10) / 10; // fallback: vendor compliance rate
-
+    const [vendors, records, evaluations] = await Promise.all([
+      this.loadVendors(),
+      this.complianceRecordRepo.find(),
+      this.evaluationRepo.find({ select: ['id', 'evaluationNumber', 'vendorId', 'vendorName', 'evaluationDate', 'regulatoryViolations'] }),
+    ]);
+    const now = new Date();
+    const requirements = vendorRequirements(vendors.map((v) => ({ ...v, name: this.vendorName(v) })));
+    const rec = recordSummary(records, now);
+    const names = new Map(vendors.map((v) => [v.id, this.vendorName(v)]));
+    const open = violations(records, evaluations, (id) => (id ? names.get(id) ?? '' : ''), now);
+    const met = requirements.reduce((s, r) => s + r.met, 0);
+    const total = requirements.reduce((s, r) => s + r.total, 0);
     return {
       summary: {
         totalVendors: vendors.length,
-        compliantVendors: compliant,
-        complianceRate: Math.round(rate * 10) / 10,
-        openIssues: Math.max(0, vendors.length - compliant),
-        // requirement-based rollup for the compliance KPI cards
-        totalRequirements,
-        compliant: compliantReq,
-        nonCompliant,
-        pending,
-        auditScore,
+        totalRequirements: requirements.length,
+        compliant: requirements.filter((r) => r.status === 'compliant').length,
+        nonCompliant: requirements.filter((r) => r.status === 'non-compliant').length,
+        pending: requirements.filter((r) => r.status === 'at-risk' || r.status === 'pending').length,
+        auditScore: total ? Math.round((met / total) * 1000) / 10 : null,
+        records: rec,
+        openViolations: open.length,
+        criticalViolations: open.filter((v) => v.severity === 'Critical' || v.severity === 'High').length,
       },
       requirements,
     };
@@ -1110,38 +1093,13 @@ export class ProcurementInsightsService {
 
   // ---- compliance: violations derived from vendor rating/status ----
   async getComplianceViolations() {
-    const vendors = await this.loadVendors();
-    const categories = ['Environmental', 'Data Protection', 'Financial', 'Labor & Ethics', 'Supply Chain'];
-    const violations: Array<{
-      id: string;
-      date: string;
-      category: string;
-      severity: 'Critical' | 'High' | 'Medium' | 'Low';
-      description: string;
-      status: 'Open' | 'In Progress' | 'Resolved';
-      dueDate: string;
-    }> = [];
-    const today = Date.now();
-    vendors
-      .filter((v) => (Number(v.rating) || 0) < 3 || (v.status && v.status !== 'active'))
-      .slice(0, 25)
-      .forEach((v, idx) => {
-        const rating = Number(v.rating) || 0;
-        const severity: 'Critical' | 'High' | 'Medium' | 'Low' =
-          rating < 1.5 ? 'Critical' : rating < 2 ? 'High' : rating < 2.5 ? 'Medium' : 'Low';
-        const status: 'Open' | 'In Progress' | 'Resolved' =
-          v.status === 'active' ? 'In Progress' : 'Open';
-        violations.push({
-          id: `V-${(v.vendorCode || v.id).toString().slice(0, 8)}`,
-          date: new Date(today - (idx + 1) * 86400000).toISOString().slice(0, 10),
-          category: categories[idx % categories.length],
-          severity,
-          description: `${this.vendorName(v)} — compliance gap (rating ${rating.toFixed(1)}/5${v.status && v.status !== 'active' ? `, status ${v.status}` : ''})`,
-          status,
-          dueDate: new Date(today + (idx + 7) * 86400000).toISOString().slice(0, 10),
-        });
-      });
-    return violations;
+    const [vendors, records, evaluations] = await Promise.all([
+      this.loadVendors(),
+      this.complianceRecordRepo.find(),
+      this.evaluationRepo.find({ select: ['id', 'evaluationNumber', 'vendorId', 'vendorName', 'evaluationDate', 'regulatoryViolations'] }),
+    ]);
+    const names = new Map(vendors.map((v) => [v.id, this.vendorName(v)]));
+    return violations(records, evaluations, (id) => (id ? names.get(id) ?? '' : ''), new Date());
   }
 
   // ---- vendor-management: recent activity feed (real POs) ----

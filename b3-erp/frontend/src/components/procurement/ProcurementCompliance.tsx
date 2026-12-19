@@ -81,8 +81,6 @@ function downloadCsv(filename: string, rows: Array<Record<string, unknown>>): vo
 
 const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
   const [activeTab, setActiveTab] = useState('overview');
-  const [showRealTimeMonitoring, setShowRealTimeMonitoring] = useState(true);
-  const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(false);
 
   // Active client-side modal + policy record form.
   const [modal, setModal] = useState<ComplianceModal | null>(null);
@@ -95,16 +93,29 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
   const closeModal = () => setModal(null);
 
   // Compliance metrics (defaults render before load; summary fields merged from API)
-  const [complianceMetrics, setComplianceMetrics] = useState({
-    overallScore: 94.2,
-    totalRequirements: 156,
-    compliant: 147,
-    nonCompliant: 6,
-    pending: 3,
-    auditScore: 96.8,
-    policiesUpdated: 12,
-    incidentsThisMonth: 2
+  const [complianceMetrics, setComplianceMetrics] = useState<{
+    totalRequirements: number;
+    compliant: number;
+    nonCompliant: number;
+    pending: number;
+    /** Share of vendor-master checks met across all vendors; null without vendors. */
+    auditScore: number | null;
+    totalVendors: number;
+    openViolations: number;
+    criticalViolations: number;
+    records: { total: number; open: number; overdue: number; dueIn30: number; nextDue: { requirement: string; dueDate: string; daysLeft: number } | null } | null;
+  }>({
+    totalRequirements: 0,
+    compliant: 0,
+    nonCompliant: 0,
+    pending: 0,
+    auditScore: null,
+    totalVendors: 0,
+    openViolations: 0,
+    criticalViolations: 0,
+    records: null,
   });
+  const scoreText = complianceMetrics.auditScore === null ? '—' : `${complianceMetrics.auditScore}%`;
 
   // Compliance requirements (loaded from API)
   const [complianceRequirements, setComplianceRequirements] = useState<ComplianceRequirement[]>([]);
@@ -185,7 +196,11 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
           compliant: s.compliant ?? prev.compliant,
           nonCompliant: s.nonCompliant ?? prev.nonCompliant,
           pending: s.pending ?? prev.pending,
-          auditScore: s.auditScore ?? prev.auditScore,
+          auditScore: s.auditScore ?? null,
+          totalVendors: s.totalVendors ?? 0,
+          openViolations: s.openViolations ?? 0,
+          criticalViolations: s.criticalViolations ?? 0,
+          records: s.records ?? null,
         }));
       } catch (err) {
         console.error('Failed to load compliance insights:', err);
@@ -393,148 +408,21 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
         </div>
       </div>
 
-      {/* Real-Time Compliance Monitoring */}
-      {showRealTimeMonitoring && (
-        <div className="bg-gradient-to-r from-teal-50 to-emerald-50 rounded-lg shadow-lg p-3 mb-3 border border-teal-200">
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-teal-600 rounded-lg relative">
-                <Shield className="w-6 h-6 text-white" />
-                <span className="absolute -top-1 -right-1 bg-green-500 w-3 h-3 rounded-full border-2 border-white"></span>
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                  Real-Time Compliance Monitoring
-                  {autoRefreshEnabled && (
-                    <span className="flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                      <RefreshCw className="w-3 h-3 animate-spin" />
-                      Live
-                    </span>
-                  )}
-                </h2>
-                <p className="text-sm text-gray-600">Automated compliance tracking and risk alerts • Last scan: {new Date().toLocaleTimeString()}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
-                className={`px-3 py-1 rounded-lg text-sm flex items-center gap-1 transition ${
-                  autoRefreshEnabled ? 'bg-teal-600 text-white' : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                <Activity className="w-4 h-4" />
-                Auto-Refresh
-              </button>
-              <button
-                onClick={() => setShowRealTimeMonitoring(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                ×
-              </button>
-            </div>
+      {/* What needs attention, from compliance records and violations */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+        {[
+          { label: 'Records past due', value: complianceMetrics.records?.overdue ?? 0, note: `${complianceMetrics.records?.open ?? 0} open records`, tone: 'text-red-600' },
+          { label: 'Due in 30 days', value: complianceMetrics.records?.dueIn30 ?? 0, note: complianceMetrics.records?.nextDue ? `next: ${complianceMetrics.records.nextDue.requirement} in ${complianceMetrics.records.nextDue.daysLeft} d` : 'nothing scheduled', tone: 'text-amber-600' },
+          { label: 'Open violations', value: complianceMetrics.openViolations, note: `${complianceMetrics.criticalViolations} high or critical`, tone: 'text-orange-600' },
+          { label: 'Vendor details complete', value: scoreText, note: `${complianceMetrics.totalVendors} vendors checked`, tone: 'text-green-600' },
+        ].map((c) => (
+          <div key={c.label} className="bg-white rounded-lg shadow p-3">
+            <div className="text-sm text-gray-600">{c.label}</div>
+            <div className={`text-2xl font-bold ${c.tone}`}>{c.value}</div>
+            <div className="text-xs text-gray-500">{c.note}</div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Compliance Health</span>
-                <CheckCircle className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">{complianceMetrics.overallScore}%</div>
-              <div className="text-xs text-green-600 mt-1">↑ 2.3% improvement</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-500 h-2 rounded-full" style={{ width: `${complianceMetrics.overallScore}%` }} />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Active Monitors</span>
-                <Activity className="w-5 h-5 text-blue-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">{complianceMetrics.totalRequirements}</div>
-              <div className="text-xs text-blue-600 mt-1">{complianceMetrics.compliant} compliant</div>
-              <div className="text-xs text-gray-500 mt-1">{complianceMetrics.nonCompliant} need attention</div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-amber-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Risk Alerts</span>
-                <AlertTriangle className="w-5 h-5 text-amber-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">{complianceMetrics.nonCompliant + complianceMetrics.pending}</div>
-              <div className="text-xs text-amber-600 mt-1">{complianceMetrics.nonCompliant} critical</div>
-              <button onClick={handleMonitorCompliance} className="mt-1 text-xs text-amber-700 hover:text-amber-800 font-medium">
-                Review Now →
-              </button>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 border-l-4 border-purple-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Next Audit</span>
-                <Calendar className="w-5 h-5 text-purple-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">14</div>
-              <div className="text-xs text-purple-600 mt-1">Days remaining</div>
-              <div className="text-xs text-gray-500 mt-1">Q1 Comprehensive Audit</div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Shield className="w-5 h-5 text-green-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Automated Compliance</h4>
-                <p className="text-xs text-gray-600 mt-1">{Math.floor(complianceMetrics.compliant * 0.85)} of {complianceMetrics.compliant} compliant items monitored automatically</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Critical Violations</h4>
-                <p className="text-xs text-gray-600 mt-1">{complianceMetrics.incidentsThisMonth} incidents reported this month - 2 require immediate action</p>
-                <button onClick={handleViewViolations} className="text-xs text-red-600 hover:text-red-700 font-medium mt-1">View Details →</button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Award className="w-5 h-5 text-purple-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Audit Readiness</h4>
-                <p className="text-xs text-gray-600 mt-1">Score: {complianceMetrics.auditScore}% - {complianceMetrics.policiesUpdated} policies updated this quarter</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Predictive Compliance Insights */}
-          <div className="mt-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-3 border border-indigo-200">
-            <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-5 h-5 text-indigo-600" />
-              <h3 className="font-semibold text-gray-900">AI-Powered Compliance Insights</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="bg-white rounded p-3">
-                <div className="text-xs text-gray-600 mb-1">Predicted Risk Score</div>
-                <div className="text-xl font-bold text-indigo-600">Low</div>
-                <div className="text-xs text-gray-500 mt-1">Based on 90-day trend analysis</div>
-              </div>
-              <div className="bg-white rounded p-3">
-                <div className="text-xs text-gray-600 mb-1">Upcoming Renewals</div>
-                <div className="text-xl font-bold text-blue-600">8</div>
-                <div className="text-xs text-gray-500 mt-1">Certifications due in 30 days</div>
-              </div>
-              <div className="bg-white rounded p-3">
-                <div className="text-xs text-gray-600 mb-1">Compliance Forecast</div>
-                <div className="text-xl font-bold text-green-600">96%</div>
-                <div className="text-xs text-gray-500 mt-1">Projected Q2 score (high confidence)</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        ))}
+      </div>
 
       {/* Navigation Tabs */}
       <div className="flex gap-1 mb-3 border-b">
@@ -561,10 +449,9 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
             <div className="bg-white rounded-lg shadow p-3">
               <div className="flex items-center justify-between mb-2">
                 <Shield className="h-8 w-8 text-green-500" />
-                <span className="text-sm text-green-600">+2.3%</span>
               </div>
-              <p className="text-2xl font-bold">{complianceMetrics.overallScore}%</p>
-              <p className="text-sm text-gray-600">Overall Compliance</p>
+              <p className="text-2xl font-bold">{scoreText}</p>
+              <p className="text-sm text-gray-600">Vendor checks met</p>
             </div>
 
             <div className="bg-white rounded-lg shadow p-3">
@@ -588,10 +475,10 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
             <div className="bg-white rounded-lg shadow p-3">
               <div className="flex items-center justify-between mb-2">
                 <Award className="h-8 w-8 text-purple-500" />
-                <span className="text-sm text-purple-600">Recent audit</span>
+                <span className="text-sm text-purple-600">{complianceMetrics.pending} partly met</span>
               </div>
-              <p className="text-2xl font-bold">{complianceMetrics.auditScore}%</p>
-              <p className="text-sm text-gray-600">Audit Score</p>
+              <p className="text-2xl font-bold">{complianceMetrics.openViolations}</p>
+              <p className="text-sm text-gray-600">Open Violations</p>
             </div>
           </div>
 
@@ -768,7 +655,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
       body = (
         <div className="space-y-3 text-sm">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Overall Score</div><div className="text-2xl font-bold">{complianceMetrics.overallScore}%</div></div>
+            <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Vendor checks met</div><div className="text-2xl font-bold">{scoreText}</div></div>
             <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Compliant</div><div className="text-2xl font-bold">{complianceMetrics.compliant}</div></div>
             <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Non-Compliant</div><div className="text-2xl font-bold">{complianceMetrics.nonCompliant}</div></div>
             <div className="bg-gray-50 rounded-lg p-3"><div className="text-gray-500">Pending</div><div className="text-2xl font-bold">{complianceMetrics.pending}</div></div>
@@ -841,15 +728,11 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
       title = 'Compliance Settings';
       body = (
         <div className="space-y-3 text-sm">
-          <label className="flex items-center justify-between">
-            <span>Auto-refresh monitoring</span>
-            <input type="checkbox" checked={autoRefreshEnabled} onChange={(e) => setAutoRefreshEnabled(e.target.checked)} className="rounded" />
-          </label>
-          <label className="flex items-center justify-between">
-            <span>Show real-time monitoring panel</span>
-            <input type="checkbox" checked={showRealTimeMonitoring} onChange={(e) => setShowRealTimeMonitoring(e.target.checked)} className="rounded" />
-          </label>
-          <p className="text-gray-500">Display preferences (client-side).</p>
+          <p className="text-gray-700">
+            Vendor checks come from each vendor&apos;s master record (GSTIN, PAN, bank details, approval, ISO 9001). Add
+            other obligations, such as insurance certificates or audits, as compliance records with a due date; past-due
+            and non-compliant records appear as violations.
+          </p>
         </div>
       );
     } else if (modal.type === 'policies') {
