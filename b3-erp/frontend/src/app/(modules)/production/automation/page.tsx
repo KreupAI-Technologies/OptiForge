@@ -17,9 +17,10 @@ import {
   Zap,
   ArrowRightLeft,
 } from 'lucide-react';
-import { MESIntegrationDashboard, DataEntity, SyncEvent } from '@/components/industry4/MESIntegrationDashboard';
-import { AutomatedWorkflowStatus, AutomatedWorkflow } from '@/components/industry4/AutomatedWorkflowStatus';
-import { IntegrationHealthMonitor, ConnectedSystem, HealthCheck } from '@/components/industry4/IntegrationHealthMonitor';
+import MESIntegration from '@/components/production/MESIntegration';
+import { AutomatedWorkflowStatus } from '@/components/industry4/AutomatedWorkflowStatus';
+import { IntegrationHealthMonitor } from '@/components/industry4/IntegrationHealthMonitor';
+import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { BarcodeScanner, ScannedItem, WIPStatus, ScanMode } from '@/components/industry4/BarcodeScanner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -123,101 +124,56 @@ function ViewSelector({
 export default function AutomationPage() {
   const router = useRouter();
   const [currentView, setCurrentView] = useState<ViewMode>('overview');
-  const [mesIntegrations, setMesIntegrations] = useState<any[]>([]);
-  useEffect(() => {
-    ProductionAdvancedService.getMesIntegrations().then(setMesIntegrations).catch(() => setMesIntegrations([]));
-  }, []);
-
-  // Live primary data list: automation workflows from the NestJS domain backend.
-  const [workflows, setWorkflows] = useState<any[]>([]);
-  const [wfLoading, setWfLoading] = useState(true);
-  const [wfError, setWfError] = useState<string | null>(null);
-
-  const loadWorkflows = React.useCallback(async () => {
-    setWfLoading(true);
-    setWfError(null);
-    try {
-      const raw = await ProductionOrphanService.getAutomationWorkflows();
-      setWorkflows(Array.isArray(raw) ? raw : []);
-    } catch (err) {
-      setWfError(err instanceof Error ? err.message : 'Failed to load automation workflows');
-      setWorkflows([]);
-    } finally {
-      setWfLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setWfLoading(true);
-      setWfError(null);
-      try {
-        const raw = await ProductionOrphanService.getAutomationWorkflows();
-        if (!cancelled) setWorkflows(Array.isArray(raw) ? raw : []);
-      } catch (err) {
-        if (!cancelled) {
-          setWfError(err instanceof Error ? err.message : 'Failed to load automation workflows');
-          setWorkflows([]);
-        }
-      } finally {
-        if (!cancelled) setWfLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const integrations = useApiList(() => ProductionAdvancedService.getMesIntegrations());
+  const workflowList = useApiList(() => ProductionOrphanService.getAutomationWorkflows() as Promise<any[]>);
+  const mesIntegrations = integrations.items;
+  const workflows = workflowList.items;
+  const { notice, setNotice, busy, run } = useActionRunner(async () => {
+    await Promise.all([workflowList.reload(), integrations.reload()]);
+  });
 
   // Scanner mode is a real piece of UI state driven by the BarcodeScanner.
   const [scanMode, setScanMode] = useState<ScanMode>('wip-tracking');
 
-  // Detail/inspection handlers — no backend action exists for these; the child
-  // components own their own drill-down, so these are intentional no-ops.
-  const handleEntityClick = (_entity: DataEntity) => {};
+  const nameOf = (id: string) => workflows.find((w: any) => w.id === id)?.workflowName ?? 'Workflow';
+  const handleStartWorkflow = (id: string) =>
+    run(id, () => ProductionOrphanService.executeAutomationWorkflow(id), `${nameOf(id)} ran.`);
+  const handleActivateWorkflow = (id: string) =>
+    run(id, () => ProductionOrphanService.activateAutomationWorkflow(id), `${nameOf(id)} activated.`);
+  const handlePauseWorkflow = (id: string) =>
+    run(id, () => ProductionOrphanService.pauseAutomationWorkflow(id), `${nameOf(id)} paused.`);
+  const handleStopWorkflow = (id: string) =>
+    run(id, () => ProductionOrphanService.disableAutomationWorkflow(id), `${nameOf(id)} disabled.`);
+  const handleTestConnection = (row: any) =>
+    run(
+      row.id,
+      async () => {
+        const r = await ProductionAdvancedService.testMesConnection(row.id);
+        if (r?.connectionStatus !== 'reachable') throw new Error(`${row.integrationName}: unreachable (${r?.error ?? 'no answer'})`);
+        setNotice({ kind: 'success', text: `${row.integrationName}: reachable in ${r.latencyMs} ms` });
+      },
+      `${row.integrationName}: reachable`,
+    );
 
-  const handleSyncTrigger = (_entityId: string) => {
-    // No backend sync-trigger endpoint; sync is surfaced by the MES dashboard.
-  };
-
-  const handleEventClick = (_event: SyncEvent) => {};
-
-  const handleWorkflowClick = (_workflow: AutomatedWorkflow) => {};
-
-  // Workflow actions wired to the NestJS domain backend, then reload the list.
-  const handleStartWorkflow = async (workflowId: string) => {
-    try {
-      await ProductionOrphanService.executeAutomationWorkflow(workflowId);
-      await loadWorkflows();
-    } catch (err) {
-      setWfError(err instanceof Error ? err.message : 'Failed to start workflow');
-    }
-  };
-
-  const handlePauseWorkflow = async (workflowId: string) => {
-    try {
-      await ProductionOrphanService.pauseAutomationWorkflow(workflowId);
-      await loadWorkflows();
-    } catch (err) {
-      setWfError(err instanceof Error ? err.message : 'Failed to pause workflow');
-    }
-  };
-
-  const handleStopWorkflow = async (workflowId: string) => {
-    try {
-      await ProductionOrphanService.disableAutomationWorkflow(workflowId);
-      await loadWorkflows();
-    } catch (err) {
-      setWfError(err instanceof Error ? err.message : 'Failed to stop workflow');
-    }
-  };
-
-  const handleSystemClick = (_system: ConnectedSystem) => {};
-
-  const handleAlertClick = (_system: ConnectedSystem, _alert: string) => {};
-
-  const handleHealthCheckClick = (_system: ConnectedSystem, _check: HealthCheck) => {};
+  const workflowPanel = (
+    <AutomatedWorkflowStatus
+      workflows={workflows}
+      loading={workflowList.loading}
+      busyId={busy}
+      onStartWorkflow={handleStartWorkflow}
+      onActivateWorkflow={handleActivateWorkflow}
+      onPauseWorkflow={handlePauseWorkflow}
+      onStopWorkflow={handleStopWorkflow}
+    />
+  );
+  const healthPanel = (
+    <IntegrationHealthMonitor
+      integrations={mesIntegrations}
+      loading={integrations.loading}
+      busyId={busy}
+      onTestConnection={handleTestConnection}
+    />
+  );
 
   const handleScan = (_barcode: string, _item?: ScannedItem) => {
     // No backend scan-record endpoint; scanning is handled inside BarcodeScanner.
@@ -235,31 +191,17 @@ export default function AutomationPage() {
     switch (currentView) {
       case 'mes-integration':
         return (
-          <MESIntegrationDashboard
-            onEntityClick={handleEntityClick}
-            onSyncTrigger={handleSyncTrigger}
-            onEventClick={handleEventClick}
-          />
+          <MESIntegration />
         );
 
       case 'workflows':
         return (
-          <AutomatedWorkflowStatus
-            onWorkflowClick={handleWorkflowClick}
-            onStartWorkflow={handleStartWorkflow}
-            onPauseWorkflow={handlePauseWorkflow}
-            onStopWorkflow={handleStopWorkflow}
-          />
+          workflowPanel
         );
 
       case 'health-monitor':
         return (
-          <IntegrationHealthMonitor
-            onSystemClick={handleSystemClick}
-            onAlertClick={handleAlertClick}
-            onHealthCheckClick={handleHealthCheckClick}
-            refreshInterval={5000}
-          />
+          healthPanel
         );
 
       case 'scanner':
@@ -276,91 +218,10 @@ export default function AutomationPage() {
         // Overview - show all components in a compact layout
         return (
           <div className="space-y-3">
-            {/* Live Automation Workflows (primary data list from backend) */}
-            <Card>
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Zap className="w-5 h-5 text-orange-600" />
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    Live Automation Workflows
-                  </h2>
-                </div>
-
-                {wfLoading && (
-                  <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-                    Loading automation workflows…
-                  </div>
-                )}
-
-                {wfError && !wfLoading && (
-                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
-                    <Activity className="h-4 w-4" />
-                    {wfError}
-                  </div>
-                )}
-
-                {!wfLoading && !wfError && workflows.length === 0 && (
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
-                    No automation workflows
-                  </div>
-                )}
-
-                {!wfLoading && !wfError && workflows.length > 0 && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-xs uppercase text-gray-500 dark:text-gray-400">
-                          <th className="py-2 pr-4 font-medium">Name</th>
-                          <th className="py-2 pr-4 font-medium">Status</th>
-                          <th className="py-2 pr-4 font-medium">Trigger</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {workflows.map((w: any, index: number) => (
-                          <tr
-                            key={w.id ?? index}
-                            className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                          >
-                            <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">
-                              {w.name ?? w.workflowName ?? w.id ?? '—'}
-                            </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
-                              {w.status ?? '—'}
-                            </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
-                              {w.trigger ?? w.triggerType ?? '—'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* MES Integration */}
-            <MESIntegrationDashboard
-              onEntityClick={handleEntityClick}
-              onSyncTrigger={handleSyncTrigger}
-              onEventClick={handleEventClick}
-            />
-
             {/* Workflows and Health side by side */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-              <AutomatedWorkflowStatus
-                onWorkflowClick={handleWorkflowClick}
-                onStartWorkflow={handleStartWorkflow}
-                onPauseWorkflow={handlePauseWorkflow}
-                onStopWorkflow={handleStopWorkflow}
-              />
-              <IntegrationHealthMonitor
-                onSystemClick={handleSystemClick}
-                onAlertClick={handleAlertClick}
-                onHealthCheckClick={handleHealthCheckClick}
-                refreshInterval={10000}
-              />
+              {workflowPanel}
+              {healthPanel}
             </div>
 
             {/* Scanner */}
@@ -416,6 +277,7 @@ export default function AutomationPage() {
       </div>
 
       {/* Quick Stats */}
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
       <QuickStats workflows={workflows} integrations={mesIntegrations} />
 
       {/* View Selector */}
