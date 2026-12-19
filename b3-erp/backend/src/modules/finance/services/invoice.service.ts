@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
@@ -55,8 +55,30 @@ export class InvoiceService {
     @Optional() private readonly credit?: CreditControlService,
   ) {}
 
+  /** A supplier bill is booked once: same vendor + same bill number on a live invoice is refused. */
+  private async assertBillNotBooked(
+    manager: EntityManager,
+    partyId: string | undefined,
+    partyInvoiceNumber: string | null | undefined,
+    exceptId?: string,
+  ): Promise<void> {
+    const billNo = partyInvoiceNumber?.trim();
+    if (!billNo || !partyId) return;
+    const clash = await manager
+      .createQueryBuilder(Invoice, 'i')
+      .where('i.partyId = :partyId', { partyId })
+      .andWhere('UPPER(i.partyInvoiceNumber) = UPPER(:billNo)', { billNo })
+      .andWhere('i.status NOT IN (:...dead)', { dead: [InvoiceStatus.CANCELLED, InvoiceStatus.VOID] })
+      .andWhere(exceptId ? 'i.id <> :exceptId' : '1=1', { exceptId })
+      .getOne();
+    if (clash) {
+      throw new ConflictException(`Bill ${billNo} of this vendor is already booked as ${clash.invoiceNumber}`);
+    }
+  }
+
   async create(createDto: CreateInvoiceDto): Promise<InvoiceResponseDto> {
     const id = await this.dataSource.transaction(async (manager) => {
+      await this.assertBillNotBooked(manager, createDto.partyId, createDto.partyInvoiceNumber);
       const invoiceNumber = await this.generateInvoiceNumber(manager, createDto.invoiceType);
 
       // Lines are saved below with their computed amounts; cascading the raw
@@ -306,6 +328,14 @@ export class InvoiceService {
         'postedBy',
       ]) {
         delete (header as Record<string, unknown>)[k];
+      }
+      if (header.partyInvoiceNumber !== undefined || header.partyId !== undefined) {
+        await this.assertBillNotBooked(
+          manager,
+          (header.partyId as string | undefined) ?? invoice.partyId,
+          (header.partyInvoiceNumber as string | null | undefined) ?? invoice.partyInvoiceNumber,
+          invoice.id,
+        );
       }
       const merged = { ...invoice, ...header } as Invoice;
       let currentLines = lines;

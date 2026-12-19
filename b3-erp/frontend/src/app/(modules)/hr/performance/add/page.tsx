@@ -223,11 +223,6 @@ export default function AddPerformancePage() {
     );
   };
 
-  const generateReviewNumber = () => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-    return `PR-${year}-${random}`;
-  };
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -312,7 +307,6 @@ export default function AddPerformancePage() {
     }
 
     const reviewData = {
-      reviewNumber: generateReviewNumber(),
       ...formData,
       overallRating: calculateOverallRating(),
       achievements,

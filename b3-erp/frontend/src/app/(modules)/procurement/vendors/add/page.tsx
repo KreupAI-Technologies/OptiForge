@@ -168,11 +168,6 @@ const KYC_CHECKLIST = [
   { id: 'address', label: 'Address Proof', required: true },
 ];
 
-const generateVendorCode = (): string => {
-  const year = new Date().getFullYear();
-  const random = Math.floor(Math.random() * 9000) + 1000;
-  return `VEN-${year}-${random}`;
-};
 
 export default function VendorAddPage() {
   const router = useRouter();
@@ -180,7 +175,7 @@ export default function VendorAddPage() {
   const [formData, setFormData] = useState<VendorFormData>({
     legalName: '',
     tradeName: '',
-    vendorCode: generateVendorCode(),
+    vendorCode: '',
     gstNumber: '',
     panNumber: '',
     cinNumber: '',
@@ -596,7 +591,7 @@ export default function VendorAddPage() {
               <h1 className="text-3xl font-bold text-gray-900">Add New Vendor</h1>
               <p className="text-gray-600 mt-1 flex items-center space-x-2">
                 <Hash className="h-4 w-4" />
-                <span>{formData.vendorCode}</span>
+                <span>{formData.vendorCode || 'Vendor code assigned on save'}</span>
               </p>
             </div>
           </div>

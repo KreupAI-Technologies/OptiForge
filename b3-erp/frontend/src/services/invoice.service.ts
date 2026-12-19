@@ -61,6 +61,8 @@ export interface InvoiceLineItem {
 export interface Invoice {
   id: string;
   invoiceNumber: string;
+  /** The supplier's own bill number (purchase side). */
+  partyInvoiceNumber?: string;
   type: InvoiceType;
   status: InvoiceStatus;
   /** Backend status text, e.g. "Partially Paid". */
@@ -183,6 +185,8 @@ export interface CreateInvoiceDto {
   terms?: string;
   reference?: string;
   poNumber?: string;
+  /** The supplier's own bill number (purchase invoices, debit notes). */
+  partyInvoiceNumber?: string;
 }
 
 export type UpdateInvoiceDto = Partial<Omit<CreateInvoiceDto, 'type'>>;
@@ -367,6 +371,7 @@ export function fromApi(r: any): Invoice {
     notes: r.notes ?? undefined,
     terms: r.terms ?? undefined,
     reference: r.referenceNumber ?? undefined,
+    partyInvoiceNumber: r.partyInvoiceNumber ?? undefined,
     poNumber: r.referenceNumber ?? undefined,
     referenceId: r.referenceId ?? undefined,
     journalEntryId: r.journalEntryId ?? undefined,
@@ -456,6 +461,7 @@ function toApi(data: Partial<CreateInvoiceDto>, type?: InvoiceType) {
   if (data.terms !== undefined) body.terms = data.terms;
   const ref = data.poNumber ?? data.reference;
   if (ref !== undefined) body.referenceNumber = ref;
+  if (data.partyInvoiceNumber !== undefined) body.partyInvoiceNumber = data.partyInvoiceNumber;
   if (data.lineItems) Object.assign(body, toApiLines(data.lineItems, data.gstMode));
   return body;
 }

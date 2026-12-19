@@ -136,7 +136,7 @@ const itemTypeFilters = [
 export default function BOMAddPage() {
   const router = useRouter();
   const [bom, setBom] = useState<BOM>({
-    bomNumber: `BOM-2025-${String(Math.floor(Math.random() * 1000)).padStart(4, '0')}`,
+    bomNumber: '',
     productCode: '',
     productName: '',
     productDescription: '',
@@ -191,16 +191,6 @@ export default function BOMAddPage() {
   const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
   const [templateName, setTemplateName] = useState('');
 
-  useEffect(() => {
-    // Auto-generate BOM number
-    const generateBOMNumber = () => {
-      const year = new Date().getFullYear();
-      const random = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
-      return `BOM-${year}-${random}`;
-    };
-
-    setBom(prev => ({ ...prev, bomNumber: generateBOMNumber() }));
-  }, []);
 
   useEffect(() => {
     (async () => {
@@ -535,7 +525,7 @@ export default function BOMAddPage() {
         comps.flatMap((c) => [c, ...(c.children ? flatten(c.children) : [])]);
       await bomService.createWithComponents(
         {
-          bomCode: bom.bomNumber,
+          ...(bom.bomNumber ? { bomCode: bom.bomNumber } : {}),
           bomName: `${bom.productName} BOM`,
           itemCode: bom.productCode,
           itemName: bom.productName,
@@ -1074,7 +1064,7 @@ export default function BOMAddPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Create New Bill of Materials</h1>
-              <p className="text-sm text-gray-500 mt-1">BOM Number: <span className="font-semibold text-gray-700">{bom.bomNumber}</span></p>
+              <p className="text-sm text-gray-500 mt-1">BOM Number: <span className="font-semibold text-gray-700">{bom.bomNumber || 'assigned on save'}</span></p>
             </div>
           </div>
 

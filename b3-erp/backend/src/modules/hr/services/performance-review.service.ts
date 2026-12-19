@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PerformanceReview } from '../entities/performance-review.entity';
 import { whereColumnsEqual } from '../../../common/query/safe-columns';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PerformanceReviewService {
@@ -12,7 +13,12 @@ export class PerformanceReviewService {
   ) {}
 
   async create(createDto: any): Promise<any> {
-    const entity = this.repository.create(createDto);
+    // The review number is the server's (same series as review-cycle launches), never the client's.
+    const reviewNumber = await nextDocumentNumber(this.repository, 'reviewNumber', {
+      prefix: `PR-${new Date().getFullYear()}-`,
+      width: 5,
+    });
+    const entity = this.repository.create({ ...createDto, reviewNumber });
     return await this.repository.save(entity);
   }
 
