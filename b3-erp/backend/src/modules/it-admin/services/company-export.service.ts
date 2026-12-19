@@ -1,8 +1,9 @@
-import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { SENSITIVE } from '../../../common/audit/audit-recorder';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { csvCell } from '../../../common/utils/csv.util';
 
 export interface ExportTable {
   table: string;
@@ -61,41 +62,90 @@ export class CompanyExportService {
     return out;
   }
 
-  /** Yields the export, one NDJSON line at a time, for the signed-in company. */
-  async *lines(): AsyncGenerator<string> {
+  private company(): string {
     const companyId = TenantContext.companyId();
     if (!companyId) {
       throw new ForbiddenException('Choose a company before exporting its data');
     }
+    return companyId;
+  }
+
+  /** Tables where the signed-in company has rows, with the row count. */
+  async summary(): Promise<Array<{ table: string; rows: number }>> {
+    const companyId = this.company();
+    const out: Array<{ table: string; rows: number }> = [];
+    for (const t of await this.tables()) {
+      const [{ n }] = await this.dataSource.query(
+        `SELECT count(*)::int AS n FROM ${ident(t.table)} WHERE ${ident(t.companyColumn)}::text = $1`,
+        [companyId],
+      );
+      if (n > 0) out.push({ table: t.table, rows: n });
+    }
+    return out;
+  }
+
+  /** One table of the signed-in company as CSV (header row first), credential columns masked. */
+  async *csv(table: string): AsyncGenerator<string> {
+    const companyId = this.company();
+    const t = (await this.tables()).find((x) => x.table === table);
+    if (!t) throw new NotFoundException(`No company data table named ${table}`);
+    const cols: Array<{ column_name: string }> = await this.dataSource.query(
+      `SELECT column_name FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = $1 ORDER BY ordinal_position`,
+      [table],
+    );
+    const names = cols.map((c) => c.column_name);
+    yield `${names.map((n) => csvCell(n)).join(',')}\r\n`;
+    for await (const row of this.rowsOf(t, companyId)) {
+      const r = redactRow(row);
+      yield `${names
+        .map((n) => {
+          const v = r[n];
+          if (v == null) return '';
+          if (v instanceof Date) return v.toISOString();
+          return csvCell(typeof v === 'object' ? JSON.stringify(v) : String(v));
+        })
+        .join(',')}\r\n`;
+    }
+  }
+
+  /** Rows of one table owned by `companyId`, in pages. */
+  private async *rowsOf(t: ExportTable, companyId: string): AsyncGenerator<Record<string, unknown>> {
+    const col = ident(t.companyColumn);
+    const from = ident(t.table);
+    if (t.hasId) {
+      // Keyset pages on id (as text so uuid and integer keys both work).
+      let after = '';
+      for (;;) {
+        const rows: Record<string, unknown>[] = await this.dataSource.query(
+          `SELECT * FROM ${from} WHERE ${col}::text = $1 AND "id"::text > $2 ORDER BY "id"::text LIMIT ${BATCH}`,
+          [companyId, after],
+        );
+        yield* rows;
+        if (rows.length < BATCH) return;
+        after = String(rows[rows.length - 1].id);
+      }
+    }
+    for (let offset = 0; ; offset += BATCH) {
+      const rows: Record<string, unknown>[] = await this.dataSource.query(
+        `SELECT * FROM ${from} WHERE ${col}::text = $1 ORDER BY ctid LIMIT ${BATCH} OFFSET ${offset}`,
+        [companyId],
+      );
+      yield* rows;
+      if (rows.length < BATCH) return;
+    }
+  }
+
+  /** Yields the export, one NDJSON line at a time, for the signed-in company. */
+  async *lines(): AsyncGenerator<string> {
+    const companyId = this.company();
     const tables = await this.tables();
     yield `${JSON.stringify({ format: 'optiforge-company-export', version: 1, companyId, exportedAt: new Date().toISOString(), tables: tables.map((t) => t.table) })}\n`;
     let total = 0;
     for (const t of tables) {
-      const col = ident(t.companyColumn);
-      const from = ident(t.table);
-      if (t.hasId) {
-        // Keyset pages on id (as text so uuid and integer keys both work).
-        let after = '';
-        for (;;) {
-          const rows: Record<string, unknown>[] = await this.dataSource.query(
-            `SELECT * FROM ${from} WHERE ${col}::text = $1 AND "id"::text > $2 ORDER BY "id"::text LIMIT ${BATCH}`,
-            [companyId, after],
-          );
-          for (const row of rows) yield `${JSON.stringify({ table: t.table, row: redactRow(row) })}\n`;
-          total += rows.length;
-          if (rows.length < BATCH) break;
-          after = String(rows[rows.length - 1].id);
-        }
-      } else {
-        for (let offset = 0; ; offset += BATCH) {
-          const rows: Record<string, unknown>[] = await this.dataSource.query(
-            `SELECT * FROM ${from} WHERE ${col}::text = $1 ORDER BY ctid LIMIT ${BATCH} OFFSET ${offset}`,
-            [companyId],
-          );
-          for (const row of rows) yield `${JSON.stringify({ table: t.table, row: redactRow(row) })}\n`;
-          total += rows.length;
-          if (rows.length < BATCH) break;
-        }
+      for await (const row of this.rowsOf(t, companyId)) {
+        yield `${JSON.stringify({ table: t.table, row: redactRow(row) })}\n`;
+        total++;
       }
     }
     this.logger.log(`Company ${companyId} exported ${total} rows from ${tables.length} tables by ${TenantContext.current()?.userId ?? 'unknown'}`);

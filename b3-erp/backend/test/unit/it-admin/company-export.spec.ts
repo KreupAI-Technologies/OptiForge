@@ -41,4 +41,31 @@ describe('company export', () => {
     const svc = new CompanyExportService({ query: jest.fn() } as any);
     await expect(svc.lines().next()).rejects.toThrow('Choose a company');
   });
+
+  it('writes one table as CSV with masked secrets and formula-safe cells', async () => {
+    const ds = {
+      query: jest.fn(async (sql: string, params?: unknown[]) => {
+        if (sql.includes('information_schema.columns c')) {
+          return [
+            { table_name: 'users', column_name: 'companyId' },
+            { table_name: 'users', column_name: 'id' },
+          ];
+        }
+        if (sql.includes('ordinal_position')) {
+          return [{ column_name: 'id' }, { column_name: 'name' }, { column_name: 'passwordHash' }, { column_name: 'companyId' }];
+        }
+        if (sql.includes('"users"') && params?.[1] === '') {
+          return [{ id: 'u1', name: '=cmd()', passwordHash: 'h', companyId: 'c1' }];
+        }
+        return [];
+      }),
+    };
+    const svc = new CompanyExportService(ds as any);
+    const out: string[] = [];
+    await TenantContext.run({ companyId: 'c1', userId: 'u', username: 'u', isSystemAdmin: false } as any, async () => {
+      for await (const l of svc.csv('users')) out.push(l);
+      await expect(svc.csv('nope').next()).rejects.toThrow('No company data table');
+    });
+    expect(out.join('')).toBe("id,name,passwordHash,companyId\r\nu1,'=cmd(),***,c1\r\n");
+  });
 });
