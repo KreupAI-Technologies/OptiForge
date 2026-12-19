@@ -63,12 +63,16 @@ describe('route matcher', () => {
     fs.writeFileSync(
       path.join(dir, 'fe/s.ts'),
       "apiClient.get(`/production/work-center/${id}`);\napiClient.get('/production/work-centers');\n" +
-        "apiClient.put(`/production/work-center/${id}`, d);\n",
+        "apiClient.put(`/production/work-center/${id}`, d);\n" +
+        "this.request(`/production/work-center/${id}`, { method: 'PATCH', body });\n" +
+        "request('/production/work-centre');\n",
     );
     const broken = findBrokenCalls(path.join(dir, 'fe'), path.join(dir, 'be'));
     expect(broken.map((b) => `${b.method} ${b.url}`)).toEqual([
       'GET /production/work-centers',
       'PUT /production/work-center/${id}',
+      'PATCH /production/work-center/${id}',
+      'GET /production/work-centre',
     ]);
   });
 });
