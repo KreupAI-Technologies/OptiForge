@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Activity, Search, Filter, Download, TrendingUp, Calendar, User, Layers } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { getProjectPerformance, ProjectHealth, ProjectPerformance } from '@/services/project-performance.service';
 
 export default function ProgressTrackingPage() {
   const router = useRouter();
@@ -35,51 +35,46 @@ export default function ProgressTrackingPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [summary, setSummary] = useState<ProjectPerformance['summary'] | null>(null);
+
   useEffect(() => {
     let cancelled = false;
-    const normStatus = (s: any): Project['status'] => {
-      const v = String(s ?? '').toLowerCase().replace(/[\s-]/g, '_');
-      if (v === 'completed' || v === 'complete' || v === 'done') return 'completed';
-      if (v === 'at_risk' || v === 'atrisk') return 'at_risk';
-      if (v === 'delayed' || v === 'behind') return 'delayed';
-      return 'on_track';
+    const HEALTH: Record<ProjectHealth, Project['status']> = {
+      'on-track': 'on_track',
+      'not-started': 'on_track',
+      'at-risk': 'at_risk',
+      critical: 'delayed',
+      closed: 'completed',
     };
     const load = async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        // Prefer the progress feed; fall back to project-plans list.
-        let raw = await projectManagementService.getProjectsProgress();
-        if (!raw || raw.length === 0) {
-          raw = await projectManagementService.getProjectsProjectPlans();
+        const perf = await getProjectPerformance();
+        const mapped: Project[] = perf.projects.map((p) => ({
+          id: p.id,
+          name: p.projectName,
+          code: p.projectCode || '-',
+          client: p.client || '-',
+          manager: p.manager || '-',
+          startDate: p.start ?? '',
+          endDate: p.end ?? '',
+          progress: p.progress,
+          status: HEALTH[p.status] ?? 'on_track',
+          tasksDone: p.tasksDone,
+          tasksTotal: p.tasks,
+          openRisks: p.openIssues,
+          budgetUsedPct: p.budgetUsedPct === null ? 0 : Math.min(100, Math.round(p.budgetUsedPct)),
+        }));
+        if (!cancelled) {
+          setProjects(mapped);
+          setSummary(perf.summary);
         }
-        const mapped: Project[] = (raw ?? []).map((p: any, i: number) => {
-          const tasksTotal = Number(p.tasksTotal ?? p.totalTasks ?? p.milestones ?? 0);
-          const tasksDone = Number(p.tasksDone ?? p.completedTasks ?? p.completedMilestones ?? 0);
-          return {
-            id: p.id ?? p.projectCode ?? `PRJ-${i}`,
-            name: p.projectName ?? p.name ?? 'Untitled Project',
-            code: p.projectCode ?? p.code ?? '-',
-            client: p.client ?? p.clientName ?? p.customer ?? '-',
-            manager: p.projectManager ?? p.manager ?? '-',
-            startDate: p.startDate ?? '',
-            endDate: p.endDate ?? '',
-            progress: Number(p.progressPercentage ?? p.progress ?? p.completionPercent ?? 0),
-            status: normStatus(p.status),
-            tasksDone,
-            tasksTotal,
-            openRisks: Number(p.openRisks ?? p.risks ?? 0),
-            budgetUsedPct: Number(
-              p.budgetUsedPct ??
-              (p.estimatedBudget ? Math.round((Number(p.actualBudget ?? 0) / Number(p.estimatedBudget)) * 100) : 0),
-            ),
-          };
-        });
-        if (!cancelled) setProjects(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load progress');
           setProjects([]);
+          setSummary(null);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -145,8 +140,8 @@ export default function ProgressTrackingPage() {
         <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Overall Progress</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">67%</p>
+              <p className="text-teal-600 text-sm font-medium">Average Progress (live)</p>
+              <p className="text-3xl font-bold text-teal-900 mt-1">{summary?.avgProgress == null ? '—' : `${summary.avgProgress}%`}</p>
             </div>
             <Activity className="h-12 w-12 text-teal-600 opacity-50" />
           </div>
@@ -155,7 +150,7 @@ export default function ProgressTrackingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-green-600 text-sm font-medium">On Track</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">32</p>
+              <p className="text-3xl font-bold text-green-900 mt-1">{summary?.onTrack ?? 0}</p>
             </div>
             <TrendingUp className="h-12 w-12 text-green-600 opacity-50" />
           </div>
@@ -163,8 +158,8 @@ export default function ProgressTrackingPage() {
         <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">At Risk</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">8</p>
+              <p className="text-yellow-600 text-sm font-medium">At Risk or Critical</p>
+              <p className="text-3xl font-bold text-yellow-900 mt-1">{(summary?.atRisk ?? 0) + (summary?.critical ?? 0)}</p>
             </div>
             <Activity className="h-12 w-12 text-yellow-600 opacity-50" />
           </div>
@@ -173,7 +168,7 @@ export default function ProgressTrackingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-600 text-sm font-medium">Completed Tasks</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">245</p>
+              <p className="text-3xl font-bold text-blue-900 mt-1">{summary?.tasksDone ?? 0}</p>
             </div>
             <Activity className="h-12 w-12 text-blue-600 opacity-50" />
           </div>
@@ -229,7 +224,7 @@ export default function ProgressTrackingPage() {
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Timeline</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Progress</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Tasks</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Risks</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Open issues</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Budget</th>
                 <th className="px-4 py-3"></th>
               </tr>

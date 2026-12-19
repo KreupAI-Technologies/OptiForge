@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { getProjectPerformance, ProjectPerformance } from '@/services/project-performance.service';
 import {
   FolderKanban,
   TrendingUp,
@@ -61,6 +62,7 @@ export default function ProjectDashboardPage() {
   // Data + fetch states
   const [recentProjects, setRecentProjects] = useState<RecentProject[]>([]);
   const [resourceData, setResourceData] = useState<ResourceRow[]>([]);
+  const [upcomingMilestones, setUpcomingMilestones] = useState<ProjectPerformance['upcomingMilestones']>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -70,19 +72,27 @@ export default function ProjectDashboardPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [plansRaw, utilRaw] = await Promise.all([
-          projectManagementService.getPmProjectPlansRaw(),
+        const [utilRaw, perf] = await Promise.all([
           projectManagementService.getPmResourceUtilization(),
+          getProjectPerformance(),
         ]);
-        const projects: RecentProject[] = (plansRaw || []).map((p: any) => ({
-          id: String(p.id ?? p.projectId ?? p.projectCode ?? ''),
-          name: p.projectName ?? p.name ?? p.projectCode ?? 'Project',
-          progress: Number(p.progressPercentage ?? p.progress ?? 0),
-          status: p.status ?? 'On Track',
-          dueDate: p.endDate ?? p.dueDate ?? '',
-          manager: p.projectManager ?? p.manager ?? '',
-          budget: Number(p.estimatedBudget ?? p.budget ?? 0),
-          spent: Number(p.actualBudget ?? p.spent ?? 0),
+        setUpcomingMilestones(perf.upcomingMilestones);
+        const HEALTH_LABEL: Record<string, string> = {
+          'on-track': 'On Track',
+          'at-risk': 'At Risk',
+          critical: 'Delayed',
+          'not-started': 'Not Started',
+          closed: 'Completed',
+        };
+        const projects: RecentProject[] = perf.projects.map((p) => ({
+          id: p.id,
+          name: p.projectName,
+          progress: p.progress,
+          status: HEALTH_LABEL[p.status] ?? p.status,
+          dueDate: p.end ?? '',
+          manager: p.manager ?? '',
+          budget: p.budget,
+          spent: p.actualCost,
         }));
         const resources: ResourceRow[] = (utilRaw || []).map((r: any) => {
           const allocated = Number(r.allocated ?? r.allocatedCount ?? r.utilized ?? 0);
@@ -150,24 +160,6 @@ export default function ProjectDashboardPage() {
       avgProjectHealth,
     };
   }, [recentProjects, resourceData]);
-
-  // Upcoming Milestones
-  const upcomingMilestones = [
-    { project: 'Taj Hotel Kitchen', milestone: 'Equipment Installation Complete', date: '2024-03-25', days: 8 },
-    { project: 'BigBasket Cold Storage', milestone: 'Panel Assembly Complete', date: '2024-03-30', days: 13 },
-    { project: 'L&T Switchgear', milestone: 'Final Testing & Documentation', date: '2024-03-20', days: 3 },
-    { project: 'ITC Grand Kitchen', milestone: 'Design Approval', date: '2024-01-15', days: -2 },
-  ];
-
-  // Project Health Trend (last 6 months)
-  const healthTrend = [
-    { month: 'Oct', score: 68 },
-    { month: 'Nov', score: 72 },
-    { month: 'Dec', score: 70 },
-    { month: 'Jan', score: 75 },
-    { month: 'Feb', score: 73 },
-    { month: 'Mar', score: 72 },
-  ];
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -274,15 +266,15 @@ export default function ProjectDashboardPage() {
       {/* Primary Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatHighlight
-          label="Portfolio Health"
+          label="Average Progress"
           value={`${stats.avgProjectHealth}%`}
-          subValue="↑ 2.4% this week"
+          subValue={`${stats.activeProjects} live of ${stats.totalProjects} projects`}
           icon={Activity}
           colorClass="bg-blue-600"
         />
         <StatHighlight
           label="Budget Utilization"
-          value={Math.round((stats.spentAmount / stats.totalBudget) * 100) + '%'}
+          value={stats.totalBudget > 0 ? Math.round((stats.spentAmount / stats.totalBudget) * 100) + '%' : '—'}
           subValue={`${formatCurrency(stats.spentAmount)} spent`}
           icon={DollarSign}
           colorClass="bg-emerald-600"
@@ -290,14 +282,14 @@ export default function ProjectDashboardPage() {
         <StatHighlight
           label="Resource Load"
           value={`${stats.resourceUtilization}%`}
-          subValue="85th percentile peak"
+          subValue={`${resourceData.length} resource groups`}
           icon={Users}
           colorClass="bg-indigo-600"
         />
         <StatHighlight
-          label="Critical Risks"
+          label="Delayed or At Risk"
           value={stats.delayedProjects.toString()}
-          subValue="Action required"
+          subValue="By schedule, cost, milestones and issues"
           icon={AlertTriangle}
           colorClass="bg-rose-600"
         />
@@ -395,7 +387,7 @@ export default function ProjectDashboardPage() {
                 <div className="flex items-center justify-between pt-2 border-t border-gray-50">
                   <div className="flex items-center gap-1.5 text-gray-400">
                     <Calendar className="w-3 h-3" />
-                    <span className="text-[8px] font-bold">{new Date(project.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                    <span className="text-[8px] font-bold">{project.dueDate ? new Date(project.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'No end date'}</span>
                   </div>
                   <p className="text-[8px] font-black text-gray-900 uppercase tracking-tight">BUDGET: {Math.round(project.spent / 100000)}L / {Math.round(project.budget / 100000)}L</p>
                 </div>
@@ -410,6 +402,9 @@ export default function ProjectDashboardPage() {
             <Target className="w-4 h-4 text-gray-400" />
           </div>
           <div className="space-y-2">
+            {upcomingMilestones.length === 0 && (
+              <PremiumCard className="p-3 text-[11px] text-gray-500 rounded-xl">No open milestones overdue or due in the next 30 days.</PremiumCard>
+            )}
             {upcomingMilestones.map((milestone, index) => (
               <PremiumCard key={index} className="p-3 flex items-start gap-3 hover:bg-white transition-colors cursor-pointer group rounded-xl">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md ${milestone.days < 0 ? 'bg-rose-600 shadow-rose-100' :
