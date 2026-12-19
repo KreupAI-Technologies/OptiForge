@@ -31,12 +31,6 @@ export class ExportTemplateController {
     return this.service.findAll({ companyId, dataset });
   }
 
-  // Static column-schema mapping for a target dataset (import page preview).
-  @Get('column-schema/:dataset')
-  @ApiOperation({ summary: 'Column mapping schema for a target dataset' })
-  columnSchema(@Param('dataset') dataset: string) {
-    return this.service.columnSchema(dataset);
-  }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get export template by ID' })

@@ -1,4 +1,6 @@
 import { CompanyExportController } from './controllers/company-export.controller';
+import { DataImportController } from './controllers/data-import.controller';
+import { DataImportService } from './services/data-import.service';
 import { CompanyExportService } from './services/company-export.service';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -186,6 +188,7 @@ import { EmailSettingsController } from './controllers/email-settings.controller
   ],
   controllers: [
     CompanyExportController,
+    DataImportController,
     UserController,
     RoleController,
     PermissionController,
@@ -226,6 +229,7 @@ import { EmailSettingsController } from './controllers/email-settings.controller
   ],
   providers: [
     CompanyExportService,
+    DataImportService,
     UserService,
     RoleService,
     PermissionService,
