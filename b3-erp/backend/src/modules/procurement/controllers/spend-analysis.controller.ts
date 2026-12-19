@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import { SpendAnalysisService } from '../services/spend-analysis.service';
 
 // Read-only spend analytics endpoints backed by SpendAnalysisService.
@@ -13,10 +13,20 @@ export class SpendAnalysisController {
     const startDate = start
       ? new Date(start)
       : new Date(endDate.getFullYear() - 1, endDate.getMonth(), endDate.getDate());
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      throw new BadRequestException('startDate and endDate must be dates (YYYY-MM-DD)');
+    }
+    if (startDate > endDate) throw new BadRequestException('startDate must not be after endDate');
     return {
       start: startDate.toISOString().slice(0, 10),
       end: endDate.toISOString().slice(0, 10),
     };
+  }
+
+  @Get('dashboard')
+  getDashboard(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
+    const { start, end } = this.range(startDate, endDate);
+    return this.service.getDashboard(start, end);
   }
 
   @Get('overview')

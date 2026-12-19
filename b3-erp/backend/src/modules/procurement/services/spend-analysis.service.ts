@@ -4,6 +4,8 @@ import { Brackets, Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { POStatus } from '../entities/purchase-order.entity';
+import { ProcurementBudget } from '../entities/procurement-budget.entity';
+import { spendDashboard } from './spend-dashboard';
 
 export type SpendCategory =
   | 'direct_materials'
@@ -137,7 +139,25 @@ export class SpendAnalysisService {
   constructor(
     @InjectRepository(PurchaseOrderItem)
     private readonly poItems: Repository<PurchaseOrderItem>,
+    @InjectRepository(ProcurementBudget)
+    private readonly budgets?: Repository<ProcurementBudget>,
   ) {}
+
+  /** Everything the spend-analysis page shows, for [startDate, endDate] and the window before it. */
+  async getDashboard(startDate: string, endDate: string) {
+    const [previousStart, previousEnd] = this.previousWindow(startDate, endDate);
+    const [current, previous, budgets] = await Promise.all([
+      this.filterRecords(startDate, endDate),
+      this.filterRecords(previousStart, previousEnd),
+      this.budgets ? this.budgets.find() : Promise.resolve([]),
+    ]);
+    return spendDashboard(current, previous, budgets, {
+      start: startDate.slice(0, 10),
+      end: endDate.slice(0, 10),
+      previousStart,
+      previousEnd,
+    });
+  }
 
   async getSpendOverview(
     startDate: string,
