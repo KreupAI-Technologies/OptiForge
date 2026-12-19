@@ -151,28 +151,6 @@ export class ContactService {
       method: 'DELETE',
     });
   }
-
-  /**
-   * Get contact statistics
-   */
-  static async getStatistics(): Promise<{
-    totalContacts: number;
-    activeContacts: number;
-    vipContacts: number;
-    totalValue: number;
-    contactsByStatus: Record<string, number>;
-    contactsByCompany: Record<string, number>;
-  }> {
-
-    return this.request<{
-      totalContacts: number;
-      activeContacts: number;
-      vipContacts: number;
-      totalValue: number;
-      contactsByStatus: Record<string, number>;
-      contactsByCompany: Record<string, number>;
-    }>('/crm/contacts/statistics');
-  }
 }
 
 // Export singleton instance
