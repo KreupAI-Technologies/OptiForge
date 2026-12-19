@@ -25,7 +25,7 @@ export interface WorkloadTask {
   estimatedHours: number;
   completedHours: number;
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  dueDate: Date;
+  dueDate: Date | null;
   status: 'pending' | 'in_progress' | 'completed';
 }
 
@@ -39,97 +39,44 @@ export interface TeamWorkload {
 }
 
 export interface WorkloadBalanceChartsProps {
-  teams?: TeamWorkload[];
-  tasks?: WorkloadTask[];
-  timeframe?: TimeframeType;
+  teams: TeamWorkload[];
+  tasks: WorkloadTask[];
+  timeframe: TimeframeType;
+  onTimeframeChange: (timeframe: TimeframeType) => void;
+  loading?: boolean;
+  /** Open operations with no operator; not on anyone's load. */
+  unassignedTasks?: number;
   onMemberClick?: (member: TeamMember) => void;
-  onRebalance?: (fromMember: TeamMember, toMember: TeamMember, hours: number) => void;
+  /** Moves one open task to another team member. Rebalancing is hidden without it. */
+  onReassign?: (task: WorkloadTask, toMember: TeamMember) => Promise<void> | void;
+  busy?: boolean;
   className?: string;
 }
 
-// Mock data generators
-const generateMockTeams = (): TeamWorkload[] => [
-  {
-    teamId: 't1',
-    teamName: 'CNC Department',
-    totalCapacity: 320,
-    totalAllocated: 295,
-    avgEfficiency: 92,
-    members: [
-      { id: 'm1', name: 'John Smith', role: 'Senior Machinist', department: 'CNC', capacity: 40, allocated: 45, completed: 38, efficiency: 95 },
-      { id: 'm2', name: 'Mike Johnson', role: 'CNC Operator', department: 'CNC', capacity: 40, allocated: 42, completed: 35, efficiency: 88 },
-      { id: 'm3', name: 'David Lee', role: 'CNC Operator', department: 'CNC', capacity: 40, allocated: 38, completed: 36, efficiency: 92 },
-      { id: 'm4', name: 'Chris Brown', role: 'Junior Operator', department: 'CNC', capacity: 40, allocated: 32, completed: 28, efficiency: 85 },
-      { id: 'm5', name: 'Alex Turner', role: 'CNC Operator', department: 'CNC', capacity: 40, allocated: 44, completed: 40, efficiency: 94 },
-      { id: 'm6', name: 'James Wilson', role: 'Lead Machinist', department: 'CNC', capacity: 40, allocated: 48, completed: 45, efficiency: 96 },
-      { id: 'm7', name: 'Robert Davis', role: 'CNC Operator', department: 'CNC', capacity: 40, allocated: 28, completed: 25, efficiency: 82 },
-      { id: 'm8', name: 'Thomas Moore', role: 'CNC Operator', department: 'CNC', capacity: 40, allocated: 18, completed: 16, efficiency: 78 },
-    ],
-  },
-  {
-    teamId: 't2',
-    teamName: 'Assembly Line',
-    totalCapacity: 280,
-    totalAllocated: 268,
-    avgEfficiency: 89,
-    members: [
-      { id: 'm9', name: 'Maria Garcia', role: 'Assembly Lead', department: 'Assembly', capacity: 40, allocated: 42, completed: 39, efficiency: 93 },
-      { id: 'm10', name: 'Lisa Chen', role: 'Assembler', department: 'Assembly', capacity: 40, allocated: 40, completed: 36, efficiency: 90 },
-      { id: 'm11', name: 'Sarah Kim', role: 'Assembler', department: 'Assembly', capacity: 40, allocated: 38, completed: 34, efficiency: 88 },
-      { id: 'm12', name: 'Emma White', role: 'Assembler', department: 'Assembly', capacity: 40, allocated: 50, completed: 42, efficiency: 91 },
-      { id: 'm13', name: 'Nancy Black', role: 'Junior Assembler', department: 'Assembly', capacity: 40, allocated: 35, completed: 30, efficiency: 84 },
-      { id: 'm14', name: 'Amy Green', role: 'Assembler', department: 'Assembly', capacity: 40, allocated: 38, completed: 35, efficiency: 87 },
-      { id: 'm15', name: 'Kate Miller', role: 'Assembler', department: 'Assembly', capacity: 40, allocated: 25, completed: 22, efficiency: 80 },
-    ],
-  },
-  {
-    teamId: 't3',
-    teamName: 'Quality Control',
-    totalCapacity: 160,
-    totalAllocated: 148,
-    avgEfficiency: 94,
-    members: [
-      { id: 'm16', name: 'Peter Zhang', role: 'QC Manager', department: 'Quality', capacity: 40, allocated: 38, completed: 36, efficiency: 95 },
-      { id: 'm17', name: 'Sandra Lopez', role: 'QC Inspector', department: 'Quality', capacity: 40, allocated: 42, completed: 40, efficiency: 96 },
-      { id: 'm18', name: 'Kevin Park', role: 'QC Inspector', department: 'Quality', capacity: 40, allocated: 36, completed: 34, efficiency: 93 },
-      { id: 'm19', name: 'Helen Wang', role: 'QC Technician', department: 'Quality', capacity: 40, allocated: 32, completed: 30, efficiency: 91 },
-    ],
-  },
-];
-
-const MOCK_NOW = new Date('2024-03-10T09:00:00');
-
-const generateMockTasks = (): WorkloadTask[] => [
-  { id: 'task1', name: 'WO-2024-1847 Setup', assignedTo: 'm1', estimatedHours: 4, completedHours: 4, priority: 'high', dueDate: MOCK_NOW, status: 'completed' },
-  { id: 'task2', name: 'WO-2024-1847 Production', assignedTo: 'm1', estimatedHours: 16, completedHours: 12, priority: 'high', dueDate: MOCK_NOW, status: 'in_progress' },
-  { id: 'task3', name: 'WO-2024-1848 Production', assignedTo: 'm2', estimatedHours: 20, completedHours: 15, priority: 'medium', dueDate: new Date(MOCK_NOW.getTime() + 86400000), status: 'in_progress' },
-  { id: 'task4', name: 'WO-2024-1849 Setup', assignedTo: 'm3', estimatedHours: 3, completedHours: 0, priority: 'low', dueDate: new Date(MOCK_NOW.getTime() + 172800000), status: 'pending' },
-  { id: 'task5', name: 'Urgent Order Assembly', assignedTo: 'm12', estimatedHours: 24, completedHours: 18, priority: 'urgent', dueDate: MOCK_NOW, status: 'in_progress' },
-];
-
 export function WorkloadBalanceCharts({
-  teams: initialTeams,
-  tasks: initialTasks,
-  timeframe = 'week',
+  teams,
+  tasks,
+  timeframe,
+  onTimeframeChange,
+  loading = false,
+  unassignedTasks = 0,
   onMemberClick,
-  onRebalance,
+  onReassign,
+  busy = false,
   className = '',
 }: WorkloadBalanceChartsProps) {
-  const teams = useMemo(() => initialTeams || generateMockTeams(), [initialTeams]);
-  const tasks = useMemo(() => initialTasks || generateMockTasks(), [initialTasks]);
 
   const [selectedTeam, setSelectedTeam] = useState<string | null>(teams[0]?.teamId || null);
   const [view, setView] = useState<'overview' | 'detailed' | 'tasks'>('overview');
-  const [selectedTimeframe, setSelectedTimeframe] = useState<TimeframeType>(timeframe);
-  const [showRebalanceModal, setShowRebalanceModal] = useState<{ from: TeamMember; to?: TeamMember } | null>(null);
+  const [showRebalanceModal, setShowRebalanceModal] = useState<{ from: TeamMember; to?: TeamMember; taskId?: string } | null>(null);
 
   const currentTeam = useMemo(
-    () => teams.find(t => t.teamId === selectedTeam),
+    () => teams.find(t => t.teamId === selectedTeam) ?? teams[0],
     [teams, selectedTeam]
   );
 
   const getWorkloadStatus = (member: TeamMember): WorkloadStatus => {
-    const ratio = member.allocated / member.capacity;
+    const ratio = member.capacity > 0 ? member.allocated / member.capacity : 0;
     if (ratio < 0.7) return 'underloaded';
     if (ratio <= 1.0) return 'optimal';
     if (ratio <= 1.2) return 'overloaded';
@@ -268,11 +215,11 @@ export function WorkloadBalanceCharts({
                       <div>
                         <p className="text-white font-medium">{member.name}</p>
                         <p className="text-sm text-yellow-400">
-                          {excessHours > 0 ? `${excessHours}h over capacity` : 'Approaching capacity'}
+                          {excessHours > 0 ? `${Math.round(excessHours * 10) / 10}h over capacity` : 'Approaching capacity'}
                         </p>
                       </div>
                     </div>
-                    {potentialHelpers.length > 0 && (
+                    {onReassign && potentialHelpers.length > 0 && tasks.some(t => t.assignedTo === member.id) && (
                       <button
                         onClick={() => setShowRebalanceModal({ from: member })}
                         className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
@@ -369,8 +316,8 @@ export function WorkloadBalanceCharts({
                     />
                     <div
                       className="h-full bg-blue-600 transition-all"
-                      style={{ width: `${((member.allocated - member.completed) / member.capacity) * 100}%` }}
-                      title={`Remaining: ${member.allocated - member.completed}h`}
+                      style={{ width: `${(Math.max(0, member.allocated - member.completed) / member.capacity) * 100}%` }}
+                      title={`Remaining: ${Math.max(0, Math.round((member.allocated - member.completed) * 10) / 10)}h`}
                     />
                   </div>
 
@@ -396,39 +343,36 @@ export function WorkloadBalanceCharts({
         {/* Team Distribution Chart */}
         <div className="bg-gray-800 rounded-lg p-3">
           <h4 className="text-lg font-semibold text-white mb-2">Workload Distribution</h4>
-          <div className="flex items-end justify-around h-48 px-4">
-            {currentTeam.members.map(member => {
-              const height = (member.allocated / 50) * 100;
-              const status = getWorkloadStatus(member);
-              const colors = getStatusColor(status);
-
-              return (
-                <div key={member.id} className="flex-1 flex flex-col items-center gap-2 max-w-16">
-                  <div className="relative w-full">
-                    <div
-                      className={`w-full ${colors.bg} rounded-t transition-all`}
-                      style={{ height: `${Math.min(height, 100)}%`, minHeight: '20px' }}
-                    />
-                    {member.allocated > 40 && (
-                      <div
-                        className="absolute bottom-full w-full bg-red-600/50 rounded-t border-t-2 border-red-500"
-                        style={{ height: `${((member.allocated - 40) / 50) * 100}%` }}
-                      />
-                    )}
-                    <div
-                      className="absolute bottom-0 w-full border-t-2 border-dashed border-gray-400"
-                      style={{ bottom: `${(40 / 50) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-gray-400 truncate w-full text-center" title={member.name}>
-                    {member.name.split(' ')[0]}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          {(() => {
+            const scale = Math.max(1, ...currentTeam.members.map(m => Math.max(m.allocated, m.capacity))) * 1.1;
+            return (
+              <div className="flex items-end justify-around h-48 px-4">
+                {currentTeam.members.map(member => {
+                  const colors = getStatusColor(getWorkloadStatus(member));
+                  return (
+                    <div key={member.id} className="flex-1 flex flex-col items-center gap-2 max-w-16 h-full justify-end">
+                      <div className="relative w-full h-full flex items-end">
+                        <div
+                          className={`w-full ${colors.bg} rounded-t transition-all`}
+                          style={{ height: `${(member.allocated / scale) * 100}%`, minHeight: '2px' }}
+                          title={`${member.allocated}h allocated of ${member.capacity}h`}
+                        />
+                        <div
+                          className="absolute w-full border-t-2 border-dashed border-gray-400"
+                          style={{ bottom: `${(member.capacity / scale) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-gray-400 truncate w-full text-center" title={member.name}>
+                        {member.name.split(' ')[0]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
           <div className="flex items-center justify-center gap-2 mt-4 pt-4 border-t border-gray-700">
-            <span className="text-xs text-gray-400">--- 40h capacity line</span>
+            <span className="text-xs text-gray-400">--- each operator&apos;s capacity for the period</span>
           </div>
         </div>
       </div>
@@ -454,13 +398,17 @@ export function WorkloadBalanceCharts({
             <tbody>
               {tasks.map(task => {
                 const assignee = allMembers.find(m => m.id === task.assignedTo);
-                const progress = Math.round((task.completedHours / task.estimatedHours) * 100);
+                const progress = task.estimatedHours > 0
+                  ? Math.min(100, Math.round((task.completedHours / task.estimatedHours) * 100))
+                  : 0;
 
                 return (
                   <tr key={task.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
                     <td className="p-3">
                       <p className="text-white font-medium">{task.name}</p>
-                      <p className="text-xs text-gray-400">{task.estimatedHours}h estimated</p>
+                      <p className="text-xs text-gray-400">
+                        {task.estimatedHours > 0 ? `${task.estimatedHours}h standard` : 'No standard time'}
+                      </p>
                     </td>
                     <td className="p-3">
                       {assignee && (
@@ -493,7 +441,7 @@ export function WorkloadBalanceCharts({
                       </span>
                     </td>
                     <td className="p-3 text-center text-white">
-                      {task.dueDate.toLocaleDateString()}
+                      {task.dueDate ? task.dueDate.toLocaleDateString() : '—'}
                     </td>
                     <td className="p-3 text-center">
                       <span className={`px-2 py-1 rounded text-xs font-bold ${task.status === 'completed' ? 'bg-green-600 text-white' :
@@ -519,19 +467,22 @@ export function WorkloadBalanceCharts({
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-2xl font-bold text-white">Workload Balance</h2>
-          <p className="text-gray-400">Team workload distribution and optimization</p>
+          <p className="text-gray-400">
+            Open and completed shop-floor operations per operator, by work centre
+            {unassignedTasks > 0 ? ` · ${unassignedTasks} open operation${unassignedTasks === 1 ? '' : 's'} without an operator` : ''}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Timeframe Selector */}
           <select
-            value={selectedTimeframe}
-            onChange={e => setSelectedTimeframe(e.target.value as TimeframeType)}
+            value={timeframe}
+            onChange={e => onTimeframeChange(e.target.value as TimeframeType)}
             className="bg-gray-800 text-white rounded-lg px-4 py-2 border border-gray-700 focus:border-blue-500 outline-none"
           >
-            <option value="day">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
+            <option value="day">Last 24 hours</option>
+            <option value="week">Last 7 days</option>
+            <option value="month">Last 30 days</option>
           </select>
 
           {/* View Tabs */}
@@ -575,9 +526,19 @@ export function WorkloadBalanceCharts({
       )}
 
       {/* Content */}
-      {view === 'overview' && renderOverview()}
-      {view === 'detailed' && renderDetailed()}
-      {view === 'tasks' && renderTasks()}
+      {loading && teams.length === 0 ? (
+        <div className="p-8 text-center text-gray-400">Loading shop-floor workload…</div>
+      ) : teams.length === 0 ? (
+        <div className="p-8 text-center text-gray-400">
+          No operators found. Assign operators to work centres or log shop-floor operations to see workload here.
+        </div>
+      ) : (
+        <>
+          {view === 'overview' && renderOverview()}
+          {view === 'detailed' && currentTeam && renderDetailed()}
+          {view === 'tasks' && renderTasks()}
+        </>
+      )}
 
       {/* Rebalance Modal */}
       {showRebalanceModal && (
@@ -598,6 +559,24 @@ export function WorkloadBalanceCharts({
                   </p>
                 </div>
               </div>
+            </div>
+
+            <div className="mb-2">
+              <label className="text-gray-400 text-sm">Operation to move</label>
+              <select
+                value={showRebalanceModal.taskId ?? ''}
+                onChange={e => setShowRebalanceModal({ ...showRebalanceModal, taskId: e.target.value || undefined })}
+                className="w-full mt-1 bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600"
+              >
+                <option value="">Select an open operation…</option>
+                {tasks
+                  .filter(t => t.assignedTo === showRebalanceModal.from.id)
+                  .map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}{t.estimatedHours > 0 ? ` (${t.estimatedHours}h)` : ''}
+                    </option>
+                  ))}
+              </select>
             </div>
 
             <div className="mb-2">
@@ -624,7 +603,7 @@ export function WorkloadBalanceCharts({
                       <div className="text-left">
                         <p className="text-white font-medium">{member.name}</p>
                         <p className="text-sm text-gray-400">
-                          {member.allocated}h / {member.capacity}h ({member.capacity - member.allocated}h available)
+                          {member.allocated}h / {member.capacity}h ({Math.round((member.capacity - member.allocated) * 10) / 10}h available)
                         </p>
                       </div>
                     </button>
@@ -640,16 +619,17 @@ export function WorkloadBalanceCharts({
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  if (showRebalanceModal.to) {
-                    onRebalance?.(showRebalanceModal.from, showRebalanceModal.to, 4);
+                onClick={async () => {
+                  const task = tasks.find(t => t.id === showRebalanceModal.taskId);
+                  if (task && showRebalanceModal.to && onReassign) {
+                    await onReassign(task, showRebalanceModal.to);
                     setShowRebalanceModal(null);
                   }
                 }}
-                disabled={!showRebalanceModal.to}
+                disabled={busy || !showRebalanceModal.to || !showRebalanceModal.taskId}
                 className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
               >
-                Rebalance
+                {busy ? 'Moving…' : 'Move operation'}
               </button>
             </div>
           </div>

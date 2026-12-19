@@ -211,6 +211,9 @@ export const ProductionOrphanService = {
 
   // GET production/shop-floor-control (backs shopfloor/tracking)
   getShopFloorControl: () => request<any[]>('/production/shop-floor-control'),
+  // PUT production/shop-floor-control/:id (move an open operation to another operator)
+  assignShopFloorOperator: (id: string, body: { operatorId?: string; operatorName: string }) =>
+    put<any>(`/production/shop-floor-control/${id}`, body),
 
   // GET production/operator-workstations (backs shopfloor/operator)
   getOperatorWorkstations: () => request<any[]>('/production/operator-workstations'),
