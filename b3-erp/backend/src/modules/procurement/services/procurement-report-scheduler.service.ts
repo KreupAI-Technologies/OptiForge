@@ -8,6 +8,7 @@ import { Vendor } from '../entities/vendor.entity';
 import { EmailService } from '../../notifications/services/email.service';
 import { csvCell } from '../../../common/utils/csv.util';
 import { runAsCompany } from '../../../common/tenancy';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 /**
  * ProcurementReportSchedulerService — runs active scheduled report templates.
@@ -31,6 +32,7 @@ export class ProcurementReportSchedulerService {
   ) {}
 
   @Cron(CronExpression.EVERY_HOUR)
+  @RunOncePerSchedule('procurement.runDueReports')
   async runDueReports(): Promise<void> {
     let due: ProcurementReportTemplate[];
     try {

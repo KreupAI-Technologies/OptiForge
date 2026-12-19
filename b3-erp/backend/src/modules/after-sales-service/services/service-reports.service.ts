@@ -24,6 +24,7 @@ import {
   UpdateReportScheduleDto,
 } from '../dto/report-schedule.dto';
 import { ServiceAnalyticsService } from './service-analytics.service';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -693,6 +694,7 @@ export class ServiceReportsService {
 
   /** Hourly: run every active scheduled report whose next run has passed, in its own company. */
   @Cron(CronExpression.EVERY_HOUR)
+  @RunOncePerSchedule('after-sales-service.runDue')
   async runDue(): Promise<void> {
     let due: ReportSchedule[];
     try {

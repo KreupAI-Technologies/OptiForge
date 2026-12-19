@@ -9,6 +9,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { UserRole, UserRoleStatus } from '../../it-admin/entities/user-role.entity';
 import { RoleStatus } from '../../it-admin/entities/role.entity';
 import { UserStatus } from '../../it-admin/entities/user.entity';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export interface SLADefinition {
     id: string;
@@ -212,6 +213,7 @@ export class SLAService {
      * rule. Runs across companies, each approval inside its own company context.
      */
     @Cron(CronExpression.EVERY_HOUR)
+    @RunOncePerSchedule('workflow.checkAllSLAs')
     async checkAllSLAs(now = new Date()): Promise<number> {
         let escalated = 0;
         for (const { approval, tracking } of await this.activeApprovals(now)) {

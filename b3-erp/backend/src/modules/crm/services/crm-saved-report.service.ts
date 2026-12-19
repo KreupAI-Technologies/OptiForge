@@ -17,6 +17,7 @@ import {
   ReportResult,
   runReport,
 } from '../engines/report-runner.engine';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export const REPORT_SCHEDULES = ['daily', 'weekly', 'monthly'] as const;
 const MAX_ROWS = 50000;
@@ -168,6 +169,7 @@ export class CrmSavedReportService {
 
   /** Hourly: runs scheduled reports that are due and emails the CSV to their recipients. */
   @Cron(CronExpression.EVERY_HOUR)
+  @RunOncePerSchedule('crm.runDueSchedules')
   async runDueSchedules(now = new Date()): Promise<number> {
     let due: CrmSavedReport[] = [];
     try {

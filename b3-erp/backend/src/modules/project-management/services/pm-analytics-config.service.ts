@@ -7,6 +7,7 @@ import { PmAnalyticsService } from './pm-analytics.service';
 import { EmailService } from '../../notifications/services/email.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { SaveAnalyticsConfigDto, ShareAnalyticsDto } from '../dto/pm-analytics-config.dto';
+import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 const esc = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -132,6 +133,7 @@ export class PmAnalyticsConfigService {
   }
 
   @Cron(CronExpression.EVERY_HOUR)
+  @RunOncePerSchedule('project-management.runDue')
   async runDue(): Promise<void> {
     let due: PmAnalyticsConfigEntity[] = [];
     try {
