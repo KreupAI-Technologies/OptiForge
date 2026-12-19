@@ -49,8 +49,9 @@ export interface SkillGap {
 }
 
 export interface SkillMatrixVisualizationProps {
-  employees?: Employee[];
-  skills?: Skill[];
+  /** Employees with assessed skills (skill-matrix toSkillMatrix). */
+  employees: Employee[];
+  skills: Skill[];
   selectedDepartment?: string;
   onEmployeeClick?: (employee: Employee) => void;
   onSkillClick?: (skill: Skill) => void;
@@ -58,7 +59,6 @@ export interface SkillMatrixVisualizationProps {
   className?: string;
 }
 
-// Mock data generators
 const skillCategories: Record<SkillCategory, { name: string; color: string; icon: string }> = {
   technical: { name: 'Technical', color: 'blue', icon: '⚙️' },
   operational: { name: 'Operational', color: 'green', icon: '🏭' },
@@ -66,113 +66,6 @@ const skillCategories: Record<SkillCategory, { name: string; color: string; icon
   safety: { name: 'Safety', color: 'red', icon: '🛡️' },
   soft_skills: { name: 'Soft Skills', color: 'amber', icon: '🤝' },
 };
-
-const generateMockSkills = (): Skill[] => [
-  { id: 's1', name: 'CNC Operation', category: 'technical', requiredLevel: 4, description: 'Operating CNC machines' },
-  { id: 's2', name: 'CAD/CAM', category: 'technical', requiredLevel: 3, description: 'Design software proficiency' },
-  { id: 's3', name: 'PLC Programming', category: 'technical', requiredLevel: 3, description: 'Industrial automation' },
-  { id: 's4', name: 'Welding', category: 'technical', requiredLevel: 4, description: 'Various welding techniques' },
-  { id: 's5', name: 'Assembly Line', category: 'operational', requiredLevel: 3, description: 'Production line work' },
-  { id: 's6', name: 'Forklift Operation', category: 'operational', requiredLevel: 2, description: 'Material handling' },
-  { id: 's7', name: 'Machine Setup', category: 'operational', requiredLevel: 3, description: 'Equipment preparation' },
-  { id: 's8', name: 'SPC/SQC', category: 'quality', requiredLevel: 3, description: 'Statistical process control' },
-  { id: 's9', name: 'Inspection Tools', category: 'quality', requiredLevel: 4, description: 'CMM, calipers, gauges' },
-  { id: 's10', name: 'ISO Standards', category: 'quality', requiredLevel: 3, description: 'Quality management' },
-  { id: 's11', name: 'Lockout/Tagout', category: 'safety', requiredLevel: 5, description: 'Safety procedures' },
-  { id: 's12', name: 'Hazmat Handling', category: 'safety', requiredLevel: 3, description: 'Hazardous materials' },
-  { id: 's13', name: 'First Aid', category: 'safety', requiredLevel: 2, description: 'Emergency response' },
-  { id: 's14', name: 'Team Leadership', category: 'soft_skills', requiredLevel: 3, description: 'Leading teams' },
-  { id: 's15', name: 'Problem Solving', category: 'soft_skills', requiredLevel: 4, description: 'Analytical thinking' },
-];
-
-const generateMockEmployees = (skills: Skill[]): Employee[] => [
-  {
-    id: 'e1',
-    name: 'John Smith',
-    role: 'Senior Machinist',
-    department: 'CNC',
-    skills: [
-      { skillId: 's1', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-      { skillId: 's2', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-      { skillId: 's7', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-      { skillId: 's9', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-      { skillId: 's11', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-      { skillId: 's15', currentLevel: 3, targetLevel: 4, lastAssessed: new Date('2024-01-15'), assessedBy: 'Manager' },
-    ],
-    certifications: [
-      { id: 'c1', name: 'CNC Level 3', issuer: 'NIMS', status: 'valid' },
-      { id: 'c2', name: 'Safety Certified', issuer: 'OSHA', status: 'valid' },
-    ],
-  },
-  {
-    id: 'e2',
-    name: 'Maria Garcia',
-    role: 'Quality Inspector',
-    department: 'Quality',
-    skills: [
-      { skillId: 's8', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-02-10'), assessedBy: 'Manager' },
-      { skillId: 's9', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-02-10'), assessedBy: 'Manager' },
-      { skillId: 's10', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-02-10'), assessedBy: 'Manager' },
-      { skillId: 's11', currentLevel: 4, targetLevel: 5, lastAssessed: new Date('2024-02-10'), assessedBy: 'Manager' },
-      { skillId: 's15', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-02-10'), assessedBy: 'Manager' },
-    ],
-    certifications: [
-      { id: 'c3', name: 'ASQ CQI', issuer: 'ASQ', status: 'valid' },
-      { id: 'c4', name: 'ISO 9001 Auditor', issuer: 'BSI', expiryDate: new Date('2024-06-15'), status: 'expiring' },
-    ],
-  },
-  {
-    id: 'e3',
-    name: 'Robert Johnson',
-    role: 'Assembly Technician',
-    department: 'Assembly',
-    skills: [
-      { skillId: 's5', currentLevel: 4, targetLevel: 4, lastAssessed: new Date('2024-03-01'), assessedBy: 'Supervisor' },
-      { skillId: 's6', currentLevel: 3, targetLevel: 3, lastAssessed: new Date('2024-03-01'), assessedBy: 'Supervisor' },
-      { skillId: 's7', currentLevel: 2, targetLevel: 3, lastAssessed: new Date('2024-03-01'), assessedBy: 'Supervisor' },
-      { skillId: 's11', currentLevel: 4, targetLevel: 5, lastAssessed: new Date('2024-03-01'), assessedBy: 'Supervisor' },
-      { skillId: 's13', currentLevel: 2, targetLevel: 2, lastAssessed: new Date('2024-03-01'), assessedBy: 'Supervisor' },
-    ],
-    certifications: [
-      { id: 'c5', name: 'Forklift License', issuer: 'State', status: 'valid' },
-    ],
-  },
-  {
-    id: 'e4',
-    name: 'Sarah Williams',
-    role: 'Automation Engineer',
-    department: 'Engineering',
-    skills: [
-      { skillId: 's2', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-      { skillId: 's3', currentLevel: 4, targetLevel: 5, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-      { skillId: 's7', currentLevel: 3, targetLevel: 4, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-      { skillId: 's11', currentLevel: 3, targetLevel: 5, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-      { skillId: 's14', currentLevel: 3, targetLevel: 4, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-      { skillId: 's15', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-01-20'), assessedBy: 'Manager' },
-    ],
-    certifications: [
-      { id: 'c6', name: 'Siemens PLC', issuer: 'Siemens', status: 'valid' },
-      { id: 'c7', name: 'Allen-Bradley', issuer: 'Rockwell', expiryDate: new Date('2023-12-01'), status: 'expired' },
-    ],
-  },
-  {
-    id: 'e5',
-    name: 'Michael Brown',
-    role: 'Welder',
-    department: 'Fabrication',
-    skills: [
-      { skillId: 's4', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-02-15'), assessedBy: 'Supervisor' },
-      { skillId: 's5', currentLevel: 3, targetLevel: 3, lastAssessed: new Date('2024-02-15'), assessedBy: 'Supervisor' },
-      { skillId: 's11', currentLevel: 5, targetLevel: 5, lastAssessed: new Date('2024-02-15'), assessedBy: 'Supervisor' },
-      { skillId: 's12', currentLevel: 3, targetLevel: 3, lastAssessed: new Date('2024-02-15'), assessedBy: 'Supervisor' },
-      { skillId: 's13', currentLevel: 3, targetLevel: 2, lastAssessed: new Date('2024-02-15'), assessedBy: 'Supervisor' },
-    ],
-    certifications: [
-      { id: 'c8', name: 'AWS D1.1', issuer: 'AWS', status: 'valid' },
-      { id: 'c9', name: 'TIG Certified', issuer: 'AWS', status: 'valid' },
-    ],
-  },
-];
 
 export function SkillMatrixVisualization({
   employees: initialEmployees,
@@ -182,8 +75,8 @@ export function SkillMatrixVisualization({
   onTrainingRequest,
   className = '',
 }: SkillMatrixVisualizationProps) {
-  const skills = useMemo(() => initialSkills || generateMockSkills(), [initialSkills]);
-  const employees = useMemo(() => initialEmployees || generateMockEmployees(skills), [initialEmployees, skills]);
+  const skills = initialSkills;
+  const employees = initialEmployees;
 
   const [view, setView] = useState<'matrix' | 'gaps' | 'individual'>('matrix');
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
@@ -546,6 +439,15 @@ export function SkillMatrixVisualization({
     );
   };
 
+  if (employees.length === 0) {
+    return (
+      <div className={`bg-gray-900 rounded-xl p-3 text-gray-300 text-sm ${className}`}>
+        <h2 className="text-2xl font-bold text-white mb-1">Skill Matrix</h2>
+        No assessed employee skills yet. Record skills under HR &gt; Skills; required levels come from skill gaps.
+      </div>
+    );
+  }
+
   return (
     <div className={`bg-gray-900 rounded-xl p-3 ${className}`}>
       {/* Header */}
@@ -659,7 +561,7 @@ export function SkillMatrixVisualization({
                 }}
                 className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
               >
-                Submit Request
+                Open training planner
               </button>
             </div>
           </div>

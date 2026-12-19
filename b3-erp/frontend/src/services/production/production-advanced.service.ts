@@ -195,8 +195,11 @@ export const ProductionAdvancedService = {
     put(`/production/work-order/${id}/progress`, { producedQuantity, rejectedQuantity }),
 
   // --- Human-centric ------------------------------------------------------
-  snoozeErgonomicAlert: (id: string, minutes: number) =>
-    post(`/production/ergonomic-alerts/${id}/follow-up`, { followUpMinutes: minutes }),
+  scheduleErgonomicFollowUp: (id: string, followUpDate: string) =>
+    post(`/production/ergonomic-alerts/${id}/follow-up`, { followUpDate }),
+  acknowledgeErgonomicAlert: (id: string) => post(`/production/ergonomic-alerts/${id}/acknowledge`, {}),
+  resolveErgonomicAlert: (id: string, resolutionAction: string) =>
+    post(`/production/ergonomic-alerts/${id}/resolve`, { resolutionAction }),
 
   // --- Generic ------------------------------------------------------------
   remove: del,

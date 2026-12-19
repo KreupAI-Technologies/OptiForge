@@ -84,7 +84,7 @@ export { WorkloadBalanceCharts } from './WorkloadBalanceCharts';
 export type { WorkloadStatus, TimeframeType, TeamMember, WorkloadTask, TeamWorkload, WorkloadBalanceChartsProps } from './WorkloadBalanceCharts';
 
 export { ErgonomicAlerts } from './ErgonomicAlerts';
-export type { AlertType as ErgonomicAlertType, AlertPriority, ErgonomicAlert, BreakSchedule, WellnessMetrics, IoTSensorStatus, ErgonomicAlertsProps } from './ErgonomicAlerts';
+export type { AlertSeverity as ErgonomicAlertSeverity, ErgonomicAlertsProps } from './ErgonomicAlerts';
 
 // Industry 5.0 Sustainability Dashboard Components
 export { CarbonFootprintTracker } from './CarbonFootprintTracker';
