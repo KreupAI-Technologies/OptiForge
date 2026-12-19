@@ -49,12 +49,67 @@ export enum LeaveTypeCode {
   MARRIAGE = 'MARRIAGE',
 }
 
+/** Values the backend stores (hr_leave_applications.status). */
 export enum LeaveApplicationStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  CANCELLED = 'CANCELLED',
-  WITHDRAWN = 'WITHDRAWN',
+  DRAFT = 'Draft',
+  SUBMITTED = 'Submitted',
+  APPROVED = 'Approved',
+  REJECTED = 'Rejected',
+  CANCELLED = 'Cancelled',
+  ON_HOLD = 'On Hold',
+}
+
+/** Lower-case status for screens: Submitted/On Hold read as 'pending'. */
+export function leaveStatusKey(status: unknown): 'draft' | 'pending' | 'approved' | 'rejected' | 'cancelled' {
+  const s = String(status ?? '').trim().toLowerCase();
+  if (s === 'draft') return 'draft';
+  if (s === 'approved') return 'approved';
+  if (s === 'rejected') return 'rejected';
+  if (s === 'cancelled' || s === 'withdrawn') return 'cancelled';
+  return 'pending';
+}
+
+/** Seeded leave-type codes (leave-type-seeder) to the typed codes. */
+const LEAVE_CODE_ALIASES: Record<string, string> = {
+  CL: 'CASUAL',
+  SL: 'SICK',
+  EL: 'ANNUAL',
+  ML: 'MATERNITY',
+  PL: 'PATERNITY',
+  LWP: 'UNPAID',
+  COMP: 'COMPENSATORY',
+  BL: 'BEREAVEMENT',
+};
+
+/** Awaiting a decision (submitted or on hold). */
+export const isLeaveAwaitingDecision = (status: unknown) =>
+  status === LeaveApplicationStatus.SUBMITTED || status === LeaveApplicationStatus.ON_HOLD;
+
+/**
+ * Adds the typed LeaveApplication fields to an API row (fromDate -> startDate,
+ * joined employee/leave-type names, final approver). The raw fields stay.
+ */
+export function toLeaveApplication(raw: any): LeaveApplication & Record<string, any> {
+  const emp = raw?.employee ?? {};
+  const name = emp.fullName || [emp.firstName, emp.lastName].filter(Boolean).join(' ') || undefined;
+  const rawCode = String(raw?.leaveType?.code ?? '').toUpperCase();
+  const code = LEAVE_CODE_ALIASES[rawCode] ?? rawCode;
+  return {
+    ...raw,
+    employeeName: raw?.employeeName ?? name,
+    employeeCode: raw?.employeeCode ?? emp.employeeCode,
+    departmentId: raw?.departmentId ?? emp.departmentId,
+    departmentName: raw?.departmentName ?? emp.department?.name,
+    leaveTypeName: raw?.leaveTypeName ?? raw?.leaveType?.name,
+    leaveTypeCode: (Object.values(LeaveTypeCode) as string[]).includes(code) ? (code as LeaveTypeCode) : undefined,
+    startDate: raw?.startDate ?? raw?.fromDate,
+    endDate: raw?.endDate ?? raw?.toDate,
+    totalDays: Number(raw?.totalDays ?? 0),
+    appliedAt: raw?.appliedAt ?? raw?.applicationDate ?? raw?.createdAt,
+    approverName: raw?.approverName ?? raw?.finalApproverName ?? undefined,
+    approvedBy: raw?.approvedBy ?? raw?.finalApproverId ?? undefined,
+    approvedAt: raw?.approvedAt ?? raw?.finalApprovalDate ?? undefined,
+  };
 }
 
 export enum LeaveTypeStatus {
@@ -228,14 +283,15 @@ export class LeaveService {
     if (filters?.page) queryParams.set('page', filters.page.toString());
     if (filters?.limit) queryParams.set('limit', filters.limit.toString());
 
-    return this.request<LeaveApplication[]>(`/hr/leave-applications?${queryParams.toString()}`);
+    const rows = await this.request<any[]>(`/hr/leave-applications?${queryParams.toString()}`);
+    return (Array.isArray(rows) ? rows : []).map(toLeaveApplication);
   }
 
   /**
    * Get leave application by ID
    */
   static async getLeaveApplicationById(id: string): Promise<LeaveApplication> {
-    return this.request<LeaveApplication>(`/hr/leave-applications/${id}`);
+    return toLeaveApplication(await this.request<any>(`/hr/leave-applications/${id}`));
   }
 
   /**
@@ -334,6 +390,7 @@ export class LeaveService {
   /**
    * Get leave statistics
    */
+  /** Counts over the company's leave applications (there is no statistics endpoint). */
   static async getStatistics(): Promise<{
     totalApplications: number;
     pendingApplications: number;
@@ -342,15 +399,23 @@ export class LeaveService {
     applicationsByType: Record<string, number>;
     applicationsByDepartment: Record<string, number>;
   }> {
-
-    return this.request<{
-      totalApplications: number;
-      pendingApplications: number;
-      approvedApplications: number;
-      rejectedApplications: number;
-      applicationsByType: Record<string, number>;
-      applicationsByDepartment: Record<string, number>;
-    }>('/hr/leave/statistics');
+    const apps = await this.getLeaveApplications();
+    const byType: Record<string, number> = {};
+    const byDepartment: Record<string, number> = {};
+    for (const a of apps) {
+      const t = a.leaveTypeName || 'Other';
+      byType[t] = (byType[t] ?? 0) + 1;
+      const d = a.departmentName || 'No department';
+      byDepartment[d] = (byDepartment[d] ?? 0) + 1;
+    }
+    return {
+      totalApplications: apps.length,
+      pendingApplications: apps.filter((a) => isLeaveAwaitingDecision(a.status)).length,
+      approvedApplications: apps.filter((a) => a.status === LeaveApplicationStatus.APPROVED).length,
+      rejectedApplications: apps.filter((a) => a.status === LeaveApplicationStatus.REJECTED).length,
+      applicationsByType: byType,
+      applicationsByDepartment: byDepartment,
+    };
   }
 }
 

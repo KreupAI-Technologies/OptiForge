@@ -99,7 +99,7 @@ export class LeaveApplicationController {
   })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Leave application not found' })
   async findOne(@Param('id') id: string): Promise<LeaveApplicationResponseDto> {
-    return this.service.findOne(id);
+    return this.service.findOneWithNames(id);
   }
 
   @Put(':id')

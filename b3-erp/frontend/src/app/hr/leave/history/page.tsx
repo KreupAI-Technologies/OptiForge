@@ -42,20 +42,20 @@ export default function LeaveHistoryPage() {
         const mapped: LeaveRecord[] = raw
           .filter((a) => {
             const s = String(a.status ?? '').toLowerCase();
-            return s !== 'pending' && s !== 'draft';
+            return ['approved', 'rejected', 'cancelled'].includes(s);
           })
           .map((a) => ({
             id: a.id,
-            leaveType: a.leaveTypeName ?? a.leaveType?.name ?? a.leaveType ?? '',
+            leaveType: a.leaveTypeName ?? '',
             leaveTypeCode: a.leaveTypeCode ?? a.leaveType?.code ?? '',
             fromDate: a.startDate ?? a.fromDate ?? '',
             toDate: a.endDate ?? a.toDate ?? '',
             days: Number(a.numberOfDays ?? a.days ?? a.totalDays ?? 0),
             reason: a.reason ?? '',
             status: (String(a.status ?? '').toLowerCase() as LeaveRecord['status']) || 'approved',
-            appliedOn: a.appliedDate ?? a.appliedOn ?? a.createdAt ?? '',
-            approvedBy: a.approvedByName ?? a.approvedBy ?? undefined,
-            approvedOn: a.approvedDate ?? a.approvedOn ?? undefined,
+            appliedOn: a.appliedAt ?? a.createdAt ?? '',
+            approvedBy: a.approverName ?? a.rejectedBy ?? undefined,
+            approvedOn: a.approvedAt ?? a.rejectedDate ?? undefined,
             rejectionReason: a.rejectionReason ?? undefined,
           }));
         if (!cancelled) setLeaveHistory(mapped);

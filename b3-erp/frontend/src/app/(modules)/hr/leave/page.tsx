@@ -16,31 +16,34 @@ interface LeaveRequest {
   employeeId: string;
   employeeName: string;
   department: string;
-  leaveType: 'sick' | 'casual' | 'annual' | 'maternity' | 'paternity' | 'unpaid' | 'comp_off';
+  leaveType: 'sick' | 'casual' | 'annual' | 'maternity' | 'paternity' | 'unpaid' | 'comp_off' | 'other';
+  leaveTypeName: string;
   startDate: string;
   endDate: string;
   totalDays: number;
   reason: string;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'cancelled';
   appliedOn: string;
   approvedBy: string | null;
   approvedOn: string | null;
   rejectionReason: string | null;
-  balance: {
-    sick: number;
-    casual: number;
-    annual: number;
-  };
 }
 
 // Transform service leave application to page format
+const ymd = (v: unknown): string => {
+  if (!v) return '';
+  const d = new Date(v as string);
+  return Number.isFinite(d.getTime()) ? d.toISOString().split('T')[0] : '';
+};
+
 const transformLeaveApplication = (leave: LeaveApplication): LeaveRequest => {
   const statusMap: Record<LeaveApplicationStatus, LeaveRequest['status']> = {
-    [LeaveApplicationStatus.PENDING]: 'pending',
+    [LeaveApplicationStatus.DRAFT]: 'draft',
+    [LeaveApplicationStatus.SUBMITTED]: 'pending',
+    [LeaveApplicationStatus.ON_HOLD]: 'pending',
     [LeaveApplicationStatus.APPROVED]: 'approved',
     [LeaveApplicationStatus.REJECTED]: 'rejected',
     [LeaveApplicationStatus.CANCELLED]: 'cancelled',
-    [LeaveApplicationStatus.WITHDRAWN]: 'cancelled',
   };
 
   const leaveTypeMap: Record<LeaveTypeCode, LeaveRequest['leaveType']> = {
@@ -61,17 +64,17 @@ const transformLeaveApplication = (leave: LeaveApplication): LeaveRequest => {
     employeeId: leave.employeeCode || leave.employeeId,
     employeeName: leave.employeeName || 'Unknown',
     department: leave.departmentName || 'Unknown',
-    leaveType: leave.leaveTypeCode ? leaveTypeMap[leave.leaveTypeCode] : 'casual',
-    startDate: new Date(leave.startDate).toISOString().split('T')[0],
-    endDate: new Date(leave.endDate).toISOString().split('T')[0],
+    leaveType: leave.leaveTypeCode ? leaveTypeMap[leave.leaveTypeCode] : 'other',
+    leaveTypeName: leave.leaveTypeName || '',
+    startDate: ymd(leave.startDate),
+    endDate: ymd(leave.endDate),
     totalDays: leave.totalDays,
     reason: leave.reason,
-    status: statusMap[leave.status],
-    appliedOn: new Date(leave.appliedAt).toISOString().split('T')[0],
+    status: statusMap[leave.status] ?? 'pending',
+    appliedOn: ymd(leave.appliedAt),
     approvedBy: leave.approverName || null,
-    approvedOn: leave.approvedAt ? new Date(leave.approvedAt).toISOString().split('T')[0] : null,
+    approvedOn: leave.approvedAt ? ymd(leave.approvedAt) || null : null,
     rejectionReason: leave.rejectionReason || null,
-    balance: { sick: 10, casual: 12, annual: 20 }, // Default values - would come from balance service
   };
 };
 
@@ -171,6 +174,7 @@ export default function LeavePage() {
 
   const getStatusBadge = (status: LeaveRequest['status']) => {
     const statusConfig = {
+      draft: { label: 'Draft', color: 'bg-gray-50 text-gray-600 border-gray-200' },
       pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
       approved: { label: 'Approved', color: 'bg-green-100 text-green-800 border-green-200' },
       rejected: { label: 'Rejected', color: 'bg-red-100 text-red-800 border-red-200' },
@@ -185,7 +189,7 @@ export default function LeavePage() {
     );
   };
 
-  const getLeaveTypeBadge = (leaveType: LeaveRequest['leaveType']) => {
+  const getLeaveTypeBadge = (leaveType: LeaveRequest['leaveType'], name?: string) => {
     const typeConfig = {
       sick: { label: 'Sick Leave', color: 'bg-red-50 text-red-700 border-red-100' },
       casual: { label: 'Casual Leave', color: 'bg-blue-50 text-blue-700 border-blue-100' },
@@ -194,9 +198,10 @@ export default function LeavePage() {
       paternity: { label: 'Paternity', color: 'bg-indigo-50 text-indigo-700 border-indigo-100' },
       unpaid: { label: 'Unpaid', color: 'bg-gray-50 text-gray-700 border-gray-100' },
       comp_off: { label: 'Comp Off', color: 'bg-green-50 text-green-700 border-green-100' },
+      other: { label: 'Leave', color: 'bg-gray-50 text-gray-700 border-gray-100' },
     };
 
-    const config = typeConfig[leaveType];
+    const config = { ...typeConfig[leaveType], label: name || typeConfig[leaveType].label };
     return (
       <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
         {config.label}
@@ -426,7 +431,7 @@ export default function LeavePage() {
                       <span className="text-sm text-gray-600">{request.department}</span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {getLeaveTypeBadge(request.leaveType)}
+                      {getLeaveTypeBadge(request.leaveType, request.leaveTypeName)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className="text-sm text-gray-600">{request.startDate}</span>

@@ -4,7 +4,7 @@ import { use } from 'react';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AttendanceService } from '@/services/attendance.service';
-import { LeaveService } from '@/services/leave.service';
+import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 import { EmployeeService } from '@/services/employee.service';
 import EmployeeDocuments from '@/components/hr/EmployeeDocuments';
 import {
@@ -124,7 +124,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
         const [empRaw, attRaw, leaveRaw] = await Promise.all([
           EmployeeService.getEmployeeById(params.id),
           AttendanceService.getAttendance({ employeeId: params.id }),
-          LeaveService.getAllLeaveApplicationsRaw(),
+          LeaveService.getLeaveApplications({ employeeId: params.id }),
         ]);
         const e: any = empRaw;
         const empStatusMap: Record<string, Employee['status']> = {
@@ -194,11 +194,11 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
         }));
         const leaveMapped: LeaveRecord[] = (leaveRaw as any[]).map((l) => ({
           id: l?.id ?? '',
-          leaveType: l?.leaveType ?? l?.leaveTypeName ?? l?.type ?? '',
+          leaveType: l?.leaveTypeName ?? '',
           startDate: l?.startDate ?? l?.fromDate ?? '',
           endDate: l?.endDate ?? l?.toDate ?? '',
-          days: l?.days ?? l?.numberOfDays ?? 0,
-          status: (l?.status ?? 'pending') as LeaveRecord['status'],
+          days: Number(l?.totalDays ?? 0),
+          status: leaveStatusKey(l?.status) as LeaveRecord['status'],
           reason: l?.reason ?? '',
         }));
         if (!cancelled) {
