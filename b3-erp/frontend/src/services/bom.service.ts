@@ -229,7 +229,7 @@ export function mapApiBOM(b: ApiBOM): BOM {
     id: b.id,
     bomCode: b.bomCode,
     bomName: b.bomName,
-    version: b.version,
+    version: String(b.version ?? '1'),
     productId: b.itemId,
     productCode: b.itemCode,
     productName: b.itemName,
