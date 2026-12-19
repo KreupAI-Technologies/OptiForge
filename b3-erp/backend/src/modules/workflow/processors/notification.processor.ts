@@ -3,6 +3,8 @@ import { Logger } from '@nestjs/common';
 import { Job } from 'bull';
 import { NotificationService } from '../../notifications/services/notification.service';
 import { EmailService } from '../../notifications/services/email.service';
+import { SmsService } from '../../notifications/services/sms.service';
+import { WebPushService } from '../../notifications/services/web-push.service';
 import { TenantJob } from '../../../common/jobs/tenant-job';
 
 /**
@@ -17,6 +19,8 @@ export class NotificationProcessor {
   constructor(
     private readonly notificationService: NotificationService,
     private readonly emailService: EmailService,
+    private readonly sms: SmsService,
+    private readonly webPush: WebPushService,
   ) { }
 
   /**
@@ -149,44 +153,51 @@ export class NotificationProcessor {
   }
 
   /**
-   * Send SMS via external provider (Twilio)
+   * Send SMS through Twilio (SmsService).
    * Job payload: { phoneNumbers: string[], message: string, data?: any }
    */
   @Process('send-sms')
   @TenantJob()
   async sendSMS(job: Job): Promise<void> {
-    const { phoneNumbers, message } = job.data;
-    this.logger.log(`Sending SMS to ${phoneNumbers.length} number(s)`);
-
-    // SMS integration placeholder — wire Twilio client here when TWILIO_ACCOUNT_SID env var is set
-    const twilioAccountSid = process.env.TWILIO_ACCOUNT_SID;
-    if (!twilioAccountSid) {
-      this.logger.warn('TWILIO_ACCOUNT_SID not configured, skipping SMS delivery');
+    const { phoneNumbers, message } = job.data as { phoneNumbers: string[]; message: string };
+    if (!this.sms.isConfigured()) {
+      this.logger.warn(`SMS is not set up; ${phoneNumbers.length} SMS dropped`);
       return;
     }
-
-    // TODO (Sprint 5): Replace with Twilio SDK call
-    this.logger.log(`[STUB] Would send SMS to ${phoneNumbers.length} numbers: "${message}"`);
+    const failures: string[] = [];
+    for (const to of phoneNumbers) {
+      try {
+        await this.sms.send(to, message);
+      } catch (e) {
+        failures.push((e as Error).message);
+      }
+    }
+    if (failures.length) {
+      throw new Error(`${failures.length} of ${phoneNumbers.length} SMS failed: ${failures[0]}`);
+    }
   }
 
   /**
-   * Send push notification via Firebase FCM
+   * Send browser push (Web Push) to each user's subscribed browsers.
    * Job payload: { userIds: string[], title: string, message: string, data?: any }
    */
   @Process('send-push')
   @TenantJob()
   async sendPush(job: Job): Promise<void> {
-    const { userIds, title, message } = job.data;
-    this.logger.log(`Sending push notification to ${userIds.length} user(s): "${title}"`);
-
-    const fcmServerKey = process.env.FCM_SERVER_KEY;
-    if (!fcmServerKey) {
-      this.logger.warn('FCM_SERVER_KEY not configured, skipping push notification');
+    const { userIds, title, message, data } = job.data as {
+      userIds: string[];
+      title: string;
+      message: string;
+      data?: { actionUrl?: string };
+    };
+    if (!this.webPush.isConfigured()) {
+      this.logger.warn(`Push is not set up; push to ${userIds.length} user(s) dropped`);
       return;
     }
-
-    // TODO (Sprint 5): Replace with Firebase Admin SDK call
-    this.logger.log(`[STUB] Would send push to ${userIds.length} users: "${title}" — ${message}`);
+    const url = typeof data?.actionUrl === 'string' && data.actionUrl.startsWith('/') ? data.actionUrl : undefined;
+    for (const userId of userIds) {
+      await this.webPush.sendToUser(userId, { title, body: message, url });
+    }
   }
 
   /**

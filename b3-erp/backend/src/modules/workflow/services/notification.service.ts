@@ -6,6 +6,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NotificationTemplate } from '../entities/notification-template.entity';
 import { NotificationPreference } from '../entities/notification-preference.entity';
+import { User } from '../../it-admin/entities/user.entity';
+import { SmsService, normalisePhone } from '../../notifications/services/sms.service';
+import { WebPushService } from '../../notifications/services/web-push.service';
 import {
   WorkflowEventType,
   NotificationEventPayload,
@@ -48,6 +51,10 @@ export class NotificationService {
     private templateRepository: Repository<NotificationTemplate>,
     @InjectRepository(NotificationPreference)
     private preferenceRepository: Repository<NotificationPreference>,
+    @InjectRepository(User)
+    private readonly users: Repository<User>,
+    private readonly sms: SmsService,
+    private readonly webPush: WebPushService,
   ) { }
 
   /**
@@ -135,6 +142,7 @@ export class NotificationService {
     const preferences = await this.preferenceRepository.find({
       where: { userId },
     });
+    const user = await this.users.findOne({ where: { id: userId } });
 
     for (const channel of channels) {
       // Check if channel is enabled for user
@@ -155,12 +163,28 @@ export class NotificationService {
 
       switch (channel) {
         case 'email':
-          await this.sendEmail([userId], subject, body, data); // Assuming userId is email or we fetch email
+          if (!user?.email) {
+            this.logger.warn(`User ${userId} has no email address; ${templateCode} email skipped`);
+            break;
+          }
+          await this.sendEmail([user.email], subject, body, data);
           break;
-        case 'sms':
-          await this.sendSMS([userId], body, data); // Assuming userId maps to phone
+        case 'sms': {
+          const phone = normalisePhone(user?.phoneNumber);
+          if (!this.sms.isConfigured()) {
+            this.logger.warn(`SMS is not set up; ${templateCode} SMS skipped`);
+          } else if (!phone) {
+            this.logger.warn(`User ${userId} has no international phone number; ${templateCode} SMS skipped`);
+          } else {
+            await this.sendSMS([phone], body, data);
+          }
           break;
+        }
         case 'push':
+          if (!this.webPush.isConfigured()) {
+            this.logger.warn(`Push is not set up; ${templateCode} push skipped`);
+            break;
+          }
           await this.sendPush([userId], subject, body, data);
           break;
         case 'in_app':
