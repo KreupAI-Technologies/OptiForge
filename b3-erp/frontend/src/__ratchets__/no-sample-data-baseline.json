@@ -56,7 +56,6 @@
   "components/procurement/DragDropUpload.tsx": 1,
   "components/production/PlannedOrderModals.tsx": 1,
   "components/production/PurchaseRequisitionModal.tsx": 1,
-  "components/production/QualityControlDashboard.tsx": 5,
   "components/project-management/ReportsModals.tsx": 1,
   "components/ui/EnhancedToast.tsx": 1,
   "components/ui/toast.tsx": 1,

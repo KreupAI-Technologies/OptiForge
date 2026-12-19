@@ -214,6 +214,40 @@ export interface InspectionFilters {
 
 // ==================== SERVICE CLASS ====================
 
+export interface QualityDashboardData {
+  hours: number;
+  inspectionCount: number;
+  metrics: Array<{
+    id: string;
+    name: string;
+    value: number | null;
+    target: number;
+    unit: string;
+    higherIsBetter: boolean;
+    previous: number | null;
+    trend: 'up' | 'down' | 'stable';
+    status: 'good' | 'warning' | 'critical' | 'unknown';
+  }>;
+  spc: {
+    parameters: Array<{ code: string; name: string; readings: number }>;
+    parameter: string | null;
+    points: Array<{ id: string; timestamp: string; value: number; sampleNumber: number }>;
+    specLimits: { lsl: number | null; usl: number | null };
+  };
+  pareto: Array<{ category: string; count: number; percentage: number; cumulative: number }>;
+  inspections: Array<{
+    id: string;
+    inspectionNumber: string;
+    partNumber: string;
+    batchId: string;
+    inspector: string;
+    timestamp: string;
+    status: 'pass' | 'fail' | 'hold';
+    defects: string[];
+    measurements: Array<{ name: string; value: number; spec: { min: number; max: number } }>;
+  }>;
+}
+
 export class InspectionService {
   private static async request<T>(
     endpoint: string,
@@ -253,6 +287,13 @@ export class InspectionService {
   // Get inspection by ID
   static async getInspectionById(id: string): Promise<Inspection> {
     return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}`));
+  }
+
+  /** Quality control dashboard (metrics vs previous window, SPC, Pareto, latest inspections). */
+  static async getDashboard(hours: number, parameter?: string): Promise<QualityDashboardData> {
+    const params = new URLSearchParams({ hours: String(hours) });
+    if (parameter) params.set('parameter', parameter);
+    return this.request<QualityDashboardData>(`/quality/inspection/dashboard?${params.toString()}`);
   }
 
   // Get inspection statistics

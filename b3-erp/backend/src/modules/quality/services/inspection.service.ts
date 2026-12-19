@@ -1,10 +1,12 @@
+import { qualityDashboard, DashInspection, DashResult } from './quality-dashboard';
+import { InspectionResult } from '../entities/inspection-result.entity';
 import {
   Injectable,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Inspection, InspectionStatus, InspectionResultEnum } from '../entities/inspection.entity';
 import { CreateInspectionDto, UpdateInspectionDto, InspectionResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
@@ -34,6 +36,26 @@ export class InspectionService {
     private readonly inspectionRepository: Repository<Inspection>,
     private readonly eventBus: EventBusService,
   ) { }
+
+  /** Quality control dashboard over the last `hours` (see quality-dashboard.ts). */
+  async dashboard(hours: number, parameter?: string) {
+    const since = new Date(Date.now() - 2 * Math.max(1, hours) * 3_600_000);
+    const inspections = await this.inspectionRepository
+      .createQueryBuilder('i')
+      .where('COALESCE(i.completedAt, i.actualEndTime, i.createdAt) >= :since', { since })
+      .andWhere('i.status != :cancelled', { cancelled: InspectionStatus.CANCELLED })
+      .getMany();
+    const ids = inspections.map((i) => i.id);
+    const results = ids.length
+      ? await this.inspectionRepository.manager.getRepository(InspectionResult).find({ where: { inspectionId: In(ids) } })
+      : [];
+    return qualityDashboard(
+      inspections as unknown as DashInspection[],
+      results as unknown as DashResult[],
+      hours,
+      parameter,
+    );
+  }
 
   async create(createDto: CreateInspectionDto): Promise<InspectionResponseDto> {
     if (createDto.inspectionNumber) {

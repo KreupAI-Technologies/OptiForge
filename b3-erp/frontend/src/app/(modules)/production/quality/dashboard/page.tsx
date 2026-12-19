@@ -1,55 +1,33 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { QualityControlDashboard } from '@/components/production/QualityControlDashboard';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { InspectionService, type QualityDashboardData } from '@/services/inspection.service';
+import { exportReport } from '@/lib/report-export';
 
-interface DefectCategory {
-  category: string;
-  count: number;
-  percentage: number;
-  cumulative: number;
-}
-
-// Build a Pareto-ordered defect breakdown from raw NCR records.
-function buildDefectData(ncrs: any[]): DefectCategory[] {
-  const counts: Record<string, number> = {};
-  (Array.isArray(ncrs) ? ncrs : []).forEach((n: any) => {
-    const key = String(n?.nonconformanceType ?? n?.defectType ?? n?.category ?? 'Other');
-    counts[key] = (counts[key] ?? 0) + Number(n?.quantityAffected ?? n?.count ?? 1);
-  });
-  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  const total = entries.reduce((a, [, c]) => a + c, 0);
-  if (total === 0) return [];
-  let cumulative = 0;
-  return entries.map(([category, count]) => {
-    cumulative += (count / total) * 100;
-    return {
-      category,
-      count,
-      percentage: Math.round((count / total) * 1000) / 10,
-      cumulative: Math.round(cumulative * 10) / 10,
-    };
-  });
-}
+const RANGE_HOURS: Record<string, number> = { '1h': 1, '8h': 8, '24h': 24, '7d': 168, '30d': 720 };
 
 export default function QualityDashboardPage() {
   const router = useRouter();
-  const [defectData, setDefectData] = useState<DefectCategory[] | undefined>(undefined);
+  const [range, setRange] = useState('7d');
+  const [parameter, setParameter] = useState<string | undefined>(undefined);
+  const [data, setData] = useState<QualityDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      const res = (await ProductionOrphanService.getNcrs()) as any;
-      const raw = Array.isArray(res) ? res : (res?.data ?? []);
-      const defects = buildDefectData(Array.isArray(raw) ? raw : []);
-      // Only override the component's sample data when we actually have records.
-      setDefectData(defects.length > 0 ? defects : undefined);
+      setData(await InspectionService.getDashboard(RANGE_HOURS[range] ?? 168, parameter));
     } catch (err) {
-      console.error('Failed to load quality dashboard data:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load quality data');
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [range, parameter]);
 
   useEffect(() => {
     loadData();
@@ -57,29 +35,37 @@ export default function QualityDashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Minimal Header - Dashboard has its own header */}
       <div className="bg-white border-b border-gray-200 px-3 py-2 print:hidden">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span>Back to Quality</span>
-          </button>
-        </div>
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
+          <ArrowLeft className="h-5 w-5" />
+          <span>Back to Quality</span>
+        </button>
       </div>
 
-      {/* Quality Control Dashboard Component */}
       <QualityControlDashboard
-        productLine="All Production Lines"
-        refreshInterval={30000}
-        defectData={defectData}
-        onRefresh={() => {
-          loadData();
+        productLine={`${data?.inspectionCount ?? 0} inspections finished in the period`}
+        refreshInterval={60000}
+        loading={loading}
+        error={error}
+        timeRange={range}
+        onTimeRangeChange={(r) => {
+          setRange(r);
+          setParameter(undefined);
         }}
+        qualityMetrics={data?.metrics ?? []}
+        spcData={(data?.spc.points ?? []).map((p) => ({ ...p, timestamp: new Date(p.timestamp) }))}
+        spcParameters={data?.spc.parameters ?? []}
+        spcParameter={data?.spc.parameter ?? null}
+        onSpcParameterChange={(code) => setParameter(code)}
+        specLimits={data?.spc.specLimits}
+        defectData={data?.pareto ?? []}
+        inspectionResults={(data?.inspections ?? []).map((i) => ({ ...i, timestamp: new Date(i.timestamp) }))}
+        onRefresh={loadData}
         onExport={(type) => {
-          console.log('Exporting:', type);
+          if (!data) return;
+          const payload =
+            type === 'spc' ? { spc: data.spc } : type === 'pareto' ? { pareto: data.pareto } : data;
+          exportReport(`Quality dashboard (${range})`, payload as Record<string, unknown>);
         }}
       />
     </div>
