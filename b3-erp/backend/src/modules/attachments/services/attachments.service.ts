@@ -146,6 +146,12 @@ export class AttachmentsService {
     };
   }
 
+  /** The stored bytes of an attachment (for server-side processing such as OCR). */
+  async readBytes(id: string): Promise<{ attachment: Attachment; bytes: Buffer }> {
+    const attachment = await this.getOne(id);
+    return { attachment, bytes: await this.storage.get(attachment.storageKey) };
+  }
+
   /** Delete the DB row and its stored object (S3 or local; best-effort). */
   async remove(id: string): Promise<void> {
     const attachment = await this.getOne(id);
