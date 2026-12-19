@@ -77,7 +77,7 @@ export default function GRNEntryPage() {
       setSelectedProject(project);
 
       // Prefer the project's real BOM line-items from the backend GRN feed.
-      let sourced: GRNItem[] = (grnItems ?? []).map((line) => ({
+      const sourced: GRNItem[] = (grnItems ?? []).map((line) => ({
         id: line.id,
         description: line.description,
         orderedQty: line.orderedQty,
@@ -86,21 +86,6 @@ export default function GRNEntryPage() {
         accepted: true,
         remarks: '',
       }));
-
-      // If the BOM feed is empty, derive received items from project stock lines
-      // (required qty is what was ordered against the project).
-      if (sourced.length === 0) {
-        const stock = await projectManagementService.getStockItems(id).catch(() => []);
-        sourced = stock.map((s) => ({
-          id: s.id,
-          description: s.name,
-          orderedQty: s.requiredQty,
-          receivedQty: s.requiredQty,
-          unit: s.unit,
-          accepted: true,
-          remarks: '',
-        }));
-      }
 
       setItems(sourced);
     } catch (error) {

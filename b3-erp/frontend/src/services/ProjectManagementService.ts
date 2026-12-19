@@ -886,25 +886,42 @@ export interface BOMValidation {
     submittedAt?: string;
 }
 
+/** A project BOM as the procurement flow sees it (GET /api/procurement/boms/:projectId). */
 export interface BOMReception {
     id: string;
-    projectId: string;
-    submittedBy: string;
-    date: string;
+    name: string;
+    version: number;
+    status: 'draft' | 'verified' | 'released' | 'archived';
+    isLatest: boolean;
+    verifiedBy: string | null;
+    verifiedAt: string | null;
+    createdAt: string;
     itemsCount: number;
-    status: 'Pending' | 'Processing' | 'Completed';
-    priority: 'High' | 'Medium' | 'Low';
+    reservedLines: number;
+    availableLines: number;
+    shortfallLines: number;
+    stage: 'Pending' | 'Processing' | 'Completed';
 }
 
+/** One BOM line against stock (GET /api/procurement/stock-check/:projectId). */
 export interface StockItem {
-    id: string;
-    projectId: string;
+    bomDetailId: string;
+    itemId: string;
+    itemCode: string;
     name: string;
     category: string;
-    requiredQty: number;
-    availableQty: number;
     unit: string;
-    status: 'Available' | 'Shortfall';
+    requiredQty: number;
+    reservedQty: number;
+    freeQty: number;
+    shortfallQty: number;
+    status: 'Reserved' | 'Available' | 'Shortfall';
+    preferredVendor: string;
+}
+
+export interface StockCheck {
+    bom: { id: string; name: string; version: number; status: string } | null;
+    lines: StockItem[];
 }
 
 // --- Follow-up pass: remaining PM list features (NestJS CRUD) ---
@@ -1326,18 +1343,6 @@ class ProjectManagementService {
             checks: { drawings: true, accessories: true, specs: true, quantities: false },
             isSubmitted: false
         }
-    ];
-
-    private bomReceptions: BOMReception[] = [
-        { id: 'BOM-001', projectId: 'proj-001', submittedBy: 'Alex Tech', date: '2025-02-01', itemsCount: 45, status: 'Pending', priority: 'High' },
-        { id: 'BOM-002', projectId: 'proj-002', submittedBy: 'Sarah Design', date: '2025-02-02', itemsCount: 120, status: 'Processing', priority: 'Medium' },
-    ];
-
-    private stockItems: StockItem[] = [
-        { id: 'ITM-001', projectId: 'proj-001', name: 'Plywood 18mm MR Grade', category: 'Wood', requiredQty: 50, availableQty: 120, unit: 'sheets', status: 'Available' },
-        { id: 'ITM-002', projectId: 'proj-001', name: 'Laminate - White Gloss', category: 'Finish', requiredQty: 30, availableQty: 10, unit: 'sheets', status: 'Shortfall' },
-        { id: 'ITM-003', projectId: 'proj-001', name: 'Hettich Soft Close Hinge', category: 'Hardware', requiredQty: 100, availableQty: 45, unit: 'pcs', status: 'Shortfall' },
-        { id: 'ITM-004', projectId: 'proj-001', name: 'Fevicol SH', category: 'Adhesive', requiredQty: 20, availableQty: 50, unit: 'kg', status: 'Available' },
     ];
 
     private siteVisits: SiteVisit[] = [
@@ -2038,25 +2043,20 @@ class ProjectManagementService {
     }
 
     // BOM Reception
-    async getBOMReceptions(projectId?: string): Promise<BOMReception[]> {
-        if (projectId) {
-            return this.bomReceptions.filter(r => r.projectId === projectId);
-        }
-        return this.bomReceptions;
+    /** The project's BOMs with where each stands against stock. */
+    async getBOMReceptions(projectId: string): Promise<BOMReception[]> {
+        return this.pmModuleGet<BOMReception>(`/api/procurement/boms/${projectId}`);
     }
 
-    async updateBOMReception(reception: BOMReception): Promise<void> {
-        const index = this.bomReceptions.findIndex(r => r.id === reception.id);
-        if (index >= 0) {
-            this.bomReceptions[index] = reception;
-        } else {
-            this.bomReceptions.push(reception);
-        }
+    /** Reserve free stock for a released BOM; resolves with the number of lines reserved. */
+    async reserveBomStock(projectId: string, bomHeaderId: string): Promise<number> {
+        return Number(await this.pmModulePost<number>(`/api/procurement/reserve/${projectId}/${bomHeaderId}`, {})) || 0;
     }
 
-    // Stock Check
-    async getStockItems(projectId: string): Promise<StockItem[]> {
-        return this.stockItems.filter(i => i.projectId === projectId);
+    /** BOM lines (the procurement BOM, or the given one) against stock and reservations. */
+    async getStockCheck(projectId: string, bomHeaderId?: string): Promise<StockCheck> {
+        const qs = bomHeaderId ? `?bomHeaderId=${encodeURIComponent(bomHeaderId)}` : '';
+        return (await this.pmModuleGetObject<StockCheck>(`/api/procurement/stock-check/${projectId}${qs}`)) ?? { bom: null, lines: [] };
     }
 
     async updateHandoverStatus(projectId: string, status: 'pending' | 'approved' | 'rejected' | 'n/a'): Promise<void> {
@@ -2881,11 +2881,6 @@ class ProjectManagementService {
     //   POST  /api/production/trial/:projectId  { inspectedBy }
     //   PATCH /api/production/trial/:id  { result, notes }
     // ---------------------------------------------------------------------
-
-    /** Reserve on-hand stock against a project BOM. */
-    reserveProjectStock(projectId: string, bomHeaderId: string): Promise<any> {
-        return this.pmModulePost<any>(`/api/procurement/reserve/${projectId}/${bomHeaderId}`, {});
-    }
 
     /** Generate a Purchase Requisition from a released project BOM. */
     /** Raises and submits a procurement PR for the picked BOM lines (requester = signed-in user). */

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
 import { ProcurementService } from '../services/procurement.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { GRN } from '../entities/grn.entity';
@@ -11,6 +11,16 @@ export class ProcurementController {
     @Post('reserve/:projectId/:bomHeaderId')
     reserveStock(@Param('projectId') projectId: string, @Param('bomHeaderId') bomHeaderId: string) {
         return this.service.reserveBOMItems(projectId, bomHeaderId);
+    }
+
+    @Get('boms/:projectId')
+    projectBoms(@Param('projectId') projectId: string) {
+        return this.service.projectBoms(projectId);
+    }
+
+    @Get('stock-check/:projectId')
+    stockCheck(@Param('projectId') projectId: string, @Query('bomHeaderId') bomHeaderId?: string) {
+        return this.service.stockCheck(projectId, bomHeaderId || undefined);
     }
 
     @Post('pr')
