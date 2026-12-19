@@ -243,6 +243,14 @@ export class LeaveService {
   /**
    * Get all leave types
    */
+  static async createLeaveType(data: Record<string, any>): Promise<any> {
+    return this.request<any>('/hr/leave-types', { method: 'POST', headers: {}, body: JSON.stringify(data) });
+  }
+
+  static async updateLeaveType(id: string, data: Record<string, any>): Promise<any> {
+    return this.request<any>(`/hr/leave-types/${id}`, { method: 'PUT', headers: {}, body: JSON.stringify(data) });
+  }
+
   static async getLeaveTypes(): Promise<LeaveType[]> {
     return this.request<LeaveType[]>('/hr/leave-types');
   }

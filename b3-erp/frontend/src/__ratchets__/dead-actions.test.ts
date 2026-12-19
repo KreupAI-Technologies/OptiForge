@@ -3,14 +3,16 @@
  *
  * Ratchet: no new button may do nothing or fake its work (GAP-23).
  * - fake handlers: only console.log or alert "saved/sent/…", no API call;
- * - dead buttons: no onClick, not a submit button, not a link or trigger.
+ * - dead buttons: no onClick, not a submit button, not a link or trigger;
+ * - local-only saves: a save/create/delete/approve handler that only rewrites
+ *   the page's own list state (lost on reload).
  * Known ones are listed in the baseline JSON files, which may only shrink.
  * After wiring or removing some, regenerate the baselines with
  *   UPDATE_DEAD_ACTIONS=1 npx jest src/__ratchets__
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { countByFile, DeadAction, findDeadActions, findDeadButtons } from './dead-actions';
+import { countByFile, DeadAction, findDeadActions, findDeadButtons, findLocalOnlySaves } from './dead-actions';
 
 const SRC = path.resolve(__dirname, '..');
 
@@ -47,6 +49,7 @@ function ratchet(name: string, baselineFile: string, actions: DeadAction[]) {
 
 ratchet('fake UI handlers', 'dead-actions-baseline.json', findDeadActions(SRC));
 ratchet('buttons with no behaviour', 'dead-buttons-baseline.json', findDeadButtons(SRC));
+ratchet('record saves that only change page state', 'local-saves-baseline.json', findLocalOnlySaves(SRC));
 
 describe('detectors', () => {
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dead-'));
@@ -65,6 +68,18 @@ describe('detectors', () => {
 
   it('finds a fake handler', () => {
     expect(findDeadActions(dir).map((a) => a.handler)).toEqual(['handleSave']);
+  });
+
+  it('finds a record save that only changes page state', () => {
+    const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'local-'));
+    fs.writeFileSync(
+      path.join(d, 'y.tsx'),
+      'const handleSavePlan = () => { setPlans([...plans, plan]); toast({ title: "Saved" }); };\n' +
+        'const handleDeletePlan = async (id) => { await api.remove(id); setPlans(plans.filter((p) => p.id !== id)); };\n' +
+        'const handleAddItem = () => { setItems([...items, blank]); };\n' +
+        'const handleSaveModal = (d) => { onSave(d); setRows(rows.map((r) => r)); };\n',
+    );
+    expect(findLocalOnlySaves(d).map((a) => a.handler)).toEqual(['handleSavePlan']);
   });
 
   it('finds a button that does nothing', () => {

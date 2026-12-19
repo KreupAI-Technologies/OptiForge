@@ -116,3 +116,50 @@ export function countByFile(actions: DeadAction[]): Record<string, number> {
   for (const a of actions) counts[a.file] = (counts[a.file] ?? 0) + 1;
   return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
 }
+
+/** Writes to a component's own state: setX([...x, …]), setX(x.map(…)), setX(prev => prev.filter(…)). */
+const LOCAL_WRITE =
+  /set[A-Z]\w*\(\s*(?:\[\s*\.\.\.|\w+\s*=>\s*\[\s*\.\.\.|\w+\.(?:map|filter)\(|\(?\w+\)?\s*=>\s*\w+\.(?:map|filter)\()/;
+/** Anything that reaches the server or hands the change to a parent (onSave(…), props.onX(…)). */
+const PERSISTS = /await |\.then\(|Service\b|service\.|apiClient|fetch\(|mutate|request\(|\bon[A-Z]\w*\(/;
+/** Record-level actions (not editing rows of a form before it is saved). */
+const RECORD_HANDLER = /^handle\w*(Save|Create|Delete|Approve|Reject|Submit|Confirm|Edit|Add|Update|Remove)/;
+const FORM_ROW =
+  /Item|Row|Line|Condition|Action|Criteria|Parameter|Defect|Filter|Column|Approver|Section|Widget|Attachment|Attendee|Specialization|Room|Measurement|Skill|File|Quote$|WO$|PriceChange|TeamMember|Role|Point|Step|Field|Tag|Contact/;
+
+/**
+ * Record saves that never leave the browser: a handler named like a save,
+ * create, delete or approval that only rewrites the page's own list state.
+ * The screen then shows the change (often with a "saved" toast) and loses it
+ * on reload.
+ */
+export function findLocalOnlySaves(srcRoot: string): DeadAction[] {
+  const files: string[] = [];
+  walk(srcRoot, files);
+  const found: DeadAction[] = [];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    HANDLER.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = HANDLER.exec(text))) {
+      const name = m[1];
+      if (!RECORD_HANDLER.test(name) || FORM_ROW.test(name.slice(6))) continue;
+      let i = m.index + m[0].length;
+      let depth = 1;
+      while (i < text.length && depth) {
+        if (text[i] === '{') depth++;
+        else if (text[i] === '}') depth--;
+        i++;
+      }
+      const body = text.slice(m.index + m[0].length, i);
+      if (LOCAL_WRITE.test(body) && !PERSISTS.test(body)) {
+        found.push({
+          file: path.relative(srcRoot, file).split(path.sep).join('/'),
+          handler: name,
+          line: text.slice(0, m.index).split('\n').length,
+        });
+      }
+    }
+  }
+  return found;
+}

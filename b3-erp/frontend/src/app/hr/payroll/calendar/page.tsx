@@ -19,13 +19,15 @@ interface PayrollCalendarEvent {
 }
 
 export default function PayrollCalendarPage() {
-  const [selectedYear, setSelectedYear] = useState('2025');
+  const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PayrollCalendarEvent | null>(null);
 
   const [calendar, setCalendar] = useState<PayrollCalendarEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +62,7 @@ export default function PayrollCalendarPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const handleAdd = () => {
     setEditingEvent(null);
@@ -72,18 +74,18 @@ export default function PayrollCalendarPage() {
     setShowModal(true);
   };
 
-  const handleSave = (event: PayrollCalendarEvent) => {
-    if (editingEvent) {
-      setCalendar(calendar.map(e => e.id === event.id ? event : e));
-    } else {
-      const newEvent = {
-        ...event,
-        id: `CAL-${event.monthYear.replace(' ', '-')}`
-      };
-      setCalendar([newEvent, ...calendar]);
+  const handleSave = async (event: PayrollCalendarEvent) => {
+    const { id, ...body } = event;
+    setSaveError(null);
+    try {
+      if (editingEvent) await PayrollService.updatePayrollCalendarEvent(editingEvent.id, body);
+      else await PayrollService.createPayrollCalendarEvent(body);
+      setShowModal(false);
+      setEditingEvent(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save the calendar entry');
     }
-    setShowModal(false);
-    setEditingEvent(null);
   };
 
   const filteredCalendar = useMemo(() => {
@@ -120,6 +122,12 @@ export default function PayrollCalendarPage() {
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading payroll calendar…
+        </div>
+      )}
+      {saveError && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {saveError}
         </div>
       )}
       {loadError && !isLoading && (
@@ -182,8 +190,9 @@ export default function PayrollCalendarPage() {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
             >
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
+              {[0, 1, 2].map((k) => String(new Date().getFullYear() + 1 - k)).map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
               <option value="2023">2023</option>
             </select>
           </div>

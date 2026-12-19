@@ -175,8 +175,18 @@ export default function CabBookingPage() {
     setShowDeleteModal(true);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!selectedBooking) return;
+    try {
+      await HrExpensesService.deleteCardTransaction(selectedBooking.id);
+    } catch (e) {
+      toast({
+        title: "Delete failed",
+        description: e instanceof Error ? e.message : 'The booking could not be deleted',
+        variant: 'destructive',
+      });
+      return;
+    }
     setBookings(bookings.filter(b => b.id !== selectedBooking.id));
     setShowDeleteModal(false);
     toast({
