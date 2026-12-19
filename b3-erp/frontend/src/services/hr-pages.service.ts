@@ -146,6 +146,21 @@ export class HrPagesService {
     return request<T>('/hr/performance-reviews');
   }
 
+  /** KPI assignments with target, achievement % and status. */
+  static kpiTracking(employeeId?: string): Promise<KpiTrackingRow[]> {
+    return request<KpiTrackingRow[]>(`/hr/kpi-assignments/tracking${employeeId ? `?employeeId=${encodeURIComponent(employeeId)}` : ''}`);
+  }
+
+  /** Record a KPI's measured value. */
+  static recordKpiProgress(id: string, actualValue: number): Promise<KpiTrackingRow> {
+    return request<KpiTrackingRow>(`/hr/kpi-assignments/${id}/progress`, { method: 'POST', body: JSON.stringify({ actualValue }) });
+  }
+
+  /** KPI dashboard: status counts, top performers, departments, periods. */
+  static kpiSummary(): Promise<KpiSummary> {
+    return request<KpiSummary>('/hr/kpi-assignments/summary');
+  }
+
   /** Review KPIs, monthly trend, rating bands, departments (YoY) and competencies for a calendar year. */
   static performanceAnalytics(year: number, department?: string): Promise<PerformanceAnalytics> {
     const q = new URLSearchParams({ year: String(year) });
@@ -306,4 +321,40 @@ export interface PerformanceAnalytics {
     monthly: Array<{ month: string; score: number | null }>;
   }>;
   competencies: Array<{ competency: string; selected: number | null; organisation: number | null }>;
+}
+
+export type KpiStatus = 'not-started' | 'on-track' | 'at-risk' | 'completed' | 'missed';
+
+export interface KpiTrackingRow {
+  id: string;
+  employeeId: string;
+  employeeName: string | null;
+  title: string;
+  description: string | null;
+  unit: string;
+  target: string | null;
+  targetValue: number | null;
+  targetType: string;
+  actualValue: number | string | null;
+  progressPercent: number | null;
+  weightage: number | string | null;
+  period: string | null;
+  dueDate: string | null;
+  status: KpiStatus;
+  progressUpdatedAt: string | null;
+  progressUpdatedBy: string | null;
+}
+
+export interface KpiSummary {
+  total: number;
+  measured: number;
+  avgProgress: number | null;
+  completed: number;
+  onTrack: number;
+  atRisk: number;
+  missed: number;
+  notStarted: number;
+  topPerformers: Array<{ employeeId: string; employeeName: string; department: string; kpis: number; score: number | null }>;
+  departments: Array<{ name: string; kpis: number; score: number | null; atRisk: number }>;
+  periods: Array<{ period: string; kpis: number; score: number | null }>;
 }

@@ -58,6 +58,20 @@ export class KpiAssignment {
   @Column({ type: 'varchar', nullable: true, default: 'assigned' })
   status: string;
 
+  /** Latest measured value (POST /hr/kpi-assignments/:id/progress). */
+  @Column({ type: 'numeric', precision: 65, scale: 30, nullable: true })
+  actualValue: number | null;
+
+  /** Achievement against target, 0-100+ (see hr/performance/kpi-progress.ts). */
+  @Column({ type: 'numeric', precision: 65, scale: 30, nullable: true })
+  achievementPercent: number | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  progressUpdatedAt: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  progressUpdatedBy: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

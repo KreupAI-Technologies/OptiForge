@@ -1,156 +1,125 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { HrPagesService } from '@/services/hr-pages.service';
-import { HrTalentService } from '@/services/hr-talent.service';
-import { TrendingUp, Target, Calendar, CheckCircle, AlertCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { AlertCircle, Calendar, CheckCircle, Target, TrendingUp } from 'lucide-react';
+import { HrPagesService, type KpiStatus, type KpiTrackingRow } from '@/services/hr-pages.service';
 
-interface KPI {
-  id: string;
-  title: string;
-  description: string;
-  currentValue: number;
-  targetValue: number;
-  unit: string;
-  weight: number;
-  dueDate: string;
-  status: 'on-track' | 'at-risk' | 'completed';
-}
+const STATUS: Record<KpiStatus, { label: string; colour: string }> = {
+  'not-started': { label: 'Not started', colour: 'text-gray-600 bg-gray-50 border-gray-200' },
+  'on-track': { label: 'On track', colour: 'text-green-600 bg-green-50 border-green-200' },
+  'at-risk': { label: 'At risk', colour: 'text-red-600 bg-red-50 border-red-200' },
+  completed: { label: 'Completed', colour: 'text-blue-600 bg-blue-50 border-blue-200' },
+  missed: { label: 'Missed', colour: 'text-orange-700 bg-orange-50 border-orange-200' },
+};
 
+/** Assigned KPIs with their measured value; recording a value recalculates achievement and status on the server. */
 export default function KPITrackingPage() {
-  const [kpis, setKpis] = useState<KPI[]>([]);
+  const [kpis, setKpis] = useState<KpiTrackingRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<KpiTrackingRow | null>(null);
+  const [value, setValue] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await HrPagesService.performanceGoals<any[]>();
-        if (!cancelled) setKpis(Array.isArray(rows) ? (rows as any) : []);
-      } catch (err) {
+    setIsLoading(true);
+    HrPagesService.kpiTracking()
+      .then((rows) => {
         if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load data');
-          setKpis([]);
+          setKpis(Array.isArray(rows) ? rows : []);
+          setLoadError(null);
         }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+      })
+      .catch((e) => !cancelled && setLoadError(e instanceof Error ? e.message : 'Failed to load KPIs'))
+      .finally(() => !cancelled && setIsLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
-  const [selectedKPI, setSelectedKPI] = useState<KPI | null>(null);
-  const [updateValue, setUpdateValue] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'on-track': return 'text-green-600 bg-green-50 border-green-200';
-      case 'at-risk': return 'text-red-600 bg-red-50 border-red-200';
-      case 'completed': return 'text-blue-600 bg-blue-50 border-blue-200';
-      default: return 'text-gray-600 bg-gray-50 border-gray-200';
-    }
-  };
-
-  const calculateProgress = (current: number, target: number) => {
-    return Math.min(Math.round((current / target) * 100), 100);
-  };
-
-  const handleUpdate = async (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedKPI) return;
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    const newValue = parseFloat(updateValue);
-    const progress = calculateProgress(newValue, selectedKPI.targetValue);
-    let status: KPI['status'] = 'on-track';
-    if (progress >= 100) status = 'completed';
-    else if (progress < 50) status = 'at-risk';
-
+    if (!selected) return;
+    setSaving(true);
+    setSaveError(null);
     try {
-      await HrTalentService.updatePerformance(selectedKPI.id, {
-        data: { currentValue: newValue, status },
-        status
-      });
-      setKpis(prev => prev.map(k =>
-        k.id === selectedKPI.id ? { ...k, currentValue: newValue, status } : k
-      ));
-      setSelectedKPI(null);
-      setUpdateValue('');
+      await HrPagesService.recordKpiProgress(selected.id, Number(value));
+      setSelected(null);
+      setValue('');
+      setReloadKey((k) => k + 1);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to update progress');
+      setSaveError(err instanceof Error ? err.message : 'Failed to record the value');
     } finally {
-      setIsSubmitting(false);
+      setSaving(false);
     }
   };
 
   return (
     <div className="p-6 space-y-3">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <TrendingUp className="h-8 w-8 text-purple-600" />
-            KPI Tracking
-          </h1>
-          <p className="text-gray-500 mt-1">Monitor and update your performance goals.</p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <TrendingUp className="h-8 w-8 text-purple-600" />
+          KPI Tracking
+        </h1>
+        <p className="text-gray-500 mt-1">
+          Record each KPI&apos;s measured value. KPIs come from <Link href="/hr/performance/kpi/assignment" className="text-purple-600 underline">KPI assignment</Link>.
+        </p>
       </div>
 
-      <div className="grid gap-3">
+      {loadError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" /> {loadError}
+        </div>
+      )}
+      {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
+      {!isLoading && !loadError && kpis.length === 0 && <p className="text-sm text-gray-500">No KPIs assigned yet.</p>}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {kpis.map((kpi) => {
-          const progress = calculateProgress(kpi.currentValue, kpi.targetValue);
+          const st = STATUS[kpi.status] ?? STATUS['not-started'];
+          const pct = kpi.progressPercent == null ? 0 : Math.min(Number(kpi.progressPercent), 100);
           return (
-            <div
-              key={kpi.id}
-              className="bg-white p-3 rounded-xl shadow-sm border border-gray-200"
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
+            <div key={kpi.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 flex flex-col">
+              <div className="flex justify-between items-start mb-2 gap-2">
                 <div>
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-lg font-semibold text-gray-900">{kpi.title}</h3>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(kpi.status)} capitalize`}>
-                      {kpi.status.replace('-', ' ')}
-                    </span>
-                  </div>
-                  <p className="text-gray-600 mt-1">{kpi.description}</p>
+                  <h3 className="font-semibold text-gray-900">{kpi.title}</h3>
+                  <p className="text-xs text-gray-500">{[kpi.employeeName, kpi.period].filter(Boolean).join(' · ')}</p>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Weight: {kpi.weight}%</p>
-                  <p className="text-sm text-gray-500 flex items-center gap-1 justify-end mt-1">
-                    <Calendar className="h-3 w-3" />
-                    Due: {new Date(kpi.dueDate).toLocaleDateString()}
-                  </p>
-                </div>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium border ${st.colour}`}>{st.label}</span>
               </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-medium">
-                  <span className="text-gray-600">Progress</span>
-                  <span className="text-gray-900">{progress}% ({kpi.currentValue} / {kpi.targetValue} {kpi.unit})</span>
+              {kpi.description && <p className="text-sm text-gray-500 mb-2">{kpi.description}</p>}
+              <div className="space-y-1 mt-auto">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">Achievement</span>
+                  <span className="text-gray-900">
+                    {kpi.progressPercent == null ? '—' : `${kpi.progressPercent}%`} ({kpi.actualValue ?? '—'} / {kpi.targetValue ?? kpi.target ?? '—'} {kpi.unit})
+                  </span>
                 </div>
-                <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${kpi.status === 'completed' ? 'bg-blue-600' :
-                        kpi.status === 'at-risk' ? 'bg-red-500' : 'bg-green-500'
-                      }`}
-                    style={{ width: `${progress}%` }}
-                  />
+                <div className="w-full bg-gray-100 rounded-full h-2">
+                  <div className={`h-2 rounded-full ${kpi.status === 'completed' ? 'bg-blue-500' : kpi.status === 'on-track' ? 'bg-green-500' : 'bg-red-500'}`} style={{ width: `${pct}%` }} />
                 </div>
-              </div>
-
-              <div className="mt-6 flex justify-end">
+                <div className="flex justify-between text-xs text-gray-500 pt-1">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="h-3 w-3" /> {kpi.dueDate ? `Due ${kpi.dueDate}` : 'No due date'}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Target className="h-3 w-3" /> Weight {kpi.weightage ?? '—'}
+                    {kpi.targetType === 'lower_better' ? ' · lower is better' : ''}
+                  </span>
+                </div>
                 <button
                   onClick={() => {
-                    setSelectedKPI(kpi);
-                    setUpdateValue(kpi.currentValue.toString());
+                    setSelected(kpi);
+                    setValue(kpi.actualValue == null ? '' : String(kpi.actualValue));
+                    setSaveError(null);
                   }}
-                  className="px-4 py-2 text-sm font-medium text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
+                  className="mt-2 w-full px-3 py-2 border border-purple-200 text-purple-700 rounded-lg text-sm hover:bg-purple-50"
                 >
-                  Update Progress
+                  Record value
                 </button>
               </div>
             </div>
@@ -158,71 +127,33 @@ export default function KPITrackingPage() {
         })}
       </div>
 
-      {/* Update Modal */}
-      {selectedKPI && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-xl font-semibold text-gray-900">Update Progress</h2>
-              <button
-                onClick={() => setSelectedKPI(null)}
-                className="text-gray-400 hover:text-gray-500 text-2xl"
-              >
-                &times;
+      {selected && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+          <form onSubmit={save} className="bg-white rounded-xl shadow-xl w-full max-w-md p-4 space-y-3">
+            <h3 className="text-lg font-bold text-gray-900">Record value: {selected.title}</h3>
+            <p className="text-sm text-gray-500">
+              Target {selected.targetValue ?? selected.target ?? '—'} {selected.unit}
+              {selected.targetType === 'lower_better' ? ' (lower is better)' : ''}.
+            </p>
+            {saveError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{saveError}</div>}
+            <input
+              type="number"
+              step="any"
+              required
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              placeholder="Measured value"
+            />
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setSelected(null)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                Cancel
+              </button>
+              <button type="submit" disabled={saving || value === ''} className="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50 flex items-center gap-1">
+                <CheckCircle className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
               </button>
             </div>
-
-            <form onSubmit={handleUpdate} className="p-6 space-y-2">
-              {submitError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
-                  {submitError}
-                </div>
-              )}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Current Value ({selectedKPI.unit})
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    required
-                    step="0.01"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
-                    value={updateValue}
-                    onChange={e => setUpdateValue(e.target.value)}
-                  />
-                  <span className="text-gray-500 font-medium whitespace-nowrap">
-                    / {selectedKPI.targetValue}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
-                <p className="flex items-center gap-2 font-medium mb-1">
-                  <Target className="h-4 w-4 text-purple-600" />
-                  Target: {selectedKPI.targetValue} {selectedKPI.unit}
-                </p>
-                <p>Updating this value will automatically recalculate your progress percentage and status.</p>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => setSelectedKPI(null)}
-                  className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-6 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
-                >
-                  {isSubmitting ? 'Saving…' : 'Save Update'}
-                </button>
-              </div>
-            </form>
-          </div>
+          </form>
         </div>
       )}
     </div>
