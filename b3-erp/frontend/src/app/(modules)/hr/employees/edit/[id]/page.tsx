@@ -5,6 +5,17 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
 import {
+  EMPLOYEE_STATUSES,
+  EMPLOYMENT_TYPES,
+  NEW_EMPLOYEE_STATUSES,
+  emptyEmployeeForm,
+  employeeFormErrors,
+  employeeFormToApi,
+  employeeToForm,
+  useEmployeeMasters,
+  type EmployeeFormValues,
+} from '@/components/hr/employee-form';
+import {
   ArrowLeft,
   Save,
   X,
@@ -19,49 +30,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-interface EmployeeForm {
-  employeeId: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  alternatePhone: string;
-  dateOfBirth: string;
-  gender: string;
-  bloodGroup: string;
-
-  address: string;
-  city: string;
-  state: string;
-  pincode: string;
-  country: string;
-
-  department: string;
-  position: string;
-  employmentType: 'full_time' | 'part_time' | 'contract' | 'intern';
-  status: 'active' | 'on_leave' | 'inactive' | 'terminated';
-  joinDate: string;
-  confirmationDate: string;
-  manager: string;
-  location: string;
-
-  salary: number;
-  bankName: string;
-  accountNumber: string;
-  ifscCode: string;
-  panNumber: string;
-  aadhaarNumber: string;
-  uanNumber: string;
-  esiNumber: string;
-
-  emergencyContactName: string;
-  emergencyContactPhone: string;
-  emergencyContactRelation: string;
-
-  education: string;
-  previousExperience: number;
-  skills: string;
-}
+type EmployeeForm = EmployeeFormValues;
 
 export default function EditEmployeePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
@@ -69,51 +38,10 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState<EmployeeForm>({
-    employeeId: 'B3-001',
-    firstName: 'Rajesh',
-    lastName: 'Kumar',
-    email: 'rajesh.kumar@b3macbis.com',
-    phone: '+91 98765 43210',
-    alternatePhone: '+91 98765 43211',
-    dateOfBirth: '1990-05-15',
-    gender: 'Male',
-    bloodGroup: 'B+',
+  const [formData, setFormData] = useState<EmployeeForm>(emptyEmployeeForm);
+  const [customFields, setCustomFields] = useState<Record<string, unknown>>({});
 
-    address: 'Plot No. 123, MIDC Area, Phase 2',
-    city: 'Pune',
-    state: 'Maharashtra',
-    pincode: '411019',
-    country: 'India',
-
-    department: 'Production',
-    position: 'Production Manager',
-    employmentType: 'full_time',
-    status: 'active',
-    joinDate: '2020-03-15',
-    confirmationDate: '2020-09-15',
-    manager: 'Sarah Johnson',
-    location: 'Factory - Building A',
-
-    salary: 75000,
-    bankName: 'HDFC Bank',
-    accountNumber: '12345678901234',
-    ifscCode: 'HDFC0001234',
-    panNumber: 'ABCDE1234F',
-    aadhaarNumber: '123456789012',
-    uanNumber: 'UAN123456789012',
-    esiNumber: 'ESI1234567890',
-
-    emergencyContactName: 'Priya Kumar',
-    emergencyContactPhone: '+91 98765 43212',
-    emergencyContactRelation: 'Spouse',
-
-    education: 'B.Tech in Mechanical Engineering',
-    previousExperience: 5,
-    skills: 'Production Planning, Quality Control, Lean Manufacturing, Team Management',
-  });
-
-  const departments = ['Production', 'Quality', 'Maintenance', 'Engineering', 'HR', 'Finance', 'IT', 'Sales', 'Procurement'];
+  const { departments, designations, error: mastersError } = useEmployeeMasters();
   const indianStates = [
     'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
     'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
@@ -129,53 +57,8 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
       try {
         const employee: any = await EmployeeService.getEmployeeById(params.id);
         if (!employee) return;
-
-        const toDateStr = (d: any): string => {
-          if (!d) return '';
-          const date = d instanceof Date ? d : new Date(d);
-          if (isNaN(date.getTime())) return typeof d === 'string' ? d : '';
-          return date.toISOString().split('T')[0];
-        };
-
-        setFormData(prev => ({
-          ...prev,
-          employeeId: employee.employeeCode ?? employee.employeeId ?? prev.employeeId,
-          firstName: employee.firstName ?? prev.firstName,
-          lastName: employee.lastName ?? prev.lastName,
-          email: employee.email ?? prev.email,
-          phone: employee.phone ?? prev.phone,
-          alternatePhone: employee.alternatePhone ?? prev.alternatePhone,
-          dateOfBirth: toDateStr(employee.dateOfBirth) || prev.dateOfBirth,
-          gender: employee.gender ?? prev.gender,
-          bloodGroup: employee.bloodGroup ?? prev.bloodGroup,
-          address: employee.address ?? prev.address,
-          city: employee.city ?? prev.city,
-          state: employee.state ?? prev.state,
-          pincode: employee.postalCode ?? employee.pincode ?? prev.pincode,
-          country: employee.country ?? prev.country,
-          department: employee.departmentName ?? employee.department ?? employee.departmentId ?? prev.department,
-          position: employee.designation ?? employee.position ?? prev.position,
-          employmentType: (employee.employmentType ?? prev.employmentType) as EmployeeForm['employmentType'],
-          status: (employee.status ?? prev.status) as EmployeeForm['status'],
-          joinDate: toDateStr(employee.dateOfJoining) || prev.joinDate,
-          confirmationDate: toDateStr(employee.confirmationDate) || prev.confirmationDate,
-          manager: employee.reportingManagerName ?? employee.manager ?? prev.manager,
-          location: employee.location ?? prev.location,
-          salary: employee.salary ?? prev.salary ?? 0,
-          bankName: employee.bankName ?? prev.bankName,
-          accountNumber: employee.bankAccountNumber ?? employee.accountNumber ?? prev.accountNumber,
-          ifscCode: employee.ifscCode ?? prev.ifscCode,
-          panNumber: employee.panNumber ?? prev.panNumber,
-          aadhaarNumber: employee.aadharNumber ?? employee.aadhaarNumber ?? prev.aadhaarNumber,
-          uanNumber: employee.uanNumber ?? prev.uanNumber,
-          esiNumber: employee.esiNumber ?? prev.esiNumber,
-          emergencyContactName: employee.emergencyContactName ?? prev.emergencyContactName,
-          emergencyContactPhone: employee.emergencyContactPhone ?? prev.emergencyContactPhone,
-          emergencyContactRelation: employee.emergencyContactRelation ?? prev.emergencyContactRelation,
-          education: employee.education ?? prev.education,
-          previousExperience: employee.previousExperience ?? prev.previousExperience ?? 0,
-          skills: employee.skills ?? prev.skills,
-        }));
+        setCustomFields(employee.customFields ?? {});
+        setFormData(employeeToForm(employee));
       } catch (error) {
         console.error('Failed to load employee:', error);
       }
@@ -211,7 +94,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
 
     if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
     if (!formData.department) newErrors.department = 'Department is required';
-    if (!formData.position.trim()) newErrors.position = 'Position is required';
+    if (!formData.position) newErrors.position = 'Designation is required';
     if (!formData.joinDate) newErrors.joinDate = 'Join date is required';
 
     if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
@@ -230,6 +113,8 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
       newErrors.ifscCode = 'Invalid IFSC code format';
     }
 
+    Object.assign(newErrors, employeeFormErrors(formData), { ...newErrors });
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -243,7 +128,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
 
     setIsLoading(true);
     try {
-      await EmployeeService.updateEmployee(params.id, formData as any);
+      await EmployeeService.updateEmployee(params.id, employeeFormToApi(formData, customFields) as any);
       router.push(`/hr/employees/view/${params.id}`);
     } catch (error) {
       console.error('Failed to update employee:', error);
@@ -335,10 +220,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                   onChange={(e) => handleInputChange('status', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="active">Active</option>
-                  <option value="on_leave">On Leave</option>
-                  <option value="inactive">Inactive</option>
-                  <option value="terminated">Terminated</option>
+                  {EMPLOYEE_STATUSES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
 
@@ -470,7 +352,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
 
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Address
+                  Address <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={formData.address}
@@ -478,6 +360,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                   rows={2}
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
+                {errors.address && <p className="mt-1 text-sm text-red-500">{errors.address}</p>}
               </div>
 
               <div>
@@ -551,22 +434,25 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                     }`}
                 >
                   <option value="">Select department</option>
-                  {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
+                  {departments.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}
                 </select>
                 {errors.department && <p className="mt-1 text-sm text-red-500">{errors.department}</p>}
+                {mastersError && <p className="mt-1 text-sm text-red-500">{mastersError}</p>}
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Position <span className="text-red-500">*</span>
+                  Designation <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <select
                   value={formData.position}
                   onChange={(e) => handleInputChange('position', e.target.value)}
                   className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.position ? 'border-red-500' : 'border-gray-300'
                     }`}
-                />
+                >
+                  <option value="">Select designation</option>
+                  {designations.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}
+                </select>
                 {errors.position && <p className="mt-1 text-sm text-red-500">{errors.position}</p>}
               </div>
 
@@ -579,10 +465,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                   onChange={(e) => handleInputChange('employmentType', e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="full_time">Full Time</option>
-                  <option value="part_time">Part Time</option>
-                  <option value="contract">Contract</option>
-                  <option value="intern">Intern</option>
+                  {EMPLOYMENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
 
@@ -631,13 +514,27 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Salary (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Gross Salary (₹) <span className="text-red-500">*</span></label>
                 <input
                   type="number"
                   value={formData.salary || ''}
                   onChange={(e) => handleInputChange('salary', parseFloat(e.target.value) || 0)}
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
+                {errors.salary && <p className="mt-1 text-sm text-red-500">{errors.salary}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Basic Salary (₹)</label>
+                <input
+                  type="number"
+                  value={formData.basicSalary || ''}
+                  onChange={(e) => handleInputChange('basicSalary', parseFloat(e.target.value) || 0)}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Basic part of the gross"
+                  min="0"
+                />
+                {errors.basicSalary && <p className="mt-1 text-sm text-red-500">{errors.basicSalary}</p>}
               </div>
             </div>
           </div>

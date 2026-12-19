@@ -7,7 +7,7 @@ import { AttachmentsService } from '@/services/attachments.service';
 import { User, Search, Plus, Edit, Eye, Mail, Phone, MapPin, Calendar, Briefcase, Filter, Download, Upload, Building2, Users, Award, Clock, X } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
-import { AddEmployeeProfileModal } from '@/components/hr/AddEmployeeProfileModal';
+import { employeeFormErrors, employeeFormToApi, emptyEmployeeForm } from '@/components/hr/employee-form';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface EmployeeProfile {
@@ -70,7 +70,6 @@ export default function EmployeeProfilesPage() {
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<EmployeeProfile | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [profiles, setProfiles] = useState<EmployeeProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -178,23 +177,38 @@ export default function EmployeeProfilesPage() {
         }
         return undefined;
       };
+      const list = (x: any): any[] => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : []);
+      const [deptRows, desigRows] = await Promise.all([HrPagesService.departments(), HrPagesService.designations()]);
+      const lookup = (rowsOf: any[], value: string | undefined, ...fields: string[]) => {
+        const key = (value ?? '').trim().toLowerCase();
+        if (!key) return '';
+        const hit = rowsOf.find((x) => ['id', ...fields].some((f) => String(x?.[f] ?? '').trim().toLowerCase() === key));
+        return hit ? String(hit.id) : '';
+      };
       const failed: string[] = [];
       let created = 0;
       for (const [i, r] of rows.entries()) {
         try {
-          await HrPagesService.createEmployee({
-            employeeCode: v(r, 'employeeCode', 'code'),
-            firstName: v(r, 'firstName'),
-            lastName: v(r, 'lastName'),
-            dateOfBirth: v(r, 'dateOfBirth', 'dob'),
-            gender: v(r, 'gender'),
-            personalEmail: v(r, 'email', 'personalEmail'),
-            mobileNumber: v(r, 'phone', 'mobileNumber', 'mobile'),
-            departmentId: v(r, 'departmentId'),
-            designationId: v(r, 'designationId'),
-            joiningDate: v(r, 'joiningDate'),
-            currentAddress: v(r, 'address', 'currentAddress'),
-          });
+          const form = {
+            ...emptyEmployeeForm(),
+            employeeId: v(r, 'employeeCode', 'code') ?? '',
+            firstName: v(r, 'firstName') ?? '',
+            lastName: v(r, 'lastName') ?? '',
+            dateOfBirth: v(r, 'dateOfBirth', 'dob') ?? '',
+            gender: v(r, 'gender') ?? '',
+            email: v(r, 'email', 'personalEmail') ?? '',
+            phone: v(r, 'phone', 'mobileNumber', 'mobile') ?? '',
+            department: lookup(list(deptRows), v(r, 'department', 'departmentId'), 'name', 'code'),
+            position: lookup(list(desigRows), v(r, 'designation', 'designationId'), 'title', 'code'),
+            joinDate: v(r, 'joiningDate', 'joinDate') ?? '',
+            address: v(r, 'address', 'currentAddress') ?? '',
+            salary: Number(v(r, 'grossSalary', 'monthlyGross', 'salary') ?? 0) || 0,
+            basicSalary: Number(v(r, 'basicSalary', 'basic') ?? 0) || 0,
+          };
+          const problems = employeeFormErrors(form);
+          if (!form.department) problems.department = 'unknown department';
+          if (Object.keys(problems).length) throw new Error(Object.values(problems).join(', '));
+          await HrPagesService.createEmployee(employeeFormToApi(form));
           created++;
         } catch (err) {
           failed.push(`row ${i + 2}: ${err instanceof Error ? err.message : 'failed'}`);
@@ -209,31 +223,8 @@ export default function EmployeeProfilesPage() {
     }
   };
 
-  const handleCreateProfile = async (data: any) => {
-    setActionError(null);
-    try {
-      await HrPagesService.createEmployee({
-        employeeCode: data.employeeCode,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        dateOfBirth: data.dateOfBirth,
-        gender: String(data.gender || '').toUpperCase(),
-        personalEmail: data.email,
-        mobileNumber: data.phone,
-        departmentId: data.department,
-        designationId: data.designation,
-        joiningDate: data.joiningDate,
-        currentAddress: data.address || data.currentAddress || undefined,
-      });
-      setIsAddModalOpen(false);
-      setReloadKey((k) => k + 1);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to create employee profile');
-    }
-  };
-
-  const departments = ['all', 'Production', 'Quality', 'IT', 'Human Resources', 'Finance', 'Logistics', 'Research', 'Safety'];
-  const designations = ['all', 'Production Manager', 'Quality Control Head', 'Senior Software Engineer', 'HR Executive', 'Production Supervisor', 'Accounts Assistant'];
+  const departments = useMemo(() => ['all', ...Array.from(new Set(profiles.map((p) => p.department).filter(Boolean))).sort()], [profiles]);
+  const designations = useMemo(() => ['all', ...Array.from(new Set(profiles.map((p) => p.designation).filter(Boolean))).sort()], [profiles]);
 
   const filteredData = useMemo(() => {
     return profiles.filter(profile => {
@@ -434,18 +425,18 @@ export default function EmployeeProfilesPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <label title="CSV or Excel with columns employeeCode, firstName, lastName, dateOfBirth, gender, email, phone, departmentId, designationId, joiningDate, address" className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 cursor-pointer">
+            <label title="CSV or Excel with columns employeeCode, firstName, lastName, dateOfBirth, gender, email, phone, department (name or code), designation (title or code), joiningDate, address, grossSalary, basicSalary (monthly)" className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 cursor-pointer">
               <Upload className="h-4 w-4" />
               {importing ? 'Importing…' : 'Import'}
               <input type="file" accept=".csv,.xlsx,.xls" className="hidden" disabled={importing} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleImport(f); }} />
             </label>
-            <button
-              onClick={() => setIsAddModalOpen(true)}
+            <Link
+              href="/hr/employees/add"
               className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
             >
               <Plus className="h-4 w-4" />
               Add Profile
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -809,12 +800,6 @@ export default function EmployeeProfilesPage() {
         </div>
       )}
 
-      {/* Add Employee Profile Modal */}
-      <AddEmployeeProfileModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleCreateProfile}
-      />
     </div>
   );
 }

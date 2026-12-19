@@ -14,7 +14,6 @@
   "app/(modules)/finance/invoices/add/page.tsx": 3,
   "app/(modules)/finance/invoices/edit/[id]/page.tsx": 2,
   "app/(modules)/finance/payables/add/page.tsx": 1,
-  "app/(modules)/hr/employees/add-enhanced/page.tsx": 1,
   "app/(modules)/hr/employees/add/page.tsx": 1,
   "app/(modules)/hr/payroll/add/page.tsx": 1,
   "app/(modules)/hr/performance/add/page.tsx": 1,
