@@ -38,7 +38,7 @@ interface Task {
 }
 
 interface CriticalPathHighlightProps {
-  tasks?: Task[];
+  tasks: Task[];
   projectStartDate?: Date;
   projectEndDate?: Date;
   onTaskClick?: (taskId: string) => void;
@@ -47,183 +47,12 @@ interface CriticalPathHighlightProps {
   highlightMode?: 'critical' | 'near-critical' | 'all';
 }
 
-// Sample tasks with critical path data
-const generateSampleTasks = (): Task[] => {
-  const baseDate = new Date('2025-01-15');
-
-  return [
-    {
-      id: 't1',
-      name: 'Project Kickoff',
-      workOrderNumber: 'WO-001',
-      startDate: new Date(baseDate),
-      endDate: new Date(baseDate.getTime() + 1 * 24 * 60 * 60 * 1000),
-      duration: 1,
-      progress: 100,
-      dependencies: [],
-      assignee: 'PM Team',
-      status: 'completed',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't2',
-      name: 'Design Review',
-      workOrderNumber: 'WO-002',
-      startDate: new Date(baseDate.getTime() + 1 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 4 * 24 * 60 * 60 * 1000),
-      duration: 3,
-      progress: 100,
-      dependencies: ['t1'],
-      assignee: 'Design Team',
-      workCenter: 'Design',
-      status: 'completed',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't3',
-      name: 'Material Procurement',
-      workOrderNumber: 'WO-003',
-      startDate: new Date(baseDate.getTime() + 4 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 11 * 24 * 60 * 60 * 1000),
-      duration: 7,
-      progress: 85,
-      dependencies: ['t2'],
-      assignee: 'Procurement',
-      workCenter: 'Procurement',
-      status: 'in-progress',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't4',
-      name: 'Tool Preparation',
-      workOrderNumber: 'WO-004',
-      startDate: new Date(baseDate.getTime() + 4 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 7 * 24 * 60 * 60 * 1000),
-      duration: 3,
-      progress: 100,
-      dependencies: ['t2'],
-      assignee: 'Tooling',
-      workCenter: 'Tooling',
-      status: 'completed',
-      slack: 4,
-      isCritical: false,
-    },
-    {
-      id: 't5',
-      name: 'Laser Cutting',
-      workOrderNumber: 'WO-005',
-      startDate: new Date(baseDate.getTime() + 11 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 16 * 24 * 60 * 60 * 1000),
-      duration: 5,
-      progress: 60,
-      dependencies: ['t3'],
-      assignee: 'Team A',
-      workCenter: 'Laser Cutting',
-      status: 'in-progress',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't6',
-      name: 'Bending Operations',
-      workOrderNumber: 'WO-006',
-      startDate: new Date(baseDate.getTime() + 16 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 20 * 24 * 60 * 60 * 1000),
-      duration: 4,
-      progress: 20,
-      dependencies: ['t5'],
-      assignee: 'Team B',
-      workCenter: 'Bending',
-      status: 'in-progress',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't7',
-      name: 'Surface Treatment',
-      workOrderNumber: 'WO-007',
-      startDate: new Date(baseDate.getTime() + 11 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 14 * 24 * 60 * 60 * 1000),
-      duration: 3,
-      progress: 100,
-      dependencies: ['t3'],
-      assignee: 'Surface Team',
-      workCenter: 'Surface',
-      status: 'completed',
-      slack: 6,
-      isCritical: false,
-    },
-    {
-      id: 't8',
-      name: 'Welding & Assembly',
-      workOrderNumber: 'WO-008',
-      startDate: new Date(baseDate.getTime() + 20 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 26 * 24 * 60 * 60 * 1000),
-      duration: 6,
-      progress: 0,
-      dependencies: ['t6', 't7'],
-      assignee: 'Team C',
-      workCenter: 'Welding',
-      status: 'not-started',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't9',
-      name: 'Quality Inspection',
-      workOrderNumber: 'WO-009',
-      startDate: new Date(baseDate.getTime() + 26 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 28 * 24 * 60 * 60 * 1000),
-      duration: 2,
-      progress: 0,
-      dependencies: ['t8'],
-      assignee: 'QC Team',
-      workCenter: 'Quality',
-      status: 'not-started',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't10',
-      name: 'Packaging',
-      workOrderNumber: 'WO-010',
-      startDate: new Date(baseDate.getTime() + 28 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 30 * 24 * 60 * 60 * 1000),
-      duration: 2,
-      progress: 0,
-      dependencies: ['t9'],
-      assignee: 'Packaging',
-      workCenter: 'Packaging',
-      status: 'not-started',
-      slack: 0,
-      isCritical: true,
-    },
-    {
-      id: 't11',
-      name: 'Documentation',
-      workOrderNumber: 'WO-011',
-      startDate: new Date(baseDate.getTime() + 26 * 24 * 60 * 60 * 1000),
-      endDate: new Date(baseDate.getTime() + 29 * 24 * 60 * 60 * 1000),
-      duration: 3,
-      progress: 0,
-      dependencies: ['t8'],
-      assignee: 'Doc Team',
-      status: 'not-started',
-      slack: 1,
-      isCritical: false,
-    },
-  ];
-};
-
 /**
  * CriticalPathHighlight - Visualizes critical path in project schedules
  * Highlights tasks with zero slack that determine project duration
  */
 export function CriticalPathHighlight({
-  tasks: propTasks,
+  tasks,
   projectStartDate,
   projectEndDate,
   onTaskClick,
@@ -234,7 +63,6 @@ export function CriticalPathHighlight({
   const [expandedView, setExpandedView] = useState(false);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
 
-  const tasks = propTasks || generateSampleTasks();
 
   // Calculate critical path statistics
   const stats = useMemo(() => {

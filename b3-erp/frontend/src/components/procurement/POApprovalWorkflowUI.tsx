@@ -79,7 +79,7 @@ export interface PurchaseOrderApproval {
 }
 
 interface POApprovalWorkflowUIProps {
-  purchaseOrder?: PurchaseOrderApproval;
+  purchaseOrder: PurchaseOrderApproval;
   onApprove?: (poId: string, stepId: string, comments: string) => void;
   onReject?: (poId: string, stepId: string, reason: string) => void;
   onDelegate?: (poId: string, stepId: string, delegateToId: string) => void;
@@ -88,119 +88,8 @@ interface POApprovalWorkflowUIProps {
 }
 
 // Sample data
-const samplePurchaseOrder: PurchaseOrderApproval = {
-  id: 'PO-2024-001234',
-  poNumber: 'PO-2024-001234',
-  title: 'CNC Machine Tooling & Components',
-  description: 'Purchase of precision tooling and replacement components for CNC machining center upgrades in Production Line B.',
-  vendor: {
-    name: 'Precision Components Inc.',
-    id: 'V001',
-  },
-  amount: 125750.00,
-  currency: 'USD',
-  requestedBy: {
-    id: 'U001',
-    name: 'John Smith',
-    role: 'Production Manager',
-    email: 'john.smith@company.com',
-    department: 'Production',
-  },
-  requestDate: '2024-01-15T09:30:00Z',
-  urgency: 'high',
-  category: 'Capital Equipment',
-  currentStepIndex: 2,
-  attachments: [
-    { name: 'Technical_Specifications.pdf', size: '2.4 MB' },
-    { name: 'Vendor_Quote_Q2024-789.pdf', size: '1.1 MB' },
-    { name: 'Budget_Justification.xlsx', size: '456 KB' },
-  ],
-  steps: [
-    {
-      id: 'step1',
-      name: 'Department Review',
-      description: 'Initial review by department head',
-      status: 'approved',
-      approver: {
-        id: 'U002',
-        name: 'Sarah Johnson',
-        role: 'Department Head',
-        email: 'sarah.johnson@company.com',
-        department: 'Production',
-      },
-      approvalDate: '2024-01-15T14:22:00Z',
-      comments: 'Approved. Essential for Q1 production targets.',
-      threshold: 50000,
-    },
-    {
-      id: 'step2',
-      name: 'Budget Verification',
-      description: 'Finance team budget allocation check',
-      status: 'approved',
-      approver: {
-        id: 'U003',
-        name: 'Michael Chen',
-        role: 'Finance Manager',
-        email: 'michael.chen@company.com',
-        department: 'Finance',
-      },
-      approvalDate: '2024-01-16T10:15:00Z',
-      comments: 'Budget available in CapEx allocation. Verified against FY2024 budget.',
-      threshold: 100000,
-    },
-    {
-      id: 'step3',
-      name: 'VP Operations Approval',
-      description: 'Senior management approval for high-value purchases',
-      status: 'current',
-      approver: {
-        id: 'U004',
-        name: 'Lisa Anderson',
-        role: 'VP Operations',
-        email: 'lisa.anderson@company.com',
-        department: 'Operations',
-      },
-      threshold: 100000,
-    },
-    {
-      id: 'step4',
-      name: 'CFO Final Approval',
-      description: 'Executive approval for purchases over $100,000',
-      status: 'pending',
-      approver: {
-        id: 'U005',
-        name: 'Robert Williams',
-        role: 'Chief Financial Officer',
-        email: 'robert.williams@company.com',
-        department: 'Executive',
-      },
-      threshold: 100000,
-    },
-    {
-      id: 'step5',
-      name: 'Procurement Processing',
-      description: 'Final processing and PO generation',
-      status: 'pending',
-      approver: {
-        id: 'U006',
-        name: 'Emily Davis',
-        role: 'Procurement Lead',
-        email: 'emily.davis@company.com',
-        department: 'Procurement',
-      },
-    },
-  ],
-  history: [
-    { action: 'Created', user: 'John Smith', date: '2024-01-15T09:30:00Z', details: 'Purchase requisition submitted' },
-    { action: 'Assigned', user: 'System', date: '2024-01-15T09:31:00Z', details: 'Routed to Department Review' },
-    { action: 'Approved', user: 'Sarah Johnson', date: '2024-01-15T14:22:00Z', details: 'Department approval granted' },
-    { action: 'Approved', user: 'Michael Chen', date: '2024-01-16T10:15:00Z', details: 'Budget verified and approved' },
-    { action: 'Assigned', user: 'System', date: '2024-01-16T10:16:00Z', details: 'Escalated to VP Operations' },
-  ],
-};
-
 export function POApprovalWorkflowUI({
-  purchaseOrder = samplePurchaseOrder,
+  purchaseOrder,
   onApprove,
   onReject,
   onDelegate,

@@ -64,12 +64,15 @@ export default function CriticalPathPage() {
       <AlertCircle className="h-6 w-6 mr-2" />
       {error}
      </div>
+    ) : tasks.length === 0 ? (
+     <div className="flex items-center justify-center py-24 text-gray-500 dark:text-gray-400">
+      No scheduled tasks yet. Add tasks to a project schedule to see its critical path.
+     </div>
     ) : (
      <CriticalPathHighlight
-      tasks={tasks.length > 0 ? (tasks as any) : undefined}
+      tasks={tasks as any}
       showGantt={true}
       highlightMode="critical"
-      onTaskClick={(taskId) => console.log('Task clicked:', taskId)}
      />
     )}
    </div>

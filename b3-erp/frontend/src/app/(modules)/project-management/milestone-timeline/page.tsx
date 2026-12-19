@@ -38,14 +38,14 @@ interface MilestoneRow {
 export default function MilestoneTimelinePage() {
  const router = useRouter();
  const [variant, setVariant] = useState<'horizontal' | 'vertical'>('horizontal');
- const [milestones, setMilestones] = useState<MilestoneRow[] | undefined>(undefined);
+ const [milestones, setMilestones] = useState<MilestoneRow[] | null>(null);
+ const [loadError, setLoadError] = useState<string | null>(null);
  const [selectedMilestone, setSelectedMilestone] = useState<MilestoneRow | null>(null);
 
  useEffect(() => {
   projectManagementService.listAllMilestones()
    .then((rows) => {
     const list = Array.isArray(rows) ? rows : [];
-    if (list.length === 0) { setMilestones(undefined); return; }
     setMilestones(list.map((m: any, idx: number): MilestoneRow => ({
      id: String(m.id ?? m.milestoneId ?? idx),
      name: m.name ?? m.title ?? m.milestoneName ?? 'Milestone',
@@ -58,7 +58,7 @@ export default function MilestoneTimelinePage() {
      percentComplete: m.percentComplete ?? m.progress,
     })));
    })
-   .catch(() => setMilestones(undefined));
+   .catch(() => { setMilestones([]); setLoadError('Failed to load milestones.'); });
  }, []);
 
  return (
@@ -109,6 +109,13 @@ export default function MilestoneTimelinePage() {
 
    {/* Milestone Timeline Component */}
    <div className="p-6">
+    {loadError ? (
+     <div className="py-24 text-center text-red-600">{loadError}</div>
+    ) : milestones === null ? (
+     <div className="py-24 text-center text-gray-500 dark:text-gray-400">Loading milestones…</div>
+    ) : milestones.length === 0 ? (
+     <div className="py-24 text-center text-gray-500 dark:text-gray-400">No project milestones yet.</div>
+    ) : (
     <MilestoneTimeline
      milestones={milestones}
      variant={variant}
@@ -119,6 +126,7 @@ export default function MilestoneTimelinePage() {
       setSelectedMilestone(found);
      }}
     />
+    )}
    </div>
 
    {/* Milestone Detail Modal */}

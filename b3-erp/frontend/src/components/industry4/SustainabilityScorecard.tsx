@@ -106,6 +106,9 @@ export function SustainabilityScorecard({
   const kpis = useMemo(() => initialKPIs ?? [], [initialKPIs]);
   const esgScore = initialESGScore ?? EMPTY_SCORE;
   const historicalData = useMemo(() => initialHistoricalData ?? [], [initialHistoricalData]);
+  const scoreChange = historicalData.length >= 2
+    ? historicalData[historicalData.length - 1].score - historicalData[historicalData.length - 2].score
+    : null;
 
   const exportReport = () => {
     exportToCsv('sustainability-scorecard', kpis.map(k => ({
@@ -173,7 +176,11 @@ export function SustainabilityScorecard({
             </div>
           </div>
           <p className="text-xl font-bold text-white">Overall ESG Score</p>
-          <p className="text-green-400 text-sm">+5 points vs last quarter</p>
+          {scoreChange !== null && (
+            <p className={`text-sm ${scoreChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+              {scoreChange > 0 ? '+' : ''}{scoreChange} points vs previous {period === 'yearly' ? 'year' : period === 'quarterly' ? 'quarter' : 'month'}
+            </p>
+          )}
         </div>
 
         <div className="col-span-3 bg-gray-800 rounded-xl p-3">

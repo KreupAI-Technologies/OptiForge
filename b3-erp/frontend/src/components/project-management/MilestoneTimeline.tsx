@@ -43,7 +43,7 @@ interface Milestone {
 }
 
 interface MilestoneTimelineProps {
-  milestones?: Milestone[];
+  milestones: Milestone[];
   projectStartDate?: Date;
   projectEndDate?: Date;
   onMilestoneClick?: (milestoneId: string) => void;
@@ -51,187 +51,6 @@ interface MilestoneTimelineProps {
   showPhases?: boolean;
   highlightUpcoming?: boolean;
 }
-
-// Sample milestones for manufacturing project
-const generateSampleMilestones = (): Milestone[] => {
-  const baseDate = new Date('2025-01-06');
-
-  return [
-    {
-      id: 'm0',
-      name: 'Project Awarded',
-      description: 'Work order received and project officially awarded',
-      date: new Date(baseDate.getTime() - 5 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      type: 'major',
-      phase: 'Project Initiation',
-      phaseNumber: 1,
-      owner: 'Client',
-      deliverables: ['Work Order', 'Award Letter'],
-      actualDate: new Date(baseDate.getTime() - 5 * 24 * 60 * 60 * 1000),
-      percentComplete: 100,
-    },
-    {
-      id: 'm1',
-      name: 'Project Kickoff',
-      description: 'Official project start and team onboarding',
-      date: new Date(baseDate),
-      status: 'completed',
-      type: 'major',
-      phase: 'Project Initiation',
-      phaseNumber: 1,
-      owner: 'Project Manager',
-      deliverables: ['Project charter', 'Team assignments', 'Initial schedule'],
-      actualDate: new Date(baseDate),
-      percentComplete: 100,
-    },
-    {
-      id: 'm2',
-      name: 'Design Approval',
-      description: 'Customer sign-off on final designs',
-      date: new Date(baseDate.getTime() + 10 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      type: 'phase-gate',
-      phase: 'Design & Site Assessment',
-      phaseNumber: 2,
-      owner: 'Design Lead',
-      deliverables: ['Approved drawings', 'Customer signature', 'Revision log'],
-      actualDate: new Date(baseDate.getTime() + 11 * 24 * 60 * 60 * 1000),
-      percentComplete: 100,
-    },
-    {
-      id: 'm3',
-      name: 'BOM Finalization',
-      description: 'Complete bill of materials approved for procurement',
-      date: new Date(baseDate.getTime() + 18 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      type: 'phase-gate',
-      phase: 'Technical Design & BOM',
-      phaseNumber: 3,
-      owner: 'Technical Manager',
-      deliverables: ['Final BOM', 'Material specifications', 'Vendor list'],
-      actualDate: new Date(baseDate.getTime() + 18 * 24 * 60 * 60 * 1000),
-      percentComplete: 100,
-    },
-    {
-      id: 'm4',
-      name: 'Material Receipt Complete',
-      description: 'All critical materials received and inspected',
-      date: new Date(baseDate.getTime() + 32 * 24 * 60 * 60 * 1000),
-      status: 'on-track',
-      type: 'major',
-      phase: 'Procurement',
-      phaseNumber: 4,
-      owner: 'Procurement Manager',
-      deliverables: ['Goods receipt', 'QC inspection reports', 'Inventory update'],
-      percentComplete: 75,
-    },
-    {
-      id: 'm5',
-      name: 'Production Start',
-      description: 'Manufacturing begins on shop floor',
-      date: new Date(baseDate.getTime() + 35 * 24 * 60 * 60 * 1000),
-      status: 'on-track',
-      type: 'major',
-      phase: 'Production',
-      phaseNumber: 5,
-      owner: 'Production Manager',
-      deliverables: ['Work orders released', 'Resource allocation', 'Schedule confirmed'],
-      percentComplete: 60,
-    },
-    {
-      id: 'm6',
-      name: 'Mid-Production Review',
-      description: 'Quality check and progress assessment',
-      date: new Date(baseDate.getTime() + 50 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'review',
-      phase: 'Production',
-      phaseNumber: 5,
-      owner: 'Quality Manager',
-      deliverables: ['Progress report', 'Quality metrics', 'Risk assessment'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm7',
-      name: 'Production Complete',
-      description: 'All manufacturing operations finished',
-      date: new Date(baseDate.getTime() + 65 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'phase-gate',
-      phase: 'Production',
-      phaseNumber: 5,
-      owner: 'Production Manager',
-      deliverables: ['Completed units', 'Production report', 'Scrap analysis'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm8',
-      name: 'Final QC Approval',
-      description: 'Quality control sign-off for shipment',
-      date: new Date(baseDate.getTime() + 72 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'phase-gate',
-      phase: 'Quality & Packaging',
-      phaseNumber: 6,
-      owner: 'Quality Manager',
-      deliverables: ['QC certificates', 'Test reports', 'Compliance docs'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm9',
-      name: 'Ready for Shipment',
-      description: 'Products packaged and staged for delivery',
-      date: new Date(baseDate.getTime() + 78 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'delivery',
-      phase: 'Logistics & Delivery',
-      phaseNumber: 7,
-      owner: 'Logistics Manager',
-      deliverables: ['Packing list', 'Shipping labels', 'Delivery schedule'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm10',
-      name: 'Site Delivery',
-      description: 'Products delivered to installation site',
-      date: new Date(baseDate.getTime() + 82 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'delivery',
-      phase: 'Logistics & Delivery',
-      phaseNumber: 7,
-      owner: 'Logistics Manager',
-      deliverables: ['Delivery confirmation', 'Damage inspection', 'Inventory check'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm11',
-      name: 'Installation Complete',
-      description: 'All products installed and tested at site',
-      date: new Date(baseDate.getTime() + 95 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'major',
-      phase: 'Installation & Handover',
-      phaseNumber: 8,
-      owner: 'Installation Lead',
-      deliverables: ['Installation report', 'Test results', 'Punch list'],
-      percentComplete: 0,
-    },
-    {
-      id: 'm12',
-      name: 'Customer Handover',
-      description: 'Final acceptance and project closure',
-      date: new Date(baseDate.getTime() + 100 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      type: 'major',
-      phase: 'Installation & Handover',
-      phaseNumber: 8,
-      owner: 'Project Manager',
-      deliverables: ['Acceptance certificate', 'Training complete', 'Warranty docs'],
-      percentComplete: 0,
-    },
-  ];
-};
 
 // Icon mapping for milestone types
 const getMilestoneIcon = (type: string) => {
@@ -300,7 +119,7 @@ const getStatusStyles = (status: string) => {
  * Shows key project milestones with status, dates, and deliverables
  */
 export function MilestoneTimeline({
-  milestones: propMilestones,
+  milestones,
   projectStartDate,
   projectEndDate,
   onMilestoneClick,
@@ -312,7 +131,6 @@ export function MilestoneTimeline({
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  const milestones = propMilestones || generateSampleMilestones();
 
   // Filter milestones
   const filteredMilestones = useMemo(() => {
