@@ -85,13 +85,12 @@ export default function ShutterSpecsPage() {
 
     try {
       const specs: ShutterSpecs = {
-        projectId,
         glass: glassSpecs,
         wood: woodSpecs,
         stone: stoneSpecs,
         metal: metalSpecs
       };
-      await projectManagementService.updateShutterSpecs(specs);
+      await projectManagementService.updateShutterSpecs(projectId, specs);
       toast({
         title: "Specifications Saved",
         description: `Specs for ${selectedProject?.name} have been updated.`,
@@ -100,7 +99,7 @@ export default function ShutterSpecsPage() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to save specifications.",
+        description: error instanceof Error ? error.message : "Failed to save specifications.",
       });
     }
   };

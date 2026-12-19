@@ -1,4 +1,5 @@
 import { apiClient } from './api/client';
+import { briefingFromRow, briefingToRow, technicalDocuments } from '@/components/project-management/technical-handover';
 
 // NestJS domain backend base URL (port 3001). The new project-management
 // feature endpoints (settings/templates/milestone-templates/analytics) live here.
@@ -784,20 +785,18 @@ export interface CabinetMarkingTask {
     reportGenerated: boolean;
 }
 
+/** Drawing / design work on the project schedule (GET project-management/technical/:projectId/drawing-tasks). */
 export interface DrawingTimeline {
     id: string;
-    timelineNumber: string;
     projectId: string;
-    projectName: string;
-    drawingType: string;
-    quantity: number;
-    complexity: 'Low' | 'Medium' | 'High' | 'Very High';
-    estimatedDays: number;
-    startDate: string;
-    targetDate: string;
-    assignedDesigner: string;
-    status: 'Not Started' | 'In Progress' | 'Completed' | 'Delayed';
+    name: string;
+    description: string | null;
+    startDate: string | null;
+    targetCompletion: string | null;
+    status: string;
     progress: number;
+    estimatedHours: number;
+    assignedTo: string[] | null;
 }
 
 /** An active user as a supervisor candidate (GET /project-resources/supervisors). */
@@ -821,6 +820,7 @@ export interface SiteReadiness {
     updatedAt: string;
 }
 
+/** A document the technical team receives at handover (step 3.1). */
 export interface TechnicalDocument {
     id: string;
     projectId: string;
@@ -830,23 +830,28 @@ export interface TechnicalDocument {
     date: string;
 }
 
+/** Technical briefing of a project (project-management/briefings). */
 export interface TechnicalBriefing {
+    id?: string;
     projectId: string;
     date: string;
     time: string;
     notes: string;
     attendees: string[];
     isCompleted: boolean;
+    /** Documents shared with the technical team at handover. */
+    documents?: { id: string; name: string; type: string }[];
 }
 
+/** Confirmed production-drawing plan (project-management/technical/:projectId/drawing-plan). */
 export interface TechnicalDrawingTimeline {
-    projectId: string;
     complexity: 'Low' | 'Medium' | 'High' | 'Complex';
     resources: number;
     startDate: string;
     estimatedDays: number;
     completionDate: string;
-    isConfirmed: boolean;
+    confirmedBy: string | null;
+    confirmedAt: string;
 }
 
 export interface ProductionDrawing {
@@ -867,11 +872,10 @@ export interface AccessoryItem {
     name: string;
     quantity: number;
     unit: string;
-    notes: string;
+    notes: string | null;
 }
 
 export interface ShutterSpecs {
-    projectId: string;
     glass: { type: string; thickness: string; finish: string; notes: string };
     wood: { core: string; finish: string; edgeBand: string; notes: string };
     stone: { material: string; thickness: string; edgeProfile: string; notes: string };
@@ -1332,116 +1336,6 @@ class ProjectManagementService {
     private siteVisits: SiteVisit[] = [
         { id: '1', projectId: 'proj-001', date: '2025-01-24', time: '10:00 AM', location: 'Taj Hotels', contactName: 'Client Representative', status: 'Confirmed' },
         { id: '2', projectId: 'proj-001', date: '2025-01-26', time: '02:00 PM', location: 'BigBasket', contactName: 'Site Manager', status: 'Pending' },
-    ];
-
-    private drawingTimelines: DrawingTimeline[] = [
-        {
-            id: '1',
-            timelineNumber: 'TL-2025-001',
-            projectId: 'proj-001',
-            projectName: 'Taj Hotels - Commercial Kitchen Setup',
-            drawingType: 'Technical Fabrication Drawings',
-            quantity: 12,
-            complexity: 'High',
-            estimatedDays: 14,
-            startDate: '2025-01-18',
-            targetDate: '2025-02-01',
-            assignedDesigner: 'Technical Designer Team A',
-            status: 'In Progress',
-            progress: 60,
-        },
-        {
-            id: '2',
-            timelineNumber: 'TL-2025-002',
-            projectId: 'proj-001',
-            projectName: 'Taj Hotels - Commercial Kitchen Setup',
-            drawingType: 'Assembly Drawings',
-            quantity: 8,
-            complexity: 'Medium',
-            estimatedDays: 7,
-            startDate: '2025-01-25',
-            targetDate: '2025-02-01',
-            assignedDesigner: 'Technical Designer Team B',
-            status: 'Not Started',
-            progress: 0,
-        },
-        {
-            id: '3',
-            timelineNumber: 'TL-2025-003',
-            projectId: 'proj-002',
-            projectName: 'BigBasket Cold Storage Facility',
-            drawingType: 'Cold Room Technical Drawings',
-            quantity: 15,
-            complexity: 'Very High',
-            estimatedDays: 21,
-            startDate: '2025-01-22',
-            targetDate: '2025-02-12',
-            assignedDesigner: 'Senior Technical Designer',
-            status: 'Not Started',
-            progress: 0,
-        },
-    ];
-
-    private technicalDocuments: TechnicalDocument[] = [
-        { id: '1', projectId: 'proj-001', name: 'Final_Approved_BOQ_v2.pdf', type: 'BOQ', status: 'Ready', date: '2025-01-20' },
-        { id: '2', projectId: 'proj-001', name: 'Site_Measurements_Verified.pdf', type: 'Drawing', status: 'Ready', date: '2025-01-22' },
-        { id: '3', projectId: 'proj-001', name: 'Kitchen_Layout_Concept_v3.jpg', type: 'Render', status: 'Ready', date: '2025-01-18' },
-        { id: '4', projectId: 'proj-001', name: 'Appliance_Specifications_Sheet.pdf', type: 'Spec', status: 'Ready', date: '2025-01-19' },
-        { id: '5', projectId: 'proj-002', name: 'BOQ_Rough_Draft.pdf', type: 'BOQ', status: 'Ready', date: '2025-01-25' },
-    ];
-
-    private technicalBriefings: TechnicalBriefing[] = [
-        {
-            projectId: 'proj-001',
-            date: '2025-01-25',
-            time: '10:00',
-            notes: 'Reviewed site constraints and kitchen layout requirements.',
-            attendees: ['Project Manager', 'Technical Lead', 'Kitchen Specialist'],
-            isCompleted: true,
-        },
-    ];
-
-    private technicalDrawingTimelines: TechnicalDrawingTimeline[] = [
-        {
-            projectId: 'proj-001',
-            complexity: 'Medium',
-            resources: 2,
-            startDate: '2025-01-26',
-            estimatedDays: 5,
-            completionDate: '2025-01-31',
-            isConfirmed: true,
-        },
-    ];
-
-    private accessoriesBOM: AccessoryItem[] = [
-        {
-            id: 'ACC-001',
-            projectId: 'proj-001',
-            category: 'Hinges',
-            name: 'Soft Close Hinge 110°',
-            quantity: 24,
-            unit: 'pcs',
-            notes: 'Blum or Hettich',
-        },
-        {
-            id: 'ACC-002',
-            projectId: 'proj-001',
-            category: 'Handles',
-            name: 'Brushed Nickel Bar Handle',
-            quantity: 12,
-            unit: 'pcs',
-            notes: '128mm center',
-        },
-    ];
-
-    private shutterSpecs: ShutterSpecs[] = [
-        {
-            projectId: 'proj-001',
-            glass: { type: 'Toughened', thickness: '5mm', finish: 'Clear', notes: '' },
-            wood: { core: 'MDF', finish: 'Laminate', edgeBand: '2mm PVC', notes: '' },
-            stone: { material: 'Granite', thickness: '20mm', edgeProfile: 'Chamfered', notes: '' },
-            metal: { material: 'SS 304', gauge: '18G', finish: 'Brushed', notes: '' },
-        }
     ];
 
     // --- Projects ---
@@ -1908,7 +1802,7 @@ class ProjectManagementService {
 
     // Drawing Timelines
     async getDrawingTimelines(projectId: string): Promise<DrawingTimeline[]> {
-        return this.drawingTimelines.filter(t => t.projectId === projectId);
+        return this.pmModuleGet<DrawingTimeline>(`/project-management/technical/${projectId}/drawing-tasks`);
     }
 
     // Team Assignment
@@ -1932,65 +1826,66 @@ class ProjectManagementService {
         return this.pmModulePatch<SiteReadiness>(`/api/logistics-installation/readiness/${id}`, data);
     }
 
+    /** What the technical team receives: BOQs, latest drawings/renders, shutter specs. */
     async getTechnicalDocuments(projectId: string): Promise<TechnicalDocument[]> {
-        return this.technicalDocuments.filter(d => d.projectId === projectId);
+        const [boqs, assets, specs] = await Promise.all([
+            this.pmModuleGet<any>(`/api/boq/project/${projectId}`),
+            this.pmModuleGet<any>(`/project-management/design-assets?projectId=${encodeURIComponent(projectId)}`),
+            this.getShutterSpecs(projectId),
+        ]);
+        return technicalDocuments(projectId, boqs, assets, specs);
     }
 
     // Technical Briefing
+    /** The project's latest briefing, if any. */
     async getTechnicalBriefing(projectId: string): Promise<TechnicalBriefing | null> {
-        return this.technicalBriefings.find(b => b.projectId === projectId) || null;
+        const rows = await this.pmModuleGet<any>(`/project-management/briefings?projectId=${encodeURIComponent(projectId)}`);
+        return rows.length ? briefingFromRow(rows[0]) : null;
     }
 
-    async updateTechnicalBriefing(briefing: TechnicalBriefing): Promise<void> {
-        const index = this.technicalBriefings.findIndex(b => b.projectId === briefing.projectId);
-        if (index >= 0) {
-            this.technicalBriefings[index] = briefing;
-        } else {
-            this.technicalBriefings.push(briefing);
-        }
+    /** Create or update the project's briefing. */
+    async updateTechnicalBriefing(briefing: TechnicalBriefing): Promise<TechnicalBriefing | null> {
+        const body = briefingToRow(briefing);
+        const saved = briefing.id
+            ? await this.pmModulePut<any>(`/project-management/briefings/${briefing.id}`, body)
+            : await this.pmModulePost<any>('/project-management/briefings', body);
+        return saved ? briefingFromRow(saved) : null;
     }
 
     // Technical Timeline (Drawings)
     async getDrawingTimeline(projectId: string): Promise<TechnicalDrawingTimeline | null> {
-        return this.technicalDrawingTimelines.find(t => t.projectId === projectId) || null;
+        return this.pmModuleGetObject<TechnicalDrawingTimeline>(`/project-management/technical/${projectId}/drawing-plan`);
     }
 
-    async updateDrawingTimeline(timeline: TechnicalDrawingTimeline): Promise<void> {
-        const index = this.technicalDrawingTimelines.findIndex(t => t.projectId === timeline.projectId);
-        if (index >= 0) {
-            this.technicalDrawingTimelines[index] = timeline;
-        } else {
-            this.technicalDrawingTimelines.push(timeline);
-        }
+    /** Confirm the plan; the server computes the dates and schedules the drawing task. */
+    async confirmDrawingTimeline(projectId: string, plan: { complexity: TechnicalDrawingTimeline['complexity']; resources: number; startDate: string }): Promise<TechnicalDrawingTimeline | null> {
+        return this.pmModulePut<TechnicalDrawingTimeline>(`/project-management/technical/${projectId}/drawing-plan`, plan);
     }
 
     // Production Drawings
 
     // Accessories BOM
     async getAccessoriesBOM(projectId: string): Promise<AccessoryItem[]> {
-        return this.accessoriesBOM.filter(i => i.projectId === projectId);
+        const rows = await this.pmModuleGet<AccessoryItem>(`/project-management/technical/${projectId}/accessories`);
+        return rows.map((r) => ({ ...r, quantity: Number(r.quantity) || 0 }));
     }
 
-    async addAccessoryItem(item: AccessoryItem): Promise<void> {
-        this.accessoriesBOM.push(item);
+    async addAccessoryItem(projectId: string, item: { category: string; name: string; quantity: number; unit?: string; notes?: string }): Promise<AccessoryItem | null> {
+        return this.pmModulePost<AccessoryItem>(`/project-management/technical/${projectId}/accessories`, item);
     }
 
     async deleteAccessoryItem(id: string): Promise<void> {
-        this.accessoriesBOM = this.accessoriesBOM.filter(i => i.id !== id);
+        await this.pmModuleDelete(`/project-management/technical/accessories/${id}`);
     }
 
     // Shutter Specs
     async getShutterSpecs(projectId: string): Promise<ShutterSpecs | null> {
-        return this.shutterSpecs.find(s => s.projectId === projectId) || null;
+        const specs = await this.pmModuleGetObject<ShutterSpecs>(`/project-management/technical/${projectId}/shutter-specs`);
+        return specs && typeof specs === 'object' && 'glass' in specs ? specs : null;
     }
 
-    async updateShutterSpecs(specs: ShutterSpecs): Promise<void> {
-        const index = this.shutterSpecs.findIndex(s => s.projectId === specs.projectId);
-        if (index >= 0) {
-            this.shutterSpecs[index] = specs;
-        } else {
-            this.shutterSpecs.push(specs);
-        }
+    async updateShutterSpecs(projectId: string, specs: ShutterSpecs): Promise<ShutterSpecs | null> {
+        return this.pmModulePut<ShutterSpecs>(`/project-management/technical/${projectId}/shutter-specs`, specs);
     }
 
     // BOM Validation
@@ -2760,7 +2655,8 @@ class ProjectManagementService {
                 headers: { 'Content-Type': 'application/json' },
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+            const text = await res.text();
+            const data = text ? JSON.parse(text) : null;
             if (data && !Array.isArray(data) && (data as any).data !== undefined && !Array.isArray((data as any).data)) {
                 return (data as any).data as T;
             }

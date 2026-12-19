@@ -131,11 +131,25 @@ export default function DrawingTimelinePage() {
     }
   };
 
+  // Project task -> the labels this page uses (Delayed = past target, not completed).
+  const today = new Date().toISOString().slice(0, 10);
+  const statusOf = (t: DrawingTimeline) => {
+    const st = String(t.status || '').toLowerCase();
+    if (st === 'completed' || st === 'done') return 'Completed';
+    if (t.targetCompletion && String(t.targetCompletion).slice(0, 10) < today) return 'Delayed';
+    if (st === 'in_progress' || st === 'in progress' || Number(t.progress) > 0) return 'In Progress';
+    return 'Not Started';
+  };
+  const spanDays = (t: DrawingTimeline) =>
+    t.startDate && t.targetCompletion
+      ? Math.max(0, Math.round((Date.parse(String(t.targetCompletion)) - Date.parse(String(t.startDate))) / 86_400_000))
+      : null;
+  const planned = timelines.map(spanDays).filter((d): d is number => d !== null);
   const stats = {
     total: timelines.length,
-    inProgress: timelines.filter((t) => t.status === 'In Progress').length,
-    notStarted: timelines.filter((t) => t.status === 'Not Started').length,
-    avgDays: timelines.length > 0 ? Math.round(timelines.reduce((sum, t) => sum + t.estimatedDays, 0) / timelines.length) : 0,
+    inProgress: timelines.filter((t) => statusOf(t) === 'In Progress').length,
+    notStarted: timelines.filter((t) => statusOf(t) === 'Not Started').length,
+    avgDays: planned.length > 0 ? Math.round(planned.reduce((sum, d) => sum + d, 0) / planned.length) : 0,
   };
 
   if (!projectId) {
@@ -365,7 +379,7 @@ export default function DrawingTimelinePage() {
               <div className="divide-y divide-gray-200">
                 {timelines.length === 0 ? (
                   <div className="p-12 text-center text-gray-500">
-                    No drawing timelines found for this project.
+                    No drawing or design tasks on this project's schedule yet. Confirm a drawing plan under Technical → Timeline to add one.
                   </div>
                 ) : (
                   timelines.map((timeline) => (
@@ -373,35 +387,27 @@ export default function DrawingTimelinePage() {
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="mb-3">
-                            <h3 className="text-lg font-semibold text-gray-900">
-                              {timeline.timelineNumber} - {timeline.drawingType}
-                            </h3>
-                            <p className="text-sm text-gray-600">{timeline.projectName}</p>
+                            <h3 className="text-lg font-semibold text-gray-900">{timeline.name}</h3>
+                            {timeline.description && <p className="text-sm text-gray-600">{timeline.description}</p>}
                           </div>
 
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3 text-sm">
                             <div>
-                              <p className="text-xs text-gray-500">Quantity</p>
-                              <p className="font-medium text-gray-900">{timeline.quantity} drawings</p>
-                            </div>
-                            <div>
-                              <p className="text-xs text-gray-500">Complexity</p>
-                              <span className={`px-2 py-1 text-xs font-medium rounded-full ${getComplexityColor(timeline.complexity)}`}>
-                                {timeline.complexity}
-                              </span>
-                            </div>
-                            <div>
-                              <p className="text-xs text-gray-500">Estimated Duration</p>
+                              <p className="text-xs text-gray-500">Planned Span</p>
                               <p className="font-medium text-gray-900 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {timeline.estimatedDays} days
+                                {spanDays(timeline) ?? '—'} days
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500">Assigned To</p>
+                              <p className="text-xs text-gray-500">Estimated Effort</p>
+                              <p className="font-medium text-gray-900">{Number(timeline.estimatedHours) || 0} h</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500">Assigned</p>
                               <p className="font-medium text-gray-900 flex items-center gap-1">
                                 <Users className="w-3 h-3" />
-                                {timeline.assignedDesigner}
+                                {timeline.assignedTo?.length ? `${timeline.assignedTo.length} person(s)` : 'Unassigned'}
                               </p>
                             </div>
                           </div>
@@ -409,27 +415,27 @@ export default function DrawingTimelinePage() {
                           <div className="mb-3">
                             <div className="flex items-center justify-between text-sm mb-1">
                               <span className="text-gray-600">
-                                {timeline.startDate} → {timeline.targetDate}
+                                {timeline.startDate ? String(timeline.startDate).slice(0, 10) : '—'} → {timeline.targetCompletion ? String(timeline.targetCompletion).slice(0, 10) : '—'}
                               </span>
-                              <span className="font-medium text-gray-900">{timeline.progress}%</span>
+                              <span className="font-medium text-gray-900">{Number(timeline.progress) || 0}%</span>
                             </div>
                             <div className="w-full bg-gray-200 rounded-full h-2">
                               <div
-                                className={`h-2 rounded-full ${timeline.progress === 100
+                                className={`h-2 rounded-full ${Number(timeline.progress) >= 100
                                   ? 'bg-green-600'
-                                  : timeline.progress > 0
+                                  : Number(timeline.progress) > 0
                                     ? 'bg-yellow-600'
                                     : 'bg-gray-400'
                                   }`}
-                                style={{ width: `${timeline.progress}%` }}
+                                style={{ width: `${Number(timeline.progress) || 0}%` }}
                               ></div>
                             </div>
                           </div>
                         </div>
 
                         <div className="ml-6">
-                          <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(timeline.status)}`}>
-                            {timeline.status}
+                          <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(statusOf(timeline))}`}>
+                            {statusOf(timeline)}
                           </span>
                         </div>
                       </div>

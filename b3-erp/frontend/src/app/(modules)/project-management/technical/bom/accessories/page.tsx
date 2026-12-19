@@ -90,18 +90,14 @@ export default function AccessoriesBOMPage() {
     }
 
     try {
-      const item: AccessoryItem = {
-        id: `ACC-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-        projectId: projectId!,
+      const saved = await projectManagementService.addAccessoryItem(projectId!, {
         category: newItem.category || '',
         name: newItem.name || '',
-        quantity: newItem.quantity || 1,
+        quantity: Number(newItem.quantity) || 1,
         unit: newItem.unit || 'pcs',
-        notes: newItem.notes || '',
-      };
-
-      await projectManagementService.addAccessoryItem(item);
-      setItems([...items, item]);
+        ...(newItem.notes ? { notes: newItem.notes } : {}),
+      });
+      if (saved) setItems([...items, { ...saved, quantity: Number(saved.quantity) || 0 }]);
       setNewItem({ category: '', name: '', quantity: 1, unit: 'pcs', notes: '' });
 
       toast({
@@ -112,7 +108,7 @@ export default function AccessoriesBOMPage() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to add item.",
+        description: error instanceof Error ? error.message : "Failed to add item.",
       });
     }
   };
@@ -375,7 +371,7 @@ export default function AccessoriesBOMPage() {
                   <Input
                     placeholder="Brand, finish, etc."
                     className="h-11 bg-gray-50/50 border-gray-200 focus:ring-purple-500 transition-shadow font-medium text-xs"
-                    value={newItem.notes}
+                    value={newItem.notes ?? ''}
                     onChange={(e) => setNewItem({ ...newItem, notes: e.target.value })}
                   />
                 </div>

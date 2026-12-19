@@ -115,6 +115,7 @@ export default function LayoutBriefingPage() {
 
     try {
       const updatedBriefing: TechnicalBriefing = {
+        ...(briefing ?? {}),
         projectId: projectId!,
         date,
         time,
@@ -123,22 +124,20 @@ export default function LayoutBriefingPage() {
         isCompleted: true,
       };
 
-      await projectManagementService.updateTechnicalBriefing(updatedBriefing);
-      setBriefing(updatedBriefing);
+      const saved = await projectManagementService.updateTechnicalBriefing(updatedBriefing);
+      setBriefing(saved ?? updatedBriefing);
 
       toast({
         title: "Briefing Completed",
         description: `Briefing record updated for ${selectedProject?.name}.`,
       });
 
-      setTimeout(() => {
-        router.push('/project-management/technical/timeline');
-      }, 2000);
+      router.push(`/project-management/technical/timeline?projectId=${encodeURIComponent(projectId!)}`);
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to save briefing record.",
+        description: error instanceof Error ? error.message : "Failed to save briefing record.",
       });
     }
   };
@@ -264,6 +263,17 @@ export default function LayoutBriefingPage() {
                       />
                     </div>
                   </div>
+                </div>
+
+                <div className="space-y-2 p-4 border rounded-xl bg-gray-50/30">
+                  <Label className="text-xs uppercase font-bold text-gray-500">Documents Handed Over</Label>
+                  {briefing?.documents?.length ? (
+                    <ul className="text-sm text-gray-700 list-disc pl-5">
+                      {briefing.documents.map((d) => <li key={d.id}>{d.name} <span className="text-xs text-gray-500">({d.type})</span></li>)}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-gray-500">None yet. Share them from Technical → Share documents.</p>
+                  )}
                 </div>
 
                 <div className="space-y-3 p-4 border rounded-xl bg-gray-50/30">

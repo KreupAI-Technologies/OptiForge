@@ -12,9 +12,10 @@ export class BriefingsService {
     private readonly repo: Repository<LayoutBriefingEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<LayoutBriefingEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string, projectId?: string): Promise<LayoutBriefingEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
+    if (projectId) where.projectId = projectId;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 

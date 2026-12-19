@@ -23,6 +23,7 @@ export default function ShareDocumentsPage() {
   const [documents, setDocuments] = useState<TechnicalDocument[]>([]);
   const [selectedDocs, setSelectedDocs] = useState<string[]>([]);
   const [isShared, setIsShared] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -86,25 +87,38 @@ export default function ShareDocumentsPage() {
     }
   };
 
-  const handleShare = () => {
-    if (selectedDocs.length !== documents.length) {
+  // The selected documents go on the project's briefing record (created if
+  // there is none yet), which is the next step of the handover.
+  const handleShare = async () => {
+    if (!projectId) return;
+    const chosen = documents.filter(d => selectedDocs.includes(d.id));
+    if (chosen.length === 0 || chosen.some(d => d.status === 'Missing')) {
       toast({
         title: "Incomplete Selection",
-        description: "Please select all required documents before sharing.",
+        description: "Select the documents to hand over; missing documents cannot be shared.",
         variant: "destructive",
       });
       return;
     }
-
-    setIsShared(true);
-    toast({
-      title: "Documents Shared",
-      description: `Documents for ${selectedProject?.name} shared with Technical Team.`,
-    });
-
-    setTimeout(() => {
-      router.push('/project-management/technical/briefing');
-    }, 2000);
+    setSharing(true);
+    try {
+      const existing = await projectManagementService.getTechnicalBriefing(projectId);
+      await projectManagementService.updateTechnicalBriefing({
+        ...(existing ?? { projectId, date: '', time: '', notes: '', attendees: [], isCompleted: false }),
+        projectId,
+        documents: chosen.map(d => ({ id: d.id, name: d.name, type: d.type })),
+      });
+      setIsShared(true);
+      toast({
+        title: "Documents Shared",
+        description: `${chosen.length} document(s) for ${selectedProject?.name} attached to the technical briefing.`,
+      });
+      router.push(`/project-management/technical/briefing?projectId=${encodeURIComponent(projectId)}`);
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: error instanceof Error ? error.message : "Failed to share documents." });
+    } finally {
+      setSharing(false);
+    }
   };
 
   if (!projectId) {
@@ -226,11 +240,11 @@ export default function ShareDocumentsPage() {
                           </label>
                           <div className="flex items-center gap-2 mt-0.5">
                             <Badge variant="secondary" className="text-[10px] h-4 py-0">{doc.type}</Badge>
-                            <span className="text-[10px] text-gray-500">Updated: {doc.date}</span>
+                            <span className="text-[10px] text-gray-500">Updated: {doc.date || '—'}</span>
                           </div>
                         </div>
                       </div>
-                      <Badge className={doc.status === 'Ready' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}>
+                      <Badge className={doc.status === 'Ready' ? 'bg-green-100 text-green-700' : doc.status === 'Missing' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}>
                         {doc.status}
                       </Badge>
                     </div>
@@ -279,7 +293,7 @@ export default function ShareDocumentsPage() {
                 <Button
                   className="w-full bg-white text-blue-600 hover:bg-blue-50 font-bold py-6 text-base"
                   onClick={handleShare}
-                  disabled={isShared || documents.length === 0 || selectedDocs.length !== documents.length}
+                  disabled={isShared || sharing || selectedDocs.length === 0}
                 >
                   {isShared ? (
                     <>
