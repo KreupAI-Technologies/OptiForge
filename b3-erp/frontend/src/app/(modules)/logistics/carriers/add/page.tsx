@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
+import { logisticsInsightsService } from '@/services/logistics-insights.service';
+import { EMPTY_CARRIER_FORM, carrierPayload, type CarrierForm } from '@/components/logistics/carrier-form';
 import {
   ArrowLeft,
   Save,
@@ -20,148 +22,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-interface CarrierForm {
-  carrierCode: string;
-  carrierName: string;
-  carrierType: string;
-  status: 'active' | 'inactive';
-
-  contactPerson: string;
-  email: string;
-  phone: string;
-  website: string;
-
-  address: string;
-  city: string;
-  state: string;
-  pincode: string;
-  country: string;
-
-  serviceTypes: string[];
-  coverageArea: string;
-  transportModes: string[];
-
-  gstNumber: string;
-  panNumber: string;
-
-  bankName: string;
-  accountNumber: string;
-  ifscCode: string;
-
-  insuranceCoverage: boolean;
-  trackingEnabled: boolean;
-  podEnabled: boolean;
-
-  remarks: string;
-}
-
-const COMPANY_TYPE_MAP: Record<string, string> = {
-  'fleet owner': 'Fleet Owner',
-  'broker': 'Broker',
-  'freight forwarder': 'Freight Forwarder',
-  '3pl': '3PL',
-  'courier': 'Courier',
-  'courier service': 'Courier',
-  'express delivery': 'Courier',
-  'rail': 'Rail',
-  'air': 'Air',
-  'sea': 'Sea',
-};
-
-const SERVICE_TYPE_MAP: Record<string, string> = {
-  'road': 'Road',
-  'surface': 'Road',
-  'surface premium': 'Road',
-  'rail': 'Rail',
-  'air': 'Air',
-  'air express': 'Air',
-  'express': 'Air',
-  'sea': 'Sea',
-  'courier': 'Courier',
-  'multimodal': 'Multimodal',
-};
-
-function buildPayload(formData: CarrierForm): Record<string, any> {
-  const payload: Record<string, any> = {
-    companyCode: formData.carrierCode,
-    companyName: formData.carrierName,
-    address: formData.address,
-    city: formData.city,
-    state: formData.state,
-    postalCode: formData.pincode,
-    country: formData.country,
-    email: formData.email,
-    phone: formData.phone,
-    contactPersonName: formData.contactPerson,
-    contactPersonEmail: formData.email,
-    contactPersonPhone: formData.phone,
-  };
-
-  // companyType — best-effort map; omit entirely if no match
-  const mappedType = COMPANY_TYPE_MAP[(formData.carrierType || '').toLowerCase()];
-  if (mappedType) {
-    payload.companyType = mappedType;
-  }
-
-  // serviceTypes — normalize from serviceTypes + transportModes, dedupe, default ['Road']
-  const rawServices = [...(formData.serviceTypes || []), ...(formData.transportModes || [])];
-  const mappedServices = Array.from(
-    new Set(
-      rawServices
-        .map(s => SERVICE_TYPE_MAP[(s || '').toLowerCase()])
-        .filter((s): s is string => Boolean(s))
-    )
-  );
-  payload.serviceTypes = mappedServices.length > 0 ? mappedServices : ['Road'];
-
-  // Optional fields — include only when truthy
-  if (formData.website) payload.website = formData.website;
-  if (formData.gstNumber) payload.gstNumber = formData.gstNumber;
-  if (formData.panNumber) payload.panNumber = formData.panNumber;
-  if (formData.coverageArea) payload.serviceAreas = [formData.coverageArea];
-
-  return payload;
-}
 
 export default function AddCarrierPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState<CarrierForm>({
-    carrierCode: '',
-    carrierName: '',
-    carrierType: '',
-    status: 'active',
-
-    contactPerson: '',
-    email: '',
-    phone: '',
-    website: '',
-
-    address: '',
-    city: '',
-    state: '',
-    pincode: '',
-    country: 'India',
-
-    serviceTypes: [],
-    coverageArea: '',
-    transportModes: [],
-
-    gstNumber: '',
-    panNumber: '',
-
-    bankName: '',
-    accountNumber: '',
-    ifscCode: '',
-
-    insuranceCoverage: false,
-    trackingEnabled: false,
-    podEnabled: false,
-
-    remarks: '',
-  });
+  const [formData, setFormData] = useState<CarrierForm>(EMPTY_CARRIER_FORM);
 
   // Available options
   const carrierTypes = [
@@ -290,10 +157,13 @@ export default function AddCarrierPage() {
     setIsLoading(true);
 
     try {
-      await LogisticsService.createTransportCompany(buildPayload(formData));
+      const created = await LogisticsService.createTransportCompany(carrierPayload(formData));
+      if (formData.status === 'inactive' && created?.id) {
+        await logisticsInsightsService.setCarrierActive(String(created.id), false);
+      }
       router.push('/logistics/carriers');
     } catch (err) {
-      console.error('Failed to create carrier', err);
+      setErrors((prev) => ({ ...prev, submit: err instanceof Error ? err.message : 'Failed to save the carrier' }));
     } finally {
       setIsLoading(false);
     }
@@ -318,6 +188,7 @@ export default function AddCarrierPage() {
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Add New Carrier</h1>
               <p className="text-gray-600 mt-1">Register a new carrier for logistics operations</p>
+              {errors.submit && <p className="mt-1 text-sm text-red-600">{errors.submit}</p>}
             </div>
           </div>
           <div className="flex gap-3">
@@ -806,63 +677,6 @@ export default function AddCarrierPage() {
                 {errors.ifscCode && (
                   <p className="mt-1 text-sm text-red-500">{errors.ifscCode}</p>
                 )}
-              </div>
-            </div>
-          </div>
-
-          {/* Features & Capabilities */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">Features & Capabilities</h2>
-                <p className="text-sm text-gray-600">Available services and features</p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <input
-                  type="checkbox"
-                  id="insuranceCoverage"
-                  checked={formData.insuranceCoverage}
-                  onChange={(e) => handleInputChange('insuranceCoverage', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-                />
-                <label htmlFor="insuranceCoverage" className="flex-1">
-                  <div className="font-semibold text-gray-900">Insurance Coverage</div>
-                  <div className="text-sm text-gray-600">Carrier provides insurance for shipments</div>
-                </label>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <input
-                  type="checkbox"
-                  id="trackingEnabled"
-                  checked={formData.trackingEnabled}
-                  onChange={(e) => handleInputChange('trackingEnabled', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-                />
-                <label htmlFor="trackingEnabled" className="flex-1">
-                  <div className="font-semibold text-gray-900">Real-time Tracking</div>
-                  <div className="text-sm text-gray-600">Real-time shipment tracking available</div>
-                </label>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <input
-                  type="checkbox"
-                  id="podEnabled"
-                  checked={formData.podEnabled}
-                  onChange={(e) => handleInputChange('podEnabled', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
-                />
-                <label htmlFor="podEnabled" className="flex-1">
-                  <div className="font-semibold text-gray-900">Proof of Delivery (POD)</div>
-                  <div className="text-sm text-gray-600">Digital proof of delivery collection</div>
-                </label>
               </div>
             </div>
           </div>

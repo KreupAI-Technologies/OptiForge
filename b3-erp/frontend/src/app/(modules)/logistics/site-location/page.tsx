@@ -24,6 +24,7 @@ import {
     FolderKanban,
     Building2,
     Loader2,
+    Mail,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
@@ -67,19 +68,51 @@ export default function SiteLocationPage() {
     const [sharing, setSharing] = useState(false);
 
     // Page data state
-    const [formData, setFormData] = useState({
-        siteAddress: '123, Pearl Apartments, Tower A',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        pincode: '560001',
-        contactPerson: 'Mr. Rajesh Kumar',
-        contactPhone: '+91 98765 43210',
-        alternatePhone: '+91 98765 43211',
-        deliveryDate: '2024-12-18',
-        preferredTime: '10:00 AM - 2:00 PM',
-        specialInstructions: 'Security clearance required. Contact before arrival.',
-        landmarks: 'Near MG Road Metro Station, Opposite Prestige Mall'
-    });
+    const EMPTY_FORM = {
+        siteAddress: '',
+        city: '',
+        state: '',
+        pincode: '',
+        contactPerson: '',
+        contactPhone: '',
+        contactEmail: '',
+        alternatePhone: '',
+        deliveryDate: '',
+        preferredTime: '',
+        specialInstructions: '',
+        landmarks: '',
+    };
+    const [formData, setFormData] = useState(EMPTY_FORM);
+
+    // Load what was already recorded for the selected project.
+    useEffect(() => {
+        if (!selectedProject) return;
+        const woNumber = selectedProject.projectCode || selectedProject.id;
+        LogisticsService.getDeliveryCoordinations()
+            .then((list) => {
+                const c = list.find((x) => x.woNumber === woNumber) as (DeliveryCoordinationDto & Record<string, any>) | undefined;
+                setFormData(
+                    c
+                        ? {
+                              siteAddress: c.siteAddress ?? '',
+                              city: c.siteCity ?? '',
+                              state: c.siteState ?? '',
+                              pincode: c.sitePostalCode ?? '',
+                              contactPerson: c.contactName ?? '',
+                              contactPhone: c.contactPhone ?? '',
+                              contactEmail: c.contactEmail ?? '',
+                              alternatePhone: c.alternatePhone ?? '',
+                              deliveryDate: c.preferredDate ? String(c.preferredDate).slice(0, 10) : '',
+                              preferredTime: c.preferredTime ?? '',
+                              specialInstructions: c.specialInstructions ?? '',
+                              landmarks: c.siteLandmark ?? '',
+                          }
+                        : EMPTY_FORM,
+                );
+            })
+            .catch(() => setFormData(EMPTY_FORM));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedProject]);
 
     useEffect(() => {
         loadProjects();
@@ -113,15 +146,19 @@ export default function SiteLocationPage() {
         }
     };
 
-    const buildCoordinationPayload = (): Partial<DeliveryCoordinationDto> => ({
-        siteAddress: [formData.siteAddress, formData.city, formData.state, formData.pincode]
-            .filter(Boolean)
-            .join(', '),
-        siteLandmark: formData.landmarks,
-        contactName: formData.contactPerson,
-        contactPhone: formData.contactPhone,
-        preferredDate: formData.deliveryDate,
-        preferredTime: formData.preferredTime,
+    const buildCoordinationPayload = (): Partial<DeliveryCoordinationDto> & Record<string, unknown> => ({
+        siteAddress: formData.siteAddress || undefined,
+        siteCity: formData.city || undefined,
+        siteState: formData.state || undefined,
+        sitePostalCode: formData.pincode || undefined,
+        siteLandmark: formData.landmarks || undefined,
+        contactName: formData.contactPerson || undefined,
+        contactPhone: formData.contactPhone || undefined,
+        contactEmail: formData.contactEmail || undefined,
+        alternatePhone: formData.alternatePhone || undefined,
+        preferredDate: formData.deliveryDate || undefined,
+        preferredTime: formData.preferredTime || undefined,
+        specialInstructions: formData.specialInstructions || undefined,
     });
 
     const handleProjectSelect = (project: ProjectInfo) => {
@@ -416,6 +453,18 @@ export default function SiteLocationPage() {
                                     id="alternatePhone"
                                     value={formData.alternatePhone}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('alternatePhone', e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="contactEmail">Email (for delivery notifications)</Label>
+                            <div className="flex gap-2">
+                                <Mail className="h-4 w-4 text-muted-foreground mt-2.5" />
+                                <Input
+                                    id="contactEmail"
+                                    type="email"
+                                    value={formData.contactEmail}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange('contactEmail', e.target.value)}
                                 />
                             </div>
                         </div>

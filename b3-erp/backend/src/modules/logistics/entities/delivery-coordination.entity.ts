@@ -40,12 +40,28 @@ export class DeliveryCoordination {
   @Column({ nullable: true, length: 200 })
   siteLandmark: string;
 
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  siteCity: string | null;
+
+  @Column({ type: 'varchar', nullable: true, length: 100 })
+  siteState: string | null;
+
+  @Column({ type: 'varchar', nullable: true, length: 20 })
+  sitePostalCode: string | null;
+
+  /** Delivery notes for the driver (access, security, unloading). */
+  @Column({ type: 'text', nullable: true })
+  specialInstructions: string | null;
+
   // Site Contact
   @Column({ nullable: true, length: 150 })
   contactName: string;
 
   @Column({ nullable: true, length: 50 })
   contactPhone: string;
+
+  @Column({ type: 'varchar', nullable: true, length: 50 })
+  alternatePhone: string | null;
 
   @Column({ nullable: true, length: 150 })
   contactEmail: string;

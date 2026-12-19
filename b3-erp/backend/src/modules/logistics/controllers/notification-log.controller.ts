@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Post, Body, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, ParseUUIDPipe, Post, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import {
   NotificationLogService,
@@ -26,11 +26,13 @@ export class NotificationLogController {
   @ApiQuery({ name: 'audience', required: true, enum: ['transporter', 'site'] })
   @ApiQuery({ name: 'woNumber', required: false })
   async recipients(
-    @Query('projectId') projectId: string,
+    @Query('projectId', new ParseUUIDPipe()) projectId: string,
     @Query('audience') audience: string,
     @Query('woNumber') woNumber?: string,
   ) {
-    if (!projectId) throw new BadRequestException('projectId is required');
+    if (audience !== 'transporter' && audience !== 'site') {
+      throw new BadRequestException('audience must be transporter or site');
+    }
     return this.service.recipients(projectId, audience, woNumber);
   }
 
