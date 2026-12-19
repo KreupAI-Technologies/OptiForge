@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { SalesRepOptions, SalesTeamOptions } from '@/components/crm/SalesAssigneeOptions';
 
 // Import the same interfaces and data from add page
 interface LeadFormData {
@@ -850,11 +851,7 @@ export default function EditLeadPage() {
                       onChange={(e) => updateFormData('assignedTo', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">Select Sales Rep</option>
-                      <option value="sarah-johnson">Sarah Johnson</option>
-                      <option value="michael-chen">Michael Chen</option>
-                      <option value="david-park">David Park</option>
-                      <option value="emily-davis">Emily Davis</option>
+                      <SalesRepOptions current={formData.assignedTo} />
                     </select>
                   </div>
 
@@ -865,11 +862,7 @@ export default function EditLeadPage() {
                       onChange={(e) => updateFormData('teamAssignment', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">Select Team</option>
-                      <option value="enterprise-sales">Enterprise Sales</option>
-                      <option value="smb-sales">SMB Sales</option>
-                      <option value="channel-partners">Channel Partners</option>
-                      <option value="inside-sales">Inside Sales</option>
+                      <SalesTeamOptions current={formData.teamAssignment} />
                     </select>
                   </div>
                 </div>
