@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterDataService, MDVendor, mdLabel } from '@/services/master-data.service';
-import { FinanceService } from '@/services/finance.service';
+import { InvoiceService, InvoiceType } from '@/services/invoice.service';
 import {
   ArrowLeft,
   Save,
@@ -280,17 +280,6 @@ export default function AddPayablePage() {
     return date.toISOString().split('T')[0];
   };
 
-  const generateBillNumber = () => {
-    const vendor = vendors.find(v => v.id === formData.vendorId);
-    if (!vendor) return '';
-
-    const vendorName = mdLabel.vendor(vendor);
-    const vendorCode = vendorName.split(' ')[0].toUpperCase();
-    const year = new Date().getFullYear();
-    const random = Math.floor(1000 + Math.random() * 9000);
-    return `${vendorCode}/${year}/INV-${random}`;
-  };
-
   const handleSubmit = async (e: React.FormEvent, draft: boolean = false) => {
     e.preventDefault();
 
@@ -302,20 +291,44 @@ export default function AddPayablePage() {
     setIsSubmitting(true);
     setSaveAsDraft(draft);
 
-    // Generate bill number if empty
-    const billNumber = formData.billNumber || generateBillNumber();
-
-    const payload = {
-      ...formData,
-      billNumber,
-      status: draft ? 'draft' : 'submitted',
-    };
+    if (!formData.billNumber.trim()) {
+      alert("Enter the vendor's bill number");
+      setIsSubmitting(false);
+      return;
+    }
+    const lines = formData.lineItems
+      .filter((l) => (l.productService || l.description).trim() && l.quantity > 0)
+      .map((l) => ({
+        productName: (l.productService || l.description).trim(),
+        description: l.description || undefined,
+        hsnCode: l.hsnSac || undefined,
+        unit: l.unit || undefined,
+        quantity: l.quantity,
+        unitPrice: l.unitPrice,
+        discount: l.discount,
+        taxRate: l.gstRate,
+      }));
 
     try {
-      await FinanceService.createPayable(payload);
-      router.push('/finance/payables');
+      // A supplier bill is a purchase invoice (a supplier credit note is our debit note);
+      // the server gives it our number, the vendor's own number is kept alongside.
+      const bill = await InvoiceService.createInvoice({
+        type: formData.billType === 'credit_note' ? InvoiceType.DEBIT_NOTE : InvoiceType.PURCHASE,
+        vendorId: formData.vendorId,
+        vendorName: formData.vendorName,
+        invoiceDate: formData.billDate,
+        dueDate: formData.dueDate || undefined,
+        paymentTerms: formData.paymentTerms,
+        gstMode: formData.lineItems.some((l) => l.igst > 0) ? 'inter' : 'intra',
+        lineItems: lines,
+        notes: formData.notes || undefined,
+        poNumber: formData.poReference || undefined,
+        partyInvoiceNumber: formData.billNumber.trim(),
+      });
+      if (!draft) await InvoiceService.submitInvoice(bill.id);
+      router.push('/finance/payables/bills');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save payable');
+      alert(err instanceof Error ? err.message : 'Failed to save the bill');
     } finally {
       setIsSubmitting(false);
     }
@@ -372,7 +385,6 @@ export default function AddPayablePage() {
                     ...prev,
                     vendorId: e.target.value,
                     vendorName,
-                    billNumber: vendor ? generateBillNumber() : '',
                   }));
                 }}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
@@ -410,14 +422,14 @@ export default function AddPayablePage() {
             {/* Bill Number */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Bill Number <span className="text-red-500">*</span>
+                Vendor&apos;s Bill Number <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 value={formData.billNumber}
                 onChange={(e) => setFormData({ ...formData, billNumber: e.target.value })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                placeholder="Auto-generated"
+                placeholder="As printed on the supplier's invoice"
                 required
               />
             </div>

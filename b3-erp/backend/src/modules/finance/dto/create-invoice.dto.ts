@@ -151,6 +151,12 @@ export class CreateInvoiceDto {
   @IsOptional()
   referenceNumber?: string;
 
+  @ApiPropertyOptional({ description: "The supplier's own bill number (purchase invoices)" })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  partyInvoiceNumber?: string;
+
   @ApiPropertyOptional({ description: 'Reference document ID' })
   @IsString()
   @IsOptional()

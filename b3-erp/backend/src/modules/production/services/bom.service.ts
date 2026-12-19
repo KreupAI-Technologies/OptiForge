@@ -12,6 +12,7 @@ import { QualityPlan } from '../entities/quality-plan.entity';
 import { WorkOrder } from '../entities/work-order.entity';
 import { Item } from '../../core/entities/item.entity';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class BOMService {
@@ -28,7 +29,18 @@ export class BOMService {
     private readonly workOrderRepository: Repository<WorkOrder>,
   ) {}
 
+  /** The given code, or the next BOM-YYYY-#### of the company. */
+  private async bomCodeFor(code?: string): Promise<string> {
+    const given = code?.trim();
+    if (given) return given;
+    return nextDocumentNumber(this.bomRepository, 'bomCode', {
+      prefix: `BOM-${new Date().getFullYear()}-`,
+      width: 4,
+    });
+  }
+
   async create(createDto: CreateBOMDto): Promise<BOMResponseDto> {
+    createDto.bomCode = await this.bomCodeFor(createDto.bomCode);
     // Check if BOM code already exists
     const existing = await this.bomRepository.findOne({
       where: { bomCode: createDto.bomCode },
@@ -436,7 +448,7 @@ export class BOMService {
    * upload). Backs the import / assembly-template flows on /production/bom/add.
    */
   async importBOM(payload: {
-    bomCode: string;
+    bomCode?: string;
     bomName: string;
     itemId?: string;
     itemCode: string;
@@ -465,6 +477,7 @@ export class BOMService {
     if (!payload.components || payload.components.length === 0) {
       throw new BadRequestException('At least one component is required for import');
     }
+    payload.bomCode = await this.bomCodeFor(payload.bomCode);
 
     const existing = await this.bomRepository.findOne({
       where: { bomCode: payload.bomCode },

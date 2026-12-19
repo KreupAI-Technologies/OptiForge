@@ -221,14 +221,8 @@ export default function AddPurchaseOrderPage() {
     };
   }, []);
 
-  // Generate PO number
-  const generatePONumber = () => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 10000).toString().padStart(5, '0');
-    return `PO-${year}-${random}`;
-  };
-
-  const [poNumber] = useState(generatePONumber());
+  // The server numbers the PO when it is saved.
+  const poNumber = 'Assigned on save';
 
   const [formData, setFormData] = useState<POFormData>({
     vendorName: '',

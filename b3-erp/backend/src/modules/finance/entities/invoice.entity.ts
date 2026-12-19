@@ -62,6 +62,10 @@ export class Invoice {
   @Column({ nullable: true, length: 100 })
   referenceNumber: string; // PO, SO, etc.
 
+  /** The supplier's own bill number (purchase invoices and debit notes): one bill is booked once per vendor. */
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  partyInvoiceNumber: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   referenceId: string;
 

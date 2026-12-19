@@ -364,7 +364,8 @@ class BOMService {
    */
   async createWithComponents(
     payload: {
-      bomCode: string;
+      /** Left out: the server numbers the BOM. */
+      bomCode?: string;
       bomName: string;
       itemCode: string;
       itemName: string;
