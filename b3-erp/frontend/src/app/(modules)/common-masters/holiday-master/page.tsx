@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Calendar, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { mockHolidays, Holiday, getHolidayStats } from '@/data/common-masters/holidays';
+import { Holiday, getHolidayStats } from '@/data/common-masters/holidays';
 
 import { hrMastersService } from '@/services/hr-masters.service';
 import { exportToCsv } from '@/lib/export';
@@ -351,7 +351,7 @@ export default function HolidayMasterPage() {
     const upcoming = holidays.filter(h => new Date(h.date) >= today);
 
     return {
-      ...getHolidayStats(),
+      ...getHolidayStats(holidays),
       upcoming: upcoming.length
     };
   }, [holidays]);

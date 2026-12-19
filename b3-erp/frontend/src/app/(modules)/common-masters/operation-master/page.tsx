@@ -394,7 +394,7 @@ export default function OperationMasterPage() {
   ].filter(Boolean).length;
 
   // Statistics
-  const stats = useMemo(() => getOperationStats(), [operations]);
+  const stats = useMemo(() => getOperationStats(operations), [operations]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-50">

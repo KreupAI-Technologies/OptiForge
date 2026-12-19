@@ -470,7 +470,7 @@ export default function ExchangeRateMasterPage() {
   ].filter(Boolean).length;
 
   // Statistics
-  const stats = useMemo(() => getExchangeRateStats(), [exchangeRates]);
+  const stats = useMemo(() => getExchangeRateStats(exchangeRates), [exchangeRates]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-emerald-50 to-teal-50">
