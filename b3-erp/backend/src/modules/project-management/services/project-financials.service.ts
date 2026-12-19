@@ -8,7 +8,11 @@ import { TimeLog } from '../entities/time-log.entity';
 import { GeneralLedger } from '../../finance/entities/general-ledger.entity';
 import { ProjectBudget } from '../entities/project-budget.entity';
 import { ExpenseClaim } from '../../hr/entities/expense-claim.entity';
-import { In } from 'typeorm';
+import { In, Not } from 'typeorm';
+import { InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
+import { POStatus } from '../../procurement/entities/purchase-order.entity';
+import { ProjectResource } from '../entities/project-resource.entity';
+import { laborCost } from './labor-cost';
 
 @Injectable()
 export class ProjectFinancialsService {
@@ -58,26 +62,8 @@ export class ProjectFinancialsService {
         const project = await this.projectRepository.findOne({ where: { id: projectId } });
         if (!project) throw new NotFoundException('Project not found');
 
-        // 1. Aggregate Revenue (Sales Invoices)
-        const invoices = await this.invoiceRepository.find({ where: { projectId } });
-        const totalIncome = invoices.reduce((sum, inv) => sum + Number(inv.totalAmount || 0), 0);
-
-        // 2. Aggregate Material Costs (Purchase Orders)
-        const pos = await this.poRepository.find({ where: { project: project.projectCode } });
-        const materialExpenditure = pos.reduce((sum, po) => sum + Number(po.totalAmount || 0), 0);
-
-        // 3. Aggregate Labor Costs (Time Logs)
-        // Note: For now using a standard hourly rate of 500 until employee-specific rates are implemented
-        const timeLogs = await this.timeLogRepository.find({ where: { projectId } });
-        const laborExpenditure = timeLogs.reduce((sum, log) => sum + (Number(log.hours) * 500), 0);
-
-        // 4. Aggregate Manual Ledger Entries
-        const ledgerEntries = await this.ledgerRepository.find({ where: { project: project.projectCode } });
-        const miscExpenditure = ledgerEntries.reduce((sum, entry) => sum + (Number(entry.debitAmount) - Number(entry.creditAmount)), 0);
-
-        // 5. Field travel claims against the project, once approved
-        const claims = await this.claimRepository.find({ where: { projectId, status: In(['approved', 'paid']) } });
-        const travelExpenditure = claims.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+        const { totalIncome, materialExpenditure, laborExpenditure, miscExpenditure, travelExpenditure } =
+            await this.collect(project);
 
         project.totalIncome = totalIncome;
         project.totalExpenditure = materialExpenditure + laborExpenditure + miscExpenditure + travelExpenditure;
@@ -86,6 +72,49 @@ export class ProjectFinancialsService {
         project.budgetSpent = project.totalExpenditure;
 
         return await this.projectRepository.save(project);
+    }
+
+    /**
+     * Everything the project's income and cost come from:
+     * - income: sales invoices minus credit notes (draft, cancelled and void ones left out);
+     * - materials: purchase orders for the project (draft, rejected and cancelled left out);
+     * - labour: logged hours x the person's hourly rate on the project
+     *   (project_resources.hourlyRate), else PROJECT_DEFAULT_HOURLY_RATE;
+     * - misc: ledger lines tagged with the project; travel: approved/paid claims.
+     */
+    private async collect(project: Project) {
+        const projectId = project.id;
+        const invoices = await this.invoiceRepository.find({
+            where: {
+                projectId,
+                invoiceType: In([InvoiceType.SALES_INVOICE, InvoiceType.CREDIT_NOTE]),
+                status: Not(In([InvoiceStatus.DRAFT, InvoiceStatus.CANCELLED, InvoiceStatus.VOID])),
+            },
+        });
+        const totalIncome = invoices.reduce((sum, inv) => sum + signedInvoice(inv), 0);
+
+        const pos = await this.poRepository.find({
+            where: { project: project.projectCode, status: Not(In([POStatus.DRAFT, POStatus.REJECTED, POStatus.CANCELLED])) },
+        });
+        const materialExpenditure = pos.reduce((sum, po) => sum + Number(po.totalAmount || 0), 0);
+
+        const timeLogs = await this.timeLogRepository.find({ where: { projectId } });
+        const resources = timeLogs.length
+            ? await this.dataSource.getRepository(ProjectResource).find({ where: { projectId } })
+            : [];
+        const { cost: laborExpenditure, unpricedHours } = laborCost(
+            timeLogs.map((l) => ({ userId: l.userId, hours: Number(l.hours) || 0 })),
+            new Map(resources.filter((r) => Number(r.hourlyRate) > 0).map((r) => [r.userId, Number(r.hourlyRate)])),
+            Number(process.env.PROJECT_DEFAULT_HOURLY_RATE) || 0,
+        );
+
+        const ledgerEntries = await this.ledgerRepository.find({ where: { project: project.projectCode } });
+        const miscExpenditure = ledgerEntries.reduce((sum, entry) => sum + (Number(entry.debitAmount) - Number(entry.creditAmount)), 0);
+
+        const claims = await this.claimRepository.find({ where: { projectId, status: In(['approved', 'paid']) } });
+        const travelExpenditure = claims.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+
+        return { invoices, pos, ledgerEntries, totalIncome, materialExpenditure, laborExpenditure, unpricedHours, miscExpenditure, travelExpenditure };
     }
 
     async calculateIoE(projectId: string): Promise<{ income: number; expenditure: number; margin: number; status: string }> {
@@ -113,6 +142,9 @@ export class ProjectFinancialsService {
         materialExpenditure: number;
         laborExpenditure: number;
         miscExpenditure: number;
+        travelExpenditure: number;
+        /** Logged hours with no hourly rate (no project resource rate, no PROJECT_DEFAULT_HOURLY_RATE). */
+        unpricedHours: number;
         expensesByCategory: { name: string; value: number; color: string }[];
         monthlyTrend: { name: string; income: number; expense: number; cashFlow: number }[];
         recentTransactions: { id: string; date: string; description: string; category: string; amount: number; status: string }[];
@@ -120,20 +152,10 @@ export class ProjectFinancialsService {
         const project = await this.projectRepository.findOne({ where: { id: projectId } });
         if (!project) throw new NotFoundException('Project not found');
 
-        // --- Real aggregation (mirrors syncProjectFinancials) ---
-        const invoices = await this.invoiceRepository.find({ where: { projectId } });
-        const totalIncome = invoices.reduce((sum, inv) => sum + Number(inv.totalAmount || 0), 0);
-
-        const pos = await this.poRepository.find({ where: { project: project.projectCode } });
-        const materialExpenditure = pos.reduce((sum, po) => sum + Number(po.totalAmount || 0), 0);
-
-        const timeLogs = await this.timeLogRepository.find({ where: { projectId } });
-        const laborExpenditure = timeLogs.reduce((sum, log) => sum + (Number(log.hours) * 500), 0);
-
-        const ledgerEntries = await this.ledgerRepository.find({ where: { project: project.projectCode } });
-        const miscExpenditure = ledgerEntries.reduce((sum, entry) => sum + (Number(entry.debitAmount) - Number(entry.creditAmount)), 0);
-
-        const totalExpenditure = materialExpenditure + laborExpenditure + miscExpenditure;
+        // --- Same aggregation as syncProjectFinancials ---
+        const { invoices, pos, ledgerEntries, totalIncome, materialExpenditure, laborExpenditure, miscExpenditure, travelExpenditure, unpricedHours } =
+            await this.collect(project);
+        const totalExpenditure = materialExpenditure + laborExpenditure + miscExpenditure + travelExpenditure;
         const margin = totalIncome - totalExpenditure;
 
         // --- Budget ---
@@ -149,6 +171,7 @@ export class ProjectFinancialsService {
             { name: 'Materials', value: materialExpenditure, color: '#0088FE' },
             { name: 'Labor', value: laborExpenditure, color: '#00C49F' },
             { name: 'Misc/Overhead', value: miscExpenditure, color: '#FFBB28' },
+            { name: 'Travel', value: travelExpenditure, color: '#FF8042' },
         ];
 
         // --- Monthly trend: aggregate invoices (income) & POs (expense) by month ---
@@ -172,7 +195,7 @@ export class ProjectFinancialsService {
 
         for (const inv of invoices) {
             const bucket = bucketFor(inv.invoiceDate);
-            if (bucket) bucket.income += Number(inv.totalAmount || 0);
+            if (bucket) bucket.income += signedInvoice(inv);
         }
         for (const po of pos) {
             const bucket = bucketFor(po.poDate);
@@ -193,9 +216,11 @@ export class ProjectFinancialsService {
                 id: inv.id,
                 date: d && !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '',
                 sortDate: d && !isNaN(d.getTime()) ? d.getTime() : 0,
-                description: inv.invoiceNumber ? `Invoice ${inv.invoiceNumber}` : 'Sales Invoice',
+                description: inv.invoiceNumber
+                    ? `${inv.invoiceType === InvoiceType.CREDIT_NOTE ? 'Credit note' : 'Invoice'} ${inv.invoiceNumber}`
+                    : 'Sales Invoice',
                 category: 'Income',
-                amount: Number(inv.totalAmount || 0),
+                amount: signedInvoice(inv),
                 status: inv.status || 'Draft',
             });
         }
@@ -238,9 +263,17 @@ export class ProjectFinancialsService {
             materialExpenditure,
             laborExpenditure,
             miscExpenditure,
+            travelExpenditure,
+            unpricedHours,
             expensesByCategory,
             monthlyTrend,
             recentTransactions,
         };
     }
+}
+
+/** A credit note reduces income. */
+function signedInvoice(inv: Invoice): number {
+    const amount = Number(inv.totalAmount || 0);
+    return inv.invoiceType === InvoiceType.CREDIT_NOTE ? -amount : amount;
 }
