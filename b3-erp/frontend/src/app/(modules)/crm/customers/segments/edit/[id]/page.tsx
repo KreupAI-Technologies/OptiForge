@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -14,8 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
-import { crmService } from '@/services/crm.service';
-import { estimateSegment, type SegmentCustomer } from '@/components/crm/segment-criteria';
+import { crmService, type CrmSegmentStats } from '@/services/crm.service';
 
 interface CriteriaRule {
   id: string;
@@ -29,19 +28,9 @@ interface SegmentFormData {
   description: string;
   status: 'active' | 'inactive';
   criteria: CriteriaRule[];
+  /** Free-text criteria from older segments; they can't be evaluated and are dropped on save. */
+  legacy: string[];
 }
-
-const FIELD_OPTIONS = [
-  { value: 'company_size', label: 'Company Size' },
-  { value: 'annual_revenue', label: 'Annual Revenue' },
-  { value: 'contract_value', label: 'Contract Value' },
-  { value: 'active_duration', label: 'Active Duration' },
-  { value: 'total_spent', label: 'Total Spent' },
-  { value: 'purchase_frequency', label: 'Purchase Frequency' },
-  { value: 'industry', label: 'Industry' },
-  { value: 'location', label: 'Location' },
-  { value: 'customer_status', label: 'Customer Status' },
-];
 
 const OPERATOR_OPTIONS = [
   { value: 'greater_than', label: 'Greater Than (>)' },
@@ -50,7 +39,7 @@ const OPERATOR_OPTIONS = [
   { value: 'not_equals', label: 'Not Equals (≠)' },
   { value: 'contains', label: 'Contains' },
   { value: 'starts_with', label: 'Starts With' },
-  { value: 'in_list', label: 'In List' },
+  { value: 'in_list', label: 'In List (comma separated)' },
 ];
 
 const emptySegmentData: SegmentFormData = {
@@ -58,69 +47,58 @@ const emptySegmentData: SegmentFormData = {
   description: '',
   status: 'active',
   criteria: [],
+  legacy: [],
 };
 
+let ruleSeq = 0;
+const nextRuleId = () => `rule-${++ruleSeq}`;
+
+/** Create (id "new") or edit a customer segment; the preview counts matching customers on the server. */
 export default function EditSegmentPage() {
   const router = useRouter();
   const params = useParams();
   const { addToast } = useToast();
   const segmentId = params.id as string;
+  const isNew = segmentId === 'new';
 
   const [formData, setFormData] = useState<SegmentFormData>(emptySegmentData);
-  const [customers, setCustomers] = useState<SegmentCustomer[] | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    crmService.customers.getAll()
-      .then((rows) => { if (!cancelled) setCustomers(Array.isArray(rows) ? rows : []); })
-      .catch(() => { if (!cancelled) setCustomers(null); });
-    return () => { cancelled = true; };
-  }, []);
+  const [fieldOptions, setFieldOptions] = useState<Array<{ value: string; label: string }>>([]);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!isNew);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [estimate, setEstimate] = useState<CrmSegmentStats | null>(null);
+  const [estimateError, setEstimateError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!segmentId) return;
+    crmService.customerSegments.fields()
+      .then((r) => setFieldOptions(r.fields))
+      .catch(() => setFieldOptions([]));
+  }, []);
+
+  useEffect(() => {
+    if (!segmentId || isNew) return;
     let cancelled = false;
     (async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
         const data = await crmService.customerSegments.getById(segmentId);
-        if (!cancelled && data) {
-          const rawStatus = String((data as any)?.status ?? '').toLowerCase();
-          const mappedStatus: SegmentFormData['status'] = rawStatus === 'inactive' ? 'inactive' : 'active';
-
-          const rawCriteria = (data as any)?.criteria;
-          let criteria: CriteriaRule[] = [];
-          if (Array.isArray(rawCriteria)) {
-            criteria = rawCriteria.map((c: any, idx: number) => {
-              if (c && typeof c === 'object') {
-                return {
-                  id: String(c.id ?? idx + 1),
-                  field: String(c.field ?? 'company_size'),
-                  operator: String(c.operator ?? 'greater_than'),
-                  value: c.value != null ? String(c.value) : '',
-                };
-              }
-              return {
-                id: String(idx + 1),
-                field: 'company_size',
-                operator: 'greater_than',
-                value: typeof c === 'string' ? c : '',
-              };
-            });
-          }
-
-          const mapped: SegmentFormData = {
-            name: (data as any)?.name ?? '',
-            description: (data as any)?.description ?? '',
-            status: mappedStatus,
-            criteria,
-          };
-          setFormData(mapped);
-          setHasUnsavedChanges(false);
+        if (cancelled) return;
+        const criteria: CriteriaRule[] = [];
+        const legacy: string[] = [];
+        for (const c of data.criteria ?? []) {
+          if (typeof c === 'string') legacy.push(c);
+          else criteria.push({ id: nextRuleId(), field: c.field, operator: c.operator, value: String(c.value ?? '') });
         }
+        setFormData({
+          name: data.name ?? '',
+          description: data.description ?? '',
+          status: data.status === 'inactive' ? 'inactive' : 'active',
+          criteria,
+          legacy,
+        });
+        setHasUnsavedChanges(false);
       } catch (e) {
         if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load');
       } finally {
@@ -130,13 +108,20 @@ export default function EditSegmentPage() {
     return () => {
       cancelled = true;
     };
-  }, [segmentId]);
+  }, [segmentId, isNew]);
 
-  // Customers matching the rules, counted over the CRM customer records.
-  const estimate = useMemo(
-    () => (customers ? estimateSegment(formData.criteria, customers) : null),
-    [customers, formData.criteria],
-  );
+  // Server-side count of customers matching the current rules (debounced).
+  const rulesKey = JSON.stringify(formData.criteria.map(({ field, operator, value }) => ({ field, operator, value })));
+  useEffect(() => {
+    if (isLoading) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      crmService.customerSegments.preview(JSON.parse(rulesKey))
+        .then((r) => { if (!cancelled) { setEstimate(r); setEstimateError(null); } })
+        .catch((e) => { if (!cancelled) { setEstimate(null); setEstimateError(e instanceof Error ? e.message : 'Preview failed'); } });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [rulesKey, isLoading]);
 
   const handleFieldChange = (field: keyof SegmentFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -155,9 +140,9 @@ export default function EditSegmentPage() {
 
   const handleAddCriteria = () => {
     const newRule: CriteriaRule = {
-      id: Date.now().toString(),
-      field: 'company_size',
-      operator: 'greater_than',
+      id: nextRuleId(),
+      field: fieldOptions[0]?.value ?? 'industry',
+      operator: 'equals',
       value: '',
     };
     setFormData(prev => ({
@@ -176,24 +161,38 @@ export default function EditSegmentPage() {
   };
 
   const handleSave = async () => {
+    if (!formData.name.trim()) {
+      addToast({ title: 'Name Required', message: 'Give the segment a name.', variant: 'error' });
+      return;
+    }
+    setSaving(true);
     try {
-      await crmService.customerSegments.update(segmentId, {
-        ...formData,
-        companyId: 'default-company-id',
-      } as any);
+      const body = {
+        name: formData.name.trim(),
+        description: formData.description,
+        status: formData.status,
+        criteria: formData.criteria
+          .filter((r) => r.value.trim() !== '')
+          .map(({ field, operator, value }) => ({ field, operator, value: value.trim() })),
+      };
+      const saved = isNew
+        ? await crmService.customerSegments.create(body)
+        : await crmService.customerSegments.update(segmentId, body);
       addToast({
-        title: 'Segment Updated',
-        message: `"${formData.name}" has been updated successfully`,
+        title: isNew ? 'Segment Created' : 'Segment Updated',
+        message: `"${saved.name}" has been saved`,
         variant: 'success'
       });
       setHasUnsavedChanges(false);
-      router.push(`/crm/customers/segments/${segmentId}`);
+      router.push(`/crm/customers/segments/${saved.id}`);
     } catch (err) {
       addToast({
         title: 'Error',
-        message: 'Failed to update segment. Please try again.',
+        message: err instanceof Error ? err.message : 'Failed to save segment.',
         variant: 'error'
       });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -208,7 +207,7 @@ export default function EditSegmentPage() {
   };
 
   const getFieldLabel = (value: string) => {
-    return FIELD_OPTIONS.find(opt => opt.value === value)?.label || value;
+    return fieldOptions.find(opt => opt.value === value)?.label || value;
   };
 
   const getOperatorLabel = (value: string) => {
@@ -241,8 +240,8 @@ export default function EditSegmentPage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Edit Segment</h1>
-            <p className="text-gray-600 mt-1">Modify segment criteria and settings</p>
+            <h1 className="text-3xl font-bold text-gray-900">{isNew ? 'New Segment' : 'Edit Segment'}</h1>
+            <p className="text-gray-600 mt-1">{isNew ? 'Define who belongs to the segment' : 'Modify segment criteria and settings'}</p>
           </div>
           <div className="flex gap-3">
             <button
@@ -254,10 +253,11 @@ export default function EditSegmentPage() {
             </button>
             <button
               onClick={handleSave}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              disabled={saving || isLoading}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
-              <span>Save Changes</span>
+              <span>{saving ? 'Saving…' : isNew ? 'Create Segment' : 'Save Changes'}</span>
             </button>
           </div>
         </div>
@@ -345,7 +345,10 @@ export default function EditSegmentPage() {
                         onChange={(e) => handleCriteriaChange(rule.id, 'field', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                       >
-                        {FIELD_OPTIONS.map(option => (
+                        {!fieldOptions.some((o) => o.value === rule.field) && (
+                          <option value={rule.field}>{rule.field} (not recorded)</option>
+                        )}
+                        {fieldOptions.map(option => (
                           <option key={option.value} value={option.value}>
                             {option.label}
                           </option>
@@ -393,6 +396,13 @@ export default function EditSegmentPage() {
                   </button>
                 </div>
               ))}
+
+              {formData.legacy.length > 0 && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                  <p className="font-medium">Free-text criteria from an older version</p>
+                  <p className="mt-1 text-xs">These can&apos;t be evaluated and are removed when you save. Rebuild them as rules: {formData.legacy.join('; ')}</p>
+                </div>
+              )}
 
               {formData.criteria.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
@@ -451,18 +461,25 @@ export default function EditSegmentPage() {
                 <Target className="h-5 w-5 text-blue-600" />
               </div>
               <div className="text-3xl font-bold text-gray-900 mb-1">
-                {estimate?.count != null ? estimate.count.toLocaleString() : '—'}
+                {estimate?.customerCount != null ? estimate.customerCount.toLocaleString() : '—'}
               </div>
               <div className="flex items-center gap-1 text-sm text-gray-500">
                 <Users className="h-4 w-4" />
                 <span>
-                  {!estimate
-                    ? 'customer records unavailable'
-                    : estimate.unmeasurable.length
-                      ? `not recorded on customers: ${estimate.unmeasurable.join(', ')}`
-                      : 'matching all criteria'}
+                  {estimateError
+                    ? estimateError
+                    : !estimate
+                      ? 'counting…'
+                      : estimate.unmeasurable.length
+                        ? `can't evaluate: ${estimate.unmeasurable.join(', ')}`
+                        : 'matching all criteria'}
                 </span>
               </div>
+              {estimate?.totalRevenue != null && (
+                <p className="mt-2 text-xs text-gray-500">
+                  Sales orders: {estimate.totalRevenue.toLocaleString()} total, {(estimate.avgLifetimeValue ?? 0).toLocaleString()} per customer
+                </p>
+              )}
             </div>
 
             {/* Status Preview */}
@@ -479,8 +496,8 @@ export default function EditSegmentPage() {
               </div>
               <p className="text-xs text-gray-600">
                 {formData.status === 'active'
-                  ? 'This segment is currently active and will be updated automatically'
-                  : 'This segment is inactive and will not be updated'}
+                  ? 'Membership is recalculated from customer records every time the segment is opened'
+                  : 'Inactive segments are kept but hidden from active counts'}
               </p>
             </div>
 

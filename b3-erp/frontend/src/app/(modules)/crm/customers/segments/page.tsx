@@ -6,16 +6,18 @@ import { Users, TrendingUp, DollarSign, Target, Search, Filter, Download, Plus, 
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { exportToCsv } from '@/lib/export';
+import { compact, criterionLabel, growthText } from '@/components/crm/segment-format';
 
 interface Segment {
   id: string;
   name: string;
   description: string;
   criteria: string[];
-  customerCount: number;
-  totalRevenue: number;
-  avgLifetimeValue: number;
-  growthRate: number;
+  /** Measured on read; null when the criteria can't be evaluated. */
+  customerCount: number | null;
+  totalRevenue: number | null;
+  avgLifetimeValue: number | null;
+  growthRate: number | null;
   color: string;
   status: 'active' | 'inactive';
   createdDate: string;
@@ -39,19 +41,19 @@ export default function CustomerSegmentsPage() {
         const rows = Array.isArray(data) ? data : [];
         if (!mounted) return;
         setSegments(
-          rows.map((s: any): Segment => ({
+          rows.map((s): Segment => ({
             id: String(s.id),
             name: s.name ?? '',
             description: s.description ?? '',
-            criteria: Array.isArray(s.criteria) ? s.criteria : [],
-            customerCount: Number(s.customerCount ?? 0),
-            totalRevenue: Number(s.totalRevenue ?? 0),
-            avgLifetimeValue: Number(s.avgLifetimeValue ?? 0),
-            growthRate: Number(s.growthRate ?? 0),
+            criteria: (s.criteria ?? []).map(criterionLabel),
+            customerCount: s.customerCount,
+            totalRevenue: s.totalRevenue,
+            avgLifetimeValue: s.avgLifetimeValue,
+            growthRate: s.growthRate,
             color: s.color ?? 'blue',
-            status: (s.status ?? 'active') as 'active' | 'inactive',
-            createdDate: s.createdAt ?? s.createdDate ?? '',
-            lastUpdated: s.updatedAt ?? s.lastUpdated ?? '',
+            status: s.status === 'inactive' ? 'inactive' : 'active',
+            createdDate: s.createdAt ?? '',
+            lastUpdated: s.updatedAt ?? '',
           })),
         );
       } catch (e: any) {
@@ -84,23 +86,24 @@ export default function CustomerSegmentsPage() {
         case 'name':
           return a.name.localeCompare(b.name);
         case 'customers':
-          return b.customerCount - a.customerCount;
+          return (b.customerCount ?? -1) - (a.customerCount ?? -1);
         case 'revenue':
-          return b.totalRevenue - a.totalRevenue;
+          return (b.totalRevenue ?? -1) - (a.totalRevenue ?? -1);
         case 'growth':
-          return b.growthRate - a.growthRate;
+          return (b.growthRate ?? -Infinity) - (a.growthRate ?? -Infinity);
         default:
           return 0;
       }
     });
 
+  const activeSegments = segments.filter(s => s.status === 'active');
+  const growthRates = activeSegments.map(s => s.growthRate).filter((g): g is number => g !== null);
   const totalStats = {
-    totalSegments: segments.filter(s => s.status === 'active').length,
-    totalCustomers: segments.reduce((sum, s) => sum + s.customerCount, 0),
-    totalRevenue: segments.reduce((sum, s) => sum + s.totalRevenue, 0),
-    avgGrowthRate: segments.filter(s => s.status === 'active').length
-      ? segments.filter(s => s.status === 'active').reduce((sum, s) => sum + s.growthRate, 0) / segments.filter(s => s.status === 'active').length
-      : 0,
+    totalSegments: activeSegments.length,
+    // A customer can belong to several segments, so these add up memberships, not distinct customers.
+    totalCustomers: activeSegments.reduce((sum, s) => sum + (s.customerCount ?? 0), 0),
+    totalRevenue: activeSegments.reduce((sum, s) => sum + (s.totalRevenue ?? 0), 0),
+    avgGrowthRate: growthRates.length ? growthRates.reduce((a, b) => a + b, 0) / growthRates.length : null,
   };
 
   const getColorClasses = (color: string) => {
@@ -117,7 +120,8 @@ export default function CustomerSegmentsPage() {
     return colors[color] || colors.blue;
   };
 
-  const getGrowthColor = (rate: number) => {
+  const getGrowthColor = (rate: number | null) => {
+    if (rate === null) return 'text-gray-400';
     if (rate > 20) return 'text-green-600';
     if (rate > 0) return 'text-blue-600';
     if (rate > -10) return 'text-orange-600';
@@ -138,16 +142,26 @@ export default function CustomerSegmentsPage() {
     setDeleteConfirmOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    if (segmentToDelete) {
+  const handleConfirmDelete = async () => {
+    if (!segmentToDelete) return;
+    const target = segmentToDelete;
+    try {
+      await crmService.customerSegments.delete(target.id);
+      setSegments((prev) => prev.filter((s) => s.id !== target.id));
       addToast({
         title: 'Segment Deleted',
-        message: `"${segmentToDelete.name}" segment has been deleted successfully`,
+        message: `"${target.name}" segment has been deleted`,
         variant: 'success'
       });
+    } catch (e) {
+      addToast({
+        title: 'Delete Failed',
+        message: e instanceof Error ? e.message : 'The segment could not be deleted',
+        variant: 'error'
+      });
+    } finally {
       setDeleteConfirmOpen(false);
       setSegmentToDelete(null);
-      // In a real application, update the segments state here
     }
   };
 
@@ -174,7 +188,7 @@ export default function CustomerSegmentsPage() {
               <Users className="w-8 h-8 opacity-80" />
             </div>
             <div className="text-3xl font-bold mb-1">{totalStats.totalCustomers.toLocaleString()}</div>
-            <div className="text-blue-100">Total Customers</div>
+            <div className="text-blue-100">Segment Memberships</div>
           </div>
 
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
@@ -182,9 +196,9 @@ export default function CustomerSegmentsPage() {
               <DollarSign className="w-8 h-8 opacity-80" />
             </div>
             <div className="text-3xl font-bold mb-1">
-              ${(totalStats.totalRevenue / 1000000).toFixed(1)}M
+              {compact(totalStats.totalRevenue)}
             </div>
-            <div className="text-green-100">Total Revenue</div>
+            <div className="text-green-100">Sales Orders in Active Segments</div>
           </div>
 
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
@@ -192,9 +206,9 @@ export default function CustomerSegmentsPage() {
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
             <div className="text-3xl font-bold mb-1">
-              {totalStats.avgGrowthRate.toFixed(1)}%
+              {growthText(totalStats.avgGrowthRate)}
             </div>
-            <div className="text-orange-100">Avg Growth Rate</div>
+            <div className="text-orange-100">Avg 90-day Growth</div>
           </div>
         </div>
 
@@ -235,6 +249,15 @@ export default function CustomerSegmentsPage() {
                 <option value="revenue">Sort by Revenue</option>
                 <option value="growth">Sort by Growth</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => router.push('/crm/customers/segments/edit/new')}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                <Plus className="w-4 h-4" />
+                New Segment
+              </button>
 
               <button
                 type="button"
@@ -305,7 +328,7 @@ export default function CustomerSegmentsPage() {
                     Customers
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {segment.customerCount.toLocaleString()}
+                    {segment.customerCount === null ? '—' : segment.customerCount.toLocaleString()}
                   </div>
                 </div>
 
@@ -315,7 +338,7 @@ export default function CustomerSegmentsPage() {
                     Total Revenue
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    ${(segment.totalRevenue / 1000000).toFixed(2)}M
+                    {compact(segment.totalRevenue)}
                   </div>
                 </div>
 
@@ -325,17 +348,17 @@ export default function CustomerSegmentsPage() {
                     Avg LTV
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    ${(segment.avgLifetimeValue / 1000).toFixed(0)}K
+                    {compact(segment.avgLifetimeValue)}
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
                     <TrendingUp className="w-4 h-4" />
-                    Growth Rate
+                    90-day Growth
                   </div>
                   <div className={`text-2xl font-bold ${getGrowthColor(segment.growthRate)}`}>
-                    {segment.growthRate > 0 ? '+' : ''}{segment.growthRate.toFixed(1)}%
+                    {growthText(segment.growthRate)}
                   </div>
                 </div>
               </div>

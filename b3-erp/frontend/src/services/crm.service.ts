@@ -174,6 +174,56 @@ export interface CrmActivityRecordFilters {
   customerId?: string;
 }
 
+export interface CrmSegmentRule {
+  field: string;
+  operator: string;
+  value: string;
+}
+
+/** Measured on every read from CRM customers and their sales orders. */
+export interface CrmSegmentStats {
+  /** null when a rule cannot be evaluated (see unmeasurable). */
+  customerCount: number | null;
+  totalRevenue: number | null;
+  avgLifetimeValue: number | null;
+  /** Members gained in the last 90 days as % of members before; null without a base. */
+  growthRate: number | null;
+  unmeasurable: string[];
+}
+
+export interface CrmSegment extends CrmSegmentStats {
+  id: string;
+  name: string;
+  description?: string | null;
+  /** Rules; older segments may hold free-text strings. */
+  criteria: Array<CrmSegmentRule | string> | null;
+  color: string;
+  status: 'active' | 'inactive' | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmSegmentInput {
+  name: string;
+  description?: string;
+  criteria?: CrmSegmentRule[];
+  color?: string;
+  status?: 'active' | 'inactive';
+}
+
+export interface CrmSegmentMember {
+  id: string;
+  customerName: string;
+  contactPerson: string | null;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  industry: string | null;
+  status: string | null;
+  totalSpent: number;
+  lastOrderDate: string | null;
+}
+
 export interface CrmCampaign {
   id: string;
   campaignNumber: string;
@@ -821,16 +871,27 @@ export const crmService = {
   // CUSTOMER SEGMENTS
   // ===========================
   customerSegments: {
-    getAll: (companyId?: string) =>
-      request<any[]>(`/crm/customer-segments${buildQueryParams({ companyId })}`),
+    getAll: () => request<CrmSegment[]>('/crm/customer-segments'),
 
-    getById: (id: string) => request<any>(`/crm/customer-segments/${id}`),
+    getById: (id: string) => request<CrmSegment>(`/crm/customer-segments/${id}`),
 
-    create: (data: any) =>
-      request<any>('/crm/customer-segments', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: CrmSegmentInput) =>
+      request<CrmSegment>('/crm/customer-segments', { method: 'POST', body: JSON.stringify(data) }),
 
-    update: (id: string, data: any) =>
-      request<any>(`/crm/customer-segments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmSegmentInput>) =>
+      request<CrmSegment>(`/crm/customer-segments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+    /** Fields and operators a rule can use. */
+    fields: () =>
+      request<{ fields: Array<{ value: string; label: string; numeric: boolean }>; operators: string[] }>('/crm/customer-segments/fields'),
+
+    /** Counts for unsaved rules. */
+    preview: (criteria: CrmSegmentRule[]) =>
+      request<CrmSegmentStats>('/crm/customer-segments/preview', { method: 'POST', body: JSON.stringify({ criteria }) }),
+
+    /** Customers currently matching the segment. */
+    customers: (id: string) =>
+      request<{ unmeasurable: string[]; customers: CrmSegmentMember[] }>(`/crm/customer-segments/${id}/customers`),
 
     delete: (id: string) => request<void>(`/crm/customer-segments/${id}`, { method: 'DELETE' }),
   },

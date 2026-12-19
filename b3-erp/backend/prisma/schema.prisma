@@ -15692,7 +15692,7 @@ model CrmCustomerSegments {
   companyId        String?
   name             String
   description      String?
-  criteria         String?
+  criteria         Json?
   customerCount    Int
   totalRevenue     Float
   avgLifetimeValue Float
