@@ -19,16 +19,18 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
 
 interface ApprovalRequest {
   id: string;
+  number: string;
   type: string;
   project: string;
   amount: string;
   requester: string;
   date: string;
   status: 'Pending' | 'Approved' | 'Rejected';
-  level: 'L1' | 'L2' | 'L3';
+  level: string;
 }
 
 export default function ApprovalWorkflowPage() {
@@ -70,17 +72,24 @@ export default function ApprovalWorkflowPage() {
         projectManagementService.getProcurementPr(id).catch(() => []),
       ]);
       setSelectedProject(project);
-      // Real project purchase requisitions from the procurement backend.
-      const mapped: ApprovalRequest[] = (prs || []).map((pr: any) => ({
-        id: pr.id,
-        type: 'Purchase Requisition',
-        project: project.name,
-        amount: pr.totalAmount ? `₹ ${Number(pr.totalAmount).toLocaleString('en-IN')}` : '—',
-        requester: pr.requestedBy || '—',
-        date: (pr.createdAt || '').toString().split('T')[0] || '',
-        status: pr.status === 'APPROVED' ? 'Approved' : pr.status === 'REJECTED' ? 'Rejected' : 'Pending',
-        level: 'L1',
-      }));
+      // The project's procurement requisitions (drafts are not up for approval yet).
+      const mapped: ApprovalRequest[] = (prs || [])
+        .filter((pr: any) => pr.status !== 'Draft')
+        .map((pr: any) => ({
+          id: pr.id,
+          number: pr.prNumber || pr.id,
+          type: 'Purchase Requisition',
+          project: project.name,
+          amount: `₹ ${Number(pr.totalAmount || 0).toLocaleString('en-IN')}`,
+          requester: pr.requesterName || '—',
+          date: String(pr.prDate || pr.createdAt || '').split('T')[0],
+          status: ['Approved', 'Partially Ordered', 'Fully Ordered'].includes(pr.status)
+            ? 'Approved'
+            : ['Rejected', 'Cancelled'].includes(pr.status)
+              ? 'Rejected'
+              : 'Pending',
+          level: pr.priority || 'Medium',
+        }));
       setRequests(mapped);
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Failed to load project data." });
@@ -90,20 +99,36 @@ export default function ApprovalWorkflowPage() {
     }
   };
 
-  // NOTE: the procurement backend exposes PR create/list but no PR status-update
-  // endpoint, so approve/reject is an optimistic UI transition until that lands.
-  const handleApprove = (id: string) => {
-    setRequests(requests.map(r => r.id === id ? { ...r, status: 'Approved' } : r));
-    toast({ title: "Request Approved", description: `${id} has been approved successfully.` });
-    if (id.startsWith('PR')) {
-      setTimeout(() => { router.push('/project-management/procurement/po-creation'); }, 1000);
+  const [actingOn, setActingOn] = useState<string | null>(null);
+
+  const decide = async (req: ApprovalRequest, approve: boolean) => {
+    let reason = '';
+    if (!approve) {
+      reason = (window.prompt(`Why is ${req.number} rejected?`) || '').trim();
+      if (!reason) return;
+    }
+    setActingOn(req.id);
+    try {
+      if (approve) await purchaseRequisitionService.approveRequisition(req.id);
+      else await purchaseRequisitionService.rejectRequisition(req.id, reason);
+      toast({
+        title: approve ? 'Request Approved' : 'Request Rejected',
+        description: approve ? `${req.number} is approved and can be converted to a PO.` : `${req.number} was returned to the requester.`,
+      });
+      if (projectId) await loadProjectData(projectId);
+    } catch (err) {
+      toast({
+        variant: 'destructive',
+        title: approve ? 'Could not approve' : 'Could not reject',
+        description: err instanceof Error ? err.message : 'The requisition was not changed.',
+      });
+    } finally {
+      setActingOn(null);
     }
   };
 
-  const handleReject = (id: string) => {
-    setRequests(requests.map(r => r.id === id ? { ...r, status: 'Rejected' } : r));
-    toast({ title: "Request Rejected", description: `${id} has been returned to the requester.`, variant: "destructive" });
-  };
+  const handleApprove = (req: ApprovalRequest) => decide(req, true);
+  const handleReject = (req: ApprovalRequest) => decide(req, false);
 
   // View 1: Project Selection
   if (!projectId) {
@@ -255,15 +280,15 @@ export default function ApprovalWorkflowPage() {
                         <TableRow key={req.id} className="hover:bg-blue-50/20 transition-colors">
                           <TableCell className="font-bold text-gray-900 flex items-center gap-2">
                             <FileText className="w-4 h-4 text-blue-500" />
-                            {req.id}
+                            {req.number}
                           </TableCell>
                           <TableCell className="text-sm font-medium">{req.type}</TableCell>
                           <TableCell className="font-bold text-gray-900">{req.amount}</TableCell>
                           <TableCell className="text-sm font-medium">{req.requester}</TableCell>
                           <TableCell><Badge variant="outline" className="text-[10px] font-bold">{req.level}</Badge></TableCell>
                           <TableCell className="text-right space-x-2 pr-6">
-                            <Button size="sm" variant="outline" className="text-green-600 hover:text-green-700 hover:bg-green-50 font-bold h-8 text-xs" onClick={() => handleApprove(req.id)}>Approve</Button>
-                            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold h-8 text-xs" onClick={() => handleReject(req.id)}>Reject</Button>
+                            <Button size="sm" variant="outline" className="text-green-600 hover:text-green-700 hover:bg-green-50 font-bold h-8 text-xs" disabled={actingOn === req.id} onClick={() => handleApprove(req)}>Approve</Button>
+                            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold h-8 text-xs" disabled={actingOn === req.id} onClick={() => handleReject(req)}>Reject</Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -289,7 +314,7 @@ export default function ApprovalWorkflowPage() {
                     <TableBody>
                       {requests.filter(r => r.status !== 'Pending').map((req) => (
                         <TableRow key={req.id} className="hover:bg-blue-50/20 transition-colors">
-                          <TableCell className="font-bold text-gray-900">{req.id}</TableCell>
+                          <TableCell className="font-bold text-gray-900">{req.number}</TableCell>
                           <TableCell className="text-sm font-medium">{req.type}</TableCell>
                           <TableCell className="font-bold">{req.amount}</TableCell>
                           <TableCell>

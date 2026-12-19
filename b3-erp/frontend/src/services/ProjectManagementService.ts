@@ -2817,7 +2817,11 @@ class ProjectManagementService {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) {
+                const err = await res.json().catch(() => null);
+                const message = Array.isArray(err?.message) ? err.message.join('; ') : err?.message;
+                throw new Error(message || `HTTP ${res.status}`);
+            }
             const data = await res.json();
             return (data && (data as any).data !== undefined && !Array.isArray((data as any).data))
                 ? ((data as any).data as T)
@@ -2884,7 +2888,13 @@ class ProjectManagementService {
     }
 
     /** Generate a Purchase Requisition from a released project BOM. */
-    createProcurementPR(data: { projectId: string; bomHeaderId: string; requestedBy: string }): Promise<any> {
+    /** Raises and submits a procurement PR for the picked BOM lines (requester = signed-in user). */
+    createProcurementPR(data: {
+        projectId: string;
+        bomHeaderId: string;
+        lines: { bomDetailId: string; quantity: number; preferredVendor?: string }[];
+        requiredByDate?: string;
+    }): Promise<any> {
         return this.pmModulePost<any>('/api/procurement/pr', data);
     }
 

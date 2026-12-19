@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, FilePlus, Trash2, Send, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { procurementPagesService } from '@/services/procurement-pages.service';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -80,7 +81,9 @@ export default function GeneratePRPage() {
       setBomHeaderId(receptions[0]?.id ?? null);
 
       // Prefer the project's real BOM-vs-stock shortfall lines from the backend.
-      let sourced: PRItem[] = (shortfall ?? []).map((line) => ({
+      // Shortfall lines of the latest BOM; ids are BOM detail ids, which the
+      // requisition is raised against.
+      const sourced: PRItem[] = (shortfall ?? []).map((line) => ({
         id: line.id,
         name: line.name,
         category: line.category,
@@ -89,26 +92,6 @@ export default function GeneratePRPage() {
         unit: line.unit,
         preferredVendor: line.preferredVendor,
       }));
-
-      // If the backend feed is empty, derive shortfall lines from project stock
-      // (available < required), which is the same source of truth client-side.
-      if (sourced.length === 0) {
-        const stock = await projectManagementService.getStockItems(id).catch(() => []);
-        sourced = stock
-          .filter((s) => s.status === 'Shortfall' || s.availableQty < s.requiredQty)
-          .map((s) => {
-            const shortfallQty = Math.max(0, s.requiredQty - s.availableQty);
-            return {
-              id: s.id,
-              name: s.name,
-              category: s.category,
-              shortfallQty,
-              orderQty: shortfallQty,
-              unit: s.unit,
-              preferredVendor: 'Generic',
-            };
-          });
-      }
 
       setItems(sourced);
     } catch (error) {
@@ -123,11 +106,24 @@ export default function GeneratePRPage() {
     setItems(items.map(item => item.id === id ? { ...item, orderQty: qty } : item));
   };
 
+  const [vendorNames, setVendorNames] = useState<string[]>([]);
+  useEffect(() => {
+    procurementPagesService
+      .getVendors()
+      .then((rows) =>
+        setVendorNames(
+          Array.from(new Set(rows.map((v: any) => String(v.vendorName ?? v.name ?? '')).filter(Boolean))).sort(),
+        ),
+      )
+      .catch(() => setVendorNames([]));
+  }, []);
+
   const handleVendorChange = (id: string, vendor: string) => {
     setItems(items.map(item => item.id === id ? { ...item, preferredVendor: vendor } : item));
   };
 
-  const handleDelete = (id: string) => {
+  // Drops the line from the requisition being prepared (nothing is saved until Submit).
+  const removeLine = (id: string) => {
     setItems(items.filter(i => i.id !== id));
   };
 
@@ -143,14 +139,21 @@ export default function GeneratePRPage() {
     }
     setSubmitting(true);
     try {
-      await projectManagementService.createProcurementPR({
-        projectId,
-        bomHeaderId,
-        requestedBy: 'Procurement Planner',
-      });
+      const lines = items
+        .filter((item) => Number(item.orderQty) > 0)
+        .map((item) => ({
+          bomDetailId: item.id,
+          quantity: Number(item.orderQty),
+          preferredVendor: item.preferredVendor || undefined,
+        }));
+      if (lines.length === 0) {
+        toast({ variant: "destructive", title: "Nothing to order", description: "Set an order quantity on at least one line." });
+        return;
+      }
+      const pr = await projectManagementService.createProcurementPR({ projectId, bomHeaderId, lines });
       toast({
         title: "PR Generated",
-        description: "Purchase Requisition submitted for approval.",
+        description: `${pr?.prNumber ?? 'Purchase Requisition'} submitted for approval.`,
       });
       router.push('/project-management/procurement/approvals');
     } catch (error) {
@@ -300,16 +303,17 @@ export default function GeneratePRPage() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="Merino">Merino</SelectItem>
-                              <SelectItem value="Greenlam">Greenlam</SelectItem>
-                              <SelectItem value="Hettich India">Hettich India</SelectItem>
-                              <SelectItem value="Hafele">Hafele</SelectItem>
-                              <SelectItem value="Generic">Generic</SelectItem>
+                              <SelectItem value="Generic">Any vendor</SelectItem>
+                              {[...new Set([item.preferredVendor, ...vendorNames])]
+                                .filter((name) => name && name !== 'Generic')
+                                .map((name) => (
+                                  <SelectItem key={name} value={name}>{name}</SelectItem>
+                                ))}
                             </SelectContent>
                           </Select>
                         </TableCell>
                         <TableCell className="text-right pr-6">
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
+                          <Button variant="ghost" size="icon" onClick={() => removeLine(item.id)}>
                             <Trash2 className="w-4 h-4 text-red-500" />
                           </Button>
                         </TableCell>

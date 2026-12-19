@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { ProcurementService } from '../services/procurement.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { GRN } from '../entities/grn.entity';
+import { GenerateProjectPrDto } from '../dto/project-pr.dto';
 
 @Controller('api/procurement')
 export class ProcurementController {
@@ -13,8 +14,8 @@ export class ProcurementController {
     }
 
     @Post('pr')
-    createPR(@Body() data: { projectId: string; bomHeaderId: string; requestedBy: string }) {
-        return this.service.generatePRFromBOM(data.projectId, data.bomHeaderId, data.requestedBy);
+    createPR(@Body() dto: GenerateProjectPrDto) {
+        return this.service.generatePRFromBOM(dto.projectId, dto.bomHeaderId, dto.lines, dto.requiredByDate);
     }
 
     @Get('pr/:projectId')

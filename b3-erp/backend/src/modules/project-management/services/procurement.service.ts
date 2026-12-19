@@ -1,14 +1,19 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { InventoryReservation, ReservationStatus } from '../entities/inventory-reservation.entity';
-import { PurchaseRequisition, PRStatus } from '../entities/purchase-requisition.entity';
+import { PurchaseRequisition } from '../entities/purchase-requisition.entity';
 import { GRN, GRNStatus } from '../entities/grn.entity';
 import { BOMHeader, BOMStatus } from '../entities/bom-header.entity';
 import { BOMDetail } from '../entities/bom-detail.entity';
 import { Item } from '../../core/entities/item.entity';
 import { StockBalance } from '../../inventory/entities/stock-balance.entity';
 import { planReservations } from './reservation-plan';
+import { buildRequisitionItems, RequestedLine } from './project-pr-lines';
+import { Project } from '../../project/entities/project.entity';
+import { PurchaseRequisition as ProcurementRequisition, PRType } from '../../procurement/entities/purchase-requisition.entity';
+import { PurchaseRequisitionService } from '../../procurement/services/purchase-requisition.service';
 
 @Injectable()
 export class ProcurementService {
@@ -25,6 +30,7 @@ export class ProcurementService {
         private bomDetailRepository: Repository<BOMDetail>,
         @InjectRepository(Item)
         private itemRepository: Repository<Item>,
+        private readonly moduleRef: ModuleRef,
     ) { }
 
     // --- Stock Reservation ---
@@ -78,24 +84,61 @@ export class ProcurementService {
 
     // --- Purchase Requisition (PR) ---
 
-    async generatePRFromBOM(projectId: string, bomHeaderId: string, requestedBy: string): Promise<PurchaseRequisition> {
+    /**
+     * Raises a procurement purchase requisition (the one procurement approves
+     * and converts to POs) for the lines the planner picked from the project's
+     * released BOM, and submits it for approval. The requester is the signed-in
+     * user. The older pm_purchase_requisitions rows had no lines and no approval
+     * path, so nothing writes them any more.
+     */
+    async generatePRFromBOM(
+        projectId: string,
+        bomHeaderId: string,
+        lines: RequestedLine[],
+        requiredByDate?: string,
+    ) {
         const bomHeader = await this.bomHeaderRepository.findOne({ where: { id: bomHeaderId } });
-        if (!bomHeader || bomHeader.status !== BOMStatus.RELEASED) {
+        if (!bomHeader || bomHeader.projectId !== projectId) {
+            throw new NotFoundException('BOM not found for this project');
+        }
+        if (bomHeader.status !== BOMStatus.RELEASED) {
             throw new BadRequestException('BOM must be RELEASED before generating PR');
         }
+        const project = await this.prRepository.manager.getRepository(Project).findOne({ where: { id: projectId } });
+        if (!project) throw new NotFoundException(`Project ${projectId} not found`);
 
-        const pr = this.prRepository.create({
-            projectId,
-            bomHeaderId,
-            requestedBy,
-            status: PRStatus.DRAFT,
-        });
+        const details = await this.bomDetailRepository.find({ where: { headerId: bomHeaderId }, relations: ['item'] });
+        const today = new Date().toISOString().slice(0, 10);
+        const required = requiredByDate && /^\d{4}-\d{2}-\d{2}$/.test(requiredByDate) ? requiredByDate : today;
+        if (required < today) throw new BadRequestException('Required-by date is in the past');
+        let items;
+        try {
+            items = buildRequisitionItems(details as any, lines, required);
+        } catch (err) {
+            throw new BadRequestException((err as Error).message);
+        }
 
-        return this.prRepository.save(pr);
+        const prs = this.moduleRef.get(PurchaseRequisitionService, { strict: false });
+        const created = await prs.create({
+            prDate: today,
+            requiredByDate: required,
+            prType: PRType.STANDARD,
+            project: project.projectCode,
+            purpose: `BOM shortfall for ${project.name} (BOM v${bomHeader.version ?? 1})`,
+            items,
+        } as any);
+        return prs.submit(created.id);
     }
 
-    async getPRs(projectId: string): Promise<PurchaseRequisition[]> {
-        return this.prRepository.find({ where: { projectId }, order: { createdAt: 'DESC' } });
+    /** The project's procurement requisitions, newest first. */
+    async getPRs(projectId: string) {
+        const project = await this.prRepository.manager.getRepository(Project).findOne({ where: { id: projectId } });
+        if (!project?.projectCode) return [];
+        return this.prRepository.manager.getRepository(ProcurementRequisition).find({
+            where: { project: project.projectCode },
+            order: { createdAt: 'DESC' },
+            take: 200,
+        });
     }
 
     /**

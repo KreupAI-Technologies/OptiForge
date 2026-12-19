@@ -142,15 +142,23 @@ export default function ProjectPlanningPage() {
     }
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this project plan?')) {
-      setProjects(projects.filter((p) => p.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this project plan?')) return;
+    setActionError(null);
+    try {
+      await projectManagementService.deleteProjectPlan(id);
+      setProjects((rows) => rows.filter((p) => p.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the project plan');
     }
   };
 
   return (
     <div className="w-full min-h-screen px-3 py-2 ">
       {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading project plans...</div>)}
+      {actionError && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
       {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Stats with Add Button */}
       <div className="mb-3 flex items-start gap-2">
