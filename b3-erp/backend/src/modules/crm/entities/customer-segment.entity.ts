@@ -20,8 +20,11 @@ export class CustomerSegment {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'simple-array', nullable: true })
-  criteria: string[];
+  /** Rules `{ field, operator, value }` (engines/segment-criteria); older rows may hold free-text strings. */
+  @Column({ type: 'jsonb', nullable: true })
+  criteria: Array<{ field: string; operator: string; value: string } | string>;
+
+  // Stored counts below are not maintained: CustomerSegmentService measures them on read.
 
   @Column({ type: 'int', default: 0 })
   customerCount: number;

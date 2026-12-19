@@ -25,6 +25,7 @@ import {
 import { useToast } from '@/components/ui';
 import { exportToCsv } from '@/lib/export';
 import { crmService } from '@/services/crm.service';
+import { compact, criterionLabel, growthText } from '@/components/crm/segment-format';
 
 interface Customer {
   id: string;
@@ -34,40 +35,41 @@ interface Customer {
   phone: string;
   location: string;
   totalSpent: number;
-  lastPurchase: string;
+  lastPurchase: string | null;
   status: 'active' | 'inactive';
-  segment: string;
 }
 
 interface SegmentDetails {
   id: string;
   name: string;
   description: string;
-  customerCount: number;
-  totalRevenue: number;
-  avgOrderValue: number;
-  growthRate: number;
+  customerCount: number | null;
+  totalRevenue: number | null;
+  avgLifetimeValue: number | null;
+  growthRate: number | null;
+  unmeasurable: string[];
   createdDate: string;
   lastUpdated: string;
   criteria: string[];
   status: 'active' | 'inactive';
 }
 
-// Mock data
 const emptySegment: SegmentDetails = {
   id: '',
   name: '',
   description: '',
-  customerCount: 0,
-  totalRevenue: 0,
-  avgOrderValue: 0,
-  growthRate: 0,
+  customerCount: null,
+  totalRevenue: null,
+  avgLifetimeValue: null,
+  growthRate: null,
+  unmeasurable: [],
   createdDate: '',
   lastUpdated: '',
   criteria: [],
   status: 'active',
 };
 
+/** A segment with its members, measured from CRM customers and their sales orders on every load. */
 export default function SegmentDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -80,6 +82,8 @@ export default function SegmentDetailPage() {
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [creatingCampaign, setCreatingCampaign] = useState(false);
 
   useEffect(() => {
     if (!segmentId) return;
@@ -88,33 +92,38 @@ export default function SegmentDetailPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const data = await crmService.customerSegments.getById(segmentId);
-        if (!cancelled && data) {
-          const rawCriteria = (data as any)?.criteria;
-          let criteria: string[] = [];
-          if (Array.isArray(rawCriteria)) {
-            criteria = rawCriteria.map((c: any) =>
-              typeof c === 'string' ? c : (c?.label ?? c?.description ?? JSON.stringify(c))
-            );
-          }
-          const rawStatus = String((data as any)?.status ?? '').toLowerCase();
-          const mappedStatus: SegmentDetails['status'] = rawStatus === 'inactive' ? 'inactive' : 'active';
-
-          const mapped: SegmentDetails = {
-            id: String((data as any)?.id ?? segmentId),
-            name: (data as any)?.name ?? '',
-            description: (data as any)?.description ?? '',
-            customerCount: Number((data as any)?.customerCount ?? (data as any)?.memberCount ?? 0),
-            totalRevenue: Number((data as any)?.totalRevenue ?? 0),
-            avgOrderValue: Number((data as any)?.avgOrderValue ?? 0),
-            growthRate: Number((data as any)?.growthRate ?? 0),
-            createdDate: (data as any)?.createdDate ?? (data as any)?.createdAt ?? '',
-            lastUpdated: (data as any)?.lastUpdated ?? (data as any)?.updatedAt ?? '',
-            criteria,
-            status: mappedStatus,
-          };
-          setSegment(mapped);
-        }
+        const [data, members] = await Promise.all([
+          crmService.customerSegments.getById(segmentId),
+          crmService.customerSegments.customers(segmentId),
+        ]);
+        if (cancelled) return;
+        setSegment({
+          id: data.id,
+          name: data.name ?? '',
+          description: data.description ?? '',
+          customerCount: data.customerCount,
+          totalRevenue: data.totalRevenue,
+          avgLifetimeValue: data.avgLifetimeValue,
+          growthRate: data.growthRate,
+          unmeasurable: data.unmeasurable ?? [],
+          createdDate: data.createdAt ?? '',
+          lastUpdated: data.updatedAt ?? '',
+          criteria: (data.criteria ?? []).map(criterionLabel),
+          status: data.status === 'inactive' ? 'inactive' : 'active',
+        });
+        setCustomers(
+          members.customers.map((m) => ({
+            id: m.id,
+            name: m.contactPerson || m.customerName,
+            company: m.customerName,
+            email: m.email ?? '',
+            phone: m.phone ?? '',
+            location: m.location ?? '',
+            totalSpent: m.totalSpent,
+            lastPurchase: m.lastOrderDate,
+            status: String(m.status ?? '').toLowerCase() === 'inactive' ? 'inactive' : 'active',
+          })),
+        );
       } catch (e) {
         if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load');
       } finally {
@@ -124,24 +133,19 @@ export default function SegmentDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [segmentId]);
+  }, [segmentId, reload]);
 
   const filteredCustomers = customers.filter(customer => {
+    const q = searchTerm.toLowerCase();
     const matchesSearch =
-      customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      customer.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      customer.email.toLowerCase().includes(searchTerm.toLowerCase());
+      customer.name.toLowerCase().includes(q) ||
+      customer.company.toLowerCase().includes(q) ||
+      customer.email.toLowerCase().includes(q);
     const matchesStatus = filterStatus === 'all' || customer.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
 
-  const handleRefreshData = () => {
-    addToast({
-      title: 'Data Refreshed',
-      message: 'Segment data has been refreshed successfully',
-      variant: 'success'
-    });
-  };
+  const handleRefreshData = () => setReload((n) => n + 1);
 
   const handleExportCustomers = () => {
     exportToCsv('segment-customers', filteredCustomers as unknown as Record<string, unknown>[]);
@@ -152,12 +156,28 @@ export default function SegmentDetailPage() {
     });
   };
 
-  const handleSendCampaign = () => {
-    addToast({
-      title: 'Campaign Draft Created',
-      message: `Campaign draft created for ${filteredCustomers.length} customers`,
-      variant: 'success'
-    });
+  /** Starts a draft CRM campaign aimed at this segment and opens it for editing. */
+  const handleSendCampaign = async () => {
+    setCreatingCampaign(true);
+    try {
+      const campaign = await crmService.campaigns.create({
+        name: `${segment.name} campaign`,
+        type: 'email',
+        status: 'draft',
+        description: `Audience: customer segment "${segment.name}"`,
+        targetAudience: { segmentId: segment.id, segmentName: segment.name, customerIds: filteredCustomers.map((c) => c.id) },
+        totalLeads: filteredCustomers.length,
+      } as any);
+      router.push(`/crm/campaigns/edit/${campaign.id}`);
+    } catch (e) {
+      addToast({
+        title: 'Campaign Not Created',
+        message: e instanceof Error ? e.message : 'The campaign could not be created',
+        variant: 'error'
+      });
+    } finally {
+      setCreatingCampaign(false);
+    }
   };
 
   return (
@@ -215,7 +235,7 @@ export default function SegmentDetailPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Customers</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                {segment.customerCount.toLocaleString()}
+                {segment.customerCount === null ? '—' : segment.customerCount.toLocaleString()}
               </p>
             </div>
             <Users className="h-10 w-10 text-blue-600" />
@@ -225,9 +245,9 @@ export default function SegmentDetailPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">Sales Orders</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                ${(segment.totalRevenue / 1000).toFixed(0)}K
+                {compact(segment.totalRevenue)}
               </p>
             </div>
             <DollarSign className="h-10 w-10 text-green-600" />
@@ -237,9 +257,9 @@ export default function SegmentDetailPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Avg Order Value</p>
+              <p className="text-sm font-medium text-gray-600">Per Customer</p>
               <p className="text-3xl font-bold text-gray-900 mt-2">
-                ${segment.avgOrderValue.toLocaleString()}
+                {compact(segment.avgLifetimeValue)}
               </p>
             </div>
             <Target className="h-10 w-10 text-purple-600" />
@@ -249,9 +269,9 @@ export default function SegmentDetailPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Growth Rate</p>
+              <p className="text-sm font-medium text-gray-600">90-day Growth</p>
               <p className="text-3xl font-bold text-green-600 mt-2">
-                +{segment.growthRate}%
+                {growthText(segment.growthRate)}
               </p>
             </div>
             <TrendingUp className="h-10 w-10 text-green-600" />
@@ -271,7 +291,13 @@ export default function SegmentDetailPage() {
               {criterion}
             </span>
           ))}
+          {segment.criteria.length === 0 && <span className="text-sm text-gray-500">No rules: every customer is a member.</span>}
         </div>
+        {segment.unmeasurable.length > 0 && (
+          <p className="mt-2 text-sm text-amber-700">
+            Can&apos;t evaluate {segment.unmeasurable.join(', ')}. Edit the segment and rebuild these as rules.
+          </p>
+        )}
       </div>
 
       {/* Customer List */}
@@ -282,10 +308,11 @@ export default function SegmentDetailPage() {
             <div className="flex gap-3">
               <button
                 onClick={handleSendCampaign}
-                className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                disabled={creatingCampaign || filteredCustomers.length === 0}
+                className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
               >
                 <Mail className="h-4 w-4" />
-                <span>Send Campaign</span>
+                <span>{creatingCampaign ? 'Creating…' : 'Create Campaign'}</span>
               </button>
               <button
                 onClick={handleExportCustomers}
@@ -375,11 +402,11 @@ export default function SegmentDetailPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className="font-semibold text-gray-900">
-                      ${customer.totalSpent.toLocaleString()}
+                      {customer.totalSpent.toLocaleString()}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-600">
-                    {new Date(customer.lastPurchase).toLocaleDateString()}
+                    {customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString() : '—'}
                   </td>
                   <td className="px-3 py-2">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
