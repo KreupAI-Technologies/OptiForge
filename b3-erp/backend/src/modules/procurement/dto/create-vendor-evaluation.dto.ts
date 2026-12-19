@@ -5,6 +5,8 @@ import {
   IsDateString,
   IsNumber,
   IsOptional,
+  Max,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -41,38 +43,60 @@ export class CreateVendorEvaluationDto {
   @IsNotEmpty()
   vendorName: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  evaluatorId: string;
+  @IsOptional()
+  vendorCode?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  evaluatorName: string;
+  @IsOptional()
+  vendorCategory?: string;
+
+  /** Ignored when signed in: the evaluator is the signed-in user. */
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  evaluatorId?: string;
+
+  /** Ignored when signed in: the evaluator is the signed-in user. */
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  evaluatorName?: string;
 
   @ApiProperty()
   @IsNumber()
+  @Min(0)
+  @Max(100)
   @Type(() => Number)
   qualityScore: number;
 
   @ApiProperty()
   @IsNumber()
+  @Min(0)
+  @Max(100)
   @Type(() => Number)
   deliveryScore: number;
 
   @ApiProperty()
   @IsNumber()
+  @Min(0)
+  @Max(100)
   @Type(() => Number)
   priceScore: number;
 
   @ApiProperty()
   @IsNumber()
+  @Min(0)
+  @Max(100)
   @Type(() => Number)
   responsivenessScore: number;
 
   @ApiProperty()
   @IsNumber()
+  @Min(0)
+  @Max(100)
   @Type(() => Number)
   complianceScore: number;
 

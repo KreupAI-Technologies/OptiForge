@@ -2,13 +2,31 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { VendorScorecard } from '../entities/vendor-scorecard.entity';
+import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
+import { scorecardOverview, type ScorecardOverview } from './scorecard-insights';
 
 @Injectable()
 export class VendorScorecardService {
   constructor(
     @InjectRepository(VendorScorecard)
     private scorecardRepository: Repository<VendorScorecard>,
+    @InjectRepository(VendorEvaluation)
+    private evaluationRepository: Repository<VendorEvaluation>,
   ) {}
+
+  /**
+   * Scorecards built from vendor evaluations (latest final evaluation per
+   * vendor), plus hand-entered scorecard rows for vendors never evaluated.
+   * Reads are scoped to the signed-in company by the tenant context.
+   */
+  async overview(): Promise<ScorecardOverview> {
+    const [evaluations, stored] = await Promise.all([
+      this.evaluationRepository.find({ order: { evaluationDate: 'DESC' } }),
+      this.scorecardRepository.find(),
+    ]);
+    const days = Number(process.env.VENDOR_REVIEW_INTERVAL_DAYS);
+    return scorecardOverview(evaluations, stored, new Date(), Number.isFinite(days) && days > 0 ? days : 120);
+  }
 
   async create(
     companyId: string,

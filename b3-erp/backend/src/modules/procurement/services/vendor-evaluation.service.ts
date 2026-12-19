@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
 import { VendorEvaluation, EvaluationStatus, VendorPerformanceGrade } from '../entities/vendor-evaluation.entity';
@@ -8,6 +8,16 @@ import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../entities/goods-receipt-item.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 
+import { EVALUATION_WEIGHTS } from './scorecard-insights';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+
+/** The signed-in user, or the values the caller sent when there is none (scripts, tests). */
+function actor(fallbackId?: string, fallbackName?: string): { id: string; name: string } {
+  const ctx = TenantContext.current();
+  const id = ctx?.userId || fallbackId || '';
+  return { id, name: ctx?.username || fallbackName || id };
+}
 @Injectable()
 export class VendorEvaluationService {
   constructor(
@@ -35,17 +45,24 @@ export class VendorEvaluationService {
 
     const performanceGrade = this.calculateGrade(overallScore);
 
+    const evaluator = actor(createDto.evaluatorId, createDto.evaluatorName);
+    if (!evaluator.id) {
+      throw new BadRequestException('evaluatorId is required');
+    }
     const evaluation = this.evaluationRepository.create({
       ...createDto,
+      evaluatorId: evaluator.id,
+      evaluatorName: evaluator.name,
+      createdBy: evaluator.id,
       evaluationNumber,
       overallScore,
       performanceGrade,
       status: EvaluationStatus.DRAFT,
-      qualityWeightage: 30,
-      deliveryWeightage: 25,
-      priceWeightage: 20,
-      responsivenessWeightage: 15,
-      complianceWeightage: 10,
+      qualityWeightage: EVALUATION_WEIGHTS.quality,
+      deliveryWeightage: EVALUATION_WEIGHTS.delivery,
+      priceWeightage: EVALUATION_WEIGHTS.price,
+      responsivenessWeightage: EVALUATION_WEIGHTS.responsiveness,
+      complianceWeightage: EVALUATION_WEIGHTS.compliance,
     });
 
     const saved = await this.evaluationRepository.save(evaluation);
@@ -108,10 +125,23 @@ export class VendorEvaluationService {
       throw new NotFoundException(`Vendor Evaluation with ID ${id} not found`);
     }
 
+    if (evaluation.status === EvaluationStatus.APPROVED) {
+      throw new BadRequestException('Evaluation is already approved');
+    }
+    if (evaluation.status === EvaluationStatus.REJECTED) {
+      throw new BadRequestException('A rejected evaluation cannot be approved');
+    }
+    // The evaluator cannot approve their own evaluation.
+    assertNotOwnRecord({ createdBy: evaluation.evaluatorId });
+    const approver = actor(approverData?.approvedBy, approverData?.approverName);
+    if (!approver.id) {
+      throw new BadRequestException('approvedBy is required');
+    }
+
     evaluation.status = EvaluationStatus.APPROVED;
     evaluation.isApproved = true;
-    evaluation.approvedBy = approverData.approvedBy;
-    evaluation.approverName = approverData.approverName;
+    evaluation.approvedBy = approver.id;
+    evaluation.approverName = approver.name;
     evaluation.approvedAt = new Date();
 
     const updated = await this.evaluationRepository.save(evaluation);
@@ -220,13 +250,14 @@ export class VendorEvaluationService {
 
   private calculateOverallScore(scores: any): number {
     // Weighted average with default weightages
+    const w = EVALUATION_WEIGHTS;
     const weighted = (
-      scores.qualityScore * 0.30 +
-      scores.deliveryScore * 0.25 +
-      scores.priceScore * 0.20 +
-      scores.responsivenessScore * 0.15 +
-      scores.complianceScore * 0.10
-    );
+      scores.qualityScore * w.quality +
+      scores.deliveryScore * w.delivery +
+      scores.priceScore * w.price +
+      scores.responsivenessScore * w.responsiveness +
+      scores.complianceScore * w.compliance
+    ) / 100;
     return Math.round(weighted * 100) / 100;
   }
 
