@@ -48,7 +48,7 @@ export default function RolesPage() {
         createdDate: new Date(role.createdAt).toISOString().split('T')[0],
         createdBy: role.createdBy || 'System',
         lastModified: new Date(role.updatedAt).toISOString().split('T')[0],
-        status: role.status as 'active' | 'inactive',
+        status: (String(role.status ?? '').toLowerCase() === 'active' ? 'active' : 'inactive') as 'active' | 'inactive',
       }));
 
       setRoles(transformedRoles);

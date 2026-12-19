@@ -49,7 +49,8 @@ export default function UsersPage() {
         phone: user.phone,
         lastLogin: user.lastLogin,
         accountCreated: new Date(user.createdAt).toISOString().split('T')[0],
-        status: user.status as 'active' | 'inactive' | 'locked' | 'pending' | 'suspended',
+        // API values are 'Active', 'Inactive', 'Locked', 'Pending Activation', 'Suspended'.
+        status: (String(user.status ?? '').toLowerCase().split(' ')[0] || 'inactive') as 'active' | 'inactive' | 'locked' | 'pending' | 'suspended',
         passwordChangedAt: user.passwordChangedAt,
       }));
 

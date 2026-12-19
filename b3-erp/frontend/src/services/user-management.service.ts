@@ -7,11 +7,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Types & Interfaces
 // ============================================================================
 
+/** Values stored by the backend (it_users.status). */
 export enum UserStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  SUSPENDED = 'suspended',
-  PENDING = 'pending',
+  ACTIVE = 'Active',
+  INACTIVE = 'Inactive',
+  SUSPENDED = 'Suspended',
+  LOCKED = 'Locked',
+  PENDING = 'Pending Activation',
 }
 
 export enum UserRole {
