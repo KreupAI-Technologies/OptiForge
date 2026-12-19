@@ -66,6 +66,22 @@ export class CreateShipmentItemDto {
   @IsArray()
   @IsOptional()
   serialNumbers?: string[];
+
+  /** Per unit, in kg. */
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  weight?: number;
+
+  /** Per unit, in m3. */
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  volume?: number;
 }
 
 export class CreateShipmentDto {
@@ -286,6 +302,42 @@ export class CreateShipmentDto {
   @IsString()
   @IsOptional()
   currency?: string;
+
+  // Charges agreed at booking; totalAmount is their sum.
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  freightCharges?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  insuranceCharges?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  packagingCharges?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  handlingCharges?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  otherCharges?: number;
 
   // Dates
   @ApiPropertyOptional()

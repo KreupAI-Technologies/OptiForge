@@ -5,6 +5,9 @@ import { MasterDataService, MDWarehouse, MDProduct } from '@/services/master-dat
 import { LogisticsService } from '@/services/logistics.service';
 import { salesOrderService } from '@/services/sales-order.service';
 import { useRouter } from 'next/navigation';
+import apiClient from '@/lib/api-client';
+import { useToast } from '@/components/ui';
+import { estimateFreight, shipmentBody, type CarrierRateLine } from '@/components/logistics/shipment-form';
 import {
   ArrowLeft,
   Save,
@@ -32,6 +35,8 @@ import {
 
 interface ShipmentItem {
   id: string;
+  /** Item master id when picked from the list. */
+  itemId?: string;
   itemCode: string;
   itemName: string;
   quantity: number;
@@ -96,6 +101,7 @@ interface ShipmentForm {
 
 export default function AddShipmentPage() {
   const router = useRouter();
+  const { addToast } = useToast();
 
   type WarehouseItem = {
     code: string;
@@ -108,6 +114,7 @@ export default function AddShipmentPage() {
     phone: string;
   };
   type StockItem = {
+    id: string;
     code: string;
     name: string;
     stock: number;
@@ -116,6 +123,8 @@ export default function AddShipmentPage() {
   };
 
   type OrderItem = {
+    /** Sales order uuid. */
+    uuid: string;
     id: string;
     customer: string;
     date: string;
@@ -128,6 +137,8 @@ export default function AddShipmentPage() {
   const [warehousesLoading, setWarehousesLoading] = useState(false);
   const [stockItemsLoading, setStockItemsLoading] = useState(false);
   const [carriers, setCarriers] = useState<string[]>([]);
+  const [carrierIds, setCarrierIds] = useState<Record<string, string>>({});
+  const [selectedOrderId, setSelectedOrderId] = useState<string | undefined>(undefined);
   const [carriersLoading, setCarriersLoading] = useState(false);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
@@ -222,10 +233,9 @@ export default function AddShipmentPage() {
     setCarriersLoading(true);
     LogisticsService.getTransportCompanies({ status: 'active' })
       .then((live) => {
-        const names = (Array.isArray(live) ? live : [])
-          .map((c: any) => c?.companyName || c?.companyCode || '')
-          .filter((n: string) => !!n);
-        setCarriers(names);
+        const rows = (Array.isArray(live) ? live : []).filter((c: any) => c?.companyName || c?.companyCode);
+        setCarriers(rows.map((c: any) => c.companyName || c.companyCode));
+        setCarrierIds(Object.fromEntries(rows.map((c: any) => [c.companyName || c.companyCode, String(c.id)])));
       })
       .catch(() => setCarriers([]))
       .finally(() => setCarriersLoading(false));
@@ -233,6 +243,7 @@ export default function AddShipmentPage() {
     setStockItemsLoading(true);
     MasterDataService.getProducts().then((live) => {
       setStockItems(live.map((p: MDProduct) => ({
+        id: p.id,
         code: p.sku || p.id,
         name: p.name || p.productName || p.sku || p.id,
         stock: 0,
@@ -248,6 +259,7 @@ export default function AddShipmentPage() {
       .then((res) => {
         const list = Array.isArray(res?.data) ? res.data : [];
         setOrders(list.map((o) => ({
+          uuid: o.id,
           id: o.orderNumber || o.id,
           customer: o.customerName || '',
           date: (o.orderDate || '').toString().slice(0, 10),
@@ -272,26 +284,6 @@ export default function AddShipmentPage() {
     setItems(updatedItems);
   };
 
-  const generateShipmentNumber = () => {
-    const date = new Date();
-    const year = date.getFullYear();
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    return `SHP-${year}-${random}`;
-  };
-
-  const generateTrackingNumber = () => {
-    if (!formData.carrier) return '';
-
-    const prefix = formData.carrier.split(' ')[0].toUpperCase().substring(0, 3);
-    const random = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
-    return `${prefix}${random}`;
-  };
-
-  const handleGenerateTracking = () => {
-    const trackingNumber = generateTrackingNumber();
-    handleInputChange('trackingNumber', trackingNumber);
-  };
-
   const handleWarehouseSelect = (warehouseCode: string) => {
     const warehouse = warehouses.find(w => w.code === warehouseCode);
     if (warehouse) {
@@ -307,6 +299,7 @@ export default function AddShipmentPage() {
 
   const handleOrderSelect = (order: OrderItem) => {
     handleInputChange('referenceNumber', order.id);
+    setSelectedOrderId(order.uuid);
     handleInputChange('toCustomer', order.customer);
     setShowOrderSearch(false);
   };
@@ -314,6 +307,7 @@ export default function AddShipmentPage() {
   const handleStockItemSelect = (item: typeof stockItems[0]) => {
     const newItem: ShipmentItem = {
       id: Date.now().toString(),
+      itemId: item.id,
       itemCode: item.code,
       itemName: item.name,
       quantity: 1,
@@ -356,28 +350,33 @@ export default function AddShipmentPage() {
 
   const totals = calculateTotals();
 
-  const calculateFreightEstimate = () => {
-    // Simple freight calculation: ₹10 per kg + ₹500 per m³
-    const weightCost = totals.totalWeight * 10;
-    const volumeCost = totals.totalVolume * 500;
-    const baseFreight = weightCost + volumeCost;
+  const [estimating, setEstimating] = useState(false);
 
-    // Priority multiplier
-    let multiplier = 1;
-    if (formData.priority === 'express') multiplier = 1.5;
-    if (formData.priority === 'urgent') multiplier = 2;
-
-    return Math.round(baseFreight * multiplier);
-  };
-
-  const handleCalculateFreight = () => {
-    const estimate = calculateFreightEstimate();
-    handleInputChange('freightCharges', estimate);
-
-    // Calculate insurance if required (0.5% of declared value)
-    if (formData.insuranceRequired && formData.insuranceValue > 0) {
-      const insuranceCost = Math.round(formData.insuranceValue * 0.005);
-      handleInputChange('insuranceCharges', insuranceCost);
+  /** Freight (and insurance) from the selected carrier's rate card. */
+  const handleCalculateFreight = async () => {
+    if (!formData.carrier) {
+      addToast({ title: 'Choose a Carrier', message: 'Freight comes from the carrier\'s rate card.', variant: 'warning' });
+      return;
+    }
+    setEstimating(true);
+    try {
+      const rates = (await LogisticsService.getCarrierRates({ carrier: formData.carrier })) as CarrierRateLine[];
+      const on = formData.scheduledPickupDate ? new Date(formData.scheduledPickupDate) : new Date();
+      const est = estimateFreight(rates, { weightKg: totals.totalWeight, destinationCity: formData.toCity, on });
+      if (!est) {
+        addToast({
+          title: 'No Rate Card Line',
+          message: `${formData.carrier} has no active rate for ${totals.totalWeight} kg${formData.toCity ? ` to ${formData.toCity}` : ''}. Enter the freight quoted by the carrier.`,
+          variant: 'warning',
+        });
+        return;
+      }
+      handleInputChange('freightCharges', est.amount);
+      addToast({ title: 'Freight Estimated', message: `Rate ${est.rateCode}: ${est.amount.toLocaleString()}`, variant: 'success' });
+    } catch (err) {
+      addToast({ title: 'Rates Unavailable', message: err instanceof Error ? err.message : 'Could not read the rate card.', variant: 'error' });
+    } finally {
+      setEstimating(false);
     }
   };
 
@@ -387,7 +386,6 @@ export default function AddShipmentPage() {
     if (formData.referenceType !== 'Direct' && !formData.referenceNumber.trim()) {
       newErrors.referenceNumber = 'Reference number is required';
     }
-    if (!formData.trackingNumber.trim()) newErrors.trackingNumber = 'Tracking number is required';
     if (!formData.carrier) newErrors.carrier = 'Carrier is required';
     if (!formData.vehicleNumber.trim()) newErrors.vehicleNumber = 'Vehicle number is required';
     if (!formData.driverName.trim()) newErrors.driverName = 'Driver name is required';
@@ -428,13 +426,26 @@ export default function AddShipmentPage() {
     }
 
     setIsLoading(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      const shipmentNumber = generateShipmentNumber();
+    try {
+      const body = shipmentBody(formData, items, {
+        transportCompanyId: carrierIds[formData.carrier],
+        warehouseName: warehouses.find((w) => w.code === formData.fromWarehouse)?.name,
+        salesOrderId: selectedOrderId,
+      });
+      const created = (await apiClient.post('/logistics/shipments', body)).data as { shipmentNumber?: string; data?: { shipmentNumber?: string } };
+      const number = created?.shipmentNumber ?? created?.data?.shipmentNumber;
+      addToast({ title: 'Shipment Created', message: number ? `${number} saved as a draft` : 'Saved as a draft', variant: 'success' });
       router.push('/logistics/shipping');
-    }, 1500);
+    } catch (err: any) {
+      const msg = err?.response?.data?.message;
+      addToast({
+        title: 'Shipment Not Saved',
+        message: Array.isArray(msg) ? msg.join('; ') : msg || (err instanceof Error ? err.message : 'Please try again.'),
+        variant: 'error',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCancel = () => {
@@ -559,7 +570,7 @@ export default function AddShipmentPage() {
                     <input
                       type="text"
                       value={formData.referenceNumber}
-                      onChange={(e) => handleInputChange('referenceNumber', e.target.value)}
+                      onChange={(e) => { handleInputChange('referenceNumber', e.target.value); setSelectedOrderId(undefined); }}
                       className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.referenceNumber ? 'border-red-500' : 'border-gray-300'
                         }`}
                       placeholder="Enter or search for order"
@@ -669,7 +680,7 @@ export default function AddShipmentPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Tracking Number <span className="text-red-500">*</span>
+                  Carrier Tracking / AWB Number
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -678,17 +689,8 @@ export default function AddShipmentPage() {
                     onChange={(e) => handleInputChange('trackingNumber', e.target.value)}
                     className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.trackingNumber ? 'border-red-500' : 'border-gray-300'
                       }`}
-                    placeholder="Auto-generate or enter"
+                    placeholder="From the carrier, if already issued"
                   />
-                  <button
-                    type="button"
-                    onClick={handleGenerateTracking}
-                    disabled={!formData.carrier}
-                    className="px-3 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-
-                  >
-                    <Calculator className="w-4 h-4" />
-                  </button>
                 </div>
                 {errors.trackingNumber && (
                   <p className="mt-1 text-sm text-red-500">{errors.trackingNumber}</p>
@@ -1328,7 +1330,7 @@ export default function AddShipmentPage() {
               <button
                 type="button"
                 onClick={handleCalculateFreight}
-                disabled={items.length === 0}
+                disabled={items.length === 0 || estimating}
                 className="px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 font-medium transition-all flex items-center gap-2 disabled:opacity-50"
               >
                 <Calculator className="w-4 h-4" />

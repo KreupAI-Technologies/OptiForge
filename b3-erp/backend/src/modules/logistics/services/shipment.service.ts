@@ -24,6 +24,14 @@ import {
   ShipmentResponseDto,
 } from '../dto';
 
+/** Sum of the booking charges (freight, insurance, packaging, handling, other). */
+export function shipmentChargesTotal(c: {
+  freightCharges?: number; insuranceCharges?: number; packagingCharges?: number; handlingCharges?: number; otherCharges?: number;
+}): number {
+  const parts = [c.freightCharges, c.insuranceCharges, c.packagingCharges, c.handlingCharges, c.otherCharges];
+  return Math.round(parts.reduce<number>((s, v) => s + (Number(v) || 0), 0) * 100) / 100;
+}
+
 @Injectable()
 export class ShipmentService {
   constructor(
@@ -75,6 +83,7 @@ export class ShipmentService {
 
     const shipment = this.shipmentRepository.create({
       ...createDto,
+      totalAmount: shipmentChargesTotal(createDto),
       shipmentNumber:
         createDto.shipmentNumber ||
         (await nextDocumentNumber(this.shipmentRepository, 'shipmentNumber', { prefix: 'SHP-', width: 5 })),
@@ -222,6 +231,7 @@ export class ShipmentService {
     }
 
     Object.assign(shipment, updateDto);
+    shipment.totalAmount = shipmentChargesTotal(shipment);
     const updated = await this.shipmentRepository.save(shipment);
     return this.mapToResponseDto(updated);
   }
