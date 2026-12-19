@@ -206,6 +206,7 @@ export class ShopFloorControlService {
       startTime: entry.startTime,
       endTime: entry.endTime,
       durationMinutes: entry.durationMinutes,
+      standardTimeMinutes: entry.standardTimeMinutes,
       targetQuantity: entry.targetQuantity,
       completedQuantity: entry.completedQuantity,
       acceptedQuantity: entry.acceptedQuantity,

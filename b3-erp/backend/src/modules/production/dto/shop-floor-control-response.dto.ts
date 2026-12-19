@@ -62,6 +62,9 @@ export class ShopFloorControlResponseDto {
   @ApiProperty()
   durationMinutes: number;
 
+  @ApiPropertyOptional({ description: 'Standard (planned) minutes for the whole entry' })
+  standardTimeMinutes?: number;
+
   @ApiProperty()
   targetQuantity: number;
 

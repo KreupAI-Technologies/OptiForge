@@ -14,6 +14,8 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toSkillMatrix } from '@/components/industry4/skill-matrix';
+import { operatorFromMemberId, toWorkload } from '@/components/industry4/workload-insights';
+import type { TimeframeType } from '@/components/industry4/WorkloadBalanceCharts';
 import apiClient from '@/lib/api-client';
 import type { CurrentJob, JobStatus, QualityCheck, WorkstationQuickAction } from '@/components/industry4/OperatorWorkstation';
 import type { QuickAction, RoleDashboard, UserRole } from '@/components/industry4/RoleBasedViews';
@@ -176,6 +178,14 @@ export default function HumanCentricPage() {
   );
   const ergonomic = useApiList(() => ProductionOrphanService.getErgonomicAlerts());
   const { notice, setNotice, busy, run } = useActionRunner(ergonomic.reload);
+  const shopFloor = useApiList(() => ProductionOrphanService.getShopFloorControl());
+  const workCenters = useApiList(() => api.getWorkCenters());
+  const [timeframe, setTimeframe] = useState<TimeframeType>('week');
+  const workload = useMemo(
+    () => toWorkload(shopFloor.items, workCenters.items, timeframe, new Date(), workOrders.items),
+    [shopFloor.items, workCenters.items, timeframe, workOrders.items],
+  );
+  const workloadRunner = useActionRunner(shopFloor.reload);
 
   const refreshAll = () => {
     workOrders.reload();
@@ -377,7 +387,32 @@ export default function HumanCentricPage() {
           />
         );
       case 'workload':
-        return <WorkloadBalanceCharts />;
+        return (
+          <>
+            <NoticeBar notice={workloadRunner.notice} onClose={() => workloadRunner.setNotice(null)} />
+            {(shopFloor.error || workCenters.error) && (
+              <div className="mb-3 rounded-lg border border-red-700 bg-red-900/20 p-3 text-sm text-red-300">
+                {shopFloor.error || workCenters.error}
+              </div>
+            )}
+            <WorkloadBalanceCharts
+              teams={workload.teams}
+              tasks={workload.tasks}
+              unassignedTasks={workload.unassignedTasks}
+              timeframe={timeframe}
+              onTimeframeChange={setTimeframe}
+              loading={shopFloor.loading || workCenters.loading}
+              busy={Boolean(workloadRunner.busy)}
+              onReassign={(task, to) =>
+                workloadRunner.run(
+                  task.id,
+                  () => ProductionOrphanService.assignShopFloorOperator(task.id, operatorFromMemberId(to)),
+                  `${task.name} moved to ${to.name}.`,
+                )
+              }
+            />
+          </>
+        );
       case 'ergonomics':
         return (
           <>

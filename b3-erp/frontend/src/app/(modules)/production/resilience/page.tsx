@@ -67,6 +67,7 @@ export default function ResilienceDashboardPage() {
   const riskRows = useApiList(() => api.getSupplyChainRisks());
   const scenarioRows = useApiList(() => api.getScenarioPlans());
   const bcpRows = useApiList(() => api.getBusinessContinuityPlans());
+  const capacityRows = useApiList(() => resilienceService.getCapacityFlexibilities());
   const { notice, setNotice } = useActionRunner();
   const supplyRisk = React.useMemo(() => toSupplyChainRisk(riskRows.items), [riskRows.items]);
   const scenarios = React.useMemo(() => toScenarios(scenarioRows.items), [scenarioRows.items]);
@@ -481,7 +482,7 @@ export default function ResilienceDashboardPage() {
           }
         />
       )}
-      {activeTab === 'capacity' && <CapacityFlexibilityView />}
+      {activeTab === 'capacity' && <CapacityFlexibilityView records={capacityRows.items} loading={capacityRows.loading} error={capacityRows.error} />}
       {activeTab === 'continuity' && (
         <BusinessContinuityStatus
           data={continuity}
