@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Truck, Package, CheckCircle, Clock, MapPin, Phone } from 'lucide-react';
+import { ArrowLeft, Truck, Package, CheckCircle, Clock, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -22,6 +22,7 @@ interface Shipment {
   eta: string;
   progress: number;
   lastLocation: string;
+  carrier: string;
 }
 
 const STATUS_PROGRESS: Record<string, number> = {
@@ -41,7 +42,8 @@ function toShipment(s: VendorShipment): Shipment {
     status,
     eta: s.expectedDelivery || 'TBD',
     progress: STATUS_PROGRESS[status] ?? 0,
-    lastLocation: s.lastLocation || 'Vendor Warehouse',
+    lastLocation: s.lastLocation || 'Not reported',
+    carrier: [s.carrier, s.trackingNumber].filter(Boolean).join(' · ') || 'Carrier not set',
   };
 }
 
@@ -274,8 +276,8 @@ export default function VendorTrackingPage() {
                           Current: {shipment.lastLocation}
                         </div>
                         <div className="flex items-center gap-1">
-                          <Phone className="w-3 h-3" />
-                          Driver: +91 98765 43210
+                          <Truck className="w-3 h-3" />
+                          {shipment.carrier}
                         </div>
                       </div>
                       <Button size="sm" variant="outline" className="h-8 text-xs font-bold" onClick={() => handleTrack(shipment)}>

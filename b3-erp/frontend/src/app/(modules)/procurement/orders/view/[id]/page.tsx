@@ -47,6 +47,11 @@ interface PurchaseOrder {
   vendorContact: string;
   vendorEmail: string;
   vendorPhone: string;
+  vendorAddress: string;
+  deliveryAddress: string;
+  deliveryLocation: string;
+  deliveryContactPerson: string;
+  deliveryContactPhone: string;
   poDate: string;
   expectedDelivery: string;
   actualDelivery?: string;
@@ -111,14 +116,6 @@ interface ActivityLog {
   color: string;
 }
 
-interface Address {
-  street: string;
-  city: string;
-  state: string;
-  pincode: string;
-  country: string;
-}
-
 const emptyPurchaseOrder: PurchaseOrder = {
   id: '',
   poNumber: '',
@@ -127,6 +124,11 @@ const emptyPurchaseOrder: PurchaseOrder = {
   vendorGST: '',
   vendorPAN: '',
   vendorContact: '',
+  vendorAddress: '',
+  deliveryAddress: '',
+  deliveryLocation: '',
+  deliveryContactPerson: '',
+  deliveryContactPhone: '',
   vendorEmail: '',
   vendorPhone: '',
   poDate: '',
@@ -149,18 +151,6 @@ const emptyPurchaseOrder: PurchaseOrder = {
   notes: '',
   termsConditions: '',
 };
-
-const emptyAddress: Address = {
-  street: '',
-  city: '',
-  state: '',
-  pincode: '',
-  country: '',
-};
-
-const vendorAddress: Address = emptyAddress;
-const billingAddress: Address = emptyAddress;
-const deliveryAddress: Address = emptyAddress;
 
 const statusConfig = {
   draft: { color: 'bg-gray-100 text-gray-700 border-gray-300', icon: FileText, label: 'Draft' },
@@ -246,7 +236,14 @@ export default function ViewPurchaseOrderPage() {
             poNumber: raw.poNumber ?? prev.poNumber,
             status: poStatusMap[raw.status] ?? prev.status,
             vendorName: raw.vendorName ?? prev.vendorName,
-            vendorContact: raw.vendorContact ?? prev.vendorContact,
+            vendorContact: raw.vendorContactPerson ?? prev.vendorContact,
+            vendorEmail: raw.vendorEmail ?? prev.vendorEmail,
+            vendorPhone: raw.vendorPhone ?? prev.vendorPhone,
+            vendorAddress: raw.vendorAddress ?? prev.vendorAddress,
+            deliveryAddress: raw.deliveryAddress ?? prev.deliveryAddress,
+            deliveryLocation: raw.deliveryLocation ?? prev.deliveryLocation,
+            deliveryContactPerson: raw.deliveryContactPerson ?? prev.deliveryContactPerson,
+            deliveryContactPhone: raw.deliveryContactPhone ?? prev.deliveryContactPhone,
             poDate: raw.orderDate ?? raw.poDate ?? prev.poDate,
             expectedDelivery: raw.deliveryDate ?? prev.expectedDelivery,
             requisitionRef: raw.prReference ?? prev.requisitionRef,
@@ -578,9 +575,7 @@ export default function ViewPurchaseOrderPage() {
                     <div className="flex items-start space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
                       <div className="text-sm text-gray-900">
-                        <p>{vendorAddress.street}</p>
-                        <p>{vendorAddress.city}, {vendorAddress.state} {vendorAddress.pincode}</p>
-                        <p>{vendorAddress.country}</p>
+                        <p className="whitespace-pre-line">{po.vendorAddress || '—'}</p>
                       </div>
                     </div>
                   </div>
@@ -704,20 +699,6 @@ export default function ViewPurchaseOrderPage() {
 
             {/* Addresses */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {/* Billing Address */}
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-blue-600" />
-                  Billing Address
-                </h3>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-900">{billingAddress.street}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.city}, {billingAddress.state}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.pincode}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.country}</p>
-                </div>
-              </div>
-
               {/* Delivery Address */}
               <div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
@@ -725,10 +706,8 @@ export default function ViewPurchaseOrderPage() {
                   Delivery Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-900">{deliveryAddress.street}</p>
-                  <p className="text-sm text-gray-900 mt-1">{deliveryAddress.city}, {deliveryAddress.state}</p>
-                  <p className="text-sm text-gray-900 mt-1">{deliveryAddress.pincode}</p>
-                  <p className="text-sm text-gray-900 mt-1">{deliveryAddress.country}</p>
+                  <p className="text-sm text-gray-900 whitespace-pre-line">{po.deliveryAddress || '—'}</p>
+                  {po.deliveryLocation && <p className="text-sm text-gray-600 mt-1">{po.deliveryLocation}</p>}
                 </div>
               </div>
             </div>
@@ -1048,9 +1027,8 @@ export default function ViewPurchaseOrderPage() {
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <h4 className="text-sm font-bold text-gray-700 uppercase mb-3">Delivery Address</h4>
                   <div className="text-sm text-gray-900 space-y-1">
-                    <p>{deliveryAddress.street}</p>
-                    <p>{deliveryAddress.city}, {deliveryAddress.state} {deliveryAddress.pincode}</p>
-                    <p>{deliveryAddress.country}</p>
+                    <p className="whitespace-pre-line">{po.deliveryAddress || '—'}</p>
+                    {po.deliveryLocation && <p className="text-gray-600">{po.deliveryLocation}</p>}
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -1058,15 +1036,11 @@ export default function ViewPurchaseOrderPage() {
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">Suresh Patel (Site Supervisor)</span>
+                      <span className="text-sm text-gray-900">{po.deliveryContactPerson || '—'}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Phone className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">+91 98765 43210</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Clock className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">Working Hours: 8:00 AM - 6:00 PM</span>
+                      <span className="text-sm text-gray-900">{po.deliveryContactPhone || '—'}</span>
                     </div>
                   </div>
                 </div>

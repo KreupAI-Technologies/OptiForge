@@ -66,6 +66,12 @@ export interface PurchaseOrder {
   orderDate: string;
   deliveryDate: string;
   deliveryAddress?: string;
+  vendorContactPerson?: string;
+  vendorPhone?: string;
+  vendorEmail?: string;
+  deliveryLocation?: string;
+  deliveryContactPerson?: string;
+  deliveryContactPhone?: string;
   status: POStatus;
   paymentTerms: string;
   currency: string;
@@ -168,6 +174,13 @@ interface BackendPO {
   vendorId: string;
   vendorName: string;
   deliveryAddress?: string;
+  vendorAddress?: string | null;
+  vendorContactPerson?: string | null;
+  vendorPhone?: string | null;
+  vendorEmail?: string | null;
+  deliveryLocation?: string | null;
+  deliveryContactPerson?: string | null;
+  deliveryContactPhone?: string | null;
   currency?: string;
   paymentTerms?: string;
   subtotal: number | string;
@@ -253,6 +266,13 @@ export function fromBackend(po: BackendPO): PurchaseOrder {
     orderDate: day(po.poDate),
     deliveryDate: day(po.deliveryDate),
     deliveryAddress: po.deliveryAddress ?? undefined,
+    vendorAddress: po.vendorAddress ?? undefined,
+    vendorContactPerson: po.vendorContactPerson ?? undefined,
+    vendorPhone: po.vendorPhone ?? undefined,
+    vendorEmail: po.vendorEmail ?? undefined,
+    deliveryLocation: po.deliveryLocation ?? undefined,
+    deliveryContactPerson: po.deliveryContactPerson ?? undefined,
+    deliveryContactPhone: po.deliveryContactPhone ?? undefined,
     status: STATUS_FROM_BACKEND[po.status] ?? (po.status as POStatus),
     paymentTerms: po.paymentTerms ?? '',
     currency: po.currency || 'INR',
