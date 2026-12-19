@@ -9,31 +9,74 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Type Definitions
 // ============================================================================
 
+/** Values stored by the backend (finance payments). */
 export enum PaymentType {
-  RECEIVED = 'RECEIVED',
-  MADE = 'MADE',
-  REFUND = 'REFUND',
-  TRANSFER = 'TRANSFER',
+  RECEIVED = 'Receipt',
+  MADE = 'Payment',
 }
 
 export enum PaymentMethod {
-  BANK_TRANSFER = 'BANK_TRANSFER',
-  CHECK = 'CHECK',
-  CREDIT_CARD = 'CREDIT_CARD',
-  CASH = 'CASH',
-  WIRE_TRANSFER = 'WIRE_TRANSFER',
-  ACH = 'ACH',
-  PAYPAL = 'PAYPAL',
-  OTHER = 'OTHER',
+  CASH = 'Cash',
+  CHEQUE = 'Cheque',
+  BANK_TRANSFER = 'Bank Transfer',
+  UPI = 'UPI',
+  CREDIT_CARD = 'Credit Card',
+  DEBIT_CARD = 'Debit Card',
+  NEFT = 'NEFT',
+  RTGS = 'RTGS',
+  IMPS = 'IMPS',
+  DD = 'Demand Draft',
+  OTHER = 'Other',
 }
 
 export enum PaymentStatus {
-  PENDING = 'PENDING',
-  PROCESSING = 'PROCESSING',
-  COMPLETED = 'COMPLETED',
-  FAILED = 'FAILED',
-  CANCELLED = 'CANCELLED',
-  REFUNDED = 'REFUNDED',
+  DRAFT = 'Draft',
+  SUBMITTED = 'Submitted',
+  APPROVED = 'Approved',
+  PROCESSED = 'Processed',
+  RECONCILED = 'Reconciled',
+  BOUNCED = 'Bounced',
+  CANCELLED = 'Cancelled',
+  REFUNDED = 'Refunded',
+  FAILED = 'Failed',
+}
+
+/**
+ * Adds the typed Payment fields to an API row (paymentType -> type,
+ * partyId/partyName -> customer or vendor, invoiceAllocations -> allocations).
+ * The raw fields stay.
+ */
+export function toPayment(raw: any): Payment & Record<string, any> {
+  const made = raw?.paymentType === PaymentType.MADE;
+  const allocations: PaymentAllocation[] = (Array.isArray(raw?.invoiceAllocations) ? raw.invoiceAllocations : []).map(
+    (a: any, i: number) => ({
+      id: String(a?.id ?? i),
+      paymentId: raw?.id,
+      invoiceId: a?.invoiceId ?? '',
+      invoiceNumber: a?.invoiceNumber ?? '',
+      allocatedAmount: Number(a?.allocatedAmount ?? 0),
+      allocatedAt: raw?.paymentDate,
+    }),
+  );
+  const amount = Number(raw?.amount ?? 0);
+  const allocated = allocations.reduce((s, a) => s + a.allocatedAmount, 0);
+  return {
+    ...raw,
+    type: raw?.paymentType,
+    method: raw?.paymentMethod,
+    customerId: made ? undefined : raw?.partyId,
+    customerName: made ? undefined : raw?.partyName,
+    vendorId: made ? raw?.partyId : undefined,
+    vendorName: made ? raw?.partyName : undefined,
+    amount,
+    allocatedAmount: allocated,
+    unallocatedAmount: Math.max(0, amount - allocated),
+    reference: raw?.referenceNumber ?? raw?.transactionReference,
+    checkNumber: raw?.chequeNumber,
+    transactionId: raw?.transactionReference,
+    bankAccountName: raw?.bankName,
+    allocations,
+  };
 }
 
 export interface PaymentAllocation {
@@ -142,23 +185,26 @@ export class PaymentService {
   }> {
 
     const queryParams = new URLSearchParams();
-    if (filters?.type) queryParams.set('type', filters.type);
+    if (filters?.type) queryParams.set('paymentType', filters.type);
     if (filters?.status) queryParams.set('status', filters.status);
     if (filters?.method) queryParams.set('method', filters.method);
     if (filters?.customerId) queryParams.set('customerId', filters.customerId);
     if (filters?.vendorId) queryParams.set('vendorId', filters.vendorId);
-    if (filters?.fromDate) queryParams.set('fromDate', filters.fromDate.toISOString());
-    if (filters?.toDate) queryParams.set('toDate', filters.toDate.toISOString());
+    if (filters?.fromDate) queryParams.set('startDate', filters.fromDate.toISOString().slice(0, 10));
+    if (filters?.toDate) queryParams.set('endDate', filters.toDate.toISOString().slice(0, 10));
     if (filters?.search) queryParams.set('search', filters.search);
     if (filters?.page) queryParams.set('page', filters.page.toString());
     if (filters?.limit) queryParams.set('limit', filters.limit.toString());
 
-    return this.request(`/finance/payments?${queryParams.toString()}`);
+    const rows = await this.request<any>(`/finance/payments?${queryParams.toString()}`);
+    const list: any[] = Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
+    const data = list.map(toPayment);
+    return { data, total: data.length, page: 1, limit: data.length };
   }
 
   // Get Payment by ID
   static async getPaymentById(id: string): Promise<Payment> {
-    return this.request<Payment>(`/finance/payments/${id}`);
+    return toPayment(await this.request<any>(`/finance/payments/${id}`));
   }
 
   // Get payment verification queue (aggregated verification records)

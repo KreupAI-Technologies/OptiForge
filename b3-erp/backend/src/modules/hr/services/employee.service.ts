@@ -42,7 +42,10 @@ export class EmployeeService {
   }
 
   async findAll(filters?: any): Promise<EmployeeResponseDto[]> {
-    const query = this.employeeRepository.createQueryBuilder('employee');
+    const query = this.employeeRepository
+      .createQueryBuilder('employee')
+      .leftJoinAndSelect('employee.department', 'department')
+      .leftJoinAndSelect('employee.designation', 'designation');
 
     if (filters?.departmentId) {
       query.andWhere('employee.departmentId = :departmentId', {

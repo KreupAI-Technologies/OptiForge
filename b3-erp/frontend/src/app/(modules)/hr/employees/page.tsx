@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { LeaveService } from '@/services/leave.service';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, User, Users, Briefcase, Calendar, Mail, Phone, MapPin, TrendingUp, Download, ChevronLeft, ChevronRight, Award, Clock, Loader2 } from 'lucide-react';
 import { ExportEmployeesModal } from '@/components/hr/EmployeeDirectoryModals';
@@ -27,18 +28,19 @@ interface Employee {
   manager: string;
   location: string;
   salary: number;
-  performanceRating: number;
-  leaveBalance: number;
+  leaveBalance: number | null;
 }
 
 // Transform service employee to page employee format
 const transformEmployee = (emp: EmployeeModel): Employee => {
   const statusMap: Record<EmployeeStatus, 'active' | 'on_leave' | 'inactive' | 'terminated'> = {
     [EmployeeStatus.ACTIVE]: 'active',
+    [EmployeeStatus.ON_PROBATION]: 'active',
     [EmployeeStatus.ON_LEAVE]: 'on_leave',
-    [EmployeeStatus.INACTIVE]: 'inactive',
+    [EmployeeStatus.SUSPENDED]: 'inactive',
+    [EmployeeStatus.RESIGNED]: 'inactive',
+    [EmployeeStatus.RETIRED]: 'inactive',
     [EmployeeStatus.TERMINATED]: 'terminated',
-    [EmployeeStatus.PROBATION]: 'active',
   };
 
   const employmentTypeMap: Record<EmploymentType, 'full_time' | 'part_time' | 'contract' | 'intern'> = {
@@ -46,6 +48,7 @@ const transformEmployee = (emp: EmployeeModel): Employee => {
     [EmploymentType.PART_TIME]: 'part_time',
     [EmploymentType.CONTRACT]: 'contract',
     [EmploymentType.INTERN]: 'intern',
+    [EmploymentType.CONSULTANT]: 'contract',
     [EmploymentType.TEMPORARY]: 'contract',
   };
 
@@ -58,14 +61,13 @@ const transformEmployee = (emp: EmployeeModel): Employee => {
     phone: emp.phone,
     department: emp.departmentName || 'Unknown',
     position: emp.designation,
-    employmentType: employmentTypeMap[emp.employmentType],
-    status: statusMap[emp.status],
-    joinDate: new Date(emp.dateOfJoining).toISOString().split('T')[0],
+    employmentType: employmentTypeMap[emp.employmentType] ?? 'full_time',
+    status: statusMap[emp.status] ?? 'inactive',
+    joinDate: emp.dateOfJoining ? String(emp.dateOfJoining).slice(0, 10) : '',
     manager: emp.reportingManagerName || 'N/A',
-    location: `${emp.city}, ${emp.state}`,
+    location: [emp.city, emp.state].filter(Boolean).join(', ') || '—',
     salary: emp.salary,
-    performanceRating: 4.0, // Default value - would come from performance service
-    leaveBalance: 15, // Default value - would come from leave service
+    leaveBalance: null,
   };
 };
 
@@ -97,12 +99,6 @@ const employmentTypeLabels = {
   intern: 'Intern',
 };
 
-const getRatingColor = (rating: number) => {
-  if (rating >= 4.5) return 'text-green-600';
-  if (rating >= 4.0) return 'text-blue-600';
-  if (rating >= 3.5) return 'text-yellow-600';
-  return 'text-orange-600';
-};
 
 export default function EmployeesPage() {
   const router = useRouter();
@@ -124,8 +120,20 @@ export default function EmployeesPage() {
       try {
         setLoading(true);
         setError(null);
-        const data = await EmployeeService.getAllEmployees();
-        setEmployees(data.map(transformEmployee));
+        const [data, balances] = await Promise.all([
+          EmployeeService.getAllEmployees(),
+          LeaveService.getAllLeaveBalances().catch(() => [] as any[]),
+        ]);
+        // Free days this year: available minus days held by pending applications.
+        const year = new Date().getFullYear();
+        const free = new Map<string, number>();
+        for (const b of balances as any[]) {
+          if (b?.year != null && Number(b.year) !== year) continue;
+          free.set(b.employeeId, (free.get(b.employeeId) ?? 0) + Number(b.available ?? 0) - Number(b.pending ?? 0));
+        }
+        setEmployees(
+          data.map((e) => ({ ...transformEmployee(e), leaveBalance: free.has(e.id) ? Math.round(free.get(e.id)! * 10) / 10 : null })),
+        );
       } catch (err) {
         console.error('Error loading employees:', err);
         setError('Failed to load employees. Please try again.');
@@ -316,7 +324,7 @@ export default function EmployeesPage() {
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Performance</th>
+                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Salary</th>
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Leave Balance</th>
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -368,20 +376,15 @@ export default function EmployeesPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center space-x-1">
-                      <Award className={`h-5 w-5 ${getRatingColor(emp.performanceRating)} fill-current`} />
-                      <span className={`text-lg font-bold ${getRatingColor(emp.performanceRating)}`}>
-                        {emp.performanceRating.toFixed(1)}
-                      </span>
+                    <div className="text-sm font-semibold text-gray-900">
+                      {emp.salary > 0 ? `₹${emp.salary.toLocaleString('en-IN')}` : '—'}
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">
-                      Salary: ${(emp.salary / 1000).toFixed(0)}K
-                    </div>
+                    <div className="text-xs text-gray-500 mt-1">CTC</div>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-1">
                       <Clock className="h-4 w-4 text-blue-500" />
-                      <span className="font-semibold text-blue-900">{emp.leaveBalance} days</span>
+                      <span className="font-semibold text-blue-900">{emp.leaveBalance == null ? '—' : `${emp.leaveBalance} days`}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2">

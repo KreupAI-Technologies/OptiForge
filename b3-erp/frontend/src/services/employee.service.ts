@@ -9,27 +9,51 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Interfaces
 // ============================================================================
 
+/** Values stored by the backend (hr_employees). */
 export enum EmployeeStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  ON_LEAVE = 'ON_LEAVE',
-  TERMINATED = 'TERMINATED',
-  PROBATION = 'PROBATION',
+  ACTIVE = 'Active',
+  ON_LEAVE = 'On Leave',
+  ON_PROBATION = 'On Probation',
+  SUSPENDED = 'Suspended',
+  RESIGNED = 'Resigned',
+  TERMINATED = 'Terminated',
+  RETIRED = 'Retired',
 }
 
 export enum EmploymentType {
-  FULL_TIME = 'FULL_TIME',
-  PART_TIME = 'PART_TIME',
-  CONTRACT = 'CONTRACT',
-  INTERN = 'INTERN',
-  TEMPORARY = 'TEMPORARY',
+  FULL_TIME = 'Full Time',
+  PART_TIME = 'Part Time',
+  CONTRACT = 'Contract',
+  INTERN = 'Intern',
+  CONSULTANT = 'Consultant',
+  TEMPORARY = 'Temporary',
 }
 
 export enum Gender {
-  MALE = 'MALE',
-  FEMALE = 'FEMALE',
-  OTHER = 'OTHER',
-  PREFER_NOT_TO_SAY = 'PREFER_NOT_TO_SAY',
+  MALE = 'Male',
+  FEMALE = 'Female',
+  OTHER = 'Other',
+}
+
+/**
+ * Adds the typed Employee fields to an API row (companyEmail -> email,
+ * mobileNumber -> phone, joiningDate -> dateOfJoining, joined department and
+ * designation names). The raw fields stay.
+ */
+export function toEmployee(raw: any): Employee & Record<string, any> {
+  const designation = raw?.designation;
+  return {
+    ...raw,
+    email: raw?.companyEmail ?? raw?.personalEmail ?? raw?.email ?? '',
+    phone: raw?.mobileNumber ?? raw?.phone ?? '',
+    address: raw?.currentAddress ?? raw?.address ?? '',
+    departmentName: raw?.department?.name ?? raw?.departmentName,
+    designation: typeof designation === 'string' ? designation : designation?.title ?? '',
+    dateOfJoining: raw?.joiningDate ?? raw?.dateOfJoining,
+    salary: Number(raw?.ctc ?? raw?.grossSalary ?? raw?.basicSalary ?? raw?.salary ?? 0),
+    bankAccountNumber: raw?.accountNumber ?? raw?.bankAccountNumber,
+    profilePicture: raw?.profilePhotoUrl ?? raw?.profilePicture,
+  };
 }
 
 export interface Employee {
@@ -156,14 +180,15 @@ export class EmployeeService {
     if (filters?.page) queryParams.set('page', filters.page.toString());
     if (filters?.limit) queryParams.set('limit', filters.limit.toString());
 
-    return this.request<Employee[]>(`/hr/employees?${queryParams.toString()}`);
+    const rows = await this.request<any[]>(`/hr/employees?${queryParams.toString()}`);
+    return (Array.isArray(rows) ? rows : []).map(toEmployee);
   }
 
   /**
    * Get employee by ID
    */
   static async getEmployeeById(id: string): Promise<Employee> {
-    return this.request<Employee>(`/hr/employees/${id}`);
+    return toEmployee(await this.request<any>(`/hr/employees/${id}`));
   }
 
   /**

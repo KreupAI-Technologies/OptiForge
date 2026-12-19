@@ -24,9 +24,12 @@ interface Payment {
 // Map service payment status to UI status
 function mapPaymentStatus(status: PaymentStatus): Payment['status'] {
   const statusMap: Record<PaymentStatus, Payment['status']> = {
-    [PaymentStatus.PENDING]: 'pending',
-    [PaymentStatus.PROCESSING]: 'processing',
-    [PaymentStatus.COMPLETED]: 'completed',
+    [PaymentStatus.DRAFT]: 'pending',
+    [PaymentStatus.SUBMITTED]: 'pending',
+    [PaymentStatus.APPROVED]: 'processing',
+    [PaymentStatus.PROCESSED]: 'completed',
+    [PaymentStatus.RECONCILED]: 'completed',
+    [PaymentStatus.BOUNCED]: 'failed',
     [PaymentStatus.FAILED]: 'failed',
     [PaymentStatus.CANCELLED]: 'failed',
     [PaymentStatus.REFUNDED]: 'refunded',
@@ -36,15 +39,13 @@ function mapPaymentStatus(status: PaymentStatus): Payment['status'] {
 
 // Map service payment method to UI payment method
 function mapPaymentMethod(method: ServicePaymentMethod): Payment['paymentMethod'] {
-  const methodMap: Record<ServicePaymentMethod, Payment['paymentMethod']> = {
-    [ServicePaymentMethod.BANK_TRANSFER]: 'bank_transfer',
-    [ServicePaymentMethod.CHECK]: 'check',
-    [ServicePaymentMethod.CREDIT_CARD]: 'credit_card',
+  const methodMap: Partial<Record<ServicePaymentMethod, Payment['paymentMethod']>> = {
     [ServicePaymentMethod.CASH]: 'cash',
-    [ServicePaymentMethod.WIRE_TRANSFER]: 'wire_transfer',
-    [ServicePaymentMethod.ACH]: 'bank_transfer',
-    [ServicePaymentMethod.PAYPAL]: 'credit_card',
-    [ServicePaymentMethod.OTHER]: 'bank_transfer',
+    [ServicePaymentMethod.CHEQUE]: 'check',
+    [ServicePaymentMethod.DD]: 'check',
+    [ServicePaymentMethod.CREDIT_CARD]: 'credit_card',
+    [ServicePaymentMethod.DEBIT_CARD]: 'credit_card',
+    [ServicePaymentMethod.RTGS]: 'wire_transfer',
   };
   return methodMap[method] || 'bank_transfer';
 }
@@ -57,13 +58,13 @@ function transformPayment(pay: ServicePayment): Payment {
     paymentNumber: pay.paymentNumber,
     invoiceNumber: allocatedInvoice,
     customerName: pay.customerName || pay.vendorName || 'Unknown',
-    paymentDate: new Date(pay.paymentDate).toISOString().split('T')[0],
+    paymentDate: pay.paymentDate ? String(pay.paymentDate).slice(0, 10) : '',
     amount: pay.amount,
     paymentMethod: mapPaymentMethod(pay.method),
     status: mapPaymentStatus(pay.status),
     referenceNumber: pay.reference || '',
     transactionId: pay.transactionId || '',
-    processedBy: 'Finance Team',
+    processedBy: String((pay as any).approvedBy ?? (pay as any).createdBy ?? ''),
     notes: pay.notes || '',
   };
 }
