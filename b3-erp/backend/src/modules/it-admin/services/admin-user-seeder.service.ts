@@ -93,17 +93,6 @@ export class AdminUserSeederService implements OnModuleInit {
         mustChangePassword: process.env.INITIAL_ADMIN_FORCE_PASSWORD_CHANGE !== 'false',
         activatedAt: new Date(),
         activatedBy: 'system',
-        preferences: {
-          language: 'en',
-          timezone: 'UTC',
-          dateFormat: 'DD/MM/YYYY',
-          theme: 'light',
-          notifications: {
-            email: true,
-            push: true,
-            sms: false,
-          },
-        },
         metadata: {
           seededAt: new Date().toISOString(),
           source: 'system-seeder',
