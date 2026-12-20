@@ -251,6 +251,8 @@ import { SuccessionPlan } from './entities/succession-plan.entity';
 import { ProbationReview } from './entities/probation-review.entity';
 import { PerformanceGoal } from './entities/performance-goal.entity';
 import { SuccessionPlanController } from './controllers/succession-plan.controller';
+import { DevelopmentPlanController } from './development/development.controller';
+import { DevelopmentPlanService } from './development/development.service';
 import { ProbationReviewController } from './controllers/probation-review.controller';
 import { PerformanceGoalController } from './controllers/performance-goal.controller';
 import { SuccessionPlanService } from './services/succession-plan.service';
@@ -703,6 +705,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     DocumentAuditLogController,
     AssetReportController,
     SuccessionPlanController,
+    DevelopmentPlanController,
     ProbationReviewController,
     PerformanceGoalController,
     // Net-new HR Performance / Succession / Biometric backends
@@ -837,6 +840,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     DocumentAuditLogService,
     AssetReportService,
     SuccessionPlanService,
+    DevelopmentPlanService,
     ProbationReviewService,
     PerformanceGoalService,
     // Net-new HR Performance / Succession / Biometric backends
