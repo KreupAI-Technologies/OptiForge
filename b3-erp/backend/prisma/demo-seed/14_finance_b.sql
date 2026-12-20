@@ -11,15 +11,12 @@
 --   finance_recurring_transactions     company_id = :company
 --   finance_report_templates           company_id = :company
 --   general_ledger                     transactionNumber LIKE 'GL-JE-DEMO-%'
---   gstr_periods                       periodCode LIKE 'DEMO-GSTR%'
 --   gst_returns                        createdBy = 'demo-seed'
---   gst_transactions                   transactionNumber LIKE 'GSTT-DEMO-%'
 --   job_cost_sheets                    costSheetNumber LIKE 'JCS-DEMO-%'
 --   period_close_steps                 financialPeriodId of periods FY2025-26-P07 / FY2026-27-P05
 --   standard_costs                     createdBy = 'demo-seed'
 --   tds_challans                       challanNumber LIKE 'TDSCH-DEMO-%'
 --   tds_returns                        createdBy = 'demo-seed'
---   tds_transactions                   tdsNumber LIKE 'TDS-DEMO-%'
 --   variance_analysis                  varianceNumber LIKE 'VAR-DEMO-%'
 --   wip_accounting                     wipNumber LIKE 'WIP-DEMO-%'
 --
@@ -238,34 +235,6 @@ JOIN journal_entries je ON je.id = jel."journalEntryId"
 WHERE je."journalNumber" LIKE 'JE-DEMO-%'
   AND je."journalDate" >= DATE '2026-07-01';
 
--- ============================================================================
--- 8. gstr_periods — GSTR-1 + GSTR-3B monthly, Oct 2025 .. Aug 2026
--- ============================================================================
-DELETE FROM gstr_periods WHERE "periodCode" LIKE 'DEMO-GSTR%';
-
-INSERT INTO gstr_periods
-  ("periodCode", month, year, "returnType", "periodStartDate", "periodEndDate", "dueDate",
-   status, "isFiled", "filedDate", "acknowledgementNumber", notes, "createdBy", "createdAt", "updatedAt")
-SELECT
-  'DEMO-' || replace(rt.t,'-','') || '-' || to_char(m.d,'YYYY-MM'),
-  EXTRACT(MONTH FROM m.d)::int,
-  EXTRACT(YEAR FROM m.d)::int,
-  rt.t,
-  m.d::date,
-  (m.d + interval '1 month - 1 day')::date,
-  (m.d + interval '1 month' + CASE WHEN rt.t = 'GSTR-1' THEN interval '10 days' ELSE interval '19 days' END)::date,
-  CASE WHEN m.d < DATE '2026-08-01' THEN 'Filed' ELSE 'Open' END,
-  m.d < DATE '2026-08-01',
-  CASE WHEN m.d < DATE '2026-08-01'
-       THEN (m.d + interval '1 month' + CASE WHEN rt.t = 'GSTR-1' THEN interval '9 days' ELSE interval '18 days' END)::date END,
-  CASE WHEN m.d < DATE '2026-08-01'
-       THEN 'AA290925' || to_char(m.d,'MMYY') || lpad((EXTRACT(MONTH FROM m.d)::int)::text,2,'0') END,
-  'Demo GST period for ' || to_char(m.d,'Mon YYYY'),
-  'demo-seed',
-  m.d::timestamp + interval '1 month 2 days',
-  m.d::timestamp + interval '1 month 2 days'
-FROM generate_series(DATE '2025-10-01', DATE '2026-08-01', interval '1 month') m(d)
-CROSS JOIN (VALUES ('GSTR-1'), ('GSTR-3B')) rt(t);
 
 -- ============================================================================
 -- 9. gst_returns — monthly GSTR-3B, Oct 2025 .. Aug 2026
@@ -290,54 +259,6 @@ VALUES
   ('GSTR-3B','Jul-2026','2026-08-20','Filed','2026-08-19 14:20:00','DEMO-ACK3B-202607',405000,228000,405000*0.18,228000*0.18,(405000-228000)*0.18,NULL,'demo-seed','2026-08-10 10:00:00','2026-08-19 14:20:00'),
   ('GSTR-3B','Aug-2026','2026-09-20','Ready to File',NULL,NULL,368000,201000,368000*0.18,201000*0.18,(368000-201000)*0.18,'Awaiting final ITC reconciliation before filing','demo-seed','2026-09-08 10:00:00','2026-09-08 10:00:00');
 
--- ============================================================================
--- 10. gst_transactions — sales legs of INV-DEMO-001..008 (18% GST, taxable = total/1.18)
---     plus 4 purchase legs from vendors
--- ============================================================================
-DELETE FROM gst_transactions WHERE "transactionNumber" LIKE 'GSTT-DEMO-%';
-
-INSERT INTO gst_transactions
-  ("transactionNumber", "transactionDate", "transactionType", "partyId", "partyName", "partyGSTIN", "partyState",
-   "invoiceId", "invoiceNumber", "taxableAmount", "cgstAmount", "sgstAmount", "igstAmount", "cessAmount",
-   "totalTaxAmount", "totalAmount", "gstRate", "placeOfSupply", "isInterstate", "isReverseCharge", "hsnSacCode",
-   "gstrPeriodId", "isFiledInGSTR", "filedDate", "createdBy", "createdAt", "updatedAt")
-VALUES
-  ('GSTT-DEMO-001','2025-10-06','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Harbour Grill Restaurants'),'Harbour Grill Restaurants','29AAHCH1234K1Z6','Karnataka',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-001'),'INV-DEMO-001',11550,1039.50,1039.50,0,0,2079,13629,18.00,'Karnataka',false,false,'8419',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-10'),true,'2025-11-10','demo-seed','2025-10-06 12:00:00','2025-11-10 12:00:00'),
-  ('GSTT-DEMO-002','2025-10-21','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Blue Fig Hotels Group'),'Blue Fig Hotels Group','27AABCB5678M1Z4','Maharashtra',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-002'),'INV-DEMO-002',28500,0,0,5130,0,5130,33630,18.00,'Maharashtra',true,false,'8419',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-10'),true,'2025-11-10','demo-seed','2025-10-21 12:00:00','2025-11-10 12:00:00'),
-  ('GSTT-DEMO-003','2025-11-05','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Campus Dining Co-op'),'Campus Dining Co-op','29AACCC9012P1Z8','Karnataka',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-003'),'INV-DEMO-003',22500,2025,2025,0,0,4050,26550,18.00,'Karnataka',false,false,'7321',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-11'),true,'2025-12-10','demo-seed','2025-11-05 12:00:00','2025-12-10 12:00:00'),
-  ('GSTT-DEMO-004','2025-11-18','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Summit Catering Services'),'Summit Catering Services','36AADCS3456Q1Z2','Telangana',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-004'),'INV-DEMO-004',43100,0,0,7758,0,7758,50858,18.00,'Telangana',true,false,'8419',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-11'),true,'2025-12-10','demo-seed','2025-11-18 12:00:00','2025-12-10 12:00:00'),
-  ('GSTT-DEMO-005','2025-12-02','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Metro Hospital Kitchens'),'Metro Hospital Kitchens','29AAECM7890R1Z0','Karnataka',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-005'),'INV-DEMO-005',14500,1305,1305,0,0,2610,17110,18.00,'Karnataka',false,false,'7321',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-12'),true,'2026-01-10','demo-seed','2025-12-02 12:00:00','2026-01-10 12:00:00'),
-  ('GSTT-DEMO-006','2025-12-10','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Riverside Bistro Chain'),'Riverside Bistro Chain','29AAFCR2345S1Z9','Karnataka',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-006'),'INV-DEMO-006',10800,972,972,0,0,1944,12744,18.00,'Karnataka',false,false,'8419',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-12'),true,'2026-01-10','demo-seed','2025-12-10 12:00:00','2026-01-10 12:00:00'),
-  ('GSTT-DEMO-007','2025-12-15','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Golden Spoon Franchises'),'Golden Spoon Franchises','33AAGCG6789T1Z7','Tamil Nadu',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-007'),'INV-DEMO-007',67000,0,0,12060,0,12060,79060,18.00,'Tamil Nadu',true,false,'8419',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2025-12'),true,'2026-01-10','demo-seed','2025-12-15 12:00:00','2026-01-10 12:00:00'),
-  ('GSTT-DEMO-008','2026-01-08','Sales',(SELECT id::text FROM crm_customers WHERE "customerName"='Lakeside Resort & Spa'),'Lakeside Resort & Spa','32AAHCL0123U1Z5','Kerala',
-   (SELECT id::text FROM invoices WHERE "invoiceNumber"='INV-DEMO-008'),'INV-DEMO-008',34300,0,0,6174,0,6174,40474,18.00,'Kerala',true,false,'7321',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR1-2026-01'),true,'2026-02-10','demo-seed','2026-01-08 12:00:00','2026-02-10 12:00:00'),
-  ('GSTT-DEMO-009','2025-10-09','Purchase',(SELECT id::text FROM vendors WHERE "vendorName"='Prime Steel Suppliers'),'Prime Steel Suppliers','29AAACP4567V1Z3','Karnataka',
-   NULL,'PSS/2025/1042',150000,13500,13500,0,0,27000,177000,18.00,'Karnataka',false,false,'7219',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR3B-2025-10'),true,'2025-11-18','demo-seed','2025-10-09 12:00:00','2025-11-18 12:00:00'),
-  ('GSTT-DEMO-010','2025-11-12','Purchase',(SELECT id::text FROM vendors WHERE "vendorName"='Bharat Metal Works Pvt. Ltd.'),'Bharat Metal Works Pvt. Ltd.','27AABCB8901W1Z1','Maharashtra',
-   NULL,'BMW/2025/0788',180000,0,0,32400,0,32400,212400,18.00,'Karnataka',true,false,'7318',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR3B-2025-11'),true,'2025-12-18','demo-seed','2025-11-12 12:00:00','2025-12-18 12:00:00'),
-  ('GSTT-DEMO-011','2026-01-20','Purchase',(SELECT id::text FROM vendors WHERE "vendorName"='ElectroTech Supplies'),'ElectroTech Supplies','29AADCE2345X1Z8','Karnataka',
-   NULL,'ETS/2026/0119',95000,8550,8550,0,0,17100,112100,18.00,'Karnataka',false,false,'8536',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR3B-2026-01'),true,'2026-02-18','demo-seed','2026-01-20 12:00:00','2026-02-18 12:00:00'),
-  ('GSTT-DEMO-012','2026-08-19','Purchase',(SELECT id::text FROM vendors WHERE "vendorName"='MaintainPro Services'),'MaintainPro Services','29AAFCM6789Y1Z6','Karnataka',
-   NULL,'MPS/2026/0561',120000,10800,10800,0,0,21600,141600,18.00,'Karnataka',false,false,'9987',
-   (SELECT id::text FROM gstr_periods WHERE "periodCode"='DEMO-GSTR3B-2026-08'),false,NULL,'demo-seed','2026-08-19 12:00:00','2026-08-19 12:00:00');
 
 -- ============================================================================
 -- 11. job_cost_sheets
@@ -471,50 +392,6 @@ VALUES
   ('24Q','Q1 FY2026-27','2026-07-31','Filed','2026-07-28 12:00:00','DEMO-TDSACK-24Q-Q1',44800,44800,13,NULL,'demo-seed','2026-07-15 10:00:00','2026-07-28 12:00:00'),
   ('26Q','Q1 FY2026-27','2026-07-31','Filed','2026-07-28 12:30:00','DEMO-TDSACK-26Q-Q1',21400,21400,5,NULL,'demo-seed','2026-07-15 10:00:00','2026-07-28 12:30:00');
 
--- ============================================================================
--- 16. tds_transactions — deduction-level detail (Indian FY: quarter 1 = Apr-Jun)
--- ============================================================================
-DELETE FROM tds_transactions WHERE "tdsNumber" LIKE 'TDS-DEMO-%';
-
-INSERT INTO tds_transactions
-  ("tdsNumber", "transactionDate", "deductionDate", "partyId", "partyName", "partyPAN", "partyType",
-   "tdsSection", "grossAmount", "tdsRate", "tdsAmount", "netPayableAmount", surcharge, "educationCess", "totalTDSAmount",
-   "certificateNumber", "certificateDate", "certificateIssued", "financialYear", quarter,
-   "isFiledInReturn", "filedDate", "challanNumber", "challanDate", "bsrCode", "isPaid", "paidDate",
-   notes, "createdBy", "createdAt", "updatedAt")
-VALUES
-  ('TDS-DEMO-001','2025-10-18','2025-10-18',(SELECT id::text FROM vendors WHERE "vendorName"='MaintainPro Services'),'MaintainPro Services','AAFCM6789J','Vendor',
-   '194C',180000,2.00,3600,176400,0,0,3600,
-   'TDSC-DEMO-001','2026-01-30',true,2025,3,true,'2026-01-24','TDSCH-DEMO-001','2025-11-06','0004329',true,'2025-11-06',
-   'AMC charges for CNC machines','demo-seed','2025-10-18 12:00:00','2026-01-30 12:00:00'),
-  ('TDS-DEMO-002','2025-11-08','2025-11-08',(SELECT id::text FROM vendors WHERE "vendorName"='ProTool Equipment Inc.'),'ProTool Equipment Inc.','AABCP4321K','Vendor',
-   '194C',250000,2.00,5000,245000,0,0,5000,
-   'TDSC-DEMO-002','2026-01-30',true,2025,3,true,'2026-01-24','TDSCH-DEMO-002','2025-12-05','0004329',true,'2025-12-05',
-   'Machine relocation and installation works','demo-seed','2025-11-08 12:00:00','2026-01-30 12:00:00'),
-  ('TDS-DEMO-003','2025-11-20','2025-11-20',(SELECT id::text FROM vendors WHERE "vendorName"='Bharat Metal Works Pvt. Ltd.'),'Bharat Metal Works Pvt. Ltd.','AAACB1234L','Vendor',
-   '194C',320000,2.00,6400,313600,0,0,6400,
-   'TDSC-DEMO-003','2026-01-30',true,2025,3,true,'2026-01-24','TDSCH-DEMO-002','2025-12-05','0004329',true,'2025-12-05',
-   'Job-work fabrication of SS counters','demo-seed','2025-11-20 12:00:00','2026-01-30 12:00:00'),
-  ('TDS-DEMO-004','2025-12-12','2025-12-12',(SELECT id::text FROM vendors WHERE "vendorName"='MaintainPro Services'),'MaintainPro Services','AAFCM6789J','Vendor',
-   '194J',85000,10.00,8500,76500,0,0,8500,
-   'TDSC-DEMO-004','2026-01-30',true,2025,3,true,'2026-01-24','TDSCH-DEMO-003','2026-01-06','0004329',true,'2026-01-06',
-   'Instrument calibration consultancy (professional fee)','demo-seed','2025-12-12 12:00:00','2026-01-30 12:00:00'),
-  ('TDS-DEMO-005','2026-01-31','2026-01-31','demo-employee-ramesh-iyer','Ramesh Iyer','ABCPI4567M','Employee',
-   '192',145000,10.00,14500,130500,0,0,14500,
-   'TDSC-DEMO-005','2026-06-10',true,2025,4,true,'2026-05-22','TDSCH-DEMO-004','2026-02-05','0004329',true,'2026-02-05',
-   'Monthly salary TDS - plant manager (slab-averaged)','demo-seed','2026-01-31 12:00:00','2026-06-10 12:00:00'),
-  ('TDS-DEMO-006','2026-03-15','2026-03-15',(SELECT id::text FROM vendors WHERE "vendorName"='PackRight Solutions'),'PackRight Solutions','AAJCP8765N','Vendor',
-   '194C',320000,2.00,6400,313600,0,0,6400,
-   'TDSC-DEMO-006','2026-06-10',true,2025,4,true,'2026-05-22','TDSCH-DEMO-005','2026-04-06','0004329',true,'2026-04-06',
-   'Annual packaging materials contract','demo-seed','2026-03-15 12:00:00','2026-06-10 12:00:00'),
-  ('TDS-DEMO-007','2026-04-22','2026-04-22',(SELECT id::text FROM vendors WHERE "vendorName"='ElectroTech Supplies'),'ElectroTech Supplies','AADCE3456P','Vendor',
-   '194C',250000,2.00,5000,245000,0,0,5000,
-   'TDSC-DEMO-007','2026-08-05',true,2026,1,true,'2026-07-28','TDSCH-DEMO-006','2026-05-06','0004329',true,'2026-05-06',
-   'Electrical panel installation works','demo-seed','2026-04-22 12:00:00','2026-08-05 12:00:00'),
-  ('TDS-DEMO-008','2026-06-18','2026-06-18',(SELECT id::text FROM vendors WHERE "vendorName"='MaintainPro Services'),'MaintainPro Services','AAFCM6789J','Vendor',
-   '194J',92000,10.00,9200,82800,0,0,9200,
-   NULL,NULL,false,2026,1,true,'2026-07-28','TDSCH-DEMO-007','2026-07-06','0004329',true,'2026-07-06',
-   'Energy audit professional fees; certificate pending','demo-seed','2026-06-18 12:00:00','2026-07-28 12:00:00');
 
 -- ============================================================================
 -- 17. variance_analysis — standard vs actual per product batch

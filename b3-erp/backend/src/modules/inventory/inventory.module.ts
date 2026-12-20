@@ -23,7 +23,6 @@ import {
   CycleCountItem,
   AutoReplenishmentConfig,
   ReorderRule,
-  ReplenishmentRequest,
   WarehouseTask,
   WarehouseBinStock,
 } from './entities';
@@ -102,7 +101,6 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
       AutoReplenishmentConfig,
       AutoReplenishmentRun,
       ReorderRule,
-      ReplenishmentRequest,
       WarehouseTask,
       WarehouseBinStock,
       StockMovementOutboxEntry,

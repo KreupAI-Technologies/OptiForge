@@ -1,7 +1,7 @@
 -- Demo seed — IT Admin (part A) for B3 MACBIS.
 -- Tables: it_access_policies, it_api_endpoints, it_audit_logs, it_automation_rules,
 --         it_backup_records, it_cleanup_tasks, it_compliance_violations, it_custom_fields,
---         it_document_templates, it_email_test_logs, it_export_datasets, it_export_templates,
+--         it_document_templates, it_export_datasets, it_export_templates,
 --         it_integration_configs, it_ip_whitelist_entries, it_license_features
 -- companyId anchors to core_companies row b3000000-0000-4000-8000-000000000001.
 -- Idempotent: clears this company's demo rows first, then re-inserts.
@@ -177,19 +177,6 @@ VALUES
   (:company,'Offer Letter','HR offer letter for new hires.','document','HR','<p>Dear {{candidateName}},</p><p>We are pleased to offer you the role of {{designation}} at a CTC of {{ctc}}, joining on {{joiningDate}}.</p>','candidateName,designation,ctc,joiningDate','docx','2026-03-17',12,true,true,'2025-12-14 13:00:00','2026-03-17 10:15:00'),
   (:company,'Equipment Serial Label','Printable label with serial number and QR for manufactured units.','label','Production','SN: {{serialNumber}} | Model: {{modelCode}} | Mfg: {{mfgDate}} | QR: {{qrPayload}}','serialNumber,modelCode,mfgDate,qrPayload','plain','2026-06-28',865,true,true,'2025-11-25 15:40:00','2026-06-28 08:55:00');
 
--- ---------------------------------------------------------------------------
--- it_email_test_logs
--- ---------------------------------------------------------------------------
-DELETE FROM it_email_test_logs WHERE "companyId" = :company;
-INSERT INTO it_email_test_logs
-  ("companyId", "toAddress", "smtpHost", success, message, "createdAt")
-VALUES
-  (:company,'admin@manufacturingos.com','smtp.old-relay.local',false,'Connection refused: relay host unreachable on port 587.','2026-08-27 17:05:00'),
-  (:company,'admin@manufacturingos.com','smtp.zeptomail.in',true,'Test email accepted by relay (250 OK), delivered in 1.2s.','2026-08-28 08:18:00'),
-  (:company,'it-support@b3macbis.com','smtp.zeptomail.in',true,'Test email accepted by relay (250 OK), delivered in 0.9s.','2026-08-28 08:20:00'),
-  (:company,'sales@b3macbis.com','smtp.zeptomail.in',true,'Test email accepted by relay (250 OK), delivered in 1.1s.','2026-09-01 10:12:00'),
-  (:company,'noreply@b3macbis.com','smtp.zeptomail.in',false,'554 sender address not verified for this domain.','2026-09-03 15:47:00'),
-  (:company,'noreply@b3macbis.com','smtp.zeptomail.in',true,'Sender verified; test email accepted (250 OK).','2026-09-03 16:30:00');
 
 -- ---------------------------------------------------------------------------
 -- it_export_datasets

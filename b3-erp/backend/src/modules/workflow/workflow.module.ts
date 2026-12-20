@@ -10,8 +10,6 @@ import { WorkflowDefinition } from './entities/workflow-definition.entity';
 import { WorkflowInstance } from './entities/workflow-instance.entity';
 import { WorkflowStep } from './entities/workflow-step.entity';
 import { WorkflowHistory } from './entities/workflow-history.entity';
-import { WorkflowNode } from './entities/workflow-node.entity';
-import { WorkflowEdge } from './entities/workflow-edge.entity';
 import { AutomationRule } from './entities/automation-rule.entity';
 import { AutomationRun } from './entities/automation-run.entity';
 import { PendingApprovalItem } from './entities/pending-approval-item.entity';
@@ -145,8 +143,6 @@ import { AttachmentsModule } from '../attachments/attachments.module';
       Project,
       BOQ,
       BOQItem,
-      WorkflowNode,
-      WorkflowEdge,
       AutomationRule,
       AutomationRun,
       PendingApprovalItem,

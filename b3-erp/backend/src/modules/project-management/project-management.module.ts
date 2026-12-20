@@ -18,7 +18,6 @@ import { PmResourceRequest } from './entities/pm-resource-request.entity';
 import { PmResourceSkill } from './entities/pm-resource-skill.entity';
 import { ProjectBudget } from './entities/project-budget.entity';
 import { ProjectMilestone } from './entities/project-milestone.entity';
-import { ResourceCapacity } from './entities/resource-capacity.entity';
 import { TimeLog } from './entities/time-log.entity';
 import { ProjectStatusEntity } from './entities/project-status.entity';
 import { ProjectTypeEntity } from './entities/project-type.entity';
@@ -288,7 +287,6 @@ import { FieldAttendanceService } from './services/field-attendance.service';
         PmResourceSkill,
         ProjectBudget,
         ProjectMilestone,
-        ResourceCapacity,
         TimeLog,
         ProjectStatusEntity,
         ProjectTypeEntity,

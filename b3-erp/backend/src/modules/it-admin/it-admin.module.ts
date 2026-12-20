@@ -41,7 +41,6 @@ import { LicenseService } from './services/license.service';
 import { LicenseController } from './controllers/license.controller';
 import { LicenseGuard } from './guards/license.guard';
 import { ErrorOccurrence } from './entities/error-occurrence.entity';
-import { EmailTestLog } from './entities/email-test-log.entity';
 import { EmailSettings } from './entities/email-settings.entity';
 import { EmailLog } from './entities/email-log.entity';
 import { ScopedSetting } from './entities/scoped-setting.entity';
@@ -146,7 +145,6 @@ import { EmailSettingsController } from './controllers/email-settings.controller
       ErrorGroup,
       CompanySubscription,
       ErrorOccurrence,
-      EmailTestLog,
       EmailSettings,
       EmailLog,
       ScopedSetting,

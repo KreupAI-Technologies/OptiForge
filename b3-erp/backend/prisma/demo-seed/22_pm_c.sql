@@ -2,7 +2,7 @@
 -- Covers: pm_site_surveys, pm_site_photos, pm_wbs_nodes, pm_scope_items,
 --   project_tasks, project_milestones, project_budgets, project_resources,
 --   pm_resource_requests, pm_resource_skills, pm_resource_utilization,
---   resource_capacity, pm_purchase_requisitions, production_logs, qc_records,
+--   pm_purchase_requisitions, production_logs, qc_records,
 --   pm_quality_inspections, site_readiness, tool_deployments, trial_reports,
 --   pm_reports, pm_report_templates, pm_site_issues.
 -- Story: commercial-kitchen fitout (site survey -> WBS -> fabrication -> install -> QC)
@@ -11,7 +11,6 @@
 --   * Tables with company_id: deleted by company_id = :company.
 --   * Tables FK'd to projects: deleted by project_id in the 3 demo projects
 --     (PRJ-2026-0001 / PRJ-2026-0005 / PRJ-2026-0006).
---   * resource_capacity: deleted by user_id in the demo EMP00xx codes.
 
 \set company '''b3000000-0000-4000-8000-000000000001'''
 \set p1 '(SELECT id FROM projects WHERE project_code = ''PRJ-2026-0001'')'
@@ -239,23 +238,6 @@ VALUES
   (:company,'EMP0009','Deepak Joshi','Fabrication Lead','Production','Full-time',176.00,140.00,148.00,79.55,105.71,140.00,8.00,12.00,0.00,20.00,1,120.00,32160.00,17760.00,'Partially Available','Active','["PRJ-2026-0001"]','2026-08-31 18:00:00+04','2026-09-01 09:00:00+04'),
   (:company,'EMP0020','Ganesh Patil','Installation Supervisor','Projects','Full-time',176.00,168.00,172.00,95.45,102.38,164.00,8.00,4.00,0.00,0.00,1,115.00,37260.00,19780.00,'Fully Allocated','Active','["PRJ-2026-0005"]','2026-08-31 18:00:00+04','2026-09-01 09:00:00+04');
 
--- ============================================================================
--- resource_capacity (user_id stores employee code; one working week snapshot)
--- ============================================================================
-DELETE FROM resource_capacity WHERE user_id IN ('EMP0001','EMP0004','EMP0007','EMP0009','EMP0020');
-INSERT INTO resource_capacity
-  (user_id, date, available_hours, allocated_hours, utilization_percentage, created_at, updated_at)
-VALUES
-  ('EMP0001','2026-09-07',8.00,6.00,75.00,'2026-09-06 18:00:00','2026-09-07 18:00:00'),
-  ('EMP0001','2026-09-08',8.00,7.00,87.50,'2026-09-07 18:00:00','2026-09-08 18:00:00'),
-  ('EMP0004','2026-09-07',8.00,8.00,100.00,'2026-09-06 18:00:00','2026-09-07 18:00:00'),
-  ('EMP0004','2026-09-08',8.00,9.00,112.50,'2026-09-07 18:00:00','2026-09-08 18:00:00'),
-  ('EMP0007','2026-09-07',8.00,4.00,50.00,'2026-09-06 18:00:00','2026-09-07 18:00:00'),
-  ('EMP0007','2026-09-08',8.00,6.00,75.00,'2026-09-07 18:00:00','2026-09-08 18:00:00'),
-  ('EMP0009','2026-09-07',8.00,7.00,87.50,'2026-09-06 18:00:00','2026-09-07 18:00:00'),
-  ('EMP0009','2026-09-08',8.00,6.50,81.25,'2026-09-07 18:00:00','2026-09-08 18:00:00'),
-  ('EMP0020','2026-09-07',8.00,8.00,100.00,'2026-09-06 18:00:00','2026-09-07 18:00:00'),
-  ('EMP0020','2026-09-08',8.00,8.00,100.00,'2026-09-07 18:00:00','2026-09-08 18:00:00');
 
 -- ============================================================================
 -- pm_purchase_requisitions (bom_header_id left NULL)
