@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { Repository } from 'typeorm';
+import { PasswordPolicy } from '../../it-admin/entities/password-policy.entity';
 import { User } from '../../it-admin/entities/user.entity';
 import { SecretBox } from './secret-box';
 import { generateTotpSecret, otpauthUrl, verifyTotp } from './totp';
@@ -77,6 +78,19 @@ export class MfaService {
     );
   }
 
+  /**
+   * Required by role (above) or by the company's password policy
+   * ("MFA required"), which covers every user of that company.
+   */
+  async isRequiredForUser(user: Pick<User, 'companyId'>, profile: MfaProfile): Promise<boolean> {
+    if (this.isRequiredFor(profile)) return true;
+    if (!user.companyId) return false;
+    const policy = await this.users.manager
+      .getRepository(PasswordPolicy)
+      .findOne({ where: { companyId: user.companyId }, order: { createdAt: 'ASC', id: 'ASC' } });
+    return !!policy?.mfaRequired;
+  }
+
   isEnrolled(user: Pick<User, 'twoFactorEnabled' | 'twoFactorSecret'>): boolean {
     // twoFactorEnabled defaults to true on old rows; only a stored secret
     // means the user actually enrolled.
@@ -89,7 +103,7 @@ export class MfaService {
     if (this.isEnrolled(user)) {
       return { mfaRequired: true, mfaToken: this.signToken('mfa-login', userId) };
     }
-    if (this.isRequiredFor(profile)) {
+    if (await this.isRequiredForUser(user, profile)) {
       return { mfaSetupRequired: true, mfaToken: this.signToken('mfa-enroll', userId) };
     }
     return null;
@@ -162,8 +176,9 @@ export class MfaService {
 
   /** Turn MFA off (signed-in user, with a current code). Not for required roles. */
   async disable(userId: string, code: string, profile: MfaProfile) {
-    if (this.isRequiredFor(profile)) {
-      throw new ForbiddenException('Two-factor sign-in is required for your role');
+    const user = await this.users.findOneByOrFail({ id: userId });
+    if (await this.isRequiredForUser(user, profile)) {
+      throw new ForbiddenException('Two-factor sign-in is required for your role or by your company');
     }
     await this.verifyCode(userId, code);
     await this.users.update(userId, {
@@ -176,7 +191,7 @@ export class MfaService {
     const user = await this.users.findOneByOrFail({ id: userId });
     return {
       enabled: this.isEnrolled(user),
-      required: this.isRequiredFor(profile),
+      required: await this.isRequiredForUser(user, profile),
       recoveryCodesLeft: this.isEnrolled(user) ? (user.twoFactorBackupCodes ?? []).length : 0,
     };
   }
