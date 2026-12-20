@@ -11,7 +11,6 @@
 -- ---------------------------------------------------------------- deletes ---
 DELETE FROM cpq_quote_items WHERE "quoteId" IN (SELECT id FROM cpq_quotes WHERE "companyId" = :company);
 DELETE FROM cpq_quote_versions WHERE "companyId" = :company;
-DELETE FROM cpq_quote_analytics WHERE "companyId" = :company;
 DELETE FROM cpq_quotes WHERE "companyId" = :company;
 DELETE FROM cpq_quote_templates WHERE "companyId" = :company;
 DELETE FROM cpq_bundle_items WHERE "bundleId" IN (SELECT id FROM cpq_product_bundles WHERE "companyId" = :company);
@@ -26,14 +25,12 @@ DELETE FROM cpq_products WHERE "companyId" = :company;
 DELETE FROM cpq_code_lists WHERE "companyId" = :company;
 DELETE FROM cpq_pricing_rules WHERE "companyId" = :company;
 DELETE FROM cpq_pricing_versions WHERE "companyId" = :company;
-DELETE FROM cpq_pricing_analytics WHERE "companyId" = :company;
 DELETE FROM cpq_dynamic_pricing WHERE "companyId" = :company;
 DELETE FROM cpq_customer_pricing WHERE "companyId" = :company;
 DELETE FROM cpq_contract_pricing WHERE "companyId" = :company;
 DELETE FROM cpq_volume_discounts WHERE "companyId" = :company;
 DELETE FROM cpq_promotional_pricing WHERE "companyId" = :company;
 DELETE FROM cpq_margin_guardrails WHERE "companyId" = :company;
-DELETE FROM cpq_discount_analytics WHERE "companyId" = :company;
 DELETE FROM cpq_cross_sell_rules WHERE "companyId" = :company;
 DELETE FROM cpq_guided_selling_questions WHERE "companyId" = :company;
 
@@ -212,22 +209,6 @@ VALUES
   (:company, 'Service & Installation Quote', 'Labour, commissioning and training scope template.', 'Services', true, false, 'Net 15', 'On-site services scheduled on PO', 'Site must provide utilities at agreed points. Out-of-hours work billed at 1.5x.', 21, 12, '2026-05-19 10:00:00', false, 'David Williams', '2025-11-20 09:00:00', '2026-05-19 10:00:00'),
   (:company, 'Express Quote', 'Short-form template for small ex-stock orders.', 'Equipment', true, false, 'Payment before dispatch', 'Ex-works, freight quoted separately', 'Ex-stock items only, subject to prior sale.', 14, 27, '2026-07-30 11:30:00', true, 'Sarah Mitchell', '2026-01-08 09:00:00', '2026-07-30 11:30:00');
 
--- -------------------------------------------------------- quote analytics ---
-INSERT INTO cpq_quote_analytics
-  ("companyId", "quoteId", "quoteNumber", "customerId", "salesRepId", "daysToCreate", "daysToSend",
-   "daysToResponse", "totalCycleDays", "revisionCount", "approvalAttempts", "initialValue", "finalValue",
-   "valueChangePercentage", "totalDiscount", "discountPercentage", "marginPercentage", outcome,
-   "lossReason", "customerViewCount", "avgViewDuration", "createdAt", "updatedAt")
-VALUES
-  (:company, 'dc9c0000-0000-4000-8000-000000000001', 'QTE-DEMO-0001', 'Harbour Grill Restaurants', 'Sarah Mitchell', 1, 2, 12, 14, 1, 0, 62760, 62760, 0, 3000, 5, 26.49, 'won', NULL, 6, 240, '2025-11-03 10:20:00', '2025-11-03 10:20:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000002', 'QTE-DEMO-0002', 'Blue Fig Hotels Group', 'Sarah Mitchell', 1, 4, NULL, NULL, 2, 0, 110147.80, 136187.80, 23.64, 6515, 5, 26.24, 'pending', NULL, 9, 310, '2025-11-14 16:05:00', '2026-01-05 09:00:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000004', 'QTE-DEMO-0004', 'Golden Spoon Franchises', 'Sarah Mitchell', 1, 2, 14, 16, 1, 0, 76838.40, 76838.40, 0, 7720, 10, 22.85, 'won', NULL, 11, 285, '2026-01-28 15:35:00', '2026-01-28 15:35:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000005', 'QTE-DEMO-0005', 'Campus Dining Co-op', 'David Williams', 1, NULL, NULL, NULL, 1, 1, 55407.92, 55407.92, 0, 6876, 12, 20.28, 'pending', NULL, 0, NULL, '2026-02-10 09:05:00', '2026-02-10 09:05:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000006', 'QTE-DEMO-0006', 'Summit Catering Services', 'David Williams', 1, 1, 16, 17, 1, 0, 31488, 31488, 0, 0, 0, 30.07, 'lost', 'Lost on price to refurbished competitor units.', 4, 150, '2026-03-12 16:50:00', '2026-03-12 16:50:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000007', 'QTE-DEMO-0007', 'Riverside Bistro Chain', 'David Williams', 1, 1, NULL, NULL, 1, 0, 20668.68, 20668.68, 0, 579, 3, 28.42, 'pending', NULL, 3, 190, '2026-04-07 11:05:00', '2026-06-01 09:00:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000008', 'QTE-DEMO-0008', 'Lakeside Resort & Spa', 'Sarah Mitchell', 1, NULL, NULL, 2, 1, 1, 97047.76, 97047.76, 0, 19278, 18, 14.71, 'cancelled', 'Internal rejection: discount breached margin guardrail.', 0, NULL, '2026-05-13 17:25:00', '2026-05-13 17:25:00'),
-  (:company, 'dc9c0000-0000-4000-8000-000000000010', 'QTE-DEMO-0010', 'Blue Fig Hotels Group', 'Sarah Mitchell', 1, 2, NULL, NULL, 1, 0, 106457.16, 106457.16, 0, 7273, 7, 24.66, 'pending', NULL, 5, 260, '2026-08-20 15:35:00', '2026-09-05 09:00:00');
-
 -- --------------------------------------------------------- configurations ---
 INSERT INTO cpq_configurations
   (id, "companyId", "configurationNumber", name, "productId", "customerId", "quoteId", "selectedOptions",
@@ -327,22 +308,6 @@ VALUES
   (:company, '2026.2', 'Warewash line addition', 'Adds heat-recovery dryer module SKUs to the price book.', 'scheduled', 'new_product', '[{"productId":"DEMO-DWL-RACK","productName":"HydroJet Rack Conveyor Dishwashing Line","oldPrice":38900,"newPrice":38900,"changePercent":0,"reason":"New accessory SKUs"}]', 3, 0, 'Scheduled with October catalogue refresh.', 'David Williams', NULL, NULL, NULL, '2026-10-01 00:00:00', '2026-08-25 09:00:00', '2026-08-25 09:00:00'),
   (:company, '2026.3', 'FY27 draft price book', 'Working draft for next annual update.', 'draft', 'price_increase', NULL, 12, 2.75, 'Pending supplier cost confirmations.', 'Sarah Mitchell', NULL, NULL, NULL, NULL, '2026-09-05 09:00:00', '2026-09-08 14:00:00');
 
--- ------------------------------------------------------- pricing analytics ---
-INSERT INTO cpq_pricing_analytics
-  ("companyId", "productId", "productCategory", "periodStart", "periodEnd", "periodType", "avgListPrice",
-   "avgSoldPrice", "avgDiscountPercentage", "minSoldPrice", "maxSoldPrice", "priceVariance",
-   "quotesGenerated", "quotesWon", "totalRevenue", "totalQuantitySold", "avgMarginPercentage",
-   "totalMarginAmount", "createdAt", "updatedAt")
-VALUES
-  (:company, 'DEMO-CMB-E10', 'Combi Ovens', '2025-10-01', '2025-10-31', 'monthly', 18900, 17955, 5.00, 17955, 18900, 2.60, 4, 2, 71820, 4, 26.40, 18960, '2025-11-02 08:00:00', '2025-11-02 08:00:00'),
-  (:company, 'DEMO-BCF-050', 'Refrigeration', '2025-10-01', '2025-10-31', 'monthly', 15400, 14930, 3.05, 14630, 15400, 2.80, 3, 2, 44790, 3, 27.70, 12405, '2025-11-02 08:01:00', '2025-11-02 08:01:00'),
-  (:company, 'DEMO-CMB-G20', 'Combi Ovens', '2025-11-01', '2025-11-30', 'monthly', 34200, 32490, 5.00, 32490, 34200, 2.50, 2, 0, 0, 0, NULL, NULL, '2025-12-02 08:00:00', '2025-12-02 08:00:00'),
-  (:company, 'DEMO-CMB-E06', 'Combi Ovens', '2026-01-01', '2026-01-31', 'monthly', 12500, 11250, 10.00, 11250, 12500, 4.10, 5, 4, 45000, 4, 22.70, 10215, '2026-02-02 08:00:00', '2026-02-02 08:00:00'),
-  (:company, 'DEMO-RPC-3D', 'Refrigeration', '2026-01-01', '2026-01-31', 'monthly', 6800, 6120, 10.00, 6120, 6800, 3.90, 5, 4, 24480, 4, 23.10, 5655, '2026-02-02 08:01:00', '2026-02-02 08:01:00'),
-  (:company, 'DEMO-DWL-RACK', 'Warewashing', '2026-01-01', '2026-03-31', 'quarterly', 38900, 37733, 3.00, 36567, 38900, 3.20, 3, 1, 37733, 1, 27.90, 10533, '2026-04-02 08:00:00', '2026-04-02 08:00:00'),
-  (:company, 'DEMO-CMB-E20', 'Combi Ovens', '2026-04-01', '2026-06-30', 'quarterly', 32500, 31038, 4.50, 28600, 32500, 6.10, 4, 1, 31038, 1, 25.20, 7822, '2026-07-02 08:00:00', '2026-07-02 08:00:00'),
-  (:company, 'DEMO-MCS-2400', 'Cooking Suites', '2026-04-01', '2026-06-30', 'quarterly', 46500, 43013, 7.50, 38130, 46500, 9.70, 3, 0, 0, 0, NULL, NULL, '2026-07-02 08:01:00', '2026-07-02 08:01:00');
-
 -- --------------------------------------------------------- dynamic pricing ---
 INSERT INTO cpq_dynamic_pricing
   ("companyId", name, description, "pricingStrategy", "productId", "productCategory", rules,
@@ -413,19 +378,6 @@ VALUES
   (:company, 'Maximum discount approval gate', 'max_discount', 15, true, 'require_approval', '["sales_director"]', 'Discounts above 15% route to sales director approval.', '2025-10-02 12:02:00', '2025-10-02 12:02:00'),
   (:company, 'Target margin tracking', 'target_margin', 28, true, 'warn', '["sales_manager"]', 'Flag quotes landing below the 28% target margin for coaching.', '2026-01-15 12:00:00', '2026-01-15 12:00:00'),
   (:company, 'Floor price protection', 'floor_price', 0, true, 'block', '["finance_controller"]', 'Never allow unit price below landed cost.', '2025-10-02 12:03:00', '2025-10-02 12:03:00');
-
--- ------------------------------------------------------- discount analytics ---
-INSERT INTO cpq_discount_analytics
-  ("companyId", "periodStart", "periodEnd", "salesRepId", "productCategory", "customerSegment",
-   "avgDiscountPercentage", "totalDiscountAmount", "discountApprovalCount", "discountRejectionCount",
-   "discountDistribution", "revenueImpact", "marginImpact", "createdAt", "updatedAt")
-VALUES
-  (:company, '2025-10-01', '2025-12-31', 'Sarah Mitchell', 'Combi Ovens', 'Enterprise', 5.00, 9515, 2, 0, '{"0-5":6,"5-10":3,"10-15":0,"15+":0}', 190300, -9515, '2026-01-05 08:00:00', '2026-01-05 08:00:00'),
-  (:company, '2025-10-01', '2025-12-31', 'David Williams', 'Refrigeration', 'Mid-Market', 2.10, 1840, 1, 0, '{"0-5":5,"5-10":1,"10-15":0,"15+":0}', 87500, -1840, '2026-01-05 08:01:00', '2026-01-05 08:01:00'),
-  (:company, '2026-01-01', '2026-03-31', 'Sarah Mitchell', NULL, 'Enterprise', 10.00, 7720, 1, 0, '{"0-5":1,"5-10":2,"10-15":2,"15+":0}', 77200, -7720, '2026-04-05 08:00:00', '2026-04-05 08:00:00'),
-  (:company, '2026-01-01', '2026-03-31', 'David Williams', NULL, 'Mid-Market', 6.00, 6876, 0, 1, '{"0-5":2,"5-10":1,"10-15":1,"15+":0}', 86850, -6876, '2026-04-05 08:01:00', '2026-04-05 08:01:00'),
-  (:company, '2026-04-01', '2026-06-30', 'Sarah Mitchell', NULL, 'Enterprise', 10.50, 19857, 0, 1, '{"0-5":1,"5-10":1,"10-15":0,"15+":1}', 126400, -19857, '2026-07-05 08:00:00', '2026-07-05 08:00:00'),
-  (:company, '2026-04-01', '2026-06-30', 'David Williams', NULL, 'SMB', 3.00, 579, 1, 0, '{"0-5":2,"5-10":0,"10-15":0,"15+":0}', 19300, -579, '2026-07-05 08:01:00', '2026-07-05 08:01:00');
 
 -- -------------------------------------------------------- cross-sell rules ---
 INSERT INTO cpq_cross_sell_rules

@@ -38,13 +38,6 @@ import {
   Contract,
   ContractTemplate,
   ContractClause,
-  // Analytics
-  QuoteAnalytics,
-  CPQWinLossRecord,
-  PricingAnalytics,
-  SalesCycleAnalytics,
-  DiscountAnalytics,
-  ProductPerformance,
   // Settings
   CPQSettings,
   CPQIntegration,
@@ -169,13 +162,6 @@ import {
       Contract,
       ContractTemplate,
       ContractClause,
-      // Analytics
-      QuoteAnalytics,
-      CPQWinLossRecord,
-      PricingAnalytics,
-      SalesCycleAnalytics,
-      DiscountAnalytics,
-      ProductPerformance,
       // Settings
       CPQSettings,
       CPQIntegration,
