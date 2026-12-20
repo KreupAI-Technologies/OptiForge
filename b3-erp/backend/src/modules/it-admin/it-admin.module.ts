@@ -88,7 +88,6 @@ import { ScopedSettingsService } from './services/scoped-settings.service';
 // Seeders
 import { RoleSeederService } from './services/role-seeder.service';
 import { PermissionSeederService } from './services/permission-seeder.service';
-import { SystemConfigSeederService } from './services/system-config-seeder.service';
 import { RolePermissionSeederService } from './services/role-permission-seeder.service';
 import { AdminUserSeederService } from './services/admin-user-seeder.service';
 
@@ -240,7 +239,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     // Seeders
     RoleSeederService,
     PermissionSeederService,
-    SystemConfigSeederService,
     RolePermissionSeederService,
     AdminUserSeederService,
   ],
