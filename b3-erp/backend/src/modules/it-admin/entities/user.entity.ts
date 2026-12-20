@@ -139,9 +139,6 @@ export class User {
   twoFactorBackupCodes: string[];
 
   @Column({ type: 'jsonb', nullable: true })
-  preferences: Record<string, any>;
-
-  @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any>;
 
   @Column({ nullable: true, type: 'timestamp' })
