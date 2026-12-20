@@ -289,12 +289,27 @@ export interface WebhookEndpointDto {
   url?: string;
   events?: string[];
   status: string;
+  /** Present only in the answer to create and rotate-secret. */
   secret?: string;
+  secretHint?: string | null;
   lastTriggered?: string;
   successCount: number;
   failureCount: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface WebhookDeliveryDto {
+  id: string;
+  endpointId: string;
+  eventType: string;
+  status: 'pending' | 'delivered' | 'failed';
+  attempts: number;
+  nextAttemptAt: string;
+  responseStatus: number | null;
+  lastError: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
 }
 
 export interface ApiEndpointDto {
@@ -1254,6 +1269,26 @@ class ItAdminServiceClass {
 
   async deleteWebhookEndpoint(id: string): Promise<void> {
     await request<void>(`/it-admin/webhook-endpoints/${id}`, { method: 'DELETE' });
+  }
+
+  async getWebhookEventTypes(): Promise<Array<{ value: string; group: string }>> {
+    return request<Array<{ value: string; group: string }>>('/it-admin/webhook-endpoints/event-types');
+  }
+
+  async getWebhookDeliveries(id: string): Promise<WebhookDeliveryDto[]> {
+    return request<WebhookDeliveryDto[]>(`/it-admin/webhook-endpoints/${id}/deliveries`);
+  }
+
+  async testWebhookEndpoint(id: string): Promise<WebhookDeliveryDto> {
+    return request<WebhookDeliveryDto>(`/it-admin/webhook-endpoints/${id}/test`, { method: 'POST' });
+  }
+
+  async rotateWebhookSecret(id: string): Promise<WebhookEndpointDto> {
+    return request<WebhookEndpointDto>(`/it-admin/webhook-endpoints/${id}/rotate-secret`, { method: 'POST' });
+  }
+
+  async retryWebhookDelivery(deliveryId: string): Promise<WebhookDeliveryDto> {
+    return request<WebhookDeliveryDto>(`/it-admin/webhook-endpoints/deliveries/${deliveryId}/retry`, { method: 'POST' });
   }
 
   // --- API Endpoints ---

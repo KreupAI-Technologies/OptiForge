@@ -48,6 +48,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/after-sales-service/services/after-sales-management.service.ts': 'filters by company_id',
   'modules/after-sales-service/services/parts-movement.service.ts': 'document numbering only',
   'modules/collaboration/services/collaboration.service.ts': 'filters by companyId',
+  'modules/it-admin/services/webhook-delivery.service.ts':
+    'claims due delivery rows by status; each is sent inside its own company context',
   'modules/finance/posting/ledger-outbox.service.ts':
     'claims queue rows by status; each is posted inside its own company context',
   'modules/hr/services/payroll-deductions.sql.ts':
