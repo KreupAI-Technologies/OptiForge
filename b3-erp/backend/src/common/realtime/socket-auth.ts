@@ -5,6 +5,8 @@ import { isDemoModeEnabled } from '../config/demo-mode';
 /** Who is on the other end of a socket, taken from the same token as the API. */
 export interface SocketIdentity {
   userId: string;
+  /** The sign-in session the token belongs to (absent only for the demo identity). */
+  sid?: string;
   companyId: string | null;
   isSystemAdmin: boolean;
 }
@@ -74,9 +76,12 @@ export function authenticateSocket(
     return null;
   }
   if (!payload || typeof payload !== 'object' || payload.type || !payload.sub) return null;
+  // Like JwtStrategy: a token must name its sign-in session.
+  if (typeof payload.sid !== 'string' || !payload.sid) return null;
 
   return {
     userId: String(payload.sub),
+    sid: payload.sid,
     companyId: payload.companyId ?? null,
     isSystemAdmin: payload.isSystemAdmin === true,
   };
