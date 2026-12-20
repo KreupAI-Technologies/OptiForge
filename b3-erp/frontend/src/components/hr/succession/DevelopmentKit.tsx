@@ -304,17 +304,47 @@ export function PlanDialog({
   );
 }
 
-/** Add an activity to a plan. */
-export function ActivityDialog({ plan, onClose, onSaved }: { plan: DevelopmentPlan; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ title: '', type: 'training' as ActivityType, startDate: '', endDate: '', cost: '', notes: '' });
+export const HOST_LABEL: Partial<Record<ActivityType, string>> = {
+  mentoring: 'Mentor',
+  job_rotation: 'Host department / role',
+  leadership_program: 'Provider',
+  training: 'Provider',
+  course: 'Provider',
+  certification: 'Certifying body',
+  workshop: 'Provider',
+  project: 'Project sponsor',
+};
+
+/**
+ * Add an activity. With `plan` it goes on that plan; otherwise the user picks
+ * one of the active plans. With `fixedType` the type is not offered.
+ */
+export function ActivityDialog({
+  plan,
+  plans,
+  fixedType,
+  onClose,
+  onSaved,
+}: {
+  plan?: DevelopmentPlan;
+  plans?: DevelopmentPlan[];
+  fixedType?: ActivityType;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [planId, setPlanId] = useState(plan?.id ?? '');
+  const target = plan ?? plans?.find((p) => p.id === planId) ?? null;
+  const [f, setF] = useState({ title: '', type: (fixedType ?? 'training') as ActivityType, host: '', startDate: '', endDate: '', cost: '', notes: '' });
   const { busy, error, setError, run } = useRun();
   const save = () => {
+    if (!target) return setError('Choose an employee with an active development plan');
     if (!f.title.trim()) return setError('Give the activity a title');
     void run(
       () =>
-        HrDevelopmentService.addActivity(plan.id, {
+        HrDevelopmentService.addActivity(target.id, {
           title: f.title,
           type: f.type,
+          host: f.host || undefined,
           startDate: f.startDate || undefined,
           endDate: f.endDate || undefined,
           cost: f.cost ? Number(f.cost) : 0,
@@ -323,23 +353,56 @@ export function ActivityDialog({ plan, onClose, onSaved }: { plan: DevelopmentPl
       onSaved,
     );
   };
+  const open = (plans ?? []).filter((p) => p.state === 'active');
   return (
-    <Shell title="Add activity" subtitle={plan.employeeName} onClose={onClose} onSubmit={save} busy={busy} error={error} submitLabel="Add">
+    <Shell
+      title={fixedType ? `Add ${ACTIVITY_TYPE_LABEL[fixedType].toLowerCase()}` : 'Add activity'}
+      subtitle={plan ? plan.employeeName : 'Recorded as an activity on the employee\'s development plan.'}
+      onClose={onClose}
+      onSubmit={save}
+      busy={busy}
+      error={error}
+      submitLabel="Add"
+    >
+      {!plan && (
+        <label className="block text-sm font-medium text-gray-700">
+          Employee
+          <select value={planId} onChange={(e) => setPlanId(e.target.value)} className={field}>
+            <option value="">Select an employee…</option>
+            {open.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.employeeName} {p.employeeCode ? `(${p.employeeCode})` : ''}
+              </option>
+            ))}
+          </select>
+          {open.length === 0 && <span className="mt-1 block text-xs text-amber-700">No active development plans: create one under Talent → Development first.</span>}
+        </label>
+      )}
       <label className="block text-sm font-medium text-gray-700">
         Title
         <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={field} />
       </label>
+      {!fixedType && (
+        <label className="block text-sm font-medium text-gray-700">
+          Type
+          <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as ActivityType })} className={field}>
+            {Object.entries(ACTIVITY_TYPE_LABEL).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="block text-sm font-medium text-gray-700">
-        Type
-        <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as ActivityType })} className={field}>
-          {Object.entries(ACTIVITY_TYPE_LABEL).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
+        {HOST_LABEL[f.type] ?? 'Provider'}
+        <input
+          value={f.host}
+          onChange={(e) => setF({ ...f, host: e.target.value })}
+          className={field}
+          placeholder={f.type === 'mentoring' && target?.mentorName ? `Blank = plan mentor (${target.mentorName})` : ''}
+        />
       </label>
-      {f.type === 'mentoring' && !plan.mentorName && <p className="text-xs text-amber-700">This plan has no mentor yet: set one with Edit plan.</p>}
       <div className="grid grid-cols-3 gap-3">
         <label className="block text-sm font-medium text-gray-700">
           Start
@@ -393,14 +456,14 @@ export function ClosePlanDialog({ plan, onClose, onSaved }: { plan: DevelopmentP
 }
 
 /** Inline status change for one activity. */
-export function ActivityStatusSelect({ plan, activityId, status, onChanged }: { plan: DevelopmentPlan; activityId: string; status: ActivityStatus; onChanged: () => void }) {
+export function ActivityStatusSelect({ planId, disabled, activityId, status, onChanged }: { planId: string; disabled?: boolean; activityId: string; status: ActivityStatus; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const change = async (next: ActivityStatus) => {
     setBusy(true);
     setError(null);
     try {
-      await HrDevelopmentService.updateActivity(plan.id, activityId, { status: next });
+      await HrDevelopmentService.updateActivity(planId, activityId, { status: next });
       onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed');
@@ -412,7 +475,7 @@ export function ActivityStatusSelect({ plan, activityId, status, onChanged }: { 
     <span className="inline-flex items-center gap-2">
       <select
         value={status}
-        disabled={busy || plan.state !== 'active'}
+        disabled={busy || disabled}
         onChange={(e) => void change(e.target.value as ActivityStatus)}
         className="rounded border border-gray-300 px-2 py-1 text-xs"
         aria-label="Activity status"

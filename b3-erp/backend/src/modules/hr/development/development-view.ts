@@ -20,6 +20,8 @@ export interface Activity {
   endDate: string | null;
   cost: number;
   mentorName?: string;
+  /** Mentor, host department/role (rotation) or provider (programs). */
+  host?: string;
   notes?: string;
   completedAt?: string | null;
 }
@@ -51,6 +53,7 @@ export function activitiesOf(d: Record<string, any>): Activity[] {
     endDate: day(a?.endDate),
     cost: num(a?.cost),
     mentorName: a?.mentorName ? String(a.mentorName) : undefined,
+    host: a?.host ? String(a.host) : undefined,
     notes: a?.notes ? String(a.notes) : undefined,
     completedAt: a?.completedAt ?? null,
   }));
@@ -199,4 +202,27 @@ export function readinessRows(
         : null,
     };
   });
+}
+
+/** Activities of one type across plans, with the plan's employee (mentoring, rotation, programs). */
+export function activityRows(plans: PlanView[], type: ActivityType, now: Date = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  return plans.flatMap((p) =>
+    p.activities
+      .filter((a) => a.type === type)
+      .map((a) => ({
+        planId: p.id,
+        planState: p.state,
+        employeeId: p.employeeId,
+        employeeCode: p.employeeCode,
+        employeeName: p.employeeName,
+        currentRole: p.currentRole,
+        department: p.department,
+        targetRole: p.targetRole,
+        planMentor: p.mentorName,
+        activity: a,
+        host: a.host || (type === 'mentoring' ? a.mentorName || p.mentorName : '') || '',
+        overdue: isOverdue(a, today),
+      })),
+  );
 }

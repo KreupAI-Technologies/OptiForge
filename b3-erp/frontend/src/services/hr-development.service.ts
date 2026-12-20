@@ -16,6 +16,8 @@ export interface DevelopmentActivity {
   endDate: string | null;
   cost: number;
   mentorName?: string;
+  /** Mentor, host department/role (rotation) or provider (programs). */
+  host?: string;
   notes?: string;
   completedAt?: string | null;
 }
@@ -114,7 +116,23 @@ export interface ActivityInput {
   startDate?: string;
   endDate?: string;
   cost?: number;
+  host?: string;
   notes?: string;
+}
+
+export interface ActivityRow {
+  planId: string;
+  planState: 'active' | 'completed' | 'cancelled';
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  currentRole: string;
+  department: string;
+  targetRole: string;
+  planMentor: string;
+  activity: DevelopmentActivity;
+  host: string;
+  overdue: boolean;
 }
 
 function apiError(err: any, fallback: string): Error {
@@ -133,6 +151,8 @@ async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promis
 
 export const HrDevelopmentService = {
   list: () => call<{ summary: DevelopmentSummary; plans: DevelopmentPlan[] }>(() => apiClient.get('/hr/development-plans'), 'Failed to load development plans'),
+  activities: (type: ActivityType) =>
+    call<ActivityRow[]>(() => apiClient.get(`/hr/development-plans/activities?type=${type}`), 'Failed to load activities').then((r) => (Array.isArray(r) ? r : [])),
   readiness: () => call<ReadinessRow[]>(() => apiClient.get('/hr/development-plans/readiness'), 'Failed to load readiness').then((r) => (Array.isArray(r) ? r : [])),
   create: (body: PlanInput) => call<DevelopmentPlan>(() => apiClient.post('/hr/development-plans', body), 'Failed to create the plan'),
   update: (id: string, body: PlanInput) => call<DevelopmentPlan>(() => apiClient.patch(`/hr/development-plans/${id}`, body), 'Failed to update the plan'),

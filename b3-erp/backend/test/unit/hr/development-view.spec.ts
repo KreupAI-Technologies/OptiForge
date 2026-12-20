@@ -1,4 +1,4 @@
-import { developmentSummary, planView, readinessRows } from '../../../src/modules/hr/development/development-view';
+import { activityRows, developmentSummary, planView, readinessRows } from '../../../src/modules/hr/development/development-view';
 
 const now = new Date('2026-06-15T10:00:00Z');
 const act = (o: Record<string, unknown>) => ({ id: String(Math.random()), title: 'x', type: 'training', status: 'planned', cost: 0, ...o });
@@ -55,5 +55,22 @@ describe('development plan view', () => {
     );
     expect(rows[0]).toMatchObject({ targetRole: 'Plant Head', currentRole: 'Manager', box: 'Star', gapAreas: ['P&L', 'Budgeting'] });
     expect(rows[0].developmentPlan?.openActivities).toEqual([{ title: 'MBA module', status: 'in_progress', endDate: null }]);
+  });
+});
+
+describe('activity rows', () => {
+  it('lists one activity type across plans with the host or plan mentor', () => {
+    const p = planView(
+      {
+        id: 'p',
+        status: 'active',
+        data: { employeeName: 'A', mentorName: 'M', activities: [act({ type: 'mentoring', status: 'in_progress', endDate: '2026-06-01' }), act({ type: 'job_rotation', host: 'Quality' })] },
+      },
+      now,
+    );
+    const m = activityRows([p], 'mentoring', now);
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ employeeName: 'A', host: 'M', overdue: true });
+    expect(activityRows([p], 'job_rotation', now)[0].host).toBe('Quality');
   });
 });

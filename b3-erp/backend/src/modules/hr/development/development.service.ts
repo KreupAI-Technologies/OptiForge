@@ -8,7 +8,7 @@ import { SuccessionPlan } from '../entities/succession-plan.entity';
 import { SuccessionPlanService } from '../services/succession-plan.service';
 import { positionRows } from '../services/succession-insights';
 import { AddActivityDto, ClosePlanDto, CreateDevelopmentPlanDto, UpdateActivityDto, UpdateDevelopmentPlanDto } from './development.dto';
-import { activitiesOf, developmentSummary, planView, readinessRows } from './development-view';
+import { ACTIVITY_TYPES, ActivityType, activitiesOf, activityRows, developmentSummary, planView, readinessRows } from './development-view';
 
 const RECORD_TYPE = 'talent-development';
 const actorName = () => TenantContext.current()?.username ?? 'system';
@@ -49,6 +49,13 @@ export class DevelopmentPlanService {
   async list() {
     const views = (await this.plans()).map((r) => planView(r));
     return { summary: developmentSummary(views), plans: views };
+  }
+
+  /** GET hr/development-plans/activities?type=: one activity type across every plan. */
+  async activities(type: string) {
+    if (!(ACTIVITY_TYPES as readonly string[]).includes(type)) throw new BadRequestException(`type must be one of ${ACTIVITY_TYPES.join(', ')}`);
+    const views = (await this.plans()).map((r) => planView(r));
+    return activityRows(views, type as ActivityType);
   }
 
   async get(id: string) {
@@ -163,6 +170,7 @@ export class DevelopmentPlanService {
         endDate: day(dto.endDate) ?? null,
         cost: dto.cost ?? 0,
         notes: dto.notes?.trim() || undefined,
+        host: dto.host?.trim() || undefined,
         mentorName: dto.type === 'mentoring' ? row.data?.mentorName || undefined : undefined,
         completedAt: null,
       });
@@ -182,6 +190,7 @@ export class DevelopmentPlanService {
       DevelopmentPlanService.checkDates(a.startDate ?? undefined, a.endDate ?? undefined);
       if (dto.cost !== undefined) a.cost = dto.cost;
       if (dto.notes !== undefined) a.notes = dto.notes.trim() || undefined;
+      if (dto.host !== undefined) a.host = dto.host.trim() || undefined;
       if (dto.status && dto.status !== a.status) {
         a.status = dto.status as any;
         a.completedAt = a.status === 'completed' ? new Date().toISOString() : null;
