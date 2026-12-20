@@ -167,7 +167,58 @@ export interface SuccessionPosition {
   updatedAt: string | null;
 }
 
+/** GET /hr/succession-plans/talent — an assessed employee on the 9-box. */
+export interface TalentRow {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  position: string;
+  department: string;
+  yearsInCompany: number | null;
+  rating: number | null;
+  ratingPeriod: string | null;
+  performance: 'low' | 'medium' | 'high' | null;
+  potential: 'low' | 'medium' | 'high';
+  box: string;
+  classification: 'star' | 'high_potential' | 'core_player' | 'solid_performer' | 'at_risk' | 'not_reviewed';
+  strengths: string[];
+  developmentAreas: string[];
+  careerAspirations: string[];
+  notes: string;
+  assessedBy: string | null;
+  assessedAt: string | null;
+  successorFor: Array<{ planId: string; position: string; readiness: string }>;
+}
+
 export class HrTalentService {
+  static getTalent(): Promise<TalentRow[]> {
+    return getJson<TalentRow[]>('/hr/succession-plans/talent');
+  }
+
+  static async assessTalent(body: {
+    employeeId: string;
+    potential: 'low' | 'medium' | 'high';
+    strengths?: string[];
+    developmentAreas?: string[];
+    careerAspirations?: string[];
+    notes?: string;
+  }): Promise<TalentRow> {
+    const res = await fetch(`${API_BASE_URL}/hr/succession-plans/talent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      const msg = Array.isArray(err?.message) ? err.message.join('; ') : err?.message;
+      throw new Error(msg || `Request failed (${res.status})`);
+    }
+    return res.json();
+  }
+
+
   static getSuccessionPositions(): Promise<SuccessionPosition[]> {
     return getJson<SuccessionPosition[]>('/hr/succession-plans/positions');
   }

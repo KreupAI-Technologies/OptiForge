@@ -7,6 +7,9 @@ import { ProbationReviewService } from '../../src/modules/hr/services/probation-
 import { ProbationReview } from '../../src/modules/hr/entities/probation-review.entity';
 import { PerformanceGoalService } from '../../src/modules/hr/services/performance-goal.service';
 import { PerformanceGoal } from '../../src/modules/hr/entities/performance-goal.entity';
+import { DataSource } from 'typeorm';
+import { Employee } from '../../src/modules/hr/entities/employee.entity';
+import { PerformanceReview } from '../../src/modules/hr/entities/performance-review.entity';
 import { createMockRepository } from '../utils/test-setup';
 
 describe('SuccessionPlanService', () => {
@@ -19,6 +22,9 @@ describe('SuccessionPlanService', () => {
       providers: [
         SuccessionPlanService,
         { provide: getRepositoryToken(SuccessionPlan), useValue: repo },
+        { provide: getRepositoryToken(Employee), useValue: createMockRepository() },
+        { provide: getRepositoryToken(PerformanceReview), useValue: createMockRepository() },
+        { provide: DataSource, useValue: {} },
       ],
     }).compile();
     service = module.get(SuccessionPlanService);

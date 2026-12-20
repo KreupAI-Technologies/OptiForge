@@ -1,7 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
+import { selfApprovalAllowed } from '../../../common/approvals/segregation-of-duties';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { TalentAssessmentDto } from '../dto/talent-assessment.dto';
+import { Employee } from '../entities/employee.entity';
+import { PerformanceReview } from '../entities/performance-review.entity';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
+import { sessionEmployee } from './session-employee';
+import { latestRatings, talentRows } from './talent-insights';
 import {
   isPosition,
   positionRows,
@@ -16,6 +23,11 @@ export class SuccessionPlanService {
   constructor(
     @InjectRepository(SuccessionPlan)
     private readonly repo: Repository<SuccessionPlan>,
+    @InjectRepository(Employee)
+    private readonly employees: Repository<Employee>,
+    @InjectRepository(PerformanceReview)
+    private readonly reviews: Repository<PerformanceReview>,
+    private readonly dataSource: DataSource,
   ) {}
 
   async findAll(
@@ -96,5 +108,50 @@ export class SuccessionPlanService {
     if (clean.positionTitle) entity.title = clean.positionTitle;
     await this.repo.save(entity);
     return positionRows([entity])[0];
+  }
+
+  // ------------------------------------------------------------- talent pool
+
+  /** GET /hr/succession-plans/talent: assessed employees with performance, potential and 9-box. */
+  async talent(companyId: string) {
+    const rows = await this.rows(companyId);
+    const assessments = rows.filter((r) => r.recordType === 'talent');
+    const ids = Array.from(new Set(assessments.map((a) => String(a.data?.employeeId ?? '')).filter(Boolean)));
+    if (!ids.length) return [];
+    const [staff, reviews] = await Promise.all([
+      this.employees.find({ where: { id: In(ids) }, relations: ['department', 'designation'] }),
+      this.reviews.find({ where: { employeeId: In(ids) } }),
+    ]);
+    return talentRows(staff, assessments, latestRatings(reviews as any), rows);
+  }
+
+  /** POST /hr/succession-plans/talent: create or replace an employee's potential assessment. */
+  async assessTalent(companyId: string, dto: TalentAssessmentDto) {
+    const e = await this.employees.findOne({ where: { id: dto.employeeId } });
+    if (!e) throw new NotFoundException('Employee not found');
+    if (!selfApprovalAllowed()) {
+      const me = await sessionEmployee(this.dataSource);
+      if (me && me.id === e.id) throw new ForbiddenException('You cannot assess your own potential');
+    }
+    const clean = (xs?: string[]) => (xs ?? []).map((x) => x.trim()).filter(Boolean);
+    const existing = (await this.repo.find({ where: { companyId, recordType: 'talent' } })).find((r) => r.data?.employeeId === e.id);
+    const data = {
+      employeeId: e.id,
+      employeeCode: e.employeeCode,
+      potential: dto.potential,
+      strengths: clean(dto.strengths),
+      developmentAreas: clean(dto.developmentAreas),
+      careerAspirations: clean(dto.careerAspirations),
+      notes: dto.notes?.trim() ?? '',
+      assessedBy: TenantContext.current()?.username ?? 'system',
+      assessedAt: new Date().toISOString(),
+    };
+    const name = e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ');
+    const entity = existing ?? this.repo.create({ companyId, recordType: 'talent' });
+    entity.title = name;
+    entity.status = 'assessed';
+    entity.data = { ...(existing?.data ?? {}), ...data, history: [...(Array.isArray(existing?.data?.history) ? existing!.data.history : []), { at: data.assessedAt, by: data.assessedBy, potential: dto.potential }] };
+    await this.repo.save(entity);
+    return (await this.talent(companyId)).find((t) => t.employeeId === e.id);
   }
 }

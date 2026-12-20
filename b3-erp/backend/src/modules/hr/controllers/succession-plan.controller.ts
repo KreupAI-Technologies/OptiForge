@@ -12,6 +12,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { SuccessionPlanService } from '../services/succession-plan.service';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
+import { TalentAssessmentDto } from '../dto/talent-assessment.dto';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
@@ -37,6 +38,16 @@ export class SuccessionPlanController {
   @Get('coverage')
   coverage(@Query('companyId') companyId: string) {
     return this.service.coverage(companyOr(companyId, 'company-1'));
+  }
+
+  @Get('talent')
+  talent(@Query('companyId') companyId: string) {
+    return this.service.talent(companyOr(companyId, 'company-1'));
+  }
+
+  @Post('talent')
+  assessTalent(@Body() body: TalentAssessmentDto) {
+    return this.service.assessTalent(companyOr(undefined, 'company-1'), body);
   }
 
   @Get('positions')
