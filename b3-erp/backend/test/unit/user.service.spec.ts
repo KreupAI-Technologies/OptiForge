@@ -12,6 +12,7 @@ import { UserRole } from '../../src/modules/it-admin/entities/user-role.entity';
 import { User } from '../../src/modules/it-admin/entities/user.entity';
 import { AuditLogService } from '../../src/modules/it-admin/services/audit-log.service';
 import { PasswordHistoryService } from '../../src/modules/it-admin/services/password-history.service';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { UserRoleService } from '../../src/modules/it-admin/services/user-role.service';
 import { UserService } from '../../src/modules/it-admin/services/user.service';
 import { UserFactory, UserStatus } from '../factories/user.factory';
@@ -23,6 +24,7 @@ describe('UserService', () => {
   let mockPasswordHistoryService: jest.Mocked<PasswordHistoryService>;
   let mockAuditLogService: jest.Mocked<AuditLogService>;
   let mockUserRoleService: jest.Mocked<UserRoleService>;
+  let mockSessions: { endAllForUser: jest.Mock };
 
   beforeEach(async () => {
     mockRepository = createMockRepository<User>();
@@ -32,6 +34,7 @@ describe('UserService', () => {
     ]);
     mockAuditLogService = createMockService<AuditLogService>(['log']);
     mockUserRoleService = createMockService<UserRoleService>(['assignRoles']);
+    mockSessions = { endAllForUser: jest.fn(async () => 0) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -51,6 +54,10 @@ describe('UserService', () => {
         {
           provide: UserRoleService,
           useValue: mockUserRoleService,
+        },
+        {
+          provide: UserSessionService,
+          useValue: mockSessions,
         },
       ],
     }).compile();
@@ -296,6 +303,8 @@ describe('UserService', () => {
 
       expect(result.status).toBe(UserStatus.INACTIVE);
       expect(result.deactivationReason).toBe(reason);
+      // a deactivated account is signed out everywhere
+      expect(mockSessions.endAllForUser).toHaveBeenCalledWith(user.id, expect.stringContaining(reason), 'admin');
     });
   });
 

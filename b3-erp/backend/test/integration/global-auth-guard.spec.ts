@@ -9,6 +9,7 @@ import { Test } from '@nestjs/testing';
 const request = require('supertest');
 
 import { JwtAuthGuard } from '../../src/modules/auth/guards/jwt-auth.guard';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { JwtStrategy } from '../../src/modules/auth/strategies/jwt.strategy';
 import { Public } from '../../src/common/decorators/public.decorator';
 
@@ -43,7 +44,7 @@ describe('Global JwtAuthGuard (integration)', () => {
         const moduleRef = await Test.createTestingModule({
             imports: [ConfigModule.forRoot({ isGlobal: true }), PassportModule],
             controllers: [ProbeController],
-            providers: [JwtStrategy, { provide: APP_GUARD, useClass: JwtAuthGuard }],
+            providers: [JwtStrategy, { provide: UserSessionService, useValue: { isActive: async () => true } }, { provide: APP_GUARD, useClass: JwtAuthGuard }],
         }).compile();
 
         app = moduleRef.createNestApplication();

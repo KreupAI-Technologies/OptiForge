@@ -17,6 +17,7 @@ import { IsOptional, IsString } from 'class-validator';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import { TenantContext, TenantInterceptor } from '../../src/common/tenancy';
 import { JwtAuthGuard } from '../../src/modules/auth/guards/jwt-auth.guard';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { JwtStrategy } from '../../src/modules/auth/strategies/jwt.strategy';
 const request = require('supertest');
 
@@ -63,7 +64,7 @@ describe('Tenant isolation (integration)', () => {
   let app: INestApplication;
   let jwt: JwtService;
   const token = (claims: Record<string, unknown>) =>
-    `Bearer ${jwt.sign({ sub: 'u1', username: 'u', ...claims })}`;
+    `Bearer ${jwt.sign({ sub: 'u1', username: 'u', sid: 'test-session', ...claims })}`;
 
   beforeAll(async () => {
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-tenant-integration';
@@ -73,6 +74,7 @@ describe('Tenant isolation (integration)', () => {
       controllers: [ProbeController],
       providers: [
         JwtStrategy,
+        { provide: UserSessionService, useValue: { isActive: async () => true } },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
       ],

@@ -5,6 +5,10 @@ import { UserService } from '../it-admin/services/user.service';
 import * as bcrypt from 'bcryptjs';
 import { UserStatus } from '../it-admin/entities/user.entity';
 import { UpdateOwnProfileDto } from './dto/update-own-profile.dto';
+import { SessionClient, UserSessionService, newTokenId } from '../it-admin/services/user-session.service';
+
+/** Fallback session length when a refresh token's expiry can't be read. */
+const DEFAULT_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Accounts an administrator has switched off. They can neither sign in nor
  * keep a session going with a refresh token. Pending Activation stays
@@ -32,6 +36,7 @@ export class AuthService {
         private readonly userService: UserService,
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
+        private readonly sessions: UserSessionService,
     ) { }
 
     /** Secret used to sign/verify long-lived refresh tokens. Falls back to the
@@ -103,7 +108,8 @@ export class AuthService {
         return result;
     }
 
-    async login(user: any) {
+    /** Signs a user in: opens a session and issues tokens that name it. */
+    async login(user: any, client: SessionClient = {}) {
         const fullUser = await this.getProfile(user.id);
         // Also covers the MFA steps, which sign in by id after a challenge.
         if (BLOCKED_USER_STATUSES.has(fullUser.status)) {
@@ -117,18 +123,47 @@ export class AuthService {
             employeeId: fullUser.employeeId,
             permissions: fullUser.permissions,
             mustChangePassword: fullUser.mustChangePassword,
+            sid: newTokenId(),
         };
+        const jti = newTokenId();
+        const tokens = this.issueTokens(payload, jti);
+        await this.sessions.start(fullUser.id, { sid: payload.sid, jti }, this.expiryOf(tokens.refresh_token), client);
 
         return {
-            ...this.issueTokens(payload),
+            ...tokens,
             user: fullUser,
         };
+    }
+
+    /** When a signed token expires (falls back to the default session length). */
+    private expiryOf(token: string): Date {
+        const decoded = this.jwtService.decode(token) as { exp?: number } | null;
+        return typeof decoded?.exp === 'number'
+            ? new Date(decoded.exp * 1000)
+            : new Date(Date.now() + DEFAULT_SESSION_MS);
+    }
+
+    /**
+     * Signs out: ends the session the refresh token names. Unknown, expired or
+     * malformed tokens are ignored (the cookies are cleared either way).
+     */
+    async logout(refreshToken?: string): Promise<void> {
+        if (!refreshToken) return;
+        let decoded: any;
+        try {
+            decoded = this.jwtService.verify(refreshToken, { secret: this.refreshSecret, ignoreExpiration: true });
+        } catch {
+            return;
+        }
+        if (decoded?.type === 'refresh' && typeof decoded.sid === 'string') {
+            await this.sessions.endBySid(decoded.sid);
+        }
     }
 
     /** Sign a short-lived access token and a long-lived refresh token from the
      * same identity payload. The refresh token carries `type: 'refresh'` so it
      * cannot be replayed as an access token. */
-    private issueTokens(payload: Record<string, any>) {
+    private issueTokens(payload: Record<string, any>, jti: string) {
         const { type, iat, exp, ...identity } = payload;
         return {
             access_token: this.jwtService.sign({
@@ -138,7 +173,7 @@ export class AuthService {
             // The refresh token only names the user: refreshTokens() reloads
             // everything else from the database.
             refresh_token: this.jwtService.sign(
-                { sub: identity.sub, username: identity.username, type: 'refresh' },
+                { sub: identity.sub, username: identity.username, sid: identity.sid, jti, type: 'refresh' },
                 { secret: this.refreshSecret, expiresIn: this.refreshExpiresIn },
             ),
         };
@@ -161,6 +196,10 @@ export class AuthService {
         if (decoded.type !== 'refresh') {
             throw new UnauthorizedException('Provided token is not a refresh token');
         }
+        // Tokens from before sessions were tracked carry no session: sign in again.
+        if (typeof decoded.sid !== 'string' || typeof decoded.jti !== 'string') {
+            throw new UnauthorizedException('Your session has ended. Please sign in again.');
+        }
 
         // Re-hydrate current identity so permission changes take effect on
         // refresh, and a deactivated account loses its session within one
@@ -182,12 +221,25 @@ export class AuthService {
             employeeId: fullUser.employeeId,
             permissions: fullUser.permissions,
             mustChangePassword: fullUser.mustChangePassword,
+            sid: decoded.sid,
         };
+        // Rotate first: a reused, ended or expired session gets no new tokens.
+        const jti = await this.sessions.rotate(decoded.sid, decoded.sub, decoded.jti, new Date(Date.now() + this.refreshLifetimeMs()));
+        const tokens = this.issueTokens(payload, jti);
 
         return {
-            ...this.issueTokens(payload),
+            ...tokens,
             user: fullUser,
         };
+    }
+
+    /** JWT_REFRESH_EXPIRES_IN in milliseconds ('7d', '12h', '30m', '45s' or seconds). */
+    private refreshLifetimeMs(): number {
+        const v = String(this.refreshExpiresIn).trim();
+        const m = /^(\d+)\s*([smhd]?)$/.exec(v);
+        if (!m) return DEFAULT_SESSION_MS;
+        const unit = { '': 1000, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[m[2] as '' | 's' | 'm' | 'h' | 'd'];
+        return Number(m[1]) * unit;
     }
 
     async getProfile(userId: string) {

@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException, NotFoundException } from '@nestjs/common';
 
 import * as bcrypt from 'bcryptjs';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { AuthService } from '../../src/modules/auth/auth.service';
 import { UserService } from '../../src/modules/it-admin/services/user.service';
 import { UserFactory } from '../factories/user.factory';
@@ -18,9 +19,16 @@ describe('AuthService', () => {
     let jwtService: jest.Mocked<JwtService>;
     let configService: jest.Mocked<ConfigService>;
 
+    let sessions: { start: jest.Mock; rotate: jest.Mock; endBySid: jest.Mock };
+
     beforeEach(async () => {
         userService = createMockService<UserService>(['findByUsername', 'findOne', 'recordFailedLogin', 'recordSuccessfulLogin']);
-        jwtService = createMockService<JwtService>(['sign', 'verify']);
+        jwtService = createMockService<JwtService>(['sign', 'verify', 'decode']);
+        sessions = {
+            start: jest.fn(async () => ({})),
+            rotate: jest.fn(async () => 'next-jti'),
+            endBySid: jest.fn(async () => undefined),
+        };
         configService = createMockService<ConfigService>(['get']);
         // Default: no dedicated refresh secret configured → falls back to JWT_SECRET.
         configService.get.mockImplementation((key: string, def?: any) => {
@@ -43,6 +51,10 @@ describe('AuthService', () => {
                 {
                     provide: ConfigService,
                     useValue: configService,
+                },
+                {
+                    provide: UserSessionService,
+                    useValue: sessions,
                 },
             ],
         }).compile();
@@ -229,6 +241,18 @@ describe('AuthService', () => {
             expect(result.user.username).toBe('testuser');
             // signed twice: once for access, once for refresh
             expect(jwtService.sign).toHaveBeenCalledTimes(2);
+            // one session opened, named in both tokens
+            expect(sessions.start).toHaveBeenCalledWith('uuid-1', expect.objectContaining({ sid: expect.any(String), jti: expect.any(String) }), expect.any(Date), {});
+            const sid = sessions.start.mock.calls[0][1].sid;
+            expect(jwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ sid }));
+        });
+
+        it('logout ends the session the refresh cookie names', async () => {
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', type: 'refresh', sid: 's9', jti: 'j' } as any);
+            await service.logout('cookie');
+            expect(sessions.endBySid).toHaveBeenCalledWith('s9');
+            jwtService.verify.mockImplementation(() => { throw new Error('bad'); });
+            await expect(service.logout('garbage')).resolves.toBeUndefined();
         });
     });
 
@@ -252,7 +276,7 @@ describe('AuthService', () => {
         });
 
         it('should mint a rotated pair for a valid refresh token', async () => {
-            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh' } as any);
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh', sid: 's1', jti: 'j1' } as any);
             userService.findOne.mockResolvedValue(UserFactory.create({ id: 'uuid-1', username: 'testuser' }) as any);
             jwtService.sign.mockReturnValue('rotated-token');
 
@@ -261,10 +285,26 @@ describe('AuthService', () => {
             expect(result.access_token).toBe('rotated-token');
             expect(result.refresh_token).toBe('rotated-token');
             expect(result.user.username).toBe('testuser');
+            expect(sessions.rotate).toHaveBeenCalledWith('s1', 'uuid-1', 'j1', expect.any(Date));
+            expect(jwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ sid: 's1', jti: 'next-jti', type: 'refresh' }), expect.anything());
+        });
+
+        it('refuses a refresh token that names no session (issued before sessions were tracked)', async () => {
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh' } as any);
+            await expect(service.refreshTokens('old-refresh')).rejects.toThrow(UnauthorizedException);
+            expect(sessions.rotate).not.toHaveBeenCalled();
+        });
+
+        it('issues nothing when the session refuses to rotate (ended or reused token)', async () => {
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh', sid: 's1', jti: 'old' } as any);
+            userService.findOne.mockResolvedValue(UserFactory.create({ id: 'uuid-1', username: 'testuser' }) as any);
+            sessions.rotate.mockRejectedValue(new UnauthorizedException());
+            await expect(service.refreshTokens('replayed')).rejects.toThrow(UnauthorizedException);
+            expect(jwtService.sign).not.toHaveBeenCalled();
         });
 
         it('ends the session of an account deactivated since sign-in', async () => {
-            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh' } as any);
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh', sid: 's1', jti: 'j1' } as any);
             userService.findOne.mockResolvedValue(
                 UserFactory.create({ id: 'uuid-1', status: UserStatus.SUSPENDED }) as any,
             );
@@ -274,7 +314,7 @@ describe('AuthService', () => {
         });
 
         it('rejects a refresh token for a deleted user with 401, not 404', async () => {
-            jwtService.verify.mockReturnValue({ sub: 'gone', username: 'x', type: 'refresh' } as any);
+            jwtService.verify.mockReturnValue({ sub: 'gone', username: 'x', type: 'refresh', sid: 's1', jti: 'j1' } as any);
             userService.findOne.mockRejectedValue(new NotFoundException());
 
             await expect(service.refreshTokens('valid-refresh')).rejects.toThrow(UnauthorizedException);

@@ -44,6 +44,12 @@ export class AuthController {
         res.cookie(REFRESH_COOKIE, tokens.refresh_token, refreshCookieOptions(this.cookies));
     }
 
+    /** Where a sign-in came from, recorded on its session. */
+    private client(req: { ip?: string; headers?: Record<string, unknown> }) {
+        const ua = req.headers?.['user-agent'];
+        return { ip: req.ip ?? null, userAgent: typeof ua === 'string' ? ua : null };
+    }
+
     private clearAuthCookies(res: Response) {
         res.clearCookie(ACCESS_COOKIE, clearCookieOptions(this.cookies));
         res.clearCookie(REFRESH_COOKIE, clearCookieOptions(this.cookies));
@@ -64,7 +70,7 @@ export class AuthController {
         if (challenge) {
             return challenge;
         }
-        const result = await this.authService.login(req.user);
+        const result = await this.authService.login(req.user, this.client(req));
         this.setAuthCookies(res, result);
         // Return the user profile only. The tokens live in HttpOnly cookies and
         // are intentionally NOT returned in the body — clients must not persist them.
@@ -76,9 +82,9 @@ export class AuthController {
     @Post('mfa/verify')
     @HttpCode(200)
     @ApiOperation({ summary: 'Second sign-in step: code from the authenticator app or a recovery code' })
-    async mfaVerify(@Body() dto: MfaVerifyDto, @Res({ passthrough: true }) res: Response) {
+    async mfaVerify(@Body() dto: MfaVerifyDto, @Req() req: ExpressRequest, @Res({ passthrough: true }) res: Response) {
         const userId = await this.mfa.verifyLogin(dto.mfaToken, dto.code);
-        const result = await this.authService.login({ id: userId });
+        const result = await this.authService.login({ id: userId }, this.client(req));
         this.setAuthCookies(res, result);
         return { user: result.user };
     }
@@ -105,9 +111,9 @@ export class AuthController {
     @Post('mfa/enable')
     @HttpCode(200)
     @ApiOperation({ summary: 'Finish enrolment with a code; returns one-time recovery codes and signs in' })
-    async mfaEnable(@Body() dto: MfaEnableDto, @Res({ passthrough: true }) res: Response) {
+    async mfaEnable(@Body() dto: MfaEnableDto, @Req() req: ExpressRequest, @Res({ passthrough: true }) res: Response) {
         const { userId, recoveryCodes } = await this.mfa.enable(dto.setupToken, dto.code);
-        const result = await this.authService.login({ id: userId });
+        const result = await this.authService.login({ id: userId }, this.client(req));
         this.setAuthCookies(res, result);
         return { user: result.user, recoveryCodes };
     }
@@ -154,7 +160,9 @@ export class AuthController {
     @Post('logout')
     @ApiOperation({ summary: 'Logout and clear session' })
     @ApiResponse({ status: 200, description: 'Logout successful' })
-    async logout(@Res({ passthrough: true }) res: Response) {
+    async logout(@Req() req: ExpressRequest, @Res({ passthrough: true }) res: Response) {
+        // End the session server-side too, so a copied token stops working.
+        await this.authService.logout(req.cookies?.[REFRESH_COOKIE]);
         this.clearAuthCookies(res);
         return { message: 'Logged out successfully' };
     }
