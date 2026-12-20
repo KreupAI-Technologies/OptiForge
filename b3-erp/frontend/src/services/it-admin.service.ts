@@ -545,36 +545,6 @@ export interface PerformanceDto {
   routes: Array<{ method: string; route: string; requests: number; errors5xx: number; avgMs: number }>;
 }
 
-export interface ComplianceRequirementDto {
-  id: string;
-  companyId?: string;
-  standard: string;
-  requirement: string;
-  description?: string;
-  category: string;
-  status: string;
-  severity: string;
-  compliance: number;
-  lastAssessed?: string;
-  nextReview?: string;
-  owner?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ComplianceReportDto {
-  generatedAt: string;
-  totalRequirements: number;
-  overallCompliance: number;
-  byStatus: Record<string, number>;
-  bySeverity: Record<string, number>;
-  byStandard: Array<{
-    standard: string;
-    count: number;
-    averageCompliance: number;
-  }>;
-}
-
 export interface SystemConfigValueDto {
   key: string;
   value: any;
@@ -669,6 +639,25 @@ export interface EmailLogDto {
   error: string | null;
   attachmentCount: number;
   createdAt: string;
+}
+
+export type ControlState = 'pass' | 'attention' | 'fail' | 'not_applicable';
+
+export interface ComplianceControlDto {
+  key: string;
+  title: string;
+  area: string;
+  references: string[];
+  state: ControlState;
+  evidence: string;
+  fix: string | null;
+  fixHref: string | null;
+}
+
+export interface ComplianceControlsDto {
+  checkedAt: string;
+  score: number | null;
+  controls: ComplianceControlDto[];
 }
 
 export interface ComplianceViolationDto {
@@ -1421,26 +1410,6 @@ class ItAdminServiceClass {
     });
   }
 
-  async getComplianceRequirements(params?: {
-    companyId?: string;
-    standard?: string;
-    category?: string;
-    status?: string;
-    severity?: string;
-  }): Promise<ComplianceRequirementDto[]> {
-    return request<ComplianceRequirementDto[]>(
-      `/it-admin/compliance-requirements${qs(params)}`,
-    );
-  }
-
-  async generateComplianceReport(
-    companyId?: string,
-  ): Promise<ComplianceReportDto> {
-    return request<ComplianceReportDto>(
-      `/it-admin/compliance-requirements/report${qs({ companyId })}`,
-    );
-  }
-
   // --- Single sign-on (OpenID Connect) for the signed-in company ---
   async getSsoSettings(): Promise<SsoSettingsDto> {
     return request<SsoSettingsDto>('/it-admin/sso');
@@ -1740,6 +1709,11 @@ class ItAdminServiceClass {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  }
+
+  // --- Compliance controls (checked live) ---
+  async getComplianceControls(): Promise<ComplianceControlsDto> {
+    return request<ComplianceControlsDto>('/it-admin/compliance-controls');
   }
 
   // --- Compliance Violations (audit/compliance page) ---

@@ -29,6 +29,8 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 
 /** Reviewed: what each file's raw SQL does about company isolation. */
 const REVIEWED_RAW_SQL: Record<string, string> = {
+  'modules/it-admin/services/compliance-controls.service.ts':
+    'reads pg_trigger to confirm the audit_events triggers exist; no company data',
   'modules/it-admin/services/error-tracking.service.ts':
     'upserts platform error groups (it_error_groups has no company); occurrences keep the companyId; read by system admins only',
   'modules/it-admin/services/server-telemetry.service.ts':
