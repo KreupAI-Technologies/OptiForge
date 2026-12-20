@@ -36,8 +36,6 @@ import { PasswordPolicy } from './entities/password-policy.entity';
 import { NotificationSetting } from './entities/notification-setting.entity';
 import { NotificationRule } from './entities/notification-rule.entity';
 import { UserGroup } from './entities/user-group.entity';
-import { LicenseFeature } from './entities/license-feature.entity';
-import { LicenseUser } from './entities/license-user.entity';
 import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
@@ -52,6 +50,10 @@ import { ExportTemplate } from './entities/export-template.entity';
 import { ServerInstance } from './entities/server-instance.entity';
 import { ServerSample } from './entities/server-sample.entity';
 import { ErrorGroup } from './entities/error-group.entity';
+import { CompanySubscription } from './entities/company-subscription.entity';
+import { LicenseService } from './services/license.service';
+import { LicenseController } from './controllers/license.controller';
+import { LicenseGuard } from './guards/license.guard';
 import { ErrorOccurrence } from './entities/error-occurrence.entity';
 import { EmailTestLog } from './entities/email-test-log.entity';
 import { EmailSettings } from './entities/email-settings.entity';
@@ -86,8 +88,6 @@ import { PasswordPolicyService } from './services/password-policy.service';
 import { NotificationSettingService } from './services/notification-setting.service';
 import { NotificationRuleService } from './services/notification-rule.service';
 import { UserGroupService } from './services/user-group.service';
-import { LicenseFeatureService } from './services/license-feature.service';
-import { LicenseUserService } from './services/license-user.service';
 import { SecurityPolicyService } from './services/security-policy.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
@@ -138,8 +138,6 @@ import { PasswordPolicyController } from './controllers/password-policy.controll
 import { NotificationSettingController } from './controllers/notification-setting.controller';
 import { NotificationRuleController } from './controllers/notification-rule.controller';
 import { UserGroupController } from './controllers/user-group.controller';
-import { LicenseFeatureController } from './controllers/license-feature.controller';
-import { LicenseUserController } from './controllers/license-user.controller';
 import { SecurityPolicyController } from './controllers/security-policy.controller';
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
 import { ApiEndpointController } from './controllers/api-endpoint.controller';
@@ -185,8 +183,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       NotificationSetting,
       NotificationRule,
       UserGroup,
-      LicenseFeature,
-      LicenseUser,
       SecurityPolicy,
       WebhookEndpoint,
       WebhookDelivery,
@@ -202,6 +198,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       ServerInstance,
       ServerSample,
       ErrorGroup,
+      CompanySubscription,
       ErrorOccurrence,
       EmailTestLog,
       EmailSettings,
@@ -235,8 +232,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationSettingController,
     NotificationRuleController,
     UserGroupController,
-    LicenseFeatureController,
-    LicenseUserController,
     SecurityPolicyController,
     WebhookEndpointController,
     ApiEndpointController,
@@ -244,6 +239,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ExportDatasetController,
     SystemMonitorController,
     ErrorTrackingController,
+    LicenseController,
     ComplianceRequirementController,
     TwoFactorController,
     ComplianceViolationController,
@@ -282,8 +278,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationSettingService,
     NotificationRuleService,
     UserGroupService,
-    LicenseFeatureService,
-    LicenseUserService,
     SecurityPolicyService,
     WebhookEndpointService,
     WebhookDeliveryService,
@@ -298,6 +292,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ServerTelemetryService,
     SystemHealthService,
     ErrorTrackingService,
+    LicenseService,
+    LicenseGuard,
     EmailSettingsService,
     MailTransportService,
     ScopedSettingsService,
@@ -309,6 +305,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AdminUserSeederService,
   ],
   exports: [
+    LicenseService,
+    LicenseGuard,
     MailTransportService,
     ScopedSettingsService,
     UserService,

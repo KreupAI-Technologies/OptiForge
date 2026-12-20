@@ -261,34 +261,41 @@ export interface UserGroupDto {
   updatedAt: string;
 }
 
-export interface LicenseFeatureDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  category: string;
-  enabled: boolean;
-  included: boolean;
-  tier?: string;
-  usageLimit?: number;
-  usageCount: number;
-  createdAt: string;
-  updatedAt: string;
+export type SubscriptionState = 'unlimited' | 'active' | 'expiring' | 'grace' | 'expired';
+
+/** The company's subscription and how much of it is used. */
+export interface LicenceDto {
+  companyId: string;
+  plan: string | null;
+  seatLimit: number | null;
+  seatsUsed: number;
+  modules: Array<{ code: string; name: string; covers: string; included: boolean }>;
+  allModules: boolean;
+  validUntil: string | null;
+  graceDays: number;
+  state: SubscriptionState;
+  notes: string | null;
+  updatedAt: string | null;
+  updatedBy: string | null;
 }
 
-export interface LicenseUserDto {
+export interface LicenceUpdate {
+  plan?: string | null;
+  seatLimit?: number | null;
+  modules?: string[] | null;
+  validUntil?: string | null;
+  graceDays?: number;
+  notes?: string | null;
+}
+
+export interface SeatHolderDto {
   id: string;
-  companyId?: string;
-  name: string;
-  email?: string;
-  role?: string;
-  department?: string;
-  licenseType: string;
+  username: string;
+  fullName: string;
+  email: string;
   status: string;
-  assignedDate?: string;
-  lastActive?: string;
+  lastLoginAt: string | null;
   createdAt: string;
-  updatedAt: string;
 }
 
 export interface SecurityPolicyDto {
@@ -1262,60 +1269,18 @@ class ItAdminServiceClass {
     return request<void>(`/it-admin/user-groups/${id}`, { method: 'DELETE' });
   }
 
-  // --- License Features ---
-  async getLicenseFeatures(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<LicenseFeatureDto[]> {
-    return request<LicenseFeatureDto[]>(
-      `/it-admin/license-features${qs(params)}`,
-    );
+  // --- Licence (company subscription) ---
+  async getLicence(): Promise<LicenceDto> {
+    return request<LicenceDto>('/it-admin/license');
   }
 
-  async updateLicenseFeature(
-    id: string,
-    data: Partial<LicenseFeatureDto>,
-  ): Promise<LicenseFeatureDto> {
-    return request<LicenseFeatureDto>(`/it-admin/license-features/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+  async getSeatHolders(): Promise<SeatHolderDto[]> {
+    return request<SeatHolderDto[]>('/it-admin/license/seats');
   }
 
-  // --- License Users ---
-  async getLicenseUsers(params?: {
-    companyId?: string;
-    status?: string;
-    licenseType?: string;
-  }): Promise<LicenseUserDto[]> {
-    return request<LicenseUserDto[]>(`/it-admin/license-users${qs(params)}`);
-  }
-
-  async createLicenseUser(data: Partial<LicenseUserDto>): Promise<LicenseUserDto> {
-    return request<LicenseUserDto>('/it-admin/license-users', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateLicenseUser(
-    id: string,
-    data: Partial<LicenseUserDto>,
-  ): Promise<LicenseUserDto> {
-    return request<LicenseUserDto>(`/it-admin/license-users/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async renewLicenseUser(
-    id: string,
-    months = 12,
-  ): Promise<LicenseUserDto> {
-    return request<LicenseUserDto>(`/it-admin/license-users/${id}/renew`, {
-      method: 'POST',
-      body: JSON.stringify({ months }),
-    });
+  /** System administrators: set the selected company's subscription. */
+  async updateLicence(data: LicenceUpdate): Promise<LicenceDto> {
+    return request<LicenceDto>('/it-admin/license', { method: 'PUT', body: JSON.stringify(data) });
   }
 
   // --- Security Policies ---

@@ -1,4 +1,5 @@
 import { PasswordChangeReason } from '../entities/password-history.entity';
+import { LicenseService } from './license.service';
 import { AuditAction } from '../entities/audit-log.entity';
 import {
   Injectable,
@@ -36,6 +37,7 @@ export class UserService {
     private readonly userRoleService: UserRoleService,
     private readonly sessions: UserSessionService,
     @Optional() private readonly policies?: PasswordPolicyService,
+    @Optional() private readonly licences?: LicenseService,
   ) {}
 
   /** The company's saved password policy, if it has one. */
@@ -102,6 +104,12 @@ export class UserService {
       createDto.companyId ?? TenantContext.companyId(),
       createDto.password,
       createDto.username,
+    );
+    await this.licences?.assertSeatForStatusChange(
+      createDto.companyId ?? TenantContext.companyId(),
+      null,
+      (createDto as { status?: string }).status ?? UserStatus.PENDING_ACTIVATION,
+      Boolean((createDto as { isSystemAdmin?: boolean }).isSystemAdmin),
     );
 
     // Hash password
@@ -267,6 +275,9 @@ export class UserService {
     }
 
     const oldValues = { ...user };
+    if ((updateDto as { status?: string }).status !== undefined) {
+      await this.licences?.assertSeatForStatusChange(user.companyId, user.status, (updateDto as { status?: string }).status, user.isSystemAdmin);
+    }
     Object.assign(user, updateDto, { updatedBy });
 
     if (updateDto.firstName || updateDto.lastName) {
@@ -421,6 +432,7 @@ export class UserService {
 
   async activate(id: string, activatedBy?: string): Promise<User> {
     const user = await this.findOne(id);
+    await this.licences?.assertSeatForStatusChange(user.companyId, user.status, UserStatus.ACTIVE, user.isSystemAdmin);
 
     user.status = UserStatus.ACTIVE;
     user.activatedAt = new Date();
@@ -494,6 +506,7 @@ export class UserService {
 
   async unlock(id: string, unlockedBy?: string): Promise<User> {
     const user = await this.findOne(id);
+    await this.licences?.assertSeatForStatusChange(user.companyId, user.status, UserStatus.ACTIVE, user.isSystemAdmin);
 
     user.status = UserStatus.ACTIVE;
     user.failedLoginAttempts = 0;

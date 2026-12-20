@@ -279,3 +279,9 @@ export function hasPermission(granted: string[] | undefined, required: string): 
   }
   return false;
 }
+
+/** The module a route belongs to (AUTHENTICATED for self-service areas), or null when uncovered. */
+export function moduleOfPath(path: string): PermissionModule | typeof AUTHENTICATED | null {
+  const prefix = matchRoutePrefix(path);
+  return prefix ? ROUTE_MODULES[prefix] : null;
+}
