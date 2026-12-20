@@ -32,7 +32,14 @@ describe('vendor management insights', () => {
   });
 
   it('per-vendor open POs, lead time and latest rejection rate', () => {
-    expect(vendorOperations(orders, receipts, evaluations).get('a')).toEqual({ openPOs: 1, lastPoDate: d(2026, 11, 2).toISOString().slice(0, 10), avgLeadDays: 10, rejectionRate: 8 });
+    const ops = vendorOperations(orders, receipts, evaluations, now);
+    expect(ops.get('a')).toEqual({
+      openPOs: 1, lastPoDate: d(2026, 11, 2).toISOString().slice(0, 10), avgLeadDays: 10, rejectionRate: 8,
+      totalPOs: 2, spend: 1000, ytdSpend: 1000,
+    });
+    // Submitted and draft POs are not committed spend.
+    expect(ops.get('c')).toMatchObject({ totalPOs: 0, spend: 0 });
+    expect(vendorOperations(orders, receipts, evaluations, new Date(2027, 0, 5)).get('a')).toMatchObject({ spend: 1000, ytdSpend: 0 });
   });
 
   it('flags weak, blocked and concentrated vendors', () => {

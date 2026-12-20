@@ -60,6 +60,7 @@ export class VendorEvaluationService {
     const evaluation = this.evaluationRepository.create({
       ...createDto,
       vendorCode: createDto.vendorCode || vendor.vendorCode,
+      vendorName: vendor.tradeName || vendor.vendorName || createDto.vendorName,
       vendorCategory: createDto.vendorCategory || vendor.category || undefined,
       evaluatorId: evaluator.id,
       evaluatorName: evaluator.name,

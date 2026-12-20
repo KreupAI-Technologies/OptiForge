@@ -154,8 +154,8 @@ const VendorManagementDashboard = () => {
       setLoading(true);
       setLoadError(null);
       try {
-        const [raw, vm] = await Promise.all([
-          procurementVendorScorecardService.getScorecards() as Promise<any[]>,
+        const [overview, vm] = await Promise.all([
+          procurementVendorScorecardService.getOverview(),
           procurementPagesService.getVendorManagement(),
         ]);
         setMetrics(vm.summary);
@@ -166,50 +166,41 @@ const VendorManagementDashboard = () => {
           if (score >= 70) return 'C';
           return 'D';
         };
-        const toStatus = (s: string): VendorPerformance['status'] => {
-          switch (s) {
-            case 'active':
-            case 'inactive':
-            case 'blacklisted':
-            case 'under_review':
-              return s;
-            default:
-              return 'active';
-          }
+        // Vendor master statuses (Active, Blacklisted, Under Review, ...) as the table's status values.
+        const toStatus = (raw: string): VendorPerformance['status'] => {
+          const v = raw.toLowerCase().replace(/\s+/g, '_');
+          if (v === 'inactive' || v === 'blacklisted' || v === 'under_review') return v;
+          if (v === 'suspended' || v === 'blocked') return 'blacklisted';
+          return v === 'active' || v === '' ? 'active' : 'under_review';
         };
-        const toRisk = (r: string): VendorPerformance['risk_level'] => {
-          switch (r) {
-            case 'low':
-            case 'medium':
-            case 'high':
-              return r;
-            default:
-              return 'low';
-          }
-        };
-        const mappedVendors: VendorPerformance[] = raw.map((v) => {
-          const op = ops.get(String(v.vendorId ?? v.id));
+        // Risk level per vendor from the vendor-management risk list (vendors not listed are low risk).
+        const risk = new Map<string, VendorPerformance['risk_level']>(
+          (vm.risks ?? []).map((r: any) => [String(r.vendorId), r.riskLevel as VendorPerformance['risk_level']]),
+        );
+        // Scorecards come from vendor evaluations (latest final one per vendor).
+        const mappedVendors: VendorPerformance[] = (overview.suppliers ?? []).map((v) => {
+          const key = String(v.vendorId ?? v.vendorName);
+          const op = ops.get(key);
           const overall = Number(v.overallScore ?? 0);
-          const spend = Number(v.totalSpend ?? 0);
           return {
-            vendor_id: v.id,
+            vendor_id: key,
             vendor_code: v.vendorCode ?? '',
             vendor_name: v.vendorName ?? '',
             category: v.category ?? '',
-            total_pos: Number(v.totalOrders ?? 0),
-            total_spend: spend,
-            ytd_spend: spend,
+            total_pos: op?.totalPOs ?? 0,
+            total_spend: op?.spend ?? 0,
+            ytd_spend: op?.ytdSpend ?? 0,
             on_time_delivery_rate: Number(v.deliveryScore ?? 0),
             quality_acceptance_rate: Number(v.qualityScore ?? 0),
-            price_competitiveness: Number(v.costScore ?? 0),
+            price_competitiveness: Number(v.priceScore ?? 0),
             overall_rating: overall,
             grade: toGrade(overall),
-            status: toStatus(v.status),
+            status: toStatus(String(vm.statuses?.[key] ?? 'active')),
             last_po_date: op?.lastPoDate ?? '',
             pending_pos: op?.openPOs ?? 0,
             avg_delivery_days: op?.avgLeadDays ?? null,
             rejection_rate: op?.rejectionRate ?? null,
-            risk_level: toRisk(v.riskLevel),
+            risk_level: risk.get(key) ?? 'low',
           };
         });
         setVendors(mappedVendors);
