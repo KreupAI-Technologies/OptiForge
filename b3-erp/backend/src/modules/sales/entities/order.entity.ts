@@ -87,15 +87,12 @@ export interface SalesOrder {
   // Customer Information
   customerId: string;
   customerName: string;
-  customerCode?: string;
   contactPerson: string;
   contactEmail: string;
   contactPhone: string;
 
   // PO Details
   poNumber?: string;
-  poDate?: string;
-  poValue?: number;
 
   // Order Items
   items: OrderItem[];
@@ -110,10 +107,6 @@ export interface SalesOrder {
   // Payment Information
   paymentTerms: string;
   paymentStatus: PaymentStatus;
-  advanceAmount?: number;
-  advanceReceived?: number;
-  creditLimit?: number;
-  creditUtilized?: number;
 
   // Delivery Information
   deliveryTerms: string;
@@ -147,15 +140,6 @@ export interface SalesOrder {
   // Special Instructions
   specialInstructions?: string;
   qualityRequirements?: string;
-  packagingRequirements?: string;
-
-  // Documents
-  documents?: {
-    po?: string;
-    specs?: string;
-    drawings?: string;
-    others?: string[];
-  };
 
   // Confirm and approve steps (POST sales/orders/:id/steps/:step)
   confirmedAt?: string;
@@ -165,23 +149,10 @@ export interface SalesOrder {
 
   // Handover to Production
   handoverPackage?: HandoverPackage;
-  productionOrderId?: string;
-  workOrderIds?: string[];
 
   // Tracking
   salesPersonId: string;
   salesPersonName: string;
-  assignedTeam?: string[];
-
-  // Margin & Profitability
-  estimatedCost?: number;
-  estimatedMargin?: number;
-  marginPercentage?: number;
-
-  // Related Records
-  invoiceIds?: string[];
-  shipmentIds?: string[];
-  returnIds?: string[];
 
   // Audit Fields
   createdAt: string;
@@ -194,6 +165,5 @@ export interface SalesOrder {
   customerNotes?: string;
 
   // Tags
-  tags?: string[];
   priority?: 'low' | 'medium' | 'high' | 'urgent';
 }

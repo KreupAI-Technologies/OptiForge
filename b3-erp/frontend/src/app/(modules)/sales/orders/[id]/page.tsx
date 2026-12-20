@@ -61,6 +61,51 @@ function toView(o: FulfilmentOrder): OrderView {
     };
 }
 
+const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : '');
+
+/** What was recorded on the order: PO, contact, terms, notes, and who confirmed and approved it. */
+function OrderRecord({ order }: { order: FulfilmentOrder }) {
+    const rows: Array<[string, string | undefined]> = [
+        ['Customer PO', order.poNumber],
+        ['Contact person', order.contactPerson],
+        ['Payment terms', order.paymentTerms],
+        ['Delivery terms', order.deliveryTerms],
+        ['Sales person', order.salesPersonName],
+        ['Entered by', order.createdBy && `${order.createdBy}, ${when(order.createdAt)}`],
+        ['Confirmed by', order.confirmedBy && `${order.confirmedBy}, ${when(order.confirmedAt)}`],
+        ['Approved by', order.approvedBy && `${order.approvedBy}, ${when(order.approvedAt)}`],
+    ];
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Order Record</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+                <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1">
+                    {rows.map(([label, value]) => (
+                        <React.Fragment key={label}>
+                            <dt className="text-gray-500">{label}</dt>
+                            <dd className="font-medium text-gray-900 break-words">{value || '—'}</dd>
+                        </React.Fragment>
+                    ))}
+                </dl>
+                {order.specialInstructions && (
+                    <div>
+                        <p className="text-gray-500">Special instructions</p>
+                        <p className="whitespace-pre-line text-gray-900">{order.specialInstructions}</p>
+                    </div>
+                )}
+                {order.customerNotes && (
+                    <div>
+                        <p className="text-gray-500">Notes to the customer</p>
+                        <p className="whitespace-pre-line text-gray-900">{order.customerNotes}</p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function SalesOrderDetailPage() {
     const params = useParams();
     const router = useRouter();
@@ -210,6 +255,8 @@ export default function SalesOrderDetailPage() {
 
                 {/* Sidebar */}
                 <div className="space-y-3">
+                    {live && <OrderRecord order={live} />}
+
                     {/* Status Cards */}
                     <Card>
                         <CardHeader>
