@@ -5,6 +5,20 @@ import { TenantContext, companyOr } from '../../../common/tenancy/tenant-context
 import { CollabChannel } from '../entities/collab-channel.entity';
 import { CollabMessage } from '../entities/collab-message.entity';
 
+/** Direct and group conversations are private to their members; plain channels are company-wide. */
+export const PRIVATE_CHANNEL_TYPES = ['direct', 'group'];
+
+export function channelMembers(c: { meta?: Record<string, any> | null }): string[] {
+  const ids = c?.meta?.memberIds;
+  return Array.isArray(ids) ? ids.map(String) : [];
+}
+
+/** Whether a user may read and post in a channel. */
+export function canUseChannel(c: { channelType?: string | null; meta?: Record<string, any> | null }, userId?: string | null): boolean {
+  if (!PRIVATE_CHANNEL_TYPES.includes(String(c?.channelType ?? 'channel'))) return true;
+  return !!userId && channelMembers(c).includes(userId);
+}
+
 /**
  * Resilient read service for collaboration features (files, folders, channels,
  * messages). Uses parameterized raw queries against the additive tables and
@@ -47,52 +61,79 @@ export class CollaborationService {
     );
   }
 
+  /** Channels the signed-in user may see: company channels plus their own direct and group conversations. */
   async findChannels(companyId?: string): Promise<any[]> {
     const cid = companyOr(companyId, 'test');
-    return this.safeQuery(
+    const me = TenantContext.current()?.userId;
+    const rows = await this.safeQuery(
       `SELECT * FROM collab_channels WHERE "companyId" = $1 ORDER BY "lastMessageAt" DESC NULLS LAST, "updatedAt" DESC LIMIT 500`,
       [cid],
     );
+    return rows.filter((c) => canUseChannel(c, me));
   }
 
+  /** Messages of one channel, or of every channel the user may see. */
   async findMessages(companyId?: string, channelId?: string): Promise<any[]> {
     const cid = companyOr(companyId, 'test');
+    const me = TenantContext.current()?.userId;
+    const channels = await this.safeQuery<any>(`SELECT id, "channelType", meta FROM collab_channels WHERE "companyId" = $1`, [cid]);
+    const visible = new Set(channels.filter((c) => canUseChannel(c, me)).map((c) => String(c.id)));
     if (channelId) {
+      if (!visible.has(String(channelId))) throw new NotFoundException('Channel not found');
       return this.safeQuery(
         `SELECT * FROM collab_messages WHERE "companyId" = $1 AND "channelId" = $2 ORDER BY "sentAt" ASC, "createdAt" ASC LIMIT 500`,
         [cid, channelId],
       );
     }
-    return this.safeQuery(
-      `SELECT * FROM collab_messages WHERE "companyId" = $1 ORDER BY "sentAt" ASC, "createdAt" ASC LIMIT 500`,
+    const rows = await this.safeQuery(
+      `SELECT * FROM collab_messages WHERE "companyId" = $1 ORDER BY "sentAt" ASC, "createdAt" ASC LIMIT 2000`,
       [cid],
     );
+    return rows.filter((m: any) => !m.channelId || visible.has(String(m.channelId))).slice(-500);
   }
 
   /** Creates a channel in the caller's company. Names are unique per company. */
   async createChannel(
     companyId: string | undefined,
-    input: { name: string; channelType?: string },
+    input: { name: string; channelType?: string; memberIds?: string[] },
   ): Promise<CollabChannel> {
     const cid = companyOr(companyId, 'test');
     const name = input.name.trim();
     if (!name) throw new BadRequestException('Channel name is required');
     const repo = this.dataSource.getRepository(CollabChannel);
-    const existing = await repo
-      .createQueryBuilder('c')
-      .where('c.companyId = :cid', { cid })
-      .andWhere('LOWER(c.name) = LOWER(:name)', { name })
-      .getOne();
-    if (existing) throw new BadRequestException(`A channel named "${name}" already exists`);
+    // Company channel names are unique; private conversations may share a name.
+    if (!PRIVATE_CHANNEL_TYPES.includes(input.channelType ?? 'channel')) {
+      const existing = await repo
+        .createQueryBuilder('c')
+        .where('c.companyId = :cid', { cid })
+        .andWhere('LOWER(c.name) = LOWER(:name)', { name })
+        .andWhere('c.channelType NOT IN (:...priv)', { priv: PRIVATE_CHANNEL_TYPES })
+        .getOne();
+      if (existing) throw new BadRequestException(`A channel named "${name}" already exists`);
+    }
     const actor = TenantContext.current();
+    const channelType = input.channelType ?? 'channel';
+    let memberIds: string[] = [];
+    if (PRIVATE_CHANNEL_TYPES.includes(channelType)) {
+      if (!actor?.userId) throw new BadRequestException('Sign in to start a conversation');
+      memberIds = [...new Set([actor.userId, ...(input.memberIds ?? [])])];
+      if (memberIds.length < 2) throw new BadRequestException('Add who the conversation is with');
+      if (channelType === 'direct' && memberIds.length !== 2) throw new BadRequestException('A direct conversation is between two people');
+      // Members must be users of this company.
+      const found: Array<{ id: string }> = await this.dataSource.query(
+        `SELECT id FROM it_users WHERE id = ANY($1::uuid[]) AND "companyId" = $2`,
+        [memberIds, cid],
+      );
+      if (found.length !== memberIds.length) throw new BadRequestException('Some members are not users of this company');
+    }
     return repo.save(
       repo.create({
         companyId: cid,
         name,
-        channelType: input.channelType ?? 'channel',
-        memberCount: 1,
+        channelType,
+        memberCount: memberIds.length || 1,
         unreadCount: 0,
-        meta: { createdBy: actor?.userId ?? null, createdByName: actor?.username ?? null },
+        meta: { createdBy: actor?.userId ?? null, createdByName: actor?.username ?? null, ...(memberIds.length ? { memberIds } : {}) },
       }),
     );
   }
@@ -114,7 +155,7 @@ export class CollaborationService {
       const channel = await em.findOne(CollabChannel, {
         where: { id: input.channelId, companyId: cid },
       });
-      if (!channel) throw new NotFoundException('Channel not found');
+      if (!channel || !canUseChannel(channel, actor?.userId)) throw new NotFoundException('Channel not found');
       const now = new Date();
       const message = await em.save(
         em.create(CollabMessage, {
