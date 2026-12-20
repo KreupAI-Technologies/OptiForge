@@ -24,6 +24,7 @@ import {
   UpdateJournalEntryDto,
   JournalEntryResponseDto,
 } from '../dto';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('Finance - Journal Entry')
 @Controller('finance/journal-entries')
@@ -197,7 +198,7 @@ export class JournalEntryController {
     @Param('id') id: string,
     @Body() body: { rejectedBy: string; reason: string },
   ): Promise<JournalEntryResponseDto> {
-    return this.journalEntryService.reject(id, body.rejectedBy, body.reason);
+    return this.journalEntryService.reject(id, actorOr(body.rejectedBy), body.reason);
   }
 
   @Post(':id/post')

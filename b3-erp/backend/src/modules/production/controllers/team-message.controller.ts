@@ -6,6 +6,17 @@ import { TeamMessageService } from '../services/team-message.service';
 import { TeamMessage, MessageType, ChannelType } from '../entities/team-message.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** The signed-in user acting on team messages (never an id from the body). */
+function me(fallback?: string): { id: string; name: string } {
+  const ctx = TenantContext.current();
+  return { id: ctx?.userId ?? fallback ?? '', name: ctx?.username ?? '' };
+}
+const asSender = <T extends Partial<TeamMessage>>(dto: T): T => {
+  const u = me(dto.senderId);
+  return { ...dto, senderId: u.id, ...(u.name ? { senderName: u.name } : {}) };
+};
 @ApiTags('Production - Collaboration - Team Messages')
 @Controller('production/collaboration/team-messages')
 export class TeamMessageController {
@@ -15,7 +26,7 @@ export class TeamMessageController {
   @ApiOperation({ summary: 'Create team message' })
   @ApiResponse({ status: HttpStatus.CREATED })
   async create(@Body(new EntityBodyPipe(TeamMessage)) createDto: Partial<TeamMessage>): Promise<TeamMessage> {
-    return this.teamMessageService.create(createDto);
+    return this.teamMessageService.create(asSender(createDto));
   }
 
   @Get()
@@ -95,7 +106,7 @@ export class TeamMessageController {
     @Param('id') id: string,
     @Body() body: { content: string; userId: string },
   ): Promise<TeamMessage> {
-    return this.teamMessageService.update(id, { content: body.content }, body.userId);
+    return this.teamMessageService.update(id, { content: body.content }, me(body.userId).id);
   }
 
   @Delete(':id')
@@ -103,7 +114,7 @@ export class TeamMessageController {
   @ApiOperation({ summary: 'Delete team message' })
   @ApiParam({ name: 'id' })
   async remove(@Param('id') id: string, @Body('userId') userId: string): Promise<void> {
-    return this.teamMessageService.remove(id, userId);
+    return this.teamMessageService.remove(id, me(userId).id);
   }
 
   @Post(':id/reaction')
@@ -113,7 +124,8 @@ export class TeamMessageController {
     @Param('id') id: string,
     @Body() reaction: { userId: string; userName: string; emoji: string },
   ): Promise<TeamMessage> {
-    return this.teamMessageService.addReaction(id, reaction.userId, reaction.userName, reaction.emoji);
+    const u = me(reaction.userId);
+    return this.teamMessageService.addReaction(id, u.id, u.name || reaction.userName, reaction.emoji);
   }
 
   @Delete(':id/reaction')
@@ -123,7 +135,7 @@ export class TeamMessageController {
     @Param('id') id: string,
     @Body() reaction: { userId: string; emoji: string },
   ): Promise<TeamMessage> {
-    return this.teamMessageService.removeReaction(id, reaction.userId, reaction.emoji);
+    return this.teamMessageService.removeReaction(id, me(reaction.userId).id, reaction.emoji);
   }
 
   @Post(':id/read')
@@ -133,7 +145,7 @@ export class TeamMessageController {
     @Param('id') id: string,
     @Body('userId') userId: string,
   ): Promise<TeamMessage> {
-    return this.teamMessageService.markAsRead(id, userId);
+    return this.teamMessageService.markAsRead(id, me(userId).id);
   }
 
   @Post(':id/pin')
@@ -157,6 +169,6 @@ export class TeamMessageController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(TeamMessage)) replyDto: Partial<TeamMessage>,
   ): Promise<TeamMessage> {
-    return this.teamMessageService.createReply(id, replyDto);
+    return this.teamMessageService.createReply(id, asSender(replyDto));
   }
 }

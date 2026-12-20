@@ -13,6 +13,7 @@ import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
 import { PricingService } from '../services/pricing.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 @Controller('estimation/pricing')
 export class PricingController {
   constructor(private readonly pricingService: PricingService) {}
@@ -84,7 +85,7 @@ export class PricingController {
     return this.pricingService.approve(
       companyId,
       id,
-      data.approvedBy,
+      actorOr(data.approvedBy),
       data.notes,
     );
   }

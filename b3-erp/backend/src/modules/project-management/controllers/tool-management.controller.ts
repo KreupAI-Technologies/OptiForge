@@ -7,6 +7,7 @@ import {
     ReturnToolDto,
     UpdateInstallationToolDto,
 } from '../dto/installation-tool.dto';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('project-management/tools')
 export class ToolManagementController {
@@ -37,7 +38,7 @@ export class ToolManagementController {
             body.toolId,
             body.projectId,
             body.condition,
-            body.issuedBy,
+            actorOr(body.issuedBy),
         );
     }
 
