@@ -103,7 +103,7 @@ export default function ExpenseClaimsReport() {
                     title="Pending"
                     value={data.pendingClaims.toString()}
                     color="orange"
-                    onClick={() => router.push('/reports/accounts/expense-claims/status?status=Submitted')}
+                    onClick={() => router.push('/reports/accounts/expense-claims/status?status=Pending')}
                 />
                 <ClickableKPICard
                     title="Avg Processing"
