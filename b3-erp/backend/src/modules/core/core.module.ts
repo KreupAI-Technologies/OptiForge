@@ -1,3 +1,4 @@
+import { AttachmentsModule } from '../attachments/attachments.module';
 import { Module, Global } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -36,6 +37,8 @@ import { CompanySeederService } from './services/company-seeder.service';
 @Global()
 @Module({
   imports: [
+    // Company logos are stored as attachments.
+    AttachmentsModule,
     TypeOrmModule.forFeature([
       Customer,
       Vendor,

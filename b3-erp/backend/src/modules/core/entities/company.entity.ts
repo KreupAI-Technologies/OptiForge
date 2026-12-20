@@ -20,6 +20,13 @@ export class Company {
     @Column({ length: 50, nullable: true })
     registrationNumber: string;
 
+    /** Registered legal name, when it differs from the trading name. */
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    legalName: string | null;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    website: string | null;
+
     @Column({ default: 'INR', length: 3 })
     baseCurrency: string;
 
