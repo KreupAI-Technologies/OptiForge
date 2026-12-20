@@ -2,6 +2,7 @@ import {
   DETAIL_ROW_REPORTS,
   ageBucket,
   attendanceGroups,
+  npsCategory,
   projectGroups,
   reviewGroups,
   movementType,
@@ -77,5 +78,10 @@ describe('report drill-down rows', () => {
       'in_progress', 'Active', 'Over Budget', 'On Schedule',
     ]);
     expect(projectGroups({ status: 'completed', budget: 0, actual: 0, progress: 100, schedule: 100 })).toEqual(['completed']);
+  });
+
+  it('NPS groups', () => {
+    expect([10, 9, 8, 7, 6, 0].map(npsCategory)).toEqual(['Promoter', 'Promoter', 'Passive', 'Passive', 'Detractor', 'Detractor']);
+    expect(npsCategory(null)).toBeNull();
   });
 });

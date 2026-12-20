@@ -53,6 +53,10 @@ export class PettyCashService {
         return await this.pettyCashRepository.save(transaction);
     }
 
+    /**
+     * Cash in hand: approved replenishments (category "Replenishment", what
+     * requestReplenishment records) less approved spending.
+     */
     async getBalance(custodian?: string): Promise<number> {
         const query = this.pettyCashRepository.createQueryBuilder('petty')
             .where('petty.status = :status', { status: 'approved' });
@@ -62,7 +66,7 @@ export class PettyCashService {
         }
 
         const transactions = await query.getMany();
-        return transactions.reduce((sum: number, t: PettyCash) => sum + Number(t.amount), 0);
+        return pettyCashBalance(transactions);
     }
 
     async requestReplenishment(custodian: string, amount: number, remarks: string): Promise<PettyCash> {
@@ -71,9 +75,23 @@ export class PettyCashService {
             amount,
             date: new Date(),
             purpose: 'Replenishment',
-            category: 'Replenishment',
+            category: REPLENISHMENT,
             status: 'pending',
             remarks,
         });
     }
+}
+
+export const REPLENISHMENT = 'Replenishment';
+
+export const isReplenishment = (t: Pick<PettyCash, 'category'>): boolean =>
+    String(t.category ?? '').toLowerCase() === REPLENISHMENT.toLowerCase();
+
+/** Replenishments add to the float, everything else is spent from it. */
+export function pettyCashBalance(transactions: Array<Pick<PettyCash, 'category' | 'amount'>>): number {
+    const total = transactions.reduce(
+        (sum, t) => sum + (isReplenishment(t) ? 1 : -1) * Number(t.amount || 0),
+        0,
+    );
+    return Math.round(total * 100) / 100;
 }

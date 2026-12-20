@@ -868,6 +868,238 @@ async function resourceRows(q: CompanyQuery): Promise<Payload> {
   };
 }
 
+// ----------------------------------------------------------------- accounts
+
+const CLAIM_PENDING = ['pending', 'draft', 'submitted'];
+
+async function expenseClaimRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT c.id, c."claimNumber", c."employeeId", COALESCE(e."fullName", c."employeeName") name,
+       COALESCE(d.name, '') dept, COALESCE(c.category, 'Other') category, c."totalAmount", c.status::text status,
+       c."claimDate", c."approvedDate", c."paidDate"
+     FROM expense_claims c LEFT JOIN hr_employees e ON e.id::text = c."employeeId"
+     LEFT JOIN hr_departments d ON d.id = e."departmentId"
+     WHERE c."companyId" = $1 ORDER BY c."claimDate" DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const status = String(r.status ?? '');
+      return {
+        id: r.id,
+        number: r.claimNumber,
+        employee: r.name,
+        department: r.dept,
+        category: r.category,
+        amount: num(r.totalAmount),
+        date: day(r.claimDate),
+        approved: day(r.approvedDate),
+        paid: day(r.paidDate),
+        status,
+        groups: [status, ...(CLAIM_PENDING.includes(status.toLowerCase()) ? ['Pending'] : [])],
+      };
+    }),
+  };
+}
+
+async function pettyCashRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, date, purpose, custodian, COALESCE(category, 'Other') category, amount, status::text status,
+       "receiptNumber", "approvedBy"
+     FROM petty_cash WHERE "companyId" = $1 ORDER BY date DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const repl = String(r.category).toLowerCase() === 'replenishment';
+      return {
+        id: r.id,
+        date: day(r.date),
+        description: r.purpose || '',
+        custodian: r.custodian || '',
+        category: r.category,
+        type: repl ? 'Replenishment' : 'Disbursement',
+        amount: num(r.amount),
+        receipt: r.receiptNumber || '',
+        status: r.status,
+      };
+    }),
+  };
+}
+
+// -------------------------------------------------------------- after-sales
+
+const CALL_OPEN = ['open', 'pending', 'acknowledged', 'assigned', 'in_progress', 'on_hold'];
+
+async function serviceCallRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, COALESCE("requestNumber", "requestCode") number, "requestDate", "customerName", "productName",
+       COALESCE("issueCategory", "requestType"::text) issue, priority, "assignedTechnician", status,
+       "slaBreached", "completedAt", "closedAt"
+     FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true)
+     ORDER BY "requestDate" DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const status = String(r.status ?? 'unknown');
+      return {
+        id: r.id,
+        number: r.number,
+        date: day(r.requestDate),
+        customer: r.customerName || '',
+        product: r.productName || '',
+        issue: r.issue || '',
+        priority: r.priority || '',
+        technician: r.assignedTechnician || '',
+        slaBreached: r.slaBreached ? 'Yes' : '',
+        status,
+        groups: [status, CALL_OPEN.includes(status.toLowerCase()) ? 'Open' : 'Closed'],
+      };
+    }),
+  };
+}
+
+const CLAIM_APPROVED = ['approved', 'resolved', 'closed', 'settled'];
+
+async function warrantyClaimRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, COALESCE("claimNumber", "claimCode") number, "claimDate", "productName", "serialNumber",
+       "customerName", COALESCE("problemReported", "issueDescription") issue, "totalClaimValue", status
+     FROM warranty_claims WHERE "companyId" = $1 AND COALESCE("isActive", true)
+     ORDER BY "claimDate" DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const status = String(r.status ?? '');
+      const s = status.toLowerCase();
+      const outcome = CLAIM_APPROVED.includes(s) ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending';
+      return {
+        id: r.id,
+        number: r.number,
+        date: day(r.claimDate),
+        product: r.productName || 'Unknown',
+        serial: r.serialNumber || '',
+        customer: r.customerName || '',
+        issue: r.issue || '',
+        value: num(r.totalClaimValue),
+        status,
+        groups: [status, outcome],
+      };
+    }),
+  };
+}
+
+export function npsCategory(score: unknown): string | null {
+  if (score === null || score === undefined || score === '') return null;
+  const n = num(score);
+  return n >= 9 ? 'Promoter' : n >= 7 ? 'Passive' : 'Detractor';
+}
+
+async function feedbackRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "feedbackNumber", "feedbackDate", "customerName", COALESCE("serviceType", 'General') category,
+       "engineerName", "overallSatisfaction", "npsRating", "feedbackChannel"
+     FROM customer_feedback WHERE "companyId" = $1 AND "overallSatisfaction" IS NOT NULL
+     ORDER BY "feedbackDate" DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const nps = npsCategory(r.npsRating);
+      return {
+        id: r.id,
+        number: r.feedbackNumber,
+        date: day(r.feedbackDate),
+        customer: r.customerName || '',
+        category: r.category,
+        engineer: r.engineerName || '',
+        channel: r.feedbackChannel || '',
+        rating: num(r.overallSatisfaction),
+        stars: String(Math.round(num(r.overallSatisfaction))),
+        nps: r.npsRating === null || r.npsRating === undefined ? null : num(r.npsRating),
+        status: nps ?? '',
+        groups: nps ? [nps] : [],
+      };
+    }),
+  };
+}
+
+// ---------------------------------------------------------------- logistics
+
+async function vehicleRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT v.id, COALESCE(v."registrationNumber", v."vehicleCode") vehicle, v."vehicleName", v."vehicleType" type,
+       v.status::text status, COALESCE(v."totalKmRun", v."currentOdometerReading", 0) mileage,
+       COALESCE(v."monthlyMaintenanceCost",0) maint, COALESCE(v."nextServiceDate", v."nextServiceDue") next_service,
+       COALESCE(v."currentDriverName", '') driver, COALESCE(t.days,0) days, COALESCE(t.fuel,0) fuel,
+       CURRENT_DATE::text today
+     FROM logistics_vehicles v
+     LEFT JOIN (SELECT "vehicleId", sum("fuelConsumed") fuel, count(DISTINCT "actualStartTime"::date) days
+                FROM logistics_trips WHERE "companyId" = $1 AND "actualStartTime" >= now() - interval '30 days'
+                GROUP BY 1) t ON t."vehicleId" = v.id
+     WHERE v."companyId" = $1 AND COALESCE(v."isActive", true) ORDER BY 2`,
+  );
+  return {
+    rows: rows.map((v) => {
+      const status = String(v.status ?? '');
+      const due = day(v.next_service);
+      const maintenance = status.toLowerCase().includes('maint') || (due !== '' && due <= String(v.today));
+      return {
+        id: v.id,
+        vehicle: v.vehicle,
+        name: v.vehicleName || '',
+        type: v.type || '',
+        driver: v.driver,
+        utilization: pct(num(v.days), 30),
+        mileage: num(v.mileage),
+        fuel: num(v.fuel),
+        nextService: due,
+        maintenanceCost: num(v.maint),
+        status,
+        groups: [status, ...(maintenance ? ['Maintenance'] : [])],
+      };
+    }),
+  };
+}
+
+/**
+ * Column choices for logistics_shipments (the store the logistics screens and
+ * dispatch/deliver flow write; the older `shipments` table is no longer fed).
+ */
+export const SHIPMENT_COLUMNS = `
+  COALESCE(NULLIF("transportCompanyName", ''), NULLIF("carrierName", ''), 'Unassigned') carrier,
+  COALESCE("dispatchedDate", "dispatchDate", "actualPickupDate") ship_date,
+  COALESCE("plannedDeliveryDate", "scheduledDeliveryDate", "estimatedDeliveryDate") expected_date,
+  "actualDeliveryDate" delivered_date,
+  COALESCE(NULLIF("totalAmount", 0), "totalCharges", "freightCharges", 0) cost`;
+
+async function shipmentRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "shipmentNumber", COALESCE("referenceNumber", "orderReference") ref, "destinationName",
+       "destinationCity", "totalWeight", "weightUnit", COALESCE(status, 'unknown') status, ${SHIPMENT_COLUMNS}
+     FROM logistics_shipments WHERE "companyId" = $1 AND COALESCE("isActive", true)
+     ORDER BY COALESCE("dispatchedDate", "createdAt") DESC`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const delivered = day(r.delivered_date);
+      const expected = day(r.expected_date);
+      return {
+        id: r.id,
+        number: r.shipmentNumber,
+        reference: r.ref || '',
+        carrier: r.carrier,
+        shipDate: day(r.ship_date),
+        expected,
+        delivered,
+        onTime: delivered ? (!expected || delivered <= expected ? 'On time' : 'Late') : '',
+        destination: [r.destinationName, r.destinationCity].filter(Boolean).join(', '),
+        weight: r.totalWeight === null || r.totalWeight === undefined ? null : num(r.totalWeight),
+        weightUnit: r.weightUnit || '',
+        cost: num(r.cost),
+        status: r.status,
+      };
+    }),
+  };
+}
+
 // ------------------------------------------------------------------ registry
 
 export interface DetailRowReport {
@@ -901,4 +1133,11 @@ export const DETAIL_ROW_REPORTS: Record<string, DetailRowReport> = {
   'quality.ncr-capa.ncrs': { title: 'Nonconformance Reports', category: 'quality', build: ncrRows },
   'project-management.performance.projects': { title: 'Projects', category: 'project-management', build: projectRows },
   'project-management.resources.people': { title: 'Resources', category: 'project-management', build: resourceRows },
+  'accounts.expense-claims.list': { title: 'Expense Claims', category: 'accounts', build: expenseClaimRows },
+  'accounts.petty-cash.transactions': { title: 'Petty Cash Transactions', category: 'accounts', build: pettyCashRows },
+  'after-sales.service-calls.list': { title: 'Service Calls', category: 'after-sales', build: serviceCallRows },
+  'after-sales.warranty.claims': { title: 'Warranty Claims', category: 'after-sales', build: warrantyClaimRows },
+  'after-sales.satisfaction.responses': { title: 'Feedback Responses', category: 'after-sales', build: feedbackRows },
+  'logistics.fleet.vehicles': { title: 'Vehicles', category: 'logistics', build: vehicleRows },
+  'logistics.shipping.shipments': { title: 'Shipments', category: 'logistics', build: shipmentRows },
 };

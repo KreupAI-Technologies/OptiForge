@@ -114,7 +114,7 @@ export default function FleetUtilizationReport() {
                             {data.vehicles.map((vehicle) => (
                                 <ClickableTableRow
                                     key={vehicle.id}
-                                    onClick={() => router.push(`/logistics/fleet/${vehicle.id}`)}
+                                    onClick={() => router.push(`/logistics/vehicle-master`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{vehicle.vehicle}</td>
                                     <td className="px-4 py-3 text-sm">{vehicle.type}</td>

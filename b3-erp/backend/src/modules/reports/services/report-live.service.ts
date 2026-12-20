@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { DETAIL_ROW_REPORTS, WORK_ORDER_MATERIAL_SQL } from './report-detail-rows';
+import { DETAIL_ROW_REPORTS, SHIPMENT_COLUMNS, WORK_ORDER_MATERIAL_SQL } from './report-detail-rows';
 
 type Row = Record<string, unknown>;
 type Payload = Record<string, unknown>;
@@ -659,10 +659,14 @@ export class ReportLiveService {
        FROM petty_cash WHERE "companyId" = $1 ORDER BY date DESC NULLS LAST`,
       c,
     );
+    // Replenishments (category "Replenishment") fund the float; every other
+    // approved row is money paid out of it.
     const approved = tx.filter((t) => t.status === 'approved');
-    const disbursed = approved.reduce((s, t) => s + num(t.amount), 0);
+    const isRepl = (t: Row) => String(t.category ?? '').toLowerCase() === 'replenishment';
+    const disbursed = approved.filter((t) => !isRepl(t)).reduce((s, t) => s + num(t.amount), 0);
+    const replenished = approved.filter(isRepl).reduce((s, t) => s + num(t.amount), 0);
     const byCat = new Map<string, { amount: number; count: number }>();
-    for (const t of approved) {
+    for (const t of approved.filter((x) => !isRepl(x))) {
       const k = String(t.category ?? 'Other');
       const e = byCat.get(k) ?? { amount: 0, count: 0 };
       e.amount += num(t.amount);
@@ -672,8 +676,8 @@ export class ReportLiveService {
     return {
       openingBalance: 0,
       totalDisbursed: disbursed,
-      totalReplenished: 0,
-      closingBalance: -disbursed,
+      totalReplenished: replenished,
+      closingBalance: round(replenished - disbursed, 2),
       transactionCount: tx.length,
       byCategory: [...byCat.entries()].map(([category, e]) => ({ id: category, category, ...e })),
       recentTransactions: tx.slice(0, 20).map((t) => ({
@@ -1297,25 +1301,28 @@ export class ReportLiveService {
   // -------------------------------------------------------------- logistics
 
   private async shipping(c: string): Promise<Payload> {
+    const base = `SELECT COALESCE(status, 'unknown') status, ${SHIPMENT_COLUMNS}
+      FROM logistics_shipments WHERE "companyId" = $1 AND COALESCE("isActive", true)`;
+    const onTime = `delivered_date IS NOT NULL AND (expected_date IS NULL OR delivered_date::date <= expected_date::date)`;
     const r = await this.one(
       `SELECT count(*) total,
-         count(*) FILTER (WHERE "actualDeliveryDate" IS NOT NULL) delivered,
-         count(*) FILTER (WHERE "actualDeliveryDate" IS NOT NULL AND "actualDeliveryDate" <= COALESCE("expectedDeliveryDate","actualDeliveryDate")) on_time,
-         avg(EXTRACT(EPOCH FROM ("actualDeliveryDate" - "shipDate")) / 86400) FILTER (WHERE "actualDeliveryDate" IS NOT NULL AND "shipDate" IS NOT NULL) transit,
-         COALESCE(sum(COALESCE("totalCost","shippingCost")),0) cost
-       FROM shipments WHERE "companyId" = $1`,
+         count(*) FILTER (WHERE delivered_date IS NOT NULL) delivered,
+         count(*) FILTER (WHERE ${onTime}) on_time,
+         avg(EXTRACT(EPOCH FROM (delivered_date - ship_date)) / 86400) FILTER (WHERE delivered_date IS NOT NULL AND ship_date IS NOT NULL) transit,
+         COALESCE(sum(cost),0) cost
+       FROM (${base}) s`,
       c,
     );
     const byStatus = await this.rows(
-      `SELECT COALESCE(status,'unknown') status, count(*) count FROM shipments WHERE "companyId" = $1 GROUP BY 1 ORDER BY 2 DESC`,
+      `SELECT status, count(*) count FROM (${base}) s GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     const byCarrier = await this.rows(
-      `SELECT COALESCE(carrier,'Unassigned') carrier, count(*) shipments,
-         count(*) FILTER (WHERE "actualDeliveryDate" IS NOT NULL) delivered,
-         count(*) FILTER (WHERE "actualDeliveryDate" IS NOT NULL AND "actualDeliveryDate" <= COALESCE("expectedDeliveryDate","actualDeliveryDate")) on_time,
-         avg(COALESCE("totalCost","shippingCost")) cost
-       FROM shipments WHERE "companyId" = $1 GROUP BY 1 ORDER BY 2 DESC`,
+      `SELECT carrier, count(*) shipments,
+         count(*) FILTER (WHERE delivered_date IS NOT NULL) delivered,
+         count(*) FILTER (WHERE ${onTime}) on_time,
+         avg(cost) cost
+       FROM (${base}) s GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     return {
