@@ -242,6 +242,7 @@ import { HrPolicy } from './entities/hr-policy.entity';
 import { HrPolicyController } from './controllers/hr-policy.controller';
 import { HrPolicyService } from './services/hr-policy.service';
 import { DocumentRepositoryController } from './controllers/document-repository.controller';
+import { AttachmentsModule } from '../attachments/attachments.module';
 import { DocumentRepositoryService } from './services/document-repository.service';
 import { DocumentComplianceController } from './controllers/document-compliance.controller';
 import { DocumentComplianceService } from './services/document-compliance.service';
@@ -454,6 +455,8 @@ import { NotificationsModule } from '../notifications/notifications.module';
 @Module({
   imports: [
     PrismaModule,
+    // AttachmentsService: HR document files are kept in file storage.
+    AttachmentsModule,
     RecruitmentModule,
     ExitModule,
     JoinerModule,

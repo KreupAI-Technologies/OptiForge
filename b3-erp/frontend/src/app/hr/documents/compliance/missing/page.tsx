@@ -114,7 +114,6 @@ export default function MissingDocumentsPage() {
             department: doc.department,
           },
         },
-        doc.id,
       );
       await loadData();
     } catch (err) {
