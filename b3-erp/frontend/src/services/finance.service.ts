@@ -331,7 +331,6 @@ export class FinanceService {
     return this.request<FinanceDashboardStats>(`/finance/dashboard-stats${qs ? `?${qs}` : ''}`);
   }
 
-
   // Chart of Accounts Methods
   static async getChartOfAccounts(filters?: {
     type?: AccountType;
@@ -668,18 +667,6 @@ export class FinanceService {
   }
 
   // Cash Flow report (analytics — envelope: { reportType, data:[], generatedAt })
-  static async getCashFlowReport(params?: {
-    periodId?: string;
-    startDate?: string;
-    endDate?: string;
-  }): Promise<any> {
-    const q = new URLSearchParams();
-    if (params?.periodId) q.set('periodId', params.periodId);
-    if (params?.startDate) q.set('startDate', params.startDate);
-    if (params?.endDate) q.set('endDate', params.endDate);
-    const qs = q.toString();
-    return this.request<any>(`/finance/reports/cash-flow${qs ? `?${qs}` : ''}`);
-  }
 
   // Receivables (AR customer accounts) list
   static async getReceivables(filters?: {
@@ -924,13 +911,6 @@ export class FinanceService {
   // ==========================================================================
   private static toArray(res: any): any[] {
     return Array.isArray(res) ? res : (res?.data ?? []);
-  }
-
-  static async getFinancialRatios(params?: { periodId?: string; asOfDate?: string }): Promise<any> {
-    const q = new URLSearchParams();
-    if (params?.periodId) q.set('periodId', params.periodId);
-    if (params?.asOfDate) q.set('asOfDate', params.asOfDate);
-    return this.request<any>(`/finance/reports/financial-ratios?${q.toString()}`);
   }
 
   static async getGeneralLedgerReport(params?: {

@@ -367,6 +367,31 @@ export class FinancialStatementsService {
     };
   }
 
+  /** Cash and bank balance today, from the ledger. */
+  async cashBalance(asOf: string = iso(new Date())): Promise<number> {
+    const accounts = await this.accounts();
+    const ids = await this.cashAccountIds(accounts);
+    const closing = await this.netByAccount({ to: asOf });
+    return round2([...ids].reduce((s, id) => s + (closing.get(id) ?? 0), 0));
+  }
+
+  /**
+   * Operating cash paid out over the last `days` days that was not against
+   * supplier payables: salaries, rent, utilities and the like. Per day.
+   */
+  async otherPaymentsPerDay(days = 90): Promise<{ perDay: number; from: string; to: string }> {
+    const to = iso(new Date());
+    const from = addDays(to, -(days - 1));
+    const [flow, ap] = await Promise.all([
+      this.cashFlow({ startDate: from, endDate: to }),
+      this.postingAccountIds([PostingKey.ACCOUNTS_PAYABLE, PostingKey.GRNI]),
+    ]);
+    const paid = flow.activities.operating.items
+      .filter((i) => !i.accountId || !ap.has(i.accountId))
+      .reduce((s, i) => s + i.outflow, 0);
+    return { perDay: round2(paid / days), from, to };
+  }
+
   // ---------------------------------------------------------------------------
 
   private day(v: string | undefined, name: string): string | undefined {

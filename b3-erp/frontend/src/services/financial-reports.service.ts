@@ -132,6 +132,70 @@ export interface CashFlow {
   reconciles: boolean;
 }
 
+export interface CashForecastAssumptions {
+  horizonDays: number;
+  bucket: 'week' | 'month';
+  collectionEfficiency: number;
+  collectionDelayDays: number;
+  paymentDelayDays: number;
+  includeRunRate: boolean;
+}
+
+export interface CashForecastPeriod {
+  start: string;
+  end: string;
+  label: string;
+  openingBalance: number;
+  receipts: number;
+  supplierPayments: number;
+  otherPayments: number;
+  payments: number;
+  netCashFlow: number;
+  closingBalance: number;
+  status: 'surplus' | 'deficit' | 'critical';
+}
+
+export interface ExpectedItem {
+  documentNumber: string;
+  partyName: string;
+  dueDate: string;
+  expectedDate: string;
+  amount: number;
+}
+
+export interface CashForecast {
+  today: string;
+  assumptions: CashForecastAssumptions;
+  runRate: { perDay: number; from: string; to: string; days: number } | null;
+  openReceivables: number;
+  openPayables: number;
+  periods: CashForecastPeriod[];
+  totals: {
+    openingBalance: number;
+    receipts: number;
+    payments: number;
+    closingBalance: number;
+    receivablesAfterHorizon: number;
+    payablesAfterHorizon: number;
+    uncollectedReceivables: number;
+  };
+  lowestBalance: { period: string; amount: number } | null;
+  firstShortfall: { period: string; amount: number } | null;
+  expectedReceipts: ExpectedItem[];
+  expectedPayments: ExpectedItem[];
+}
+
+type N = number | null;
+export interface FinancialRatios {
+  periodStart: string;
+  asOfDate: string;
+  liquidity: { currentRatio: N; quickRatio: N; cashRatio: N; workingCapital: number };
+  profitability: { grossMargin: N; operatingMargin: N; netMargin: N; returnOnAssets: N; returnOnEquity: N };
+  leverage: { debtToEquity: N; debtRatio: N; equityRatio: N; interestCover: N };
+  efficiency: { assetTurnover: N; inventoryTurnover: N; daysInventory: N; daysSalesOutstanding: N; daysPayableOutstanding: N };
+  basis: { revenue: number; netProfit: number; totalAssets: number; totalLiabilities: number; equity: number };
+}
+
 export type StatementName = 'profit-loss' | 'balance-sheet' | 'cash-flow' | 'trial-balance';
 export type ExportFormat = 'pdf' | 'excel' | 'csv';
 
@@ -187,6 +251,22 @@ export class FinancialReportsService {
       asOfDate: day(p.endDate),
       includeZeroBalances: p.includeZeroBalances ? 'true' : undefined,
     });
+  }
+
+  /** Cash forecast from open invoices, the cash balance and the recent run rate of other payments. */
+  static getCashForecast(a: CashForecastAssumptions) {
+    return get<CashForecast>('/finance/cash-forecast', {
+      horizonDays: String(a.horizonDays),
+      bucket: a.bucket,
+      collectionEfficiency: String(a.collectionEfficiency),
+      collectionDelayDays: String(a.collectionDelayDays),
+      paymentDelayDays: String(a.paymentDelayDays),
+      includeRunRate: a.includeRunRate ? 'true' : 'false',
+    });
+  }
+
+  static getRatios(p: { startDate?: string; asOfDate: string }) {
+    return get<FinancialRatios>('/finance/reports/financial-ratios', { startDate: p.startDate, asOfDate: p.asOfDate });
   }
 
   /** A PDF, Excel or CSV copy of a statement, with the same figures as the screen. */

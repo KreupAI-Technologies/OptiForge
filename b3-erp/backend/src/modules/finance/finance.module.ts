@@ -159,6 +159,8 @@ import { GstReturnController } from './controllers/gst-return.controller';
 import { TdsReturnController } from './controllers/tds-return.controller';
 import { PeriodCloseController } from './controllers/period-close.controller';
 import { StatementsExportController } from './controllers/statements-export.controller';
+import { CashForecastController } from './controllers/cash-forecast.controller';
+import { CashForecastService } from './services/cash-forecast.service';
 import { FinancialStatementsService } from './services/financial-statements.service';
 
 @Module({
@@ -305,6 +307,7 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     TdsReturnController,
     PeriodCloseController,
     StatementsExportController,
+    CashForecastController,
   ],
   providers: [
     ChartOfAccountsService,
@@ -353,6 +356,7 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     GstReturnService,
     TdsReturnService,
     PeriodCloseService,
+    CashForecastService,
   ],
   exports: [
     ChartOfAccountsService,
