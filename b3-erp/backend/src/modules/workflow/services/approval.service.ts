@@ -1,5 +1,5 @@
 
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
@@ -10,6 +10,15 @@ import { EventBusService } from './event-bus.service';
 import { AttachmentsService } from '../../attachments/services/attachments.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { WorkflowEventType, ApprovalEventPayload } from '../events/event-types';
+import { User } from '../../it-admin/entities/user.entity';
+import {
+    ApprovalCaller,
+    USER_ID,
+    callerIds,
+    canSeeApproval,
+    isApprovalAdmin,
+    isParticipant,
+} from './approval-access';
 
 @Injectable()
 export class ApprovalService {
@@ -178,14 +187,17 @@ export class ApprovalService {
      */
     async delegate(
         approvalId: string,
-        fromUserId: string,
+        caller: ApprovalCaller,
         toUserId: string,
         reason?: string,
+        fromUserId?: string,
     ): Promise<WorkflowApproval> {
-        if (!toUserId || !toUserId.trim()) {
+        const target = (toUserId ?? '').trim();
+        if (!target) {
             throw new BadRequestException('toUserId is required');
         }
-        const approval = await this.getApproval(approvalId);
+        if (!USER_ID.test(target)) throw new BadRequestException('toUserId must be a user id');
+        const approval = await this.getApprovalFor(approvalId, caller);
 
         const pendingSteps = approval.steps.filter(
             (s) => s.stepNumber === approval.currentStep && s.status === 'pending',
@@ -196,27 +208,49 @@ export class ApprovalService {
             );
         }
 
-        // Prefer the step assigned to the delegating user; otherwise take the
-        // first pending step at the current level.
+        // An approver hands on their own pending step. A company administrator
+        // (ADMIN_EDIT) may reassign any pending step, e.g. for someone on leave.
+        const mine = callerIds(caller);
+        const admin = isApprovalAdmin(caller, 'ADMIN_EDIT');
         const step =
-            pendingSteps.find((s) => s.approverId === fromUserId) ?? pendingSteps[0];
-        const previousApproverId = step.approverId;
+            pendingSteps.find((s) => mine.includes(s.approverId)) ??
+            (admin ? pendingSteps.find((s) => s.approverId === fromUserId) ?? pendingSteps[0] : undefined);
+        if (!step) {
+            throw new ForbiddenException('Only the assigned approver can delegate this step');
+        }
+        if (mine.includes(target)) throw new BadRequestException('You cannot delegate a step to yourself');
+        if (approval.createdBy && target === approval.createdBy) {
+            throw new BadRequestException('The requester cannot approve their own request');
+        }
+        if (pendingSteps.some((s) => s.id !== step.id && s.approverId === target)) {
+            throw new BadRequestException('That user already approves at this level');
+        }
+        const exists = await this.dataSource.getRepository(User).count({ where: { id: target } });
+        if (!exists) throw new NotFoundException('User not found');
 
-        step.approverId = toUserId.trim();
+        const previousApproverId = step.approverId;
+        step.approverId = target;
         step.metadata = {
             ...(step.metadata ?? {}),
             delegatedFrom: previousApproverId,
-            delegatedBy: fromUserId ?? previousApproverId,
+            delegatedBy: caller.id ?? previousApproverId,
             delegatedAt: new Date().toISOString(),
             delegationReason: reason ?? null,
         };
         await this.stepRepository.save(step);
 
         this.logger.log(
-            `Approval ${approvalId} step ${step.stepNumber} delegated from ${previousApproverId} to ${toUserId}`,
+            `Approval ${approvalId} step ${step.stepNumber} delegated from ${previousApproverId} to ${target}`,
         );
 
         return this.getApproval(approvalId);
+    }
+
+    /** An approval the caller may see (participant or administrator); others get 404. */
+    async getApprovalFor(id: string, caller: ApprovalCaller | undefined): Promise<WorkflowApproval> {
+        const approval = await this.getApproval(id);
+        if (!canSeeApproval(approval, caller)) throw new NotFoundException(`Approval ${id} not found`);
+        return approval;
     }
 
     async getApproval(id: string): Promise<WorkflowApproval> {
@@ -238,6 +272,7 @@ export class ApprovalService {
     async listApprovals(
         userIds: string[],
         filters: { scope?: 'mine' | 'to_me' | 'all'; status?: string; approvalType?: string } = {},
+        visibleTo?: ApprovalCaller,
     ): Promise<WorkflowApproval[]> {
         const where: Record<string, unknown> = {};
         if (filters.status) where.status = filters.status;
@@ -253,7 +288,11 @@ export class ApprovalService {
             order: { createdAt: 'DESC' },
             take: 500,
         });
-        if (filters.scope !== 'to_me') return rows;
+        // 'all' is the whole company for administrators; anyone else sees the
+        // approvals they raised or take part in.
+        if (filters.scope !== 'to_me') {
+            return visibleTo ? rows.filter((a) => canSeeApproval(a, visibleTo)) : rows;
+        }
         return rows.filter(
             (a) =>
                 ['pending', 'in_review'].includes(a.status) &&
@@ -266,12 +305,17 @@ export class ApprovalService {
         );
     }
 
-    async getApprovalHistory(referenceId: string, approvalType: string): Promise<WorkflowApproval[]> {
-        return this.approvalRepository.find({
+    async getApprovalHistory(
+        referenceId: string,
+        approvalType: string,
+        visibleTo?: ApprovalCaller,
+    ): Promise<WorkflowApproval[]> {
+        const rows = await this.approvalRepository.find({
             where: { referenceId, approvalType },
             relations: ['steps'],
             order: { createdAt: 'DESC' },
         });
+        return visibleTo ? rows.filter((a) => canSeeApproval(a, visibleTo)) : rows;
     }
 
     /**
@@ -280,15 +324,16 @@ export class ApprovalService {
      * we return matching document records (the "attachments" the reviewer sees).
      * No file storage is implemented here — this only reads existing records.
      */
-    async getAttachments(approvalId: string): Promise<WorkflowDocument[]> {
-        const approval = await this.getApproval(approvalId);
-        if (!approval.referenceId) {
-            return [];
+    async getAttachments(approvalId: string, caller?: ApprovalCaller): Promise<WorkflowDocument[]> {
+        const approval = caller ? await this.getApprovalFor(approvalId, caller) : await this.getApproval(approvalId);
+        // The document under review (referenceId) plus files added to the approval.
+        const qb = this.documentRepository
+            .createQueryBuilder('doc')
+            .where("doc.metadata ->> 'approvalId' = :approvalId", { approvalId: approval.id });
+        if (approval.referenceId && USER_ID.test(approval.referenceId)) {
+            qb.orWhere('doc.id = :ref', { ref: approval.referenceId });
         }
-        return this.documentRepository.find({
-            where: { id: approval.referenceId },
-            order: { uploadedAt: 'DESC' },
-        });
+        return qb.orderBy('doc.uploadedAt', 'DESC').getMany();
     }
 
     /**
@@ -305,11 +350,15 @@ export class ApprovalService {
         file: any,
         userId?: string,
         documentType = 'approval-attachment',
+        caller?: ApprovalCaller,
     ): Promise<WorkflowDocument> {
         if (!file) {
             throw new BadRequestException('File is required');
         }
         const approval = await this.getApproval(approvalId);
+        if (caller && !isParticipant(approval, caller) && !isApprovalAdmin(caller, 'ADMIN_EDIT')) {
+            throw new NotFoundException(`Approval ${approvalId} not found`);
+        }
 
         const { fileUrl } = await this.attachments.storeForRecord(
             file,
@@ -330,11 +379,9 @@ export class ApprovalService {
             uploadedBy: userId ?? approval.createdBy,
             metadata: { approvalId },
         });
+        // Linked through metadata.approvalId: referenceId keeps pointing at
+        // the record under review, so an attachment can't replace it.
         const saved = await this.documentRepository.save(document);
-
-        // Link so the attachment surfaces via getAttachments(referenceId).
-        approval.referenceId = saved.id;
-        await this.approvalRepository.save(approval);
 
         this.logger.log(
             `Attachment ${saved.id} added to approval ${approvalId}`,
@@ -345,9 +392,10 @@ export class ApprovalService {
     /**
      * List comments for an approval, newest first.
      */
-    async getComments(approvalId: string): Promise<ApprovalComment[]> {
-        // Validate the approval exists so callers get a 404 for bad ids.
-        await this.getApproval(approvalId);
+    async getComments(approvalId: string, caller?: ApprovalCaller): Promise<ApprovalComment[]> {
+        // Validate the approval exists (and is visible) so callers get a 404 for bad ids.
+        if (caller) await this.getApprovalFor(approvalId, caller);
+        else await this.getApproval(approvalId);
         return this.commentRepository.find({
             where: { approvalId },
             order: { createdAt: 'ASC' },
@@ -362,11 +410,19 @@ export class ApprovalService {
         body: string,
         authorId?: string,
         authorName?: string,
+        caller?: ApprovalCaller,
     ): Promise<ApprovalComment> {
         if (!body || !body.trim()) {
             throw new BadRequestException('Comment body is required');
         }
-        await this.getApproval(approvalId);
+        if (caller) {
+            const approval = await this.getApproval(approvalId);
+            if (!isParticipant(approval, caller) && !isApprovalAdmin(caller, 'ADMIN_EDIT')) {
+                throw new NotFoundException(`Approval ${approvalId} not found`);
+            }
+        } else {
+            await this.getApproval(approvalId);
+        }
         const comment = this.commentRepository.create({
             approvalId,
             body: body.trim(),

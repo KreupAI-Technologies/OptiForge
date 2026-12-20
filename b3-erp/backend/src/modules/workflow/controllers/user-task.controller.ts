@@ -43,8 +43,9 @@ export class UserTaskController {
     }
 
     @Get(':taskId')
-    async getTask(@Param('taskId') taskId: string) {
-        const task = await this.taskService.getTaskById(taskId);
+    async getTask(@Param('taskId') taskId: string, @Req() req: any) {
+        // Only the approval's participants (or an administrator) see the task.
+        const task = await this.taskService.getTaskById(taskId, req.user ?? {});
         return {
             success: true,
             data: task,

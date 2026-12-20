@@ -126,10 +126,16 @@ export class DocumentService {
         if (caller.isSystemAdmin || hasPermission(caller.permissions ?? [], 'PROJECT_VIEW')) return doc;
         if (doc.uploadedBy && doc.uploadedBy === caller.id) return doc;
         const who = [caller.id, caller.username].filter((v): v is string => !!v);
+        // Under review (referenceId) or attached to an approval (metadata.approvalId).
+        const attachedTo = (doc.metadata as any)?.approvalId;
         const approvals = await this.documentRepository.manager.getRepository(WorkflowApproval).find({
-            where: { referenceId: doc.id, approvalType: 'document_approval' },
-            select: ['id'],
+            where: [
+                { referenceId: doc.id },
+                ...(typeof attachedTo === 'string' && USER_ID.test(attachedTo) ? [{ id: attachedTo }] : []),
+            ],
+            select: ['id', 'createdBy'],
         });
+        if (approvals.some((a) => a.createdBy && who.includes(a.createdBy))) return doc;
         if (approvals.length) {
             const assigned = await this.documentRepository.manager.getRepository(ApprovalStep).count({
                 where: { approvalId: In(approvals.map((a) => a.id)), approverId: In(who) },
@@ -255,3 +261,4 @@ export class DocumentService {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const USER_ID = UUID;
