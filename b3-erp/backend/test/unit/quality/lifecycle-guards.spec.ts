@@ -34,3 +34,30 @@ describe('quality and pricing lifecycle guards', () => {
     await expect(svc(PricingStatus.APPROVED).update('c', '1', { notes: 'x' } as any)).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('more lifecycle guards', () => {
+  it('a dispatched stock transfer cannot be resubmitted (and dispatched twice)', async () => {
+    const { StockTransferService } = require('../../../src/modules/inventory/services/stock-transfer.service');
+    const { TransferStatus } = require('../../../src/modules/inventory/entities/stock-transfer.entity');
+    const repo = repoWith({ id: 't', status: TransferStatus.IN_TRANSIT });
+    const svc = Object.create(StockTransferService.prototype);
+    svc.stockTransferRepository = repo;
+    await expect(svc.submit('t')).rejects.toBeInstanceOf(BadRequestException);
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('confirming an employee only ends probation', async () => {
+    const { EmployeeService } = require('../../../src/modules/hr/services/employee.service');
+    const { EmployeeStatus } = require('../../../src/modules/hr/entities/employee.entity');
+    const repo = repoWith({ id: 'e', status: EmployeeStatus.TERMINATED });
+    const svc = Object.create(EmployeeService.prototype);
+    svc.employeeRepository = repo;
+    await expect(svc.confirm('e')).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('a quality alert closes only once resolved', async () => {
+    const { QualityAlertService } = require('../../../src/modules/quality/services/quality-alert.service');
+    const svc = new QualityAlertService(repoWith({ id: 'a', status: 'New' }) as any);
+    await expect(svc.close('a', 'me')).rejects.toBeInstanceOf(BadRequestException);
+  });
+});

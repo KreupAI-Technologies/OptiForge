@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditPlan, AuditStatus } from '../entities/audit-plan.entity';
 import { CreateAuditPlanDto, UpdateAuditPlanDto, AuditPlanResponseDto } from '../dto';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class AuditPlanService {
@@ -52,6 +53,7 @@ export class AuditPlanService {
   async schedule(id: string): Promise<AuditPlanResponseDto> {
     const audit = await this.auditPlanRepository.findOne({ where: { id } });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
+    assertStatusFor(audit.status, [AuditStatus.DRAFT], 'schedule', 'audit');
     audit.status = AuditStatus.SCHEDULED;
     const updated = await this.auditPlanRepository.save(audit);
     return this.mapToResponseDto(updated);
@@ -60,6 +62,7 @@ export class AuditPlanService {
   async start(id: string, startedBy: string): Promise<AuditPlanResponseDto> {
     const audit = await this.auditPlanRepository.findOne({ where: { id } });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
+    assertStatusFor(audit.status, [AuditStatus.SCHEDULED], 'start', 'audit');
     audit.status = AuditStatus.IN_PROGRESS;
     audit.actualStartDate = new Date();
     const updated = await this.auditPlanRepository.save(audit);
@@ -69,6 +72,7 @@ export class AuditPlanService {
   async complete(id: string, completedBy: string): Promise<AuditPlanResponseDto> {
     const audit = await this.auditPlanRepository.findOne({ where: { id } });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
+    assertStatusFor(audit.status, [AuditStatus.IN_PROGRESS], 'complete', 'audit');
     audit.status = AuditStatus.COMPLETED;
     audit.completedBy = completedBy;
     audit.completedAt = new Date();
@@ -80,6 +84,7 @@ export class AuditPlanService {
   async close(id: string, closedBy: string): Promise<AuditPlanResponseDto> {
     const audit = await this.auditPlanRepository.findOne({ where: { id } });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
+    assertStatusFor(audit.status, [AuditStatus.COMPLETED, AuditStatus.REPORT_SUBMITTED, AuditStatus.UNDER_REVIEW, AuditStatus.APPROVED], 'close', 'audit');
     audit.status = AuditStatus.CLOSED;
     audit.closedBy = closedBy;
     audit.closedAt = new Date();

@@ -21,6 +21,7 @@ import { StockEntryType } from '../entities/stock-entry.entity';
 import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
 import { StockEntryService } from './stock-entry.service';
 import { Warehouse } from '../entities/warehouse.entity';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 /**
  * Stock between dispatch and receipt sits in this pseudo-warehouse (one
@@ -184,6 +185,8 @@ export class StockTransferService {
       throw new NotFoundException(`Stock transfer with ID ${id} not found`);
     }
 
+    // Resubmitting a dispatched transfer would let it be dispatched again.
+    assertStatusFor(transfer.status, [TransferStatus.DRAFT, TransferStatus.REJECTED], 'submit', 'stock transfer');
     transfer.status = TransferStatus.SUBMITTED;
     await this.stockTransferRepository.save(transfer);
     return this.findOne(id);

@@ -11,6 +11,7 @@ import {
   UpdateDeliveryNoteDto,
   DeliveryNoteResponseDto,
 } from '../dto';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class DeliveryNoteService {
@@ -109,6 +110,7 @@ export class DeliveryNoteService {
       throw new NotFoundException(`Delivery Note with ID ${id} not found`);
     }
 
+    assertStatusFor(deliveryNote.status, [DeliveryNoteStatus.DRAFT], 'submit', 'delivery note');
     deliveryNote.status = DeliveryNoteStatus.SUBMITTED;
     const updated = await this.deliveryNoteRepository.save(deliveryNote);
     return this.mapToResponseDto(updated);
@@ -123,6 +125,12 @@ export class DeliveryNoteService {
       throw new NotFoundException(`Delivery Note with ID ${id} not found`);
     }
 
+    assertStatusFor(
+      deliveryNote.status,
+      [DeliveryNoteStatus.SUBMITTED, DeliveryNoteStatus.IN_TRANSIT, DeliveryNoteStatus.PARTIALLY_DELIVERED],
+      'mark delivered',
+      'delivery note',
+    );
     deliveryNote.status = DeliveryNoteStatus.DELIVERED;
     deliveryNote.actualDeliveryDate = new Date();
     const updated = await this.deliveryNoteRepository.save(deliveryNote);
