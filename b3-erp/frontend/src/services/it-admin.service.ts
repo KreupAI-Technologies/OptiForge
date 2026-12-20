@@ -299,20 +299,6 @@ export interface SeatHolderDto {
   createdAt: string;
 }
 
-export interface SecurityPolicyDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  type: string;
-  enabled: boolean;
-  appliedRoles?: string[];
-  severity: string;
-  config?: Record<string, any>;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface WebhookEndpointDto {
   id: string;
   companyId?: string;
@@ -1221,35 +1207,6 @@ class ItAdminServiceClass {
   /** System administrators: set the selected company's subscription. */
   async updateLicence(data: LicenceUpdate): Promise<LicenceDto> {
     return request<LicenceDto>('/it-admin/license', { method: 'PUT', body: JSON.stringify(data) });
-  }
-
-  // --- Security Policies ---
-  async getSecurityPolicies(params?: {
-    companyId?: string;
-    type?: string;
-  }): Promise<SecurityPolicyDto[]> {
-    return request<SecurityPolicyDto[]>(
-      `/it-admin/security-policies${qs(params)}`,
-    );
-  }
-
-  async createSecurityPolicy(
-    data: Partial<SecurityPolicyDto>,
-  ): Promise<SecurityPolicyDto> {
-    return request<SecurityPolicyDto>('/it-admin/security-policies', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateSecurityPolicy(
-    id: string,
-    data: Partial<SecurityPolicyDto>,
-  ): Promise<SecurityPolicyDto> {
-    return request<SecurityPolicyDto>(`/it-admin/security-policies/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
   }
 
   // --- Webhook Endpoints ---

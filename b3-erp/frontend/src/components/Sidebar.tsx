@@ -3536,7 +3536,6 @@ const menuItems: MenuItem[] = [
           { id: 'create-role', name: 'Create Role', href: '/it-admin/roles/create', description: 'New role' },
           { id: 'permission-matrix', name: 'Permission Matrix', href: '/it-admin/roles/permissions', description: 'Permission grid' },
           { id: 'role-hierarchy', name: 'Role Hierarchy', href: '/it-admin/roles/hierarchy', description: 'Role structure' },
-          { id: 'access-policies', name: 'Access Policies', href: '/it-admin/roles/policies', description: 'Security policies' },
         ],
       },
       {

@@ -20,7 +20,6 @@ import { SystemConfig } from './entities/system-config.entity';
 import { ComplianceControlsController } from './controllers/compliance-controls.controller';
 import { ComplianceControlsService } from './services/compliance-controls.service';
 import { UserPreference } from './entities/user-preference.entity';
-import { AccessPolicyDef } from './entities/access-policy.entity';
 import { CustomFieldDef } from './entities/custom-field.entity';
 import { DocumentTemplate } from './entities/document-template.entity';
 import { SsoConnection } from '../auth/sso/sso-connection.entity';
@@ -35,7 +34,6 @@ import { SecuritySignalRecord } from './entities/security-signal.entity';
 import { PasswordPolicy } from './entities/password-policy.entity';
 import { NotificationRule } from './entities/notification-rule.entity';
 import { UserGroup } from './entities/user-group.entity';
-import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { BackupRecord } from './entities/backup-record.entity';
@@ -64,7 +62,6 @@ import { AuditLogService } from './services/audit-log.service';
 import { UserSessionService } from './services/user-session.service';
 import { PasswordHistoryService } from './services/password-history.service';
 import { SystemConfigService } from './services/system-config.service';
-import { AccessPolicyService } from './services/access-policy.service';
 import { CustomFieldService } from './services/custom-field.service';
 import { DocumentTemplateService } from './services/document-template.service';
 import { IntegrationStatusService } from './services/integration-status.service';
@@ -79,7 +76,6 @@ import { PasswordPolicyService } from './services/password-policy.service';
 import { NotificationDeliveryService } from './services/notification-delivery.service';
 import { NotificationRuleService } from './services/notification-rule.service';
 import { UserGroupService } from './services/user-group.service';
-import { SecurityPolicyService } from './services/security-policy.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiCatalogueService } from './services/api-catalogue.service';
@@ -112,7 +108,6 @@ import { UserSessionController } from './controllers/user-session.controller';
 import { SystemConfigController } from './controllers/system-config.controller';
 import { UserPreferenceController } from './controllers/user-preference.controller';
 import { UserPreferenceService } from './services/user-preference.service';
-import { AccessPolicyController } from './controllers/access-policy.controller';
 import { CustomFieldController } from './controllers/custom-field.controller';
 import { DocumentTemplateController } from './controllers/document-template.controller';
 import { IntegrationStatusController } from './controllers/integration-status.controller';
@@ -125,7 +120,6 @@ import { PasswordPolicyController } from './controllers/password-policy.controll
 import { NotificationDeliveryController } from './controllers/notification-delivery.controller';
 import { NotificationRuleController } from './controllers/notification-rule.controller';
 import { UserGroupController } from './controllers/user-group.controller';
-import { SecurityPolicyController } from './controllers/security-policy.controller';
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
 import { ApiCatalogueController } from './controllers/api-catalogue.controller';
 import { BackupRecordController } from './controllers/backup-record.controller';
@@ -152,7 +146,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       PasswordHistory,
       SystemConfig,
       UserPreference,
-      AccessPolicyDef,
       CustomFieldDef,
       DocumentTemplate,
       SsoConnection,
@@ -168,7 +161,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       PasswordPolicy,
       NotificationRule,
       UserGroup,
-      SecurityPolicy,
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
@@ -196,7 +188,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AuditLogController,
     UserSessionController,
     SystemConfigController,
-    AccessPolicyController,
     CustomFieldController,
     DocumentTemplateController,
     IntegrationStatusController,
@@ -209,7 +200,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationDeliveryController,
     NotificationRuleController,
     UserGroupController,
-    SecurityPolicyController,
     WebhookEndpointController,
     ApiCatalogueController,
     BackupRecordController,
@@ -236,7 +226,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     PasswordHistoryService,
     SystemConfigService,
     UserPreferenceService,
-    AccessPolicyService,
     CustomFieldService,
     DocumentTemplateService,
     IntegrationStatusService,
@@ -250,7 +239,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationDeliveryService,
     NotificationRuleService,
     UserGroupService,
-    SecurityPolicyService,
     WebhookEndpointService,
     WebhookDeliveryService,
     ApiCatalogueService,
