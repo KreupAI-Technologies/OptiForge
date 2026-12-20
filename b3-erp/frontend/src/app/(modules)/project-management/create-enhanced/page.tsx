@@ -1,5 +1,6 @@
 'use client';
 
+import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -494,16 +495,19 @@ export default function CreateProjectEnhancedPage() {
     () => { setShowShareTemplateModal(false); setSelectedTemplate(null); },
   );
 
-  const handleExportTemplate = (_data: any) => {
-    exportToCsv('project-template', selectedTemplate ? [selectedTemplate] : []);
+  const handleExportTemplate = (data: any) => {
+      if (data?.format === 'json') exportTemplatesJson(selectedTemplate ? [selectedTemplate] : []);
+      else exportToCsv('project-template', selectedTemplate ? [selectedTemplate] : []);
     setShowExportTemplateModal(false);
     setSelectedTemplate(null);
   };
 
-  const handleImportTemplate = (_file: File | null) => {
-    // NEEDS BACKEND: no template import endpoint; file parsing must be server-side.
-    alert('Template import is not available yet.');
-    setShowImportTemplateModal(false);
+  const handleImportTemplate = (file: File | null) => {
+      if (!file) return;
+      runTemplateSave(
+          () => importTemplatesJson(file),
+          () => setShowImportTemplateModal(false),
+      );
   };
 
   const handleArchiveTemplate = () => runTemplateSave(

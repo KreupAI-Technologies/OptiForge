@@ -3077,7 +3077,6 @@ const menuItems: MenuItem[] = [
           { id: 'transporters', name: 'Transporters', href: '/logistics/transporter-master', description: 'Transport companies' },
           { id: 'routes', name: 'Routes', href: '/logistics/route-master', description: 'Delivery routes' },
           { id: 'packaging', name: 'Packaging Types', href: '/logistics/packaging-master', description: 'Packaging config' },
-          { id: 'freight-terms', name: 'Freight Terms', href: '/logistics/freight-master', description: 'Incoterms' },
           { id: 'ports', name: 'Ports/Terminals', href: '/logistics/port-master', description: 'Port locations' },
         ],
       },

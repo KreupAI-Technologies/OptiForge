@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -174,9 +175,6 @@ export default function ProjectTemplatesPage() {
 
  // Raw API rows, so a JSON export can be imported back as-is.
  const rawTemplates = React.useRef<any[]>([]);
- const SYSTEM_FIELDS = ['id', 'companyId', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'usageCount'];
- const portable = (row: any) =>
-  Object.fromEntries(Object.entries(row ?? {}).filter(([k]) => !SYSTEM_FIELDS.includes(k)));
 
  const refreshTemplates = async () => {
   const rows = await projectManagementService.listPmTemplates();
@@ -350,14 +348,8 @@ export default function ProjectTemplatesPage() {
  const handleExportSave = (data: any) => {
   if (data?.format === 'json') {
    const ids = new Set((selectedTemplate ? [selectedTemplate] : filteredTemplates).map((t) => String(t.id)));
-   const rows = rawTemplates.current.filter((r) => ids.has(String(r.id))).map(portable);
-   const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
-   const url = URL.createObjectURL(blob);
-   const a = document.createElement('a');
-   a.href = url;
-   a.download = 'project-templates.json';
-   a.click();
-   URL.revokeObjectURL(url);
+   const rows = rawTemplates.current.filter((r) => ids.has(String(r.id)));
+   exportTemplatesJson(rows);
   } else {
    exportToCsv('project-templates', filteredTemplates as unknown as Record<string, unknown>[]);
   }
@@ -370,20 +362,7 @@ export default function ProjectTemplatesPage() {
   if (!file) return;
   runAction(
    async () => {
-    let parsed: unknown;
-    try {
-     parsed = JSON.parse(await file.text());
-    } catch {
-     throw new Error('The file is not valid JSON (export templates as JSON to get one)');
-    }
-    const rows = (Array.isArray(parsed) ? parsed : [parsed]).filter((r) => r && typeof r === 'object');
-    if (!rows.length) throw new Error('No templates found in the file');
-    let failed = 0;
-    for (const row of rows) {
-     const created = await projectManagementService.createPmTemplate(portable(row) as any);
-     if (!created) failed += 1;
-    }
-    if (failed) throw new Error(`${rows.length - failed} of ${rows.length} templates imported; ${failed} were rejected`);
+    await importTemplatesJson(file);
    },
    'Templates imported',
    () => setShowImportModal(false),
