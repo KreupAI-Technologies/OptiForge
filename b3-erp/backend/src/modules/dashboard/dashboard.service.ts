@@ -1,3 +1,4 @@
+import { AUTHENTICATED, hasPermission, requiredPermission } from '../../common/access/access-policy';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityTarget, FindOptionsWhere, In, MoreThanOrEqual, ObjectLiteral } from 'typeorm';
 import { PrismaService } from '../prisma/prisma.service';
@@ -157,7 +158,12 @@ export class DashboardService {
     return items;
   }
 
-  async getOverview(now: Date = new Date()) {
+  /**
+   * `permissions` are the caller's grants: a module's counts, the matching
+   * headline numbers and its activity lines are left out unless the caller
+   * may view that module (undefined = no filtering, for internal callers).
+   */
+  async getOverview(now: Date = new Date(), permissions?: string[]) {
     const since = new Date(now.getTime() - NEW_RECORD_WINDOW_DAYS * 24 * 60 * 60 * 1000);
     const openTicketWhere = { status: { in: [...OPEN_TICKET_STATUS_VALUES] } };
 
@@ -242,21 +248,43 @@ export class DashboardService {
       openTickets: support.total,
     };
 
-    const [productionPanel, activity] = await Promise.all([this.getProduction(now), this.getActivity()]);
+    const can = (area: string) => {
+      if (!permissions) return true;
+      const needed = requiredPermission('GET', area);
+      return needed === AUTHENTICATED || (!!needed && hasPermission(permissions, needed));
+    };
+    const visibleModules = Object.fromEntries(Object.entries(modules).filter(([key]) => can(key)));
+    const METRIC_AREA: Record<keyof typeof metrics, string> = {
+      totalOrders: 'sales',
+      totalInvoices: 'finance',
+      inventoryItems: 'inventory',
+      production: 'production',
+      employees: 'hr',
+      customers: 'crm',
+      openTickets: 'support',
+    };
+    for (const key of Object.keys(metrics) as Array<keyof typeof metrics>) {
+      if (!can(METRIC_AREA[key])) metrics[key] = null;
+    }
+
+    const [productionPanel, activity] = await Promise.all([
+      can('production') ? this.getProduction(now) : Promise.resolve(null),
+      this.getActivity(permissions ? 24 : 8),
+    ]);
 
     return {
       generatedAt: now.toISOString(),
       newWindowDays: NEW_RECORD_WINDOW_DAYS,
       metrics,
-      modules,
+      modules: visibleModules,
       productionPanel,
-      activity,
+      activity: activity.filter((a) => can(a.module)).slice(0, 8),
       tiles: [
         { key: 'totalOrders', label: 'Total Orders', value: metrics.totalOrders },
         { key: 'totalInvoices', label: 'Invoices', value: metrics.totalInvoices },
         { key: 'production', label: 'Active Work Orders', value: metrics.production },
         { key: 'inventoryItems', label: 'Inventory Items', value: metrics.inventoryItems },
-      ],
+      ].filter((t) => can(METRIC_AREA[t.key as keyof typeof metrics])),
     };
   }
 }
