@@ -7,7 +7,7 @@ import {
   Edit, Copy, Printer, GitBranch, Trash2, Ban, ClipboardCheck,
 } from 'lucide-react';
 import {
-  cpqQuoteService, Quote, QuoteItem, QUOTE_STATUS_STYLE, quoteActions,
+  cpqQuoteService, Quote, QuoteItem, QuoteApprovalStatus, QUOTE_STATUS_STYLE, quoteActions,
 } from '@/services/cpq/cpq-quote.service';
 import { errorText } from '@/services/cpq/http';
 import { Notice, NoticeState, ReasonDialog, ConfirmDialog, money, day } from '@/components/cpq/CpqUi';
@@ -27,13 +27,19 @@ export default function QuoteViewPage() {
   const [notice, setNotice] = useState<NoticeState>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [approval, setApproval] = useState<QuoteApprovalStatus | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [q, its] = await Promise.all([cpqQuoteService.findOne(id), cpqQuoteService.findItems(id)]);
+      const [q, its, appr] = await Promise.all([
+        cpqQuoteService.findOne(id),
+        cpqQuoteService.findItems(id),
+        cpqQuoteService.approvalStatus(id).catch(() => null),
+      ]);
       setQuote(q);
+      setApproval(appr);
       setItems(Array.isArray(its) ? its : []);
     } catch (err) {
       setError(errorText(err, 'Failed to load quote'));
@@ -225,6 +231,20 @@ export default function QuoteViewPage() {
               <p>Sent: <span className="font-medium">{quote.sentAt ? `${day(quote.sentAt)} by ${quote.sentBy ?? ''}` : '—'}</span></p>
               <p>Customer response: <span className="font-medium">{quote.customerResponseAt ? day(quote.customerResponseAt) : '—'}</span></p>
             </div>
+            {approval && approval.required.length > 0 && (
+              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
+                <p className="font-medium text-gray-900">
+                  Approval matrix: {approval.rules.map((r) => r.name).join(', ')}
+                </p>
+                <p className="text-gray-700">
+                  Needs {approval.required.map((r) => `${r.count} × ${r.role}`).join(' + ')}.{' '}
+                  {approval.signoffs.length > 0 &&
+                    `Signed off: ${approval.signoffs.map((s) => `${s.by} (${s.role})`).join(', ')}. `}
+                  {quote.status === 'Pending Approval' && approval.outstanding.length > 0 &&
+                    `Still needed: ${approval.outstanding.map((r) => `${r.count} × ${r.role}`).join(' + ')}.`}
+                </p>
+              </div>
+            )}
             {(quote.approvalNotes || quote.customerFeedback) && (
               <div className="mt-3 space-y-1 text-sm">
                 {quote.approvalNotes && <p><span className="text-gray-500">Approval notes:</span> {quote.approvalNotes}</p>}

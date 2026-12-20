@@ -206,6 +206,14 @@ export class QuoteController {
     return this.quoteService.submitForApproval(companyId, id);
   }
 
+  @Get(':id/approval-status')
+  approvalStatus(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ) {
+    return this.quoteService.approvalStatus(companyId, id);
+  }
+
   @Post(':id/approve')
   approve(
     @Headers('x-company-id') companyId: string,

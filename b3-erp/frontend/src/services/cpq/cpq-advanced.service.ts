@@ -49,7 +49,6 @@ export interface CPQApprovalMatrixRule {
   };
   requiredApprovers?: { role: string; count: number }[];
   priority: 'low' | 'medium' | 'high' | 'critical';
-  autoEscalateAfterHours?: number;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

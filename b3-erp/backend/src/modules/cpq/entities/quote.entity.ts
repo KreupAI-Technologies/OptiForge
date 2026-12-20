@@ -158,6 +158,10 @@ export class Quote {
   @Column({ type: 'text', nullable: true })
   approvalNotes: string;
 
+  // Approval-matrix sign-offs collected while the quote is pending approval.
+  @Column({ type: 'json', nullable: true })
+  approvalSignoffs: { role: string; by: string; at: string; notes?: string }[] | null;
+
   @Column({ type: 'timestamp', nullable: true })
   sentAt: Date;
 

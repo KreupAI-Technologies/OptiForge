@@ -13,6 +13,7 @@ import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-dut
 import { QuoteService } from './quote.service';
 import { ProposalContractService } from './proposal-contract.service';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
+import { QuoteStatus } from '../entities/quote.entity';
 
 export interface CPQApprovalComment {
   id: string;
@@ -137,7 +138,17 @@ export class CPQApprovalItemService {
     if (!claimed.affected) throw new ConflictException('This request changed meanwhile; reload');
     if (status !== 'escalated') {
       try {
-        await this.applyToRecord(companyId, item, status === 'approved', comment);
+        const stillWaiting = await this.applyToRecord(companyId, item, status === 'approved', comment);
+        if (stillWaiting) {
+          // A sign-off under the approval matrix that leaves other approvers
+          // to go: the request stays open for them.
+          const { decidedBy: _d, decidedAt: _a, ...open } = nextPayload as Record<string, unknown>;
+          const signedBy = Array.isArray(payload.signedOffBy) ? (payload.signedOffBy as string[]) : [];
+          await this.approvalItemRepository.update(
+            { id, companyId },
+            { status: item.status, payload: { ...open, signedOffBy: [...signedBy, who] } } as never,
+          );
+        }
       } catch (err) {
         await this.approvalItemRepository.update({ id, companyId }, { status: item.status, payload: item.payload } as never);
         throw err;
@@ -151,34 +162,38 @@ export class CPQApprovalItemService {
     item: CPQApprovalItem,
     approve: boolean,
     comment?: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const recordId = (item.payload as Record<string, unknown> | null)?.recordId as string | undefined;
-    if (!recordId) return;
+    if (!recordId) return false;
     const note = comment?.trim() ?? '';
     switch (item.category) {
       case 'quote':
       case 'discount':
-        if (!this.quotes) return;
-        await (approve ? this.quotes.approve(companyId, recordId, note || undefined) : this.quotes.reject(companyId, recordId, note));
-        return;
+        if (!this.quotes) return false;
+        if (!approve) {
+          await this.quotes.reject(companyId, recordId, note);
+          return false;
+        }
+        return (await this.quotes.approve(companyId, recordId, note || undefined)).status === QuoteStatus.PENDING_APPROVAL;
       case 'proposal':
-        if (!this.proposalsContracts) return;
+        if (!this.proposalsContracts) return false;
         await (approve
           ? this.proposalsContracts.approveProposal(companyId, recordId)
           : this.proposalsContracts.returnProposal(companyId, recordId, note));
-        return;
+        return false;
       // Legal and executive reviews are sign-offs recorded on the item; they
       // link to their quote or contract but do not move it.
       case 'legal':
       case 'executive':
-        return;
+        return false;
       case 'contract':
-        if (!this.proposalsContracts) return;
+        if (!this.proposalsContracts) return false;
         await (approve
           ? this.proposalsContracts.approveContract(companyId, recordId, note || undefined)
           : this.proposalsContracts.rejectContract(companyId, recordId, note));
-        return;
+        return false;
     }
+    return false;
   }
 
   async remove(companyId: string, id: string): Promise<void> {

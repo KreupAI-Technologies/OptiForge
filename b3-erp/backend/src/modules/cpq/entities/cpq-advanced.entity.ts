@@ -95,11 +95,13 @@ export class CPQApprovalMatrixRule {
   // Condition that triggers this approval rule.
   @Column({ type: 'json', nullable: true })
   condition: {
-    type: string; // deal_value | discount_percent | margin_percent | custom_field
+    type: string; // deal_value | discount_percent | margin_percent
     operator: string; // greater_than | less_than | equals | between
     value: number | [number, number];
   };
 
+  // role = an RBAC role (it_roles code or name); count = how many different
+  // holders must sign off.
   @Column({ type: 'json', nullable: true })
   requiredApprovers: {
     role: string;
@@ -109,9 +111,6 @@ export class CPQApprovalMatrixRule {
   // low | medium | high | critical
   @Column({ type: 'varchar', default: 'medium' })
   priority: string;
-
-  @Column({ type: 'int', nullable: true })
-  autoEscalateAfterHours: number;
 
   @Column({ type: 'boolean', default: true })
   isActive: boolean;

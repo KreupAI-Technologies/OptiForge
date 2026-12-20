@@ -1,12 +1,13 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import {
   Quote,
   QuoteItem,
@@ -18,6 +19,18 @@ import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { OrderService } from '../../sales/services/order.service';
+import { CPQApprovalMatrixRule } from '../entities/cpq-advanced.entity';
+import { signedInUserHoldsRole } from '../../hr/expenses/role-check';
+import {
+  QuoteFigures,
+  RequiredSignoff,
+  Signoff,
+  describeSignoffs,
+  matchingRules,
+  matrixPriority,
+  outstandingSignoffs,
+  requiredSignoffs,
+} from './approval-matrix';
 import { CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { closeApprovalItems, openApprovalItem } from './approval-inbox';
@@ -43,6 +56,10 @@ export class QuoteService {
     @Optional()
     @InjectRepository(CPQApprovalItem)
     private approvalItems?: Repository<CPQApprovalItem>,
+    @Optional()
+    @InjectRepository(CPQApprovalMatrixRule)
+    private matrixRepository?: Repository<CPQApprovalMatrixRule>,
+    @Optional() private readonly dataSource?: DataSource,
   ) {}
 
   // Quotes
@@ -153,6 +170,7 @@ export class QuoteService {
     const {
       status: _s, quoteNumber: _n, companyId: _c, approvedBy: _a, approvedAt: _at,
       sentAt: _sa, sentBy: _sb, convertedOrderId: _co, convertedAt: _ca, createdBy: _cb,
+      approvalSignoffs: _so,
       ...editable
     } = data;
     if ('discountPercentage' in editable) {
@@ -225,6 +243,7 @@ export class QuoteService {
 
   /** Whether the company's CPQ settings ask for approval before sending. */
   async needsApproval(companyId: string, quote: Quote): Promise<boolean> {
+    if ((await this.matrixFor(companyId, quote)).required.length) return true;
     const settings = this.settingsRepository
       ? await this.settingsRepository.findOne({ where: { companyId } })
       : null;
@@ -244,8 +263,17 @@ export class QuoteService {
   async submitForApproval(companyId: string, id: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     await this.requireLines(quote);
-    const moved = await this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit');
+    const moved = await this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit', {
+      approvalSignoffs: [],
+    });
     const discount = Number(moved.discountPercentage) || 0;
+    const matrix = await this.matrixFor(companyId, moved);
+    const reasons = [
+      discount > 0 ? `Discount ${discount.toFixed(2)}%` : null,
+      matrix.required.length
+        ? `Approval matrix (${matrix.rules.map((r) => r.name).join(', ')}): needs ${describeSignoffs(matrix.required)}`
+        : null,
+    ].filter(Boolean);
     await openApprovalItem(this.approvalItems, companyId, {
       category: discount > 0 ? 'discount' : 'quote',
       reference: moved.quoteNumber,
@@ -253,8 +281,8 @@ export class QuoteService {
       title: moved.name || `Quote ${moved.quoteNumber}`,
       customerName: moved.customerName,
       value: Number(moved.totalAmount) || 0,
-      reason: discount > 0 ? `Discount ${discount.toFixed(2)}%` : null,
-      priority: discount >= 20 ? 'high' : 'medium',
+      reason: reasons.length ? reasons.join('; ') : null,
+      priority: ((p) => (p === 'critical' ? 'urgent' : p))(matrixPriority(matrix.rules)) ?? (discount >= 20 ? 'high' : 'medium'),
     });
     return moved;
   }
@@ -262,6 +290,8 @@ export class QuoteService {
   async approve(companyId: string, id: string, notes?: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     assertNotOwnRecord(quote as unknown as Record<string, unknown>);
+    const matrix = await this.matrixFor(companyId, quote);
+    if (matrix.required.length) return this.signOff(companyId, quote, matrix.required, notes);
     const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.APPROVED, 'approve', {
       approvedBy: this.actor(),
       approvedAt: new Date(),
@@ -275,6 +305,12 @@ export class QuoteService {
     if (!notes?.trim()) throw new BadRequestException('Give the reason for rejecting');
     const quote = await this.findOne(companyId, id);
     assertNotOwnRecord(quote as unknown as Record<string, unknown>);
+    const matrix = await this.matrixFor(companyId, quote);
+    if (matrix.required.length && !(await this.heldRole(matrix.required))) {
+      throw new ForbiddenException(
+        `Only an approver this quote needs can reject it: ${describeSignoffs(matrix.required)}`,
+      );
+    }
     const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.REJECTED, 'reject', {
       approvalNotes: notes.trim(),
     });
@@ -441,6 +477,101 @@ export class QuoteService {
     if (!count) throw new BadRequestException(`Add at least one line to quote ${quote.quoteNumber}`);
   }
 
+  /** Active approval-matrix rules that match this quote and the sign-offs they need. */
+  async matrixFor(
+    companyId: string,
+    quote: Quote,
+  ): Promise<{ rules: CPQApprovalMatrixRule[]; required: RequiredSignoff[] }> {
+    if (!this.matrixRepository) return { rules: [], required: [] };
+    const all = await this.matrixRepository.find({ where: { companyId, isActive: true } });
+    const figures: QuoteFigures = {
+      dealValue: Number(quote.totalAmount) || 0,
+      discountPercent: Number(quote.discountPercentage) || 0,
+      marginPercent: Number(quote.marginPercentage) || 0,
+    };
+    return { rules: matchingRules(all, figures), required: requiredSignoffs(all, figures) };
+  }
+
+  /** Sign-off status for the quote screen. */
+  async approvalStatus(companyId: string, id: string) {
+    const quote = await this.findOne(companyId, id);
+    const matrix = await this.matrixFor(companyId, quote);
+    const signoffs = quote.approvalSignoffs ?? [];
+    return {
+      rules: matrix.rules.map((r) => ({ id: r.id, name: r.name, priority: r.priority })),
+      required: matrix.required,
+      signoffs,
+      outstanding: outstandingSignoffs(matrix.required, signoffs),
+    };
+  }
+
+  private async heldRole(required: RequiredSignoff[]): Promise<string | null> {
+    if (!this.dataSource) return null;
+    for (const r of required) {
+      if (await signedInUserHoldsRole(this.dataSource, r.role)) return r.role;
+    }
+    return null;
+  }
+
+  /**
+   * Records the signed-in user's sign-off against the approval matrix; the
+   * quote moves to Approved once every required role has its count of
+   * different approvers. The row is locked so two sign-offs can't overwrite
+   * each other.
+   */
+  private async signOff(
+    companyId: string,
+    quote: Quote,
+    required: RequiredSignoff[],
+    notes?: string,
+  ): Promise<Quote> {
+    const who = this.actor();
+    const open = outstandingSignoffs(required, quote.approvalSignoffs ?? []);
+    const role = await this.heldRole(open);
+    if (!role) {
+      throw new ForbiddenException(
+        open.length
+          ? `This quote still needs sign-off from ${describeSignoffs(open)}; you don't hold one of those roles`
+          : `Quote ${quote.quoteNumber} has all its sign-offs`,
+      );
+    }
+    let done = false;
+    await this.quoteRepository.manager.transaction(async (m) => {
+      const locked = await m.getRepository(Quote).findOne({
+        where: { id: quote.id, companyId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!locked || locked.status !== QuoteStatus.PENDING_APPROVAL) {
+        throw new BadRequestException(`Quote ${quote.quoteNumber} is not waiting for approval`);
+      }
+      const signoffs: Signoff[] = locked.approvalSignoffs ?? [];
+      if (signoffs.some((s) => s.by === who)) {
+        throw new BadRequestException('You have already signed off this quote; another approver is needed');
+      }
+      const next: Signoff[] = [
+        ...signoffs,
+        { role, by: who, at: new Date().toISOString(), ...(notes?.trim() ? { notes: notes.trim() } : {}) },
+      ];
+      done = outstandingSignoffs(required, next).length === 0;
+      await m.getRepository(Quote).update(
+        { id: quote.id, companyId },
+        done
+          ? ({
+              approvalSignoffs: next,
+              status: QuoteStatus.APPROVED,
+              approvedBy: who,
+              approvedAt: new Date(),
+              ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
+            } as never)
+          : ({ approvalSignoffs: next } as never),
+      );
+    });
+    if (done) {
+      await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'approved');
+    }
+    return this.findOne(companyId, quote.id);
+  }
+
   private async move(
     companyId: string,
     quote: Quote,
@@ -494,7 +625,7 @@ export class QuoteService {
     // Create new version
     const {
       id: _, quoteNumber: _n, version: v, status: _s, approvedBy: _a, approvedAt: _aa,
-      approvalNotes: _an, sentAt: _sa, sentBy: _sb, customerResponseAt: _cr,
+      approvalNotes: _an, approvalSignoffs: _so, sentAt: _sa, sentBy: _sb, customerResponseAt: _cr,
       customerFeedback: _cf, convertedOrderId: _co, convertedAt: _ca, createdAt: _c,
       updatedAt: _u, expirationDate: _e, ...quoteData
     } = original;

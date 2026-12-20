@@ -43,7 +43,6 @@ CREATE TABLE IF NOT EXISTS "cpq_approval_matrix" (
   "condition" json,
   "requiredApprovers" json,
   "priority" character varying NOT NULL DEFAULT 'medium',
-  "autoEscalateAfterHours" integer,
   "isActive" boolean NOT NULL DEFAULT true,
   "createdAt" timestamp without time zone NOT NULL DEFAULT now(),
   "updatedAt" timestamp without time zone NOT NULL DEFAULT now(),

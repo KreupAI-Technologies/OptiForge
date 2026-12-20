@@ -7,6 +7,14 @@
  */
 import { apiClient, call } from './http';
 
+/** Approval-matrix sign-offs for a quote (GET /cpq/quotes/:id/approval-status). */
+export interface QuoteApprovalStatus {
+  rules: { id: string; name: string; priority: string }[];
+  required: { role: string; count: number; rules: string[] }[];
+  signoffs: { role: string; by: string; at: string; notes?: string }[];
+  outstanding: { role: string; count: number; rules: string[] }[];
+}
+
 export type QuoteStatus =
   | 'Draft'
   | 'Pending Approval'
@@ -211,6 +219,9 @@ export const cpqQuoteService = {
   // Lifecycle: the backend records who acted from the session.
   submitForApproval(id: string): Promise<Quote> {
     return call(() => apiClient.post(`${BASE}/${id}/submit`, {}), 'Could not submit for approval');
+  },
+  approvalStatus(id: string): Promise<QuoteApprovalStatus> {
+    return call(() => apiClient.get(`${BASE}/${id}/approval-status`), 'Could not load the approval status');
   },
   approve(id: string, notes?: string): Promise<Quote> {
     return call(() => apiClient.post(`${BASE}/${id}/approve`, { notes }), 'Could not approve the quote');
