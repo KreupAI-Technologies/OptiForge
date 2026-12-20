@@ -219,6 +219,10 @@ export class VendorService {
 
   async approve(companyId: string, id: string, approvedBy?: string): Promise<ProcurementVendor> {
     const entity = await this.load(companyId, id);
+    // A blacklisted or suspended supplier is reinstated deliberately, not by an approval click.
+    if ([VendorStatus.BLACKLISTED, VendorStatus.SUSPENDED].includes(entity.status)) {
+      throw new BadRequestException(`Vendor is ${entity.status}; reinstate it before approving`);
+    }
     entity.status = VendorStatus.ACTIVE;
     entity.isApproved = true;
     entity.approvedAt = new Date();

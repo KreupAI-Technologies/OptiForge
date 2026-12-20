@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { NonConformance, NCRStatus } from '../entities/non-conformance.entity';
 import { CreateNonConformanceDto, UpdateNonConformanceDto, NonConformanceResponseDto } from '../dto';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class NonConformanceService {
@@ -108,6 +109,7 @@ export class NonConformanceService {
   async submit(id: string, submittedBy: string): Promise<NonConformanceResponseDto> {
     const ncr = await this.ncrRepository.findOne({ where: { id } });
     if (!ncr) throw new NotFoundException(`NCR with ID ${id} not found`);
+    assertStatusFor(ncr.status, [NCRStatus.DRAFT], 'submit', 'NCR');
 
     ncr.status = NCRStatus.SUBMITTED;
     ncr.submittedBy = submittedBy;
@@ -120,6 +122,7 @@ export class NonConformanceService {
   async investigate(id: string, investigatedBy: string): Promise<NonConformanceResponseDto> {
     const ncr = await this.ncrRepository.findOne({ where: { id } });
     if (!ncr) throw new NotFoundException(`NCR with ID ${id} not found`);
+    assertStatusFor(ncr.status, [NCRStatus.SUBMITTED], 'start investigating', 'NCR');
 
     ncr.status = NCRStatus.UNDER_INVESTIGATION;
     ncr.investigatedBy = investigatedBy;
@@ -131,6 +134,7 @@ export class NonConformanceService {
   async approveCAPA(id: string, approvedBy: string): Promise<NonConformanceResponseDto> {
     const ncr = await this.ncrRepository.findOne({ where: { id } });
     if (!ncr) throw new NotFoundException(`NCR with ID ${id} not found`);
+    assertStatusFor(ncr.status, [NCRStatus.UNDER_INVESTIGATION, NCRStatus.INVESTIGATION_COMPLETE], 'approve CAPA for', 'NCR');
 
     ncr.status = NCRStatus.CAPA_REQUIRED;
     ncr.requiresCAPA = true;
@@ -144,6 +148,7 @@ export class NonConformanceService {
   async close(id: string, closedBy: string): Promise<NonConformanceResponseDto> {
     const ncr = await this.ncrRepository.findOne({ where: { id } });
     if (!ncr) throw new NotFoundException(`NCR with ID ${id} not found`);
+    assertStatusFor(ncr.status, [NCRStatus.SUBMITTED, NCRStatus.UNDER_INVESTIGATION, NCRStatus.INVESTIGATION_COMPLETE, NCRStatus.CAPA_REQUIRED, NCRStatus.CAPA_IN_PROGRESS, NCRStatus.PENDING_VERIFICATION, NCRStatus.VERIFIED], 'close', 'NCR');
 
     ncr.status = NCRStatus.CLOSED;
     ncr.closedBy = closedBy;

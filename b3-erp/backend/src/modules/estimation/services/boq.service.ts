@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { BOQ, BOQItem, BOQStatus } from '../entities/boq.entity';
 import { BOQTemplate } from '../entities/estimate-template.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class BOQService {
@@ -122,6 +123,7 @@ export class BOQService {
 
   async update(id: string, data: Partial<BOQ>): Promise<BOQ> {
     const boq = await this.findOne(id);
+    assertStatusFor(boq.status, [BOQStatus.DRAFT, BOQStatus.REJECTED], 'edit', 'BOQ');
     Object.assign(boq, data);
     return this.boqRepository.save(boq);
   }
@@ -160,18 +162,21 @@ export class BOQService {
 
   async submitForReview(id: string): Promise<BOQ> {
     const boq = await this.findOne(id);
+    assertStatusFor(boq.status, [BOQStatus.DRAFT, BOQStatus.REJECTED], 'submit', 'BOQ');
     boq.status = BOQStatus.UNDER_REVIEW;
     return this.boqRepository.save(boq);
   }
 
   async approve(id: string): Promise<BOQ> {
     const boq = await this.findOne(id);
+    assertStatusFor(boq.status, [BOQStatus.UNDER_REVIEW], 'approve', 'BOQ');
     boq.status = BOQStatus.APPROVED;
     return this.boqRepository.save(boq);
   }
 
   async reject(id: string): Promise<BOQ> {
     const boq = await this.findOne(id);
+    assertStatusFor(boq.status, [BOQStatus.UNDER_REVIEW], 'reject', 'BOQ');
     boq.status = BOQStatus.REJECTED;
     return this.boqRepository.save(boq);
   }

@@ -26,7 +26,7 @@ export class BOQController {
   @Post('from-template/:templateId')
   createFromTemplate(
     @Param('templateId') templateId: string,
-    @Body(new EntityBodyPipe(BOQ)) data: Partial<BOQ>,
+    @Body(new EntityBodyPipe(BOQ, { deny: ['status'] })) data: Partial<BOQ>,
   ): Promise<BOQ> {
     return this.boqService.createFromTemplate(templateId, data);
   }
@@ -80,7 +80,7 @@ export class BOQController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(BOQ)) data: Partial<BOQ>): Promise<BOQ> {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(BOQ, { deny: ['status'] })) data: Partial<BOQ>): Promise<BOQ> {
     return this.boqService.update(id, data);
   }
 

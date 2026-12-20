@@ -23,3 +23,20 @@ export function editableStatus<S extends string>(
     `A ${record} can't go from ${current} to ${requested} by editing it; use its submit, approve or post action`,
   );
 }
+
+/**
+ * Guard for a lifecycle action: the record must be in one of `from`.
+ * e.g. assertStatusFor(ca.status, [SUBMITTED], 'approve', 'corrective action').
+ */
+export function assertStatusFor<S extends string>(
+  current: S,
+  from: readonly S[],
+  action: string,
+  record = 'record',
+): void {
+  if (!from.includes(current)) {
+    throw new BadRequestException(
+      `Can't ${action} a ${record} that is ${current}; it must be ${from.join(' or ')}`,
+    );
+  }
+}

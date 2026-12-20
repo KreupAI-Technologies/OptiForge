@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { CostEstimate } from '../entities/cost-estimate.entity';
 import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
+
+const EDITABLE_PRICING = [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL, PricingStatus.REJECTED];
 
 @Injectable()
 export class PricingService {
@@ -89,6 +92,8 @@ export class PricingService {
     data: Partial<Pricing>,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
+    // Once approved, a price is fixed: what the customer sees is what was approved.
+    assertStatusFor(pricing.status, EDITABLE_PRICING, 'edit', 'pricing');
     Object.assign(pricing, data);
     await this.calculateTotals(pricing);
     return this.pricingRepository.save(pricing);
@@ -106,6 +111,7 @@ export class PricingService {
     notes?: string,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
+    assertStatusFor(pricing.status, [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL], 'approve', 'pricing');
     pricing.status = PricingStatus.APPROVED;
     pricing.approvedBy = approvedBy;
     pricing.approvedAt = new Date();
@@ -119,6 +125,7 @@ export class PricingService {
     notes?: string,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
+    assertStatusFor(pricing.status, [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL], 'reject', 'pricing');
     pricing.status = PricingStatus.REJECTED;
     if (notes !== undefined) pricing.approvalNotes = notes;
     return this.pricingRepository.save(pricing);
@@ -126,6 +133,7 @@ export class PricingService {
 
   async sendToCustomer(companyId: string, id: string): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
+    assertStatusFor(pricing.status, [PricingStatus.APPROVED], 'send', 'pricing');
     pricing.status = PricingStatus.SENT_TO_CUSTOMER;
     pricing.sentToCustomerAt = new Date();
     return this.pricingRepository.save(pricing);
@@ -138,6 +146,7 @@ export class PricingService {
     feedback?: string,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
+    assertStatusFor(pricing.status, [PricingStatus.SENT_TO_CUSTOMER], 'record the customer response for', 'pricing');
     pricing.status = accepted ? PricingStatus.ACCEPTED : PricingStatus.DECLINED;
     pricing.customerResponseAt = new Date();
     if (feedback !== undefined) pricing.customerFeedback = feedback;
