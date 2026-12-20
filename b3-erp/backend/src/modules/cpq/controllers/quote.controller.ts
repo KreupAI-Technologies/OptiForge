@@ -93,6 +93,16 @@ export class QuoteController {
     return this.quoteService.toggleTemplateFavorite(companyId, id);
   }
 
+  /** Quotes that have been revised into versions, one row per version (company-wide). */
+  @Get('version-rows')
+  versionRows(
+    @Headers('x-company-id') companyId: string,
+    @Query('quoteNumber') quoteNumber?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.quoteService.versionRows(companyId, { quoteNumber, status });
+  }
+
   @Get('versions/compare')
   compareVersions(
     @Headers('x-company-id') companyId: string,

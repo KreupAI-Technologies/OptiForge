@@ -11,7 +11,6 @@
 -- ---------------------------------------------------------------- deletes ---
 DELETE FROM cpq_quote_items WHERE "quoteId" IN (SELECT id FROM cpq_quotes WHERE "companyId" = :company);
 DELETE FROM cpq_quote_versions WHERE "companyId" = :company;
-DELETE FROM cpq_quote_versions_list WHERE "companyId" = :company;
 DELETE FROM cpq_quote_analytics WHERE "companyId" = :company;
 DELETE FROM cpq_quotes WHERE "companyId" = :company;
 DELETE FROM cpq_quote_templates WHERE "companyId" = :company;
@@ -19,7 +18,6 @@ DELETE FROM cpq_bundle_items WHERE "bundleId" IN (SELECT id FROM cpq_product_bun
 DELETE FROM cpq_product_bundles WHERE "companyId" = :company;
 DELETE FROM cpq_configurations WHERE "companyId" = :company;
 DELETE FROM cpq_config_rules WHERE "companyId" = :company;
-DELETE FROM cpq_config_steps WHERE "companyId" = :company;
 DELETE FROM cpq_configuration_rules WHERE "companyId" = :company;
 DELETE FROM cpq_compatibility_matrix WHERE "companyId" = :company;
 DELETE FROM cpq_compatibility_entries WHERE "companyId" = :company;
@@ -201,16 +199,6 @@ VALUES
   (:company, 'dc9c0000-0000-4000-8000-000000000008', 1, 'Initial version at 18% discount, sent to approval.', '{"status":"Pending Approval","subtotal":107100,"totalAmount":97047.76,"itemCount":3}', NULL, 97047.76, NULL, 'sarah.mitchell', 'Sarah Mitchell', '2026-05-11 09:25:00'),
   (:company, 'dc9c0000-0000-4000-8000-000000000010', 1, 'Initial version.', '{"status":"Draft","subtotal":103900,"totalAmount":106457.16,"itemCount":2}', NULL, 106457.16, NULL, 'sarah.mitchell', 'Sarah Mitchell', '2026-08-18 10:20:00');
 
-INSERT INTO cpq_quote_versions_list
-  ("companyId", "quoteNumber", version, "customerName", value, changes, "changeType", "createdBy",
-   "createdDate", status, "createdAt", "updatedAt")
-VALUES
-  (:company, 'QTE-DEMO-0001', 'v1', 'Harbour Grill Restaurants', 62760, '["Initial quote issued"]', 'items-added', 'Sarah Mitchell', '2025-10-20', 'current', '2025-10-20 09:40:00', '2025-10-20 09:40:00'),
-  (:company, 'QTE-DEMO-0002', 'v1', 'Blue Fig Hotels Group', 110147.80, '["Initial quote issued"]', 'items-added', 'Sarah Mitchell', '2025-11-10', 'superseded', '2025-11-10 10:10:00', '2025-11-13 09:05:00'),
-  (:company, 'QTE-DEMO-0002', 'v2', 'Blue Fig Hotels Group', 136187.80, '["Added 1x ArcticLine Blast Chiller/Freezer 100kg"]', 'items-added', 'Sarah Mitchell', '2025-11-13', 'sent', '2025-11-13 09:05:00', '2025-11-14 16:00:00'),
-  (:company, 'QTE-DEMO-0005', 'v1', 'Campus Dining Co-op', 55407.92, '["12% education discount applied"]', 'price-decrease', 'David Williams', '2026-02-09', 'draft', '2026-02-09 13:20:00', '2026-02-09 13:20:00'),
-  (:company, 'QTE-DEMO-0008', 'v1', 'Lakeside Resort & Spa', 97047.76, '["18% discount applied","Weekend install terms added"]', 'terms-updated', 'Sarah Mitchell', '2026-05-11', 'draft', '2026-05-11 09:25:00', '2026-05-13 17:20:00'),
-  (:company, 'QTE-DEMO-0010', 'v1', 'Blue Fig Hotels Group', 106457.16, '["Initial quote issued"]', 'items-added', 'Sarah Mitchell', '2026-08-18', 'sent', '2026-08-18 10:20:00', '2026-08-20 15:30:00');
 
 -- -------------------------------------------------------- quote templates ---
 INSERT INTO cpq_quote_templates
@@ -265,16 +253,6 @@ VALUES
   (:company, 'Bundle re-price on substitution', 'pricing', 'bundle.componentChanged == true', 'Re-price substituted components at list price.', 5, 'active', 4, '2026-01-20 10:00:00', '2026-01-20 10:00:00'),
   (:company, 'Legacy 480V step-down kit', 'dependency', 'option.Voltage == "480V 3-Phase"', 'Add step-down transformer kit to configuration.', 6, 'inactive', 2, '2026-03-02 10:00:00', '2026-03-02 10:00:00');
 
--- ------------------------------------------------------------ config steps ---
-INSERT INTO cpq_config_steps
-  ("companyId", title, "stepOrder", completed, active, options, "createdAt", "updatedAt")
-VALUES
-  (:company, 'Select Base Model', 1, true, false, '["Combi Ovens","Refrigeration","Cooking Suites","Warewashing"]', '2025-10-06 10:00:00', '2025-10-06 10:00:00'),
-  (:company, 'Power & Utilities', 2, true, false, '["208V 3-Phase","480V 3-Phase","Natural Gas","LPG"]', '2025-10-06 10:01:00', '2025-10-06 10:01:00'),
-  (:company, 'Capacity & Accessories', 3, true, false, '["Loading Trolley","Insert Racks","Trolley System"]', '2025-10-06 10:02:00', '2025-10-06 10:02:00'),
-  (:company, 'Finish & Options', 4, false, true, '["SS304 Brushed","Marine-Grade SS316","Glass Display Door"]', '2025-10-06 10:03:00', '2025-10-06 10:03:00'),
-  (:company, 'Installation & Services', 5, false, false, '["Commissioning","Chef Training","Extended Warranty"]', '2025-10-06 10:04:00', '2025-10-06 10:04:00'),
-  (:company, 'Review & Price', 6, false, false, '["Summary","Margin Check","Generate Quote"]', '2025-10-06 10:05:00', '2025-10-06 10:05:00');
 
 -- ---------------------------------------------- configuration rules (engine) ---
 INSERT INTO cpq_configuration_rules
