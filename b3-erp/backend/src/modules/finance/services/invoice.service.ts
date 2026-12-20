@@ -1,4 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ConflictException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { announceEvent } from '../../../common/events/announce';
+import { WorkflowEventType } from '../../workflow/events/event-types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
@@ -53,7 +56,26 @@ export class InvoiceService {
     private readonly ledger: LedgerPostingService,
     @Optional() private readonly reminders?: PaymentReminderService,
     @Optional() private readonly credit?: CreditControlService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
+
+  /** invoice.created / invoice.sent for order tracking and notification rules. */
+  private announceInvoice(type: WorkflowEventType, inv: InvoiceResponseDto | Invoice): void {
+    const sales = String(inv.invoiceType ?? '').toLowerCase().includes('sales');
+    announceEvent(this.events, type, {
+      invoiceId: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      invoiceType: inv.invoiceType,
+      partyName: (inv as Invoice).partyName,
+      ...(sales ? { customerId: (inv as Invoice).partyId } : { vendorId: (inv as Invoice).partyId }),
+      orderId: sales ? (inv as Invoice).referenceId ?? undefined : undefined,
+      totalAmount: Number(inv.totalAmount) || 0,
+      taxAmount: Number(inv.taxAmount) || 0,
+      dueDate: inv.dueDate,
+      status: inv.status,
+      type: sales ? 'sales' : 'purchase',
+    }, (inv as Invoice).companyId);
+  }
 
   /** A supplier bill is booked once: same vendor + same bill number on a live invoice is refused. */
   private async assertBillNotBooked(
@@ -98,7 +120,9 @@ export class InvoiceService {
     });
     // Read after commit: the repository's own connection can't see the
     // transaction's rows before then.
-    return this.findOne(id);
+    const created = await this.findOne(id);
+    this.announceInvoice(WorkflowEventType.INVOICE_CREATED, created);
+    return created;
   }
 
   /** Header totals from the lines; tax is what each line carries. */
@@ -669,7 +693,9 @@ export class InvoiceService {
     if (invoice.status === InvoiceStatus.APPROVED) {
       await this.invoiceRepository.update({ id }, { status: InvoiceStatus.SENT });
     }
-    return { ...(await this.findOne(id)), queued: to.length };
+    const sent = await this.findOne(id);
+    this.announceInvoice(WorkflowEventType.INVOICE_SENT, sent);
+    return { ...sent, queued: to.length };
   }
 
   /**
