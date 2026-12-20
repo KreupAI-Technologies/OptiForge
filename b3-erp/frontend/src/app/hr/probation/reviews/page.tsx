@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Users, CheckCircle, AlertCircle, TrendingUp, X, FileText, Edit, Plus } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { HrTalentService } from '@/services/hr-talent.service';
+import { HrProbationService, type Probationer, type ProbationReviewType } from '@/services/hr-probation.service';
 
 interface Review {
   id: string;
@@ -16,7 +16,7 @@ interface Review {
   scheduledDate: string;
   reviewType: '1_month' | '3_month' | '6_month' | 'final';
   reviewer: string;
-  status: 'scheduled' | 'completed' | 'missed' | 'rescheduled';
+  status: 'scheduled' | 'completed' | 'missed' | 'rescheduled' | 'cancelled';
   performanceRating?: number;
   areasStrength?: string[];
   areasImprovement?: string[];
@@ -37,6 +37,13 @@ export default function Page() {
     comments: ''
   });
   const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleReason, setRescheduleReason] = useState('');
+  const [probationers, setProbationers] = useState<Probationer[]>([]);
+  const [planFor, setPlanFor] = useState('');
+  const [planType, setPlanType] = useState<ProbationReviewType>('1_month');
+  const [planDate, setPlanDate] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((k) => k + 1);
 
   const [rows, setRows] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,8 +53,11 @@ export default function Page() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getProbation<Review>('review');
-        if (!cancelled) setRows(Array.isArray(data) ? data : []);
+        const [data, staff] = await Promise.all([HrProbationService.reviews(), HrProbationService.probationers()]);
+        if (!cancelled) {
+          setRows(data as unknown as Review[]);
+          setProbationers(staff);
+        }
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
       } finally {
@@ -55,7 +65,7 @@ export default function Page() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const filteredReviews = rows.filter(r =>
     selectedStatus === 'all' || r.status === selectedStatus
@@ -65,17 +75,18 @@ export default function Page() {
     total: rows.length,
     scheduled: rows.filter(r => r.status === 'scheduled').length,
     completed: rows.filter(r => r.status === 'completed').length,
-    avgRating: Math.round(
-      rows.filter(r => r.performanceRating).reduce((sum, r) => sum + (r.performanceRating || 0), 0) /
-      rows.filter(r => r.performanceRating).length
-    )
+    avgRating: (() => {
+      const rated = rows.filter(r => r.performanceRating);
+      return rated.length ? Math.round((rated.reduce((sum, r) => sum + (r.performanceRating || 0), 0) / rated.length) * 10) / 10 : 0;
+    })()
   };
 
   const statusColors = {
     scheduled: 'bg-blue-100 text-blue-700',
     completed: 'bg-green-100 text-green-700',
     missed: 'bg-red-100 text-red-700',
-    rescheduled: 'bg-orange-100 text-orange-700'
+    rescheduled: 'bg-orange-100 text-orange-700',
+    cancelled: 'bg-gray-100 text-gray-600'
   };
 
   const reviewTypeLabels = {
@@ -107,28 +118,19 @@ export default function Page() {
     const completedDate = new Date().toISOString().split('T')[0];
     const recommendation = conductFormData.recommendation as Review['recommendation'];
     try {
-      await HrTalentService.updateProbation<Review>(selectedReview.id, {
-        status: 'completed',
-        data: {
-          status: 'completed',
-          performanceRating,
-          areasStrength,
-          areasImprovement,
-          recommendation,
-          completedDate,
-        },
+      if (!recommendation) throw new Error('Choose a recommendation');
+      await HrProbationService.completeReview(selectedReview.id, {
+        performanceRating,
+        areasStrength,
+        areasImprovement,
+        recommendation,
+        comments: conductFormData.comments || undefined,
       });
       toast({
         title: "Review Submitted",
         description: `Performance review for ${selectedReview.employeeName} has been completed and saved.`
       });
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === selectedReview.id
-            ? { ...r, status: 'completed', performanceRating, areasStrength, areasImprovement, recommendation, completedDate }
-            : r,
-        ),
-      );
+      reload();
       setShowConductModal(false);
       setSelectedReview(null);
     } catch (err) {
@@ -145,6 +147,7 @@ export default function Page() {
   const handleReschedule = (review: Review) => {
     setSelectedReview(review);
     setRescheduleDate(review.scheduledDate);
+    setRescheduleReason('');
     setShowRescheduleModal(true);
   };
 
@@ -153,21 +156,12 @@ export default function Page() {
     if (!selectedReview) return;
     setIsSubmitting(true);
     try {
-      await HrTalentService.updateProbation<Review>(selectedReview.id, {
-        status: 'rescheduled',
-        data: { status: 'rescheduled', scheduledDate: rescheduleDate },
-      });
+      await HrProbationService.rescheduleReview(selectedReview.id, { scheduledDate: rescheduleDate, reason: rescheduleReason });
       toast({
         title: "Review Rescheduled",
         description: `Review for ${selectedReview.employeeName} has been rescheduled to ${rescheduleDate}.`
       });
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === selectedReview.id
-            ? { ...r, status: 'rescheduled', scheduledDate: rescheduleDate }
-            : r,
-        ),
-      );
+      reload();
       setShowRescheduleModal(false);
       setSelectedReview(null);
     } catch (err) {
@@ -185,7 +179,73 @@ export default function Page() {
     <div className="w-full h-full px-3 py-2">
       <div className="mb-3">
         <h1 className="text-2xl font-bold text-gray-900">Probation Reviews</h1>
-        <p className="text-sm text-gray-600 mt-1">Schedule and track probation review meetings</p>
+        <p className="text-sm text-gray-600 mt-1">Schedule and track probation review meetings. Reviews past their date and not done show as missed.</p>
+      </div>
+
+      <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
+        <h2 className="text-sm font-semibold text-gray-900 mb-2">Schedule reviews</h2>
+        {probationers.length === 0 ? (
+          <p className="text-sm text-gray-600">Nobody is on probation.</p>
+        ) : (
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-sm text-gray-700">
+              Employee
+              <select value={planFor} onChange={(e) => setPlanFor(e.target.value)} className="mt-1 block w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Select…</option>
+                {probationers.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name} ({p.employeeCode}) · ends {p.probationEndDate || '—'}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              disabled={!planFor || isSubmitting}
+              onClick={async () => {
+                setIsSubmitting(true);
+                try {
+                  const r = await HrProbationService.scheduleStandardReviews(planFor);
+                  toast({ title: 'Reviews scheduled', description: r.created ? `${r.created} review(s) added (1, 3, 6-month and final, within the probation period).` : 'All standard reviews were already scheduled.' });
+                  reload();
+                } catch (err) {
+                  toast({ title: 'Could not schedule', description: err instanceof Error ? err.message : 'Failed', variant: 'destructive' });
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
+              className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              Schedule standard reviews
+            </button>
+            <span className="text-sm text-gray-500">or one review:</span>
+            <select value={planType} onChange={(e) => setPlanType(e.target.value as ProbationReviewType)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+              <option value="1_month">1 month</option>
+              <option value="3_month">3 month</option>
+              <option value="6_month">6 month</option>
+              <option value="final">Final</option>
+            </select>
+            <input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+            <button
+              type="button"
+              disabled={!planFor || !planDate || isSubmitting}
+              onClick={async () => {
+                setIsSubmitting(true);
+                try {
+                  await HrProbationService.scheduleReview(planFor, { reviewType: planType, scheduledDate: planDate });
+                  toast({ title: 'Review scheduled' });
+                  setPlanDate('');
+                  reload();
+                } catch (err) {
+                  toast({ title: 'Could not schedule', description: err instanceof Error ? err.message : 'Failed', variant: 'destructive' });
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Add
+            </button>
+          </div>
+        )}
       </div>
 
       {isLoading && (
@@ -235,7 +295,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Avg Rating</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgRating}%</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgRating ? `${stats.avgRating} / 5` : "—"}</p>
             </div>
             <TrendingUp className="h-8 w-8 text-purple-600" />
           </div>
@@ -244,7 +304,7 @@ export default function Page() {
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
         <div className="flex gap-2">
-          {['all', 'scheduled', 'completed', 'missed', 'rescheduled'].map(status => (
+          {['all', 'scheduled', 'rescheduled', 'missed', 'completed'].map(status => (
             <button
               key={status}
               onClick={() => setSelectedStatus(status)}
@@ -346,7 +406,7 @@ export default function Page() {
               </div>
             )}
 
-            {review.status === 'scheduled' && (
+            {['scheduled', 'rescheduled', 'missed'].includes(review.status) && (
               <div className="flex gap-2 mt-4">
                 <button
                   onClick={() => handleConductReview(review)}
@@ -544,6 +604,19 @@ export default function Page() {
                   type="date"
                   value={rescheduleDate}
                   onChange={(e) => setRescheduleDate(e.target.value)}
+                  min={new Date().toISOString().slice(0, 10)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Reason <span className="text-red-500">*</span>
+                </label>
+                <input
+                  value={rescheduleReason}
+                  onChange={(e) => setRescheduleReason(e.target.value)}
+                  minLength={3}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />

@@ -1,34 +1,13 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { UserCheck, Clock, CheckCircle, AlertCircle, Calendar, TrendingUp, Users, FileText, MessageSquare, Award, XCircle, Eye, Play } from 'lucide-react';
+import { UserCheck, Clock, AlertCircle, Calendar, TrendingUp, Users, FileText, MessageSquare, Award, XCircle, Eye, Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
-import { HrTalentService } from '@/services/hr-talent.service';
+import { HrProbationService, type Probationer } from '@/services/hr-probation.service';
 
-interface ProbationEmployee {
-  id: string;
-  employeeCode: string;
-  employeeName: string;
-  designation: string;
-  department: string;
-  joiningDate: string;
-  probationEndDate: string;
-  probationPeriod: number; // in months
-  daysRemaining: number;
-  probationStatus: 'ongoing' | 'extended' | 'confirmed' | 'terminated' | 'due_soon';
-  reviewsCompleted: number;
-  reviewsRequired: number;
-  feedbackReceived: number;
-  feedbackPending: number;
-  overallRating: number; // out of 5
-  lastReviewDate?: string;
-  nextReviewDate?: string;
-  reportingManager: string;
-  hrPartner: string;
-  location: string;
-}
+type ProbationEmployee = Probationer;
 
 export default function Page() {
   const router = useRouter();
@@ -44,7 +23,7 @@ export default function Page() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getProbation<ProbationEmployee>('tracking');
+        const data = await HrProbationService.probationers();
         if (!cancelled) setRows(Array.isArray(data) ? data : []);
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
@@ -64,12 +43,15 @@ export default function Page() {
   }, [selectedStatus, selectedDepartment, rows]);
 
   const stats = {
-    totalOnProbation: rows.filter(e => ['ongoing', 'due_soon', 'extended'].includes(e.probationStatus)).length,
+    totalOnProbation: rows.length,
     ongoing: rows.filter(e => e.probationStatus === 'ongoing').length,
     dueSoon: rows.filter(e => e.probationStatus === 'due_soon').length,
     extended: rows.filter(e => e.probationStatus === 'extended').length,
-    confirmed: rows.filter(e => e.probationStatus === 'confirmed').length,
-    avgRating: (rows.reduce((sum, e) => sum + e.overallRating, 0) / rows.length).toFixed(1),
+    overdue: rows.filter(e => e.probationStatus === 'overdue').length,
+    avgRating: (() => {
+      const rated = rows.filter(e => e.overallRating > 0);
+      return rated.length ? (rated.reduce((sum, e) => sum + e.overallRating, 0) / rated.length).toFixed(1) : '—';
+    })(),
     pendingReviews: rows.reduce((sum, e) => sum + (e.reviewsRequired - e.reviewsCompleted), 0)
   };
 
@@ -85,8 +67,7 @@ export default function Page() {
     const colors = {
       ongoing: 'bg-blue-100 text-blue-800',
       extended: 'bg-yellow-100 text-yellow-800',
-      confirmed: 'bg-green-100 text-green-800',
-      terminated: 'bg-red-100 text-red-800',
+      overdue: 'bg-red-100 text-red-800',
       due_soon: 'bg-orange-100 text-orange-800'
     };
     return colors[status as keyof typeof colors];
@@ -96,8 +77,7 @@ export default function Page() {
     const icons = {
       ongoing: Clock,
       extended: AlertCircle,
-      confirmed: CheckCircle,
-      terminated: XCircle,
+      overdue: XCircle,
       due_soon: AlertCircle
     };
     return icons[status as keyof typeof icons];
@@ -107,8 +87,7 @@ export default function Page() {
     const labels = {
       ongoing: 'Ongoing',
       extended: 'Extended',
-      confirmed: 'Confirmed',
-      terminated: 'Terminated',
+      overdue: 'Past end date',
       due_soon: 'Due Soon'
     };
     return labels[status as keyof typeof labels];
@@ -144,7 +123,9 @@ export default function Page() {
       )
     },
     { key: 'probationEndDate', label: 'End Date', sortable: true,
-      render: (v: string, row: ProbationEmployee) => (
+      render: (v: string, row: ProbationEmployee) => !v ? (
+        <div className="text-xs text-gray-500">No joining date on record</div>
+      ) : (
         <div>
           <div className="text-sm text-gray-900">
             {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -283,10 +264,10 @@ export default function Page() {
         <div className="bg-white border-2 border-green-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Confirmed</p>
-              <p className="text-2xl font-bold text-green-600">{stats.confirmed}</p>
+              <p className="text-sm text-gray-600">Past End Date</p>
+              <p className="text-2xl font-bold text-red-600">{stats.overdue}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <XCircle className="h-10 w-10 text-red-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
@@ -350,7 +331,7 @@ export default function Page() {
               <option value="ongoing">Ongoing</option>
               <option value="due_soon">Due Soon</option>
               <option value="extended">Extended</option>
-              <option value="confirmed">Confirmed</option>
+              <option value="overdue">Past end date</option>
             </select>
           </div>
           <div>
@@ -361,11 +342,9 @@ export default function Page() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
             >
               <option value="all">All Departments</option>
-              <option value="Manufacturing">Manufacturing</option>
-              <option value="Quality Assurance">Quality Assurance</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Human Resources">Human Resources</option>
-              <option value="Safety & Compliance">Safety & Compliance</option>
+              {Array.from(new Set(rows.map(r => r.department).filter(Boolean))).sort().map(d => (
+                <option key={d} value={d}>{d}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -378,13 +357,11 @@ export default function Page() {
       <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-purple-900 mb-2">Probation Management Guidelines</h3>
         <ul className="text-sm text-purple-800 space-y-1">
-          <li>• Standard probation period is 3 months, extendable up to 6 months</li>
-          <li>• Minimum 3 performance reviews required during probation period</li>
-          <li>• Reviews should be scheduled at 30, 60, and 90-day intervals</li>
-          <li>• Feedback must be collected from reporting manager, peers, and HR</li>
-          <li>• Confirmation decision should be made 15 days before probation end date</li>
-          <li>• Extended probation requires approval from Department Head and HR</li>
-          <li>• Overall rating below 3.5 may result in probation extension or termination</li>
+          <li>• Probationers are employees with status On Probation. Probation ends on the employee&apos;s probation end date, or the configured default period after joining.</li>
+          <li>• &quot;Schedule standard reviews&quot; adds 1, 3 and 6-month reviews that fall inside the probation, plus a final review on the end date.</li>
+          <li>• Probation shows as due soon in its last 30 days; reviews not done by their date show as missed.</li>
+          <li>• Collect manager, peer or self feedback from Feedback Collection; the employee cannot give manager or peer feedback on themselves.</li>
+          <li>• A recommendation (confirm, extend or terminate) is decided by another user. Approving a confirmation makes the employee Active; an extension moves the end date.</li>
         </ul>
       </div>
 
@@ -408,7 +385,7 @@ export default function Page() {
             <div className="p-6 space-y-3">
               {/* Status Banner */}
               <div className={`rounded-lg p-3 border ${
-                selectedEmployee.probationStatus === 'confirmed' ? 'bg-green-50 border-green-200' :
+                selectedEmployee.probationStatus === 'overdue' ? 'bg-red-50 border-red-200' :
                 selectedEmployee.probationStatus === 'due_soon' ? 'bg-orange-50 border-orange-200' :
                 selectedEmployee.probationStatus === 'extended' ? 'bg-yellow-50 border-yellow-200' :
                 'bg-blue-50 border-blue-200'
@@ -447,8 +424,8 @@ export default function Page() {
                   <p className="font-semibold text-gray-900">{selectedEmployee.reportingManager}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">HR Partner</p>
-                  <p className="font-semibold text-gray-900">{selectedEmployee.hrPartner}</p>
+                  <p className="text-sm text-gray-600">Location</p>
+                  <p className="font-semibold text-gray-900">{selectedEmployee.location || '—'}</p>
                 </div>
               </div>
 
@@ -465,7 +442,7 @@ export default function Page() {
                   <div>
                     <p className="text-sm text-gray-600">Probation End Date</p>
                     <p className="font-semibold text-gray-900">
-                      {new Date(selectedEmployee.probationEndDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {selectedEmployee.probationEndDate ? new Date(selectedEmployee.probationEndDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Not set (no joining date)'}
                     </p>
                   </div>
                   <div>

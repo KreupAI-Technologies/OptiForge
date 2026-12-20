@@ -444,6 +444,7 @@ import { AssetCustodyModule } from './assets/asset-custody.module';
 import { TrainingWorkflowModule } from './training/training-workflow.module';
 import { EmployeeSelfServiceModule } from './self-service/employee-self-service.module';
 import { PerformanceWorkflowModule } from './performance/performance-workflow.module';
+import { ProbationModule } from './probation/probation.module';
 import { ComplianceWorkflowModule } from './compliance/compliance-workflow.module';
 import { CardControlsModule } from './cards/card-controls.module';
 import { NotificationsModule } from '../notifications/notifications.module';
@@ -458,6 +459,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     TrainingWorkflowModule,
     EmployeeSelfServiceModule,
     PerformanceWorkflowModule,
+    ProbationModule,
     ComplianceWorkflowModule,
     CardControlsModule,
     // LedgerPostingService: payroll posts its salary and payment journals (GAP-23).
