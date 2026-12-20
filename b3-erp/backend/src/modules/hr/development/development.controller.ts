@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AddActivityDto, ClosePlanDto, CreateDevelopmentPlanDto, UpdateActivityDto, UpdateDevelopmentPlanDto } from './development.dto';
 import { DevelopmentPlanService } from './development.service';
@@ -17,6 +17,12 @@ export class DevelopmentPlanController {
   @Get('readiness')
   readiness() {
     return this.service.readiness();
+  }
+
+  /** One activity type (mentoring, job_rotation, leadership_program, ...) across all plans. */
+  @Get('activities')
+  activities(@Query('type') type: string) {
+    return this.service.activities(type);
   }
 
   @Get(':id')

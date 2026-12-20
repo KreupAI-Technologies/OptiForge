@@ -113,6 +113,11 @@ export class AddActivityDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
+  host?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(1000)
   notes?: string;
 }
@@ -140,6 +145,11 @@ export class UpdateActivityDto {
   @IsNumber()
   @Min(0)
   cost?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  host?: string;
 
   @IsOptional()
   @IsString()

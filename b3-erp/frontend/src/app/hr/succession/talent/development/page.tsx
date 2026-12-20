@@ -166,7 +166,7 @@ export default function Page() {
                 {p.activities.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
                     <span className="text-gray-800">
-                      <span className="font-medium">{a.title}</span> <span className="text-gray-500">· {ACTIVITY_TYPE_LABEL[a.type]}</span>
+                      <span className="font-medium">{a.title}</span> <span className="text-gray-500">· {ACTIVITY_TYPE_LABEL[a.type]}{a.host ? ` · ${a.host}` : ''}</span>
                       <span className="text-gray-500">
                         {' '}
                         · {fmtDay(a.startDate)} to {fmtDay(a.endDate)}
@@ -174,7 +174,7 @@ export default function Page() {
                       </span>
                       {p.overdueActivities.includes(a.id) && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-800">overdue</span>}
                     </span>
-                    <ActivityStatusSelect plan={p} activityId={a.id} status={a.status} onChanged={reload} />
+                    <ActivityStatusSelect planId={p.id} disabled={p.state !== 'active'} activityId={a.id} status={a.status} onChanged={reload} />
                   </li>
                 ))}
               </ul>
