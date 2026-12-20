@@ -1,4 +1,7 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { announceEvent } from '../../common/events/announce';
+import { WorkflowEventType } from '../workflow/events/event-types';
 import { Not } from 'typeorm';
 import { TenantContext } from '../../common/tenancy/tenant-context';
 import { ProjectTask } from './entities/project-task.entity';
@@ -42,7 +45,30 @@ export class ProjectService {
         private attachmentRepository: Repository<ProjectAttachment>,
         private readonly attachments: AttachmentsService,
         private readonly settings: ProjectSettingsService,
+        @Optional() private readonly events?: EventEmitter2,
     ) { }
+
+    /** Raises a project event for workflow automations and the live feed. */
+    private announce(type: WorkflowEventType, p: Project, extra: Record<string, unknown> = {}): void {
+        announceEvent(this.events, type, {
+            projectId: p.id,
+            projectCode: p.projectCode,
+            projectName: p.name,
+            clientName: p.clientName,
+            status: p.status,
+            priority: p.priority,
+            projectManagerId: p.projectManagerId,
+            budgetAllocated: Number(p.budgetAllocated) || 0,
+            salesOrderId: p.salesOrderId,
+            ...extra,
+        }, p.companyId);
+    }
+
+    private statusChanged(p: Project, previousStatus: string): void {
+        if (previousStatus !== p.status) {
+            this.announce(WorkflowEventType.PROJECT_STATUS_CHANGED, p, { previousStatus });
+        }
+    }
 
     // ... existing methods ...
 
@@ -135,7 +161,9 @@ export class ProjectService {
             clientContactEmail: createProjectDto.clientContactEmail,
             metadata: projectMetadata(undefined, createProjectDto),
         });
-        return this.projectRepository.save(project);
+        const saved = await this.projectRepository.save(project);
+        this.announce(WorkflowEventType.PROJECT_CREATED, saved);
+        return saved;
     }
 
     /** Archived projects are left out unless asked for (scope=archived|all). */
@@ -157,6 +185,7 @@ export class ProjectService {
     async update(id: string, dto: UpdateProjectDto): Promise<Project> {
         const project = await this.findOne(id);
         if (project.status === ARCHIVED) throw new ConflictException('Restore the project before editing it');
+        const before = project.status;
         const map: Record<string, keyof Project> = {
             projectName: 'name',
             customer: 'clientName',
@@ -181,7 +210,9 @@ export class ProjectService {
         }
         if (dto.startDate) project.plannedStart = new Date(dto.startDate);
         if (dto.endDate) project.plannedEnd = new Date(dto.endDate);
-        return this.projectRepository.save(project);
+        const saved = await this.projectRepository.save(project);
+        this.statusChanged(saved, before);
+        return saved;
     }
 
     /**
@@ -214,8 +245,11 @@ export class ProjectService {
             ...(project.metadata ?? {}),
             archived: { at: new Date().toISOString(), by: actor(), reason: dto.reason.trim(), previousStatus: project.status },
         };
+        const before = project.status;
         project.status = ARCHIVED;
-        return this.projectRepository.save(project);
+        const saved = await this.projectRepository.save(project);
+        this.statusChanged(saved, before);
+        return saved;
     }
 
     async restore(id: string): Promise<Project> {
@@ -224,7 +258,9 @@ export class ProjectService {
         const prev = project.metadata?.archived?.previousStatus;
         project.status = prev && prev !== ARCHIVED ? prev : 'active';
         project.metadata = { ...(project.metadata ?? {}), archived: null };
-        return this.projectRepository.save(project);
+        const saved = await this.projectRepository.save(project);
+        this.statusChanged(saved, ARCHIVED);
+        return saved;
     }
 
     /** Copies the project header (and optionally its budget) as a new planning project. */
@@ -262,7 +298,9 @@ export class ProjectService {
             plannedEnd: end,
             metadata: { clonedFrom: { id: src.id, projectCode: src.projectCode, by: actor(), at: new Date().toISOString() } },
         });
-        return this.projectRepository.save(copy);
+        const saved = await this.projectRepository.save(copy);
+        this.announce(WorkflowEventType.PROJECT_CREATED, saved, { clonedFrom: id });
+        return saved;
     }
 
     async assignManager(id: string, projectManager: string, notes?: string): Promise<Project> {
@@ -311,11 +349,13 @@ export class ProjectService {
             try {
                 const project = await this.findOne(id);
                 if (project.status === ARCHIVED) throw new ConflictException('archived');
+                const before = project.status;
                 if (dto.status) project.status = dto.status;
                 if (dto.priority) project.priority = dto.priority;
                 if (dto.projectManager) project.projectManagerId = dto.projectManager;
                 if (dto.notes?.trim()) this.pushNote(project, { text: dto.notes.trim(), category: 'Bulk update' });
                 await this.projectRepository.save(project);
+                this.statusChanged(project, before);
                 done.push(id);
             } catch (e) {
                 failed.push({ id, error: (e as Error).message });
