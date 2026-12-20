@@ -5,7 +5,17 @@ import { UserService } from '../it-admin/services/user.service';
 import * as bcrypt from 'bcryptjs';
 import { UserStatus } from '../it-admin/entities/user.entity';
 import { UpdateOwnProfileDto } from './dto/update-own-profile.dto';
-import { SessionClient, UserSessionService, newTokenId } from '../it-admin/services/user-session.service';
+import { SessionClient, UserSessionService, newTokenId, sessionCheckCacheMs } from '../it-admin/services/user-session.service';
+
+/** What an API call is allowed to do, read from the database rather than the token. */
+export interface CurrentIdentity {
+    permissions: string[];
+    isSystemAdmin: boolean;
+    companyId: string | null;
+    employeeId: string | null;
+    mustChangePassword: boolean;
+    status: string;
+}
 
 /** Fallback session length when a refresh token's expiry can't be read. */
 const DEFAULT_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -28,9 +38,53 @@ export function tokenPermissions(permissions: unknown): string[] {
     return wildcards.length ? wildcards : list;
 }
 
+interface GrantRow {
+    status?: string | null;
+    effectiveFrom?: Date | string | null;
+    effectiveUntil?: Date | string | null;
+    role?: {
+        code?: string | null;
+        status?: string | null;
+        rolePermissions?: Array<{
+            isGranted?: boolean | null;
+            expiresAt?: Date | string | null;
+            permission?: { code?: string | null; status?: string | null } | null;
+        }> | null;
+    } | null;
+}
+
+/**
+ * The roles and permissions a user holds right now. A revoked, suspended or
+ * expired assignment, one not yet in effect or past its end date, an inactive
+ * role, and a role permission that is not granted, has expired or names an
+ * inactive permission grant nothing.
+ */
+export function effectiveGrants(userRoles: GrantRow[], now: Date = new Date()): { roles: string[]; permissions: Set<string> } {
+    const t = now.getTime();
+    const before = (d: Date | string | null | undefined) => d != null && new Date(d).getTime() <= t;
+    const after = (d: Date | string | null | undefined) => d == null || new Date(d).getTime() > t;
+    const roles: string[] = [];
+    const permissions = new Set<string>();
+    for (const ur of userRoles) {
+        if ((ur.status ?? 'Active') !== 'Active') continue;
+        if (ur.effectiveFrom != null && !before(ur.effectiveFrom)) continue;
+        if (!after(ur.effectiveUntil)) continue;
+        const role = ur.role;
+        if (!role?.code || (role.status ?? 'Active') !== 'Active') continue;
+        roles.push(role.code);
+        for (const rp of role.rolePermissions ?? []) {
+            if (rp.isGranted === false || !after(rp.expiresAt)) continue;
+            if (!rp.permission?.code || (rp.permission.status ?? 'Active') !== 'Active') continue;
+            permissions.add(rp.permission.code);
+        }
+    }
+    return { roles, permissions };
+}
+
 @Injectable()
 export class AuthService {
     private readonly logger = new Logger(AuthService.name);
+    private readonly identityCache = new Map<string, { value: CurrentIdentity | null; until: number }>();
 
     constructor(
         private readonly userService: UserService,
@@ -245,20 +299,7 @@ export class AuthService {
     async getProfile(userId: string) {
         // Fetch user with full permissions
         const user = await this.userService.findOne(userId);
-        const permissions = new Set<string>();
-        const roles = user.userRoles?.map(ur => ur.role?.code).filter(Boolean) || [];
-
-        if (user && user.userRoles) {
-            user.userRoles.forEach(ur => {
-                if (ur.role && ur.role.rolePermissions) {
-                    ur.role.rolePermissions.forEach(rp => {
-                        if (rp.permission) {
-                            permissions.add(rp.permission.code);
-                        }
-                    });
-                }
-            });
-        }
+        const { roles, permissions } = effectiveGrants(user.userRoles ?? []);
 
         const isSystemAdmin = user?.isSystemAdmin || roles.includes('SUPER_ADMIN');
 
@@ -289,6 +330,39 @@ export class AuthService {
             mustChangePassword: !!user.mustChangePassword,
             status: user.status,
         };
+    }
+
+    /**
+     * The user's current roles, permissions, company and status, cached for
+     * SESSION_CHECK_CACHE_MS. JwtStrategy uses these instead of the copy in
+     * the access token, so taking a role away (or moving a user to another
+     * company) applies within that window, not when the token expires.
+     * null when the user no longer exists.
+     */
+    async currentIdentity(userId: string): Promise<CurrentIdentity | null> {
+        const now = Date.now();
+        const hit = this.identityCache.get(userId);
+        if (hit && hit.until > now) return hit.value;
+        let value: CurrentIdentity | null = null;
+        try {
+            const p = await this.getProfile(userId);
+            value = {
+                permissions: p.permissions,
+                isSystemAdmin: p.isSystemAdmin,
+                companyId: p.companyId,
+                employeeId: p.employeeId,
+                mustChangePassword: p.mustChangePassword,
+                status: p.status,
+            };
+        } catch {
+            value = null;
+        }
+        const ttl = sessionCheckCacheMs();
+        if (ttl > 0) {
+            if (this.identityCache.size > 10_000) this.identityCache.clear();
+            this.identityCache.set(userId, { value, until: now + ttl });
+        }
+        return value;
     }
 
     /** The signed-in user's own name, phone and location. */

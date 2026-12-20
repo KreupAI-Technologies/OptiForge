@@ -10,7 +10,7 @@ import { AccessGuard, AUTHENTICATED } from '../../src/common/access';
 import { Permissions } from '../../src/common/decorators/permissions.decorator';
 import { Public } from '../../src/common/decorators/public.decorator';
 import { JwtAuthGuard } from '../../src/modules/auth/guards/jwt-auth.guard';
-import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
+import { signTestToken, testSessionProviders } from '../utils/test-sessions';
 import { JwtStrategy } from '../../src/modules/auth/strategies/jwt.strategy';
 const request = require('supertest');
 
@@ -73,7 +73,7 @@ describe('Global AccessGuard (integration)', () => {
   let app: INestApplication;
   let jwt: JwtService;
   const as = (claims: Record<string, unknown>) =>
-    `Bearer ${jwt.sign({ sub: 'u1', username: 'u', sid: 'test-session', ...claims })}`;
+    `Bearer ${signTestToken(jwt, { sub: 'u1', username: 'u', ...claims })}`;
   const viewer = () => as({ permissions: ['FINANCE_VIEW'] });
   const accountant = () => as({ permissions: ['FINANCE_VIEW', 'FINANCE_CREATE'] });
 
@@ -85,7 +85,7 @@ describe('Global AccessGuard (integration)', () => {
       controllers: [JournalProbe, UserProbe, UnmappedProbe, PublicProbe],
       providers: [
         JwtStrategy,
-        { provide: UserSessionService, useValue: { isActive: async () => true } },
+        ...testSessionProviders(),
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_GUARD, useClass: AccessGuard },
       ],

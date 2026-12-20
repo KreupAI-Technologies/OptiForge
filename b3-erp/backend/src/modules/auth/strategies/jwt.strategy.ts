@@ -3,12 +3,14 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UserSessionService } from '../../it-admin/services/user-session.service';
+import { AuthService, BLOCKED_USER_STATUSES } from '../auth.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
     constructor(
         private readonly configService: ConfigService,
         private readonly sessions: UserSessionService,
+        private readonly auth: AuthService,
     ) {
         super({
             jwtFromRequest: ExtractJwt.fromExtractors([
@@ -33,15 +35,21 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         if (typeof payload?.sid !== 'string' || !(await this.sessions.isActive(payload.sid, payload.sub))) {
             throw new UnauthorizedException('Your session has ended. Please sign in again.');
         }
+        // Roles, company and status as they are now, not as they were when
+        // the token was signed.
+        const current = await this.auth.currentIdentity(payload.sub);
+        if (!current || BLOCKED_USER_STATUSES.has(current.status)) {
+            throw new UnauthorizedException('Your session has ended. Please sign in again.');
+        }
         return {
             sid: payload.sid,
             id: payload.sub,
             username: payload.username,
-            companyId: payload.companyId ?? null,
-            employeeId: payload.employeeId ?? null,
-            isSystemAdmin: payload.isSystemAdmin === true,
-            permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
-            mustChangePassword: payload.mustChangePassword === true,
+            companyId: current.companyId,
+            employeeId: current.employeeId,
+            isSystemAdmin: current.isSystemAdmin,
+            permissions: current.permissions,
+            mustChangePassword: current.mustChangePassword,
         };
     }
 }
