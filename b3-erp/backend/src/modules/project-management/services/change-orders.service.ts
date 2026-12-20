@@ -21,6 +21,7 @@ import {
   CreateChangeOrderDto,
   UpdateChangeOrderDto,
 } from '../dto/change-order.dto';
+import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 
 /** Attachments of a change order live in the shared attachments table under this type. */
 export const CHANGE_ORDER_ATTACHMENT_TYPE = 'pm-change-order';
@@ -332,9 +333,9 @@ export class ChangeOrdersService {
     const row = await this.findOne(id);
     const details = input.includeDetails === false
       ? ''
-      : `<p><b>${row.changeOrderNumber}</b> — ${row.title}<br/>Project: ${row.projectName ?? row.projectId}<br/>` +
-        `Status: ${row.status}<br/>Cost impact: ${row.impactOnCost}<br/>Schedule impact: ${row.impactOnSchedule} days</p>`;
-    const html = `${(input.message ?? '').replace(/</g, '&lt;').replace(/\n/g, '<br/>')}${details}`;
+      : `<p><b>${escapeHtml(row.changeOrderNumber)}</b> — ${escapeHtml(row.title)}<br/>Project: ${escapeHtml(row.projectName ?? row.projectId)}<br/>` +
+        `Status: ${escapeHtml(row.status)}<br/>Cost impact: ${escapeHtml(row.impactOnCost)}<br/>Schedule impact: ${escapeHtml(row.impactOnSchedule)} days</p>`;
+    const html = `${escapeHtmlLines(input.message ?? '')}${details}`;
     const sent: string[] = [];
     const failed: string[] = [];
     for (const to of input.recipients) {

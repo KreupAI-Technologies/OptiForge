@@ -119,23 +119,15 @@ export class NotificationProcessor {
     this.logger.log(`Sending email to ${recipients.length} recipient(s): "${subject}"`);
 
     try {
-      // Build a synthetic Notification object suitable for the email template renderer
-      const syntheticNotification = {
-        id: `email-${Date.now()}`,
-        userId: 'system',
-        type: 'email',
-        title: subject,
-        message: body,
-        priority: 'info',
-        actionUrl: null,
-        metadata: {},
-        isRead: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any;
-
+      // Each recipient is an address: send the standard notification email to
+      // it. A send that returns false counts as failed, so the job retries.
+      const html = this.emailService.renderNotificationEmail(subject, body);
       const results = await Promise.allSettled(
-        recipients.map(() => this.emailService.sendNotificationEmail(syntheticNotification)),
+        (recipients as string[]).map(async (to) => {
+          if (!(await this.emailService.sendMail(to, subject, html, body))) {
+            throw new Error(`Email to ${to} was not sent`);
+          }
+        }),
       );
 
       const failed = results.filter((r) => r.status === 'rejected').length;

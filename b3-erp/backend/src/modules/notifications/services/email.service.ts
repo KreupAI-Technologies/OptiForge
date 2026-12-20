@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { Notification as PrismaNotification } from '@prisma/client';
 import { UserService } from '../../it-admin/services/user.service';
+import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 
 /** A file sent with an email (e.g. a scheduled report). */
 export interface EmailAttachment {
@@ -87,6 +88,14 @@ export class EmailService {
     }
 
     /**
+     * The standard notification email for a plain-text title and message,
+     * sent to an address rather than a user (workflow emails).
+     */
+    renderNotificationEmail(title: string, message: string, priority = 'info'): string {
+        return this.generateEmailTemplate({ title, message, priority, actionUrl: null } as any);
+    }
+
+    /**
      * Send daily digest email
      */
     async sendDailyDigest(userId: string, notifications: PrismaNotification[]): Promise<boolean> {
@@ -141,11 +150,11 @@ export class EmailService {
 <body>
     <div class="container">
         <div class="header">
-            <h2 style="margin: 0;">${notification.title}</h2>
+            <h2 style="margin: 0;">${escapeHtml(notification.title)}</h2>
         </div>
         <div class="content">
-            <p>${notification.message}</p>
-            ${notification.actionUrl ? `<a href="${process.env.FRONTEND_URL}${notification.actionUrl}" class="button">View Details</a>` : ''}
+            <p>${escapeHtmlLines(notification.message)}</p>
+            ${actionLink(notification.actionUrl)}
         </div>
         <div class="footer">
             <p>This is an automated notification from ERP System</p>
@@ -165,8 +174,8 @@ export class EmailService {
             .map(
                 (n) => `
             <li style="margin-bottom: 15px; padding: 15px; background: white; border-left: 3px solid #3b82f6;">
-                <strong>${n.title}</strong><br/>
-                <span style="color: #6b7280; font-size: 14px;">${n.message}</span>
+                <strong>${escapeHtml(n.title)}</strong><br/>
+                <span style="color: #6b7280; font-size: 14px;">${escapeHtmlLines(n.message)}</span>
             </li>
         `,
             )
@@ -213,4 +222,15 @@ export class EmailService {
             return null;
         }
     }
+}
+
+/**
+ * The "View Details" button: only an app path (one leading slash) is linked,
+ * under FRONTEND_URL, so a notification can't send readers to another site.
+ */
+export function actionLink(actionUrl: string | null | undefined): string {
+    const path = String(actionUrl ?? '').trim();
+    if (!/^\/(?!\/)/.test(path)) return '';
+    const base = (process.env.FRONTEND_URL ?? '').replace(/\/+$/, '');
+    return `<a href="${escapeHtml(base + path)}" class="button">View Details</a>`;
 }
