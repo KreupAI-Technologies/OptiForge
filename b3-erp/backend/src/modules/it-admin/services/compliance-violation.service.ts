@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ComplianceViolation } from '../entities/compliance-violation.entity';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ComplianceViolationService {
@@ -41,6 +42,8 @@ export class ComplianceViolationService {
   ): Promise<ComplianceViolation> {
     const item = this.repository.create({
       ...data,
+      status: data.status ?? 'Open',
+      detectedBy: actorOr(data.detectedBy),
       detectedAt: data.detectedAt ?? new Date(),
     });
     return this.repository.save(item);

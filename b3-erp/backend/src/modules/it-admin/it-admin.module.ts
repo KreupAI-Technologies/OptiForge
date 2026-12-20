@@ -17,9 +17,8 @@ import { AuditLog } from './entities/audit-log.entity';
 import { UserSession } from './entities/user-session.entity';
 import { PasswordHistory } from './entities/password-history.entity';
 import { SystemConfig } from './entities/system-config.entity';
-import { ComplianceRequirement } from './entities/compliance-requirement.entity';
-import { ComplianceRequirementController } from './controllers/compliance-requirement.controller';
-import { ComplianceRequirementService } from './services/compliance-requirement.service';
+import { ComplianceControlsController } from './controllers/compliance-controls.controller';
+import { ComplianceControlsService } from './services/compliance-controls.service';
 import { UserPreference } from './entities/user-preference.entity';
 import { AccessPolicyDef } from './entities/access-policy.entity';
 import { CustomFieldDef } from './entities/custom-field.entity';
@@ -175,7 +174,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
-      ComplianceRequirement,
       TwoFactorSetting,
       TwoFactorEnrollment,
       ComplianceViolation,
@@ -222,7 +220,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     SystemMonitorController,
     ErrorTrackingController,
     LicenseController,
-    ComplianceRequirementController,
+    ComplianceControlsController,
     TwoFactorController,
     ComplianceViolationController,
     CleanupTaskController,
@@ -261,7 +259,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     WebhookDeliveryService,
     ApiCatalogueService,
     BackupRecordService,
-    ComplianceRequirementService,
+    ComplianceControlsService,
     TwoFactorService,
     ComplianceViolationService,
     CleanupTaskService,
