@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -38,6 +39,11 @@ export class SuccessionPlanController {
     return this.service.coverage(companyOr(companyId, 'company-1'));
   }
 
+  @Get('positions')
+  positions(@Query('companyId') companyId: string) {
+    return this.service.positions(companyOr(companyId, 'company-1'));
+  }
+
   @Get('bench-strength')
   benchStrength(@Query('companyId') companyId: string) {
     return this.service.benchStrength(companyOr(companyId, 'company-1'));
@@ -57,6 +63,11 @@ export class SuccessionPlanController {
       companyId: companyOr(body.companyId, 'company-1'),
       recordType: body.recordType || 'plan',
     });
+  }
+
+  @Patch(':id/plan')
+  patchPlan(@Param('id') id: string, @Body() body: Record<string, any>) {
+    return this.service.patchPlan(id, body);
   }
 
   @Put(':id')

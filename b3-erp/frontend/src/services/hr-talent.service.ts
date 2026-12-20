@@ -118,7 +118,77 @@ export interface SuccessionBenchRow {
   retirementRisk: boolean;
 }
 
+export interface SuccessorEntry {
+  employeeName: string;
+  employeeCode: string;
+  readiness: SuccessionReadiness;
+  risk: 'low' | 'medium' | 'high';
+  priority: number;
+}
+
+/** GET /hr/succession-plans/positions — one row per succession plan. */
+export interface SuccessionPosition {
+  id: string;
+  positionTitle: string;
+  department: string;
+  currentHolder: string;
+  currentHolderCode: string;
+  location: string;
+  criticality: SuccessionCriticality;
+  reason: string;
+  retirementDate: string | null;
+  retirementRisk: boolean;
+  timeline: string;
+  notes: string;
+  successors: SuccessorEntry[];
+  readySuccessors: number;
+  bestReadiness: SuccessionReadiness | null;
+  developmentNeeds: string[];
+  status: 'no_successor' | 'covered' | 'on_track' | 'developing';
+  risk: {
+    score: number;
+    level: 'critical' | 'high' | 'medium' | 'low';
+    components: { successorGap: number; criticality: number; retirement: number; replacement: number };
+    actions: string[];
+  };
+  businessImpact: 'low' | 'medium' | 'high' | 'critical' | null;
+  replacementDifficulty: 'easy' | 'moderate' | 'difficult' | 'very_difficult' | null;
+  timeToFill: number | null;
+  keyResponsibilities: string[];
+  profile: {
+    requiredEducation: string[];
+    requiredExperience: number | null;
+    requiredSkills: string[];
+    preferredCertifications: string[];
+    keyCompetencies: string[];
+    reportingTo: string;
+    directReports: number | null;
+  };
+  updatedAt: string | null;
+}
+
 export class HrTalentService {
+  static getSuccessionPositions(): Promise<SuccessionPosition[]> {
+    return getJson<SuccessionPosition[]>('/hr/succession-plans/positions');
+  }
+
+  /** Validated partial update of a plan (merged server-side). */
+  static async patchSuccessionPlan(id: string, patch: Record<string, unknown>): Promise<SuccessionPosition> {
+    const res = await fetch(`${API_BASE_URL}/hr/succession-plans/${id}/plan`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      const msg = Array.isArray(body?.message) ? body.message.join('; ') : body?.message;
+      throw new Error(msg || `Request failed (${res.status})`);
+    }
+    return res.json();
+  }
+
+
   // --- Succession reports (computed by the backend from succession plans) ---
   static getSuccessionAnalytics(): Promise<SuccessionAnalytics> {
     return getJson<SuccessionAnalytics>('/hr/succession-plans/analytics');
