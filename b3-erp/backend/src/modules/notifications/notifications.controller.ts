@@ -22,8 +22,25 @@ import {
     ApiBearerAuth,
 } from '@nestjs/swagger';
 import { NotificationService, CreateNotificationDto } from './services/notification.service';
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { TenantContext } from '../../common/tenancy/tenant-context';
+import { Permissions } from '../../common/decorators/permissions.decorator';
+import { User } from '../it-admin/entities/user.entity';
+
+/**
+ * A notification link must stay inside the app: an absolute or
+ * protocol-relative URL in a message that looks official is a phishing link.
+ */
+export function safeActionUrl(url: string | null | undefined): string | undefined {
+    if (url == null || url === '') return undefined;
+    const u = String(url).trim();
+    if (!u.startsWith('/') || u.startsWith('//') || u.startsWith('/\\') || /[\r\n]/.test(u)) {
+        throw new BadRequestException('actionUrl must be a path inside the application, like /sales/orders/123');
+    }
+    return u;
+}
 
 /** A user reads and changes only their own notifications (a system admin may act for anyone). */
 function own(userId: string): string {
@@ -38,7 +55,10 @@ function own(userId: string): string {
 @ApiBearerAuth()
 @Controller('notifications')
 export class NotificationsController {
-    constructor(private readonly notificationService: NotificationService) { }
+    constructor(
+        private readonly notificationService: NotificationService,
+        @InjectDataSource() private readonly dataSource: DataSource,
+    ) { }
 
     /**
      * POST /notifications
@@ -47,8 +67,17 @@ export class NotificationsController {
     @Post()
     @ApiOperation({ summary: 'Create a new in-app notification' })
     @ApiResponse({ status: 201, description: 'Notification created successfully' })
-    create(@Body() dto: CreateNotificationDto) {
-        return this.notificationService.createNotification(dto);
+    // Sending to someone else is an administrator's job (the modules notify
+    // people themselves); the recipient must be a user of the caller's company.
+    @Permissions('ADMIN_CREATE')
+    async create(@Body() dto: CreateNotificationDto) {
+        if (!dto?.userId) throw new BadRequestException('userId is required');
+        const ctx = TenantContext.current();
+        if (ctx && !ctx.isSystemAdmin) {
+            const user = await this.dataSource.getRepository(User).findOne({ where: { id: dto.userId }, select: ['id'] });
+            if (!user) throw new NotFoundException('User not found');
+        }
+        return this.notificationService.createNotification({ ...dto, actionUrl: safeActionUrl(dto.actionUrl) });
     }
 
     /**
