@@ -36,7 +36,6 @@ import { SecurityAlert } from './entities/security-alert.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { SecuritySignalRecord } from './entities/security-signal.entity';
 import { PasswordPolicy } from './entities/password-policy.entity';
-import { NotificationSetting } from './entities/notification-setting.entity';
 import { NotificationRule } from './entities/notification-rule.entity';
 import { UserGroup } from './entities/user-group.entity';
 import { SecurityPolicy } from './entities/security-policy.entity';
@@ -84,7 +83,7 @@ import { SecurityAlertService } from './services/security-alert.service';
 import { AlertRuleService } from './services/alert-rule.service';
 import { SecurityAlertingService } from './services/security-alerting.service';
 import { PasswordPolicyService } from './services/password-policy.service';
-import { NotificationSettingService } from './services/notification-setting.service';
+import { NotificationDeliveryService } from './services/notification-delivery.service';
 import { NotificationRuleService } from './services/notification-rule.service';
 import { UserGroupService } from './services/user-group.service';
 import { SecurityPolicyService } from './services/security-policy.service';
@@ -132,7 +131,7 @@ import { AutomationRuleController } from './controllers/automation-rule.controll
 import { SecurityAlertController } from './controllers/security-alert.controller';
 import { AlertRuleController } from './controllers/alert-rule.controller';
 import { PasswordPolicyController } from './controllers/password-policy.controller';
-import { NotificationSettingController } from './controllers/notification-setting.controller';
+import { NotificationDeliveryController } from './controllers/notification-delivery.controller';
 import { NotificationRuleController } from './controllers/notification-rule.controller';
 import { UserGroupController } from './controllers/user-group.controller';
 import { SecurityPolicyController } from './controllers/security-policy.controller';
@@ -178,7 +177,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       AlertRule,
       SecuritySignalRecord,
       PasswordPolicy,
-      NotificationSetting,
       NotificationRule,
       UserGroup,
       SecurityPolicy,
@@ -224,7 +222,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     SecurityAlertController,
     AlertRuleController,
     PasswordPolicyController,
-    NotificationSettingController,
+    NotificationDeliveryController,
     NotificationRuleController,
     UserGroupController,
     SecurityPolicyController,
@@ -267,7 +265,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AlertRuleService,
     SecurityAlertingService,
     PasswordPolicyService,
-    NotificationSettingService,
+    NotificationDeliveryService,
     NotificationRuleService,
     UserGroupService,
     SecurityPolicyService,

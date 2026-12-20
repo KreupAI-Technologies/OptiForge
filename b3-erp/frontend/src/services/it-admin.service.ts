@@ -54,6 +54,20 @@ export interface AutomationRuleDto {
   updatedAt: string;
 }
 
+export interface NotificationDeliveryDto {
+  since: string;
+  days: number;
+  summary: {
+    total: number;
+    unread: number;
+    readRate: number | null;
+    byType: { type: string; count: number; unread: number }[];
+    byPriority: { priority: string; count: number }[];
+  };
+  channels: ConnectorStatusDto[];
+  rules: { total: number; active: number; firedInPeriod: number };
+}
+
 export interface NotificationRuleDto {
   id: string;
   companyId?: string;
@@ -230,19 +244,6 @@ export interface PasswordPolicyDto {
   lockoutDurationMinutes: number;
   mfaRequired: boolean;
   extra?: Record<string, unknown>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NotificationSettingDto {
-  id: string;
-  companyId?: string;
-  category: string;
-  name: string;
-  description?: string;
-  channels?: Record<string, boolean>;
-  priority: string;
-  roles?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -668,15 +669,6 @@ export interface EmailLogDto {
   error: string | null;
   attachmentCount: number;
   createdAt: string;
-}
-
-export interface NotificationMetricsDto {
-  totalNotifications: number;
-  last30Days: number;
-  byChannel: Record<string, number>;
-  byPriority: Record<string, number>;
-  configuredSettings: number;
-  criticalSettings: number;
 }
 
 export interface ComplianceViolationDto {
@@ -1203,28 +1195,6 @@ class ItAdminServiceClass {
     );
   }
 
-  // --- Notification Settings ---
-  async getNotificationSettings(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<NotificationSettingDto[]> {
-    return request<NotificationSettingDto[]>(
-      `/it-admin/notification-settings${qs(params)}`,
-    );
-  }
-
-  async saveNotificationSettings(
-    items: Array<Partial<NotificationSettingDto>>,
-  ): Promise<NotificationSettingDto[]> {
-    return request<NotificationSettingDto[]>(
-      '/it-admin/notification-settings/bulk',
-      {
-        method: 'PUT',
-        body: JSON.stringify(items),
-      },
-    );
-  }
-
   // --- User Groups ---
   async getUserGroups(params?: {
     companyId?: string;
@@ -1559,6 +1529,11 @@ class ItAdminServiceClass {
     });
   }
 
+  // --- Notification delivery (what was really sent) ---
+  async getNotificationDelivery(days = 30): Promise<NotificationDeliveryDto> {
+    return request<NotificationDeliveryDto>(`/it-admin/notification-delivery${qs({ days: String(days) })}`);
+  }
+
   // --- Integrations (live connector status) ---
   async getIntegrationStatus(): Promise<IntegrationStatusDto> {
     return request<IntegrationStatusDto>('/it-admin/integrations/status');
@@ -1765,15 +1740,6 @@ class ItAdminServiceClass {
       method: 'POST',
       body: JSON.stringify(body),
     });
-  }
-
-  // --- Notification metrics (system/notifications page) ---
-  async getNotificationMetrics(
-    companyId?: string,
-  ): Promise<NotificationMetricsDto> {
-    return request<NotificationMetricsDto>(
-      `/it-admin/notification-settings/metrics${qs({ companyId })}`,
-    );
   }
 
   // --- Compliance Violations (audit/compliance page) ---

@@ -4,11 +4,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  Circle,
   Cloud,
   Factory,
   KeyRound,
@@ -18,7 +15,6 @@ import {
   RefreshCw,
   Server,
   Webhook,
-  XCircle,
 } from 'lucide-react';
 import {
   ItAdminService,
@@ -26,13 +22,8 @@ import {
   type ConnectorStatusDto,
   type IntegrationStatusDto,
 } from '@/services/it-admin.service';
+import { StateBadge } from '@/components/it-admin/ConnectorState';
 
-const STATE: Record<ConnectorState, { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
-  connected: { label: 'Working', cls: 'bg-green-50 text-green-700 border-green-200', Icon: CheckCircle2 },
-  attention: { label: 'Needs attention', cls: 'bg-yellow-50 text-yellow-800 border-yellow-200', Icon: AlertTriangle },
-  off: { label: 'Switched off', cls: 'bg-gray-50 text-gray-700 border-gray-200', Icon: XCircle },
-  not_set_up: { label: 'Not set up', cls: 'bg-gray-50 text-gray-500 border-gray-200', Icon: Circle },
-};
 
 const ICONS: Record<ConnectorStatusDto['key'], typeof Mail> = {
   email: Mail,
@@ -44,16 +35,6 @@ const ICONS: Record<ConnectorStatusDto['key'], typeof Mail> = {
   push: BellRing,
 };
 
-/** State always shows an icon and a word, never colour alone. */
-function StateBadge({ state }: { state: ConnectorState }) {
-  const s = STATE[state] ?? STATE.not_set_up;
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-medium ${s.cls}`}>
-      <s.Icon className="w-3.5 h-3.5" />
-      {s.label}
-    </span>
-  );
-}
 
 function when(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : '-';
