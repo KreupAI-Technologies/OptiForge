@@ -139,6 +139,8 @@ import { ExportTemplateController } from './controllers/export-template.controll
 import { MonitoredServerController } from './controllers/monitored-server.controller';
 import { EmailSettingsController } from './controllers/email-settings.controller';
 
+import { NotificationRuleDispatcherService } from './services/notification-rule-dispatcher.service';
+
 @Module({
   imports: [
     PrismaModule,
@@ -228,6 +230,7 @@ import { EmailSettingsController } from './controllers/email-settings.controller
     EmailSettingsController,
   ],
   providers: [
+    NotificationRuleDispatcherService,
     CompanyExportService,
     DataImportService,
     UserService,

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { Bell, AlertTriangle, Info, CheckCircle, Clock, DollarSign, TrendingUp, Settings, Mail, MessageSquare } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { ItAdminService, NotificationRuleDto } from '@/services/it-admin.service'
+import { NotificationRuleForm } from '@/components/notifications/NotificationRuleForm'
+import { eventLabel, testSummary } from '@/components/notifications/notification-rules'
 
 interface Alert {
   id: string
@@ -28,6 +30,7 @@ interface NotificationRule {
   channels: ('email' | 'sms' | 'in_app')[]
   status: 'active' | 'paused'
   frequency: string
+  dto: NotificationRuleDto
 }
 
 const SEVERITY_TO_TYPE: Record<string, Alert['type']> = {
@@ -128,12 +131,15 @@ export default function AlertsNotificationsPage() {
     id: dto.id,
     name: dto.name,
     description: dto.description ?? '',
-    trigger: dto.eventType,
+    trigger: eventLabel(dto.eventType),
     condition: dto.conditions ? JSON.stringify(dto.conditions) : '—',
     recipients: dto.recipients ?? [],
     channels: [mapChannel(dto.channel)],
     status: dto.isActive ? 'active' : 'paused',
-    frequency: 'Event-driven'
+    frequency: dto.lastFiredAt
+      ? `Last sent ${new Date(dto.lastFiredAt).toLocaleString('en-IN')} (${dto.fireCount ?? 0} times)`
+      : 'Not triggered yet',
+    dto,
   })
 
   const loadNotificationRules = async () => {
@@ -150,19 +156,18 @@ export default function AlertsNotificationsPage() {
     loadNotificationRules()
   }, [])
 
-  const handleCreateRule = async () => {
-    try {
-      await ItAdminService.createNotificationRule({
-        name: 'New Notification Rule',
-        eventType: 'invoice.overdue',
-        channel: 'email',
-        recipients: [],
-        isActive: true
-      })
-      await loadNotificationRules()
-    } catch (e) {
-      console.error('Failed to create notification rule', e)
-    }
+  const [ruleFormOpen, setRuleFormOpen] = useState(false)
+  const [editingRule, setEditingRule] = useState<NotificationRuleDto | null>(null)
+  const [testResults, setTestResults] = useState<Record<string, string>>({})
+
+  const handleCreateRule = () => {
+    setEditingRule(null)
+    setRuleFormOpen(true)
+  }
+
+  const handleEditRule = (rule: NotificationRule) => {
+    setEditingRule(rule.dto)
+    setRuleFormOpen(true)
   }
 
   const handleToggleRule = async (rule: NotificationRule) => {
@@ -186,10 +191,15 @@ export default function AlertsNotificationsPage() {
     }
   }
 
-  // "Test" has no backend counterpart; client-side no-op with a descriptive
-  // title rather than a faked send.
-  const handleTestRule = (rule: NotificationRule) => {
-    console.info(`Test dispatch is not available for rule "${rule.name}".`)
+  // Sends the rule once now with a sample event (to the signed-in user when it has no recipients).
+  const handleTestRule = async (rule: NotificationRule) => {
+    setTestResults((r) => ({ ...r, [rule.id]: 'Sending…' }))
+    try {
+      const report = await ItAdminService.testNotificationRule(rule.id)
+      setTestResults((r) => ({ ...r, [rule.id]: testSummary(report) }))
+    } catch (e) {
+      setTestResults((r) => ({ ...r, [rule.id]: e instanceof Error ? e.message : 'Test failed' }))
+    }
   }
 
   const stats = {
@@ -362,8 +372,19 @@ export default function AlertsNotificationsPage() {
                 New Rule
               </button>
             </div>
-            {notificationRules.length === 0 && (
-              <p className="text-sm text-gray-500">No notification rules configured.</p>
+            {ruleFormOpen && (
+              <NotificationRuleForm
+                key={editingRule?.id ?? 'new'}
+                rule={editingRule}
+                onCancel={() => setRuleFormOpen(false)}
+                onSaved={async () => {
+                  setRuleFormOpen(false)
+                  await loadNotificationRules()
+                }}
+              />
+            )}
+            {notificationRules.length === 0 && !ruleFormOpen && (
+              <p className="text-sm text-gray-500">No notification rules yet. Add one to be told by email, SMS or in-app when a business event happens.</p>
             )}
             {notificationRules.map((rule) => (
               <div key={rule.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
@@ -371,6 +392,7 @@ export default function AlertsNotificationsPage() {
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-900 mb-1">{rule.name}</h3>
                     <p className="text-sm text-gray-600">{rule.description}</p>
+                    <p className="text-xs text-gray-500 mt-1">{rule.frequency}</p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     rule.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
@@ -430,8 +452,14 @@ export default function AlertsNotificationsPage() {
                     {rule.status === 'active' ? 'Pause Rule' : 'Activate Rule'}
                   </button>
                   <button
+                    onClick={() => handleEditRule(rule)}
+                    className="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 text-sm"
+                  >
+                    Edit
+                  </button>
+                  <button
                     onClick={() => handleTestRule(rule)}
-                    title="Test dispatch is not available for this rule"
+                    title="Send this rule once now with a sample event"
                     className="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 text-sm"
                   >
                     Test
@@ -443,6 +471,7 @@ export default function AlertsNotificationsPage() {
                     Delete
                   </button>
                 </div>
+                {testResults[rule.id] && <p className="mt-2 text-xs text-gray-600">{testResults[rule.id]}</p>}
               </div>
             ))}
           </div>

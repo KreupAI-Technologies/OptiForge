@@ -1,0 +1,33 @@
+import { WorkflowEventType } from '../../workflow/events/event-types';
+
+/**
+ * Events that business code actually raises today, and the call that raises
+ * each one. Only these are offered to notification rules: a rule on an event
+ * nobody emits would never fire. The unit spec checks every `source` call
+ * still exists, so this list can't silently go stale; add an entry when a
+ * module starts emitting a new event.
+ */
+export const RULE_EVENTS: Array<{ value: WorkflowEventType; source: string }> = [
+  { value: WorkflowEventType.RFP_CREATED, source: 'eventBus.emitRFPCreated(' },
+  { value: WorkflowEventType.RFP_APPROVED, source: 'eventBus.emitRFPApproved(' },
+  { value: WorkflowEventType.WORK_ORDER_CREATED, source: 'eventBus.emitWorkOrderCreated(' },
+  { value: WorkflowEventType.WORK_ORDER_RELEASED, source: 'eventBus.emitWorkOrderReleased(' },
+  { value: WorkflowEventType.WORK_ORDER_STARTED, source: 'eventBus.emitWorkOrderStarted(' },
+  { value: WorkflowEventType.WORK_ORDER_COMPLETED, source: 'eventBus.emitWorkOrderCompleted(' },
+  { value: WorkflowEventType.STOCK_RESERVED, source: 'eventBus.emitStockReserved(' },
+  { value: WorkflowEventType.STOCK_LOW, source: 'eventBus.emitStockLow(' },
+  { value: WorkflowEventType.STOCK_OUT, source: 'eventBus.emitStockOut(' },
+  { value: WorkflowEventType.MATERIAL_SHORTAGE, source: 'eventBus.emitMaterialShortage(' },
+  { value: WorkflowEventType.RESERVATION_SHORTAGE, source: 'eventBus.emitReservationShortage(' },
+  { value: WorkflowEventType.GOODS_RECEIVED, source: 'eventBus.emitGoodsReceived(' },
+  { value: WorkflowEventType.INSPECTION_PASSED, source: 'eventBus.emitInspectionPassed(' },
+  { value: WorkflowEventType.INSPECTION_FAILED, source: 'eventBus.emitInspectionFailed(' },
+  { value: WorkflowEventType.SHIPMENT_DISPATCHED, source: 'this.announce(WorkflowEventType.SHIPMENT_DISPATCHED' },
+  { value: WorkflowEventType.SHIPMENT_DELIVERED, source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED' },
+];
+
+export function ruleEventTypes(): Array<{ value: string; group: string }> {
+  return RULE_EVENTS.map(({ value }) => ({ value, group: value.replace(/^workflow\./, '').split(/[._]/)[0] })).sort((a, b) =>
+    a.value.localeCompare(b.value),
+  );
+}

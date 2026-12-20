@@ -16,10 +16,30 @@ import { NotificationRuleService } from '../services/notification-rule.service';
 import { NotificationRule } from '../entities/notification-rule.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { NotificationRuleDispatcherService } from '../services/notification-rule-dispatcher.service';
+import { ruleEventTypes } from '../services/notification-rule-events';
 @ApiTags('IT Admin - Notification Rules')
 @Controller('it-admin/notification-rules')
 export class NotificationRuleController {
-  constructor(private readonly service: NotificationRuleService) {}
+  constructor(
+    private readonly service: NotificationRuleService,
+    private readonly dispatcher: NotificationRuleDispatcherService,
+  ) {}
+
+  @Get('event-types')
+  @ApiOperation({ summary: 'Events a notification rule can listen to' })
+  eventTypes(): Array<{ value: string; group: string }> {
+    return ruleEventTypes();
+  }
+
+  @Post(':id/test')
+  @ApiOperation({ summary: 'Send this rule once now, with a sample event, and report who it reached' })
+  async test(@Param('id') id: string) {
+    const rule = await this.service.findOne(id);
+    const payload = { sample: 'This is a test of the rule', ruleName: rule.name };
+    return this.dispatcher.deliver(rule, rule.eventType, payload, true, TenantContext.current()?.userId);
+  }
 
   @Get()
   @ApiOperation({ summary: 'List notification rules' })

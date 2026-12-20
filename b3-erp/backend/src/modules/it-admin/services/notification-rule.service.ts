@@ -31,7 +31,8 @@ export class NotificationRuleService {
   }
 
   async create(data: Partial<NotificationRule>): Promise<NotificationRule> {
-    return this.repository.save(this.repository.create(data));
+    const { lastFiredAt: _l, fireCount: _f, ...rest } = data;
+    return this.repository.save(this.repository.create(rest));
   }
 
   async update(
@@ -39,7 +40,7 @@ export class NotificationRuleService {
     data: Partial<NotificationRule>,
   ): Promise<NotificationRule> {
     const rule = await this.findOne(id);
-    const { id: _ignore, ...rest } = data;
+    const { id: _ignore, lastFiredAt: _l, fireCount: _f, ...rest } = data;
     Object.assign(rule, rest);
     return this.repository.save(rule);
   }

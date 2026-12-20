@@ -14,6 +14,8 @@ import {
   ProcurementNotification,
 } from '@/services/procurement-operations.service'
 import { ItAdminService, NotificationRuleDto } from '@/services/it-admin.service'
+import { NotificationRuleForm } from '@/components/notifications/NotificationRuleForm'
+import { eventLabel, inScope, testSummary } from '@/components/notifications/notification-rules'
 import { exportToCsv } from '@/lib/export'
 
 const PREFS_STORAGE_KEY = 'procurement-notification-preferences'
@@ -163,23 +165,14 @@ export default function NotificationCenter() {
   const [alertRules, setAlertRules] = useState<NotificationRuleDto[]>([])
   const [rulesError, setRulesError] = useState<string | null>(null)
   const [showRuleForm, setShowRuleForm] = useState(false)
-  const [ruleForm, setRuleForm] = useState({
-    name: '',
-    description: '',
-    eventType: 'procurement.po_approval',
-    channel: 'email',
-  })
-  const [savingRule, setSavingRule] = useState(false)
+  const [editingRule, setEditingRule] = useState<NotificationRuleDto | null>(null)
+  const [testResults, setTestResults] = useState<Record<string, string>>({})
 
   const loadRules = useCallback(async () => {
     try {
       setRulesError(null)
       const rows = await ItAdminService.getNotificationRules()
-      setAlertRules(
-        (Array.isArray(rows) ? rows : []).filter(r =>
-          (r.eventType || '').toLowerCase().startsWith('procurement'),
-        ),
-      )
+      setAlertRules((Array.isArray(rows) ? rows : []).filter(r => inScope(r.eventType, 'procurement')))
     } catch (e) {
       setRulesError('Unable to load alert rules.')
     }
@@ -200,26 +193,13 @@ export default function NotificationCenter() {
     }
   }
 
-  const createRule = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!ruleForm.name.trim()) return
+  const testRule = async (rule: NotificationRuleDto) => {
+    setTestResults(r => ({ ...r, [rule.id]: 'Sending…' }))
     try {
-      setSavingRule(true)
-      setRulesError(null)
-      await ItAdminService.createNotificationRule({
-        name: ruleForm.name.trim(),
-        description: ruleForm.description.trim() || undefined,
-        eventType: ruleForm.eventType,
-        channel: ruleForm.channel,
-        isActive: true,
-      })
-      setShowRuleForm(false)
-      setRuleForm({ name: '', description: '', eventType: 'procurement.po_approval', channel: 'email' })
-      await loadRules()
+      const report = await ItAdminService.testNotificationRule(rule.id)
+      setTestResults(r => ({ ...r, [rule.id]: testSummary(report) }))
     } catch (e) {
-      setRulesError('Unable to create the rule.')
-    } finally {
-      setSavingRule(false)
+      setTestResults(r => ({ ...r, [rule.id]: e instanceof Error ? e.message : 'Test failed' }))
     }
   }
 
@@ -815,7 +795,10 @@ export default function NotificationCenter() {
                       <h4 className="font-medium text-gray-900">{rule.name}</h4>
                       {rule.description && <p className="text-sm text-gray-600 mt-1">{rule.description}</p>}
                       <div className="flex items-center gap-3 mt-2">
-                        <span className="text-xs text-gray-500">Event: {rule.eventType}</span>
+                        <span className="text-xs text-gray-500">When: {eventLabel(rule.eventType)}</span>
+                        <span className="text-xs text-gray-500">
+                          {rule.lastFiredAt ? `Last sent ${new Date(rule.lastFiredAt).toLocaleString('en-IN')}` : 'Not triggered yet'}
+                        </span>
                       </div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -828,67 +811,32 @@ export default function NotificationCenter() {
                       <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                   </div>
-                  <div className="flex gap-2 mt-2">
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
                     <span className="text-xs px-2 py-1 bg-gray-100 rounded capitalize">{rule.channel}</span>
+                    <span className="text-xs text-gray-500">{(rule.recipients ?? []).length} recipient(s)</span>
+                    <button onClick={() => { setEditingRule(rule); setShowRuleForm(true) }} className="ml-auto text-xs text-blue-600 hover:underline">Edit</button>
+                    <button onClick={() => testRule(rule)} className="text-xs text-blue-600 hover:underline">Test</button>
                   </div>
+                  {testResults[rule.id] && <p className="mt-1 text-xs text-gray-600">{testResults[rule.id]}</p>}
                 </div>
               ))}
             </div>
             {showRuleForm ? (
-              <form onSubmit={createRule} className="mt-4 space-y-2 border rounded-lg p-3">
-                <input
-                  required
-                  value={ruleForm.name}
-                  onChange={(e) => setRuleForm({ ...ruleForm, name: e.target.value })}
-                  placeholder="Rule name"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
+              <div className="mt-4">
+                <NotificationRuleForm
+                  key={editingRule?.id ?? 'new'}
+                  rule={editingRule}
+                  scope="procurement"
+                  onCancel={() => setShowRuleForm(false)}
+                  onSaved={async () => {
+                    setShowRuleForm(false)
+                    await loadRules()
+                  }}
                 />
-                <input
-                  value={ruleForm.description}
-                  onChange={(e) => setRuleForm({ ...ruleForm, description: e.target.value })}
-                  placeholder="Description (optional)"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-                <select
-                  value={ruleForm.eventType}
-                  onChange={(e) => setRuleForm({ ...ruleForm, eventType: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                >
-                  <option value="procurement.po_approval">PO awaiting approval</option>
-                  <option value="procurement.pr_approval">Requisition awaiting approval</option>
-                  <option value="procurement.budget_threshold">Budget threshold</option>
-                  <option value="procurement.delivery_delay">Delivery delay</option>
-                  <option value="procurement.contract_expiry">Contract expiry</option>
-                </select>
-                <select
-                  value={ruleForm.channel}
-                  onChange={(e) => setRuleForm({ ...ruleForm, channel: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                >
-                  <option value="email">Email</option>
-                  <option value="in-app">In-app</option>
-                  <option value="sms">SMS</option>
-                </select>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={savingRule}
-                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {savingRule ? 'Saving...' : 'Add rule'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowRuleForm(false)}
-                    className="px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
+              </div>
             ) : (
               <button
-                onClick={() => setShowRuleForm(true)}
+                onClick={() => { setEditingRule(null); setShowRuleForm(true) }}
                 className="w-full mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-gray-400"
               >
                 + Add New Rule

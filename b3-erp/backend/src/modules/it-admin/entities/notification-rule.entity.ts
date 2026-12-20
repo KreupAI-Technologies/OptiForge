@@ -45,6 +45,13 @@ export class NotificationRule {
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
+  /** When an event last fired this rule, and how many times it has. */
+  @Column({ name: 'last_fired_at', type: 'timestamp', nullable: true })
+  lastFiredAt: Date | null;
+
+  @Column({ name: 'fire_count', type: 'int', default: 0 })
+  fireCount: number;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

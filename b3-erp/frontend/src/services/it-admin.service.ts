@@ -64,8 +64,21 @@ export interface NotificationRuleDto {
   recipients?: string[];
   conditions?: Record<string, unknown> | null;
   isActive: boolean;
+  lastFiredAt?: string | null;
+  fireCount?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface NotificationEventType {
+  value: string;
+  group: string;
+}
+
+export interface NotificationRuleTestReport {
+  channel: string;
+  delivered: string[];
+  failed: Array<{ to: string; reason: string }>;
 }
 
 export interface SecurityAlertDto {
@@ -713,7 +726,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    throw new Error(`Request failed (${res.status}) for ${path}`);
+    let message = `Request failed (${res.status}) for ${path}`;
+    try {
+      const body = await res.json();
+      if (body?.message) message = Array.isArray(body.message) ? body.message.join(', ') : String(body.message);
+    } catch {
+      // not JSON
+    }
+    throw new Error(message);
   }
   if (res.status === 204) {
     return undefined as unknown as T;
@@ -894,6 +914,16 @@ class ItAdminServiceClass {
         body: JSON.stringify({ isActive }),
       },
     );
+  }
+
+  /** Event names a rule can listen to (the EventBus event types). */
+  async getNotificationEventTypes(): Promise<NotificationEventType[]> {
+    return request<NotificationEventType[]>('/it-admin/notification-rules/event-types');
+  }
+
+  /** Sends the rule once now with a sample event; reports who it reached. */
+  async testNotificationRule(id: string): Promise<NotificationRuleTestReport> {
+    return request<NotificationRuleTestReport>(`/it-admin/notification-rules/${id}/test`, { method: 'POST' });
   }
 
   async deleteNotificationRule(id: string): Promise<void> {
