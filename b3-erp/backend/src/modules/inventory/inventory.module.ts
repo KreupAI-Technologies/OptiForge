@@ -71,6 +71,8 @@ import { Item } from '../core/entities/item.entity';
 import { ReplenishmentController } from './controllers/replenishment.controller';
 import { ReplenishmentService } from './services/replenishment.service';
 import { LowStockAlertService } from './services/low-stock-alert.service';
+import { AutoReplenishmentService } from './services/auto-replenishment.service';
+import { AutoReplenishmentRun } from './entities/auto-replenishment-run.entity';
 import { BarcodeController } from './controllers/barcode.controller';
 import { BarcodeService } from './services/barcode.service';
 
@@ -98,6 +100,7 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
       CycleCountPlan,
       CycleCountItem,
       AutoReplenishmentConfig,
+      AutoReplenishmentRun,
       ReorderRule,
       ReplenishmentRequest,
       WarehouseTask,
@@ -151,6 +154,7 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
     CycleCountService,
     ReplenishmentService,
     LowStockAlertService,
+    AutoReplenishmentService,
     BarcodeService,
     WarehouseTaskService,
     AuditLogger,

@@ -4,7 +4,8 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
  * Persistent backing for the inventory replenishment pages:
  *  - Auto-replenishment configurations (/inventory/replenishment/auto)
  *  - Reorder rules (/inventory/replenishment/rules)
- *  - Replenishment requests (/inventory/replenishment/create)
+ *  - Replenishment requests: legacy rows only. A manual request now raises a
+ *    replenishment purchase requisition (inventory/reorder/suggestions/:itemId/create-pr).
  *
  * These were previously "NEEDS BACKEND" placeholders on the frontend.
  */

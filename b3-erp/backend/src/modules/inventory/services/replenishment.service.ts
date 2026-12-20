@@ -4,16 +4,13 @@ import { Repository } from 'typeorm';
 import {
     AutoReplenishmentConfig,
     ReorderRule,
-    ReplenishmentRequest,
 } from '../entities/replenishment.entity';
 import {
     CreateAutoReplenishmentConfigDto,
     UpdateAutoReplenishmentConfigDto,
     CreateReorderRuleDto,
     UpdateReorderRuleDto,
-    CreateReplenishmentRequestDto,
 } from '../dto/replenishment.dto';
-import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ReplenishmentService {
@@ -22,8 +19,6 @@ export class ReplenishmentService {
         private readonly configRepo: Repository<AutoReplenishmentConfig>,
         @InjectRepository(ReorderRule)
         private readonly ruleRepo: Repository<ReorderRule>,
-        @InjectRepository(ReplenishmentRequest)
-        private readonly requestRepo: Repository<ReplenishmentRequest>,
     ) {}
 
     // ---- Auto-replenishment configs ----
@@ -115,23 +110,4 @@ export class ReplenishmentService {
     }
 
     // ---- Replenishment requests ----
-
-    async findAllRequests(): Promise<ReplenishmentRequest[]> {
-        return this.requestRepo.find({ order: { createdAt: 'DESC' } });
-    }
-
-    async createRequest(
-        dto: CreateReplenishmentRequestDto,
-    ): Promise<ReplenishmentRequest> {
-        const requestNumber = await nextDocumentNumber(this.requestRepo, 'requestNumber', {
-            format: (next) => `RPL-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
-        });
-        const request = this.requestRepo.create({
-            ...dto,
-            requestNumber,
-            priority: dto.priority ?? 'medium',
-            status: 'pending',
-        });
-        return this.requestRepo.save(request);
-    }
 }

@@ -64,6 +64,20 @@ export interface ReorderSuggestion {
   approvedAt?: string;
   approvedBy?: string;
   purchaseRequisitionId?: string;
+  category?: string;
+  uom?: string;
+  minimumStock?: number;
+  maximumStock?: number;
+}
+
+export type SuggestionPriority = ReorderSuggestion['priority'];
+
+export interface RaiseRequisitionOptions {
+  requester?: { id?: string; username?: string };
+  quantity?: number;
+  priority?: SuggestionPriority;
+  requiredBy?: string;
+  notes?: string;
 }
 
 export interface EOQCalculation {
@@ -303,6 +317,12 @@ export class ReorderManagementService {
       priority,
       reason: this.getReorderReason(item, priority),
       createdAt: new Date().toISOString(),
+      vendorId: item.preferredVendorId,
+      vendorName: item.preferredVendorName,
+      category: item.category,
+      uom: item.unit,
+      minimumStock: item.minimumStock,
+      maximumStock: item.maximumStock,
     };
   }
 
@@ -359,16 +379,34 @@ export class ReorderManagementService {
     requester?: { id?: string; username?: string },
     quantity?: number,
   ): Promise<string> {
-    const item = await this.loadItem(suggestionId);
+    return (await this.raiseRequisition(suggestionId, { requester, quantity })).prId;
+  }
+
+  /**
+   * A draft replenishment requisition for an item, or the one already open
+   * for it (created = false). Idempotent per item: a retried call (lost
+   * response, double click, the low-stock event and the schedule together)
+   * returns the open requisition instead of ordering the quantity again.
+   */
+  async raiseRequisition(
+    itemId: string,
+    opts: RaiseRequisitionOptions = {},
+  ): Promise<{ prId: string; prNumber: string; created: boolean; quantity: number; totalCost: number }> {
+    const item = await this.loadItem(itemId);
+    const { quantity, requester } = opts;
+    if (quantity !== undefined && !(Number(quantity) > 0)) {
+      throw new BadRequestException('Quantity must be greater than zero');
+    }
     const s = this.suggestionFor(item, quantity === undefined ? undefined : Number(quantity));
     if (!(s.suggestedQuantity > 0)) {
       throw new BadRequestException('Nothing to order for this item');
     }
+    const priority = opts.priority ?? s.priority;
+    const requiredBy = opts.requiredBy || s.expectedDeliveryDate;
+    const reason = opts.notes?.trim() || s.reason;
     const today = new Date().toISOString().substring(0, 10);
     return this.dataSource.transaction(async (m) => {
-      // Idempotent per item: a retried call (lost response, double click)
-      // returns the open replenishment requisition instead of ordering the
-      // full quantity again. The item row lock serialises concurrent calls.
+      // The item row lock serialises concurrent calls for the same item.
       await m
         .getRepository(Item)
         .createQueryBuilder('i')
@@ -387,17 +425,24 @@ export class ReorderManagementService {
         })
         .getOne();
       if (open) {
-        return open.id;
+        const line = (open.items ?? []).find((l: any) => l.itemId === item.id) as any;
+        return {
+          prId: open.id,
+          prNumber: open.prNumber,
+          created: false,
+          quantity: Number(line?.quantity) || 0,
+          totalCost: Number(line?.estimatedTotal) || 0,
+        };
       }
       const prNumber = await nextPurchaseRequisitionNumber(m);
       const pr = await m.save(
         m.create(PurchaseRequisition, {
           prNumber,
           prDate: today,
-          requiredByDate: s.expectedDeliveryDate,
+          requiredByDate: requiredBy,
           status: PRStatus.DRAFT,
-          priority: PR_PRIORITY[s.priority],
-          prType: s.priority === 'critical' ? PRType.EMERGENCY : PRType.STANDARD,
+          priority: PR_PRIORITY[priority],
+          prType: priority === 'critical' ? PRType.EMERGENCY : PRType.STANDARD,
           requesterId: requester?.id ?? 'system',
           requesterName: requester?.username ?? 'Reorder management',
           items: [
@@ -411,17 +456,23 @@ export class ReorderManagementService {
               quantity: s.suggestedQuantity,
               estimatedUnitPrice: item.unitCost,
               estimatedTotal: s.totalCost,
-              requiredDate: s.expectedDeliveryDate,
+              requiredDate: requiredBy,
               specification: '',
               accountCode: '',
-              notes: s.reason,
+              notes: reason,
             },
           ],
           totalAmount: s.totalCost,
-          purpose: `Replenishment: ${s.reason}`,
+          purpose: `Replenishment: ${reason}`,
         } as any),
       );
-      return (pr as PurchaseRequisition).id;
+      return {
+        prId: (pr as PurchaseRequisition).id,
+        prNumber,
+        created: true,
+        quantity: s.suggestedQuantity,
+        totalCost: s.totalCost,
+      };
     });
   }
 

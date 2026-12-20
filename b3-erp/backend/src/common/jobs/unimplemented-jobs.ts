@@ -12,7 +12,6 @@ export const UNIMPLEMENTED_JOBS: ReadonlySet<string> = new Set([
   'create-invoice-for-order',
   'create-ncr-from-inspection',
   'create-production-inspection',
-  'create-purchase-request-for-reorder',
   'create-shipment-for-order',
   'expedite-pending-purchase-orders',
   'quarantine-failed-inspection',

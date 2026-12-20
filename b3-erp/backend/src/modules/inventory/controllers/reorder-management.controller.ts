@@ -17,6 +17,7 @@ import {
     ApiQuery,
 } from '@nestjs/swagger';
 import { ReorderManagementService, ReorderSuggestion, InventoryItem } from '../services/reorder-management.service';
+import { RaiseReplenishmentDto } from '../dto/replenishment.dto';
 
 @ApiTags('Inventory - Reorder Management')
 @Controller('inventory/reorder')
@@ -50,16 +51,22 @@ export class ReorderManagementController {
     }
 
     @Post('suggestions/:id/create-pr')
-    @ApiOperation({ summary: 'Create Purchase Requisition from suggestion' })
-    @ApiParam({ name: 'id' })
+    @ApiOperation({ summary: 'Raise (or return the open) replenishment purchase requisition for an item' })
+    @ApiParam({ name: 'id', description: 'Item id' })
     @ApiResponse({ status: HttpStatus.CREATED })
     async createPurchaseRequisition(
         @Param('id') id: string,
         @Req() req: any,
-        @Body('quantity') quantity?: number,
-    ): Promise<{ prId: string }> {
-        const prId = await this.reorderService.createPurchaseRequisition(id, req.user, quantity);
-        return { prId };
+        @Body() dto: RaiseReplenishmentDto,
+    ): Promise<{ prId: string; prNumber: string; created: boolean; quantity: number }> {
+        const r = await this.reorderService.raiseRequisition(id, {
+            requester: { id: req.user?.id ?? req.user?.userId, username: req.user?.username },
+            quantity: dto.quantity,
+            priority: dto.priority,
+            requiredBy: dto.requiredBy,
+            notes: dto.notes,
+        });
+        return { prId: r.prId, prNumber: r.prNumber, created: r.created, quantity: r.quantity };
     }
 
     @Get('analysis')

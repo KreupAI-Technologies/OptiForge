@@ -1,75 +1,70 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, Package, AlertTriangle, TrendingUp, Clock, CheckCircle, XCircle, Plus, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Search, Package, AlertTriangle, TrendingUp, Clock, Plus, RefreshCw, FileText } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
-
-interface ReplenishmentRequest {
-  id: string;
-  itemCode: string;
-  itemName: string;
-  currentStock: number;
-  minLevel: number;
-  maxLevel: number;
-  reorderPoint: number;
-  suggestedQty: number;
-  uom: string;
-  location: string;
-  leadTime: number;
-  supplier: string;
-  priority: 'critical' | 'high' | 'medium' | 'low';
-  status: 'pending' | 'approved' | 'ordered' | 'completed' | 'rejected';
-  requestDate: string;
-  estimatedArrival: string;
-}
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/services/warehouse-task.service';
+import { replenishmentCounts, replenishmentRows, type ReplenishmentRow } from '@/components/inventory/replenishment-board';
 
 export default function ReplenishmentPage() {
   const router = useRouter();
-  const [replenishmentRequests, setReplenishmentRequests] = useState<ReplenishmentRequest[]>([]);
+  const { toast } = useToast();
+  const [rows, setRows] = useState<ReplenishmentRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [busyItem, setBusyItem] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterPriority, setFilterPriority] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
 
-  useEffect(() => {
-    fetchSuggestions();
-  }, []);
-
-  const fetchSuggestions = async () => {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
     try {
-      setLoading(true);
-      const suggestions = await inventoryService.getReorderSuggestions();
-      const mappedRequests: ReplenishmentRequest[] = suggestions.map((s) => ({
-        id: s.id,
-        itemCode: s.itemCode,
-        itemName: s.itemName,
-        currentStock: s.currentStock,
-        minLevel: 0, // Placeholder
-        maxLevel: 0, // Placeholder
-        reorderPoint: s.reorderPoint,
-        suggestedQty: s.suggestedQuantity,
-        uom: 'Unit', // Placeholder
-        location: 'Warehouse', // Placeholder
-        leadTime: s.leadTimeDays,
-        supplier: s.vendorName || 'Unknown',
-        priority: s.priority,
-        status: s.status === 'suggested' ? 'pending' : s.status as any,
-        requestDate: new Date(s.createdAt).toISOString().split('T')[0],
-        estimatedArrival: s.expectedDeliveryDate,
-      }));
-      setReplenishmentRequests(mappedRequests);
-    } catch (error) {
-      console.error('Failed to fetch reorder suggestions:', error);
+      const [suggestions, open] = await Promise.all([
+        inventoryService.getReorderSuggestions(),
+        inventoryService.getOpenReplenishment(),
+      ]);
+      setRows(replenishmentRows(suggestions ?? [], open ?? []));
+    } catch (err) {
+      setLoadError(apiErrorMessage(err));
+      setRows([]);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const raise = async (row: ReplenishmentRow) => {
+    setBusyItem(row.itemId);
+    try {
+      const pr = await inventoryService.createPurchaseRequisition(row.itemId, row.suggestedQty || undefined);
+      toast({
+        title: pr.created ? `Requisition ${pr.prNumber} raised` : `Already on ${pr.prNumber}`,
+        description: pr.created ? 'Procurement approves it and turns it into a purchase order.' : undefined,
+        variant: pr.created ? 'success' : undefined,
+      });
+      await load();
+    } catch (err) {
+      toast({ title: `No requisition for ${row.itemCode}`, description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setBusyItem(null);
+    }
   };
 
-  const filteredRequests = replenishmentRequests.filter(req => {
-    const matchesSearch = req.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      req.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      req.supplier.toLowerCase().includes(searchQuery.toLowerCase());
+  const counts = replenishmentCounts(rows);
+  const q = searchQuery.toLowerCase();
+  const filteredRequests = rows.filter((req) => {
+    const matchesSearch =
+      req.itemCode.toLowerCase().includes(q) ||
+      req.itemName.toLowerCase().includes(q) ||
+      req.supplier.toLowerCase().includes(q) ||
+      (req.prNumber ?? '').toLowerCase().includes(q);
     const matchesPriority = filterPriority === 'all' || req.priority === filterPriority;
     const matchesStatus = filterStatus === 'all' || req.status === filterStatus;
     return matchesSearch && matchesPriority && matchesStatus;
@@ -85,35 +80,14 @@ export default function ReplenishmentPage() {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'approved': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'ordered': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'completed': return 'bg-green-100 text-green-700 border-green-200';
-      case 'rejected': return 'bg-red-100 text-red-700 border-red-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'completed': return <CheckCircle className="w-3 h-3" />;
-      case 'rejected': return <XCircle className="w-3 h-3" />;
-      case 'ordered': return <Package className="w-3 h-3" />;
-      case 'pending': return <Clock className="w-3 h-3" />;
-      default: return null;
-    }
-  };
-
   const getStockHealthColor = (current: number, min: number, reorder: number) => {
     if (current < min) return 'text-red-600';
-    if (current < reorder) return 'text-orange-600';
+    if (current <= reorder) return 'text-orange-600';
     return 'text-green-600';
   };
 
-  if (loading) {
-    return <div className="p-8 text-center">Loading replenishment requests...</div>;
+  if (loading && !rows.length) {
+    return <div className="p-8 text-center">Loading replenishment…</div>;
   }
 
   return (
@@ -125,7 +99,7 @@ export default function ReplenishmentPage() {
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Inventory Replenishment</h1>
-            <p className="text-sm text-gray-500 mt-1">Manage stock replenishment requests and orders</p>
+            <p className="text-sm text-gray-500 mt-1">Items at or below their reorder point and the requisitions covering them</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -146,60 +120,43 @@ export default function ReplenishmentPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
+      {loadError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
         <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-red-600">Critical</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">
-                {replenishmentRequests.filter(r => r.priority === 'critical').length}
-              </p>
+              <p className="text-3xl font-bold text-red-900 mt-1">{counts.critical}</p>
             </div>
             <AlertTriangle className="w-6 h-6 text-red-700" />
           </div>
         </div>
-
         <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">
-                {replenishmentRequests.filter(r => r.status === 'pending').length}
-              </p>
+              <p className="text-sm font-medium text-yellow-600">Needs requisition</p>
+              <p className="text-3xl font-bold text-yellow-900 mt-1">{counts.needsRequisition}</p>
             </div>
             <Clock className="w-6 h-6 text-yellow-700" />
           </div>
         </div>
-
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Ordered</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">
-                {replenishmentRequests.filter(r => r.status === 'ordered').length}
-              </p>
+              <p className="text-sm font-medium text-purple-600">On requisition</p>
+              <p className="text-3xl font-bold text-purple-900 mt-1">{counts.requisitioned}</p>
             </div>
             <Package className="w-6 h-6 text-purple-700" />
           </div>
         </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Completed</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
-                {replenishmentRequests.filter(r => r.status === 'completed').length}
-              </p>
-            </div>
-            <CheckCircle className="w-6 h-6 text-green-700" />
-          </div>
-        </div>
-
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{replenishmentRequests.length}</p>
+              <p className="text-sm font-medium text-blue-600">Below reorder point</p>
+              <p className="text-3xl font-bold text-blue-900 mt-1">{counts.total}</p>
             </div>
             <RefreshCw className="w-6 h-6 text-blue-700" />
           </div>
@@ -236,7 +193,7 @@ export default function ReplenishmentPage() {
             <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by item, code, or supplier..."
+              placeholder="Search by item, code, supplier or PR..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -259,11 +216,8 @@ export default function ReplenishmentPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">All Status</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="ordered">Ordered</option>
-            <option value="completed">Completed</option>
-            <option value="rejected">Rejected</option>
+            <option value="needs-requisition">Needs requisition</option>
+            <option value="requisitioned">On requisition</option>
           </select>
         </div>
       </div>
@@ -279,18 +233,18 @@ export default function ReplenishmentPage() {
                 <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Suggested Qty</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Supplier</th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Lead Time</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Est. Arrival</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Needed By</th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Requisition</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredRequests.map((req) => (
-                <tr key={req.id} className="hover:bg-gray-50">
+                <tr key={req.itemId} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <div className="text-sm font-semibold text-gray-900">{req.itemCode}</div>
                     <div className="text-xs text-gray-500">{req.itemName}</div>
-                    <div className="text-xs text-gray-400 mt-1">{req.location}</div>
+                    {req.category && <div className="text-xs text-gray-400 mt-1">{req.category}</div>}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className={`text-sm font-bold ${getStockHealthColor(req.currentStock, req.minLevel, req.reorderPoint)}`}>
@@ -299,8 +253,8 @@ export default function ReplenishmentPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="text-xs text-gray-600">
-                      <div>Min: {req.minLevel}</div>
-                      <div>Max: {req.maxLevel}</div>
+                      <div>Safety: {req.minLevel || '—'}</div>
+                      <div>Max: {req.maxLevel || '—'}</div>
                       <div className="text-orange-600 font-semibold">ROP: {req.reorderPoint}</div>
                     </div>
                   </td>
@@ -309,21 +263,35 @@ export default function ReplenishmentPage() {
                       {req.suggestedQty} {req.uom}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{req.supplier}</td>
+                  <td className="px-4 py-3 text-sm text-gray-700">{req.supplier || '—'}</td>
                   <td className="px-4 py-3 text-center">
                     <span className="text-sm font-medium text-gray-900">{req.leadTime} days</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{req.estimatedArrival}</td>
+                  <td className="px-4 py-3 text-sm text-gray-600">{req.expectedBy || '—'}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(req.priority)}`}>
                       {req.priority}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(req.status)}`}>
-                      {getStatusIcon(req.status)}
-                      {req.status}
-                    </span>
+                    {req.status === 'requisitioned' ? (
+                      <button
+                        onClick={() => router.push(`/procurement/requisitions/view/${req.prId}`)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-200"
+                        title={`${req.onOrderQty ?? ''} ${req.uom} requested`}
+                      >
+                        <FileText className="w-3 h-3" />
+                        {req.prNumber} · {req.prStatus}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => raise(req)}
+                        disabled={busyItem === req.itemId || !req.suggestedQty}
+                        className="px-3 py-1 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        {busyItem === req.itemId ? 'Raising…' : 'Raise requisition'}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -333,19 +301,17 @@ export default function ReplenishmentPage() {
 
         {filteredRequests.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-500">No replenishment requests found matching your criteria</p>
+            <p className="text-gray-500">{rows.length ? 'No items match these filters' : 'No item is at or below its reorder point'}</p>
           </div>
         )}
       </div>
 
       <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Replenishment Guidelines:</h3>
+        <h3 className="text-sm font-semibold text-blue-900 mb-2">How replenishment works</h3>
         <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li><strong>Critical</strong> items require immediate action - stock below minimum level</li>
-          <li><strong>Reorder Point (ROP)</strong> triggers replenishment when stock falls below this level</li>
-          <li>Suggested quantity brings stock to maximum level accounting for lead time consumption</li>
-          <li>Review and approve pending requests regularly to prevent stockouts</li>
-          <li>Consider supplier lead times when planning replenishment schedules</li>
+          <li>An item is listed when its available stock is at or below the reorder point in the item master.</li>
+          <li>Raising a requisition creates a draft purchase requisition; an item has at most one open replenishment requisition.</li>
+          <li>Auto replenishment raises these on a schedule or when stock falls, and can send them straight for approval.</li>
         </ul>
       </div>
     </div>
