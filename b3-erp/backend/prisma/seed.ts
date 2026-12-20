@@ -1337,59 +1337,6 @@ async function main() {
     // 21. System Masters
     console.log('Seeding System Masters...');
 
-    // Roles and Permissions
-    const adminRole = await prisma.role.upsert({
-        where: { roleCode_companyId: { roleCode: 'ADMIN', companyId: mainCompany.id } },
-        update: {},
-        create: {
-            roleCode: 'ADMIN',
-            roleName: 'System Administrator',
-            category: 'system',
-            description: 'Full system access with all permissions',
-            companyId: mainCompany.id,
-        },
-    });
-
-    await prisma.permission.createMany({
-        data: [
-            { roleId: adminRole.id, module: 'All Modules', canView: true, canCreate: true, canEdit: true, canDelete: true, canApprove: true },
-        ],
-    }).catch(() => { });
-
-    const hrMgrRole = await prisma.role.upsert({
-        where: { roleCode_companyId: { roleCode: 'HR-MGR', companyId: mainCompany.id } },
-        update: {},
-        create: {
-            roleCode: 'HR-MGR',
-            roleName: 'HR Manager',
-            category: 'hr',
-            description: 'Manages all HR operations',
-            companyId: mainCompany.id,
-        },
-    });
-
-    await prisma.permission.createMany({
-        data: [
-            { roleId: hrMgrRole.id, module: 'HR - All', canView: true, canCreate: true, canEdit: true, canDelete: true, canApprove: true },
-            { roleId: hrMgrRole.id, module: 'Payroll', canView: true, canCreate: true, canEdit: true, canDelete: false, canApprove: true },
-        ],
-    }).catch(() => { });
-
-    // Users
-    const adminUser = await prisma.user.upsert({
-        where: { username: 'admin' },
-        update: {},
-        create: {
-            username: 'admin',
-            password: 'hashed_password_here', // In real app, this should be hashed
-            email: 'admin@optiforge.com',
-            fullName: 'System Admin',
-            roleId: adminRole.id,
-            accessLevel: 'admin',
-            companyId: mainCompany.id,
-        },
-    });
-
     // Document Types
     const documentTypes = [
         { typeCode: 'AADHAAR', typeName: 'Aadhaar Card', category: 'identity', description: 'Unique Identification Number', isMandatory: true, isVerificationRequired: true },

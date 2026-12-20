@@ -169,8 +169,6 @@ model Company {
   locations         Location[]
 
   // System Masters
-  roles         Role[]
-  users         User[]
   documentTypes DocumentType[]
   numberSeries  NumberSeries[]
 
@@ -922,7 +920,6 @@ model Employee {
   joiningDate   DateTime?
   status        String       @default("Active") // Active, Inactive, Terminated, Resigned
   isActive      Boolean      @default(true)
-  user          User?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -1630,74 +1627,8 @@ model CounterMaterial {
 // System Masters
 // -----------------------------------------
 
-model Role {
-  id          String  @id @default(uuid())
-  roleCode    String
-  roleName    String
-  category    String // system, hr, finance, operations, sales, it
-  description String?
-  isActive    Boolean @default(true)
 
-  permissions Permission[]
-  users       User[]
 
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([roleCode, companyId])
-  @@map("sys_roles")
-}
-
-model Permission {
-  id         String  @id @default(uuid())
-  module     String
-  canView    Boolean @default(false)
-  canCreate  Boolean @default(false)
-  canEdit    Boolean @default(false)
-  canDelete  Boolean @default(false)
-  canApprove Boolean @default(false)
-
-  roleId String
-  role   Role   @relation(fields: [roleId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("sys_permissions")
-}
-
-model User {
-  id           String    @id @default(uuid())
-  username     String    @unique
-  password     String
-  email        String?
-  fullName     String?
-  employeeCode String?
-  employeeId   String?   @unique
-  employee     Employee? @relation(fields: [employeeId], references: [id])
-
-  roleId String?
-  role   Role?   @relation(fields: [roleId], references: [id])
-
-  accessLevel         String    @default("employee") // admin, manager, employee, restricted
-  isActive            Boolean   @default(true)
-  mfaEnabled          Boolean   @default(false)
-  accountLocked       Boolean   @default(false)
-  loginAttempts       Int       @default(0)
-  lastLogin           DateTime?
-  passwordLastChanged DateTime?
-
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("sys_users")
-}
 
 model DocumentType {
   id          String  @id @default(uuid())

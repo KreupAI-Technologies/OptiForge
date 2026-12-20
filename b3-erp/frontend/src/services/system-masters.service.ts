@@ -13,61 +13,6 @@ const unwrap = (r: unknown): any => {
 };
 
 
-export interface Permission {
-    id: string;
-    module: string;
-    canView: boolean;
-    canCreate: boolean;
-    canEdit: boolean;
-    canDelete: boolean;
-    canApprove: boolean;
-    roleId: string;
-}
-
-export interface Role {
-    id: string;
-    roleCode: string;
-    roleName: string;
-    category: string;
-    description?: string;
-    isActive: boolean;
-    permissions?: Permission[];
-    users?: User[];
-    companyId: string;
-    createdAt?: string;
-    updatedAt?: string;
-}
-
-export interface User {
-    id: string;
-    username: string;
-    email?: string;
-    fullName?: string;
-    employeeCode?: string;
-    employeeId?: string;
-    employee?: {
-        id: string;
-        firstName: string;
-        lastName: string;
-        designation?: { name: string };
-        department?: { name: string };
-        branchId?: string;
-        grade?: string;
-        phone?: string;
-        employmentStatus?: string;
-        employmentType?: string;
-    };
-    roleId?: string;
-    role?: Role;
-    accessLevel: string;
-    isActive: boolean;
-    mfaEnabled: boolean;
-    accountLocked: boolean;
-    companyId: string;
-    lastLogin?: string;
-    createdAt?: string;
-}
-
 export interface DocumentType {
     id: string;
     typeCode: string;
@@ -121,15 +66,7 @@ export interface NumberSeries {
 }
 
 class SystemMastersService {
-    async getAllUsers(companyId: string): Promise<User[]> {
-        const response = await apiClient.get<User[]>(`/common-masters/users?companyId=${companyId}`);
-        return unwrap(response) || [];
-    }
 
-    async getAllRoles(companyId: string): Promise<Role[]> {
-        const response = await apiClient.get<Role[]>(`/common-masters/roles?companyId=${companyId}`);
-        return unwrap(response) || [];
-    }
 
     async getAllDocumentTypes(companyId: string): Promise<DocumentType[]> {
         const response = await apiClient.get<DocumentType[]>(`/common-masters/document-types?companyId=${companyId}`);
