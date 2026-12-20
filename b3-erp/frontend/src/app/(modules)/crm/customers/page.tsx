@@ -7,6 +7,7 @@ import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { CustomerImportDialog } from '@/components/crm/CustomerImportDialog';
+import { useRecordActivity, openTel } from '@/components/crm/use-record-activity';
 
 interface Customer {
   id: string;
@@ -99,6 +100,13 @@ export default function CustomersPage() {
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
+  const [visitFor, setVisitFor] = useState<Customer | null>(null);
+  const visitActivity = useRecordActivity(
+    visitFor
+      ? { relatedType: 'customer', relatedId: visitFor.id, relatedTo: visitFor.customerName, contactName: visitFor.contactPerson || null, customerId: visitFor.id }
+      : null,
+    (kind) => addToast({ title: 'Saved', message: `${kind} logged for ${visitFor?.customerName ?? ''}`, variant: 'success' }),
+  );
   const reloadCustomers = () => setReloadKey((k) => k + 1);
 
   useEffect(() => {
@@ -565,11 +573,12 @@ export default function CustomersPage() {
   // Quick Actions
   const handleQuickCall = (customer: Customer, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Initiating Call',
-      message: `Calling ${customer.contactPerson} at ${customer.phone}`,
-      variant: 'info'
-    });
+    if (!openTel(customer.phone)) {
+      addToast({ title: 'No phone number', message: `${customer.customerName} has no phone number`, variant: 'error' });
+      return;
+    }
+    setVisitFor(customer);
+    visitActivity.open('call', { direction: 'outbound' });
   };
 
   const handleQuickEmail = (customer: Customer, e: React.MouseEvent) => {
@@ -577,22 +586,17 @@ export default function CustomersPage() {
     window.location.href = `mailto:${customer.email}`;
   };
 
+  // Customer 360 shows the customer's orders with invoices and service.
   const handleViewOrders = (customer: Customer, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'View Orders',
-      message: `Opening orders for ${customer.customerName}`,
-      variant: 'info'
-    });
+    router.push(`/crm/customers/360?id=${encodeURIComponent(customer.id)}`);
   };
 
+  // A site visit is a meeting activity linked to the customer.
   const handleScheduleVisit = (customer: Customer, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Schedule Visit',
-      message: `Scheduling site visit for ${customer.customerName}`,
-      variant: 'info'
-    });
+    setVisitFor(customer);
+    visitActivity.open('meeting', { subject: `Site visit: ${customer.customerName}` });
   };
 
   // Customer Merge
@@ -1497,6 +1501,7 @@ export default function CustomersPage() {
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">V</kbd> to View</p>
         </div>
       )}
+      {visitActivity.dialog}
     </div>
   );
 }

@@ -29,6 +29,8 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { useRecordActivity } from '@/components/crm/use-record-activity';
+import { Shell } from '@/components/sales/DialogShell';
 
 interface Opportunity {
   id: string;
@@ -147,6 +149,7 @@ export default function ViewOpportunityPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!opportunityId) return;
@@ -219,64 +222,49 @@ export default function ViewOpportunityPage() {
     return () => {
       cancelled = true;
     };
-  }, [opportunityId]);
+  }, [opportunityId, reloadKey]);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'products'>('overview');
 
-  // Handler functions for opportunity actions
+  // Activities are crm_activity_records linked to this opportunity.
+  const activity = useRecordActivity(
+    opportunity
+      ? { relatedType: 'opportunity', relatedId: opportunity.id, relatedTo: opportunity.name, contactName: opportunity.contact || null }
+      : null,
+    (kind) => {
+      addToast({ title: 'Activity saved', message: `${kind} logged on ${opportunity?.name ?? ''}`, variant: 'success' });
+      setReloadKey((k) => k + 1);
+    },
+  );
+
+  const [stageDraft, setStageDraft] = useState<Opportunity['stage'] | null>(null);
+  const [stageBusy, setStageBusy] = useState(false);
+  const [stageError, setStageError] = useState<string | null>(null);
   const handleUpdateStage = () => {
-    addToast({
-      title: 'Update Stage',
-      message: 'Opening stage update dialog...',
-      variant: 'info'
-    });
-    // Future: Show modal to update opportunity stage with dropdown
+    setStageError(null);
+    setStageDraft(opportunity?.stage ?? 'prospecting');
+  };
+  const saveStage = async () => {
+    if (!opportunity || !stageDraft) return;
+    setStageBusy(true);
+    setStageError(null);
+    try {
+      await crmService.opportunities.update(opportunity.id, { stage: stageDraft } as any);
+      setOpportunity({ ...opportunity, stage: stageDraft });
+      setStageDraft(null);
+      addToast({ title: 'Stage updated', message: stageLabels[stageDraft], variant: 'success' });
+    } catch (e) {
+      setStageError(e instanceof Error ? e.message : 'Could not update the stage');
+    } finally {
+      setStageBusy(false);
+    }
   };
 
-  const handleSendProposal = () => {
-    addToast({
-      title: 'Send Proposal',
-      message: `Preparing proposal for ${opportunity?.name ?? ''}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/opportunities/${opportunityId}/send-proposal`);
-  };
-
-  const handleLogCall = () => {
-    addToast({
-      title: 'Log Call',
-      message: 'Opening call log form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/opportunities/${opportunityId}/log-call`);
-  };
-
-  const handleSendEmail = () => {
-    addToast({
-      title: 'Send Email',
-      message: `Opening email compose for ${opportunity?.account ?? ''}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/opportunities/${opportunityId}/send-email`);
-  };
-
-  const handleScheduleMeeting = () => {
-    addToast({
-      title: 'Schedule Meeting',
-      message: 'Opening meeting scheduler...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/opportunities/${opportunityId}/schedule-meeting`);
-  };
-
-  const handleAddNote = () => {
-    addToast({
-      title: 'Add Note',
-      message: 'Opening note creation form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/opportunities/${opportunityId}/add-note`);
-  };
+  const handleSendProposal = () => router.push('/crm/proposals/create');
+  const handleLogCall = () => activity.open('call');
+  const handleSendEmail = () => activity.open('email', { direction: 'sent' });
+  const handleScheduleMeeting = () => activity.open('meeting');
+  const handleAddNote = () => activity.open('note');
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: Target },
@@ -742,6 +730,28 @@ export default function ViewOpportunityPage() {
           </div>
         )}
       </div>
+      {activity.dialog}
+      {stageDraft && (
+        <Shell
+          title="Update stage"
+          subtitle={opportunity?.name}
+          onClose={() => setStageDraft(null)}
+          onSubmit={saveStage}
+          submitLabel="Save stage"
+          busy={stageBusy}
+          error={stageError}
+        >
+          <select
+            value={stageDraft}
+            onChange={(e) => setStageDraft(e.target.value as Opportunity['stage'])}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+          >
+            {(Object.keys(stageLabels) as Array<keyof typeof stageLabels>).map((k) => (
+              <option key={k} value={k}>{stageLabels[k]}</option>
+            ))}
+          </select>
+        </Shell>
+      )}
     </div>
   );
 }

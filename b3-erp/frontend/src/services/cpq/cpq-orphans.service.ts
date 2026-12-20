@@ -364,6 +364,9 @@ export interface CPQPermissionRole {
 
 export const cpqPermissionRoleService = {
   findAll: () => getJson<CPQPermissionRole>('/cpq/permission-roles'),
+  create: (body: Partial<CPQPermissionRole>) =>
+    call<CPQPermissionRole>(() => apiClient.post('/cpq/permission-roles', body), 'Could not create the role'),
+  update: (id: string, body: Partial<CPQPermissionRole>) => patchJson<CPQPermissionRole>(`/cpq/permission-roles/${id}`, body),
 };
 
 // -------- Integration endpoints (integration/cad|ecommerce|erp) ---------

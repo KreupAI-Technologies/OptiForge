@@ -514,13 +514,15 @@ export default function LeadsPage() {
     window.location.href = `mailto:${lead.email}`;
   };
 
-  const handleQuickConvert = (lead: Lead, e: React.MouseEvent) => {
+  const handleQuickConvert = async (lead: Lead, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Convert Lead',
-      message: `Converting ${lead.name} to opportunity...`,
-      variant: 'info'
-    });
+    try {
+      const { opportunity } = await crmService.leads.convertToOpportunity(lead.id);
+      addToast({ title: 'Lead converted', message: `Opportunity ${opportunity.name} created`, variant: 'success' });
+      router.push(`/crm/opportunities/view/${opportunity.id}`);
+    } catch (err) {
+      addToast({ title: 'Could not convert', message: err instanceof Error ? err.message : 'Conversion failed', variant: 'error' });
+    }
   };
 
   const handleViewLead = (lead: Lead) => {
@@ -530,11 +532,7 @@ export default function LeadsPage() {
   // Get impact analysis for delete
   const getDeleteImpactAnalysis = (lead: Lead) => {
     const activities = selectedLeadActivities.filter(a => a.leadId === lead.id).length;
-    return [
-      { label: 'Activities', count: activities },
-      { label: 'Opportunities', count: 1 },
-      { label: 'Documents', count: 3 }
-    ];
+    return [{ label: 'Activities', count: activities }];
   };
 
   // Refetch function for refresh button

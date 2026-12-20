@@ -5,6 +5,7 @@ import { nextDocumentNumberPrisma } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SupportAgent } from '../entities/support-agent.entity';
+import { User } from '../../it-admin/entities/user.entity';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 import { SLATrackingService } from './sla-tracking.service';
 
@@ -266,6 +267,28 @@ export class SupportDeskService {
     });
     await this.log(id, 'assigned', t.status, to, agent.name);
     return this.get(id);
+  }
+
+  /**
+   * Assign the ticket to the signed-in user's own agent record, matched by
+   * login email within the company.
+   */
+  async assignToMe(id: string) {
+    const ctx = TenantContext.current();
+    const userId = ctx?.userId;
+    const user = userId ? await this.agents.manager.findOne(User, { where: { id: userId }, select: ['id', 'email'] }) : null;
+    const email = user?.email?.trim().toLowerCase();
+    const agent = email
+      ? await this.agents
+          .createQueryBuilder('a')
+          .where('LOWER(a.email) = :email', { email })
+          .andWhere(ctx?.companyId ? 'a.companyId = :companyId' : '1=1', { companyId: ctx?.companyId })
+          .getOne()
+      : null;
+    if (!agent) {
+      throw new BadRequestException('You are not set up as a support agent: add an agent with your login email first');
+    }
+    return this.assign(id, agent.id);
   }
 
   async start(id: string) {

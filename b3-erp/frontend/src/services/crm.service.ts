@@ -649,6 +649,12 @@ export const crmService = {
     delete: (id: string) => request<void>(`/crm/leads/${id}`, { method: 'DELETE' }),
 
     getStats: () => request<any>('/crm/leads/stats'),
+
+    /** Creates an opportunity from the lead (once) and returns both. */
+    convertToOpportunity: (id: string) =>
+      request<{ lead: any; opportunity: { id: string; name: string } }>(`/crm/leads/${id}/convert-to-opportunity`, {
+        method: 'POST',
+      }),
   },
 
   // ===========================

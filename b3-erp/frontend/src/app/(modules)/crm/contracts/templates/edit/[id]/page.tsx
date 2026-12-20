@@ -51,9 +51,16 @@ export default function EditTemplatePage() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // /edit/new creates a template.
+  const isNew = templateId === 'new';
   useEffect(() => {
     if (!templateId) return;
+    if (isNew) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     (async () => {
       try {
@@ -160,10 +167,11 @@ export default function EditTemplatePage() {
 
     setSubmitting(true);
     try {
-      await crmService.contractTemplates.update(templateId, { ...formData });
+      if (isNew) await crmService.contractTemplates.create({ ...formData });
+      else await crmService.contractTemplates.update(templateId, { ...formData });
       router.push('/crm/contracts/templates');
     } catch (err) {
-      console.error('Failed to update template', err);
+      setSubmitError(err instanceof Error ? err.message : 'Failed to save the template');
       setSubmitting(false);
     }
   };
@@ -189,6 +197,9 @@ export default function EditTemplatePage() {
         </div>
 
         {/* Form */}
+        {submitError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</div>
+        )}
         <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 shadow-sm">
           <div className="p-6 space-y-3">
             {/* Basic Information */}

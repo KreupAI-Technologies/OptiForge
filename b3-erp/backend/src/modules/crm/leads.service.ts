@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { CrmMastersService } from './crm-masters.service';
+import { conversionBlocker, leadToOpportunity, statusAfterConversion } from './services/lead-conversion';
 import { stampWonAt } from './engines/conversion-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
@@ -33,6 +35,7 @@ export class LeadsService {
     private readonly assignmentRuleRepository: Repository<AssignmentRule>,
     private readonly scoring: LeadScoringService,
     private readonly workflows: CrmWorkflowRuleService,
+    private readonly masters: CrmMastersService,
   ) { }
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
@@ -186,6 +189,19 @@ export class LeadsService {
     lead.status = 'won' as any;
     stampWonAt(lead, previous);
     return await this.leadRepository.save(lead);
+  }
+
+  /** Creates an opportunity from the lead and links the two. */
+  async convertToOpportunity(id: string) {
+    const lead = await this.findOne(id);
+    const blocked = conversionBlocker(lead);
+    if (blocked) throw new BadRequestException(blocked);
+    if (!lead.companyId) throw new BadRequestException('The lead has no company');
+    const opportunity = await this.masters.createOpportunity(leadToOpportunity(lead));
+    lead.customFields = { ...(lead.customFields ?? {}), convertedOpportunityId: opportunity.id, convertedAt: new Date().toISOString() };
+    lead.status = statusAfterConversion(lead.status);
+    await this.leadRepository.save(lead);
+    return { lead, opportunity };
   }
 
   async updateLastContactDate(id: string): Promise<Lead> {

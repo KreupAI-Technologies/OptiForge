@@ -132,19 +132,19 @@ export default function Page() {
     });
   };
 
-  const handleSendMessage = (member: AlumniMember) => {
-    toast({
-      title: "Message Sent",
-      description: `Your message has been sent to ${member.name}.`
-    });
+  // Alumni are reached by email from the user's own mail client; nothing is
+  // sent on their behalf.
+  const mailMember = (member: AlumniMember, subject: string) => {
+    if (!member.email) {
+      toast({ title: 'No email address', description: `${member.name} has no email address on record.` });
+      return;
+    }
+    window.location.href = `mailto:${member.email}?subject=${encodeURIComponent(subject)}`;
   };
 
-  const handleRequestMentorship = (member: AlumniMember) => {
-    toast({
-      title: "Mentorship Request Sent",
-      description: `Your mentorship request has been sent to ${member.name}.`
-    });
-  };
+  const handleSendMessage = (member: AlumniMember) => mailMember(member, 'Hello from your former colleagues');
+
+  const handleRequestMentorship = (member: AlumniMember) => mailMember(member, 'Mentorship request');
 
   return (
     <div className="w-full h-full px-3 py-2">

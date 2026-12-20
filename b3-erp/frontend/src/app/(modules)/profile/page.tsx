@@ -33,10 +33,9 @@ const EMPTY_PROFILE: ProfileData = {
 
 /**
  * Map the backend `AuthProfile` shape onto the page's `ProfileData` structure.
- * The backend currently exposes only identity fields (name, email, username,
- * roles). Fields it does not return (phone, designation, department, location,
- * dateOfJoining, reportingTo) are defensively left blank so the UI never renders
- * `undefined`.
+ * Name, phone and location are the user's own to edit (PATCH /auth/profile);
+ * department and designation come from the IT-admin user record. Joining date
+ * and reporting line live on the HR employee record and are not shown here.
  */
 function mapProfile(p: AuthProfile): ProfileData {
   const roleLabel = Array.isArray(p?.roles) && p.roles.length > 0 ? p.roles[0] : '';
@@ -44,10 +43,10 @@ function mapProfile(p: AuthProfile): ProfileData {
     firstName: p?.firstName ?? '',
     lastName: p?.lastName ?? '',
     email: p?.email ?? '',
-    phone: '',
-    designation: p?.userType ?? roleLabel ?? '',
-    department: '',
-    location: '',
+    phone: p?.phoneNumber ?? '',
+    designation: p?.designation || p?.userType || roleLabel || '',
+    department: p?.department ?? '',
+    location: p?.location ?? '',
     dateOfJoining: '',
     employeeId: p?.username ?? p?.id ?? '',
     reportingTo: '',
@@ -87,15 +86,25 @@ export default function UserProfilePage() {
     };
   }, []);
 
-  const handleSave = () => {
-    // The domain backend currently exposes only `GET /auth/profile` — there is
-    // no profile-update endpoint yet (see NEEDS BACKEND). We therefore keep the
-    // edited values in local state and surface an honest, non-blocking notice
-    // instead of silently pretending the change was persisted.
-    setIsEditing(false);
-    setSaveNotice(
-      'Your changes are applied in this session only. Profile updates are not yet persisted to the server.',
-    );
+  const [saving, setSaving] = useState(false);
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveNotice(null);
+    try {
+      const saved = await authService.updateProfile({
+        firstName: profileData.firstName,
+        lastName: profileData.lastName,
+        phoneNumber: profileData.phone,
+        location: profileData.location,
+      });
+      setProfileData(mapProfile(saved));
+      setIsEditing(false);
+      setSaveNotice('Profile saved.');
+    } catch (err: any) {
+      setSaveNotice(err?.response?.data?.message || err?.message || 'Could not save the profile.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {
@@ -358,10 +367,11 @@ export default function UserProfilePage() {
                     </button>
                     <button
                       onClick={handleSave}
-                      className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      disabled={saving}
+                      className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                     >
                       <Save className="w-4 h-4" />
-                      Save Changes
+                      {saving ? 'Saving…' : 'Save Changes'}
                     </button>
                   </div>
                 )}

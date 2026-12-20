@@ -95,6 +95,11 @@ export class SupportTicketsController {
     return this.desk.update(id, body);
   }
 
+  @Post('tickets/:id/assign-to-me')
+  assignToMe(@Param('id') id: string) {
+    return this.desk.assignToMe(id);
+  }
+
   @Patch('tickets/:id/assign')
   assign(@Param('id') id: string, @Body() body: AssignSupportTicketDto) {
     return this.desk.assign(id, body.agentId, body.team);

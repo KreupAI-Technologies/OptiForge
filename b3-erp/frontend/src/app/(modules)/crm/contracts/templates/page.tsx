@@ -121,7 +121,7 @@ export default function ContractTemplatesPage() {
   };
 
   const handleCreateTemplate = () => {
-    router.push('/crm/contracts/templates');
+    router.push('/crm/contracts/templates/edit/new');
   };
 
   const handleUseTemplate = (template: ContractTemplate) => {

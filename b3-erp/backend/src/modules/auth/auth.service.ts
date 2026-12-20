@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { UserService } from '../it-admin/services/user.service';
 import * as bcrypt from 'bcryptjs';
 import { UserStatus } from '../it-admin/entities/user.entity';
+import { UpdateOwnProfileDto } from './dto/update-own-profile.dto';
 
 /** Accounts an administrator has switched off. They can neither sign in nor
  * keep a session going with a refresh token. Pending Activation stays
@@ -223,6 +224,10 @@ export class AuthService {
             firstName: user.firstName,
             lastName: user.lastName,
             fullName: user.fullName,
+            phoneNumber: user.phoneNumber ?? null,
+            department: user.department ?? null,
+            designation: user.designation ?? null,
+            location: user.location ?? null,
             userType: user.userType,
             isSystemAdmin: isSystemAdmin,
             companyId: user.companyId ?? null,
@@ -232,5 +237,24 @@ export class AuthService {
             mustChangePassword: !!user.mustChangePassword,
             status: user.status,
         };
+    }
+
+    /** The signed-in user's own name, phone and location. */
+    async updateOwnProfile(userId: string, dto: UpdateOwnProfileDto) {
+        const user = await this.userService.findOne(userId);
+        const firstName = dto.firstName?.trim() || user.firstName;
+        const lastName = dto.lastName?.trim() ?? user.lastName;
+        await this.userService.update(
+            userId,
+            {
+                firstName,
+                lastName,
+                fullName: [firstName, lastName].filter(Boolean).join(' '),
+                ...(dto.phoneNumber !== undefined ? { phoneNumber: dto.phoneNumber.trim() || null } : {}),
+                ...(dto.location !== undefined ? { location: dto.location.trim() || null } : {}),
+            } as any,
+            user.username,
+        );
+        return this.getProfile(userId);
     }
 }
