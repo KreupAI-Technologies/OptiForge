@@ -263,6 +263,8 @@ export const supportDesk = {
     call<Ticket>(() => apiClient.put(`${base}/tickets/${id}`, body), 'Could not save the ticket'),
   assign: (id: string, agentId: string, team?: string) =>
     call<Ticket>(() => apiClient.patch(`${base}/tickets/${id}/assign`, { agentId, team }), 'Could not assign the ticket'),
+  assignToMe: (id: string) =>
+    call<Ticket>(() => apiClient.post(`${base}/tickets/${id}/assign-to-me`), 'Could not assign the ticket to you'),
   start: (id: string) => call<Ticket>(() => apiClient.post(`${base}/tickets/${id}/start`), 'Could not start the ticket'),
   pend: (id: string, reason: string) =>
     call<Ticket>(() => apiClient.post(`${base}/tickets/${id}/pending`, { reason }), 'Could not set the ticket pending'),

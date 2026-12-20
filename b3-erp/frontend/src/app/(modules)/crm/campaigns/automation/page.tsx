@@ -78,7 +78,7 @@ export default function CampaignAutomationPage() {
 
   // Handler functions for automation actions
   const handleCreateAutomation = () => {
-    router.push('/crm/campaigns/automation');
+    router.push('/crm/campaigns/automation/edit/new');
   };
 
   const handleViewAutomation = (automation: Automation) => {

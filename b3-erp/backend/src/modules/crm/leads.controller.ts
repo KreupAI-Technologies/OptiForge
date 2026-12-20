@@ -98,6 +98,11 @@ export class LeadsController {
     return this.leadsService.remove(id);
   }
 
+  @Post(':id/convert-to-opportunity')
+  convertToOpportunity(@Param('id') id: string) {
+    return this.leadsService.convertToOpportunity(id);
+  }
+
   @Post(':id/convert-to-customer')
   convertToCustomer(@Param('id') id: string) {
     return this.leadsService.convertToCustomer(id);

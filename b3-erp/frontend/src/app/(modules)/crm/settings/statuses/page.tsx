@@ -26,7 +26,6 @@ import {
   EyeOff
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
-import { currentActorName } from '@/lib/current-actor';
 
 interface CustomStatus {
   id: string;
@@ -62,57 +61,62 @@ export default function CustomStatusesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Statuses are crm pipeline stage configs: pipelineType 'sales' is the
+  // opportunity pipeline, the other types name their record kind.
+  const toCategory = (pipelineType?: string): CustomStatus['category'] =>
+    (!pipelineType || pipelineType === 'sales' ? 'opportunity' : pipelineType) as CustomStatus['category'];
+  const toPipelineType = (category: string) => (category === 'opportunity' ? 'sales' : category);
+
+  const load = async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const raw = (await crmService.pipelineStageConfigs.getAll()) as any[];
+      const list = Array.isArray(raw) ? raw : [];
+      setStatuses(
+        list
+          .map((r): CustomStatus => ({
+            id: String(r.id),
+            name: r.name ?? '',
+            category: toCategory(r.pipelineType),
+            color: r.color ?? '#3B82F6',
+            icon: r.isWon ? 'check-circle' : r.isLost ? 'x-circle' : 'circle',
+            type: r.isWon ? 'won' : r.isLost ? 'lost' : 'open',
+            isActive: r.active ?? true,
+            isDefault: false,
+            order: Number(r.orderIndex ?? 0),
+            description: r.description ?? '',
+            usageCount: 0,
+            canDelete: true,
+            allowedTransitions: [],
+            createdAt: String(r.createdAt ?? '').slice(0, 10),
+            createdBy: '',
+          }))
+          .sort((x, y) => x.category.localeCompare(y.category) || x.order - y.order),
+      );
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load statuses');
+      setStatuses([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await crmService.pipelineStageConfigs.getAll()) as any[];
-        const list = Array.isArray(raw) ? raw : [];
-        const mapped: CustomStatus[] = list.map((r, idx) => {
-          const rawConversion = r?.conversion;
-          const conversion =
-            rawConversion && (rawConversion.rate !== undefined || rawConversion.avgDays !== undefined)
-              ? {
-                  rate: Number(rawConversion?.rate ?? 0),
-                  avgDays: Number(rawConversion?.avgDays ?? 0),
-                }
-              : undefined;
-          return {
-            id: r?.id ?? `STS-${idx + 1}`,
-            name: r?.name ?? '',
-            category: (r?.category ?? 'lead') as CustomStatus['category'],
-            color: r?.color ?? '#3B82F6',
-            icon: r?.icon ?? 'circle',
-            type: (r?.type ?? 'custom') as CustomStatus['type'],
-            isActive: r?.isActive ?? true,
-            isDefault: !!r?.isDefault,
-            order: Number(r?.order ?? idx + 1),
-            description: r?.description ?? '',
-            usageCount: Number(r?.usageCount ?? 0),
-            conversion,
-            canDelete: r?.canDelete ?? true,
-            allowedTransitions: Array.isArray(r?.allowedTransitions) ? r.allowedTransitions : [],
-            createdAt: r?.createdAt ?? '',
-            createdBy: r?.createdBy ?? '',
-          };
-        });
-        if (!cancelled) setStatuses(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load statuses');
-          setStatuses([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
     load();
-    return () => {
-      cancelled = true;
-    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const [actionError, setActionError] = useState<string | null>(null);
+  const run = async (fn: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await fn();
+      await load();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   const filteredStatuses = statuses.filter(status =>
     categoryFilter === 'all' || status.category === categoryFilter
@@ -181,58 +185,49 @@ export default function CustomStatusesPage() {
   };
 
   const moveStatus = (index: number, direction: 'up' | 'down') => {
-    const category = filteredStatuses[index].category;
-    const categoryStatuses = statuses.filter(s => s.category === category);
-    const statusInCategory = categoryStatuses.findIndex(s => s.id === filteredStatuses[index].id);
-
-    if ((direction === 'up' && statusInCategory === 0) ||
-        (direction === 'down' && statusInCategory === categoryStatuses.length - 1)) {
-      return;
-    }
-
-    const newStatuses = [...statuses];
-    const currentStatusIndex = newStatuses.findIndex(s => s.id === filteredStatuses[index].id);
-    const targetStatusId = direction === 'up'
-      ? categoryStatuses[statusInCategory - 1].id
-      : categoryStatuses[statusInCategory + 1].id;
-    const targetStatusIndex = newStatuses.findIndex(s => s.id === targetStatusId);
-
-    [newStatuses[currentStatusIndex], newStatuses[targetStatusIndex]] =
-    [newStatuses[targetStatusIndex], newStatuses[currentStatusIndex]];
-
-    // Update order numbers
-    const updatedCategoryStatuses = newStatuses.filter(s => s.category === category);
-    updatedCategoryStatuses.forEach((status, idx) => {
-      const statusIndex = newStatuses.findIndex(s => s.id === status.id);
-      newStatuses[statusIndex].order = idx + 1;
-    });
-
-    setStatuses(newStatuses);
+    const current = filteredStatuses[index];
+    const siblings = statuses.filter((x) => x.category === current.category);
+    const at = siblings.findIndex((x) => x.id === current.id);
+    const other = siblings[direction === 'up' ? at - 1 : at + 1];
+    if (!other) return;
+    // Renumber the category 1..n with the two swapped, then save the changed rows.
+    const reordered = [...siblings];
+    [reordered[at], reordered[direction === 'up' ? at - 1 : at + 1]] = [other, current];
+    run(() =>
+      Promise.all(
+        reordered
+          .map((x, i) => ({ x, order: i + 1 }))
+          .filter(({ x, order }) => x.order !== order)
+          .map(({ x, order }) => crmService.pipelineStageConfigs.update(x.id, { orderIndex: order })),
+      ),
+    );
   };
 
   const toggleStatusActive = (statusId: string) => {
-    setStatuses(statuses.map(s =>
-      s.id === statusId ? { ...s, isActive: !s.isActive } : s
-    ));
+    const target = statuses.find((x) => x.id === statusId);
+    if (target) run(() => crmService.pipelineStageConfigs.update(statusId, { active: !target.isActive }));
   };
 
   const handleEditStatus = (status: CustomStatus) => {
     router.push(`/crm/settings/statuses/edit/${status.id}`);
   };
 
-  const handleCopyStatus = (status: CustomStatus) => {
-    const newStatus: CustomStatus = {
-      ...status,
-      id: `STS-${Date.now()}`,
-      name: `${status.name} (Copy)`,
-      isDefault: false,
-      usageCount: 0,
-      createdAt: new Date().toISOString().split('T')[0],
-      createdBy: currentActorName(),
-      canDelete: true,
-    };
-    setStatuses([...statuses, newStatus]);
-  };
+  const payloadOf = (x: { name: string; category: string; type: string; color: string; description: string; isActive: boolean }, orderIndex: number) => ({
+    name: x.name,
+    pipelineType: toPipelineType(x.category),
+    color: x.color,
+    description: x.description || null,
+    isWon: x.type === 'won',
+    isLost: x.type === 'lost',
+    active: x.isActive,
+    orderIndex,
+  });
+
+  const nextOrder = (category: string) =>
+    statuses.filter((x) => x.category === category).reduce((m, x) => Math.max(m, x.order), 0) + 1;
+
+  const handleCopyStatus = (status: CustomStatus) =>
+    run(() => crmService.pipelineStageConfigs.create(payloadOf({ ...status, name: `${status.name} (Copy)` }, nextOrder(status.category))));
 
   const handleSettingsStatus = (status: CustomStatus) => {
     router.push(`/crm/settings/statuses/configure/${status.id}`);
@@ -245,21 +240,30 @@ export default function CustomStatusesPage() {
 
   const confirmDelete = () => {
     if (statusToDelete) {
-      setStatuses(statuses.filter(s => s.id !== statusToDelete.id));
+      const id = statusToDelete.id;
       setShowDeleteDialog(false);
       setStatusToDelete(null);
+      run(() => crmService.pipelineStageConfigs.delete(id));
     }
   };
 
-  const handleCreateStatus = () => {
-    // This would be called from the modal's Create button
-    // For now, just close the modal - full implementation would gather form data
+  const emptyDraft = { name: '', category: 'opportunity', type: 'open', color: '#3B82F6', description: '', isActive: true };
+  const [draft, setDraft] = useState(emptyDraft);
+  const handleCreateStatus = async () => {
+    if (!draft.name.trim()) {
+      setActionError('Status name is required.');
+      return;
+    }
+    await run(() => crmService.pipelineStageConfigs.create(payloadOf({ ...draft, name: draft.name.trim() }, nextOrder(draft.category))));
     setShowAddModal(false);
-    router.push('/crm/settings/statuses');
+    setDraft(emptyDraft);
   };
 
   return (
     <div className="w-full h-full px-3 py-2  space-y-3">
+      {actionError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-end">
         <button
@@ -516,13 +520,15 @@ export default function CustomStatusesPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">Status Name</label>
                   <input
                     type="text"
+                    value={draft.name}
+                    onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     placeholder="e.g., Pending Review"
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="opportunity">Opportunity</option>
                     <option value="lead">Lead</option>
                     <option value="customer">Customer</option>
@@ -535,20 +541,18 @@ export default function CustomStatusesPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="open">Open</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="won">Won</option>
-                    <option value="lost">Lost</option>
-                    <option value="on_hold">On Hold</option>
-                    <option value="custom">Custom</option>
+                    <option value="won">Won (closes as won)</option>
+                    <option value="lost">Lost (closes as lost)</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
                   <input
                     type="color"
-                    defaultValue="#3B82F6"
+                    value={draft.color}
+                    onChange={(e) => setDraft({ ...draft, color: e.target.value })}
                     className="w-full h-10 px-2 border border-gray-300 rounded-lg cursor-pointer"
                   />
                 </div>
@@ -556,6 +560,8 @@ export default function CustomStatusesPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
                 <textarea
+                  value={draft.description}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                   placeholder="Describe when this status should be used..."
                   rows={3}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -563,11 +569,12 @@ export default function CustomStatusesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm text-gray-700">Set as default status</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                  <input
+                    type="checkbox"
+                    checked={draft.isActive}
+                    onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
                   <span className="text-sm text-gray-700">Active</span>
                 </label>
               </div>

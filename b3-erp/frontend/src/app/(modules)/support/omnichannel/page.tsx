@@ -73,16 +73,34 @@ function OmnichannelSupportPageContent() {
     loadConversations()
   }, [loadConversations])
 
-  // Queue and per-conversation timeline have no backend endpoint yet; render
-  // empty until /support/omnichannel exposes queue + timeline data.
-  const queueItems: QueueItem[] = []
+  // The queue is the open conversations nobody owns yet, oldest first.
+  const minutesSince = (iso?: string) => {
+    const t = iso ? new Date(iso).getTime() : NaN
+    return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : 0
+  }
+  const queueItems: QueueItem[] = conversations
+    .filter((c) => !c.assignedTo && c.status !== 'resolved' && c.status !== 'closed')
+    .map((c) => ({
+      id: c.id,
+      title: c.subject || c.ticketId || 'Conversation',
+      customer: c.customer?.name ?? '',
+      channel: c.channel,
+      priority: c.priority,
+      status: 'waiting' as const,
+      waitTime: minutesSince(c.lastMessageTime),
+      preview: c.lastMessage,
+      createdAt: c.lastMessageTime,
+    }))
+    .sort((x, y) => y.waitTime - x.waitTime)
 
   const queueStats: QueueStats = {
-    total: 0,
-    waiting: 0,
-    assigned: 0,
-    avgWaitTime: 0,
-    longestWait: 0
+    total: conversations.length,
+    waiting: queueItems.length,
+    assigned: conversations.filter((c) => c.assignedTo).length,
+    avgWaitTime: queueItems.length
+      ? Math.round(queueItems.reduce((sum, q) => sum + q.waitTime, 0) / queueItems.length)
+      : 0,
+    longestWait: queueItems.reduce((m, q) => Math.max(m, q.waitTime), 0),
   }
 
   const timeline: TimelineEvent[] = []
@@ -92,12 +110,16 @@ function OmnichannelSupportPageContent() {
     setShowConversationDetails(true)
   }
 
-  const handleAssignToMe = (itemId: string) => {
-    addToast({
-      title: 'Success',
-      message: 'Ticket assigned to you',
-      variant: 'success'
-    })
+  const handleAssignToMe = async (itemId: string) => {
+    try {
+      const conv = conversations.find((c) => c.id === itemId)
+      const t = await resolveTicket(conv?.ticketId)
+      await supportDesk.assignToMe(t.id)
+      addToast({ title: 'Assigned', message: `${t.ticketNumber} is now yours`, variant: 'success' })
+      await loadConversations()
+    } catch (e) {
+      fail(e, 'Could not assign the ticket')
+    }
   }
 
   const [replyMode, setReplyMode] = useState<'reply' | 'internal'>('reply')

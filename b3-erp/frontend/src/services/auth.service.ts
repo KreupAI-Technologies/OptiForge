@@ -19,6 +19,18 @@ export interface AuthProfile {
   isSystemAdmin: boolean;
   roles: string[];
   permissions: string[];
+  phoneNumber?: string | null;
+  department?: string | null;
+  designation?: string | null;
+  location?: string | null;
+}
+
+/** The fields a user may change on their own profile. */
+export interface OwnProfileUpdate {
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  location?: string;
 }
 
 class AuthService {
@@ -27,6 +39,12 @@ class AuthService {
   /** Fetch the current authenticated user's profile. */
   async getProfile(): Promise<AuthProfile> {
     const { data } = await apiClient.get<AuthProfile>(`${this.baseUrl}/profile`);
+    return data;
+  }
+
+  /** Save the signed-in user's own name, phone and location. */
+  async updateProfile(body: OwnProfileUpdate): Promise<AuthProfile> {
+    const { data } = await apiClient.patch<AuthProfile>(`${this.baseUrl}/profile`, body);
     return data;
   }
 }

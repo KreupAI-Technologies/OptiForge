@@ -1,4 +1,5 @@
-import { Controller, Post, UseGuards, Request, Get, Res, Req, Body, HttpCode } from '@nestjs/common';
+import { Controller, Post, Patch, UseGuards, Request, Get, Res, Req, Body, HttpCode } from '@nestjs/common';
+import { UpdateOwnProfileDto } from './dto/update-own-profile.dto';
 import { Throttle } from '@nestjs/throttler';
 import { Request as ExpressRequest, Response } from 'express';
 
@@ -164,5 +165,12 @@ export class AuthController {
     @ApiResponse({ status: 200, description: 'Profile retrieved' })
     async getProfile(@Request() req: any) {
         return this.authService.getProfile(req.user.id);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Patch('profile')
+    @ApiOperation({ summary: "Update the signed-in user's own name, phone and location" })
+    async updateProfile(@Request() req: any, @Body() dto: UpdateOwnProfileDto) {
+        return this.authService.updateOwnProfile(req.user.id, dto);
     }
 }

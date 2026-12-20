@@ -28,6 +28,7 @@ import {
   MoreVertical
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { useRecordActivity, useLinkedActivities, openMailTo, openTel } from '@/components/crm/use-record-activity';
 
 interface Contact {
   id: string;
@@ -119,7 +120,6 @@ export default function ViewContactPage() {
   const { addToast } = useToast();
 
   const [contact, setContact] = useState<Contact>(emptyContact);
-  const [activities, setActivities] = useState<ContactActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -173,60 +173,47 @@ export default function ViewContactPage() {
     };
   }, [contactId]);
 
-  // Handler functions for contact actions
+  // Activities are crm_activity_records linked to this contact.
+  const [reloadKey, setReloadKey] = useState(0);
+  const linked = useLinkedActivities('contact', contactId, reloadKey);
+  const activities: ContactActivity[] = linked.map((r) => ({
+    id: r.id,
+    contactId,
+    type: (['call', 'email', 'meeting', 'note'].includes(r.type) ? r.type : 'note') as ContactActivity['type'],
+    title: r.subject,
+    description: r.description ?? '',
+    performedBy: r.assignedTo || '—',
+    timestamp: new Date(r.scheduledAt ?? r.createdAt).toLocaleString(),
+    metadata: {
+      outcome: r.outcome ?? undefined,
+      duration: r.durationMinutes ? `${r.durationMinutes} min` : undefined,
+    },
+  }));
+  const fullName = `${contact.firstName} ${contact.lastName}`.trim();
+  const activity = useRecordActivity(
+    contact.id ? { relatedType: 'contact', relatedId: contact.id, relatedTo: fullName, contactName: fullName, contactId: contact.id } : null,
+    (kind) => {
+      addToast({ title: 'Activity saved', message: `${kind} logged for ${fullName}`, variant: 'success' });
+      setReloadKey((k) => k + 1);
+    },
+  );
+
   const handleSendEmail = () => {
-    addToast({
-      title: 'Send Email',
-      message: `Opening email compose for ${contact.firstName} ${contact.lastName}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/contacts/${contactId}/send-email`);
+    openMailTo(contact.email);
+    activity.open('email', { direction: 'sent' });
   };
 
   const handleCall = () => {
-    addToast({
-      title: 'Initiate Call',
-      message: `Initiating call to ${contact.phone}...`,
-      variant: 'info'
-    });
-    // Future: Integrate with phone system or router.push(`/crm/contacts/${contactId}/call`);
+    if (!openTel(contact.mobile || contact.phone)) {
+      addToast({ title: 'No phone number', message: `${fullName} has no phone number`, variant: 'error' });
+      return;
+    }
+    activity.open('call', { direction: 'outbound' });
   };
 
-  const handleMore = () => {
-    addToast({
-      title: 'More Actions',
-      message: 'Opening additional contact actions menu...',
-      variant: 'info'
-    });
-    // Future: Show dropdown menu with additional actions
-  };
-
-  const handleLogCall = () => {
-    addToast({
-      title: 'Log Call',
-      message: 'Opening call log form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/contacts/${contactId}/log-call`);
-  };
-
-  const handleScheduleMeeting = () => {
-    addToast({
-      title: 'Schedule Meeting',
-      message: 'Opening meeting scheduler...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/contacts/${contactId}/schedule-meeting`);
-  };
-
-  const handleAddNote = () => {
-    addToast({
-      title: 'Add Note',
-      message: 'Opening note creation form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/contacts/${contactId}/add-note`);
-  };
+  const handleLogCall = () => activity.open('call');
+  const handleScheduleMeeting = () => activity.open('meeting');
+  const handleAddNote = () => activity.open('note');
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: User },
@@ -302,13 +289,6 @@ export default function ViewContactPage() {
               >
                 <PhoneCall className="h-4 w-4" />
                 <span>Call</span>
-              </button>
-              <button
-                onClick={handleMore}
-                className="inline-flex items-center gap-2 px-3 py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
-              >
-                <MoreVertical className="h-5 w-5" />
-                <span>More</span>
               </button>
             </div>
           </div>
@@ -706,6 +686,7 @@ export default function ViewContactPage() {
           </div>
         )}
       </div>
+      {activity.dialog}
     </div>
   );
 }

@@ -31,7 +31,6 @@ import {
   CreateProjectModal,
   QuickActionsModal,
   FilterDashboardModal,
-  CustomizeWidgetsModal,
   ExportDashboardModal,
   ViewAlertsModal,
   RefreshDashboardModal,
@@ -124,7 +123,6 @@ export default function ProjectDashboardPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showQuickActionsModal, setShowQuickActionsModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const [showCustomizeModal, setShowCustomizeModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showAlertsModal, setShowAlertsModal] = useState(false);
   const [showRefreshModal, setShowRefreshModal] = useState(false);
@@ -193,10 +191,6 @@ export default function ProjectDashboardPage() {
   const handleApplyFilters = (_filters: any) => {
     // Filters apply to the client-side derived views; dismiss the modal.
     setShowFilterModal(false);
-  };
-
-  const handleSaveWidgets = (_widgets: any) => {
-    setShowCustomizeModal(false);
   };
 
   const handleExport = (_settings: any) => {
@@ -475,12 +469,6 @@ export default function ProjectDashboardPage() {
         isOpen={showFilterModal}
         onClose={() => setShowFilterModal(false)}
         onApply={handleApplyFilters}
-      />
-
-      <CustomizeWidgetsModal
-        isOpen={showCustomizeModal}
-        onClose={() => setShowCustomizeModal(false)}
-        onSave={handleSaveWidgets}
       />
 
       <ExportDashboardModal

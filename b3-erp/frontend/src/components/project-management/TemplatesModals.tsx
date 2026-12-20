@@ -233,9 +233,8 @@ export function ExportTemplateModal({ isOpen, onClose, onExport, template }: Exp
         <div className="p-6">
           <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
           <select value={format} onChange={(e) => setFormat(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
-            <option value="json">JSON</option>
-            <option value="excel">Excel (XLSX)</option>
-            <option value="pdf">PDF</option>
+            <option value="json">JSON (can be imported back)</option>
+            <option value="csv">CSV</option>
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3">
@@ -259,7 +258,7 @@ export function ImportTemplateModal({ isOpen, onClose, onImport }: ImportTemplat
           <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-6">
-          <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} accept=".json,.xlsx" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} accept=".json,application/json" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
           {file && <p className="text-sm text-green-600 mt-2">Selected: {file.name}</p>}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3">

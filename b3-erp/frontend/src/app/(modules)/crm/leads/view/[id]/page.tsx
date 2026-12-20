@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Mail, Phone, Building2, User, Calendar, TrendingUp, Globe, Clock, CheckCircle, MessageSquare, FileText, PhoneCall, Video, Activity, ArrowRight, Circle, Trash2, MoreVertical } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { useRecordActivity, useLinkedActivities, openMailTo } from '@/components/crm/use-record-activity';
 
 interface Lead {
   id: string;
@@ -119,7 +120,6 @@ export default function ViewLeadPage() {
   const { addToast } = useToast();
 
   const [lead, setLead] = useState<Lead>(emptyLead);
-  const [activities] = useState<LeadActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -166,51 +166,52 @@ export default function ViewLeadPage() {
     };
   }, [leadId]);
 
-  // Handler functions for lead actions
+  // Activities are crm_activity_records linked to this lead.
+  const [reloadKey, setReloadKey] = useState(0);
+  const linked = useLinkedActivities('lead', leadId, reloadKey);
+  const activities: LeadActivity[] = linked.map((r) => ({
+    id: r.id,
+    leadId,
+    type: (['call', 'email', 'meeting', 'note', 'task'].includes(r.type) ? r.type : 'note') as LeadActivity['type'],
+    title: r.subject,
+    description: r.description ?? '',
+    performedBy: r.assignedTo || '—',
+    timestamp: new Date(r.scheduledAt ?? r.createdAt).toLocaleString(),
+    metadata: {
+      outcome: r.outcome ?? undefined,
+      duration: r.durationMinutes ? `${r.durationMinutes} min` : undefined,
+    },
+  }));
+  const activity = useRecordActivity(
+    lead.id ? { relatedType: 'lead', relatedId: lead.id, relatedTo: lead.name || lead.company, contactName: lead.name || null } : null,
+    (kind) => {
+      addToast({ title: 'Activity saved', message: `${kind} logged on ${lead.name}`, variant: 'success' });
+      setReloadKey((k) => k + 1);
+    },
+  );
+
   const handleSendEmail = () => {
-    addToast({
-      title: 'Send Email',
-      message: `Opening email compose for ${lead.name}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/leads/${leadId}/send-email`);
+    openMailTo(lead.email);
+    activity.open('email', { direction: 'sent' });
   };
 
-  const handleMore = () => {
-    addToast({
-      title: 'More Actions',
-      message: 'Opening additional lead actions menu...',
-      variant: 'info'
-    });
-    // Future: Show dropdown menu with Convert to Opportunity, Delete, etc.
+  const [converting, setConverting] = useState(false);
+  const handleConvert = async () => {
+    setConverting(true);
+    try {
+      const { opportunity } = await crmService.leads.convertToOpportunity(leadId);
+      addToast({ title: 'Lead converted', message: `Opportunity ${opportunity.name} created`, variant: 'success' });
+      router.push(`/crm/opportunities/view/${opportunity.id}`);
+    } catch (e) {
+      addToast({ title: 'Could not convert', message: e instanceof Error ? e.message : 'Conversion failed', variant: 'error' });
+    } finally {
+      setConverting(false);
+    }
   };
 
-  const handleLogCall = () => {
-    addToast({
-      title: 'Log Call',
-      message: 'Opening call log form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/leads/${leadId}/log-call`);
-  };
-
-  const handleScheduleMeeting = () => {
-    addToast({
-      title: 'Schedule Meeting',
-      message: 'Opening meeting scheduler...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/leads/${leadId}/schedule-meeting`);
-  };
-
-  const handleAddNote = () => {
-    addToast({
-      title: 'Add Note',
-      message: 'Opening note creation form...',
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/leads/${leadId}/add-note`);
-  };
+  const handleLogCall = () => activity.open('call');
+  const handleScheduleMeeting = () => activity.open('meeting');
+  const handleAddNote = () => activity.open('note');
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: User },
@@ -276,11 +277,12 @@ export default function ViewLeadPage() {
                 <span>Email</span>
               </button>
               <button
-                onClick={handleMore}
-                className="inline-flex items-center gap-2 px-3 py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+                onClick={handleConvert}
+                disabled={converting || lead.status === 'lost'}
+                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50"
               >
-                <MoreVertical className="h-5 w-5" />
-                <span>More</span>
+                <ArrowRight className="h-4 w-4" />
+                <span>{converting ? 'Converting…' : 'Convert to Opportunity'}</span>
               </button>
             </div>
           </div>
@@ -637,6 +639,7 @@ export default function ViewLeadPage() {
           </div>
         )}
       </div>
+      {activity.dialog}
     </div>
   );
 }

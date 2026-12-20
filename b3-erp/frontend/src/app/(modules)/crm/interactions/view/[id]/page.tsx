@@ -23,6 +23,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { useRecordActivity } from '@/components/crm/use-record-activity';
 
 interface Interaction {
   id: string;
@@ -165,24 +166,25 @@ export default function ViewInteractionPage() {
 
   const TypeIcon = typeIcons[interaction.type];
 
-  // Handler functions for interaction actions
-  const handleScheduleFollowUp = () => {
-    addToast({
-      title: 'Schedule Follow-up',
-      message: `Opening scheduler for follow-up with ${interaction.customer}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/interactions/${interactionId}/schedule-followup`);
-  };
+  // Follow-ups and emails are crm_activity_records linked to this interaction.
+  const activity = useRecordActivity(
+    interaction.id
+      ? { relatedType: 'interaction', relatedId: interaction.id, relatedTo: interaction.subject || interaction.customer, contactName: interaction.contactPerson || null }
+      : null,
+    async (kind, data) => {
+      if (kind === 'task') {
+        const due = data.dueDate ?? data.scheduledAt ?? null;
+        await crmService.interactions.update(interaction.id, { followUpRequired: true, ...(due ? { followUpDate: due } : {}) });
+        setInteraction((prev) => ({ ...prev, followUpRequired: true, followUpDate: due ?? prev.followUpDate }));
+      }
+      addToast({ title: 'Saved', message: kind === 'task' ? 'Follow-up scheduled' : 'Email logged', variant: 'success' });
+    },
+  );
 
-  const handleSendEmail = () => {
-    addToast({
-      title: 'Send Email',
-      message: `Opening email compose for ${interaction.contactPerson} at ${interaction.customer}...`,
-      variant: 'info'
-    });
-    // Future: router.push(`/crm/interactions/${interactionId}/send-email`);
-  };
+  const handleScheduleFollowUp = () =>
+    activity.open('task', { subject: `Follow up: ${interaction.subject || interaction.customer}`, assignedTo: interaction.assignedTo ?? null });
+
+  const handleSendEmail = () => activity.open('email', { direction: 'sent', subject: interaction.subject ? `Re: ${interaction.subject}` : '' });
 
   const formatTypeLabel = (type: string) => {
     return type.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
@@ -490,6 +492,7 @@ export default function ViewInteractionPage() {
           </div>
         )}
       </div>
+      {activity.dialog}
     </div>
   );
 }

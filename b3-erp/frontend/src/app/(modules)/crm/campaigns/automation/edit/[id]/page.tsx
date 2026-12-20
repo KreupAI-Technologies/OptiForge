@@ -17,6 +17,8 @@ interface AutomationForm {
 
 export default function AutomationEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
+  // /edit/new creates an automation.
+  const isNew = params.id === 'new';
   const router = useRouter();
   const [form, setForm] = useState<AutomationForm>({
     name: '',
@@ -33,6 +35,10 @@ export default function AutomationEditPage({ params: paramsPromise }: { params: 
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
+    if (isNew) {
+      setIsLoading(false);
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       setIsLoading(true);
@@ -69,14 +75,16 @@ export default function AutomationEditPage({ params: paramsPromise }: { params: 
     setIsSaving(true);
     setSaveError(null);
     try {
-      await crmService.campaignAutomations.update(params.id, {
+      const body = {
         name: form.name,
         description: form.description,
         status: form.status,
         trigger: form.trigger,
         triggerType: form.triggerType,
         owner: form.owner,
-      });
+      };
+      if (isNew) await crmService.campaignAutomations.create(body);
+      else await crmService.campaignAutomations.update(params.id, body);
       router.push('/crm/campaigns/automation');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save automation');
