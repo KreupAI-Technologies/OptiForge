@@ -1,15 +1,16 @@
-import { WorkflowEventType } from '../../workflow/events/event-types';
+import { WorkflowEventType } from '../events/event-types';
 
 /**
  * Events that business code actually raises today, and the call that raises
- * each one. Only these are offered to notification rules: a rule on an event
- * nobody emits would never fire. The unit spec checks every `source` call
+ * each one. Only these are offered to automation rules (and webhooks): a rule on an
+ * event nobody emits would never fire. The unit spec checks every `source` call
  * still exists, so this list can't silently go stale; add an entry when a
  * module starts emitting a new event.
  */
-export const RULE_EVENTS: Array<{ value: WorkflowEventType; source: string }> = [
+export const RAISED_EVENTS: Array<{ value: WorkflowEventType; source: string }> = [
   { value: WorkflowEventType.RFP_CREATED, source: 'eventBus.emitRFPCreated(' },
   { value: WorkflowEventType.RFP_APPROVED, source: 'eventBus.emitRFPApproved(' },
+  { value: WorkflowEventType.ORDER_CREATED, source: 'WorkflowEventType.ORDER_CREATED, {' },
   { value: WorkflowEventType.WORK_ORDER_CREATED, source: 'eventBus.emitWorkOrderCreated(' },
   { value: WorkflowEventType.WORK_ORDER_RELEASED, source: 'eventBus.emitWorkOrderReleased(' },
   { value: WorkflowEventType.WORK_ORDER_STARTED, source: 'eventBus.emitWorkOrderStarted(' },
@@ -31,8 +32,8 @@ export const RULE_EVENTS: Array<{ value: WorkflowEventType; source: string }> = 
   { value: WorkflowEventType.SHIPMENT_DELIVERED, source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED' },
 ];
 
-export function ruleEventTypes(): Array<{ value: string; group: string }> {
-  return RULE_EVENTS.map(({ value }) => ({ value, group: value.replace(/^workflow\./, '').split(/[._]/)[0] })).sort((a, b) =>
+export function raisedEventTypes(): Array<{ value: string; group: string }> {
+  return RAISED_EVENTS.map(({ value }) => ({ value, group: value.replace(/^workflow\./, '').split(/[._]/)[0] })).sort((a, b) =>
     a.value.localeCompare(b.value),
   );
 }

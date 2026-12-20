@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WebhookEndpoint } from '../entities/webhook-endpoint.entity';
-import { ruleEventTypes } from './notification-rule-events';
+import { raisedEventTypes as ruleEventTypes } from '../../workflow/services/raised-events';
 import { maskSecret, newWebhookSecret } from './webhook-signing';
 import { webhookUrlProblem } from './webhook-sender';
 

@@ -13,9 +13,8 @@ import {
   procurementOperationsService,
   ProcurementNotification,
 } from '@/services/procurement-operations.service'
-import { ItAdminService, NotificationRuleDto } from '@/services/it-admin.service'
-import { NotificationRuleForm } from '@/components/notifications/NotificationRuleForm'
-import { eventLabel, inScope, testSummary } from '@/components/notifications/notification-rules'
+import { AutomationRulesPanel } from '@/components/workflow/AutomationRulesPanel'
+import type { AutomationRuleDTO } from '@/services/workflow-automation.service'
 import { exportToCsv } from '@/lib/export'
 
 const PREFS_STORAGE_KEY = 'procurement-notification-preferences'
@@ -161,47 +160,12 @@ export default function NotificationCenter() {
     }
   }
 
-  // Alert rules come from the shared notification-rules API (IT admin).
-  const [alertRules, setAlertRules] = useState<NotificationRuleDto[]>([])
-  const [rulesError, setRulesError] = useState<string | null>(null)
-  const [showRuleForm, setShowRuleForm] = useState(false)
-  const [editingRule, setEditingRule] = useState<NotificationRuleDto | null>(null)
-  const [testResults, setTestResults] = useState<Record<string, string>>({})
-
-  const loadRules = useCallback(async () => {
-    try {
-      setRulesError(null)
-      const rows = await ItAdminService.getNotificationRules()
-      setAlertRules((Array.isArray(rows) ? rows : []).filter(r => inScope(r.eventType, 'procurement')))
-    } catch (e) {
-      setRulesError('Unable to load alert rules.')
-    }
+  // Alert rules are Workflow > Automation event rules for procurement events.
+  const [activeRules, setActiveRules] = useState(0)
+  const [rulesKey, setRulesKey] = useState(0)
+  const countRules = useCallback((rules: AutomationRuleDTO[]) => {
+    setActiveRules(rules.filter(r => r.status === 'active').length)
   }, [])
-
-  useEffect(() => {
-    loadRules()
-  }, [loadRules])
-
-  const toggleRule = async (rule: NotificationRuleDto) => {
-    try {
-      const updated = await ItAdminService.toggleNotificationRule(rule.id, !rule.isActive)
-      setAlertRules(prev =>
-        prev.map(r => (r.id === rule.id ? { ...r, isActive: updated?.isActive ?? !rule.isActive } : r)),
-      )
-    } catch (e) {
-      setRulesError('Unable to update the rule.')
-    }
-  }
-
-  const testRule = async (rule: NotificationRuleDto) => {
-    setTestResults(r => ({ ...r, [rule.id]: 'Sending…' }))
-    try {
-      const report = await ItAdminService.testNotificationRule(rule.id)
-      setTestResults(r => ({ ...r, [rule.id]: testSummary(report) }))
-    } catch (e) {
-      setTestResults(r => ({ ...r, [rule.id]: e instanceof Error ? e.message : 'Test failed' }))
-    }
-  }
 
   const unreadCount = notifications.filter(n => !n.read).length
 
@@ -618,7 +582,7 @@ export default function NotificationCenter() {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => { loadNotifications(); loadRules() }}
+              onClick={() => { loadNotifications(); setRulesKey(k => k + 1) }}
               disabled={loading}
               className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
             >
@@ -675,7 +639,7 @@ export default function NotificationCenter() {
               <CheckCircle className="h-4 w-4 text-purple-600" />
             </div>
             <div className="text-2xl font-bold text-gray-900">
-              {alertRules.filter(r => r.isActive).length}
+              {activeRules}
             </div>
           </div>
         </div>
@@ -777,71 +741,7 @@ export default function NotificationCenter() {
         {/* Alert Rules */}
         <div className="space-y-3">
           <div className="bg-white rounded-lg shadow-sm p-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold">Alert Rules</h3>
-              <Link href="/it-admin/system/notifications" className="text-xs text-blue-600 hover:underline">
-                All rules
-              </Link>
-            </div>
-            {rulesError && <p className="text-sm text-red-600 mb-2">{rulesError}</p>}
-            <div className="space-y-3">
-              {alertRules.length === 0 && !rulesError && (
-                <p className="text-sm text-gray-500">No procurement alert rules yet.</p>
-              )}
-              {alertRules.map((rule) => (
-                <div key={rule.id} className="border rounded-lg p-3">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{rule.name}</h4>
-                      {rule.description && <p className="text-sm text-gray-600 mt-1">{rule.description}</p>}
-                      <div className="flex items-center gap-3 mt-2">
-                        <span className="text-xs text-gray-500">When: {eventLabel(rule.eventType)}</span>
-                        <span className="text-xs text-gray-500">
-                          {rule.lastFiredAt ? `Last sent ${new Date(rule.lastFiredAt).toLocaleString('en-IN')}` : 'Not triggered yet'}
-                        </span>
-                      </div>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={rule.isActive}
-                        onChange={() => toggleRule(rule)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-2">
-                    <span className="text-xs px-2 py-1 bg-gray-100 rounded capitalize">{rule.channel}</span>
-                    <span className="text-xs text-gray-500">{(rule.recipients ?? []).length} recipient(s)</span>
-                    <button onClick={() => { setEditingRule(rule); setShowRuleForm(true) }} className="ml-auto text-xs text-blue-600 hover:underline">Edit</button>
-                    <button onClick={() => testRule(rule)} className="text-xs text-blue-600 hover:underline">Test</button>
-                  </div>
-                  {testResults[rule.id] && <p className="mt-1 text-xs text-gray-600">{testResults[rule.id]}</p>}
-                </div>
-              ))}
-            </div>
-            {showRuleForm ? (
-              <div className="mt-4">
-                <NotificationRuleForm
-                  key={editingRule?.id ?? 'new'}
-                  rule={editingRule}
-                  scope="procurement"
-                  onCancel={() => setShowRuleForm(false)}
-                  onSaved={async () => {
-                    setShowRuleForm(false)
-                    await loadRules()
-                  }}
-                />
-              </div>
-            ) : (
-              <button
-                onClick={() => { setEditingRule(null); setShowRuleForm(true) }}
-                className="w-full mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-gray-400"
-              >
-                + Add New Rule
-              </button>
-            )}
+            <AutomationRulesPanel key={rulesKey} scope="procurement" category="procurement" onRules={countRules} />
           </div>
 
           {/* Quick Actions */}
