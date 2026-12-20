@@ -81,6 +81,8 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   // Project phase gates and transitions belong to projects; order tracking to sales.
   'workflow/quality-gates': 'PROJECT',
   'workflow/phases': 'PROJECT',
+  // Project documents; an assigned approver may still open the one they review.
+  'workflow/documents': 'PROJECT',
   'api/workflow/projects': 'PROJECT',
   'api/workflow/order-tracking': 'SALES',
 

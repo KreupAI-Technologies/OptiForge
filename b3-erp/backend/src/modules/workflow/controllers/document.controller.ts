@@ -14,6 +14,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentService } from '../services/document.service';
 import { documentFileFilter } from '../../../common/utils/file-upload.util';
+import { AUTHENTICATED } from '../../../common/access';
+import { Permissions } from '../../../common/decorators/permissions.decorator';
 
 
 @Controller('workflow/documents')
@@ -67,11 +69,6 @@ export class DocumentController {
         );
     }
 
-    @Get(':id')
-    async getDocument(@Param('id') id: string) {
-        return this.documentService.getDocument(id);
-    }
-
     @Get('versions')
     async getDocumentVersions(
         @Query('projectId') projectId: string,
@@ -93,12 +90,22 @@ export class DocumentController {
         return this.documentService.compareVersions(docId1, docId2);
     }
 
+    // Declared after the literal routes above so 'versions' and 'compare'
+    // are not taken as document ids. PROJECT_VIEW holders, the uploader and
+    // an approver assigned to the document may open it.
+    @Permissions(AUTHENTICATED)
+    @Get(':id')
+    async getDocument(@Param('id') id: string, @Req() req: any) {
+        return this.documentService.getDocumentFor(id, req.user);
+    }
+
     @Post(':id/submit-approval')
     async submitForApproval(
         @Param('id') id: string,
         @Body('approverIds') approverIds: string[],
-        @Body('submittedBy') submittedBy: string,
+        @Req() req: any,
     ) {
-        return this.documentService.submitForApproval(id, approverIds, submittedBy);
+        // The submitter is whoever is signed in, not a body field.
+        return this.documentService.submitForApproval(id, approverIds, req.user?.id);
     }
 }
