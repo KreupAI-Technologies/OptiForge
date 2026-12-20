@@ -26,16 +26,11 @@ interface ActiveSession {
   idleTime: number;
 }
 
+/** Company session rules, enforced by the API on every sign-in and request. 0 = no limit. */
 interface SessionSettings {
   maxSessions: number;
-  sessionTimeout: number;
-  idleTimeout: number;
-  rememberMe: boolean;
-  rememberMeDuration: number;
-  concurrentSessions: boolean;
-  forceSingleSession: boolean;
-  sessionWarning: boolean;
-  warningTime: number;
+  sessionTimeoutMinutes: number;
+  idleTimeoutMinutes: number;
 }
 
 function fmtDateTime(value?: string): string {
@@ -95,15 +90,9 @@ const SessionManagementPage = () => {
   const [selectedSessions, setSelectedSessions] = useState<string[]>([]);
 
   const [settings, setSettings] = useState<SessionSettings>({
-    maxSessions: 5,
-    sessionTimeout: 480,
-    idleTimeout: 30,
-    rememberMe: true,
-    rememberMeDuration: 30,
-    concurrentSessions: true,
-    forceSingleSession: false,
-    sessionWarning: true,
-    warningTime: 5,
+    maxSessions: 0,
+    sessionTimeoutMinutes: 0,
+    idleTimeoutMinutes: 0,
   });
 
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
@@ -137,9 +126,15 @@ const SessionManagementPage = () => {
     (async () => {
       try {
         const res = await ItAdminService.getConfigValue('it.session.settings');
-        const value = res?.value as Partial<SessionSettings> | undefined;
-        if (!mounted || !value) return;
-        setSettings((prev) => ({ ...prev, ...value }));
+        const value = res?.value as Record<string, unknown> | undefined;
+        if (!mounted || !value || typeof value !== 'object') return;
+        // Older saves used sessionTimeout / idleTimeout / forceSingleSession.
+        const n = (v: unknown) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
+        setSettings({
+          maxSessions: value.forceSingleSession === true || value.concurrentSessions === false ? 1 : n(value.maxSessions),
+          sessionTimeoutMinutes: n(value.sessionTimeoutMinutes ?? value.sessionTimeout),
+          idleTimeoutMinutes: n(value.idleTimeoutMinutes ?? value.idleTimeout),
+        });
       } catch {
         // config not set yet — keep defaults
       }
@@ -579,148 +574,66 @@ const SessionManagementPage = () => {
         {activeTab === 'settings' && (
           <div className="p-6">
             <div className="w-full space-y-3">
+              <p className="text-sm text-gray-600">
+                These rules apply to everyone in your company and are checked by the server on every sign-in and request
+                (changes take effect within a minute). Use 0 for no limit.
+              </p>
+
               {/* Session Limits */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <Settings className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Session Limits</h3>
+                  <h3 className="font-semibold text-gray-900">Sessions per user</h3>
                 </div>
-
-                <div className="space-y-2">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Maximum Concurrent Sessions per User
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.maxSessions}
-                      onChange={(e) => setSettings({ ...settings, maxSessions: parseInt(e.target.value) })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      min="1"
-                      max="10"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Number of simultaneous sessions allowed per user</p>
-                  </div>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.concurrentSessions}
-                      onChange={(e) => setSettings({ ...settings, concurrentSessions: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Allow concurrent sessions</span>
-                  </label>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.forceSingleSession}
-                      onChange={(e) => setSettings({ ...settings, forceSingleSession: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Force single session (terminate old sessions on new login)</span>
-                  </label>
-                </div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Maximum open sessions per user</label>
+                <input
+                  type="number"
+                  value={settings.maxSessions}
+                  onChange={(e) => setSettings({ ...settings, maxSessions: Math.max(0, parseInt(e.target.value, 10) || 0) })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  min="0"
+                  max="50"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Signing in on another device beyond this number ends the user&apos;s oldest session. 1 = one device at a time.
+                </p>
               </div>
 
               {/* Timeout Settings */}
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <Clock className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Timeout Settings</h3>
+                  <h3 className="font-semibold text-gray-900">Timeouts</h3>
                 </div>
-
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Session Timeout (minutes)
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Session limit (minutes)</label>
                     <input
                       type="number"
-                      value={settings.sessionTimeout}
-                      onChange={(e) => setSettings({ ...settings, sessionTimeout: parseInt(e.target.value) })}
+                      value={settings.sessionTimeoutMinutes}
+                      onChange={(e) =>
+                        setSettings({ ...settings, sessionTimeoutMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      min="30"
-                      max="1440"
-                      step="30"
+                      min="0"
+                      step="15"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Maximum session duration before automatic logout</p>
+                    <p className="text-xs text-gray-500 mt-1">Sign in again this long after signing in, however active (15 to 43,200).</p>
                   </div>
-
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Idle Timeout (minutes)
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Idle timeout (minutes)</label>
                     <input
                       type="number"
-                      value={settings.idleTimeout}
-                      onChange={(e) => setSettings({ ...settings, idleTimeout: parseInt(e.target.value) })}
+                      value={settings.idleTimeoutMinutes}
+                      onChange={(e) =>
+                        setSettings({ ...settings, idleTimeoutMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) })
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      min="5"
-                      max="120"
+                      min="0"
                       step="5"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Logout user after this period of inactivity</p>
+                    <p className="text-xs text-gray-500 mt-1">End the session after this long without any activity (5 to 1,440).</p>
                   </div>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.sessionWarning}
-                      onChange={(e) => setSettings({ ...settings, sessionWarning: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Show timeout warning</span>
-                  </label>
-
-                  {settings.sessionWarning && (
-                    <div className="ml-6">
-                      <label className="block text-sm text-gray-600 mb-1">Warning time before timeout (minutes)</label>
-                      <input
-                        type="number"
-                        value={settings.warningTime}
-                        onChange={(e) => setSettings({ ...settings, warningTime: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        min="1"
-                        max="15"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Remember Me */}
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <Shield className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Remember Me</h3>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.rememberMe}
-                      onChange={(e) => setSettings({ ...settings, rememberMe: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Enable "Remember Me" feature</span>
-                  </label>
-
-                  {settings.rememberMe && (
-                    <div className="ml-6">
-                      <label className="block text-sm text-gray-600 mb-1">Remember Me duration (days)</label>
-                      <input
-                        type="number"
-                        value={settings.rememberMeDuration}
-                        onChange={(e) => setSettings({ ...settings, rememberMeDuration: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        min="7"
-                        max="90"
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
 

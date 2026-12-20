@@ -1,14 +1,24 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
 import { UserSession, SessionStatus } from '../entities/user-session.entity';
+import { User } from '../entities/user.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import * as crypto from 'crypto';
+import { ScopedSettingsService } from './scoped-settings.service';
+import { NO_SESSION_LIMITS, parseSessionPolicy, SESSION_SETTINGS_KEY, SessionPolicy } from './session-policy';
+
+const POLICY_CACHE_MS = 60_000;
+/** lastActivityAt is written at most this often per session. */
+const ACTIVITY_WRITE_MS = 60_000;
+const MINUTE = 60_000;
 
 /** Who is signing in, as the login request saw them. */
 export interface SessionClient {
   ip?: string | null;
   userAgent?: string | null;
+  /** The user's company, whose session rules apply. */
+  companyId?: string | null;
 }
 
 /** How long a "session is still active" answer is reused before the database is asked again. */
@@ -72,11 +82,60 @@ export function describeUserAgent(ua?: string | null): { device: string; browser
 @Injectable()
 export class UserSessionService {
   private readonly activeCache = new Map<string, { userId: string; active: boolean; until: number }>();
+  private readonly policyCache = new Map<string, { policy: SessionPolicy; until: number }>();
+  private readonly logger = new Logger(UserSessionService.name);
 
   constructor(
     @InjectRepository(UserSession)
     private readonly repository: Repository<UserSession>,
+    @Optional() private readonly settings?: ScopedSettingsService,
   ) {}
+
+  /** The company's session rules (cached for a minute; none when unset). */
+  async policyFor(companyId: string | null | undefined): Promise<SessionPolicy> {
+    if (!companyId || !this.settings) return NO_SESSION_LIMITS;
+    const hit = this.policyCache.get(companyId);
+    if (hit && hit.until > Date.now()) return hit.policy;
+    let policy = NO_SESSION_LIMITS;
+    try {
+      policy = parseSessionPolicy(await this.settings.readForCompany(companyId, SESSION_SETTINGS_KEY));
+    } catch (err) {
+      this.logger.warn(`Could not read session rules for ${companyId}: ${(err as Error).message}`);
+    }
+    this.policyCache.set(companyId, { policy, until: Date.now() + POLICY_CACHE_MS });
+    return policy;
+  }
+
+  /** Why the session must end now under `policy`, or null. */
+  static expiredBy(
+    s: Pick<UserSession, 'createdAt' | 'lastActivityAt'>,
+    policy: SessionPolicy,
+    now = Date.now(),
+  ): string | null {
+    const started = s.createdAt ? new Date(s.createdAt).getTime() : now;
+    if (policy.sessionTimeoutMinutes && now - started > policy.sessionTimeoutMinutes * MINUTE) {
+      return `Session limit of ${policy.sessionTimeoutMinutes} minutes reached`;
+    }
+    const last = s.lastActivityAt ? new Date(s.lastActivityAt).getTime() : started;
+    if (policy.idleTimeoutMinutes && now - last > policy.idleTimeoutMinutes * MINUTE) {
+      return `No activity for ${policy.idleTimeoutMinutes} minutes`;
+    }
+    return null;
+  }
+
+  private async companyOfUser(userId: string): Promise<string | null> {
+    if (!this.settings) return null; // no rules to look up
+    const user = await this.repository.manager.findOne(User, { where: { id: userId }, select: ['id', 'companyId'] });
+    return user?.companyId ?? null;
+  }
+
+  private async expire(s: UserSession, reason: string): Promise<void> {
+    await this.repository.update(
+      { id: s.id, status: SessionStatus.ACTIVE },
+      { status: SessionStatus.EXPIRED, terminatedAt: new Date(), terminatedBy: 'system', terminationReason: reason },
+    );
+    this.activeCache.delete(s.sessionToken);
+  }
 
   // --- sign-in lifecycle (used by AuthService and JwtStrategy) ---
 
@@ -89,7 +148,13 @@ export class UserSessionService {
   ): Promise<UserSession> {
     const ua = client.userAgent?.slice(0, 1000) ?? null;
     const now = new Date();
-    return this.repository.save(
+    const companyId = client.companyId !== undefined ? client.companyId : await this.companyOfUser(userId);
+    const policy = await this.policyFor(companyId);
+    if (policy.sessionTimeoutMinutes) {
+      const cap = new Date(now.getTime() + policy.sessionTimeoutMinutes * MINUTE);
+      if (cap < expiresAt) expiresAt = cap;
+    }
+    const session = await this.repository.save(
       this.repository.create({
         userId,
         sessionToken: ids.sid,
@@ -103,6 +168,26 @@ export class UserSessionService {
         metadata: { recentRefresh: [] },
       }),
     );
+    if (policy.maxSessions) {
+      // Signing in again beyond the limit ends the user's oldest sessions.
+      const open = await this.repository.find({
+        where: { userId, status: SessionStatus.ACTIVE },
+        order: { createdAt: 'DESC' },
+      });
+      for (const old of open.filter((o) => o.sessionToken !== ids.sid).slice(policy.maxSessions - 1)) {
+        await this.repository.update(
+          { id: old.id, status: SessionStatus.ACTIVE },
+          {
+            status: SessionStatus.TERMINATED,
+            terminatedAt: now,
+            terminatedBy: 'system',
+            terminationReason: `Signed in elsewhere: at most ${policy.maxSessions} session(s) per user`,
+          },
+        );
+        this.activeCache.delete(old.sessionToken);
+      }
+    }
+    return session;
   }
 
   /**
@@ -111,6 +196,7 @@ export class UserSessionService {
    * a reused old refresh token also ends the session.
    */
   async rotate(sid: string, userId: string, jti: string, expiresAt?: Date): Promise<string> {
+    const policy = await this.policyFor(await this.companyOfUser(userId));
     const outcome = await this.repository.manager.transaction(async (em) => {
       const s = await em.findOne(UserSession, {
         where: { sessionToken: sid },
@@ -118,6 +204,15 @@ export class UserSessionService {
       });
       const now = new Date();
       if (!s || s.userId !== userId || s.status !== SessionStatus.ACTIVE || s.expiresAt <= now) {
+        return { ok: false as const };
+      }
+      const ended = UserSessionService.expiredBy(s, policy, now.getTime());
+      if (ended) {
+        s.status = SessionStatus.EXPIRED;
+        s.terminatedAt = now;
+        s.terminatedBy = 'system';
+        s.terminationReason = ended;
+        await em.save(s);
         return { ok: false as const };
       }
       const presented = hashToken(jti);
@@ -140,7 +235,13 @@ export class UserSessionService {
       s.refreshToken = hashToken(next);
       s.lastActivityAt = now;
       s.requestCount = (s.requestCount ?? 0) + 1;
-      if (expiresAt) s.expiresAt = expiresAt;
+      if (expiresAt) {
+        // A refresh never extends a session past the company's session limit.
+        const cap = policy.sessionTimeoutMinutes
+          ? new Date(new Date(s.createdAt).getTime() + policy.sessionTimeoutMinutes * MINUTE)
+          : null;
+        s.expiresAt = cap && cap < expiresAt ? cap : expiresAt;
+      }
       await em.save(s);
       return { ok: true as const, next };
     });
@@ -157,8 +258,19 @@ export class UserSessionService {
     const hit = this.activeCache.get(sid);
     if (hit && hit.until > now) return hit.active && hit.userId === userId;
     const s = await this.repository.findOne({ where: { sessionToken: sid } });
-    const active =
+    let active =
       !!s && s.userId === userId && s.status === SessionStatus.ACTIVE && s.expiresAt > new Date();
+    if (active && s) {
+      const policy = await this.policyFor(await this.companyOfUser(userId));
+      const ended = UserSessionService.expiredBy(s, policy, now);
+      if (ended) {
+        await this.expire(s, ended);
+        active = false;
+      } else if (!s.lastActivityAt || now - new Date(s.lastActivityAt).getTime() > ACTIVITY_WRITE_MS) {
+        // Activity is what the idle timeout measures.
+        await this.repository.update({ id: s.id }, { lastActivityAt: new Date(now) });
+      }
+    }
     const ttl = sessionCheckCacheMs();
     if (ttl > 0) {
       if (this.activeCache.size > 10_000) this.activeCache.clear();

@@ -89,3 +89,50 @@ describe('sign-in sessions', () => {
     expect(describeUserAgent('Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/120 Safari/537')).toEqual({ device: 'Desktop', browser: 'Chrome', os: 'Windows' });
   });
 });
+
+describe('company session rules', () => {
+  const company = 'c1';
+  function setup(policy: Record<string, unknown>) {
+    process.env.SESSION_CHECK_CACHE_MS = '0';
+    const repo = fakeRepo();
+    repo.manager.findOne = async () => ({ id: 'u1', companyId: company });
+    const settings = { readForCompany: jest.fn(async () => policy) };
+    return { repo, svc: new UserSessionService(repo as any, settings as any) };
+  }
+  afterAll(() => delete process.env.SESSION_CHECK_CACHE_MS);
+
+  it('caps a new session at the session timeout and keeps at most maxSessions', async () => {
+    const { repo, svc } = setup({ maxSessions: 2, sessionTimeoutMinutes: 60, idleTimeoutMinutes: 0 });
+    const farAway = new Date(Date.now() + 7 * 86_400_000);
+    let n = 0;
+    repo.create = (x: any) => ({ createdAt: new Date(Date.now() + ++n), ...x });
+    const find = repo.find;
+    repo.find = async (q: any) =>
+      (await find(q)).sort((a: any, b: any) => (q.order?.createdAt === 'DESC' ? b.createdAt - a.createdAt : 0));
+    for (const i of [1, 2, 3]) {
+      await svc.start('u1', { sid: `s${i}`, jti: `j${i}` }, farAway, { companyId: company });
+    }
+    expect(repo.rows[0].expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 60_000);
+    expect(repo.rows.map((r: any) => r.status)).toEqual([SessionStatus.TERMINATED, SessionStatus.ACTIVE, SessionStatus.ACTIVE]);
+    expect(repo.rows[0].terminationReason).toMatch(/at most 2 session/);
+  });
+
+  it('ends an idle session on the next request and refuses its refresh', async () => {
+    const { repo, svc } = setup({ idleTimeout: 30 }); // older page field name
+    await svc.start('u1', { sid: 's1', jti: 'j1' }, later(), { companyId: company });
+    repo.rows[0].createdAt = new Date();
+    await expect(svc.isActive('s1', 'u1')).resolves.toBe(true);
+    repo.rows[0].lastActivityAt = new Date(Date.now() - 31 * 60_000);
+    await expect(svc.isActive('s1', 'u1')).resolves.toBe(false);
+    expect(repo.rows[0]).toMatchObject({ status: SessionStatus.EXPIRED, terminationReason: 'No activity for 30 minutes' });
+    await expect(svc.rotate('s1', 'u1', 'j1')).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('a refresh never extends past the session limit', async () => {
+    const { repo, svc } = setup({ sessionTimeoutMinutes: 120 });
+    await svc.start('u1', { sid: 's1', jti: 'j1' }, later(), { companyId: company });
+    repo.rows[0].createdAt = new Date(Date.now() - 60 * 60_000);
+    await svc.rotate('s1', 'u1', 'j1', new Date(Date.now() + 7 * 86_400_000));
+    expect(repo.rows[0].expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 60_000 + 1000);
+  });
+});
