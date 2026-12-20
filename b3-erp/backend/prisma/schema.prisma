@@ -17484,21 +17484,6 @@ model ItUserSession {
   @@map("it_user_sessions")
 }
 
-model ItUserGroups {
-  id          String   @id @default(uuid())
-  companyId   String?
-  name        String
-  description String?
-  memberCount Int
-  permissions String?
-  members     Json?
-  createdDate String?
-  status      String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
-
-  @@map("it_user_groups")
-}
 
 
 model ItWebhookEndpoints {

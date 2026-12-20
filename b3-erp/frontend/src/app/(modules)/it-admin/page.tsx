@@ -3,7 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Shield, Settings, Database, Server, Activity, AlertTriangle, CheckCircle, TrendingUp, HardDrive, Cpu, Network } from 'lucide-react';
-import { ItAdminService, type PlatformHealth } from '@/services/it-admin.service';
+import {
+  ItAdminService,
+  type ComplianceControlsDto,
+  type ErrorStatsDto,
+  type PlatformHealth,
+  type SecurityAlertSummary,
+  type ServerInstanceDto,
+  type UserSessionStatsDto,
+} from '@/services/it-admin.service';
 
 interface RecentActivity {
   user: string;
@@ -37,22 +45,7 @@ function activityType(severity?: string, status?: string): string {
 export default function ITAdminDashboard() {
   const router = useRouter();
 
-  const systemStats = {
-    totalUsers: 248,
-    activeUsers: 215,
-    inactiveUsers: 33,
-    totalGroups: 18,
-    activeServers: 12,
-    totalServers: 15,
-    serverUptime: 99.8,
-    storageUsed: 72,
-    cpuUsage: 45,
-    memoryUsage: 68,
-    networkTraffic: 1250,
-    pendingTickets: 8,
-    resolvedToday: 15,
-    securityAlerts: 3
-  };
+  const stats = useDashboardStats();
 
   const quickActions = [
     { title: 'Create User', icon: Users, link: '/it-admin/users/create', color: 'bg-blue-500' },
@@ -60,7 +53,7 @@ export default function ITAdminDashboard() {
     { title: 'System Settings', icon: Settings, link: '/it-admin/settings', color: 'bg-green-500' },
     { title: 'Database Backup', icon: Database, link: '/it-admin/backup', color: 'bg-orange-500' },
     { title: 'Server Status', icon: Server, link: '/it-admin/servers', color: 'bg-cyan-500' },
-    { title: 'Activity Logs', icon: Activity, link: '/it-admin/logs', color: 'bg-indigo-500' }
+    { title: 'Audit Trail', icon: Activity, link: '/it-admin/audit', color: 'bg-indigo-500' }
   ];
 
   const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
@@ -161,121 +154,49 @@ export default function ITAdminDashboard() {
         <p className="text-sm text-gray-500 mt-1">System overview and management dashboard</p>
       </div>
 
-      {/* System Overview Stats */}
+      {/* System Overview Stats: each figure links to the screen it comes from */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <Users className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.totalUsers}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Total Users</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.activeUsers}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Active Users</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <Shield className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.totalGroups}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">User Groups</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <Server className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.activeServers}/{systemStats.totalServers}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Active Servers</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-400 to-green-500 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.serverUptime}%</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Uptime</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <Activity className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.pendingTickets}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Pending Tickets</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-3 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 opacity-80" />
-            <span className="text-3xl font-bold">{systemStats.securityAlerts}</span>
-          </div>
-          <p className="text-sm font-medium opacity-90">Security Alerts</p>
-        </div>
+        <StatTile icon={Users} label="Users" value={stats.users?.total} href="/it-admin/users" onGo={router.push} />
+        <StatTile icon={CheckCircle} label="Active users" value={stats.users?.active} href="/it-admin/users/active" onGo={router.push} />
+        <StatTile icon={Network} label="Signed in now" value={stats.sessions?.activeSessions} href="/it-admin/security/sessions" onGo={router.push} />
+        <StatTile
+          icon={Server}
+          label="Servers online"
+          value={stats.servers ? `${stats.servers.filter((x) => x.online).length}/${stats.servers.length}` : undefined}
+          href="/it-admin/servers"
+          onGo={router.push}
+        />
+        <StatTile icon={AlertTriangle} label="Open security alerts" value={stats.alerts?.open} href="/it-admin/security/alerts" onGo={router.push} />
+        <StatTile icon={Activity} label="Open errors" value={stats.errors?.open} href="/it-admin/monitoring/errors" onGo={router.push} />
+        <StatTile
+          icon={Shield}
+          label="Compliance score"
+          value={stats.compliance ? `${stats.compliance.score}%` : undefined}
+          href="/it-admin/audit/compliance"
+          onGo={router.push}
+        />
       </div>
 
-      {/* Resource Usage */}
+      {/* Resource usage of this server, from its latest telemetry sample */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-2 mb-3">
+        <UsageCard icon={HardDrive} label="Disk" pct={stats.current?.latest?.diskPct} />
+        <UsageCard icon={Cpu} label="CPU" pct={stats.current?.latest?.cpuPct} />
+        <UsageCard icon={Activity} label="Memory" pct={stats.current?.latest?.memPct} />
         <div className="bg-white rounded-xl border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <HardDrive className="w-5 h-5 text-blue-600" />
-              <h3 className="font-semibold text-gray-900">Storage</h3>
+              <TrendingUp className="w-5 h-5 text-gray-700" />
+              <h3 className="font-semibold text-gray-900">Response time (p95)</h3>
             </div>
-            <span className="text-2xl font-bold text-blue-600">{systemStats.storageUsed}%</span>
+            <span className="text-2xl font-bold text-gray-900">
+              {stats.current?.latest?.p95Ms != null ? `${Math.round(stats.current.latest.p95Ms)} ms` : '—'}
+            </span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${systemStats.storageUsed}%` }} />
-          </div>
-          <p className="text-xs text-gray-500 mt-2">2.16 TB / 3.00 TB used</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-green-600" />
-              <h3 className="font-semibold text-gray-900">CPU Usage</h3>
-            </div>
-            <span className="text-2xl font-bold text-green-600">{systemStats.cpuUsage}%</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div className="bg-green-600 h-3 rounded-full" style={{ width: `${systemStats.cpuUsage}%` }} />
-          </div>
-          <p className="text-xs text-gray-500 mt-2">18 / 40 cores utilized</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-purple-600" />
-              <h3 className="font-semibold text-gray-900">Memory</h3>
-            </div>
-            <span className="text-2xl font-bold text-purple-600">{systemStats.memoryUsage}%</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div className="bg-purple-600 h-3 rounded-full" style={{ width: `${systemStats.memoryUsage}%` }} />
-          </div>
-          <p className="text-xs text-gray-500 mt-2">54.4 GB / 80 GB used</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <Network className="w-5 h-5 text-orange-600" />
-              <h3 className="font-semibold text-gray-900">Network</h3>
-            </div>
-            <span className="text-2xl font-bold text-orange-600">{systemStats.networkTraffic}</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div className="bg-orange-600 h-3 rounded-full" style={{ width: '65%' }} />
-          </div>
-          <p className="text-xs text-gray-500 mt-2">GB/hour throughput</p>
+          <p className="text-xs text-gray-500 mt-2">
+            {stats.current
+              ? `${stats.current.latest?.requests ?? 0} requests in the last sample on ${stats.current.hostname}`
+              : 'No telemetry sample yet'}
+          </p>
         </div>
       </div>
 
@@ -371,22 +292,22 @@ export default function ITAdminDashboard() {
               onClick={() => router.push('/it-admin/users/active')}
               className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all text-left"
             >
-              <p className="text-3xl font-bold text-green-600 mb-1">{systemStats.activeUsers}</p>
+              <p className="text-3xl font-bold text-green-600 mb-1">{show(stats.users?.active)}</p>
               <p className="text-sm text-gray-600">Active Users</p>
             </button>
             <button
               onClick={() => router.push('/it-admin/users/inactive')}
               className="p-4 border-2 border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition-all text-left"
             >
-              <p className="text-3xl font-bold text-red-600 mb-1">{systemStats.inactiveUsers}</p>
+              <p className="text-3xl font-bold text-red-600 mb-1">{show(stats.users?.inactive)}</p>
               <p className="text-sm text-gray-600">Inactive Users</p>
             </button>
             <button
-              onClick={() => router.push('/it-admin/users/groups')}
+              onClick={() => router.push('/it-admin/users')}
               className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-all text-left"
             >
-              <p className="text-3xl font-bold text-purple-600 mb-1">{systemStats.totalGroups}</p>
-              <p className="text-sm text-gray-600">User Groups</p>
+              <p className="text-3xl font-bold text-purple-600 mb-1">{show(stats.users?.pending)}</p>
+              <p className="text-sm text-gray-600">Pending activation</p>
             </button>
             <button
               onClick={() => router.push('/it-admin/users/bulk')}
@@ -399,32 +320,119 @@ export default function ITAdminDashboard() {
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Today's Summary</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">Last 24 hours</h2>
           <div className="space-y-2">
-            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-600">Tickets Resolved</p>
-                <p className="text-2xl font-bold text-green-600">{systemStats.resolvedToday}</p>
-              </div>
-              <CheckCircle className="w-10 h-10 text-green-600" />
-            </div>
-            <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-600">Pending Tickets</p>
-                <p className="text-2xl font-bold text-orange-600">{systemStats.pendingTickets}</p>
-              </div>
-              <Activity className="w-10 h-10 text-orange-600" />
-            </div>
-            <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-600">Security Alerts</p>
-                <p className="text-2xl font-bold text-red-600">{systemStats.securityAlerts}</p>
-              </div>
-              <AlertTriangle className="w-10 h-10 text-red-600" />
-            </div>
+            <SummaryRow label="New security alerts" value={stats.alerts?.last24h} icon={AlertTriangle} />
+            <SummaryRow label="New errors" value={stats.errors?.new24h} icon={Activity} />
+            <SummaryRow label="Error occurrences" value={stats.errors?.occurrences24h} icon={Activity} />
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+type Icon = typeof Users;
+
+interface DashboardStats {
+  users?: { total: number; active: number; inactive: number; pending: number };
+  sessions?: UserSessionStatsDto;
+  servers?: ServerInstanceDto[];
+  current?: ServerInstanceDto;
+  alerts?: SecurityAlertSummary;
+  errors?: ErrorStatsDto;
+  compliance?: ComplianceControlsDto;
+}
+
+/** Each figure loads on its own; one the signed-in role can't read stays "—". */
+function useDashboardStats(): DashboardStats {
+  const [stats, setStats] = useState<DashboardStats>({});
+  useEffect(() => {
+    let cancelled = false;
+    const put = (patch: DashboardStats) => {
+      if (!cancelled) setStats((s) => ({ ...s, ...patch }));
+    };
+    const ignore = () => undefined;
+    ItAdminService.getUsers()
+      .then((list) => {
+        const rows = Array.isArray(list) ? list : [];
+        const active = rows.filter((u) => u.status === 'Active').length;
+        const pending = rows.filter((u) => u.status === 'Pending Activation').length;
+        put({ users: { total: rows.length, active, pending, inactive: rows.length - active - pending } });
+      })
+      .catch(ignore);
+    ItAdminService.getSessionStats().then((sessions) => put({ sessions })).catch(ignore);
+    ItAdminService.getServerInstances()
+      .then((servers) => put({ servers, current: servers.find((x) => x.current) ?? servers.find((x) => x.online) }))
+      .catch(ignore);
+    ItAdminService.getSecurityAlertSummary().then((alerts) => put({ alerts })).catch(ignore);
+    ItAdminService.getErrorStats().then((errors) => put({ errors })).catch(ignore);
+    ItAdminService.getComplianceControls().then((compliance) => put({ compliance })).catch(ignore);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return stats;
+}
+
+function show(v: number | string | null | undefined): string {
+  return v == null ? '—' : String(v);
+}
+
+function StatTile({
+  icon: I,
+  label,
+  value,
+  href,
+  onGo,
+}: {
+  icon: Icon;
+  label: string;
+  value: number | string | undefined;
+  href: string;
+  onGo: (href: string) => void;
+}) {
+  return (
+    <button
+      onClick={() => onGo(href)}
+      className="bg-white border border-gray-200 rounded-xl p-3 text-left hover:border-blue-400 hover:bg-blue-50 transition-all"
+    >
+      <div className="flex items-center justify-between mb-2">
+        <I className="w-6 h-6 text-gray-500" />
+        <span className="text-3xl font-bold text-gray-900">{show(value)}</span>
+      </div>
+      <p className="text-sm font-medium text-gray-700">{label}</p>
+    </button>
+  );
+}
+
+function UsageCard({ icon: I, label, pct }: { icon: Icon; label: string; pct: number | null | undefined }) {
+  const v = pct == null ? null : Math.max(0, Math.min(100, Math.round(pct)));
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-3">
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <I className="w-5 h-5 text-gray-700" />
+          <h3 className="font-semibold text-gray-900">{label}</h3>
+        </div>
+        <span className="text-2xl font-bold text-gray-900">{v == null ? '—' : `${v}%`}</span>
+      </div>
+      <div className="w-full bg-gray-200 rounded-full h-3">
+        <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${v ?? 0}%` }} />
+      </div>
+      <p className="text-xs text-gray-500 mt-2">{v == null ? 'Not measured on this server' : 'Latest sample, this server'}</p>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value, icon: I }: { label: string; value: number | undefined; icon: Icon }) {
+  return (
+    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+      <div>
+        <p className="text-sm text-gray-600">{label}</p>
+        <p className="text-2xl font-bold text-gray-900">{show(value)}</p>
+      </div>
+      <I className="w-8 h-8 text-gray-500" />
     </div>
   );
 }

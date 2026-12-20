@@ -248,20 +248,6 @@ export interface PasswordPolicyDto {
   updatedAt: string;
 }
 
-export interface UserGroupDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  memberCount: number;
-  permissions?: string[];
-  members?: Array<{ id: string; name: string; email: string; role: string }>;
-  createdDate?: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export type SubscriptionState = 'unlimited' | 'active' | 'expiring' | 'grace' | 'expired';
 
 /** The company's subscription and how much of it is used. */
@@ -1167,34 +1153,6 @@ class ItAdminServiceClass {
   }
 
   // --- User Groups ---
-  async getUserGroups(params?: {
-    companyId?: string;
-    status?: string;
-  }): Promise<UserGroupDto[]> {
-    return request<UserGroupDto[]>(`/it-admin/user-groups${qs(params)}`);
-  }
-
-  async createUserGroup(data: Partial<UserGroupDto>): Promise<UserGroupDto> {
-    return request<UserGroupDto>('/it-admin/user-groups', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateUserGroup(
-    id: string,
-    data: Partial<UserGroupDto>,
-  ): Promise<UserGroupDto> {
-    return request<UserGroupDto>(`/it-admin/user-groups/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteUserGroup(id: string): Promise<void> {
-    return request<void>(`/it-admin/user-groups/${id}`, { method: 'DELETE' });
-  }
-
   // --- Licence (company subscription) ---
   async getLicence(): Promise<LicenceDto> {
     return request<LicenceDto>('/it-admin/license');
