@@ -2,10 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useLoader } from '@/components/ui/LiveTabShell';
-import {
-  FinancialReportsService,
-  type CashFlowActivity,
-} from '@/services/financial-reports.service';
+import { FinancialReportsService } from '@/services/financial-reports.service';
+import { ActivityTable } from '@/components/finance/statements/StatementViews';
 import {
   Figure,
   PeriodControls,
@@ -16,66 +14,6 @@ import {
   resolvePeriod,
   type PeriodKey,
 } from '@/components/finance/statements/statement-periods';
-
-function ActivityTable({ activity, currency }: { activity: CashFlowActivity; currency: string }) {
-  return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table className="w-full">
-        <thead className="bg-gray-100 text-xs uppercase text-gray-600">
-          <tr>
-            <th className="px-4 py-2 text-left">{activity.name}: posted against</th>
-            <th className="px-4 py-2 text-right">Inflow</th>
-            <th className="px-4 py-2 text-right">Outflow</th>
-            <th className="px-4 py-2 text-right">Net</th>
-          </tr>
-        </thead>
-        <tbody>
-          {activity.items.length ? (
-            activity.items.map((i) => (
-              <tr key={i.accountId ?? 'none'} className="border-t border-gray-100 text-sm">
-                <td className="px-4 py-1.5">
-                  {i.accountCode && (
-                    <span className="mr-2 font-mono text-xs text-gray-400">{i.accountCode}</span>
-                  )}
-                  {i.accountName}
-                </td>
-                <td className="px-4 py-1.5 text-right tabular-nums text-green-700">
-                  {i.inflow ? formatAmount(i.inflow, currency) : ''}
-                </td>
-                <td className="px-4 py-1.5 text-right tabular-nums text-red-600">
-                  {i.outflow ? formatAmount(i.outflow, currency) : ''}
-                </td>
-                <td className="px-4 py-1.5 text-right tabular-nums">
-                  {formatAmount(i.net, currency)}
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={4} className="px-4 py-2 text-sm text-gray-400">
-                No cash moved
-              </td>
-            </tr>
-          )}
-          <tr className="border-t border-gray-200 bg-gray-50 text-sm font-semibold">
-            <td className="px-4 py-2">Net cash from {activity.name.toLowerCase()}</td>
-            <td className="px-4 py-2 text-right tabular-nums">
-              {formatAmount(activity.inflow, currency)}
-            </td>
-            <td className="px-4 py-2 text-right tabular-nums">
-              {formatAmount(activity.outflow, currency)}
-            </td>
-            <td
-              className={`px-4 py-2 text-right tabular-nums ${activity.net < 0 ? 'text-red-600' : 'text-green-700'}`}
-            >
-              {formatAmount(activity.net, currency)}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** Cash flow by the direct method: every posting to a cash or bank account, classed by what it was posted against. */
 export default function CashFlowStatementPage() {

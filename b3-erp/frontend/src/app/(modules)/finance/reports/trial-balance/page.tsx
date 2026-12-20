@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Search } from 'lucide-react';
 import { useLoader } from '@/components/ui/LiveTabShell';
@@ -110,7 +111,7 @@ export default function TrialBalanceReportPage() {
                   <tr key={r.accountId} className="border-t border-gray-100">
                     <td className="px-3 py-1.5">
                       <span className="mr-2 font-mono text-xs text-gray-400">{r.accountCode}</span>
-                      {r.accountName}
+                      <Link href={`/reports/finance/trial-balance/ledger?code=${encodeURIComponent(r.accountCode)}`} className="text-blue-700 hover:underline">{r.accountName}</Link>
                       <span className="ml-2 text-xs text-gray-400">{r.accountType}</span>
                     </td>
                     <td className="px-3 py-1.5 text-right tabular-nums">{amt(r.openingDebit, cur)}</td>

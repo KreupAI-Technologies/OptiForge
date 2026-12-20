@@ -196,6 +196,43 @@ export interface FinancialRatios {
   basis: { revenue: number; netProfit: number; totalAssets: number; totalLiabilities: number; equity: number };
 }
 
+export interface LedgerEntry {
+  id: string;
+  date: string;
+  accountId: string;
+  accountCode: string;
+  accountName: string;
+  transactionNumber: string;
+  referenceNumber: string | null;
+  referenceType: string | null;
+  transactionType: string;
+  journalEntryId: string | null;
+  description: string;
+  partyName: string | null;
+  debit: number;
+  credit: number;
+  runningBalance: number;
+}
+
+export interface GeneralLedgerReport {
+  currency: string;
+  periodStart: string;
+  periodEnd: string;
+  accounts: {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    accountType: string;
+    openingBalance: number;
+    totalDebit: number;
+    totalCredit: number;
+    closingBalance: number;
+    transactions: number;
+  }[];
+  entries: LedgerEntry[];
+  truncated: boolean;
+}
+
 export type StatementName = 'profit-loss' | 'balance-sheet' | 'cash-flow' | 'trial-balance';
 export type ExportFormat = 'pdf' | 'excel' | 'csv';
 
@@ -250,6 +287,14 @@ export class FinancialReportsService {
       startDate: p.startDate ? day(p.startDate) : undefined,
       asOfDate: day(p.endDate),
       includeZeroBalances: p.includeZeroBalances ? 'true' : undefined,
+    });
+  }
+
+  static getGeneralLedger(p: { accountId?: string; startDate?: string; endDate: string }) {
+    return get<GeneralLedgerReport>('/finance/reports/general-ledger-report', {
+      accountId: p.accountId,
+      startDate: p.startDate,
+      endDate: p.endDate,
     });
   }
 
