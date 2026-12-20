@@ -14,6 +14,7 @@ import {
   fillTemplate,
   triggerFires,
 } from '../engines/workflow-rule.engine';
+import { escapeHtmlLines } from '../../../common/utils/html-escape';
 
 export const WORKFLOW_ACTIONS = ['send_email', 'create_task', 'assign_user', 'update_field', 'add_tag'];
 export const WORKFLOW_TRIGGERS = ['record_created', 'record_updated', 'field_changed', 'manual'];
@@ -200,7 +201,10 @@ export class CrmWorkflowRuleService {
             if (!to) throw new Error('The lead has no email address');
             const subject = fillTemplate(c.subject || '', lead as any);
             const body = fillTemplate(c.body || '', lead as any);
-            const sent = await this.email.sendMail(to, subject, body.replace(/\n/g, '<br>'), body);
+            // The lead's values (often typed into a web form) are escaped in
+            // the HTML part; the rule's own text keeps its line breaks.
+            const html = escapeHtmlLines(body);
+            const sent = await this.email.sendMail(to, subject, html, body);
             await this.activities.save(
               this.activities.create({
                 type: 'email',

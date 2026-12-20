@@ -7,6 +7,7 @@ import { PaymentReminder } from '../entities/payment-reminder.entity';
 import { EmailService } from '../../notifications/services/email.service';
 import { FINANCE_REMINDERS_QUEUE } from '../services/payment-reminder.service';
 import { TenantJob } from '../../../common/jobs/tenant-job';
+import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 
 /**
  * PaymentReminderProcessor — delivers finance payment reminders via email.
@@ -83,17 +84,14 @@ export class PaymentReminderProcessor {
   }
 
   private buildHtml(reminder: PaymentReminder): string {
-    const body = (reminder.message || 'This is a payment reminder from the ERP system.')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    const body = escapeHtmlLines(reminder.message || 'This is a payment reminder from the ERP system.');
     return `
 <!DOCTYPE html>
 <html>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
     <div style="background:#f59e0b;color:#fff;padding:16px;border-radius:8px 8px 0 0;">
-      <h2 style="margin:0;">${reminder.subject || 'Payment Reminder'}</h2>
+      <h2 style="margin:0;">${escapeHtml(reminder.subject || 'Payment Reminder')}</h2>
     </div>
     <div style="background:#f9fafb;padding:24px;border:1px solid #e5e7eb;">
       <p>${body}</p>
