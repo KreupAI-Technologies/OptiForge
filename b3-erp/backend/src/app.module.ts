@@ -17,6 +17,7 @@ import { SeedingModule } from './common/seeding/seeding.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
+import { ActorStampSubscriber } from './common/audit/actor-stamp.subscriber';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
 import { databaseSsl, stripSslParams } from './database/db-ssl';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -98,7 +99,7 @@ import { JobsModule } from './common/jobs/jobs.module';
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-            subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber],
+            subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber, ActorStampSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
           };
@@ -115,7 +116,7 @@ import { JobsModule } from './common/jobs/jobs.module';
           migrationsTableName: MIGRATIONS_TABLE,
           migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-          subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber],
+          subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber, ActorStampSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),
         };
