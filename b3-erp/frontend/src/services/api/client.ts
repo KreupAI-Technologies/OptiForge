@@ -15,6 +15,8 @@ export class ApiError extends Error {
     constructor(
         public readonly status: number,
         message: string,
+        /** The parsed JSON error body, when there was one (e.g. row-level import errors). */
+        public readonly body?: unknown,
     ) {
         super(message);
         this.name = 'ApiError';
@@ -27,13 +29,14 @@ export class ApiError extends Error {
  */
 async function parseError(response: Response): Promise<ApiError> {
     let message = response.statusText || `HTTP ${response.status}`;
+    let body: any;
     try {
-        const body = await response.json();
+        body = await response.json();
         if (body?.message) message = Array.isArray(body.message) ? body.message.join('; ') : body.message;
     } catch {
         // keep statusText fallback
     }
-    return new ApiError(response.status, message);
+    return new ApiError(response.status, message, body);
 }
 
 /** Redirect to login when the server returns 401 */

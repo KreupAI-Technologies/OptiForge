@@ -1,773 +1,563 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { projectManagementService } from '@/services/ProjectManagementService';
-import { exportToCsv } from '@/lib/export';
-import { Users, Clock, TrendingUp, AlertTriangle, DollarSign, Calendar, Plus, Download, Filter, Upload, FileText, CheckCircle, XCircle, Activity, Calculator, UserPlus, PieChart, FileBarChart, ClipboardCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  AddLaborEntryModal,
-  EditLaborEntryModal,
-  ViewLaborDetailsModal,
-  ApproveHoursModal,
-  RejectHoursModal,
-  CalculateEfficiencyModal,
-  BulkUploadModal,
-  ExportReportModal,
-  AssignWorkersModal,
-  CalculateCostModal,
-  ShiftScheduleModal,
-  OvertimeAnalysisModal,
-  GenerateTimesheetModal,
-  LaborProductivityReportModal,
-  MarkAttendanceModal,
-} from '@/components/project-management/LaborTrackingModals';
+  AlertTriangle, CheckCircle, Clock, DollarSign, Download, Edit, Eye, FileText, Plus, Trash2, TrendingUp, Upload,
+  Users, X, XCircle,
+} from 'lucide-react';
+import { projectManagementService, type Project } from '@/services/ProjectManagementService';
+import { exportToCsv } from '@/lib/export';
+import { parseCsv } from '@/lib/import';
+import { toCsv } from '@/lib/csv';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import {
+  LABOR_CATEGORIES, LABOR_SHIFTS, LaborEntry, laborApi, laborErrorMessage, laborStats, laborTemplateRows,
+} from '@/components/project-management/labor-entries';
 
-interface LaborEntry {
-  id: string;
-  date: string;
-  projectId: string;
-  projectName: string;
-  workPackage: string;
-  laborCategory: 'Skilled' | 'Semi-Skilled' | 'Unskilled' | 'Supervisor' | 'Engineer';
-  workersDeployed: number;
-  hoursWorked: number;
-  overtimeHours: number;
-  totalManhours: number;
-  plannedManhours: number;
-  variance: number;
-  hourlyRate: number;
-  overtimeRate: number;
-  totalCost: number;
-  workDescription: string;
-  shift: 'Day' | 'Night' | 'General';
-  efficiency: number;
-  supervisor: string;
-  remarks: string;
-}
+type FormState = {
+  date: string; projectId: string; workPackage: string; laborCategory: string; shift: string;
+  workersDeployed: string; hoursWorked: string; overtimeHours: string; plannedManhours: string;
+  hourlyRate: string; overtimeRate: string; supervisor: string; workDescription: string; remarks: string;
+};
+
+const today = () => new Date().toISOString().slice(0, 10);
+const emptyForm = (): FormState => ({
+  date: today(), projectId: '', workPackage: '', laborCategory: 'Skilled', shift: 'Day', workersDeployed: '',
+  hoursWorked: '8', overtimeHours: '0', plannedManhours: '', hourlyRate: '', overtimeRate: '', supervisor: '',
+  workDescription: '', remarks: '',
+});
+const formFrom = (e: LaborEntry): FormState => ({
+  date: e.date, projectId: e.projectId, workPackage: e.workPackage, laborCategory: e.laborCategory, shift: e.shift,
+  workersDeployed: String(e.workersDeployed), hoursWorked: String(e.hoursWorked), overtimeHours: String(e.overtimeHours),
+  plannedManhours: String(e.plannedManhours), hourlyRate: String(e.hourlyRate), overtimeRate: String(e.overtimeRate),
+  supervisor: e.supervisor, workDescription: e.workDescription, remarks: e.remarks,
+});
+const payload = (f: FormState) => ({
+  date: f.date, projectId: f.projectId, workPackage: f.workPackage.trim(), laborCategory: f.laborCategory, shift: f.shift,
+  workersDeployed: Number(f.workersDeployed) || 0, hoursWorked: Number(f.hoursWorked) || 0,
+  overtimeHours: Number(f.overtimeHours) || 0, plannedManhours: Number(f.plannedManhours) || 0,
+  hourlyRate: Number(f.hourlyRate) || 0, overtimeRate: Number(f.overtimeRate) || 0,
+  supervisor: f.supervisor, workDescription: f.workDescription.trim(), remarks: f.remarks.trim(),
+});
+
+const inr = (x: number) => `₹${x.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+const statusCls: Record<string, string> = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  approved: 'bg-green-100 text-green-800',
+  rejected: 'bg-red-100 text-red-800',
+};
+const PAGE_SIZE = 15;
 
 export default function LaborTrackingPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterProject, setFilterProject] = useState<string>('all');
-  const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [filterDate, setFilterDate] = useState<string>('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [entries, setEntries] = useState<LaborEntry[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
-  // Modal states
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showViewModal, setShowViewModal] = useState(false);
-  const [showApproveModal, setShowApproveModal] = useState(false);
-  const [showRejectModal, setShowRejectModal] = useState(false);
-  const [showEfficiencyModal, setShowEfficiencyModal] = useState(false);
-  const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
-  const [showExportModal, setShowExportModal] = useState(false);
-  const [showAssignWorkersModal, setShowAssignWorkersModal] = useState(false);
-  const [showCalculateCostModal, setShowCalculateCostModal] = useState(false);
-  const [showShiftScheduleModal, setShowShiftScheduleModal] = useState(false);
-  const [showOvertimeAnalysisModal, setShowOvertimeAnalysisModal] = useState(false);
-  const [showTimesheetModal, setShowTimesheetModal] = useState(false);
-  const [showProductivityReportModal, setShowProductivityReportModal] = useState(false);
-  const [showAttendanceModal, setShowAttendanceModal] = useState(false);
-  const [selectedEntry, setSelectedEntry] = useState<LaborEntry | null>(null);
+  const [search, setSearch] = useState('');
+  const [filterProject, setFilterProject] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterFrom, setFilterFrom] = useState('');
+  const [filterTo, setFilterTo] = useState('');
+  const [page, setPage] = useState(1);
 
-  const [mockLaborEntries, setMockLaborEntries] = useState<LaborEntry[]>([]);
-  const loadLaborEntries = () => {
-    projectManagementService.listLaborEntries().then((rows) => {
-      if (Array.isArray(rows)) setMockLaborEntries(rows as unknown as LaborEntry[]);
-    });
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<LaborEntry | null>(null);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [viewing, setViewing] = useState<LaborEntry | null>(null);
+  const [deciding, setDeciding] = useState<{ entry: LaborEntry; action: 'approve' | 'reject' } | null>(null);
+  const [decisionNotes, setDecisionNotes] = useState('');
+  const [deciderError, setDeciderError] = useState<string | null>(null);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  const load = async () => {
+    setLoadError(null);
+    try {
+      setEntries(await laborApi.list());
+    } catch (err) {
+      setLoadError(laborErrorMessage(err, 'Could not load labour entries'));
+    } finally {
+      setLoading(false);
+    }
   };
+
   useEffect(() => {
-    loadLaborEntries();
+    load();
+    projectManagementService.getProjects().then((p) => setProjects(Array.isArray(p) ? p : [])).catch(() => setProjects([]));
   }, []);
 
-  const stats = {
-    totalEntries: mockLaborEntries.length,
-    totalWorkers: mockLaborEntries.reduce((sum, e) => sum + e.workersDeployed, 0),
-    totalManhours: mockLaborEntries.reduce((sum, e) => sum + e.totalManhours, 0),
-    totalCost: mockLaborEntries.reduce((sum, e) => sum + e.totalCost, 0),
-    overtimeHours: mockLaborEntries.reduce((sum, e) => sum + e.overtimeHours, 0),
-    avgEfficiency: (mockLaborEntries.reduce((sum, e) => sum + e.efficiency, 0) / mockLaborEntries.length).toFixed(1),
-    varianceTotal: mockLaborEntries.reduce((sum, e) => sum + e.variance, 0),
-  };
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return entries.filter((e) =>
+      (!q || [e.projectName, e.workPackage, e.workDescription, e.supervisor].some((v) => v.toLowerCase().includes(q))) &&
+      (filterProject === 'all' || e.projectId === filterProject) &&
+      (filterCategory === 'all' || e.laborCategory === filterCategory) &&
+      (filterStatus === 'all' || e.status === filterStatus) &&
+      (!filterFrom || e.date >= filterFrom) &&
+      (!filterTo || e.date <= filterTo));
+  }, [entries, search, filterProject, filterCategory, filterStatus, filterFrom, filterTo]);
 
-  const filteredEntries = mockLaborEntries.filter((entry) => {
-    const matchesSearch =
-      entry.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.workPackage.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      entry.supervisor.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesProject = filterProject === 'all' || entry.projectId === filterProject;
-    const matchesCategory = filterCategory === 'all' || entry.laborCategory === filterCategory;
-    const matchesDate = !filterDate || entry.date === filterDate;
-    return matchesSearch && matchesProject && matchesCategory && matchesDate;
-  });
+  useEffect(() => setPage(1), [search, filterProject, filterCategory, filterStatus, filterFrom, filterTo]);
 
-  const totalPages = Math.ceil(filteredEntries.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedEntries = filteredEntries.slice(startIndex, startIndex + itemsPerPage);
+  const stats = laborStats(filtered);
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const projectOptions = useMemo(() => {
+    const map = new Map(projects.map((p) => [p.id, p.projectCode ? `${p.projectCode} - ${p.name}` : p.name]));
+    entries.forEach((e) => { if (e.projectId && !map.has(e.projectId)) map.set(e.projectId, e.projectName || e.projectId); });
+    return Array.from(map, ([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label));
+  }, [projects, entries]);
 
-  const uniqueProjects = Array.from(new Set(mockLaborEntries.map(e => e.projectId)));
+  // Live preview of what the server will compute.
+  const preview = useMemo(() => {
+    const p = payload(form);
+    const manhours = p.workersDeployed * (p.hoursWorked + p.overtimeHours);
+    return {
+      manhours,
+      cost: p.workersDeployed * (p.hoursWorked * p.hourlyRate + p.overtimeHours * p.overtimeRate),
+      variance: manhours - p.plannedManhours,
+    };
+  }, [form]);
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Engineer':
-        return 'bg-purple-100 text-purple-800';
-      case 'Skilled':
-        return 'bg-blue-100 text-blue-800';
-      case 'Semi-Skilled':
-        return 'bg-green-100 text-green-800';
-      case 'Supervisor':
-        return 'bg-orange-100 text-orange-800';
-      case 'Unskilled':
-        return 'bg-gray-100 text-gray-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+  const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const openAdd = () => { setEditing(null); setForm(emptyForm()); setFormError(null); setFormOpen(true); };
+  const openEdit = (e: LaborEntry) => { setEditing(e); setForm(formFrom(e)); setFormError(null); setFormOpen(true); };
+
+  const save = async () => {
+    if (!form.projectId || !form.workPackage.trim() || !(Number(form.workersDeployed) > 0)) {
+      setFormError('Project, work package and number of workers are required.');
+      return;
     }
-  };
-
-  const getEfficiencyColor = (efficiency: number) => {
-    if (efficiency >= 90) return 'text-green-600';
-    if (efficiency >= 75) return 'text-blue-600';
-    if (efficiency >= 60) return 'text-yellow-600';
-    return 'text-red-600';
-  };
-
-  const getVarianceColor = (variance: number) => {
-    if (variance === 0) return 'text-blue-600';
-    if (variance > 0) return 'text-red-600';
-    return 'text-green-600';
-  };
-
-  // Handler functions
-  const [submitting, setSubmitting] = useState(false);
-  const runSave = async (fn: () => Promise<unknown>, onDone: () => void) => {
-    setSubmitting(true);
+    setSaving(true);
+    setFormError(null);
     try {
-      const result = await fn();
-      if (result === null) throw new Error('Request failed');
-      loadLaborEntries();
-      onDone();
+      if (editing) await laborApi.update(editing.id, payload(form));
+      else await laborApi.create(payload(form));
+      setFormOpen(false);
+      setNotice({ kind: 'ok', text: editing ? 'Entry updated and sent for approval.' : 'Entry added; it is pending approval.' });
+      await load();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save. Please try again.');
+      setFormError(laborErrorMessage(err, 'Could not save the entry'));
     } finally {
-      setSubmitting(false);
+      setSaving(false);
     }
   };
 
-  const handleAddEntry = (data: any) => runSave(
-    () => projectManagementService.createLaborEntry(data),
-    () => setShowAddModal(false),
-  );
-
-  const handleEditEntry = (data: any) => runSave(
-    () => projectManagementService.updateLaborEntry(selectedEntry!.id, data),
-    () => { setShowEditModal(false); setSelectedEntry(null); },
-  );
-
-  const handleApproveHours = async (data: any) => {
-    if (selectedEntry) {
-      try {
-        await projectManagementService.updateLaborEntry(selectedEntry.id, { status: 'approved', ...data } as any);
-        loadLaborEntries();
-      } catch (err) {
-        alert(err instanceof Error ? err.message : 'Failed to approve hours');
-      }
+  const decide = async () => {
+    if (!deciding) return;
+    if (deciding.action === 'reject' && !decisionNotes.trim()) {
+      setDeciderError('Give a reason for rejecting these hours.');
+      return;
     }
-    setShowApproveModal(false);
-    setSelectedEntry(null);
-  };
-
-  const handleRejectHours = async (reason: string) => {
-    if (selectedEntry) {
-      try {
-        await projectManagementService.updateLaborEntry(selectedEntry.id, { status: 'rejected', remarks: reason } as any);
-        loadLaborEntries();
-      } catch (err) {
-        alert(err instanceof Error ? err.message : 'Failed to reject hours');
-      }
+    setDeciderError(null);
+    try {
+      if (deciding.action === 'approve') await laborApi.approve(deciding.entry.id, decisionNotes.trim());
+      else await laborApi.reject(deciding.entry.id, decisionNotes.trim());
+      setNotice({ kind: 'ok', text: deciding.action === 'approve' ? 'Hours approved.' : 'Hours rejected.' });
+      setDeciding(null);
+      await load();
+    } catch (err) {
+      setDeciderError(laborErrorMessage(err, 'Could not record the decision'));
     }
-    setShowRejectModal(false);
-    setSelectedEntry(null);
   };
 
-  const handleCalculateEfficiency = (_data: any) => {
-    setShowEfficiencyModal(false);
-    setSelectedEntry(null);
+  const remove = async (e: LaborEntry) => {
+    if (!window.confirm(`Delete the ${e.date} entry for ${e.workPackage}?`)) return;
+    try {
+      await laborApi.remove(e.id);
+      setNotice({ kind: 'ok', text: 'Entry deleted.' });
+      await load();
+    } catch (err) {
+      setNotice({ kind: 'error', text: laborErrorMessage(err, 'Could not delete the entry') });
+    }
   };
 
-  const handleBulkUpload = (_file: File) => {
-    // NEEDS BACKEND: no bulk/import endpoint for labor entries; file parsing must be server-side.
-    alert('Bulk upload is not available yet — please add entries individually.');
-    setShowBulkUploadModal(false);
+  const runImport = async () => {
+    if (!importFile) return;
+    setImporting(true);
+    setImportError(null);
+    try {
+      const rows = await parseCsv(importFile);
+      if (!rows.length) throw new Error('The file has no data rows under the header.');
+      const res = await laborApi.importRows(rows);
+      setImportOpen(false);
+      setImportFile(null);
+      setNotice({ kind: 'ok', text: `${res.created} entries imported; they are pending approval.` });
+      await load();
+    } catch (err) {
+      setImportError(laborErrorMessage(err, 'Import failed'));
+    } finally {
+      setImporting(false);
+    }
   };
 
-  const handleExportReport = (_data: any) => {
-    exportToCsv('labor-tracking', filteredEntries as unknown as Record<string, unknown>[]);
-    setShowExportModal(false);
+  const downloadTemplate = () => {
+    const code = projects.find((p) => p.projectCode)?.projectCode;
+    const url = URL.createObjectURL(new Blob([toCsv(laborTemplateRows(code))], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'labour-entries-template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  const handleAssignWorkers = (data: any) => runSave(
-    () => projectManagementService.createLaborEntry(data),
-    () => setShowAssignWorkersModal(false),
-  );
-
-  const handleCalculateCost = (_data: any) => {
-    setShowCalculateCostModal(false);
-    setSelectedEntry(null);
-  };
-
-  const handleShiftSchedule = (data: any) => runSave(
-    () => projectManagementService.createLaborEntry(data),
-    () => setShowShiftScheduleModal(false),
-  );
-
-  const handleGenerateTimesheet = (_data: any) => {
-    exportToCsv('labor-timesheet', filteredEntries as unknown as Record<string, unknown>[]);
-    setShowTimesheetModal(false);
-  };
-
-  const handleProductivityReport = (_data: any) => {
-    exportToCsv('labor-productivity-report', filteredEntries as unknown as Record<string, unknown>[]);
-    setShowProductivityReportModal(false);
-  };
-
-  const handleMarkAttendance = (data: any) => runSave(
-    () => projectManagementService.updateLaborEntry(selectedEntry!.id, data),
-    () => setShowAttendanceModal(false),
-  );
-
-  const openEditModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowEditModal(true);
-  };
-
-  const openViewModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowViewModal(true);
-  };
-
-  const openApproveModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowApproveModal(true);
-  };
-
-  const openRejectModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowRejectModal(true);
-  };
-
-  const openEfficiencyModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowEfficiencyModal(true);
-  };
-
-  const openCalculateCostModal = (entry: LaborEntry) => {
-    setSelectedEntry(entry);
-    setShowCalculateCostModal(true);
-  };
+  const exportRows = () => exportToCsv(`labour-entries-${today()}`, filtered, [
+    { key: 'date', label: 'Date' }, { key: 'projectName', label: 'Project' }, { key: 'workPackage', label: 'Work Package' },
+    { key: 'laborCategory', label: 'Category' }, { key: 'shift', label: 'Shift' }, { key: 'workersDeployed', label: 'Workers' },
+    { key: 'hoursWorked', label: 'Hours' }, { key: 'overtimeHours', label: 'Overtime' },
+    { key: 'totalManhours', label: 'Manhours' }, { key: 'plannedManhours', label: 'Planned Manhours' },
+    { key: 'variance', label: 'Variance' }, { key: 'hourlyRate', label: 'Hourly Rate' }, { key: 'overtimeRate', label: 'Overtime Rate' },
+    { key: 'totalCost', label: 'Cost' }, { key: 'efficiency', label: 'Efficiency %' }, { key: 'supervisor', label: 'Supervisor' },
+    { key: 'status', label: 'Status' }, { key: 'createdBy', label: 'Entered By' }, { key: 'approvedBy', label: 'Approved By' },
+    { key: 'decisionNotes', label: 'Decision Notes' },
+  ]);
 
   return (
     <div className="p-6 space-y-3">
-      {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Labor & Manhours Tracking</h1>
-          <p className="text-gray-600 mt-1">Track workforce deployment and productivity across projects</p>
+          <p className="text-gray-600 mt-1">Daily crew hours per project, with cost and approval</p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <button
-            onClick={() => setShowAttendanceModal(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700"
-          >
-            <ClipboardCheck className="h-5 w-5" />
-            <span>Mark Attendance</span>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => { setImportOpen(true); setImportError(null); }} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+            <Upload className="h-4 w-4" /> Bulk Upload
           </button>
-          <button
-            onClick={() => setShowBulkUploadModal(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-          >
-            <Upload className="h-5 w-5" />
-            <span>Bulk Upload</span>
+          <button onClick={exportRows} disabled={!filtered.length} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50">
+            <Download className="h-4 w-4" /> Export
           </button>
-          <button
-            onClick={() => setShowShiftScheduleModal(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
-          >
-            <Calendar className="h-5 w-5" />
-            <span>Shift Schedule</span>
-          </button>
-          <button
-            onClick={() => setShowOvertimeAnalysisModal(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
-          >
-            <PieChart className="h-5 w-5" />
-            <span>Overtime Analysis</span>
-          </button>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-          >
-            <Plus className="h-5 w-5" />
-            <span>Add Entry</span>
+          <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <Plus className="h-4 w-4" /> Add Entry
           </button>
         </div>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Entries</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalEntries}</p>
-            </div>
-            <Calendar className="h-8 w-8 text-blue-600" />
-          </div>
+      {notice && (
+        <div className={`flex justify-between items-start rounded-lg border px-4 py-2 text-sm ${notice.kind === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+          <span className="whitespace-pre-line">{notice.text}</span>
+          <button onClick={() => setNotice(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
         </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Workers</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalWorkers}</p>
-            </div>
-            <Users className="h-8 w-8 text-green-600" />
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Manhours</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalManhours}</p>
-            </div>
-            <Clock className="h-8 w-8 text-purple-600" />
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Overtime</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.overtimeHours}</p>
-            </div>
-            <AlertTriangle className="h-8 w-8 text-orange-600" />
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Cost</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(stats.totalCost / 100000).toFixed(1)}L</p>
-            </div>
-            <DollarSign className="h-8 w-8 text-cyan-600" />
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Avg Efficiency</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.avgEfficiency}%</p>
-            </div>
-            <TrendingUp className="h-8 w-8 text-indigo-600" />
-          </div>
-        </div>
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Variance</p>
-              <p className={`text-2xl font-bold ${getVarianceColor(stats.varianceTotal)}`}>
-                {stats.varianceTotal > 0 ? '+' : ''}{stats.varianceTotal}h
-              </p>
-            </div>
-            <AlertTriangle className="h-8 w-8 text-yellow-600" />
-          </div>
-        </div>
+      )}
+      {loadError && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+        <Stat label="Entries" value={String(stats.entries)} icon={<FileText className="h-7 w-7 text-blue-600" />} />
+        <Stat label="Worker-days" value={String(stats.workerDays)} icon={<Users className="h-7 w-7 text-green-600" />} />
+        <Stat label="Manhours" value={`${stats.manhours}h`} icon={<Clock className="h-7 w-7 text-purple-600" />} />
+        <Stat label="Overtime" value={`${stats.overtimeHours}h`} icon={<AlertTriangle className="h-7 w-7 text-orange-600" />} />
+        <Stat label="Cost" value={inr(stats.cost)} icon={<DollarSign className="h-7 w-7 text-cyan-600" />} />
+        <Stat
+          label="Efficiency (plan / actual)"
+          value={stats.efficiency === null ? '—' : `${stats.efficiency}%`}
+          icon={<TrendingUp className="h-7 w-7 text-indigo-600" />}
+        />
+        <Stat label="Pending approval" value={String(stats.pending)} icon={<CheckCircle className="h-7 w-7 text-yellow-600" />} />
       </div>
 
-      {/* Filters */}
-      <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
-            <input
-              type="text"
-              placeholder="Search project, work package..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Project</label>
-            <select
-              value={filterProject}
-              onChange={(e) => setFilterProject(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="all">All Projects</option>
-              {uniqueProjects.map((project) => (
-                <option key={project} value={project}>
-                  {project}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="all">All Categories</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Skilled">Skilled</option>
-              <option value="Semi-Skilled">Semi-Skilled</option>
-              <option value="Supervisor">Supervisor</option>
-              <option value="Unskilled">Unskilled</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-            <input
-              type="date"
-              value={filterDate}
-              onChange={(e) => setFilterDate(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-          <div className="flex items-end space-x-2">
-            <button
-              onClick={() => setShowAssignWorkersModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 h-10"
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>Assign Workers</span>
-            </button>
-            <button
-              onClick={() => setShowTimesheetModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 h-10"
-            >
-              <FileText className="h-4 w-4" />
-              <span>Timesheet</span>
-            </button>
-            <button
-              onClick={() => setShowProductivityReportModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 h-10"
-            >
-              <FileBarChart className="h-4 w-4" />
-              <span>Productivity</span>
-            </button>
-            <button
-              onClick={() => setShowExportModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 h-10"
-            >
-              <Download className="h-4 w-4" />
-              <span>Export</span>
-            </button>
-          </div>
-        </div>
+      <div className="bg-white p-3 rounded-lg border border-gray-200 grid grid-cols-1 md:grid-cols-6 gap-2">
+        <input className={inputCls} placeholder="Search project, work package, supervisor" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select className={inputCls} value={filterProject} onChange={(e) => setFilterProject(e.target.value)}>
+          <option value="all">All projects</option>
+          {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
+        <select className={inputCls} value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+          <option value="all">All categories</option>
+          {LABOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select className={inputCls} value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+          <option value="all">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <input type="date" className={inputCls} value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} title="From date" />
+        <input type="date" className={inputCls} value={filterTo} onChange={(e) => setFilterTo(e.target.value)} title="To date" />
       </div>
 
-      {/* Labor Entries Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Date / Project
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Work Package
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Workers
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Manhours
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Overtime
-                </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Cost
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Efficiency
-                </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedEntries.map((entry) => (
-                <tr key={entry.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-4">
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">{entry.date}</div>
-                      <div className="text-sm text-gray-600">{entry.projectId}</div>
-                      <div className="text-xs text-gray-500">{entry.projectName}</div>
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+            <tr>
+              <th className="px-3 py-2 text-left">Date / Project</th>
+              <th className="px-3 py-2 text-left">Work package</th>
+              <th className="px-3 py-2 text-left">Crew</th>
+              <th className="px-3 py-2 text-right">Manhours</th>
+              <th className="px-3 py-2 text-right">Cost</th>
+              <th className="px-3 py-2 text-right">Efficiency</th>
+              <th className="px-3 py-2 text-left">Status</th>
+              <th className="px-3 py-2 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {loading && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
+            {!loading && shown.length === 0 && (
+              <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No labour entries match these filters.</td></tr>
+            )}
+            {shown.map((e) => (
+              <tr key={e.id} className="hover:bg-gray-50">
+                <td className="px-3 py-2">
+                  <div className="font-medium text-gray-900">{e.date}</div>
+                  <div className="text-xs text-gray-500">{e.projectName}</div>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="text-gray-900">{e.workPackage}</div>
+                  <div className="text-xs text-gray-500">{e.workDescription}</div>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="text-gray-900">{e.workersDeployed} × {e.laborCategory}</div>
+                  <div className="text-xs text-gray-500">
+                    {e.shift} shift · {e.hoursWorked}h{e.overtimeHours > 0 ? ` + ${e.overtimeHours}h OT` : ''}
+                    {e.supervisor ? ` · ${e.supervisor}` : ''}
+                  </div>
+                </td>
+                <td className="px-3 py-2 text-right">
+                  <div className="font-medium text-gray-900">{e.totalManhours}h</div>
+                  {e.plannedManhours > 0 && (
+                    <div className={`text-xs ${e.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      plan {e.plannedManhours}h ({e.variance > 0 ? '+' : ''}{e.variance}h)
                     </div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="text-sm text-gray-900">{entry.workPackage}</div>
-                    <div className="text-xs text-gray-500">{entry.workDescription}</div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(entry.laborCategory)}`}>
-                      {entry.laborCategory}
-                    </span>
-                    <div className="text-xs text-gray-500 mt-1">{entry.shift} Shift</div>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="text-sm font-medium text-gray-900">{entry.workersDeployed}</div>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <div className="text-sm font-medium text-gray-900">{entry.totalManhours}h</div>
-                    <div className="text-xs text-gray-500">
-                      Planned: {entry.plannedManhours}h
-                    </div>
-                    <div className={`text-xs font-semibold ${getVarianceColor(entry.variance)}`}>
-                      {entry.variance > 0 ? '+' : ''}{entry.variance}h
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    {entry.overtimeHours > 0 ? (
-                      <div className="text-sm font-medium text-orange-600">{entry.overtimeHours}h</div>
-                    ) : (
-                      <div className="text-sm text-gray-400">-</div>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-right">
+                  <div className="font-medium text-gray-900">{inr(e.totalCost)}</div>
+                  {e.hourlyRate > 0 && <div className="text-xs text-gray-500">@{inr(e.hourlyRate)}/h</div>}
+                </td>
+                <td className="px-3 py-2 text-right">{e.plannedManhours > 0 ? `${e.efficiency}%` : '—'}</td>
+                <td className="px-3 py-2">
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium capitalize ${statusCls[e.status]}`}>{e.status}</span>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="flex justify-center gap-1">
+                    <IconBtn title="View" onClick={() => setViewing(e)}><Eye className="h-4 w-4 text-gray-600" /></IconBtn>
+                    {e.status !== 'approved' && (
+                      <IconBtn title={e.status === 'rejected' ? 'Correct and resubmit' : 'Edit'} onClick={() => openEdit(e)}>
+                        <Edit className="h-4 w-4 text-blue-600" />
+                      </IconBtn>
                     )}
-                  </td>
-                  <td className="px-4 py-4 text-right">
-                    <div className="text-sm font-medium text-gray-900">
-                      ₹{entry.totalCost.toLocaleString('en-IN')}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      @₹{entry.hourlyRate}/hr
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <div className={`text-sm font-semibold ${getEfficiencyColor(entry.efficiency)}`}>
-                      {entry.efficiency}%
-                    </div>
-                    <div className="text-xs text-gray-500">{entry.supervisor}</div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => openViewModal(entry)}
-                          className="p-1.5 text-purple-600 hover:bg-purple-50 rounded"
-                          title="View Details"
-                        >
-                          <FileText className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openEditModal(entry)}
-                          className="p-1.5 text-green-600 hover:bg-green-50 rounded"
-                          title="Edit Entry"
-                        >
-                          <FileText className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openApproveModal(entry)}
-                          className="p-1.5 text-green-600 hover:bg-green-50 rounded"
-                          title="Approve Hours"
-                        >
-                          <CheckCircle className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openRejectModal(entry)}
-                          className="p-1.5 text-red-600 hover:bg-red-50 rounded"
-                          title="Reject Hours"
-                        >
-                          <XCircle className="h-4 w-4" />
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => openEfficiencyModal(entry)}
-                          className="p-1.5 text-orange-600 hover:bg-orange-50 rounded"
-                          title="Calculate Efficiency"
-                        >
-                          <Activity className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openCalculateCostModal(entry)}
-                          className="p-1.5 text-yellow-600 hover:bg-yellow-50 rounded"
-                          title="Calculate Cost"
-                        >
-                          <Calculator className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-700">
-              Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-              <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredEntries.length)}</span> of{' '}
-              <span className="font-medium">{filteredEntries.length}</span> entries
-            </div>
-            <div className="flex space-x-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`px-3 py-1 border rounded-md text-sm font-medium ${currentPage === page
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                    }`}
-                >
-                  {page}
-                </button>
-              ))}
-              <button
-                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
-                className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
+                    {e.status === 'pending' && (
+                      <>
+                        <IconBtn title="Approve hours" onClick={() => { setDeciding({ entry: e, action: 'approve' }); setDecisionNotes(''); setDeciderError(null); }}>
+                          <CheckCircle className="h-4 w-4 text-green-600" />
+                        </IconBtn>
+                        <IconBtn title="Reject hours" onClick={() => { setDeciding({ entry: e, action: 'reject' }); setDecisionNotes(''); setDeciderError(null); }}>
+                          <XCircle className="h-4 w-4 text-red-600" />
+                        </IconBtn>
+                      </>
+                    )}
+                    {e.status !== 'approved' && (
+                      <IconBtn title="Delete" onClick={() => remove(e)}><Trash2 className="h-4 w-4 text-gray-500" /></IconBtn>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {pages > 1 && (
+          <div className="flex justify-between items-center px-3 py-2 border-t border-gray-200 text-sm text-gray-600">
+            <span>{filtered.length} entries</span>
+            <div className="flex gap-2">
+              <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-3 py-1 border rounded disabled:opacity-40">Previous</button>
+              <span className="px-2 py-1">Page {page} of {pages}</span>
+              <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="px-3 py-1 border rounded disabled:opacity-40">Next</button>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Modals */}
-      <AddLaborEntryModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onAdd={handleAddEntry}
-      />
-
-      {selectedEntry && (
-        <>
-          <EditLaborEntryModal
-            isOpen={showEditModal}
-            onClose={() => {
-              setShowEditModal(false);
-              setSelectedEntry(null);
-            }}
-            onSave={handleEditEntry}
-            entry={selectedEntry}
-          />
-
-          <ViewLaborDetailsModal
-            isOpen={showViewModal}
-            onClose={() => {
-              setShowViewModal(false);
-              setSelectedEntry(null);
-            }}
-            entry={selectedEntry}
-          />
-
-          <ApproveHoursModal
-            isOpen={showApproveModal}
-            onClose={() => {
-              setShowApproveModal(false);
-              setSelectedEntry(null);
-            }}
-            onApprove={handleApproveHours}
-            entry={selectedEntry}
-          />
-
-          <RejectHoursModal
-            isOpen={showRejectModal}
-            onClose={() => {
-              setShowRejectModal(false);
-              setSelectedEntry(null);
-            }}
-            onReject={handleRejectHours}
-            entry={selectedEntry}
-          />
-
-          <CalculateEfficiencyModal
-            isOpen={showEfficiencyModal}
-            onClose={() => {
-              setShowEfficiencyModal(false);
-              setSelectedEntry(null);
-            }}
-            onCalculate={handleCalculateEfficiency}
-            entry={selectedEntry}
-          />
-
-          <CalculateCostModal
-            isOpen={showCalculateCostModal}
-            onClose={() => {
-              setShowCalculateCostModal(false);
-              setSelectedEntry(null);
-            }}
-            onCalculate={handleCalculateCost}
-            entry={selectedEntry}
-          />
-        </>
+      {formOpen && (
+        <Dialog title={editing ? 'Edit labour entry' : 'Add labour entry'} onClose={() => setFormOpen(false)}>
+          {editing?.status === 'rejected' && (
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">
+              Rejected by {editing.rejectedBy}: {editing.decisionNotes}. Saving sends it back for approval.
+            </p>
+          )}
+          {formError && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{formError}</p>}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Field label="Date *"><input type="date" className={inputCls} value={form.date} onChange={set('date')} /></Field>
+            <Field label="Project *" wide>
+              <select className={inputCls} value={form.projectId} onChange={set('projectId')}>
+                <option value="">Select project</option>
+                {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            </Field>
+            <Field label="Work package *" wide><input className={inputCls} value={form.workPackage} onChange={set('workPackage')} /></Field>
+            <Field label="Category">
+              <select className={inputCls} value={form.laborCategory} onChange={set('laborCategory')}>
+                {LABOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field label="Workers *"><input type="number" min={1} step={1} className={inputCls} value={form.workersDeployed} onChange={set('workersDeployed')} /></Field>
+            <Field label="Hours per worker"><input type="number" min={0} max={24} step={0.5} className={inputCls} value={form.hoursWorked} onChange={set('hoursWorked')} /></Field>
+            <Field label="Overtime per worker"><input type="number" min={0} max={24} step={0.5} className={inputCls} value={form.overtimeHours} onChange={set('overtimeHours')} /></Field>
+            <Field label="Shift">
+              <select className={inputCls} value={form.shift} onChange={set('shift')}>
+                {LABOR_SHIFTS.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </Field>
+            <Field label="Planned manhours"><input type="number" min={0} className={inputCls} value={form.plannedManhours} onChange={set('plannedManhours')} /></Field>
+            <Field label="Hourly rate (₹)"><input type="number" min={0} className={inputCls} value={form.hourlyRate} onChange={set('hourlyRate')} /></Field>
+            <Field label="Overtime rate (₹/h)"><input type="number" min={0} className={inputCls} value={form.overtimeRate} onChange={set('overtimeRate')} /></Field>
+            <Field label="Supervisor">
+              <select className={inputCls} value={form.supervisor} onChange={set('supervisor')}>
+                <option value="">None</option>
+                <EmployeeOptions value={form.supervisor} />
+              </select>
+            </Field>
+            <Field label="Description" wide><input className={inputCls} value={form.workDescription} onChange={set('workDescription')} /></Field>
+            <Field label="Remarks" wide><textarea rows={2} className={inputCls} value={form.remarks} onChange={set('remarks')} /></Field>
+          </div>
+          <p className="text-sm text-gray-600 bg-gray-50 rounded p-2">
+            {preview.manhours}h total · {inr(preview.cost)}
+            {Number(form.plannedManhours) > 0 ? ` · ${preview.variance > 0 ? '+' : ''}${preview.variance}h against plan` : ''}
+          </p>
+          <DialogActions onCancel={() => setFormOpen(false)} onConfirm={save} busy={saving} confirm={editing ? 'Save' : 'Add entry'} />
+        </Dialog>
       )}
 
-      <BulkUploadModal
-        isOpen={showBulkUploadModal}
-        onClose={() => setShowBulkUploadModal(false)}
-        onUpload={handleBulkUpload}
-      />
+      {viewing && (
+        <Dialog title={`${viewing.date} · ${viewing.projectName}`} onClose={() => setViewing(null)}>
+          <dl className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+            {[
+              ['Work package', viewing.workPackage],
+              ['Category', viewing.laborCategory],
+              ['Shift', viewing.shift],
+              ['Workers', viewing.workersDeployed],
+              ['Hours / OT per worker', `${viewing.hoursWorked}h / ${viewing.overtimeHours}h`],
+              ['Manhours', `${viewing.totalManhours}h`],
+              ['Planned', viewing.plannedManhours ? `${viewing.plannedManhours}h` : '—'],
+              ['Variance', viewing.plannedManhours ? `${viewing.variance}h` : '—'],
+              ['Efficiency', viewing.plannedManhours ? `${viewing.efficiency}%` : '—'],
+              ['Rates', `${inr(viewing.hourlyRate)}/h, OT ${inr(viewing.overtimeRate)}/h`],
+              ['Cost', inr(viewing.totalCost)],
+              ['Supervisor', viewing.supervisor || '—'],
+              ['Entered by', viewing.createdBy || '—'],
+              ['Status', viewing.status],
+              [viewing.status === 'rejected' ? 'Rejected by' : 'Approved by',
+                viewing.status === 'rejected' ? viewing.rejectedBy : viewing.approvedBy || '—'],
+            ].map(([k, v]) => (
+              <div key={String(k)}>
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-medium text-gray-900">{String(v)}</dd>
+              </div>
+            ))}
+          </dl>
+          {viewing.workDescription && <p className="text-sm"><span className="text-gray-500">Description: </span>{viewing.workDescription}</p>}
+          {viewing.remarks && <p className="text-sm"><span className="text-gray-500">Remarks: </span>{viewing.remarks}</p>}
+          {viewing.decisionNotes && <p className="text-sm"><span className="text-gray-500">Decision notes: </span>{viewing.decisionNotes}</p>}
+        </Dialog>
+      )}
 
-      <ExportReportModal
-        isOpen={showExportModal}
-        onClose={() => setShowExportModal(false)}
-        onExport={handleExportReport}
-      />
+      {deciding && (
+        <Dialog title={deciding.action === 'approve' ? 'Approve hours' : 'Reject hours'} onClose={() => setDeciding(null)}>
+          <p className="text-sm text-gray-700">
+            {deciding.entry.totalManhours} manhours ({inr(deciding.entry.totalCost)}) on {deciding.entry.projectName},{' '}
+            {deciding.entry.date}, entered by {deciding.entry.createdBy || 'unknown'}.
+          </p>
+          {deciderError && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{deciderError}</p>}
+          <Field label={deciding.action === 'approve' ? 'Notes (optional)' : 'Reason *'}>
+            <textarea rows={3} className={inputCls} value={decisionNotes} onChange={(e) => setDecisionNotes(e.target.value)} />
+          </Field>
+          <DialogActions
+            onCancel={() => setDeciding(null)}
+            onConfirm={decide}
+            confirm={deciding.action === 'approve' ? 'Approve' : 'Reject'}
+            danger={deciding.action === 'reject'}
+          />
+        </Dialog>
+      )}
 
-      <AssignWorkersModal
-        isOpen={showAssignWorkersModal}
-        onClose={() => setShowAssignWorkersModal(false)}
-        onAssign={handleAssignWorkers}
-      />
+      {importOpen && (
+        <Dialog title="Bulk upload labour entries" onClose={() => setImportOpen(false)}>
+          <p className="text-sm text-gray-600">
+            Upload a CSV with one row per crew-day. Columns: {laborTemplateRows()[0].join(', ')}. Project can be the
+            project code or name. Every row is checked first; nothing is saved unless all rows are valid (max 500).
+          </p>
+          <button onClick={downloadTemplate} className="text-sm text-blue-600 hover:underline">Download template</button>
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            onChange={(e) => { setImportFile(e.target.files?.[0] ?? null); setImportError(null); }}
+            className="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700"
+          />
+          {importError && (
+            <pre className="text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2 whitespace-pre-wrap max-h-48 overflow-y-auto">{importError}</pre>
+          )}
+          <DialogActions onCancel={() => setImportOpen(false)} onConfirm={runImport} busy={importing} confirm="Import" disabled={!importFile} />
+        </Dialog>
+      )}
+    </div>
+  );
+}
 
-      <ShiftScheduleModal
-        isOpen={showShiftScheduleModal}
-        onClose={() => setShowShiftScheduleModal(false)}
-        onSchedule={handleShiftSchedule}
-      />
+function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
+  return (
+    <div className="bg-white p-3 rounded-lg border border-gray-200 flex items-center justify-between">
+      <div>
+        <p className="text-xs text-gray-600">{label}</p>
+        <p className="text-xl font-bold text-gray-900">{value}</p>
+      </div>
+      {icon}
+    </div>
+  );
+}
 
-      <OvertimeAnalysisModal
-        isOpen={showOvertimeAnalysisModal}
-        onClose={() => setShowOvertimeAnalysisModal(false)}
-        entries={filteredEntries}
-      />
+function IconBtn({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button title={title} aria-label={title} onClick={onClick} className="p-1.5 rounded hover:bg-gray-100">
+      {children}
+    </button>
+  );
+}
 
-      <GenerateTimesheetModal
-        isOpen={showTimesheetModal}
-        onClose={() => setShowTimesheetModal(false)}
-        onGenerate={handleGenerateTimesheet}
-      />
+function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
+  return (
+    <label className={`block text-xs font-medium text-gray-600 ${wide ? 'md:col-span-2' : ''}`}>
+      <span className="block mb-1">{label}</span>
+      {children}
+    </label>
+  );
+}
 
-      <LaborProductivityReportModal
-        isOpen={showProductivityReportModal}
-        onClose={() => setShowProductivityReportModal(false)}
-        onGenerate={handleProductivityReport}
-      />
+function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-4 space-y-3">{children}</div>
+      </div>
+    </div>
+  );
+}
 
-      <MarkAttendanceModal
-        isOpen={showAttendanceModal}
-        onClose={() => setShowAttendanceModal(false)}
-        onMark={handleMarkAttendance}
-      />
+function DialogActions({ onCancel, onConfirm, confirm, busy, disabled, danger }: {
+  onCancel: () => void; onConfirm: () => void; confirm: string; busy?: boolean; disabled?: boolean; danger?: boolean;
+}) {
+  return (
+    <div className="flex justify-end gap-2 pt-2">
+      <button onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+      <button
+        onClick={onConfirm}
+        disabled={busy || disabled}
+        className={`px-4 py-2 text-white rounded-lg disabled:opacity-50 ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+      >
+        {busy ? 'Working…' : confirm}
+      </button>
     </div>
   );
 }

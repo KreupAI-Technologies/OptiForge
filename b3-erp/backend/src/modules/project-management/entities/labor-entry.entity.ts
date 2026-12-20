@@ -71,6 +71,28 @@ export class LaborEntryEntity {
   @Column({ type: 'text', nullable: true })
   remarks: string;
 
+  /** pending -> approved | rejected (see LaborTrackingService). */
+  @Column({ type: 'varchar', default: 'pending' })
+  status: string;
+
+  @Column({ name: 'created_by', type: 'varchar', nullable: true })
+  createdBy: string | null;
+
+  @Column({ name: 'approved_by', type: 'varchar', nullable: true })
+  approvedBy: string | null;
+
+  @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
+  approvedAt: Date | null;
+
+  @Column({ name: 'rejected_by', type: 'varchar', nullable: true })
+  rejectedBy: string | null;
+
+  @Column({ name: 'rejected_at', type: 'timestamp', nullable: true })
+  rejectedAt: Date | null;
+
+  @Column({ name: 'decision_notes', type: 'text', nullable: true })
+  decisionNotes: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
