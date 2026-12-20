@@ -41,12 +41,12 @@ describe('settings scopes', () => {
   it('company settings are kept per company and personal ones per user', async () => {
     const repo = store();
     const svc = new ScopedSettingsService(repo as any, platform as any);
-    await TenantContext.run(as('A', 'u1'), () => svc.write('it.branding', { primary: '#f00' }));
-    await TenantContext.run(as('B', 'u2'), () => svc.write('it.branding', { primary: '#00f' }));
+    await TenantContext.run(as('A', 'u1'), () => svc.write('regional.formats', { date: 'DD/MM' }));
+    await TenantContext.run(as('B', 'u2'), () => svc.write('regional.formats', { date: 'MM/DD' }));
     await TenantContext.run(as('A', 'u1'), () => svc.write('preferences.appearance', { theme: 'dark' }));
 
-    const a = await TenantContext.run(as('A', 'u3'), () => svc.read('it.branding'));
-    expect(a).toMatchObject({ value: { primary: '#f00' }, scope: 'company', isDefault: false });
+    const a = await TenantContext.run(as('A', 'u3'), () => svc.read('regional.formats'));
+    expect(a).toMatchObject({ value: { date: 'DD/MM' }, scope: 'company', isDefault: false });
     const otherUser = await TenantContext.run(as('A', 'u3'), () => svc.read('preferences.appearance'));
     expect(otherUser).toMatchObject({ value: {}, isDefault: true });
     const own = await TenantContext.run(as('A', 'u1'), () => svc.read('preferences.appearance'));
@@ -80,5 +80,23 @@ describe('session rules setting', () => {
       await expect(svc.write('it.session.settings', { idleTimeoutMinutes: 2 })).rejects.toThrow(/idleTimeoutMinutes/);
       await expect(svc.write('it.session.settings', { idleTimeoutMinutes: 60, sessionTimeoutMinutes: 30 })).rejects.toThrow(/cannot be longer/);
     });
+  });
+});
+
+describe('branding setting', () => {
+  it('keeps only real colours and the logo switch (older shape understood)', async () => {
+    const { parseBranding } = await import('../../../src/modules/it-admin/services/branding');
+    expect(parseBranding({ colors: { primary: '#3B82F6', secondary: '#8B5CF6' }, customCSS: 'body{}' })).toEqual({
+      primaryColor: '#3b82f6',
+      accentColor: '#8b5cf6',
+      showLogoInHeader: false,
+    });
+    const repo: any = { rows: [] as any[], upsert: jest.fn(async (v: any) => repo.rows.push(v)), findOne: jest.fn(async () => null) };
+    const svc = new ScopedSettingsService(repo, {} as any);
+    await TenantContext.run({ companyId: 'A', userId: 'u', username: 'u', isSystemAdmin: false }, async () => {
+      await expect(svc.write('it.branding', { primaryColor: 'url(javascript:x)' })).rejects.toThrow(/primaryColor/);
+      await svc.write('it.branding', { primaryColor: '#112233', showLogoInHeader: true, customCSS: '*{}' });
+    });
+    expect(repo.rows[0].value).toEqual({ primaryColor: '#112233', accentColor: null, showLogoInHeader: true });
   });
 });

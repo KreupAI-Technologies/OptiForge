@@ -51,9 +51,10 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
         brand: {
-          red: "#E31E24",
+          // Company branding (IT Admin > Customization > Branding) overrides these.
+          red: "rgb(var(--brand-red) / <alpha-value>)",
           darkBlue: "#001529",
-          blue: "#0074D9",
+          blue: "rgb(var(--brand-blue) / <alpha-value>)",
           lightBlue: "#60A5FA",
           white: "#FFFFFF",
         },

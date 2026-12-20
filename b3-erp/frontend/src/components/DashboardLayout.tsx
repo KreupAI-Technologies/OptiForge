@@ -1,6 +1,8 @@
 'use client';
 
 import CompanySwitcher from '@/components/layout/CompanySwitcher';
+import { useCompanyBranding } from '@/components/layout/useCompanyBranding';
+import { AttachmentsService } from '@/services/attachments.service';
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -21,6 +23,7 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
   const router = useRouter();
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const branding = useCompanyBranding();
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -50,16 +53,27 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
                 >
                   <Menu className="h-6 w-6 text-gray-600" />
                 </button>
-                <div className="flex items-center overflow-hidden h-12 w-16">
-                  <div className="relative w-12 h-12 transform scale-[2] origin-left">
-                    <Image
-                      src="/optiforge-logo.png"
-                      alt="OptiForge Icon"
-                      fill
-                      className="object-contain"
+                {branding?.showLogoInHeader && branding.logo ? (
+                  <div className="flex items-center h-12 max-w-[160px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={AttachmentsService.resolveUrl(branding.logo)}
+                      alt={branding.companyName ?? 'Company logo'}
+                      className="max-h-9 max-w-full object-contain"
                     />
                   </div>
-                </div>
+                ) : (
+                  <div className="flex items-center overflow-hidden h-12 w-16">
+                    <div className="relative w-12 h-12 transform scale-[2] origin-left">
+                      <Image
+                        src="/optiforge-logo.png"
+                        alt="OptiForge Icon"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Mega Menu Navigation */}
