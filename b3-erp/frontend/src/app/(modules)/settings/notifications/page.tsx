@@ -40,7 +40,7 @@ export default function NotificationSettingsPage() {
       try {
         setLoading(true);
         setError(null);
-        const res = await ItAdminService.getConfigValue(CONFIG_KEY);
+        const res = await ItAdminService.getMySetting(CONFIG_KEY);
         if (cancelled) return;
         if (res?.value && Array.isArray(res.value)) {
           setCategories(res.value as CategoryPref[]);
@@ -68,7 +68,7 @@ export default function NotificationSettingsPage() {
       setSaving(true);
       setError(null);
       setSaved(false);
-      await ItAdminService.setConfigValue(CONFIG_KEY, categories);
+      await ItAdminService.setMySetting(CONFIG_KEY, categories);
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save preferences');

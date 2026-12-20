@@ -23,11 +23,23 @@ import { SystemConfigService } from '../services/system-config.service';
 import { CreateSystemConfigDto } from '../dto/create-system-config.dto';
 import { UpdateSystemConfigDto } from '../dto/update-system-config.dto';
 import { ConfigCategory } from '../entities/system-config.entity';
+import { ScopedSettingsService } from '../services/scoped-settings.service';
+import { ForbiddenException } from '@nestjs/common';
+
+/** it_system_configs applies to every company: only system admins change its rows. */
+function assertPlatformAdmin(): void {
+  if (!TenantContext.current()?.isSystemAdmin) {
+    throw new ForbiddenException('Platform settings apply to every company: only a system administrator can change them');
+  }
+}
 
 @ApiTags('IT Admin - System Config')
 @Controller('it-admin/system-config')
 export class SystemConfigController {
-  constructor(private readonly configService: SystemConfigService) { }
+  constructor(
+    private readonly configService: SystemConfigService,
+    private readonly scoped: ScopedSettingsService,
+  ) { }
 
   @Post()
   @ApiOperation({ summary: 'Create a new system config' })
@@ -36,6 +48,7 @@ export class SystemConfigController {
     description: 'Config created successfully',
   })
   async create(@Body() createDto: CreateSystemConfigDto): Promise<any> {
+    assertPlatformAdmin();
     return this.configService.create(createDto);
   }
 
@@ -101,16 +114,13 @@ export class SystemConfigController {
   @Get('value/:key')
   @ApiOperation({ summary: 'Get config value by key' })
   @ApiParam({ name: 'key', description: 'Config key' })
-  @ApiQuery({ name: 'default', required: false })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Config value',
   })
-  async getValue(
-    @Param('key') key: string,
-    @Query('default') defaultValue?: any,
-  ): Promise<any> {
-    return this.configService.getValue(key, defaultValue);
+  async getValue(@Param('key') key: string): Promise<any> {
+    // Company and personal keys resolve to the caller's company/user.
+    return this.scoped.read(key);
   }
 
   @Patch('value/:key')
@@ -124,13 +134,14 @@ export class SystemConfigController {
     @Param('key') key: string,
     @Body() body: { value: any },
   ): Promise<any> {
-    return this.configService.setValue(key, body.value);
+    return this.scoped.write(key, body?.value);
   }
 
   @Post(':id/reset')
   @ApiOperation({ summary: 'Reset a config to its default value' })
   @ApiParam({ name: 'id', description: 'Config ID' })
   async reset(@Param('id') id: string): Promise<any> {
+    assertPlatformAdmin();
     return this.configService.resetToDefault(id, TenantContext.current()?.username ?? undefined);
   }
 
@@ -145,7 +156,8 @@ export class SystemConfigController {
     @Param('id') id: string,
     @Body() updateDto: UpdateSystemConfigDto,
   ): Promise<any> {
-    return this.configService.update(id, updateDto);
+    assertPlatformAdmin();
+    return this.configService.update(id, updateDto, TenantContext.current()?.username ?? undefined);
   }
 
   @Delete(':id')
@@ -157,6 +169,7 @@ export class SystemConfigController {
     description: 'Config deleted successfully',
   })
   async remove(@Param('id') id: string): Promise<void> {
+    assertPlatformAdmin();
     return this.configService.remove(id);
   }
 }
