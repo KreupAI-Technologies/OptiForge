@@ -880,64 +880,6 @@ export class PerformanceManagementService {
     return response.json();
   }
 
-  // ========== Recognition ==========
-
-  static async getRecognitions(options?: {
-    toEmployeeId?: string;
-    fromEmployeeId?: string;
-    recognitionType?: string;
-  }): Promise<{ data: Recognition[]; total: number }> {
-    // NestJS: GET /hr/recognitions?companyId&toEmployeeId&fromEmployeeId -> bare Recognition[].
-    const params = new URLSearchParams();
-    params.append('companyId', COMPANY_ID);
-    if (options?.toEmployeeId) params.append('toEmployeeId', options.toEmployeeId);
-    if (options?.fromEmployeeId) params.append('fromEmployeeId', options.fromEmployeeId);
-    const response = await perfFetch(`/hr/recognitions?${params.toString()}`);
-    const rows = await response.json();
-    const arr: Recognition[] = Array.isArray(rows) ? rows : (rows?.data ?? []);
-    return { data: arr, total: arr.length };
-  }
-
-  static async createRecognition(data: Partial<Recognition>): Promise<Recognition> {
-    // NestJS: POST /hr/recognitions (companyId in body).
-    const response = await perfFetch('/hr/recognitions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyId: COMPANY_ID, ...data }),
-    });
-    return response.json();
-  }
-
-  static async likeRecognition(id: string, employeeId: string): Promise<Recognition> {
-    // NestJS: POST /hr/recognitions/:id/like
-    const response = await perfFetch(`/hr/recognitions/${id}/like`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ employeeId }),
-    });
-    return response.json();
-  }
-
-  static async getRecognitionComments(id: string): Promise<RecognitionComment[]> {
-    // NestJS: GET /hr/recognitions/:id/comments
-    const response = await perfFetch(`/hr/recognitions/${id}/comments`);
-    const rows = await response.json();
-    return (Array.isArray(rows) ? rows : (rows?.data ?? [])) as RecognitionComment[];
-  }
-
-  static async createRecognitionComment(
-    id: string,
-    data: { authorId?: string; authorName?: string; body: string },
-  ): Promise<RecognitionComment> {
-    // NestJS: POST /hr/recognitions/:id/comments
-    const response = await perfFetch(`/hr/recognitions/${id}/comments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    return response.json();
-  }
-
   // ========== KPI Management ==========
 
   static async getKPIMasters(options?: {

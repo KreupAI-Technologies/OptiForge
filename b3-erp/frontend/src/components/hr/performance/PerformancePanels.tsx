@@ -6,6 +6,8 @@ import apiClient from '@/lib/api-client';
 import {
   FeedbackItem,
   FeedbackType,
+  RECOGNITION_CATEGORIES,
+  RecognitionCategory,
   GoalRecord,
   HrPerformanceService,
   KpiRow,
@@ -654,26 +656,15 @@ export function FeedbackList({ search = '' }: { search?: string }) {
 export function RecognitionPanel({ recognitions, onChanged }: { recognitions: RecognitionRow[]; onChanged: () => void }) {
   const employees = useEmployees();
   const [giving, setGiving] = useState(false);
-  const [f, setF] = useState({ from: '', to: '', category: 'teamwork', title: '', message: '' });
+  const [f, setF] = useState({ to: '', category: 'teamwork' as RecognitionCategory, title: '', message: '' });
   const act = useAction();
   const quick = useAction();
   const give = () =>
     act
       .run(async () => {
-        const from = employees.find((e) => e.id === f.from);
-        const to = employees.find((e) => e.id === f.to);
-        if (!to) throw new Error('Choose who you are recognising');
-        if (from && from.id === to.id) throw new Error('You cannot recognise yourself');
+        if (!f.to) throw new Error('Choose who you are recognising');
         if (!f.title.trim() || !f.message.trim()) throw new Error('Add a title and a message');
-        await HrPerformanceService.createRecognition({
-          fromEmployeeName: from?.name,
-          toEmployeeName: to.name,
-          recognitionType: 'kudos',
-          category: f.category,
-          title: f.title.trim(),
-          message: f.message.trim(),
-          ...( { fromEmployeeId: from?.id, toEmployeeId: to.id, visibility: 'public' } as any),
-        });
+        await HrPerformanceService.createRecognition({ toEmployeeId: f.to, category: f.category, title: f.title.trim(), message: f.message.trim() });
       })
       .then((ok) => {
         if (ok) {
@@ -700,7 +691,7 @@ export function RecognitionPanel({ recognitions, onChanged }: { recognitions: Re
               </div>
               <p className="text-xs text-gray-400">{r.fromEmployeeName ?? 'Someone'} → {r.toEmployeeName} · {r.category}</p>
               <p className="text-sm text-gray-300 mt-2">{r.message}</p>
-              <button disabled={quick.busy} onClick={() => quick.run(() => HrPerformanceService.likeRecognition(r.id, 'me')).then((ok) => ok && onChanged())} className="mt-2 flex items-center gap-1 text-sm text-gray-400 hover:text-blue-400">
+              <button disabled={quick.busy} onClick={() => quick.run(() => HrPerformanceService.likeRecognition(r.id)).then((ok) => ok && onChanged())} className={`mt-2 flex items-center gap-1 text-sm hover:text-blue-400 ${r.likedByMe ? "text-blue-400" : "text-gray-400"}`} aria-pressed={Boolean(r.likedByMe)}>
                 <ThumbsUp className="h-4 w-4" />{r.likes ?? 0}
               </button>
             </div>
@@ -709,16 +700,13 @@ export function RecognitionPanel({ recognitions, onChanged }: { recognitions: Re
       )}
       {giving && (
         <Dialog title="Give recognition" onClose={() => setGiving(false)} onSubmit={give} submitLabel="Recognise" busy={act.busy} error={act.error}>
-          <div><label className={label}>From</label><EmployeeSelect value={f.from} onChange={(from) => setF({ ...f, from })} employees={employees} /></div>
           <div><label className={label}>To</label><EmployeeSelect value={f.to} onChange={(to) => setF({ ...f, to })} employees={employees} required /></div>
           <div>
             <label className={label}>For</label>
-            <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input}>
-              <option value="teamwork">Teamwork</option>
-              <option value="innovation">Innovation</option>
-              <option value="customer">Customer focus</option>
-              <option value="safety">Safety</option>
-              <option value="quality">Quality</option>
+            <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as RecognitionCategory })} className={input}>
+              {RECOGNITION_CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
+              ))}
             </select>
           </div>
           <div><label className={label}>Title</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={input} required /></div>
