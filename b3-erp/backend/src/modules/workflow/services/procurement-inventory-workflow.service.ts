@@ -60,22 +60,6 @@ export class ProcurementInventoryWorkflowService {
     this.logger.log(`Handling stock out: ${payload.itemCode} - ${payload.itemName}`);
 
     try {
-      // Queue job to check affected work orders
-      await this.workflowQueue.add('check-affected-work-orders', {
-        itemId: payload.itemId,
-        itemCode: payload.itemCode,
-        itemName: payload.itemName,
-        warehouseId: payload.warehouseId,
-        userId: payload.userId,
-      });
-
-      // Queue job to expedite any pending POs
-      await this.workflowQueue.add('expedite-pending-purchase-orders', {
-        itemId: payload.itemId,
-        itemCode: payload.itemCode,
-        userId: payload.userId,
-      });
-
       // Notify all relevant teams with high priority
       await this.notificationService.notifyTeam('procurement', {
         title: 'URGENT: Stock Out',
@@ -101,24 +85,6 @@ export class ProcurementInventoryWorkflowService {
       this.logger.error(`Failed to handle stock out: ${error.message}`, error.stack);
       throw error;
     }
-  }
-
-  /**
-   * When a material shortage is detected against an order (by the
-   * check-material-availability job), route it to the handle-material-shortage
-   * job so procurement and production planning are notified. Without this
-   * listener the MATERIAL_SHORTAGE event was a dead end.
-   */
-  @OnEvent(WorkflowEventType.MATERIAL_SHORTAGE)
-  async handleMaterialShortageEvent(payload: StockEventPayload): Promise<void> {
-    const p = payload as any;
-    this.logger.log(`Handling material shortage event for Order ${p.orderNumber ?? '(unknown)'}`);
-    await this.workflowQueue.add('handle-material-shortage', {
-      orderId: p.orderId,
-      orderNumber: p.orderNumber,
-      shortages: p.shortages ?? [],
-      userId: payload.userId,
-    });
   }
 
   /**
@@ -151,62 +117,19 @@ export class ProcurementInventoryWorkflowService {
   }
 
   /**
-   * When goods are received, update inventory and trigger inspection if required
+   * Goods received: tell procurement, and quality when lines need inspection.
+   * Stock moves when the GRN is posted to inventory; PO quantities move when
+   * the GRN is raised against the order (GoodsReceiptService).
    */
   @OnEvent(WorkflowEventType.GOODS_RECEIVED)
   async handleGoodsReceived(payload: GoodsReceiptEventPayload): Promise<void> {
     this.logger.log(`Handling goods received: ${payload.receiptNumber}`);
 
     try {
-      // Queue jobs for each received item
-      for (const item of payload.items) {
-        // Queue job to update inventory
-        await this.workflowQueue.add('update-inventory-from-receipt', {
-          receiptId: payload.receiptId,
-          receiptNumber: payload.receiptNumber,
-          purchaseOrderId: payload.purchaseOrderId,
-          itemId: item.itemId,
-          itemName: item.itemName,
-          receivedQty: item.receivedQty,
-          warehouseId: payload.warehouseId,
-          batchNumber: item.batchNumber,
-          userId: payload.userId,
-        });
-
-        // If inspection required, create inspection request
-        if (item.inspectionRequired) {
-          await this.workflowQueue.add('create-goods-receipt-inspection', {
-            receiptId: payload.receiptId,
-            receiptNumber: payload.receiptNumber,
-            itemId: item.itemId,
-            itemName: item.itemName,
-            quantity: item.receivedQty,
-            batchNumber: item.batchNumber,
-            userId: payload.userId,
-          });
-        }
-      }
-
-      // Queue job to check PO completion
-      await this.workflowQueue.add('check-purchase-order-completion', {
-        purchaseOrderId: payload.purchaseOrderId,
-        poNumber: payload.poNumber,
-        receiptId: payload.receiptId,
-        userId: payload.userId,
-      });
-
-      // Queue job to release any material reservations waiting for this stock
-      await this.workflowQueue.add('release-waiting-reservations', {
-        receiptId: payload.receiptId,
-        items: payload.items,
-        warehouseId: payload.warehouseId,
-        userId: payload.userId,
-      });
-
       // Notify procurement team
       await this.notificationService.notifyTeam('procurement', {
         title: 'Goods Received',
-        message: `Receipt ${payload.receiptNumber} for PO ${payload.poNumber} completed.`,
+        message: `Receipt ${payload.receiptNumber} for PO ${payload.poNumber} recorded.`,
         priority: 'normal',
         data: { receiptId: payload.receiptId, purchaseOrderId: payload.purchaseOrderId },
       });
@@ -228,29 +151,17 @@ export class ProcurementInventoryWorkflowService {
   }
 
   /**
-   * When inspection passes, release inventory for use
+   * Inspection passed: tell the warehouse.
    */
   @OnEvent(WorkflowEventType.INSPECTION_PASSED)
   async handleInspectionPassed(payload: InspectionEventPayload): Promise<void> {
     this.logger.log(`Handling inspection passed: ${payload.inspectionNumber}`);
 
     try {
-      // Queue job to release inspected inventory for use
-      await this.workflowQueue.add('release-inspected-inventory', {
-        inspectionId: payload.inspectionId,
-        inspectionNumber: payload.inspectionNumber,
-        referenceType: payload.referenceType,
-        referenceId: payload.referenceId,
-        itemId: payload.itemId,
-        itemName: payload.itemName,
-        quantity: payload.quantity,
-        userId: payload.userId,
-      });
-
       // Notify warehouse team
       await this.notificationService.notifyTeam('warehouse', {
         title: 'Inspection Passed',
-        message: `${payload.itemName} (Qty: ${payload.quantity}) passed inspection. Released to inventory.`,
+        message: `${payload.itemName} (Qty: ${payload.quantity}) passed inspection ${payload.inspectionNumber}.`,
         priority: 'normal',
         data: { inspectionId: payload.inspectionId },
       });
@@ -261,42 +172,18 @@ export class ProcurementInventoryWorkflowService {
   }
 
   /**
-   * When inspection fails, quarantine inventory and notify relevant teams
+   * Inspection failed: tell procurement (for receipts) and quality.
    */
   @OnEvent(WorkflowEventType.INSPECTION_FAILED)
   async handleInspectionFailed(payload: InspectionEventPayload): Promise<void> {
     this.logger.log(`Handling inspection failed: ${payload.inspectionNumber}`);
 
     try {
-      // Queue job to move inventory to quarantine
-      await this.workflowQueue.add('quarantine-failed-inspection', {
-        inspectionId: payload.inspectionId,
-        inspectionNumber: payload.inspectionNumber,
-        referenceType: payload.referenceType,
-        referenceId: payload.referenceId,
-        itemId: payload.itemId,
-        itemName: payload.itemName,
-        quantity: payload.quantity,
-        defects: payload.defects,
-        userId: payload.userId,
-      });
-
-      // Queue job to create NCR (Non-Conformance Report)
-      await this.workflowQueue.add('create-ncr-from-inspection', {
-        inspectionId: payload.inspectionId,
-        inspectionNumber: payload.inspectionNumber,
-        itemId: payload.itemId,
-        itemName: payload.itemName,
-        quantity: payload.quantity,
-        defects: payload.defects,
-        userId: payload.userId,
-      });
-
       // If from goods receipt, notify procurement for vendor action
       if (payload.referenceType === 'goods_receipt') {
         await this.notificationService.notifyTeam('procurement', {
           title: 'Inspection Failed - Vendor Action Required',
-          message: `${payload.itemName} failed inspection. NCR will be created for vendor.`,
+          message: `${payload.itemName} failed inspection ${payload.inspectionNumber}. Raise an NCR with the vendor if needed.`,
           priority: 'high',
           data: { inspectionId: payload.inspectionId, referenceId: payload.referenceId },
         });
@@ -305,15 +192,15 @@ export class ProcurementInventoryWorkflowService {
       // Notify quality team
       await this.notificationService.notifyTeam('quality', {
         title: 'Inspection Failed',
-        message: `${payload.itemName} (Qty: ${payload.quantity}) failed inspection. Material quarantined.`,
+        message: `${payload.itemName} (Qty: ${payload.quantity}) failed inspection ${payload.inspectionNumber}.`,
         priority: 'high',
         data: { inspectionId: payload.inspectionId },
       });
 
       // Notify warehouse team
       await this.notificationService.notifyTeam('warehouse', {
-        title: 'Material Quarantined',
-        message: `${payload.itemName} moved to quarantine after failed inspection.`,
+        title: 'Inspection failed: hold the material',
+        message: `${payload.itemName} (Qty: ${payload.quantity}) failed inspection ${payload.inspectionNumber}. Keep it apart until quality decides.`,
         priority: 'normal',
         data: { inspectionId: payload.inspectionId },
       });

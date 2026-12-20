@@ -97,6 +97,7 @@ import { BOQController } from '../project-management/controllers/boq.controller'
 // Processors
 // Processors
 import { WorkflowProcessor, NotificationProcessor } from './processors';
+import { WorkOrderStockService } from './services/work-order-stock.service';
 
 // Listeners
 import { WorkflowEventListener } from './listeners/workflow-event.listener';
@@ -227,6 +228,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
 
     // Queue processors
     WorkflowProcessor,
+    WorkOrderStockService,
     NotificationProcessor,
 
     // Additional services

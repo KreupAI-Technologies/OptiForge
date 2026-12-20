@@ -104,22 +104,5 @@ export class WorkflowEventListener {
         );
     }
 
-    @OnEvent(WorkflowEventType.WORK_ORDER_COMPLETED)
-    async handleWorkOrderCompleted(payload: WorkOrderEventPayload) {
-        this.logger.log(`Work Order completed: ${payload.workOrderNumber}`);
-
-        // Enqueue Finished Goods Receipt job
-        await this.workflowQueue.add('receive-finished-goods', {
-            workOrderId: payload.workOrderId,
-            workOrderNumber: payload.workOrderNumber,
-            itemId: payload.itemId,
-            itemName: payload.itemName,
-            quantity: payload.quantity,
-            userId: payload.userId,
-        });
-
-        this.logger.log(`Enqueued receive-finished-goods job for WO ${payload.workOrderNumber}`);
-    }
-
     // Add more handlers as needed
 }

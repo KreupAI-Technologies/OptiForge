@@ -20,6 +20,6 @@ describe('notification rule events', () => {
   it('lists each event once, grouped', () => {
     const list = ruleEventTypes();
     expect(new Set(list.map((e) => e.value)).size).toBe(list.length);
-    expect(list.find((e) => e.value === 'workflow.material.shortage')?.group).toBe('material');
+    expect(list.find((e) => e.value === 'purchase_order.sent')?.group).toBe('purchase');
   });
 });
