@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Req } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 
 @Controller('dashboard')
@@ -10,7 +10,8 @@ export class DashboardController {
    * GET /api/v1/dashboard/overview
    */
   @Get('overview')
-  getOverview() {
-    return this.dashboardService.getOverview();
+  getOverview(@Req() req: { user?: { permissions?: string[] } }) {
+    // Only modules the caller may open contribute counts and activity.
+    return this.dashboardService.getOverview(new Date(), req.user?.permissions ?? []);
   }
 }
