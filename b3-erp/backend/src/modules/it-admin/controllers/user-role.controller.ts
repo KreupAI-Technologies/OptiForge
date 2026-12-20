@@ -7,6 +7,7 @@ import {
   Param,
   HttpCode,
   HttpStatus,
+  Req,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -28,7 +29,8 @@ export class UserRoleController {
     status: HttpStatus.CREATED,
     description: 'Roles assigned successfully',
   })
-  async assignRoles(@Body() assignRoleDto: AssignRoleDto): Promise<any> {
+  async assignRoles(@Body() assignRoleDto: AssignRoleDto, @Req() req: any): Promise<any> {
+    await this.userRoleService.assertMayChangeRoles(req.user, assignRoleDto.userId, assignRoleDto.roleIds);
     return this.userRoleService.assignRoles(
       assignRoleDto.userId,
       assignRoleDto.roleIds,
@@ -45,7 +47,9 @@ export class UserRoleController {
   })
   async revokeRoles(
     @Body() body: { userId: string; roleIds: string[]; reason?: string },
+    @Req() req: any,
   ): Promise<any> {
+    await this.userRoleService.assertMayChangeRoles(req.user, body.userId, body.roleIds);
     await this.userRoleService.revokeRoles(body.userId, body.roleIds, undefined, body.reason);
     return { message: 'Roles revoked successfully' };
   }

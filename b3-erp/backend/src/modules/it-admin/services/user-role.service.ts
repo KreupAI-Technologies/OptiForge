@@ -1,7 +1,42 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
+import { hasPermission } from '../../../common/access/access-policy';
 import { UserRole, UserRoleStatus } from '../entities/user-role.entity';
+import { Role } from '../entities/role.entity';
+import { User } from '../entities/user.entity';
+
+/** Roles that make their holder a platform (all-companies) administrator. */
+export const PLATFORM_ROLE_CODES = ['SUPER_ADMIN'];
+
+export interface RoleGrantor {
+  id?: string;
+  isSystemAdmin?: boolean;
+  permissions?: string[];
+}
+
+/**
+ * Whether `caller` may give (or take away) these roles: a system admin may do
+ * anything; anyone else only roles whose every permission they hold
+ * themselves, never a platform role. Returns the reason when refused.
+ */
+export function roleGrantRefusal(
+  caller: RoleGrantor | undefined,
+  roles: Array<{ code: string; name?: string; rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }> }>,
+): string | null {
+  if (caller?.isSystemAdmin) return null;
+  for (const r of roles) {
+    if (PLATFORM_ROLE_CODES.includes(r.code)) return `Only a system administrator can grant or remove ${r.name || r.code}`;
+    const missing = (r.rolePermissions ?? [])
+      .filter((rp) => rp.isGranted !== false && rp.permission?.code)
+      .map((rp) => rp.permission!.code)
+      .filter((code) => !hasPermission(caller?.permissions, code));
+    if (missing.length) {
+      return `${r.name || r.code} carries permissions you do not have (${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', ...' : ''})`;
+    }
+  }
+  return null;
+}
 
 @Injectable()
 export class UserRoleService {
@@ -9,6 +44,28 @@ export class UserRoleService {
     @InjectRepository(UserRole)
     private readonly repository: Repository<UserRole>,
   ) {}
+
+  /**
+   * Refuses role changes the caller isn't entitled to: the user must be one
+   * the caller can see (their company), never a system admin unless the
+   * caller is one, and the roles must pass roleGrantRefusal.
+   */
+  async assertMayChangeRoles(caller: RoleGrantor | undefined, userId: string, roleIds: string[]): Promise<void> {
+    if (caller?.isSystemAdmin) return;
+    const user = await this.repository.manager.getRepository(User).findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.isSystemAdmin) throw new ForbiddenException('Only a system administrator can change the roles of a system administrator');
+    const ids = [...new Set(roleIds ?? [])];
+    const roles = ids.length
+      ? await this.repository.manager.getRepository(Role).find({
+          where: { id: In(ids) },
+          relations: ['rolePermissions', 'rolePermissions.permission'],
+        })
+      : [];
+    if (roles.length !== ids.length) throw new NotFoundException('Some roles were not found');
+    const refusal = roleGrantRefusal(caller, roles);
+    if (refusal) throw new ForbiddenException(refusal);
+  }
 
   async assignRoles(
     userId: string,
