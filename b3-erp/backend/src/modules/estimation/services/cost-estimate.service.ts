@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { actorOr } from '../../../common/tenancy/tenant-context';
@@ -71,6 +72,7 @@ export class CostEstimateService {
       ...data,
       companyId,
       estimateNumber,
+      createdBy: actorOr(data.createdBy),
     });
 
     const savedEstimate = await this.costEstimateRepository.save(estimate);
@@ -266,6 +268,7 @@ export class CostEstimateService {
   ): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
     this.assertPending(estimate);
+    assertNotOwnRecord(estimate as unknown as Record<string, unknown>);
     estimate.status = CostEstimateStatus.APPROVED;
     estimate.approvedBy = actorOr(approvedBy);
     estimate.approvedAt = new Date();

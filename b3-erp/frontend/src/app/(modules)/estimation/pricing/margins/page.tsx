@@ -1,433 +1,198 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { useRouter } from 'next/navigation'
-import {
-  TrendingUp,
-  TrendingDown,
-  Target,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  AlertCircle,
-  CheckCircle,
-  BarChart3
-} from 'lucide-react'
-import {
-  estimationMarkupSettingLiveService,
-  MarkupSettingRecord,
-} from '@/services/estimation-markup-setting-live.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { Download, RefreshCw, Search } from 'lucide-react'
+import { estimationPricingService, type PricingStatus } from '@/services/estimation-pricing.service'
+import { byCustomer, marginRow, totals, type MarginRow, type MarginStatus } from '@/components/estimation/margin-insights'
+import { exportToCsv } from '@/lib/export'
 
-interface PricingMargin {
-  id: string
-  productCode: string
-  productName: string
-  category: string
-  costPrice: number
-  sellingPrice: number
-  marginAmount: number
-  marginPercent: number
-  targetMargin: number
-  varianceFromTarget: number
-  competitorPrice: number
-  pricePosition: 'premium' | 'competitive' | 'value'
-  status: 'healthy' | 'below-target' | 'at-risk'
-  volumeSold: number
-  revenue: number
+const STATUSES: Array<PricingStatus | 'all'> = ['all', 'Draft', 'Pending Approval', 'Approved', 'Sent to Customer', 'Accepted', 'Declined', 'Rejected']
+
+const HEALTH: Record<MarginStatus, { label: string; cls: string }> = {
+  healthy: { label: 'On target', cls: 'bg-green-50 text-green-700 border-green-200' },
+  'below-target': { label: 'Just below target', cls: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
+  'at-risk': { label: 'Well below target', cls: 'bg-red-50 text-red-700 border-red-200' },
+  'no-target': { label: 'No target set', cls: 'bg-gray-50 text-gray-600 border-gray-200' },
 }
 
-interface CategoryMargin {
-  category: string
-  products: number
-  avgMargin: number
-  targetMargin: number
-  totalRevenue: number
-  status: 'healthy' | 'below-target' | 'at-risk'
+const money = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 0 })
+const pct = (n: number) => `${n.toFixed(1)}%`
+
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-3">
+      <p className="text-sm text-gray-600">{label}</p>
+      <p className="text-2xl font-bold text-gray-900">{value}</p>
+      {note && <p className="text-xs text-gray-500 mt-0.5">{note}</p>}
+    </div>
+  )
 }
 
+/** Margins of price quotes (Estimation > Pricing), each against the target margin set on it. */
 export default function PricingMarginsPage() {
-  const router = useRouter()
+  const [rows, setRows] = useState<MarginRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<PricingStatus | 'all'>('all')
+  const [search, setSearch] = useState('')
 
-  const [pricingMargins, setPricingMargins] = useState<PricingMargin[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [searchTerm, setSearchTerm] = useState('')
-
-  const loadMargins = async () => {
-    setIsLoading(true)
-    setLoadError(null)
+  const load = async () => {
+    setLoading(true)
+    setError(null)
     try {
-      // Map markup-setting records (per category/subcategory) to the page's
-      // margin-row shape. defaultMarkup drives margin%, minMarkup is the target.
-      const raw = await estimationMarkupSettingLiveService.getSettings()
-      const mapped: PricingMargin[] = raw.map((m: MarkupSettingRecord) => {
-        const marginPercent = Number(m.defaultMarkup ?? 0)
-        const targetMargin = Number(m.minMarkup ?? m.defaultMarkup ?? 0)
-        const variance = marginPercent - targetMargin
-        const status: PricingMargin['status'] =
-          variance >= 0 ? 'healthy' : variance >= -2 ? 'below-target' : 'at-risk'
-        return {
-          id: m.id,
-          productCode: m.category ?? m.id,
-          productName: m.subcategory
-            ? `${m.category} — ${m.subcategory}`
-            : m.category ?? 'Category',
-          category: m.category ?? 'General',
-          costPrice: 0,
-          sellingPrice: 0,
-          marginAmount: 0,
-          marginPercent,
-          targetMargin,
-          varianceFromTarget: variance,
-          competitorPrice: 0,
-          pricePosition: 'competitive',
-          status,
-          volumeSold: 0,
-          revenue: 0,
-        }
-      })
-      setPricingMargins(mapped)
-    } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : 'Failed to load pricing margins',
-      )
-      setPricingMargins([])
+      const data = await estimationPricingService.findAll('', status === 'all' ? undefined : { status })
+      setRows((Array.isArray(data) ? data : []).map(marginRow))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load price quotes')
+      setRows([])
     } finally {
-      setIsLoading(false)
+      setLoading(false)
     }
   }
 
   useEffect(() => {
-    loadMargins()
+    void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [status])
 
-  // Client-side filter over the loaded rows driven by the search box.
-  const filteredMargins = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase()
-    if (!q) return pricingMargins
-    return pricingMargins.filter(
-      (p) =>
-        p.productName.toLowerCase().includes(q) ||
-        p.productCode.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q),
-    )
-  }, [pricingMargins, searchTerm])
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return q
+      ? rows.filter((r) => [r.pricingNumber, r.title, r.customer].some((v) => v.toLowerCase().includes(q)))
+      : rows
+  }, [rows, search])
 
-  const handleExport = () => {
-    const headers = [
-      'Product Code',
-      'Product Name',
-      'Category',
-      'Margin %',
-      'Target %',
-      'Variance %',
-      'Status',
-    ]
-    const rows = filteredMargins.map((p) => [
-      p.productCode,
-      p.productName,
-      p.category,
-      p.marginPercent.toFixed(1),
-      p.targetMargin.toFixed(1),
-      p.varianceFromTarget.toFixed(1),
-      p.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `pricing-margins-${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
-  }
-
-  // Category performance is derived from the fetched per-product margin rows.
-  const categoryMargins: CategoryMargin[] = useMemo(() => {
-    const groups = new Map<string, PricingMargin[]>()
-    pricingMargins.forEach((p) => {
-      const list = groups.get(p.category) ?? []
-      list.push(p)
-      groups.set(p.category, list)
-    })
-    return Array.from(groups.entries()).map(([category, items]) => {
-      const avgMargin =
-        items.reduce((s, i) => s + i.marginPercent, 0) / items.length
-      const targetMargin =
-        items.reduce((s, i) => s + i.targetMargin, 0) / items.length
-      const totalRevenue = items.reduce((s, i) => s + i.revenue, 0)
-      return {
-        category,
-        products: items.length,
-        avgMargin,
-        targetMargin,
-        totalRevenue,
-        status: avgMargin >= targetMargin ? 'healthy' : 'below-target',
-      }
-    })
-  }, [pricingMargins])
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'healthy':
-        return 'bg-green-100 text-green-700 border-green-200'
-      case 'below-target':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200'
-      case 'at-risk':
-        return 'bg-red-100 text-red-700 border-red-200'
-      default:
-        return 'bg-gray-100 text-gray-700 border-gray-200'
-    }
-  }
-
-  const getPricePositionColor = (position: string) => {
-    switch (position) {
-      case 'premium':
-        return 'bg-purple-100 text-purple-700 border-purple-200'
-      case 'competitive':
-        return 'bg-blue-100 text-blue-700 border-blue-200'
-      case 'value':
-        return 'bg-green-100 text-green-700 border-green-200'
-      default:
-        return 'bg-gray-100 text-gray-700 border-gray-200'
-    }
-  }
-
-  const getVarianceColor = (variance: number) => {
-    if (variance >= 0) return 'text-green-600'
-    return 'text-red-600'
-  }
-
-  const totalRevenue = pricingMargins.reduce((sum, p) => sum + p.revenue, 0)
-  const avgMargin = pricingMargins.length
-    ? pricingMargins.reduce((sum, p) => sum + p.marginPercent, 0) / pricingMargins.length
-    : 0
-  const healthyCount = pricingMargins.filter(p => p.status === 'healthy').length
-  const belowTargetCount = pricingMargins.filter(p => p.status === 'below-target').length
+  const t = totals(shown)
+  const customers = byCustomer(shown)
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {loadError}
+    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Pricing margins</h1>
+          <p className="text-sm text-gray-600">
+            Margin on cost of each price quote, after discount, against the target margin set on the quote. Markups come from{' '}
+            <Link href="/estimation/pricing/markup" className="text-blue-600 hover:underline">markup rules</Link>.
+          </p>
         </div>
-      )}
-      {isLoading && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
-          Loading pricing margins...
-        </div>
-      )}
-      {/* Header */}
-      <div className="mb-3 flex items-center justify-end gap-3">
-        <button
-          onClick={loadMargins}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
-        >
-          <Filter className="h-4 w-4" />
-          Filter
-        </button>
-        <button
-          onClick={handleExport}
-          className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-        >
-          <Download className="h-4 w-4" />
-          Export
-        </button>
-      </div>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Total Revenue</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalRevenue / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">From all products</p>
-            </div>
-            <DollarSign className="h-10 w-10 text-green-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-blue-600">Avg Margin</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{avgMargin.toFixed(1)}%</p>
-              <p className="text-xs text-blue-700 mt-1">Across portfolio</p>
-            </div>
-            <Target className="h-10 w-10 text-blue-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-purple-600">Healthy Products</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{healthyCount}</p>
-              <p className="text-xs text-purple-700 mt-1">Meeting targets</p>
-            </div>
-            <CheckCircle className="h-10 w-10 text-purple-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-orange-600">Below Target</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{belowTargetCount}</p>
-              <p className="text-xs text-orange-700 mt-1">Need attention</p>
-            </div>
-            <AlertCircle className="h-10 w-10 text-orange-600" />
-          </div>
+        <div className="flex gap-2">
+          <button onClick={() => void load()} className="inline-flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white hover:bg-gray-50">
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+          <button
+            onClick={() =>
+              exportToCsv(
+                'pricing-margins',
+                shown.map((r) => ({
+                  Quote: r.pricingNumber,
+                  Title: r.title,
+                  Customer: r.customer,
+                  Status: r.status,
+                  Cost: r.cost,
+                  'Price before tax': r.price,
+                  Margin: r.margin,
+                  'Margin %': r.marginPercent.toFixed(2),
+                  'Target %': r.targetPercent ?? '',
+                })),
+              )
+            }
+            disabled={!shown.length}
+            className="inline-flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white hover:bg-gray-50 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> Export
+          </button>
         </div>
       </div>
 
-      {/* Category Margins */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Category Performance</h2>
-        </div>
-        <div className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            {categoryMargins.map((cat) => (
-              <div key={cat.category} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900 text-sm">{cat.category}</p>
-                    <p className="text-xs text-gray-600 mt-1">{cat.products} products</p>
-                  </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cat.status)}`}>
-                    {cat.status.toUpperCase().replace('-', ' ')}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Avg Margin:</span>
-                    <span className="font-semibold text-gray-900">{cat.avgMargin.toFixed(1)}%</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Target:</span>
-                    <span className="font-semibold text-gray-900">{cat.targetMargin.toFixed(1)}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full ${
-                        cat.avgMargin >= cat.targetMargin ? 'bg-green-500' : 'bg-yellow-500'
-                      }`}
-                      style={{ width: `${(cat.avgMargin / 40) * 100}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Revenue:</span>
-                    <span className="font-semibold text-green-600">₹{(cat.totalRevenue / 100000).toFixed(1)}L</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Tile label="Quotes" value={String(t.quotes)} />
+        <Tile label="Cost" value={money(t.cost)} />
+        <Tile label="Margin" value={money(t.margin)} note={`${pct(t.marginPercent)} on cost`} />
+        <Tile label="Below their target" value={String(t.belowTarget)} note={`of ${shown.filter((r) => r.targetPercent !== null).length} with a target`} />
       </div>
 
-      {/* Pricing Margins Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Product Margin Details</h2>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search products..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
+      <div className="flex flex-wrap gap-2">
+        <div className="relative">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Quote, title or customer"
+            className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+          />
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost Price</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Selling Price</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Margin</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Target</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Volume</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filteredMargins.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="px-3 py-8 text-center text-sm text-gray-500">
-                    {isLoading ? 'Loading...' : 'No pricing margins found.'}
-                  </td>
+        <select value={status} onChange={(e) => setStatus(e.target.value as PricingStatus | 'all')} className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>{s === 'all' ? 'All statuses' : s}</option>
+          ))}
+        </select>
+      </div>
+
+      {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
+
+      {!loading && !error && shown.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-6 text-sm text-gray-600">
+          No price quotes yet. Create one under <Link href="/estimation/pricing/add" className="text-blue-600 hover:underline">Pricing</Link>.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+          <section className="bg-white rounded-xl border border-gray-200 p-3 xl:col-span-2 overflow-x-auto">
+            <h2 className="font-semibold text-gray-900 mb-2">By quote</h2>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
+                  <th className="py-2 pr-3">Quote</th>
+                  <th className="py-2 pr-3">Customer</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3 text-right">Cost</th>
+                  <th className="py-2 pr-3 text-right">Margin</th>
+                  <th className="py-2 pr-3 text-right">Margin %</th>
+                  <th className="py-2 pr-3 text-right">Target</th>
+                  <th className="py-2 pr-3" />
                 </tr>
-              )}
-              {filteredMargins.map((product) => (
-                <tr key={product.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div>
-                      <p className="font-medium text-gray-900 text-sm">{product.productName}</p>
-                      <p className="text-xs text-gray-600 mt-1">{product.productCode}</p>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{product.costPrice.toLocaleString()}</p>
-                  </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{product.sellingPrice.toLocaleString()}</p>
-                    <p className="text-xs text-gray-600">vs ₹{product.competitorPrice.toLocaleString()}</p>
-                  </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-green-600">{product.marginPercent.toFixed(1)}%</p>
-                    <p className="text-xs text-gray-600">₹{product.marginAmount.toLocaleString()}</p>
-                  </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">{product.targetMargin.toFixed(1)}%</p>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1">
-                      {product.varianceFromTarget >= 0 ? (
-                        <TrendingUp className="h-4 w-4 text-green-600" />
-                      ) : (
-                        <TrendingDown className="h-4 w-4 text-red-600" />
-                      )}
-                      <span className={`text-sm font-semibold ${getVarianceColor(product.varianceFromTarget)}`}>
-                        {product.varianceFromTarget > 0 ? '+' : ''}{product.varianceFromTarget.toFixed(1)}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPricePositionColor(product.pricePosition)}`}>
-                      {product.pricePosition.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{product.volumeSold} units</p>
-                    <p className="text-xs text-green-600">₹{(product.revenue / 100000).toFixed(1)}L</p>
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(product.status)}`}>
-                      {product.status.toUpperCase().replace('-', ' ')}
-                    </span>
-                  </td>
-                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => (
+                  <tr key={r.id} className="border-b border-gray-100">
+                    <td className="py-2 pr-3">
+                      <Link href={`/estimation/pricing/view/${r.id}`} className="font-medium text-blue-600 hover:underline">{r.pricingNumber}</Link>
+                      <div className="text-xs text-gray-500">{r.title}</div>
+                    </td>
+                    <td className="py-2 pr-3 text-gray-700">{r.customer}</td>
+                    <td className="py-2 pr-3 text-gray-700">{r.status}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{money(r.cost)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{money(r.margin)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{pct(r.marginPercent)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{r.targetPercent === null ? '-' : pct(r.targetPercent)}</td>
+                    <td className="py-2 pr-3">
+                      <span className={`text-xs px-2 py-0.5 rounded border whitespace-nowrap ${HEALTH[r.health].cls}`}>{HEALTH[r.health].label}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section className="bg-white rounded-xl border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2">By customer</h2>
+            <ul className="space-y-2">
+              {customers.map((c) => (
+                <li key={c.customer} className="flex items-center justify-between text-sm">
+                  <div>
+                    <div className="font-medium text-gray-900">{c.customer}</div>
+                    <div className="text-xs text-gray-500">{c.quotes} quote{c.quotes === 1 ? '' : 's'}, cost {money(c.cost)}</div>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <div className="text-gray-900">{money(c.margin)}</div>
+                    <div className="text-xs text-gray-500">{pct(c.marginPercent)}</div>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </section>
         </div>
-      </div>
+      )}
     </div>
   )
 }
