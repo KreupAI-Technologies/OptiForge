@@ -70,14 +70,6 @@ import {
   CPQCodeListItem,
   CPQIntegrationSyncLog,
 } from './entities/cpq-orphans.entity';
-import {
-  CPQWorkflowRequest,
-  CPQQuoteVersionRow,
-  CPQNotificationSettingRow,
-  CPQPermissionRole,
-  CPQIntegrationEndpoint,
-  CPQConfigStep,
-} from './entities/cpq-orphans-2.entity';
 
 // Services
 import {
@@ -108,14 +100,6 @@ import {
   CPQCodeListItemService,
   CPQIntegrationSyncLogService,
 } from './services/cpq-orphans.service';
-import {
-  CPQWorkflowRequestService,
-  CPQQuoteVersionRowService,
-  CPQNotificationSettingRowService,
-  CPQPermissionRoleService,
-  CPQIntegrationEndpointService,
-  CPQConfigStepService,
-} from './services/cpq-orphans-2.service';
 
 // Controllers
 import {
@@ -146,14 +130,6 @@ import {
   CPQCodeListItemController,
   CPQIntegrationSyncLogController,
 } from './controllers/cpq-orphans.controller';
-import {
-  CPQWorkflowRequestController,
-  CPQQuoteVersionRowController,
-  CPQNotificationSettingRowController,
-  CPQPermissionRoleController,
-  CPQIntegrationEndpointController,
-  CPQConfigStepController,
-} from './controllers/cpq-orphans-2.controller';
 
 @Module({
   imports: [
@@ -212,12 +188,6 @@ import {
       CPQCodeListItem,
       CPQIntegrationSyncLog,
       // Orphan-page tables (second pass)
-      CPQWorkflowRequest,
-      CPQQuoteVersionRow,
-      CPQNotificationSettingRow,
-      CPQPermissionRole,
-      CPQIntegrationEndpoint,
-      CPQConfigStep,
       // Advanced-features tabs (pricing version control + approval matrix)
       CPQPricingVersion,
       CPQApprovalMatrixRule,
@@ -245,12 +215,6 @@ import {
     CPQRecommendationController,
     CPQCodeListItemController,
     CPQIntegrationSyncLogController,
-    CPQWorkflowRequestController,
-    CPQQuoteVersionRowController,
-    CPQNotificationSettingRowController,
-    CPQPermissionRoleController,
-    CPQIntegrationEndpointController,
-    CPQConfigStepController,
     CPQPricingVersionController,
     CPQApprovalMatrixController,
     CPQGuidedSellingQuestionController,
@@ -273,12 +237,6 @@ import {
     CPQRecommendationService,
     CPQCodeListItemService,
     CPQIntegrationSyncLogService,
-    CPQWorkflowRequestService,
-    CPQQuoteVersionRowService,
-    CPQNotificationSettingRowService,
-    CPQPermissionRoleService,
-    CPQIntegrationEndpointService,
-    CPQConfigStepService,
     CPQPricingVersionService,
     CPQApprovalMatrixService,
     CPQGuidedSellingQuestionService,

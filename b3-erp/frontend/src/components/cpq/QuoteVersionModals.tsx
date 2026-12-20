@@ -3,12 +3,16 @@
 import { X, GitBranch, TrendingUp, TrendingDown, FileText, AlertCircle, Eye, Copy, Clock } from 'lucide-react'
 import { useState } from 'react'
 
+const money = (n: number, currency = 'INR') =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+
 export interface QuoteVersion {
   id: string
   quoteNumber: string
   version: string
   customerName: string
   value: number
+  currency?: string
   changes: string[]
   changeType: 'price-increase' | 'price-decrease' | 'items-added' | 'items-removed' | 'terms-updated'
   createdBy: string
@@ -119,10 +123,9 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
           <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Quote Value</h3>
             <p className="text-4xl font-bold text-green-900">
-              ₹{(version.value / 100000).toFixed(2)}L
+              {money(version.value, version.currency)}
             </p>
             <p className="text-sm text-gray-600 mt-2">
-              = ₹{version.value.toLocaleString('en-IN')}
             </p>
           </div>
 
@@ -215,7 +218,7 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="text-sm text-gray-600 mb-1">{version1.version}</p>
-                <p className="text-2xl font-bold text-gray-900">₹{(version1.value / 100000).toFixed(2)}L</p>
+                <p className="text-2xl font-bold text-gray-900">{money(version1.value, version1.currency)}</p>
               </div>
               <div className="flex flex-col items-center justify-center">
                 <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${
@@ -227,12 +230,12 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
                   </span>
                 </div>
                 <p className="text-xs text-gray-600 mt-2">
-                  {valueDiff > 0 ? '+' : ''}₹{(Math.abs(valueDiff) / 100000).toFixed(2)}L
+                  {valueDiff > 0 ? '+' : ''}{money(Math.abs(valueDiff), version2.currency)}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600 mb-1">{version2.version}</p>
-                <p className="text-2xl font-bold text-gray-900">₹{(version2.value / 100000).toFixed(2)}L</p>
+                <p className="text-2xl font-bold text-gray-900">{money(version2.value, version2.currency)}</p>
               </div>
             </div>
           </div>
@@ -410,7 +413,7 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                     <div className="mb-3">
                       <p className="text-sm text-gray-600">Created by: <span className="font-medium text-gray-900">{version.createdBy}</span></p>
                       <p className="text-lg font-bold text-green-700 mt-1">
-                        ₹{(version.value / 100000).toFixed(2)}L
+                        {money(version.value, version.currency)}
                       </p>
                     </div>
 

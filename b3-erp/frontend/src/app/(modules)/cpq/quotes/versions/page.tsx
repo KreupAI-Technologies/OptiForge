@@ -19,8 +19,12 @@ import {
   ChevronUp
 } from 'lucide-react'
 import { ViewVersionModal, CompareVersionsModal, VersionTimelineModal, FilterModal } from '@/components/cpq/QuoteVersionModals'
-import { cpqQuoteVersionService } from '@/services/cpq/cpq-orphans.service'
+import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
+import { cpqQuoteService } from '@/services/cpq/cpq-quote.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+
+const money = (n: number, currency = 'INR') =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
 
 interface QuoteVersion {
   id: string
@@ -28,6 +32,7 @@ interface QuoteVersion {
   version: string
   customerName: string
   value: number
+  currency: string
   changes: string[]
   changeType: 'price-increase' | 'price-decrease' | 'items-added' | 'items-removed' | 'terms-updated'
   createdBy: string
@@ -63,8 +68,8 @@ export default function CPQQuotesVersionsPage() {
 
   useEffect(() => {
     let active = true
-    cpqQuoteVersionService
-      .findAll()
+    cpqAnalyticsLiveService
+      .getQuoteVersions()
       .then((rows) => {
         if (!active) return
         const mapped: QuoteVersion[] = (Array.isArray(rows) ? rows : []).map((r) => ({
@@ -73,8 +78,9 @@ export default function CPQQuotesVersionsPage() {
           version: r.version ?? '',
           customerName: r.customerName ?? '',
           value: Number(r.value) || 0,
+          currency: r.currency || 'INR',
           changes: Array.isArray(r.changes) ? r.changes : [],
-          changeType: (r.changeType ?? 'items-added') as QuoteVersion['changeType'],
+          changeType: (r.changeType ?? 'terms-updated') as QuoteVersion['changeType'],
           createdBy: r.createdBy ?? '',
           createdDate: r.createdDate ?? '',
           status: (r.status ?? 'draft') as QuoteVersion['status']
@@ -107,8 +113,14 @@ export default function CPQQuotesVersionsPage() {
     setIsTimelineModalOpen(true)
   }
 
-  const handleCopyVersion = (version: QuoteVersion) => {
-    router.push(`/cpq/quotes/create?copyFrom=${version.id}`)
+  // Revises this version into a new draft version (POST /cpq/quotes/:id/version) and opens it.
+  const handleCopyVersion = async (version: QuoteVersion) => {
+    try {
+      const created = await cpqQuoteService.createVersion(version.id, `Revised from ${version.version}`)
+      router.push(`/cpq/quotes/view/${created.id}`)
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : 'Could not create a new version')
+    }
   }
 
   const handleExport = () => {
@@ -411,7 +423,7 @@ export default function CPQQuotesVersionsPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm text-gray-600">Current Value</p>
-                        <p className="text-lg font-bold text-gray-900">₹{(currentVersion.value / 100000).toFixed(2)}L</p>
+                        <p className="text-lg font-bold text-gray-900">{money(currentVersion.value, currentVersion.currency)}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -499,7 +511,7 @@ export default function CPQQuotesVersionsPage() {
                             <div className="text-right flex-shrink-0">
                               <p className="text-xs text-gray-600 mb-1">Value</p>
                               <p className="text-lg font-bold text-gray-900">
-                                ₹{(version.value / 100000).toFixed(2)}L
+                                {money(version.value, version.currency)}
                               </p>
                               {idx > 0 && (
                                 <p className={`text-xs font-medium ${
@@ -510,7 +522,7 @@ export default function CPQQuotesVersionsPage() {
                                   {version.value > quoteVersions[idx - 1].value && '↑'}
                                   {version.value < quoteVersions[idx - 1].value && '↓'}
                                   {version.value !== quoteVersions[idx - 1].value &&
-                                    ` ₹${Math.abs(version.value - quoteVersions[idx - 1].value) / 100000}L`
+                                    ` ${money(Math.abs(version.value - quoteVersions[idx - 1].value), version.currency)}`
                                   }
                                   {version.value === quoteVersions[idx - 1].value && 'No change'}
                                 </p>
@@ -532,10 +544,10 @@ export default function CPQQuotesVersionsPage() {
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation()
-                                  handleCopyVersion(version)
+                                  void handleCopyVersion(version)
                                 }}
                                 className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                                title="Copy version"
+                                title="Revise into a new version"
                               >
                                 <Copy className="h-4 w-4" />
                               </button>

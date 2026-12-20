@@ -22,6 +22,7 @@ import { CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { closeApprovalItems, openApprovalItem } from './approval-inbox';
 import { discountProblem, quoteDefaults } from './quote-defaults';
+import { QuoteVersionRow, versionRows } from './quote-version-rows';
 import { numberFormat } from './cpq-numbering';
 
 @Injectable()
@@ -160,6 +161,15 @@ export class QuoteService {
     }
     Object.assign(quote, editable);
     await this.quoteRepository.save(quote);
+    if ('discountPercentage' in editable) {
+      // The quote's discount is derived from its lines on every recalculation,
+      // so a quote-level discount is applied to every line; otherwise it would
+      // be silently overwritten below.
+      await this.quoteItemRepository.update(
+        { quoteId: id },
+        { discountPercentage: Number(editable.discountPercentage) || 0 },
+      );
+    }
     await this.recalculateTotals(id);
     return this.findOne(companyId, id);
   }
@@ -511,6 +521,34 @@ export class QuoteService {
     await this.versionRepository.save(version);
 
     return newQuote;
+  }
+
+  /** Every quote that is part of a version chain, as rows for the versions screen. */
+  async versionRows(companyId: string, filters: { quoteNumber?: string; status?: string } = {}): Promise<QuoteVersionRow[]> {
+    const quotes = await this.quoteRepository.find({
+      where: { companyId },
+      select: [
+        'id', 'quoteNumber', 'version', 'parentQuoteId', 'customerName', 'totalAmount', 'status', 'createdBy', 'createdAt',
+        'discountPercentage', 'validityDays', 'paymentTerms', 'deliveryTerms',
+      ],
+    });
+    const notes = await this.versionRepository.find({ where: { companyId }, select: ['quoteId', 'changeDescription'] });
+    // Lines are matched through the company's quotes (older lines have no companyId).
+    const counts = quotes.length
+      ? await this.quoteItemRepository
+          .createQueryBuilder('i')
+          .select('i.quoteId', 'quoteId')
+          .addSelect('COUNT(*)', 'n')
+          .where('i.quoteId IN (:...ids)', { ids: quotes.map((q) => q.id) })
+          .groupBy('i.quoteId')
+          .getRawMany<{ quoteId: string; n: string }>()
+      : [];
+    const itemCounts = new Map(counts.map((c) => [c.quoteId, Number(c.n)]));
+    return versionRows(quotes, notes, itemCounts).filter(
+      (r) =>
+        (!filters.quoteNumber || r.quoteNumber === filters.quoteNumber || r.versionQuoteNumber === filters.quoteNumber) &&
+        (!filters.status || r.status === filters.status),
+    );
   }
 
   async findVersions(

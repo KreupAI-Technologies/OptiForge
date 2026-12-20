@@ -53,27 +53,6 @@ VALUES
    'Manager SLA of 24h exceeded; auto-escalated to director.', '2025-12-03 17:00:00', '{"escalatedAt":"2025-12-02T09:00:00Z"}', '2025-12-01 14:25:00', '2025-12-02 09:00:00');
 
 -- ============================================================================
--- 5. Workflow requests (legal / executive / discount queues)
--- ============================================================================
-DELETE FROM cpq_workflow_requests WHERE "companyId" = :company;
-INSERT INTO cpq_workflow_requests
-  (id, "companyId", "requestType", reference, "documentNumber", "customerName", value, "requestedBy",
-   "assignedTo", priority, status, "requestDate", "dueDate", payload, "createdAt", "updatedAt")
-VALUES
-  ('dcb0000f-0000-4000-8000-000000000001', :company, 'legal', 'DEMO-CTR-2026-001', 'DEMO-CTR-2026-001', 'Fjordline Cruises USA', 415000, 'Amit Verma', 'Suresh Patel', 'high', 'completed',
-   '2025-11-20', '2025-11-27', '{"reviewType":"maritime supply terms","clausesFlagged":2}', '2025-11-20 09:00:00', '2025-11-26 17:00:00'),
-  ('dcb0000f-0000-4000-8000-000000000002', :company, 'legal', 'DEMO-CTR-2026-002', 'DEMO-CTR-2026-002', 'Metro Hospital Kitchens', 300000, 'Ravi Menon', 'Suresh Patel', 'high', 'completed',
-   '2026-02-02', '2026-02-09', '{"reviewType":"liability cap redline","clausesFlagged":3}', '2026-02-02 09:05:00', '2026-02-09 16:35:00'),
-  ('dcb0000f-0000-4000-8000-000000000003', :company, 'executive', 'QTE-DEMO-0001', 'QTE-DEMO-0001', 'Fjordline Cruises USA', 415000, 'Priya Sharma', 'Vikram Singh', 'urgent', 'approved',
-   '2025-11-06', '2025-11-10', '{"reason":"largest FY26 Q2 quote"}', '2025-11-06 12:05:00', '2025-11-08 10:05:00'),
-  ('dcb0000f-0000-4000-8000-000000000004', :company, 'discount', 'QTE-DEMO-0006', 'QTE-DEMO-0006', 'Campus Dining Co-op', 96000, 'Ajay Pillai', 'Rajesh Kumar', 'medium', 'pending',
-   '2026-09-08', '2026-09-15', '{"requestedDiscount":14}', '2026-09-08 11:35:00', '2026-09-08 11:35:00'),
-  ('dcb0000f-0000-4000-8000-000000000005', :company, 'legal', 'DEMO-CTR-2026-005', 'DEMO-CTR-2026-005', 'Harbour Grill Restaurants', 187500, 'Kiran Reddy', 'Suresh Patel', 'medium', 'in-review',
-   '2026-08-28', '2026-09-11', '{"reviewType":"SOW for install services"}', '2026-08-28 10:20:00', '2026-09-04 14:00:00'),
-  ('dcb0000f-0000-4000-8000-000000000006', :company, 'executive', 'DEMO-CTR-2026-004', 'DEMO-CTR-2026-004', 'Golden Spoon Franchises', 480000, 'Amit Verma', 'Vikram Singh', 'high', 'pending',
-   '2026-09-02', '2026-09-20', '{"reason":"multi-year franchise master agreement renewal"}', '2026-09-02 09:40:00', '2026-09-02 09:40:00');
-
--- ============================================================================
 -- 6. Contract templates
 -- ============================================================================
 DELETE FROM cpq_contract_templates WHERE "companyId" = :company;
@@ -483,26 +462,6 @@ VALUES
    '{"productCode":"portal.sku","listPrice":"portal.price"}', NULL, 'never', NULL, 'Sanjay Malhotra', '2026-02-01 09:00:00', '2026-02-01 09:00:00');
 
 -- ============================================================================
--- 21. Integration endpoints (per-system connected endpoints)
--- ============================================================================
-DELETE FROM cpq_integration_endpoints WHERE "companyId" = :company;
-INSERT INTO cpq_integration_endpoints
-  (id, "companyId", system, name, type, status, version, "lastSync", "recordCount", metadata, "createdAt", "updatedAt")
-VALUES
-  ('dcb00016-0000-4000-8000-000000000001', :company, 'cad', 'KitchenCAD Layout Server', 'REST API', 'connected', 'v4.2', '2026-09-08 17:45', 152,
-   '{"formats":["dwg","dxf"],"lastImport":"K-204"}', '2025-11-01 10:05:00', '2026-09-08 17:50:00'),
-  ('dcb00016-0000-4000-8000-000000000002', :company, 'cad', 'BOM Extraction Service', 'Webhook', 'error', 'v1.8', '2026-09-08 17:45', 47,
-   '{"lastError":"3 unmapped equipment blocks in K-204"}', '2025-11-01 10:10:00', '2026-09-08 17:50:00'),
-  ('dcb00016-0000-4000-8000-000000000003', :company, 'erp', 'Sales Order Push', 'REST API', 'connected', 'v2.0', '2026-09-09 22:00', 89,
-   '{"pushTrigger":"quote_accepted"}', '2025-10-15 09:35:00', '2026-09-09 22:05:00'),
-  ('dcb00016-0000-4000-8000-000000000004', :company, 'erp', 'Inventory Availability Feed', 'GraphQL', 'connected', 'v2.0', '2026-09-10 05:00', 1240,
-   '{"pollIntervalMinutes":60}', '2025-10-15 09:40:00', '2026-09-10 05:05:00'),
-  ('dcb00016-0000-4000-8000-000000000005', :company, 'ecommerce', 'Dealer Portal Catalog', 'REST API', 'disconnected', 'v1.0', NULL, 0,
-   '{"activation":"pending price list approval"}', '2026-02-01 09:05:00', '2026-02-01 09:05:00'),
-  ('dcb00016-0000-4000-8000-000000000006', :company, 'ecommerce', 'Dealer Order Intake', 'Webhook', 'disconnected', 'v1.0', NULL, 0,
-   '{"activation":"pending portal go-live"}', '2026-02-01 09:10:00', '2026-02-01 09:10:00');
-
--- ============================================================================
 -- 22. Integration sync logs
 -- ============================================================================
 DELETE FROM cpq_integration_sync_logs WHERE "companyId" = :company;
@@ -517,44 +476,6 @@ VALUES
   ('dcb00017-0000-4000-8000-000000000006', :company, 'cad', 'Layout import K-198', 63, 'success', '5.2s', 'BOM extracted: 63 line items mapped to catalog.', '2026-08-20 14:10:00', '2026-08-20 14:10:00'),
   ('dcb00017-0000-4000-8000-000000000007', :company, 'crm', 'Opportunity sync', 24, 'warning', '3.0s', '2 opportunities skipped: missing account owner.', '2026-09-09 06:30:00', '2026-09-09 06:30:00'),
   ('dcb00017-0000-4000-8000-000000000008', :company, 'erp', 'Order push', 1, 'error', '0.8s', 'Order rejected: credit hold on customer account.', '2026-08-30 22:00:00', '2026-08-30 22:00:00');
-
--- ============================================================================
--- 24. Notification prefs (templates / escalation rules / toggles / thresholds)
--- ============================================================================
-DELETE FROM cpq_notification_prefs WHERE "companyId" = :company;
-INSERT INTO cpq_notification_prefs
-  (id, "companyId", "settingType", name, subject, enabled, config, "createdAt", "updatedAt")
-VALUES
-  ('dcb00019-0000-4000-8000-000000000001', :company, 'email-template', 'Approval Request Email', 'Action required: {{entityNumber}} awaits your approval', true,
-   '{"body":"{{requesterName}} has requested approval for {{entityNumber}} ({{amount}}).","cc":["sales-ops@b3macbis.demo"]}', '2025-10-05 08:00:00', '2025-10-05 08:00:00'),
-  ('dcb00019-0000-4000-8000-000000000002', :company, 'email-template', 'Quote Expiry Reminder', 'Quote {{quoteNumber}} expires in {{daysLeft}} days', true,
-   '{"body":"Quote {{quoteNumber}} for {{customerName}} expires on {{expiryDate}}.","sendDaysBefore":[7,3,1]}', '2025-10-05 08:10:00', '2025-10-05 08:10:00'),
-  ('dcb00019-0000-4000-8000-000000000003', :company, 'escalation-rule', 'Approval SLA Escalation', NULL, true,
-   '{"afterHours":24,"escalateTo":"Sales Director","repeatEveryHours":12}', '2025-10-05 08:20:00', '2026-02-01 09:00:00'),
-  ('dcb00019-0000-4000-8000-000000000004', :company, 'escalation-rule', 'Contract Signature Chase', NULL, true,
-   '{"afterDays":5,"escalateTo":"Account Manager","channel":"email"}', '2025-10-05 08:30:00', '2025-10-05 08:30:00'),
-  ('dcb00019-0000-4000-8000-000000000005', :company, 'toggle', 'Daily Digest', NULL, true,
-   '{"sendAt":"07:30","timezone":"America/New_York","sections":["pending-approvals","expiring-quotes"]}', '2025-10-05 08:40:00', '2025-10-05 08:40:00'),
-  ('dcb00019-0000-4000-8000-000000000006', :company, 'threshold', 'Large Deal Alert Threshold', NULL, true,
-   '{"minQuoteValue":250000,"notifyRoles":["VP Sales","Sales Director"]}', '2025-10-05 08:50:00', '2025-10-05 08:50:00');
-
--- ============================================================================
--- 25. Permission roles
--- ============================================================================
-DELETE FROM cpq_permission_roles WHERE "companyId" = :company;
-INSERT INTO cpq_permission_roles
-  (id, "companyId", name, description, "usersCount", permissions, "approvalLimit", "createdAt", "updatedAt")
-VALUES
-  ('dcb0000d-0000-4000-8000-000000000001', :company, 'Sales Rep', 'Creates quotes and proposals; discounts up to 10 percent without approval.', 8,
-   '{"quotes":["create","edit-own","view-own"],"proposals":["create","send"],"maxDiscount":10}', 0, '2025-10-04 08:00:00', '2025-10-04 08:00:00'),
-  ('dcb0000d-0000-4000-8000-000000000002', :company, 'Sales Manager', 'Approves quotes to 150k and discounts to 20 percent.', 2,
-   '{"quotes":["create","edit-all","view-all","approve"],"discounts":["approve"],"maxDiscount":20}', 150000, '2025-10-04 08:10:00', '2025-10-04 08:10:00'),
-  ('dcb0000d-0000-4000-8000-000000000003', :company, 'Sales Director', 'Approves all quotes and discounts; manages templates and playbooks.', 1,
-   '{"quotes":["*"],"discounts":["*"],"templates":["manage"],"analytics":["view-all"]}', 1000000, '2025-10-04 08:20:00', '2026-03-01 09:00:00'),
-  ('dcb0000d-0000-4000-8000-000000000004', :company, 'CPQ Administrator', 'Full settings, product, pricing-rule and integration administration.', 1,
-   '{"settings":["*"],"products":["*"],"pricingRules":["*"],"integrations":["*"]}', NULL, '2025-10-04 08:30:00', '2025-10-04 08:30:00'),
-  ('dcb0000d-0000-4000-8000-000000000005', :company, 'Finance Reviewer', 'Reviews payment terms and contract values; read-only on quotes.', 2,
-   '{"quotes":["view-all"],"contracts":["approve"],"reports":["export"]}', 500000, '2025-10-04 08:40:00', '2025-10-04 08:40:00');
 
 -- ============================================================================
 -- 27. Win/loss records (aligned with CRM won/lost leads)

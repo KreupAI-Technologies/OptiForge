@@ -3,7 +3,7 @@
 //
 // Endpoint source of truth (b3-erp NestJS, port 3001, /api/v1):
 //   GET /cpq/quotes                          -> CPQ quote rows
-//   GET /cpq/quote-versions-list             -> quote version rows
+//   GET /cpq/quotes/version-rows             -> one row per version of revised quotes
 //   GET /cpq/analytics/dashboards/products   -> ProductsDashboardLive
 //   GET /cpq/analytics/dashboards/discounts  -> DiscountsDashboardLive
 //   GET /cpq/analytics/dashboards/sales-cycle-> SalesCycleDashboardLive
@@ -45,6 +45,15 @@ export interface CPQQuoteVersionRow {
   createdBy?: string | null;
   createdDate?: string | null;
   status?: string;
+  quoteId?: string;
+  versionQuoteNumber?: string;
+  quoteStatus?: string;
+  discountPercentage?: number;
+  currency?: string;
+  validityDays?: number | null;
+  paymentTerms?: string | null;
+  deliveryTerms?: string | null;
+  itemCount?: number;
   [key: string]: unknown;
 }
 
@@ -106,7 +115,7 @@ export const cpqAnalyticsLiveService = {
 
   async getQuoteVersions(): Promise<CPQQuoteVersionRow[]> {
     const data = await getJson<CPQQuoteVersionRow[] | { data?: CPQQuoteVersionRow[] }>(
-      '/cpq/quote-versions-list',
+      '/cpq/quotes/version-rows',
     );
     return Array.isArray(data) ? data : data?.data ?? [];
   },
