@@ -11,6 +11,7 @@ import {
   UpdateEmployeeDto,
   EmployeeResponseDto,
 } from '../dto';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class EmployeeService {
@@ -134,6 +135,8 @@ export class EmployeeService {
       throw new NotFoundException(`Employee with ID ${id} not found`);
     }
 
+    // Confirmation ends probation; it must not reactivate someone who left.
+    assertStatusFor(employee.status, [EmployeeStatus.ON_PROBATION], 'confirm', 'employee');
     employee.status = EmployeeStatus.ACTIVE;
     employee.confirmationDate = new Date();
 

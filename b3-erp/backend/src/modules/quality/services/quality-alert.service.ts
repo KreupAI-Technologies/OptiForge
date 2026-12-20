@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { QualityAlert, AlertStatus } from '../entities/quality-alert.entity';
 import { CreateQualityAlertDto, UpdateQualityAlertDto, QualityAlertResponseDto } from '../dto';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class QualityAlertService {
@@ -49,6 +50,7 @@ export class QualityAlertService {
   async acknowledge(id: string, acknowledgedBy: string): Promise<QualityAlertResponseDto> {
     const alert = await this.alertRepository.findOne({ where: { id } });
     if (!alert) throw new NotFoundException(`Quality Alert with ID ${id} not found`);
+    assertStatusFor(alert.status, [AlertStatus.NEW], 'acknowledge', 'quality alert');
     alert.status = AlertStatus.ACKNOWLEDGED;
     alert.acknowledgedBy = acknowledgedBy;
     alert.acknowledgedAt = new Date();
@@ -59,6 +61,7 @@ export class QualityAlertService {
   async resolve(id: string, resolvedBy: string, resolution: string): Promise<QualityAlertResponseDto> {
     const alert = await this.alertRepository.findOne({ where: { id } });
     if (!alert) throw new NotFoundException(`Quality Alert with ID ${id} not found`);
+    assertStatusFor(alert.status, [AlertStatus.ACKNOWLEDGED, AlertStatus.INVESTIGATING, AlertStatus.ACTION_REQUIRED, AlertStatus.IN_PROGRESS], 'resolve', 'quality alert');
     alert.status = AlertStatus.RESOLVED;
     alert.resolvedBy = resolvedBy;
     alert.resolvedAt = new Date();
@@ -70,6 +73,7 @@ export class QualityAlertService {
   async close(id: string, closedBy: string): Promise<QualityAlertResponseDto> {
     const alert = await this.alertRepository.findOne({ where: { id } });
     if (!alert) throw new NotFoundException(`Quality Alert with ID ${id} not found`);
+    assertStatusFor(alert.status, [AlertStatus.RESOLVED], 'close', 'quality alert');
     alert.status = AlertStatus.CLOSED;
     alert.closedBy = closedBy;
     alert.closedAt = new Date();

@@ -9,6 +9,7 @@ import { Proposal, ProposalStatus, ProposalType } from '../entities/proposal.ent
 import { CreateProposalDto } from '../dto/create-proposal.dto';
 import { UpdateProposalDto } from '../dto/update-proposal.dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 export interface ProposalFilters {
   search?: string;
@@ -75,9 +76,8 @@ export class ProposalService {
   async update(id: string, updateDto: UpdateProposalDto): Promise<Proposal> {
     const proposal = await this.findOne(id);
 
-    if (proposal.status === ProposalStatus.SENT) {
-      throw new BadRequestException('Cannot update a sent proposal');
-    }
+    // What was approved is what gets sent: edits only before review.
+    assertStatusFor(proposal.status, [ProposalStatus.DRAFT, ProposalStatus.REJECTED], 'edit', 'proposal');
 
     Object.assign(proposal, updateDto);
     proposal.version += 1;
@@ -87,6 +87,7 @@ export class ProposalService {
 
   async submit(id: string): Promise<Proposal> {
     const proposal = await this.findOne(id);
+    assertStatusFor(proposal.status, [ProposalStatus.DRAFT, ProposalStatus.REJECTED], 'submit', 'proposal');
     proposal.status = ProposalStatus.PENDING_REVIEW;
     return this.proposalRepository.save(proposal);
   }
@@ -112,6 +113,7 @@ export class ProposalService {
 
   async markAccepted(id: string): Promise<Proposal> {
     const proposal = await this.findOne(id);
+    assertStatusFor(proposal.status, [ProposalStatus.SENT], 'mark accepted', 'proposal');
     proposal.status = ProposalStatus.ACCEPTED;
     proposal.respondedAt = new Date();
     return this.proposalRepository.save(proposal);
@@ -119,6 +121,7 @@ export class ProposalService {
 
   async markRejected(id: string): Promise<Proposal> {
     const proposal = await this.findOne(id);
+    assertStatusFor(proposal.status, [ProposalStatus.SENT, ProposalStatus.PENDING_REVIEW], 'mark rejected', 'proposal');
     proposal.status = ProposalStatus.REJECTED;
     proposal.respondedAt = new Date();
     return this.proposalRepository.save(proposal);

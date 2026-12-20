@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { VendorQuotation, QuotationStatus } from '../entities/vendor-quotation.entity';
 import { CreateVendorQuotationDto, UpdateVendorQuotationDto, VendorQuotationResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
 export class VendorQuotationService {
@@ -74,6 +75,7 @@ export class VendorQuotationService {
       throw new NotFoundException(`Vendor Quotation with ID ${id} not found`);
     }
 
+    assertStatusFor(quotation.status, [QuotationStatus.DRAFT], 'submit', 'vendor quotation');
     quotation.status = QuotationStatus.SUBMITTED;
     const updated = await this.quotationRepository.save(quotation);
     return this.mapToResponse(updated);
