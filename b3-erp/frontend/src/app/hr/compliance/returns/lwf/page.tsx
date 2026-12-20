@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Users, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface LWFReturn {
   id: string;
@@ -97,7 +98,7 @@ export default function Page() {
 
   const handleDownloadReturn = (r: LWFReturn) => {
     const url = (r as any).documentUrl || (r as any).fileUrl || (r as any).url;
-    if (url) { window.open(url, '_blank'); return; }
+    if (url) { openUrl(url, '_blank'); return; }
     const escape = (v: string) => `"${(String(v) ?? '').replace(/"/g, '""')}"`;
     const headers = ['Return Month', 'State', 'Registration Number', 'Due Date', 'Filing Date', 'Status', 'Total Employees', 'Covered Employees', 'Employee Contribution', 'Employer Contribution', 'Total Contribution', 'Challan Number'];
     const row = [r.returnMonth, r.state, r.registrationNumber, r.dueDate, r.filingDate ?? '', r.status, String(r.totalEmployees), String(r.coveredEmployees), String(r.employeeContribution), String(r.employerContribution), String(r.totalContribution), r.challanNumber ?? ''];

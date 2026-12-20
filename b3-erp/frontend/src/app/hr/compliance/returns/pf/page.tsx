@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { FileText, Download, Upload, CheckCircle, AlertCircle, Clock, Calendar, TrendingUp } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface PFReturn {
   id: string;
@@ -110,7 +111,7 @@ export default function Page() {
 
   const handleDownloadECR = (r: PFReturn) => {
     const url = (r as any).documentUrl || (r as any).fileUrl || (r as any).url;
-    if (url) { window.open(url, '_blank'); return; }
+    if (url) { openUrl(url, '_blank'); return; }
     const escape = (v: string) => `"${(String(v) ?? '').replace(/"/g, '""')}"`;
     const headers = ['Return Month', 'Return Type', 'Establishment', 'Establishment Code', 'Due Date', 'Filing Date', 'Status', 'Total Employees', 'Eligible Employees', 'Gross Wages', 'Employee Contribution (12%)', 'Employer Contribution (13%)', 'Admin Charges', 'Total Amount', 'Challan Number'];
     const row = [r.returnMonth, r.returnType, r.establishment, r.establishmentCode, r.dueDate, r.filingDate ?? '', r.status, String(r.totalEmployees), String(r.eligibleEmployees), String(r.grossWages), String(r.employeeContribution), String(r.employerContribution), String(r.adminCharges), String(r.totalAmount), r.challanNumber ?? ''];

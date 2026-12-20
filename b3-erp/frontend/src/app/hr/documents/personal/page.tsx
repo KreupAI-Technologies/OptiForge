@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { FileText, Upload, Download, Eye, CheckCircle, XCircle, Clock, AlertCircle, Calendar } from 'lucide-react';
 import { HrComplianceDocsService, HrDocument } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface PersonalDocument {
   id: string;
@@ -331,7 +332,7 @@ export default function PersonalDocumentsPage() {
 
               <div className="flex gap-2 pt-4 border-t border-gray-200">
                 <button
-                  onClick={() => doc.fileUrl && window.open(doc.fileUrl, '_blank')}
+                  onClick={() => doc.fileUrl && openUrl(doc.fileUrl, '_blank')}
                   disabled={!doc.fileUrl}
                   title={doc.fileUrl ? 'View document' : 'No file attached'}
                   className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm disabled:opacity-40 disabled:cursor-not-allowed"

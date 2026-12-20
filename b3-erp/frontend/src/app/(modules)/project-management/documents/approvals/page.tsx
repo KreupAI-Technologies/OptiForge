@@ -20,6 +20,7 @@ import {
   Download,
   Eye,
 } from 'lucide-react';
+import { openUrl } from '@/lib/safe-url';
 
 interface ApprovalRequest {
   id: string;
@@ -185,7 +186,7 @@ export default function ClientApprovalsPage() {
       link.download = a.documentName;
       link.click();
     } else {
-      window.open(url, '_blank', 'noopener');
+      openUrl(url, '_blank', 'noopener');
     }
   };
 

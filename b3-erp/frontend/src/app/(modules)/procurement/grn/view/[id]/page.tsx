@@ -63,6 +63,7 @@ import {
   Loader2,
   X
 } from 'lucide-react';
+import { openUrl } from '@/lib/safe-url';
 
 // TypeScript Interfaces
 interface QualityParameter {
@@ -1142,7 +1143,7 @@ const GRNViewPage = () => {
                           </div>
                         </div>
                         <button
-                          onClick={() => window.open(doc.document_url, '_blank')}
+                          onClick={() => openUrl(doc.document_url, '_blank')}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         >
                           <Eye className="w-4 h-4" />
@@ -1501,7 +1502,7 @@ const GRNViewPage = () => {
                         </div>
                         {inspection.qc_report_url && (
                           <button
-                            onClick={() => window.open(inspection.qc_report_url, '_blank')}
+                            onClick={() => openUrl(inspection.qc_report_url, '_blank')}
                             className="flex items-center gap-2 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                           >
                             <Download className="w-4 h-4" />

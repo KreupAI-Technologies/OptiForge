@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Copy, Check, Play, Code, Server, Shield, Lock, ExternalLink, ChevronDown, ChevronRight } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface ApiEndpoint {
     id: string;
@@ -37,7 +38,7 @@ export default function ApiDocsPage() {
 
     const tryEndpoint = async (e: { id: string; method: string; path: string }) => {
         if (!canTry(e)) {
-            window.open(SWAGGER_URL, '_blank', 'noopener');
+            openUrl(SWAGGER_URL, '_blank', 'noopener');
             return;
         }
         setTryResults((r) => ({ ...r, [e.id]: { status: null, body: '', busy: true } }));

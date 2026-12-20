@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { HandoverService, HandoverCertificate, ClosureStatus } from '@/services/HandoverService';
+import { openUrl } from '@/lib/safe-url';
 
 export default function ProjectClosureDashboard() {
     const { id: projectId } = useParams();
@@ -207,7 +208,7 @@ export default function ProjectClosureDashboard() {
                                         </div>
 
                                         {certificate.status === 'signed' ? (
-                                            <Button variant="outline" className="w-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white" onClick={() => window.open(certificate.certificateUrl)}>
+                                            <Button variant="outline" className="w-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white" onClick={() => openUrl(certificate.certificateUrl)}>
                                                 <Download className="mr-2 h-4 w-4" /> View Final Signed PDF
                                             </Button>
                                         ) : (

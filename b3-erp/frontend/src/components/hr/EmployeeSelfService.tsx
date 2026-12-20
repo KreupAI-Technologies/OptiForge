@@ -45,6 +45,7 @@ import {
   MyProfile,
   MyTraining,
 } from '@/services/employee-self-service.service';
+import { openUrl } from '@/lib/safe-url';
 
 type Tab = 'profile' | 'leave' | 'payroll' | 'attendance' | 'documents' | 'requests' | 'training' | 'concerns';
 
@@ -307,7 +308,7 @@ export default function EmployeeSelfService() {
           a.remove();
           URL.revokeObjectURL(href);
         } else if (d.fileUrl) {
-          window.open(d.fileUrl, '_blank', 'noopener,noreferrer');
+          openUrl(d.fileUrl, '_blank', 'noopener,noreferrer');
         }
       },
       'Could not download the document',

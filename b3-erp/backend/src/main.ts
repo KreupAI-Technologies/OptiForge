@@ -6,6 +6,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { UntypedBodyPipe } from './common/validation/untyped-body.pipe';
+import { LinkFieldsPipe } from './common/validation/link-fields.pipe';
 import { assertDemoModeAllowed } from './common/config/demo-mode';
 import { assertSecretsSafe } from './common/config/secrets-check';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -72,6 +73,8 @@ async function bootstrap() {
     // by ValidationPipe; this strips prototype keys, nested ORM writes and
     // unbounded nesting from them.
     new UntypedBodyPipe(),
+    // Stored links (fileUrl, website, ...) can't be javascript:/data: links.
+    new LinkFieldsPipe(),
   );
 
   const port = configService.get('PORT') || 8000;

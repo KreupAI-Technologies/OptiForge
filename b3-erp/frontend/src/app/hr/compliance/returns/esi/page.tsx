@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Heart, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface ESIReturn {
   id: string;
@@ -106,7 +107,7 @@ export default function Page() {
 
   const handleDownloadReturn = (r: ESIReturn) => {
     const url = (r as any).documentUrl || (r as any).fileUrl || (r as any).url;
-    if (url) { window.open(url, '_blank'); return; }
+    if (url) { openUrl(url, '_blank'); return; }
     const escape = (v: string) => `"${(String(v) ?? '').replace(/"/g, '""')}"`;
     const headers = ['Period', 'Establishment', 'ESI Code', 'Branch', 'Due Date', 'Filing Date', 'Status', 'Total Employees', 'Covered Employees', 'Gross Wages', 'Employee Contribution', 'Employer Contribution', 'Total Contribution', 'Challan Number'];
     const row = [r.returnPeriod, r.establishment, r.esiCode, r.branch, r.dueDate, r.filingDate ?? '', r.status, String(r.totalEmployees), String(r.coveredEmployees), String(r.grossWages), String(r.employeeContribution), String(r.employerContribution), String(r.totalContribution), r.challanNumber ?? ''];

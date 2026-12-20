@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { FileText, Upload, Download, Eye, Trash2, Folder, Search } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { openUrl } from '@/lib/safe-url';
 
 interface DocumentRow {
   id: string
@@ -74,7 +75,7 @@ export default function DocumentManagementPage() {
 
   const handleDownload = (doc: DocumentRow) => {
     if (!doc.fileUrl) return
-    window.open(doc.fileUrl, '_blank', 'noopener,noreferrer')
+    openUrl(doc.fileUrl, '_blank', 'noopener,noreferrer')
   }
 
   return (

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Book, Download, Eye, FileText, CheckCircle, AlertCircle, Send } from 'lucide-react';
 import { DocumentManagementService, PolicyCategory } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface HandbookSection {
   id: string;
@@ -46,7 +47,7 @@ export default function EmployeeHandbookPage() {
 
   const handleDownload = (fileUrl?: string) => {
     if (fileUrl) {
-      window.open(fileUrl, '_blank');
+      openUrl(fileUrl, '_blank');
     } else {
       window.alert('File not available');
     }

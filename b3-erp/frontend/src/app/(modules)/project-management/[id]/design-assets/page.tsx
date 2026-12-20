@@ -17,6 +17,7 @@ import {
     Filter,
     Plus,
 } from 'lucide-react';
+import { openUrl } from '@/lib/safe-url';
 
 interface DesignAsset {
     id: string;
@@ -210,7 +211,7 @@ export default function DesignAssetGallery() {
                                 )}
                             </div>
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
-                                <button onClick={() => asset.fileUrl && window.open(asset.fileUrl, '_blank', 'noopener')} disabled={!asset.fileUrl} title="Open" className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Maximize2 className="w-4 h-4" /></button>
+                                <button onClick={() => asset.fileUrl && openUrl(asset.fileUrl, '_blank', 'noopener')} disabled={!asset.fileUrl} title="Open" className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Maximize2 className="w-4 h-4" /></button>
                                 <button onClick={() => download(asset)} disabled={!asset.fileUrl} title="Download" className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Download className="w-4 h-4" /></button>
                             </div>
                         </div>

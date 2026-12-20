@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Bell, Calendar, FileText, AlertCircle, X, Mail } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface RenewalReminder {
   id: string;
@@ -109,7 +110,7 @@ export default function RenewalRemindersPage() {
   const handleViewCurrentDocument = (renewal: RenewalReminder) => {
     const url = renewal.fileUrl || renewal.documentUrl;
     if (url) {
-      window.open(url, '_blank');
+      openUrl(url, '_blank');
     } else {
       setViewRenewal(renewal);
     }

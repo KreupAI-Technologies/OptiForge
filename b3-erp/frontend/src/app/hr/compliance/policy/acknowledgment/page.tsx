@@ -5,6 +5,7 @@ import { CheckCircle, Search, Clock, AlertCircle, FileText, Download } from 'luc
 import { HrPagesService } from '@/services/hr-pages.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { HRComplianceService, PolicyAcknowledgmentRecord } from '@/services/hr-compliance.service';
+import { openUrl } from '@/lib/safe-url';
 
 const POLICY_CATEGORIES = ['code_of_conduct', 'compliance', 'safety', 'hr', 'it_security', 'other'] as const;
 const ACK_VIAS = ['digital_signature', 'email', 'in_person'] as const;
@@ -82,7 +83,7 @@ export default function Page() {
   const handleDownloadAck = (ack: PolicyAcknowledgment) => {
     const url = (ack as any).documentUrl || (ack as any).fileUrl || (ack as any).url;
     if (url) {
-      window.open(url, '_blank');
+      openUrl(url, '_blank');
       return;
     }
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Policy Acknowledgment</title>

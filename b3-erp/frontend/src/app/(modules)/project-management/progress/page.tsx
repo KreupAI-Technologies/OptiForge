@@ -40,6 +40,7 @@ import {
  ShareProgressModal,
  ViewDetailsModal,
 } from '@/components/project-management/ProgressModals';
+import { openUrl } from '@/lib/safe-url';
 
 interface ProgressEntry {
  id: string;
@@ -240,7 +241,7 @@ export default function DailyProgressPage() {
   const body = e
    ? `Progress on ${e.date}: ${e.activity}\nCompletion: ${e.completionPercent}%\nWork done: ${e.actualWork ?? ''}\nIssues: ${e.issues || 'none'}\nStatus: ${e.status}`
    : visibleEntries.map((x) => `${x.date} ${x.activity}: ${x.completionPercent}%`).join('\n');
-  window.open(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('Project progress update')}&body=${encodeURIComponent(body)}`);
+  openUrl(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('Project progress update')}&body=${encodeURIComponent(body)}`);
   setShowShareModal(false);
  };
 
