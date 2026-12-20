@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -44,6 +45,9 @@ export class CostEstimateController {
       items?: Partial<CostEstimateItem>[];
     },
   ): Promise<CostEstimate> {
+    if (!data?.estimate || typeof data.estimate !== 'object') {
+      throw new BadRequestException('Send the estimate as { estimate: {...}, items?: [...] }');
+    }
     return this.costEstimateService.create(
       companyId,
       data.estimate,

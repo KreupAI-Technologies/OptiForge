@@ -5,6 +5,15 @@ import { apiClient } from './api/client';
 export type WinLossStatus = 'Won' | 'Lost' | 'Pending' | 'No Bid' | 'Withdrawn';
 export type RiskLevel = 'Low' | 'Medium' | 'High' | 'Critical';
 
+export interface OutcomeInput {
+  status: Exclude<WinLossStatus, 'Pending'>;
+  reason?: string;
+  competitorName?: string;
+  competitorPrice?: number;
+  actualAmount?: number;
+  decisionDate?: string;
+}
+
 export interface WinLossRecord {
   id: string;
   companyId: string;
@@ -23,6 +32,7 @@ export interface WinLossRecord {
   submissionDate: string;
   decisionDate?: string;
   winLossReason?: string;
+  createdBy?: string;
   estimatorId?: string;
   estimatorName?: string;
   createdAt: string;
@@ -140,24 +150,14 @@ export interface HistoricalBenchmark {
 class EstimationAnalyticsService {
   private baseUrl = '/estimation/analytics';
 
-  // Win/Loss Analysis
-  async createWinLossRecord(
-    companyId: string,
-    data: Partial<WinLossRecord>
-  ): Promise<WinLossRecord> {
-    const response = await apiClient.post<WinLossRecord>(`${this.baseUrl}/win-loss`, data);
-    return response.data;
+  // Win/Loss: the customer's decision on an approved estimate
+  async getOutcome(estimateId: string): Promise<WinLossRecord | null> {
+    const response = await apiClient.get<WinLossRecord | null>(`${this.baseUrl}/outcomes/${estimateId}`);
+    return response.data || null;
   }
 
-  async updateWinLossRecord(
-    companyId: string,
-    id: string,
-    data: Partial<WinLossRecord>
-  ): Promise<WinLossRecord> {
-    const response = await apiClient.patch<WinLossRecord>(
-      `${this.baseUrl}/win-loss/${id}`,
-      data
-    );
+  async recordOutcome(estimateId: string, input: OutcomeInput): Promise<WinLossRecord> {
+    const response = await apiClient.post<WinLossRecord>(`${this.baseUrl}/outcomes/${estimateId}`, input);
     return response.data;
   }
 

@@ -16,8 +16,10 @@ import {
   User,
   DollarSign,
   Calendar,
-  ArrowRight
+  ArrowRight,
+  Trophy,
 } from 'lucide-react'
+import OutcomeDialog from '@/components/estimation/OutcomeDialog'
 import { currentActorName } from '@/lib/current-actor';
 
 interface ApprovedEstimate {
@@ -47,6 +49,7 @@ export default function EstimateWorkflowApprovedPage() {
 
   const [approvedEstimates, setApprovedEstimates] = useState<ApprovedEstimate[]>([])
   const [loading, setLoading] = useState(true)
+  const [outcomeFor, setOutcomeFor] = useState<ApprovedEstimate | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string>('all')
 
@@ -417,6 +420,13 @@ export default function EstimateWorkflowApprovedPage() {
                       >
                         <Send className="h-4 w-4" />
                       </button>
+                      <button
+                        onClick={() => setOutcomeFor(estimate)}
+                        className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg"
+                        title="Record customer decision (won / lost)"
+                      >
+                        <Trophy className="h-4 w-4" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -426,6 +436,22 @@ export default function EstimateWorkflowApprovedPage() {
           </table>
         </div>
       </div>
+      {outcomeFor && (
+        <OutcomeDialog
+          estimateId={outcomeFor.id}
+          estimateNumber={outcomeFor.estimateNumber}
+          customerName={outcomeFor.customerName}
+          onClose={() => setOutcomeFor(null)}
+          onSaved={async () => {
+            setOutcomeFor(null)
+            try {
+              setApprovedEstimates(await fetchApproved())
+            } catch {
+              // The list refreshes on the next visit.
+            }
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import {
@@ -13,6 +13,16 @@ import {
   CostEstimate,
   CostEstimateStatus,
 } from '../entities/cost-estimate.entity';
+import { Pricing } from '../entities/pricing.entity';
+import { EstimateSendRecord } from '../entities/estimate-send-record.entity';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import {
+  OUTCOME_FROM,
+  OutcomeInput,
+  estimateStatusAfter,
+  outcomeProblem,
+  priceVariancePct,
+} from './estimate-outcome';
 
 @Injectable()
 export class EstimateAnalyticsService {
@@ -29,33 +39,71 @@ export class EstimateAnalyticsService {
     private benchmarkRepository: Repository<HistoricalBenchmark>,
     @InjectRepository(CostEstimate)
     private costEstimateRepository: Repository<CostEstimate>,
+    @InjectRepository(Pricing)
+    private pricingRepository: Repository<Pricing>,
+    @InjectRepository(EstimateSendRecord)
+    private sendRepository: Repository<EstimateSendRecord>,
   ) {}
 
-  // Win/Loss Analysis
-  async createWinLossRecord(
-    companyId: string,
-    data: Partial<WinLossRecord>,
-  ): Promise<WinLossRecord> {
-    const record = this.winLossRepository.create({
-      ...data,
-      companyId,
-    });
-    return this.winLossRepository.save(record);
+  // Win/Loss: the customer's decision on an approved estimate, one record per estimate.
+  async findOutcome(estimateId: string): Promise<WinLossRecord | null> {
+    return this.winLossRepository.findOne({ where: { estimateId } });
   }
 
-  async updateWinLossRecord(
-    companyId: string,
-    id: string,
-    data: Partial<WinLossRecord>,
-  ): Promise<WinLossRecord> {
-    const record = await this.winLossRepository.findOne({
-      where: { id, companyId },
-    });
-    if (!record) {
-      throw new NotFoundException(`Win/Loss Record with ID ${id} not found`);
+  /**
+   * Records (or corrects) what the customer decided. Amount, customer,
+   * estimator and submission date come from the estimate, its latest price
+   * and its send history; the person recording is the signed-in user. A won
+   * estimate becomes "Converted to Order"; any other outcome leaves it Approved.
+   */
+  async recordOutcome(estimateId: string, input: OutcomeInput): Promise<WinLossRecord> {
+    const problem = outcomeProblem(input);
+    if (problem) throw new BadRequestException(problem);
+    const estimate = await this.costEstimateRepository.findOne({ where: { id: estimateId } });
+    if (!estimate) throw new NotFoundException(`Estimate ${estimateId} not found`);
+    if (!OUTCOME_FROM.includes(estimate.status)) {
+      throw new BadRequestException(
+        `Estimate ${estimate.estimateNumber} is ${estimate.status}; record the customer's decision once it is approved`,
+      );
     }
-    Object.assign(record, data);
-    return this.winLossRepository.save(record);
+    const price = await this.pricingRepository.findOne({
+      where: { costEstimateId: estimateId },
+      order: { updatedAt: 'DESC' },
+    });
+    const sent = await this.sendRepository.findOne({
+      where: { estimateId },
+      order: { sentAt: 'DESC' },
+    });
+    const ours = Number(price?.totalPrice) || Number(estimate.totalCost) || 0;
+    const record =
+      (await this.findOutcome(estimateId)) ??
+      this.winLossRepository.create({ companyId: estimate.companyId, estimateId });
+    Object.assign(record, {
+      estimateNumber: estimate.estimateNumber,
+      projectName: estimate.title,
+      customerId: estimate.customerId ?? null,
+      customerName: estimate.customerName ?? null,
+      status: input.status,
+      currency: price?.currency || estimate.currency || 'INR',
+      estimatedAmount: ours,
+      actualAmount: input.actualAmount ?? null,
+      competitorName: input.competitorName?.trim() || null,
+      competitorPrice: input.competitorPrice ?? null,
+      priceVariancePercentage: priceVariancePct(ours, input.competitorPrice),
+      submissionDate: sent?.sentAt ?? estimate.approvedAt ?? estimate.estimateDate ?? estimate.createdAt,
+      decisionDate: input.decisionDate ? new Date(input.decisionDate) : new Date(),
+      winLossReason: input.reason?.trim() || null,
+      lessonsLearned: input.lessonsLearned?.filter((l) => l?.trim()) ?? null,
+      estimatorId: estimate.createdBy ?? null,
+      estimatorName: estimate.createdBy ?? null,
+      createdBy: TenantContext.current()?.username ?? record.createdBy ?? null,
+    });
+    const saved = await this.winLossRepository.save(record);
+    const next = estimateStatusAfter(input.status);
+    if (estimate.status !== next) {
+      await this.costEstimateRepository.update({ id: estimateId }, { status: next });
+    }
+    return saved;
   }
 
   async getWinLossAnalysis(
@@ -647,7 +695,7 @@ export class EstimateAnalyticsService {
 
   // Category-performance breakdown — aggregates real cost-estimate rows by their
   // material-cost-breakdown category. For each category returns count of estimates
-  // touching it, win rate (won = Approved/Converted over all decided estimates),
+  // touching it, win rate (recorded Won over Won + Lost outcomes),
   // average estimated value contributed by that category, and a variance-based
   // accuracy proxy (100 − avg contingency%). Pure aggregation, no new table.
   async getCategoryPerformance(companyId: string): Promise<
@@ -662,16 +710,10 @@ export class EstimateAnalyticsService {
     const estimates = await this.costEstimateRepository.find({
       where: { companyId },
     });
-
-    const WON = new Set<CostEstimateStatus>([
-      CostEstimateStatus.APPROVED,
-      CostEstimateStatus.CONVERTED,
-    ]);
-    const DECIDED = new Set<CostEstimateStatus>([
-      CostEstimateStatus.APPROVED,
-      CostEstimateStatus.CONVERTED,
-      CostEstimateStatus.REJECTED,
-    ]);
+    // Won / lost is what the customer decided (recorded outcomes), not our own approval.
+    const outcomes = new Map(
+      (await this.winLossRepository.find({ where: { companyId } })).map((o) => [o.estimateId, o.status]),
+    );
 
     const stats = new Map<
       string,
@@ -687,8 +729,9 @@ export class EstimateAnalyticsService {
 
     for (const e of estimates) {
       const breakdown = e.materialCostBreakdown || [];
-      const isWon = WON.has(e.status);
-      const isDecided = DECIDED.has(e.status);
+      const outcome = outcomes.get(e.id);
+      const isWon = outcome === WinLossStatus.WON;
+      const isDecided = isWon || outcome === WinLossStatus.LOST;
       const contingencyPct = Number(e.contingencyPercentage) || 0;
 
       // Deduplicate categories within a single estimate so count reflects the
