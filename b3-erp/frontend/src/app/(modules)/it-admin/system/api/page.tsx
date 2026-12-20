@@ -1,304 +1,300 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Copy, Check, Play, Code, Server, Shield, Lock, ExternalLink, ChevronDown, ChevronRight } from 'lucide-react';
-import { ItAdminService } from '@/services/it-admin.service';
-import { openUrl } from '@/lib/safe-url';
-
-interface ApiEndpoint {
-    id: string;
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-    path: string;
-    summary: string;
-    description: string;
-    parameters?: {
-        name: string;
-        type: string;
-        required: boolean;
-        description: string;
-    }[];
-    response?: string;
-}
+import { ArrowLeft, Check, Copy, ExternalLink, Globe, Lock, Play, Search, ShieldCheck, UserCheck } from 'lucide-react';
+import { ItAdminService, type ApiCatalogueDto, type ApiRouteDto, type RouteAccessDto } from '@/services/it-admin.service';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const API_ORIGIN = API_BASE.replace(/\/api\/v\d+\/?$/, '');
 const SWAGGER_URL = `${API_ORIGIN}/api/docs`;
-const OPENAPI_JSON_URL = `${API_ORIGIN}/api/docs-json`;
-const endpointUrl = (path: string) =>
-    /^https?:/.test(path) ? path : path.startsWith('/api/') ? `${API_ORIGIN}${path}` : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
-const canTry = (e: { method: string; path: string }) => e.method === 'GET' && !/[:{]/.test(e.path);
+const PAGE = 100;
 
-export default function ApiDocsPage() {
-    const router = useRouter();
-    const [selectedSection, setSelectedSection] = useState('authentication');
-    const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null);
-    const [expandedEndpoints, setExpandedEndpoints] = useState<string[]>([]);
-    const [tryResults, setTryResults] = useState<Record<string, { status: number | null; body: string; busy: boolean }>>({});
+const canTry = (r: { method: string; path: string }) => r.method === 'GET' && !/[:{*]/.test(r.path);
+const keyOf = (r: { method: string; path: string }) => `${r.method} ${r.path}`;
 
-    const tryEndpoint = async (e: { id: string; method: string; path: string }) => {
-        if (!canTry(e)) {
-            openUrl(SWAGGER_URL, '_blank', 'noopener');
-            return;
-        }
-        setTryResults((r) => ({ ...r, [e.id]: { status: null, body: '', busy: true } }));
-        try {
-            const res = await fetch(endpointUrl(e.path), { credentials: 'include', headers: { Accept: 'application/json' } });
-            const text = await res.text();
-            let body = text;
-            try {
-                body = JSON.stringify(JSON.parse(text), null, 2);
-            } catch {
-                // not JSON
-            }
-            setTryResults((r) => ({ ...r, [e.id]: { status: res.status, body: body.slice(0, 20000), busy: false } }));
-        } catch (err) {
-            setTryResults((r) => ({ ...r, [e.id]: { status: null, body: err instanceof Error ? err.message : 'Request failed', busy: false } }));
-        }
-    };
+const METHOD_CLS: Record<string, string> = {
+  GET: 'bg-blue-50 text-blue-700 border-blue-200',
+  POST: 'bg-green-50 text-green-700 border-green-200',
+  PUT: 'bg-orange-50 text-orange-700 border-orange-200',
+  PATCH: 'bg-purple-50 text-purple-700 border-purple-200',
+  DELETE: 'bg-red-50 text-red-700 border-red-200',
+};
 
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard.writeText(text);
-        setCopiedEndpoint(text);
-        setTimeout(() => setCopiedEndpoint(null), 2000);
-    };
+type AccessFilter = 'all' | RouteAccessDto['kind'];
 
-    const toggleEndpoint = (id: string) => {
-        setExpandedEndpoints(prev =>
-            prev.includes(id) ? prev.filter(e => e !== id) : [...prev, id]
-        );
-    };
+/** Who may call a route, as icon + words (never colour alone). */
+function AccessLabel({ access }: { access: RouteAccessDto }) {
+  switch (access.kind) {
+    case 'public':
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-gray-700">
+          <Globe className="w-3.5 h-3.5" /> Public
+        </span>
+      );
+    case 'signed_in':
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-gray-700">
+          <UserCheck className="w-3.5 h-3.5" /> Any signed-in user
+        </span>
+      );
+    case 'permission':
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-gray-700">
+          <ShieldCheck className="w-3.5 h-3.5" /> <span className="font-mono">{access.codes.join(' + ')}</span>
+        </span>
+      );
+    default:
+      return (
+        <span className="inline-flex items-center gap-1 text-xs text-gray-700">
+          <Lock className="w-3.5 h-3.5" /> System admins only
+        </span>
+      );
+  }
+}
 
-    const [endpoints, setEndpoints] = useState<ApiEndpoint[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
+export default function ApiCataloguePage() {
+  const router = useRouter();
+  const [data, setData] = useState<ApiCatalogueDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [tag, setTag] = useState('all');
+  const [access, setAccess] = useState<AccessFilter>('all');
+  const [usedOnly, setUsedOnly] = useState(false);
+  const [shown, setShown] = useState(PAGE);
+  const [open, setOpen] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [tries, setTries] = useState<Record<string, { status: number | null; body: string; busy: boolean }>>({});
 
-    useEffect(() => {
-        let cancelled = false;
-        const load = async () => {
-            setIsLoading(true);
-            setLoadError(null);
-            try {
-                const raw = await ItAdminService.getApiEndpoints();
-                const mapped: ApiEndpoint[] = (Array.isArray(raw) ? raw : []).map((e) => ({
-                    id: String(e.id),
-                    method: (e.method ?? 'GET') as ApiEndpoint['method'],
-                    path: e.path ?? '',
-                    summary: e.name ?? '',
-                    description: e.description ?? '',
-                    parameters: Array.isArray(e.parameters) ? e.parameters : [],
-                }));
-                if (!cancelled) setEndpoints(mapped);
-            } catch (err) {
-                if (!cancelled) {
-                    setLoadError(err instanceof Error ? err.message : 'Failed to load API endpoints');
-                    setEndpoints([]);
-                }
-            } finally {
-                if (!cancelled) setIsLoading(false);
-            }
-        };
-        load();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
+  useEffect(() => {
+    ItAdminService.getApiCatalogue()
+      .then(setData)
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load the API catalogue'));
+  }, []);
 
-    const getMethodColor = (method: string) => {
-        const colors: { [key: string]: string } = {
-            GET: 'bg-blue-100 text-blue-700 border-blue-200',
-            POST: 'bg-green-100 text-green-700 border-green-200',
-            PUT: 'bg-orange-100 text-orange-700 border-orange-200',
-            DELETE: 'bg-red-100 text-red-700 border-red-200',
-            PATCH: 'bg-purple-100 text-purple-700 border-purple-200'
-        };
-        return colors[method] || 'bg-gray-100 text-gray-700';
-    };
+  const tags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of data?.routes ?? []) counts.set(r.tag, (counts.get(r.tag) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [data]);
 
-    return (
-        <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-            {loadError && (
-                <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
-                    {loadError}
-                </div>
-            )}
-            {isLoading && (
-                <div className="mb-3 rounded-lg bg-blue-50 border border-blue-200 px-4 py-2 text-sm text-blue-700">
-                    Loading API endpoints...
-                </div>
-            )}
-            <div className="mb-3 flex items-center gap-2">
-                <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-                    <ArrowLeft className="w-5 h-5 text-gray-600" />
-                </button>
-                <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-gray-900">API Documentation</h1>
-                    <p className="text-sm text-gray-500 mt-1">RESTful API reference and playground</p>
-                </div>
-                <div className="flex gap-3">
-                    <a href={SWAGGER_URL} target="_blank" rel="noopener noreferrer" className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
-                        <ExternalLink className="w-4 h-4" />
-                        Open Swagger UI
-                    </a>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-                {/* Sidebar Navigation */}
-                <div className="bg-white rounded-xl border border-gray-200 p-3 h-fit sticky top-6">
-                    <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 px-2">Resources</h2>
-                    <nav className="space-y-1">
-                        {['Authentication', 'Orders', 'Inventory', 'Customers', 'Products', 'Webhooks'].map((item) => (
-                            <button
-                                key={item}
-                                onClick={() => setSelectedSection(item.toLowerCase())}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${selectedSection === item.toLowerCase()
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                    }`}
-                            >
-                                {item}
-                            </button>
-                        ))}
-                    </nav>
-
-                    <div className="mt-8 pt-6 border-t border-gray-200">
-                        <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 px-2">Client Libraries</h2>
-                        <div className="space-y-2">
-                            <a href={OPENAPI_JSON_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">
-                                <Code className="w-4 h-4" /> OpenAPI spec (generate any SDK)
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Main Content */}
-                <div className="lg:col-span-3 space-y-3">
-                    {/* Authentication Info */}
-                    <div className="bg-white rounded-xl border border-gray-200 p-3">
-                        <h2 className="text-xl font-bold text-gray-900 mb-2">Authentication</h2>
-                        <p className="text-gray-600 mb-2">
-                            All API requests must be authenticated using a Bearer Token in the Authorization header.
-                        </p>
-                        <div className="bg-gray-900 rounded-lg p-3 font-mono text-sm text-gray-300">
-                            <div className="flex justify-between items-start">
-                                <p>Authorization: Bearer &lt;your_access_token&gt;</p>
-                                <button
-                                    onClick={() => copyToClipboard('Authorization: Bearer <your_access_token>')}
-                                    className="text-gray-500 hover:text-white"
-                                >
-                                    {copiedEndpoint === 'Authorization: Bearer <your_access_token>' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Endpoints List */}
-                    <div className="space-y-2">
-                        {endpoints.map((endpoint) => (
-                            <div key={endpoint.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                                <button
-                                    onClick={() => toggleEndpoint(endpoint.id)}
-                                    className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className={`px-3 py-1 rounded-md text-xs font-bold border ${getMethodColor(endpoint.method)}`}>
-                                            {endpoint.method}
-                                        </span>
-                                        <span className="font-mono text-sm text-gray-700">{endpoint.path}</span>
-                                        <span className="text-sm text-gray-500">- {endpoint.summary}</span>
-                                    </div>
-                                    {expandedEndpoints.includes(endpoint.id) ? (
-                                        <ChevronDown className="w-5 h-5 text-gray-400" />
-                                    ) : (
-                                        <ChevronRight className="w-5 h-5 text-gray-400" />
-                                    )}
-                                </button>
-
-                                {expandedEndpoints.includes(endpoint.id) && (
-                                    <div className="border-t border-gray-200 p-3 bg-gray-50">
-                                        <p className="text-gray-600 mb-3">{endpoint.description}</p>
-
-                                        {endpoint.parameters && (
-                                            <div className="mb-3">
-                                                <h3 className="text-sm font-bold text-gray-900 mb-3">Parameters</h3>
-                                                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                                                    <table className="min-w-full divide-y divide-gray-200">
-                                                        <thead className="bg-gray-50">
-                                                            <tr>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Required</th>
-                                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody className="divide-y divide-gray-200">
-                                                            {endpoint.parameters.map((param) => (
-                                                                <tr key={param.name}>
-                                                                    <td className="px-4 py-2 text-sm font-mono text-gray-900">{param.name}</td>
-                                                                    <td className="px-4 py-2 text-sm text-gray-600">{param.type}</td>
-                                                                    <td className="px-4 py-2 text-sm">
-                                                                        {param.required ? (
-                                                                            <span className="text-red-600 font-medium">Yes</span>
-                                                                        ) : (
-                                                                            <span className="text-gray-500">No</span>
-                                                                        )}
-                                                                    </td>
-                                                                    <td className="px-4 py-2 text-sm text-gray-600">{param.description}</td>
-                                                                </tr>
-                                                            ))}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-900 mb-3">Example Request</h3>
-                                                <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-gray-300 overflow-x-auto">
-                                                    <p className="text-green-400">curl</p>
-                                                    <p className="pl-4">-X {endpoint.method}</p>
-                                                    <p className="pl-4">https://api.b3erp.com{endpoint.path}</p>
-                                                    <p className="pl-4">-H "Authorization: Bearer token"</p>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-900 mb-3">Example Response</h3>
-                                                <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-300 overflow-x-auto">
-                                                    <pre>{endpoint.response}</pre>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {tryResults[endpoint.id] && !tryResults[endpoint.id].busy && (
-                                            <div className="mt-4">
-                                                <h3 className="text-sm font-bold text-gray-900 mb-2">
-                                                    Live response {tryResults[endpoint.id].status !== null && `(HTTP ${tryResults[endpoint.id].status})`}
-                                                </h3>
-                                                <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-300 overflow-x-auto max-h-80">
-                                                    <pre>{tryResults[endpoint.id].body || '(empty)'}</pre>
-                                                </div>
-                                            </div>
-                                        )}
-                                        <div className="mt-6 flex justify-end">
-                                            <button
-                                                onClick={() => tryEndpoint(endpoint)}
-                                                disabled={tryResults[endpoint.id]?.busy}
-                                                title={canTry(endpoint) ? 'Send this request with your session' : 'Opens Swagger UI to fill in parameters and body'}
-                                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 text-sm disabled:opacity-50"
-                                            >
-                                                <Play className="w-4 h-4" />
-                                                {tryResults[endpoint.id]?.busy ? 'Sending…' : canTry(endpoint) ? 'Try it out' : 'Try in Swagger'}
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (data?.routes ?? []).filter(
+      (r) =>
+        (tag === 'all' || r.tag === tag) &&
+        (access === 'all' || r.access.kind === access) &&
+        (!usedOnly || r.requests > 0) &&
+        (!q || `${r.method} ${r.path} ${r.summary ?? ''} ${r.tag}`.toLowerCase().includes(q)),
     );
+  }, [data, query, tag, access, usedOnly]);
+
+  useEffect(() => setShown(PAGE), [query, tag, access, usedOnly]);
+
+  const copy = (text: string) => {
+    void navigator.clipboard.writeText(text);
+    setCopied(text);
+    setTimeout(() => setCopied(null), 1500);
+  };
+
+  const tryRoute = async (r: ApiRouteDto) => {
+    const k = keyOf(r);
+    setTries((t) => ({ ...t, [k]: { status: null, body: '', busy: true } }));
+    try {
+      const res = await fetch(`${API_ORIGIN}${r.path}`, { credentials: 'include', headers: { Accept: 'application/json' } });
+      const text = await res.text();
+      let body = text;
+      try {
+        body = JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        // not JSON
+      }
+      setTries((t) => ({ ...t, [k]: { status: res.status, body: body.slice(0, 20000), busy: false } }));
+    } catch (e) {
+      setTries((t) => ({ ...t, [k]: { status: null, body: e instanceof Error ? e.message : 'Request failed', busy: false } }));
+    }
+  };
+
+  const used = data?.routes.filter((r) => r.requests > 0).length ?? 0;
+
+  return (
+    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
+      <div className="mb-3 flex items-center gap-2">
+        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
+          <ArrowLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold text-gray-900">API catalogue</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Every route this server serves, read from its code, with who may call it.
+          </p>
+        </div>
+        {data?.swaggerAvailable && (
+          <a
+            href={SWAGGER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium flex items-center gap-2"
+          >
+            <ExternalLink className="w-4 h-4" />
+            Swagger UI
+          </a>
+        )}
+      </div>
+
+      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {!data && !error && <p className="text-sm text-gray-500">Loading routes…</p>}
+
+      {data && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+            <div className="bg-white rounded-xl border border-gray-200 p-3">
+              <p className="text-sm text-gray-600">Routes</p>
+              <p className="text-2xl font-bold text-gray-900">{data.total.toLocaleString()}</p>
+            </div>
+            <div className="bg-white rounded-xl border border-gray-200 p-3">
+              <p className="text-sm text-gray-600">Called on this server since {new Date(data.usageSince).toLocaleString()}</p>
+              <p className="text-2xl font-bold text-gray-900">{used.toLocaleString()}</p>
+            </div>
+            <div className="bg-white rounded-xl border border-gray-200 p-3 text-sm text-gray-700">
+              <p className="font-medium text-gray-900 mb-1">Authentication</p>
+              <p>
+                Sign in with <span className="font-mono">POST /api/v1/auth/login</span>. The browser keeps an HttpOnly
+                cookie; other clients send <span className="font-mono">Authorization: Bearer &lt;access token&gt;</span>.
+                Browser requests that change data are accepted only from the app&apos;s own origin.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3 flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search path, summary or area"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+              />
+            </div>
+            <select value={tag} onChange={(e) => setTag(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" aria-label="Area">
+              <option value="all">All areas ({data.total})</option>
+              {tags.map(([t, n]) => (
+                <option key={t} value={t}>
+                  {t} ({n})
+                </option>
+              ))}
+            </select>
+            <select
+              value={access}
+              onChange={(e) => setAccess(e.target.value as AccessFilter)}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              aria-label="Access"
+            >
+              <option value="all">Any access</option>
+              <option value="public">Public</option>
+              <option value="signed_in">Any signed-in user</option>
+              <option value="permission">Needs a permission</option>
+              <option value="system_admin">System admins only</option>
+            </select>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={usedOnly} onChange={(e) => setUsedOnly(e.target.checked)} />
+              Called on this server
+            </label>
+            <span className="text-sm text-gray-500">{filtered.length.toLocaleString()} shown</span>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
+                  <th className="py-2 px-3">Route</th>
+                  <th className="py-2 px-3">Area</th>
+                  <th className="py-2 px-3">Who may call</th>
+                  <th className="py-2 px-3 text-right">Requests</th>
+                  <th className="py-2 px-3 text-right">Avg ms</th>
+                  <th className="py-2 px-3 text-right">5xx</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.slice(0, shown).map((r) => {
+                  const k = keyOf(r);
+                  const t = tries[k];
+                  return (
+                    <React.Fragment key={k}>
+                      <tr className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer" onClick={() => setOpen(open === k ? null : k)}>
+                        <td className="py-2 px-3">
+                          <div className="flex items-center gap-2">
+                            <span className={`px-2 py-0.5 rounded border text-xs font-bold ${METHOD_CLS[r.method] ?? 'bg-gray-50 text-gray-700 border-gray-200'}`}>
+                              {r.method}
+                            </span>
+                            <span className="font-mono text-gray-900 break-all">{r.path}</span>
+                          </div>
+                          {r.summary && <p className="text-xs text-gray-500 mt-0.5">{r.summary}</p>}
+                        </td>
+                        <td className="py-2 px-3 text-gray-700">{r.tag}</td>
+                        <td className="py-2 px-3">
+                          <AccessLabel access={r.access} />
+                        </td>
+                        <td className="py-2 px-3 text-right tabular-nums">{r.requests.toLocaleString()}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">{r.avgMs ?? '-'}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">{r.errors5xx}</td>
+                      </tr>
+                      {open === k && (
+                        <tr className="border-b border-gray-100 bg-gray-50">
+                          <td colSpan={6} className="px-3 py-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                onClick={() => copy(`${API_ORIGIN}${r.path}`)}
+                                className="px-3 py-1.5 border border-gray-300 bg-white rounded-lg text-xs font-medium flex items-center gap-1"
+                              >
+                                {copied === `${API_ORIGIN}${r.path}` ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                Copy URL
+                              </button>
+                              {canTry(r) ? (
+                                <button
+                                  onClick={() => void tryRoute(r)}
+                                  disabled={t?.busy}
+                                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium flex items-center gap-1 disabled:opacity-50"
+                                >
+                                  <Play className="w-3.5 h-3.5" />
+                                  {t?.busy ? 'Sending…' : 'Send with my session'}
+                                </button>
+                              ) : (
+                                <span className="text-xs text-gray-500">
+                                  Only GET routes without path parameters can be sent from here
+                                  {data.swaggerAvailable ? '; use Swagger UI for the rest.' : '.'}
+                                </span>
+                              )}
+                            </div>
+                            {t && !t.busy && (
+                              <div className="mt-2">
+                                <p className="text-xs font-semibold text-gray-700 mb-1">
+                                  Response {t.status !== null && `(HTTP ${t.status})`}
+                                </p>
+                                <pre className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-300 overflow-auto max-h-80">
+                                  {t.body || '(empty)'}
+                                </pre>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+            {filtered.length > shown && (
+              <div className="p-3 text-center">
+                <button onClick={() => setShown((n) => n + PAGE)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">
+                  Show {Math.min(PAGE, filtered.length - shown)} more
+                </button>
+              </div>
+            )}
+            {!filtered.length && <p className="p-6 text-center text-sm text-gray-500">No route matches these filters.</p>}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }

@@ -342,20 +342,28 @@ export interface WebhookDeliveryDto {
   createdAt: string;
 }
 
-export interface ApiEndpointDto {
-  id: string;
-  companyId?: string;
-  name: string;
+export type RouteAccessDto =
+  | { kind: 'public' }
+  | { kind: 'signed_in' }
+  | { kind: 'permission'; codes: string[] }
+  | { kind: 'system_admin' };
+
+export interface ApiRouteDto {
   method: string;
-  path?: string;
-  description?: string;
-  category: string;
-  enabled: boolean;
-  authRequired: boolean;
-  parameters?: any;
-  rateLimit?: number;
-  createdAt: string;
-  updatedAt: string;
+  path: string;
+  tag: string;
+  summary: string | null;
+  access: RouteAccessDto;
+  requests: number;
+  errors5xx: number;
+  avgMs: number | null;
+}
+
+export interface ApiCatalogueDto {
+  total: number;
+  routes: ApiRouteDto[];
+  usageSince: string;
+  swaggerAvailable: boolean;
 }
 
 export interface BackupRecordDto {
@@ -1369,22 +1377,9 @@ class ItAdminServiceClass {
     return request<WebhookDeliveryDto>(`/it-admin/webhook-endpoints/deliveries/${deliveryId}/retry`, { method: 'POST' });
   }
 
-  // --- API Endpoints ---
-  async getApiEndpoints(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<ApiEndpointDto[]> {
-    return request<ApiEndpointDto[]>(`/it-admin/api-endpoints${qs(params)}`);
-  }
-
-  async updateApiEndpoint(
-    id: string,
-    data: Partial<ApiEndpointDto>,
-  ): Promise<ApiEndpointDto> {
-    return request<ApiEndpointDto>(`/it-admin/api-endpoints/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+  // --- API catalogue (read from the server's controllers) ---
+  async getApiCatalogue(): Promise<ApiCatalogueDto> {
+    return request<ApiCatalogueDto>('/it-admin/api-catalogue');
   }
 
   // --- Backup Records ---

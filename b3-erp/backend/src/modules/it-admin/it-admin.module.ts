@@ -1,3 +1,4 @@
+import { DiscoveryModule } from '@nestjs/core';
 import { CompanyExportController } from './controllers/company-export.controller';
 import { DataImportController } from './controllers/data-import.controller';
 import { DataImportService } from './services/data-import.service';
@@ -41,7 +42,6 @@ import { UserGroup } from './entities/user-group.entity';
 import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
-import { ApiEndpoint } from './entities/api-endpoint.entity';
 import { BackupRecord } from './entities/backup-record.entity';
 import { ExportDataset } from './entities/export-dataset.entity';
 import { TwoFactorSetting } from './entities/two-factor-setting.entity';
@@ -92,7 +92,7 @@ import { UserGroupService } from './services/user-group.service';
 import { SecurityPolicyService } from './services/security-policy.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
-import { ApiEndpointService } from './services/api-endpoint.service';
+import { ApiCatalogueService } from './services/api-catalogue.service';
 import { BackupRecordService } from './services/backup-record.service';
 import { ExportDatasetService } from './services/export-dataset.service';
 import { TwoFactorService } from './services/two-factor.service';
@@ -141,7 +141,7 @@ import { NotificationRuleController } from './controllers/notification-rule.cont
 import { UserGroupController } from './controllers/user-group.controller';
 import { SecurityPolicyController } from './controllers/security-policy.controller';
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
-import { ApiEndpointController } from './controllers/api-endpoint.controller';
+import { ApiCatalogueController } from './controllers/api-catalogue.controller';
 import { BackupRecordController } from './controllers/backup-record.controller';
 import { ExportDatasetController } from './controllers/export-dataset.controller';
 import { SystemMonitorController } from './controllers/system-monitor.controller';
@@ -156,6 +156,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
 @Module({
   imports: [
     PrismaModule,
+    DiscoveryModule,
     TypeOrmModule.forFeature([
       User,
       Role,
@@ -189,7 +190,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       SecurityPolicy,
       WebhookEndpoint,
       WebhookDelivery,
-      ApiEndpoint,
       BackupRecord,
       ExportDataset,
       ComplianceRequirement,
@@ -237,7 +237,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     UserGroupController,
     SecurityPolicyController,
     WebhookEndpointController,
-    ApiEndpointController,
+    ApiCatalogueController,
     BackupRecordController,
     ExportDatasetController,
     SystemMonitorController,
@@ -283,7 +283,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     SecurityPolicyService,
     WebhookEndpointService,
     WebhookDeliveryService,
-    ApiEndpointService,
+    ApiCatalogueService,
     BackupRecordService,
     ExportDatasetService,
     ComplianceRequirementService,
