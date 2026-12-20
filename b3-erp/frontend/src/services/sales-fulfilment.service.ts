@@ -141,6 +141,15 @@ export interface FulfilmentOrder {
   cancelledAt?: string;
   cancellationReason?: string;
   salesPersonName?: string;
+  contactPerson?: string;
+  deliveryTerms?: string;
+  specialInstructions?: string;
+  customerNotes?: string;
+  confirmedAt?: string;
+  confirmedBy?: string;
+  approvedAt?: string;
+  approvedBy?: string;
+  createdBy?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -208,6 +217,15 @@ function toOrder(r: any): FulfilmentOrder {
     cancelledAt: r.cancelledAt,
     cancellationReason: r.cancellationReason,
     salesPersonName: r.salesPersonName,
+    contactPerson: r.contactPerson || undefined,
+    deliveryTerms: r.deliveryTerms || undefined,
+    specialInstructions: r.specialInstructions || undefined,
+    customerNotes: r.customerNotes || undefined,
+    confirmedAt: r.confirmedAt || undefined,
+    confirmedBy: r.confirmedBy || undefined,
+    approvedAt: r.approvedAt || undefined,
+    approvedBy: r.approvedBy || undefined,
+    createdBy: r.createdBy || undefined,
     createdAt: r.createdAt ?? '',
     updatedAt: r.updatedAt ?? '',
   };
