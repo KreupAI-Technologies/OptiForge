@@ -509,6 +509,10 @@ export class StockEntryService {
         isPosted: true,
         postedAt: new Date(),
         updatedBy: 'SYSTEM',
+        // The value moved, at the rates posted (a draft's total only knows
+        // the rates typed in; issues are valued here).
+        totalValue:
+          Math.round((Math.max(valueIn, valueOut) + (Number(entry.additionalCosts) || 0)) * 100) / 100,
       },
       include: { lines: true },
     });
@@ -543,7 +547,7 @@ export class StockEntryService {
       entryId: entry.id,
       entryNumber: entry.entryNumber,
       type: entry.entryType,
-      totalValue: entry.totalValue,
+      totalValue: posted.totalValue,
     });
 
     return { entry: this.mapToResponseDto(posted), ledgerQueued };

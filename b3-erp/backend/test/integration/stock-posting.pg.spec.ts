@@ -106,6 +106,8 @@ describePg('stock posting on a real PostgreSQL', () => {
     const i1 = await submitted(StockEntryType.MATERIAL_ISSUE, [{ item, qty: 5, from: WH }]);
     const posted = await as(() => svc.post(i1.id));
     expect(Number(posted.lines[0].rate)).toBe(150);
+    // The entry carries the value it moved at the posted rate, not the draft's 0.
+    expect(Number(posted.totalValue)).toBe(750);
     expect(await balance(item)).toEqual({ qty: 15, rate: 150, value: 2250 });
   });
 
