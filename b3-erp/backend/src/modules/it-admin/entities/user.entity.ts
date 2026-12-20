@@ -187,9 +187,6 @@ export class User {
   @OneToMany(() => AuditLog, (log) => log.user)
   auditLogs: AuditLog[];
 
-  @OneToMany(() => Notification, (notification) => notification.user)
-  notifications: Notification[];
-
   @OneToOne('UserPreference', (preference: any) => preference.user, { cascade: true })
   userPreference: any;
 }
@@ -199,4 +196,3 @@ import { UserRole } from './user-role.entity';
 import { UserSession } from './user-session.entity';
 import { PasswordHistory } from './password-history.entity';
 import { AuditLog } from './audit-log.entity';
-import { Notification } from './notification.entity';

@@ -98,7 +98,7 @@ describe('CleanupTaskService', () => {
     const p = rows.find((r) => r.name === purge.name);
     const out = await asCompany(() => svc.run(p.id));
     expect(out.recordsAffected).toBe(3);
-    expect(queries.some(([s]) => s.startsWith('DELETE FROM it_notifications'))).toBe(true);
+    expect(queries.some(([s]) => s.startsWith('DELETE FROM notifications'))).toBe(true);
     expect(saved[0]).toMatchObject({ type: 'cleanup', status: 'completed', size: '3 rows, ~4.0 KB' });
     const r = rows.find((x) => x.name === review.name);
     await expect(asCompany(() => svc.run(r.id))).rejects.toBeInstanceOf(BadRequestException);
