@@ -548,6 +548,8 @@ export class ShipmentService {
       status: s.status,
     };
     this.events.emit(type, payload);
+    // Same envelope the EventBus sends: the live feed and notification rules listen to it.
+    this.events.emit('workflow.event', { type, payload, companyId: s.companyId ?? TenantContext.companyId() ?? null });
   }
 
   private mapToResponseDto(shipment: Shipment): ShipmentResponseDto {
