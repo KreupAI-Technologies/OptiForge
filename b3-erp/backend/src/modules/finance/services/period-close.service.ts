@@ -18,7 +18,7 @@ import { GeneralLedger } from '../entities/general-ledger.entity';
 import { JournalEntry, JournalStatus, JournalType } from '../entities/journal-entry.entity';
 import { PostingAccountsService } from '../posting/posting-accounts.service';
 import { PostingKey } from '../posting/posting-keys';
-import { FinancialReportsService } from './financial-reports.service';
+import { FinancialStatementsService } from './financial-statements.service';
 import { CloseFacts, CloseStepKey, closeEvidence } from './period-close-evidence';
 
 const day = (d: Date | string | null | undefined) =>
@@ -87,7 +87,7 @@ export class PeriodCloseService {
     private readonly dataSource: DataSource,
     private readonly moduleRef: ModuleRef,
     private readonly postingAccounts: PostingAccountsService,
-    private readonly reports: FinancialReportsService,
+    private readonly reports: FinancialStatementsService,
   ) {}
 
   /** Facts each step is checked against, per step: figures, warnings, blocking reasons. */
@@ -161,7 +161,7 @@ export class PeriodCloseService {
       return !last || last < start;
     });
 
-    const pnl = await this.reports.getProfitLossStatement({ startDate: start, endDate: end });
+    const pnl = await this.reports.profitLoss({ startDate: start, endDate: end });
 
     return {
       period: { start, end, isCurrent: start <= today && today <= end },
@@ -178,7 +178,7 @@ export class PeriodCloseService {
       pnl: {
         revenue: Number(pnl.totalRevenue ?? 0),
         cogs: Number(pnl.totalCOGS ?? 0),
-        grossProfit: Number(pnl.grossProfit ?? 0),
+        grossProfit: pnl.grossProfit.current,
         expenses: Number(pnl.totalExpenses ?? 0),
         net: Number(pnl.netProfitLoss ?? 0),
       },

@@ -1,384 +1,207 @@
 /**
- * Financial Reports Service
- * Handles financial statements and reports generation
+ * Financial statements read from the posted general ledger
+ * (GET /finance/reports/*), and their PDF / Excel / CSV copies
+ * (GET /finance/{statement}/export/{format}). Dates are local calendar days,
+ * YYYY-MM-DD.
  */
+import { localDay } from '@/lib/local-day';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
-// ============================================================================
-// Type Definitions
-// ============================================================================
-
-export interface ReportPeriod {
-  startDate: Date;
-  endDate: Date;
-  periodName?: string;
-  fiscalYear?: number;
-  fiscalPeriod?: number;
+export interface Pair {
+  current: number;
+  previous: number;
 }
 
-export interface ReportParams {
-  startDate: Date;
-  endDate: Date;
-  comparePeriod?: boolean;
-  compareStartDate?: Date;
-  compareEndDate?: Date;
-  currency?: string;
-  format?: 'summary' | 'detailed';
-}
-
-// Balance Sheet Types
-export interface BalanceSheetLineItem {
-  accountId: string;
-  accountCode: string;
-  accountName: string;
-  balance: number;
-  previousBalance?: number;
-  variance?: number;
-  variancePercent?: number;
-  children?: BalanceSheetLineItem[];
-}
-
-export interface BalanceSheetSection {
-  name: string;
-  total: number;
-  previousTotal?: number;
-  variance?: number;
-  variancePercent?: number;
-  items: BalanceSheetLineItem[];
-}
-
-export interface BalanceSheet {
-  reportDate: Date;
-  periodEnd: Date;
-  currency: string;
-  assets: {
-    currentAssets: BalanceSheetSection;
-    nonCurrentAssets: BalanceSheetSection;
-    totalAssets: number;
-    previousTotalAssets?: number;
-  };
-  liabilities: {
-    currentLiabilities: BalanceSheetSection;
-    nonCurrentLiabilities: BalanceSheetSection;
-    totalLiabilities: number;
-    previousTotalLiabilities?: number;
-  };
-  equity: {
-    section: BalanceSheetSection;
-    totalEquity: number;
-    previousTotalEquity?: number;
-  };
-  totalLiabilitiesAndEquity: number;
-  previousTotalLiabilitiesAndEquity?: number;
-  isBalanced: boolean;
-}
-
-// Profit & Loss Types
-export interface ProfitLossLineItem {
+export interface StatementLine {
   accountId: string;
   accountCode: string;
   accountName: string;
   amount: number;
-  previousAmount?: number;
-  variance?: number;
-  variancePercent?: number;
-  percentOfRevenue?: number;
-  children?: ProfitLossLineItem[];
+  previousAmount: number;
+  variance: number;
+  variancePercent: number | null;
 }
 
-export interface ProfitLossSection {
+export interface StatementSection {
+  key: string;
   name: string;
+  items: StatementLine[];
   total: number;
-  previousTotal?: number;
-  variance?: number;
-  variancePercent?: number;
-  percentOfRevenue?: number;
-  items: ProfitLossLineItem[];
+  previousTotal: number;
+  variance: number;
+  variancePercent: number | null;
 }
 
 export interface ProfitLoss {
-  reportDate: Date;
-  periodStart: Date;
-  periodEnd: Date;
+  reportType: string;
   currency: string;
-  revenue: ProfitLossSection;
-  costOfGoodsSold: ProfitLossSection;
-  grossProfit: number;
-  previousGrossProfit?: number;
-  grossMargin: number;
-  operatingExpenses: ProfitLossSection;
-  operatingIncome: number;
-  previousOperatingIncome?: number;
-  operatingMargin: number;
-  otherIncomeExpenses: ProfitLossSection;
-  incomeBeforeTax: number;
-  previousIncomeBeforeTax?: number;
-  taxExpense: number;
-  previousTaxExpense?: number;
-  netIncome: number;
-  previousNetIncome?: number;
-  netMargin: number;
-  variance?: number;
-  variancePercent?: number;
+  periodStart: string;
+  periodEnd: string;
+  comparePeriod: { start: string; end: string };
+  sections: {
+    revenue: StatementSection;
+    costOfGoodsSold: StatementSection;
+    operatingExpenses: StatementSection;
+    otherIncome: StatementSection;
+    financialExpenses: StatementSection;
+    otherExpenses: StatementSection;
+  };
+  grossProfit: Pair;
+  operatingProfit: Pair;
+  netProfit: Pair;
+  totalIncome: Pair;
+  totalExpenses: number;
+  margins: Record<'gross' | 'operating' | 'net', { current: number | null; previous: number | null }>;
 }
 
-// Cash Flow Types
-export enum CashFlowCategory {
-  OPERATING = 'OPERATING',
-  INVESTING = 'INVESTING',
-  FINANCING = 'FINANCING',
-}
-
-export interface CashFlowLineItem {
-  description: string;
-  amount: number;
-  previousAmount?: number;
-  accountId?: string;
-}
-
-export interface CashFlowSection {
-  category: CashFlowCategory;
-  name: string;
-  items: CashFlowLineItem[];
-  netCashFlow: number;
-  previousNetCashFlow?: number;
-}
-
-export interface CashFlow {
-  reportDate: Date;
-  periodStart: Date;
-  periodEnd: Date;
+export interface BalanceSheet {
+  reportType: string;
   currency: string;
-  beginningCash: number;
-  previousBeginningCash?: number;
-  operatingActivities: CashFlowSection;
-  investingActivities: CashFlowSection;
-  financingActivities: CashFlowSection;
-  netChangeInCash: number;
-  previousNetChangeInCash?: number;
-  endingCash: number;
-  previousEndingCash?: number;
+  asOfDate: string;
+  compareAsOfDate: string;
+  sections: {
+    currentAssets: StatementSection;
+    nonCurrentAssets: StatementSection;
+    currentLiabilities: StatementSection;
+    nonCurrentLiabilities: StatementSection;
+    equity: StatementSection;
+  };
+  totalAssets: Pair;
+  totalLiabilities: Pair;
+  totalEquity: Pair;
+  totalLiabilitiesAndEquity: Pair;
+  difference: number;
+  isBalanced: boolean;
 }
 
-// Trial Balance Types
-export interface TrialBalanceLineItem {
+export interface TrialBalanceRow {
   accountId: string;
   accountCode: string;
   accountName: string;
-  accountType: string;
-  debit: number;
-  credit: number;
-  balance: number;
+  accountType: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
+  accountSubType: string | null;
+  openingDebit: number;
+  openingCredit: number;
+  periodDebit: number;
+  periodCredit: number;
+  closingDebit: number;
+  closingCredit: number;
 }
 
 export interface TrialBalance {
-  reportDate: Date;
-  asOfDate: Date;
+  reportType: string;
   currency: string;
-  accounts: TrialBalanceLineItem[];
-  totalDebits: number;
-  totalCredits: number;
+  startDate: string;
+  asOfDate: string;
+  data: TrialBalanceRow[];
+  totals: Omit<TrialBalanceRow, 'accountId' | 'accountCode' | 'accountName' | 'accountType' | 'accountSubType'>;
+  difference: number;
   isBalanced: boolean;
-  variance: number;
 }
 
-// ============================================================================
-// Financial Reports Service
-// ============================================================================
+export interface CashFlowItem {
+  accountId: string | null;
+  accountCode: string;
+  accountName: string;
+  inflow: number;
+  outflow: number;
+  net: number;
+}
+
+export interface CashFlowActivity {
+  key: 'operating' | 'investing' | 'financing';
+  name: string;
+  items: CashFlowItem[];
+  inflow: number;
+  outflow: number;
+  net: number;
+}
+
+export interface CashFlow {
+  reportType: string;
+  method: 'direct';
+  currency: string;
+  periodStart: string;
+  periodEnd: string;
+  cashAccounts: { accountId: string; accountCode: string; accountName: string; opening: number; closing: number }[];
+  openingCash: number;
+  closingCash: number;
+  netChange: number;
+  activities: { operating: CashFlowActivity; investing: CashFlowActivity; financing: CashFlowActivity };
+  reconciles: boolean;
+}
+
+export type StatementName = 'profit-loss' | 'balance-sheet' | 'cash-flow' | 'trial-balance';
+export type ExportFormat = 'pdf' | 'excel' | 'csv';
+
+const day = (d: string | Date) => localDay(d);
+
+async function get<T>(path: string, params: Record<string, string | undefined>): Promise<T> {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  const res = await fetch(`${API_BASE_URL}${path}${q.toString() ? `?${q}` : ''}`, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) {
+    let message = res.statusText;
+    try {
+      const body = await res.json();
+      message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message || message;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message || `Request failed (${res.status})`);
+  }
+  return res.json();
+}
 
 export class FinancialReportsService {
-  private static async request<T>(
-    endpoint: string,
-    options?: RequestInit
-  ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      credentials: 'include',
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
+  static getProfitLoss(p: { startDate?: string | Date; endDate: string | Date; compareStartDate?: string; compareEndDate?: string }) {
+    return get<ProfitLoss>('/finance/reports/profit-loss', {
+      startDate: p.startDate ? day(p.startDate) : undefined,
+      endDate: day(p.endDate),
+      compareStartDate: p.compareStartDate,
+      compareEndDate: p.compareEndDate,
     });
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
-    }
-
-    return response.json();
   }
 
-  // Get Balance Sheet
-  static async getBalanceSheet(params: ReportParams): Promise<BalanceSheet> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-    if (params.comparePeriod) queryParams.set('comparePeriod', 'true');
-    if (params.compareStartDate) queryParams.set('compareStartDate', params.compareStartDate.toISOString());
-    if (params.compareEndDate) queryParams.set('compareEndDate', params.compareEndDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-    if (params.format) queryParams.set('format', params.format);
-
-    return this.request<BalanceSheet>(`/finance/reports/balance-sheet?${queryParams.toString()}`);
+  static getBalanceSheet(p: { asOfDate: string | Date; compareAsOfDate?: string }) {
+    return get<BalanceSheet>('/finance/reports/balance-sheet', {
+      asOfDate: day(p.asOfDate),
+      compareAsOfDate: p.compareAsOfDate,
+    });
   }
 
-  // Get Profit & Loss Statement
-  static async getProfitLoss(params: ReportParams): Promise<ProfitLoss> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-    if (params.comparePeriod) queryParams.set('comparePeriod', 'true');
-    if (params.compareStartDate) queryParams.set('compareStartDate', params.compareStartDate.toISOString());
-    if (params.compareEndDate) queryParams.set('compareEndDate', params.compareEndDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-    if (params.format) queryParams.set('format', params.format);
-
-    return this.request<ProfitLoss>(`/finance/reports/profit-loss?${queryParams.toString()}`);
+  static getCashFlow(p: { startDate?: string | Date; endDate: string | Date }) {
+    return get<CashFlow>('/finance/reports/cash-flow', {
+      startDate: p.startDate ? day(p.startDate) : undefined,
+      endDate: day(p.endDate),
+    });
   }
 
-  // Get Cash Flow Statement
-  static async getCashFlow(params: ReportParams): Promise<CashFlow> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-    if (params.comparePeriod) queryParams.set('comparePeriod', 'true');
-    if (params.compareStartDate) queryParams.set('compareStartDate', params.compareStartDate.toISOString());
-    if (params.compareEndDate) queryParams.set('compareEndDate', params.compareEndDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-    if (params.format) queryParams.set('format', params.format);
-
-    return this.request<CashFlow>(`/finance/reports/cash-flow?${queryParams.toString()}`);
+  static getTrialBalance(p: { startDate?: string | Date; endDate: string | Date; includeZeroBalances?: boolean }) {
+    return get<TrialBalance>('/finance/reports/trial-balance', {
+      startDate: p.startDate ? day(p.startDate) : undefined,
+      asOfDate: day(p.endDate),
+      includeZeroBalances: p.includeZeroBalances ? 'true' : undefined,
+    });
   }
 
-  // Get Trial Balance
-  static async getTrialBalance(params: ReportParams): Promise<TrialBalance> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('asOfDate', params.endDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-    if (params.format) queryParams.set('format', params.format);
-
-    return this.request<TrialBalance>(`/finance/reports/trial-balance?${queryParams.toString()}`);
-  }
-
-  // Get Report Periods (for period selectors)
-  // Export Report to PDF
-  static async exportToPdf(
-    reportType: 'balance-sheet' | 'profit-loss' | 'cash-flow' | 'trial-balance',
-    params: ReportParams
+  /** A PDF, Excel or CSV copy of a statement, with the same figures as the screen. */
+  static async exportStatement(
+    statement: StatementName,
+    format: ExportFormat,
+    p: { startDate?: string | Date; endDate: string | Date },
   ): Promise<Blob> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-
-    const response = await fetch(
-      `${API_BASE_URL}/finance/${reportType}/export/pdf?${queryParams.toString()}`,
-      {
-        credentials: 'include',
-        headers: {
-          Accept: 'application/pdf',
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Export failed: ${response.statusText}`);
-    }
-
-    return response.blob();
-  }
-
-  // Export Report to Excel
-  static async exportToExcel(
-    reportType: 'balance-sheet' | 'profit-loss' | 'cash-flow' | 'trial-balance',
-    params: ReportParams
-  ): Promise<Blob> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-    if (params.currency) queryParams.set('currency', params.currency);
-
-    const response = await fetch(
-      `${API_BASE_URL}/finance/${reportType}/export/excel?${queryParams.toString()}`,
-      {
-        credentials: 'include',
-        headers: {
-          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Export failed: ${response.statusText}`);
-    }
-
-    return response.blob();
-  }
-
-  // Get Financial Ratios
-  static async getFinancialRatios(params: ReportParams): Promise<{
-    liquidity: {
-      currentRatio: number;
-      quickRatio: number;
-      cashRatio: number;
-    };
-    profitability: {
-      grossMargin: number;
-      operatingMargin: number;
-      netMargin: number;
-      returnOnAssets: number;
-      returnOnEquity: number;
-    };
-    leverage: {
-      debtToEquity: number;
-      debtToAssets: number;
-      interestCoverage: number;
-    };
-    efficiency: {
-      assetTurnover: number;
-      receivablesTurnover: number;
-      inventoryTurnover: number;
-      payablesTurnover: number;
-    };
-  }> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-
-    return this.request(`/finance/reports/financial-ratios?${queryParams.toString()}`);
-  }
-
-  // Get Budget vs Actual Comparison
-  static async getBudgetVsActual(params: ReportParams): Promise<{
-    periodStart: Date;
-    periodEnd: Date;
-    categories: {
-      name: string;
-      budget: number;
-      actual: number;
-      variance: number;
-      variancePercent: number;
-      status: 'on-track' | 'over-budget' | 'under-budget';
-    }[];
-    totalBudget: number;
-    totalActual: number;
-    totalVariance: number;
-  }> {
-
-    const queryParams = new URLSearchParams();
-    queryParams.set('startDate', params.startDate.toISOString());
-    queryParams.set('endDate', params.endDate.toISOString());
-
-    return this.request(`/finance/reports/budget-variance?${queryParams.toString()}`);
+    const q = new URLSearchParams();
+    if (p.startDate) q.set('startDate', day(p.startDate));
+    q.set(statement === 'balance-sheet' ? 'asOfDate' : 'endDate', day(p.endDate));
+    const res = await fetch(`${API_BASE_URL}/finance/${statement}/export/${format}?${q}`, { credentials: 'include' });
+    if (!res.ok) throw new Error(`Export failed (${res.status})`);
+    return res.blob();
   }
 }
 
-// Export singleton instance
 export const financialReportsService = FinancialReportsService;
