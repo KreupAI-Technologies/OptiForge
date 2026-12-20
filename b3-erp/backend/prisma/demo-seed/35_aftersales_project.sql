@@ -6,18 +6,16 @@
 -- Delete predicates (documented per table):
 --   complaint                  "complaintNumber" LIKE 'DEMO-CMP-%'
 --   customer_feedback          "feedbackNumber"  LIKE 'DEMO-FB-%'
---   feedback_analytics         "generatedBy" = 'demo-seed'
 --   after_sales_knowledge_base title IN (explicit list)
 --   after_sales_spare_parts    "partNumber" LIKE 'DEMO-SP-%'
 --   as_knowledge_faqs          question IN (explicit list)
 --   as_knowledge_manuals       title IN (explicit list)
 --   as_parts_movement          reference LIKE 'DEMO-PM-%'
---   as_service_analytics       data->>'seed' = 'demo'
 --   as_service_feedback        reference LIKE 'DEMO-SF-%'
 --   as_troubleshooting_guides  title IN (explicit list)
 --   boqs / boq_items / site_surveys / discrepancy_logs / external_approvals /
 --   project_attachments        keyed to demo projects PRJ-2026-0001/0005/0006
--- Note: none of these 17 tables carries a companyId column.
+-- Note: none of these 15 tables carries a companyId column.
 
 -- ============================================================================
 -- AFTER-SALES: spare parts catalog (before as_parts_movement)
@@ -297,33 +295,6 @@ VALUES
    false,true,false,false,true,true,'yes','2026-08-30 12:00:00','2026-08-30 12:00:00');
 
 -- ============================================================================
--- AFTER-SALES: feedback analytics (monthly rollups)
--- ============================================================================
-DELETE FROM feedback_analytics WHERE "generatedBy" = 'demo-seed';
-INSERT INTO feedback_analytics
-  ("periodStart", "periodEnd", "periodType", "totalFeedbackReceived", "feedbackResponseRate",
-   "averageOverallSatisfaction", "satisfactionTrend", "averageServiceQuality", "averageEngineerProfessionalism",
-   "averageResponseTime", "averageProblemResolution", "averageCommunication",
-   "totalNPSResponses", "promotersCount", "passivesCount", "detractorsCount", "npsScore", "npsTrend",
-   "csatScore", "csatTrend", "veryPositiveCount", "positiveCount", "neutralCount", "negativeCount", "veryNegativeCount",
-   "sentimentScore", "totalComplaints", "complaintRate", "criticalComplaints", "complaintResolutionRate",
-   "followUpsPending", "issuesUnresolved", "escalationsRequired", "strengthAreas", "improvementAreas",
-   "generatedBy", "generatedAt")
-VALUES
-  ('2026-02-01 00:00:00','2026-02-28 23:59:59','monthly',14,58.30,4.10,'stable',4.20,4.50,3.60,4.30,4.10,
-   12,5,5,2,25,'stable',82.50,'improving',3,7,3,1,0,0.42,2,6.80,0,50.00,2,1,0,
-   'engineer professionalism,root-cause diagnosis','response time,parts availability','demo-seed','2026-03-02 08:00:00'),
-  ('2026-03-01 00:00:00','2026-03-31 23:59:59','monthly',16,61.50,4.40,'improving',4.50,4.60,4.20,4.50,4.40,
-   14,8,4,2,43,'improving',87.50,'improving',5,7,3,1,0,0.55,2,5.90,1,100.00,1,0,1,
-   'SLA compliance,loaner equipment,honest diagnosis','billing accuracy','demo-seed','2026-04-02 08:00:00'),
-  ('2026-06-01 00:00:00','2026-06-30 23:59:59','monthly',12,52.00,3.70,'declining',3.80,4.30,3.50,3.40,3.80,
-   10,3,4,3,0,'declining',70.00,'declining',1,5,4,2,0,0.18,3,9.10,0,33.30,3,2,0,
-   'engineer courtesy,tidiness','spare-parts stock,open-job closure','demo-seed','2026-07-02 08:00:00'),
-  ('2026-07-01 00:00:00','2026-07-31 23:59:59','monthly',15,60.00,4.20,'improving',4.30,4.40,4.00,4.20,4.30,
-   13,7,4,2,38,'improving',84.60,'improving',4,7,2,0,0,0.51,2,6.20,0,50.00,2,1,1,
-   'first-visit fix,calibration quality','recurring-fault escalation speed','demo-seed','2026-08-03 08:00:00');
-
--- ============================================================================
 -- AFTER-SALES: service feedback (page-level discriminator table)
 -- ============================================================================
 DELETE FROM as_service_feedback WHERE reference LIKE 'DEMO-SF-%';
@@ -338,20 +309,6 @@ VALUES
   ('nps','DEMO-SF-006','Metro Hospital Kitchens','Post-repair NPS','Would recommend — outstanding emergency response.','NPS',NULL,'closed',10.00,'breakdown','Central',NULL,'{"npsCategory":"promoter"}'::jsonb,'2026-03-16 09:35:00','2026-03-16 09:35:00'),
   ('nps','DEMO-SF-007','Harbour Grill Restaurants','Post-PM NPS','Parts delay dragged the score down.','NPS',NULL,'closed',5.00,'maintenance','West',NULL,'{"npsCategory":"detractor"}'::jsonb,'2026-06-25 10:45:00','2026-06-25 10:45:00'),
   ('survey','DEMO-SF-008','Summit Catering Services','Annual service satisfaction survey','Overall satisfied; wants faster quotes for chargeable repairs.','Annual Survey',NULL,'open',4.00,'inspection','West','Ravi Menon','{"surveyYear":2026,"responses":12}'::jsonb,'2026-08-30 12:00:00','2026-08-30 12:00:00');
-
--- ============================================================================
--- AFTER-SALES: service analytics (technician + first-time-fix)
--- ============================================================================
-DELETE FROM as_service_analytics WHERE data->>'seed' = 'demo';
-INSERT INTO as_service_analytics
-  (metric_type, name, region, category, data, created_at, updated_at)
-VALUES
-  ('technician','Vikram Singh','East','Combi Ovens','{"seed":"demo","jobsCompleted":38,"avgRating":4.6,"ftfRate":86.8,"avgResponseHours":5.2,"reworkJobs":2,"period":"2026-H1"}'::jsonb,'2026-07-01 08:00:00','2026-07-01 08:00:00'),
-  ('technician','Suresh Patel','Central','Refrigeration','{"seed":"demo","jobsCompleted":41,"avgRating":4.8,"ftfRate":90.2,"avgResponseHours":4.1,"reworkJobs":1,"period":"2026-H1"}'::jsonb,'2026-07-01 08:00:00','2026-07-01 08:00:00'),
-  ('technician','Amit Verma','West','Dishwashers','{"seed":"demo","jobsCompleted":29,"avgRating":4.1,"ftfRate":75.9,"avgResponseHours":7.4,"reworkJobs":4,"period":"2026-H1"}'::jsonb,'2026-07-01 08:00:00','2026-07-01 08:00:00'),
-  ('technician','Ravi Menon','East','Refrigeration','{"seed":"demo","jobsCompleted":33,"avgRating":4.3,"ftfRate":78.8,"avgResponseHours":6.0,"reworkJobs":3,"period":"2026-H1"}'::jsonb,'2026-07-01 08:00:00','2026-07-01 08:00:00'),
-  ('ftf','First-Time-Fix — 2026 Q1','All','Overall','{"seed":"demo","totalJobs":124,"firstTimeFixed":102,"ftfRate":82.3,"topFailureReason":"parts not on van","trend":"improving"}'::jsonb,'2026-04-05 08:00:00','2026-04-05 08:00:00'),
-  ('ftf','First-Time-Fix — 2026 Q2','All','Overall','{"seed":"demo","totalJobs":131,"firstTimeFixed":104,"ftfRate":79.4,"topFailureReason":"parts backorder","trend":"declining"}'::jsonb,'2026-07-05 08:00:00','2026-07-05 08:00:00');
 
 -- ============================================================================
 -- PROJECT: BOQs (before boq_items; keyed to demo projects)

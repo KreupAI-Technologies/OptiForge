@@ -16,7 +16,6 @@ import { KnowledgeManual } from './entities/knowledge-manual.entity';
 import { ServiceFeedback } from './entities/service-feedback.entity';
 import { PartsMovement } from './entities/parts-movement.entity';
 import { TroubleshootingGuide } from './entities/troubleshooting-guide.entity';
-import { ServiceAnalytics } from './entities/service-analytics.entity';
 import { ServiceRequestRecord } from './entities/service-request-record.entity';
 import { ServiceRequestEvent } from './entities/service-request-event.entity';
 import { SlaPolicy } from './entities/sla-policy.entity';
@@ -109,7 +108,6 @@ import { AfterSalesController } from './after-sales.controller';
       ServiceFeedback,
       PartsMovement,
       TroubleshootingGuide,
-      ServiceAnalytics,
       ServiceRequestRecord,
       ServiceRequestEvent,
       SlaPolicy,
