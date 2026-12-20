@@ -65,6 +65,25 @@ export interface AccuracyAnalysis {
   trend: { month: string; averageAccuracy: number; count: number }[];
   /** Converted estimates whose projects are completed. */
   measured?: number;
+  rows?: AccuracyRow[];
+}
+
+/** One converted estimate against its completed project's actual cost. */
+export interface AccuracyRow {
+  estimateId: string;
+  estimateNumber: string;
+  estimateType: string;
+  estimatorName: string;
+  estimateDate: string;
+  projectName: string | null;
+  completedDate: string | null;
+  estimatedTotal: number;
+  actualTotal: number;
+  materialVariancePct: number | null;
+  laborVariancePct: number | null;
+  overheadVariancePct: number | null;
+  totalVariancePct: number | null;
+  accuracyScore: number | null;
 }
 
 export interface RiskAnalysis {
@@ -128,23 +147,6 @@ export interface CategoryPerformance {
   accuracy: number | null;
 }
 
-export interface HistoricalBenchmark {
-  id: string;
-  companyId: string;
-  category: string;
-  subCategory?: string;
-  metricName: string;
-  unit: string;
-  currency: string;
-  averageValue: number;
-  minValue: number;
-  maxValue: number;
-  medianValue: number;
-  standardDeviation?: number;
-  sampleSize: number;
-  periodStart: string;
-  periodEnd: string;
-}
 
 // ==================== Service Class ====================
 
@@ -238,32 +240,6 @@ class EstimationAnalyticsService {
       console.error('API Error fetching category performance:', error);
       return [];
     }
-  }
-
-  // Historical Benchmarks
-  async findBenchmarks(
-    companyId: string,
-    filters?: { category?: string; subCategory?: string }
-  ): Promise<HistoricalBenchmark[]> {
-    const params = new URLSearchParams();
-    if (filters?.category) params.append('category', filters.category);
-    if (filters?.subCategory) params.append('subCategory', filters.subCategory);
-
-    const response = await apiClient.get<HistoricalBenchmark[]>(
-      `${this.baseUrl}/benchmarks/all?${params.toString()}`
-    );
-    return response.data;
-  }
-
-  async createBenchmark(
-    companyId: string,
-    data: Partial<HistoricalBenchmark>
-  ): Promise<HistoricalBenchmark> {
-    const response = await apiClient.post<HistoricalBenchmark>(
-      `${this.baseUrl}/benchmarks`,
-      data
-    );
-    return response.data;
   }
 }
 

@@ -262,25 +262,24 @@ export default function EstimationAdvancedFeaturesPage() {
     let cancelled = false;
     const load = async () => {
       try {
-        const benchmarks = (await estimationAnalyticsService.findBenchmarks('default')) as any[];
-        if (!cancelled && Array.isArray(benchmarks) && benchmarks.length) {
-          const projects = benchmarks.map((b: any, idx: number) => {
-            const est = Number(b.estimatedCost ?? b.benchmarkCost ?? 0);
-            const act = Number(b.actualCost ?? est);
-            const variance = act - est;
-            const variancePercent = est ? (variance / est) * 100 : 0;
+        // Converted estimates whose projects are completed, against the projects' actual cost.
+        const analysis = await estimationAnalyticsService.getAccuracyAnalysis('', '2000-01-01', new Date().toISOString());
+        const rows = analysis?.rows ?? [];
+        if (!cancelled && rows.length) {
+          const projects = rows.map((r) => {
+            const variancePercent = Number((r.totalVariancePct ?? 0).toFixed(1));
             const absPct = Math.abs(variancePercent);
             return {
-              id: b.id ?? String(idx),
-              name: b.projectName ?? b.name ?? b.subCategory ?? `Benchmark ${idx + 1}`,
-              completedDate: (b.completedDate ?? b.createdAt ?? '').toString().slice(0, 10),
-              estimatedCost: est,
-              actualCost: act,
-              variance,
-              variancePercent: Number(variancePercent.toFixed(1)),
-              duration: Number(b.duration ?? 0),
-              category: b.category ?? 'manufacturing',
-              accuracy: (absPct <= 5 ? 'excellent' : absPct <= 10 ? 'good' : 'fair') as
+              id: r.estimateId,
+              name: r.projectName ? `${r.projectName} (${r.estimateNumber})` : r.estimateNumber,
+              completedDate: (r.completedDate ?? r.estimateDate).slice(0, 10),
+              estimatedCost: r.estimatedTotal,
+              actualCost: r.actualTotal,
+              variance: r.actualTotal - r.estimatedTotal,
+              variancePercent,
+              duration: 0,
+              category: r.estimateType,
+              accuracy: (absPct <= 5 ? 'excellent' : absPct <= 10 ? 'good' : absPct <= 20 ? 'fair' : 'poor') as
                 | 'excellent'
                 | 'good'
                 | 'fair'

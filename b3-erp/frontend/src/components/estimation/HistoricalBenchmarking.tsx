@@ -48,6 +48,8 @@ export interface HistoricalBenchmarkingProps {
   };
   similarProjects: HistoricalProject[];
   metrics: BenchmarkMetrics;
+  /** ISO currency of the amounts (estimates default to INR). */
+  currency?: string;
   className?: string;
 }
 
@@ -55,8 +57,11 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
   currentEstimate,
   similarProjects,
   metrics,
+  currency = 'INR',
   className = '',
 }) => {
+  const money = (n: number) =>
+    new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
   const getAccuracyConfig = (accuracy: string) => {
     switch (accuracy) {
       case 'excellent':
@@ -78,7 +83,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
       <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-3 text-white">
         <h3 className="text-xl font-bold mb-2">Current Estimate</h3>
         <p className="text-3xl font-bold mb-1">{currentEstimate.name}</p>
-        <p className="text-xl">${currentEstimate.estimatedCost.toLocaleString()}</p>
+        <p className="text-xl">{money(currentEstimate.estimatedCost)}</p>
       </div>
 
       {/* Metrics */}
@@ -121,16 +126,16 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
                 <div className="grid grid-cols-4 gap-2">
                   <div>
                     <p className="text-xs text-gray-500">Estimated</p>
-                    <p className="text-sm font-bold">${project.estimatedCost.toLocaleString()}</p>
+                    <p className="text-sm font-bold">{money(project.estimatedCost)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Actual</p>
-                    <p className="text-sm font-bold">${project.actualCost.toLocaleString()}</p>
+                    <p className="text-sm font-bold">{money(project.actualCost)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Variance</p>
                     <p className={`text-sm font-bold ${project.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                      {project.variance > 0 ? '+' : ''}${project.variance.toLocaleString()}
+                      {project.variance > 0 ? '+' : ''}{money(project.variance)}
                     </p>
                   </div>
                   <div>
