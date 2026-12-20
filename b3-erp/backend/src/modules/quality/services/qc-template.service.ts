@@ -1,3 +1,4 @@
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 import {
   Injectable,
   NotFoundException,
@@ -87,7 +88,9 @@ export class QCTemplateService {
       throw new NotFoundException(`QC Template with ID ${id} not found`);
     }
 
-    Object.assign(template, updateDto);
+    // Activation (with its approver) and deactivation are their own actions.
+    const { status: _s, ...rest } = updateDto as UpdateQCTemplateDto & { status?: unknown };
+    Object.assign(template, rest);
     const updatedTemplate = await this.qcTemplateRepository.save(template);
     return this.mapToResponseDto(updatedTemplate);
   }
@@ -117,6 +120,7 @@ export class QCTemplateService {
       throw new NotFoundException(`QC Template with ID ${id} not found`);
     }
 
+    assertStatusFor(template.status, [QCTemplateStatus.DRAFT, QCTemplateStatus.INACTIVE], 'activate', 'QC template');
     template.status = QCTemplateStatus.ACTIVE;
     template.approvedBy = approvedBy;
     template.approvedAt = new Date();

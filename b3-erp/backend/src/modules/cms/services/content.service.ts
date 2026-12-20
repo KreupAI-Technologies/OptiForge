@@ -1,3 +1,4 @@
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 import {
   Injectable,
   NotFoundException,
@@ -170,6 +171,7 @@ export class ContentService {
 
   async publish(id: string): Promise<Content> {
     const content = await this.findOne(id);
+    assertStatusFor(content.status, [ContentStatus.DRAFT, ContentStatus.SCHEDULED], 'publish', 'content item');
     content.status = ContentStatus.PUBLISHED;
     content.publishedAt = new Date();
     return this.contentRepository.save(content);
@@ -177,6 +179,7 @@ export class ContentService {
 
   async unpublish(id: string): Promise<Content> {
     const content = await this.findOne(id);
+    assertStatusFor(content.status, [ContentStatus.PUBLISHED, ContentStatus.SCHEDULED], 'unpublish', 'content item');
     content.status = ContentStatus.DRAFT;
     return this.contentRepository.save(content);
   }
