@@ -122,7 +122,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const hasPermission = (permission: string): boolean => {
         if (!user) return false;
         if (user.isSystemAdmin || user.permissions?.includes('SUPER_ADMIN') || user.permissions?.includes('*')) return true;
-        return user.permissions?.includes(permission) ?? false;
+        const granted = user.permissions ?? [];
+        if (granted.includes(permission)) return true;
+        // Wildcards, as on the server: HR_* covers HR_CONFIDENTIAL_VIEW.
+        const parts = permission.split('_');
+        for (let i = 1; i < parts.length; i++) {
+            if (granted.includes(`${parts.slice(0, i).join('_')}_*`)) return true;
+        }
+        return false;
     };
 
     return (

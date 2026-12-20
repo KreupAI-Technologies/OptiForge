@@ -238,12 +238,18 @@ export function employeeFormToApi(
 }
 
 /** Validation the API would otherwise answer with a 400. */
-export function employeeFormErrors(form: EmployeeFormValues): Record<string, string> {
+export function employeeFormErrors(
+  form: EmployeeFormValues,
+  { confidential = true }: { confidential?: boolean } = {},
+): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!form.address.trim()) e.address = 'Address is required';
-  if (!(Number(form.salary) > 0)) e.salary = 'Monthly gross salary is required';
-  if (Number(form.basicSalary) < 0) e.basicSalary = 'Basic salary cannot be negative';
-  if (Number(form.basicSalary) > Number(form.salary)) e.basicSalary = 'Basic cannot exceed gross';
+  // Without confidential HR access, address and pay are hidden (and ignored by the API).
+  if (confidential) {
+    if (!form.address.trim()) e.address = 'Address is required';
+    if (!(Number(form.salary) > 0)) e.salary = 'Monthly gross salary is required';
+    if (Number(form.basicSalary) < 0) e.basicSalary = 'Basic salary cannot be negative';
+    if (Number(form.basicSalary) > Number(form.salary)) e.basicSalary = 'Basic cannot exceed gross';
+  }
   if (!form.position) e.position = 'Designation is required';
   return e;
 }

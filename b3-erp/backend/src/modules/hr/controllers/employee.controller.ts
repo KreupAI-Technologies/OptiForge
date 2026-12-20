@@ -9,6 +9,7 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -18,6 +19,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { EmployeeService } from '../services/employee.service';
+import { EmployeeConfidentialInterceptor } from '../access/employee-confidential.interceptor';
 import {
   CreateEmployeeDto,
   UpdateEmployeeDto,
@@ -26,6 +28,7 @@ import {
 
 @ApiTags('HR - Employee')
 @Controller('hr/employees')
+@UseInterceptors(EmployeeConfidentialInterceptor)
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
