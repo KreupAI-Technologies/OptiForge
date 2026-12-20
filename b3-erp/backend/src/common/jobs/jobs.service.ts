@@ -18,6 +18,7 @@ import { JobOutboxEntry } from './job-outbox.entity';
 import { redisTarget } from './redis-config';
 import { JOB_TENANT_KEY, jobTenant } from './tenant-job';
 import { UNIMPLEMENTED_JOBS } from './unimplemented-jobs';
+import { captureError } from '../errors/error-capture';
 
 type AddFn = (name: string, data: unknown, opts?: JobOptions) => Promise<Job>;
 
@@ -140,6 +141,15 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
         `Job ${queue.name}/${job.name} #${job.id} failed after ${job.attemptsMade} attempts: ${err?.message ?? err}` +
           ` (company ${job.data?.[JOB_TENANT_KEY]?.companyId ?? '-'})`,
       );
+      captureError({
+        source: 'job',
+        error: err,
+        method: queue.name,
+        route: `${queue.name}/${job.name}`,
+        path: `job #${job.id}`,
+        companyId: job.data?.[JOB_TENANT_KEY]?.companyId ?? null,
+        userId: job.data?.[JOB_TENANT_KEY]?.userId ?? null,
+      });
     });
     queue.on('completed', (job: Job) => jobsCompleted.inc({ queue: queue.name, job: job.name }));
     queue.on('stalled', (job: Job) =>
