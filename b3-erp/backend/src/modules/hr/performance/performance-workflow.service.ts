@@ -58,6 +58,12 @@ function frequency(cycleType?: string | null): ReviewFrequency {
  * closes only once every review in it is completed or cancelled. Every stage
  * change is a conditional update on the current stage.
  */
+/** What a colleague sees of an open review when asked for feedback. */
+export type PeerRequest = Pick<
+  PerformanceReview,
+  'id' | 'reviewNumber' | 'employeeName' | 'employeeCode' | 'department' | 'status' | 'reviewPeriodFrom' | 'reviewPeriodTo' | 'scheduledDate'
+> & { feedbackGiven: boolean };
+
 @Injectable()
 export class PerformanceWorkflowService {
   constructor(
@@ -82,12 +88,24 @@ export class PerformanceWorkflowService {
   /**
    * The self-assessment and the acknowledgement are the employee's own steps:
    * a signed-in user linked to an employee may only take them on their own
-   * review. (Users with no employee link, e.g. HR operators, are not limited.)
+   * review. A login with no employee link may act only as an HR officer.
    */
-  private async assertOwnReview(r: PerformanceReview, step: string): Promise<void> {
+  private async assertOwnReview(r: PerformanceReview, step: string, hrOfficer = false): Promise<void> {
     const mine = await this.myEmployeeId();
-    if (mine && r.employeeId && mine !== r.employeeId) {
+    if (!mine) {
+      if (!hrOfficer) throw new ForbiddenException('Your login is not linked to an employee record');
+      return;
+    }
+    if (r.employeeId && mine !== r.employeeId) {
       throw new ForbiddenException(`Only ${r.employeeName || 'the employee'} can submit ${step}`);
+    }
+  }
+
+  /** Someone who is not an HR officer may act on a review only as its assigned reviewer. */
+  private async assertReviewer(r: PerformanceReview): Promise<void> {
+    const mine = await this.myEmployeeId();
+    if (!mine || !r.reviewerId || r.reviewerId !== mine) {
+      throw new ForbiddenException(`Only the reviewer of ${r.employeeName || 'this employee'} can do this`);
     }
   }
 
@@ -95,7 +113,7 @@ export class PerformanceWorkflowService {
    * Open reviews of colleagues the signed-in user can give feedback on (not
    * their own), each with whether they already gave it.
    */
-  async peerRequests(): Promise<Array<PerformanceReview & { feedbackGiven: boolean }>> {
+  async peerRequests(): Promise<PeerRequest[]> {
     const ctx = TenantContext.current();
     const open = await this.reviews.find({
       where: { status: In([ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW]) },
@@ -104,9 +122,21 @@ export class PerformanceWorkflowService {
     const me = await this.myEmployeeId();
     const given = await this.goals.find({ where: { recordType: PEER_FEEDBACK } });
     const mineGiven = new Set(given.filter((g) => g.data?.fromUserId === ctx?.userId).map((g) => g.data?.reviewId));
+    // Colleagues see who is under review, never the ratings or comments.
     return open
       .filter((r) => !me || r.employeeId !== me)
-      .map((r) => Object.assign(r, { feedbackGiven: mineGiven.has(r.id) }));
+      .map((r) => ({
+        id: r.id,
+        reviewNumber: r.reviewNumber,
+        employeeName: r.employeeName,
+        employeeCode: r.employeeCode,
+        department: r.department,
+        status: r.status,
+        reviewPeriodFrom: r.reviewPeriodFrom,
+        reviewPeriodTo: r.reviewPeriodTo,
+        scheduledDate: r.scheduledDate,
+        feedbackGiven: mineGiven.has(r.id),
+      }));
   }
 
   /** Record a colleague's feedback on an open review; once per person per review, never on one's own. */
@@ -145,9 +175,10 @@ export class PerformanceWorkflowService {
     );
   }
 
-  /** Feedback colleagues gave on a review (for the manager and HR). */
-  async reviewPeerFeedback(id: string): Promise<PerformanceGoal[]> {
-    await this.review(id);
+  /** Feedback colleagues gave on a review (for its reviewer and HR). */
+  async reviewPeerFeedback(id: string, hrOfficer = false): Promise<PerformanceGoal[]> {
+    const r = await this.review(id);
+    if (!hrOfficer) await this.assertReviewer(r);
     const rows = await this.goals.find({ where: { recordType: PEER_FEEDBACK }, order: { createdAt: 'ASC' } });
     return rows.filter((g) => g.data?.reviewId === id);
   }
@@ -170,11 +201,12 @@ export class PerformanceWorkflowService {
 
   /**
    * Reviews waiting for the signed-in manager: at Manager Review and assigned
-   * to them (reviewer = their employee record). Users with no employee link
-   * see every review at that stage. Never their own review.
+   * to them (reviewer = their employee record). HR officers with no employee
+   * link see every review at that stage. Never their own review.
    */
-  async managerQueue(): Promise<PerformanceReview[]> {
+  async managerQueue(hrOfficer = false): Promise<PerformanceReview[]> {
     const mine = await this.myEmployeeId();
+    if (!mine && !hrOfficer) return [];
     const rows = await this.reviews.find({ where: { status: ReviewStatus.MANAGER_REVIEW }, order: { scheduledDate: 'ASC' } });
     if (!mine) return rows;
     return rows.filter((r) => r.employeeId !== mine && r.reviewerId === mine);
@@ -256,9 +288,9 @@ export class PerformanceWorkflowService {
     if (r.status !== stage) throw new BadRequestException(`The review is at "${r.status}"; ${what} happens at "${stage}"`);
   }
 
-  async selfAssessment(id: string, dto: SelfAssessmentDto): Promise<PerformanceReview> {
+  async selfAssessment(id: string, dto: SelfAssessmentDto, hrOfficer = false): Promise<PerformanceReview> {
     const r = await this.review(id);
-    await this.assertOwnReview(r, 'the self-assessment');
+    await this.assertOwnReview(r, 'the self-assessment', hrOfficer);
     // A review created directly (or before the workflow) starts at "Scheduled";
     // the self-assessment is its entry step too.
     const from = r.status === ReviewStatus.SCHEDULED ? ReviewStatus.SCHEDULED : ReviewStatus.SELF_ASSESSMENT;
@@ -277,8 +309,9 @@ export class PerformanceWorkflowService {
     return this.review(id);
   }
 
-  async managerReview(id: string, dto: ManagerReviewDto): Promise<PerformanceReview> {
+  async managerReview(id: string, dto: ManagerReviewDto, hrOfficer = false): Promise<PerformanceReview> {
     const r = await this.review(id);
+    if (!hrOfficer) await this.assertReviewer(r);
     this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
     if (!dto.comments?.trim()) throw new BadRequestException('Add the manager comments');
     const me = norm(actor());
@@ -341,10 +374,10 @@ export class PerformanceWorkflowService {
     return this.review(id);
   }
 
-  async acknowledge(id: string, remarks?: string): Promise<PerformanceReview> {
+  async acknowledge(id: string, remarks?: string, hrOfficer = false): Promise<PerformanceReview> {
     const r = await this.review(id);
     this.expect(r, ReviewStatus.COMPLETED, 'acknowledgement');
-    await this.assertOwnReview(r, 'the acknowledgement');
+    await this.assertOwnReview(r, 'the acknowledgement', hrOfficer);
     if (r.isEmployeeAcknowledged) throw new BadRequestException('The review was already acknowledged');
     r.isEmployeeAcknowledged = true;
     r.employeeAcknowledgementDate = new Date();

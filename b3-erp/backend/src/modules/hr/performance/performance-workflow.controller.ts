@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   AcknowledgeDto,
@@ -12,33 +12,53 @@ import {
 } from './performance-workflow.dto';
 import { PerformanceWorkflowService } from './performance-workflow.service';
 import { GoalScope } from './goal-view';
+import { Permissions } from '../../../common/decorators/permissions.decorator';
+import { AUTHENTICATED, hasPermission } from '../../../common/access/access-policy';
 
+type Caller = { user?: { isSystemAdmin?: boolean; permissions?: string[] } };
+
+/** HR officers (confidential HR access) see and act on every review. */
+function hrOfficer(req: Caller): boolean {
+  const u = req?.user;
+  return !!u && (!!u.isSystemAdmin || hasPermission(u.permissions, 'HR_CONFIDENTIAL_VIEW'));
+}
+
+/**
+ * Review cycles and reviews are confidential HR records (HR_CONFIDENTIAL_*, see
+ * access-policy). The employee's and the reviewer's own steps are open to every
+ * signed-in user and checked against the review in the service.
+ */
 @ApiTags('HR - Performance Workflow')
 @Controller('hr/performance')
 export class PerformanceWorkflowController {
   constructor(private readonly service: PerformanceWorkflowService) {}
 
   @Get('my-reviews')
+  @Permissions(AUTHENTICATED)
   myReviews() {
     return this.service.myReviews();
   }
 
   @Get('manager-queue')
-  managerQueue() {
-    return this.service.managerQueue();
+  @Permissions(AUTHENTICATED)
+  managerQueue(@Req() req: Caller) {
+    return this.service.managerQueue(hrOfficer(req));
   }
 
   @Get('peer-requests')
+  @Permissions(AUTHENTICATED)
   peerRequests() {
     return this.service.peerRequests();
   }
 
   @Get('reviews/:id/peer-feedback')
-  reviewPeerFeedback(@Param('id') id: string) {
-    return this.service.reviewPeerFeedback(id);
+  @Permissions(AUTHENTICATED)
+  reviewPeerFeedback(@Param('id') id: string, @Req() req: Caller) {
+    return this.service.reviewPeerFeedback(id, hrOfficer(req));
   }
 
   @Post('reviews/:id/peer-feedback')
+  @Permissions(AUTHENTICATED)
   peerFeedback(@Param('id') id: string, @Body() body: PeerFeedbackDto) {
     return this.service.peerFeedback(id, body);
   }
@@ -59,13 +79,15 @@ export class PerformanceWorkflowController {
   }
 
   @Post('reviews/:id/self-assessment')
-  selfAssessment(@Param('id') id: string, @Body() body: SelfAssessmentDto) {
-    return this.service.selfAssessment(id, body);
+  @Permissions(AUTHENTICATED)
+  selfAssessment(@Param('id') id: string, @Body() body: SelfAssessmentDto, @Req() req: Caller) {
+    return this.service.selfAssessment(id, body, hrOfficer(req));
   }
 
   @Post('reviews/:id/manager-review')
-  managerReview(@Param('id') id: string, @Body() body: ManagerReviewDto) {
-    return this.service.managerReview(id, body);
+  @Permissions(AUTHENTICATED)
+  managerReview(@Param('id') id: string, @Body() body: ManagerReviewDto, @Req() req: Caller) {
+    return this.service.managerReview(id, body, hrOfficer(req));
   }
 
   @Post('reviews/:id/finalize')
@@ -74,8 +96,9 @@ export class PerformanceWorkflowController {
   }
 
   @Post('reviews/:id/acknowledge')
-  acknowledge(@Param('id') id: string, @Body() body: AcknowledgeDto) {
-    return this.service.acknowledge(id, body?.remarks);
+  @Permissions(AUTHENTICATED)
+  acknowledge(@Param('id') id: string, @Body() body: AcknowledgeDto, @Req() req: Caller) {
+    return this.service.acknowledge(id, body?.remarks, hrOfficer(req));
   }
 
   @Post('reviews/:id/cancel')
@@ -83,7 +106,9 @@ export class PerformanceWorkflowController {
     return this.service.cancel(id, body.reason);
   }
 
+  // Goals stay at the ordinary HR level they had before.
   @Get('goals')
+  @Permissions('HR_VIEW')
   goals(@Query('scope') scope?: string) {
     const allowed: GoalScope[] = ['mine', 'team', 'department', 'all'];
     if (scope && !allowed.includes(scope as GoalScope)) throw new BadRequestException(`scope must be one of ${allowed.join(', ')}`);
@@ -91,6 +116,7 @@ export class PerformanceWorkflowController {
   }
 
   @Post('goals/:id/progress')
+  @Permissions('HR_CREATE')
   goalProgress(@Param('id') id: string, @Body() body: GoalProgressDto) {
     return this.service.goalProgress(id, body);
   }

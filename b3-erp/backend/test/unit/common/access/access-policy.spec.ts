@@ -12,6 +12,12 @@ describe('access policy', () => {
     ['POST', 'finance/journal-entries', 'FINANCE_CREATE'],
     ['PUT', 'finance/journal-entries/:id', 'FINANCE_EDIT'],
     ['PATCH', 'hr/employees/:id', 'HR_EDIT'],
+    ['GET', 'hr/salary-slips', 'HR_CONFIDENTIAL_VIEW'],
+    ['POST', 'hr/payrolls/:id/approve', 'HR_CONFIDENTIAL_APPROVE'],
+    ['GET', 'hr/performance/cycles/:id/reviews', 'HR_CONFIDENTIAL_VIEW'],
+    ['GET', 'hr/performance-goals', 'HR_VIEW'],
+    ['POST', 'hr/performance/feedback', 'AUTHENTICATED'],
+    ['GET', 'hr/recognitions', 'AUTHENTICATED'],
     ['DELETE', 'inventory/items/:id', 'INVENTORY_DELETE'],
     ['POST', 'finance/journal-entries/:id/approve', 'FINANCE_APPROVE'],
     ['POST', 'procurement/purchase-orders/:id/reject', 'PROCUREMENT_APPROVE'],
@@ -52,6 +58,10 @@ describe('access policy', () => {
     expect(hasPermission(['FINANCE_VIEW'], 'FINANCE_EDIT')).toBe(false);
     expect(hasPermission(['FINANCE_*'], 'FINANCE_EDIT')).toBe(true);
     expect(hasPermission(['*'], 'HR_DELETE')).toBe(true);
+    expect(hasPermission(['HR_*'], 'HR_CONFIDENTIAL_VIEW')).toBe(true);
+    expect(hasPermission(['HR_CONFIDENTIAL_*'], 'HR_CONFIDENTIAL_APPROVE')).toBe(true);
+    expect(hasPermission(['HR_CONFIDENTIAL_*'], 'HR_VIEW')).toBe(false);
+    expect(hasPermission(['HR_VIEW'], 'HR_CONFIDENTIAL_VIEW')).toBe(false);
     expect(hasPermission(['SUPER_ADMIN'], 'HR_DELETE')).toBe(true);
     expect(hasPermission([], 'HR_VIEW')).toBe(false);
     expect(hasPermission(undefined, 'HR_VIEW')).toBe(false);

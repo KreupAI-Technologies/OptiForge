@@ -21,6 +21,7 @@ export const AUTHENTICATED = 'AUTHENTICATED';
 
 export type PermissionModule =
   | 'HR'
+  | 'HR_CONFIDENTIAL'
   | 'SALES'
   | 'FINANCE'
   | 'PRODUCTION'
@@ -36,6 +37,7 @@ export type PermissionModule =
 /** Modules that have an _APPROVE permission; elsewhere approve maps to _EDIT. */
 const MODULES_WITH_APPROVE = new Set<PermissionModule>([
   'HR',
+  'HR_CONFIDENTIAL',
   'SALES',
   'FINANCE',
   'PROCUREMENT',
@@ -65,6 +67,46 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   hr: 'HR',
   // Employee self-service: each route works only on the caller's own employee record.
   'hr/me': AUTHENTICATED,
+  // Peer feedback and recognition: every employee takes part; the services
+  // scope each row to its sender/recipient.
+  'hr/performance/feedback': AUTHENTICATED,
+  'hr/recognitions': AUTHENTICATED,
+  // Pay, personal finance, performance outcomes, cases and talent decisions:
+  // HR_CONFIDENTIAL_* (granted to ADMIN and SUPER_ADMIN; HR_* grants it too).
+  // HR_VIEW alone (managers, supervisors, viewers) does not reach these.
+  'hr/payrolls': 'HR_CONFIDENTIAL',
+  'hr/payroll-calendar': 'HR_CONFIDENTIAL',
+  'hr/payroll-disbursements': 'HR_CONFIDENTIAL',
+  'hr/payroll-reports': 'HR_CONFIDENTIAL',
+  'hr/salary-components': 'HR_CONFIDENTIAL',
+  'hr/salary-revisions': 'HR_CONFIDENTIAL',
+  'hr/salary-slips': 'HR_CONFIDENTIAL',
+  'hr/salary-structures': 'HR_CONFIDENTIAL',
+  'hr/salary-templates': 'HR_CONFIDENTIAL',
+  'hr/bonus': 'HR_CONFIDENTIAL',
+  'hr/bonus-records': 'HR_CONFIDENTIAL',
+  'hr/bonus-schemes': 'HR_CONFIDENTIAL',
+  'hr/loans': 'HR_CONFIDENTIAL',
+  'hr/loan-recoveries': 'HR_CONFIDENTIAL',
+  'hr/advances': 'HR_CONFIDENTIAL',
+  'hr/tax-declarations': 'HR_CONFIDENTIAL',
+  'hr/tax-records': 'HR_CONFIDENTIAL',
+  'hr/statutory-filings': 'HR_CONFIDENTIAL',
+  'hr/performance': 'HR_CONFIDENTIAL',
+  'hr/performance-reviews': 'HR_CONFIDENTIAL',
+  'hr/performance-pips': 'HR_CONFIDENTIAL',
+  'hr/review-meetings': 'HR_CONFIDENTIAL',
+  'hr/probation': 'HR_CONFIDENTIAL',
+  'hr/probation-reviews': 'HR_CONFIDENTIAL',
+  'hr/succession-plans': 'HR_CONFIDENTIAL',
+  'hr/development-plans': 'HR_CONFIDENTIAL',
+  'hr/transfers-promotions': 'HR_CONFIDENTIAL',
+  'hr/recruitment': 'HR_CONFIDENTIAL',
+  'hr/disciplinary-actions': 'HR_CONFIDENTIAL',
+  'hr/grievances': 'HR_CONFIDENTIAL',
+  'hr/posh-complaints': 'HR_CONFIDENTIAL',
+  'hr/exits': 'HR_CONFIDENTIAL',
+  'hr/diversity': 'HR_CONFIDENTIAL',
 
   // Customer-facing: CRM, quoting, estimation, proposals and sales
   crm: 'SALES',
@@ -205,6 +247,10 @@ export function hasPermission(granted: string[] | undefined, required: string): 
   if (granted.includes(required)) {
     return true;
   }
-  const module = required.split('_')[0];
-  return granted.includes(`${module}_*`);
+  // HR_* covers HR_CONFIDENTIAL_VIEW too; HR_CONFIDENTIAL_* covers only the latter.
+  const parts = required.split('_');
+  for (let i = 1; i < parts.length; i++) {
+    if (granted.includes(`${parts.slice(0, i).join('_')}_*`)) return true;
+  }
+  return false;
 }

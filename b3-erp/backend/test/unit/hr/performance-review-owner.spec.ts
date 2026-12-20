@@ -46,7 +46,18 @@ describe('performance review ownership', () => {
 
   it('gives a manager the reviews assigned to them, never their own', async () => {
     expect((await as('e-mgr', () => service().managerQueue())).map((r) => r.id)).toEqual(['r1']);
-    expect((await as(undefined, () => service().managerQueue())).map((r) => r.id)).toEqual(['r1', 'r2', 'r3']);
+    expect((await as(undefined, () => service().managerQueue(true))).map((r) => r.id)).toEqual(['r1', 'r2', 'r3']);
+  });
+
+  it('gives a login with no employee and no HR access nothing', async () => {
+    expect(await as(undefined, () => service().managerQueue())).toEqual([]);
+    await expect(as(undefined, () => service().selfAssessment('r1', { rating: 4, comments: 'x' } as any))).rejects.toThrow(ForbiddenException);
+    await expect(as(undefined, () => service().acknowledge('r4'))).rejects.toThrow(ForbiddenException);
+  });
+
+  it('lets only the assigned reviewer (or HR) write the manager review', async () => {
+    await expect(as('e-asha', () => service().managerReview('r1', { rating: 4, comments: 'x' } as any))).rejects.toThrow(ForbiddenException);
+    await expect(as(undefined, () => service().managerReview('r1', { rating: 4, comments: 'x' } as any))).rejects.toThrow(ForbiddenException);
   });
 });
 
@@ -80,5 +91,13 @@ describe('peer feedback', () => {
   it('lists colleagues\' open reviews with given flag', async () => {
     const list = await as('e-ravi', () => withGoals([{ data: { reviewId: 'r2', fromUserId: 'u' } }]).peerRequests());
     expect(list.map((r) => [r.id, r.feedbackGiven])).toEqual([['r2', true], ['r3', false]]);
+    expect(Object.keys(list[0])).not.toContain('reviewerId');
+  });
+
+  it('shows peer feedback on a review only to its reviewer or HR', async () => {
+    const fb = [{ data: { reviewId: 'r1', fromUserId: 'x' } }];
+    await expect(as('e-asha', () => withGoals(fb).reviewPeerFeedback('r1'))).rejects.toThrow(ForbiddenException);
+    expect(await as('e-mgr', () => withGoals(fb).reviewPeerFeedback('r1'))).toHaveLength(1);
+    expect(await as(undefined, () => withGoals(fb).reviewPeerFeedback('r1', true))).toHaveLength(1);
   });
 });
