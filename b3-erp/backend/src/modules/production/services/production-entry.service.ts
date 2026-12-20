@@ -3,6 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionEntry, ProductionEntryStatus } from '../entities/production-entry.entity';
 import { CreateProductionEntryDto, UpdateProductionEntryDto, ProductionEntryResponseDto } from '../dto';
+import { editableStatus } from '../../../common/approvals/edit-status';
+
+const ENTRY_EDIT_MOVES = {
+  [ProductionEntryStatus.DRAFT]: [ProductionEntryStatus.CANCELLED],
+  [ProductionEntryStatus.SUBMITTED]: [ProductionEntryStatus.DRAFT, ProductionEntryStatus.CANCELLED],
+} as const;
 
 @Injectable()
 export class ProductionEntryService {
@@ -84,8 +90,12 @@ export class ProductionEntryService {
     if (entry.status === ProductionEntryStatus.POSTED) {
       throw new BadRequestException('Cannot modify posted production entry');
     }
+    // Submitting and posting (which moves stock) have their own actions; an
+    // edit may only cancel an unposted entry.
+    const nextStatus = editableStatus(entry.status, updateDto.status, ENTRY_EDIT_MOVES, 'production entry');
+    const { status: _ignored, ...fields } = updateDto;
 
-    Object.assign(entry, updateDto);
+    Object.assign(entry, fields, nextStatus ? { status: nextStatus } : {});
     const updatedEntry = await this.productionEntryRepository.save(entry);
     return this.mapToResponseDto(updatedEntry);
   }

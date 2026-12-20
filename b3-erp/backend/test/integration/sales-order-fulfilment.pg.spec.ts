@@ -27,6 +27,9 @@ const DB = 'sales_order_fulfilment_it';
 const A = '00000000-0000-4000-8000-0000000000a1';
 const as = <T>(fn: () => Promise<T>) =>
   TenantContext.run({ companyId: A, userId: 'u1', username: 'clerk', isSystemAdmin: false }, fn);
+/** A second user of the company: RFPs are approved by someone other than their author. */
+const asManager = <T>(fn: () => Promise<T>) =>
+  TenantContext.run({ companyId: A, userId: 'u2', username: 'manager', isSystemAdmin: false }, fn);
 
 describePg('Sales order fulfilment', () => {
   jest.setTimeout(300_000);
@@ -206,12 +209,13 @@ describePg('Sales order fulfilment', () => {
           { itemName: 'Exhaust hood', description: '', quantity: 1, unit: 'Nos' },
         ],
         createdBy: 'clerk',
+        status: RFPStatus.SUBMITTED,
       } as any),
     );
     const [oven, hood] = rfp.items;
     const prices = { [oven.id]: 250000, [hood.id]: 80000 };
     await expect(as(() => rfps.submitBid(rfp.id, { prices }))).rejects.toThrow(/must be approved/);
-    await as(() => rfps.approve(rfp.id, 'manager'));
+    await asManager(() => rfps.approve(rfp.id, 'manager'));
     await expect(as(() => rfps.submitBid(rfp.id, { prices: { [oven.id]: 1 } }))).rejects.toThrow(/bid price for Exhaust hood/);
     await expect(as(() => rfps.markWon(rfp.id))).rejects.toThrow(/not submitted/);
 
@@ -240,9 +244,9 @@ describePg('Sales order fulfilment', () => {
           title: 'Canteen', description: '', type: RFPType.NEW_PROJECT, priority: RFPPriority.LOW,
           customerName: 'Acme', issueDate: '2026-11-01', submissionDeadline: '2026-12-01',
           projectScope: '', deliverables: [], items: [{ itemName: 'Fryer', description: '', quantity: 1, unit: 'Nos' }],
-          createdBy: 'clerk', status: RFPStatus.APPROVED,
+          createdBy: 'clerk', status: RFPStatus.SUBMITTED,
         } as any),
-      );
+      ).then((r) => asManager(() => rfps.approve(r.id, 'manager')));
     const a = await make();
     await as(() => rfps.submitBid(a.id, { prices: { [a.items[0].id]: 1000 } }));
     await expect(as(() => rfps.markLost(a.id, { reason: ' ' }))).rejects.toThrow(/reason/);

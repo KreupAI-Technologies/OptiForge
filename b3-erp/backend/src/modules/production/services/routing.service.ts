@@ -3,6 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Routing, RoutingStatus } from '../entities/routing.entity';
 import { CreateRoutingDto, UpdateRoutingDto, RoutingResponseDto } from '../dto';
+import { editableStatus } from '../../../common/approvals/edit-status';
+
+const ROUTING_EDIT_MOVES = {
+  [RoutingStatus.ACTIVE]: [RoutingStatus.INACTIVE, RoutingStatus.OBSOLETE],
+  [RoutingStatus.INACTIVE]: [RoutingStatus.ACTIVE, RoutingStatus.OBSOLETE],
+  [RoutingStatus.SUBMITTED]: [RoutingStatus.DRAFT],
+} as const;
 
 @Injectable()
 export class RoutingService {
@@ -91,7 +98,13 @@ export class RoutingService {
       throw new NotFoundException(`Routing with ID ${id} not found`);
     }
 
-    if (routing.status === RoutingStatus.ACTIVE && updateDto.status !== RoutingStatus.INACTIVE) {
+    // Status moves only through submit/approve; an edit may retire or
+    // re-enable an approved routing.
+    const nextStatus = editableStatus(routing.status, updateDto.status, ROUTING_EDIT_MOVES, 'routing');
+    updateDto = { ...updateDto, status: nextStatus };
+    if (nextStatus === undefined) delete updateDto.status;
+
+    if (routing.status === RoutingStatus.ACTIVE && nextStatus !== RoutingStatus.INACTIVE && nextStatus !== RoutingStatus.OBSOLETE) {
       throw new BadRequestException('Cannot modify active routing. Please create a new version.');
     }
 

@@ -14,6 +14,13 @@ import { Item } from '../../core/entities/item.entity';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { editableStatus } from '../../../common/approvals/edit-status';
+
+const BOM_EDIT_MOVES = {
+  [BOMStatus.ACTIVE]: [BOMStatus.INACTIVE, BOMStatus.OBSOLETE],
+  [BOMStatus.INACTIVE]: [BOMStatus.ACTIVE, BOMStatus.OBSOLETE],
+  [BOMStatus.SUBMITTED]: [BOMStatus.DRAFT],
+} as const;
 
 /** One component row of a BOM import or a BOM edit. */
 export interface BomComponentInput {
@@ -141,8 +148,14 @@ export class BOMService {
       throw new NotFoundException(`BOM with ID ${id} not found`);
     }
 
+    // Status moves only through submit/approve; an edit may retire or
+    // re-enable an approved BOM.
+    const nextStatus = editableStatus(bom.status, updateDto.status, BOM_EDIT_MOVES, 'BOM');
+    updateDto = { ...updateDto, status: nextStatus };
+    if (nextStatus === undefined) delete updateDto.status;
+
     // Check if BOM is in editable status
-    if (bom.status === BOMStatus.ACTIVE && updateDto.status !== BOMStatus.INACTIVE) {
+    if (bom.status === BOMStatus.ACTIVE && nextStatus !== BOMStatus.INACTIVE && nextStatus !== BOMStatus.OBSOLETE) {
       throw new BadRequestException(
         'Cannot modify active BOM. Please create a new version.',
       );

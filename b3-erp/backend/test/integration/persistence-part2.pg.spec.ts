@@ -71,6 +71,7 @@ describePg('formerly in-memory services, part 2, on a real PostgreSQL', () => {
       customerName: 'Acme',
       items: [],
       createdBy: 'u1',
+      status: 'submitted',
     } as any);
     expect(rfp.rfpNumber).toMatch(/^RFP-\d{6}-0001$/);
     await new RFPService(eventBus, store).approve(rfp.id, 'approver', 'ok');

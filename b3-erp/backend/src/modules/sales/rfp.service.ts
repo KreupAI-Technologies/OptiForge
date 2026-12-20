@@ -1,5 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional, forwardRef } from '@nestjs/common';
 import { TenantContext } from '../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../common/approvals/segregation-of-duties';
 import { OrderService } from './services/order.service';
 import { v4 as uuidv4 } from 'uuid';
 import { DocumentCollection, DocumentStore } from '../../common/persistence/document-store';
@@ -7,6 +8,13 @@ import { EventBusService } from '../workflow/services/event-bus.service';
 import { CreateRFPDto } from './dto/create-rfp.dto';
 import { UpdateRFPDto } from './dto/update-rfp.dto';
 import { BidStatus, RFP, RFPStatus } from './entities/rfp.entity';
+
+const DECIDABLE_RFP_STATUSES: RFPStatus[] = [
+  RFPStatus.SUBMITTED,
+  RFPStatus.UNDER_REVIEW,
+  RFPStatus.IN_PROGRESS,
+  RFPStatus.AWAITING_APPROVAL,
+];
 
 @Injectable()
 export class RFPService {
@@ -30,7 +38,8 @@ export class RFPService {
       id: uuidv4(),
       rfpNumber,
       ...createRFPDto,
-      status: createRFPDto.status || RFPStatus.DRAFT,
+      // A new RFP is a draft or submitted for review; approval is its own action.
+      status: createRFPDto.status === RFPStatus.SUBMITTED ? RFPStatus.SUBMITTED : RFPStatus.DRAFT,
       currency: createRFPDto.currency || 'USD',
       items: createRFPDto.items.map((item) => ({
         ...item,
@@ -141,10 +150,12 @@ export class RFPService {
 
   async update(id: string, updateRFPDto: UpdateRFPDto): Promise<RFP> {
     const rfp = await this.findOne(id);
+    // Status moves through PATCH :id/status and the approve/reject actions.
+    const { status: _status, ...changes } = updateRFPDto as UpdateRFPDto & { status?: RFPStatus };
 
     const updatedRFP: RFP = {
       ...rfp,
-      ...updateRFPDto,
+      ...changes,
       id: rfp.id,
       rfpNumber: rfp.rfpNumber,
       createdAt: rfp.createdAt,
@@ -179,6 +190,10 @@ export class RFPService {
     updatedBy: string,
     comments?: string,
   ): Promise<RFP> {
+    if (status === RFPStatus.APPROVED || status === RFPStatus.REJECTED) {
+      throw new BadRequestException(`Use the ${status === RFPStatus.APPROVED ? 'approve' : 'reject'} action to decide an RFP`);
+    }
+    if (!Object.values(RFPStatus).includes(status)) throw new BadRequestException(`Unknown RFP status ${status}`);
     const rfp = await this.findOne(id);
     const updatedRFP: RFP = {
       ...rfp,
@@ -249,8 +264,18 @@ export class RFPService {
     return updatedRFP;
   }
 
-  async approve(id: string, approver: string, comments?: string): Promise<RFP> {
+  /** An RFP waiting for a decision, raised by someone other than the caller. */
+  private async decidable(id: string): Promise<RFP> {
     const rfp = await this.findOne(id);
+    if (!DECIDABLE_RFP_STATUSES.includes(rfp.status)) {
+      throw new BadRequestException(`RFP ${rfp.rfpNumber} is ${rfp.status.replace(/_/g, ' ')}; only a submitted RFP can be approved or rejected`);
+    }
+    assertNotOwnRecord(rfp as unknown as Record<string, unknown>);
+    return rfp;
+  }
+
+  async approve(id: string, approver: string, comments?: string): Promise<RFP> {
+    const rfp = await this.decidable(id);
 
     const approval = {
       approver,
@@ -293,7 +318,7 @@ export class RFPService {
   }
 
   async reject(id: string, approver: string, comments: string): Promise<RFP> {
-    const rfp = await this.findOne(id);
+    const rfp = await this.decidable(id);
 
     const rejection = {
       approver,
