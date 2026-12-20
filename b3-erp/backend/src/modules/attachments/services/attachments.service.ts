@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto';
 import { extname, join } from 'path';
 import * as ExcelJS from 'exceljs';
 import { Attachment } from '../entities/attachment.entity';
+import { Employee } from '../../hr/entities/employee.entity';
 import { StorageService } from '../../../common/storage/storage.service';
 
 /**
@@ -99,6 +100,22 @@ export class AttachmentsService {
     }
     const attachment = await this.store(file, entityType, entityId, uploadedBy);
     return { attachment, fileUrl: AttachmentsService.downloadPath(attachment.id) };
+  }
+
+  /**
+   * The signed-in user's employee id (the login may carry the id or the
+   * employee code), for files on their own employee record.
+   */
+  async callerEmployeeId(user: { employeeId?: string | null } | undefined): Promise<string | null> {
+    const ref = user?.employeeId?.trim();
+    if (!ref) return null;
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    // Company-scoped by the tenant subscriber like every TypeORM read.
+    const emp = await this.repo.manager.getRepository(Employee).findOne({
+      where: UUID.test(ref) ? [{ id: ref }, { employeeCode: ref }] : { employeeCode: ref },
+      select: ['id'],
+    });
+    return emp?.id ?? null;
   }
 
   /** List attachments for an owning record. */
