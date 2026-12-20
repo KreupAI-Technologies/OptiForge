@@ -33,7 +33,6 @@ import { AlertRule } from './entities/alert-rule.entity';
 import { SecuritySignalRecord } from './entities/security-signal.entity';
 import { PasswordPolicy } from './entities/password-policy.entity';
 import { NotificationRule } from './entities/notification-rule.entity';
-import { UserGroup } from './entities/user-group.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { BackupRecord } from './entities/backup-record.entity';
@@ -75,7 +74,6 @@ import { SecurityAlertingService } from './services/security-alerting.service';
 import { PasswordPolicyService } from './services/password-policy.service';
 import { NotificationDeliveryService } from './services/notification-delivery.service';
 import { NotificationRuleService } from './services/notification-rule.service';
-import { UserGroupService } from './services/user-group.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiCatalogueService } from './services/api-catalogue.service';
@@ -119,7 +117,6 @@ import { AlertRuleController } from './controllers/alert-rule.controller';
 import { PasswordPolicyController } from './controllers/password-policy.controller';
 import { NotificationDeliveryController } from './controllers/notification-delivery.controller';
 import { NotificationRuleController } from './controllers/notification-rule.controller';
-import { UserGroupController } from './controllers/user-group.controller';
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
 import { ApiCatalogueController } from './controllers/api-catalogue.controller';
 import { BackupRecordController } from './controllers/backup-record.controller';
@@ -160,7 +157,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       SecuritySignalRecord,
       PasswordPolicy,
       NotificationRule,
-      UserGroup,
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
@@ -199,7 +195,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     PasswordPolicyController,
     NotificationDeliveryController,
     NotificationRuleController,
-    UserGroupController,
     WebhookEndpointController,
     ApiCatalogueController,
     BackupRecordController,
@@ -238,7 +233,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     PasswordPolicyService,
     NotificationDeliveryService,
     NotificationRuleService,
-    UserGroupService,
     WebhookEndpointService,
     WebhookDeliveryService,
     ApiCatalogueService,

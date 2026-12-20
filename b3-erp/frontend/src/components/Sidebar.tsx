@@ -3522,7 +3522,6 @@ const menuItems: MenuItem[] = [
           { id: 'create-user', name: 'Create User', href: '/it-admin/users/create', description: 'Add new user' },
           { id: 'active-users', name: 'Active Users', href: '/it-admin/users/active', description: 'Active accounts' },
           { id: 'inactive-users', name: 'Inactive Users', href: '/it-admin/users/inactive', description: 'Disabled accounts' },
-          { id: 'user-groups', name: 'User Groups', href: '/it-admin/users/groups', description: 'Manage groups' },
           { id: 'bulk-operations', name: 'Bulk Operations', href: '/it-admin/users/bulk', description: 'Bulk user actions' },
         ],
       },
