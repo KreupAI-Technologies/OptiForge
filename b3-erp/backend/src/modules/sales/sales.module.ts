@@ -43,7 +43,6 @@ import { DeliveryNoteService } from './services/delivery-note.service';
 import { HandoverService } from './services/handover.service';
 import { RFPController } from './rfp.controller';
 import { RFPService } from './rfp.service';
-import { ApprovalWorkflowService } from './services/approval-workflow.service';
 import { DiscountService } from './services/discount.service';
 import { SalesAnalyticsService } from './services/sales-analytics.service';
 import { ShippingMethodService } from './services/shipping-method.service';
@@ -119,7 +118,6 @@ import { PaymentTermsService } from './services/payment-terms.service';
     OrderService,
     QuotationService,
     SalesMastersService,
-    ApprovalWorkflowService,
     PricingService,
     PaymentTermsService,
     PaymentTermsSeederService,
@@ -143,7 +141,6 @@ import { PaymentTermsService } from './services/payment-terms.service';
     OrderService,
     QuotationService,
     SalesMastersService,
-    ApprovalWorkflowService,
     PricingService,
   ],
 })
