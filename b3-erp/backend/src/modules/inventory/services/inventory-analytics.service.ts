@@ -5,6 +5,34 @@ import { StockBalance } from '../entities/stock-balance.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
+const DAY_MS = 86_400_000;
+
+function asDate(value: Date | string | null | undefined): Date | null {
+    if (!value) return null;
+    const d = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Last stock movement of a balance: the later of its last receipt and last
+ * issue, else when the balance row was created. `date` columns come back from
+ * pg as 'YYYY-MM-DD' strings, so both shapes are accepted.
+ */
+export function lastMovementOf(b: Pick<StockBalance, 'lastIssueDate' | 'lastReceiptDate' | 'createdAt'>): Date | null {
+    const moves = [asDate(b.lastIssueDate), asDate(b.lastReceiptDate)].filter((d): d is Date => d !== null);
+    if (moves.length) return new Date(Math.max(...moves.map((d) => d.getTime())));
+    return asDate(b.createdAt);
+}
+
+export function daysSinceMovementOf(
+    b: Pick<StockBalance, 'lastIssueDate' | 'lastReceiptDate' | 'createdAt'>,
+    now: Date = new Date(),
+): number {
+    const last = lastMovementOf(b);
+    if (!last) return 0;
+    return Math.max(0, Math.floor((now.getTime() - last.getTime()) / DAY_MS));
+}
+
 @Injectable()
 export class InventoryAnalyticsService {
     private readonly logger = new Logger(InventoryAnalyticsService.name);
@@ -28,10 +56,9 @@ export class InventoryAnalyticsService {
         let updatedCount = 0;
 
         for (const balance of balances) {
-            const lastMovementDate = balance.lastIssueDate || balance.lastReceiptDate || balance.createdAt;
-            const daysSinceMovement = Math.floor((now.getTime() - lastMovementDate.getTime()) / (1000 * 60 * 60 * 24));
+            const daysSinceMovement = daysSinceMovementOf(balance, now);
 
-            let modified = false;
+            let modified = balance.daysSinceLastMovement !== daysSinceMovement;
 
             // Flag Slow Moving (e.g., > 90 days)
             const isSlow = daysSinceMovement > 90;
@@ -83,12 +110,7 @@ export class InventoryAnalyticsService {
     }
 
     private daysSinceMovement(b: StockBalance): number {
-        if (typeof b.daysSinceLastMovement === 'number' && b.daysSinceLastMovement > 0) {
-            return b.daysSinceLastMovement;
-        }
-        const last = b.lastIssueDate || b.lastReceiptDate || b.createdAt;
-        if (!last) return 0;
-        return Math.max(0, Math.floor((Date.now() - new Date(last).getTime()) / 86400000));
+        return daysSinceMovementOf(b);
     }
 
     private bucketFor(days: number): '0-30' | '31-60' | '61-90' | '91-180' | '180+' {
@@ -131,7 +153,7 @@ export class InventoryAnalyticsService {
                 uom: b.uom,
                 unitValue,
                 totalValue,
-                lastMovementDate: (b.lastIssueDate || b.lastReceiptDate || b.createdAt)?.toString().slice(0, 10) ?? '',
+                lastMovementDate: lastMovementOf(b)?.toISOString().slice(0, 10) ?? '',
                 agingDays: days,
                 agingBucket: this.bucketFor(days),
                 movementVelocity: this.velocityFor(days),
@@ -176,7 +198,7 @@ export class InventoryAnalyticsService {
                     uom: b.uom,
                     value: this.num(b.stockValue) || qty * this.num(b.valuationRate),
                     daysSinceMovement: days,
-                    lastMovementDate: (b.lastIssueDate || b.lastReceiptDate || b.createdAt)?.toString().slice(0, 10) ?? '',
+                    lastMovementDate: lastMovementOf(b)?.toISOString().slice(0, 10) ?? '',
                     status: days > 365 ? 'obsolete' : days > thresholdDays ? 'dead' : 'slow',
                 };
             })
