@@ -10,13 +10,22 @@ import {
   HttpStatus,
   Patch,
   Req,
+  BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { AUTHENTICATED, resolveSelfServiceUserId } from '../../../common/access';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
 import { CreateNotificationDto } from '../dto/create-notification.dto';
 import { NotificationQueryDto } from '../dto/notification-query.dto';
 import { NotificationService } from '../services/notification.service';
+import { User } from '../entities/user.entity';
+import { safeActionUrl } from '../../notifications/notifications.controller';
+
+const MAX_RECIPIENTS = 500;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Reading and managing notifications is self-service: any logged-in user may
@@ -28,7 +37,10 @@ import { NotificationService } from '../services/notification.service';
 @ApiTags('IT Admin - Notifications')
 @Controller('it-admin/notifications')
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+  constructor(
+    private readonly notificationService: NotificationService,
+    @InjectRepository(User) private readonly users: Repository<User>,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create notification(s)' })
@@ -36,8 +48,21 @@ export class NotificationController {
     status: HttpStatus.CREATED,
     description: 'Notification created successfully',
   })
-  async create(@Body() createDto: CreateNotificationDto): Promise<any> {
-    return this.notificationService.create(createDto);
+  async create(@Body() createDto: CreateNotificationDto, @Req() req: any): Promise<any> {
+    const userIds = [...new Set((createDto.userIds ?? []).map((id) => String(id)))];
+    if (userIds.length === 0) throw new BadRequestException('userIds is required');
+    if (userIds.length > MAX_RECIPIENTS) {
+      throw new BadRequestException(`At most ${MAX_RECIPIENTS} recipients per request`);
+    }
+    if (userIds.some((id) => !UUID.test(id))) throw new BadRequestException('userIds must be user ids');
+    // Recipients must be users this caller can see (the user table is company
+    // scoped), so nobody can drop messages on another company's users.
+    const found = await this.users.count({ where: { id: In(userIds) } });
+    if (found !== userIds.length) throw new NotFoundException('One or more recipients were not found');
+    return this.notificationService.create(
+      { ...createDto, userIds, actionUrl: safeActionUrl(createDto.actionUrl) },
+      req.user?.id,
+    );
   }
 
   @Permissions(AUTHENTICATED)
