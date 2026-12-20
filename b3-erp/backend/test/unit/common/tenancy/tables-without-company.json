@@ -11,6 +11,5 @@
  "it_user_roles",
  "it_user_sessions",
  "notification_preferences",
- "scheduled_job_runs",
- "user_preferences"
+ "scheduled_job_runs"
 ]

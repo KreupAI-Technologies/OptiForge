@@ -17321,30 +17321,6 @@ model ItIpWhitelistEntries {
 
 
 
-model ItScheduledJobs {
-  id             String   @id @default(uuid())
-  companyId      String?
-  name           String
-  description    String?
-  type           String
-  schedule       String?
-  cronExpression String?
-  status         String
-  lastRun        String?
-  lastRunStatus  String?
-  nextRun        String?
-  duration       String?
-  successRate    Float
-  totalRuns      Int
-  failedRuns     Int
-  enabled        Boolean  @default(true)
-  priority       String
-  createdBy      String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
-
-  @@map("it_scheduled_jobs")
-}
 
 model ItAutomationRules {
   id             String   @id @default(uuid())
