@@ -256,6 +256,22 @@ describe('AuthService', () => {
         });
     });
 
+    describe('currentIdentity', () => {
+        it('reads roles and status from the database and reuses the answer briefly', async () => {
+            userService.findOne.mockResolvedValue(UserFactory.create({ id: 'uuid-1', status: UserStatus.ACTIVE }) as any);
+            const first = await service.currentIdentity('uuid-1');
+            const second = await service.currentIdentity('uuid-1');
+            expect(first).toMatchObject({ status: UserStatus.ACTIVE });
+            expect(second).toBe(first);
+            expect(userService.findOne).toHaveBeenCalledTimes(1);
+        });
+
+        it('is null for a user that no longer exists', async () => {
+            userService.findOne.mockRejectedValue(new NotFoundException());
+            await expect(service.currentIdentity('gone')).resolves.toBeNull();
+        });
+    });
+
     describe('refreshTokens', () => {
         it('should reject a missing refresh token', async () => {
             await expect(service.refreshTokens(undefined)).rejects.toThrow(UnauthorizedException);
