@@ -1,188 +1,208 @@
 'use client';
-import { use } from 'react';
 
-import { useState, useEffect } from 'react';
+import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AlertTriangle, ArrowLeft, Bell, CheckCircle2, Circle, Edit, Mail, Play, XCircle } from 'lucide-react';
 import {
-  ArrowLeft, Edit, Bot, Activity, CheckCircle, Clock, Users,
-  GitBranch, Zap, Target, AlertCircle,
-} from 'lucide-react';
-import {
+  automationError,
   workflowAutomationService,
+  type AutomationCatalogueDTO,
   type AutomationRuleDTO,
+  type AutomationRunDTO,
 } from '@/services/workflow-automation.service';
 
-const COMPANY_ID = 'company-001';
+const RUN_STATE: Record<AutomationRunDTO['status'], { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
+  completed: { label: 'Sent', cls: 'bg-green-50 text-green-700 border-green-200', Icon: CheckCircle2 },
+  no_recipients: { label: 'Nobody to send to', cls: 'bg-yellow-50 text-yellow-800 border-yellow-200', Icon: AlertTriangle },
+  failed: { label: 'Failed', cls: 'bg-red-50 text-red-700 border-red-200', Icon: XCircle },
+};
+
+function RunBadge({ status }: { status: AutomationRunDTO['status'] }) {
+  const s = RUN_STATE[status] ?? { label: status, cls: 'bg-gray-50 text-gray-600 border-gray-200', Icon: Circle };
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-medium ${s.cls}`}>
+      <s.Icon className="w-3.5 h-3.5" />
+      {s.label}
+    </span>
+  );
+}
+
+const OPERATOR_WORDS: Record<string, string> = {
+  equals: 'equals',
+  not_equals: 'does not equal',
+  greater_than: 'is more than',
+  less_than: 'is less than',
+  contains: 'contains',
+};
 
 export default function WorkflowAutomationViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const params = use(paramsPromise);
+  const { id } = use(paramsPromise);
   const router = useRouter();
   const [rule, setRule] = useState<AutomationRuleDTO | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const [runs, setRuns] = useState<AutomationRunDTO[]>([]);
+  const [catalogue, setCatalogue] = useState<AutomationCatalogueDTO | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [r, history] = await Promise.all([workflowAutomationService.findOne('', id), workflowAutomationService.runs(id)]);
+      setRule(r);
+      setRuns(history);
+    } catch (e) {
+      setError(automationError(e));
+    }
+  }, [id]);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      setNotFound(false);
-      try {
-        const r = await workflowAutomationService.findOne(COMPANY_ID, params.id);
-        if (cancelled) return;
-        if (!r) {
-          setNotFound(true);
-          return;
-        }
-        setRule(r);
-      } catch (err) {
-        if (!cancelled) {
-          const msg = err instanceof Error ? err.message : 'Failed to load automation rule';
-          if (/not found|404/i.test(msg)) setNotFound(true);
-          else setLoadError(msg);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [params.id]);
+    void load();
+    workflowAutomationService.catalogue().then(setCatalogue).catch(() => setCatalogue(null));
+  }, [load]);
+
+  const runNow = async () => {
+    setRunning(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { run } = await workflowAutomationService.run('', id);
+      setNotice(`${RUN_STATE[run.status]?.label ?? run.status}${run.detail ? `: ${run.detail}` : ''}`);
+      await load();
+    } catch (e) {
+      setError(automationError(e));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const eventLabel = (type?: string) => catalogue?.events.find((e) => e.type === type)?.label ?? type ?? '—';
 
   return (
-    <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
-      <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5 text-gray-600" />
-            </button>
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Bot className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">{rule?.name || 'Automation Rule'}</h1>
-              <p className="text-gray-500 uppercase text-[10px] font-black tracking-widest leading-none">
-                Automation rule detail
-              </p>
-            </div>
+    <div className="w-full px-3 py-2 space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <button onClick={() => router.push('/workflow/automation')} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{rule?.name ?? 'Automation'}</h1>
+            {rule?.description && <p className="text-sm text-gray-600">{rule.description}</p>}
           </div>
-          {rule && (
-            <button
-              onClick={() => router.push(`/workflow/automation/edit/${params.id}`)}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest"
-            >
-              <Edit className="h-4 w-4" />
-              Edit
-            </button>
-          )}
         </div>
+        {rule && (
+          <div className="flex gap-2">
+            <button
+              onClick={() => void runNow()}
+              disabled={running}
+              title="Send this rule's notifications now, without an event"
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            >
+              <Play className="w-4 h-4" /> Run now
+            </button>
+            <button
+              onClick={() => router.push(`/workflow/automation/edit/${id}`)}
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              <Edit className="w-4 h-4" /> Edit
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
-        {isLoading && (
-          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm text-sm text-gray-500">
-            Loading automation rule...
-          </div>
-        )}
-        {loadError && !isLoading && (
-          <div className="bg-red-50 p-3 rounded-xl border border-red-100 text-sm text-red-700 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4" />
-            {loadError}
-          </div>
-        )}
-        {notFound && !isLoading && (
-          <div className="bg-gray-50 p-3 rounded-xl border border-gray-200 text-sm text-gray-600">
-            Automation rule not found.
-          </div>
-        )}
+      {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
+      {notice && <div className="p-3 rounded-lg border border-green-200 bg-green-50 text-sm text-green-700">{notice}</div>}
+      {!rule && !error && <div className="text-sm text-gray-500">Loading…</div>}
 
-        {rule && !isLoading && (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Executions</p>
-                <p className="text-2xl font-black text-purple-600 mt-1 flex items-center gap-2">
-                  <Activity className="w-5 h-5" />
-                  {Number(rule.executionCount ?? 0)}
-                </p>
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Success Rate</p>
-                <p className="text-2xl font-black text-green-600 mt-1 flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5" />
-                  {Number(rule.successRate ?? 0)}%
-                </p>
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Status</p>
-                <p className="text-2xl font-black text-gray-900 mt-1">{rule.status || '—'}</p>
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Priority</p>
-                <p className="text-2xl font-black text-gray-900 mt-1">{rule.priority || '—'}</p>
-              </div>
+      {rule && (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="bg-white border border-gray-200 rounded-lg p-3">
+              <div className="text-xs text-gray-500">Status</div>
+              <div className="text-lg font-semibold text-gray-900 capitalize">{rule.status}</div>
             </div>
-
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-3">
-              <h2 className="text-lg font-semibold text-gray-900">Details</h2>
-              <p className="text-sm text-gray-600">{rule.description || 'No description.'}</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
-                <div>
-                  <p className="text-xs text-gray-500 uppercase">Category</p>
-                  <p className="text-sm font-medium text-gray-900">{rule.category || '—'}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 uppercase">Frequency</p>
-                  <p className="text-sm font-medium text-gray-900">{rule.frequency || '—'}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 uppercase">Avg Time</p>
-                  <p className="text-sm font-medium text-gray-900">{rule.avgExecutionTime || '—'}</p>
-                </div>
-                <div className="flex items-center gap-1 text-xs text-gray-500">
-                  <Users className="h-3 w-3" />
-                  <span>Created by {rule.createdByName || 'Unknown'}</span>
-                </div>
-              </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-3">
+              <div className="text-xs text-gray-500">Runs</div>
+              <div className="text-lg font-semibold text-gray-900">{rule.executionCount ?? 0}</div>
             </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-3">
+              <div className="text-xs text-gray-500">Sent successfully</div>
+              <div className="text-lg font-semibold text-gray-900">{Number(rule.successRate ?? 0)}%</div>
+            </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-3">
+              <div className="text-xs text-gray-500">Last run</div>
+              <div className="text-lg font-semibold text-gray-900">{rule.lastRun ? new Date(rule.lastRun).toLocaleString() : 'Never'}</div>
+            </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="h-4 w-4 text-blue-600" />
-                  <h3 className="text-sm font-semibold text-gray-900">Trigger</h3>
-                </div>
-                <p className="text-sm font-medium text-blue-700">{rule.trigger || '—'}</p>
-                <p className="text-sm text-gray-600 mt-1">{rule.triggerDetails || ''}</p>
-                <div className="mt-2 text-xs text-gray-500 flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
-                  Last run: {rule.lastRun || '—'} · Next run: {rule.nextRun || '—'}
-                </div>
-              </div>
-              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <GitBranch className="h-4 w-4 text-green-600" />
-                  <h3 className="text-sm font-semibold text-gray-900">Action</h3>
-                </div>
-                <p className="text-sm font-medium text-green-700">{rule.action || '—'}</p>
-                {Array.isArray(rule.conditions) && rule.conditions.length > 0 && (
-                  <div className="mt-2 text-xs text-gray-500 flex items-center gap-1">
-                    <Target className="h-3 w-3" />
-                    {rule.conditions.length} condition(s)
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2">
+              <h2 className="font-semibold text-gray-900">When</h2>
+              <p className="text-sm text-gray-800">
+                {rule.trigger === 'event' ? eventLabel(rule.triggerDetails) : 'Only when someone presses Run'}
+              </p>
+              {(rule.conditions ?? []).length > 0 && (
+                <ul className="text-sm text-gray-700 list-disc ml-5">
+                  {(rule.conditions ?? []).map((c, i) => (
+                    <li key={i}>
+                      {c.field} {OPERATOR_WORDS[c.operator] ?? c.operator} {c.value}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2">
+              <h2 className="font-semibold text-gray-900">Then</h2>
+              {(rule.actions ?? []).length === 0 && <p className="text-sm text-gray-500">No actions: edit the rule to add one.</p>}
+              {(rule.actions ?? []).map((a, i) => (
+                <div key={i} className="text-sm text-gray-800 flex items-start gap-2">
+                  {a.type === 'email' ? <Mail className="w-4 h-4 mt-0.5" /> : <Bell className="w-4 h-4 mt-0.5" />}
+                  <div>
+                    <div>
+                      {a.type === 'email' ? 'Email' : 'Notify'} {(a.roles ?? []).join(', ') || 'chosen users'}: <strong>{a.title}</strong>
+                    </div>
+                    <div className="text-gray-600 whitespace-pre-line">{a.message}</div>
                   </div>
-                )}
-              </div>
+                </div>
+              ))}
             </div>
-          </>
-        )}
-      </div>
+          </div>
+
+          <div className="bg-white border border-gray-200 rounded-lg">
+            <h2 className="font-semibold text-gray-900 p-4 border-b border-gray-200">Run history</h2>
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  <th className="text-left px-4 py-2 font-medium">When</th>
+                  <th className="text-left px-4 py-2 font-medium">Started by</th>
+                  <th className="text-left px-4 py-2 font-medium">Result</th>
+                  <th className="text-left px-4 py-2 font-medium">Sent</th>
+                  <th className="text-left px-4 py-2 font-medium">Detail</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {runs.map((r) => (
+                  <tr key={r.id}>
+                    <td className="px-4 py-2">{new Date(r.createdAt).toLocaleString()}</td>
+                    <td className="px-4 py-2">{r.trigger === 'manual' ? 'Run now' : eventLabel(r.eventType ?? undefined)}</td>
+                    <td className="px-4 py-2">
+                      <RunBadge status={r.status} />
+                    </td>
+                    <td className="px-4 py-2">{r.delivered}</td>
+                    <td className="px-4 py-2 text-gray-600">{r.detail ?? ''}</td>
+                  </tr>
+                ))}
+                {runs.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-6 text-center text-gray-500">
+                      Not run yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,22 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AutomationRule } from '../entities/automation-rule.entity';
+import { ruleProblems } from './automation-engine';
+
+/** Fields the runner maintains; a form can't set them. */
+const RUN_FIELDS = ['executionCount', 'successRate', 'avgExecutionTime', 'lastRun', 'nextRun', 'companyId', 'id'] as const;
+
+function editable(data: Partial<AutomationRule>): Partial<AutomationRule> {
+  const out = { ...data } as Record<string, unknown>;
+  for (const k of RUN_FIELDS) delete out[k];
+  return out as Partial<AutomationRule>;
+}
+
+function check(rule: Partial<AutomationRule>): void {
+  const problems = ruleProblems(rule);
+  if (problems.length) throw new BadRequestException(problems.join('. '));
+}
 
 @Injectable()
 export class AutomationRuleService {
@@ -14,7 +29,8 @@ export class AutomationRuleService {
     companyId: string,
     data: Partial<AutomationRule>,
   ): Promise<AutomationRule> {
-    const rule = this.automationRuleRepository.create({ ...data, companyId });
+    const rule = this.automationRuleRepository.create({ status: 'active', ...editable(data), companyId });
+    check(rule);
     return this.automationRuleRepository.save(rule);
   }
 
@@ -55,37 +71,13 @@ export class AutomationRuleService {
     data: Partial<AutomationRule>,
   ): Promise<AutomationRule> {
     const rule = await this.findOne(companyId, id);
-    Object.assign(rule, data);
+    Object.assign(rule, editable(data));
+    check(rule);
     return this.automationRuleRepository.save(rule);
   }
 
   async delete(companyId: string, id: string): Promise<void> {
     const rule = await this.findOne(companyId, id);
     await this.automationRuleRepository.remove(rule);
-  }
-
-  /**
-   * Execute a rule "now". There is no separate action-execution engine, so
-   * this records a manual run: it bumps the execution counter, stamps lastRun,
-   * and returns a run summary. Persisting the run keeps the displayed stats
-   * authoritative (vs. an optimistic client-side bump).
-   */
-  async run(
-    companyId: string,
-    id: string,
-  ): Promise<{ rule: AutomationRule; run: { status: string; executedAt: string; executionCount: number } }> {
-    const rule = await this.findOne(companyId, id);
-    const executedAt = new Date().toISOString();
-    rule.lastRun = executedAt;
-    rule.executionCount = (rule.executionCount ?? 0) + 1;
-    const saved = await this.automationRuleRepository.save(rule);
-    return {
-      rule: saved,
-      run: {
-        status: 'completed',
-        executedAt,
-        executionCount: saved.executionCount,
-      },
-    };
   }
 }

@@ -13,6 +13,7 @@ import { WorkflowHistory } from './entities/workflow-history.entity';
 import { WorkflowNode } from './entities/workflow-node.entity';
 import { WorkflowEdge } from './entities/workflow-edge.entity';
 import { AutomationRule } from './entities/automation-rule.entity';
+import { AutomationRun } from './entities/automation-run.entity';
 import { PendingApprovalItem } from './entities/pending-approval-item.entity';
 import { WorkflowConfigTemplate } from './entities/workflow-config-template.entity';
 import { WorkflowBuilderGraph } from './entities/workflow-builder-graph.entity';
@@ -83,6 +84,7 @@ import { WorkflowConfigTemplateController } from './controllers/workflow-config-
 import { WorkflowBuilderGraphController } from './controllers/workflow-builder-graph.controller';
 import { WorkflowBuilderGraphService } from './services/workflow-builder-graph.service';
 import { AutomationRuleService } from './services/automation-rule.service';
+import { AutomationRunnerService } from './services/automation-runner.service';
 import { PendingApprovalItemService } from './services/pending-approval-item.service';
 import { WorkflowConfigTemplateService } from './services/workflow-config-template.service';
 import { AnalyticsService } from './services/analytics.service';
@@ -146,6 +148,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
       WorkflowNode,
       WorkflowEdge,
       AutomationRule,
+      AutomationRun,
       PendingApprovalItem,
       WorkflowConfigTemplate,
       WorkflowBuilderGraph,
@@ -239,6 +242,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     WorkflowGateway,
     UserTaskService,
     AutomationRuleService,
+    AutomationRunnerService,
     PendingApprovalItemService,
     WorkflowConfigTemplateService,
     WorkflowBuilderGraphService,
