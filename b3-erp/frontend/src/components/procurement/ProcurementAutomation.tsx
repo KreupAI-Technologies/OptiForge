@@ -25,7 +25,6 @@ import {
   type AutomationRunStats,
   type ProcurementAutomationRule,
 } from '@/services/procurement-automation-rule.service'
-import { AutomationSettingsPanel } from './AutomationSettingsPanel'
 import { AutomationRunLog } from './AutomationRunLog'
 
 interface Summary {
@@ -94,7 +93,7 @@ const toForm = (r?: Rule): RuleForm => {
 }
 
 export default function ProcurementAutomation() {
-  const [tab, setTab] = useState<'overview' | 'rules' | 'configuration'>('overview')
+  const [tab, setTab] = useState<'overview' | 'rules'>('overview')
   const [rules, setRules] = useState<Rule[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [trend, setTrend] = useState<RunMonth[]>([])
@@ -244,7 +243,7 @@ export default function ProcurementAutomation() {
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
-          {(['overview', 'rules', 'configuration'] as const).map((t) => (
+          {(['overview', 'rules'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -408,7 +407,6 @@ export default function ProcurementAutomation() {
             </div>
           )}
 
-          {tab === 'configuration' && <AutomationSettingsPanel />}
         </div>
       </div>
 
