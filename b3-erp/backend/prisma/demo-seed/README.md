@@ -42,7 +42,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 33 | Workflow (instances, builder graphs, quality gates, order tracking, …) |
 | 34 | Quality + Logistics (inspections → NCR → CAPA chain; shipments + tracking) |
 | 35 | After-sales + Project (complaints, spares, KB; BOQs, surveys, approvals) |
-| 36 | Approvals, collaboration, accounts, reports, proposals, CMS, portal, IoT, attachments |
+| 36 | Collaboration, accounts, reports, portal, IoT, attachments |
 | 37 | FK-deferred stragglers (asset depreciation/maintenance, reconciliation matches) |
 | 46 | Named demo users and their roles |
 
