@@ -17,13 +17,13 @@ describe('authenticateSocket', () => {
   });
 
   it('accepts the access token cookie', () => {
-    const token = sign({ sub: 'u1', companyId: A });
+    const token = sign({ sub: 'u1', companyId: A, sid: 's1' });
     const id = authenticateSocket({ headers: { cookie: `x=1; access_token=${token}` } }, SECRET);
-    expect(id).toEqual({ userId: 'u1', companyId: A, isSystemAdmin: false });
+    expect(id).toEqual({ userId: 'u1', sid: 's1', companyId: A, isSystemAdmin: false });
   });
 
   it('accepts auth.token and a Bearer header', () => {
-    const token = sign({ sub: 'u2', companyId: B });
+    const token = sign({ sub: 'u2', companyId: B, sid: 's2' });
     expect(authenticateSocket({ auth: { token } }, SECRET)?.companyId).toBe(B);
     expect(
       authenticateSocket({ headers: { authorization: `Bearer ${token}` } }, SECRET)?.userId,
@@ -80,23 +80,47 @@ describe('WorkflowGateway', () => {
     process.env.JWT_SECRET = SECRET;
   });
 
-  it('drops a socket without a valid token', () => {
+  it('drops a socket without a valid token', async () => {
     const gw = new WorkflowGateway();
     const client = makeClient({ headers: {} });
-    gw.handleConnection(client as any);
+    await gw.handleConnection(client as any);
     expect(client.disconnected).toBe(true);
     expect(client.rooms).toEqual([]);
   });
 
-  it("puts a signed-in socket in its company's room only", () => {
+  it("puts a signed-in socket in its company's room only", async () => {
     const gw = new WorkflowGateway();
-    const client = makeClient({ auth: { token: sign({ sub: 'u1', companyId: A }) } });
-    gw.handleConnection(client as any);
+    const client = makeClient({ auth: { token: sign({ sub: 'u1', companyId: A, sid: 's1' }) } });
+    await gw.handleConnection(client as any);
     expect(client.disconnected).toBe(false);
     expect(client.rooms).toEqual([`company:${A}`, 'user:u1']);
 
     gw.handleJoinProject('p1', client as any);
     expect(client.rooms).toContain(`company:${A}:project:p1`);
+  });
+
+  it('drops a socket whose sign-in session has ended, at connect and on the sweep', async () => {
+    const open = new Set(['s1']);
+    const sessions = { isActive: jest.fn(async (sid: string) => open.has(sid)) };
+    const gw = new WorkflowGateway({ get: () => sessions } as any);
+    const ended = makeClient({ auth: { token: sign({ sub: 'u1', companyId: A, sid: 'gone' }) } });
+    await gw.handleConnection(ended as any);
+    expect(ended.disconnected).toBe(true);
+
+    const live = makeClient({ auth: { token: sign({ sub: 'u1', companyId: A, sid: 's1' }) } });
+    await gw.handleConnection(live as any);
+    expect(live.disconnected).toBe(false);
+    gw.server = { sockets: new Map([['x', live]]) } as any;
+    open.delete('s1');
+    await gw.dropEndedSessions();
+    expect(live.disconnected).toBe(true);
+  });
+
+  it('refuses a token that names no session', async () => {
+    const gw = new WorkflowGateway();
+    const client = makeClient({ auth: { token: sign({ sub: 'u1', companyId: A }) } });
+    await gw.handleConnection(client as any);
+    expect(client.disconnected).toBe(true);
   });
 
   it('sends an event only to its company, and drops events with no company', () => {
