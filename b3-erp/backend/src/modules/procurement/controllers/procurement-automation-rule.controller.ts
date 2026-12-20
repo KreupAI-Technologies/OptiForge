@@ -10,9 +10,6 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { ProcurementAutomationSettings } from '../entities/procurement-automation-settings.entity';
-import { UpdateProcurementAutomationSettingsDto } from '../dto/procurement-automation-settings.dto';
-import { ProcurementAutomationSettingsService } from '../services/procurement-automation-settings.service';
 import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
 import { ProcurementAutomationRuleService } from '../services/procurement-automation-rule.service';
 import { ProcurementAutomationEvaluatorService } from '../services/procurement-automation-evaluator.service';
@@ -22,7 +19,6 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 export class ProcurementAutomationRuleController {
   constructor(
     private readonly service: ProcurementAutomationRuleService,
-    private readonly settings: ProcurementAutomationSettingsService,
     private readonly evaluator: ProcurementAutomationEvaluatorService,
   ) {}
 
@@ -43,29 +39,6 @@ export class ProcurementAutomationRuleController {
   @Post(':id/test')
   test(@Param('id') id: string) {
     return this.evaluator.test(id);
-  }
-
-  /** The company's automation configuration (defaults until saved). */
-  @Get('settings')
-  getSettings(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<ProcurementAutomationSettings> {
-    return this.settings.get(companyId);
-  }
-
-  @Put('settings')
-  updateSettings(
-    @Headers('x-company-id') companyId: string,
-    @Body() body: UpdateProcurementAutomationSettingsDto,
-  ): Promise<ProcurementAutomationSettings> {
-    return this.settings.update(companyId, body);
-  }
-
-  @Post('settings/reset')
-  resetSettings(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<ProcurementAutomationSettings> {
-    return this.settings.reset(companyId);
   }
 
   @Post()
