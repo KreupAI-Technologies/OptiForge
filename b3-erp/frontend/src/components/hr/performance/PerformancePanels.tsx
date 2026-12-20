@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle, Plus, Search, Send, Star, ThumbsUp, X } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import {
+  FeedbackItem,
+  FeedbackType,
   GoalRecord,
   HrPerformanceService,
   KpiRow,
@@ -582,12 +584,7 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
         const to = employees.find((e) => e.id === f.to);
         if (!to) throw new Error('Choose who the feedback is for');
         if (f.message.trim().length < 10) throw new Error('Write at least a sentence');
-        await HrPerformanceService.createRecord({
-          recordType: 'feedback-given',
-          title: `${f.type} for ${to.name}`,
-          status: 'submitted',
-          data: { employee: to.name, employeeCode: to.code, employeeId: to.id, type: f.type, feedbackText: f.message.trim(), isAnonymous: f.anonymous, date: today() },
-        });
+        await HrPerformanceService.giveFeedback({ toEmployeeId: to.id, type: f.type as FeedbackType, message: f.message.trim(), anonymous: f.anonymous });
         setMsg(`Feedback sent to ${to.name}.`);
       })
       .then((ok) => {
@@ -614,20 +611,42 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
   );
 }
 
-export function FeedbackList({ items }: { items: GoalRecord[] }) {
-  if (!items.length) return <Empty text="No feedback yet." />;
-  return (
+/** The signed-in employee's feedback log: received and given (anonymous senders hidden). */
+export function FeedbackList({ search = '' }: { search?: string }) {
+  const [received, setReceived] = useState<FeedbackItem[]>([]);
+  const [given, setGiven] = useState<FeedbackItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    Promise.all([HrPerformanceService.feedbackReceived(), HrPerformanceService.feedbackGiven()])
+      .then(([r, g]) => {
+        setReceived(r);
+        setGiven(g);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load feedback'));
+  }, []);
+  const q = search.trim().toLowerCase();
+  const hit = (f: FeedbackItem) => !q || [f.fromName, f.toName, f.message].join(' ').toLowerCase().includes(q);
+  const block = (title: string, items: FeedbackItem[], who: (f: FeedbackItem) => string) => (
     <div className="space-y-3">
+      <h3 className="text-lg font-semibold text-white">{title}</h3>
+      {!items.length && <Empty text="None yet." />}
       {items.map((f) => (
         <div key={f.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
           <div className="flex justify-between mb-1">
-            <p className="text-white font-medium">{f.data?.employee ?? f.title}</p>
-            <span className="text-xs text-gray-500">{f.data?.date ?? String(f.createdAt ?? '').slice(0, 10)}</span>
+            <p className="text-white font-medium">{who(f)}</p>
+            <span className="text-xs text-gray-500">{f.date}</span>
           </div>
-          <Pill status={f.data?.type} />
-          <p className="text-sm text-gray-300 mt-2">{f.data?.feedbackText ?? f.data?.preview}</p>
+          <Pill status={f.type} />
+          <p className="text-sm text-gray-300 mt-2">{f.message}</p>
         </div>
       ))}
+    </div>
+  );
+  return (
+    <div className="space-y-6">
+      <Banner error={error} />
+      {block('Received', received.filter(hit), (f) => (f.anonymous ? 'Anonymous colleague' : f.fromName ?? 'Colleague'))}
+      {block('Given', given.filter(hit), (f) => `To ${f.toName ?? ''}${f.anonymous ? ' (sent anonymously)' : ''}`)}
     </div>
   );
 }

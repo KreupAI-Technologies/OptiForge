@@ -147,6 +147,41 @@ export const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
+export type FeedbackType = 'praise' | 'constructive' | 'suggestion';
+export const FEEDBACK_CATEGORIES = ['general', 'teamwork', 'communication', 'technical', 'leadership', 'delivery', 'customer_focus'] as const;
+export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number];
+
+/** Feedback as its recipient sees it (anonymous senders hidden). */
+export interface FeedbackItem {
+  id: string;
+  type: FeedbackType;
+  category: FeedbackCategory;
+  message: string;
+  anonymous: boolean;
+  fromName: string | null;
+  fromRole: string | null;
+  requestId: string | null;
+  date: string;
+  toEmployeeId?: string;
+  toName?: string;
+}
+
+export interface FeedbackRequestItem {
+  id: string;
+  status: 'pending' | 'answered' | 'declined' | 'withdrawn';
+  overdue: boolean;
+  requesterId: string;
+  requesterName: string;
+  responderId: string;
+  responderName: string;
+  topics: FeedbackCategory[];
+  message: string;
+  dueDate: string | null;
+  requestedAt: string;
+  answeredAt: string | null;
+  declineReason: string | null;
+}
+
 export const HrPerformanceService = {
   cycles: () => list<ReviewCycleRow>('/hr/review-cycles'),
   createCycle: (body: Partial<ReviewCycleRow>) =>
@@ -183,6 +218,20 @@ export const HrPerformanceService = {
   goals: (scope: GoalScope) => list<GoalView>('/hr/performance/goals', { scope }),
   goalProgress: (id: string, body: { progress: number; note?: string }) =>
     call<GoalRecord>(() => apiClient.post(`/hr/performance/goals/${id}/progress`, body), 'Failed to update progress'),
+
+  /** Continuous feedback: the signed-in employee's received / given feedback and requests. */
+  feedbackReceived: () => list<FeedbackItem>('/hr/performance/feedback/received'),
+  feedbackGiven: () => list<FeedbackItem>('/hr/performance/feedback/given'),
+  giveFeedback: (body: { toEmployeeId: string; type: FeedbackType; category?: FeedbackCategory; message: string; anonymous?: boolean; requestId?: string }) =>
+    call<FeedbackItem>(() => apiClient.post('/hr/performance/feedback', body), 'Failed to send feedback'),
+  feedbackRequests: () =>
+    call<{ sent: FeedbackRequestItem[]; inbox: FeedbackRequestItem[] }>(() => apiClient.get('/hr/performance/feedback/requests'), 'Failed to load requests'),
+  requestFeedback: (body: { fromEmployeeIds: string[]; topics?: FeedbackCategory[]; message?: string; dueDate?: string }) =>
+    call<FeedbackRequestItem[]>(() => apiClient.post('/hr/performance/feedback/requests', body), 'Failed to send the request'),
+  declineFeedbackRequest: (id: string, reason?: string) =>
+    call<FeedbackRequestItem>(() => apiClient.post(`/hr/performance/feedback/requests/${id}/decline`, { reason }), 'Failed to decline'),
+  withdrawFeedbackRequest: (id: string) =>
+    call<{ id: string; status: string }>(() => apiClient.post(`/hr/performance/feedback/requests/${id}/withdraw`, {}), 'Failed to withdraw'),
 
   recognitions: () => list<RecognitionRow>('/hr/recognitions'),
   createRecognition: (body: Partial<RecognitionRow>) =>
