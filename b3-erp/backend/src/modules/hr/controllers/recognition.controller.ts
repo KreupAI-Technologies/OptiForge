@@ -1,20 +1,10 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { RecognitionService } from '../services/recognition.service';
-import { Recognition } from '../entities/recognition.entity';
 import { RecognitionComment } from '../entities/recognition-comment.entity';
-
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { CreateRecognitionDto, RecognitionCommentDto } from '../dto/recognition.dto';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+
 @ApiTags('HR - Recognitions')
 @Controller('hr/recognitions')
 export class RecognitionController {
@@ -25,56 +15,39 @@ export class RecognitionController {
     @Query('companyId') companyId: string,
     @Query('toEmployeeId') toEmployeeId?: string,
     @Query('fromEmployeeId') fromEmployeeId?: string,
-  ): Promise<Recognition[]> {
-    return this.service.findAll(companyOr(companyId, 'company-1'), {
-      toEmployeeId,
-      fromEmployeeId,
-    });
+  ) {
+    return this.service.findAll(companyOr(companyId, 'company-1'), { toEmployeeId, fromEmployeeId });
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Recognition> {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findOne(id);
   }
 
+  /** The sender is the signed-in user. */
   @Post()
-  create(
-    @Body(new EntityBodyPipe(Recognition)) body: Partial<Recognition> & { companyId?: string },
-  ): Promise<Recognition> {
-    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
+  create(@Query('companyId') companyId: string, @Body() body: CreateRecognitionDto) {
+    return this.service.create(companyOr(companyId, 'company-1'), body);
   }
 
-  @Put(':id')
-  update(
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(Recognition)) body: Partial<Recognition>,
-  ): Promise<Recognition> {
-    return this.service.update(id, body);
-  }
-
+  /** Toggles the signed-in user's like. */
   @Post(':id/like')
-  like(
-    @Param('id') id: string,
-    @Body() body: { employeeId?: string },
-  ): Promise<Recognition> {
-    return this.service.like(id, body?.employeeId || 'current_user');
+  like(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.toggleLike(id);
   }
 
   @Get(':id/comments')
-  findComments(@Param('id') id: string): Promise<RecognitionComment[]> {
+  findComments(@Param('id', ParseUUIDPipe) id: string): Promise<RecognitionComment[]> {
     return this.service.findComments(id);
   }
 
   @Post(':id/comments')
-  addComment(
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(RecognitionComment)) body: Partial<RecognitionComment>,
-  ): Promise<RecognitionComment> {
+  addComment(@Param('id', ParseUUIDPipe) id: string, @Body() body: RecognitionCommentDto): Promise<RecognitionComment> {
     return this.service.addComment(id, body);
   }
 
   @Delete(':id')
-  async remove(@Param('id') id: string): Promise<{ success: boolean }> {
+  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<{ success: boolean }> {
     await this.service.remove(id);
     return { success: true };
   }

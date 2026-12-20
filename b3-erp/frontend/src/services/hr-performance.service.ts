@@ -92,6 +92,22 @@ export interface RecognitionRow {
   title?: string | null;
   message?: string | null;
   likes?: number;
+  likedByMe?: boolean;
+  /** Sent by the signed-in user (they may remove it). */
+  mine?: boolean;
+  visibility?: 'public' | 'private' | string | null;
+  fromEmployeeId?: string | null;
+  toEmployeeId?: string | null;
+  createdAt?: string;
+}
+
+export const RECOGNITION_CATEGORIES = ['teamwork', 'innovation', 'excellence', 'customer_focus', 'integrity', 'ownership', 'safety', 'quality'] as const;
+export type RecognitionCategory = (typeof RECOGNITION_CATEGORIES)[number];
+
+export interface RecognitionCommentRow {
+  id: string;
+  authorName?: string | null;
+  body: string;
   createdAt?: string;
 }
 
@@ -234,10 +250,15 @@ export const HrPerformanceService = {
     call<{ id: string; status: string }>(() => apiClient.post(`/hr/performance/feedback/requests/${id}/withdraw`, {}), 'Failed to withdraw'),
 
   recognitions: () => list<RecognitionRow>('/hr/recognitions'),
-  createRecognition: (body: Partial<RecognitionRow>) =>
+  /** The sender is the signed-in user. */
+  createRecognition: (body: { toEmployeeId: string; category: RecognitionCategory; title: string; message: string; recognitionType?: string; visibility?: 'public' | 'private' }) =>
     call<RecognitionRow>(() => apiClient.post('/hr/recognitions', body), 'Failed to send the recognition'),
-  likeRecognition: (id: string, employeeId: string) =>
-    call<RecognitionRow>(() => apiClient.post(`/hr/recognitions/${id}/like`, { employeeId }), 'Failed to like'),
+  /** Toggles the signed-in user's like. */
+  likeRecognition: (id: string) => call<RecognitionRow>(() => apiClient.post(`/hr/recognitions/${id}/like`, {}), 'Failed to like'),
+  recognitionComments: (id: string) => list<RecognitionCommentRow>(`/hr/recognitions/${id}/comments`),
+  addRecognitionComment: (id: string, body: string) =>
+    call<RecognitionCommentRow>(() => apiClient.post(`/hr/recognitions/${id}/comments`, { body }), 'Failed to post the comment'),
+  removeRecognition: (id: string) => call<{ success: boolean }>(() => apiClient.delete(`/hr/recognitions/${id}`), 'Failed to remove'),
 
   kpis: () => list<KpiRow>('/hr/kpi-masters'),
   createKpi: (body: Partial<KpiRow>) => call<KpiRow>(() => apiClient.post('/hr/kpi-masters', body), 'Failed to save the KPI'),
