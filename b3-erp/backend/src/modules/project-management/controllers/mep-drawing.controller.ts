@@ -1,3 +1,4 @@
+import { actorOr } from '../../../common/tenancy/tenant-context';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { MepDrawingEntity } from '../entities/mep-drawing.entity';
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
@@ -29,7 +30,7 @@ export class MepDrawingController {
       createdBy?: string;
     },
   ) {
-    const data = await this.service.create(body);
+    const data = await this.service.create({ ...body, createdBy: actorOr(body.createdBy) });
     return { success: true, data };
   }
 
