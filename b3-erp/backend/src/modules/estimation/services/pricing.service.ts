@@ -34,6 +34,9 @@ export class PricingService {
     if (data.costEstimateId) {
       await this.applyMarkupsFromEstimate(pricing, data.costEstimateId);
     }
+    // A new price had subtotal, tax, total and margin left at zero until its
+    // first edit.
+    await this.calculateTotals(pricing);
 
     return this.pricingRepository.save(pricing);
   }
@@ -95,6 +98,9 @@ export class PricingService {
     // Once approved, a price is fixed: what the customer sees is what was approved.
     assertStatusFor(pricing.status, EDITABLE_PRICING, 'edit', 'pricing');
     Object.assign(pricing, data);
+    // A changed percentage without an amount re-derives the amount.
+    if ('markupPercentage' in data && !('markupAmount' in data)) pricing.markupAmount = 0;
+    if ('discountPercentage' in data && !('discountAmount' in data)) pricing.discountAmount = 0;
     await this.calculateTotals(pricing);
     return this.pricingRepository.save(pricing);
   }
@@ -388,19 +394,33 @@ export class PricingService {
 
   private async calculateTotals(pricing: Pricing): Promise<void> {
     const baseCost = Number(pricing.baseCost) || 0;
-    const markupAmount = Number(pricing.markupAmount) || 0;
-    const discountAmount = Number(pricing.discountAmount) || 0;
+    // Amounts win; a percentage alone gives the amount.
+    let markupAmount = Number(pricing.markupAmount) || 0;
+    if (!markupAmount && Number(pricing.markupPercentage)) {
+      markupAmount = (baseCost * Number(pricing.markupPercentage)) / 100;
+    }
+    let discountAmount = Number(pricing.discountAmount) || 0;
+    if (!discountAmount && Number(pricing.discountPercentage)) {
+      discountAmount = ((baseCost + markupAmount) * Number(pricing.discountPercentage)) / 100;
+    }
+    pricing.markupAmount = markupAmount;
+    // Percent columns hold up to 999.99.
+    const pct = (v: number) => Math.max(-999.99, Math.min(999.99, Math.round(v * 100) / 100));
+    pricing.markupPercentage = pct(baseCost > 0 ? (markupAmount / baseCost) * 100 : Number(pricing.markupPercentage) || 0);
+    pricing.discountAmount = discountAmount;
+    pricing.discountPercentage = pct(
+      baseCost + markupAmount > 0 ? (discountAmount / (baseCost + markupAmount)) * 100 : Number(pricing.discountPercentage) || 0,
+    );
 
     const subtotal = baseCost + markupAmount - discountAmount;
-    const taxAmount = subtotal * (Number(pricing.taxPercentage) / 100);
+    const taxAmount = subtotal * ((Number(pricing.taxPercentage) || 0) / 100);
 
     pricing.subtotal = subtotal;
     pricing.taxAmount = taxAmount;
     pricing.totalPrice = subtotal + taxAmount;
 
     pricing.actualMarginAmount = markupAmount - discountAmount;
-    pricing.actualMarginPercentage =
-      baseCost > 0 ? (pricing.actualMarginAmount / baseCost) * 100 : 0;
+    pricing.actualMarginPercentage = pct(baseCost > 0 ? (pricing.actualMarginAmount / baseCost) * 100 : 0);
   }
 
   private async generatePricingNumber(companyId: string): Promise<string> {
