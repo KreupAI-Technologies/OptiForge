@@ -10,11 +10,11 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
         private authService: AuthService,
         private sso: SsoService,
     ) {
-        super();
+        super({ passReqToCallback: true });
     }
 
-    async validate(username: string, password: string): Promise<any> {
-        const user = await this.authService.validateUser(username, password);
+    async validate(req: { ip?: string }, username: string, password: string): Promise<any> {
+        const user = await this.authService.validateUser(username, password, req?.ip ?? null);
         if (!user) {
             throw new UnauthorizedException();
         }

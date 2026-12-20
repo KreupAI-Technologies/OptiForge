@@ -1,10 +1,22 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { emitSecuritySignal } from '../../../common/security/security-signal';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
 import { hasPermission } from '../../../common/access/access-policy';
 import { UserRole, UserRoleStatus } from '../entities/user-role.entity';
 import { Role } from '../entities/role.entity';
 import { User } from '../entities/user.entity';
+
+/** A role that administers the company: ADMIN-type codes, '*' or an ADMIN_* permission beyond view. */
+export function isAdminRole(r: { code?: string; rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }> }): boolean {
+  const code = (r.code ?? '').toUpperCase();
+  if (code === 'ADMIN' || code === 'SUPER_ADMIN' || PLATFORM_ROLE_CODES.includes(code)) return true;
+  return (r.rolePermissions ?? []).some((rp) => {
+    const p = rp.isGranted === false ? '' : (rp.permission?.code ?? '').toUpperCase();
+    return p === '*' || p === 'ADMIN' || (p.startsWith('ADMIN_') && p !== 'ADMIN_VIEW');
+  });
+}
 
 /** Roles that make their holder a platform (all-companies) administrator. */
 export const PLATFORM_ROLE_CODES = ['SUPER_ADMIN'];
@@ -43,6 +55,7 @@ export class UserRoleService {
   constructor(
     @InjectRepository(UserRole)
     private readonly repository: Repository<UserRole>,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   /**
@@ -93,12 +106,14 @@ export class UserRoleService {
     primaryRoleId?: string,
   ): Promise<UserRole[]> {
     const userRoles: UserRole[] = [];
+    const granted: string[] = [];
 
     for (const roleId of roleIds) {
       // Check if already assigned
       let userRole = await this.repository.findOne({
         where: { userId, roleId },
       });
+      if (!userRole || userRole.status !== UserRoleStatus.ACTIVE) granted.push(roleId);
 
       if (!userRole) {
         userRole = this.repository.create({
@@ -121,7 +136,31 @@ export class UserRoleService {
       userRoles.push(saved);
     }
 
+    if (granted.length) await this.signalAdminGrant(userId, granted, assignedBy);
     return userRoles;
+  }
+
+  /** Raises a security signal when a newly granted role carries administration rights. */
+  private async signalAdminGrant(userId: string, roleIds: string[], grantedBy?: string): Promise<void> {
+    if (!this.events) return;
+    try {
+      const roles = await this.repository.manager.find(Role, {
+        where: { id: In(roleIds) },
+        relations: ['rolePermissions', 'rolePermissions.permission'],
+      });
+      const admin = roles.filter((r) => isAdminRole(r));
+      if (!admin.length) return;
+      const user = await this.repository.manager.findOne(User, { where: { id: userId }, select: ['id', 'username', 'companyId'] });
+      emitSecuritySignal(this.events, {
+        kind: 'role_granted',
+        companyId: user?.companyId,
+        userId,
+        username: user?.username,
+        detail: { admin: true, roles: admin.map((r) => r.name || r.code), grantedBy: grantedBy ?? null },
+      });
+    } catch {
+      // Alerting never blocks the role change itself.
+    }
   }
 
   async revokeRoles(

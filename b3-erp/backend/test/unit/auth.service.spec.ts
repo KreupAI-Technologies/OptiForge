@@ -306,7 +306,7 @@ describe('AuthService', () => {
             expect(result.access_token).toBe('rotated-token');
             expect(result.refresh_token).toBe('rotated-token');
             expect(result.user.username).toBe('testuser');
-            expect(sessions.rotate).toHaveBeenCalledWith('s1', 'uuid-1', 'j1', expect.any(Date));
+            expect(sessions.rotate).toHaveBeenCalledWith('s1', 'uuid-1', 'j1', expect.any(Date), undefined);
             expect(jwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ sid: 's1', jti: 'next-jti', type: 'refresh' }), expect.anything());
         });
 

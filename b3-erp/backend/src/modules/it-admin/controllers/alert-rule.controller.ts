@@ -1,63 +1,27 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import { AlertRuleService } from '../services/alert-rule.service';
-import { AlertRule } from '../entities/alert-rule.entity';
+import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AlertRuleInput, AlertRuleService } from '../services/alert-rule.service';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Alert Rules')
 @Controller('it-admin/alert-rules')
 export class AlertRuleController {
   constructor(private readonly service: AlertRuleService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List security alert rules' })
-  @ApiQuery({ name: 'companyId', required: false })
-  @ApiQuery({ name: 'category', required: false })
-  @ApiQuery({ name: 'severity', required: false })
-  async findAll(
-    @Query('companyId') companyId?: string,
-    @Query('category') category?: string,
-    @Query('severity') severity?: string,
-  ): Promise<AlertRule[]> {
-    return this.service.findAll({ companyId, category, severity });
+  @ApiOperation({ summary: "The built-in security alert rules with this company's settings and recent alert counts" })
+  async list() {
+    return this.service.list();
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get alert rule by ID' })
-  async findOne(@Param('id') id: string): Promise<AlertRule> {
-    return this.service.findOne(id);
+  @Put(':key')
+  @ApiOperation({ summary: 'Turn a rule on/off, set its severity, threshold, window and who is told' })
+  async update(@Param('key') key: string, @Body() body: AlertRuleInput, @Req() req: any) {
+    return this.service.update(key, body, req.user?.id);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create alert rule' })
-  async create(@Body(new EntityBodyPipe(AlertRule)) data: Partial<AlertRule>): Promise<AlertRule> {
-    return this.service.create(data);
-  }
-
-  @Put(':id')
-  @ApiOperation({ summary: 'Update alert rule (e.g. enable/disable toggle)' })
-  async update(
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(AlertRule)) data: Partial<AlertRule>,
-  ): Promise<AlertRule> {
-    return this.service.update(id, data);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete alert rule' })
-  async remove(@Param('id') id: string): Promise<void> {
-    return this.service.remove(id);
+  @Put(':key/reset')
+  @ApiOperation({ summary: "Back to the rule's default settings" })
+  async reset(@Param('key') key: string) {
+    return this.service.reset(key);
   }
 }

@@ -31,6 +31,7 @@ import { ScheduledJob } from './entities/scheduled-job.entity';
 import { AutomationRule } from './entities/automation-rule.entity';
 import { SecurityAlert } from './entities/security-alert.entity';
 import { AlertRule } from './entities/alert-rule.entity';
+import { SecuritySignalRecord } from './entities/security-signal.entity';
 import { PasswordPolicy } from './entities/password-policy.entity';
 import { NotificationSetting } from './entities/notification-setting.entity';
 import { NotificationRule } from './entities/notification-rule.entity';
@@ -78,6 +79,7 @@ import { ScheduledJobRun } from '../../common/jobs/scheduled-job-run.entity';
 import { AutomationRuleService } from './services/automation-rule.service';
 import { SecurityAlertService } from './services/security-alert.service';
 import { AlertRuleService } from './services/alert-rule.service';
+import { SecurityAlertingService } from './services/security-alerting.service';
 import { PasswordPolicyService } from './services/password-policy.service';
 import { NotificationSettingService } from './services/notification-setting.service';
 import { NotificationRuleService } from './services/notification-rule.service';
@@ -175,6 +177,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       AutomationRule,
       SecurityAlert,
       AlertRule,
+      SecuritySignalRecord,
       PasswordPolicy,
       NotificationSetting,
       NotificationRule,
@@ -269,6 +272,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AutomationRuleService,
     SecurityAlertService,
     AlertRuleService,
+    SecurityAlertingService,
     PasswordPolicyService,
     NotificationSettingService,
     NotificationRuleService,

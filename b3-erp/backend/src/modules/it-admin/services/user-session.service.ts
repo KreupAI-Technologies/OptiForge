@@ -1,3 +1,5 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { emitSecuritySignal } from '../../../common/security/security-signal';
 import { Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
@@ -89,6 +91,7 @@ export class UserSessionService {
     @InjectRepository(UserSession)
     private readonly repository: Repository<UserSession>,
     @Optional() private readonly settings?: ScopedSettingsService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   /** The company's session rules (cached for a minute; none when unset). */
@@ -121,6 +124,21 @@ export class UserSessionService {
       return `No activity for ${policy.idleTimeoutMinutes} minutes`;
     }
     return null;
+  }
+
+  private async signalReuse(userId: string, sid: string, ip?: string | null): Promise<void> {
+    if (!this.events) return;
+    const user = await this.repository.manager
+      .findOne(User, { where: { id: userId }, select: ['id', 'username', 'companyId'] })
+      .catch(() => null);
+    emitSecuritySignal(this.events, {
+      kind: 'refresh_reused',
+      companyId: user?.companyId,
+      userId,
+      username: user?.username,
+      ip: ip ?? null,
+      detail: { sid },
+    });
   }
 
   private async companyOfUser(userId: string): Promise<string | null> {
@@ -195,7 +213,7 @@ export class UserSessionService {
    * 401 when the session is gone, ended, expired or belongs to someone else;
    * a reused old refresh token also ends the session.
    */
-  async rotate(sid: string, userId: string, jti: string, expiresAt?: Date): Promise<string> {
+  async rotate(sid: string, userId: string, jti: string, expiresAt?: Date, ip?: string | null): Promise<string> {
     const policy = await this.policyFor(await this.companyOfUser(userId));
     const outcome = await this.repository.manager.transaction(async (em) => {
       const s = await em.findOne(UserSession, {
@@ -225,7 +243,7 @@ export class UserSessionService {
         s.terminatedBy = 'system';
         s.terminationReason = 'A refresh token was used twice; the session was ended in case it was copied';
         await em.save(s);
-        return { ok: false as const };
+        return { ok: false as const, reused: true };
       }
       const next = newTokenId();
       s.metadata = {
@@ -247,6 +265,7 @@ export class UserSessionService {
     });
     if (!outcome.ok) {
       this.activeCache.delete(sid);
+      if ('reused' in outcome && outcome.reused) await this.signalReuse(userId, sid, ip);
       throw new UnauthorizedException('Your session has ended. Please sign in again.');
     }
     return outcome.next;

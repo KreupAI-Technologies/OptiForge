@@ -7,42 +7,46 @@ import {
   Index,
 } from 'typeorm';
 
-// Configurable security alert rules (security/alerts -> "Alert Rules" tab).
+/**
+ * A company's settings for one built-in security alert rule
+ * (services/security-detectors.ts). Rows only exist once a company changes
+ * a rule; null columns mean "the rule's default".
+ */
 @Entity('it_alert_rules')
-@Index(['companyId'])
+@Index('UQ_it_alert_rules_company_detector', ['companyId', 'detector'], { unique: true })
 export class AlertRule {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar' })
   companyId: string;
 
-  @Column({ length: 200 })
-  name: string;
+  @Column({ type: 'varchar', length: 60 })
+  detector: string;
 
-  @Column({ type: 'text', nullable: true })
-  description: string;
+  @Column({ type: 'boolean', nullable: true })
+  enabled: boolean | null;
 
-  @Column({ length: 100, default: 'General' })
-  category: string;
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  severity: string | null;
 
-  @Column({ length: 50, default: 'Medium' })
-  severity: string;
+  @Column({ type: 'int', nullable: true })
+  threshold: number | null;
 
-  @Column({ type: 'boolean', default: true })
-  enabled: boolean;
+  @Column({ type: 'int', nullable: true })
+  windowMinutes: number | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  conditions: string[];
+  @Column({ type: 'boolean', nullable: true })
+  notifyAdmins: boolean | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  actions: string[];
+  @Column({ type: 'boolean', nullable: true })
+  notifyInApp: boolean | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  notifyVia: string[];
+  @Column({ type: 'text', array: true, nullable: true })
+  notifyEmails: string[] | null;
 
-  @Column({ type: 'simple-array', nullable: true })
-  recipients: string[];
+  @Column({ type: 'varchar', nullable: true })
+  updatedBy: string | null;
 
   @CreateDateColumn()
   createdAt: Date;

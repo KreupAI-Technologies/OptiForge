@@ -9,6 +9,7 @@ import {
 
 @Entity('it_security_alerts')
 @Index(['companyId'])
+@Index('IDX_it_security_alerts_open_subject', ['companyId', 'type', 'subject', 'status'])
 export class SecurityAlert {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -51,6 +52,25 @@ export class SecurityAlert {
 
   @Column({ length: 150, nullable: true })
   assignedTo: string;
+
+  /** What the alert is about (user:<id> or ip:<address>); repeats fold into an open alert. */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  subject: string | null;
+
+  @Column({ type: 'int', default: 1 })
+  occurrences: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  lastSeenAt: Date | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  resolvedBy: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  resolvedAt: Date | null;
 
   @CreateDateColumn()
   createdAt: Date;

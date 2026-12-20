@@ -145,7 +145,7 @@ export class AuthController {
     async refresh(@Req() req: ExpressRequest, @Res({ passthrough: true }) res: Response) {
         const refreshToken = req.cookies?.[REFRESH_COOKIE];
         try {
-            const result = await this.authService.refreshTokens(refreshToken);
+            const result = await this.authService.refreshTokens(refreshToken, this.client(req).ip);
             this.setAuthCookies(res, result);
             return { user: result.user };
         } catch (err) {

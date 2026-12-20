@@ -1,148 +1,119 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { AlertRule } from '../entities/alert-rule.entity';
+import { SecurityAlert } from '../entities/security-alert.entity';
+import { DETECTORS, DetectorDef, RuleOverrides, detectorByKey, effectiveRule, ruleProblems } from './security-detectors';
 
-// Default alert rules seeded on first read so the security/alerts "Alert Rules"
-// tab is populated out of the box. Mirrors the rules the UI previously hard-coded.
-const DEFAULT_RULES: Partial<AlertRule>[] = [
-  {
-    name: 'Multiple Failed Login Attempts',
-    description: 'Alert when user has 3+ failed login attempts in 10 minutes',
-    category: 'Authentication',
-    severity: 'High',
-    enabled: true,
-    conditions: ['Failed login count >= 3', 'Time window = 10 minutes'],
-    actions: ['Lock account for 30 minutes', 'Send alert to security team'],
-    notifyVia: ['Email', 'SMS'],
-    recipients: ['security@company.com', 'IT Admin'],
-  },
-  {
-    name: 'Access from New Location',
-    description: 'Alert when user logs in from a new country or city',
-    category: 'Behavior',
-    severity: 'Medium',
-    enabled: true,
-    conditions: ['Location not in user profile', 'First access from location'],
-    actions: ['Require additional verification', 'Log event'],
-    notifyVia: ['Email'],
-    recipients: ['User', 'security@company.com'],
-  },
-  {
-    name: 'Privilege Escalation Attempt',
-    description:
-      'Alert when user attempts to access resources above their permission level',
-    category: 'Access Control',
-    severity: 'Critical',
-    enabled: true,
-    conditions: [
-      'Access denied due to insufficient permissions',
-      'Admin panel access attempt',
-    ],
-    actions: ['Block access', 'Create incident', 'Alert security team'],
-    notifyVia: ['Email', 'SMS', 'Push'],
-    recipients: ['Security Admin', 'IT Manager'],
-  },
-  {
-    name: 'Weak Password Usage',
-    description:
-      "Alert when user sets a password that doesn't meet security requirements",
-    category: 'Password',
-    severity: 'Medium',
-    enabled: true,
-    conditions: ['Password strength score < 3', 'Common password detected'],
-    actions: ['Reject password', 'Force password change', 'Send security tips'],
-    notifyVia: ['Email'],
-    recipients: ['User'],
-  },
-  {
-    name: 'Unusual Data Access Pattern',
-    description: 'Alert when user accesses unusually large amount of data',
-    category: 'Data Access',
-    severity: 'High',
-    enabled: true,
-    conditions: ['Record access > 500 in 1 hour', 'Bulk download initiated'],
-    actions: ['Log activity', 'Alert supervisor', 'Require justification'],
-    notifyVia: ['Email'],
-    recipients: ['User Manager', 'DLP Admin'],
-  },
-  {
-    name: 'Session Timeout Warning',
-    description: 'Alert user before session expires due to inactivity',
-    category: 'Session',
-    severity: 'Low',
-    enabled: true,
-    conditions: ['Idle time > 25 minutes', 'Session timeout = 30 minutes'],
-    actions: ['Display warning popup', 'Extend session if user responds'],
-    notifyVia: ['In-App'],
-    recipients: ['User'],
-  },
-];
+export interface AlertRuleView {
+  key: string;
+  name: string;
+  description: string;
+  category: string;
+  enabled: boolean;
+  severity: string;
+  counted: boolean;
+  threshold: number | null;
+  windowMinutes: number | null;
+  thresholdRange: { min: number; max: number } | null;
+  notifyAdmins: boolean;
+  notifyInApp: boolean;
+  notifyEmails: string[];
+  customised: boolean;
+  alertsLast30Days: number;
+  lastAlertAt: string | null;
+}
 
+export type AlertRuleInput = RuleOverrides;
+
+/**
+ * The company's security alert rules: the built-in detectors with the
+ * company's overrides. Rules can be tuned and switched off, not invented,
+ * because each one is code that watches real signals.
+ */
 @Injectable()
 export class AlertRuleService {
   constructor(
-    @InjectRepository(AlertRule)
-    private readonly repository: Repository<AlertRule>,
+    @InjectRepository(AlertRule) private readonly repository: Repository<AlertRule>,
+    @InjectRepository(SecurityAlert) private readonly alerts: Repository<SecurityAlert>,
   ) {}
 
-  async findAll(filters?: {
-    companyId?: string;
-    category?: string;
-    severity?: string;
-  }): Promise<AlertRule[]> {
-    const where: Record<string, any> = {};
-    if (filters?.companyId) where.companyId = filters.companyId;
-    if (filters?.category && filters.category !== 'all')
-      where.category = filters.category;
-    if (filters?.severity && filters.severity !== 'all')
-      where.severity = filters.severity;
-
-    let rules = await this.repository.find({
-      where,
-      order: { createdAt: 'ASC' },
-    });
-
-    // Seed defaults on first access (scoped to the requested company, if any).
-    if (rules.length === 0 && !filters?.category && !filters?.severity) {
-      const scoped = filters?.companyId ?? undefined;
-      const existing = await this.repository.count({
-        where: { companyId: scoped ? scoped : IsNull() },
-      });
-      if (existing === 0) {
-        await this.repository.save(
-          DEFAULT_RULES.map((r) =>
-            this.repository.create({ ...r, companyId: scoped }),
-          ),
-        );
-        rules = await this.repository.find({
-          where,
-          order: { createdAt: 'ASC' },
-        });
-      }
-    }
-
-    return rules;
+  private companyId(): string {
+    const id = TenantContext.companyId();
+    if (!id) throw new ForbiddenException('Pick a company first: alert rules belong to a company');
+    return id;
   }
 
-  async findOne(id: string): Promise<AlertRule> {
-    const rule = await this.repository.findOne({ where: { id } });
-    if (!rule) throw new NotFoundException(`Alert rule ${id} not found`);
-    return rule;
+  async list(): Promise<AlertRuleView[]> {
+    const companyId = this.companyId();
+    const rows = await this.repository.find({ where: { companyId } });
+    const stats = await this.alerts
+      .createQueryBuilder('a')
+      .select('a.type', 'type')
+      .addSelect('COUNT(*)', 'n')
+      .addSelect('MAX(a.createdAt)', 'last')
+      .where('a.companyId = :companyId', { companyId })
+      .andWhere('a.createdAt > :since', { since: new Date(Date.now() - 30 * 86_400_000) })
+      .groupBy('a.type')
+      .getRawMany<{ type: string; n: string; last: Date | string }>();
+    return DETECTORS.map((def) => this.view(def, rows.find((r) => r.detector === def.key), stats.find((s) => s.type === def.key)));
   }
 
-  async create(data: Partial<AlertRule>): Promise<AlertRule> {
-    return this.repository.save(this.repository.create(data));
+  async update(key: string, input: AlertRuleInput, userId?: string): Promise<AlertRuleView> {
+    const def = detectorByKey(key);
+    if (!def) throw new NotFoundException(`No alert rule "${key}"`);
+    const clean = pick(input ?? {});
+    const problems = ruleProblems(def, clean);
+    if (problems.length) throw new BadRequestException(problems.join('; '));
+    const companyId = this.companyId();
+    const row = (await this.repository.findOne({ where: { companyId, detector: key } })) ?? this.repository.create({ companyId, detector: key });
+    for (const [k, v] of Object.entries(clean)) (row as any)[k] = v;
+    if (clean.notifyEmails) row.notifyEmails = [...new Set(clean.notifyEmails.map((e) => e.trim().toLowerCase()))];
+    row.updatedBy = userId ?? null;
+    await this.repository.save(row);
+    return (await this.list()).find((r) => r.key === key)!;
   }
 
-  async update(id: string, data: Partial<AlertRule>): Promise<AlertRule> {
-    const rule = await this.findOne(id);
-    Object.assign(rule, data);
-    return this.repository.save(rule);
+  /** Back to the rule's defaults. */
+  async reset(key: string): Promise<AlertRuleView> {
+    if (!detectorByKey(key)) throw new NotFoundException(`No alert rule "${key}"`);
+    await this.repository.delete({ companyId: this.companyId(), detector: key });
+    return (await this.list()).find((r) => r.key === key)!;
   }
 
-  async remove(id: string): Promise<void> {
-    const rule = await this.findOne(id);
-    await this.repository.remove(rule);
+  private view(def: DetectorDef, row: AlertRule | undefined, stat?: { n: string; last: Date | string }): AlertRuleView {
+    const rule = effectiveRule(def, row);
+    return {
+      key: def.key,
+      name: def.name,
+      description: def.description,
+      category: def.category,
+      enabled: rule.enabled,
+      severity: rule.severity,
+      counted: !!def.counted,
+      threshold: rule.threshold,
+      windowMinutes: rule.windowMinutes,
+      thresholdRange: def.counted ? { min: def.counted.min, max: def.counted.max } : null,
+      notifyAdmins: rule.notifyAdmins,
+      notifyInApp: rule.notifyInApp,
+      notifyEmails: rule.notifyEmails,
+      customised: !!row,
+      alertsLast30Days: Number(stat?.n ?? 0),
+      lastAlertAt: stat?.last ? new Date(stat.last).toISOString() : null,
+    };
   }
+}
+
+/** Only the fields a company may set; unknown keys are ignored. */
+function pick(input: AlertRuleInput): AlertRuleInput {
+  const out: AlertRuleInput = {};
+  if (typeof input.enabled === 'boolean') out.enabled = input.enabled;
+  if (typeof input.severity === 'string') out.severity = input.severity.toLowerCase();
+  if (input.threshold !== undefined && input.threshold !== null) out.threshold = Number(input.threshold);
+  if (input.windowMinutes !== undefined && input.windowMinutes !== null) out.windowMinutes = Number(input.windowMinutes);
+  if (typeof input.notifyAdmins === 'boolean') out.notifyAdmins = input.notifyAdmins;
+  if (typeof input.notifyInApp === 'boolean') out.notifyInApp = input.notifyInApp;
+  if (Array.isArray(input.notifyEmails)) out.notifyEmails = input.notifyEmails.map((e) => String(e).trim()).filter(Boolean);
+  return out;
 }

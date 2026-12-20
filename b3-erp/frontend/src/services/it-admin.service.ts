@@ -84,37 +84,60 @@ export interface NotificationRuleTestReport {
 export interface SecurityAlertDto {
   id: string;
   companyId?: string;
+  /** The alert rule that raised it (AlertRuleDto.key). */
   type: string;
-  severity: string;
+  severity: 'low' | 'medium' | 'high' | 'critical' | string;
   title: string;
   description?: string;
   timestamp?: string;
+  /** The rule's name. */
   source?: string;
   ipAddress?: string;
   userId?: string;
   userName?: string;
-  status: string;
+  status: 'new' | 'investigating' | 'resolved' | 'dismissed' | string;
+  /** Notes, one line per status change. */
   actionTaken?: string;
   assignedTo?: string;
+  occurrences: number;
+  lastSeenAt?: string | null;
+  resolvedBy?: string | null;
+  resolvedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface AlertRuleDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  category: string;
-  severity: string;
-  enabled: boolean;
-  conditions?: string[];
-  actions?: string[];
-  notifyVia?: string[];
-  recipients?: string[];
-  createdAt: string;
-  updatedAt: string;
+export interface SecurityAlertSummary {
+  open: number;
+  critical: number;
+  high: number;
+  last24h: number;
+  resolved30d: number;
 }
+
+/** A built-in security alert rule with this company's settings. */
+export interface AlertRuleDto {
+  key: string;
+  name: string;
+  description: string;
+  category: string;
+  enabled: boolean;
+  severity: 'low' | 'medium' | 'high' | 'critical' | string;
+  counted: boolean;
+  threshold: number | null;
+  windowMinutes: number | null;
+  thresholdRange: { min: number; max: number } | null;
+  notifyAdmins: boolean;
+  notifyInApp: boolean;
+  notifyEmails: string[];
+  customised: boolean;
+  alertsLast30Days: number;
+  lastAlertAt: string | null;
+}
+
+export type AlertRuleUpdate = Partial<
+  Pick<AlertRuleDto, 'enabled' | 'severity' | 'threshold' | 'windowMinutes' | 'notifyAdmins' | 'notifyInApp' | 'notifyEmails'>
+>;
 
 export interface UserPasswordStatusDto {
   id: string;
@@ -1001,60 +1024,41 @@ class ItAdminServiceClass {
 
   // --- Security Alerts ---
   async getSecurityAlerts(params?: {
-    companyId?: string;
     severity?: string;
     status?: string;
     type?: string;
+    limit?: number;
   }): Promise<SecurityAlertDto[]> {
-    return request<SecurityAlertDto[]>(
-      `/it-admin/security-alerts${qs(params)}`,
-    );
+    const query = qs({ ...params, limit: params?.limit ? String(params.limit) : undefined });
+    return request<SecurityAlertDto[]>(`/it-admin/security-alerts${query}`);
   }
 
-  async updateSecurityAlert(
-    id: string,
-    data: Partial<SecurityAlertDto>,
-  ): Promise<SecurityAlertDto> {
-    return request<SecurityAlertDto>(`/it-admin/security-alerts/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+  async getSecurityAlertSummary(): Promise<SecurityAlertSummary> {
+    return request<SecurityAlertSummary>('/it-admin/security-alerts/summary');
   }
 
-  async deleteSecurityAlert(id: string): Promise<void> {
-    return request<void>(`/it-admin/security-alerts/${id}`, {
-      method: 'DELETE',
-    });
-  }
-
-  // --- Alert Rules ---
-  async getAlertRules(params?: {
-    companyId?: string;
-    category?: string;
-    severity?: string;
-  }): Promise<AlertRuleDto[]> {
-    return request<AlertRuleDto[]>(`/it-admin/alert-rules${qs(params)}`);
-  }
-
-  async createAlertRule(data: Partial<AlertRuleDto>): Promise<AlertRuleDto> {
-    return request<AlertRuleDto>('/it-admin/alert-rules', {
+  /** Investigate, resolve or dismiss (resolve/dismiss need a note). */
+  async setSecurityAlertStatus(id: string, status: string, note?: string): Promise<SecurityAlertDto> {
+    return request<SecurityAlertDto>(`/it-admin/security-alerts/${id}/status`, {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({ status, note }),
     });
   }
 
-  async updateAlertRule(
-    id: string,
-    data: Partial<AlertRuleDto>,
-  ): Promise<AlertRuleDto> {
-    return request<AlertRuleDto>(`/it-admin/alert-rules/${id}`, {
+  // --- Alert Rules (built-in detectors, per-company settings) ---
+  async getAlertRules(): Promise<AlertRuleDto[]> {
+    return request<AlertRuleDto[]>('/it-admin/alert-rules');
+  }
+
+  async updateAlertRule(key: string, data: AlertRuleUpdate): Promise<AlertRuleDto> {
+    return request<AlertRuleDto>(`/it-admin/alert-rules/${key}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   }
 
-  async deleteAlertRule(id: string): Promise<void> {
-    return request<void>(`/it-admin/alert-rules/${id}`, { method: 'DELETE' });
+  async resetAlertRule(key: string): Promise<AlertRuleDto> {
+    return request<AlertRuleDto>(`/it-admin/alert-rules/${key}/reset`, { method: 'PUT' });
   }
 
   // --- IP Whitelist ---

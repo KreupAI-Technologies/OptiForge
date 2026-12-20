@@ -2,9 +2,12 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { emitSecuritySignal } from '../../../common/security/security-signal';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
@@ -54,6 +57,7 @@ export class MfaService {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {
     const jwtSecret = this.config.get<string>('JWT_SECRET') || '';
     this.box = new SecretBox({
@@ -184,6 +188,12 @@ export class MfaService {
     await this.users.update(userId, {
       twoFactorSecret: null as any,
       twoFactorBackupCodes: null as any,
+    });
+    emitSecuritySignal(this.events, {
+      kind: 'mfa_disabled',
+      companyId: user.companyId,
+      userId: user.id,
+      username: user.username,
     });
   }
 
