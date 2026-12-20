@@ -179,7 +179,7 @@ export class RecruitmentController {
 
   /** Releasing an offer commits the company: an approval. */
   @Post('offers/:id/send')
-  @Permissions('HR_APPROVE')
+  @Permissions('HR_CONFIDENTIAL_APPROVE')
   sendOffer(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.sendOffer(id);
   }

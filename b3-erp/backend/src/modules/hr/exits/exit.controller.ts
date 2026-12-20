@@ -134,7 +134,7 @@ export class ExitController {
   }
 
   @Post(':id/settlement/pay')
-  @Permissions('HR_APPROVE')
+  @Permissions('HR_CONFIDENTIAL_APPROVE')
   paySettlement(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PaySettlementDto) {
     return this.service.paySettlement(id, dto);
   }
@@ -159,7 +159,7 @@ export class ExitController {
   }
 
   @Post(':id/complete')
-  @Permissions('HR_APPROVE')
+  @Permissions('HR_CONFIDENTIAL_APPROVE')
   complete(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.complete(id);
   }
