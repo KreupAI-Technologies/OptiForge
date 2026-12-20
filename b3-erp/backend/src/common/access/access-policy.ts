@@ -60,8 +60,29 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   // their services check the assignee.
   approvals: AUTHENTICATED,
   workflow: AUTHENTICATED,
-  'workflow-repository': AUTHENTICATED,
   'api/workflow': AUTHENTICATED,
+  // Designing and running the workflow engine itself is administration: any
+  // user could otherwise rewrite definitions, rules and templates, force a
+  // workflow instance to "completed" or broadcast notifications.
+  'workflow-repository': 'ADMIN',
+  'workflow/definitions': 'ADMIN',
+  'workflow/workflow-definitions': 'ADMIN',
+  'workflow/versions': 'ADMIN',
+  'workflow/config-templates': 'ADMIN',
+  'workflow/automation-rules': 'ADMIN',
+  'workflow/branch-rules': 'ADMIN',
+  'workflow/test-scenarios': 'ADMIN',
+  'workflow/error-policies': 'ADMIN',
+  'workflow/failures': 'ADMIN',
+  'workflow/notifications': 'ADMIN',
+  'workflow/pending-approvals': 'ADMIN',
+  'api/workflow/templates': 'ADMIN',
+  'api/workflow/analytics': 'REPORTS',
+  // Project phase gates and transitions belong to projects; order tracking to sales.
+  'workflow/quality-gates': 'PROJECT',
+  'workflow/phases': 'PROJECT',
+  'api/workflow/projects': 'PROJECT',
+  'api/workflow/order-tracking': 'SALES',
 
   // People
   hr: 'HR',
