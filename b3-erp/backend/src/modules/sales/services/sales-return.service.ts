@@ -376,7 +376,6 @@ export class SalesReturnService {
           contactEmail: r.customerEmail ?? '',
           contactPhone: r.customerPhone ?? '',
           status: OrderStatus.APPROVED,
-          approvalStatus: 'approved',
           paymentTerms: 'No charge',
           specialInstructions: `Replacement for return ${r.returnNumber} (order ${r.orderNumber ?? ''})`,
           items: received.map((i, n) => ({
