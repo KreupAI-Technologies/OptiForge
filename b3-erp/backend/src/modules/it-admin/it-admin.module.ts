@@ -293,6 +293,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     UserRoleService,
     AuditLogService,
     UserSessionService,
+    IpWhitelistService,
     PasswordHistoryService,
     SystemConfigService,
     NotificationService,

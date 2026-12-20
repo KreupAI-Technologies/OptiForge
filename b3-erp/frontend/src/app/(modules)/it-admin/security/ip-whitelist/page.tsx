@@ -114,7 +114,7 @@ const IPWhitelistPage = () => {
             timestamp: log.createdAt || '',
             location: '-',
             device: '-',
-            status: log.status || 'Allowed',
+            status: /^Blocked by IP allow-list/.test(String((log as any).description ?? '')) ? 'Blocked' : log.status || 'Allowed',
           }));
         if (active) setAccessLogs(mapped);
       } catch {
@@ -261,7 +261,7 @@ const IPWhitelistPage = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">IP Whitelist</h1>
-              <p className="text-gray-600">Manage allowed IP addresses and access control</p>
+              <p className="text-gray-600">While any entry is active, your company's users can sign in and use the system only from these addresses (platform administrators are exempt). With no active entries, any address is allowed.</p>
             </div>
           </div>
           <div className="flex gap-2">

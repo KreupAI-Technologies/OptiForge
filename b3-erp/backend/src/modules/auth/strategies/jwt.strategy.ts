@@ -20,11 +20,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
                 },
             ]),
             ignoreExpiration: false,
+            passReqToCallback: true,
             secretOrKey: configService.get<string>('JWT_SECRET') || (() => { throw new Error('JWT_SECRET is missing'); })(),
         });
     }
 
-    async validate(payload: any) {
+    async validate(req: { ip?: string }, payload: any) {
         // Access tokens carry no `type`. Refresh and MFA-step tokens do, and
         // must never authenticate an API call.
         if (payload?.type) {
@@ -41,6 +42,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         if (!current || BLOCKED_USER_STATUSES.has(current.status)) {
             throw new UnauthorizedException('Your session has ended. Please sign in again.');
         }
+        // A company's IP allow-list applies to every call, not only sign-in.
+        await this.auth.assertNetworkAllowed(
+            { id: payload.sub, username: payload.username, companyId: current.companyId, isSystemAdmin: current.isSystemAdmin },
+            req?.ip,
+        );
         return {
             sid: payload.sid,
             id: payload.sub,
