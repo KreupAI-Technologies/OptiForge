@@ -23,6 +23,7 @@ import { VendorService } from '../services/vendor.service';
 import { CreateVendorDto } from '../dto/create-vendor.dto';
 import { UpdateVendorDto } from '../dto/update-vendor.dto';
 import { VendorResponseDto } from '../dto/vendor-response.dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Vendors')
 @Controller('core/vendors')
@@ -159,7 +160,7 @@ export class VendorController {
   @ApiResponse({ status: 400, description: 'Vendor is already approved' })
   async approve(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
   ): Promise<VendorResponseDto> {
     return this.vendorService.approve(id, approvedBy);
   }

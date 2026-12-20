@@ -6,6 +6,7 @@ import { DowntimeRecordService } from '../services/downtime-record.service';
 import { DowntimeRecord } from '../entities/downtime-record.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Downtime Tracking')
 @Controller('production/downtime-records')
 export class DowntimeRecordController {
@@ -70,7 +71,7 @@ export class DowntimeRecordController {
   @Post(':id/end')
   @ApiOperation({ summary: 'End downtime' })
   @ApiParam({ name: 'id' })
-  async endDowntime(@Param('id') id: string, @Body('endedBy') endedBy: string): Promise<DowntimeRecord> {
+  async endDowntime(@Param('id') id: string, @SessionActor('endedBy') endedBy: string): Promise<DowntimeRecord> {
     return this.downtimeRecordService.endDowntime(id, endedBy);
   }
 }

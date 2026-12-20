@@ -6,6 +6,7 @@ import { RootCauseAnalysisService } from '../services/root-cause-analysis.servic
 import { RootCauseAnalysis } from '../entities/root-cause-analysis.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Root Cause Analysis')
 @Controller('production/root-cause-analyses')
 export class RootCauseAnalysisController {
@@ -73,7 +74,7 @@ export class RootCauseAnalysisController {
   @ApiParam({ name: 'id' })
   async verify(
     @Param('id') id: string,
-    @Body('verifiedBy') verifiedBy: string,
+    @SessionActor('verifiedBy') verifiedBy: string,
   ): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.verify(id, verifiedBy);
   }

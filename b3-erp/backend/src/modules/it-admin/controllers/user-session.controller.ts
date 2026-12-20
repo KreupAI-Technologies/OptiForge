@@ -18,6 +18,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { UserSessionService } from '../services/user-session.service';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('IT Admin - User Sessions')
 @Controller('it-admin/sessions')
@@ -146,7 +147,7 @@ export class UserSessionController {
   ): Promise<any> {
     await this.sessionService.terminateSession(
       id,
-      body.terminatedBy,
+      actorOr(body.terminatedBy),
       body.reason,
     );
     return { message: 'Session terminated' };
@@ -165,7 +166,7 @@ export class UserSessionController {
   ): Promise<any> {
     const count = await this.sessionService.terminateAllUserSessions(
       userId,
-      body.terminatedBy,
+      actorOr(body.terminatedBy),
       body.reason,
     );
     return { message: `${count} sessions terminated` };

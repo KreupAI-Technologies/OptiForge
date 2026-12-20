@@ -1,6 +1,7 @@
 
 import { Controller, Post, Get, Param, Body, Put } from '@nestjs/common';
 import { QualityGateService } from '../services/quality-gate.service';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @Controller('workflow/quality-gates')
 export class QualityGateController {
@@ -72,7 +73,7 @@ export class QualityGateController {
     async resolveDefect(
         @Param('id') id: string,
         @Body('resolutionNotes') resolutionNotes: string,
-        @Body('resolvedBy') resolvedBy: string,
+        @SessionActor('resolvedBy') resolvedBy: string,
     ) {
         return this.qualityGateService.resolveDefect(id, resolutionNotes, resolvedBy);
     }

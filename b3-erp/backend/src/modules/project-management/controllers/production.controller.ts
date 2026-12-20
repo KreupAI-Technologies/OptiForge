@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
 import { ProductionService } from '../services/production.service';
 import { AddNestingAssetDto, LogProductionOperationDto, NestingStatusDto } from '../dto/pm-execution.dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @Controller('api/production')
 export class ProductionController {
@@ -38,7 +39,7 @@ export class ProductionController {
     }
 
     @Post('trial/:projectId')
-    createTrial(@Param('projectId') projectId: string, @Body('inspectedBy') inspectedBy: string) {
+    createTrial(@Param('projectId') projectId: string, @SessionActor('inspectedBy') inspectedBy: string) {
         return this.service.createTrialReport(projectId, inspectedBy);
     }
 

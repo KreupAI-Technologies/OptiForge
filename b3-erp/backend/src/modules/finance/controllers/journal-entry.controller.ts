@@ -25,6 +25,7 @@ import {
   JournalEntryResponseDto,
 } from '../dto';
 import { actorOr } from '../../../common/tenancy/tenant-context';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Finance - Journal Entry')
 @Controller('finance/journal-entries')
@@ -171,7 +172,7 @@ export class JournalEntryController {
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not in pending approval status' })
   async approve(
     @Param('id') id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
   ): Promise<JournalEntryResponseDto> {
     return this.journalEntryService.approve(id, approvedBy);
   }
@@ -220,7 +221,7 @@ export class JournalEntryController {
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not approved or already posted' })
   async post(
     @Param('id') id: string,
-    @Body('postedBy') postedBy: string,
+    @SessionActor('postedBy') postedBy: string,
   ): Promise<JournalEntryResponseDto> {
     return this.journalEntryService.post(id, postedBy);
   }

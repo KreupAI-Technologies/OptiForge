@@ -4,6 +4,7 @@ import { DesignVerificationService, DrawingLine } from '../services/design-verif
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { DiscrepancyLog } from '../../project/entities/discrepancy-log.entity';
 import { SiteSurvey } from '../../project/entities/site-survey.entity';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @Controller('api/design-verification')
 export class DesignVerificationController {
@@ -33,7 +34,7 @@ export class DesignVerificationController {
   @Patch('discrepancies/:id/resolve')
   resolveDiscrepancy(
     @Param('id') id: string,
-    @Body('resolvedBy') resolvedBy: string,
+    @SessionActor('resolvedBy') resolvedBy: string,
     @Body('notes') notes: string,
   ) {
     return this.service.resolveDiscrepancy(id, resolvedBy, notes);

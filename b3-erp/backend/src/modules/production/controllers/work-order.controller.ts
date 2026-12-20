@@ -6,6 +6,7 @@ import { WorkOrderService } from '../services/work-order.service';
 import { WorkOrderExecutionService } from '../services/work-order-execution.service';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 /** The signed-in user, used when the client does not name who acted. */
 function signedInUser(given?: string): string {
@@ -87,28 +88,28 @@ export class WorkOrderController {
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit work order' })
   @ApiParam({ name: 'id' })
-  async submit(@Param('id') id: string, @Body('submittedBy') submittedBy: string): Promise<WorkOrderResponseDto> {
+  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<WorkOrderResponseDto> {
     return this.workOrderService.submit(id, signedInUser(submittedBy));
   }
 
   @Post(':id/release')
   @ApiOperation({ summary: 'Release work order to production' })
   @ApiParam({ name: 'id' })
-  async release(@Param('id') id: string, @Body('releasedBy') releasedBy: string): Promise<WorkOrderResponseDto> {
+  async release(@Param('id') id: string, @SessionActor('releasedBy') releasedBy: string): Promise<WorkOrderResponseDto> {
     return this.workOrderService.release(id, signedInUser(releasedBy));
   }
 
   @Post(':id/start')
   @ApiOperation({ summary: 'Start work order production' })
   @ApiParam({ name: 'id' })
-  async start(@Param('id') id: string, @Body('startedBy') startedBy: string): Promise<WorkOrderResponseDto> {
+  async start(@Param('id') id: string, @SessionActor('startedBy') startedBy: string): Promise<WorkOrderResponseDto> {
     return this.workOrderService.start(id, signedInUser(startedBy));
   }
 
   @Post(':id/complete')
   @ApiOperation({ summary: 'Complete work order' })
   @ApiParam({ name: 'id' })
-  async complete(@Param('id') id: string, @Body('completedBy') completedBy: string): Promise<WorkOrderResponseDto> {
+  async complete(@Param('id') id: string, @SessionActor('completedBy') completedBy: string): Promise<WorkOrderResponseDto> {
     return this.workOrderService.complete(id, signedInUser(completedBy));
   }
 
@@ -129,7 +130,7 @@ export class WorkOrderController {
   @Post(':id/close')
   @ApiOperation({ summary: 'Close work order' })
   @ApiParam({ name: 'id' })
-  async close(@Param('id') id: string, @Body('closedBy') closedBy: string): Promise<WorkOrderResponseDto> {
+  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<WorkOrderResponseDto> {
     return this.workOrderService.close(id, signedInUser(closedBy));
   }
 
@@ -138,7 +139,7 @@ export class WorkOrderController {
   @ApiParam({ name: 'id' })
   async cancel(
     @Param('id') id: string,
-    @Body('cancelledBy') cancelledBy: string,
+    @SessionActor('cancelledBy') cancelledBy: string,
     @Body('reason') reason: string,
   ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.cancel(id, signedInUser(cancelledBy), reason);

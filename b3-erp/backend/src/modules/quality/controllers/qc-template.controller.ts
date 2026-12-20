@@ -13,6 +13,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { QCTemplateService } from '../services/qc-template.service';
 import { CreateQCTemplateDto, UpdateQCTemplateDto, QCTemplateResponseDto } from '../dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Quality - QC Template')
 @Controller('quality/qc-template')
@@ -72,7 +73,7 @@ export class QCTemplateController {
   @ApiParam({ name: 'id' })
   async activate(
     @Param('id') id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
   ): Promise<QCTemplateResponseDto> {
     return this.qcTemplateService.activate(id, approvedBy);
   }

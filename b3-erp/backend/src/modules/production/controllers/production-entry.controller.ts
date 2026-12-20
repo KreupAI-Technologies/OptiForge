@@ -4,6 +4,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionEntryService } from '../services/production-entry.service';
 import { CreateProductionEntryDto, UpdateProductionEntryDto, ProductionEntryResponseDto } from '../dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Production - Production Entry')
 @Controller('production/production-entry')
@@ -58,7 +59,7 @@ export class ProductionEntryController {
   @Post(':id/post')
   @ApiOperation({ summary: 'Post production to inventory' })
   @ApiParam({ name: 'id' })
-  async postProduction(@Param('id') id: string, @Body('postedBy') postedBy: string): Promise<ProductionEntryResponseDto> {
+  async postProduction(@Param('id') id: string, @SessionActor('postedBy') postedBy: string): Promise<ProductionEntryResponseDto> {
     return this.productionEntryService.postProduction(id, postedBy);
   }
 
@@ -77,7 +78,7 @@ export class ProductionEntryController {
   @ApiParam({ name: 'id' })
   async reverse(
     @Param('id') id: string,
-    @Body('reversedBy') reversedBy: string,
+    @SessionActor('reversedBy') reversedBy: string,
     @Body('reason') reason: string,
   ): Promise<ProductionEntryResponseDto> {
     return this.productionEntryService.reverse(id, reversedBy, reason);

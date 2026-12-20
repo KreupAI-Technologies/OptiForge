@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpS
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { QualityAlertService } from '../services/quality-alert.service';
 import { CreateQualityAlertDto, UpdateQualityAlertDto, QualityAlertResponseDto } from '../dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Quality - Quality Alert')
 @Controller('quality/quality-alert')
@@ -42,7 +43,7 @@ export class QualityAlertController {
 
   @Post(':id/acknowledge')
   @ApiOperation({ summary: 'Acknowledge quality alert' })
-  async acknowledge(@Param('id') id: string, @Body('acknowledgedBy') acknowledgedBy: string): Promise<QualityAlertResponseDto> {
+  async acknowledge(@Param('id') id: string, @SessionActor('acknowledgedBy') acknowledgedBy: string): Promise<QualityAlertResponseDto> {
     return this.alertService.acknowledge(id, acknowledgedBy);
   }
 
@@ -50,7 +51,7 @@ export class QualityAlertController {
   @ApiOperation({ summary: 'Resolve quality alert' })
   async resolve(
     @Param('id') id: string,
-    @Body('resolvedBy') resolvedBy: string,
+    @SessionActor('resolvedBy') resolvedBy: string,
     @Body('resolution') resolution: string,
   ): Promise<QualityAlertResponseDto> {
     return this.alertService.resolve(id, resolvedBy, resolution);
@@ -58,7 +59,7 @@ export class QualityAlertController {
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close quality alert' })
-  async close(@Param('id') id: string, @Body('closedBy') closedBy: string): Promise<QualityAlertResponseDto> {
+  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<QualityAlertResponseDto> {
     return this.alertService.close(id, closedBy);
   }
 }

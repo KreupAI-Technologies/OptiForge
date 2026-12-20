@@ -22,6 +22,7 @@ import { BOMService } from '../services/bom.service';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
 import { ReplaceBomComponentsDto } from '../dto/replace-bom-components.dto';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 /** The signed-in user, recorded as the actor when the client names none. */
 function signedInUser(): string {
@@ -117,7 +118,7 @@ export class BOMController {
   @ApiOperation({ summary: 'Submit BOM for approval' })
   @ApiParam({ name: 'id', description: 'BOM ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'BOM submitted successfully' })
-  async submit(@Param('id') id: string, @Body('submittedBy') submittedBy: string): Promise<BOMResponseDto> {
+  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<BOMResponseDto> {
     return this.bomService.submit(id, submittedBy || signedInUser());
   }
 
@@ -127,7 +128,7 @@ export class BOMController {
   @ApiResponse({ status: HttpStatus.OK, description: 'BOM approved successfully' })
   async approve(
     @Param('id') id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
     @Body('comments') comments?: string,
   ): Promise<BOMResponseDto> {
     return this.bomService.approve(id, approvedBy || signedInUser(), comments);

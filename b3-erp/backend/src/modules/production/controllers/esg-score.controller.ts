@@ -6,6 +6,7 @@ import { ESGScoreService } from '../services/esg-score.service';
 import { ESGScore, ReportingPeriod } from '../entities/esg-score.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Sustainability - ESG Scores')
 @Controller('production/sustainability/esg-scores')
 export class ESGScoreController {
@@ -81,7 +82,7 @@ export class ESGScoreController {
   @Post(':id/publish')
   @ApiOperation({ summary: 'Publish ESG score' })
   @ApiParam({ name: 'id' })
-  async publish(@Param('id') id: string, @Body('approvedBy') approvedBy: string): Promise<ESGScore> {
+  async publish(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<ESGScore> {
     return this.esgScoreService.publish(id, approvedBy);
   }
 }

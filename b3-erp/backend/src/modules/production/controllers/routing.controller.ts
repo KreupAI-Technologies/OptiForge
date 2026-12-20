@@ -4,6 +4,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RoutingService } from '../services/routing.service';
 import { CreateRoutingDto, UpdateRoutingDto, RoutingResponseDto } from '../dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Production - Routing')
 @Controller('production/routing')
@@ -58,7 +59,7 @@ export class RoutingController {
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit routing for approval' })
   @ApiParam({ name: 'id' })
-  async submit(@Param('id') id: string, @Body('submittedBy') submittedBy: string): Promise<RoutingResponseDto> {
+  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<RoutingResponseDto> {
     return this.routingService.submit(id, submittedBy);
   }
 
@@ -67,7 +68,7 @@ export class RoutingController {
   @ApiParam({ name: 'id' })
   async approve(
     @Param('id') id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
     @Body('comments') comments?: string,
   ): Promise<RoutingResponseDto> {
     return this.routingService.approve(id, approvedBy, comments);

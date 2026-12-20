@@ -6,6 +6,7 @@ import { QualityForecastService } from '../services/quality-forecast.service';
 import { QualityForecast } from '../entities/quality-forecast.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Smart AI')
 @Controller('production/quality-forecasts')
 export class QualityForecastController {
@@ -63,7 +64,7 @@ export class QualityForecastController {
   @Post(':id/validate')
   @ApiOperation({ summary: 'Validate forecast' })
   @ApiParam({ name: 'id' })
-  async validate(@Param('id') id: string, @Body('validatedBy') validatedBy: string): Promise<QualityForecast> {
+  async validate(@Param('id') id: string, @SessionActor('validatedBy') validatedBy: string): Promise<QualityForecast> {
     return this.qualityForecastService.validate(id, validatedBy);
   }
 

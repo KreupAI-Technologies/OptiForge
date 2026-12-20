@@ -4,6 +4,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionPlanService } from '../services/production-plan.service';
 import { CreateProductionPlanDto, UpdateProductionPlanDto, ProductionPlanResponseDto } from '../dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Production - Production Plan')
 @Controller('production/production-plan')
@@ -56,7 +57,7 @@ export class ProductionPlanController {
   @Post(':id/run-mrp')
   @ApiOperation({ summary: 'Run MRP calculation' })
   @ApiParam({ name: 'id' })
-  async runMRP(@Param('id') id: string, @Body('runBy') runBy: string): Promise<any> {
+  async runMRP(@Param('id') id: string, @SessionActor('runBy') runBy: string): Promise<any> {
     return this.productionPlanService.runMRP(id, runBy);
   }
 

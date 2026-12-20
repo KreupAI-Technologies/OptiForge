@@ -6,6 +6,7 @@ import { ShortageRecordService } from '../services/shortage-record.service';
 import { ShortageRecord } from '../entities/shortage-record.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Shortage Analysis')
 @Controller('production/shortage-records')
 export class ShortageRecordController {
@@ -58,7 +59,7 @@ export class ShortageRecordController {
   async resolve(
     @Param('id') id: string,
     @Body('resolution') resolution: string,
-    @Body('resolvedBy') resolvedBy: string,
+    @SessionActor('resolvedBy') resolvedBy: string,
   ): Promise<ShortageRecord> {
     return this.shortageRecordService.resolve(id, resolution, resolvedBy);
   }
