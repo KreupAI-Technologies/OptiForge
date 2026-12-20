@@ -8,27 +8,27 @@ const API_BASE_URL =
 // Types
 // ============================================================================
 
+/** A system scheduled job (a @Cron job that really runs). */
 export interface ScheduledJobDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  type: string;
-  schedule?: string;
-  cronExpression?: string;
+  jobName: string;
+  module: string;
+  cron: string | null;
+  nextRun: string | null;
+  lastRun: { startedAt: string; finishedAt: string | null; status: string; error: string | null } | null;
+  runs30d: number;
+  failed30d: number;
+  avgDurationMs: number | null;
+}
+
+export interface ScheduledJobRunDto {
+  jobName: string;
+  slot: string;
+  startedAt: string;
+  finishedAt: string | null;
   status: string;
-  lastRun?: string;
-  lastRunStatus?: string;
-  nextRun?: string;
-  duration?: string;
-  successRate: number;
-  totalRuns: number;
-  failedRuns: number;
-  enabled: boolean;
-  priority: string;
-  createdBy?: string;
-  createdAt: string;
-  updatedAt: string;
+  error: string | null;
+  host?: string | null;
+  durationMs: number | null;
 }
 
 export interface AutomationRuleDto {
@@ -811,44 +811,21 @@ export function saveBlob(blob: Blob, filename: string) {
 }
 
 class ItAdminServiceClass {
-  // --- Scheduled Jobs ---
-  async getScheduledJobs(params?: {
-    companyId?: string;
-    type?: string;
-    status?: string;
-  }): Promise<ScheduledJobDto[]> {
-    return request<ScheduledJobDto[]>(`/it-admin/scheduled-jobs${qs(params)}`);
+  // --- Scheduled Jobs (system cron jobs) ---
+  async getScheduledJobs(): Promise<ScheduledJobDto[]> {
+    return request<ScheduledJobDto[]>('/it-admin/scheduled-jobs');
   }
 
-  async createScheduledJob(
-    data: Partial<ScheduledJobDto>,
-  ): Promise<ScheduledJobDto> {
-    return request<ScheduledJobDto>('/it-admin/scheduled-jobs', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+  async getScheduledJobRuns(params?: { jobName?: string; limit?: string }): Promise<ScheduledJobRunDto[]> {
+    return request<ScheduledJobRunDto[]>(`/it-admin/scheduled-jobs/runs${qs(params)}`);
   }
 
-  async updateScheduledJob(
-    id: string,
-    data: Partial<ScheduledJobDto>,
-  ): Promise<ScheduledJobDto> {
-    return request<ScheduledJobDto>(`/it-admin/scheduled-jobs/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async runScheduledJob(id: string): Promise<ScheduledJobDto> {
-    return request<ScheduledJobDto>(`/it-admin/scheduled-jobs/${id}/run`, {
-      method: 'POST',
-    });
-  }
-
-  async deleteScheduledJob(id: string): Promise<void> {
-    return request<void>(`/it-admin/scheduled-jobs/${id}`, {
-      method: 'DELETE',
-    });
+  /** System administrators only. */
+  async runScheduledJob(jobName: string): Promise<{ jobName: string; ran: boolean; message: string }> {
+    return request<{ jobName: string; ran: boolean; message: string }>(
+      `/it-admin/scheduled-jobs/${encodeURIComponent(jobName)}/run`,
+      { method: 'POST' },
+    );
   }
 
   // --- Automation Rules ---

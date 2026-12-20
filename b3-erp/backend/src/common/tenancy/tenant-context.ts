@@ -29,6 +29,11 @@ export const TenantContext = {
     return storage.getStore();
   },
 
+  /** Runs `fn` outside any request's context, as a scheduled job would run. */
+  outside<T>(fn: () => T): T {
+    return storage.exit(fn);
+  },
+
   /** The company to scope to, or undefined when there is nothing to enforce. */
   companyId(): string | undefined {
     return storage.getStore()?.companyId ?? undefined;
