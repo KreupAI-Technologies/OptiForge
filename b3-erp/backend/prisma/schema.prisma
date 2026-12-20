@@ -17318,45 +17318,7 @@ model ItIpWhitelistEntries {
   @@map("it_ip_whitelist_entries")
 }
 
-model ItDocumentTemplates {
-  id           String   @id @default(uuid())
-  companyId    String?
-  name         String
-  description  String?
-  type         String
-  category     String?
-  content      String?
-  variables    String?
-  format       String
-  lastModified String?
-  usageCount   Int
-  isDefault    Boolean  @default(false)
-  active       Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
 
-  @@map("it_document_templates")
-}
-
-model ItCustomFields {
-  id             String   @id @default(uuid())
-  companyId      String?
-  name           String
-  label          String
-  module         String?
-  fieldType      String
-  required       Boolean  @default(false)
-  defaultValue   String?
-  options        String?
-  validation     String?
-  helpText       String?
-  createdAtLabel String?
-  active         Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
-
-  @@map("it_custom_fields")
-}
 
 
 model ItScheduledJobs {
