@@ -207,8 +207,17 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
   });
 
   it('moves a transfer source -> in transit -> destination, writing off the shortage', async () => {
+    // Transfers name real warehouses (their names are copied onto the transfer).
+    const [{ id: WH }] = await ds.query(
+      `INSERT INTO core_warehouses ("companyId", "warehouseCode", "warehouseName") VALUES ($1, 'TR-MAIN', 'Main') RETURNING id`,
+      [A],
+    );
+    const [{ id: WH2 }] = await ds.query(
+      `INSERT INTO core_warehouses ("companyId", "warehouseCode", "warehouseName") VALUES ($1, 'TR-SITE', 'Site') RETURNING id`,
+      [A],
+    );
     const it1 = item();
-    await receive(it1, 10, 30);
+    await receive(it1, 10, 30, WH);
     const t = await as(() =>
       transfers.create({
         transferType: TransferType.WAREHOUSE_TO_WAREHOUSE,

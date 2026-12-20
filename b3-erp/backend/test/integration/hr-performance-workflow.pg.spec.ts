@@ -88,23 +88,25 @@ describePg('HR performance workflow', () => {
     expect([r.status, r.employeeName, r.reviewerName]).toEqual([ReviewStatus.SELF_ASSESSMENT, 'Ravi K', 'Asha Boss']);
     expect(r.reviewNumber).toMatch(/^PR-\d{4}-\d{5}$/);
 
-    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }))).rejects.toThrow(/Self Assessment/);
-    await as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'Delivered the ERP rollout' }));
-    await expect(as(() => svc.selfAssessment(r.id, { rating: 5, comments: 'again' }))).rejects.toThrow(/Manager Review/);
+    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }, true))).rejects.toThrow(/Self Assessment/);
+    // 'it' acts as an HR officer here (no employee record behind the login).
+    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }))).rejects.toThrow(/Only the reviewer/);
+    await as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'Delivered the ERP rollout' }, true));
+    await expect(as(() => svc.selfAssessment(r.id, { rating: 5, comments: 'again' }, true))).rejects.toThrow(/Manager Review/);
     // The reviewed employee cannot rate themselves, whatever their login is called.
     await expect(
       TenantContext.run({ companyId: A, userId: 'u-ravi', username: 'rk.login', employeeId: ravi.id, isSystemAdmin: false } as any, () =>
-        svc.managerReview(r.id, { rating: 5, comments: 'Great' }),
+        svc.managerReview(r.id, { rating: 5, comments: 'Great' }, true),
       ),
     ).rejects.toThrow(/cannot review yourself/);
-    await as(() => svc.managerReview(r.id, { rating: 4, comments: 'Solid year', strengths: ['Ownership'] }));
+    await as(() => svc.managerReview(r.id, { rating: 4, comments: 'Solid year', strengths: ['Ownership'] }, true));
     await expect(as(() => svc.finalize(r.id, { calibratedRating: 5 }))).rejects.toThrow(/needs a note/);
     const done = await as(() => svc.finalize(r.id, {}));
     // (3*20 + 4*60) / 80 = 3.75 -> Exceeds Expectations
     expect([done.status, Number(done.finalRating), done.overallRating]).toEqual([ReviewStatus.COMPLETED, 3.75, OverallRating.EXCEEDS_EXPECTATIONS]);
-    const ack = await as(() => svc.acknowledge(r.id, 'Agreed'));
+    const ack = await as(() => svc.acknowledge(r.id, 'Agreed', true));
     expect(ack.isEmployeeAcknowledged).toBe(true);
-    await expect(as(() => svc.acknowledge(r.id))).rejects.toThrow(/already/);
+    await expect(as(() => svc.acknowledge(r.id, undefined, true))).rejects.toThrow(/already/);
 
     await expect(as(() => svc.close(cyc.id))).rejects.toThrow(/still open/);
     const other = reviews.find((x) => x.id !== r.id)!;
@@ -113,14 +115,14 @@ describePg('HR performance workflow', () => {
     expect((await as(() => svc.close(cyc.id))).status).toBe('completed');
 
     const goals = ds.getRepository(PerformanceGoal);
-    const g = await as(() => goals.save(goals.create({ companyId: A, recordType: 'goal', title: 'Cut scrap 10%', status: 'not_started', data: {} })));
+    const g = await as(() => goals.save(goals.create({ companyId: A, recordType: 'set-goal', title: 'Cut scrap 10%', status: 'not_started', data: {} })));
     await as(() => svc.goalProgress(g.id, { progress: 40 }));
     await expect(as(() => svc.goalProgress(g.id, { progress: 20 }))).rejects.toThrow(/add a note/);
     const full = await as(() => svc.goalProgress(g.id, { progress: 100, note: 'Done' }));
     expect([full.status, full.data.progress, full.data.updates.length]).toEqual(['completed', 100, 2]);
     await expect(as(() => svc.goalProgress(g.id, { progress: 90, note: 'x' }))).rejects.toThrow(/completed/);
 
-    await expect(as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'x' }), B)).rejects.toThrow(/not found/);
+    await expect(as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'x' }, true), B)).rejects.toThrow(/not found/);
   });
 
   it('moves a PIP only along its allowed outcomes', async () => {
