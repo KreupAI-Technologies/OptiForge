@@ -1,6 +1,7 @@
 import { lastValueFrom, of } from 'rxjs';
 import {
   EmployeeConfidentialInterceptor,
+  redactEmbeddedEmployees,
   redactEmployees,
 } from '../../../src/modules/hr/access/employee-confidential.interceptor';
 
@@ -37,5 +38,19 @@ describe('employee confidential fields', () => {
     const { req, out } = run(viewer, { firstName: 'A', basicSalary: null, accountNumber: '', newSalary: 99 }, row('e1', 'EMP-1'), 'PUT');
     await out;
     expect(req.body).toEqual({ firstName: 'A' });
+  });
+
+  it('blanks employee rows joined into other records, but not look-alikes', () => {
+    const emp = (id: string, code: string) => ({ ...row(id, code), joiningDate: '2024-01-01' });
+    const body = [
+      { id: 'a1', date: '2026-12-01', employee: emp('e1', 'EMP-1') },
+      { id: 'a2', date: '2026-12-01', employee: emp('e2', 'EMP-2') },
+      { id: 'd1', employeeCode: 'DRV-1', dateOfBirth: '1980-01-01' }, // a driver, not the HR master
+    ];
+    expect(redactEmbeddedEmployees(body, viewer)).toBe(1);
+    expect(body[0].employee!.basicSalary).toBeNull();
+    expect(body[0].employee!.fullName).toBe('e1');
+    expect(body[1].employee!.basicSalary).toBe(45000);
+    expect((body[2] as any).dateOfBirth).toBe('1980-01-01');
   });
 });
