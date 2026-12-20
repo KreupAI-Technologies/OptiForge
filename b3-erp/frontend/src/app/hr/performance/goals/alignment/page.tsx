@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { GitBranch, AlertCircle, Target, ArrowRight, Loader2 } from 'lucide-react';
-import { HrPagesService } from '@/services/hr-pages.service';
+import { HrPerformanceService } from '@/services/hr-performance.service';
+import { HEALTH_LABEL } from '@/components/hr/performance/GoalsBoard';
 
 interface AlignedGoal {
   id: string;
@@ -17,11 +18,6 @@ interface AlignedGoal {
   parentTitle?: string;
   weightage?: number;
 }
-
-const num = (v: unknown): number => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
 
 const goalTypeRank = (t: string): number => {
   const s = t.toLowerCase();
@@ -42,23 +38,19 @@ export default function GoalAlignmentPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.performanceGoals<any[]>()) as any[];
-        const mapped: AlignedGoal[] = (raw ?? []).map((r, i) => {
-          const d = (r?.data && typeof r.data === 'object') ? r.data : {};
-          return {
-            id: String(r?.id ?? d?.id ?? `${i}`),
-            title: r?.title ?? d?.title ?? d?.goalTitle ?? 'Untitled Goal',
-            status: String(r?.status ?? d?.status ?? 'active'),
-            recordType: String(r?.recordType ?? 'my-goal'),
-            goalType: String(d?.goalType ?? d?.type ?? (r?.recordType === 'department-goal' ? 'department' : r?.recordType === 'team-goal' ? 'team' : 'individual')),
-            owner: d?.employeeName ?? d?.owner ?? d?.ownerName ?? '—',
-            department: d?.department ?? d?.departmentName ?? '—',
-            progress: num(d?.progress ?? r?.progress),
-            parentGoalId: d?.parentGoalId ?? d?.parentId ?? undefined,
-            parentTitle: d?.parentGoalTitle ?? d?.parentTitle ?? undefined,
-            weightage: d?.weightage != null ? num(d.weightage) : undefined,
-          };
-        });
+        const raw = await HrPerformanceService.goals('all');
+        const mapped: AlignedGoal[] = raw.map((g) => ({
+          id: g.id,
+          title: g.title,
+          status: HEALTH_LABEL[g.health],
+          recordType: g.recordType,
+          goalType: g.level,
+          owner: g.owner ?? '—',
+          department: g.department ?? '—',
+          progress: g.progress,
+          parentGoalId: g.parentGoalId ?? undefined,
+          weightage: g.weight ?? undefined,
+        }));
         if (!cancelled) setGoals(mapped);
       } catch (err) {
         if (!cancelled) {

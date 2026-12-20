@@ -58,6 +58,31 @@ export interface GoalRecord {
   createdAt?: string;
 }
 
+/** GET /hr/performance/goals?scope= — a goal with its derived health. */
+export interface GoalView {
+  id: string;
+  recordType: string;
+  level: 'individual' | 'team' | 'department';
+  title: string;
+  description: string;
+  owner: string | null;
+  employeeId: string | null;
+  department: string | null;
+  priority: string;
+  weight: number | null;
+  target: string | null;
+  startDate: string | null;
+  dueDate: string | null;
+  progress: number;
+  status: string;
+  health: 'completed' | 'draft' | 'cancelled' | 'overdue' | 'at_risk' | 'on_track';
+  parentGoalId: string | null;
+  updates: number;
+  lastUpdate: string | null;
+}
+
+export type GoalScope = 'mine' | 'team' | 'department' | 'all';
+
 export interface RecognitionRow {
   id: string;
   fromEmployeeName?: string | null;
@@ -154,6 +179,8 @@ export const HrPerformanceService = {
   records: (recordType?: string) => list<GoalRecord>('/hr/performance-goals', { recordType }),
   createRecord: (body: { recordType: string; title?: string; status?: string; data?: Record<string, any> }) =>
     call<GoalRecord>(() => apiClient.post('/hr/performance-goals', body), 'Failed to save'),
+  /** Goals only (not feedback rows), with health derived by the backend. */
+  goals: (scope: GoalScope) => list<GoalView>('/hr/performance/goals', { scope }),
   goalProgress: (id: string, body: { progress: number; note?: string }) =>
     call<GoalRecord>(() => apiClient.post(`/hr/performance/goals/${id}/progress`, body), 'Failed to update progress'),
 

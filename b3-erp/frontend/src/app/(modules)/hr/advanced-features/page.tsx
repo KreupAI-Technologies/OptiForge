@@ -25,6 +25,7 @@ import {
   PolicyManagement,
 } from '@/components/hr';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { HrPerformanceService } from '@/services/hr-performance.service';
 
 type TabId = 'self-service' | 'payroll' | 'compliance' | 'analytics' | 'onboarding' | 'performance' | 'policy';
 
@@ -73,7 +74,7 @@ export default function HRAdvancedFeaturesPage() {
           HrPagesService.employees<any[]>().catch(() => []),
           HrPagesService.departments<any[]>().catch(() => []),
           HrPagesService.leaveApplications<any[]>().catch(() => []),
-          HrPagesService.performanceGoals<any[]>().catch(() => []),
+          HrPerformanceService.goals('all').catch(() => []),
           HrPagesService.performanceReviews<any[]>().catch(() => []),
         ]);
 
@@ -88,10 +89,7 @@ export default function HRAdvancedFeaturesPage() {
           activeEmployees: emp.filter((e) => isActiveStatus(e?.status ?? e?.employmentStatus)).length,
           departments: dept.length,
           pendingLeave: lv.filter((l) => String(l?.status ?? '').toLowerCase() === 'pending').length,
-          activeGoals: gl.filter((g) => {
-            const s = String(g?.status ?? g?.data?.status ?? '').toLowerCase();
-            return s === '' || s === 'active' || s === 'in_progress' || s === 'in-progress';
-          }).length,
+          activeGoals: gl.filter((g) => ['on_track', 'at_risk', 'overdue'].includes(g.health)).length,
           reviewsInProgress: rv.filter((r) => {
             const s = String(r?.status ?? '').toLowerCase();
             return s !== 'completed' && s !== 'acknowledged' && s !== 'closed';

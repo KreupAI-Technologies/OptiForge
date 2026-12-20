@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   AcknowledgeDto,
@@ -11,6 +11,7 @@ import {
   SelfAssessmentDto,
 } from './performance-workflow.dto';
 import { PerformanceWorkflowService } from './performance-workflow.service';
+import { GoalScope } from './goal-view';
 
 @ApiTags('HR - Performance Workflow')
 @Controller('hr/performance')
@@ -80,6 +81,13 @@ export class PerformanceWorkflowController {
   @Post('reviews/:id/cancel')
   cancel(@Param('id') id: string, @Body() body: ReasonDto) {
     return this.service.cancel(id, body.reason);
+  }
+
+  @Get('goals')
+  goals(@Query('scope') scope?: string) {
+    const allowed: GoalScope[] = ['mine', 'team', 'department', 'all'];
+    if (scope && !allowed.includes(scope as GoalScope)) throw new BadRequestException(`scope must be one of ${allowed.join(', ')}`);
+    return this.service.goalList((scope as GoalScope) || 'all');
   }
 
   @Post('goals/:id/progress')
