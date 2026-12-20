@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectSettingsEntity } from '../entities/project-settings.entity';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { DEFAULT_PROJECT_PREFIX, normalisePrefix } from './project-number';
 
 @Injectable()
 export class ProjectSettingsService {
@@ -11,41 +12,35 @@ export class ProjectSettingsService {
     private readonly settingsRepository: Repository<ProjectSettingsEntity>,
   ) {}
 
-  async findOne(companyId = companyOr(undefined, 'default')): Promise<ProjectSettingsEntity> {
-    let settings = await this.settingsRepository.findOne({ where: { companyId } });
-    if (!settings) {
-      settings = this.settingsRepository.create({ companyId });
-      settings = await this.settingsRepository.save(settings);
-    }
-    return settings;
+  private company(): string {
+    const companyId = TenantContext.companyId();
+    if (!companyId) throw new BadRequestException('Choose a company first');
+    return companyId;
   }
 
-  async upsert(
-    companyId = companyOr(undefined, 'default'),
-    data: Partial<ProjectSettingsEntity>,
-  ): Promise<ProjectSettingsEntity> {
-    let settings = await this.settingsRepository.findOne({ where: { companyId } });
-    if (!settings) {
-      settings = this.settingsRepository.create({ ...data, companyId });
-    } else {
-      // never allow overwriting the identity fields
-      const { id, companyId: _c, createdAt, updatedAt, ...rest } = data as any;
-      Object.assign(settings, rest);
-    }
-    return this.settingsRepository.save(settings);
+  /** The signed-in company's settings (defaults when it has saved none). */
+  async findOne(): Promise<{ defaultProjectPrefix: string }> {
+    const row = await this.settingsRepository.findOne({ where: { companyId: this.company() } });
+    return { defaultProjectPrefix: row?.defaultProjectPrefix || DEFAULT_PROJECT_PREFIX };
   }
 
-  /**
-   * Reset a company's project settings back to the entity-defined defaults.
-   * We delete the persisted row (if any) and recreate a bare row so TypeORM's
-   * column defaults are re-applied, keeping the same company scope.
-   */
-  async reset(companyId = companyOr(undefined, 'default')): Promise<ProjectSettingsEntity> {
-    const existing = await this.settingsRepository.findOne({ where: { companyId } });
-    if (existing) {
-      await this.settingsRepository.remove(existing);
-    }
-    const fresh = this.settingsRepository.create({ companyId });
-    return this.settingsRepository.save(fresh);
+  /** Prefix for new project numbers; PRJ when the company has none or no company is known. */
+  async projectPrefix(): Promise<string> {
+    const companyId = TenantContext.companyId();
+    if (!companyId) return DEFAULT_PROJECT_PREFIX;
+    const row = await this.settingsRepository.findOne({ where: { companyId } });
+    return row?.defaultProjectPrefix || DEFAULT_PROJECT_PREFIX;
+  }
+
+  async update(data: { defaultProjectPrefix?: unknown }): Promise<{ defaultProjectPrefix: string }> {
+    const companyId = this.company();
+    const { prefix, problem } = normalisePrefix(data?.defaultProjectPrefix);
+    if (problem) throw new BadRequestException(problem);
+    const row =
+      (await this.settingsRepository.findOne({ where: { companyId } })) ??
+      this.settingsRepository.create({ companyId });
+    row.defaultProjectPrefix = prefix!;
+    await this.settingsRepository.save(row);
+    return { defaultProjectPrefix: row.defaultProjectPrefix };
   }
 }
