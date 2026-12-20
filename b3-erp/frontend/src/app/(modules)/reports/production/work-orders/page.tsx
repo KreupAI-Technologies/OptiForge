@@ -73,7 +73,7 @@ export default function WorkOrderReport() {
                     title="Total Active"
                     value={data.totalActive.toString()}
                     color="blue"
-                    onClick={() => router.push('/reports/production/work-orders/status?status=All')}
+                    onClick={() => router.push('/reports/production/work-orders/status?status=Active')}
                 />
                 <ClickableKPICard
                     title="In Progress"

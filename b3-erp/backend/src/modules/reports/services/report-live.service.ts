@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { DETAIL_ROW_REPORTS, WORK_ORDER_MATERIAL_SQL } from './report-detail-rows';
 
 type Row = Record<string, unknown>;
 type Payload = Record<string, unknown>;
@@ -88,6 +89,13 @@ export class ReportLiveService {
     'project-management.performance': { title: 'Project Performance', category: 'project-management', build: (c) => this.projects(c) },
     'analytics.overview': { title: 'Analytics Overview', category: 'analytics', build: (c) => this.analyticsOverview(c) },
     'project-management.resources': { title: 'Resource Allocation', category: 'project-management', build: (c) => this.resources(c) },
+    // Drill-down row lists (see report-detail-rows.ts).
+    ...Object.fromEntries(
+      Object.entries(DETAIL_ROW_REPORTS).map(([key, def]) => [
+        key,
+        { title: def.title, category: def.category, build: (c: string) => def.build((sql) => this.rows(sql, c)) },
+      ]),
+    ),
   };
 
   /** Report keys with a live definition. */
@@ -861,12 +869,16 @@ export class ReportLiveService {
   }
 
   private async materialConsumption(c: string): Promise<Payload> {
-    const r = await this.one(
-      `SELECT COALESCE(sum("actualMaterialCost"),0) actual, COALESCE(sum("estimatedMaterialCost"),0) est,
-              COALESCE(sum("scrapQuantity"),0) scrap, COALESCE(sum("producedQuantity"),0) produced
+    const cost = await this.one(
+      `SELECT COALESCE(sum(actual),0) actual, COALESCE(sum(est),0) est FROM (${WORK_ORDER_MATERIAL_SQL}) m`,
+      c,
+    );
+    const qty = await this.one(
+      `SELECT COALESCE(sum("scrapQuantity"),0) scrap, COALESCE(sum("producedQuantity"),0) produced
        FROM work_orders WHERE "companyId" = $1 AND status::text IN ('In Progress','Completed','Closed')`,
       c,
     );
+    const r = { ...cost, ...qty };
     const top = await this.one(
       `SELECT l."itemName" name, sum(l.amount) v FROM stock_entry_lines l
        JOIN stock_entries e ON e.id = l."stockEntryId"

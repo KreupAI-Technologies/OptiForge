@@ -78,19 +78,19 @@ export default function InventoryValuationReport() {
                     title="Raw Materials"
                     value={`₹${(data.rawMaterials / 100000).toFixed(1)}L`}
                     color="green"
-                    onClick={() => router.push('/reports/inventory/stock/category?id=CAT-RAW')}
+                    onClick={() => router.push('/reports/inventory/stock/category?class=Raw%20Materials')}
                 />
                 <ClickableKPICard
                     title="Work in Progress"
                     value={`₹${(data.wip / 100000).toFixed(1)}L`}
                     color="orange"
-                    onClick={() => router.push('/reports/inventory/stock/category?id=CAT-WIP')}
+                    onClick={() => router.push('/reports/inventory/stock/category?class=WIP')}
                 />
                 <ClickableKPICard
                     title="Finished Goods"
                     value={`₹${(data.finishedGoods / 100000).toFixed(1)}L`}
                     color="purple"
-                    onClick={() => router.push('/reports/inventory/stock/category?id=CAT-FG')}
+                    onClick={() => router.push('/reports/inventory/stock/category?class=Finished%20Goods')}
                 />
             </div>
 
