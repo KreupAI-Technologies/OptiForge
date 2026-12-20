@@ -17654,40 +17654,6 @@ model ItUserGroups {
   @@map("it_user_groups")
 }
 
-model ItLicenseFeatures {
-  id          String   @id @default(uuid())
-  companyId   String?
-  name        String
-  description String?
-  category    String
-  enabled     Boolean  @default(false)
-  included    Boolean  @default(true)
-  tier        String?
-  usageLimit  Int?
-  usageCount  Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
-
-  @@map("it_license_features")
-}
-
-model ItLicenseUsers {
-  id           String   @id @default(uuid())
-  companyId    String?
-  name         String
-  email        String?
-  role         String?
-  department   String?
-  licenseType  String
-  status       String
-  assignedDate String?
-  lastActive   String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
-
-  @@map("it_license_users")
-}
-
 model ItSecurityPolicies {
   id           String   @id @default(uuid())
   companyId    String?

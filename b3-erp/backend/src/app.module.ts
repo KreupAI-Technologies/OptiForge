@@ -4,6 +4,7 @@ import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EmployeeFieldsResponseInterceptor } from './modules/hr/access/employee-confidential.interceptor';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { LicenseGuard } from './modules/it-admin/guards/license.guard';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccessGuard } from './common/access';
@@ -201,6 +202,11 @@ import { JobsModule } from './common/jobs/jobs.module';
     {
       provide: APP_GUARD,
       useClass: AccessGuard,
+    },
+    // Subscription: unlicensed modules refused; read-only after it ends.
+    {
+      provide: APP_GUARD,
+      useExisting: LicenseGuard,
     },
     // Write-request hygiene: server-owned fields, actor fields, prototype keys.
     // Runs after the tenant interceptor has set the caller's company.
