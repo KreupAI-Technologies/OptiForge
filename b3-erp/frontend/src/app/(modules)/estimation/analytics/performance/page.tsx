@@ -31,11 +31,13 @@ interface EstimatorPerformance {
   won: number
   pending: number
   winRate: number
-  avgTurnaround: number
+  avgTurnaround: number | null
   totalValue: number
   avgValue: number
-  accuracy: number
-  productivity: number
+  /** Against completed projects' actual cost; null until one is measured. */
+  accuracy: number | null
+  /** Average quoted margin on the estimates' prices. */
+  margin: number | null
 }
 
 interface CategoryMetrics {
@@ -62,8 +64,7 @@ export default function EstimationAnalyticsPerformancePage() {
       const [perf, categories] = await Promise.all([
         estimationAnalyticsService.getAllEstimatorsPerformance(
           companyId,
-          now.getFullYear(),
-          now.getMonth() + 1
+          now.getFullYear()
         ),
         estimationAnalyticsService.getCategoryPerformance()
       ])
@@ -93,11 +94,11 @@ export default function EstimationAnalyticsPerformancePage() {
       won,
       pending: Math.max(total - won - lost, 0),
       winRate: p.winRate ?? 0,
-      avgTurnaround: p.averageTurnaroundDays ?? 0,
+      avgTurnaround: p.averageTurnaroundDays ?? null,
       totalValue: p.totalEstimatedValue ?? 0,
       avgValue: total > 0 ? (p.totalEstimatedValue ?? 0) / total : 0,
-      accuracy: p.averageAccuracy ?? 0,
-      productivity: Math.round(p.averageAccuracy ?? 0)
+      accuracy: p.averageAccuracy ?? null,
+      margin: p.averageMargin ?? null
     }
   })
 
@@ -113,14 +114,15 @@ export default function EstimationAnalyticsPerformancePage() {
     winRate: c.winRate
   }))
 
-  const getPerformanceColor = (value: number, type: 'winRate' | 'accuracy' | 'productivity') => {
+  const getPerformanceColor = (value: number | null, type: 'winRate' | 'accuracy') => {
+    if (value === null) return 'text-gray-400'
     if (type === 'winRate') {
       if (value >= 75) return 'text-green-600'
       if (value >= 65) return 'text-blue-600'
       if (value >= 55) return 'text-yellow-600'
       return 'text-red-600'
     }
-    if (type === 'accuracy' || type === 'productivity') {
+    if (type === 'accuracy') {
       if (value >= 90) return 'text-green-600'
       if (value >= 80) return 'text-blue-600'
       if (value >= 70) return 'text-yellow-600'
@@ -137,11 +139,10 @@ export default function EstimationAnalyticsPerformancePage() {
       ? estimatorPerformance.reduce((sum, e) => sum + e.winRate, 0) / estimatorCount
       : 0
   ).toFixed(1)
-  const avgAccuracy = (
-    estimatorCount > 0
-      ? estimatorPerformance.reduce((sum, e) => sum + e.accuracy, 0) / estimatorCount
-      : 0
-  ).toFixed(1)
+  const measured = estimatorPerformance.filter((e) => e.accuracy !== null)
+  const avgAccuracy = measured.length
+    ? (measured.reduce((sum, e) => sum + (e.accuracy ?? 0), 0) / measured.length).toFixed(1)
+    : '—'
 
   const handleExport = () => {
     const headers = [
@@ -153,6 +154,7 @@ export default function EstimationAnalyticsPerformancePage() {
       'Avg Turnaround (days)',
       'Total Value',
       'Accuracy %',
+      'Quoted margin %',
     ]
     const rows = estimatorPerformance.map((e) => [
       e.name,
@@ -160,9 +162,10 @@ export default function EstimationAnalyticsPerformancePage() {
       e.won,
       e.pending,
       e.winRate.toFixed(1),
-      e.avgTurnaround.toFixed(1),
+      e.avgTurnaround === null ? '' : e.avgTurnaround.toFixed(1),
       e.totalValue,
-      e.accuracy.toFixed(1),
+      e.accuracy === null ? '' : e.accuracy.toFixed(1),
+      e.margin === null ? '' : e.margin.toFixed(1),
     ])
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -295,7 +298,7 @@ export default function EstimationAnalyticsPerformancePage() {
                   Accuracy
                 </th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Productivity
+                  Quoted margin
                 </th>
               </tr>
             </thead>
@@ -343,7 +346,7 @@ export default function EstimationAnalyticsPerformancePage() {
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Clock className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm text-gray-900">{estimator.avgTurnaround.toFixed(1)} days</span>
+                      <span className="text-sm text-gray-900">{estimator.avgTurnaround === null ? '—' : `${estimator.avgTurnaround.toFixed(1)} days`}</span>
                     </div>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-right">
@@ -354,28 +357,13 @@ export default function EstimationAnalyticsPerformancePage() {
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
                     <span className={`text-sm font-bold ${getPerformanceColor(estimator.accuracy, 'accuracy')}`}>
-                      {estimator.accuracy.toFixed(1)}%
+                      {estimator.accuracy === null ? '—' : `${estimator.accuracy.toFixed(1)}%`}
                     </span>
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-center">
-                    <div className="flex items-center justify-center">
-                      <div className="w-20">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${estimator.productivity >= 90
-                              ? 'bg-green-600'
-                              : estimator.productivity >= 80
-                                ? 'bg-blue-600'
-                                : 'bg-yellow-600'
-                              }`}
-                            style={{ width: `${estimator.productivity}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                      <span className={`ml-2 text-sm font-semibold ${getPerformanceColor(estimator.productivity, 'productivity')}`}>
-                        {estimator.productivity}%
-                      </span>
-                    </div>
+                    <span className="text-sm text-gray-900">
+                      {estimator.margin === null ? '—' : `${estimator.margin.toFixed(1)}%`}
+                    </span>
                   </td>
                 </ClickableTableRow>
               ))}

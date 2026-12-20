@@ -9,8 +9,6 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  EstimateAccuracyRecord,
-  EstimatorPerformance,
   HistoricalBenchmark,
   RiskAnalysis,
   WinLossRecord,
@@ -52,28 +50,7 @@ export class EstimateAnalyticsController {
     );
   }
 
-  // Accuracy Analysis
-  @Post('accuracy')
-  createAccuracyRecord(
-    @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(EstimateAccuracyRecord)) data: Partial<EstimateAccuracyRecord>,
-  ): Promise<EstimateAccuracyRecord> {
-    return this.estimateAnalyticsService.createAccuracyRecord(companyId, data);
-  }
-
-  @Patch('accuracy/:id')
-  updateAccuracyRecord(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(EstimateAccuracyRecord)) data: Partial<EstimateAccuracyRecord>,
-  ): Promise<EstimateAccuracyRecord> {
-    return this.estimateAnalyticsService.updateAccuracyRecord(
-      companyId,
-      id,
-      data,
-    );
-  }
-
+  // Accuracy: estimates against completed projects' actual cost
   @Get('accuracy/analysis')
   getAccuracyAnalysis(
     @Headers('x-company-id') companyId: string,
@@ -120,50 +97,17 @@ export class EstimateAnalyticsController {
     );
   }
 
-  // Estimator Performance
-  @Post('performance/update')
-  updateEstimatorPerformance(
-    @Headers('x-company-id') companyId: string,
-    @Body()
-    data: {
-      estimatorId: string;
-      estimatorName: string;
-      year: number;
-      month: number;
-    },
-  ): Promise<EstimatorPerformance> {
-    return this.estimateAnalyticsService.updateEstimatorPerformance(
-      companyId,
-      data.estimatorId,
-      data.estimatorName,
-      data.year,
-      data.month,
-    );
-  }
-
-  @Get('performance/estimator/:estimatorId')
-  getEstimatorPerformance(
-    @Headers('x-company-id') companyId: string,
-    @Param('estimatorId') estimatorId: string,
-    @Query('year') year: string,
-  ): Promise<EstimatorPerformance[]> {
-    return this.estimateAnalyticsService.getEstimatorPerformance(
-      companyId,
-      estimatorId,
-      parseInt(year),
-    );
-  }
-
+  // Estimator performance (year, or one month of it)
   @Get('performance/all')
   getAllEstimatorsPerformance(
     @Headers('x-company-id') companyId: string,
     @Query('year') year: string,
-    @Query('month') month: string,
-  ): Promise<EstimatorPerformance[]> {
+    @Query('month') month?: string,
+  ) {
     return this.estimateAnalyticsService.getAllEstimatorsPerformance(
       companyId,
       parseInt(year),
-      parseInt(month),
+      month ? parseInt(month) : null,
     );
   }
 

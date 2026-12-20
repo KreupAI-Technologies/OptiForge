@@ -6,10 +6,8 @@ import {
   ReportDefinition,
 } from '../../../common/utils/report-render.util';
 import { CostEstimate } from '../entities/cost-estimate.entity';
-import {
-  EstimateAccuracyRecord,
-  WinLossRecord,
-} from '../entities/estimate-analytics.entity';
+import { WinLossRecord } from '../entities/estimate-analytics.entity';
+import { EstimateAnalyticsService } from './estimate-analytics.service';
 
 /** Supported built-in estimation report types. */
 export type EstimationReportType =
@@ -40,8 +38,7 @@ export class EstimationReportService {
     private readonly costEstimateRepository: Repository<CostEstimate>,
     @InjectRepository(WinLossRecord)
     private readonly winLossRepository: Repository<WinLossRecord>,
-    @InjectRepository(EstimateAccuracyRecord)
-    private readonly accuracyRepository: Repository<EstimateAccuracyRecord>,
+    private readonly analytics: EstimateAnalyticsService,
   ) {}
 
   private dateWindow(
@@ -196,10 +193,10 @@ export class EstimationReportService {
     toDate?: string,
   ): Promise<ReportDefinition> {
     const { from, to } = this.dateWindow(fromDate, toDate);
-    const records = await this.accuracyRepository.find({
-      where: { companyId, estimateDate: Between(from, to) },
-      order: { estimateDate: 'DESC' },
-    });
+    // Converted estimates whose projects are completed, against actual project cost.
+    const records = (await this.analytics.getAccuracyAnalysis(companyId, from.toISOString(), to.toISOString())).rows
+      .slice()
+      .sort((a, b) => b.estimateDate.localeCompare(a.estimateDate));
 
     const columns: ReportColumn[] = [
       { key: 'estimateNumber', header: 'Estimate #', width: 2 },
@@ -224,11 +221,11 @@ export class EstimationReportService {
     const rows = records.map((r) => ({
       estimateNumber: r.estimateNumber ?? '',
       estimatorName: r.estimatorName ?? '',
-      estimatedTotalCost: Number(r.estimatedTotalCost) || 0,
-      actualTotalCost: Number(r.actualTotalCost) || 0,
-      totalVariancePercentage: Number(r.totalVariancePercentage) || 0,
-      accuracyScore: Number(r.accuracyScore) || 0,
-      estimateDate: r.estimateDate,
+      estimatedTotalCost: r.estimatedTotal,
+      actualTotalCost: r.actualTotal,
+      totalVariancePercentage: r.totalVariancePct ?? 0,
+      accuracyScore: r.accuracyScore ?? 0,
+      estimateDate: r.estimateDate.slice(0, 10),
     }));
 
     const avgAccuracy =

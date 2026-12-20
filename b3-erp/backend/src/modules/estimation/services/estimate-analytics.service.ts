@@ -1,9 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository, Between, In } from 'typeorm';
+import { ModuleRef } from '@nestjs/core';
+import { Project, ProjectStatus } from '../../project/entities/project.entity';
+import { ProjectFinancialsService } from '../../project-management/services/project-financials.service';
 import {
-  EstimateAccuracyRecord,
-  EstimatorPerformance,
   HistoricalBenchmark,
   RiskAnalysis,
   WinLossRecord,
@@ -23,18 +24,37 @@ import {
   outcomeProblem,
   priceVariancePct,
 } from './estimate-outcome';
+import {
+  AccuracyRow,
+  EstimateFacts,
+  accuracyRow,
+  estimatorPerformance,
+  summariseAccuracy,
+} from './estimate-measures';
+
+function estimateFacts(e: CostEstimate): EstimateFacts {
+  return {
+    id: e.id,
+    estimateNumber: e.estimateNumber,
+    estimateType: e.estimateType,
+    createdBy: e.createdBy,
+    createdAt: e.createdAt,
+    approvedAt: e.approvedAt,
+    materialCost: Number(e.materialCost) || 0,
+    laborCost: Number(e.laborCost) || 0,
+    overheadCost: Number(e.overheadCost) || 0,
+    otherCost: (Number(e.equipmentCost) || 0) + (Number(e.subcontractorCost) || 0),
+    totalCost: Number(e.totalCost) || 0,
+  };
+}
 
 @Injectable()
 export class EstimateAnalyticsService {
   constructor(
     @InjectRepository(WinLossRecord)
     private winLossRepository: Repository<WinLossRecord>,
-    @InjectRepository(EstimateAccuracyRecord)
-    private accuracyRepository: Repository<EstimateAccuracyRecord>,
     @InjectRepository(RiskAnalysis)
     private riskAnalysisRepository: Repository<RiskAnalysis>,
-    @InjectRepository(EstimatorPerformance)
-    private performanceRepository: Repository<EstimatorPerformance>,
     @InjectRepository(HistoricalBenchmark)
     private benchmarkRepository: Repository<HistoricalBenchmark>,
     @InjectRepository(CostEstimate)
@@ -43,6 +63,7 @@ export class EstimateAnalyticsService {
     private pricingRepository: Repository<Pricing>,
     @InjectRepository(EstimateSendRecord)
     private sendRepository: Repository<EstimateSendRecord>,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   // Win/Loss: the customer's decision on an approved estimate, one record per estimate.
@@ -260,175 +281,35 @@ export class EstimateAnalyticsService {
     };
   }
 
-  // Accuracy Analysis
-  async createAccuracyRecord(
-    companyId: string,
-    data: Partial<EstimateAccuracyRecord>,
-  ): Promise<EstimateAccuracyRecord> {
-    const record = this.accuracyRepository.create({
-      ...data,
-      companyId,
-    });
-    this.calculateVariances(record);
-    return this.accuracyRepository.save(record);
-  }
-
-  async updateAccuracyRecord(
-    companyId: string,
-    id: string,
-    data: Partial<EstimateAccuracyRecord>,
-  ): Promise<EstimateAccuracyRecord> {
-    const record = await this.accuracyRepository.findOne({
-      where: { id, companyId },
-    });
-    if (!record) {
-      throw new NotFoundException(`Accuracy Record with ID ${id} not found`);
+  // Accuracy: each converted estimate whose project is completed, against the
+  // project's actual cost (project financials). Nothing is stored.
+  private async measuredAccuracy(estimates: CostEstimate[]): Promise<AccuracyRow[]> {
+    const candidates = estimates.filter((e) => e.status === CostEstimateStatus.CONVERTED && e.projectId);
+    if (!candidates.length) return [];
+    const projects = await this.costEstimateRepository.manager
+      .getRepository(Project)
+      .find({ where: { id: In([...new Set(candidates.map((e) => e.projectId))]), status: ProjectStatus.COMPLETED } });
+    const done = new Set(projects.map((p) => p.id));
+    const financials = this.moduleRef.get(ProjectFinancialsService, { strict: false });
+    const rows: AccuracyRow[] = [];
+    for (const e of candidates.filter((c) => done.has(c.projectId))) {
+      const f = await financials.getFinancialBreakdown(e.projectId);
+      rows.push(
+        accuracyRow(estimateFacts(e), {
+          material: f.materialExpenditure,
+          labour: f.laborExpenditure,
+          overhead: f.miscExpenditure + f.travelExpenditure,
+        }),
+      );
     }
-    Object.assign(record, data);
-    this.calculateVariances(record);
-    return this.accuracyRepository.save(record);
+    return rows;
   }
 
-  async getAccuracyAnalysis(
-    companyId: string,
-    fromDate: string,
-    toDate: string,
-  ): Promise<{
-    averageAccuracy: number;
-    averageMaterialVariance: number;
-    averageLaborVariance: number;
-    averageOverheadVariance: number;
-    averageTotalVariance: number;
-    byCategory: { category: string; averageVariance: number; count: number }[];
-    byEstimator: { estimatorName: string; averageAccuracy: number; count: number }[];
-    trend: { month: string; averageAccuracy: number; count: number }[];
-  }> {
-    const records = await this.accuracyRepository.find({
-      where: {
-        companyId,
-        estimateDate: Between(new Date(fromDate), new Date(toDate)),
-      },
+  async getAccuracyAnalysis(companyId: string, fromDate?: string, toDate?: string) {
+    const estimates = await this.costEstimateRepository.find({
+      where: { companyId, ...(fromDate && toDate ? { createdAt: Between(new Date(fromDate), new Date(toDate)) } : {}) },
     });
-
-    if (records.length === 0) {
-      return {
-        averageAccuracy: 0,
-        averageMaterialVariance: 0,
-        averageLaborVariance: 0,
-        averageOverheadVariance: 0,
-        averageTotalVariance: 0,
-        byCategory: [],
-        byEstimator: [],
-        trend: [],
-      };
-    }
-
-    const sum = (arr: number[]) =>
-      arr.reduce((s, v) => s + v, 0) / (arr.length || 1);
-
-    const averageAccuracy = sum(
-      records.map((r) => Number(r.accuracyScore) || 0),
-    );
-    const averageMaterialVariance = sum(
-      records.map((r) => Number(r.materialVariancePercentage) || 0),
-    );
-    const averageLaborVariance = sum(
-      records.map((r) => Number(r.laborVariancePercentage) || 0),
-    );
-    const averageOverheadVariance = sum(
-      records.map((r) => Number(r.overheadVariancePercentage) || 0),
-    );
-    const averageTotalVariance = sum(
-      records.map((r) => Number(r.totalVariancePercentage) || 0),
-    );
-
-    // By estimator
-    const estimatorStats = new Map<
-      string,
-      { totalAccuracy: number; count: number }
-    >();
-    records.forEach((r) => {
-      if (r.estimatorName) {
-        const stats = estimatorStats.get(r.estimatorName) || {
-          totalAccuracy: 0,
-          count: 0,
-        };
-        stats.totalAccuracy += Number(r.accuracyScore) || 0;
-        stats.count++;
-        estimatorStats.set(r.estimatorName, stats);
-      }
-    });
-    const byEstimator = Array.from(estimatorStats.entries()).map(
-      ([estimatorName, stats]) => ({
-        estimatorName,
-        averageAccuracy: stats.totalAccuracy / stats.count,
-        count: stats.count,
-      }),
-    );
-
-    // Monthly trend
-    const monthlyStats = new Map<
-      string,
-      { totalAccuracy: number; count: number }
-    >();
-    records.forEach((r) => {
-      const month = new Date(r.estimateDate).toISOString().slice(0, 7);
-      const stats = monthlyStats.get(month) || { totalAccuracy: 0, count: 0 };
-      stats.totalAccuracy += Number(r.accuracyScore) || 0;
-      stats.count++;
-      monthlyStats.set(month, stats);
-    });
-    const trend = Array.from(monthlyStats.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, stats]) => ({
-        month,
-        averageAccuracy: stats.totalAccuracy / stats.count,
-        count: stats.count,
-      }));
-
-    return {
-      averageAccuracy,
-      averageMaterialVariance,
-      averageLaborVariance,
-      averageOverheadVariance,
-      averageTotalVariance,
-      byCategory: [],
-      byEstimator,
-      trend,
-    };
-  }
-
-  private calculateVariances(record: EstimateAccuracyRecord): void {
-    const estMat = Number(record.estimatedMaterialCost) || 0;
-    const estLab = Number(record.estimatedLaborCost) || 0;
-    const estOh = Number(record.estimatedOverheadCost) || 0;
-    const estTotal = Number(record.estimatedTotalCost) || 0;
-
-    const actMat = Number(record.actualMaterialCost) || 0;
-    const actLab = Number(record.actualLaborCost) || 0;
-    const actOh = Number(record.actualOverheadCost) || 0;
-    const actTotal = Number(record.actualTotalCost) || 0;
-
-    record.materialVariance = actMat - estMat;
-    record.materialVariancePercentage =
-      estMat > 0 ? (record.materialVariance / estMat) * 100 : 0;
-
-    record.laborVariance = actLab - estLab;
-    record.laborVariancePercentage =
-      estLab > 0 ? (record.laborVariance / estLab) * 100 : 0;
-
-    record.overheadVariance = actOh - estOh;
-    record.overheadVariancePercentage =
-      estOh > 0 ? (record.overheadVariance / estOh) * 100 : 0;
-
-    record.totalVariance = actTotal - estTotal;
-    record.totalVariancePercentage =
-      estTotal > 0 ? (record.totalVariance / estTotal) * 100 : 0;
-
-    record.accuracyScore = Math.max(
-      0,
-      100 - Math.abs(Number(record.totalVariancePercentage)),
-    );
+    return summariseAccuracy(await this.measuredAccuracy(estimates));
   }
 
   // Risk Analysis
@@ -504,91 +385,30 @@ export class EstimateAnalyticsService {
     }
   }
 
-  // Estimator Performance
-  async updateEstimatorPerformance(
-    companyId: string,
-    estimatorId: string,
-    estimatorName: string,
-    year: number,
-    month: number,
-  ): Promise<EstimatorPerformance> {
-    let performance = await this.performanceRepository.findOne({
-      where: { companyId, estimatorId, year, month },
+  // Estimator performance over a year (or one month of it), from the estimates themselves.
+  async getAllEstimatorsPerformance(companyId: string, year: number, month?: number | null) {
+    const y = Number.isInteger(year) && year > 2000 ? year : new Date().getFullYear();
+    const m = month && month >= 1 && month <= 12 ? month : null;
+    const from = new Date(Date.UTC(y, m ? m - 1 : 0, 1));
+    const to = new Date(Date.UTC(m ? y : y + 1, m ? m : 0, 1));
+    const estimates = await this.costEstimateRepository.find({
+      where: { companyId, createdAt: Between(from, new Date(to.getTime() - 1)) },
     });
-
-    if (!performance) {
-      performance = this.performanceRepository.create({
-        companyId,
-        estimatorId,
-        estimatorName,
-        year,
-        month,
-      });
-    }
-
-    const winLossRecords = await this.winLossRepository.find({
-      where: { companyId, estimatorId },
-    });
-
-    const accuracyRecords = await this.accuracyRepository.find({
-      where: { companyId, estimatorId },
-    });
-
-    performance.totalEstimates = winLossRecords.length;
-    performance.wonEstimates = winLossRecords.filter(
-      (r) => r.status === WinLossStatus.WON,
-    ).length;
-    performance.lostEstimates = winLossRecords.filter(
-      (r) => r.status === WinLossStatus.LOST,
-    ).length;
-
-    performance.winRate =
-      performance.wonEstimates + performance.lostEstimates > 0
-        ? (performance.wonEstimates /
-            (performance.wonEstimates + performance.lostEstimates)) *
-          100
-        : 0;
-
-    performance.totalEstimatedValue = winLossRecords.reduce(
-      (sum, r) => sum + Number(r.estimatedAmount),
-      0,
+    if (!estimates.length) return [];
+    const ids = estimates.map((e) => e.id);
+    const outcomes = new Map(
+      (await this.winLossRepository.find({ where: { estimateId: In(ids) } })).map((o) => [
+        o.estimateId,
+        { estimateId: o.estimateId, status: o.status, estimatedAmount: Number(o.estimatedAmount), actualAmount: o.actualAmount },
+      ]),
     );
-
-    performance.totalWonValue = winLossRecords
-      .filter((r) => r.status === WinLossStatus.WON)
-      .reduce((sum, r) => sum + Number(r.actualAmount || r.estimatedAmount), 0);
-
-    if (accuracyRecords.length > 0) {
-      performance.averageAccuracy =
-        accuracyRecords.reduce(
-          (sum, r) => sum + (Number(r.accuracyScore) || 0),
-          0,
-        ) / accuracyRecords.length;
+    const accuracy = new Map((await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]));
+    const margins = new Map<string, number>();
+    for (const p of await this.pricingRepository.find({ where: { costEstimateId: In(ids) }, order: { updatedAt: 'ASC' } })) {
+      const pct = Number(p.actualMarginPercentage ?? p.targetMarginPercentage);
+      if (Number.isFinite(pct)) margins.set(p.costEstimateId, pct);
     }
-
-    return this.performanceRepository.save(performance);
-  }
-
-  async getEstimatorPerformance(
-    companyId: string,
-    estimatorId: string,
-    year: number,
-  ): Promise<EstimatorPerformance[]> {
-    return this.performanceRepository.find({
-      where: { companyId, estimatorId, year },
-      order: { month: 'ASC' },
-    });
-  }
-
-  async getAllEstimatorsPerformance(
-    companyId: string,
-    year: number,
-    month: number,
-  ): Promise<EstimatorPerformance[]> {
-    return this.performanceRepository.find({
-      where: { companyId, year, month },
-      order: { winRate: 'DESC' },
-    });
+    return estimatorPerformance(estimates.map(estimateFacts), outcomes, accuracy, margins, { year: y, month: m });
   }
 
   // Historical Benchmarks
@@ -696,20 +516,21 @@ export class EstimateAnalyticsService {
   // Category-performance breakdown — aggregates real cost-estimate rows by their
   // material-cost-breakdown category. For each category returns count of estimates
   // touching it, win rate (recorded Won over Won + Lost outcomes),
-  // average estimated value contributed by that category, and a variance-based
-  // accuracy proxy (100 − avg contingency%). Pure aggregation, no new table.
+  // average estimated value contributed by that category, and the measured
+  // accuracy of its estimates whose projects are completed. No new table.
   async getCategoryPerformance(companyId: string): Promise<
     {
       category: string;
       totalEstimates: number;
       winRate: number;
       avgValue: number;
-      accuracy: number;
+      accuracy: number | null;
     }[]
   > {
     const estimates = await this.costEstimateRepository.find({
       where: { companyId },
     });
+    const measured = new Map((await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]));
     // Won / lost is what the customer decided (recorded outcomes), not our own approval.
     const outcomes = new Map(
       (await this.winLossRepository.find({ where: { companyId } })).map((o) => [o.estimateId, o.status]),
@@ -722,8 +543,8 @@ export class EstimateAnalyticsService {
         won: number;
         decided: number;
         totalValue: number;
-        contingencySum: number;
-        contingencyCount: number;
+        accuracySum: number;
+        accuracyCount: number;
       }
     >();
 
@@ -732,7 +553,7 @@ export class EstimateAnalyticsService {
       const outcome = outcomes.get(e.id);
       const isWon = outcome === WinLossStatus.WON;
       const isDecided = isWon || outcome === WinLossStatus.LOST;
-      const contingencyPct = Number(e.contingencyPercentage) || 0;
+      const score = measured.get(e.id);
 
       // Deduplicate categories within a single estimate so count reflects the
       // number of estimates touching the category, not line items.
@@ -748,15 +569,17 @@ export class EstimateAnalyticsService {
             won: 0,
             decided: 0,
             totalValue: 0,
-            contingencySum: 0,
-            contingencyCount: 0,
+            accuracySum: 0,
+            accuracyCount: 0,
           };
         s.count += 1;
         if (isWon) s.won += 1;
         if (isDecided) s.decided += 1;
         s.totalValue += Number(b.amount) || 0;
-        s.contingencySum += contingencyPct;
-        s.contingencyCount += 1;
+        if (typeof score === 'number') {
+          s.accuracySum += score;
+          s.accuracyCount += 1;
+        }
         stats.set(category, s);
       }
     }
@@ -767,10 +590,8 @@ export class EstimateAnalyticsService {
         totalEstimates: s.count,
         winRate: s.decided > 0 ? (s.won / s.decided) * 100 : 0,
         avgValue: s.count > 0 ? s.totalValue / s.count : 0,
-        accuracy:
-          s.contingencyCount > 0
-            ? Math.max(0, 100 - s.contingencySum / s.contingencyCount)
-            : 0,
+        // Measured against completed projects only; null until one is.
+        accuracy: s.accuracyCount > 0 ? s.accuracySum / s.accuracyCount : null,
       }))
       .sort((a, b) => b.totalEstimates - a.totalEstimates);
   }

@@ -23,7 +23,6 @@ DELETE FROM estimation_cost_estimate_items WHERE "costEstimateId" IN (
 DELETE FROM estimation_estimate_versions WHERE "companyId" = :company;
 DELETE FROM estimation_comments WHERE "companyId" = :company;
 DELETE FROM estimation_bom_import_sessions WHERE "companyId" = :company;
-DELETE FROM estimation_accuracy_records WHERE "companyId" = :company;
 DELETE FROM estimation_cost_estimates WHERE "companyId" = :company;
 DELETE FROM estimation_boq_items WHERE "boqId" IN (
   SELECT id FROM estimation_boqs WHERE "boqNumber" LIKE 'BOQ-DEMO-%');
@@ -34,7 +33,6 @@ DELETE FROM estimation_approval_workflows WHERE "companyId" = :company;
 DELETE FROM estimation_categories WHERE "companyId" = :company;
 DELETE FROM estimation_cost_categories WHERE "companyId" = :company;
 DELETE FROM estimation_equipment_rates WHERE "companyId" = :company;
-DELETE FROM estimation_estimator_performance WHERE "companyId" = :company;
 DELETE FROM estimation_historical_benchmarks WHERE "companyId" = :company;
 DELETE FROM estimation_labor_cost_rates WHERE "companyId" = :company;
 
@@ -460,89 +458,7 @@ FROM (VALUES
 JOIN estimation_cost_estimates e
   ON e."estimateNumber" = v.eno AND e."companyId" = :company;
 
--- ---------------------------------------------------------------------------
--- Accuracy records: estimated vs actual (variances computed, +/-5..15%).
--- First 3 reference live EST-DEMO estimates; last 3 are pre-system historical
--- projects (estimateId falls back to the estimate number string — no FK).
--- ---------------------------------------------------------------------------
-INSERT INTO estimation_accuracy_records
-  ("companyId", "estimateId", "estimateNumber", "projectId", "projectName",
-   currency, "estimatedMaterialCost", "estimatedLaborCost",
-   "estimatedOverheadCost", "estimatedTotalCost", "actualMaterialCost",
-   "actualLaborCost", "actualOverheadCost", "actualTotalCost",
-   "materialVariance", "materialVariancePercentage", "laborVariance",
-   "laborVariancePercentage", "overheadVariance", "overheadVariancePercentage",
-   "totalVariance", "totalVariancePercentage", "accuracyScore",
-   "varianceReasons", "estimatorId", "estimatorName", "estimateDate",
-   "projectCompletionDate", "createdBy", "createdAt", "updatedAt")
-SELECT :company,
-       coalesce(ce.id::text, v.eno), v.eno, p.id::text, v.projname, 'USD',
-       v.em, v.el, v.eo, v.em + v.el + v.eo,
-       v.am, v.al, v.ao, v.am + v.al + v.ao,
-       v.am - v.em, round(((v.am - v.em) / v.em * 100)::numeric, 2),
-       v.al - v.el, round(((v.al - v.el) / v.el * 100)::numeric, 2),
-       v.ao - v.eo, round(((v.ao - v.eo) / v.eo * 100)::numeric, 2),
-       (v.am + v.al + v.ao) - (v.em + v.el + v.eo),
-       round((((v.am + v.al + v.ao) - (v.em + v.el + v.eo))
-              / (v.em + v.el + v.eo) * 100)::numeric, 2),
-       round((100 - abs(((v.am + v.al + v.ao) - (v.em + v.el + v.eo))
-              / (v.em + v.el + v.eo) * 100))::numeric, 2),
-       v.reasons::json,
-       emp.id::text, emp."firstName" || ' ' || emp."lastName",
-       v.edate::date, v.cdate::date, 'Sanjay Malhotra',
-       v.cdate::timestamp + interval '10 days',
-       v.cdate::timestamp + interval '10 days'
-FROM (VALUES
-  ('EST-DEMO-2025-001','Industrial Kitchen 2026',234700.00,46400.00,34000.00,251200.00,50900.00,35600.00,
-   '[{"category":"Material","reason":"SS sheet price increase on reorder","amount":9800,"preventable":false},{"category":"Labor","reason":"Hood install rework after duct clash","amount":4500,"preventable":true}]',
-   'Arun','Gupta','2025-10-14','2026-04-30'),
-  ('EST-DEMO-2025-002','Industrial Kitchen 2026',136150.00,29440.00,23400.00,128300.00,31200.00,22100.00,
-   '[{"category":"Material","reason":"Kettle supplier discount at PO stage","amount":-6200,"preventable":false}]',
-   'Arun','Gupta','2025-11-18','2026-05-08'),
-  ('EST-DEMO-2026-008','Automation Line Upgrade',100725.00,16200.00,9600.00,108400.00,18100.00,10400.00,
-   '[{"category":"Material","reason":"Store 3 layout change added counter run","amount":5100,"preventable":true},{"category":"Labor","reason":"Crew idle time between store handovers","amount":1900,"preventable":true}]',
-   'Deepak','Joshi','2026-06-10','2026-09-04'),
-  ('EST-DEMO-2024-H01','Solar Panel Array Installation',82000.00,24000.00,11000.00,88600.00,27400.00,11900.00,
-   '[{"category":"Labor","reason":"Roof access constraints extended program","amount":3400,"preventable":false}]',
-   'Meera','Nair','2025-02-10','2025-08-22'),
-  ('EST-DEMO-2024-H02','Industrial Kitchen 2026',148000.00,38500.00,17800.00,141200.00,36100.00,16900.00,
-   '[{"category":"Material","reason":"Negotiated equipment package discount","amount":-6800,"preventable":false}]',
-   'Arun','Gupta','2025-04-15','2025-11-28'),
-  ('EST-DEMO-2024-H03','Automation Line Upgrade',64500.00,21000.00,8200.00,71800.00,24600.00,9300.00,
-   '[{"category":"Material","reason":"Controls scope grew after client audit","amount":7300,"preventable":true},{"category":"Labor","reason":"Overtime to hold handover date","amount":3600,"preventable":true}]',
-   'Deepak','Joshi','2025-06-20','2026-01-16')
-) AS v(eno, projname, em, el, eo, am, al, ao, reasons, fn, ln, edate, cdate)
-LEFT JOIN estimation_cost_estimates ce
-  ON ce."estimateNumber" = v.eno AND ce."companyId" = :company
-JOIN projects p ON p.name = v.projname
-JOIN hr_employees emp ON emp."firstName" = v.fn AND emp."lastName" = v.ln;
 
--- ---------------------------------------------------------------------------
--- Estimator performance (monthly; winRate computed from won/total)
--- ---------------------------------------------------------------------------
-INSERT INTO estimation_estimator_performance
-  ("companyId", "estimatorId", "estimatorName", year, month, "totalEstimates",
-   "wonEstimates", "lostEstimates", "winRate", "totalEstimatedValue",
-   "totalWonValue", "averageAccuracy", "averageMargin", "averageTurnaroundDays",
-   "categoryBreakdown", "monthlyTrend", "createdAt", "updatedAt")
-SELECT :company, emp.id::text, emp."firstName" || ' ' || emp."lastName",
-       v.yr, v.mo, v.total, v.won, v.lost,
-       round((v.won::numeric / v.total) * 100, 2),
-       v.estval, v.wonval, v.acc, v.marg, v.tat,
-       v.catbrk::json, NULL,
-       make_date(v.yr, v.mo, 28)::timestamp + interval '18 hours',
-       make_date(v.yr, v.mo, 28)::timestamp + interval '18 hours'
-FROM (VALUES
-  ('Arun','Gupta',2025,12,6,3,2,1420000.00,798000.00,91.50,23.40,6.20,'[{"category":"Kitchen Fitout","count":4,"winRate":75,"accuracy":92.1},{"category":"SS Fabrication","count":2,"winRate":0,"accuracy":90.2}]'),
-  ('Meera','Nair',2025,12,4,2,1,610000.00,286000.00,88.70,21.10,7.80,'[{"category":"Refrigeration","count":2,"winRate":50,"accuracy":89.4},{"category":"Kitchen Fitout","count":2,"winRate":50,"accuracy":88.0}]'),
-  ('Deepak','Joshi',2025,12,3,1,2,340000.00,96000.00,86.20,19.80,5.40,'[{"category":"MEP","count":2,"winRate":50,"accuracy":85.5},{"category":"Kitchen Fitout","count":1,"winRate":0,"accuracy":87.6}]'),
-  ('Priya','Sharma',2025,12,2,1,1,150000.00,72000.00,84.90,18.60,8.10,'[{"category":"Servery","count":2,"winRate":50,"accuracy":84.9}]'),
-  ('Arun','Gupta',2026,6,8,5,2,1980000.00,1240000.00,92.80,24.10,5.60,'[{"category":"Kitchen Fitout","count":5,"winRate":80,"accuracy":93.2},{"category":"SS Fabrication","count":3,"winRate":33,"accuracy":92.1}]'),
-  ('Meera','Nair',2026,6,5,2,2,880000.00,310000.00,89.30,20.70,7.10,'[{"category":"Refrigeration","count":2,"winRate":50,"accuracy":90.1},{"category":"Kitchen Fitout","count":3,"winRate":33,"accuracy":88.8}]'),
-  ('Deepak','Joshi',2026,6,6,4,1,760000.00,452000.00,90.10,21.90,4.90,'[{"category":"Franchise Rollout","count":3,"winRate":67,"accuracy":91.0},{"category":"MEP","count":3,"winRate":67,"accuracy":89.3}]'),
-  ('Priya','Sharma',2026,6,4,1,2,290000.00,68000.00,85.40,18.20,7.60,'[{"category":"Servery","count":3,"winRate":33,"accuracy":85.0},{"category":"Kitchen Fitout","count":1,"winRate":0,"accuracy":86.5}]')
-) AS v(fn, ln, yr, mo, total, won, lost, estval, wonval, acc, marg, tat, catbrk)
-JOIN hr_employees emp ON emp."firstName" = v.fn AND emp."lastName" = v.ln;
 
 -- ---------------------------------------------------------------------------
 -- Historical benchmarks
