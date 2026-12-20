@@ -4,6 +4,7 @@ import { use } from 'react';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
+import { useAuth } from '@/context/AuthContext';
 import {
   EMPLOYEE_STATUSES,
   EMPLOYMENT_TYPES,
@@ -35,6 +36,8 @@ type EmployeeForm = EmployeeFormValues;
 export default function EditEmployeePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
+  // Pay, bank, ids and private details come back blank without confidential HR access.
+  const confidential = useAuth().hasPermission('HR_CONFIDENTIAL_VIEW');
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -92,7 +95,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
       newErrors.phone = 'Invalid phone number';
     }
 
-    if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
+    if (confidential && !formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
     if (!formData.department) newErrors.department = 'Department is required';
     if (!formData.position) newErrors.position = 'Designation is required';
     if (!formData.joinDate) newErrors.joinDate = 'Join date is required';
@@ -113,7 +116,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
       newErrors.ifscCode = 'Invalid IFSC code format';
     }
 
-    Object.assign(newErrors, employeeFormErrors(formData), { ...newErrors });
+    Object.assign(newErrors, employeeFormErrors(formData, { confidential }), { ...newErrors });
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -186,6 +189,11 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
+          {!confidential && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              Pay, bank, statutory ids and private personal details are shown to HR officers only. Saving here leaves them unchanged.
+            </p>
+          )}
           {/* Personal Information */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-3">
@@ -252,6 +260,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 {errors.lastName && <p className="mt-1 text-sm text-red-500">{errors.lastName}</p>}
               </div>
 
+              {confidential && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Date of Birth <span className="text-red-500">*</span>
@@ -265,6 +274,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
                 {errors.dateOfBirth && <p className="mt-1 text-sm text-red-500">{errors.dateOfBirth}</p>}
               </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -350,6 +360,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
               </div>
 
+              {confidential && (
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Address <span className="text-red-500">*</span>
@@ -362,6 +373,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
                 {errors.address && <p className="mt-1 text-sm text-red-500">{errors.address}</p>}
               </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
@@ -385,6 +397,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 </select>
               </div>
 
+              {confidential && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Pincode</label>
                 <input
@@ -397,6 +410,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
                 {errors.pincode && <p className="mt-1 text-sm text-red-500">{errors.pincode}</p>}
               </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
@@ -513,6 +527,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
               </div>
 
+              {confidential && (<>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Gross Salary (₹) <span className="text-red-500">*</span></label>
                 <input
@@ -536,9 +551,11 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                 />
                 {errors.basicSalary && <p className="mt-1 text-sm text-red-500">{errors.basicSalary}</p>}
               </div>
+              </>)}
             </div>
           </div>
 
+          {confidential && (<>
           {/* Statutory Information */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-3">
@@ -697,6 +714,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
               </div>
             </div>
           </div>
+          </>)}
 
           {/* Education & Skills */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
