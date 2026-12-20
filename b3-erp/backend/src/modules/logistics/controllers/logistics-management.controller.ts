@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { LogisticsManagementService } from '../services/logistics-management.service';
+import { LogisticsSpendService } from '../services/logistics-spend.service';
 import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 
@@ -22,7 +23,10 @@ const MAINTENANCE_BODY = {
 
 @Controller('logistics/management')
 export class LogisticsManagementController {
-  constructor(private readonly service: LogisticsManagementService) {}
+  constructor(
+    private readonly service: LogisticsManagementService,
+    private readonly spend: LogisticsSpendService,
+  ) {}
 
   private company(companyId?: string): string {
     return companyOr(companyId, 'default-company-id');
@@ -184,5 +188,15 @@ export class LogisticsManagementController {
       start,
       end,
     );
+  }
+
+  /**
+   * Logistics spend (carrier freight invoices, fuel, maintenance, trip
+   * expenses) for the period against the period of equal length before it.
+   * Defaults to the last six months.
+   */
+  @Get('spend-analytics')
+  getSpendAnalytics(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
+    return this.spend.analytics(startDate, endDate);
   }
 }

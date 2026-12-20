@@ -655,11 +655,12 @@ export class LogisticsService {
     return request<any>(`/logistics/management/delivery-performance${q ? `?${q}` : ''}`);
   }
 
-  static async getFreightSpend(startDate?: string, endDate?: string): Promise<any> {
+  /** Logistics spend for a period against the period of equal length before it. */
+  static async getSpendAnalytics(startDate?: string, endDate?: string): Promise<LogisticsSpendAnalytics> {
     const q = new URLSearchParams(
       Object.entries({ startDate, endDate }).filter(([, v]) => v != null) as [string, string][],
     ).toString();
-    return request<any>(`/logistics/management/freight-spend${q ? `?${q}` : ''}`);
+    return request<LogisticsSpendAnalytics>(`/logistics/management/spend-analytics${q ? `?${q}` : ''}`);
   }
 
   // ==========================================================================
@@ -792,3 +793,25 @@ export interface PackagingTypeDto {
 }
 
 export const logisticsService = LogisticsService;
+
+export interface LogisticsSpendAnalytics {
+  period: { from: string; to: string; previousFrom: string; previousTo: string };
+  total: number;
+  previousTotal: number;
+  change: number | null;
+  deliveries: number;
+  costPerDelivery: number | null;
+  trips: number;
+  distanceKm: number;
+  costPerKm: number | null;
+  categories: Array<{ category: string; current: number; previous: number; share: number; change: number | null }>;
+  monthly: Array<{ month: string; total: number; byCategory: Record<string, number> }>;
+  vendors: Array<{
+    vendor: string;
+    invoices: number;
+    spend: number;
+    avgInvoice: number;
+    outstanding: number;
+    paidOnTime: number | null;
+  }>;
+}
