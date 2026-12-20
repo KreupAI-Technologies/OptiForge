@@ -25,6 +25,7 @@ import {
   type DocumentComplianceTracking,
   type DocumentDashboardStats,
 } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 // ============================================================================
 // Types
@@ -977,7 +978,7 @@ export default function DocumentManagementPage() {
     setEmployeeDocSubTab('upload');
   };
   const handleViewEmployeeDoc = (doc: EmployeeDocument) => {
-    if (doc.fileUrl) window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+    if (doc.fileUrl) openUrl(doc.fileUrl, '_blank', 'noopener,noreferrer');
   };
   const handleVerifyEmployeeDoc = (doc: EmployeeDocument) =>
     runAction(
@@ -1008,7 +1009,7 @@ export default function DocumentManagementPage() {
     );
   };
   const handleViewComplianceDoc = (doc: ComplianceDocument) => {
-    if (doc.fileUrl) window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+    if (doc.fileUrl) openUrl(doc.fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   // Policies
@@ -1028,10 +1029,10 @@ export default function DocumentManagementPage() {
     );
   };
   const handleViewPolicy = (policy: HRPolicy) => {
-    if (policy.fileUrl) window.open(policy.fileUrl, '_blank', 'noopener,noreferrer');
+    if (policy.fileUrl) openUrl(policy.fileUrl, '_blank', 'noopener,noreferrer');
   };
   const handleDownloadPolicy = (policy: HRPolicy) => {
-    if (policy.fileUrl) window.open(policy.fileUrl, '_blank', 'noopener,noreferrer');
+    if (policy.fileUrl) openUrl(policy.fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   // Repository
@@ -1048,7 +1049,7 @@ export default function DocumentManagementPage() {
   };
   const handleOpenRepositoryDoc = (doc: DocumentRepository) => {
     runAction(() => DocumentManagementService.downloadDocument(doc.id), loadRepositoryDocuments);
-    if (doc.fileUrl) window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+    if (doc.fileUrl) openUrl(doc.fileUrl, '_blank', 'noopener,noreferrer');
   };
 
   // Certificate requests
@@ -1076,10 +1077,10 @@ export default function DocumentManagementPage() {
     );
   };
   const handleDownloadCertificate = (request: CertificateRequest) => {
-    if (request.documentUrl) window.open(request.documentUrl, '_blank', 'noopener,noreferrer');
+    if (request.documentUrl) openUrl(request.documentUrl, '_blank', 'noopener,noreferrer');
   };
   const handleViewCertificate = (request: CertificateRequest) => {
-    if (request.documentUrl) window.open(request.documentUrl, '_blank', 'noopener,noreferrer');
+    if (request.documentUrl) openUrl(request.documentUrl, '_blank', 'noopener,noreferrer');
   };
 
   // Compliance tracking

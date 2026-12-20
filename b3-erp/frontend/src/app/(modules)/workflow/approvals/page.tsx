@@ -13,6 +13,7 @@ import {
   type ApprovalAttachment,
   type ApprovalComment,
 } from '@/services/ApprovalService';
+import { openUrl } from '@/lib/safe-url';
 
 interface ApprovalRequest {
   id: string;
@@ -289,14 +290,14 @@ export default function ApprovalsPage() {
   // endpoint when the attachment record doesn't already carry one.
   const handleViewDocument = async (attachment: ApprovalAttachment) => {
     if (attachment.fileUrl) {
-      window.open(attachment.fileUrl, '_blank', 'noopener,noreferrer');
+      openUrl(attachment.fileUrl, '_blank', 'noopener,noreferrer');
       return;
     }
     setDocViewError(null);
     try {
       const doc = await approvalService.getDocument(attachment.id);
       if (doc?.fileUrl) {
-        window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+        openUrl(doc.fileUrl, '_blank', 'noopener,noreferrer');
       } else {
         setDocViewError('Document has no viewable URL.');
       }

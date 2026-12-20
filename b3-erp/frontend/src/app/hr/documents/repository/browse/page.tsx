@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Folder, File, Download, Eye, FolderOpen, AlertCircle } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface RepoFile {
   id: string;
@@ -88,7 +89,7 @@ export default function BrowseRepositoryPage() {
     try {
       const res = await DocumentManagementService.downloadDocument(id);
       if (res.available && res.fileUrl) {
-        window.open(res.fileUrl, '_blank');
+        openUrl(res.fileUrl, '_blank');
       } else {
         window.alert('File not available for download');
       }
@@ -99,7 +100,7 @@ export default function BrowseRepositoryPage() {
 
   const handleView = (id: string, fileUrl?: string) => {
     if (fileUrl) {
-      window.open(fileUrl, '_blank');
+      openUrl(fileUrl, '_blank');
     } else {
       handleDownload(id, fileUrl);
     }

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AttachmentsService } from '@/services/attachments.service';
 import { X, FileSearch, Share2, Edit, CheckCircle2 } from 'lucide-react';
+import { openUrl } from '@/lib/safe-url';
 
 export function UploadDocumentModal({ isOpen, onClose, onUpload, projects }: any) {
   const [data, setData] = useState({ name: '', category: 'Contract', projectId: '', file: null as File | null });
@@ -114,7 +115,7 @@ export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: 
               <p className="text-gray-500 max-w-sm">{fileUrl ? `Open ${doc.documentName || doc.name} in a new tab to view it, or download the original file.` : 'No file has been uploaded for this document yet.'}</p>
               <div className="mt-8 flex gap-3">
                 <button onClick={download} disabled={!fileUrl} className="px-6 py-2 bg-violet-600 text-white font-bold rounded-lg hover:bg-violet-700 shadow-md disabled:opacity-50">Download Original</button>
-                <button onClick={() => fileUrl && window.open(fileUrl, '_blank', 'noopener')} disabled={!fileUrl} className="px-6 py-2 border border-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-50 disabled:opacity-50">Open in New Tab</button>
+                <button onClick={() => fileUrl && openUrl(fileUrl, '_blank', 'noopener')} disabled={!fileUrl} className="px-6 py-2 border border-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-50 disabled:opacity-50">Open in New Tab</button>
               </div>
             </div>
           </div>

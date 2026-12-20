@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, BookOpen, CheckCircle, Clock, AlertTriangle, Download, Eye, Edit, Users, Calendar } from 'lucide-react';
 import apiClient from '@/lib/api-client';
+import { openUrl } from '@/lib/safe-url';
 
 export type PolicyStatus = 'draft' | 'active' | 'under-review' | 'archived';
 export type PolicyCategory = 'hr' | 'it' | 'compliance' | 'security' | 'general' | string;
@@ -72,7 +73,7 @@ function toPolicies(policies: Row[], acks: Row[]): Policy[] {
 
 function downloadPolicy(policy: Policy) {
   if (policy.fileUrl) {
-    window.open(policy.fileUrl, '_blank', 'noopener');
+    openUrl(policy.fileUrl, '_blank', 'noopener');
     return;
   }
   const text = `${policy.title} (v${policy.version})\nEffective: ${policy.effectiveDate}\n\n${policy.content || policy.description}`;

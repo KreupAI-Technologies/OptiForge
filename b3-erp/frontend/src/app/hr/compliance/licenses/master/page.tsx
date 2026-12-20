@@ -5,6 +5,7 @@ import { Award, Search, CheckCircle, AlertCircle, Clock, FileText, Download } fr
 import { HRComplianceService } from '@/services/hr-compliance.service';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface License {
   id: string;
@@ -113,7 +114,7 @@ export default function Page() {
   const handleDownloadLicense = (license: License) => {
     const url = (license as any).documentUrl || (license as any).fileUrl || (license as any).url;
     if (url) {
-      window.open(url, '_blank');
+      openUrl(url, '_blank');
       return;
     }
     const escape = (v: string) => `"${(v ?? '').replace(/"/g, '""')}"`;

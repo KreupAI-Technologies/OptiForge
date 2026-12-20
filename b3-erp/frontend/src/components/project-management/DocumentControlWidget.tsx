@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Upload, Trash2, Eye, FileImage, Plus, Loader2 } from 'lucide-react';
 import { AttachmentsService, type Attachment } from '@/services/attachments.service';
+import { openUrl } from '@/lib/safe-url';
 
 /**
  * Project documents kept in the attachments module. Files are linked to the
@@ -105,7 +106,7 @@ export function DocumentControlWidget({ projectId, category }: { projectId: stri
                         </div>
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
-                                onClick={() => window.open(AttachmentsService.downloadUrl(file.id), '_blank', 'noopener')}
+                                onClick={() => openUrl(AttachmentsService.downloadUrl(file.id), '_blank', 'noopener')}
                                 title="Open"
                                 className="p-2 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-white transition-all"
                             >

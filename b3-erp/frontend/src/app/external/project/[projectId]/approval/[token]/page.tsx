@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { designVerificationService } from '@/services/DesignVerificationService';
 import { changeOrdersService } from '@/services/project-change-orders.service';
+import { openUrl } from '@/lib/safe-url';
 
 export default function ClientApprovalPortal() {
     const { projectId, token } = useParams() as { projectId: string, token: string };
@@ -43,7 +44,7 @@ export default function ClientApprovalPortal() {
 
     /** Opens the drawing under review (the shared attachment store). */
     const openDrawing = () => {
-        if (approval?.attachmentId) window.open(changeOrdersService.fileUrl(String(approval.attachmentId)), '_blank', 'noopener');
+        if (approval?.attachmentId) openUrl(changeOrdersService.fileUrl(String(approval.attachmentId)), '_blank', 'noopener');
     };
 
     const handleApprove = async () => {

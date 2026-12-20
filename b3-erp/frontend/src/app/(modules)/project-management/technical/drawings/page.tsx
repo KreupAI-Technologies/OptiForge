@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table";
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { AttachmentsService, Attachment } from '@/services/attachments.service';
+import { openUrl } from '@/lib/safe-url';
 
 // Owning-record type used to key production drawings in the attachments store.
 const DRAWING_ENTITY_TYPE = 'production-drawing';
@@ -302,7 +303,7 @@ export default function TechnicalDrawingsPage() {
                             size="icon"
                             title="Open"
                             className="h-8 w-8 hover:bg-white shadow-sm border border-transparent hover:border-gray-200"
-                            onClick={() => window.open(AttachmentsService.downloadUrl(drawing.id), '_blank', 'noopener')}
+                            onClick={() => openUrl(AttachmentsService.downloadUrl(drawing.id), '_blank', 'noopener')}
                           >
                             <Eye className="w-4 h-4 text-gray-500" />
                           </Button>

@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
+import { openUrl } from '@/lib/safe-url';
 
 interface Document {
   id: string;
@@ -281,7 +282,7 @@ export default function DocumentsPage() {
     if (!doc || !data?.email) return;
     const link = doc.attachmentId ? AttachmentsService.downloadUrl(doc.attachmentId) : '';
     const body = `${doc.documentName} (${doc.documentNumber}, version ${doc.version})${doc.projectName ? ` for ${doc.projectName}` : ''}.${link ? `\n\nDownload: ${link}` : ''}`;
-    window.open(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent(`Document: ${doc.documentName}`)}&body=${encodeURIComponent(body)}`);
+    openUrl(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent(`Document: ${doc.documentName}`)}&body=${encodeURIComponent(body)}`);
     setShowShareModal(false);
     setSelectedDocument(null);
   };

@@ -16,6 +16,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, pmNesting } from '@/services/pm-execution.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface NestingAsset {
     id: string;
@@ -67,7 +68,7 @@ export default function NestingGallery() {
     const open = (asset: NestingAsset, download: boolean) => {
         if (!asset.attachmentId) return;
         const url = AttachmentsService.downloadUrl(asset.attachmentId);
-        if (!download) { window.open(url, '_blank', 'noopener'); return; }
+        if (!download) { openUrl(url, '_blank', 'noopener'); return; }
         const link = document.createElement('a');
         link.href = url;
         link.download = asset.name;

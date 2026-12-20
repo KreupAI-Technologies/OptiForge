@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ContactService, Contact, ContactRole, Department, ContactRoleData } from '@/services/contact.service';
 import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface ContactList {
   id: string;
@@ -1000,7 +1001,7 @@ export default function ContactsPage() {
                     </button>
                     {contact.linkedIn && (
                       <button
-                        onClick={() => window.open(contact.linkedIn, '_blank')}
+                        onClick={() => openUrl(contact.linkedIn, '_blank')}
                         className="p-1.5 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded transition-colors"
                         title="LinkedIn"
                       >

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { FileCheck, Search, CheckCircle, Download, Eye, Upload } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface Certificate {
   id: string;
@@ -303,7 +304,7 @@ export default function Page() {
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => certificate.documentUrl && window.open(certificate.documentUrl, '_blank', 'noopener,noreferrer')}
+                  onClick={() => certificate.documentUrl && openUrl(certificate.documentUrl, '_blank', 'noopener,noreferrer')}
                   disabled={!certificate.documentUrl}
                   className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
                 >
@@ -311,7 +312,7 @@ export default function Page() {
                   View Certificate
                 </button>
                 <button
-                  onClick={() => certificate.documentUrl && window.open(certificate.documentUrl, '_blank', 'noopener,noreferrer')}
+                  onClick={() => certificate.documentUrl && openUrl(certificate.documentUrl, '_blank', 'noopener,noreferrer')}
                   disabled={!certificate.documentUrl}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700 flex items-center gap-2 disabled:opacity-50"
                 >

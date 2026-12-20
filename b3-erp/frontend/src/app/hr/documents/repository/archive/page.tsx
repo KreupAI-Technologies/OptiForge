@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Archive, File, Download, RotateCcw, AlertCircle } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface ArchivedDoc {
   id: string;
@@ -64,7 +65,7 @@ export default function ArchiveRepositoryPage() {
     try {
       const res = await DocumentManagementService.downloadDocument(id);
       if (res.available && res.fileUrl) {
-        window.open(res.fileUrl, '_blank');
+        openUrl(res.fileUrl, '_blank');
       } else {
         window.alert('File not available for download');
       }

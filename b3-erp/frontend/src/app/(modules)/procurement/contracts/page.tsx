@@ -63,6 +63,7 @@ import {
 } from '@/services/procurement-contract.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import { exportToCsv } from '@/lib/export'
+import { openUrl } from '@/lib/safe-url';
 
 const CONTRACT_ENTITY = 'vendor_contract'
 
@@ -859,7 +860,7 @@ export default function ContractsPage() {
                               <p className="text-xs text-gray-500">{doc.type} • {doc.size}</p>
                             </div>
                             <button
-                              onClick={() => doc.id && window.open(AttachmentsService.downloadUrl(doc.id), '_blank')}
+                              onClick={() => doc.id && openUrl(AttachmentsService.downloadUrl(doc.id), '_blank')}
                               disabled={!doc.id}
                               className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                             >

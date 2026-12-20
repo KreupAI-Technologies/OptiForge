@@ -15,6 +15,7 @@ import {
     Eye,
     ChevronRight
 } from 'lucide-react';
+import { openUrl } from '@/lib/safe-url';
 
 export default function ClientApprovalPortal() {
     const { token } = useParams() as { token: string };
@@ -208,7 +209,7 @@ export default function ClientApprovalPortal() {
                             </p>
                             {type === 'handover' && (
                                 <button
-                                    onClick={() => window.open(approvalData?.certificateUrl)}
+                                    onClick={() => openUrl(approvalData?.certificateUrl)}
                                     className="w-full py-4 bg-white text-emerald-600 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg flex items-center justify-center gap-2"
                                 >
                                     <Download className="w-4 h-4" /> Download Certificate

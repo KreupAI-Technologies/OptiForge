@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { XCircle, AlertTriangle, Upload, FileText, X } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface ExpiredDocument {
   id: string;
@@ -143,7 +144,7 @@ export default function ExpiredDocumentsPage() {
   const handleViewOldDocument = (doc: ExpiredDocument) => {
     const url = doc.fileUrl || doc.documentUrl;
     if (url) {
-      window.open(url, '_blank');
+      openUrl(url, '_blank');
     } else {
       setViewDoc(doc);
     }

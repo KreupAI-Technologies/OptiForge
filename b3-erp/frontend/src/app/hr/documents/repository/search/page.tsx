@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Search, File, Download, Eye, Filter, AlertCircle } from 'lucide-react';
 import { DocumentManagementService, DocumentRepository } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface SearchResult {
   id: string;
@@ -97,7 +98,7 @@ export default function SearchRepositoryPage() {
     try {
       const res = await DocumentManagementService.downloadDocument(id);
       if (res.available && res.fileUrl) {
-        window.open(res.fileUrl, '_blank');
+        openUrl(res.fileUrl, '_blank');
       } else {
         window.alert('File not available for download');
       }
@@ -108,7 +109,7 @@ export default function SearchRepositoryPage() {
 
   const handleView = (id: string, fileUrl?: string) => {
     if (fileUrl) {
-      window.open(fileUrl, '_blank');
+      openUrl(fileUrl, '_blank');
     } else {
       handleDownload(id, fileUrl);
     }

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Clock, Download, FileText, CheckCircle, XCircle, AlertCircle, X } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { openUrl } from '@/lib/safe-url';
 
 interface CertificateRequest {
   id: string;
@@ -80,7 +81,7 @@ export default function CertificateStatusPage() {
   const handleDownloadCertificate = (request: CertificateRequest) => {
     const url = request.fileUrl || request.documentUrl;
     if (url) {
-      window.open(url, '_blank');
+      openUrl(url, '_blank');
       return;
     }
     // Generate a client-side HTML certificate blob

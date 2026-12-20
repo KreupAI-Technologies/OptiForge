@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Receipt, Download, Upload, CheckCircle, AlertCircle, Clock, FileText, Calendar } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { openUrl } from '@/lib/safe-url';
 
 interface TDSReturn {
   id: string;
@@ -106,7 +107,7 @@ export default function Page() {
 
   const handleDownloadReturn = (r: TDSReturn) => {
     const url = (r as any).documentUrl || (r as any).fileUrl || (r as any).url;
-    if (url) { window.open(url, '_blank'); return; }
+    if (url) { openUrl(url, '_blank'); return; }
     const escape = (v: string) => `"${(String(v) ?? '').replace(/"/g, '""')}"`;
     const headers = ['Quarter', 'Financial Year', 'Form Type', 'Establishment', 'TAN', 'Due Date', 'Filing Date', 'Status', 'Total Deductees', 'Gross Salary', 'TDS Deducted', 'TDS Deposited', 'Acknowledgment Number'];
     const row = [r.quarter, r.financialYear, r.formType, r.establishment, r.tanNumber, r.dueDate, r.filingDate ?? '', r.status, String(r.totalDeductees), String(r.grossSalary), String(r.totalTDSDeducted), String(r.totalTDSDeposited), r.acknowledgmentNumber ?? ''];

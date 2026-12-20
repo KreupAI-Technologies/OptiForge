@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Building2, User, Clock, RefreshCw, Scale, Award, Send, Download, History, Trash2, Copy, FilePlus } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
+import { openUrl } from '@/lib/safe-url';
 
 // ==================== INTERFACES ====================
 
@@ -694,7 +695,7 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
                       </div>
                     </div>
                     <button
-                      onClick={() => doc.url && window.open(doc.url, '_blank')}
+                      onClick={() => doc.url && openUrl(doc.url, '_blank')}
                       disabled={!doc.url}
                       title={doc.url ? 'Download' : 'No file stored for this document'}
                       className="text-blue-600 hover:text-blue-700 disabled:opacity-40"
