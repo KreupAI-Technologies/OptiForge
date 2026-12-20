@@ -149,6 +149,51 @@ export interface MyTraining {
   programs: Array<{ id: string; code: string; title: string; description: string | null; category: string | null; level: string | null; duration: number | null; mode: string | null; capacity: number | null; enrolled: number | null; nextBatch: string | null; certification: boolean }>;
 }
 
+/** A grievance the employee filed, as they see it (no HR working notes). */
+export interface MyGrievance {
+  id: string;
+  caseNumber: string | null;
+  category: string;
+  priority: string;
+  status: string;
+  filedDate: string | null;
+  targetResolutionDate: string | null;
+  actualResolutionDate: string | null;
+  resolutionDetails: string | null;
+  isAnonymous: boolean;
+}
+
+/** A POSH complaint the employee filed: its stage and dates only. */
+export interface MyPoshComplaint {
+  id: string;
+  complaintCode: string | null;
+  subject: string;
+  status: string;
+  filingDate: string | null;
+  inquiryStartDate: string | null;
+  inquiryCompletionDate: string | null;
+}
+
+export interface MyConcerns {
+  grievances: MyGrievance[];
+  poshComplaints: MyPoshComplaint[];
+}
+
+export interface FileGrievanceInput {
+  category: string;
+  description: string;
+  priority: 'critical' | 'high' | 'medium' | 'low';
+  isAnonymous?: boolean;
+}
+
+export interface FilePoshComplaintInput {
+  subject: string;
+  description: string;
+  respondentName?: string;
+  respondentDepartment?: string;
+  incidentDate?: string;
+}
+
 export const MY_DOCUMENT_ATTACHMENT_TYPE = 'hr-employee-document';
 export const MY_LEAVE_ATTACHMENT_TYPE = 'hr-leave-document';
 
@@ -158,6 +203,9 @@ const put = async <T>(url: string, body: unknown) => (await apiClient.put<T>(url
 
 export const MySelfServiceApi = {
   profile: () => get<MyProfile>(BASE),
+  concerns: () => get<MyConcerns>(`${BASE}/concerns`),
+  fileGrievance: (body: FileGrievanceInput) => post<MyGrievance>(`${BASE}/grievances`, body),
+  filePoshComplaint: (body: FilePoshComplaintInput) => post<MyPoshComplaint>(`${BASE}/posh-complaints`, body),
   updateContact: (body: MyContactInput) => put<MyProfile>(`${BASE}/contact`, body),
   leave: () => get<MyLeave>(`${BASE}/leave`),
   applyLeave: (body: ApplyLeaveInput) => post<{ id: string; applicationNumber: string; status: string }>(`${BASE}/leave`, body),

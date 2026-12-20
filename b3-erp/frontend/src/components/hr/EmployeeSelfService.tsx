@@ -20,12 +20,14 @@ import {
   Phone,
   Printer,
   TrendingUp,
+  ShieldAlert,
   Upload,
   User,
   Users,
   X,
 } from 'lucide-react';
 import apiClient from '@/lib/api-client';
+import MyConcerns from '@/components/hr/self-service/MyConcerns';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -44,7 +46,7 @@ import {
   MyTraining,
 } from '@/services/employee-self-service.service';
 
-type Tab = 'profile' | 'leave' | 'payroll' | 'attendance' | 'documents' | 'requests' | 'training';
+type Tab = 'profile' | 'leave' | 'payroll' | 'attendance' | 'documents' | 'requests' | 'training' | 'concerns';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DOC_CATEGORIES = ['personal', 'identity', 'education', 'employment', 'tax', 'medical', 'other'];
@@ -352,6 +354,7 @@ export default function EmployeeSelfService() {
     { id: 'documents', label: 'My Documents', icon: FileText },
     { id: 'requests', label: 'HR Requests', icon: AlertCircle },
     { id: 'training', label: 'Training', icon: GraduationCap },
+    { id: 'concerns', label: 'Raise a Concern', icon: ShieldAlert },
   ];
 
   if (loading) {
@@ -773,6 +776,8 @@ export default function EmployeeSelfService() {
             )}
           </div>
         )}
+
+        {activeTab === 'concerns' && <MyConcerns />}
 
         {activeTab === 'training' && (
           <div className="space-y-3">
