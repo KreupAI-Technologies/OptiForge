@@ -8,9 +8,12 @@ import {
     IsIn,
     MaxLength,
     Min,
+    IsEmail,
+    ArrayNotEmpty,
+    ArrayMaxSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 
 const SCHEDULES = ['realtime', 'hourly', 'daily', 'weekly'] as const;
 const METHODS = [
@@ -196,6 +199,14 @@ export class CreateReorderRuleDto {
     isActive?: boolean;
 }
 
+export class UpdateReorderRuleDto extends PartialType(CreateReorderRuleDto) {}
+
+export class ToggleReorderRuleDto {
+    @ApiProperty()
+    @IsBoolean()
+    isActive: boolean;
+}
+
 // ---- Replenishment request ----
 
 export class CreateReplenishmentRequestDto {
@@ -242,4 +253,20 @@ export class CreateReplenishmentRequestDto {
     @IsString()
     @IsOptional()
     notes?: string;
+}
+
+// ---- Low-stock email ----
+
+export class SendLowStockEmailDto {
+    @ApiProperty({ type: [String], description: 'Who receives the low-stock list (max 20)' })
+    @IsArray()
+    @ArrayNotEmpty()
+    @ArrayMaxSize(20)
+    @IsEmail({}, { each: true })
+    recipients: string[];
+
+    @ApiPropertyOptional()
+    @IsString()
+    @IsOptional()
+    warehouseId?: string;
 }

@@ -70,6 +70,7 @@ import { KittingService } from './services/kitting.service';
 import { Item } from '../core/entities/item.entity';
 import { ReplenishmentController } from './controllers/replenishment.controller';
 import { ReplenishmentService } from './services/replenishment.service';
+import { LowStockAlertService } from './services/low-stock-alert.service';
 import { BarcodeController } from './controllers/barcode.controller';
 import { BarcodeService } from './services/barcode.service';
 
@@ -149,6 +150,7 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
     InventoryAnalyticsService,
     CycleCountService,
     ReplenishmentService,
+    LowStockAlertService,
     BarcodeService,
     WarehouseTaskService,
     AuditLogger,

@@ -28,3 +28,16 @@ export function currentActorId(): string {
     return '';
   }
 }
+
+/** Email of the signed-in user from the cached profile ('' when unknown). */
+export function currentActorEmail(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const raw = window.localStorage.getItem('user');
+    if (!raw) return '';
+    const user = JSON.parse(raw) as { email?: string };
+    return String(user.email ?? '');
+  } catch {
+    return '';
+  }
+}

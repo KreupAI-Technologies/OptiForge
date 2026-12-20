@@ -37,6 +37,7 @@ export default function ReplenishmentRulesPage() {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [showNewRule, setShowNewRule] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newRule, setNewRule] = useState({
     ruleName: '',
     description: '',
@@ -59,7 +60,7 @@ export default function ReplenishmentRulesPage() {
     method: (r.method ?? 'reorder-point') as ReplenishmentRule['method'],
     autoApprove: Boolean(r.autoApprove),
     priority: (r.priority ?? 'medium') as ReplenishmentRule['priority'],
-    supplier: r.supplier ?? 'Any Available',
+    supplier: r.supplier ?? '',
     leadTimeDays: Number(r.leadTimeDays ?? 0),
     safetyStockDays: Number(r.safetyStockDays ?? 0),
     isActive: r.isActive !== false,
@@ -105,22 +106,28 @@ export default function ReplenishmentRulesPage() {
     setActionError(null);
     setActionSuccess(null);
     try {
-      await inventoryService.createReorderRule({
+      const body = {
         ...newRule,
         leadTimeDays: Number(newRule.leadTimeDays) || 0,
         safetyStockDays: Number(newRule.safetyStockDays) || 0,
-      });
+      };
+      if (editingId) {
+        await inventoryService.updateReorderRule(editingId, body);
+      } else {
+        await inventoryService.createReorderRule(body);
+      }
       const mapped = await loadRules();
       setRules(mapped);
-      setActionSuccess('Rule created.');
+      setActionSuccess(editingId ? 'Rule updated.' : 'Rule created.');
       setShowNewRule(false);
+      setEditingId(null);
       setNewRule({
         ruleName: '', description: '', category: 'Raw Materials', itemFilter: '',
         method: 'reorder-point', priority: 'medium', supplier: '',
         leadTimeDays: 0, safetyStockDays: 0, autoApprove: false,
       });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to create rule.');
+      setActionError(err instanceof Error ? err.message : 'Failed to save rule.');
     } finally {
       setCreating(false);
     }
@@ -167,15 +174,45 @@ export default function ReplenishmentRulesPage() {
     }
   };
 
-  // NEEDS BACKEND: the reorder_rules table has no update/toggle endpoint yet
-  // (only create + delete are exposed). Toggle/Edit stay disabled no-ops.
-  const handleToggleActive = (_ruleId: string) => {
+  // PATCH /inventory/replenishment/rules/:id/toggle
+  const handleToggleActive = async (ruleId: string) => {
+    const rule = rules.find((r) => r.id === ruleId);
+    if (!rule) return;
+    setBusyRuleId(ruleId);
+    setActionError(null);
     setActionSuccess(null);
-    setActionError('Editing a rule is not yet supported — only create and delete endpoints exist.');
+    try {
+      await inventoryService.toggleReorderRule(ruleId, !rule.isActive);
+      setRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, isActive: !rule.isActive } : r)));
+      setActionSuccess(`Rule ${rule.isActive ? 'deactivated' : 'activated'}.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update rule.');
+    } finally {
+      setBusyRuleId(null);
+    }
   };
-  const handleEditRule = (_ruleId: string) => {
+
+  // Opens the rule form prefilled; saving sends PUT /inventory/replenishment/rules/:id.
+  const handleEditRule = (ruleId: string) => {
+    const rule = rules.find((r) => r.id === ruleId);
+    if (!rule) return;
+    setActionError(null);
     setActionSuccess(null);
-    setActionError('Editing a rule is not yet supported — only create and delete endpoints exist.');
+    setEditingId(ruleId);
+    setNewRule({
+      ruleName: rule.ruleName,
+      description: rule.description,
+      category: rule.category,
+      itemFilter: rule.itemFilter,
+      method: rule.method,
+      priority: rule.priority,
+      supplier: rule.supplier,
+      leadTimeDays: rule.leadTimeDays,
+      safetyStockDays: rule.safetyStockDays,
+      autoApprove: rule.autoApprove,
+    });
+    setShowNewRule(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Real DELETE via DELETE /inventory/replenishment/rules/:id.
@@ -227,7 +264,17 @@ export default function ReplenishmentRulesPage() {
           </div>
         </div>
         <button
-          onClick={() => { setShowNewRule((s) => !s); setActionError(null); setActionSuccess(null); }}
+          onClick={() => {
+            setShowNewRule((s) => (editingId ? true : !s));
+            setEditingId(null);
+            setNewRule({
+              ruleName: '', description: '', category: 'Raw Materials', itemFilter: '',
+              method: 'reorder-point', priority: 'medium', supplier: '',
+              leadTimeDays: 0, safetyStockDays: 0, autoApprove: false,
+            });
+            setActionError(null);
+            setActionSuccess(null);
+          }}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
@@ -237,7 +284,7 @@ export default function ReplenishmentRulesPage() {
 
       {showNewRule && (
         <form onSubmit={handleCreateRule} className="bg-white rounded-xl border border-gray-200 p-4 mb-3 space-y-3">
-          <h3 className="text-lg font-semibold text-gray-900">New Replenishment Rule</h3>
+          <h3 className="text-lg font-semibold text-gray-900">{editingId ? 'Edit Replenishment Rule' : 'New Replenishment Rule'}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Rule Name <span className="text-red-500">*</span></label>
@@ -299,9 +346,9 @@ export default function ReplenishmentRulesPage() {
           </div>
           <div className="flex gap-2">
             <button type="submit" disabled={creating} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-              {creating ? 'Creating…' : 'Create Rule'}
+              {creating ? 'Saving…' : editingId ? 'Save Changes' : 'Create Rule'}
             </button>
-            <button type="button" onClick={() => setShowNewRule(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <button type="button" onClick={() => { setShowNewRule(false); setEditingId(null); }} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
               Cancel
             </button>
           </div>
@@ -442,7 +489,7 @@ export default function ReplenishmentRulesPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Supplier</p>
-                    <p className="text-sm font-semibold text-gray-900">{rule.supplier}</p>
+                    <p className="text-sm font-semibold text-gray-900">{rule.supplier || 'Any available'}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Lead Time</p>
@@ -462,8 +509,9 @@ export default function ReplenishmentRulesPage() {
               <div className="flex gap-2 ml-4">
                 <button
                   onClick={() => handleToggleActive(rule.id)}
-                  className="p-2 rounded-lg opacity-50 cursor-not-allowed"
-                  title="Edit not supported yet (no update endpoint)"
+                  disabled={busyRuleId === rule.id}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
+                  title={rule.isActive ? 'Deactivate rule' : 'Activate rule'}
                 >
                   {rule.isActive ? (
                     <ToggleRight className="w-5 h-5 text-green-600" />
@@ -473,8 +521,8 @@ export default function ReplenishmentRulesPage() {
                 </button>
                 <button
                   onClick={() => handleEditRule(rule.id)}
-                  className="p-2 rounded-lg opacity-50 cursor-not-allowed"
-                  title="Edit not supported yet (no update endpoint)"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  title="Edit rule"
                 >
                   <Edit className="w-5 h-5 text-blue-600" />
                 </button>
