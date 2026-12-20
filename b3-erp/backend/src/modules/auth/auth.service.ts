@@ -118,8 +118,10 @@ export class AuthService {
     /**
      * Check a username/password pair. Returns the user (without its hash) on
      * success and null otherwise. Failures are counted per account; after
-     * LOGIN_MAX_ATTEMPTS (default 5) consecutive failures the account is
-     * locked for LOGIN_LOCKOUT_MINUTES (default 15). While locked, even the
+     * the company password policy's lockout threshold (else
+     * LOGIN_MAX_ATTEMPTS, default 5) consecutive failures the account is
+     * locked for the policy's lockout duration (else LOGIN_LOCKOUT_MINUTES,
+     * default 15). While locked, even the
      * correct password is refused. The caller gets the same null in every
      * failure case so responses don't reveal which usernames exist.
      */
@@ -141,10 +143,14 @@ export class AuthService {
 
         const ok = await bcrypt.compare(pass, user.passwordHash);
         if (!ok) {
+            const limits = await this.userService.loginLimits(user, {
+                maxAttempts: this.maxLoginAttempts,
+                lockoutMinutes: this.lockoutMinutes,
+            });
             const lockedUntil = await this.userService.recordFailedLogin(
                 user,
-                this.maxLoginAttempts,
-                this.lockoutMinutes,
+                limits.maxAttempts,
+                limits.lockoutMinutes,
             );
             if (lockedUntil) {
                 this.logger.warn(`Account ${user.id} locked until ${lockedUntil.toISOString()} after repeated failed logins`);
@@ -158,6 +164,11 @@ export class AuthService {
         }
 
         await this.userService.recordSuccessfulLogin(user.id);
+        // A password older than the company's policy allows must be changed
+        // first (the mustChangePassword guard limits the session to that).
+        if (await this.userService.flagExpiredPassword(user)) {
+            user.mustChangePassword = true;
+        }
         const { passwordHash, ...result } = user;
         return result;
     }

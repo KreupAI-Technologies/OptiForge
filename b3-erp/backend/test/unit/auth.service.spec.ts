@@ -22,7 +22,12 @@ describe('AuthService', () => {
     let sessions: { start: jest.Mock; rotate: jest.Mock; endBySid: jest.Mock };
 
     beforeEach(async () => {
-        userService = createMockService<UserService>(['findByUsername', 'findOne', 'recordFailedLogin', 'recordSuccessfulLogin']);
+        userService = createMockService<UserService>([
+            'findByUsername', 'findOne', 'recordFailedLogin', 'recordSuccessfulLogin', 'loginLimits', 'flagExpiredPassword',
+        ]);
+        // No company password policy: the server defaults pass through.
+        userService.loginLimits.mockImplementation(async (_u: any, d: any) => d);
+        userService.flagExpiredPassword.mockResolvedValue(false);
         jwtService = createMockService<JwtService>(['sign', 'verify', 'decode']);
         sessions = {
             start: jest.fn(async () => ({})),

@@ -33,7 +33,7 @@ export class PasswordPolicyService {
   async get(companyId?: string): Promise<PasswordPolicy> {
     let policy = await this.repository.findOne({
       where: { companyId: companyId ? companyId : IsNull() },
-      order: { createdAt: 'ASC' },
+      order: { createdAt: 'ASC', id: 'ASC' },
     });
     if (!policy) {
       policy = await this.repository.save(
@@ -41,6 +41,15 @@ export class PasswordPolicyService {
       );
     }
     return policy;
+  }
+
+  /**
+   * The rules to enforce for a company: its saved policy, or null when it
+   * has none (the built-in floor applies). Never creates a row.
+   */
+  async rulesFor(companyId: string | null | undefined): Promise<PasswordPolicy | null> {
+    if (!companyId) return null;
+    return this.repository.findOne({ where: { companyId }, order: { createdAt: 'ASC', id: 'ASC' } });
   }
 
   async upsert(

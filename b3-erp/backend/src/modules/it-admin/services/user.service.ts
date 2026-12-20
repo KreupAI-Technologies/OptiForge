@@ -6,6 +6,7 @@ import {
   ConflictException,
   BadRequestException,
   UnauthorizedException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -18,6 +19,9 @@ import { AuditLogService } from './audit-log.service';
 import { PasswordHistoryService } from './password-history.service';
 import { UserRoleService } from './user-role.service';
 import { UserSessionService } from './user-session.service';
+import { PasswordPolicyService } from './password-policy.service';
+import { passwordExpired, passwordProblemMessage, passwordProblems, PasswordRules } from './password-rules';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 /** Statuses that end the user's open sessions when an edit sets them. */
 const BLOCKED_STATUSES: ReadonlySet<string> = new Set([UserStatus.INACTIVE, UserStatus.SUSPENDED, UserStatus.LOCKED]);
@@ -31,7 +35,55 @@ export class UserService {
     private readonly auditLogService: AuditLogService,
     private readonly userRoleService: UserRoleService,
     private readonly sessions: UserSessionService,
+    @Optional() private readonly policies?: PasswordPolicyService,
   ) {}
+
+  /** The company's saved password policy, if it has one. */
+  private async rules(companyId: string | null | undefined): Promise<PasswordRules | null> {
+    return this.policies ? this.policies.rulesFor(companyId ?? null) : null;
+  }
+
+  /** Refuses a new password the company's policy doesn't allow. */
+  private async assertPasswordAllowed(
+    companyId: string | null | undefined,
+    password: string,
+    username?: string | null,
+  ): Promise<PasswordRules | null> {
+    const rules = await this.rules(companyId);
+    if (rules) {
+      const problems = passwordProblems(rules, password, username);
+      if (problems.length) throw new BadRequestException(passwordProblemMessage(problems));
+    }
+    return rules;
+  }
+
+  /**
+   * Failed-login limits: the company's policy when it set them, else the
+   * server defaults the caller passes in.
+   */
+  async loginLimits(
+    user: Pick<User, 'companyId'>,
+    defaults: { maxAttempts: number; lockoutMinutes: number },
+  ): Promise<{ maxAttempts: number; lockoutMinutes: number }> {
+    const rules = await this.rules(user.companyId);
+    return {
+      maxAttempts: Number(rules?.lockoutThreshold) > 0 ? Number(rules!.lockoutThreshold) : defaults.maxAttempts,
+      lockoutMinutes:
+        Number(rules?.lockoutDurationMinutes) > 0 ? Number(rules!.lockoutDurationMinutes) : defaults.lockoutMinutes,
+    };
+  }
+
+  /**
+   * After a good password: when it is older than the company's policy
+   * allows, the user must change it before using the app.
+   */
+  async flagExpiredPassword(user: Pick<User, 'id' | 'companyId' | 'passwordChangedAt' | 'mustChangePassword'>): Promise<boolean> {
+    if (user.mustChangePassword) return false;
+    const rules = await this.rules(user.companyId);
+    if (!rules || !passwordExpired(rules, user.passwordChangedAt)) return false;
+    await this.repository.update(user.id, { mustChangePassword: true });
+    return true;
+  }
 
   async create(createDto: CreateUserDto, createdBy?: string): Promise<User> {
     // Check if username or email already exists
@@ -45,6 +97,12 @@ export class UserService {
       }
       throw new ConflictException('Email already exists');
     }
+
+    await this.assertPasswordAllowed(
+      createDto.companyId ?? TenantContext.companyId(),
+      createDto.password,
+      createDto.username,
+    );
 
     // Hash password
     const passwordHash = await bcrypt.hash(createDto.password, 10);
@@ -275,12 +333,13 @@ export class UserService {
       throw new BadRequestException('New password cannot be the same as current password');
     }
 
-    // Check password history (last 5 passwords)
-    const canUse = await this.passwordHistoryService.canUsePassword(
-      id,
-      changePasswordDto.newPassword,
-      5,
-    );
+    const rules = await this.assertPasswordAllowed(user.companyId, changePasswordDto.newPassword, user.username);
+
+    // Check password history (the policy's count, else the last 5)
+    const historyCount = rules ? Number(rules.historyCount) || 0 : 5;
+    const canUse =
+      historyCount <= 0 ||
+      (await this.passwordHistoryService.canUsePassword(id, changePasswordDto.newPassword, historyCount));
 
     if (!canUse) {
       throw new BadRequestException(
@@ -327,6 +386,8 @@ export class UserService {
     if (resetPasswordDto.newPassword !== resetPasswordDto.confirmPassword) {
       throw new BadRequestException('Passwords do not match');
     }
+
+    await this.assertPasswordAllowed(user.companyId, resetPasswordDto.newPassword, user.username);
 
     // Hash new password
     const passwordHash = await bcrypt.hash(resetPasswordDto.newPassword, 10);
