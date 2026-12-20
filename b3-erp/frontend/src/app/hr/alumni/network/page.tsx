@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Network, Users, Calendar, MessageCircle, Heart, Share2, Eye, TrendingUp, Award, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
+import { Network, Users, Calendar, MessageCircle, Heart, Eye, TrendingUp, Award, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { HrSelfServiceService, type AlumniComment } from '@/services/hr-self-service.service';
+import { HrSelfServiceService, type Alumni, type AlumniComment } from '@/services/hr-self-service.service';
+import { currentActorId } from '@/lib/current-actor';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface AlumniEvent {
@@ -15,6 +16,7 @@ interface AlumniEvent {
   location: string;
   mode: 'online' | 'offline' | 'hybrid';
   registrations: number;
+  registeredByMe: boolean;
   capacity: number;
   organizer: string;
   description: string;
@@ -30,13 +32,85 @@ interface AlumniPost {
   content: string;
   type: 'update' | 'achievement' | 'opportunity' | 'question';
   likes: number;
+  likedByMe: boolean;
   comments: number;
-  shares: number;
 }
 
-// Alumni network posts have no backend endpoint yet (see NEEDS-BACKEND).
-// Until one exists, the feed renders empty rather than fabricated content.
-const posts: AlumniPost[] = [];
+interface Opportunity {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  jobType: string;
+  experience: string;
+  description: string;
+  skills: string[];
+  applyLink: string;
+  postedBy: string;
+  postedAt: string;
+}
+
+const str = (v: unknown, fallback = ''): string => (v != null ? String(v) : fallback);
+const ids = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+const when = (iso: unknown) => {
+  const d = new Date(str(iso));
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+};
+const createdAt = (r: Alumni) => (r as unknown as { createdAt?: string }).createdAt;
+
+function toEvent(r: Alumni, me: string): AlumniEvent {
+  const d = (r.details ?? {}) as Record<string, unknown>;
+  const registered = ids(d.registeredBy);
+  return {
+    id: r.id,
+    title: str(d.title ?? r.name),
+    type: (str(d.type) as AlumniEvent['type']) || 'meetup',
+    date: str(d.date ?? r.exitDate),
+    time: str(d.time),
+    location: str(d.location ?? r.location),
+    mode: (str(d.mode) as AlumniEvent['mode']) || 'offline',
+    registrations: registered.length,
+    registeredByMe: registered.includes(me),
+    capacity: Number(d.capacity ?? 0),
+    organizer: str(d.organizer ?? r.name),
+    description: str(d.description ?? r.comments),
+    status: (str(d.status) as AlumniEvent['status']) || 'upcoming',
+  };
+}
+
+function toPost(r: Alumni, me: string, commentCount: number): AlumniPost {
+  const d = (r.details ?? {}) as Record<string, unknown>;
+  const liked = ids(d.likedBy);
+  return {
+    id: r.id,
+    author: str(r.name, 'Member'),
+    authorDesignation: str(r.currentDesignation ?? r.designation),
+    authorCompany: str(r.currentCompany),
+    timestamp: when(createdAt(r)),
+    content: str(d.content),
+    type: (str(d.type) as AlumniPost['type']) || 'update',
+    likes: liked.length,
+    likedByMe: liked.includes(me),
+    comments: commentCount,
+  };
+}
+
+function toOpportunity(r: Alumni): Opportunity {
+  const d = (r.details ?? {}) as Record<string, unknown>;
+  return {
+    id: r.id,
+    title: str(d.title),
+    company: str(d.company),
+    location: str(d.location),
+    jobType: str(d.jobType),
+    experience: str(d.experience),
+    description: str(d.description),
+    skills: ids(d.skills),
+    applyLink: str(d.applyLink),
+    postedBy: str(r.name),
+    postedAt: when(createdAt(r)),
+  };
+}
 
 export default function Page() {
   const { toast } = useToast();
@@ -67,36 +141,38 @@ export default function Page() {
   const [commentsError, setCommentsError] = useState<Record<string, string | null>>({});
   const [commentSubmitting, setCommentSubmitting] = useState<Record<string, boolean>>({});
 
+  const [postRows, setPostRows] = useState<AlumniPost[]>([]);
+  const [opportunityRows, setOpportunityRows] = useState<Opportunity[]>([]);
+  const [memberRows, setMemberRows] = useState<Alumni[]>([]);
+  const [postType, setPostType] = useState<AlumniPost['type']>('update');
+  const [busy, setBusy] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((k) => k + 1);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = await HrSelfServiceService.getAlumni({ kind: 'event' });
-        const mapped: AlumniEvent[] = raw.map((r) => {
-          const d = (r.details ?? {}) as Record<string, unknown>;
-          const str = (v: unknown, fallback = ''): string =>
-            v != null ? String(v) : fallback;
-          return {
-            id: r.id,
-            title: str(d.title ?? r.name),
-            type: (str(d.type) as AlumniEvent['type']) || 'meetup',
-            date: str(d.date ?? r.exitDate),
-            time: str(d.time),
-            location: str(d.location ?? r.location),
-            mode: (str(d.mode) as AlumniEvent['mode']) || 'offline',
-            registrations: Number(d.registrations ?? 0),
-            capacity: Number(d.capacity ?? 0),
-            organizer: str(d.organizer ?? r.name),
-            description: str(d.description ?? r.comments),
-            status: (str(d.status ?? r.status) as AlumniEvent['status']) || 'upcoming',
-          };
-        });
-        if (!cancelled) setEventRows(mapped);
+        const me = currentActorId();
+        const [eventsRaw, postsRaw, oppRaw, members, comments] = await Promise.all([
+          HrSelfServiceService.getAlumni({ kind: 'event' }),
+          HrSelfServiceService.getAlumni({ kind: 'post' }),
+          HrSelfServiceService.getAlumni({ kind: 'opportunity' }),
+          HrSelfServiceService.getAlumni({ kind: 'member' }),
+          HrSelfServiceService.getAlumniComments().catch(() => [] as AlumniComment[]),
+        ]);
+        const commentCount = new Map<string, number>();
+        comments.forEach((c) => commentCount.set(c.postId, (commentCount.get(c.postId) ?? 0) + 1));
+        if (cancelled) return;
+        setEventRows(eventsRaw.map((r) => toEvent(r, me)));
+        setPostRows(postsRaw.map((r) => toPost(r, me, commentCount.get(r.id) ?? 0)));
+        setOpportunityRows(oppRaw.map(toOpportunity));
+        setMemberRows(members);
       } catch (err) {
         if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load alumni events');
+          setLoadError(err instanceof Error ? err.message : 'Failed to load the alumni network');
           setEventRows([]);
         }
       } finally {
@@ -106,15 +182,16 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
+  const posts = postRows;
   const events: AlumniEvent[] = eventRows;
 
   const stats = {
-    totalMembers: 0,
-    activeMembers: 0,
+    totalMembers: memberRows.length,
+    activeMembers: memberRows.filter((m) => (m.status ?? 'active') === 'active').length,
     upcomingEvents: events.filter(e => e.status === 'upcoming').length,
-    openOpportunities: 0
+    openOpportunities: opportunityRows.length
   };
 
   const typeColors = {
@@ -137,35 +214,50 @@ export default function Page() {
     setShowEventDetailsModal(true);
   };
 
-  const handleRegisterEvent = (event: AlumniEvent) => {
-    toast({
-      title: "Registration Successful",
-      description: `You have successfully registered for ${event.title}`
-    });
-    setShowEventDetailsModal(false);
+  const fail = (err: unknown, title: string) =>
+    toast({ title, description: err instanceof Error ? err.message : 'Please try again', variant: 'destructive' });
+
+  const handleRegisterEvent = async (event: AlumniEvent) => {
+    setBusy(true);
+    try {
+      await HrSelfServiceService.registerForAlumniEvent(event.id);
+      toast({ title: 'Registered', description: `You are registered for ${event.title}` });
+      setShowEventDetailsModal(false);
+      reload();
+    } catch (err) {
+      fail(err, 'Could not register');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handlePostUpdate = () => {
+  const handlePostUpdate = async () => {
     if (!postContent.trim()) {
-      toast({
-        title: "Error",
-        description: "Please enter some content to post",
-        variant: "destructive"
-      });
+      toast({ title: 'Error', description: 'Please enter some content to post', variant: 'destructive' });
       return;
     }
-    toast({
-      title: "Post Published",
-      description: "Your update has been shared with the alumni network"
-    });
-    setPostContent('');
+    setBusy(true);
+    try {
+      await HrSelfServiceService.createAlumniPost(postContent.trim(), postType);
+      setPostContent('');
+      toast({ title: 'Post published', description: 'Your update is now on the alumni feed' });
+      reload();
+    } catch (err) {
+      fail(err, 'Could not publish');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleLikePost = (postId: string) => {
-    toast({
-      title: "Post Liked",
-      description: "You liked this post"
-    });
+  const handleLikePost = async (postId: string) => {
+    try {
+      const row = await HrSelfServiceService.toggleAlumniLike(postId);
+      const liked = ids(((row.details ?? {}) as Record<string, unknown>).likedBy);
+      const me = currentActorId();
+      setPostRows((rows) => rows.map((p) => (p.id === postId ? { ...p, likes: liked.length, likedByMe: liked.includes(me) } : p)));
+    } catch (err) {
+      fail(err, 'Could not update the like');
+    }
   };
 
   const loadComments = async (postId: string) => {
@@ -225,18 +317,30 @@ export default function Page() {
     }
   };
 
-  const handleSharePost = (postId: string) => {
-    toast({
-      title: "Share Post",
-      description: "Post sharing options will appear here"
-    });
-  };
-
-  const handlePostJob = () => {
-    toast({
-      title: "Job Posted",
-      description: "Your job opportunity has been posted to the alumni network"
-    });
+  const handlePostJob = async () => {
+    const f = jobFormData;
+    if (!f.title.trim() || !f.company.trim() || !f.description.trim()) {
+      toast({ title: 'Missing details', description: 'Title, company and description are required', variant: 'destructive' });
+      return;
+    }
+    setBusy(true);
+    try {
+      await HrSelfServiceService.createAlumniOpportunity({
+        title: f.title.trim(), company: f.company.trim(), description: f.description.trim(),
+        ...(f.location.trim() ? { location: f.location.trim() } : {}),
+        ...(f.jobType ? { jobType: f.jobType } : {}),
+        ...(f.experience.trim() ? { experience: f.experience.trim() } : {}),
+        ...(f.skills.trim() ? { skills: f.skills.trim() } : {}),
+        ...(f.applyLink.trim() ? { applyLink: f.applyLink.trim() } : {}),
+      });
+      toast({ title: 'Opportunity posted', description: 'It is now listed under Opportunities' });
+      reload();
+    } catch (err) {
+      fail(err, 'Could not post the opportunity');
+      return;
+    } finally {
+      setBusy(false);
+    }
     setShowPostJobModal(false);
     setJobFormData({
       title: '',
@@ -261,7 +365,7 @@ export default function Page() {
       {isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading alumni events…
+          Loading the alumni network…
         </div>
       )}
       {loadError && !isLoading && (
@@ -362,10 +466,22 @@ export default function Page() {
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
               rows={3}
             />
-            <div className="flex justify-end mt-3">
+            <div className="flex justify-end gap-2 mt-3">
+              <select
+                value={postType}
+                onChange={(e) => setPostType(e.target.value as AlumniPost['type'])}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                aria-label="Post type"
+              >
+                <option value="update">Update</option>
+                <option value="achievement">Achievement</option>
+                <option value="opportunity">Opportunity</option>
+                <option value="question">Question</option>
+              </select>
               <button
                 onClick={handlePostUpdate}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                disabled={busy}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Post Update
               </button>
@@ -377,7 +493,7 @@ export default function Page() {
             <EmptyState
               icon={Network}
               title="No network posts yet"
-              description="Alumni network updates will appear here once posts are available."
+              description="Share the first update with the alumni network."
             />
           )}
           {posts.map(post => (
@@ -406,9 +522,10 @@ export default function Page() {
               <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
                 <button
                   onClick={() => handleLikePost(post.id)}
-                  className="flex items-center gap-2 text-gray-600 hover:text-red-600 transition-colors"
+                  className={`flex items-center gap-2 transition-colors ${post.likedByMe ? 'text-red-600' : 'text-gray-600 hover:text-red-600'}`}
+                  aria-pressed={post.likedByMe}
                 >
-                  <Heart className="h-5 w-5" />
+                  <Heart className={`h-5 w-5 ${post.likedByMe ? 'fill-current' : ''}`} />
                   <span className="text-sm font-medium">{post.likes}</span>
                 </button>
                 <button
@@ -423,13 +540,6 @@ export default function Page() {
                       ? commentsByPost[post.id].length
                       : post.comments}
                   </span>
-                </button>
-                <button
-                  onClick={() => handleSharePost(post.id)}
-                  className="flex items-center gap-2 text-gray-600 hover:text-green-600 transition-colors"
-                >
-                  <Share2 className="h-5 w-5" />
-                  <span className="text-sm font-medium">{post.shares}</span>
                 </button>
               </div>
 
@@ -540,14 +650,14 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-700">
                   <Users className="h-4 w-4 text-gray-400" />
-                  {event.registrations}/{event.capacity} registered
+                  {event.registrations}{event.capacity > 0 ? `/${event.capacity}` : ''} registered
                 </div>
               </div>
 
               <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
                 <div
                   className="bg-blue-600 h-2 rounded-full"
-                  style={{ width: `${(event.registrations / event.capacity) * 100}%` }}
+                  style={{ width: `${event.capacity > 0 ? Math.min(100, (event.registrations / event.capacity) * 100) : 0}%` }}
                 />
               </div>
 
@@ -561,9 +671,10 @@ export default function Page() {
                 </button>
                 <button
                   onClick={() => handleRegisterEvent(event)}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                  disabled={busy || event.registeredByMe || event.status === 'completed' || (event.capacity > 0 && event.registrations >= event.capacity)}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
                 >
-                  Register Now
+                  {event.registeredByMe ? 'Registered' : event.capacity > 0 && event.registrations >= event.capacity ? 'Full' : 'Register Now'}
                 </button>
               </div>
             </div>
@@ -572,19 +683,44 @@ export default function Page() {
       )}
 
       {selectedTab === 'opportunities' && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <Briefcase className="h-16 w-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Job Opportunities</h3>
-          <p className="text-gray-600 mb-3">
-            Browse and share job opportunities within the alumni network
-          </p>
-          <button
-            onClick={() => setShowPostJobModal(true)}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
-          >
-            <UserPlus className="h-4 w-4" />
-            Post an Opportunity
-          </button>
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <p className="text-sm text-gray-600">Job opportunities shared within the alumni network</p>
+            <button
+              onClick={() => setShowPostJobModal(true)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
+            >
+              <UserPlus className="h-4 w-4" />
+              Post an Opportunity
+            </button>
+          </div>
+          {opportunityRows.length === 0 && !isLoading && (
+            <EmptyState icon={Briefcase} title="No opportunities yet" description="Post a role your team is hiring for." />
+          )}
+          {opportunityRows.map((o) => (
+            <div key={o.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+              <div className="flex justify-between items-start gap-2">
+                <div>
+                  <h3 className="font-semibold text-gray-900">{o.title}</h3>
+                  <p className="text-sm text-gray-600">
+                    {[o.company, o.location, o.jobType.replace('_', ' '), o.experience].filter(Boolean).join(' \u00b7 ')}
+                  </p>
+                </div>
+                {o.applyLink && (
+                  <a href={o.applyLink} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 whitespace-nowrap">
+                    Apply
+                  </a>
+                )}
+              </div>
+              <p className="text-sm text-gray-800 mt-2 whitespace-pre-line">{o.description}</p>
+              {o.skills.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {o.skills.map((sk) => <span key={sk} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded">{sk}</span>)}
+                </div>
+              )}
+              <p className="text-xs text-gray-500 mt-2">Posted by {o.postedBy}{o.postedAt ? `, ${o.postedAt}` : ''}</p>
+            </div>
+          ))}
         </div>
       )}
 
@@ -688,28 +824,28 @@ export default function Page() {
               </div>
 
               {/* Registration Info */}
-              {selectedEvent.registrations < selectedEvent.capacity && (
+              {(selectedEvent.capacity === 0 || selectedEvent.registrations < selectedEvent.capacity) && (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                   <div className="flex items-start gap-3">
                     <Users className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-green-900 mb-1">Seats Available</p>
                       <p className="text-sm text-green-800">
-                        {selectedEvent.capacity - selectedEvent.registrations} seats remaining. Register now to confirm your participation!
+                        {selectedEvent.capacity > 0 ? `${selectedEvent.capacity - selectedEvent.registrations} seats remaining. ` : 'No seat limit. '}{selectedEvent.registeredByMe ? 'You are registered.' : 'Register to confirm your participation.'}
                       </p>
                     </div>
                   </div>
                 </div>
               )}
 
-              {selectedEvent.registrations >= selectedEvent.capacity && (
+              {selectedEvent.capacity > 0 && selectedEvent.registrations >= selectedEvent.capacity && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                   <div className="flex items-start gap-3">
                     <Users className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-red-900 mb-1">Event Full</p>
                       <p className="text-sm text-red-800">
-                        This event has reached maximum capacity. Join the waitlist to be notified if seats become available.
+                        This event has reached maximum capacity.
                       </p>
                     </div>
                   </div>
@@ -725,27 +861,15 @@ export default function Page() {
               >
                 Close
               </button>
-              {selectedEvent.registrations < selectedEvent.capacity ? (
+              {!selectedEvent.registeredByMe && selectedEvent.status !== 'completed' &&
+                (selectedEvent.capacity === 0 || selectedEvent.registrations < selectedEvent.capacity) && (
                 <button
                   onClick={() => handleRegisterEvent(selectedEvent)}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
+                  disabled={busy}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   <UserPlus className="h-4 w-4" />
                   Register for Event
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    toast({
-                      title: "Added to Waitlist",
-                      description: "You've been added to the waitlist for this event"
-                    });
-                    setShowEventDetailsModal(false);
-                  }}
-                  className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium flex items-center gap-2"
-                >
-                  <Users className="h-4 w-4" />
-                  Join Waitlist
                 </button>
               )}
             </div>
@@ -921,6 +1045,7 @@ export default function Page() {
               </button>
               <button
                 onClick={handlePostJob}
+                disabled={busy}
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
               >
                 <UserPlus className="h-4 w-4" />

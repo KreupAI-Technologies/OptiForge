@@ -76,8 +76,6 @@ export default function PaymentProcessingPage() {
     }
   };
 
-  // NEEDS BACKEND: no vendor-payment endpoint exists in the project procurement
-  // module, so this marks the payment paid optimistically in the UI only.
   /** Payments are recorded in Finance, against the supplier invoice. */
   const payInFinance = (row: VendorPayableRow) => {
     const open = row.invoices.find((i) => i.amount - i.paid > 0.005 && !['Submitted', 'Under Verification', 'Matched', 'Mismatch'].includes(i.status));
