@@ -278,6 +278,8 @@ export interface InspectionEventPayload extends BaseEventPayload {
   quantity: number;
   unit: string;
   result?: 'passed' | 'failed' | 'conditional';
+  /** Why it was rejected (failed inspections). */
+  reason?: string;
   defects?: Array<{
     type: string;
     quantity: number;

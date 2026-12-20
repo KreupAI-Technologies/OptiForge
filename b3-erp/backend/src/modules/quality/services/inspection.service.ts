@@ -249,7 +249,7 @@ export class InspectionService {
       referenceId: updatedInspection.referenceId || '',
       itemId: updatedInspection.itemId,
       itemName: updatedInspection.itemName,
-      quantity: updatedInspection.acceptedQuantity || updatedInspection.lotQuantity,
+      quantity: Number(updatedInspection.acceptedQuantity) || Number(updatedInspection.lotQuantity) || 0,
       unit: updatedInspection.uom || 'units',
       result: 'passed',
       userId: approvedBy,
@@ -287,9 +287,11 @@ export class InspectionService {
       referenceId: updatedInspection.referenceId || '',
       itemId: updatedInspection.itemId,
       itemName: updatedInspection.itemName,
-      quantity: updatedInspection.rejectedQuantity || updatedInspection.lotQuantity,
+      // Decimal columns arrive as strings ('0.0000' is truthy).
+      quantity: Number(updatedInspection.rejectedQuantity) || Number(updatedInspection.lotQuantity) || 0,
       unit: updatedInspection.uom || 'units',
       result: 'failed',
+      reason,
       defects: updatedInspection.totalDefects ? [
         { type: 'critical', quantity: updatedInspection.criticalDefects || 0, severity: 'critical' as const },
         { type: 'major', quantity: updatedInspection.majorDefects || 0, severity: 'major' as const },

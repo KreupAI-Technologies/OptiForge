@@ -26,6 +26,7 @@ export enum NCRStatus {
 }
 
 @Unique('UQ_ncrs_company_ncrNumber', ['companyId', 'ncrNumber'])
+@Index('UQ_ncrs_company_inspection', ['companyId', 'inspectionId'], { unique: true, where: '"inspectionId" IS NOT NULL' })
 @Entity('ncrs')
 export class NCR {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -44,6 +45,10 @@ export class NCR {
 
     @Column({ length: 100 })
     source: string;
+
+    /** The quality inspection this NCR was raised for (one NCR per failed inspection). */
+    @Column({ type: 'varchar', length: 36, nullable: true })
+    inspectionId: string | null;
 
     @Column({ type: 'enum', enum: NCRSeverity, default: NCRSeverity.MINOR })
     severity: NCRSeverity;

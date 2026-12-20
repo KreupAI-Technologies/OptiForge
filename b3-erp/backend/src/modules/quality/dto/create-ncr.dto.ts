@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, IsDateString, IsArray } from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsDateString, IsArray, IsUUID } from 'class-validator';
 import { NCRSeverity, NCRStatus } from '../entities/ncr.entity';
 
 export class CreateNCRDto {
@@ -24,6 +24,11 @@ export class CreateNCRDto {
     @IsString()
     @IsOptional()
     assignedTo?: string;
+
+    /** Raised for this quality inspection; an inspection has at most one NCR. */
+    @IsUUID()
+    @IsOptional()
+    inspectionId?: string;
 
     @IsArray()
     @IsOptional()
