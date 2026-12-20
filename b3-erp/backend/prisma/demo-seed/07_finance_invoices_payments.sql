@@ -6,6 +6,15 @@
 -- 3 pre-existing INV-PRJ-* rows in invoices are left untouched.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Prisma-owned tables generate text ids in the client and have no DB default;
+-- give them one for this load (dropped again at the end of the file).
+ALTER TABLE "invoice_payments" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "invoice_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "payments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 DELETE FROM invoice_payments WHERE "companyId" = :company AND "paymentNumber" LIKE 'PAY-DEMO-%';
 DELETE FROM invoice_lines USING invoices i WHERE invoice_lines."invoiceId" = i.id AND i."invoiceNumber" LIKE 'INV-DEMO-%';
 DELETE FROM payments WHERE "paymentNumber" LIKE 'PAY-DEMO-%';
@@ -312,3 +321,11 @@ VALUES
   ('PAY-DEMO-028','f3de0000-0000-4000-8000-000000000029','2026-08-05 14:00:00',66882.40,'bank_transfer','TXN-028-260805','completed',:company,'demo-seed','2026-08-05 14:00:00','2026-08-05 14:00:00'),
   ('PAY-DEMO-029','f3de0000-0000-4000-8000-000000000032','2026-09-01 14:00:00',244684.80,'rtgs','TXN-029-260901','completed',:company,'demo-seed','2026-09-01 14:00:00','2026-09-01 14:00:00'),
   ('PAY-DEMO-030','f3de0000-0000-4000-8000-000000000034','2026-08-26 14:00:00',29087.00,'bank_transfer','TXN-030-260826','completed',:company,'demo-seed','2026-08-26 14:00:00','2026-08-26 14:00:00');
+
+-- Restore the Prisma schema (no DB default on these ids).
+ALTER TABLE "invoice_payments" ALTER COLUMN id DROP DEFAULT;
+
+-- Restore the schema (no default company).
+ALTER TABLE "invoice_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "payments" ALTER COLUMN "companyId" DROP DEFAULT;
+

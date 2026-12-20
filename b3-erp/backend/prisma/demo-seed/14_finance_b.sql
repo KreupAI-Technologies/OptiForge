@@ -23,11 +23,25 @@
 -- SKIPPED: reconciliation_matches — hard NOT NULL FK "reconciliationId" -> bank_reconciliations(id),
 -- and bank_reconciliations is empty and outside this file's scope.
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "fixed_assets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "gst_returns" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "job_cost_sheets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "period_close_steps" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "standard_costs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "tds_challans" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "tds_returns" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "variance_analysis" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "wip_accounting" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
 -- ============================================================================
 -- 1. fixed_assets (stable literal UUIDs so other seed files may reference them)
 -- ============================================================================
+
+
 DELETE FROM asset_depreciation WHERE "assetId" IN (SELECT id FROM fixed_assets WHERE "assetCode" LIKE 'FA-DEMO-%');
 DELETE FROM asset_maintenance  WHERE "assetId" IN (SELECT id FROM fixed_assets WHERE "assetCode" LIKE 'FA-DEMO-%');
 DELETE FROM fixed_assets WHERE "assetCode" LIKE 'FA-DEMO-%';
@@ -485,3 +499,15 @@ VALUES
 -- 0 rows and is not part of this seed file's table list. Seed bank_reconciliations
 -- first, then this table can be populated.
 -- ============================================================================
+
+-- Restore the schema (no default company).
+ALTER TABLE "fixed_assets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "gst_returns" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "job_cost_sheets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "period_close_steps" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "standard_costs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "tds_challans" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "tds_returns" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "variance_analysis" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "wip_accounting" ALTER COLUMN "companyId" DROP DEFAULT;
+

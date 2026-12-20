@@ -3,6 +3,10 @@
 -- Idempotent: clears this company's demo rows first, then re-inserts.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "crm_leads" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 DELETE FROM crm_customers WHERE "companyId" = :company;
 INSERT INTO crm_customers
   ("companyId", "customerName", industry, "contactPerson", phone, email, status, segment,
@@ -32,3 +36,7 @@ VALUES
   ('Ethan','Brooks','Cafe Manager','Green Valley Farms Cafe','ethan@greenvalleycafe.com','+1-720-555-0356','Cafe','Boulder, CO','USA','new','cold','Social Media',18000,40,'Refrigeration'),
   ('Ava','Lindqvist','Operations Head','Nexus Coworking','ava@nexuscowork.com','+1-206-555-0367','Coworking','Seattle, WA','USA','qualified','warm','Partner',55000,65,'Pantry Kitchens'),
   ('Noah','Feldman','GM','Bayside Convention Center','noah@baysideconvention.com','+1-312-555-0378','Events','Chicago, IL','USA','contacted','hot','Trade Show',410000,90,'Banquet Kitchen Line');
+
+-- Restore the schema (no default company).
+ALTER TABLE "crm_leads" ALTER COLUMN "companyId" DROP DEFAULT;
+

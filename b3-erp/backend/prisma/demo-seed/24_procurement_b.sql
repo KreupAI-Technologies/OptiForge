@@ -5,9 +5,20 @@
 -- References existing demo data: vendors (VND-001..008), PO-DEMO-*, GR-DEMO-*, hr_employees (EMP00xx).
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "rfqs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "vendor_quotations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "purchase_invoices" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "purchase_returns" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "vendor_contracts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "vendor_evaluations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- 1. rfqs (delete children first: vendor_quotations, vendor_messages reference RFQ-DEMO)
 -- ============================================================================
+
+
 DELETE FROM vendor_messages WHERE "rfqNumber" LIKE 'RFQ-DEMO-%';
 DELETE FROM vendor_quotations WHERE "quotationNumber" LIKE 'VQ-DEMO-%';
 DELETE FROM rfqs WHERE "rfqNumber" LIKE 'RFQ-DEMO-%';
@@ -670,3 +681,12 @@ VALUES
    30.00,25.00,20.00,10.00,10.00,5.00,
    79.60,'B',4,'Quantity billing mismatch on PINV-DEMO-0010; tighten dispatch documentation controls.',true,
    false,NULL,NULL,NULL,'EMP0015','2026-07-06 09:00:00','2026-07-06 09:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "rfqs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "vendor_quotations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "purchase_invoices" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "purchase_returns" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "vendor_contracts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "vendor_evaluations" ALTER COLUMN "companyId" DROP DEFAULT;
+

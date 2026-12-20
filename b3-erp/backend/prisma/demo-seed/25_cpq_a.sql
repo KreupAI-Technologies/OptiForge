@@ -8,7 +8,14 @@
 --   configs  dc9d0000-0000-4000-8000-0000000000NN (01..08)
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "cpq_bundle_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "cpq_quote_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------- deletes ---
+
+
 DELETE FROM cpq_quote_items WHERE "quoteId" IN (SELECT id FROM cpq_quotes WHERE "companyId" = :company);
 DELETE FROM cpq_quote_versions WHERE "companyId" = :company;
 DELETE FROM cpq_quotes WHERE "companyId" = :company;
@@ -404,3 +411,8 @@ VALUES
   (:company, 'What is the warewashing volume?', 'Rack volume decides undercounter vs rack conveyor.', 'single', false, 5, '[{"label":"Under 40 racks/hr","value":"low"},{"label":"40-120 racks/hr","value":"mid"},{"label":"120+ racks/hr","value":"high","productIds":["dc9a0000-0000-4000-8000-000000000010"],"recommended":true}]', 'Estimate from covers x 1.6 rack factor.', true, '2025-10-12 09:04:00', '2025-10-12 09:04:00'),
   (:company, 'What is the equipment budget?', 'Budget band steers bundle vs itemised proposal.', 'number', false, 6, NULL, 'Enter the customer''s stated budget in USD.', true, '2025-10-12 09:05:00', '2025-10-12 09:05:00'),
   (:company, 'Is the site coastal or high-salinity?', 'Coastal sites should be offered marine-grade SS316 finish.', 'boolean', false, 7, '[{"label":"Yes","value":"yes"},{"label":"No","value":"no","recommended":true}]', 'Salt air corrodes SS304 shells within 3-4 years.', true, '2026-01-18 09:00:00', '2026-01-18 09:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "cpq_bundle_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "cpq_quote_items" ALTER COLUMN "companyId" DROP DEFAULT;
+

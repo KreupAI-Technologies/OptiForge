@@ -10,9 +10,16 @@
 --   attachments:    storageKey LIKE 'demo/%'
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "expense_claims" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "petty_cash" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "attachments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- COLLABORATION
 -- ============================================================================
+
 
 DELETE FROM collab_messages WHERE "companyId" = :company;
 DELETE FROM collab_files WHERE "companyId" = :company;
@@ -201,3 +208,9 @@ VALUES
   ('quotation','QT-DEMO-2026-0017','qt-2026-0017-boq.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',132480,'demo/attachments/qt-2026-0017-boq.xlsx','EMP0007','2026-09-04 10:45:00+00'),
   ('expense_claim','EXP-DEMO-0007','gulfhost-booth-receipts.pdf','application/pdf',884120,'demo/attachments/gulfhost-booth-receipts.pdf','EMP0016','2026-09-07 11:15:00+00'),
   ('proposal','PROP-DEMO-0003','silverline-compliance-matrix.pdf','application/pdf',412300,'demo/attachments/silverline-compliance-matrix.pdf','EMP0003','2026-09-03 16:30:00+00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "expense_claims" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "petty_cash" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "attachments" ALTER COLUMN "companyId" DROP DEFAULT;
+

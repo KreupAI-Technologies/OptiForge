@@ -17,9 +17,28 @@
 --   project_attachments        keyed to demo projects PRJ-2026-0001/0005/0006
 -- Note: none of these 15 tables carries a companyId column.
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "after_sales_spare_parts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "as_parts_movement" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "after_sales_knowledge_base" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "as_knowledge_faqs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "as_knowledge_manuals" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "as_troubleshooting_guides" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "complaint" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "customer_feedback" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "as_service_feedback" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "boqs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "boq_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "site_surveys" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "discrepancy_logs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_attachments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "external_approvals" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- AFTER-SALES: spare parts catalog (before as_parts_movement)
 -- ============================================================================
+
 DELETE FROM after_sales_spare_parts WHERE "partNumber" LIKE 'DEMO-SP-%';
 INSERT INTO after_sales_spare_parts
   ("partNumber", name, description, category, price, compatibility, "leadTimeDays", "isActive", "createdAt", "updatedAt")
@@ -40,7 +59,7 @@ VALUES
 -- ============================================================================
 DELETE FROM as_parts_movement WHERE reference LIKE 'DEMO-PM-%';
 INSERT INTO as_parts_movement
-  (movement_type, reference, job_number, engineer, customer_name, status, priority, total_items, total_value, warehouse, reason, items, created_at, updated_at)
+  ("movementType", reference, "jobNumber", engineer, "customerName", status, priority, "totalItems", "totalValue", warehouse, reason, items, "createdAt", "updatedAt")
 VALUES
   ('requisition','DEMO-PM-REQ-001','FSJ-2026-0142','Vikram Singh','Blue Fig Hotels Group','issued','high',2,825.00,'Main Service Store','Combi oven E03 steam fault — gasket + element','[{"part":"DEMO-SP-001","qty":1,"value":185.00},{"part":"DEMO-SP-002","qty":1,"value":640.00}]'::jsonb,'2026-02-03 08:40:00','2026-02-03 14:10:00'),
   ('requisition','DEMO-PM-REQ-002','FSJ-2026-0158','Suresh Patel','Metro Hospital Kitchens','issued','critical',1,980.00,'Main Service Store','Blast chiller compressor seized — replacement unit','[{"part":"DEMO-SP-004","qty":1,"value":980.00}]'::jsonb,'2026-03-11 09:15:00','2026-03-11 11:30:00'),
@@ -127,7 +146,7 @@ DELETE FROM as_troubleshooting_guides WHERE title IN (
   'Gas Fryer Pilot Will Not Stay Lit',
   'Walk-In Chiller Temperature Creeping Above 5C');
 INSERT INTO as_troubleshooting_guides
-  (title, category, difficulty, estimated_time, symptom, steps, views, helpful, success_rate, status, created_at, updated_at)
+  (title, category, difficulty, "estimatedTime", symptom, steps, views, helpful, "successRate", status, "createdAt", "updatedAt")
 VALUES
   ('Combi Oven Shows E03 and Stops Steaming','Combi Ovens','easy','20-30 min','Display shows E03, steam modes unavailable, convection still works','[{"step":1,"action":"Confirm water supply valve open and inlet strainer clear"},{"step":2,"action":"Run descale cycle per CV-Pro descaling guide"},{"step":3,"action":"Inspect level probe for scale; clean with descaler"},{"step":4,"action":"Test fill solenoid (DEMO-SP-008) coil resistance ~4k ohm"},{"step":5,"action":"If code persists, replace level probe and log service call"}]'::jsonb,742,131,86.50,'published','2025-10-15 09:00:00','2026-06-20 09:00:00'),
   ('Blast Chiller Runs but Fails 90-Minute Pull-Down','Refrigeration','medium','45-60 min','Compressor runs continuously, cabinet stalls around 4C, food fails chill cycle','[{"step":1,"action":"Clean condenser coil and verify airflow"},{"step":2,"action":"Check evaporator fan (DEMO-SP-005) spins freely and correct direction"},{"step":3,"action":"Inspect door gasket for tears and cold-air leaks"},{"step":4,"action":"Check sight glass for flash gas — possible low charge"},{"step":5,"action":"Measure compressor amps vs nameplate; replace (DEMO-SP-004) if seized"}]'::jsonb,455,89,78.25,'published','2025-10-28 09:00:00','2026-07-05 09:00:00'),
@@ -299,7 +318,7 @@ VALUES
 -- ============================================================================
 DELETE FROM as_service_feedback WHERE reference LIKE 'DEMO-SF-%';
 INSERT INTO as_service_feedback
-  (feedback_type, reference, customer_name, subject, description, category, priority, status, score, service_type, region, assigned_to, meta, created_at, updated_at)
+  ("feedbackType", reference, "customerName", subject, description, category, priority, status, score, "serviceType", region, "assignedTo", meta, "createdAt", "updatedAt")
 VALUES
   ('complaint','DEMO-SF-001','Blue Fig Hotels Group','Combi oven E03 recurred after repair','E03 returned five days after gasket/element replacement; descale had been skipped.','Product Issue','high','closed',NULL,'breakdown','East','Vikram Singh','{"complaintRef":"DEMO-CMP-2026-001"}'::jsonb,'2026-02-05 10:30:00','2026-03-05 17:00:00'),
   ('complaint','DEMO-SF-002','Harbour Grill Restaurants','Dishwasher spare on backorder','Wash arm assembly pending three weeks after PM visit.','Parts Delay','medium','in_progress',NULL,'maintenance','West','Amit Verma','{"complaintRef":"DEMO-CMP-2026-003"}'::jsonb,'2026-06-20 14:15:00','2026-07-02 09:30:00'),
@@ -424,3 +443,20 @@ VALUES
   ((SELECT id FROM projects WHERE project_code='PRJ-2026-0006'),
    (SELECT id::text FROM project_attachments WHERE "fileName"='DEMO-DWG-AUTO-conveyor-GA.pdf' LIMIT 1),
    'engineering@autoparts.demo','DEMO-TOK-CLIENT-0002','SENT',NULL,NULL,'2026-10-01 23:59:59','2026-04-03 09:00:00','2026-04-03 09:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "after_sales_spare_parts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "as_parts_movement" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "after_sales_knowledge_base" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "as_knowledge_faqs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "as_knowledge_manuals" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "as_troubleshooting_guides" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "complaint" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "customer_feedback" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "as_service_feedback" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "boqs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "boq_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "site_surveys" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "discrepancy_logs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_attachments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "external_approvals" ALTER COLUMN "companyId" DROP DEFAULT;

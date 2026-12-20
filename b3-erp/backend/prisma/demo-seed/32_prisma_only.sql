@@ -9,9 +9,43 @@
 -- otherwise the anchor companyId.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Prisma-owned tables generate text ids in the client and have no DB default;
+-- give them one for this load (dropped again at the end of the file).
+ALTER TABLE "compliance_data_requests" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "compliance_reg_reports" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_cities" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_countries" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_hr_grades" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_item_categories" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_item_groups" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_locations" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_states" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "core_territories" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "crm_quotes" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "hr_overtime_rates" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "hr_overtime_settings" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "inv_inventory_policies" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "inv_kits" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "inv_kitting_orders" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "itil_change_approvals" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "itil_changes" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "itil_incidents" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "itil_problems" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "logistics_packaging_types" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "logistics_ports" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "sales_invoice_items" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "sales_order_items" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+ALTER TABLE "sales_orders" ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "logistics_packaging_types" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_ports" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- 1. Geographic masters (countries -> states -> cities), territories, locations
 -- ============================================================================
+
 
 DELETE FROM core_cities WHERE "stateId" IN (
   SELECT id FROM core_states WHERE "countryId" IN (
@@ -380,52 +414,31 @@ INSERT INTO itil_change_approvals
   ((SELECT id FROM itil_changes WHERE "changeNumber"='CHG-DEMO-0005' AND "companyId"=:company),'EMP0001','Rajesh Kumar','Change Manager','pending','Awaiting cost comparison of providers','2026-09-09 14:00:00',NULL,:company,'2026-09-09 14:00:00','2026-09-09 14:00:00');
 
 -- ============================================================================
--- 11. Logistics: packaging types, ports, carrier contracts, carrier rates
+-- 11. Logistics: packaging types, ports (carrier contracts and rates need real
+--     carrier ids and are left to the app)
 --     (NOTE: live DDL diverges from Prisma models — columns follow the DB)
 -- ============================================================================
 
-DELETE FROM logistics_packaging_types WHERE code LIKE 'PKG-DEMO-%';
+DELETE FROM logistics_packaging_types WHERE "packagingCode" LIKE 'PKG-DEMO-%';
 INSERT INTO logistics_packaging_types
-  (code, name, type, material, dimensions, "maxWeight", cost, reusable, recyclable, status, "createdAt", "updatedAt") VALUES
-  ('PKG-DEMO-01','Export Wooden Crate Large','Crate','Heat-treated pine wood','180x120x140 cm',800,4500,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
-  ('PKG-DEMO-02','Corrugated Box 5-Ply Large','Box','5-ply corrugated cardboard','60x40x40 cm',25,120,false,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
-  ('PKG-DEMO-03','Standard Euro Pallet','Pallet','Hardwood','120x80x14.4 cm',1500,950,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
-  ('PKG-DEMO-04','Stretch Wrap Roll 23mu','Wrap','LLDPE film','50 cm x 300 m',0,380,false,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
-  ('PKG-DEMO-05','Foam Insert Set — Pump Skid','Insert','EPE foam','Custom cut for CP-200 skid',0,650,false,false,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
-  ('PKG-DEMO-06','Steel Drum 200L','Drum','Mild steel','58x88 cm',250,1800,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00');
+  ("packagingCode", "packagingName", category, material, dimensions, "weightCapacity", "costPerUnit", "isReturnable", recyclable, status, "createdAt", "updatedAt") VALUES
+  ('PKG-DEMO-01','Export Wooden Crate Large','Crate','Heat-treated pine wood',to_jsonb('180x120x140 cm'::text),800,4500,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
+  ('PKG-DEMO-02','Corrugated Box 5-Ply Large','Box','5-ply corrugated cardboard',to_jsonb('60x40x40 cm'::text),25,120,false,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
+  ('PKG-DEMO-03','Standard Euro Pallet','Pallet','Hardwood',to_jsonb('120x80x14.4 cm'::text),1500,950,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
+  ('PKG-DEMO-04','Stretch Wrap Roll 23mu','Wrap','LLDPE film',to_jsonb('50 cm x 300 m'::text),0,380,false,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
+  ('PKG-DEMO-05','Foam Insert Set — Pump Skid','Insert','EPE foam',to_jsonb('Custom cut for CP-200 skid'::text),0,650,false,false,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00'),
+  ('PKG-DEMO-06','Steel Drum 200L','Drum','Mild steel',to_jsonb('58x88 cm'::text),250,1800,true,true,'Active','2025-10-07 09:00:00','2025-10-07 09:00:00');
 
-DELETE FROM logistics_ports WHERE code IN ('INNSA','INMUN','INMAA','AEJEA','USLAX','SGSIN');
+DELETE FROM logistics_ports WHERE "portCode" IN ('INNSA','INMUN','INMAA','AEJEA','USLAX','SGSIN');
 INSERT INTO logistics_ports
-  (code, name, "portCode", type, country, state, city, facilities, "customsAvailable", status, "createdAt", "updatedAt") VALUES
-  ('INNSA','Jawaharlal Nehru Port (JNPT)','INNSA','Seaport','India','Maharashtra','Navi Mumbai','["container_yard","warehouse","cfs","rail_terminal"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
-  ('INMUN','Mundra Port','INMUN','Seaport','India','Gujarat','Mundra','["container_yard","warehouse","cold_storage","rail_terminal"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
-  ('INMAA','Chennai Port','INMAA','Seaport','India','Tamil Nadu','Chennai','["container_yard","warehouse"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
-  ('AEJEA','Jebel Ali Port','AEJEA','Seaport','United Arab Emirates','Dubai','Dubai','["container_yard","warehouse","free_zone"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
-  ('USLAX','Port of Los Angeles','USLAX','Seaport','United States','California','Los Angeles','["container_yard","warehouse","rail_terminal"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
-  ('SGSIN','Port of Singapore','SGSIN','Seaport','Singapore',NULL,'Singapore','["container_yard","warehouse","transshipment_hub"]',true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00');
+  ( "portName", "portCode", "portType", country, state, city, facilities, "customsAvailable", status, "createdAt", "updatedAt") VALUES
+  ('Jawaharlal Nehru Port (JNPT)','INNSA','Seaport','India','Maharashtra','Navi Mumbai',ARRAY['container_yard','warehouse','cfs','rail_terminal']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
+  ('Mundra Port','INMUN','Seaport','India','Gujarat','Mundra',ARRAY['container_yard','warehouse','cold_storage','rail_terminal']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
+  ('Chennai Port','INMAA','Seaport','India','Tamil Nadu','Chennai',ARRAY['container_yard','warehouse']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
+  ('Jebel Ali Port','AEJEA','Seaport','United Arab Emirates','Dubai','Dubai',ARRAY['container_yard','warehouse','free_zone']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
+  ('Port of Los Angeles','USLAX','Seaport','United States','California','Los Angeles',ARRAY['container_yard','warehouse','rail_terminal']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00'),
+  ('Port of Singapore','SGSIN','Seaport','Singapore',NULL,'Singapore',ARRAY['container_yard','warehouse','transshipment_hub']::text[],true,'Active','2025-10-07 10:00:00','2025-10-07 10:00:00');
 
-DELETE FROM logistics_carrier_contracts WHERE "contractNo" LIKE 'LCC-DEMO-%';
-INSERT INTO logistics_carrier_contracts
-  ("contractNo", carrier, type, "startDate", "endDate", value, status, routes, sla, "rateType", "baseRate", "renewalStatus", "createdAt", "updatedAt") VALUES
-  ('LCC-DEMO-001','Blue Dart','Annual','2025-10-01','2026-09-30',1800000,'Active','["Mumbai-Delhi","Mumbai-Bengaluru","Mumbai-Hyderabad"]','98% on-time, 24-48h surface express','Per Kg',95,'Due for Review','2025-10-01 09:00:00','2025-10-01 09:00:00'),
-  ('LCC-DEMO-002','Gati Logistics','Annual','2025-11-01','2026-10-31',1200000,'Active','["Mumbai-Chennai","Mumbai-Kochi","Pune-Ahmedabad"]','95% on-time, 3-5 day surface','Per Kg',62,'Auto-Renew','2025-11-01 09:00:00','2025-11-01 09:00:00'),
-  ('LCC-DEMO-003','Safexpress','Project','2026-01-15','2026-07-14',650000,'Expired','["Mumbai-Gurugram"]','Dedicated FTL within 72h of indent','Per Trip',48000,'Not Renewing','2026-01-15 09:00:00','2026-07-15 09:00:00'),
-  ('LCC-DEMO-004','DHL Express','Annual','2026-02-01','2027-01-31',2400000,'Active','["Mumbai-Dubai","Mumbai-Singapore","Mumbai-Los Angeles"]','International express 3-5 business days, door-to-door','Per Shipment',8500,'Active','2026-02-01 09:00:00','2026-02-01 09:00:00'),
-  ('LCC-DEMO-005','Delhivery','Spot','2026-06-01','2026-12-31',450000,'Active','["Mumbai-Pune","Mumbai-Ahmedabad"]','90% on-time, 2-4 day surface','Per Kg',38,'Active','2026-06-01 09:00:00','2026-06-01 09:00:00');
-
-DELETE FROM logistics_carrier_rates WHERE zone LIKE 'DEMO-%';
-INSERT INTO logistics_carrier_rates
-  (carrier, "serviceType", zone, origin, destination, "baseRate", "perKgRate", "fuelSurcharge", "minWeight", "maxWeight", "volumetricDivisor", "transitTime", "effectiveFrom", "effectiveTo", currency, "isActive", "lastUpdated", "rateChange", "createdAt", "updatedAt") VALUES
-  ('Blue Dart','express','DEMO-North','Mumbai','New Delhi',1200,95,12.5,10,500,5000,'24-48 hours','2025-10-01','2026-09-30','INR',true,'2025-10-01',0,'2025-10-01 09:30:00','2025-10-01 09:30:00'),
-  ('Blue Dart','express','DEMO-South','Mumbai','Bengaluru',1100,88,12.5,10,500,5000,'24-48 hours','2025-10-01','2026-09-30','INR',true,'2025-10-01',0,'2025-10-01 09:30:00','2025-10-01 09:30:00'),
-  ('Blue Dart','standard','DEMO-South','Mumbai','Hyderabad',900,72,12.5,10,1000,5000,'2-3 days','2025-10-01','2026-09-30','INR',true,'2026-04-01',3.5,'2025-10-01 09:30:00','2026-04-01 10:00:00'),
-  ('Gati Logistics','standard','DEMO-South','Mumbai','Chennai',800,62,10,25,2000,5000,'3-4 days','2025-11-01','2026-10-31','INR',true,'2025-11-01',0,'2025-11-01 09:30:00','2025-11-01 09:30:00'),
-  ('Gati Logistics','economy','DEMO-South','Mumbai','Kochi',700,55,10,25,2000,5000,'4-5 days','2025-11-01','2026-10-31','INR',true,'2025-11-01',0,'2025-11-01 09:30:00','2025-11-01 09:30:00'),
-  ('Safexpress','standard','DEMO-North','Mumbai','Gurugram',1500,68,11,50,5000,4750,'3-4 days','2026-01-15','2026-07-14','INR',false,'2026-01-15',0,'2026-01-15 09:30:00','2026-07-15 09:00:00'),
-  ('DHL Express','express','DEMO-Intl-ME','Mumbai','Dubai',8500,420,18,1,300,5000,'3-4 business days','2026-02-01','2027-01-31','INR',true,'2026-02-01',0,'2026-02-01 09:30:00','2026-02-01 09:30:00'),
-  ('DHL Express','express','DEMO-Intl-APAC','Mumbai','Singapore',9200,460,18,1,300,5000,'3-4 business days','2026-02-01','2027-01-31','INR',true,'2026-02-01',0,'2026-02-01 09:30:00','2026-02-01 09:30:00'),
-  ('DHL Express','express','DEMO-Intl-US','Mumbai','Los Angeles',14500,680,18,1,300,5000,'4-6 business days','2026-02-01','2027-01-31','INR',true,'2026-06-01',5,'2026-02-01 09:30:00','2026-06-01 10:00:00'),
-  ('Delhivery','economy','DEMO-West','Mumbai','Ahmedabad',450,38,9,5,800,5000,'2-3 days','2026-06-01','2026-12-31','INR',true,'2026-06-01',0,'2026-06-01 09:30:00','2026-06-01 09:30:00');
 
 -- ============================================================================
 -- 12. Compliance: data-subject requests + regulatory reports
@@ -449,3 +462,35 @@ INSERT INTO compliance_reg_reports
   (:company,'GDPR Processing Activities Register — FY26','Internal','Generated','2026-04-20','640 KB','/reports/compliance/ropa-fy26.pdf','Sanjay Malhotra','Annual Article 30 register refresh','2026-04-20 10:00:00','2026-04-20 10:00:00'),
   (:company,'Environmental Consent Renewal Pack','Regulatory','Scheduled','2026-10-15',NULL,NULL,NULL,'MPCB consent-to-operate renewal due','2026-08-25 09:00:00','2026-08-25 09:00:00'),
   (:company,'Internal Data Privacy Audit — H1 FY27','Internal','Scheduled','2026-11-30',NULL,NULL,NULL,'Scope: CRM, HR and support ticket PII','2026-09-08 10:00:00','2026-09-08 10:00:00');
+
+-- Restore the Prisma schema (no DB default on these ids).
+ALTER TABLE "compliance_data_requests" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "compliance_reg_reports" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_cities" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_countries" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_hr_grades" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_item_categories" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_item_groups" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_locations" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_states" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "core_territories" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "crm_quotes" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "hr_overtime_rates" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "hr_overtime_settings" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "inv_inventory_policies" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "inv_kits" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "inv_kitting_orders" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "itil_change_approvals" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "itil_changes" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "itil_incidents" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "itil_problems" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "logistics_packaging_types" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "logistics_ports" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "sales_invoice_items" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "sales_order_items" ALTER COLUMN id DROP DEFAULT;
+ALTER TABLE "sales_orders" ALTER COLUMN id DROP DEFAULT;
+
+-- Restore the schema (no default company).
+ALTER TABLE "logistics_packaging_types" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_ports" ALTER COLUMN "companyId" DROP DEFAULT;
+

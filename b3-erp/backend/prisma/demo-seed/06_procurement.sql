@@ -8,7 +8,17 @@
 -- so totals are always consistent (18% GST on all lines).
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "purchase_requisitions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "purchase_orders" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "purchase_order_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "goods_receipts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "goods_receipt_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- Real master-data ids (never invent FK UUIDs).
+
+
 SELECT
   (SELECT id::text FROM vendors WHERE "vendorCode" = 'VND-001') AS v01,
   (SELECT id::text FROM vendors WHERE "vendorCode" = 'VND-002') AS v02,
@@ -540,3 +550,11 @@ FROM (
   GROUP BY 1
 ) p
 WHERE pr."prNumber" = p.prn AND pr."prNumber" LIKE 'PR-DEMO-%';
+
+-- Restore the schema (no default company).
+ALTER TABLE "purchase_requisitions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "purchase_orders" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "purchase_order_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "goods_receipts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "goods_receipt_items" ALTER COLUMN "companyId" DROP DEFAULT;
+

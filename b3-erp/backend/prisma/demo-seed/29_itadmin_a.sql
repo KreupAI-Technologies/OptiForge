@@ -7,10 +7,16 @@
 --   sessionId LIKE 'DEMO-%' and deleted by that predicate.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "it_audit_logs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- it_audit_logs — no companyId column; demo rows carry sessionId 'DEMO-...'
 -- action/severity are native enum types; userId FK -> it_users(id).
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM it_audit_logs WHERE "sessionId" LIKE 'DEMO-%';
 INSERT INTO it_audit_logs
   ("userId", username, module, action, description, "entityType", "entityId", "entityName",
@@ -106,4 +112,7 @@ VALUES
   (:company,'192.0.2.88','Single','Tally bridge server (on-prem) calling voucher APIs.','Integration','admin','2025-10-25','2026-09-10 06:00',88760,'Active',NULL,'2025-10-25 12:10:00','2026-09-10 06:00:00'),
   (:company,'198.51.100.200','Single','IT support vendor remote-maintenance window.','Vendor','admin','2026-08-18','2026-08-30 21:00',145,'Active','2026-09-30','2026-08-18 11:00:00','2026-08-30 21:00:00'),
   (:company,'203.0.113.99','Single','MD home office for after-hours approvals.','Remote','admin','2025-12-01','2026-09-07 22:10',1480,'Active',NULL,'2025-12-01 16:20:00','2026-09-07 22:10:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "it_audit_logs" ALTER COLUMN "companyId" DROP DEFAULT;
 

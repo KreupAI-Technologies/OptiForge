@@ -10,7 +10,17 @@
 --   * hr_recognition_comments     -> "recognitionId" IN (fixed demo recognition UUIDs)
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "hr_leave_balances" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_leave_applications" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_payrolls" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_performance_reviews" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_recognition_comments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================ CLEANUP
+
+
 DELETE FROM hr_recognition_comments WHERE "recognitionId" IN
   ('d1ec0000-0000-4000-8000-000000000001','d1ec0000-0000-4000-8000-000000000002','d1ec0000-0000-4000-8000-000000000003');
 DELETE FROM hr_recognitions WHERE "companyId" = :company;
@@ -454,8 +464,8 @@ INSERT INTO hr_performance_reviews
    "isPromotionRecommended","isSalaryRevisionRecommended","recommendedSalaryIncrease",
    "totalWorkingDays","presentDays","absentDays","leavesTaken","isSelfAssessmentCompleted","isManagerReviewCompleted",
    "createdBy","createdAt","updatedAt")
-SELECT v.id::uuid, v.num, e.id, v.reviewer, v.rtype::hr_performance_reviews_reviewtype_enum, v.cyc::hr_performance_reviews_cycle_enum,
-       v.pfrom::date, v.pto::date, v.rdate::date, v.status::hr_performance_reviews_status_enum,
+SELECT v.id::uuid, v.num, e.id, v.reviewer, v.rtype, v.cyc::hr_performance_reviews_cycle_enum,
+       v.pfrom::date, v.pto::date, v.rdate::date, v.status,
        v.self, v.mgr, v.fin, NULLIF(v.overall,'')::hr_performance_reviews_overallrating_enum,
        v.strengths, v.areas, v.promo, v.salrec, v.pct,
        248, 240, 8, 8.0, v.selfdone, v.mgrdone,
@@ -478,7 +488,7 @@ JOIN hr_employees e ON e."employeeCode" = v.emp;
 INSERT INTO hr_review_meetings
   ("companyId","reviewId","employeeId","employeeName",role,"meetingType",type,"scheduledDate","scheduledTime",duration,location,
    "meetingLink",status,agenda,notes,"createdAt","updatedAt")
-SELECT :company, v.rev, e.id::text, e."firstName"||' '||e."lastName", v.role, 'review_discussion', v.type, v.sdate, v.stime, '45 min',
+SELECT :company, v.rev, e.id::text, e."firstName"||' '||e."lastName", v.role, 'review_discussion', v.type, v.sdate::date, v.stime, 45,
        v.loc, v.link, v.status, v.agenda, v.notes, v.crt::timestamp, v.crt::timestamp
 FROM (VALUES
   ('EMP0007','d1fe0000-0000-4000-8000-000000000001','Production Manager','annual-review','2026-03-25','14:00','MD Cabin',NULL,'completed','FY2025-26 appraisal discussion and rating sign-off','Rating agreed at 4.4; increment recommended','2026-03-20 10:00:00'),
@@ -581,7 +591,7 @@ INSERT INTO hr_policy_violations
   ("companyId","employeeId","employeeName",department,designation,"policyName","violationType",category,severity,
    "violationDate","reportedDate","reportedBy",description,"actionTaken",status,remarks,"createdAt","updatedAt")
 SELECT :company, e.id::text, e."firstName"||' '||e."lastName", v.dept, v.desig, v.policy, v.vtype, v.cat, v.sev,
-       v.vdate, v.rdate, v.rep, v.descr, v.action, v.status, v.remarks,
+       v.vdate::date, v.rdate::date, v.rep, v.descr, v.action, v.status, v.remarks,
        v.rdate::timestamp + interval '10 hours', v.rdate::timestamp + interval '10 hours'
 FROM (VALUES
   ('EMP0010','Production','Helper','Factory Safety & PPE Policy','ppe-non-compliance','safety','medium','2025-11-12','2025-11-12','Amit Verma','Observed without safety goggles at buffing station','Verbal warning + PPE refresher','closed','Second occurrence triggers written warning'),
@@ -701,3 +711,11 @@ VALUES
   (:company,'hazard','DEMO-HAZ-006','Noise above 85 dB at polishing stations','health','Finishing Shop','Production','Anita Desai','2026-05-20','medium','likely','medium',9,'Amit Verma','Ear muffs mandatory; annual audiometry added to health checkup','mitigated',NULL,'2026-05-20 10:00:00','2026-07-01 10:00:00'),
   (:company,'hazard','DEMO-HAZ-007','Overloaded cable tray in server room','electrical','IT Server Room','Information Technology','Arun Gupta','2026-07-09','medium','possible','medium',8,'Arun Gupta','Cable tray extension installed; thermal scan quarterly','closed',NULL,'2026-07-09 10:00:00','2026-08-20 10:00:00'),
   (:company,'hazard','DEMO-HAZ-008','LPG manifold leak-test overdue','fire','Utility Yard','Maintenance','Ramesh Yadav','2026-08-27','high','possible','high',12,'Ramesh Yadav','Leak test scheduled with vendor; interim daily soap-solution checks','open','Vendor visit booked 2026-09-14','2026-08-27 10:00:00','2026-09-05 10:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "hr_leave_balances" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_leave_applications" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_payrolls" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_performance_reviews" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_recognition_comments" ALTER COLUMN "companyId" DROP DEFAULT;
+

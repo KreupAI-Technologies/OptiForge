@@ -18,9 +18,17 @@
 --     seeded elsewhere/empty): ba3e2026-000{6,7,8}-4000-8000-000000000001
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "hr_salary_structures" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_salary_slips" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "hr_user_skills" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- Clean-up (soft refs only — no DB-level FKs on these tables)
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM hr_training_assessment_attempts WHERE "companyId" = :company;
 DELETE FROM hr_training_waitlist        WHERE "companyId" = :company;
 DELETE FROM hr_training_feedback        WHERE "companyId" = :company;
@@ -603,3 +611,9 @@ VALUES
   (:company,'DEMO-FUEL-006','DEMO-VEH-003','Ashok Leyland Dost+','KL-07-CT-1198','2026-08-24','diesel',45.00,93.10,4189.50,28950,'BPCL Aluva','B-55190','Ganesh Patil','Aluva','Long-haul fill for Manipal delivery.',TIMESTAMP '2026-08-24 18:00:00',TIMESTAMP '2026-08-24 18:00:00'),
   (:company,'DEMO-FUEL-007','DEMO-VEH-005','Maruti Eeco Cargo','KL-07-CR-3306','2026-08-11','petrol',28.00,105.60,2956.80,32890,'HPCL Edappally','H-32988','Ramesh Yadav','Edappally',NULL,TIMESTAMP '2026-08-11 18:00:00',TIMESTAMP '2026-08-11 18:00:00'),
   (:company,'DEMO-FUEL-008','DEMO-VEH-004','Godrej GX 300 Forklift','N/A - plant equipment','2026-09-01','diesel',25.00,93.10,2327.50,6120,'Bulk barrel - plant store','PLANT-0926','Ramesh Yadav','Factory','Monthly forklift top-up from plant diesel barrel.',TIMESTAMP '2026-09-01 18:00:00',TIMESTAMP '2026-09-01 18:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "hr_salary_structures" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_salary_slips" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "hr_user_skills" ALTER COLUMN "companyId" DROP DEFAULT;
+
