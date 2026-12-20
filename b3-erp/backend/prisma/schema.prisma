@@ -18025,35 +18025,6 @@ model ProductionScheduleLines {
   @@map("production_schedule_lines")
 }
 
-model PmProjectSettings {
-  id                              String   @id @default(uuid())
-  company_id                      String
-  default_currency                String
-  fiscal_year_start               String
-  default_project_prefix          String
-  auto_numbering                  Boolean  @default(true)
-  document_retention              String
-  project_approval_required       Boolean  @default(true)
-  milestone_approval_required     Boolean  @default(true)
-  document_approval_required      Boolean  @default(true)
-  budget_approval_threshold       String
-  change_order_approval_levels    String
-  project_start_notification      Boolean  @default(true)
-  milestone_complete_notification Boolean  @default(true)
-  budget_exceeded_notification    Boolean  @default(true)
-  schedule_delay_notification     Boolean  @default(true)
-  email_notifications             Boolean  @default(true)
-  sms_notifications               Boolean  @default(false)
-  project_manager_approval        Boolean  @default(true)
-  department_head_approval        Boolean  @default(true)
-  finance_approval                Boolean  @default(true)
-  ceo_approval_threshold          String
-  created_at                      DateTime @default(now())
-  updated_at                      DateTime @default(now())
-
-  @@map("pm_project_settings")
-}
-
 model PmProjectTemplates {
   id                 String   @id @default(uuid())
   company_id         String

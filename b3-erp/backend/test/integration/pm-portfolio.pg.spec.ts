@@ -51,7 +51,7 @@ describePg('Project list actions', () => {
     for (const id of [A, B]) {
       await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id}`, id]);
     }
-    service = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any);
+    service = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any, { projectPrefix: async () => 'PRJ' } as any);
   });
 
   afterAll(async () => {

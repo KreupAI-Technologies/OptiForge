@@ -11,6 +11,8 @@ import { ProjectAttachment, AttachmentCategory } from '../project/entities/proje
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { AttachmentsService } from '../attachments/services/attachments.service';
+import { ProjectSettingsService } from './services/project-settings.service';
+import { nextProjectNumber } from './services/project-number';
 
 const ARCHIVED = 'archived';
 const EDITABLE_FIELDS = new Set([
@@ -39,6 +41,7 @@ export class ProjectService {
         @InjectRepository(ProjectAttachment)
         private attachmentRepository: Repository<ProjectAttachment>,
         private readonly attachments: AttachmentsService,
+        private readonly settings: ProjectSettingsService,
     ) { }
 
     // ... existing methods ...
@@ -321,29 +324,22 @@ export class ProjectService {
         return { done, failed };
     }
 
+    /** The number the next new project will get (PREFIX-YYYY-NNNN, prefix from project settings). */
+    async nextProjectNumber(): Promise<string> {
+        return this.generateProjectNumber();
+    }
+
     private async generateProjectNumber(): Promise<string> {
+        const prefix = await this.settings.projectPrefix();
         const year = new Date().getFullYear();
-        const prefix = `PRJ-${year}-`;
-
-        // Find the latest project code for the current year
-        const lastProject = await this.projectRepository
+        const head = `${prefix}-${year}-`;
+        // Highest number this year with this prefix (zero-padded, so text order is number order).
+        const last = await this.projectRepository
             .createQueryBuilder('project')
-            .where('project.projectCode LIKE :prefix', { prefix: `${prefix}%` })
-            .orderBy('project.projectCode', 'DESC')
+            .where('project.projectCode LIKE :head', { head: `${head}%` })
+            .orderBy('LENGTH(project.projectCode)', 'DESC')
+            .addOrderBy('project.projectCode', 'DESC')
             .getOne();
-
-        let sequence = 1;
-        if (lastProject && lastProject.projectCode) {
-            const parts = lastProject.projectCode.split('-');
-            if (parts.length === 3) {
-                const lastSequence = parseInt(parts[2], 10);
-                if (!isNaN(lastSequence)) {
-                    sequence = lastSequence + 1;
-                }
-            }
-        }
-
-        const paddedSequence = sequence.toString().padStart(4, '0');
-        return `${prefix}${paddedSequence}`;
+        return nextProjectNumber(prefix, year, last?.projectCode);
     }
 }

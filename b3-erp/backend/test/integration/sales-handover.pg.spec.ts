@@ -85,7 +85,7 @@ describePg('Sales-to-project handover', () => {
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
     orders = new OrderService(prisma, { emit: async () => undefined } as any, undefined, ds);
-    const projects = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any);
+    const projects = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any, { projectPrefix: async () => 'PRJ' } as any);
     handovers = new HandoverService(
       ds.getRepository(Handover),
       ds.getRepository(HandoverPackageDocument),

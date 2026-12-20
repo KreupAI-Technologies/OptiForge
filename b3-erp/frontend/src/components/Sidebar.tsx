@@ -3863,8 +3863,10 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
       items.forEach(item => {
         if (parentId) parentMap.set(item.id, parentId);
         if (item.href !== '#' && pathname?.startsWith(item.href)) {
-          let curr = item.id;
-          while (curr) {
+          // Menu ids are not unique (several sections have a 'settings' item), so the
+          // parent chain can loop: stop at an id already on the path.
+          let curr: string | undefined = item.id;
+          while (curr && !expandPath.has(curr)) {
             expandPath.add(curr);
             curr = parentMap.get(curr);
           }

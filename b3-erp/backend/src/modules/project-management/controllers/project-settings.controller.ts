@@ -1,28 +1,31 @@
-import { Controller, Get, Put, Post, Body, Query } from '@nestjs/common';
+import { Body, Controller, Get, Put } from '@nestjs/common';
+import { IsString, MaxLength } from 'class-validator';
 import { ProjectSettingsService } from '../services/project-settings.service';
-import { ProjectSettingsEntity } from '../entities/project-settings.entity';
+import { ProjectService } from '../project.service';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+export class UpdateProjectSettingsDto {
+  @IsString()
+  @MaxLength(10)
+  defaultProjectPrefix: string;
+}
+
+/** The signed-in company's project settings (company from the session, never the request). */
 @Controller('project-management/settings')
 export class ProjectSettingsController {
-  constructor(private readonly settingsService: ProjectSettingsService) {}
+  constructor(
+    private readonly settingsService: ProjectSettingsService,
+    private readonly projects: ProjectService,
+  ) {}
 
   @Get()
-  get(@Query('companyId') companyId?: string) {
-    return this.settingsService.findOne(companyOr(companyId, 'default'));
+  async get() {
+    const settings = await this.settingsService.findOne();
+    return { ...settings, nextProjectNumber: await this.projects.nextProjectNumber() };
   }
 
   @Put()
-  update(
-    @Body(new EntityBodyPipe(ProjectSettingsEntity)) body: Partial<ProjectSettingsEntity>,
-    @Query('companyId') companyId?: string,
-  ) {
-    return this.settingsService.upsert(companyId || companyOr(body.companyId, 'default'), body);
-  }
-
-  @Post('reset')
-  reset(@Query('companyId') companyId?: string) {
-    return this.settingsService.reset(companyOr(companyId, 'default'));
+  async update(@Body() body: UpdateProjectSettingsDto) {
+    const settings = await this.settingsService.update(body);
+    return { ...settings, nextProjectNumber: await this.projects.nextProjectNumber() };
   }
 }

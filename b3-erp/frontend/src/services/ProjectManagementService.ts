@@ -5,6 +5,17 @@ import { briefingFromRow, briefingToRow, technicalDocuments } from '@/components
 // feature endpoints (settings/templates/milestone-templates/analytics) live here.
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
+/** The API's message for a failed response, else the fallback. */
+async function errorText(res: Response, fallback: string): Promise<string> {
+    try {
+        const body = await res.json();
+        const m = body?.message;
+        return Array.isArray(m) ? m.join('. ') : m || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 /**
  * fetch wrapper that always sends the HttpOnly JWT cookie so requests reach the
  * JWT-guarded NestJS API. Cross-origin (3000→3001) needs `credentials: 'include'`;
@@ -61,28 +72,10 @@ export interface PmCommissioningRecord {
 }
 
 export interface PmSettings {
-    id?: string;
-    companyId?: string;
-    defaultCurrency: string;
-    fiscalYearStart: string;
+    /** New projects are numbered PREFIX-YYYY-NNNN. */
     defaultProjectPrefix: string;
-    autoNumbering: boolean;
-    documentRetention: string;
-    projectApprovalRequired: boolean;
-    milestoneApprovalRequired: boolean;
-    documentApprovalRequired: boolean;
-    budgetApprovalThreshold: string;
-    changeOrderApprovalLevels: string;
-    projectStartNotification: boolean;
-    milestoneCompleteNotification: boolean;
-    budgetExceededNotification: boolean;
-    scheduleDelayNotification: boolean;
-    emailNotifications: boolean;
-    smsNotifications: boolean;
-    projectManagerApproval: boolean;
-    departmentHeadApproval: boolean;
-    financeApproval: boolean;
-    ceoApprovalThreshold: string;
+    /** The number the next new project will get. */
+    nextProjectNumber: string;
 }
 
 export interface PmTemplate {
@@ -1935,44 +1928,20 @@ class ProjectManagementService {
     }
 
     // --- Project Management module settings (NestJS) ---
-    async getPmSettings(companyId = 'default'): Promise<PmSettings | null> {
-        try {
-            const res = await fetchWithAuth(`${API_BASE_URL}/project-management/settings?companyId=${encodeURIComponent(companyId)}`);
-            if (!res.ok) return null;
-            return (await res.json()) as PmSettings;
-        } catch (error) {
-            console.error('Error fetching PM settings:', error);
-            return null;
-        }
+    async getPmSettings(): Promise<PmSettings> {
+        const res = await fetchWithAuth(`${API_BASE_URL}/project-management/settings`);
+        if (!res.ok) throw new Error(await errorText(res, 'Could not load project settings'));
+        return (await res.json()) as PmSettings;
     }
 
-    async savePmSettings(data: Partial<PmSettings>, companyId = 'default'): Promise<PmSettings | null> {
-        try {
-            const res = await fetchWithAuth(`${API_BASE_URL}/project-management/settings?companyId=${encodeURIComponent(companyId)}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-            if (!res.ok) throw new Error(`PUT settings failed: ${res.status}`);
-            return (await res.json()) as PmSettings;
-        } catch (error) {
-            console.error('Error saving PM settings:', error);
-            return null;
-        }
-    }
-
-    async resetPmSettings(companyId = 'default'): Promise<PmSettings | null> {
-        try {
-            const res = await fetchWithAuth(`${API_BASE_URL}/project-management/settings/reset?companyId=${encodeURIComponent(companyId)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-            });
-            if (!res.ok) throw new Error(`Reset settings failed: ${res.status}`);
-            return (await res.json()) as PmSettings;
-        } catch (error) {
-            console.error('Error resetting PM settings:', error);
-            return null;
-        }
+    async savePmSettings(data: { defaultProjectPrefix: string }): Promise<PmSettings> {
+        const res = await fetchWithAuth(`${API_BASE_URL}/project-management/settings`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(await errorText(res, 'Could not save project settings'));
+        return (await res.json()) as PmSettings;
     }
 
     // --- Project templates (NestJS) ---
