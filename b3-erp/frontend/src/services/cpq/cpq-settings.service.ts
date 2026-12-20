@@ -11,121 +11,30 @@ export interface NumberingScheme {
 }
 export type NumberedDocument = 'quote' | 'proposal' | 'contract';
 
-export interface CPQNotificationToggles {
-  quoteCreated: boolean;
-  quoteApprovalRequired: boolean;
-  quoteExpiring: boolean;
-  proposalViewed: boolean;
-  contractExpiring: boolean;
-}
-
+/** The company's CPQ settings: every field here is used by quotes, proposals or contracts. */
 export interface CPQSettings {
-  notifications?: CPQNotificationToggles | null;
-  expirationReminderDays?: number;
-  numberingSchemes?: Partial<Record<NumberedDocument, NumberingScheme>> | null;
   id: string;
   companyId: string;
-  quoteNumberPrefix: string;
-  quoteNumberSequence: number;
-  defaultValidityDays: number;
+  /** New quotes: currency and days valid when the quote doesn't say. */
   defaultCurrency: string;
-  taxSettings: { taxName: string; rate: number; isDefault: boolean }[];
-  discountApprovalRequired: boolean;
-  discountApprovalThreshold: number;
-  quoteApprovalRequired: boolean;
-  quoteApprovalThreshold: number;
-  autoExpireQuotes: boolean;
-  enableVersioning: boolean;
-  enableESignature: boolean;
-  emailNotifications: boolean;
-  createdAt: string;
+  defaultQuoteValidityDays: number;
+  /** Approval before a quote is sent: always, or above the auto-approval limit (0/empty = always). */
+  requireQuoteApproval: boolean;
+  autoApprovalThreshold: number | string | null;
+  /** No quote or line may carry a larger discount (percent). */
+  maxDiscountPercentage: number | string;
+  /** Discounts above this percentage need approval. */
+  requireDiscountApproval: boolean;
+  discountApprovalThreshold: number | string | null;
+  requireProposalApproval: boolean;
+  requireContractApproval: boolean;
+  /** New contracts without a term or end date get this term. */
+  defaultContractTermMonths: number;
+  quoteNumberPrefix: string;
+  proposalNumberPrefix: string;
+  contractNumberPrefix: string;
+  numberingSchemes?: Partial<Record<NumberedDocument, NumberingScheme>> | null;
   updatedAt: string;
-}
-
-export interface CPQUserPermission {
-  id: string;
-  companyId: string;
-  userId: string;
-  userName?: string;
-  role: 'admin' | 'manager' | 'sales_rep' | 'viewer';
-  permissions: {
-    canCreateQuote: boolean;
-    canEditQuote: boolean;
-    canDeleteQuote: boolean;
-    canApproveQuote: boolean;
-    canSendQuote: boolean;
-    canViewAllQuotes: boolean;
-    canManagePricing: boolean;
-    canManageTemplates: boolean;
-    canManageSettings: boolean;
-  };
-  maxDiscountPercentage?: number;
-  maxApprovalAmount?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CPQApprovalWorkflow {
-  id: string;
-  companyId: string;
-  workflowName: string;
-  workflowType: 'quote' | 'discount' | 'proposal' | 'contract';
-  isActive: boolean;
-  isDefault: boolean;
-  steps: {
-    stepNumber: number;
-    stepName: string;
-    approverType: 'user' | 'role' | 'manager';
-    approverId?: string;
-    approverRole?: string;
-    isRequired: boolean;
-    canSkip: boolean;
-    timeoutHours?: number;
-    escalationUserId?: string;
-  }[];
-  conditions?: { field: string; operator: string; value: unknown }[];
-  thresholdAmount?: number;
-  thresholdDiscountPercentage?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CPQApprovalRequest {
-  id: string;
-  companyId: string;
-  workflowId: string;
-  entityType: 'quote' | 'discount' | 'proposal' | 'contract';
-  entityId: string;
-  entityNumber?: string;
-  status: 'pending' | 'approved' | 'rejected' | 'escalated' | 'cancelled';
-  currentStep: number;
-  approvalHistory: {
-    stepNumber: number;
-    approverId: string;
-    approverName: string;
-    action: 'approved' | 'rejected' | 'escalated';
-    actionAt: string;
-    comments?: string;
-  }[];
-  requestedBy: string;
-  requestNotes?: string;
-  requestedAmount?: number;
-  requestedDiscountPercentage?: number;
-  finalApproverId?: string;
-  completedAt?: string;
-  finalComments?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CPQNotificationSetting {
-  id: string;
-  companyId: string;
-  userId: string;
-  notificationType: string;
-  emailEnabled: boolean;
-  inAppEnabled: boolean;
-  pushEnabled: boolean;
 }
 
 export interface CPQIntegrationConfiguration {
@@ -172,60 +81,6 @@ class CPQSettingsService {
   async updateSettings(data: Partial<CPQSettings>): Promise<CPQSettings> {
     const response = await apiClient.patch<CPQSettings>(this.baseUrl, data);
     return response.data;
-  }
-
-  // User Permissions
-  async getAllUserPermissions(): Promise<CPQUserPermission[]> {
-    const response = await apiClient.get<CPQUserPermission[]>(`${this.baseUrl}/permissions`);
-    return response.data;
-  }
-
-  async getUserPermissions(userId: string): Promise<CPQUserPermission | null> {
-    const response = await apiClient.get<CPQUserPermission>(`${this.baseUrl}/permissions/${userId}`);
-    return response.data;
-  }
-
-  async setUserPermissions(userId: string, data: Partial<CPQUserPermission>): Promise<CPQUserPermission> {
-    const response = await apiClient.post<CPQUserPermission>(`${this.baseUrl}/permissions/${userId}`, data);
-    return response.data;
-  }
-
-  async canApproveQuote(userId: string, quoteValue: number): Promise<boolean> {
-    const response = await apiClient.get<boolean>(`${this.baseUrl}/permissions/${userId}/can-approve-quote?value=${quoteValue}`);
-    return response.data;
-  }
-
-  async canApplyDiscount(userId: string, discountPercentage: number): Promise<boolean> {
-    const response = await apiClient.get<boolean>(`${this.baseUrl}/permissions/${userId}/can-apply-discount?percentage=${discountPercentage}`);
-    return response.data;
-  }
-
-  // Approval Workflows
-  async findAllWorkflows(filters?: { workflowType?: string; isActive?: boolean }): Promise<CPQApprovalWorkflow[]> {
-    const params = new URLSearchParams();
-    if (filters?.workflowType) params.append('workflowType', filters.workflowType);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<CPQApprovalWorkflow[]>(`${this.baseUrl}/workflows?${params.toString()}`);
-    return response.data;
-  }
-
-  async findWorkflowById(id: string): Promise<CPQApprovalWorkflow> {
-    const response = await apiClient.get<CPQApprovalWorkflow>(`${this.baseUrl}/workflows/${id}`);
-    return response.data;
-  }
-
-  async createWorkflow(data: Partial<CPQApprovalWorkflow>): Promise<CPQApprovalWorkflow> {
-    const response = await apiClient.post<CPQApprovalWorkflow>(`${this.baseUrl}/workflows`, data);
-    return response.data;
-  }
-
-  async updateWorkflow(id: string, data: Partial<CPQApprovalWorkflow>): Promise<CPQApprovalWorkflow> {
-    const response = await apiClient.patch<CPQApprovalWorkflow>(`${this.baseUrl}/workflows/${id}`, data);
-    return response.data;
-  }
-
-  async deleteWorkflow(id: string): Promise<void> {
-    await apiClient.delete(`${this.baseUrl}/workflows/${id}`);
   }
 
   // Integrations
