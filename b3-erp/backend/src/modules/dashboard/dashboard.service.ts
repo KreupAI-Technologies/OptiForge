@@ -11,7 +11,7 @@ import { Lead } from '../crm/entities/lead.entity';
 import { CrmCustomer } from '../crm/entities/crm-customer.entity';
 import { User } from '../it-admin/entities/user.entity';
 import { Shipment } from '../logistics/entities/shipment.entity';
-import { ApprovalRequest, ApprovalStatus } from '../approvals/entities/approval-request.entity';
+import { WorkflowApproval } from '../workflow/entities/workflow-approval.entity';
 import { CostEstimate } from '../estimation/entities/cost-estimate.entity';
 import { ReportSavedItem } from '../reports/entities/report-saved-item.entity';
 import { OPEN_TICKET_STATUS_VALUES } from '../support/services/ticket-status';
@@ -200,8 +200,8 @@ export class DashboardService {
       this.typeorm('purchaseOrders', 'purchase orders', PurchaseOrder, since),
       this.typeorm('salesInvoices', 'invoices', Invoice, since, { invoiceType: InvoiceType.SALES_INVOICE }),
       this.typeorm('employees', 'employees', Employee, since),
-      this.typeorm('pendingApprovals', 'pending approvals', ApprovalRequest, since, {
-        status: ApprovalStatus.PENDING,
+      this.typeorm('pendingApprovals', 'pending approvals', WorkflowApproval, since, {
+        status: In(['pending', 'in_review']),
       }),
       this.typeorm('savedReports', 'saved reports', ReportSavedItem, since),
       this.typeorm('shipments', 'shipments', Shipment, since),
