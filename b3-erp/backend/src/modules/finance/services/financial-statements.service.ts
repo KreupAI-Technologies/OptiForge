@@ -25,6 +25,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}/;
 /** Reversed originals stay in, next to their reversing journals, so the pair nets to zero. */
 const COUNTED = [EntryStatus.POSTED, EntryStatus.REVERSED];
 const MAX_LEDGER_LINES = 5000;
+/** Ledger lines posted without a cost centre. */
+export const NO_COST_CENTER = '(none)';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (day: string, n: number) => iso(new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000));
@@ -169,12 +171,12 @@ export class FinancialStatementsService {
     };
   }
 
-  async generalLedger(q: RangeQuery & { accountId?: string }) {
+  async generalLedger(q: RangeQuery & { accountId?: string; costCenter?: string }) {
     const { from, to } = await this.range(q);
     const accounts = await this.accounts();
     const byId = new Map(accounts.map((a) => [a.id, a]));
     if (q.accountId && !byId.has(q.accountId)) throw new NotFoundException('Account not found');
-    const opening = await this.netByAccount({ to: addDays(from, -1) });
+    const opening = await this.netByAccount({ to: addDays(from, -1), costCenter: q.costCenter });
 
     const qb = this.dataSource
       .getRepository(GeneralLedger)
@@ -186,6 +188,10 @@ export class FinancialStatementsService {
       .addOrderBy('g.lineNumber', 'ASC')
       .take(MAX_LEDGER_LINES + 1);
     if (q.accountId) qb.andWhere('g.accountId = :accountId', { accountId: q.accountId });
+    if (q.costCenter) {
+      if (q.costCenter === NO_COST_CENTER) qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
+      else qb.andWhere('g.costCenter = :costCenter', { costCenter: q.costCenter });
+    }
     const rows = await qb.getMany();
     const truncated = rows.length > MAX_LEDGER_LINES;
     if (truncated) rows.pop();
@@ -394,7 +400,7 @@ export class FinancialStatementsService {
 
   // ---------------------------------------------------------------------------
 
-  private day(v: string | undefined, name: string): string | undefined {
+  public day(v: string | undefined, name: string): string | undefined {
     if (v === undefined || v === null || v === '') return undefined;
     if (!DAY.test(v) || Number.isNaN(Date.parse(v.slice(0, 10)))) {
       throw new BadRequestException(`${name} must be a date (YYYY-MM-DD)`);
@@ -403,7 +409,7 @@ export class FinancialStatementsService {
   }
 
   /** The requested range: a financial period, explicit dates, or the financial year to date. */
-  private async range(q: RangeQuery): Promise<{ from: string; to: string }> {
+  public async range(q: RangeQuery): Promise<{ from: string; to: string }> {
     if (q.periodId) {
       const p = await this.period(q.periodId);
       return { from: p.from, to: p.to };
@@ -462,7 +468,7 @@ export class FinancialStatementsService {
     return process.env.DEFAULT_CURRENCY || 'INR';
   }
 
-  private async accounts(): Promise<LedgerAccount[]> {
+  public async accounts(): Promise<LedgerAccount[]> {
     const rows = await this.dataSource.getRepository(ChartOfAccounts).find({
       select: ['id', 'accountCode', 'accountName', 'accountType', 'accountSubType'],
     });
@@ -485,7 +491,7 @@ export class FinancialStatementsService {
     return out;
   }
 
-  private async postingAccountIds(keys: PostingKey[]): Promise<Set<string>> {
+  public async postingAccountIds(keys: PostingKey[]): Promise<Set<string>> {
     const manager = this.dataSource.manager;
     const ids = new Set<string>();
     for (const key of keys) {
@@ -513,7 +519,7 @@ export class FinancialStatementsService {
   }
 
   /** Net debit per account for postings in the range (no `from` = since the beginning). */
-  private async netByAccount(range: { from?: string; to: string }): Promise<NetByAccount> {
+  private async netByAccount(range: { from?: string; to: string; costCenter?: string }): Promise<NetByAccount> {
     const qb = this.dataSource
       .getRepository(GeneralLedger)
       .createQueryBuilder('g')
@@ -522,6 +528,10 @@ export class FinancialStatementsService {
       .where('g.status IN (:...statuses)', { statuses: COUNTED })
       .andWhere('g.postingDate <= :to', { to: range.to });
     if (range.from) qb.andWhere('g.postingDate >= :from', { from: range.from });
+    if (range.costCenter) {
+      if (range.costCenter === NO_COST_CENTER) qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
+      else qb.andWhere('g.costCenter = :costCenter', { costCenter: range.costCenter });
+    }
     const rows = await qb.groupBy('g.accountId').getRawMany<{ accountId: string; net: string }>();
     return new Map(rows.map((r) => [r.accountId, Number(r.net)]));
   }

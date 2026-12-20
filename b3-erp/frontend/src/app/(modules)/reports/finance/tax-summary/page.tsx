@@ -1,84 +1,90 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
-import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
-import { fetchDomainList } from '@/services/reports-data.service';
-import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { useLoader } from '@/components/ui/LiveTabShell';
+import { FinancialReportsService } from '@/services/financial-reports.service';
+import { Figure, PeriodControls, StatementFrame } from '@/components/finance/statements/StatementParts';
+import { formatAmount, resolvePeriod, type PeriodKey } from '@/components/finance/statements/statement-periods';
 
+/** GST and TDS ledger accounts for the period, and the GST payable after input credit. */
 export default function TaxSummaryReport() {
-    const router = useRouter();
-    const [taxes, setTaxes] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            setIsLoading(true); setLoadError(null);
-            try {
-                const raw = await fetchDomainList<any>('finance/tax-masters');
-                const mapped = raw.map((r: any) => ({
-                    code: r.taxCode ?? r.id,
-                    name: r.taxName ?? '',
-                    collected: Number(r.collected ?? 0),
-                    paid: Number(r.paid ?? 0),
-                    net: Number(r.collected ?? 0) - Number(r.paid ?? 0),
-                }));
-                if (!cancelled) setTaxes(mapped);
-            } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setTaxes([]); }
-            } finally { if (!cancelled) setIsLoading(false); }
-        })();
-        return () => { cancelled = true; };
-    }, []);
-
-    return (
-        <div className="w-full p-3">
-            {isLoading && <div className="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading…</div>}
-            {loadError && !isLoading && <div className="mb-3 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
-            <div className="flex justify-between items-center mb-3">
-                <div>
-                    <h1 className="text-3xl font-bold mb-2">Tax Summary</h1>
-                    <p className="text-gray-600">GST/VAT collection and payment summary</p>
-                </div>
-                <Button variant="outline" onClick={() => exportToCsv('tax-summary', taxes)} disabled={taxes.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
-            </div>
-
-            <Card>
-                <CardHeader><CardTitle>Tax Liability Summary</CardTitle></CardHeader>
-                <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Tax Code</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Collected (Output)</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Paid (Input)</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Net Payable</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {taxes.map((tax) => (
-                                <ClickableTableRow
-                                    key={tax.code}
-                                    onClick={() => router.push(`/reports/finance/tax-summary/details?code=${tax.code}`)}
-                                >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{tax.code}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-900">{tax.name}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-900">₹{tax.collected.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-900">₹{tax.paid.toLocaleString()}</td>
-                                    <td className={`px-4 py-3 text-sm text-right font-bold ${tax.net > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                        ₹{Math.abs(tax.net).toLocaleString()} {tax.net > 0 ? 'Payable' : 'Credit'}
-                                    </td>
-                                </ClickableTableRow>
-                            ))}
-                        </tbody>
-                    </table>
-                </CardContent>
-            </Card>
-        </div>
-    );
+  const [period, setPeriod] = useState<PeriodKey>('this-month');
+  const [custom, setCustom] = useState({ from: '', to: '' });
+  const range = useMemo(() => resolvePeriod(period, new Date(), custom), [period, custom]);
+  const { data: t, loading, error, retry } = useLoader(
+    () => FinancialReportsService.getTaxSummary({ startDate: range.from, endDate: range.to }),
+    [range.from, range.to],
+  );
+  return (
+    <StatementFrame
+      title="Tax Summary"
+      subtitle={t ? `${t.periodStart} to ${t.periodEnd}, from the tax ledger accounts` : 'GST and TDS ledger accounts'}
+      loading={loading}
+      error={error}
+      onRetry={retry}
+      controls={
+        <>
+          <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
+          <Link href="/finance/tax" className="ml-auto text-sm text-blue-700 hover:underline">
+            GST and TDS returns
+          </Link>
+        </>
+      }
+    >
+      {t && (
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <Figure label="GST on sales (output)" value={formatAmount(t.summary.gstOutput)} />
+            <Figure label="GST on purchases (input credit)" value={formatAmount(t.summary.gstInput)} />
+            <Figure
+              label={t.summary.netGstPayable >= 0 ? 'Net GST payable' : 'Input credit carried forward'}
+              value={formatAmount(Math.abs(t.summary.netGstPayable))}
+              tone={t.summary.netGstPayable > 0 ? 'text-red-600' : 'text-green-700'}
+            />
+            <Figure label="TDS deducted (to deposit)" value={formatAmount(t.summary.tdsDeducted)} note={`TDS suffered: ${formatAmount(t.summary.tdsSuffered)}`} />
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                  <th className="px-3 py-2 text-left">Account</th>
+                  <th className="px-3 py-2 text-left">Kind</th>
+                  <th className="px-3 py-2 text-right">Opening</th>
+                  <th className="px-3 py-2 text-right">Debit</th>
+                  <th className="px-3 py-2 text-right">Credit</th>
+                  <th className="px-3 py-2 text-right">Closing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.accounts.map((a) => (
+                  <tr key={a.accountId} className="border-t border-gray-100">
+                    <td className="px-3 py-1.5">
+                      <Link href={`/reports/finance/tax-summary/details?code=${encodeURIComponent(a.accountCode)}`} className="text-blue-700 hover:underline">
+                        <span className="mr-1 font-mono text-xs text-gray-400">{a.accountCode}</span>
+                        {a.accountName}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-1.5 text-gray-600">
+                      {a.group} <span className="text-xs text-gray-400">({a.side})</span>
+                    </td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(a.opening)}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{a.debit ? formatAmount(a.debit) : ''}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{a.credit ? formatAmount(a.credit) : ''}</td>
+                    <td className="px-3 py-1.5 text-right font-medium tabular-nums">{formatAmount(a.closing)}</td>
+                  </tr>
+                ))}
+                {!t.accounts.length && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-4 text-center text-gray-500">No tax account was found in the chart of accounts.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-gray-500">Closing balances read in each account&apos;s own direction: payable for liabilities, recoverable for assets.</p>
+        </>
+      )}
+    </StatementFrame>
+  );
 }

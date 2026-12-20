@@ -1,7 +1,8 @@
-import { Controller, Get, Query, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, Query, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { FinancialReportsService } from '../services/financial-reports.service';
 import { FinancialStatementsService } from '../services/financial-statements.service';
+import { FinancialAnalysisService } from '../services/financial-analysis.service';
 
 /**
  * Financial statements read from the posted general ledger of the signed-in
@@ -14,6 +15,7 @@ export class FinancialReportsController {
   constructor(
     private readonly financialReportsService: FinancialReportsService,
     private readonly statements: FinancialStatementsService,
+    private readonly analysis: FinancialAnalysisService,
   ) {}
 
   @Get('profit-loss')
@@ -87,6 +89,7 @@ export class FinancialReportsController {
   @Get('general-ledger-report')
   @ApiOperation({ summary: 'Ledger lines with running balances (one account, or all)' })
   @ApiQuery({ name: 'accountId', required: false })
+  @ApiQuery({ name: 'costCenter', required: false, description: "Cost centre code; '(none)' for postings without one" })
   @ApiQuery({ name: 'startDate', required: false })
   @ApiQuery({ name: 'endDate', required: false })
   @ApiQuery({ name: 'periodId', required: false })
@@ -96,8 +99,9 @@ export class FinancialReportsController {
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
     @Query('periodId') periodId?: string,
+    @Query('costCenter') costCenter?: string,
   ) {
-    return this.statements.generalLedger({ accountId, startDate, endDate, periodId });
+    return this.statements.generalLedger({ accountId, startDate, endDate, periodId, costCenter });
   }
 
   @Get('receivables-aging')
@@ -157,5 +161,48 @@ export class FinancialReportsController {
     @Query('asOfDate') asOfDate?: string,
   ) {
     return this.statements.ratios({ periodId, startDate, asOfDate });
+  }
+
+  @Get('revenue-by-customer')
+  @ApiOperation({ summary: 'Revenue before tax per customer (posted sales invoices less credit notes), with the previous period' })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  revenueByCustomer(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
+    return this.analysis.revenueByCustomer({ startDate, endDate });
+  }
+
+  @Get('revenue-by-customer/:partyId')
+  @ApiOperation({ summary: "One customer's posted sales invoices and credit notes in the period" })
+  customerDocuments(
+    @Param('partyId') partyId: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.analysis.customerDocuments(partyId, { startDate, endDate });
+  }
+
+  @Get('monthly-trend')
+  @ApiOperation({ summary: 'Income or expense per account per month' })
+  @ApiQuery({ name: 'type', required: false, enum: ['Income', 'Expense'] })
+  @ApiQuery({ name: 'months', required: false, description: '1-36, default 12' })
+  @ApiQuery({ name: 'endDate', required: false })
+  monthlyTrend(@Query('type') type?: string, @Query('months') months?: string, @Query('endDate') endDate?: string) {
+    return this.analysis.monthlyTrend({ type, months, endDate });
+  }
+
+  @Get('cost-centers')
+  @ApiOperation({ summary: 'Income and expense per cost centre against the budget for the period' })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  costCenters(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
+    return this.analysis.costCenters({ startDate, endDate });
+  }
+
+  @Get('tax-summary')
+  @ApiOperation({ summary: 'GST and TDS ledger accounts for the period and the net GST payable' })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  taxSummary(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
+    return this.analysis.taxSummary({ startDate, endDate });
   }
 }

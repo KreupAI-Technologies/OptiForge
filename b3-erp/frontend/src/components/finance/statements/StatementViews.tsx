@@ -222,8 +222,19 @@ export function CashActivityView({ activity, title }: { activity: CashFlowActivi
 }
 
 /** Ledger lines of one account (or every account) with running balances; each line links to its journal. */
-export function LedgerView({ title, initialAccountCode }: { title: string; initialAccountCode?: string }) {
-  const [period, setPeriod] = useState<PeriodKey>('this-month');
+export function LedgerView({
+  title,
+  initialAccountCode,
+  costCenter,
+  initialPeriod,
+}: {
+  title: string;
+  initialAccountCode?: string;
+  /** Only lines posted to this cost centre code. */
+  costCenter?: string;
+  initialPeriod?: PeriodKey;
+}) {
+  const [period, setPeriod] = useState<PeriodKey>(initialPeriod ?? 'this-month');
   const [custom, setCustom] = useState({ from: '', to: '' });
   const range = useMemo(() => resolvePeriod(period, new Date(), custom), [period, custom]);
   const accounts = useLoader(() => FinancialReportsService.getTrialBalance({ endDate: localDay(), includeZeroBalances: true }), []);
@@ -237,8 +248,8 @@ export function LedgerView({ title, initialAccountCode }: { title: string; initi
     () =>
       waiting
         ? Promise.resolve(null)
-        : FinancialReportsService.getGeneralLedger({ accountId: accountId || undefined, startDate: range.from, endDate: range.to }),
-    [waiting, accountId, range.from, range.to],
+        : FinancialReportsService.getGeneralLedger({ accountId: accountId || undefined, costCenter, startDate: range.from, endDate: range.to }),
+    [waiting, accountId, costCenter, range.from, range.to],
   );
   const cur = gl?.currency ?? 'INR';
   const one = accountId && gl ? gl.accounts.find((a) => a.accountId === accountId) : null;

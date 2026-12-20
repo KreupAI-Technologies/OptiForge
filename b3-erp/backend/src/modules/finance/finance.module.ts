@@ -161,6 +161,7 @@ import { PeriodCloseController } from './controllers/period-close.controller';
 import { StatementsExportController } from './controllers/statements-export.controller';
 import { CashForecastController } from './controllers/cash-forecast.controller';
 import { CashForecastService } from './services/cash-forecast.service';
+import { FinancialAnalysisService } from './services/financial-analysis.service';
 import { FinancialStatementsService } from './services/financial-statements.service';
 
 @Module({
@@ -357,6 +358,7 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     TdsReturnService,
     PeriodCloseService,
     CashForecastService,
+    FinancialAnalysisService,
   ],
   exports: [
     ChartOfAccountsService,

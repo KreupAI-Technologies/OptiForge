@@ -1,80 +1,98 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
-import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
-import { fetchDomainList } from '@/services/reports-data.service';
-import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useLoader } from '@/components/ui/LiveTabShell';
+import { FinanceService } from '@/services/finance.service';
+import { FinancialReportsService } from '@/services/financial-reports.service';
+import { Figure, StatementFrame } from '@/components/finance/statements/StatementParts';
+import { formatAmount, formatPercent } from '@/components/finance/statements/statement-periods';
 
+/** A budget's lines against what the ledger shows on the same accounts over the budget's dates. */
 export default function BudgetVsActualReport() {
-    const router = useRouter();
-    const [budgetItems, setBudgetItems] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            setIsLoading(true); setLoadError(null);
-            try {
-                const raw = await fetchDomainList<any>('finance/budgets');
-                const mapped = raw.map((r: any) => ({ id: r.budgetCode ?? r.id, category: r.category ?? r.budgetName ?? '', budget: Number(r.budgetAmount ?? r.amount ?? 0), actual: Number(r.actualAmount ?? 0), variance: Number(r.budgetAmount ?? r.amount ?? 0) - Number(r.actualAmount ?? 0), percent: 0 }));
-                if (!cancelled) setBudgetItems(mapped);
-            } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setBudgetItems([]); }
-            } finally { if (!cancelled) setIsLoading(false); }
-        })();
-        return () => { cancelled = true; };
-    }, []);
-
-    return (
-        <div className="w-full p-3">
-            {isLoading && <div className="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading…</div>}
-            {loadError && !isLoading && <div className="mb-3 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
-            <div className="flex justify-between items-center mb-3">
-                <div>
-                    <h1 className="text-3xl font-bold mb-2">Budget vs Actual</h1>
-                    <p className="text-gray-600">Compare actual performance against budget</p>
-                </div>
-                <Button variant="outline" onClick={() => exportToCsv('budget-vs-actual', budgetItems)} disabled={budgetItems.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
-            </div>
-
-            <Card>
-                <CardHeader><CardTitle>Budget Variance Analysis</CardTitle></CardHeader>
-                <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Category</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Budget</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Actual</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Variance</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">%</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {budgetItems.map((item) => (
-                                <ClickableTableRow
-                                    key={item.id}
-                                    onClick={() => router.push(`/reports/finance/budget-vs-actual/variance?category=${encodeURIComponent(item.category)}`)}
-                                >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.category}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-500">₹{item.budget.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.actual.toLocaleString()}</td>
-                                    <td className={`px-4 py-3 text-sm text-right font-medium ${item.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                        {item.variance > 0 ? '+' : ''}₹{item.variance.toLocaleString()}
-                                    </td>
-                                    <td className={`px-4 py-3 text-sm text-right ${item.percent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                        {item.percent > 0 ? '+' : ''}{item.percent}%
-                                    </td>
-                                </ClickableTableRow>
-                            ))}
-                        </tbody>
-                    </table>
-                </CardContent>
-            </Card>
+  const budgets = useLoader(() => FinanceService.getBudgets(), []);
+  const [picked, setPicked] = useState('');
+  const list = (budgets.data ?? []) as any[];
+  const budgetId = picked || list[0]?.id || '';
+  const { data: v, loading, error, retry } = useLoader(
+    () => (budgetId ? FinancialReportsService.getBudgetVariance(budgetId) : Promise.resolve(null)),
+    [budgetId],
+  );
+  return (
+    <StatementFrame
+      title="Budget vs Actual"
+      subtitle={v ? `${v.budget.name} (${v.budget.status}), ${v.periodStart} to ${v.periodEnd}` : 'Budget lines against ledger actuals'}
+      loading={budgets.loading || loading}
+      error={budgets.error ?? error}
+      onRetry={budgets.error ? budgets.retry : retry}
+      controls={
+        <label className="text-sm">
+          <span className="mb-1 block text-xs text-gray-500">Budget</span>
+          <select value={budgetId} onChange={(e) => setPicked(e.target.value)} className="max-w-md rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+            {list.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.budgetCode} {b.budgetName} ({b.status})
+              </option>
+            ))}
+          </select>
+        </label>
+      }
+    >
+      {!list.length && (
+        <div className="rounded-lg bg-white p-6 text-center text-sm text-gray-500 shadow-sm">
+          No budgets yet. <Link href="/finance/budgeting" className="text-blue-700 hover:underline">Create one in Budgeting</Link>.
         </div>
-    );
+      )}
+      {v && (
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <Figure label="Budgeted" value={formatAmount(v.totals.budgeted)} />
+            <Figure label="Actual" value={formatAmount(v.totals.actual)} />
+            <Figure label="Remaining" value={formatAmount(v.totals.variance)} tone={v.totals.variance < 0 ? 'text-red-600' : 'text-green-700'} />
+            <Figure label="Used" value={formatPercent(v.totals.utilization)} />
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                  <th className="px-3 py-2 text-left">Account</th>
+                  <th className="px-3 py-2 text-right">Budget</th>
+                  <th className="px-3 py-2 text-right">Actual</th>
+                  <th className="px-3 py-2 text-right">Variance</th>
+                  <th className="px-3 py-2 text-right">Used</th>
+                  <th className="px-3 py-2 text-left">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {v.data.map((r) => (
+                  <tr key={r.accountId} className="border-t border-gray-100">
+                    <td className="px-3 py-1.5">
+                      <Link href={`/reports/finance/budget-vs-actual/variance?code=${encodeURIComponent(r.accountCode)}`} className="text-blue-700 hover:underline">
+                        <span className="mr-1 font-mono text-xs text-gray-400">{r.accountCode}</span>
+                        {r.accountName}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(r.budgeted)}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(r.actual)}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(r.variance)}</td>
+                    <td className="px-3 py-1.5 text-right">{formatPercent(r.utilization)}</td>
+                    <td className="px-3 py-1.5">
+                      <span className={`rounded px-1.5 py-0.5 text-xs ${r.favourable ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {r.favourable ? 'Favourable' : 'Adverse'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {!v.data.length && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-4 text-center text-gray-500">This budget has no lines.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </StatementFrame>
+  );
 }

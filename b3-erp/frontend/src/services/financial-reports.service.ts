@@ -233,6 +233,110 @@ export interface GeneralLedgerReport {
   truncated: boolean;
 }
 
+export interface CustomerRevenue {
+  partyId: string;
+  partyName: string;
+  invoices: number;
+  creditNotes: number;
+  revenue: number;
+  tax: number;
+  previous: number;
+  growth: number | null;
+  share: number | null;
+}
+
+export interface RevenueByCustomer {
+  periodStart: string;
+  periodEnd: string;
+  comparePeriod: { start: string; end: string };
+  customers: CustomerRevenue[];
+  totals: { revenue: number; previous: number; growth: number | null; tax: number; invoices: number; creditNotes: number; customers: number };
+}
+
+export interface CustomerDocuments {
+  periodStart: string;
+  periodEnd: string;
+  partyId: string;
+  partyName: string | null;
+  documents: {
+    id: string;
+    invoiceNumber: string;
+    invoiceType: string;
+    invoiceDate: string;
+    dueDate: string | null;
+    status: string;
+    subtotal: number;
+    tax: number;
+    total: number;
+    balance: number;
+  }[];
+}
+
+export interface MonthlyTrend {
+  type: string;
+  periodStart: string;
+  periodEnd: string;
+  months: string[];
+  lines: { accountId: string; accountCode: string; accountName: string; values: number[]; total: number }[];
+  totals: number[];
+  total: number;
+  lastMonthChange: number | null;
+}
+
+export interface CostCenterReport {
+  periodStart: string;
+  periodEnd: string;
+  noCostCenter: string;
+  costCenters: {
+    code: string;
+    name: string;
+    manager: string | null;
+    income: number;
+    expense: number;
+    net: number;
+    budget: number;
+    variance: number;
+    utilization: number | null;
+  }[];
+  totals: { income: number; expense: number; budget: number; unassignedExpense: number };
+}
+
+export interface TaxSummary {
+  periodStart: string;
+  periodEnd: string;
+  accounts: {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    group: string;
+    side: 'payable' | 'recoverable';
+    opening: number;
+    debit: number;
+    credit: number;
+    closing: number;
+  }[];
+  summary: { gstOutput: number; gstInput: number; netGstPayable: number; tdsDeducted: number; tdsSuffered: number };
+}
+
+export interface BudgetVariance {
+  budget: { id: string; code: string; name: string; status: string };
+  periodStart: string;
+  periodEnd: string;
+  data: {
+    accountId: string;
+    accountCode: string;
+    accountName: string;
+    accountType: string | null;
+    budgeted: number;
+    actual: number;
+    variance: number;
+    variancePercent: number | null;
+    utilization: number | null;
+    favourable: boolean;
+  }[];
+  totals: { budgeted: number; actual: number; variance: number; utilization: number | null };
+}
+
 export type StatementName = 'profit-loss' | 'balance-sheet' | 'cash-flow' | 'trial-balance';
 export type ExportFormat = 'pdf' | 'excel' | 'csv';
 
@@ -290,8 +394,37 @@ export class FinancialReportsService {
     });
   }
 
-  static getGeneralLedger(p: { accountId?: string; startDate?: string; endDate: string }) {
+  static getRevenueByCustomer(p: { startDate?: string; endDate: string }) {
+    return get<RevenueByCustomer>('/finance/reports/revenue-by-customer', p);
+  }
+
+  static getCustomerDocuments(partyId: string, p: { startDate?: string; endDate: string }) {
+    return get<CustomerDocuments>(`/finance/reports/revenue-by-customer/${encodeURIComponent(partyId)}`, p);
+  }
+
+  static getMonthlyTrend(p: { type: 'Income' | 'Expense'; months?: number; endDate?: string }) {
+    return get<MonthlyTrend>('/finance/reports/monthly-trend', {
+      type: p.type,
+      months: p.months ? String(p.months) : undefined,
+      endDate: p.endDate,
+    });
+  }
+
+  static getCostCenters(p: { startDate?: string; endDate: string }) {
+    return get<CostCenterReport>('/finance/reports/cost-centers', p);
+  }
+
+  static getTaxSummary(p: { startDate?: string; endDate: string }) {
+    return get<TaxSummary>('/finance/reports/tax-summary', p);
+  }
+
+  static getBudgetVariance(budgetId: string) {
+    return get<BudgetVariance>('/finance/reports/budget-variance', { budgetId });
+  }
+
+  static getGeneralLedger(p: { accountId?: string; costCenter?: string; startDate?: string; endDate: string }) {
     return get<GeneralLedgerReport>('/finance/reports/general-ledger-report', {
+      costCenter: p.costCenter,
       accountId: p.accountId,
       startDate: p.startDate,
       endDate: p.endDate,
