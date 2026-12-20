@@ -4,8 +4,11 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { User } from '../../src/modules/it-admin/entities/user.entity';
 import { AccessGuard } from '../../src/common/access';
 import { JwtAuthGuard } from '../../src/modules/auth/guards/jwt-auth.guard';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { JwtStrategy } from '../../src/modules/auth/strategies/jwt.strategy';
 import { NotificationController } from '../../src/modules/it-admin/controllers/notification.controller';
 import { NotificationService } from '../../src/modules/it-admin/services/notification.service';
@@ -26,7 +29,7 @@ describe('Self-service and read-only routes under the AccessGuard (integration)'
   };
   const reports = { run: jest.fn().mockResolvedValue({ rows: [] }) };
   const as = (sub: string, claims: Record<string, unknown> = {}) =>
-    `Bearer ${jwt.sign({ sub, username: sub, permissions: [], ...claims })}`;
+    `Bearer ${jwt.sign({ sub, username: sub, permissions: [], sid: 'test-session', ...claims })}`;
 
   beforeAll(async () => {
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-access-integration';
@@ -36,7 +39,9 @@ describe('Self-service and read-only routes under the AccessGuard (integration)'
       controllers: [NotificationController, ReportGenerationController],
       providers: [
         JwtStrategy,
+        { provide: UserSessionService, useValue: { isActive: async () => true } },
         { provide: NotificationService, useValue: notifications },
+        { provide: getRepositoryToken(User), useValue: { find: jest.fn().mockResolvedValue([]) } },
         { provide: ReportGenerationService, useValue: reports },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_GUARD, useClass: AccessGuard },

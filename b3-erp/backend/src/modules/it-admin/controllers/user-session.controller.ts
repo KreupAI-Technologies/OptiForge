@@ -8,7 +8,6 @@ import {
   Query,
   HttpCode,
   HttpStatus,
-  Patch,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -52,40 +51,6 @@ export class UserSessionController {
     return this.sessionService.getGlobalStatistics();
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a new session' })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Session created successfully',
-  })
-  async create(
-    @Body()
-    body: {
-      userId: string;
-      ipAddress: string;
-      userAgent: string;
-      expiresInMinutes?: number;
-    },
-  ): Promise<any> {
-    return this.sessionService.createSession(
-      body.userId,
-      body.ipAddress,
-      body.userAgent,
-      body.expiresInMinutes,
-    );
-  }
-
-  @Get('token/:token')
-  @ApiOperation({ summary: 'Get session by token' })
-  @ApiParam({ name: 'token', description: 'Session token' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Session details',
-  })
-  async findByToken(@Param('token') token: string): Promise<any> {
-    return this.sessionService.findByToken(token);
-  }
-
   @Get('user/:userId')
   @ApiOperation({ summary: 'Get active sessions for user' })
   @ApiParam({ name: 'userId', description: 'User ID' })
@@ -97,30 +62,6 @@ export class UserSessionController {
     return this.sessionService.getActiveSessions(userId);
   }
 
-  @Patch(':id/activity')
-  @ApiOperation({ summary: 'Update session activity' })
-  @ApiParam({ name: 'id', description: 'Session ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Activity updated',
-  })
-  async updateActivity(@Param('id') id: string): Promise<any> {
-    await this.sessionService.updateActivity(id);
-    return { message: 'Activity updated' };
-  }
-
-  @Post('logout')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Logout session by token' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Logged out successfully',
-  })
-  async logoutByToken(@Body() body: { token: string }): Promise<any> {
-    await this.sessionService.logoutByToken(body.token);
-    return { message: 'Logged out successfully' };
-  }
-
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout session' })
@@ -130,8 +71,8 @@ export class UserSessionController {
     description: 'Session logged out successfully',
   })
   async logout(@Param('id') id: string): Promise<any> {
-    await this.sessionService.logout(id);
-    return { message: 'Session logged out' };
+    await this.sessionService.terminateSession(id, actorOr(undefined), 'Ended by an administrator');
+    return { message: 'Session ended' };
   }
 
   @Post(':id/terminate')

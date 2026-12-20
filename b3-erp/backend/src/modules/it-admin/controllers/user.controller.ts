@@ -139,7 +139,8 @@ export class UserController {
     if (req.user?.id !== id && !req.user?.isSystemAdmin) {
       throw new ForbiddenException('You can only change your own password');
     }
-    return this.userService.changePassword(id, changePasswordDto);
+    // Changing your own password keeps this session and ends the others.
+    return this.userService.changePassword(id, changePasswordDto, req.user?.id === id ? req.user?.sid : null);
   }
 
   @Patch(':id/reset-password')

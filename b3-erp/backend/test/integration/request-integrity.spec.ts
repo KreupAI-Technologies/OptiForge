@@ -17,6 +17,7 @@ import { IsOptional, IsString } from 'class-validator';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import { RequestIntegrityInterceptor } from '../../src/common/request-integrity';
 import { JwtAuthGuard } from '../../src/modules/auth/guards/jwt-auth.guard';
+import { UserSessionService } from '../../src/modules/it-admin/services/user-session.service';
 import { JwtStrategy } from '../../src/modules/auth/strategies/jwt.strategy';
 const request = require('supertest');
 
@@ -55,12 +56,13 @@ describe('Request integrity (integration)', () => {
 
   beforeAll(async () => {
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-integrity';
-    auth = `Bearer ${new JwtService({ secret: process.env.JWT_SECRET }).sign({ sub: 'user-7', username: 'asha' })}`;
+    auth = `Bearer ${new JwtService({ secret: process.env.JWT_SECRET }).sign({ sub: 'user-7', username: 'asha', sid: 'test-session' })}`;
     const moduleRef = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true }), PassportModule],
       controllers: [ProbeController],
       providers: [
         JwtStrategy,
+        { provide: UserSessionService, useValue: { isActive: async () => true } },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
         { provide: APP_INTERCEPTOR, useClass: RequestIntegrityInterceptor },
       ],

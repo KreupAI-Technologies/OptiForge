@@ -60,13 +60,20 @@ describe('SecretBox', () => {
 });
 
 describe('JwtStrategy', () => {
-  const strategy = new JwtStrategy({ get: () => 'secret' } as any);
+  const sessions = { isActive: jest.fn(async (sid: string) => sid === 'open') };
+  const strategy = new JwtStrategy({ get: () => 'secret' } as any, sessions as any);
   it('refuses refresh and MFA-step tokens as access tokens', async () => {
-    await expect(strategy.validate({ sub: 'u', type: 'refresh' })).rejects.toThrow();
-    await expect(strategy.validate({ sub: 'u', type: 'mfa-login' })).rejects.toThrow();
-    await expect(strategy.validate({ sub: 'u', username: 'x' })).resolves.toMatchObject({
+    await expect(strategy.validate({ sub: 'u', type: 'refresh', sid: 'open' })).rejects.toThrow();
+    await expect(strategy.validate({ sub: 'u', type: 'mfa-login', sid: 'open' })).rejects.toThrow();
+    await expect(strategy.validate({ sub: 'u', username: 'x', sid: 'open' })).resolves.toMatchObject({
       id: 'u',
       username: 'x',
+      sid: 'open',
     });
+  });
+
+  it('refuses a token whose session has ended, or that names none', async () => {
+    await expect(strategy.validate({ sub: 'u', username: 'x', sid: 'ended' })).rejects.toThrow(/session has ended/);
+    await expect(strategy.validate({ sub: 'u', username: 'x' })).rejects.toThrow(/session has ended/);
   });
 });

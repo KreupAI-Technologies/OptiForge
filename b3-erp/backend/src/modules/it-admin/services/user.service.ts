@@ -17,6 +17,10 @@ import { User, UserStatus } from '../entities/user.entity';
 import { AuditLogService } from './audit-log.service';
 import { PasswordHistoryService } from './password-history.service';
 import { UserRoleService } from './user-role.service';
+import { UserSessionService } from './user-session.service';
+
+/** Statuses that end the user's open sessions when an edit sets them. */
+const BLOCKED_STATUSES: ReadonlySet<string> = new Set([UserStatus.INACTIVE, UserStatus.SUSPENDED, UserStatus.LOCKED]);
 
 @Injectable()
 export class UserService {
@@ -26,6 +30,7 @@ export class UserService {
     private readonly passwordHistoryService: PasswordHistoryService,
     private readonly auditLogService: AuditLogService,
     private readonly userRoleService: UserRoleService,
+    private readonly sessions: UserSessionService,
   ) {}
 
   async create(createDto: CreateUserDto, createdBy?: string): Promise<User> {
@@ -211,6 +216,9 @@ export class UserService {
     }
 
     const updated = await this.repository.save(user);
+    if (oldValues.status !== updated.status && BLOCKED_STATUSES.has(updated.status)) {
+      await this.sessions.endAllForUser(id, `Account ${String(updated.status).toLowerCase()}`, updatedBy ?? 'system');
+    }
 
     // Log audit
     await this.auditLogService.log({
@@ -229,9 +237,14 @@ export class UserService {
     return updated;
   }
 
+  /**
+   * `keepSid` is the session the change was made from: it stays signed in,
+   * every other session of the user is ended.
+   */
   async changePassword(
     id: string,
     changePasswordDto: ChangePasswordDto,
+    keepSid?: string | null,
   ): Promise<{ message: string }> {
     const user = await this.repository
       .createQueryBuilder('user')
@@ -286,6 +299,7 @@ export class UserService {
 
     // Save to history
     await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.USER_INITIATED);
+    await this.sessions.endAllForUser(id, 'Password changed', user.username, keepSid);
 
     // Log audit
     await this.auditLogService.log({
@@ -327,6 +341,7 @@ export class UserService {
 
     // Save to history
     await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.ADMIN_RESET, resetBy);
+    await this.sessions.endAllForUser(id, 'Password reset by an administrator', resetBy ?? 'admin');
 
     // Log audit
     await this.auditLogService.log({
@@ -376,6 +391,7 @@ export class UserService {
     user.deactivationReason = reason;
 
     const updated = await this.repository.save(user);
+    await this.sessions.endAllForUser(id, `Account deactivated: ${reason}`, deactivatedBy ?? 'system');
 
     // Log audit
     await this.auditLogService.log({
@@ -398,6 +414,7 @@ export class UserService {
     user.status = UserStatus.SUSPENDED;
 
     const updated = await this.repository.save(user);
+    await this.sessions.endAllForUser(id, 'Account suspended', suspendedBy ?? 'system');
 
     // Log audit
     await this.auditLogService.log({

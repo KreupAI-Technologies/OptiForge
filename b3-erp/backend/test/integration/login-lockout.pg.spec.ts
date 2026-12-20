@@ -24,7 +24,7 @@ describePg('login lockout on a real PostgreSQL', () => {
       dropSchema: true,
     });
     await ds.initialize();
-    service = new UserService(ds.getRepository(User), {} as any, {} as any, {} as any);
+    service = new UserService(ds.getRepository(User), {} as any, {} as any, {} as any, {} as any);
   });
 
   afterAll(async () => {
