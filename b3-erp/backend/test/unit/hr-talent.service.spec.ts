@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { In, Not } from 'typeorm';
+import { PRIVATE_PERFORMANCE_RECORDS } from '../../src/modules/hr/performance/feedback.service';
 import { SuccessionPlanService } from '../../src/modules/hr/services/succession-plan.service';
 import { SuccessionPlan } from '../../src/modules/hr/entities/succession-plan.entity';
 import { ProbationReviewService } from '../../src/modules/hr/services/probation-review.service';
@@ -125,10 +127,17 @@ describe('PerformanceGoalService', () => {
     repo.find.mockResolvedValue(rows as any);
     const result = await service.findAll('c1');
     expect(repo.find).toHaveBeenCalledWith({
-      where: { companyId: 'c1' },
+      where: { companyId: 'c1', recordType: Not(In(PRIVATE_PERFORMANCE_RECORDS)) },
       order: { createdAt: 'DESC' },
     });
     expect(result).toEqual(rows);
+  });
+
+  it('refuses private feedback record types', async () => {
+    await expect(service.findAll('c1', 'feedback-given')).rejects.toThrow(ForbiddenException);
+    await expect(service.create({ companyId: 'c1', recordType: 'feedback-request' })).rejects.toThrow(ForbiddenException);
+    repo.findOne.mockResolvedValue({ id: 'x', recordType: 'peer-feedback' } as any);
+    await expect(service.findOne('x')).rejects.toThrow(NotFoundException);
   });
 
   it('findOne returns entity when found', async () => {

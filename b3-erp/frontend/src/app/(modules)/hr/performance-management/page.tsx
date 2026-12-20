@@ -231,7 +231,6 @@ export default function PerformanceManagementPage() {
   const q = search.trim().toLowerCase();
   const match = (...parts: unknown[]) => !q || parts.join(' ').toLowerCase().includes(q);
   const goals = records.filter((g) => isGoal(g) && match(g.title, g.data?.owner));
-  const feedback = records.filter((g) => g.recordType === 'feedback-given' && match(g.data?.employee, g.data?.feedbackText));
   const fReviews = reviews.filter((r) => match(r.employeeName, r.employeeCode, r.department));
 
   const tabs: { id: MainTab; label: string; icon: any; subs: { id: string; label: string }[] }[] = [
@@ -279,7 +278,7 @@ export default function PerformanceManagementPage() {
       case 'feedback':
         if (s === 'give_feedback') return <FeedbackForm onSent={refresh} />;
         if (s === 'recognition') return <RecognitionPanel recognitions={recognitions} onChanged={refresh} />;
-        return <FeedbackList items={feedback} />;
+        return <FeedbackList search={search} />;
       case 'kpis':
         return <KpiPanel kpis={kpis} onChanged={refresh} />;
       case 'pip':

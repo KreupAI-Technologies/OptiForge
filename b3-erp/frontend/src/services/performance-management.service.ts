@@ -880,67 +880,6 @@ export class PerformanceManagementService {
     return response.json();
   }
 
-  // ========== Continuous Feedback ==========
-
-  static async getFeedback(options?: {
-    toEmployeeId?: string;
-    fromEmployeeId?: string;
-    feedbackType?: FeedbackType;
-    visibility?: FeedbackVisibility;
-  }): Promise<{ data: ContinuousFeedback[]; total: number }> {
-    const params = new URLSearchParams();
-    if (options?.toEmployeeId) params.append('toEmployeeId', options.toEmployeeId);
-    if (options?.fromEmployeeId) params.append('fromEmployeeId', options.fromEmployeeId);
-    if (options?.feedbackType) params.append('feedbackType', options.feedbackType);
-    // Feedback is kept as /hr/performance-goals records of type 'feedback-given'.
-    const response = await perfFetch(`/hr/performance-goals?recordType=feedback-given`);
-    const rows: any[] = await response.json().catch(() => []);
-    const data: ContinuousFeedback[] = (Array.isArray(rows) ? rows : [])
-      .map((r) => ({ id: r.id, feedbackCode: r.id, ...(r.data ?? {}), createdAt: r.createdAt } as ContinuousFeedback))
-      .filter((f) => (!options?.toEmployeeId || f.toEmployeeId === options.toEmployeeId) && (!options?.fromEmployeeId || f.fromEmployeeId === options.fromEmployeeId) && (!options?.feedbackType || f.feedbackType === options.feedbackType));
-    return { data, total: data.length };
-  }
-
-  static async createFeedback(data: Partial<ContinuousFeedback>): Promise<ContinuousFeedback> {
-    const response = await perfFetch('/hr/performance-goals', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ recordType: 'feedback-given', title: data.subject ?? 'Feedback', status: 'submitted', data }),
-    });
-    if (!response.ok) throw new Error(`Failed to send feedback (${response.status})`);
-    const row = await response.json();
-    return { id: row.id, feedbackCode: row.id, ...(row.data ?? {}), createdAt: row.createdAt } as ContinuousFeedback;
-  }
-
-  // ========== Feedback Requests ==========
-
-  static async getFeedbackRequests(options?: {
-    requesterId?: string;
-    respondentId?: string;
-    status?: string;
-  }): Promise<FeedbackRequest[]> {
-    const params = new URLSearchParams();
-    if (options?.requesterId) params.append('requesterId', options.requesterId);
-    if (options?.respondentId) params.append('respondentId', options.respondentId);
-    if (options?.status) params.append('status', options.status);
-    const response = await perfFetch(`/hr/performance-goals?recordType=feedback-request`);
-    const rows: any[] = await response.json().catch(() => []);
-    return (Array.isArray(rows) ? rows : [])
-      .map((r) => ({ id: r.id, requestCode: r.id, status: r.status ?? 'pending', ...(r.data ?? {}) } as FeedbackRequest))
-      .filter((f) => (!options?.requesterId || f.requesterId === options.requesterId) && (!options?.respondentId || f.respondentId === options.respondentId) && (!options?.status || f.status === options.status));
-  }
-
-  static async createFeedbackRequest(data: Partial<FeedbackRequest>): Promise<FeedbackRequest> {
-    const response = await perfFetch('/hr/performance-goals', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ recordType: 'feedback-request', title: 'Feedback request', status: 'pending', data }),
-    });
-    if (!response.ok) throw new Error(`Failed to request feedback (${response.status})`);
-    const row = await response.json();
-    return { id: row.id, requestCode: row.id, status: row.status, ...(row.data ?? {}) } as FeedbackRequest;
-  }
-
   // ========== Recognition ==========
 
   static async getRecognitions(options?: {
@@ -1220,48 +1159,6 @@ export class PerformanceManagementService {
   }
 
   // ========== Dashboard & Reports ==========
-
-  static async getDashboard(employeeId?: string): Promise<PerformanceDashboard> {
-    // Aggregated client-side from the live goal, review, feedback and KPI records.
-    const get = async (path: string) => {
-      const r = await perfFetch(path);
-      const j = await r.json().catch(() => []);
-      return Array.isArray(j) ? j : [];
-    };
-    const [records, reviews, kpis] = await Promise.all([get('/hr/performance-goals'), get('/hr/performance-reviews'), get('/hr/kpi-assignments')]);
-    const mine = (r: any) => !employeeId || r.employeeId === employeeId || r.data?.employeeId === employeeId;
-    const goals = records.filter((g: any) => ['my-goal', 'team-goal', 'department-goal', 'set-goal'].includes(g.recordType) && mine(g));
-    const today = new Date().toISOString().slice(0, 10);
-    const rated = reviews.filter((r: any) => mine(r) && r.finalRating != null);
-    const fb = records.filter((g: any) => g.recordType === 'feedback-given');
-    return {
-      goalsOverview: {
-        totalGoals: goals.length,
-        completedGoals: goals.filter((g: any) => g.status === 'completed').length,
-        inProgressGoals: goals.filter((g: any) => g.status === 'in_progress').length,
-        overdueGoals: goals.filter((g: any) => g.status !== 'completed' && g.data?.dueDate && g.data.dueDate < today).length,
-        averageProgress: goals.length ? Math.round(goals.reduce((s: number, g: any) => s + Number(g.data?.progress ?? 0), 0) / goals.length) : 0,
-      },
-      reviewsOverview: {
-        totalReviews: reviews.filter(mine).length,
-        completedReviews: reviews.filter((r: any) => mine(r) && r.status === 'Completed').length,
-        pendingReviews: reviews.filter((r: any) => mine(r) && !['Completed', 'Cancelled'].includes(r.status)).length,
-        averageRating: rated.length ? Math.round((rated.reduce((s: number, r: any) => s + Number(r.finalRating), 0) / rated.length) * 100) / 100 : 0,
-      },
-      feedbackStats: {
-        givenCount: fb.filter((f: any) => !employeeId || f.data?.fromEmployeeId === employeeId).length,
-        receivedCount: fb.filter((f: any) => !employeeId || f.data?.toEmployeeId === employeeId || f.data?.employeeId === employeeId).length,
-        pendingRequests: records.filter((g: any) => g.recordType === 'feedback-request' && g.status === 'pending').length,
-      },
-      kpiStats: {
-        totalKPIs: kpis.filter(mine).length,
-        onTrack: kpis.filter((k: any) => mine(k) && ['on_track', 'achieved', 'completed'].includes(k.status)).length,
-        atRisk: kpis.filter((k: any) => mine(k) && k.status === 'at_risk').length,
-        offTrack: kpis.filter((k: any) => mine(k) && ['off_track', 'missed'].includes(k.status)).length,
-      },
-      recentActivity: [],
-    } as unknown as PerformanceDashboard;
-  }
 
   static async getRatingDistribution(cycleId: string): Promise<RatingDistribution[]> {
     // Computed from the finalised reviews of the cycle.
