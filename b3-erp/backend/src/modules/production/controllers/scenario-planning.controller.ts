@@ -7,6 +7,9 @@ import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/sc
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
+
+// Status moves only through the action endpoints (approve, reject, publish, ...).
+const SCENARIOPLANNING_BODY = { deny: ['status'] };
 @ApiTags('Production - Resilience - Scenario Planning')
 @Controller('production/resilience/scenario-planning')
 export class ScenarioPlanningController {
@@ -15,7 +18,7 @@ export class ScenarioPlanningController {
   @Post()
   @ApiOperation({ summary: 'Create scenario' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ScenarioPlanning)) createDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async create(@Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY)) createDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.create(createDto);
   }
 
@@ -49,7 +52,7 @@ export class ScenarioPlanningController {
   @Put(':id')
   @ApiOperation({ summary: 'Update scenario' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ScenarioPlanning)) updateDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY)) updateDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.update(id, updateDto);
   }
 

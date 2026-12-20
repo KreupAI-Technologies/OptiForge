@@ -14,6 +14,9 @@ import { PricingService } from '../services/pricing.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { actorOr } from '../../../common/tenancy/tenant-context';
+
+// Status moves only through the action endpoints (approve, reject, publish, ...).
+const PRICING_BODY = { deny: ['status'] };
 @Controller('estimation/pricing')
 export class PricingController {
   constructor(private readonly pricingService: PricingService) {}
@@ -22,7 +25,7 @@ export class PricingController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(Pricing)) data: Partial<Pricing>,
+    @Body(new EntityBodyPipe(Pricing, PRICING_BODY)) data: Partial<Pricing>,
   ): Promise<Pricing> {
     return this.pricingService.create(companyId, data);
   }
@@ -71,7 +74,7 @@ export class PricingController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(Pricing)) data: Partial<Pricing>,
+    @Body(new EntityBodyPipe(Pricing, PRICING_BODY)) data: Partial<Pricing>,
   ): Promise<Pricing> {
     return this.pricingService.update(companyId, id, data);
   }

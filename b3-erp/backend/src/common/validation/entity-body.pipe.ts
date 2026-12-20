@@ -60,6 +60,27 @@ const SERVER_OWNED_MODES = new Set([
 // companyId is not dropped: the tenant interceptor has already replaced it
 // with the caller's company before pipes run.
 const ALWAYS_DENIED = new Set(['__proto__', 'constructor', 'prototype']);
+/**
+ * Columns that record a decision (who approved, rejected or posted it and
+ * when). Only the action endpoints set them; a create or edit body that sends
+ * them has them dropped, so a plain edit can't make a record look approved.
+ * A route that needs one names it in `allow`.
+ */
+export const DECISION_RECORD_FIELDS = new Set([
+  'approvedBy',
+  'approvedById',
+  'approvedByName',
+  'approvedAt',
+  'approvalDate',
+  'rejectedBy',
+  'rejectedById',
+  'rejectedByName',
+  'rejectedAt',
+  'postedBy',
+  'postedAt',
+  'decidedBy',
+  'decidedAt',
+]);
 const INTEGER_TYPES = new Set([
   'int',
   'integer',
@@ -324,6 +345,9 @@ function collect(
   for (const [key, raw] of Object.entries(body)) {
     let value = raw;
     if (ALWAYS_DENIED.has(key) || deny.has(key)) {
+      continue;
+    }
+    if (DECISION_RECORD_FIELDS.has(key) && !allow.has(key)) {
       continue;
     }
     if (allow.has(key)) {

@@ -28,6 +28,9 @@ import {
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { actorOr, companyOr } from '../../../common/tenancy/tenant-context';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
+
+// Status moves only through the action endpoints (approve, reject, publish, ...).
+const COSTESTIMATE_BODY = { deny: ['status'] };
 @Controller('estimation/cost-estimates')
 export class CostEstimateController {
   constructor(private readonly costEstimateService: CostEstimateService) {}
@@ -127,7 +130,7 @@ export class CostEstimateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(CostEstimate)) data: Partial<CostEstimate>,
+    @Body(new EntityBodyPipe(CostEstimate, COSTESTIMATE_BODY)) data: Partial<CostEstimate>,
   ): Promise<CostEstimate> {
     return this.costEstimateService.update(companyId, id, data);
   }

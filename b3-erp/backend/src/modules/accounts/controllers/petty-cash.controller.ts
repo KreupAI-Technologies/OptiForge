@@ -4,6 +4,9 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { PettyCash } from '../entities/petty-cash.entity';
 import { actorOr } from '../../../common/tenancy/tenant-context';
 
+// Status moves only through the action endpoints (approve, reject, publish, ...).
+const PETTYCASH_BODY = { deny: ['status'] };
+
 @Controller('api/accounts/petty-cash')
 export class PettyCashController {
     constructor(private readonly pettyCashService: PettyCashService) { }
@@ -21,13 +24,13 @@ export class PettyCashController {
     }
 
     @Post()
-    async create(@Body(new EntityBodyPipe(PettyCash)) data: any) {
+    async create(@Body(new EntityBodyPipe(PettyCash, PETTYCASH_BODY)) data: any) {
         const transaction = await this.pettyCashService.create(data);
         return { success: true, data: transaction, message: 'Petty cash transaction created successfully' };
     }
 
     @Put(':id')
-    async update(@Param('id') id: string, @Body(new EntityBodyPipe(PettyCash)) data: any) {
+    async update(@Param('id') id: string, @Body(new EntityBodyPipe(PettyCash, PETTYCASH_BODY)) data: any) {
         const transaction = await this.pettyCashService.update(id, data);
         return { success: true, data: transaction, message: 'Petty cash transaction updated successfully' };
     }
