@@ -15972,50 +15972,6 @@ model EstimationPriceLists {
   @@map("estimation_price_lists")
 }
 
-model EstimationMarkupSettings {
-  id                String   @id @default(uuid())
-  companyId         String
-  category          String
-  subcategory       String?
-  defaultMarkup     Float
-  minMarkup         Float
-  maxMarkup         Float
-  costBasis         String
-  approvalRequired  Boolean  @default(false)
-  approvalThreshold Float
-  updatedBy         String?
-  status            String
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @default(now())
-
-  @@map("estimation_markup_settings")
-}
-
-model EstimationWorkflowStageSettings {
-  id                String   @id @default(uuid())
-  companyId         String
-  stageCode         String
-  stageName         String
-  stageOrder        Int
-  description       String?
-  approverRole      String?
-  approvalRequired  Boolean  @default(false)
-  autoAdvance       Boolean  @default(false)
-  notifyOnEntry     Boolean  @default(false)
-  notifyOnApproval  Boolean  @default(false)
-  maxDaysInStage    Int
-  escalationEnabled Boolean  @default(false)
-  escalationDays    Int
-  escalateTo        String?
-  allowReject       Boolean  @default(false)
-  allowRevision     Boolean  @default(false)
-  status            String
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @default(now())
-
-  @@map("estimation_workflow_stage_settings")
-}
-
 model EstimationCategories {
   id             String   @id @default(uuid())
   companyId      String

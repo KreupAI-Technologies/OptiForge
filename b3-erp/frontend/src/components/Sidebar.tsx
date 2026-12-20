@@ -833,8 +833,6 @@ const menuItems: MenuItem[] = [
         description: 'Configuration',
         subItems: [
           { id: 'estimation-templates', name: 'Estimate Templates', href: '/estimation/settings/templates', description: 'Template library' },
-          { id: 'markup-settings', name: 'Markup Settings', href: '/estimation/settings/markup', description: 'Default markups' },
-          { id: 'approval-workflow', name: 'Approval Workflow', href: '/estimation/settings/workflow', description: 'Configure approvals' },
           { id: 'cost-categories', name: 'Cost Categories', href: '/estimation/settings/categories', description: 'Define categories' },
         ],
       },
