@@ -12,13 +12,17 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { SystemMonitorService } from '../services/system-monitor.service';
+import { SystemHealthService } from '../services/system-health.service';
 import { SystemMonitor } from '../entities/system-monitor.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - System Monitoring')
 @Controller('it-admin/monitoring')
 export class SystemMonitorController {
-  constructor(private readonly service: SystemMonitorService) {}
+  constructor(
+    private readonly service: SystemMonitorService,
+    private readonly health_: SystemHealthService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List monitoring records' })
@@ -37,32 +41,23 @@ export class SystemMonitorController {
     return this.service.findAll({ companyId, kind, status, severity, category });
   }
 
-  @Get('summary')
-  @ApiOperation({ summary: 'Monitoring summary counts for a kind' })
-  @ApiQuery({ name: 'kind', required: true })
-  @ApiQuery({ name: 'companyId', required: false })
-  async summary(
-    @Query('kind') kind: string,
-    @Query('companyId') companyId?: string,
-  ) {
-    return this.service.summary(kind || 'health', companyId);
+  @Get('health')
+  @ApiOperation({ summary: 'Live platform health: database, Redis, queues, outboxes, email, storage, instances (system admins)' })
+  async health() {
+    return this.health_.health();
   }
 
-  @Get('history')
-  @ApiOperation({ summary: 'Recent monitoring time-series for a kind' })
-  @ApiQuery({ name: 'kind', required: false })
-  @ApiQuery({ name: 'companyId', required: false })
-  @ApiQuery({ name: 'limit', required: false })
-  async history(
-    @Query('kind') kind?: string,
-    @Query('companyId') companyId?: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.service.history(
-      kind || 'performance',
-      companyId,
-      limit ? parseInt(limit, 10) : 30,
-    );
+  @Get('instances')
+  @ApiOperation({ summary: 'Backend instances and their latest telemetry (system admins)' })
+  async instances() {
+    return this.health_.listInstances();
+  }
+
+  @Get('performance')
+  @ApiOperation({ summary: 'Telemetry time series across instances, plus busiest routes of this instance (system admins)' })
+  @ApiQuery({ name: 'hours', required: false })
+  async performance(@Query('hours') hours?: string) {
+    return this.health_.performance(hours ? Number(hours) : 24);
   }
 
   @Get(':id')

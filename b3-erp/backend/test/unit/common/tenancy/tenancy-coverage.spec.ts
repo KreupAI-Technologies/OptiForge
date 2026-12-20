@@ -29,6 +29,10 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 
 /** Reviewed: what each file's raw SQL does about company isolation. */
 const REVIEWED_RAW_SQL: Record<string, string> = {
+  'modules/it-admin/services/server-telemetry.service.ts':
+    'SELECT 1 round trip only; touches no company data',
+  'modules/it-admin/services/system-health.service.ts':
+    'database size and pg_stat_activity connection count for system administrators; no company data',
   'modules/it-admin/services/cleanup-task.service.ts':
     "runs the cleanup-checks catalogue; every statement filters on the caller's companyId ($1), sessions via it_users.companyId",
   'modules/it-admin/services/company-export.service.ts':

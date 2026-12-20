@@ -5,6 +5,8 @@
  "it_permissions",
  "it_role_permissions",
  "it_roles",
+ "it_server_instances",
+ "it_server_samples",
  "it_system_configs",
  "it_user_roles",
  "it_user_sessions",

@@ -1,504 +1,250 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Gauge, TrendingUp, TrendingDown, Activity, Zap, Clock, Database, Cpu, HardDrive, Globe, Filter, Download, Calendar, BarChart3, X, CheckCircle, AlertTriangle, Eye, AlertCircle, XCircle } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
-import { ItAdminService } from '@/services/it-admin.service';
+import { useCallback, useEffect, useState } from 'react';
+import { Gauge, RefreshCw } from 'lucide-react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ItAdminService, PerformanceDto, PerformancePointDto } from '@/services/it-admin.service';
 
-interface PerformanceMetric {
-  id: string;
-  metric: string;
-  category: string;
-  current: number;
-  average: number;
-  peak: number;
-  unit: string;
-  trend: string;
-  status: string;
-  threshold: number;
+const SERIES_COLOR = '#257de0';
+const RANGES = [
+  { hours: 1, label: 'Last hour' },
+  { hours: 6, label: '6 hours' },
+  { hours: 24, label: '24 hours' },
+  { hours: 168, label: '7 days' },
+];
+
+type MetricKey = keyof Omit<PerformancePointDto, 'at'>;
+
+const CHARTS: Array<{ key: MetricKey; title: string; unit: string; note: string }> = [
+  { key: 'requestsPerMin', title: 'Requests per minute', unit: '', note: 'All instances together' },
+  { key: 'p95Ms', title: 'Response time p95', unit: ' ms', note: 'Slowest instance in each interval' },
+  { key: 'avgMs', title: 'Average response time', unit: ' ms', note: 'Weighted by requests' },
+  { key: 'errorRatePct', title: 'Server error rate (5xx)', unit: '%', note: 'Share of requests answered with 5xx' },
+  { key: 'cpuPct', title: 'Process CPU', unit: '%', note: 'Average of instances, % of all cores' },
+  { key: 'memPct', title: 'Host memory in use', unit: '%', note: 'Average of instances' },
+  { key: 'heapUsedMb', title: 'Node heap used', unit: ' MB', note: 'Average of instances' },
+  { key: 'eventLoopLagMs', title: 'Event loop delay p99', unit: ' ms', note: 'High values mean the process is blocked' },
+  { key: 'dbLatencyMs', title: 'Database round trip', unit: ' ms', note: 'SELECT 1 from each instance' },
+];
+
+function timeLabel(iso: string, hours: number): string {
+  const d = new Date(iso);
+  return hours > 24
+    ? d.toLocaleDateString(undefined, { weekday: 'short', hour: '2-digit' })
+    : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
-interface PerformanceHistory {
-  timestamp: string;
-  cpu: number;
-  memory: number;
-  disk: number;
-  network: number;
-  responseTime: number;
-  throughput: number;
-}
-
-interface PerformanceStats {
-  avgCpu: number;
-  avgMemory: number;
-  avgResponseTime: number;
-  avgThroughput: number;
-  peakCpu: number;
-  peakMemory: number;
-}
-
-const PerformanceMonitoringPage = () => {
-  const [timeRange, setTimeRange] = useState('1hour');
-  const [filterCategory, setFilterCategory] = useState('all');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
-  const [selectedMetric, setSelectedMetric] = useState<PerformanceMetric | null>(null);
-
-  // Toast auto-dismiss
-  useEffect(() => {
-    if (toast) {
-      const timer = setTimeout(() => setToast(null), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [toast]);
-
-  const showToast = (message: string, type: 'success' | 'info' | 'error') => {
-    setToast({ message, type });
-  };
-
-  const handleExport = () => {
-    exportToCsv('performance-metrics', filteredMetrics as unknown as Record<string, unknown>[]);
-  };
-
-  const handleViewDetails = (metricId: string) => {
-    showToast(`Viewing details for metric: ${metricId}`, 'info');
-  };
-
-  const [metrics, setMetrics] = useState<PerformanceMetric[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const data = await ItAdminService.getMonitoring({ kind: 'performance' });
-        if (!active) return;
-        const mapped: PerformanceMetric[] = (data ?? []).map((dto) => ({
-          id: dto.id,
-          metric: dto.name,
-          category: dto.category ?? 'System',
-          current: dto.value ?? 0,
-          average: (dto.metadata?.average as number) ?? dto.value ?? 0,
-          peak: (dto.metadata?.peak as number) ?? dto.value ?? 0,
-          unit: dto.unit ?? '',
-          trend: (dto.metadata?.trend as string) ?? 'stable',
-          status: dto.status,
-          threshold: dto.threshold ?? 0,
-        }));
-        setMetrics(mapped);
-      } catch {
-        if (active) setMetrics([]);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const [history, setHistory] = useState<PerformanceHistory[]>([]);
-
-  // Load the performance time-series from the backend. Metric names are matched
-  // heuristically to the fixed chart series. Empty backend => empty chart.
-  useEffect(() => {
-    let active = true;
-    const pick = (values: Record<string, number>, needle: string): number => {
-      const key = Object.keys(values).find((k) =>
-        k.toLowerCase().includes(needle),
-      );
-      return key ? values[key] : 0;
-    };
-    ItAdminService.getMonitoringHistory({ kind: 'performance' })
-      .then((res) => {
-        if (!active) return;
-        if (!res?.series || res.series.length === 0) {
-          setHistory([]);
-          return;
-        }
-        setHistory(
-          res.series.map((point) => {
-            const ts = point.timestamp;
-            const label = /\d{2}:\d{2}/.test(ts)
-              ? (ts.match(/\d{2}:\d{2}/) as RegExpMatchArray)[0]
-              : ts;
-            return {
-              timestamp: label,
-              cpu: pick(point.values, 'cpu'),
-              memory: pick(point.values, 'memory'),
-              disk: pick(point.values, 'disk'),
-              network: pick(point.values, 'network'),
-              responseTime: pick(point.values, 'response'),
-              throughput: pick(point.values, 'throughput'),
-            };
-          }),
-        );
-      })
-      .catch(() => {
-        if (active) setHistory([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const stats: PerformanceStats = {
-    avgCpu: Math.round(metrics.find(m => m.metric === 'CPU Usage')?.average || 0),
-    avgMemory: Math.round(metrics.find(m => m.metric === 'Memory Usage')?.average || 0),
-    avgResponseTime: Math.round(metrics.find(m => m.metric === 'Response Time')?.average || 0),
-    avgThroughput: Math.round(metrics.find(m => m.metric === 'Throughput')?.average || 0),
-    peakCpu: Math.round(metrics.find(m => m.metric === 'CPU Usage')?.peak || 0),
-    peakMemory: Math.round(metrics.find(m => m.metric === 'Memory Usage')?.peak || 0),
-  };
-
-  const filteredMetrics = metrics.filter(metric => {
-    const matchesCategory = filterCategory === 'all' || metric.category === filterCategory;
-    const matchesStatus = filterStatus === 'all' || metric.status === filterStatus;
-    return matchesCategory && matchesStatus;
-  });
-
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'optimal':
-        return 'bg-green-100 text-green-800 border-green-200';
-      case 'normal':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'warning':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'critical':
-        return 'bg-red-100 text-red-800 border-red-200';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
-
-  const getTrendIcon = (trend: string) => {
-    switch (trend.toLowerCase()) {
-      case 'increasing':
-        return <TrendingUp className="w-4 h-4 text-orange-600" />;
-      case 'decreasing':
-        return <TrendingDown className="w-4 h-4 text-green-600" />;
-      case 'stable':
-        return <Activity className="w-4 h-4 text-blue-600" />;
-      default:
-        return <Activity className="w-4 h-4 text-gray-600" />;
-    }
-  };
-
-  const getUsageColor = (current: number, threshold: number) => {
-    const percentage = (current / threshold) * 100;
-    if (percentage < 70) return 'bg-green-600';
-    if (percentage < 85) return 'bg-yellow-600';
-    return 'bg-red-600';
-  };
-
+function MetricChart({ data, hours, metric }: { data: PerformancePointDto[]; hours: number; metric: (typeof CHARTS)[number] }) {
+  const values = data.map((p) => p[metric.key]).filter((v): v is number => v != null);
+  const latest = values.length ? values[values.length - 1] : null;
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-rose-50 to-red-50">
-      {/* Toast Notification */}
-      {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
-          toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
-          toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
-          'bg-blue-50 text-blue-800 border border-blue-200'
-        }`}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
-          <span className="font-medium">{toast.message}</span>
+    <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="flex justify-between items-baseline">
+        <h3 className="text-sm font-semibold text-gray-800">{metric.title}</h3>
+        <span className="text-lg font-semibold text-gray-900 tabular-nums">
+          {latest == null ? '-' : `${latest}${metric.unit}`}
+        </span>
+      </div>
+      <p className="text-xs text-gray-500 mb-2">{metric.note}</p>
+      {values.length ? (
+        <div className="h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -12 }}>
+              <CartesianGrid stroke="#eef0f3" vertical={false} />
+              <XAxis
+                dataKey="at"
+                tickFormatter={(v: string) => timeLabel(v, hours)}
+                tick={{ fontSize: 11, fill: '#6b7280' }}
+                tickLine={false}
+                axisLine={{ stroke: '#d1d5db' }}
+                minTickGap={40}
+              />
+              <YAxis tick={{ fontSize: 11, fill: '#6b7280' }} tickLine={false} axisLine={false} width={48} />
+              <Tooltip
+                labelFormatter={(v: string) => new Date(v).toLocaleString()}
+                formatter={(v: number) => [`${v}${metric.unit}`, metric.title]}
+                cursor={{ stroke: '#9ca3af', strokeDasharray: '3 3' }}
+              />
+              <Line
+                type="monotone"
+                dataKey={metric.key}
+                stroke={SERIES_COLOR}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4 }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
+      ) : (
+        <p className="h-40 flex items-center justify-center text-xs text-gray-400">No samples in this range</p>
       )}
-
-      {/* Header Section */}
-      <div className="flex-none p-3 pb-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-rose-100 rounded-lg">
-              <Gauge className="w-6 h-6 text-rose-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Performance Monitoring</h1>
-              <p className="text-gray-600">Real-time system performance metrics and analytics</p>
-            </div>
-          </div>
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-rose-300 text-rose-700 rounded-lg hover:bg-rose-50 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-        </div>
-
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Avg CPU</span>
-            <Cpu className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.avgCpu}%</div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Avg Memory</span>
-            <Database className="w-4 h-4 text-purple-600" />
-          </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.avgMemory}%</div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Peak CPU</span>
-            <TrendingUp className="w-4 h-4 text-red-600" />
-          </div>
-          <div className="text-2xl font-bold text-red-600">{stats.peakCpu}%</div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Peak Memory</span>
-            <TrendingUp className="w-4 h-4 text-orange-600" />
-          </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.peakMemory}%</div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Response</span>
-            <Zap className="w-4 h-4 text-green-600" />
-          </div>
-          <div className="text-2xl font-bold text-green-600">{stats.avgResponseTime}ms</div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Throughput</span>
-            <BarChart3 className="w-4 h-4 text-indigo-600" />
-          </div>
-          <div className="text-2xl font-bold text-indigo-600">{stats.avgThroughput}</div>
-        </div>
-      </div>
-    </div>
-
-      {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-hidden px-6">
-        <div className="h-full overflow-auto space-y-3">
-      
-      {/* Performance Chart */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">Performance Trends</h3>
-          <select
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-          >
-            <option value="1hour">Last Hour</option>
-            <option value="6hours">Last 6 Hours</option>
-            <option value="24hours">Last 24 Hours</option>
-            <option value="7days">Last 7 Days</option>
-          </select>
-        </div>
-        <div className="space-y-2">
-          {history.length === 0 && (
-            <div className="text-center py-8">
-              <BarChart3 className="w-10 h-10 text-gray-400 mb-2" />
-              <p className="text-gray-600">No performance history available</p>
-            </div>
-          )}
-          {history.map((point, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <div className="w-16 text-sm text-gray-600">{point.timestamp}</div>
-              <div className="flex-1 grid grid-cols-6 gap-2">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">CPU</span>
-                    <span className="text-xs font-medium text-gray-900">{point.cpu}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full"
-                      style={{ width: `${point.cpu}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">Memory</span>
-                    <span className="text-xs font-medium text-gray-900">{point.memory}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-purple-600 h-2 rounded-full"
-                      style={{ width: `${point.memory}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">Disk</span>
-                    <span className="text-xs font-medium text-gray-900">{point.disk}MB/s</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-green-600 h-2 rounded-full"
-                      style={{ width: `${(point.disk / 500) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">Network</span>
-                    <span className="text-xs font-medium text-gray-900">{point.network}Mbps</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-orange-600 h-2 rounded-full"
-                      style={{ width: `${(point.network / 500) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">Response</span>
-                    <span className="text-xs font-medium text-gray-900">{point.responseTime}ms</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-red-600 h-2 rounded-full"
-                      style={{ width: `${(point.responseTime / 500) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-500">Throughput</span>
-                    <span className="text-xs font-medium text-gray-900">{point.throughput}</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-indigo-600 h-2 rounded-full"
-                      style={{ width: `${(point.throughput / 3000) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center gap-3 mb-2">
-          <Filter className="w-5 h-5 text-rose-600" />
-          <h3 className="font-semibold text-gray-900">Filters</h3>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-          >
-            <option value="all">All Categories</option>
-            <option value="System">System</option>
-            <option value="Application">Application</option>
-            <option value="Database">Database</option>
-            <option value="Network">Network</option>
-            <option value="Cache">Cache</option>
-          </select>
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-          >
-            <option value="all">All Status</option>
-            <option value="optimal">Optimal</option>
-            <option value="normal">Normal</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {filteredMetrics.map((metric) => (
-          <div key={metric.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-gray-900">{metric.metric}</h3>
-              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(metric.status)}`}>
-                {metric.status}
-              </span>
-            </div>
-
-            <div className="mb-2">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-3xl font-bold text-gray-900">
-                  {metric.current}
-                  <span className="text-lg text-gray-500 ml-1">{metric.unit}</span>
-                </span>
-                <div className="flex items-center gap-1">
-                  {getTrendIcon(metric.trend)}
-                  <span className="text-sm text-gray-600 capitalize">{metric.trend}</span>
-                </div>
-              </div>
-
-              <div className="w-full bg-gray-200 rounded-full h-3">
-                <div
-                  className={`h-3 rounded-full ${getUsageColor(metric.current, metric.threshold)}`}
-                  style={{ width: `${(metric.current / metric.threshold) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 pt-4 border-t border-gray-200">
-              <div>
-                <div className="text-xs text-gray-500 mb-1">Average</div>
-                <div className="text-sm font-medium text-gray-900">
-                  {metric.average}
-                  <span className="text-xs text-gray-500 ml-0.5">{metric.unit}</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-gray-500 mb-1">Peak</div>
-                <div className="text-sm font-medium text-red-600">
-                  {metric.peak}
-                  <span className="text-xs text-red-400 ml-0.5">{metric.unit}</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-gray-500 mb-1">Threshold</div>
-                <div className="text-sm font-medium text-gray-900">
-                  {metric.threshold}
-                  <span className="text-xs text-gray-500 ml-0.5">{metric.unit}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <div className="flex items-center justify-between text-xs text-gray-500">
-                <span className="inline-flex items-center px-2 py-1 rounded-lg bg-gray-100 text-gray-700">
-                  {metric.category}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  Real-time
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {filteredMetrics.length === 0 && (
-        <div className="text-center py-12">
-          <Gauge className="w-12 h-12 text-gray-400 mb-3" />
-          <p className="text-gray-600">No metrics found matching your criteria</p>
-        </div>
-      )}
-        </div>
-      </div>
     </div>
   );
-};
+}
 
-export default PerformanceMonitoringPage;
+export default function PerformancePage() {
+  const [hours, setHours] = useState(24);
+  const [data, setData] = useState<PerformanceDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [showTable, setShowTable] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setData(await ItAdminService.getPerformance(hours));
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load performance data');
+    } finally {
+      setLoading(false);
+    }
+  }, [hours]);
+
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => void load(), 60_000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  const totals = data?.totals;
+
+  return (
+    <div className="p-6 max-w-[1600px] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-blue-100 rounded-lg">
+            <Gauge className="w-6 h-6 text-blue-700" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Performance</h1>
+            <p className="text-sm text-gray-600">
+              Measured by every backend instance once a minute. System administrators only.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={hours}
+            onChange={(e) => setHours(Number(e.target.value))}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+          >
+            {RANGES.map((r) => (
+              <option key={r.hours} value={r.hours}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => void load()}
+            disabled={loading}
+            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+
+      {data && (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {[
+              ['Requests', totals?.requests.toLocaleString()],
+              ['Server errors (5xx)', totals?.errors5xx.toLocaleString()],
+              ['Error rate', totals?.errorRatePct == null ? '-' : `${totals.errorRatePct}%`],
+              ['Worst p95', totals?.p95Ms == null ? '-' : `${totals.p95Ms} ms`],
+            ].map(([label, value]) => (
+              <div key={label} className="bg-white rounded-lg border border-gray-200 p-3">
+                <div className="text-xs text-gray-600">{label}</div>
+                <div className="text-2xl font-bold text-gray-900 tabular-nums">{value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {CHARTS.map((m) => (
+              <MetricChart key={m.key} data={data.series} hours={data.hours} metric={m} />
+            ))}
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-sm font-semibold text-gray-700">
+                Data table ({data.bucketMinutes}-minute intervals)
+              </h2>
+              <button onClick={() => setShowTable((v) => !v)} className="text-sm text-blue-600 hover:underline">
+                {showTable ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {showTable && (
+              <div className="overflow-x-auto max-h-96">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-gray-500 border-b border-gray-200">
+                      <th className="py-1 pr-3">Time</th>
+                      {CHARTS.map((m) => (
+                        <th key={m.key} className="py-1 pr-3 text-right">
+                          {m.title}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.series.map((p) => (
+                      <tr key={p.at} className="border-b border-gray-100">
+                        <td className="py-1 pr-3">{new Date(p.at).toLocaleString()}</td>
+                        {CHARTS.map((m) => (
+                          <td key={m.key} className="py-1 pr-3 text-right tabular-nums">
+                            {p[m.key] ?? '-'}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <h2 className="text-sm font-semibold text-gray-700">Busiest routes</h2>
+            <p className="text-xs text-gray-500 mb-2">
+              Ranked by total time spent, on the instance that answered this page, since it started.
+            </p>
+            {data.routes.length ? (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
+                    <th className="py-2 pr-3">Route</th>
+                    <th className="py-2 pr-3 text-right">Requests</th>
+                    <th className="py-2 pr-3 text-right">5xx</th>
+                    <th className="py-2 pr-3 text-right">Average</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.routes.map((r) => (
+                    <tr key={`${r.method} ${r.route}`} className="border-b border-gray-100">
+                      <td className="py-1.5 pr-3 font-mono text-xs">
+                        {r.method} {r.route}
+                      </td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.requests.toLocaleString()}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.errors5xx}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums">{r.avgMs} ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-sm text-gray-500">No requests yet.</p>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

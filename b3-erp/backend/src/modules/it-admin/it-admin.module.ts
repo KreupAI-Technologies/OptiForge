@@ -50,7 +50,8 @@ import { TwoFactorEnrollment } from './entities/two-factor-enrollment.entity';
 import { ComplianceViolation } from './entities/compliance-violation.entity';
 import { CleanupTask } from './entities/cleanup-task.entity';
 import { ExportTemplate } from './entities/export-template.entity';
-import { MonitoredServer } from './entities/monitored-server.entity';
+import { ServerInstance } from './entities/server-instance.entity';
+import { ServerSample } from './entities/server-sample.entity';
 import { EmailTestLog } from './entities/email-test-log.entity';
 import { EmailSettings } from './entities/email-settings.entity';
 import { EmailLog } from './entities/email-log.entity';
@@ -97,7 +98,8 @@ import { TwoFactorService } from './services/two-factor.service';
 import { ComplianceViolationService } from './services/compliance-violation.service';
 import { CleanupTaskService } from './services/cleanup-task.service';
 import { ExportTemplateService } from './services/export-template.service';
-import { MonitoredServerService } from './services/monitored-server.service';
+import { ServerTelemetryService } from './services/server-telemetry.service';
+import { SystemHealthService } from './services/system-health.service';
 import { EmailSettingsService } from './services/email-settings.service';
 import { MailTransportService } from './services/mail-transport.service';
 import { ScopedSettingsService } from './services/scoped-settings.service';
@@ -146,7 +148,6 @@ import { TwoFactorController } from './controllers/two-factor.controller';
 import { ComplianceViolationController } from './controllers/compliance-violation.controller';
 import { CleanupTaskController } from './controllers/cleanup-task.controller';
 import { ExportTemplateController } from './controllers/export-template.controller';
-import { MonitoredServerController } from './controllers/monitored-server.controller';
 import { EmailSettingsController } from './controllers/email-settings.controller';
 
 import { NotificationRuleDispatcherService } from './services/notification-rule-dispatcher.service';
@@ -197,7 +198,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       ComplianceViolation,
       CleanupTask,
       ExportTemplate,
-      MonitoredServer,
+      ServerInstance,
+      ServerSample,
       EmailTestLog,
       EmailSettings,
       EmailLog,
@@ -243,7 +245,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ComplianceViolationController,
     CleanupTaskController,
     ExportTemplateController,
-    MonitoredServerController,
     EmailSettingsController,
   ],
   providers: [
@@ -291,7 +292,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ComplianceViolationService,
     CleanupTaskService,
     ExportTemplateService,
-    MonitoredServerService,
+    ServerTelemetryService,
+    SystemHealthService,
     EmailSettingsService,
     MailTransportService,
     ScopedSettingsService,
