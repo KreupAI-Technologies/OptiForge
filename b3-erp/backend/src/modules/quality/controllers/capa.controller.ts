@@ -57,7 +57,7 @@ export class CAPAController {
   @Post(':id/initiate')
   @ApiOperation({ summary: 'Submit CAPA for approval' })
   async initiate(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
-    return this.capaService.initiate(id, body.initiatedBy);
+    return this.capaService.initiate(id, actorOr(body.initiatedBy));
   }
 
   @Post(':id/approve')
@@ -75,13 +75,13 @@ export class CAPAController {
   @Post(':id/start')
   @ApiOperation({ summary: 'Start work on an approved CAPA' })
   async start(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
-    return this.capaService.start(id, body.startedBy);
+    return this.capaService.start(id, actorOr(body.startedBy));
   }
 
   @Post(':id/implement')
   @ApiOperation({ summary: 'Implement CAPA' })
   async implement(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
-    return this.capaService.implement(id, body.implementedBy);
+    return this.capaService.implement(id, actorOr(body.implementedBy));
   }
 
   @Post(':id/submit-verification')

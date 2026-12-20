@@ -6,6 +6,7 @@ import { CarbonFootprintService } from '../services/carbon-footprint.service';
 import { CarbonFootprint, EmissionScope, EmissionSource } from '../entities/carbon-footprint.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Sustainability - Carbon Footprint')
 @Controller('production/sustainability/carbon-footprint')
 export class CarbonFootprintController {
@@ -69,7 +70,7 @@ export class CarbonFootprintController {
   @Post(':id/verify')
   @ApiOperation({ summary: 'Verify carbon footprint record' })
   @ApiParam({ name: 'id' })
-  async verify(@Param('id') id: string, @Body('verifiedBy') verifiedBy: string): Promise<CarbonFootprint> {
+  async verify(@Param('id') id: string, @SessionActor('verifiedBy') verifiedBy: string): Promise<CarbonFootprint> {
     return this.carbonFootprintService.verify(id, verifiedBy);
   }
 }

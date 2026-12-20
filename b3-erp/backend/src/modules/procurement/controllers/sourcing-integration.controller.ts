@@ -18,6 +18,7 @@ import {
 import { SourcingRuleStatus } from '../entities/sourcing-rule.entity';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SourcingRule } from '../entities/sourcing-rule.entity';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @Controller('procurement/sourcing')
 export class SourcingIntegrationController {
@@ -63,7 +64,7 @@ export class SourcingIntegrationController {
   @HttpCode(HttpStatus.OK)
   async activateRule(
     @Param('id') id: string,
-    @Body('approvedBy') approvedBy: string,
+    @SessionActor('approvedBy') approvedBy: string,
   ) {
     return this.sourcingService.activateRule(id, approvedBy);
   }

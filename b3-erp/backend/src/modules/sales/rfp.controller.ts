@@ -15,6 +15,7 @@ import { UpdateRFPDto } from './dto/update-rfp.dto';
 import { RFPStatus } from './entities/rfp.entity';
 
 import { LostBidDto, NoBidDto, ShortlistBidDto, SubmitBidDto, WonBidDto } from './dto/rfp-bid.dto';
+import { actorOr } from '../../common/tenancy/tenant-context';
 @Controller('sales/rfp')
 export class RFPController {
   constructor(private readonly rfpService: RFPService) {}
@@ -88,7 +89,7 @@ export class RFPController {
     return this.rfpService.updateStatus(
       id,
       body.status,
-      body.updatedBy,
+      actorOr(body.updatedBy),
       body.comments,
     );
   }
@@ -98,7 +99,7 @@ export class RFPController {
     @Param('id') id: string,
     @Body() body: { attachment: any; uploadedBy: string },
   ) {
-    return this.rfpService.addAttachment(id, body.attachment, body.uploadedBy);
+    return this.rfpService.addAttachment(id, body.attachment, actorOr(body.uploadedBy));
   }
 
   @Delete(':id/attachments/:attachmentId')
@@ -107,7 +108,7 @@ export class RFPController {
     @Param('attachmentId') attachmentId: string,
     @Body() body: { updatedBy: string },
   ) {
-    return this.rfpService.removeAttachment(id, attachmentId, body.updatedBy);
+    return this.rfpService.removeAttachment(id, attachmentId, actorOr(body.updatedBy));
   }
 
   @Post(':id/evaluations')

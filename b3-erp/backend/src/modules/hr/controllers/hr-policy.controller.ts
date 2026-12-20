@@ -14,6 +14,7 @@ import { HrPolicy } from '../entities/hr-policy.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Policies')
 @Controller('hr/policies')
 export class HrPolicyController {
@@ -56,7 +57,7 @@ export class HrPolicyController {
     @Param('id') id: string,
     @Body() body: { publishedBy?: string },
   ): Promise<HrPolicy> {
-    return this.service.publish(id, body?.publishedBy);
+    return this.service.publish(id, actorOr(body?.publishedBy));
   }
 
   @Delete(':id')

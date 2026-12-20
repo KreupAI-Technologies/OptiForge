@@ -6,6 +6,7 @@ import { AIInsightService } from '../services/ai-insight.service';
 import { AIInsight } from '../entities/ai-insight.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Smart AI')
 @Controller('production/ai-insights')
 export class AIInsightController {
@@ -63,7 +64,7 @@ export class AIInsightController {
   @Post(':id/acknowledge')
   @ApiOperation({ summary: 'Acknowledge insight' })
   @ApiParam({ name: 'id' })
-  async acknowledge(@Param('id') id: string, @Body('acknowledgedBy') acknowledgedBy: string): Promise<AIInsight> {
+  async acknowledge(@Param('id') id: string, @SessionActor('acknowledgedBy') acknowledgedBy: string): Promise<AIInsight> {
     return this.aiInsightService.acknowledge(id, acknowledgedBy);
   }
 
@@ -73,7 +74,7 @@ export class AIInsightController {
   async actUpon(
     @Param('id') id: string,
     @Body('actionTaken') actionTaken: string,
-    @Body('actionBy') actionBy: string,
+    @SessionActor('actionBy') actionBy: string,
   ): Promise<AIInsight> {
     return this.aiInsightService.actUpon(id, actionTaken, actionBy);
   }

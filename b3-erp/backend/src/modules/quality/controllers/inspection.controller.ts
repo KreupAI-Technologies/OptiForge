@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { InspectionService } from '../services/inspection.service';
 import { CreateInspectionDto, UpdateInspectionDto, InspectionResponseDto } from '../dto';
 import { RecordInspectionResultDto } from '../dto/record-inspection-result.dto';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Quality - Inspection')
 @Controller('quality/inspection')
@@ -82,7 +83,7 @@ export class InspectionController {
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve inspection' })
-  async approve(@Param('id') id: string, @Body('approvedBy') approvedBy: string): Promise<InspectionResponseDto> {
+  async approve(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<InspectionResponseDto> {
     return this.inspectionService.approve(id, approvedBy);
   }
 
@@ -90,7 +91,7 @@ export class InspectionController {
   @ApiOperation({ summary: 'Reject inspection' })
   async reject(
     @Param('id') id: string,
-    @Body('rejectedBy') rejectedBy: string,
+    @SessionActor('rejectedBy') rejectedBy: string,
     @Body('reason') reason: string,
   ): Promise<InspectionResponseDto> {
     return this.inspectionService.reject(id, rejectedBy, reason);

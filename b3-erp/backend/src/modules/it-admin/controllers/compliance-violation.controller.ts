@@ -15,6 +15,7 @@ import { ComplianceViolationService } from '../services/compliance-violation.ser
 import { ComplianceViolation } from '../entities/compliance-violation.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('IT Admin - Compliance Violations')
 @Controller('it-admin/compliance-violations')
 export class ComplianceViolationController {
@@ -66,7 +67,7 @@ export class ComplianceViolationController {
     // Convenience: a bare { status: 'Resolved' } (optionally with resolvedBy)
     // routes through resolve() so resolvedAt is stamped consistently.
     if (data.status === 'Resolved' && Object.keys(data).length <= 2) {
-      return this.service.resolve(id, data.resolvedBy);
+      return this.service.resolve(id, actorOr(data.resolvedBy));
     }
     return this.service.update(id, data);
   }

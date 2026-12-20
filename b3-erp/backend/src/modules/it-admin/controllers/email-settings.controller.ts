@@ -1,6 +1,7 @@
 import { Controller, Get, Put, Post, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { EmailSettingsService } from '../services/email-settings.service';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('IT Admin - Email Settings')
 @Controller('it-admin/email')
@@ -18,7 +19,7 @@ export class EmailSettingsController {
   async saveSettings(
     @Body() body: { value: any; updatedBy?: string },
   ) {
-    return this.service.saveSettings(body?.value, body?.updatedBy);
+    return this.service.saveSettings(body?.value, actorOr(body?.updatedBy));
   }
 
   @Get('stats')

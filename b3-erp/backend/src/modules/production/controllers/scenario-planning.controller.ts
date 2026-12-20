@@ -6,6 +6,7 @@ import { ScenarioPlanningService } from '../services/scenario-planning.service';
 import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/scenario-planning.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Resilience - Scenario Planning')
 @Controller('production/resilience/scenario-planning')
 export class ScenarioPlanningController {
@@ -70,7 +71,7 @@ export class ScenarioPlanningController {
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve scenario' })
   @ApiParam({ name: 'id' })
-  async approve(@Param('id') id: string, @Body('approvedBy') approvedBy: string): Promise<ScenarioPlanning> {
+  async approve(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.approve(id, approvedBy);
   }
 

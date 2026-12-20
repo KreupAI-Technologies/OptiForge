@@ -6,6 +6,7 @@ import { AssetTrackerService } from '../services/asset-tracker.service';
 import { AssetTracker } from '../entities/asset-tracker.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Industry 4.0')
 @Controller('production/asset-trackers')
 export class AssetTrackerController {
@@ -71,7 +72,7 @@ export class AssetTrackerController {
   async updateLocation(
     @Param('id') id: string,
     @Body('location') location: any,
-    @Body('movedBy') movedBy: string,
+    @SessionActor('movedBy') movedBy: string,
     @Body('reason') reason: string,
   ): Promise<AssetTracker> {
     return this.assetTrackerService.updateLocation(id, location, movedBy, reason);

@@ -11,6 +11,7 @@ import {
     UpdateInstallationTaskDto,
     UpdateReadinessDto,
 } from '../dto/installation-field.dto';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('api/logistics-installation')
 export class LogisticsInstallationController {
@@ -97,7 +98,7 @@ export class LogisticsInstallationController {
             assignedBy?: string;
         },
     ) {
-        return this.service.assignTeam(projectId, data.members, data.assignedBy);
+        return this.service.assignTeam(projectId, data.members, actorOr(data.assignedBy));
     }
 
     // --- Handover Checklist ---

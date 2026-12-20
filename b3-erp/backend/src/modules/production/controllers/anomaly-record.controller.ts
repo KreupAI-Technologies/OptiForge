@@ -6,6 +6,7 @@ import { AnomalyRecordService } from '../services/anomaly-record.service';
 import { AnomalyRecord } from '../entities/anomaly-record.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @ApiTags('Production - Smart AI')
 @Controller('production/anomaly-records')
 export class AnomalyRecordController {
@@ -65,7 +66,7 @@ export class AnomalyRecordController {
   @ApiParam({ name: 'id' })
   async investigate(
     @Param('id') id: string,
-    @Body('investigatedBy') investigatedBy: string,
+    @SessionActor('investigatedBy') investigatedBy: string,
     @Body('notes') notes: string,
   ): Promise<AnomalyRecord> {
     return this.anomalyRecordService.investigate(id, investigatedBy, notes);
@@ -78,7 +79,7 @@ export class AnomalyRecordController {
     @Param('id') id: string,
     @Body('rootCause') rootCause: string,
     @Body('resolutionAction') resolutionAction: string,
-    @Body('resolvedBy') resolvedBy: string,
+    @SessionActor('resolvedBy') resolvedBy: string,
   ): Promise<AnomalyRecord> {
     return this.anomalyRecordService.resolve(id, rootCause, resolutionAction, resolvedBy);
   }

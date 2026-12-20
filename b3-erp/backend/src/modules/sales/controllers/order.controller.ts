@@ -17,6 +17,7 @@ import { OrderStepDto } from '../dto/order-step.dto';
 import { ApprovalWorkflowService } from '../services/approval-workflow.service';
 import { PricingService } from '../services/pricing.service';
 import { SalesOrder, OrderStatus } from '../entities/order.entity';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @Controller('sales/orders')
 export class OrderController {
@@ -107,7 +108,7 @@ export class OrderController {
   @Patch(':id/confirm')
   async confirmOrder(
     @Param('id') id: string,
-    @Body('confirmedBy') confirmedBy: string,
+    @SessionActor('confirmedBy') confirmedBy: string,
   ): Promise<SalesOrder> {
     return this.orderService.confirmOrder(id, confirmedBy);
   }

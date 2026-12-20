@@ -27,6 +27,7 @@ import {
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { actorOr, companyOr } from '../../../common/tenancy/tenant-context';
+import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 @Controller('estimation/cost-estimates')
 export class CostEstimateController {
   constructor(private readonly costEstimateService: CostEstimateService) {}
@@ -143,7 +144,7 @@ export class CostEstimateController {
   submitForApproval(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body('submittedBy') submittedBy: string,
+    @SessionActor('submittedBy') submittedBy: string,
   ): Promise<CostEstimate> {
     return this.costEstimateService.submitForApproval(
       companyId,
@@ -184,7 +185,7 @@ export class CostEstimateController {
   createVersion(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body('createdBy') createdBy: string,
+    @SessionActor('createdBy') createdBy: string,
   ): Promise<CostEstimate> {
     return this.costEstimateService.createVersion(companyId, id, createdBy);
   }

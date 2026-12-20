@@ -5,10 +5,17 @@ import { join } from 'path';
  * Ratchet: a controller must not pass an actor field taken from the request
  * body (approvedBy, rejectedBy, ...) straight to a service. Wrap it in
  * actorOr(...) so the signed-in user is recorded, or take the user from
- * TenantContext.
+ * TenantContext. A body parameter named like an actor (@Body('approvedBy'))
+ * must be @SessionActor('approvedBy') instead.
  */
 const ROOT = join(__dirname, '../../../src/modules');
-const FIELD = /(?<!actorOr\()\b(?:body|data|dto)\??\.(approvedBy|rejectedBy|verifiedBy|closedBy|submittedBy|createdBy|issuedBy)\b/g;
+// Fields ending in "By" that are not the actor: sort/group keys, a due date,
+// and a customer's signatory name.
+const NOT_ACTOR = '(?!(?:sortBy|orderBy|groupBy|requiredBy|signedBy)\\b)';
+const FIELD = new RegExp(
+  `(?<!actorOr\\()\\b(?:body|data|dto)\\??\\.${NOT_ACTOR}[a-z][a-zA-Z]*By\\b|@Body\\('${NOT_ACTOR}[a-z][a-zA-Z]*By'\\)`,
+  'g',
+);
 
 function controllers(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
