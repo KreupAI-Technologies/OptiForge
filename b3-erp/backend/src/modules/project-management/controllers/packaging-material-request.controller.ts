@@ -1,3 +1,4 @@
+import { actorOr } from '../../../common/tenancy/tenant-context';
 import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
 import { PackagingMaterialRequestService } from '../services/packaging-material-request.service';
 
@@ -28,7 +29,7 @@ export class PackagingMaterialRequestController {
       notes?: string;
     },
   ) {
-    const data = await this.service.create(body);
+    const data = await this.service.create({ ...body, requestedBy: actorOr(body.requestedBy) });
     return { success: true, data };
   }
 

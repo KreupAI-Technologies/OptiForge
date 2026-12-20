@@ -18,7 +18,7 @@ import {
 } from '../services/vendor.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+import { actorOr, companyOr } from '../../../common/tenancy/tenant-context';
 /** Columns of the master that only the system moves (AP balances, approval, PO stats). */
 const VENDOR_BODY = {
   // legalName, status and paymentTerms take procurement's shape; the service maps them.
@@ -116,7 +116,7 @@ export class VendorController {
     return this.vendorService.requestDocuments(
       companyOr(companyId, 'default'),
       id,
-      data || {},
+      { ...(data || {}), requestedBy: actorOr(data?.requestedBy) },
     );
   }
 

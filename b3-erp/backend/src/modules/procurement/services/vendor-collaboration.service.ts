@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -59,8 +60,12 @@ export class VendorCollaborationService {
   ) {}
 
   async createMessage(dto: CreateMessageDto): Promise<VendorMessage> {
+    // The author is the signed-in user, whatever the body says.
+    const ctx = TenantContext.current();
     const message = this.messageRepo.create({
       ...dto,
+      createdBy: ctx?.userId ?? dto.createdBy,
+      createdByName: ctx?.username ?? dto.createdByName,
       status: MessageStatus.DRAFT,
       priority: dto.priority || MessagePriority.NORMAL,
     });

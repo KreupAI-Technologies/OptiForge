@@ -1,3 +1,4 @@
+import { TenantContext } from '../../common/tenancy/tenant-context';
 import {
   Controller,
   Get,
@@ -55,8 +56,9 @@ export class InteractionsController {
   logPageVisit(
     @Body() body: { userId?: string; pageUrl: string; metadata?: Record<string, any> },
   ) {
+    // The visit is the signed-in user's, whatever the body says.
     return this.interactionsService.logPageVisit(
-      body.userId || 'anonymous',
+      TenantContext.current()?.userId || body.userId || 'anonymous',
       body.pageUrl,
       body.metadata,
     );

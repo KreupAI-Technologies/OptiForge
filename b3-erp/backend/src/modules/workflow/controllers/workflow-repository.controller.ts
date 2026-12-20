@@ -22,7 +22,7 @@ import {
 import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { TenantContext, actorOr } from '../../../common/tenancy/tenant-context';
 @Controller('workflow-repository')
 export class WorkflowRepositoryController {
   constructor(
@@ -118,7 +118,7 @@ export class WorkflowRepositoryController {
       createdBy?: string;
     },
   ): Promise<WorkflowInstance> {
-    return this.workflowRepository.createInstance(data);
+    return this.workflowRepository.createInstance({ ...data, createdBy: actorOr(data.createdBy) });
   }
 
   @Put('instances/:id/start')
@@ -126,7 +126,7 @@ export class WorkflowRepositoryController {
     @Param('id') id: string,
     @Body('userId') userId?: string,
   ): Promise<WorkflowInstance> {
-    return this.workflowRepository.startInstance(id, userId);
+    return this.workflowRepository.startInstance(id, TenantContext.current()?.userId ?? userId);
   }
 
   @Put('instances/:id/complete')
@@ -134,7 +134,7 @@ export class WorkflowRepositoryController {
     @Param('id') id: string,
     @Body('userId') userId?: string,
   ): Promise<WorkflowInstance> {
-    return this.workflowRepository.completeInstance(id, userId);
+    return this.workflowRepository.completeInstance(id, TenantContext.current()?.userId ?? userId);
   }
 
   @Put('instances/:id/fail')

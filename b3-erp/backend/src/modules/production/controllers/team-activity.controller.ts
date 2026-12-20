@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   Controller, Get, Post, Body, Param, Query,
 } from '@nestjs/common';
@@ -23,7 +24,14 @@ export class TeamActivityController {
     resourceName?: string;
     metadata?: any;
   }): Promise<TeamActivity> {
-    return this.teamActivityService.logActivity(data);
+    // Activity is logged as the signed-in user in their company.
+    const ctx = TenantContext.current();
+    return this.teamActivityService.logActivity({
+      ...data,
+      companyId: ctx?.companyId ?? data.companyId,
+      userId: ctx?.userId ?? data.userId,
+      userName: ctx?.username ?? data.userName,
+    });
   }
 
   @Get()
