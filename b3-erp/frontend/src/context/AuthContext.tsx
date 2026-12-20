@@ -103,6 +103,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 } catch {
                     // malformed localStorage data
                 }
+            } else {
+                // Signed in without this page's login form (single sign-on
+                // redirect): the session cookie is there, the cached user isn't.
+                try {
+                    const response = await fetch(`${API_URL}/auth/profile`, { credentials: 'include' });
+                    if (response.ok) {
+                        const latestUser: User = await response.json();
+                        setUser(latestUser);
+                        localStorage.setItem('user', JSON.stringify(latestUser));
+                    }
+                } catch {
+                    // not signed in
+                }
             }
             setIsLoading(false);
         };

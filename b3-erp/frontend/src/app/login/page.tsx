@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 
 type Step =
     | { kind: 'password' }
+    | { kind: 'sso' }
     | { kind: 'code'; mfaToken: string }
     | { kind: 'enrol'; mfaToken: string }
     | { kind: 'scan'; secret: string; otpauthUrl: string; setupToken: string }
@@ -24,7 +25,18 @@ export default function LoginPage() {
     const [busy, setBusy] = useState(false);
     const [step, setStep] = useState<Step>({ kind: 'password' });
     const [qr, setQr] = useState('');
+    const [ssoEmail, setSsoEmail] = useState('');
     const { login } = useAuth();
+
+    // Single sign-on comes back here with ?sso_error=... when it fails.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const ssoError = params.get('sso_error');
+        if (ssoError) {
+            setStep({ kind: 'sso' });
+            setError(ssoError);
+        }
+    }, []);
 
     // Hit the same backend the rest of the app uses (NEXT_PUBLIC_API_URL), so
     // the HttpOnly auth cookies it sets are the ones every later request relies
@@ -53,6 +65,15 @@ export default function LoginPage() {
                 .catch(() => setQr(''));
         }
     }, [step]);
+
+    /** Full-page navigation: the API redirects to the company's identity provider. */
+    const startSso = (e: React.FormEvent) => {
+        e.preventDefault();
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('callbackUrl') || '/dashboard';
+        const query = new URLSearchParams({ email: ssoEmail.trim(), next });
+        window.location.assign(`${apiUrl}/auth/sso/start?${query.toString()}`);
+    };
 
     const run = (fn: () => Promise<void>) => async (e: React.FormEvent) => {
         e.preventDefault();
@@ -158,6 +179,48 @@ export default function LoginPage() {
                         {error && <div className="text-red-500 text-sm text-center">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Sign in
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setError('');
+                                setStep({ kind: 'sso' });
+                            }}
+                            className="w-full text-sm text-indigo-600 hover:underline"
+                        >
+                            Sign in with SSO
+                        </button>
+                    </form>
+                )}
+
+                {step.kind === 'sso' && (
+                    <form className="mt-8 space-y-3" onSubmit={startSso}>
+                        <p className="text-sm text-gray-700">
+                            Enter your work email. You will continue at your company&apos;s sign-in page.
+                        </p>
+                        <input
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            required
+                            className={`${inputClass} rounded-md`}
+                            placeholder="you@company.com"
+                            value={ssoEmail}
+                            onChange={(e) => setSsoEmail(e.target.value)}
+                        />
+                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        <button type="submit" className={buttonClass}>
+                            Continue
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setError('');
+                                setStep({ kind: 'password' });
+                            }}
+                            className="w-full text-sm text-gray-600 hover:underline"
+                        >
+                            Sign in with a password instead
                         </button>
                     </form>
                 )}

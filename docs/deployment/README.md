@@ -40,6 +40,8 @@ minimum for production:
 | `TRUST_PROXY` | number of proxies in front of the backend (usually 1) |
 | `INITIAL_ADMIN_PASSWORD` | first boot only, then remove it |
 | `METRICS_TOKEN` | bearer token for `/api/v1/metrics` (Prometheus) |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_SECURE` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM` | the platform mail server (companies can use their own on IT Admin > Email). `SMTP_REQUIRE_TLS=true` refuses servers without STARTTLS. |
+| `SSO_REDIRECT_URI` | optional: where identity providers send users back after single sign-on. Default `FRONTEND_URL/api/v1/auth/sso/callback` (right when UI and API share one origin). Each company sets its own provider on IT Admin > Security > SSO; the SSO client secret is sealed with `MFA_ENCRYPTION_KEY`. |
 
 The backend checks its configuration at startup and **refuses to start** in
 production on weak or missing secrets, a default database password, no
