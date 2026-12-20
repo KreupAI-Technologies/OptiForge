@@ -30,6 +30,8 @@ export const RAISED_EVENTS: Array<{ value: WorkflowEventType; source: string }> 
   { value: WorkflowEventType.PAYMENT_OVERDUE, source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_OVERDUE' },
   { value: WorkflowEventType.SHIPMENT_DISPATCHED, source: 'this.announce(WorkflowEventType.SHIPMENT_DISPATCHED' },
   { value: WorkflowEventType.SHIPMENT_DELIVERED, source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED' },
+  { value: WorkflowEventType.PROJECT_CREATED, source: 'this.announce(WorkflowEventType.PROJECT_CREATED' },
+  { value: WorkflowEventType.PROJECT_STATUS_CHANGED, source: 'this.statusChanged(' },
 ];
 
 export function raisedEventTypes(): Array<{ value: string; group: string }> {

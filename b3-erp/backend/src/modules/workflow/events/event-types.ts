@@ -26,6 +26,8 @@ export enum WorkflowEventType {
   OFFER_ACCEPTED = 'offer.accepted',
   OFFER_DECLINED = 'offer.declined',
   ORDER_CREATED = 'order.created',
+  PROJECT_CREATED = 'project.created',
+  PROJECT_STATUS_CHANGED = 'project.status_changed',
   ORDER_CONFIRMED = 'order.confirmed',
   ORDER_CANCELLED = 'order.cancelled',
   ORDER_COMPLETED = 'order.completed',
