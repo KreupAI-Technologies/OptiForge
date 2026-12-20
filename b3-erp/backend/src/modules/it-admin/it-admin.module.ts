@@ -23,7 +23,6 @@ import { SsoConnection } from '../auth/sso/sso-connection.entity';
 import { MESIntegration } from '../production/entities/mes-integration.entity';
 import { PushSubscriptionEntity } from '../notifications/entities/push-subscription.entity';
 import { IpWhitelistEntry } from './entities/ip-whitelist-entry.entity';
-import { AutomationRule } from './entities/automation-rule.entity';
 import { SecurityAlert } from './entities/security-alert.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { SecuritySignalRecord } from './entities/security-signal.entity';
@@ -61,7 +60,6 @@ import { IntegrationStatusService } from './services/integration-status.service'
 import { IpWhitelistService } from './services/ip-whitelist.service';
 import { SystemJobsService } from './services/system-jobs.service';
 import { ScheduledJobRun } from '../../common/jobs/scheduled-job-run.entity';
-import { AutomationRuleService } from './services/automation-rule.service';
 import { SecurityAlertService } from './services/security-alert.service';
 import { AlertRuleService } from './services/alert-rule.service';
 import { SecurityAlertingService } from './services/security-alerting.service';
@@ -101,7 +99,6 @@ import { UserPreferenceController } from './controllers/user-preference.controll
 import { IntegrationStatusController } from './controllers/integration-status.controller';
 import { IpWhitelistController } from './controllers/ip-whitelist.controller';
 import { ScheduledJobController } from './controllers/scheduled-job.controller';
-import { AutomationRuleController } from './controllers/automation-rule.controller';
 import { SecurityAlertController } from './controllers/security-alert.controller';
 import { AlertRuleController } from './controllers/alert-rule.controller';
 import { PasswordPolicyController } from './controllers/password-policy.controller';
@@ -137,7 +134,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       PushSubscriptionEntity,
       IpWhitelistEntry,
       ScheduledJobRun,
-      AutomationRule,
       SecurityAlert,
       AlertRule,
       SecuritySignalRecord,
@@ -173,7 +169,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     IntegrationStatusController,
     IpWhitelistController,
     ScheduledJobController,
-    AutomationRuleController,
     SecurityAlertController,
     AlertRuleController,
     PasswordPolicyController,
@@ -207,7 +202,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     IntegrationStatusService,
     IpWhitelistService,
     SystemJobsService,
-    AutomationRuleService,
     SecurityAlertService,
     AlertRuleService,
     SecurityAlertingService,

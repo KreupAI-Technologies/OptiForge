@@ -3604,7 +3604,6 @@ const menuItems: MenuItem[] = [
         href: '#',
         description: 'System customization',
         subItems: [
-          { id: 'workflows', name: 'Workflows', href: '/it-admin/customization/workflows', description: 'Workflow builder' },
           { id: 'branding', name: 'Branding', href: '/it-admin/customization/branding', description: 'Logo & theme' },
         ],
       },
@@ -3616,7 +3615,6 @@ const menuItems: MenuItem[] = [
         subItems: [
           { id: 'scheduled-jobs', name: 'Scheduled Jobs', href: '/it-admin/scheduler/jobs', description: 'Cron jobs' },
           { id: 'job-history', name: 'Job History', href: '/it-admin/scheduler/history', description: 'Execution history' },
-          { id: 'automation-rules', name: 'Automation Rules', href: '/it-admin/scheduler/automation', description: 'Auto workflows' },
         ],
       },
       {

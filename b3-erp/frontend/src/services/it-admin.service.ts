@@ -31,29 +31,6 @@ export interface ScheduledJobRunDto {
   durationMs: number | null;
 }
 
-export interface AutomationRuleDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  category: string;
-  trigger?: string;
-  triggerType?: string;
-  conditions?: string[];
-  actions?: string[];
-  status: string;
-  enabled: boolean;
-  priority: string;
-  lastTriggered?: string;
-  executionCount: number;
-  successCount: number;
-  failureCount: number;
-  successRate: number;
-  createdBy?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface NotificationDeliveryDto {
   since: string;
   days: number;
@@ -883,42 +860,6 @@ class ItAdminServiceClass {
       `/it-admin/scheduled-jobs/${encodeURIComponent(jobName)}/run`,
       { method: 'POST' },
     );
-  }
-
-  // --- Automation Rules ---
-  async getAutomationRules(params?: {
-    companyId?: string;
-    category?: string;
-    status?: string;
-  }): Promise<AutomationRuleDto[]> {
-    return request<AutomationRuleDto[]>(
-      `/it-admin/automation-rules${qs(params)}`,
-    );
-  }
-
-  async createAutomationRule(
-    data: Partial<AutomationRuleDto>,
-  ): Promise<AutomationRuleDto> {
-    return request<AutomationRuleDto>('/it-admin/automation-rules', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateAutomationRule(
-    id: string,
-    data: Partial<AutomationRuleDto>,
-  ): Promise<AutomationRuleDto> {
-    return request<AutomationRuleDto>(`/it-admin/automation-rules/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteAutomationRule(id: string): Promise<void> {
-    return request<void>(`/it-admin/automation-rules/${id}`, {
-      method: 'DELETE',
-    });
   }
 
   // --- Notification Rules ---
