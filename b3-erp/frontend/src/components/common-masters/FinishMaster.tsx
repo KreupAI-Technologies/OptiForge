@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Sparkles, Plus, Search, Edit2, Trash2, CheckCircle2,
@@ -295,9 +296,8 @@ export default function FinishMaster() {
           <div className="text-xs text-green-600 mt-1">Currently available</div>
         </button>
 
-        <button
-          onClick={() => showToast(`${stats.categories} finish categories available`, 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-purple-500 hover:shadow-lg transition-all text-left"
+        <div
+          className="bg-white rounded-lg border-2 border-gray-200 p-5 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Categories</span>
@@ -305,11 +305,10 @@ export default function FinishMaster() {
           </div>
           <div className="text-3xl font-bold text-purple-600">{stats.categories}</div>
           <div className="text-xs text-purple-600 mt-1">Different types</div>
-        </button>
+        </div>
 
-        <button
-          onClick={() => showToast(`Average price: ₹${stats.avgPrice} per unit`, 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-orange-500 hover:shadow-lg transition-all text-left"
+        <div
+          className="bg-white rounded-lg border-2 border-gray-200 p-5 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Avg Price</span>
@@ -317,7 +316,7 @@ export default function FinishMaster() {
           </div>
           <div className="text-3xl font-bold text-orange-600">₹{stats.avgPrice}</div>
           <div className="text-xs text-orange-600 mt-1">Per unit</div>
-        </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-lg shadow">
@@ -1068,7 +1067,10 @@ export default function FinishMaster() {
             {/* Modal Footer */}
             <div className="px-3 py-2 bg-gray-50 border-t flex items-center justify-end gap-3">
               <button
-                onClick={() => showToast('Exporting analytics report...', 'success')}
+                onClick={() => {
+                  exportToCsv('finish-master', filteredFinishes);
+                  showToast('Finishes exported', 'success');
+                }}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Export Report

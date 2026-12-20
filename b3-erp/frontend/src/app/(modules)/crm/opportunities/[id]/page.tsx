@@ -7,6 +7,7 @@ import { ArrowLeft, Edit, Trash2, Phone, Mail, Calendar, User, Building2, Dollar
 import { CRMToSalesConnections, type CRMToSalesConnection } from '@/components/inter-module/ModuleConnections'
 import { useToast } from '@/components/ui'
 import { crmService, asArray } from '@/services/crm.service'
+import { useRecordActivity } from '@/components/crm/use-record-activity'
 
 interface OpportunityDetail {
   id: string
@@ -60,6 +61,7 @@ export default function OpportunityDetailPage() {
   const [opportunity, setOpportunity] = useState<OpportunityDetail>(emptyOpportunity)
   const [timeline, setTimeline] = useState<TimelineActivity[]>([])
   const [loading, setLoading] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!opportunityId) return
@@ -111,7 +113,7 @@ export default function OpportunityDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [opportunityId])
+  }, [opportunityId, reloadKey])
 
   // CRM to Sales connections (relationship data not yet served by API)
   const [salesConnections] = useState<CRMToSalesConnection>({
@@ -150,6 +152,18 @@ export default function OpportunityDetailPage() {
       default: return 'bg-gray-100 text-gray-700'
     }
   }
+
+
+  // Meetings and emails are crm_activity_records linked to this opportunity.
+  const activity = useRecordActivity(
+    opportunity.id
+      ? { relatedType: 'opportunity', relatedId: opportunity.id, relatedTo: opportunity.name, contactName: opportunity.contactPerson || null }
+      : null,
+    (kind) => {
+      addToast({ title: 'Activity saved', message: `${kind} logged on ${opportunity.name}`, variant: 'success' })
+      setReloadKey((n) => n + 1)
+    },
+  )
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -357,14 +371,14 @@ export default function OpportunityDetailPage() {
                 Convert to Order
               </button>
               <button
-                onClick={() => addToast({ title: 'Schedule Meeting', message: 'Calendar integration will be implemented', variant: 'info' })}
+                onClick={() => activity.open('meeting')}
                 className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
               >
                 <Calendar className="w-4 h-4" />
                 Schedule Meeting
               </button>
               <button
-                onClick={() => addToast({ title: 'Send Email', message: 'Email composer will open', variant: 'info' })}
+                onClick={() => activity.open('email', { direction: 'sent' })}
                 className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
               >
                 <Mail className="w-4 h-4" />
@@ -384,6 +398,7 @@ export default function OpportunityDetailPage() {
           </div>
         </div>
       </div>
+      {activity.dialog}
     </div>
   )
 }

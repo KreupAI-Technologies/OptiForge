@@ -37,6 +37,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, CabinetMarkingTask, Project } from '@/services/ProjectManagementService';
 import { CabinetMarkingService } from '@/services/CabinetMarkingService';
+import { exportToCsv } from '@/lib/export';
 
 export default function CabinetMarkingPage() {
   const router = useRouter();
@@ -652,7 +653,24 @@ export default function CabinetMarkingPage() {
                                 variant="ghost"
                                 size="sm"
                                 className="text-green-600"
-                                onClick={() => toast({ title: "Download Report", description: "Downloading marking report..." })}
+                                title="Download the marking report (CSV)"
+                                onClick={() =>
+                                  exportToCsv(`cabinet-marking-${task.taskNumber || task.id}`, [
+                                    {
+                                      taskNumber: task.taskNumber,
+                                      project: task.projectName,
+                                      cabinetType: task.cabinetType,
+                                      quantity: task.quantity,
+                                      scheduledDate: task.scheduledDate,
+                                      assignedTeam: task.assignedTeam,
+                                      status: task.status,
+                                      completionPercent: task.completionPercentage,
+                                      markedItems: task.markedItems,
+                                      totalItems: task.totalItems,
+                                      photosUploaded: task.photosUploaded,
+                                    },
+                                  ])
+                                }
                               >
                                 <Download className="w-4 h-4" />
                               </Button>

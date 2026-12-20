@@ -41,6 +41,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { currentActorName } from '@/lib/current-actor';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 
 
 export default function MEPManagementPage() {
@@ -52,6 +53,7 @@ export default function MEPManagementPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [drawings, setDrawings] = useState<MEPDrawing[]>([]);
+  const [filesFor, setFilesFor] = useState<MEPDrawing | null>(null);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -614,17 +616,10 @@ export default function MEPManagementPage() {
                           <div className="flex items-center justify-center gap-2">
                             <button
                               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                              title="View Drawing"
-                              onClick={() => toast({ title: "View Drawing", description: `Viewing ${drawing.drawingName}` })}
+                              title="Drawing files (view, download, upload)"
+                              onClick={() => setFilesFor(drawing)}
                             >
                               <Eye className="w-4 h-4 text-gray-600" />
-                            </button>
-                            <button
-                              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                              title="Download"
-                              onClick={() => toast({ title: "Download Started", description: `Downloading ${drawing.drawingName}...` })}
-                            >
-                              <Download className="w-4 h-4 text-gray-600" />
                             </button>
                             {drawing.status === 'Approved' && (
                               <button
@@ -667,6 +662,26 @@ export default function MEPManagementPage() {
             </div>
           </div>
         </div>
+      )}
+      {filesFor && (
+        <Dialog open onOpenChange={(open) => !open && setFilesFor(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{filesFor.drawingName || 'Drawing'} files</DialogTitle>
+              <DialogDescription>
+                {filesFor.mepNumber} · {filesFor.version}. Open or download a file, or upload the drawing.
+              </DialogDescription>
+            </DialogHeader>
+            <RecordAttachments
+              entityType="project-mep-drawing"
+              entityId={filesFor.id}
+              hint="Upload the drawing (PDF, DWG or image)"
+            />
+            <DialogFooter>
+              <Button onClick={() => setFilesFor(null)}>Close</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
