@@ -191,7 +191,7 @@ export default function InstallationTrackingEnhancedPage() {
         // Step 1
         projectId: '',
         projectName: '',
-        activityNumber: `INST-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+        activityNumber: '',
         equipmentItem: '',
         equipmentCode: '',
         installationType: 'new',
@@ -363,7 +363,7 @@ export default function InstallationTrackingEnhancedPage() {
             clearDraft();
             toast({
                 title: 'Installation Activity Created',
-                description: `Activity ${formData.activityNumber} has been successfully created.`,
+                description: `Activity ${(created as { activityNumber?: string }).activityNumber || ''} has been created.`,
             });
             router.push('/project-management/installation-tracking');
         } catch (err) {
@@ -484,7 +484,7 @@ export default function InstallationTrackingEnhancedPage() {
 
                                 <div className="space-y-2">
                                     <Label>Activity Number</Label>
-                                    <Input value={formData.activityNumber} disabled className="bg-gray-50" />
+                                    <Input value={formData.activityNumber || 'Assigned when saved'} disabled className="bg-gray-50" />
                                 </div>
 
                                 <div className="space-y-2">

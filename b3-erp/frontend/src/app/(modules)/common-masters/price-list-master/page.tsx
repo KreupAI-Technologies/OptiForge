@@ -8,10 +8,18 @@ import { PriceList } from '@/data/common-masters/price-lists';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 
+function getCurrencySymbol(currency: string): string {
+  const symbols: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£', AED: 'د.إ' };
+  return symbols[currency] || currency;
+}
+
+/** A price list with the item prices it carries (the API returns them with the list). */
+type PriceRow = PriceList & { priceItems: Array<{ itemCode: string; itemName: string; price: number }> };
+
 const DEFAULT_COMPANY_ID = '1';
 
 export default function PriceListMasterPage() {
-  const [priceLists, setPriceLists] = useState<PriceList[]>([]);
+  const [priceLists, setPriceLists] = useState<PriceRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -21,7 +29,7 @@ export default function PriceListMasterPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
-  const [selectedPriceList, setSelectedPriceList] = useState<PriceList | null>(null);
+  const [selectedPriceList, setSelectedPriceList] = useState<PriceRow | null>(null);
 
   // Create/Edit modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,8 +57,14 @@ export default function PriceListMasterPage() {
     setLoadError(null);
     try {
       const raw = (await commonMastersService.getAllPriceLists(DEFAULT_COMPANY_ID)) as any[];
-      const mapped: PriceList[] = raw.map((p) => {
+      const mapped: PriceRow[] = raw.map((p) => {
         const effectiveFrom = p.effectiveFrom ?? '';
+        const priceItems = (Array.isArray(p.items) ? p.items : []).map((i: any) => ({
+          itemCode: String(i.itemCode ?? ''),
+          itemName: String(i.itemName ?? ''),
+          price: Number(i.price ?? 0),
+        }));
+        const prices = priceItems.map((i: { price: number }) => i.price).filter((n: number) => Number.isFinite(n));
         const effectiveTo = p.effectiveTo ?? null;
         return {
           id: String(p.id ?? ''),
@@ -70,14 +84,17 @@ export default function PriceListMasterPage() {
           effectiveTo,
           validTo: effectiveTo,
           autoUpdate: p.autoUpdate ?? false,
-          itemsCount: Number(p.itemsCount ?? (Array.isArray(p.items) ? p.items.length : 0)),
-          minPrice: Number(p.minPrice ?? 0),
-          maxPrice: Number(p.maxPrice ?? 0),
-          avgPrice: Number(p.avgPrice ?? 0),
-          customersUsing: Number(p.customersUsing ?? 0),
-          transactionsCount: Number(p.transactionsCount ?? 0),
-          totalAmount: Number(p.totalAmount ?? 0),
-          lastUsedDate: p.lastUsedDate ?? '',
+          itemsCount: priceItems.length,
+          // Price range across the list's items; nothing records sales made
+          // under a price list, so there are no usage or revenue figures.
+          minPrice: prices.length ? Math.min(...prices) : 0,
+          maxPrice: prices.length ? Math.max(...prices) : 0,
+          avgPrice: prices.length ? prices.reduce((a: number, b: number) => a + b, 0) / prices.length : 0,
+          customersUsing: 0,
+          transactionsCount: 0,
+          totalAmount: 0,
+          lastUsedDate: '',
+          priceItems,
           isDefault: p.isDefault ?? false,
           isActive: p.isActive ?? (p.status ? p.status === 'active' : true),
           createdBy: p.createdBy ?? '',
@@ -204,12 +221,12 @@ export default function PriceListMasterPage() {
     openCreateModal();
   };
 
-  const handleViewDetails = (priceList: PriceList) => {
+  const handleViewDetails = (priceList: PriceRow) => {
     setSelectedPriceList(priceList);
     setShowDetailsModal(true);
   };
 
-  const handleViewAnalytics = (priceList: PriceList) => {
+  const handleViewAnalytics = (priceList: PriceRow) => {
     setSelectedPriceList(priceList);
     setShowAnalyticsModal(true);
   };
@@ -230,17 +247,6 @@ export default function PriceListMasterPage() {
       return matchesSearch && matchesCurrency && matchesStatus;
     });
   }, [priceLists, searchTerm, filterCurrency, filterStatus]);
-
-  const getCurrencySymbol = (currency: string) => {
-    const symbols: Record<string, string> = {
-      'INR': '₹',
-      'USD': '$',
-      'EUR': '€',
-      'GBP': '£',
-      'AED': 'د.إ'
-    };
-    return symbols[currency] || currency;
-  };
 
   const getPriceListTypeColor = (type: string) => {
     const colors = {
@@ -263,7 +269,7 @@ export default function PriceListMasterPage() {
     return now >= from && (!to || now <= to);
   };
 
-  const columns: Column<PriceList>[] = [
+  const columns: Column<PriceRow>[] = [
     {
       id: 'priceList',
       header: 'Price List',
@@ -388,21 +394,24 @@ export default function PriceListMasterPage() {
       }
     },
     {
-      id: 'usage',
-      header: 'Usage Stats',
-      accessor: 'transactionsCount',
+      id: 'prices',
+      header: 'Item Prices',
+      accessor: 'avgPrice',
       sortable: true,
-      render: (value, row) => (
+      render: (_value, row) => (
         <div className="text-xs">
-          <div className="font-medium text-gray-900">{value} transactions</div>
-          <div className="text-green-600">Revenue: {getCurrencySymbol(row.currency)}{((row.totalRevenue || 0) / 1000000).toFixed(2)}M</div>
-          {row.lastUsedDate && (
-            <div className="text-gray-500">
-              Last: {new Date(row.lastUsedDate).toLocaleDateString('en-IN')}
-            </div>
+          {row.itemsCount ? (
+            <>
+              <div className="font-medium text-gray-900">
+                {getCurrencySymbol(row.currency)}{(row.minPrice ?? 0).toLocaleString('en-IN')} – {getCurrencySymbol(row.currency)}{(row.maxPrice ?? 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-gray-500">Avg {getCurrencySymbol(row.currency)}{Math.round(row.avgPrice ?? 0).toLocaleString('en-IN')}</div>
+            </>
+          ) : (
+            <span className="text-gray-400">No items priced</span>
           )}
         </div>
-      )
+      ),
     },
     {
       id: 'status',
@@ -492,13 +501,17 @@ export default function PriceListMasterPage() {
     const total = priceLists.length;
     const active = priceLists.filter(p => p.isActive).length;
     const totalItems = priceLists.reduce((sum, p) => sum + (p.itemsCount || 0), 0);
-    const totalTransactions = priceLists.reduce((sum, p) => sum + (p.transactionsCount || 0), 0);
-    const totalRevenue = priceLists.reduce((sum, p) => sum + (p.totalRevenue || p.totalAmount || 0), 0);
+    const expiring = priceLists.filter((p) => {
+      if (!p.effectiveTo) return false;
+      const days = (new Date(p.effectiveTo).getTime() - Date.now()) / 86_400_000;
+      return days >= 0 && days <= 30;
+    }).length;
+    const empty = priceLists.filter((p) => !p.itemsCount).length;
     const markupLists = priceLists.filter(p => p.markupPercentage);
     const avgMarkup = markupLists.length > 0
       ? Math.round(markupLists.reduce((sum, p) => sum + (p.markupPercentage || 0), 0) / markupLists.length)
       : 0;
-    return { total, active, totalItems, totalTransactions, totalRevenue, avgMarkup };
+    return { total, active, totalItems, expiring, empty, avgMarkup };
   }, [priceLists]);
 
   return (
@@ -562,40 +575,26 @@ export default function PriceListMasterPage() {
           <div className="text-2xl font-bold text-green-600">{stats.active}</div>
           <div className="text-xs text-green-600 mt-1">Click to filter</div>
         </button>
-        <button
-          onClick={() => showToast('Viewing all items across price lists', 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-blue-500 hover:shadow-lg transition-all text-left"
-        >
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
           <div className="text-sm text-gray-600 mb-1">Total Items</div>
           <div className="text-2xl font-bold text-blue-600">{stats.totalItems}</div>
-          <div className="text-xs text-blue-600 mt-1">Click for details</div>
-        </button>
-        <button
-          onClick={() => showToast('Viewing transaction analytics', 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-purple-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="text-sm text-gray-600 mb-1">Transactions</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.totalTransactions}</div>
-          <div className="text-xs text-purple-600 mt-1">Click for breakdown</div>
-        </button>
-        <button
-          onClick={() => showToast('Viewing revenue analytics', 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-green-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" /> Total Revenue
-          </div>
-          <div className="text-2xl font-bold text-green-600">₹{(stats.totalRevenue / 10000000).toFixed(1)}Cr</div>
-          <div className="text-xs text-green-600 mt-1">Click for trends</div>
-        </button>
-        <button
-          onClick={() => showToast('Viewing markup analytics', 'info')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-orange-500 hover:shadow-lg transition-all text-left"
-        >
+          <div className="text-xs text-blue-600 mt-1">Item prices across all lists</div>
+        </div>
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
+          <div className="text-sm text-gray-600 mb-1">Ending in 30 days</div>
+          <div className="text-2xl font-bold text-purple-600">{stats.expiring}</div>
+          <div className="text-xs text-purple-600 mt-1">Lists whose validity ends soon</div>
+        </div>
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
+          <div className="text-sm text-gray-600 mb-1">Without items</div>
+          <div className="text-2xl font-bold text-red-600">{stats.empty}</div>
+          <div className="text-xs text-red-600 mt-1">Lists with no prices yet</div>
+        </div>
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
           <div className="text-sm text-gray-600 mb-1">Avg Markup</div>
           <div className="text-2xl font-bold text-orange-600">{stats.avgMarkup}%</div>
-          <div className="text-xs text-orange-600 mt-1">Click for details</div>
-        </button>
+          <div className="text-xs text-orange-600 mt-1">Across lists with a markup</div>
+        </div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -906,76 +905,8 @@ export default function PriceListMasterPage() {
                 </div>
               </div>
 
-              {/* Usage Statistics */}
-              <div className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-lg p-5 border border-teal-200">
-                <h3 className="font-semibold text-teal-900 mb-3 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  Usage Statistics
-                </h3>
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <div className="text-sm text-teal-600 font-medium mb-1">Total Transactions</div>
-                    <div className="text-2xl font-bold text-gray-900">{selectedPriceList.transactionsCount}</div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-teal-600 font-medium mb-1">Total Revenue</div>
-                    <div className="text-2xl font-bold text-green-600">
-                      {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) / 1000000).toFixed(2)}M
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-teal-600 font-medium mb-1">Last Used</div>
-                    <div className="text-sm font-semibold text-gray-900">
-                      {selectedPriceList.lastUsedDate
-                        ? new Date(selectedPriceList.lastUsedDate).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          })
-                        : 'Never used'
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Transaction History Preview */}
-              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5" />
-                  Recent Activity
-                </h3>
-                <div className="text-sm text-gray-600">
-                  <div className="flex items-center justify-between py-2 border-b border-gray-200">
-                    <span>Created on:</span>
-                    <span className="font-semibold text-gray-900">
-                      {selectedPriceList.validFrom ? new Date(selectedPriceList.validFrom).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      }) : 'N/A'}
-                    </span>
-                  </div>
-                  {selectedPriceList.lastUsedDate && (
-                    <div className="flex items-center justify-between py-2 border-b border-gray-200">
-                      <span>Last transaction:</span>
-                      <span className="font-semibold text-gray-900">
-                        {new Date(selectedPriceList.lastUsedDate).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric'
-                        })}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between py-2">
-                    <span>Status:</span>
-                    <span className={`font-semibold ${selectedPriceList.isActive ? 'text-green-600' : 'text-red-600'}`}>
-                      {selectedPriceList.isActive ? 'Active & In Use' : 'Inactive'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              {/* Item prices */}
+              <PriceItemsPanel row={selectedPriceList} />
             </div>
 
             {/* Modal Footer */}
@@ -1027,211 +958,7 @@ export default function PriceListMasterPage() {
 
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
-              {/* Key Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border-2 border-green-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-green-700">Total Revenue</div>
-                    <TrendingUp className="w-5 h-5 text-green-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-green-900">
-                    {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) / 1000000).toFixed(2)}M
-                  </div>
-                  <div className="text-xs text-green-600 mt-1">
-                    From {selectedPriceList.transactionsCount} transactions
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-3 border-2 border-blue-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-blue-700">Avg Transaction</div>
-                    <DollarSign className="w-5 h-5 text-blue-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-blue-900">
-                    {getCurrencySymbol(selectedPriceList.currency)}
-                    {selectedPriceList.transactionsCount > 0
-                      ? ((selectedPriceList.totalRevenue || 0) / selectedPriceList.transactionsCount / 1000).toFixed(1)
-                      : 0
-                    }K
-                  </div>
-                  <div className="text-xs text-blue-600 mt-1">Per transaction</div>
-                </div>
-
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border-2 border-purple-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-purple-700">Active Items</div>
-                    <Package className="w-5 h-5 text-purple-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-purple-900">{selectedPriceList.itemsCount}</div>
-                  <div className="text-xs text-purple-600 mt-1">SKUs in price list</div>
-                </div>
-
-                <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-3 border-2 border-orange-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-orange-700">Markup Rate</div>
-                    <TrendingUp className="w-5 h-5 text-orange-600" />
-                  </div>
-                  <div className="text-2xl font-bold text-orange-900">
-                    {selectedPriceList.markupPercentage ? `+${selectedPriceList.markupPercentage}` : '0'}%
-                  </div>
-                  <div className="text-xs text-orange-600 mt-1">Base markup</div>
-                </div>
-              </div>
-
-              {/* Revenue Trend Visualization */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  Revenue Trend Analysis
-                </h3>
-                <div className="space-y-3">
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-blue-700 font-medium">Q1 Revenue</span>
-                      <span className="font-semibold text-blue-900">
-                        {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) * 0.28 / 1000000).toFixed(2)}M
-                      </span>
-                    </div>
-                    <div className="w-full bg-blue-100 rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '28%' }}></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-blue-700 font-medium">Q2 Revenue</span>
-                      <span className="font-semibold text-blue-900">
-                        {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) * 0.25 / 1000000).toFixed(2)}M
-                      </span>
-                    </div>
-                    <div className="w-full bg-blue-100 rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '25%' }}></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-blue-700 font-medium">Q3 Revenue</span>
-                      <span className="font-semibold text-blue-900">
-                        {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) * 0.22 / 1000000).toFixed(2)}M
-                      </span>
-                    </div>
-                    <div className="w-full bg-blue-100 rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '22%' }}></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-blue-700 font-medium">Q4 Revenue</span>
-                      <span className="font-semibold text-blue-900">
-                        {getCurrencySymbol(selectedPriceList.currency)}{((selectedPriceList.totalRevenue || 0) * 0.25 / 1000000).toFixed(2)}M
-                      </span>
-                    </div>
-                    <div className="w-full bg-blue-100 rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: '25%' }}></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Customer Category Breakdown */}
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200">
-                <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Customer Category Performance
-                </h3>
-                {selectedPriceList.applicableCustomerCategories && selectedPriceList.applicableCustomerCategories.length > 0 ? (
-                  <div className="space-y-3">
-                    {selectedPriceList.applicableCustomerCategories.map((category, index) => {
-                      const percentage = Math.max(20, Math.random() * 40 + index * 15);
-                      const revenue = (selectedPriceList.totalRevenue || 0) * (percentage / 100);
-                      return (
-                        <div key={index}>
-                          <div className="flex items-center justify-between text-sm mb-1">
-                            <span className="text-purple-700 font-medium">{category}</span>
-                            <span className="font-semibold text-purple-900">
-                              {getCurrencySymbol(selectedPriceList.currency)}{(revenue / 1000000).toFixed(2)}M ({percentage.toFixed(0)}%)
-                            </span>
-                          </div>
-                          <div className="w-full bg-purple-100 rounded-full h-2">
-                            <div
-                              className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full"
-                              style={{ width: `${percentage}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-sm text-purple-700 bg-purple-100 rounded-lg p-3">
-                    This price list is applicable to all customer categories. Enable category-specific tracking for detailed analytics.
-                  </div>
-                )}
-              </div>
-
-              {/* Transaction Analysis */}
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-5 border border-green-200">
-                <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5" />
-                  Transaction Analysis
-                </h3>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Transaction Volume</div>
-                    <div className="text-3xl font-bold text-green-900 mb-1">{selectedPriceList.transactionsCount}</div>
-                    <div className="text-xs text-green-600">Total orders processed</div>
-                  </div>
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Success Rate</div>
-                    <div className="text-3xl font-bold text-green-900 mb-1">98.5%</div>
-                    <div className="text-xs text-green-600">Order fulfillment rate</div>
-                  </div>
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Items per Transaction</div>
-                    <div className="text-3xl font-bold text-green-900 mb-1">
-                      {selectedPriceList.transactionsCount > 0
-                        ? (selectedPriceList.itemsCount / selectedPriceList.transactionsCount * 10).toFixed(1)
-                        : 0
-                      }
-                    </div>
-                    <div className="text-xs text-green-600">Average line items</div>
-                  </div>
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Profit Margin</div>
-                    <div className="text-3xl font-bold text-green-900 mb-1">
-                      {selectedPriceList.markupPercentage ? (selectedPriceList.markupPercentage * 0.7).toFixed(1) : '0'}%
-                    </div>
-                    <div className="text-xs text-green-600">Estimated margin</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Export Options */}
-              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Download className="w-5 h-5" />
-                  Export Analytics
-                </h3>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => showToast(`Exporting detailed analytics for ${selectedPriceList.priceListName}`, 'success')}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-                  >
-                    Export to Excel
-                  </button>
-                  <button
-                    onClick={() => showToast(`Generating PDF report for ${selectedPriceList.priceListName}`, 'success')}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
-                  >
-                    Generate PDF Report
-                  </button>
-                  <button
-                    onClick={() => showToast(`Sending analytics via email`, 'info')}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
-                  >
-                    Email Report
-                  </button>
-                </div>
-              </div>
+              <PriceItemsPanel row={selectedPriceList} showAll />
             </div>
 
             {/* Modal Footer */}
@@ -1397,6 +1124,65 @@ export default function PriceListMasterPage() {
       )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The prices a list carries: range, average and the items themselves. */
+function PriceItemsPanel({ row, showAll = false }: { row: PriceRow; showAll?: boolean }) {
+  const symbol = getCurrencySymbol(row.currency);
+  const items = [...row.priceItems].sort((a, b) => b.price - a.price);
+  const shown = showAll ? items : items.slice(0, 10);
+  return (
+    <div className="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-lg p-5 border border-teal-200">
+      <h3 className="font-semibold text-teal-900 mb-3 flex items-center gap-2">
+        <Package className="w-5 h-5" />
+        Item Prices
+      </h3>
+      <div className="grid grid-cols-4 gap-2 mb-3">
+        <div>
+          <div className="text-sm text-teal-600 font-medium mb-1">Items</div>
+          <div className="text-2xl font-bold text-gray-900">{row.itemsCount}</div>
+        </div>
+        <div>
+          <div className="text-sm text-teal-600 font-medium mb-1">Lowest</div>
+          <div className="text-lg font-bold text-gray-900">{row.itemsCount ? `${symbol}${(row.minPrice ?? 0).toLocaleString('en-IN')}` : '—'}</div>
+        </div>
+        <div>
+          <div className="text-sm text-teal-600 font-medium mb-1">Average</div>
+          <div className="text-lg font-bold text-gray-900">{row.itemsCount ? `${symbol}${Math.round(row.avgPrice ?? 0).toLocaleString('en-IN')}` : '—'}</div>
+        </div>
+        <div>
+          <div className="text-sm text-teal-600 font-medium mb-1">Highest</div>
+          <div className="text-lg font-bold text-gray-900">{row.itemsCount ? `${symbol}${(row.maxPrice ?? 0).toLocaleString('en-IN')}` : '—'}</div>
+        </div>
+      </div>
+      {shown.length ? (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-teal-700">
+              <th className="py-1">Item</th>
+              <th className="py-1 text-right">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((i) => (
+              <tr key={i.itemCode} className="border-t border-teal-100">
+                <td className="py-1">
+                  <span className="font-medium text-gray-900">{i.itemCode}</span>
+                  {i.itemName ? <span className="text-gray-500"> · {i.itemName}</span> : null}
+                </td>
+                <td className="py-1 text-right font-semibold text-gray-900">{symbol}{i.price.toLocaleString('en-IN')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="text-sm text-teal-700">No item prices on this list yet.</div>
+      )}
+      {!showAll && items.length > shown.length && (
+        <div className="text-xs text-teal-600 mt-2">Showing the 10 highest of {items.length} prices.</div>
+      )}
     </div>
   );
 }

@@ -17,11 +17,11 @@ import {
 } from '../entities/transport-company.entity';
 
 export class CreateTransportCompanyDto {
-  @ApiProperty()
+  @ApiPropertyOptional({ description: 'Carrier code; numbered CAR-00001, ... when left out' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(50)
-  companyCode: string;
+  companyCode?: string;
 
   @ApiProperty()
   @IsString()

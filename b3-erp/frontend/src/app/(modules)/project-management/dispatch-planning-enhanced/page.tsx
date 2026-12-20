@@ -159,7 +159,7 @@ export default function DispatchPlanningEnhancedPage() {
   // Step 1
   projectId: '',
   projectName: '',
-  dispatchNumber: `DSP-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+  dispatchNumber: '',
   dispatchDate: new Date().toISOString().split('T')[0],
   priority: 'normal',
 
@@ -347,7 +347,7 @@ export default function DispatchPlanningEnhancedPage() {
    clearDraft();
    toast({
     title: 'Dispatch Created',
-    description: `Dispatch ${formData.dispatchNumber} has been successfully created and scheduled.`,
+    description: `Dispatch for ${formData.projectName || 'the project'} has been created and scheduled.`,
    });
    router.push('/project-management');
   } catch (err) {
@@ -453,10 +453,6 @@ export default function DispatchPlanningEnhancedPage() {
          {errors.projectId && <p className="text-sm text-red-500">{errors.projectId}</p>}
         </div>
 
-        <div className="space-y-2">
-         <Label>Dispatch Number</Label>
-         <Input value={formData.dispatchNumber} disabled className="bg-gray-50" />
-        </div>
 
         <div className="space-y-2">
          <Label className="flex items-center gap-2">
@@ -942,10 +938,6 @@ export default function DispatchPlanningEnhancedPage() {
           </CardTitle>
          </CardHeader>
          <CardContent className="text-sm space-y-2">
-          <div className="flex justify-between">
-           <span className="text-gray-500">Dispatch No:</span>
-           <span className="font-medium">{formData.dispatchNumber}</span>
-          </div>
           <div className="flex justify-between">
            <span className="text-gray-500">Project:</span>
            <span className="font-medium">{formData.projectId}</span>

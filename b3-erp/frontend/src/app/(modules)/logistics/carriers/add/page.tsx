@@ -19,7 +19,6 @@ import {
   Building2,
   User,
   AlertTriangle,
-  Sparkles,
 } from 'lucide-react';
 
 
@@ -69,12 +68,6 @@ export default function AddCarrierPage() {
     }
   };
 
-  const generateCarrierCode = () => {
-    const prefix = 'CAR';
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    const code = `${prefix}-${random}`;
-    handleInputChange('carrierCode', code);
-  };
 
   const handleServiceTypeToggle = (serviceType: string) => {
     setFormData(prev => ({
@@ -97,7 +90,6 @@ export default function AddCarrierPage() {
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.carrierCode.trim()) newErrors.carrierCode = 'Carrier code is required';
     if (!formData.carrierName.trim()) newErrors.carrierName = 'Carrier name is required';
     if (!formData.carrierType) newErrors.carrierType = 'Carrier type is required';
     if (!formData.contactPerson.trim()) newErrors.contactPerson = 'Contact person is required';
@@ -236,7 +228,7 @@ export default function AddCarrierPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Carrier Code <span className="text-red-500">*</span>
+                  Carrier Code
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -245,16 +237,8 @@ export default function AddCarrierPage() {
                     onChange={(e) => handleInputChange('carrierCode', e.target.value.toUpperCase())}
                     className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase ${errors.carrierCode ? 'border-red-500' : 'border-gray-300'
                       }`}
-                    placeholder="CAR-001"
+                    placeholder="Leave blank to number automatically (CAR-00001)"
                   />
-                  <button
-                    type="button"
-                    onClick={generateCarrierCode}
-                    className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 transition-all flex items-center gap-2"
-
-                  >
-                    <Sparkles className="w-4 h-4" />
-                  </button>
                 </div>
                 {errors.carrierCode && (
                   <p className="mt-1 text-sm text-red-500">{errors.carrierCode}</p>

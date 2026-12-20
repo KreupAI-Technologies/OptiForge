@@ -1,3 +1,4 @@
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -24,13 +25,18 @@ export class PmInstallationTrackingService {
   }
 
   async create(data: Partial<PmInstallationActivityEntity>): Promise<PmInstallationActivityEntity> {
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
+    // The activity number comes from the company's series, never the client.
+    const activityNumber = await nextDocumentNumber(this.repo, 'activityNumber', {
+      prefix: `INST-${new Date().getFullYear()}-`,
+      width: 5,
+    });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, activityNumber });
     return this.repo.save(row);
   }
 
   async update(id: string, data: Partial<PmInstallationActivityEntity>): Promise<PmInstallationActivityEntity> {
     const row = await this.findOne(id);
-    const { id: _id, createdAt, updatedAt, ...rest } = data as any;
+    const { id: _id, createdAt, updatedAt, activityNumber: _n, ...rest } = data as any;
     Object.assign(row, rest);
     return this.repo.save(row);
   }
