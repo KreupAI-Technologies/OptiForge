@@ -54,7 +54,84 @@ async function getRows<T = Record<string, any>>(
   })) as unknown as T[];
 }
 
+export type SuccessionCriticality = 'critical' | 'high' | 'medium' | 'low' | 'unspecified';
+export type SuccessionReadiness = 'ready_now' | '1_year' | '2_3_years' | '3_5_years';
+
+/** GET /hr/succession-plans/analytics — computed from succession plans. */
+export interface SuccessionAnalytics {
+  overview: {
+    totalCriticalPositions: number;
+    positionsWithSuccessors: number;
+    coverageRate: number;
+    readyNowPositions: number;
+    totalSuccessors: number;
+    /** Only plans carrying a numeric readiness score; null when none do. */
+    avgReadinessScore: number | null;
+    highPotentialTalent: number;
+    activeDevelopmentPlans: number;
+    atRisk: number;
+  };
+  byDepartment: Array<{
+    department: string;
+    critical: number;
+    covered: number;
+    coverage: number;
+    readyNow: number;
+    avgReadiness: number | null;
+    highPotential: number;
+  }>;
+  readinessDistribution: Array<{ level: string; count: number; percentage: number }>;
+  riskLevels: Array<{ risk: string; count: number; percentage: number }>;
+  pipeline: Array<{
+    criticality: SuccessionCriticality;
+    total: number;
+    covered: number;
+    readyNow: number;
+    inDevelopment: number;
+  }>;
+}
+
+/** GET /hr/succession-plans/coverage — one row per department. */
+export interface SuccessionCoverageRow {
+  department: string;
+  totalPositions: number;
+  criticalPositions: number;
+  coveredPositions: number;
+  uncoveredPositions: number;
+  coverageRatio: number;
+  totalSuccessors: number;
+  avgSuccessorsPerPosition: number;
+  readyNow: number;
+  inDevelopment: number;
+}
+
+/** GET /hr/succession-plans/bench-strength — one row per plan. */
+export interface SuccessionBenchRow {
+  id?: string;
+  position: string;
+  department: string;
+  currentHolder: string;
+  criticality: SuccessionCriticality;
+  successors: Record<SuccessionReadiness, number>;
+  totalSuccessors: number;
+  benchDepth: 'strong' | 'adequate' | 'weak' | 'critical';
+  retirementRisk: boolean;
+}
+
 export class HrTalentService {
+  // --- Succession reports (computed by the backend from succession plans) ---
+  static getSuccessionAnalytics(): Promise<SuccessionAnalytics> {
+    return getJson<SuccessionAnalytics>('/hr/succession-plans/analytics');
+  }
+
+  static getSuccessionCoverage(): Promise<SuccessionCoverageRow[]> {
+    return getJson<SuccessionCoverageRow[]>('/hr/succession-plans/coverage');
+  }
+
+  static getSuccessionBenchStrength(): Promise<SuccessionBenchRow[]> {
+    return getJson<SuccessionBenchRow[]>('/hr/succession-plans/bench-strength');
+  }
+
   // --- Succession (/hr/succession/*) ---
   static getSuccession<T = Record<string, any>>(
     recordType: string,

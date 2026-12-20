@@ -27,10 +27,20 @@ export class SuccessionPlanController {
     return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
-  /** Computed analytics — must be declared before the ':id' route. */
+  /** Computed reports — must be declared before the ':id' route. */
   @Get('analytics')
   analytics(@Query('companyId') companyId: string) {
     return this.service.analytics(companyOr(companyId, 'company-1'));
+  }
+
+  @Get('coverage')
+  coverage(@Query('companyId') companyId: string) {
+    return this.service.coverage(companyOr(companyId, 'company-1'));
+  }
+
+  @Get('bench-strength')
+  benchStrength(@Query('companyId') companyId: string) {
+    return this.service.benchStrength(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')

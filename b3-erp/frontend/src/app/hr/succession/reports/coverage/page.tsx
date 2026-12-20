@@ -2,31 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import { PieChart, Target, Users, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
-import { HrTalentService } from '@/services/hr-talent.service';
-
-interface CoverageData {
-  department: string;
-  totalPositions: number;
-  criticalPositions: number;
-  coveredPositions: number;
-  uncoveredPositions: number;
-  coverageRatio: number;
-  avgSuccessorsPerPosition: number;
-  readyNow: number;
-  inDevelopment: number;
-}
+import Link from 'next/link';
+import { HrTalentService, type SuccessionCoverageRow } from '@/services/hr-talent.service';
 
 export default function Page() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
 
-  const [rows, setRows] = useState<CoverageData[]>([]);
+  const [rows, setRows] = useState<SuccessionCoverageRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getSuccession<CoverageData>('coverage');
+        const data = await HrTalentService.getSuccessionCoverage();
         if (!cancelled) setRows(Array.isArray(data) ? data : []);
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
@@ -55,11 +44,13 @@ export default function Page() {
     return 'bg-red-500';
   };
 
+  const totalPositions = rows.reduce((sum, d) => sum + d.totalPositions, 0);
   const totalCritical = rows.reduce((sum, d) => sum + d.criticalPositions, 0);
   const totalCovered = rows.reduce((sum, d) => sum + d.coveredPositions, 0);
   const totalUncovered = rows.reduce((sum, d) => sum + d.uncoveredPositions, 0);
-  const overallCoverage = totalCritical ? Math.round((totalCovered / totalCritical) * 100) : 0;
-  const avgSuccessors = (rows.length ? rows.reduce((sum, d) => sum + d.avgSuccessorsPerPosition, 0) / rows.length : 0).toFixed(1);
+  const overallCoverage = totalPositions ? Math.round((totalCovered / totalPositions) * 100) : 0;
+  const totalSuccessors = rows.reduce((sum, d) => sum + d.totalSuccessors, 0);
+  const avgSuccessors = (totalPositions ? totalSuccessors / totalPositions : 0).toFixed(1);
   const totalReadyNow = rows.reduce((sum, d) => sum + d.readyNow, 0);
 
   return (
@@ -69,13 +60,21 @@ export default function Page() {
           <PieChart className="h-6 w-6 text-teal-600" />
           Succession Coverage
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Succession planning coverage and readiness metrics</p>
+        <p className="text-sm text-gray-600 mt-1">
+          Computed from your <Link href="/hr/succession/plans/tracking" className="text-teal-700 hover:underline">succession plans</Link>: a position is covered when it names at least one successor.
+        </p>
       </div>
 
       {isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
+        </div>
+      )}
+      {!isLoading && !loadError && rows.length === 0 && (
+        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          No succession plans yet.{' '}
+          <Link href="/hr/succession/plans/create" className="font-medium text-teal-700 hover:underline">Create a succession plan</Link>.
         </div>
       )}
       {loadError && !isLoading && (
@@ -88,9 +87,9 @@ export default function Page() {
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Critical Positions</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{totalCritical}</p>
-              <p className="text-xs text-purple-700 mt-1">Total critical</p>
+              <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Planned Positions</p>
+              <p className="text-3xl font-bold text-purple-900 mt-1">{totalPositions}</p>
+              <p className="text-xs text-purple-700 mt-1">{totalCritical} high or critical</p>
             </div>
             <Target className="h-10 w-10 text-purple-600 opacity-60" />
           </div>
@@ -123,7 +122,7 @@ export default function Page() {
             <div>
               <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide">Ready Now</p>
               <p className="text-3xl font-bold text-teal-900 mt-1">{totalReadyNow}</p>
-              <p className="text-xs text-teal-700 mt-1">Immediate successors</p>
+              <p className="text-xs text-teal-700 mt-1">Successors ready now</p>
             </div>
             <Users className="h-10 w-10 text-teal-600 opacity-60" />
           </div>
@@ -163,7 +162,7 @@ export default function Page() {
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">Total Positions:</span>
-              <span className="font-bold text-gray-900">{totalCritical}</span>
+              <span className="font-bold text-gray-900">{totalPositions}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">Covered:</span>
@@ -212,13 +211,13 @@ export default function Page() {
               <tr className="border-b-2 border-gray-200">
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Department</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Total Positions</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Critical</th>
+                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">High/Critical</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Covered</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Gaps</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Coverage %</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Avg. Successors</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Ready Now</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">In Dev.</th>
+                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Successors Ready Now</th>
+                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Successors Developing</th>
               </tr>
             </thead>
             <tbody>
