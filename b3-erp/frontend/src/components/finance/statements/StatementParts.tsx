@@ -15,8 +15,9 @@ import { EXPORT_EXTENSION, PERIOD_OPTIONS, formatAmount, formatPercent, saveBlob
 export function StatementFrame(props: {
   title: string;
   subtitle: string;
-  statement: StatementName;
-  exportRange: { startDate?: string; endDate: string };
+  /** Leave out for a page with no statement export. */
+  statement?: StatementName;
+  exportRange?: { startDate?: string; endDate: string };
   controls: ReactNode;
   loading: boolean;
   error: string | null;
@@ -25,6 +26,7 @@ export function StatementFrame(props: {
 }) {
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const download = async (format: ExportFormat) => {
+    if (!props.statement || !props.exportRange) return;
     setBusy(format);
     try {
       const blob = await FinancialReportsService.exportStatement(props.statement, format, props.exportRange);
@@ -43,7 +45,7 @@ export function StatementFrame(props: {
           <p className="text-sm text-gray-600">{props.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {(['pdf', 'excel', 'csv'] as ExportFormat[]).map((f) => (
+          {props.statement && (['pdf', 'excel', 'csv'] as ExportFormat[]).map((f) => (
             <button
               key={f}
               onClick={() => download(f)}

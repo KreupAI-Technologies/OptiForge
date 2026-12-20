@@ -222,6 +222,52 @@ export class InvoiceService {
    * Amounts still owed on posted invoices, by days past due (not yet due,
    * 1-30, 31-60, 61-90, over 90), in total and per party.
    */
+  /**
+   * Posted invoices of a type with something still owed. Supplier bills booked
+   * through procurement (3-way matched) count as purchase invoices too.
+   */
+  async openItems(invoiceType: InvoiceType): Promise<
+    Array<{ documentNumber: string; partyId: string; partyName: string; dueDate: unknown; invoiceDate: unknown; balanceAmount: unknown }>
+  > {
+    const rows = await this.invoiceRepository
+      .createQueryBuilder('invoice')
+      .where('invoice.invoiceType = :invoiceType', { invoiceType })
+      .andWhere('invoice.isPosted = true')
+      .andWhere('invoice.balanceAmount > 0')
+      .andWhere('invoice.status IN (:...statuses)', { statuses: OPEN })
+      .getMany();
+    const open = rows.map((r) => ({
+      documentNumber: r.invoiceNumber,
+      partyId: r.partyId,
+      partyName: r.partyName,
+      dueDate: r.dueDate,
+      invoiceDate: r.invoiceDate,
+      balanceAmount: r.balanceAmount,
+    }));
+    if (invoiceType === InvoiceType.PURCHASE_INVOICE) {
+      const bills = await this.dataSource
+        .getRepository(PurchaseInvoice)
+        .createQueryBuilder('b')
+        .where('b.isPostedToAccounting = true')
+        .andWhere('b.balanceAmount > 0')
+        .andWhere('b.status IN (:...statuses)', {
+          statuses: [PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE],
+        })
+        .getMany();
+      for (const b of bills) {
+        open.push({
+          documentNumber: b.vendorInvoiceNumber || b.internalInvoiceNumber,
+          partyId: b.vendorId,
+          partyName: b.vendorName,
+          dueDate: b.dueDate,
+          invoiceDate: b.invoiceDate,
+          balanceAmount: b.balanceAmount,
+        });
+      }
+    }
+    return open;
+  }
+
   async getAgingReport(
     invoiceType = InvoiceType.SALES_INVOICE,
     asOf?: string,
@@ -244,31 +290,7 @@ export class InvoiceService {
     }>;
   }> {
     const asOfDate = (asOf || new Date().toISOString()).slice(0, 10);
-    const rows = await this.invoiceRepository
-      .createQueryBuilder('invoice')
-      .where('invoice.invoiceType = :invoiceType', { invoiceType })
-      .andWhere('invoice.isPosted = true')
-      .andWhere('invoice.balanceAmount > 0')
-      .andWhere('invoice.status IN (:...statuses)', { statuses: OPEN })
-      .getMany();
-    const open: Array<{ partyId: string; partyName: string; dueDate: unknown; invoiceDate: unknown; balanceAmount: unknown }> = [
-      ...rows,
-    ];
-    if (invoiceType === InvoiceType.PURCHASE_INVOICE) {
-      // Supplier invoices booked through procurement (3-way matched) are payables too.
-      const bills = await this.dataSource
-        .getRepository(PurchaseInvoice)
-        .createQueryBuilder('b')
-        .where('b.isPostedToAccounting = true')
-        .andWhere('b.balanceAmount > 0')
-        .andWhere('b.status IN (:...statuses)', {
-          statuses: [PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE],
-        })
-        .getMany();
-      for (const b of bills) {
-        open.push({ partyId: b.vendorId, partyName: b.vendorName, dueDate: b.dueDate, invoiceDate: b.invoiceDate, balanceAmount: b.balanceAmount });
-      }
-    }
+    const open = await this.openItems(invoiceType);
     const keys = ['current', 'days1to30', 'days31to60', 'days61to90', 'over90'] as const;
     const labels = ['Not yet due', '1-30 days', '31-60 days', '61-90 days', 'Over 90 days'];
     const bucketOf = (due: string) => {
