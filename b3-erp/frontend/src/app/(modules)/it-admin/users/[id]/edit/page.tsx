@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, X, Mail, Phone, Building2, Briefcase, Shield } from 'lucide-react';
@@ -102,7 +104,6 @@ export default function EditUserPage() {
         jobTitle: formData.jobTitle,
         roleId: formData.roleId,
         status: formData.status,
-        twoFactorEnabled: formData.twoFactorEnabled,
       };
       await UserManagementService.updateUser(userId, payload);
       router.push(`/it-admin/users/${userId}`);
@@ -280,17 +281,13 @@ export default function EditUserPage() {
             </div>
 
             {/* Security */}
-            <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <input
-                type="checkbox"
-                id="twoFactorEnabled"
-                checked={formData.twoFactorEnabled}
-                onChange={(e) => setFormData((prev) => ({ ...prev, twoFactorEnabled: e.target.checked }))}
-                className="rounded"
-              />
-              <label htmlFor="twoFactorEnabled" className="text-sm text-blue-900">
-                Enable two-factor authentication for this user
-              </label>
+            <div className="flex items-center justify-between gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200 text-sm text-blue-900">
+              <span>
+                Two-factor sign-in: <strong>{formData.twoFactorEnabled ? 'set up' : 'not set up'}</strong>. Users set it up themselves from their profile.
+              </span>
+              <Link href="/it-admin/security/2fa" className="font-medium underline whitespace-nowrap">
+                Manage two-factor
+              </Link>
             </div>
 
             {/* Buttons */}

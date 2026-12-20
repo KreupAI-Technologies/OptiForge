@@ -1,1022 +1,309 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Shield, Smartphone, Key, QrCode, CheckCircle2, XCircle, Clock, AlertTriangle, Mail, MessageSquare, Settings, Users, Download, X, BarChart3, Eye, AlertCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { exportToCsv } from '@/lib/export';
-import { ItAdminService, type TwoFactorEnrollmentStatusDto } from '@/services/it-admin.service';
+import { AlertTriangle, CheckCircle2, Circle, KeyRound, Mail, RefreshCw, RotateCcw, Shield, Users } from 'lucide-react';
+import {
+  ItAdminService,
+  type TwoFactorOverviewDto,
+  type TwoFactorState,
+  type TwoFactorUserDto,
+} from '@/services/it-admin.service';
 
-interface TwoFactorSettings {
-  enabled: boolean;
-  mandatory: boolean;
-  methods: {
-    app: {
-      enabled: boolean;
-      name: string;
-      apps: string[];
-    };
-    sms: {
-      enabled: boolean;
-      provider: string;
-    };
-    email: {
-      enabled: boolean;
-    };
-    backup: {
-      enabled: boolean;
-      codesCount: number;
-    };
-  };
-  enforcement: {
-    gracePeriod: number;
-    reminders: boolean;
-    byRole: boolean;
-    requiredRoles: string[];
-  };
-  recovery: {
-    allowBackupCodes: boolean;
-    allowAdminReset: boolean;
-    requireApproval: boolean;
-  };
+const STATE: Record<TwoFactorState, { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
+  set_up: { label: 'Set up', cls: 'bg-green-50 text-green-700 border-green-200', Icon: CheckCircle2 },
+  required_missing: { label: 'Required, not set up', cls: 'bg-red-50 text-red-700 border-red-200', Icon: AlertTriangle },
+  optional_missing: { label: 'Not set up', cls: 'bg-gray-50 text-gray-600 border-gray-200', Icon: Circle },
+};
+
+function StateBadge({ state }: { state: TwoFactorState }) {
+  const s = STATE[state] ?? STATE.optional_missing;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-medium ${s.cls}`}>
+      <s.Icon className="w-3.5 h-3.5" />
+      {s.label}
+    </span>
+  );
 }
 
-interface UserTwoFactorStatus {
-  id: string;
-  userId: string;
-  userName: string;
-  email: string;
-  department: string;
-  role: string;
-  status: string;
-  method: string;
-  enrolledDate: string;
-  lastUsed: string;
-  backupCodes: number;
-  deviceCount: number;
-  failedAttempts: number;
+function Tile({ label, value, hint }: { label: string; value: number; hint: string }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg p-4">
+      <div className="text-sm text-gray-600">{label}</div>
+      <div className="text-2xl font-semibold text-gray-900 mt-1">{value}</div>
+      <div className="text-xs text-gray-500 mt-1">{hint}</div>
+    </div>
+  );
 }
 
-interface TwoFactorStats {
-  totalUsers: number;
-  enrolled: number;
-  pending: number;
-  notEnrolled: number;
-  mandatoryUsers: number;
-  byMethod: {
-    app: number;
-    sms: number;
-    email: number;
-  };
-}
+type Filter = 'all' | TwoFactorState;
 
-const TwoFactorAuthPage = () => {
-  const [activeTab, setActiveTab] = useState('settings');
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'Enrolled' | 'Pending' | 'Not Enrolled'>('all');
-  const [selectedUser, setSelectedUser] = useState<UserTwoFactorStatus | null>(null);
+export default function TwoFactorPage() {
+  const [data, setData] = useState<TwoFactorOverviewDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [confirmReset, setConfirmReset] = useState<TwoFactorUserDto | null>(null);
 
-  useEffect(() => {
-    if (toast) {
-      const timer = setTimeout(() => setToast(null), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [toast]);
-
-  const [settings, setSettings] = useState<TwoFactorSettings>({
-    enabled: true,
-    mandatory: false,
-    methods: {
-      app: {
-        enabled: true,
-        name: 'Authenticator App',
-        apps: ['Google Authenticator', 'Microsoft Authenticator', 'Authy'],
-      },
-      sms: {
-        enabled: true,
-        provider: 'Twilio',
-      },
-      email: {
-        enabled: true,
-      },
-      backup: {
-        enabled: true,
-        codesCount: 10,
-      },
-    },
-    enforcement: {
-      gracePeriod: 30,
-      reminders: true,
-      byRole: true,
-      requiredRoles: ['Admin', 'Finance Manager', 'IT Manager'],
-    },
-    recovery: {
-      allowBackupCodes: true,
-      allowAdminReset: true,
-      requireApproval: true,
-    },
-  });
-
-  const mapEnrollment = (e: TwoFactorEnrollmentStatusDto): UserTwoFactorStatus => ({
-    id: e.id,
-    userId: e.userId,
-    userName: e.userName,
-    email: e.email,
-    department: e.department,
-    role: e.role,
-    status: e.status,
-    method: e.method,
-    enrolledDate: e.enrolledDate,
-    lastUsed: e.lastVerifiedAt ? e.lastVerifiedAt.replace('T', ' ').slice(0, 16) : '-',
-    backupCodes: e.backupCodes,
-    deviceCount: e.enrolled ? 1 : 0,
-    failedAttempts: 0,
-  });
-
-  const [userStatuses, setUserStatuses] = useState<UserTwoFactorStatus[]>([]);
-
-  const refetchEnrollments = async () => {
+  const load = useCallback(async () => {
+    setError(null);
     try {
-      const rows = await ItAdminService.getTwoFactorEnrollments();
-      setUserStatuses(rows.map(mapEnrollment));
-    } catch {
-      // leave list as-is on failure
+      setData(await ItAdminService.getTwoFactorOverview());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load two-factor status');
     }
-  };
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const dto = await ItAdminService.getTwoFactorSettings();
-        if (!mounted || !dto) return;
-        const cfg = (dto.config ?? {}) as Partial<TwoFactorSettings>;
-        setSettings((prev) => ({
-          ...prev,
-          ...cfg,
-          enabled: dto.enabled ?? prev.enabled,
-          mandatory: dto.required ?? prev.mandatory,
-          enforcement: {
-            ...prev.enforcement,
-            ...(cfg.enforcement ?? {}),
-            gracePeriod: dto.gracePeriodDays ?? prev.enforcement.gracePeriod,
-          },
-        }));
-      } catch {
-        // keep defaults if settings not found
-      }
-      if (mounted) await refetchEnrollments();
-    })();
-    return () => {
-      mounted = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const stats: TwoFactorStats = {
-    totalUsers: userStatuses.length,
-    enrolled: userStatuses.filter(u => u.status === 'Enrolled').length,
-    pending: userStatuses.filter(u => u.status === 'Pending').length,
-    notEnrolled: userStatuses.filter(u => u.status === 'Not Enrolled').length,
-    mandatoryUsers: userStatuses.filter(u => settings.enforcement.requiredRoles.includes(u.role)).length,
-    byMethod: {
-      app: userStatuses.filter(u => u.method === 'Authenticator App').length,
-      sms: userStatuses.filter(u => u.method === 'SMS').length,
-      email: userStatuses.filter(u => u.method === 'Email').length,
-    },
-  };
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const enrollmentRate = stats.totalUsers > 0 ? Math.round((stats.enrolled / stats.totalUsers) * 100) : 0;
-  const visibleUsers = statusFilter === 'all' ? userStatuses : userStatuses.filter(u => u.status === statusFilter);
+  const rows = useMemo(
+    () => (data?.users ?? []).filter((u) => filter === 'all' || u.state === filter),
+    [data, filter],
+  );
 
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'enrolled':
-        return 'bg-green-100 text-green-800';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'not enrolled':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getMethodIcon = (method: string) => {
-    switch (method.toLowerCase()) {
-      case 'authenticator app':
-        return <Smartphone className="w-4 h-4" />;
-      case 'sms':
-        return <MessageSquare className="w-4 h-4" />;
-      case 'email':
-        return <Mail className="w-4 h-4" />;
-      default:
-        return <Key className="w-4 h-4" />;
-    }
-  };
-
-  const handleSaveSettings = async () => {
+  const run = async (key: string, fn: () => Promise<string>) => {
+    setBusy(key);
+    setError(null);
+    setNotice(null);
     try {
-      const allowedMethods = [
-        settings.methods.app.enabled ? 'app' : null,
-        settings.methods.sms.enabled ? 'sms' : null,
-        settings.methods.email.enabled ? 'email' : null,
-        settings.methods.backup.enabled ? 'backup' : null,
-      ].filter((m): m is string => m !== null);
-      await ItAdminService.saveTwoFactorSettings({
-        enabled: settings.enabled,
-        required: settings.mandatory,
-        gracePeriodDays: settings.enforcement.gracePeriod,
-        allowedMethods,
-        // Persist the full UI structure so it round-trips on reload.
-        config: {
-          methods: settings.methods,
-          enforcement: settings.enforcement,
-          recovery: settings.recovery,
-        },
-      });
-      setToast({ message: '2FA settings saved successfully!', type: 'success' });
-    } catch {
-      setToast({ message: 'Failed to save 2FA settings. Please try again.', type: 'error' });
+      setNotice(await fn());
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+    } finally {
+      setBusy(null);
     }
   };
 
-  const handleSendReminder = async (userId: string) => {
-    const user = userStatuses.find(u => u.userId === userId);
-    try {
-      await ItAdminService.sendTwoFactorReminder(userId);
-      setToast({ message: `Enrollment reminder sent to ${user?.userName ?? userId}`, type: 'info' });
-      await refetchEnrollments();
-    } catch {
-      setToast({ message: 'Failed to send reminder. Please try again.', type: 'error' });
-    }
-  };
+  const togglePolicy = (everyoneRequired: boolean) =>
+    run('policy', async () => {
+      await ItAdminService.setTwoFactorPolicy(everyoneRequired);
+      return everyoneRequired
+        ? 'Two-factor is now required for everyone in this company.'
+        : 'Two-factor is now required only for the roles listed.';
+    });
 
-  const handleResetTwoFactor = async (userId: string) => {
-    const user = userStatuses.find(u => u.userId === userId);
-    try {
-      await ItAdminService.resetTwoFactor(userId);
-      setToast({ message: `2FA reset for ${user?.userName ?? userId}. They will need to re-enroll.`, type: 'success' });
-      await refetchEnrollments();
-    } catch {
-      setToast({ message: 'Failed to reset 2FA. Please try again.', type: 'error' });
-    }
-  };
+  const remind = (u: TwoFactorUserDto) =>
+    run(`remind:${u.id}`, async () => {
+      const r = await ItAdminService.remindTwoFactor(u.id);
+      return `Reminder ${r.status === 'sent' ? 'sent' : r.status} to ${r.to}.`;
+    });
 
-  const handleGenerateBackupCodes = async (userId: string) => {
-    const user = userStatuses.find(u => u.userId === userId);
-    try {
-      const res = await ItAdminService.generateTwoFactorBackupCodes(
-        userId,
-        settings.methods.backup.codesCount,
-      );
-      setToast({
-        message: `Generated ${res.codes.length} backup codes for ${user?.userName ?? userId}: ${res.codes.join(', ')}`,
-        type: 'success',
-      });
-      await refetchEnrollments();
-    } catch {
-      setToast({ message: 'Failed to generate backup codes. Please try again.', type: 'error' });
-    }
-  };
-
-  const handleExportReport = () => {
-    exportToCsv('2fa-enrollment', userStatuses as unknown as Record<string, unknown>[]);
-  };
-
-  const handleStatsCardClick = (type: 'total' | 'enrolled' | 'pending' | 'not-enrolled') => {
-    setActiveTab('users');
-    setStatusFilter(
-      type === 'enrolled' ? 'Enrolled' : type === 'pending' ? 'Pending' : type === 'not-enrolled' ? 'Not Enrolled' : 'all',
-    );
-  };
-
-  const handleViewUserDetails = (user: UserTwoFactorStatus) => {
-    setSelectedUser(user);
-  };
+  const reset = (u: TwoFactorUserDto) =>
+    run(`reset:${u.id}`, async () => {
+      await ItAdminService.resetTwoFactor(u.id);
+      setConfirmReset(null);
+      return `Two-factor cleared for ${u.name}. They set it up again at their next sign-in.`;
+    });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-teal-50 to-cyan-50">
-      {/* Toast Notification */}
-      {toast && (
-        <div className={`fixed top-4 right-4 z-50 ${
-          toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
-          toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
-          'bg-blue-50 text-blue-800 border border-blue-200'
-        } rounded-lg px-4 py-3 flex items-center gap-2 shadow-lg`}>
-          {toast.type === 'success' && <CheckCircle2 className="w-5 h-5" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
-          <span className="font-medium">{toast.message}</span>
-          <button onClick={() => setToast(null)} className="ml-2">
-            <X className="w-4 h-4 text-gray-500 hover:text-gray-700" />
-          </button>
+    <div className="w-full h-full px-3 py-2 space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <Shield className="w-6 h-6 text-blue-600" />
+            Two-factor sign-in
+          </h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Who has an authenticator app set up, read from each account. People set it up themselves from their own
+            profile; here you can require it, remind people and clear a lost device.
+          </p>
+        </div>
+        <button
+          onClick={() => void load()}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+        >
+          <RefreshCw className="w-4 h-4" />
+          Refresh
+        </button>
+      </div>
+
+      {error && (
+        <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4" />
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="p-3 rounded-lg border border-green-200 bg-green-50 text-sm text-green-700 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4" />
+          {notice}
         </div>
       )}
 
-      {/* Header Section */}
-      <div className="flex-none p-3 pb-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-teal-100 rounded-lg">
-              <Shield className="w-6 h-6 text-teal-600" />
+      {!data && !error && <div className="text-sm text-gray-500">Loading…</div>}
+
+      {data && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <Tile label="Users" value={data.summary.users} hint="Accounts in this company" />
+            <Tile label="Set up" value={data.summary.setUp} hint="Authenticator app linked" />
+            <Tile label="Required, not set up" value={data.summary.requiredMissing} hint="Will be asked at next sign-in" />
+            <Tile label="Few recovery codes" value={data.summary.lowRecoveryCodes} hint="Fewer than 3 codes left" />
+          </div>
+
+          <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+              <KeyRound className="w-4 h-4" />
+              Who must use it
+            </h2>
+            <div className="text-sm text-gray-700">
+              Always required for these roles (set on the server):{' '}
+              {data.policy.requiredRoles.length ? (
+                data.policy.requiredRoles.map((r) => (
+                  <span key={r} className="inline-block mr-1 px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs">
+                    {r}
+                  </span>
+                ))
+              ) : (
+                <span className="text-gray-500">none</span>
+              )}
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Two-Factor Authentication</h1>
-              <p className="text-gray-600">Configure and manage 2FA settings for enhanced security</p>
-            </div>
-          </div>
-          <button
-            onClick={handleExportReport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-teal-300 text-teal-700 rounded-lg hover:bg-teal-50 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Export Report
-          </button>
-        </div>
-
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
-        <button
-          onClick={() => handleStatsCardClick('total')}
-          className="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-3 hover:border-blue-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Total Users</span>
-            <Users className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalUsers}</div>
-          <p className="text-xs text-blue-600 mt-1">Click to view all</p>
-        </button>
-
-        <button
-          onClick={() => handleStatsCardClick('enrolled')}
-          className="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-3 hover:border-green-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Enrolled</span>
-            <CheckCircle2 className="w-4 h-4 text-green-600" />
-          </div>
-          <div className="text-2xl font-bold text-green-600">{stats.enrolled}</div>
-          <p className="text-xs text-green-600 mt-1">Click to filter</p>
-        </button>
-
-        <button
-          onClick={() => handleStatsCardClick('pending')}
-          className="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-3 hover:border-yellow-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Pending</span>
-            <Clock className="w-4 h-4 text-yellow-600" />
-          </div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
-          <p className="text-xs text-yellow-600 mt-1">Click to filter</p>
-        </button>
-
-        <button
-          onClick={() => handleStatsCardClick('not-enrolled')}
-          className="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-3 hover:border-red-500 hover:shadow-lg transition-all text-left"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Not Enrolled</span>
-            <XCircle className="w-4 h-4 text-red-600" />
-          </div>
-          <div className="text-2xl font-bold text-red-600">{stats.notEnrolled}</div>
-          <p className="text-xs text-red-600 mt-1">Click to filter</p>
-        </button>
-
-        <div className="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Mandatory Users</span>
-            <AlertTriangle className="w-4 h-4 text-orange-600" />
-          </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.mandatoryUsers}</div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl shadow-sm border-2 border-purple-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-purple-600 font-medium">Enrollment rate</span>
-            <BarChart3 className="w-4 h-4 text-purple-600" />
-          </div>
-          <div className="text-2xl font-bold text-purple-900">{enrollmentRate}%</div>
-          <p className="text-xs text-purple-600 mt-1">{stats.enrolled} of {stats.totalUsers} users</p>
-        </div>
-      </div>
-
-      {/* Enrollment Progress */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold text-gray-900">Enrollment Progress</h3>
-          <span className="text-sm text-gray-600">{stats.enrolled} of {stats.totalUsers} users enrolled</span>
-        </div>
-        <div className="w-full bg-gray-200 rounded-full h-3">
-          <div
-            className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all"
-            style={{ width: `${enrollmentRate}%` }}
-          />
-        </div>
-
-        {/* Methods Distribution */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <Smartphone className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Authenticator App</div>
-                <div className="text-2xl font-bold text-gray-900">{stats.byMethod.app}</div>
-              </div>
-            </div>
-            <div className="text-sm text-gray-500">Most secure method</div>
+            <label className="flex items-center gap-2 text-sm text-gray-800">
+              <input
+                type="checkbox"
+                checked={data.policy.everyoneRequired}
+                disabled={busy === 'policy'}
+                onChange={(e) => void togglePolicy(e.target.checked)}
+                className="w-4 h-4"
+              />
+              Require two-factor for everyone in this company
+            </label>
+            <p className="text-xs text-gray-500">
+              This is the same setting as &quot;MFA required&quot; on the{' '}
+              <Link href="/it-admin/security/password" className="text-blue-600 hover:underline">
+                password policy
+              </Link>{' '}
+              page.
+            </p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <MessageSquare className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">SMS</div>
-                <div className="text-2xl font-bold text-gray-900">{stats.byMethod.sms}</div>
-              </div>
-            </div>
-            <div className="text-sm text-gray-500">Phone number required</div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <Mail className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <div className="text-sm text-gray-600">Email</div>
-                <div className="text-2xl font-bold text-gray-900">{stats.byMethod.email}</div>
-              </div>
-            </div>
-            <div className="text-sm text-gray-500">Least secure method</div>
-          </div>
-        </div>
-      </div>
-      </div>
-
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-hidden px-6">
-        <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200">
-          
-          {/* Tabs */}
-          <div className="flex-none border-b border-gray-200">
-            <div className="flex gap-2 px-6">
-              <button
-                onClick={() => setActiveTab('settings')}
-                className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === 'settings'
-                    ? 'border-teal-500 text-teal-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
+          <div className="bg-white border border-gray-200 rounded-lg">
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+              <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                People
+              </h2>
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value as Filter)}
+                className="text-sm border border-gray-300 rounded-lg px-2 py-1"
               >
-                2FA Settings
-              </button>
-              <button
-                onClick={() => setActiveTab('users')}
-                className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === 'users'
-                    ? 'border-teal-500 text-teal-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                User Status
-              </button>
-              <button
-                onClick={() => setActiveTab('setup')}
-                className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === 'setup'
-                    ? 'border-teal-500 text-teal-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Setup Guide
-              </button>
+                <option value="all">Everyone</option>
+                <option value="required_missing">Required, not set up</option>
+                <option value="optional_missing">Not set up</option>
+                <option value="set_up">Set up</option>
+              </select>
             </div>
-          </div>
-
-          {/* Tab Content */}
-          <div className="flex-1 overflow-auto">
-
-            {/* Settings Tab */}
-            {activeTab === 'settings' && (
-              <div className="p-6">
-            <div className="space-y-3">
-              {/* Global Settings */}
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <Settings className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Global Settings</h3>
-                </div>
-
-                <div className="space-y-3">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.enabled}
-                      onChange={(e) => setSettings({ ...settings, enabled: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Enable Two-Factor Authentication</span>
-                  </label>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.mandatory}
-                      onChange={(e) => setSettings({ ...settings, mandatory: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      disabled={!settings.enabled}
-                    />
-                    <span className="text-sm font-medium text-gray-700">Make 2FA mandatory for all users</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Authentication Methods */}
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <Key className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Authentication Methods</h3>
-                </div>
-
-                <div className="space-y-2">
-                  {/* Authenticator App */}
-                  <div className="bg-white rounded-lg p-3">
-                    <label className="flex items-center gap-2 mb-3">
-                      <input
-                        type="checkbox"
-                        checked={settings.methods.app.enabled}
-                        onChange={(e) => setSettings({
-                          ...settings,
-                          methods: { ...settings.methods, app: { ...settings.methods.app, enabled: e.target.checked } }
-                        })}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <Smartphone className="w-4 h-4 text-purple-600" />
-                      <span className="text-sm font-medium text-gray-900">Authenticator App (Recommended)</span>
-                    </label>
-                    {settings.methods.app.enabled && (
-                      <div className="ml-6 text-sm text-gray-600">
-                        <p className="mb-2">Supported apps:</p>
-                        <ul className="list-disc list-inside space-y-1">
-                          {settings.methods.app.apps.map((app, index) => (
-                            <li key={index}>{app}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* SMS */}
-                  <div className="bg-white rounded-lg p-3">
-                    <label className="flex items-center gap-2 mb-3">
-                      <input
-                        type="checkbox"
-                        checked={settings.methods.sms.enabled}
-                        onChange={(e) => setSettings({
-                          ...settings,
-                          methods: { ...settings.methods, sms: { ...settings.methods.sms, enabled: e.target.checked } }
-                        })}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <MessageSquare className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm font-medium text-gray-900">SMS</span>
-                    </label>
-                    {settings.methods.sms.enabled && (
-                      <div className="ml-6">
-                        <label className="block text-sm text-gray-600 mb-1">SMS Provider</label>
-                        <select
-                          value={settings.methods.sms.provider}
-                          onChange={(e) => setSettings({
-                            ...settings,
-                            methods: { ...settings.methods, sms: { ...settings.methods.sms, provider: e.target.value } }
-                          })}
-                          className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        >
-                          <option>Twilio</option>
-                          <option>AWS SNS</option>
-                          <option>Nexmo</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Email */}
-                  <div className="bg-white rounded-lg p-3">
-                    <label className="flex items-center gap-2 mb-2">
-                      <input
-                        type="checkbox"
-                        checked={settings.methods.email.enabled}
-                        onChange={(e) => setSettings({
-                          ...settings,
-                          methods: { ...settings.methods, email: { ...settings.methods.email, enabled: e.target.checked } }
-                        })}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <Mail className="w-4 h-4 text-green-600" />
-                      <span className="text-sm font-medium text-gray-900">Email (Least Secure)</span>
-                    </label>
-                  </div>
-
-                  {/* Backup Codes */}
-                  <div className="bg-white rounded-lg p-3">
-                    <label className="flex items-center gap-2 mb-3">
-                      <input
-                        type="checkbox"
-                        checked={settings.methods.backup.enabled}
-                        onChange={(e) => setSettings({
-                          ...settings,
-                          methods: { ...settings.methods, backup: { ...settings.methods.backup, enabled: e.target.checked } }
-                        })}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <Key className="w-4 h-4 text-orange-600" />
-                      <span className="text-sm font-medium text-gray-900">Backup Codes</span>
-                    </label>
-                    {settings.methods.backup.enabled && (
-                      <div className="ml-6">
-                        <label className="block text-sm text-gray-600 mb-1">Number of codes to generate</label>
-                        <input
-                          type="number"
-                          value={settings.methods.backup.codesCount}
-                          onChange={(e) => setSettings({
-                            ...settings,
-                            methods: { ...settings.methods, backup: { ...settings.methods.backup, codesCount: parseInt(e.target.value) } }
-                          })}
-                          className="w-32 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          min="5"
-                          max="20"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Enforcement Policy */}
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Enforcement Policy</h3>
-                </div>
-
-                <div className="space-y-2">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Grace Period (days)
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.enforcement.gracePeriod}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        enforcement: { ...settings.enforcement, gracePeriod: parseInt(e.target.value) }
-                      })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      min="0"
-                      max="90"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Number of days users have to enroll after activation</p>
-                  </div>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.enforcement.reminders}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        enforcement: { ...settings.enforcement, reminders: e.target.checked }
-                      })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Send enrollment reminders</span>
-                  </label>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.enforcement.byRole}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        enforcement: { ...settings.enforcement, byRole: e.target.checked }
-                      })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Enforce by role</span>
-                  </label>
-
-                  {settings.enforcement.byRole && (
-                    <div className="ml-6">
-                      <label className="block text-sm text-gray-600 mb-2">Required Roles</label>
-                      <div className="space-y-2">
-                        {['Admin', 'Finance Manager', 'IT Manager', 'HR Manager'].map((role) => (
-                          <label key={role} className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={settings.enforcement.requiredRoles.includes(role)}
-                              onChange={(e) => {
-                                const roles = e.target.checked
-                                  ? [...settings.enforcement.requiredRoles, role]
-                                  : settings.enforcement.requiredRoles.filter(r => r !== role);
-                                setSettings({
-                                  ...settings,
-                                  enforcement: { ...settings.enforcement, requiredRoles: roles }
-                                });
-                              }}
-                              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                            />
-                            <span className="text-sm text-gray-700">{role}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Recovery Options */}
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <Key className="w-5 h-5 text-gray-700" />
-                  <h3 className="font-semibold text-gray-900">Recovery Options</h3>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.recovery.allowBackupCodes}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        recovery: { ...settings.recovery, allowBackupCodes: e.target.checked }
-                      })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Allow backup code recovery</span>
-                  </label>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.recovery.allowAdminReset}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        recovery: { ...settings.recovery, allowAdminReset: e.target.checked }
-                      })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Allow admin reset</span>
-                  </label>
-
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={settings.recovery.requireApproval}
-                      onChange={(e) => setSettings({
-                        ...settings,
-                        recovery: { ...settings.recovery, requireApproval: e.target.checked }
-                      })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      disabled={!settings.recovery.allowAdminReset}
-                    />
-                    <span className="text-sm font-medium text-gray-700">Require approval for admin reset</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Save Button */}
-              <div>
-                <button
-                  onClick={handleSaveSettings}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  Save Settings
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Users Tab */}
-        {activeTab === 'users' && (
-          <div className="p-6">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {(['all', 'Enrolled', 'Pending', 'Not Enrolled'] as const).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setStatusFilter(f)}
-                  className={`px-3 py-1 rounded-full text-sm font-medium ${statusFilter === f ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-                >
-                  {f === 'all' ? `All (${stats.totalUsers})` : f}
-                </button>
-              ))}
-            </div>
-            {visibleUsers.length === 0 && (
-              <p className="py-6 text-center text-sm text-gray-500">No users match this filter.</p>
-            )}
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">User</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Department</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Role</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Status</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Method</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Enrolled</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Last Used</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Backup Codes</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-900">Devices</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-900">Actions</th>
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th className="text-left px-4 py-2 font-medium">Person</th>
+                    <th className="text-left px-4 py-2 font-medium">Two-factor</th>
+                    <th className="text-left px-4 py-2 font-medium">Required</th>
+                    <th className="text-left px-4 py-2 font-medium">Recovery codes left</th>
+                    <th className="text-left px-4 py-2 font-medium">Last sign-in</th>
+                    <th className="text-right px-4 py-2 font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {visibleUsers.map((user) => (
-                    <tr
-                      key={user.id}
-                      onClick={() => handleViewUserDetails(user)}
-                      className="border-b border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors"
-                    >
-                      <td className="py-3 px-4">
-                        <div>
-                          <div className="font-medium text-gray-900">{user.userName}</div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
+                <tbody className="divide-y divide-gray-100">
+                  {rows.map((u) => (
+                    <tr key={u.id}>
+                      <td className="px-4 py-2">
+                        <div className="font-medium text-gray-900">{u.name}</div>
+                        <div className="text-xs text-gray-500">
+                          {u.username}
+                          {u.email ? ` · ${u.email}` : ''}
+                          {u.status !== 'Active' ? ` · ${u.status}` : ''}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.department}</td>
-                      <td className="py-3 px-4">
-                        <span className={`text-sm ${settings.enforcement.requiredRoles.includes(user.role) ? 'text-orange-600 font-medium' : 'text-gray-600'}`}>
-                          {user.role}
-                          {settings.enforcement.requiredRoles.includes(user.role) && ' *'}
-                        </span>
+                      <td className="px-4 py-2">
+                        <StateBadge state={u.state} />
                       </td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
-                          {user.status}
-                        </span>
+                      <td className="px-4 py-2 text-gray-700">
+                        {u.required ? (u.requiredByRole ? 'Yes (role)' : 'Yes (everyone)') : 'No'}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          {getMethodIcon(user.method)}
-                          {user.method}
-                        </div>
+                      <td className="px-4 py-2 text-gray-700">
+                        {u.enrolled ? (
+                          <span className={u.lowRecoveryCodes ? 'text-orange-700 font-medium' : ''}>
+                            {u.recoveryCodesLeft}
+                            {u.lowRecoveryCodes ? ' (low)' : ''}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.enrolledDate}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.lastUsed}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.backupCodes > 0 ? user.backupCodes : '-'}</td>
-                      <td className="py-3 px-4 text-sm text-gray-600">{user.deviceCount > 0 ? user.deviceCount : '-'}</td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-4 py-2 text-gray-700">
+                        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                      </td>
+                      <td className="px-4 py-2 text-right whitespace-nowrap">
+                        {!u.enrolled && (
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleViewUserDetails(user);
-                            }}
-                            className="p-1 text-blue-600 hover:text-blue-700 hover:bg-blue-100 rounded transition-colors"
-                            title="View Details"
+                            onClick={() => void remind(u)}
+                            disabled={!u.email || busy === `remind:${u.id}`}
+                            title={u.email ? 'Email a reminder to set up two-factor' : 'No email address on this account'}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Mail className="w-3.5 h-3.5" />
+                            Remind
                           </button>
-                          {user.status === 'Pending' || user.status === 'Not Enrolled' ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSendReminder(user.userId);
-                              }}
-                              className="text-sm text-blue-600 hover:text-blue-700 font-medium px-2 py-1 hover:bg-blue-100 rounded transition-colors"
-                            >
-                              Send Reminder
-                            </button>
-                          ) : (
-                            <>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleGenerateBackupCodes(user.userId);
-                                }}
-                                className="text-sm text-green-600 hover:text-green-700 font-medium px-2 py-1 hover:bg-green-100 rounded transition-colors"
-                              >
-                                Backup Codes
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleResetTwoFactor(user.userId);
-                                }}
-                                className="text-sm text-red-600 hover:text-red-700 font-medium px-2 py-1 hover:bg-red-100 rounded transition-colors"
-                              >
-                                Reset
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        )}
+                        {u.enrolled && (
+                          <button
+                            onClick={() => setConfirmReset(u)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-red-300 text-red-700 rounded hover:bg-red-50"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            Reset
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                        Nobody matches this filter.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
-            <div className="mt-4 text-sm text-gray-500">
-              * Indicates mandatory 2FA for this role
-            </div>
           </div>
-        )}
+        </>
+      )}
 
-        {/* Setup Guide Tab */}
-        {activeTab === 'setup' && (
-          <div className="p-6">
-            <div className="w-full space-y-3">
-              {/* QR Code Section */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <div className="flex items-center gap-3 mb-2">
-                  <QrCode className="w-6 h-6 text-blue-600" />
-                  <h3 className="font-semibold text-blue-900">Setup Authenticator App</h3>
-                </div>
-                
-                <ol className="space-y-3 text-sm text-blue-800 mb-2">
-                  <li className="flex gap-2">
-                    <span className="font-medium">1.</span>
-                    <span>Download an authenticator app (Google Authenticator, Microsoft Authenticator, or Authy)</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">2.</span>
-                    <span>Open the app and select "Add Account" or "Scan QR Code"</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">3.</span>
-                    <span>Scan the QR code below or enter the setup key manually</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">4.</span>
-                    <span>Enter the 6-digit code from your app to verify</span>
-                  </li>
-                </ol>
-
-                <p className="text-sm text-blue-800">
-                  Each user enrols from{' '}
-                  <Link href="/profile" className="font-medium underline">
-                    Profile → Security
-                  </Link>
-                  , which shows their own QR code and setup key. Users who must use 2FA and have not enrolled are asked to
-                  enrol at their next sign-in.
-                </p>
-              </div>
-
-              {/* Other methods */}
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-700">
-                <div className="flex items-center gap-3 mb-2">
-                  <MessageSquare className="w-6 h-6 text-gray-500" />
-                  <h3 className="font-semibold text-gray-900">SMS and email codes</h3>
-                </div>
-                Sign-in verification uses authenticator apps and backup codes. SMS and email one-time codes are not sent
-                yet, so enabling those methods in Settings does not offer them at sign-in.
-              </div>
-
-              {/* Backup Codes */}
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                <div className="flex items-center gap-3 mb-2">
-                  <Key className="w-6 h-6 text-orange-600" />
-                  <h3 className="font-semibold text-orange-900">Backup Codes</h3>
-                </div>
-                
-                <p className="text-sm text-orange-800 mb-3">
-                  Backup codes allow you to access your account if you lose access to your 2FA device. 
-                  Each code can be used only once.
-                </p>
-                
-                <ul className="space-y-2 text-sm text-orange-800">
-                  <li className="flex gap-2">
-                    <span>•</span>
-                    <span>Generate backup codes after setting up 2FA</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span>•</span>
-                    <span>Store them in a safe place (not on your device)</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span>•</span>
-                    <span>Each code can only be used once</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span>•</span>
-                    <span>Generate new codes if you run out</span>
-                  </li>
-                </ul>
-              </div>
+      {confirmReset && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-5 w-full max-w-md space-y-3">
+            <h3 className="font-semibold text-gray-900">Reset two-factor for {confirmReset.name}?</h3>
+            <p className="text-sm text-gray-700">
+              Their authenticator link and recovery codes stop working now. Use this when they lost their phone. If
+              two-factor is required for them, they set it up again at their next sign-in.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setConfirmReset(null)}
+                className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => void reset(confirmReset)}
+                disabled={busy === `reset:${confirmReset.id}`}
+                className="px-3 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                Reset two-factor
+              </button>
             </div>
-          </div>
-        )}
-
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
-};
-
-export default TwoFactorAuthPage;
+}

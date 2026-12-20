@@ -13,6 +13,7 @@ import { PasswordPolicyService } from './password-policy.service';
 import { ScopedSettingsService } from './scoped-settings.service';
 import { parseSessionPolicy, SESSION_SETTINGS_KEY } from './session-policy';
 import { isAdminRole } from './user-role.service';
+import { isMfaEnrolled } from '../../auth/mfa/mfa-policy';
 import { ControlFacts, ControlResult, controlScore, evaluateControls } from './compliance-controls';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -92,7 +93,7 @@ export class ComplianceControlsService {
     });
     const admins = new Map<string, boolean>();
     for (const r of rows) {
-      if (r.user && r.role && isAdminRole(r.role)) admins.set(r.user.id, Boolean(r.user.twoFactorEnabled));
+      if (r.user && r.role && isAdminRole(r.role)) admins.set(r.user.id, isMfaEnrolled(r.user));
     }
     return { total: admins.size, withMfa: [...admins.values()].filter(Boolean).length };
   }

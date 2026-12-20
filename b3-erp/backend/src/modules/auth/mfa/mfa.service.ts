@@ -16,13 +16,10 @@ import { PasswordPolicy } from '../../it-admin/entities/password-policy.entity';
 import { User } from '../../it-admin/entities/user.entity';
 import { SecretBox } from './secret-box';
 import { generateTotpSecret, otpauthUrl, verifyTotp } from './totp';
+import { isMfaEnrolled, MfaProfile, roleRequiresMfa } from './mfa-policy';
 
 /** What the caller knows about the user's roles, from AuthService.getProfile. */
-export interface MfaProfile {
-  isSystemAdmin?: boolean;
-  roles?: string[];
-  permissions?: string[];
-}
+export type { MfaProfile } from './mfa-policy';
 
 export type MfaChallenge =
   | { mfaRequired: true; mfaToken: string }
@@ -30,7 +27,6 @@ export type MfaChallenge =
 
 type MfaTokenType = 'mfa-login' | 'mfa-enroll' | 'mfa-setup';
 
-const DEFAULT_ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMIN', 'IT_ADMIN'];
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
 const RECOVERY_CODE_COUNT = 10;
@@ -70,16 +66,7 @@ export class MfaService {
   // ---- policy -------------------------------------------------------------
 
   isRequiredFor(profile: MfaProfile): boolean {
-    if (this.config.get<string>('MFA_REQUIRED_FOR_ADMINS', 'true') === 'false') return false;
-    const roles = (this.config.get<string>('MFA_REQUIRED_ROLES') || DEFAULT_ADMIN_ROLES.join(','))
-      .split(',')
-      .map((r) => r.trim().toUpperCase())
-      .filter(Boolean);
-    return (
-      !!profile.isSystemAdmin ||
-      (profile.permissions ?? []).includes('*') ||
-      (profile.roles ?? []).some((r) => roles.includes(String(r).toUpperCase()))
-    );
+    return roleRequiresMfa((k) => this.config.get<string>(k), profile);
   }
 
   /**
@@ -96,9 +83,7 @@ export class MfaService {
   }
 
   isEnrolled(user: Pick<User, 'twoFactorEnabled' | 'twoFactorSecret'>): boolean {
-    // twoFactorEnabled defaults to true on old rows; only a stored secret
-    // means the user actually enrolled.
-    return !!user.twoFactorSecret && user.twoFactorEnabled !== false;
+    return isMfaEnrolled(user);
   }
 
   /** Null when the password alone is enough; otherwise what to send back. */

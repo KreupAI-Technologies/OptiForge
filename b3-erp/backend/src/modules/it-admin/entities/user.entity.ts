@@ -189,9 +189,27 @@ export class User {
 
   @OneToOne('UserPreference', (preference: any) => preference.user, { cascade: true })
   userPreference: any;
+
+  /**
+   * What an API response may show. Secrets (sealed TOTP secret, recovery code
+   * hashes, reset and verification tokens) never leave the server; whether
+   * two-factor is really set up is given as mfaEnrolled.
+   */
+  toJSON(): Record<string, unknown> {
+    const {
+      passwordHash: _p,
+      twoFactorSecret: _s,
+      twoFactorBackupCodes: _b,
+      passwordResetToken: _r,
+      emailVerificationToken: _e,
+      ...rest
+    } = this as unknown as Record<string, unknown>;
+    return { ...rest, mfaEnrolled: isMfaEnrolled(this) };
+  }
 }
 
 // Import related entities
+import { isMfaEnrolled } from '../../auth/mfa/mfa-policy';
 import { UserRole } from './user-role.entity';
 import { UserSession } from './user-session.entity';
 import { PasswordHistory } from './password-history.entity';
