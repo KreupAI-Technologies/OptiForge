@@ -8,22 +8,6 @@
 -- plain varchar columns and use COALESCE(subselect, 'DEMO-…') fallbacks.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
--- ---------------------------------------------------------------------------
--- 1. Markup settings (category defaults; thresholds are markup percentages)
--- ---------------------------------------------------------------------------
-DELETE FROM estimation_markup_settings WHERE "companyId" = :company;
-INSERT INTO estimation_markup_settings
-  ("companyId", category, subcategory, "defaultMarkup", "minMarkup", "maxMarkup",
-   "costBasis", "approvalRequired", "approvalThreshold", "updatedBy", status, "createdAt", "updatedAt")
-VALUES
-  (:company,'Material','SS304 Fabrication',18.00,12.00,28.00,'material-only',false,25.00,'Rajesh Kumar','active','2025-10-06 10:00:00','2026-04-02 09:30:00'),
-  (:company,'Material','SS316 Fabrication',22.00,15.00,32.00,'material-only',false,28.00,'Rajesh Kumar','active','2025-10-06 10:05:00','2026-04-02 09:32:00'),
-  (:company,'Labor','Workshop Fabrication',20.00,15.00,30.00,'material-labor',false,28.00,'Priya Sharma','active','2025-10-06 10:10:00','2026-04-02 09:35:00'),
-  (:company,'Labor','Site Installation',25.00,18.00,35.00,'material-labor',true,30.00,'Priya Sharma','active','2025-10-06 10:15:00','2026-04-02 09:38:00'),
-  (:company,'Equipment','Imported Line Equipment',15.00,10.00,22.00,'full-cost',true,20.00,'Deepak Joshi','active','2025-11-12 11:00:00','2026-04-02 09:40:00'),
-  (:company,'Subcontractor','MEP Works',12.00,8.00,18.00,'full-cost',true,15.00,'Deepak Joshi','active','2025-11-12 11:05:00','2026-04-02 09:42:00'),
-  (:company,'Overhead',NULL,10.00,8.00,14.00,'full-cost',false,14.00,'Anita Desai','active','2025-11-12 11:10:00','2026-04-02 09:44:00'),
-  (:company,'Turnkey Project',NULL,16.00,12.00,24.00,'full-cost',true,22.00,'Anita Desai','active','2026-01-08 09:00:00','2026-04-02 09:46:00');
 
 -- ---------------------------------------------------------------------------
 -- 2. Markup rules (by cost head / project size / customer segment)
@@ -380,20 +364,3 @@ VALUES
   (:company,'cost-variance','weekly','Friday',NULL,'17:00','csv','["deepak.joshi@b3macbis.com","priya.sharma@b3macbis.com"]',true,'2026-09-04 17:00:00','2026-09-11 17:00:00','2025-11-05 09:05:00','2026-09-04 17:00:02'),
   (:company,'monthly-estimation-kpi','monthly',NULL,'2','09:30','powerpoint','["md@b3macbis.com","rajesh.kumar@b3macbis.com"]',false,'2026-06-02 09:30:00',NULL,'2026-01-12 09:00:00','2026-06-15 11:00:00');
 
--- ---------------------------------------------------------------------------
--- 16. Workflow stage settings (estimate lifecycle)
--- ---------------------------------------------------------------------------
-DELETE FROM estimation_workflow_stage_settings WHERE "companyId" = :company;
-INSERT INTO estimation_workflow_stage_settings
-  ("companyId", "stageCode", "stageName", "stageOrder", description, "approverRole",
-   "approvalRequired", "autoAdvance", "notifyOnEntry", "notifyOnApproval",
-   "maxDaysInStage", "escalationEnabled", "escalationDays", "escalateTo",
-   "allowReject", "allowRevision", status, "createdAt", "updatedAt")
-VALUES
-  (:company,'DRAFT','Draft',1,'Estimator builds BOQ and cost lines','Estimator',false,false,false,false,5,false,0,NULL,false,true,'active','2025-10-01 09:00:00','2025-10-01 09:00:00'),
-  (:company,'BOQ_REVIEW','BOQ Review',2,'Senior estimator checks quantities against drawings','Senior Estimator',true,false,true,true,3,true,2,'Estimation Manager',true,true,'active','2025-10-01 09:05:00','2025-10-01 09:05:00'),
-  (:company,'COSTING','Costing & Rate Application',3,'Apply rate cards, overheads and subcontract quotes','Estimator',false,true,false,false,4,true,3,'Estimation Manager',false,true,'active','2025-10-01 09:10:00','2025-10-01 09:10:00'),
-  (:company,'MARKUP_REVIEW','Markup & Pricing Review',4,'Markup within category bands; exceptions flagged','Estimation Manager',true,false,true,true,2,true,2,'GM Sales',true,true,'active','2025-10-01 09:15:00','2025-10-01 09:15:00'),
-  (:company,'MGMT_APPROVAL','Management Approval',5,'Required above approval threshold or below min markup','GM Sales',true,false,true,true,3,true,2,'Managing Director',true,true,'active','2025-10-01 09:20:00','2025-10-01 09:20:00'),
-  (:company,'SENT','Sent to Customer',6,'Estimate issued; validity tracking active','Sales Executive',false,false,true,false,45,true,30,'Sales Manager',false,true,'active','2025-10-01 09:25:00','2025-10-01 09:25:00'),
-  (:company,'CLOSED','Closed (Won/Lost)',7,'Outcome recorded to win-loss register','Sales Executive',false,false,true,false,0,false,0,NULL,false,false,'active','2025-10-01 09:30:00','2025-10-01 09:30:00');

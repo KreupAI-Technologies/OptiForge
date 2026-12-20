@@ -4,8 +4,7 @@
 -- Idempotent: clears this file's demo rows first, then re-inserts.
 -- Delete predicates:
 --   collaboration:  companyId = :company
---   accounts:       accounts_bank_accounts.accountNumber LIKE 'ACB-DEMO-%' (txns deleted first);
---                   expense_claims.claimNumber LIKE 'EXP-DEMO-%'; petty_cash.receiptNumber LIKE 'PC-DEMO-%'
+--   accounts:       expense_claims.claimNumber LIKE 'EXP-DEMO-%'; petty_cash.receiptNumber LIKE 'PC-DEMO-%'
 --   reports:        companyId = :company
 --   proposals:      proposals.proposalNumber LIKE 'PROP-DEMO-%'; proposal_templates.name LIKE 'DEMO %'
 --   cms:            slug LIKE 'demo-%'
@@ -69,44 +68,12 @@ VALUES
   (:company,(SELECT id::text FROM collab_channels WHERE name='#general' AND "companyId"=:company LIMIT 1),'Kiran Reddy','EMP0008','Reminder: safety audit walk-through Friday 9am.','text','delivered','2026-09-10 08:00:00+00',NULL,'2026-09-10 08:00:00+00','2026-09-10 08:00:00+00');
 
 -- ============================================================================
--- ACCOUNTS (bank accounts, transactions, expense claims, petty cash)
+-- ACCOUNTS (expense claims, petty cash)
 -- ============================================================================
 
-DELETE FROM bank_transactions WHERE "bankAccountId" IN
-  (SELECT id FROM accounts_bank_accounts WHERE "accountNumber" LIKE 'ACB-DEMO-%');
-DELETE FROM accounts_bank_accounts WHERE "accountNumber" LIKE 'ACB-DEMO-%';
 DELETE FROM expense_claims WHERE "claimNumber" LIKE 'EXP-DEMO-%';
 DELETE FROM petty_cash WHERE "receiptNumber" LIKE 'PC-DEMO-%';
 
-INSERT INTO accounts_bank_accounts
-  ("accountNumber", "accountName", "bankName", branch, "ifscCode", "swiftCode", currency,
-   "currentBalance", "openingBalance", "openingDate", "accountType", status, "companyId", "createdAt", "updatedAt", "createdBy")
-VALUES
-  ('ACB-DEMO-0001','B3 MACBIS Operating Account','HDFC Bank','Andheri East, Mumbai','HDFC0000432','HDFCINBB','USD',842650.00,500000.00,'2025-10-01','current','active',:company,'2025-10-01 09:00:00','2026-09-10 09:00:00','EMP0013'),
-  ('ACB-DEMO-0002','B3 MACBIS Payroll Account','ICICI Bank','BKC, Mumbai','ICIC0000221','ICICINBB','USD',96200.00,120000.00,'2025-10-01','current','active',:company,'2025-10-01 09:05:00','2026-09-01 10:00:00','EMP0013'),
-  ('ACB-DEMO-0003','B3 MACBIS EEFC (EUR)','Axis Bank','Fort, Mumbai','UTIB0000007','AXISINBB','EUR',158400.00,0.00,'2025-11-15','current','active',:company,'2025-11-15 11:00:00','2026-08-28 14:00:00','EMP0017'),
-  ('ACB-DEMO-0004','B3 MACBIS Fixed Deposit','HDFC Bank','Andheri East, Mumbai','HDFC0000432','HDFCINBB','USD',250000.00,250000.00,'2026-01-10','fixed-deposit','active',:company,'2026-01-10 10:00:00','2026-01-10 10:00:00','EMP0013'),
-  ('ACB-DEMO-0005','B3 MACBIS Corporate Card','ICICI Bank','BKC, Mumbai','ICIC0000221','ICICINBB','USD',-12480.00,0.00,'2025-10-20','credit-card','active',:company,'2025-10-20 09:30:00','2026-09-08 18:00:00','EMP0017');
-
-INSERT INTO bank_transactions
-  ("bankAccountId", "transactionDate", description, "referenceNumber", debit, credit, balance,
-   reconciled, "reconciledDate", "reconciledBy", "createdAt")
-VALUES
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2025-10-25','Customer receipt — Harbour Grill (INV-DEMO-001)','INV-DEMO-001',0.00,86400.00,586400.00,true,'2025-11-02','EMP0018','2025-10-25 15:00:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2025-11-05','Vendor payment — SS304 sheet stock (PO-DEMO-0001)','PO-DEMO-0001',233640.00,0.00,352760.00,true,'2025-11-12','EMP0018','2025-11-05 12:30:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2025-12-08','Customer receipt — Blue Fig Hotels (INV-DEMO-002)','INV-DEMO-002',0.00,145200.00,497960.00,true,'2025-12-15','EMP0018','2025-12-08 10:20:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-01-12','Vendor payment — packing consumables (PO-DEMO-0009)','PO-DEMO-0009',23600.00,0.00,474360.00,true,'2026-01-20','EMP0018','2026-01-12 14:10:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-02-18','Customer receipt — Metro Hospital (INV-DEMO-004)','INV-DEMO-004',0.00,192800.00,667160.00,true,'2026-02-25','EMP0018','2026-02-18 11:45:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-04-14','Expense claim payout — EXP-DEMO-0003','EXP-DEMO-0003',1840.00,0.00,665320.00,true,'2026-04-20','EMP0018','2026-04-14 16:00:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-06-10','Customer receipt — Golden Spoon (INV-DEMO-006)','INV-DEMO-006',0.00,138900.00,804220.00,true,'2026-06-17','EMP0018','2026-06-10 09:50:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-08-22','Customer receipt — Lakeside Resort (INV-DEMO-008)','INV-DEMO-008',0.00,62430.00,866650.00,false,NULL,NULL,'2026-08-22 13:15:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-09-03','Bank charges — August','BC-2026-08',240.00,0.00,866410.00,false,NULL,NULL,'2026-09-03 08:00:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0001' LIMIT 1),'2026-09-08','Transfer to payroll account','TRF-PAY-2609',23760.00,0.00,842650.00,false,NULL,NULL,'2026-09-08 17:30:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0002' LIMIT 1),'2026-08-31','Payroll run — August 2026','PAYRUN-2026-08',118400.00,0.00,72440.00,true,'2026-09-05','EMP0018','2026-08-31 18:00:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0002' LIMIT 1),'2026-09-08','Transfer from operating account','TRF-PAY-2609',0.00,23760.00,96200.00,false,NULL,NULL,'2026-09-08 17:35:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0003' LIMIT 1),'2026-08-27','EUR advance — combi oven cores (PO-DEMO-0008)','PO-DEMO-0008',83190.00,0.00,158400.00,false,NULL,NULL,'2026-08-27 12:00:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0005' LIMIT 1),'2026-09-06','GulfHost booth incidentals — corporate card','EXP-DEMO-0007',3260.00,0.00,-11020.00,false,NULL,NULL,'2026-09-06 20:10:00'),
-  ((SELECT id FROM accounts_bank_accounts WHERE "accountNumber"='ACB-DEMO-0005' LIMIT 1),'2026-09-08','Software subscription — CAD licenses','SUB-CAD-2609',1460.00,0.00,-12480.00,false,NULL,NULL,'2026-09-08 18:00:00');
 
 INSERT INTO expense_claims
   ("claimNumber", "employeeId", "employeeName", "claimDate", "totalAmount", category, description,
