@@ -107,6 +107,8 @@ export class RoleController {
   }
 
   @Patch(':id/assign-permissions')
+  // Roles are platform-wide (shared by every company), like editing the role itself.
+  @Permissions('ROLE_UPDATE')
   @ApiOperation({ summary: 'Assign permissions to role' })
   @ApiParam({ name: 'id', description: 'Role ID' })
   @ApiResponse({
@@ -121,6 +123,8 @@ export class RoleController {
   }
 
   @Patch(':id/revoke-permissions')
+  // Roles are platform-wide (shared by every company), like editing the role itself.
+  @Permissions('ROLE_UPDATE')
   @ApiOperation({ summary: 'Revoke permissions from role' })
   @ApiParam({ name: 'id', description: 'Role ID' })
   @ApiResponse({
