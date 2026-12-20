@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bull';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EmployeeFieldsResponseInterceptor } from './modules/hr/access/employee-confidential.interceptor';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -206,6 +207,11 @@ import { JobsModule } from './common/jobs/jobs.module';
     {
       provide: APP_INTERCEPTOR,
       useClass: RequestIntegrityInterceptor,
+    },
+    {
+      // Pay, bank and id fields of employee rows only reach HR officers.
+      provide: APP_INTERCEPTOR,
+      useClass: EmployeeFieldsResponseInterceptor,
     },
     AuditLogger,
   ],

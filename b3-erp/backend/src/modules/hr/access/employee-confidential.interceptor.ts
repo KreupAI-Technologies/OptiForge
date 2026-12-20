@@ -48,6 +48,61 @@ export function redactEmployees(body: any, user: Caller): any {
   return redactEmployee(body, user);
 }
 
+/** An HR employee master row (joined into attendance, skills, leave, ...): has a code and HR-master fields. */
+function looksLikeEmployee(o: any): boolean {
+  return (
+    typeof o.employeeCode === 'string' &&
+    ('companyEmail' in o || 'joiningDate' in o || 'reportingManagerId' in o) &&
+    EMPLOYEE_CONFIDENTIAL_FIELDS.some((f) => f in o)
+  );
+}
+
+/**
+ * Blanks the confidential fields, in place, on every employee row found in a
+ * response (top level or joined into other records), except the caller's own.
+ * Returns how many rows it blanked.
+ */
+export function redactEmbeddedEmployees(body: unknown, user: Caller, maxDepth = 6): number {
+  const seen = new Set<object>();
+  let count = 0;
+  const walk = (v: any, depth: number) => {
+    if (!v || typeof v !== 'object' || depth > maxDepth || seen.has(v)) return;
+    if (v instanceof Date || Buffer.isBuffer(v) || typeof v.pipe === 'function') return;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (const x of v) walk(x, depth + 1);
+      return;
+    }
+    if (looksLikeEmployee(v) && !isOwn(v, user)) {
+      for (const f of EMPLOYEE_CONFIDENTIAL_FIELDS) if (f in v) v[f] = null;
+      count++;
+    }
+    for (const k of Object.keys(v)) walk(v[k], depth + 1);
+  };
+  walk(body, 0);
+  return count;
+}
+
+/**
+ * Global: any response that carries employee master rows (an attendance list
+ * joined to its employees, a skill matrix, ...) goes out without pay, bank,
+ * id or private fields unless the caller has confidential HR access.
+ */
+@Injectable()
+export class EmployeeFieldsResponseInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    if (context.getType() !== 'http') return next.handle();
+    const user: Caller = context.switchToHttp().getRequest()?.user;
+    if (!user || seesConfidentialHr(user)) return next.handle();
+    return next.handle().pipe(
+      map((body) => {
+        redactEmbeddedEmployees(body, user);
+        return body;
+      }),
+    );
+  }
+}
+
 /**
  * On the employee master: callers without confidential HR access get rows
  * with those fields blanked, and any of them they send is ignored (so saving
