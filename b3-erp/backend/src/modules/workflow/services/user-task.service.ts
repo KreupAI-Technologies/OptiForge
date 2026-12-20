@@ -1,3 +1,4 @@
+import { ApprovalCaller, canSeeApproval } from './approval-access';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -115,13 +116,14 @@ export class UserTaskService {
         });
     }
 
-    async getTaskById(taskId: string): Promise<UserTask | null> {
+    async getTaskById(taskId: string, visibleTo?: ApprovalCaller): Promise<UserTask | null> {
         const approval = await this.approvalRepository.findOne({
             where: { id: taskId },
             relations: ['steps'],
         });
 
         if (!approval) return null;
+        if (visibleTo && !canSeeApproval(approval, visibleTo)) return null;
 
         const pending = approval.steps.find(
             s => s.stepNumber === approval.currentStep && s.status === 'pending',
