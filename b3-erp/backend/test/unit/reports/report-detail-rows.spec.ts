@@ -3,6 +3,7 @@ import {
   ageBucket,
   attendanceGroups,
   npsCategory,
+  reconciliationProof,
   projectGroups,
   reviewGroups,
   movementType,
@@ -60,10 +61,10 @@ describe('report drill-down rows', () => {
         seen.push(sql);
         return [];
       });
-      expect(Array.isArray(out.rows)).toBe(true);
+      expect(Array.isArray(out.rows ?? out.accounts)).toBe(true);
       for (const sql of seen) expect(sql).toContain('$1');
       expect(seen.length).toBeGreaterThan(0);
-      expect(key).toMatch(/^[a-z-]+\.[a-z-]+\.[a-z-]+$/);
+      expect(key).toMatch(/^[a-z-]+(\.[a-z-]+){1,2}$/);
     }
   });
 
@@ -83,5 +84,34 @@ describe('report drill-down rows', () => {
   it('NPS groups', () => {
     expect([10, 9, 8, 7, 6, 0].map(npsCategory)).toEqual(['Promoter', 'Promoter', 'Passive', 'Passive', 'Detractor', 'Detractor']);
     expect(npsCategory(null)).toBeNull();
+  });
+
+  it('bank reconciliation proof balances when everything open is explained', () => {
+    // Books: +1000 receipt reconciled, +500 deposit not on statement, -200 cheque not cleared.
+    // Bank: +1000 matched, -25 charges not in books. Book 1300; bank 975.
+    const p = reconciliationProof(
+      1300,
+      975,
+      [
+        { amount: 1000, reconciled: true },
+        { amount: 500, reconciled: false },
+        { amount: -200, reconciled: false },
+      ],
+      [
+        { amount: 1000, matched: true },
+        { amount: -25, matched: false },
+      ],
+    );
+    expect(p).toMatchObject({
+      depositsInTransit: 500,
+      outstandingPayments: 200,
+      unrecordedDebits: 25,
+      adjustedBankBalance: 1275,
+      adjustedBookBalance: 1275,
+      difference: 0,
+      reconciledCount: 2,
+      unmatchedCount: 3,
+    });
+    expect(reconciliationProof(100, null, [], []).difference).toBeNull();
   });
 });

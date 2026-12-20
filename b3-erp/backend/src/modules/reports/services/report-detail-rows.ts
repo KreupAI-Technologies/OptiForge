@@ -1100,6 +1100,138 @@ async function shipmentRows(q: CompanyQuery): Promise<Payload> {
   };
 }
 
+// ------------------------------------------------------- bank reconciliation
+
+export interface ReconStatementLine {
+  amount: number; // credit - debit (money into the account is positive)
+  matched: boolean;
+}
+export interface ReconLedgerLine {
+  amount: number; // debit - credit
+  reconciled: boolean;
+}
+
+/**
+ * The reconciliation proof BankReconciliationService uses, over everything
+ * not yet reconciled: unreconciled book lines are deposits in transit /
+ * outstanding payments; unmatched statement lines are credits / debits not
+ * yet in the books.
+ */
+export function reconciliationProof(
+  bookBalance: number,
+  bankBalance: number | null,
+  ledger: ReconLedgerLine[],
+  statement: ReconStatementLine[],
+) {
+  const sum = (xs: number[]) => round(xs.reduce((a, b) => a + b, 0), 2);
+  const openLedger = ledger.filter((g) => !g.reconciled);
+  const openStatement = statement.filter((s) => !s.matched);
+  const depositsInTransit = sum(openLedger.map((g) => Math.max(g.amount, 0)));
+  const outstandingPayments = sum(openLedger.map((g) => Math.max(-g.amount, 0)));
+  const unrecordedCredits = sum(openStatement.map((s) => Math.max(s.amount, 0)));
+  const unrecordedDebits = sum(openStatement.map((s) => Math.max(-s.amount, 0)));
+  const adjustedBookBalance = round(bookBalance + unrecordedCredits - unrecordedDebits, 2);
+  const adjustedBankBalance =
+    bankBalance === null ? null : round(bankBalance + depositsInTransit - outstandingPayments, 2);
+  return {
+    bookBalance: round(bookBalance, 2),
+    bankBalance,
+    depositsInTransit,
+    outstandingPayments,
+    unrecordedCredits,
+    unrecordedDebits,
+    adjustedBookBalance,
+    adjustedBankBalance,
+    difference: adjustedBankBalance === null ? null : round(adjustedBankBalance - adjustedBookBalance, 2),
+    reconciledCount:
+      statement.filter((x) => x.matched).length + ledger.filter((x) => x.reconciled).length,
+    unmatchedCount: openStatement.length + openLedger.length,
+  };
+}
+
+/** Statement and book lines of every active bank account, flagged matched or not. */
+async function reconciliationLines(q: CompanyQuery): Promise<Row[]> {
+  return q(
+    `SELECT 'Bank' side, s.id, s."bankAccountId" bank_id, b."accountName" bank, s."transactionDate" d,
+       COALESCE(s.description, s."referenceNumber", '') description, s."referenceNumber" ref,
+       COALESCE(s."creditAmount",0) - COALESCE(s."debitAmount",0) amount, s."isMatched" done, s.balance,
+       s."createdAt" created
+     FROM bank_statements s JOIN bank_accounts b ON b.id::text = s."bankAccountId"::text
+     WHERE s."companyId" = $1
+     UNION ALL
+     SELECT 'Book', g.id, b.id::text, b."accountName", g."postingDate", COALESCE(g.description, ''), g."referenceNumber",
+       COALESCE(g."debitAmount",0) - COALESCE(g."creditAmount",0), COALESCE(g."isReconciled", false), NULL, g."createdAt"
+     FROM general_ledger g JOIN bank_accounts b ON b."glAccountId"::text = g."accountId"::text AND b."companyId"::text = g."companyId"::text
+     WHERE g."companyId"::text = $1 AND g.status::text = 'Posted' AND g."postingDate" <= CURRENT_DATE
+     ORDER BY 5 DESC, 11 DESC`,
+  );
+}
+
+export async function bankReconciliation(q: CompanyQuery): Promise<Payload> {
+  const banks = await q(
+    `SELECT b.id::text id, b."accountName", b."bankName", b."accountNumber", b."glAccountId", b."lastReconciledDate",
+       (SELECT r.status::text FROM bank_reconciliations r WHERE r."companyId"::text = b."companyId"::text AND r."bankAccountId"::text = b.id::text
+        ORDER BY r."statementEndDate" DESC LIMIT 1) last_status,
+       (SELECT s.balance FROM bank_statements s WHERE s."companyId"::text = b."companyId"::text AND s."bankAccountId"::text = b.id::text
+          AND s.balance IS NOT NULL ORDER BY s."transactionDate" DESC, s."createdAt" DESC LIMIT 1) bank_balance
+     FROM bank_accounts b WHERE b."companyId" = $1 AND lower(COALESCE(b.status::text, 'active')) = 'active'
+     ORDER BY b."isDefault" DESC, b."accountName"`,
+  );
+  const lines = await reconciliationLines(q);
+  const accounts = banks.map((b) => {
+    const mine = lines.filter((l) => l.bank_id === b.id);
+    const ledger = mine.filter((l) => l.side === 'Book');
+    const statement = mine.filter((l) => l.side === 'Bank');
+    const proof = reconciliationProof(
+      ledger.reduce((sum, l) => sum + num(l.amount), 0),
+      b.bank_balance === null || b.bank_balance === undefined ? null : num(b.bank_balance),
+      ledger.map((l) => ({ amount: num(l.amount), reconciled: Boolean(l.done) })),
+      statement.map((l) => ({ amount: num(l.amount), matched: Boolean(l.done) })),
+    );
+    return {
+      id: b.id,
+      name: b.accountName,
+      bank: [b.bankName, b.accountNumber ? `••${String(b.accountNumber).slice(-4)}` : ''].filter(Boolean).join(' '),
+      linkedToLedger: Boolean(b.glAccountId),
+      lastReconciled: day(b.lastReconciledDate),
+      lastStatus: b.last_status ?? null,
+      statementLines: statement.length,
+      ...proof,
+      unmatched: mine
+        .filter((l) => !l.done)
+        .slice(0, 50)
+        .map((l) => ({
+          id: l.id,
+          side: l.side,
+          date: day(l.d),
+          description: l.description,
+          reference: l.ref || '',
+          amount: num(l.amount),
+          type: num(l.amount) >= 0 ? 'Money in' : 'Money out',
+        })),
+    };
+  });
+  return { accounts };
+}
+
+async function reconciliationRows(q: CompanyQuery): Promise<Payload> {
+  const lines = await reconciliationLines(q);
+  return {
+    rows: lines.slice(0, 3000).map((l) => ({
+      id: l.id,
+      account: l.bank,
+      accountId: l.bank_id,
+      side: l.side === 'Bank' ? 'Bank statement' : 'Books',
+      date: day(l.d),
+      description: l.description,
+      reference: l.ref || '',
+      amount: num(l.amount),
+      type: num(l.amount) >= 0 ? 'Money in' : 'Money out',
+      status: l.done ? 'Reconciled' : 'Unmatched',
+    })),
+  };
+}
+
 // ------------------------------------------------------------------ registry
 
 export interface DetailRowReport {
@@ -1140,4 +1272,6 @@ export const DETAIL_ROW_REPORTS: Record<string, DetailRowReport> = {
   'after-sales.satisfaction.responses': { title: 'Feedback Responses', category: 'after-sales', build: feedbackRows },
   'logistics.fleet.vehicles': { title: 'Vehicles', category: 'logistics', build: vehicleRows },
   'logistics.shipping.shipments': { title: 'Shipments', category: 'logistics', build: shipmentRows },
+  'accounts.reconciliation': { title: 'Bank Reconciliation', category: 'accounts', build: bankReconciliation },
+  'accounts.reconciliation.status': { title: 'Reconciliation Items', category: 'accounts', build: reconciliationRows },
 };
