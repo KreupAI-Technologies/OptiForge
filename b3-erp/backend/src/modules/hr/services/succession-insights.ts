@@ -253,3 +253,159 @@ export function successionBench(rows: SuccessionRow[], now: Date = new Date()) {
       };
     });
 }
+
+// ---------------------------------------------------------------- positions
+
+const CRITICALITY_SCORE: Record<Criticality, number> = { critical: 100, high: 75, medium: 50, low: 25, unspecified: 50 };
+const READINESS_GAP: Record<ReadinessKey | 'none', number> = { none: 100, '3_5_years': 80, '2_3_years': 60, '1_year': 30, ready_now: 0 };
+const REPLACEMENT_SCORE: Record<string, number> = { very_difficult: 100, difficult: 75, moderate: 50, easy: 25 };
+
+/** Weights of the succession risk score (sum 100). */
+export const RISK_WEIGHTS = { successorGap: 40, criticality: 25, retirement: 20, replacement: 15 } as const;
+
+export function riskLevelOf(score: number): 'critical' | 'high' | 'medium' | 'low' {
+  if (score >= 75) return 'critical';
+  if (score >= 55) return 'high';
+  if (score >= 35) return 'medium';
+  return 'low';
+}
+
+/** Per-plan position view for tracking, critical positions, risk and profiles. */
+export function positionRows(rows: Array<SuccessionRow & { createdAt?: Date | string | null; updatedAt?: Date | string | null }>, now: Date = new Date()) {
+  return rows.filter(isPosition).map((row) => {
+    const p = viewPlan(row, now);
+    const d = row.data ?? {};
+    const successors = (Array.isArray(d.successors) ? d.successors : []).map((s: any, i: number) => ({
+      employeeName: String(s?.employeeName ?? ''),
+      employeeCode: String(s?.employeeCode ?? ''),
+      readiness: (READINESS_BANDS.find((b) => b.key === s?.readiness)?.key ?? '3_5_years') as ReadinessKey,
+      risk: ['low', 'medium', 'high'].includes(s?.risk) ? s.risk : 'medium',
+      priority: Number.isInteger(s?.priority) ? s.priority : i + 1,
+    }));
+    const readySuccessors = p.successorReadiness.filter((k) => k === 'ready_now' || k === '1_year').length;
+    const retirementDate = d.retirementDate ? String(d.retirementDate).slice(0, 10) : null;
+    const fiveYears = new Date(now);
+    fiveYears.setFullYear(fiveYears.getFullYear() + 5);
+    const retirementScore = p.retirementRisk ? 100 : retirementDate && new Date(retirementDate) <= fiveYears ? 50 : 0;
+    const replacement = String(d.replacementDifficulty ?? '');
+    const components = {
+      successorGap: READINESS_GAP[p.readiness ?? 'none'],
+      criticality: CRITICALITY_SCORE[p.criticality],
+      retirement: retirementScore,
+      replacement: REPLACEMENT_SCORE[replacement] ?? 50,
+    };
+    const score = Math.round(
+      (components.successorGap * RISK_WEIGHTS.successorGap +
+        components.criticality * RISK_WEIGHTS.criticality +
+        components.retirement * RISK_WEIGHTS.retirement +
+        components.replacement * RISK_WEIGHTS.replacement) /
+        100,
+    );
+    const actions: string[] = [];
+    if (!p.readiness) actions.push('Name at least one successor');
+    else if (readySuccessors === 0) actions.push('Develop a successor who can be ready within a year');
+    if (readySuccessors === 1 && (p.criticality === 'critical' || p.criticality === 'high')) actions.push('Add a second successor for this high-criticality role');
+    if (p.retirementRisk) actions.push('Holder retires within two years: agree the handover timeline');
+    if (p.readiness && !p.inDevelopment) actions.push('Record development needs for the successors');
+    if (!replacement) actions.push('Assess how hard the role is to replace');
+    const status = !p.readiness ? 'no_successor' : p.readiness === 'ready_now' ? 'covered' : p.readiness === '1_year' ? 'on_track' : 'developing';
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
+    const int = (v: unknown) => (Number.isInteger(Number(v)) && v !== null && v !== '' ? Number(v) : null);
+    return {
+      id: String(row.id),
+      positionTitle: p.position,
+      department: p.department,
+      currentHolder: p.currentHolder,
+      currentHolderCode: String(d.currentHolderCode ?? ''),
+      location: String(d.location ?? ''),
+      criticality: p.criticality,
+      reason: String(d.reason ?? ''),
+      retirementDate,
+      retirementRisk: p.retirementRisk,
+      timeline: String(d.timeline ?? ''),
+      notes: String(d.notes ?? ''),
+      successors,
+      readySuccessors,
+      bestReadiness: p.readiness,
+      developmentNeeds: list(d.developmentNeeds),
+      status,
+      risk: { score, level: riskLevelOf(score), components, actions },
+      businessImpact: ['low', 'medium', 'high', 'critical'].includes(d.businessImpact) ? d.businessImpact : null,
+      replacementDifficulty: REPLACEMENT_SCORE[replacement] !== undefined ? replacement : null,
+      timeToFill: int(d.timeToFill),
+      keyResponsibilities: list(d.keyResponsibilities),
+      profile: {
+        requiredEducation: list(d.requiredEducation),
+        requiredExperience: int(d.requiredExperience),
+        requiredSkills: list(d.requiredSkills),
+        preferredCertifications: list(d.preferredCertifications),
+        keyCompetencies: list(d.keyCompetencies),
+        reportingTo: String(d.reportingTo ?? ''),
+        directReports: int(d.directReports),
+      },
+      updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null,
+    };
+  });
+}
+
+export type PositionRow = ReturnType<typeof positionRows>[number];
+
+const ENUMS: Record<string, string[]> = {
+  criticality: ['low', 'medium', 'high', 'critical'],
+  reason: ['retirement', 'resignation', 'promotion', 'growth', 'risk_mitigation'],
+  businessImpact: ['low', 'medium', 'high', 'critical'],
+  replacementDifficulty: ['easy', 'moderate', 'difficult', 'very_difficult'],
+};
+const TEXT = ['positionTitle', 'department', 'currentHolder', 'currentHolderCode', 'location', 'timeline', 'notes', 'reportingTo'];
+const LISTS = ['developmentNeeds', 'keyResponsibilities', 'requiredSkills', 'requiredEducation', 'preferredCertifications', 'keyCompetencies'];
+const INTS: Record<string, [number, number]> = { timeToFill: [0, 730], requiredExperience: [0, 50], directReports: [0, 10000] };
+
+/**
+ * Validates a partial plan update; returns only known fields, cleaned.
+ * Throws an Error with a readable message on bad input.
+ */
+export function sanitizePlanPatch(patch: Record<string, any>): Record<string, any> {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('Send the fields to change');
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(patch)) {
+    if (ENUMS[k]) {
+      if (v === null || v === '') out[k] = null;
+      else if (!ENUMS[k].includes(String(v))) throw new Error(`${k} must be one of ${ENUMS[k].join(', ')}`);
+      else out[k] = String(v);
+    } else if (TEXT.includes(k)) {
+      if (v !== null && typeof v !== 'string') throw new Error(`${k} must be text`);
+      if (typeof v === 'string' && v.length > 500) throw new Error(`${k} is too long`);
+      out[k] = v === null ? null : v.trim();
+    } else if (LISTS.includes(k)) {
+      if (!Array.isArray(v) || v.length > 50 || v.some((x) => typeof x !== 'string' || x.length > 300)) throw new Error(`${k} must be a list of up to 50 short texts`);
+      out[k] = v.map((x: string) => x.trim()).filter(Boolean);
+    } else if (INTS[k]) {
+      if (v === null || v === '') {
+        out[k] = null;
+        continue;
+      }
+      const n = Number(v);
+      const [lo, hi] = INTS[k];
+      if (!Number.isInteger(n) || n < lo || n > hi) throw new Error(`${k} must be a whole number from ${lo} to ${hi}`);
+      out[k] = n;
+    } else if (k === 'retirementDate') {
+      if (v === null || v === '') out[k] = null;
+      else if (typeof v !== 'string' || Number.isNaN(Date.parse(v))) throw new Error('retirementDate must be a date');
+      else out[k] = v.slice(0, 10);
+    } else if (k === 'successors') {
+      if (!Array.isArray(v) || v.length > 20) throw new Error('successors must be a list of up to 20');
+      out[k] = v.map((s: any, i: number) => {
+        const name = String(s?.employeeName ?? '').trim();
+        if (!name) throw new Error(`Successor ${i + 1} needs a name`);
+        if (!READINESS_BANDS.some((b) => b.key === s?.readiness)) throw new Error(`Successor ${name}: readiness must be ready_now, 1_year, 2_3_years or 3_5_years`);
+        const risk = s?.risk ?? 'medium';
+        if (!['low', 'medium', 'high'].includes(risk)) throw new Error(`Successor ${name}: risk must be low, medium or high`);
+        return { employeeName: name, employeeCode: String(s?.employeeCode ?? '').trim(), readiness: s.readiness, risk, priority: i + 1 };
+      });
+    } else {
+      throw new Error(`${k} cannot be changed here`);
+    }
+  }
+  if ('positionTitle' in out && !out.positionTitle) throw new Error('The position needs a title');
+  return out;
+}

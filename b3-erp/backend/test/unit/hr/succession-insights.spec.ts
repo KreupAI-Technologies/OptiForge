@@ -1,5 +1,8 @@
 import {
   benchDepth,
+  positionRows,
+  riskLevelOf,
+  sanitizePlanPatch,
   readinessFromScore,
   successionAnalytics,
   successionBench,
@@ -120,5 +123,35 @@ describe('succession insights', () => {
     ]);
     expect(b[0].successors).toEqual({ ready_now: 1, '1_year': 1, '2_3_years': 0, '3_5_years': 0 });
     expect(benchDepth(viewPlan(plan({ successors: [{}] }), NOW))).toBe('weak');
+  });
+
+  it('scores position risk from successor gap, criticality, retirement and replacement', () => {
+    const [cfo, plant, it] = positionRows(rows.slice(0, 3), NOW);
+    // ready-now successor (0), critical (100), retiring (100), replacement unknown (50)
+    expect(cfo.risk.components).toEqual({ successorGap: 0, criticality: 100, retirement: 100, replacement: 50 });
+    expect(cfo.risk.score).toBe(53);
+    expect(cfo).toMatchObject({ status: 'covered', readySuccessors: 2, retirementRisk: true });
+    expect(plant).toMatchObject({ status: 'developing', readySuccessors: 0 });
+    expect(plant.risk.actions).toContain('Develop a successor who can be ready within a year');
+    expect(it).toMatchObject({ status: 'no_successor' });
+    expect(it.risk.components.successorGap).toBe(100);
+    expect(it.risk.actions[0]).toBe('Name at least one successor');
+    expect(riskLevelOf(80)).toBe('critical');
+    expect(riskLevelOf(40)).toBe('medium');
+  });
+
+  it('validates plan edits', () => {
+    expect(
+      sanitizePlanPatch({
+        criticality: 'high',
+        timeToFill: '90',
+        requiredSkills: [' SAP ', ''],
+        successors: [{ employeeName: 'A', readiness: '1_year' }],
+      }),
+    ).toEqual({ criticality: 'high', timeToFill: 90, requiredSkills: ['SAP'], successors: [{ employeeName: 'A', employeeCode: '', readiness: '1_year', risk: 'medium', priority: 1 }] });
+    expect(() => sanitizePlanPatch({ criticality: 'huge' })).toThrow('criticality must be one of');
+    expect(() => sanitizePlanPatch({ companyId: 'x' })).toThrow('companyId cannot be changed here');
+    expect(() => sanitizePlanPatch({ successors: [{ employeeName: 'A', readiness: 'soon' }] })).toThrow('readiness must be');
+    expect(() => sanitizePlanPatch({ positionTitle: ' ' })).toThrow('needs a title');
   });
 });
