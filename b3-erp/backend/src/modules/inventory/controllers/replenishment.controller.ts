@@ -7,12 +7,15 @@ import {
     Delete,
     Body,
     Param,
+    Query,
+    ParseUUIDPipe,
     HttpCode,
     HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { ReplenishmentService } from '../services/replenishment.service';
 import { LowStockAlertService } from '../services/low-stock-alert.service';
+import { AutoReplenishmentService } from '../services/auto-replenishment.service';
 import {
     CreateAutoReplenishmentConfigDto,
     UpdateAutoReplenishmentConfigDto,
@@ -21,7 +24,6 @@ import {
     UpdateReorderRuleDto,
     ToggleReorderRuleDto,
     SendLowStockEmailDto,
-    CreateReplenishmentRequestDto,
 } from '../dto/replenishment.dto';
 
 @ApiTags('Inventory - Replenishment')
@@ -30,6 +32,7 @@ export class ReplenishmentController {
     constructor(
         private readonly replenishmentService: ReplenishmentService,
         private readonly lowStockAlerts: LowStockAlertService,
+        private readonly autoReplenishment: AutoReplenishmentService,
     ) {}
 
     @Post('low-stock/email')
@@ -39,6 +42,19 @@ export class ReplenishmentController {
     }
 
     // ---- Auto-replenishment configs ----
+
+    @Post('configs/:id/run')
+    @ApiOperation({ summary: 'Run an auto-replenishment configuration now' })
+    @ApiParam({ name: 'id' })
+    async runConfig(@Param('id', ParseUUIDPipe) id: string) {
+        return this.autoReplenishment.runNow(id);
+    }
+
+    @Get('runs')
+    @ApiOperation({ summary: 'Auto-replenishment run history, newest first' })
+    async runs(@Query('configId') configId?: string, @Query('limit') limit?: string) {
+        return this.autoReplenishment.history(configId || undefined, Number(limit) || 50);
+    }
 
     @Get('configs')
     @ApiOperation({ summary: 'List auto-replenishment configurations' })
@@ -118,21 +134,5 @@ export class ReplenishmentController {
     @ApiParam({ name: 'id' })
     async deleteRule(@Param('id') id: string) {
         await this.replenishmentService.deleteRule(id);
-    }
-
-    // ---- Replenishment requests ----
-
-    @Get('requests')
-    @ApiOperation({ summary: 'List replenishment requests' })
-    @ApiResponse({ status: HttpStatus.OK })
-    async listRequests() {
-        return this.replenishmentService.findAllRequests();
-    }
-
-    @Post('requests')
-    @ApiOperation({ summary: 'Create a replenishment request' })
-    @ApiResponse({ status: HttpStatus.CREATED })
-    async createRequest(@Body() dto: CreateReplenishmentRequestDto) {
-        return this.replenishmentService.createRequest(dto);
     }
 }

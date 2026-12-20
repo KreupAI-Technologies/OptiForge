@@ -6,6 +6,7 @@ import { ArrowLeft, Save, X, Search, Plus, AlertCircle, Package } from 'lucide-r
 import { inventoryService } from '@/services/InventoryService';
 
 interface ItemOption {
+  itemId: string;
   itemCode: string;
   itemName: string;
   currentStock: number;
@@ -24,7 +25,6 @@ export default function CreateReplenishmentPage() {
     itemCode: '',
     quantity: '',
     priority: 'medium',
-    requestDate: new Date().toISOString().split('T')[0],
     requiredBy: '',
     notes: ''
   });
@@ -46,6 +46,7 @@ export default function CreateReplenishmentPage() {
           const reorderPoint = Number(b.reorderLevel ?? 0);
           const reorderQty = Number(b.reorderQuantity ?? 0);
           return {
+            itemId: String(b.itemId ?? ''),
             itemCode: b.itemCode ?? '',
             itemName: b.itemName ?? '',
             currentStock,
@@ -58,7 +59,9 @@ export default function CreateReplenishmentPage() {
             leadTime: Number(b.leadTimeDays ?? 0),
           };
         });
-        if (!cancelled) setAvailableItems(mapped);
+        const seen = new Set<string>();
+        const unique = mapped.filter((m) => m.itemId && !seen.has(m.itemId) && seen.add(m.itemId));
+        if (!cancelled) setAvailableItems(unique);
       } catch {
         if (!cancelled) setAvailableItems([]);
       }
@@ -95,10 +98,13 @@ export default function CreateReplenishmentPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Real create via POST /inventory/replenishment/requests.
+  const [result, setResult] = useState<{ prNumber: string; created: boolean } | null>(null);
+  // A request is a draft replenishment purchase requisition; procurement
+  // approves it and turns it into a purchase order.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setResult(null);
     if (!selectedItem || !formData.quantity) {
       setFormError('Please select an item and enter a quantity.');
       return;
@@ -110,19 +116,18 @@ export default function CreateReplenishmentPage() {
     }
     setSubmitting(true);
     try {
-      await inventoryService.createReplenishmentRequest({
-        itemCode: selectedItem.itemCode,
-        itemName: selectedItem.itemName,
-        quantity: qty,
-        uom: selectedItem.uom,
+      const pr = await inventoryService.createPurchaseRequisition(selectedItem.itemId, qty, {
         priority: formData.priority,
-        requestDate: formData.requestDate || undefined,
         requiredBy: formData.requiredBy || undefined,
         notes: formData.notes || undefined,
       });
-      router.push('/inventory/replenishment');
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to create replenishment request.');
+      if (pr.created) {
+        router.push('/inventory/replenishment');
+      } else {
+        setResult({ prNumber: pr.prNumber, created: false });
+      }
+    } catch (err: any) {
+      setFormError(err?.response?.data?.message ?? (err instanceof Error ? err.message : 'Failed to raise the requisition.'));
     } finally {
       setSubmitting(false);
     }
@@ -140,7 +145,7 @@ export default function CreateReplenishmentPage() {
         </button>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Create Replenishment Request</h1>
-          <p className="text-sm text-gray-500 mt-1">Request inventory replenishment for items</p>
+          <p className="text-sm text-gray-500 mt-1">Raises a draft purchase requisition for procurement to approve</p>
         </div>
       </div>
 
@@ -302,19 +307,6 @@ export default function CreateReplenishmentPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Request Date <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={formData.requestDate}
-                  onChange={(e) => setFormData({ ...formData, requestDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Required By
                 </label>
                 <input
@@ -347,7 +339,7 @@ export default function CreateReplenishmentPage() {
               <ul className="text-sm text-yellow-700 space-y-1 list-disc list-inside">
                 <li>Verify current stock levels before creating replenishment request</li>
                 <li>Consider supplier lead time when setting required by date</li>
-                <li>Critical priority requests will be processed immediately</li>
+                <li>Critical requests are raised as emergency requisitions</li>
                 <li>Ensure quantity does not exceed maximum stock level</li>
               </ul>
             </div>
@@ -358,6 +350,11 @@ export default function CreateReplenishmentPage() {
               {formError}
             </div>
           )}
+          {result && !result.created && (
+            <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+              {selectedItem?.itemCode} is already on open requisition {result.prNumber}. Change the quantity there instead of raising another.
+            </div>
+          )}
 
           <div className="flex gap-3">
             <button
@@ -366,7 +363,7 @@ export default function CreateReplenishmentPage() {
               className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-5 h-5" />
-              {submitting ? 'Creating…' : 'Create Request'}
+              {submitting ? 'Raising…' : 'Raise Requisition'}
             </button>
             <button
               type="button"

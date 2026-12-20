@@ -23,25 +23,14 @@ export class ProcurementInventoryWorkflowService {
   ) {}
 
   /**
-   * When stock is low, automatically create purchase requests
+   * When stock is low, tell procurement and the warehouse. Requisitions come
+   * from auto-replenishment (inventory AutoReplenishmentService).
    */
   @OnEvent(WorkflowEventType.STOCK_LOW)
   async handleStockLow(payload: StockEventPayload): Promise<void> {
     this.logger.log(`Handling stock low: ${payload.itemCode} - ${payload.itemName}`);
 
     try {
-      // Queue job to create purchase request based on reorder policy
-      await this.workflowQueue.add('create-purchase-request-for-reorder', {
-        itemId: payload.itemId,
-        itemCode: payload.itemCode,
-        itemName: payload.itemName,
-        warehouseId: payload.warehouseId,
-        warehouseName: payload.warehouseName,
-        currentStock: payload.currentStock,
-        reorderLevel: payload.reorderLevel,
-        userId: payload.userId,
-      });
-
       // Notify procurement team
       await this.notificationService.notifyTeam('procurement', {
         title: 'Low Stock Alert',
@@ -53,7 +42,7 @@ export class ProcurementInventoryWorkflowService {
       // Notify warehouse team
       await this.notificationService.notifyTeam('warehouse', {
         title: 'Stock Low Warning',
-        message: `${payload.itemName} stock is low at ${payload.warehouseName}. Purchase request being created.`,
+        message: `${payload.itemName} stock is low at ${payload.warehouseName}. Real-time auto-replenishment raises a requisition when one covers this item.`,
         priority: 'normal',
         data: { itemId: payload.itemId },
       });

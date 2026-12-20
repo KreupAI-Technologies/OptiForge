@@ -11,6 +11,7 @@ import {
     IsEmail,
     ArrayNotEmpty,
     ArrayMaxSize,
+    IsDateString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
@@ -207,51 +208,30 @@ export class ToggleReorderRuleDto {
     isActive: boolean;
 }
 
-// ---- Replenishment request ----
+// ---- Replenishment requisition (manual request or from a suggestion) ----
 
-export class CreateReplenishmentRequestDto {
-    @ApiProperty()
-    @IsString()
-    @IsNotEmpty()
-    @MaxLength(100)
-    itemCode: string;
-
-    @ApiPropertyOptional()
-    @IsString()
-    @IsOptional()
-    @MaxLength(255)
-    itemName?: string;
-
-    @ApiProperty()
+export class RaiseReplenishmentDto {
+    @ApiPropertyOptional({ description: 'Quantity to order; defaults to the suggested quantity' })
     @IsNumber()
     @Min(0.0001)
     @Type(() => Number)
-    quantity: number;
-
-    @ApiPropertyOptional()
-    @IsString()
     @IsOptional()
-    @MaxLength(20)
-    uom?: string;
+    quantity?: number;
 
-    @ApiPropertyOptional({ enum: PRIORITIES, default: 'medium' })
+    @ApiPropertyOptional({ enum: PRIORITIES })
     @IsIn(PRIORITIES as unknown as string[])
     @IsOptional()
     priority?: (typeof PRIORITIES)[number];
 
-    @ApiPropertyOptional()
-    @IsString()
-    @IsOptional()
-    requestDate?: string;
-
-    @ApiPropertyOptional()
-    @IsString()
+    @ApiPropertyOptional({ description: 'Required-by date (YYYY-MM-DD)' })
+    @IsDateString()
     @IsOptional()
     requiredBy?: string;
 
     @ApiPropertyOptional()
     @IsString()
     @IsOptional()
+    @MaxLength(1000)
     notes?: string;
 }
 

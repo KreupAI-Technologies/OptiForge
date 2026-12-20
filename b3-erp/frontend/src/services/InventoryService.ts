@@ -248,6 +248,32 @@ export interface WarehouseInsights {
     attention: { severity: 'critical' | 'warning' | 'info'; title: string; detail: string }[];
 }
 
+export interface AutoReplenishmentRunLine {
+    itemId: string;
+    itemCode: string;
+    itemName: string;
+    quantity: number;
+    uom?: string;
+    totalCost?: number;
+    action: 'raised' | 'submitted' | 'skipped' | 'failed';
+    prId?: string;
+    prNumber?: string;
+    reason: string;
+}
+
+export interface AutoReplenishmentRun {
+    id: string;
+    configId: string;
+    configName: string;
+    trigger: 'schedule' | 'low-stock' | 'manual';
+    ranAt: string;
+    raised: number;
+    submitted: number;
+    skipped: number;
+    failed: number;
+    lines: AutoReplenishmentRunLine[];
+}
+
 class InventoryService {
     async getStockBalances(filters?: { itemId?: string; warehouseId?: string; locationId?: string }): Promise<StockBalance[]> {
         const params = new URLSearchParams();
@@ -310,12 +336,20 @@ class InventoryService {
         return this.unwrapArray(response);
     }
 
-    async createPurchaseRequisition(suggestionId: string, quantity?: number): Promise<{ prId: string }> {
-        const response = await apiClient.post<{ prId: string }>(
-            `/inventory/reorder/suggestions/${suggestionId}/create-pr`,
-            quantity ? { quantity } : {},
-        );
-        return response.data;
+    /**
+     * Raises a draft replenishment requisition for an item (suggestion id =
+     * item id), or returns the one already open for it (created = false).
+     */
+    async createPurchaseRequisition(
+        itemId: string,
+        quantity?: number,
+        extra: { priority?: string; requiredBy?: string; notes?: string } = {},
+    ): Promise<{ prId: string; prNumber: string; created: boolean; quantity: number }> {
+        const body: Record<string, unknown> = { ...extra };
+        if (quantity) body.quantity = quantity;
+        for (const k of Object.keys(body)) if (body[k] === '' || body[k] === undefined) delete body[k];
+        const response = await apiClient.post<any>(`/inventory/reorder/suggestions/${itemId}/create-pr`, body);
+        return (response as any)?.data ?? response;
     }
 
     // Raw ORM-shaped list endpoints. Callers apply their own defensive mapping.
@@ -689,15 +723,16 @@ class InventoryService {
         await apiClient.delete(`/inventory/replenishment/rules/${id}`);
     }
 
-    // ---- Replenishment requests ----
-    async getReplenishmentRequests(): Promise<any[]> {
-        const response = await apiClient.get<any[]>('/inventory/replenishment/requests');
-        return this.unwrapArray(response);
+    // ---- Auto-replenishment runs ----
+    async runReplenishmentConfig(id: string): Promise<AutoReplenishmentRun> {
+        const response = await apiClient.post<any>(`/inventory/replenishment/configs/${id}/run`, {});
+        return (response as any)?.data ?? response;
     }
 
-    async createReplenishmentRequest(data: any): Promise<any> {
-        const response = await apiClient.post<any>('/inventory/replenishment/requests', data);
-        return (response as any)?.data ?? response;
+    async getReplenishmentRuns(configId?: string): Promise<AutoReplenishmentRun[]> {
+        const q = configId ? `?configId=${encodeURIComponent(configId)}` : '';
+        const response = await apiClient.get<any[]>(`/inventory/replenishment/runs${q}`);
+        return this.unwrapArray(response);
     }
 
     // ---- Stock adjustments ----
