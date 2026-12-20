@@ -18,7 +18,7 @@ import { User } from '../../it-admin/entities/user.entity';
 import { USER_ID, callerIds } from '../services/approval-access';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApprovalService } from '../services/approval.service';
-import { documentFileFilter } from '../../../common/utils/file-upload.util';
+import { documentFileFilter, uploadLimits } from '../../../common/utils/file-upload.util';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 /** The signed-in user (id and username), when the request has one. */
@@ -125,7 +125,7 @@ export class ApprovalController {
     }
 
     @Post(':id/attachments')
-    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter }))
+    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }))
     async addAttachment(
         @Param('id') id: string,
         @UploadedFile() file: any,

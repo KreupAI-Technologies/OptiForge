@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentService } from '../services/document.service';
-import { documentFileFilter } from '../../../common/utils/file-upload.util';
+import { documentFileFilter, uploadLimits } from '../../../common/utils/file-upload.util';
 import { AUTHENTICATED } from '../../../common/access';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
 
@@ -23,7 +23,7 @@ export class DocumentController {
     constructor(private readonly documentService: DocumentService) { }
 
     @Post('upload')
-    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter }))
+    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }))
 
     async uploadDocument(
         @Req() req: any,
@@ -52,7 +52,7 @@ export class DocumentController {
     }
 
     @Post(':id/version')
-    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter }))
+    @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }))
 
     async createVersion(
         @Param('id') id: string,

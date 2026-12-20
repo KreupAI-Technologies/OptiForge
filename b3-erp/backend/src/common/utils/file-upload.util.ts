@@ -25,3 +25,11 @@ export const documentFileFilter = (req: any, file: any, callback: any) => {
 
     callback(null, true);
 };
+
+/**
+ * Multer limits for an upload route. Files are buffered in memory, so every
+ * route needs a cap; ATTACHMENT_MAX_MB sets the per-file size (default 25 MB).
+ */
+export function uploadLimits(files = 1): { fileSize: number; files: number } {
+    return { fileSize: (Number(process.env.ATTACHMENT_MAX_MB) || 25) * 1024 * 1024, files };
+}
