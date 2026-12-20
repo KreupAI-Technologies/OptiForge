@@ -39,6 +39,7 @@ import { LicenseFeature } from './entities/license-feature.entity';
 import { LicenseUser } from './entities/license-user.entity';
 import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
+import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { ApiEndpoint } from './entities/api-endpoint.entity';
 import { BackupRecord } from './entities/backup-record.entity';
 import { ExportDataset } from './entities/export-dataset.entity';
@@ -81,6 +82,7 @@ import { LicenseFeatureService } from './services/license-feature.service';
 import { LicenseUserService } from './services/license-user.service';
 import { SecurityPolicyService } from './services/security-policy.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
+import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiEndpointService } from './services/api-endpoint.service';
 import { BackupRecordService } from './services/backup-record.service';
 import { ExportDatasetService } from './services/export-dataset.service';
@@ -174,6 +176,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       LicenseUser,
       SecurityPolicy,
       WebhookEndpoint,
+      WebhookDelivery,
       ApiEndpoint,
       BackupRecord,
       ExportDataset,
@@ -263,6 +266,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     LicenseUserService,
     SecurityPolicyService,
     WebhookEndpointService,
+    WebhookDeliveryService,
     ApiEndpointService,
     BackupRecordService,
     ExportDatasetService,
