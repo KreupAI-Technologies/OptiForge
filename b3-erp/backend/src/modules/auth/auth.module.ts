@@ -11,11 +11,14 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../it-admin/entities/user.entity';
 import { MfaService } from './mfa/mfa.service';
+import { SsoConnection } from './sso/sso-connection.entity';
+import { SsoService } from './sso/sso.service';
+import { SsoAdminController, SsoController } from './sso/sso.controller';
 
 @Module({
     imports: [
         ItAdminModule,
-        TypeOrmModule.forFeature([User]),
+        TypeOrmModule.forFeature([User, SsoConnection]),
         PassportModule,
         JwtModule.registerAsync({
             imports: [ConfigModule],
@@ -33,8 +36,8 @@ import { MfaService } from './mfa/mfa.service';
             inject: [ConfigService],
         }),
     ],
-    providers: [AuthService, MfaService, LocalStrategy, JwtStrategy],
-    controllers: [AuthController, ActiveCompanyController],
+    providers: [AuthService, MfaService, SsoService, LocalStrategy, JwtStrategy],
+    controllers: [AuthController, ActiveCompanyController, SsoController, SsoAdminController],
     exports: [AuthService],
 })
 export class AuthModule { }

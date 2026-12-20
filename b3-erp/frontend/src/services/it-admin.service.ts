@@ -534,6 +534,32 @@ export interface EmailTestResultDto {
   server: 'company' | 'platform';
 }
 
+export type SsoProvider = 'google' | 'azure' | 'okta' | 'oidc';
+
+export interface SsoSettingsDto {
+  enabled: boolean;
+  provider: SsoProvider;
+  issuer: string | null;
+  clientId: string | null;
+  hasClientSecret: boolean;
+  allowedDomains: string[];
+  requireSso: boolean;
+  lastLoginAt: string | null;
+  updatedAt: string | null;
+  redirectUri: string;
+}
+
+export interface SsoSettingsInput {
+  enabled?: boolean;
+  provider?: SsoProvider;
+  issuer?: string | null;
+  clientId?: string | null;
+  /** Empty keeps the saved secret. */
+  clientSecret?: string;
+  allowedDomains?: string[];
+  requireSso?: boolean;
+}
+
 export interface EmailLogDto {
   id: string;
   toAddress: string;
@@ -1486,6 +1512,19 @@ class ItAdminServiceClass {
       method: 'PUT',
       body: JSON.stringify(data),
     });
+  }
+
+  // --- Single sign-on (OpenID Connect) for the signed-in company ---
+  async getSsoSettings(): Promise<SsoSettingsDto> {
+    return request<SsoSettingsDto>('/it-admin/sso');
+  }
+
+  async saveSsoSettings(input: SsoSettingsInput): Promise<SsoSettingsDto> {
+    return request<SsoSettingsDto>('/it-admin/sso', { method: 'PUT', body: JSON.stringify(input) });
+  }
+
+  async testSsoSettings(input: SsoSettingsInput): Promise<{ ok: boolean; message: string; endpoints?: Record<string, string> }> {
+    return request('/it-admin/sso/test', { method: 'POST', body: JSON.stringify(input) });
   }
 
   // --- Personal settings (preferences.*), stored for the signed-in user ---
