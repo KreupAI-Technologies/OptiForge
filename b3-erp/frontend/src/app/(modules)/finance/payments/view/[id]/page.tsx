@@ -36,6 +36,7 @@ import {
   Smartphone,
   Landmark,
 } from 'lucide-react';
+import { escapeHtml as esc } from '@/lib/html';
 
 interface Payment {
   id: string;
@@ -289,19 +290,19 @@ export default function PaymentViewPage() {
       const lines = Object.entries(receipt || {}).map(
         ([k, v]) => `${k}: ${v == null ? '' : String(v)}`,
       );
-      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${receiptNumber}</title>
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(receiptNumber)}</title>
 <style>body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#111}
 h1{font-size:18px;margin:0 0 16px}table{border-collapse:collapse;width:100%}
 td{padding:6px 8px;border-bottom:1px solid #eee;font-size:14px}
 td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></head>
-<body><h1>Payment Receipt — ${receiptNumber}</h1><table>${Object.entries(
+<body><h1>Payment Receipt — ${esc(receiptNumber)}</h1><table>${Object.entries(
         receipt || {},
       )
         .map(
           ([k, v]) =>
-            `<tr><td class="k">${k}</td><td>${
-              v == null ? '' : String(v)
-            }</td></tr>`,
+            `<tr><td class="k">${esc(k)}</td><td>${esc(
+              v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v),
+            )}</td></tr>`,
         )
         .join('')}</table>
 <script>window.onload=function(){window.print();}</script></body></html>`;

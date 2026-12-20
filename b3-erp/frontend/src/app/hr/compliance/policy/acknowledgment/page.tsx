@@ -6,6 +6,7 @@ import { HrPagesService } from '@/services/hr-pages.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { HRComplianceService, PolicyAcknowledgmentRecord } from '@/services/hr-compliance.service';
 import { openUrl } from '@/lib/safe-url';
+import { escapeHtml as esc } from '@/lib/html';
 
 const POLICY_CATEGORIES = ['code_of_conduct', 'compliance', 'safety', 'hr', 'it_security', 'other'] as const;
 const ACK_VIAS = ['digital_signature', 'email', 'in_person'] as const;
@@ -88,17 +89,17 @@ export default function Page() {
     }
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Policy Acknowledgment</title>
 <style>body{font-family:Arial,sans-serif;padding:40px;color:#1f2937}.header{background:#16a34a;color:white;padding:20px;border-radius:8px;margin-bottom:24px}table{width:100%;border-collapse:collapse}td{padding:8px 12px;border:1px solid #e5e7eb}tr:nth-child(even){background:#f9fafb}</style></head>
-<body><div class="header"><h1>Policy Acknowledgment Record</h1><p>${ack.policyName} v${ack.policyVersion}</p></div>
+<body><div class="header"><h1>Policy Acknowledgment Record</h1><p>${esc(ack.policyName)} v${esc(ack.policyVersion)}</p></div>
 <table>
-<tr><td><strong>Employee</strong></td><td>${ack.employeeName} (${ack.employeeId})</td></tr>
-<tr><td><strong>Department</strong></td><td>${ack.department}</td></tr>
-<tr><td><strong>Designation</strong></td><td>${ack.designation}</td></tr>
-<tr><td><strong>Policy Category</strong></td><td>${ack.policyCategory.replace('_', ' ').toUpperCase()}</td></tr>
-<tr><td><strong>Assigned Date</strong></td><td>${ack.assignedDate}</td></tr>
-<tr><td><strong>Due Date</strong></td><td>${ack.dueDate}</td></tr>
-<tr><td><strong>Status</strong></td><td>${ack.status.toUpperCase()}</td></tr>
-${ack.acknowledgmentDate ? `<tr><td><strong>Acknowledged On</strong></td><td>${ack.acknowledgmentDate}</td></tr>` : ''}
-${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${ack.acknowledgedVia.replace('_', ' ').toUpperCase()}</td></tr>` : ''}
+<tr><td><strong>Employee</strong></td><td>${esc(ack.employeeName)} (${esc(ack.employeeId)})</td></tr>
+<tr><td><strong>Department</strong></td><td>${esc(ack.department)}</td></tr>
+<tr><td><strong>Designation</strong></td><td>${esc(ack.designation)}</td></tr>
+<tr><td><strong>Policy Category</strong></td><td>${esc(ack.policyCategory.replace('_', ' ').toUpperCase())}</td></tr>
+<tr><td><strong>Assigned Date</strong></td><td>${esc(ack.assignedDate)}</td></tr>
+<tr><td><strong>Due Date</strong></td><td>${esc(ack.dueDate)}</td></tr>
+<tr><td><strong>Status</strong></td><td>${esc(ack.status.toUpperCase())}</td></tr>
+${ack.acknowledgmentDate ? `<tr><td><strong>Acknowledged On</strong></td><td>${esc(ack.acknowledgmentDate)}</td></tr>` : ''}
+${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc(ack.acknowledgedVia.replace('_', ' ').toUpperCase())}</td></tr>` : ''}
 </table></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
