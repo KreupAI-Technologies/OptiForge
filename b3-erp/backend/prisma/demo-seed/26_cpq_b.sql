@@ -14,18 +14,14 @@
 DELETE FROM cpq_approval_matrix WHERE "companyId" = :company;
 INSERT INTO cpq_approval_matrix
   (id, "companyId", name, description, condition, "requiredApprovers", priority,
-   "autoEscalateAfterHours", "isActive", "createdAt", "updatedAt")
+   "isActive", "createdAt", "updatedAt")
 VALUES
-  ('dcb00002-0000-4000-8000-000000000001', :company, 'Discount 10-20 percent', 'Any quote discount above 10 percent requires sales manager approval.',
-   '{"field":"discountPercentage","operator":"between","min":10,"max":20}', '["Sales Manager"]', 'medium', 24, true, '2025-10-04 09:00:00', '2025-10-04 09:00:00'),
-  ('dcb00002-0000-4000-8000-000000000002', :company, 'Discount above 20 percent', 'Discounts above 20 percent escalate to the sales director.',
-   '{"field":"discountPercentage","operator":"gt","value":20}', '["Sales Manager","Sales Director"]', 'high', 12, true, '2025-10-04 09:05:00', '2025-10-04 09:05:00'),
-  ('dcb00002-0000-4000-8000-000000000003', :company, 'Quote value above 150k', 'High-value quotes need VP sales visibility.',
-   '{"field":"totalValue","operator":"gt","value":150000}', '["Sales Director","VP Sales"]', 'high', 24, true, '2025-10-04 09:10:00', '2026-02-15 14:00:00'),
-  ('dcb00002-0000-4000-8000-000000000004', :company, 'Non-standard payment terms', 'Payment terms longer than Net 45 require finance review.',
-   '{"field":"paymentTerms","operator":"in","values":["Net 60","Net 90"]}', '["Finance Controller"]', 'medium', 48, true, '2025-10-04 09:15:00', '2025-10-04 09:15:00'),
-  ('dcb00002-0000-4000-8000-000000000005', :company, 'Custom fabrication line items', 'Quotes containing custom stainless fabrication go through engineering review.',
-   '{"field":"hasCustomFabrication","operator":"eq","value":true}', '["Engineering Lead","Sales Manager"]', 'urgent', 12, true, '2025-10-04 09:20:00', '2025-10-04 09:20:00');
+  ('dcb00002-0000-4000-8000-000000000001', :company, 'Discount 10-20 percent', 'Quote discounts between 10 and 20 percent need a manager''s sign-off.',
+   '{"type":"discount_percent","operator":"between","value":[10,20]}', '[{"role":"MANAGER","count":1}]', 'medium', true, '2025-10-04 09:00:00', '2025-10-04 09:00:00'),
+  ('dcb00002-0000-4000-8000-000000000002', :company, 'Discount above 20 percent', 'Discounts above 20 percent need a manager and an executive.',
+   '{"type":"discount_percent","operator":"greater_than","value":20}', '[{"role":"MANAGER","count":1},{"role":"EXECUTIVE","count":1}]', 'high', true, '2025-10-04 09:05:00', '2025-10-04 09:05:00'),
+  ('dcb00002-0000-4000-8000-000000000003', :company, 'Quote value above 150k', 'High-value quotes need an executive''s sign-off.',
+   '{"type":"deal_value","operator":"greater_than","value":150000}', '[{"role":"EXECUTIVE","count":1}]', 'high', true, '2025-10-04 09:10:00', '2026-02-15 14:00:00');
 
 -- ============================================================================
 -- 4. Approval items (generic approval queues)

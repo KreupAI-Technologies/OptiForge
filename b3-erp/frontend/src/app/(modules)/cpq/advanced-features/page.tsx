@@ -29,7 +29,8 @@ import { CreateRuleModal, EditRuleModal, TestRuleModal } from '@/components/cpq/
 import { PricingVersionControl, PricingVersion } from '@/components/cpq/PricingVersionControl';
 import { CreateVersionModal, ViewVersionModal, CompareVersionsModal } from '@/components/cpq/PricingVersionModals';
 import { ApprovalMatrix, ApprovalThreshold } from '@/components/cpq/ApprovalMatrix';
-import { CreateThresholdModal, EditThresholdModal, ViewRequestModal } from '@/components/cpq/ApprovalModals';
+import { ThresholdModal, RoleOption } from '@/components/cpq/ApprovalModals';
+import { RoleService } from '@/services/role.service';
 import { DocumentGenerator, DocumentTemplate, GeneratedDocument } from '@/components/cpq/DocumentGenerator';
 import { CreateTemplateModal, GenerateDocumentModal, ViewDocumentModal, PreviewTemplateModal } from '@/components/cpq/DocumentModals';
 import Link from 'next/link';
@@ -176,9 +177,9 @@ const apiRuleToThreshold = (r: ApiApprovalRule): ApprovalThreshold => ({
     operator: 'greater_than',
     value: 0,
   },
-  requiredApprovers: (r.requiredApprovers ?? []) as ApprovalThreshold['requiredApprovers'],
+  requiredApprovers: r.requiredApprovers ?? [],
   priority: r.priority,
-  autoEscalateAfterHours: r.autoEscalateAfterHours,
+  isActive: r.isActive !== false,
 });
 
 const thresholdToApiPayload = (
@@ -189,7 +190,7 @@ const thresholdToApiPayload = (
   condition: t.condition,
   requiredApprovers: t.requiredApprovers,
   priority: t.priority ?? 'medium',
-  autoEscalateAfterHours: t.autoEscalateAfterHours,
+  isActive: t.isActive ?? true,
 });
 
 // ---- Margin Guardrail mappers (live /cpq/advanced/margin-guardrails) ----
@@ -389,9 +390,15 @@ export default function CPQAdvancedFeaturesPage() {
   useEffect(() => {
     loadThresholds();
   }, []);
-  const [isCreateThresholdModalOpen, setIsCreateThresholdModalOpen] = useState(false);
-  const [isEditThresholdModalOpen, setIsEditThresholdModalOpen] = useState(false);
+  const [isThresholdModalOpen, setIsThresholdModalOpen] = useState(false);
   const [selectedThreshold, setSelectedThreshold] = useState<ApprovalThreshold | null>(null);
+  const [approverRoles, setApproverRoles] = useState<RoleOption[]>([]);
+  useEffect(() => {
+    RoleService.getAllRoles()
+      .then((rows) => setApproverRoles(rows.filter((r) => String(r.status).toLowerCase() !== 'inactive').map((r) => ({ code: r.code, name: r.name }))))
+      .catch(() => setApproverRoles([]));
+  }, []);
+  const roleLabel = (code: string) => approverRoles.find((r) => r.code.toUpperCase() === code.toUpperCase())?.name ?? code;
 
   // Document Generation State (loaded from /cpq/advanced/documents*)
   const [templates, setTemplates] = useState<DocumentTemplate[]>([]);
@@ -635,35 +642,23 @@ export default function CPQAdvancedFeaturesPage() {
 
   // Approval Workflows Handlers
   const handleCreateThreshold = () => {
-    setIsCreateThresholdModalOpen(true);
-  };
-
-  const handleSaveNewThreshold = async (newThreshold: Partial<ApprovalThreshold>) => {
-    setThresholdsError(null);
-    try {
-      await cpqAdvancedService.createApprovalRule(thresholdToApiPayload(newThreshold));
-      await loadThresholds();
-    } catch (err) {
-      setThresholdsError(err instanceof Error ? err.message : 'Failed to create approval rule');
-    }
+    setSelectedThreshold(null);
+    setIsThresholdModalOpen(true);
   };
 
   const handleEditThreshold = (thresholdId: string) => {
     const threshold = thresholds.find(t => t.id === thresholdId);
     if (threshold) {
       setSelectedThreshold(threshold);
-      setIsEditThresholdModalOpen(true);
+      setIsThresholdModalOpen(true);
     }
   };
 
-  const handleSaveEditedThreshold = async (updatedThreshold: ApprovalThreshold) => {
-    setThresholdsError(null);
-    try {
-      await cpqAdvancedService.updateApprovalRule(updatedThreshold.id, thresholdToApiPayload(updatedThreshold));
-      await loadThresholds();
-    } catch (err) {
-      setThresholdsError(err instanceof Error ? err.message : 'Failed to save approval rule');
-    }
+  // Throws so the dialog stays open and shows the server's reason.
+  const handleSaveThreshold = async (t: ApprovalThreshold) => {
+    if (t.id) await cpqAdvancedService.updateApprovalRule(t.id, thresholdToApiPayload(t));
+    else await cpqAdvancedService.createApprovalRule(thresholdToApiPayload(t));
+    await loadThresholds();
   };
 
   const handleDeleteThreshold = async (thresholdId: string) => {
@@ -1158,31 +1153,26 @@ export default function CPQAdvancedFeaturesPage() {
             )}
             <ApprovalMatrix
               thresholds={thresholds}
-              approvalRequests={[]}
-              currentUserRole="director"
+              roleLabel={roleLabel}
               onCreateThreshold={handleCreateThreshold}
               onEditThreshold={handleEditThreshold}
               onDeleteThreshold={handleDeleteThreshold}
             />
             <p className="mt-2 text-sm text-gray-600">
-              Requests raised against these thresholds are decided in the{' '}
-              <Link href="/cpq/workflow/approvals" className="text-blue-600 hover:underline">approval inbox</Link>.
+              Quotes waiting for sign-off are in the{' '}
+              <Link href="/cpq/workflow/approvals" className="text-blue-600 hover:underline">approval inbox</Link>; each
+              approver signs off there or on the quote.
             </p>
 
-            <CreateThresholdModal
-              isOpen={isCreateThresholdModalOpen}
-              onClose={() => setIsCreateThresholdModalOpen(false)}
-              onSave={handleSaveNewThreshold}
-            />
-
-            <EditThresholdModal
-              isOpen={isEditThresholdModalOpen}
+            <ThresholdModal
+              isOpen={isThresholdModalOpen}
               onClose={() => {
-                setIsEditThresholdModalOpen(false);
+                setIsThresholdModalOpen(false);
                 setSelectedThreshold(null);
               }}
-              onSave={handleSaveEditedThreshold}
+              onSave={handleSaveThreshold}
               threshold={selectedThreshold}
+              roles={approverRoles}
             />
 
           </>

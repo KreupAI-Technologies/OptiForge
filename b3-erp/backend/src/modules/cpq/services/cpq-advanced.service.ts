@@ -1,8 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { ruleProblem } from './approval-matrix';
 
 /** Strips server-owned fields from a client patch. */
 function editable<T>(data: Partial<T>): Partial<T> {
@@ -113,6 +114,7 @@ export class CPQApprovalMatrixService {
     data: Partial<CPQApprovalMatrixRule>,
   ): Promise<CPQApprovalMatrixRule> {
     const entity = this.approvalMatrixRepository.create({ ...editable(data), companyId });
+    this.check(entity);
     return this.approvalMatrixRepository.save(entity);
   }
 
@@ -123,7 +125,14 @@ export class CPQApprovalMatrixService {
   ): Promise<CPQApprovalMatrixRule> {
     const entity = await this.findOne(companyId, id);
     Object.assign(entity, editable(data));
+    this.check(entity);
     return this.approvalMatrixRepository.save(entity);
+  }
+
+  private check(rule: CPQApprovalMatrixRule): void {
+    const problem = ruleProblem(rule);
+    if (problem) throw new BadRequestException(problem);
+    rule.requiredApprovers = rule.requiredApprovers.map((a) => ({ role: a.role.trim(), count: Number(a.count) }));
   }
 
   async remove(companyId: string, id: string): Promise<void> {
