@@ -32,6 +32,9 @@ export interface AccuracyRow {
   estimateType: string;
   estimatorName: string;
   estimateDate: string;
+  projectName: string | null;
+  /** When the project finished (its end date, else when it was last updated). */
+  completedDate: string | null;
   estimatedTotal: number;
   actualTotal: number;
   materialVariancePct: number | null;
@@ -55,7 +58,11 @@ export function accuracyScore(totalVariancePct: number | null): number | null {
   return totalVariancePct === null ? null : round(Math.max(0, 100 - Math.abs(totalVariancePct)));
 }
 
-export function accuracyRow(e: EstimateFacts, actual: ActualCost): AccuracyRow {
+export function accuracyRow(
+  e: EstimateFacts,
+  actual: ActualCost,
+  project?: { name?: string | null; completedAt?: Date | string | null },
+): AccuracyRow {
   const actualTotal = actual.material + actual.labour + actual.overhead;
   // Equipment and subcontract lines have no separate actual: compare like with like.
   const comparable = (Number(e.totalCost) || 0) - (Number(e.otherCost) || 0);
@@ -66,6 +73,8 @@ export function accuracyRow(e: EstimateFacts, actual: ActualCost): AccuracyRow {
     estimateType: e.estimateType || 'Unspecified',
     estimatorName: e.createdBy || 'Unknown',
     estimateDate: new Date(e.createdAt).toISOString(),
+    projectName: project?.name ?? null,
+    completedDate: project?.completedAt ? new Date(project.completedAt).toISOString() : null,
     estimatedTotal: round(comparable),
     actualTotal: round(actualTotal),
     materialVariancePct: variancePct(e.materialCost, actual.material),

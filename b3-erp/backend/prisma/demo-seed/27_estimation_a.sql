@@ -33,7 +33,6 @@ DELETE FROM estimation_approval_workflows WHERE "companyId" = :company;
 DELETE FROM estimation_categories WHERE "companyId" = :company;
 DELETE FROM estimation_cost_categories WHERE "companyId" = :company;
 DELETE FROM estimation_equipment_rates WHERE "companyId" = :company;
-DELETE FROM estimation_historical_benchmarks WHERE "companyId" = :company;
 DELETE FROM estimation_labor_cost_rates WHERE "companyId" = :company;
 
 -- ---------------------------------------------------------------------------
@@ -460,20 +459,3 @@ JOIN estimation_cost_estimates e
 
 
 
--- ---------------------------------------------------------------------------
--- Historical benchmarks
--- ---------------------------------------------------------------------------
-INSERT INTO estimation_historical_benchmarks
-  ("companyId", category, "subCategory", "metricName", unit, currency,
-   "averageValue", "minValue", "maxValue", "medianValue", "standardDeviation",
-   "sampleSize", "periodStart", "periodEnd", trend, region, notes, "updatedBy",
-   "createdAt", "updatedAt")
-VALUES
-  (:company,'SS Fabrication','Work Tables','Fabricated cost per meter of SS304 table','USD/m','USD',392.5000,340.0000,468.0000,388.0000,31.2000,24,'2025-01-01','2025-12-31','[{"period":"2025-H1","value":381.2,"changePercentage":2.1},{"period":"2025-H2","value":403.8,"changePercentage":5.9}]'::json,'US West','Includes undershelf; excludes sinks','Arun Gupta','2026-01-10 09:00:00','2026-01-10 09:00:00'),
-  (:company,'SS Fabrication','Exhaust Hoods','Installed hood cost per square meter','USD/sqm','USD',618.0000,540.0000,715.0000,610.0000,44.5000,16,'2025-01-01','2025-12-31',NULL,'US West','Baffle filter type; UV systems excluded','Arun Gupta','2026-01-10 09:05:00','2026-01-10 09:05:00'),
-  (:company,'Equipment','Combi Ovens','Purchase cost per 20-tray combi oven','USD/ea','USD',18250.0000,16800.0000,19900.0000,18100.0000,820.0000,12,'2025-01-01','2026-06-30','[{"period":"2025","value":17900,"changePercentage":1.8},{"period":"2026-H1","value":18600,"changePercentage":3.9}]'::json,'US','Electric boiler type, 3-phase','Meera Nair','2026-07-05 10:00:00','2026-07-05 10:00:00'),
-  (:company,'MEP','Kitchen Services','MEP cost as percentage of equipment value','percent','USD',24.6000,18.0000,32.0000,24.0000,3.8000,18,'2025-01-01','2026-06-30',NULL,'US','Higher end for hospital / phased projects','Deepak Joshi','2026-07-05 10:10:00','2026-07-05 10:10:00'),
-  (:company,'Installation','Commercial Kitchen','Install labor hours per equipment item','hour/item','USD',9.4000,6.5000,14.0000,9.0000,1.9000,31,'2025-01-01','2026-06-30','[{"period":"2025","value":9.8,"changePercentage":-1.5},{"period":"2026-H1","value":9.1,"changePercentage":-7.1}]'::json,'US','Excludes MEP tie-ins','Meera Nair','2026-07-05 10:20:00','2026-07-05 10:20:00'),
-  (:company,'Commercial','Margin','Realized gross margin on kitchen fitout jobs','percent','USD',22.3000,17.5000,27.8000,22.0000,2.6000,22,'2025-01-01','2026-06-30',NULL,'US','Target band 18-28 percent','Sanjay Malhotra','2026-07-05 10:30:00','2026-07-05 10:30:00'),
-  (:company,'Refrigeration','Cold Rooms','Installed cost per cubic meter of walk-in cold room','USD/cbm','USD',742.0000,650.0000,860.0000,730.0000,52.0000,14,'2025-01-01','2025-12-31',NULL,'US','100mm PUF panels, remote condensing','Meera Nair','2026-01-10 09:15:00','2026-01-10 09:15:00'),
-  (:company,'Commercial','Estimate Accuracy','Estimate-to-actual accuracy score','percent','USD',89.6000,84.9000,94.3000,90.1000,2.4000,20,'2025-01-01','2026-06-30','[{"period":"2025","value":88.4,"changePercentage":1.2},{"period":"2026-H1","value":91.0,"changePercentage":2.9}]'::json,'US','From accuracy records, completed projects only','Sanjay Malhotra','2026-07-05 10:40:00','2026-07-05 10:40:00');

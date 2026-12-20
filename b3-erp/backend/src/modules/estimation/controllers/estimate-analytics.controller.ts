@@ -9,7 +9,6 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  HistoricalBenchmark,
   RiskAnalysis,
   WinLossRecord,
 } from '../entities/estimate-analytics.entity';
@@ -115,47 +114,5 @@ export class EstimateAnalyticsController {
   @Get('category-performance')
   getCategoryPerformance(@Headers('x-company-id') companyId: string) {
     return this.estimateAnalyticsService.getCategoryPerformance(companyId);
-  }
-
-  // Historical Benchmarks
-  @Post('benchmarks')
-  createBenchmark(
-    @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(HistoricalBenchmark)) data: Partial<HistoricalBenchmark>,
-  ): Promise<HistoricalBenchmark> {
-    return this.estimateAnalyticsService.createBenchmark(companyId, data);
-  }
-
-  @Get('benchmarks/all')
-  findBenchmarks(
-    @Headers('x-company-id') companyId: string,
-    @Query('category') category?: string,
-    @Query('subCategory') subCategory?: string,
-  ): Promise<HistoricalBenchmark[]> {
-    return this.estimateAnalyticsService.findBenchmarks(companyId, {
-      category,
-      subCategory,
-    });
-  }
-
-  @Patch('benchmarks/:id')
-  updateBenchmark(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(HistoricalBenchmark)) data: Partial<HistoricalBenchmark>,
-  ): Promise<HistoricalBenchmark> {
-    return this.estimateAnalyticsService.updateBenchmark(companyId, id, data);
-  }
-
-  @Post('benchmarks/calculate')
-  calculateBenchmarksFromHistory(
-    @Headers('x-company-id') companyId: string,
-    @Body() data: { category: string; metricName: string },
-  ): Promise<HistoricalBenchmark> {
-    return this.estimateAnalyticsService.calculateBenchmarksFromHistory(
-      companyId,
-      data.category,
-      data.metricName,
-    );
   }
 }

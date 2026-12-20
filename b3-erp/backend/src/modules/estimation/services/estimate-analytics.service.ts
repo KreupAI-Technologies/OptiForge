@@ -5,7 +5,6 @@ import { ModuleRef } from '@nestjs/core';
 import { Project, ProjectStatus } from '../../project/entities/project.entity';
 import { ProjectFinancialsService } from '../../project-management/services/project-financials.service';
 import {
-  HistoricalBenchmark,
   RiskAnalysis,
   WinLossRecord,
   WinLossStatus,
@@ -55,8 +54,6 @@ export class EstimateAnalyticsService {
     private winLossRepository: Repository<WinLossRecord>,
     @InjectRepository(RiskAnalysis)
     private riskAnalysisRepository: Repository<RiskAnalysis>,
-    @InjectRepository(HistoricalBenchmark)
-    private benchmarkRepository: Repository<HistoricalBenchmark>,
     @InjectRepository(CostEstimate)
     private costEstimateRepository: Repository<CostEstimate>,
     @InjectRepository(Pricing)
@@ -289,17 +286,22 @@ export class EstimateAnalyticsService {
     const projects = await this.costEstimateRepository.manager
       .getRepository(Project)
       .find({ where: { id: In([...new Set(candidates.map((e) => e.projectId))]), status: ProjectStatus.COMPLETED } });
-    const done = new Set(projects.map((p) => p.id));
+    const done = new Map(projects.map((p) => [p.id, p]));
     const financials = this.moduleRef.get(ProjectFinancialsService, { strict: false });
     const rows: AccuracyRow[] = [];
     for (const e of candidates.filter((c) => done.has(c.projectId))) {
+      const project = done.get(e.projectId)!;
       const f = await financials.getFinancialBreakdown(e.projectId);
       rows.push(
-        accuracyRow(estimateFacts(e), {
-          material: f.materialExpenditure,
-          labour: f.laborExpenditure,
-          overhead: f.miscExpenditure + f.travelExpenditure,
-        }),
+        accuracyRow(
+          estimateFacts(e),
+          {
+            material: f.materialExpenditure,
+            labour: f.laborExpenditure,
+            overhead: f.miscExpenditure + f.travelExpenditure,
+          },
+          { name: project.name, completedAt: project.endDate ?? project.updatedAt },
+        ),
       );
     }
     return rows;
@@ -409,108 +411,6 @@ export class EstimateAnalyticsService {
       if (Number.isFinite(pct)) margins.set(p.costEstimateId, pct);
     }
     return estimatorPerformance(estimates.map(estimateFacts), outcomes, accuracy, margins, { year: y, month: m });
-  }
-
-  // Historical Benchmarks
-  async createBenchmark(
-    companyId: string,
-    data: Partial<HistoricalBenchmark>,
-  ): Promise<HistoricalBenchmark> {
-    const benchmark = this.benchmarkRepository.create({
-      ...data,
-      companyId,
-    });
-    return this.benchmarkRepository.save(benchmark);
-  }
-
-  async findBenchmarks(
-    companyId: string,
-    filters?: { category?: string; subCategory?: string },
-  ): Promise<HistoricalBenchmark[]> {
-    const query = this.benchmarkRepository
-      .createQueryBuilder('benchmark')
-      .where('benchmark.companyId = :companyId', { companyId })
-      .orderBy('benchmark.category', 'ASC')
-      .addOrderBy('benchmark.metricName', 'ASC');
-
-    if (filters?.category) {
-      query.andWhere('benchmark.category = :category', {
-        category: filters.category,
-      });
-    }
-    if (filters?.subCategory) {
-      query.andWhere('benchmark.subCategory = :subCategory', {
-        subCategory: filters.subCategory,
-      });
-    }
-
-    return query.getMany();
-  }
-
-  async updateBenchmark(
-    companyId: string,
-    id: string,
-    data: Partial<HistoricalBenchmark>,
-  ): Promise<HistoricalBenchmark> {
-    const benchmark = await this.benchmarkRepository.findOne({
-      where: { id, companyId },
-    });
-    if (!benchmark) {
-      throw new NotFoundException(`Benchmark with ID ${id} not found`);
-    }
-    Object.assign(benchmark, data);
-    return this.benchmarkRepository.save(benchmark);
-  }
-
-  async calculateBenchmarksFromHistory(
-    companyId: string,
-    category: string,
-    metricName: string,
-  ): Promise<HistoricalBenchmark> {
-    const estimates = await this.costEstimateRepository.find({
-      where: { companyId },
-    });
-
-    const values: number[] = [];
-    estimates.forEach((e) => {
-      const breakdown = e.materialCostBreakdown || [];
-      breakdown.forEach((b) => {
-        if (b.categoryName === category) {
-          values.push(b.amount);
-        }
-      });
-    });
-
-    if (values.length === 0) {
-      throw new NotFoundException(`No data found for category ${category}`);
-    }
-
-    values.sort((a, b) => a - b);
-
-    const sum = values.reduce((s, v) => s + v, 0);
-    const avg = sum / values.length;
-    const median =
-      values.length % 2 === 0
-        ? (values[values.length / 2 - 1] + values[values.length / 2]) / 2
-        : values[Math.floor(values.length / 2)];
-
-    const variance =
-      values.reduce((s, v) => s + Math.pow(v - avg, 2), 0) / values.length;
-    const stdDev = Math.sqrt(variance);
-
-    return this.createBenchmark(companyId, {
-      category,
-      metricName,
-      unit: 'USD',
-      averageValue: avg,
-      minValue: values[0],
-      maxValue: values[values.length - 1],
-      medianValue: median,
-      standardDeviation: stdDev,
-      sampleSize: values.length,
-      periodStart: new Date(new Date().getFullYear(), 0, 1),
-      periodEnd: new Date(),
-    });
   }
 
   // Category-performance breakdown — aggregates real cost-estimate rows by their
