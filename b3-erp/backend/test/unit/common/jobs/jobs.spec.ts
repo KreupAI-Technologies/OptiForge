@@ -161,7 +161,14 @@ describe('background jobs (GAP-13)', () => {
       const add = jest.fn();
       const q = fakeQueue('ready', add);
       svc.adopt(q);
-      expect(await q.add('update-inventory-from-receipt', {})).toBeNull();
+      // Nothing is unhandled today; list one for the test.
+      const list = UNIMPLEMENTED_JOBS as Set<string>;
+      list.add('nobody-handles-this');
+      try {
+        expect(await q.add('nobody-handles-this', {})).toBeNull();
+      } finally {
+        list.delete('nobody-handles-this');
+      }
       expect(add).not.toHaveBeenCalled();
       expect(saved).toEqual([]);
     });

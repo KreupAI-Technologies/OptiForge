@@ -4,18 +4,5 @@
  * warning instead. Remove a name here when its @Process handler is written;
  * a unit test keeps this list equal to the queued names without a handler.
  */
-export const UNIMPLEMENTED_JOBS: ReadonlySet<string> = new Set([
-  'check-affected-work-orders',
-  'check-order-completion',
-  'check-purchase-order-completion',
-  'create-goods-receipt-inspection',
-  'create-invoice-for-order',
-  'create-ncr-from-inspection',
-  'create-production-inspection',
-  'create-shipment-for-order',
-  'expedite-pending-purchase-orders',
-  'quarantine-failed-inspection',
-  'release-inspected-inventory',
-  'release-waiting-reservations',
-  'update-inventory-from-receipt',
+export const UNIMPLEMENTED_JOBS: ReadonlySet<string> = new Set<string>([
 ]);

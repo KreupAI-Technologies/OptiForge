@@ -17,7 +17,6 @@ export const RULE_EVENTS: Array<{ value: WorkflowEventType; source: string }> = 
   { value: WorkflowEventType.STOCK_RESERVED, source: 'eventBus.emitStockReserved(' },
   { value: WorkflowEventType.STOCK_LOW, source: 'eventBus.emitStockLow(' },
   { value: WorkflowEventType.STOCK_OUT, source: 'eventBus.emitStockOut(' },
-  { value: WorkflowEventType.MATERIAL_SHORTAGE, source: 'eventBus.emitMaterialShortage(' },
   { value: WorkflowEventType.RESERVATION_SHORTAGE, source: 'eventBus.emitReservationShortage(' },
   { value: WorkflowEventType.PURCHASE_ORDER_CREATED, source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_CREATED' },
   { value: WorkflowEventType.PURCHASE_ORDER_SENT, source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_SENT' },
