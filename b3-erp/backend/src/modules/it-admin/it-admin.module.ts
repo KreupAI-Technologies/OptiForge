@@ -20,8 +20,6 @@ import { SystemConfig } from './entities/system-config.entity';
 import { ComplianceControlsController } from './controllers/compliance-controls.controller';
 import { ComplianceControlsService } from './services/compliance-controls.service';
 import { UserPreference } from './entities/user-preference.entity';
-import { CustomFieldDef } from './entities/custom-field.entity';
-import { DocumentTemplate } from './entities/document-template.entity';
 import { SsoConnection } from '../auth/sso/sso-connection.entity';
 import { MESIntegration } from '../production/entities/mes-integration.entity';
 import { PushSubscriptionEntity } from '../notifications/entities/push-subscription.entity';
@@ -61,8 +59,6 @@ import { AuditLogService } from './services/audit-log.service';
 import { UserSessionService } from './services/user-session.service';
 import { PasswordHistoryService } from './services/password-history.service';
 import { SystemConfigService } from './services/system-config.service';
-import { CustomFieldService } from './services/custom-field.service';
-import { DocumentTemplateService } from './services/document-template.service';
 import { IntegrationStatusService } from './services/integration-status.service';
 import { IpWhitelistService } from './services/ip-whitelist.service';
 import { SystemJobsService } from './services/system-jobs.service';
@@ -106,8 +102,6 @@ import { UserSessionController } from './controllers/user-session.controller';
 import { SystemConfigController } from './controllers/system-config.controller';
 import { UserPreferenceController } from './controllers/user-preference.controller';
 import { UserPreferenceService } from './services/user-preference.service';
-import { CustomFieldController } from './controllers/custom-field.controller';
-import { DocumentTemplateController } from './controllers/document-template.controller';
 import { IntegrationStatusController } from './controllers/integration-status.controller';
 import { IpWhitelistController } from './controllers/ip-whitelist.controller';
 import { ScheduledJobController } from './controllers/scheduled-job.controller';
@@ -143,8 +137,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       PasswordHistory,
       SystemConfig,
       UserPreference,
-      CustomFieldDef,
-      DocumentTemplate,
       SsoConnection,
       MESIntegration,
       PushSubscriptionEntity,
@@ -184,8 +176,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AuditLogController,
     UserSessionController,
     SystemConfigController,
-    CustomFieldController,
-    DocumentTemplateController,
     IntegrationStatusController,
     IpWhitelistController,
     ScheduledJobController,
@@ -221,8 +211,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     PasswordHistoryService,
     SystemConfigService,
     UserPreferenceService,
-    CustomFieldService,
-    DocumentTemplateService,
     IntegrationStatusService,
     IpWhitelistService,
     SystemJobsService,

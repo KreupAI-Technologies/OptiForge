@@ -422,7 +422,6 @@ const menuItems: MenuItem[] = [
           { id: 'lead-statuses', name: 'Lead Statuses', href: '/crm/settings/statuses', description: 'Lead status options' },
           { id: 'territories', name: 'Sales Territories', href: '/crm/settings/territories', description: 'Define territories' },
           { id: 'teams', name: 'Sales Teams', href: '/crm/settings/teams', description: 'Team structure' },
-          { id: 'custom-fields', name: 'Custom Fields', href: '/crm/settings/fields', description: 'Customize CRM' },
         ],
       },
     ],
@@ -3605,9 +3604,7 @@ const menuItems: MenuItem[] = [
         href: '#',
         description: 'System customization',
         subItems: [
-          { id: 'custom-fields', name: 'Custom Fields', href: '/it-admin/customization/fields', description: 'Custom field config' },
           { id: 'workflows', name: 'Workflows', href: '/it-admin/customization/workflows', description: 'Workflow builder' },
-          { id: 'templates', name: 'Templates', href: '/it-admin/customization/templates', description: 'Template management' },
           { id: 'branding', name: 'Branding', href: '/it-admin/customization/branding', description: 'Logo & theme' },
         ],
       },

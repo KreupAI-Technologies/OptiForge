@@ -770,41 +770,6 @@ export interface RoleDto {
   updatedAt?: string;
 }
 
-export interface CustomFieldDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  label?: string;
-  module?: string;
-  fieldType?: string;
-  required?: boolean;
-  defaultValue?: string;
-  options?: string[];
-  validation?: string;
-  helpText?: string;
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface DocumentTemplateDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  type?: string;
-  category?: string;
-  content?: string;
-  variables?: string[];
-  format?: string;
-  lastModified?: string;
-  usageCount?: number;
-  isDefault?: boolean;
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 // ============================================================================
 // Helpers
 // ============================================================================
@@ -1458,72 +1423,6 @@ class ItAdminServiceClass {
         }),
       },
     );
-  }
-
-  // --- Custom Fields ---
-  async getCustomFields(params?: {
-    companyId?: string;
-    module?: string;
-  }): Promise<CustomFieldDto[]> {
-    return request<CustomFieldDto[]>(`/it-admin/custom-fields${qs(params)}`);
-  }
-
-  async createCustomField(
-    data: Partial<CustomFieldDto>,
-  ): Promise<CustomFieldDto> {
-    return request<CustomFieldDto>('/it-admin/custom-fields', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateCustomField(
-    id: string,
-    data: Partial<CustomFieldDto>,
-  ): Promise<CustomFieldDto> {
-    return request<CustomFieldDto>(`/it-admin/custom-fields/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteCustomField(id: string): Promise<void> {
-    return request<void>(`/it-admin/custom-fields/${id}`, {
-      method: 'DELETE',
-    });
-  }
-
-  // --- Document Templates ---
-  async getTemplates(params?: {
-    companyId?: string;
-    type?: string;
-  }): Promise<DocumentTemplateDto[]> {
-    return request<DocumentTemplateDto[]>(`/it-admin/templates${qs(params)}`);
-  }
-
-  async createTemplate(
-    data: Partial<DocumentTemplateDto>,
-  ): Promise<DocumentTemplateDto> {
-    return request<DocumentTemplateDto>('/it-admin/templates', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateTemplate(
-    id: string,
-    data: Partial<DocumentTemplateDto>,
-  ): Promise<DocumentTemplateDto> {
-    return request<DocumentTemplateDto>(`/it-admin/templates/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteTemplate(id: string): Promise<void> {
-    return request<void>(`/it-admin/templates/${id}`, {
-      method: 'DELETE',
-    });
   }
 
   // --- Two-Factor Authentication (2FA) ---
