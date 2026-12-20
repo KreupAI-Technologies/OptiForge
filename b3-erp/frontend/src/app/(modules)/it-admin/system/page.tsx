@@ -211,7 +211,7 @@ export default function SystemPage() {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">System Configuration</h1>
-            <p className="text-gray-600 mt-1">Manage system settings and parameters</p>
+            <p className="text-gray-600 mt-1">Platform settings shared by every company. Only system administrators can change them; company settings live on their own pages.</p>
             {isLoading && (
               <div className="mt-2 flex items-center gap-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />

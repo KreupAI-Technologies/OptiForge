@@ -61,7 +61,7 @@ export default function LocalizationSettingsPage() {
       try {
         setLoading(true);
         setError(null);
-        const res = await ItAdminService.getConfigValue(CONFIG_KEY);
+        const res = await ItAdminService.getMySetting(CONFIG_KEY);
         if (cancelled) return;
         if (res?.value && typeof res.value === 'object') {
           setPrefs({ ...DEFAULT_PREFS, ...(res.value as Partial<LocalizationPrefs>) });
@@ -87,7 +87,7 @@ export default function LocalizationSettingsPage() {
       setSaving(true);
       setError(null);
       setSaved(false);
-      await ItAdminService.setConfigValue(CONFIG_KEY, prefs);
+      await ItAdminService.setMySetting(CONFIG_KEY, prefs);
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save settings');

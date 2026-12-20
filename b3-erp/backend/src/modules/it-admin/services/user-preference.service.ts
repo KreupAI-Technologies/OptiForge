@@ -30,6 +30,9 @@ export class UserPreferenceService {
     }
 
     async update(userId: string, updateData: Partial<UserPreference>): Promise<UserPreference> {
+        // Only the caller's own row: ids and owner can't come from the body.
+        const { id: _id, userId: _owner, user: _user, createdAt: _c, updatedAt: _u, ...changes } = (updateData ?? {}) as any;
+        updateData = changes;
         let preference = await this.preferenceRepository.findOne({
             where: { userId },
         });

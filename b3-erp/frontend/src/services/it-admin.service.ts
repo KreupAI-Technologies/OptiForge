@@ -479,6 +479,10 @@ export interface ComplianceReportDto {
 export interface SystemConfigValueDto {
   key: string;
   value: any;
+  /** user = your own, company = your company's, platform = every company's. */
+  scope?: 'user' | 'company' | 'platform';
+  /** Nothing saved at this scope yet: the platform default is shown. */
+  isDefault?: boolean;
 }
 
 export interface EmailStatsDto {
@@ -1484,7 +1488,20 @@ class ItAdminServiceClass {
     });
   }
 
-  // --- System Config key/value (SSO, scalability, misc settings) ---
+  // --- Personal settings (preferences.*), stored for the signed-in user ---
+  async getMySetting(key: string): Promise<SystemConfigValueDto> {
+    return request<SystemConfigValueDto>(`/user/preferences/settings/${encodeURIComponent(key)}`);
+  }
+
+  async setMySetting(key: string, value: any): Promise<SystemConfigValueDto> {
+    return request<SystemConfigValueDto>(`/user/preferences/settings/${encodeURIComponent(key)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ value }),
+    });
+  }
+
+  // --- Config key/value: company settings (branding, sessions, ...) are kept per
+  // company; other keys are platform-wide and only system admins change them ---
   async getConfigValue(key: string): Promise<SystemConfigValueDto> {
     return request<SystemConfigValueDto>(
       `/it-admin/system-config/value/${encodeURIComponent(key)}`,

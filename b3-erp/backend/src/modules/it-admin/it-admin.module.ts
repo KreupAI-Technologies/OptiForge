@@ -53,6 +53,7 @@ import { MonitoredServer } from './entities/monitored-server.entity';
 import { EmailTestLog } from './entities/email-test-log.entity';
 import { EmailSettings } from './entities/email-settings.entity';
 import { EmailLog } from './entities/email-log.entity';
+import { ScopedSetting } from './entities/scoped-setting.entity';
 
 // Services
 import { UserService } from './services/user.service';
@@ -97,6 +98,7 @@ import { ExportTemplateService } from './services/export-template.service';
 import { MonitoredServerService } from './services/monitored-server.service';
 import { EmailSettingsService } from './services/email-settings.service';
 import { MailTransportService } from './services/mail-transport.service';
+import { ScopedSettingsService } from './services/scoped-settings.service';
 
 // Seeders
 import { RoleSeederService } from './services/role-seeder.service';
@@ -196,9 +198,11 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       EmailTestLog,
       EmailSettings,
       EmailLog,
+      ScopedSetting,
     ]),
   ],
   controllers: [
+    UserPreferenceController,
     CompanyExportController,
     DataImportController,
     UserController,
@@ -286,6 +290,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     MonitoredServerService,
     EmailSettingsService,
     MailTransportService,
+    ScopedSettingsService,
     // Seeders
     RoleSeederService,
     PermissionSeederService,
