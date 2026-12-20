@@ -7,6 +7,9 @@ import { ESGScore, ReportingPeriod } from '../entities/esg-score.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
+
+// Status moves only through the action endpoints (approve, reject, publish, ...).
+const ESGSCORE_BODY = { deny: ['isPublished', 'publishedAt'] };
 @ApiTags('Production - Sustainability - ESG Scores')
 @Controller('production/sustainability/esg-scores')
 export class ESGScoreController {
@@ -15,7 +18,7 @@ export class ESGScoreController {
   @Post()
   @ApiOperation({ summary: 'Create ESG score record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ESGScore)) createDto: Partial<ESGScore>): Promise<ESGScore> {
+  async create(@Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) createDto: Partial<ESGScore>): Promise<ESGScore> {
     return this.esgScoreService.create(createDto);
   }
 
@@ -67,7 +70,7 @@ export class ESGScoreController {
   @Put(':id')
   @ApiOperation({ summary: 'Update ESG score' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ESGScore)) updateDto: Partial<ESGScore>): Promise<ESGScore> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) updateDto: Partial<ESGScore>): Promise<ESGScore> {
     return this.esgScoreService.update(id, updateDto);
   }
 
