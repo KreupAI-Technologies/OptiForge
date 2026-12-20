@@ -1,3 +1,5 @@
+import { assertStatusFor, editableStatus, EditableStatusMoves } from '../../../common/approvals/edit-status';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import {
   Injectable,
   NotFoundException,
@@ -6,6 +8,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RootCauseAnalysis, RCAStatus, RCAMethodology } from '../entities/root-cause-analysis.entity';
+
+/** Status moves an edit may make; complete and verify have their own actions. */
+const RCA_EDIT_MOVES: EditableStatusMoves<RCAStatus> = {
+  open: ['in_progress'],
+  in_progress: ['open'],
+};
 
 @Injectable()
 export class RootCauseAnalysisService {
@@ -23,7 +31,9 @@ export class RootCauseAnalysisService {
       throw new BadRequestException(`RCA ${createDto.rcaNumber} already exists`);
     }
 
-    const rca = this.rcaRepository.create(createDto);
+    // A new analysis starts open; complete and verify have their own actions.
+    const { status: _s, verificationStatus: _v, verificationDate: _d, verifiedBy: _b, ...rest } = createDto;
+    const rca = this.rcaRepository.create({ ...rest, status: 'open' });
     return this.rcaRepository.save(rca);
   }
 
@@ -60,7 +70,14 @@ export class RootCauseAnalysisService {
 
   async update(id: string, updateDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
     const rca = await this.findOne(id);
-    Object.assign(rca, updateDto);
+    if (rca.status === 'completed' || rca.status === 'closed') {
+      throw new BadRequestException(`A ${rca.status} root cause analysis cannot be edited`);
+    }
+    // Completion and verification are their own actions.
+    const { status, verificationStatus: _v, verificationDate: _d, verifiedBy: _b, ...rest } = updateDto;
+    const next = editableStatus(rca.status, status, RCA_EDIT_MOVES, 'root cause analysis');
+    Object.assign(rca, rest);
+    if (next) rca.status = next;
     return this.rcaRepository.save(rca);
   }
 
@@ -74,7 +91,11 @@ export class RootCauseAnalysisService {
 
   async complete(id: string, rootCause: string): Promise<RootCauseAnalysis> {
     const rca = await this.findOne(id);
-    rca.rootCause = rootCause;
+    assertStatusFor(rca.status, ['open', 'in_progress'], 'complete', 'root cause analysis');
+    if (!rootCause?.trim()) {
+      throw new BadRequestException('State the root cause to complete the analysis');
+    }
+    rca.rootCause = rootCause.trim();
     rca.status = 'completed';
     return this.rcaRepository.save(rca);
   }
@@ -90,6 +111,9 @@ export class RootCauseAnalysisService {
 
   async verify(id: string, verifiedBy: string): Promise<RootCauseAnalysis> {
     const rca = await this.findOne(id);
+    assertStatusFor(rca.status, ['completed'], 'verify', 'root cause analysis');
+    // Whoever raised the analysis can't verify its outcome.
+    assertNotOwnRecord(rca as unknown as Record<string, unknown>);
     rca.verificationStatus = 'verified';
     rca.verificationDate = new Date();
     rca.verifiedBy = verifiedBy;

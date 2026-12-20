@@ -1,3 +1,4 @@
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
@@ -29,17 +30,22 @@ export class HrPolicyService {
   async create(
     data: Partial<HrPolicy> & { companyId: string },
   ): Promise<HrPolicy> {
-    return this.repo.save(this.repo.create(data));
+    // A new policy starts as a draft; publish it with its action.
+    const { status: _s, publishedAt: _a, publishedBy: _b, ...rest } = data;
+    return this.repo.save(this.repo.create({ ...rest, status: 'draft' }));
   }
 
   async update(id: string, data: Partial<HrPolicy>): Promise<HrPolicy> {
     const entity = await this.findOne(id);
-    Object.assign(entity, data);
+    // Publishing is its own action; an edit keeps the policy's status.
+    const { status: _s, publishedAt: _a, publishedBy: _b, ...rest } = data;
+    Object.assign(entity, rest);
     return this.repo.save(entity);
   }
 
   async publish(id: string, publishedBy?: string): Promise<HrPolicy> {
     const entity = await this.findOne(id);
+    assertStatusFor(entity.status, ['draft'], 'publish', 'policy');
     entity.status = 'published';
     entity.publishedAt = new Date();
     if (publishedBy) entity.publishedBy = publishedBy;

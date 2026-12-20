@@ -1,3 +1,4 @@
+import { assertStatusFor, editableStatus, EditableStatusMoves } from '../../../common/approvals/edit-status';
 import {
   Injectable,
   NotFoundException,
@@ -7,6 +8,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionSchedule, ScheduleStatus } from '../entities/production-schedule.entity';
 import { resequence } from './schedule-sequencing';
+
+/** Status moves an edit may make; publishing goes through POST :id/publish. */
+const SCHEDULE_EDIT_MOVES: EditableStatusMoves<ScheduleStatus> = {
+  draft: ['cancelled'],
+  published: ['draft', 'in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
+};
 
 @Injectable()
 export class ProductionScheduleService {
@@ -24,7 +32,9 @@ export class ProductionScheduleService {
       throw new BadRequestException(`Production Schedule ${createDto.scheduleNumber} already exists`);
     }
 
-    const schedule = this.productionScheduleRepository.create(createDto);
+    // A new schedule starts as a draft; publish it with its action.
+    const { status: _s, publishedAt: _p, ...rest } = createDto;
+    const schedule = this.productionScheduleRepository.create({ ...rest, status: 'draft' });
     return this.productionScheduleRepository.save(schedule);
   }
 
@@ -64,7 +74,10 @@ export class ProductionScheduleService {
     if (schedule.status === 'completed' || schedule.status === 'cancelled') {
       throw new BadRequestException('Cannot modify completed or cancelled schedule');
     }
-    Object.assign(schedule, updateDto);
+    const { status, publishedAt: _p, ...rest } = updateDto;
+    const next = editableStatus(schedule.status, status, SCHEDULE_EDIT_MOVES, 'schedule');
+    Object.assign(schedule, rest);
+    if (next) schedule.status = next;
     return this.productionScheduleRepository.save(schedule);
   }
 
@@ -78,6 +91,7 @@ export class ProductionScheduleService {
 
   async publish(id: string): Promise<ProductionSchedule> {
     const schedule = await this.findOne(id);
+    assertStatusFor(schedule.status, ['draft'], 'publish', 'schedule');
     schedule.status = 'published';
     schedule.publishedAt = new Date();
     return this.productionScheduleRepository.save(schedule);

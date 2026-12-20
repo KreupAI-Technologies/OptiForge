@@ -1,6 +1,8 @@
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import {
   Injectable,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
@@ -14,7 +16,7 @@ export class CarbonFootprintService {
   ) {}
 
   async create(createDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
-    const record = this.carbonFootprintRepository.create(createDto);
+    const record = this.carbonFootprintRepository.create(this.unverified(createDto));
     return this.carbonFootprintRepository.save(record);
   }
 
@@ -57,7 +59,10 @@ export class CarbonFootprintService {
 
   async update(id: string, updateDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
     const record = await this.findOne(id);
-    Object.assign(record, updateDto);
+    if (record.isVerified) {
+      throw new BadRequestException('A verified emission record cannot be edited');
+    }
+    Object.assign(record, this.unverified(updateDto));
     return this.carbonFootprintRepository.save(record);
   }
 
@@ -90,9 +95,20 @@ export class CarbonFootprintService {
 
   async verify(id: string, verifiedBy: string): Promise<CarbonFootprint> {
     const record = await this.findOne(id);
+    if (record.isVerified) {
+      throw new BadRequestException('This emission record is already verified');
+    }
+    // Whoever recorded the emissions can't verify them.
+    assertNotOwnRecord(record as unknown as Record<string, unknown>);
     record.isVerified = true;
     record.verifiedBy = verifiedBy;
     record.verifiedAt = new Date();
     return this.carbonFootprintRepository.save(record);
+  }
+
+  /** Verification is its own action (POST :id/verify), never part of a create or edit. */
+  private unverified(dto: Partial<CarbonFootprint>): Partial<CarbonFootprint> {
+    const { isVerified: _v, verifiedBy: _b, verifiedAt: _a, ...rest } = dto;
+    return rest;
   }
 }

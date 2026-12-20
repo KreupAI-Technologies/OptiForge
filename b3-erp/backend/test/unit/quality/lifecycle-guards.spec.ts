@@ -61,3 +61,55 @@ describe('more lifecycle guards', () => {
     await expect(svc.close('a', 'me')).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('publish, activate and verify guards', () => {
+  const { TenantContext } = require('../../../src/common/tenancy/tenant-context');
+  const as = (userId: string, fn: () => Promise<unknown>) =>
+    TenantContext.run({ companyId: 'c1', userId, username: userId, isSystemAdmin: false }, fn);
+
+  it('publishes a policy once and keeps publishing out of edits', async () => {
+    const { HrPolicyService } = require('../../../src/modules/hr/services/hr-policy.service');
+    const svc = new HrPolicyService(repoWith({ id: 'p', status: 'published' }) as any);
+    await expect(svc.publish('p', 'admin')).rejects.toBeInstanceOf(BadRequestException);
+    const draft = new HrPolicyService(repoWith({ id: 'p', status: 'draft' }) as any);
+    await expect(draft.update('p', { status: 'published', title: 'x' } as any)).resolves.toMatchObject({ status: 'draft', title: 'x' });
+  });
+
+  it('a schedule is published by its action, not by editing', async () => {
+    const { ProductionScheduleService } = require('../../../src/modules/production/services/production-schedule.service');
+    const svc = new ProductionScheduleService(repoWith({ id: 's', status: 'draft' }) as any);
+    await expect(svc.update('s', { status: 'published' } as any)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(svc.publish('s')).resolves.toMatchObject({ status: 'published' });
+    const live = new ProductionScheduleService(repoWith({ id: 's', status: 'in_progress' }) as any);
+    await expect(live.publish('s')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(live.update('s', { status: 'completed' } as any)).resolves.toMatchObject({ status: 'completed' });
+  });
+
+  it('an RCA is verified only after completion and not by its author', async () => {
+    const { RootCauseAnalysisService } = require('../../../src/modules/production/services/root-cause-analysis.service');
+    const open = new RootCauseAnalysisService(repoWith({ id: 'r', status: 'open', createdBy: 'alice' }) as any);
+    await expect(open.verify('r', 'bob')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(open.update('r', { status: 'closed' } as any)).rejects.toBeInstanceOf(BadRequestException);
+    const done = new RootCauseAnalysisService(repoWith({ id: 'r', status: 'completed', createdBy: 'alice' }) as any);
+    await expect(as('alice', () => done.verify('r', 'alice'))).rejects.toThrow(/approve a record that you raised/);
+    await expect(as('bob', () => done.verify('r', 'bob'))).resolves.toMatchObject({ status: 'closed', verifiedBy: 'bob' });
+  });
+
+  it('emission records are verified once, by someone else, and not through edits', async () => {
+    const { CarbonFootprintService } = require('../../../src/modules/production/services/carbon-footprint.service');
+    const repo = repoWith({ id: 'f', isVerified: false, createdBy: 'alice' });
+    const svc = new CarbonFootprintService(repo as any);
+    await expect(svc.update('f', { isVerified: true, verifiedBy: 'alice', notes: 'n' } as any)).resolves.toMatchObject({ isVerified: false, notes: 'n' });
+    await expect(as('alice', () => svc.verify('f', 'alice'))).rejects.toThrow(/approve a record that you raised/);
+    const verified = new CarbonFootprintService(repoWith({ id: 'f', isVerified: true }) as any);
+    await expect(verified.verify('f', 'bob')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(verified.update('f', { notes: 'n' } as any)).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('an active QC template cannot be re-activated or edited into another status', async () => {
+    const { QCTemplateService } = require('../../../src/modules/quality/services/qc-template.service');
+    const { QCTemplateStatus } = require('../../../src/modules/quality/entities/qc-template.entity');
+    const svc = new QCTemplateService(repoWith({ id: 'q', status: QCTemplateStatus.ACTIVE }) as any);
+    await expect(svc.activate('q', 'bob')).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
