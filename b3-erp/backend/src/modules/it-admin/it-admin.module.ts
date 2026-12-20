@@ -51,6 +51,8 @@ import { CleanupTask } from './entities/cleanup-task.entity';
 import { ExportTemplate } from './entities/export-template.entity';
 import { MonitoredServer } from './entities/monitored-server.entity';
 import { EmailTestLog } from './entities/email-test-log.entity';
+import { EmailSettings } from './entities/email-settings.entity';
+import { EmailLog } from './entities/email-log.entity';
 
 // Services
 import { UserService } from './services/user.service';
@@ -94,6 +96,7 @@ import { CleanupTaskService } from './services/cleanup-task.service';
 import { ExportTemplateService } from './services/export-template.service';
 import { MonitoredServerService } from './services/monitored-server.service';
 import { EmailSettingsService } from './services/email-settings.service';
+import { MailTransportService } from './services/mail-transport.service';
 
 // Seeders
 import { RoleSeederService } from './services/role-seeder.service';
@@ -191,6 +194,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       ExportTemplate,
       MonitoredServer,
       EmailTestLog,
+      EmailSettings,
+      EmailLog,
     ]),
   ],
   controllers: [
@@ -280,6 +285,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ExportTemplateService,
     MonitoredServerService,
     EmailSettingsService,
+    MailTransportService,
     // Seeders
     RoleSeederService,
     PermissionSeederService,
@@ -288,6 +294,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AdminUserSeederService,
   ],
   exports: [
+    MailTransportService,
     UserService,
     RoleService,
     PermissionService,

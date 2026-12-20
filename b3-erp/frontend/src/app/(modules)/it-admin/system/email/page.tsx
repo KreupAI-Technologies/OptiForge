@@ -1,528 +1,490 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Mail, Save, Send, CheckCircle, XCircle, Server, Lock, AlertCircle, TestTube } from 'lucide-react';
-import { ItAdminService, EmailStatsDto } from '@/services/it-admin.service';
+import { AlertCircle, ArrowLeft, CheckCircle, Lock, Mail, RefreshCw, Save, Send, Server, XCircle } from 'lucide-react';
+import {
+  EmailLogDto,
+  EmailSettingsDto,
+  EmailSettingsInput,
+  EmailStatsDto,
+  ItAdminService,
+  SmtpSecurity,
+} from '@/services/it-admin.service';
 
-interface EmailSettings {
-  smtp: {
-    host: string;
-    port: number;
-    username: string;
-    password: string;
-    encryption: 'none' | 'ssl' | 'tls';
-    fromName: string;
-    fromEmail: string;
-    replyToEmail: string;
-  };
-  templates: {
-    header: string;
-    footer: string;
-    primaryColor: string;
-    logo: boolean;
-  };
-  limits: {
-    dailyLimit: number;
-    hourlyLimit: number;
-    rateLimitPerMinute: number;
-  };
-  settings: {
-    enableEmailNotifications: boolean;
-    enableMarketingEmails: boolean;
-    enableTransactionalEmails: boolean;
-    trackOpens: boolean;
-    trackClicks: boolean;
-    unsubscribeLink: boolean;
+interface FormState {
+  sendingEnabled: boolean;
+  useOwnServer: boolean;
+  host: string;
+  port: number;
+  security: SmtpSecurity;
+  username: string;
+  password: string;
+  clearPassword: boolean;
+  fromName: string;
+  fromEmail: string;
+  replyTo: string;
+}
+
+const SECURITY_OPTIONS: { value: SmtpSecurity; label: string; port: number }[] = [
+  { value: 'starttls', label: 'STARTTLS (587)', port: 587 },
+  { value: 'ssl', label: 'SSL/TLS (465)', port: 465 },
+  { value: 'none', label: 'None (25, not recommended)', port: 25 },
+];
+
+const EMPTY_STATS: EmailStatsDto = { sent24h: 0, sentThisMonth: 0, failed: 0, skipped: 0, deliveryRate: 0 };
+
+function toForm(s: EmailSettingsDto): FormState {
+  return {
+    sendingEnabled: s.sendingEnabled,
+    useOwnServer: s.useOwnServer,
+    host: s.host ?? '',
+    port: s.port,
+    security: s.security,
+    username: s.username ?? '',
+    password: '',
+    clearPassword: false,
+    fromName: s.fromName ?? '',
+    fromEmail: s.fromEmail ?? '',
+    replyTo: s.replyTo ?? '',
   };
 }
 
+function toInput(f: FormState): EmailSettingsInput {
+  return {
+    sendingEnabled: f.sendingEnabled,
+    useOwnServer: f.useOwnServer,
+    host: f.host || null,
+    port: Number(f.port),
+    security: f.security,
+    username: f.username || null,
+    ...(f.password ? { password: f.password } : {}),
+    ...(f.clearPassword ? { clearPassword: true } : {}),
+    fromName: f.fromName || null,
+    fromEmail: f.fromEmail || null,
+    replyTo: f.replyTo || null,
+  };
+}
+
+const STATUS_STYLE: Record<EmailLogDto['status'], string> = {
+  sent: 'bg-green-100 text-green-700',
+  failed: 'bg-red-100 text-red-700',
+  skipped: 'bg-gray-100 text-gray-600',
+};
+
 export default function EmailSettingsPage() {
   const router = useRouter();
-  const [hasChanges, setHasChanges] = useState(false);
-  const [testStatus, setTestStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [testEmail, setTestEmail] = useState('');
+  const [saved, setSaved] = useState<EmailSettingsDto | null>(null);
+  const [form, setForm] = useState<FormState | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [testTo, setTestTo] = useState('');
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [stats, setStats] = useState<EmailStatsDto>(EMPTY_STATS);
+  const [log, setLog] = useState<EmailLogDto[]>([]);
+  const [logFilter, setLogFilter] = useState<'' | EmailLogDto['status']>('');
 
-  const [settings, setSettings] = useState<EmailSettings>({
-    smtp: {
-      host: 'smtp.gmail.com',
-      port: 587,
-      username: 'noreply@b3manufacturing.com',
-      password: '••••••••••••',
-      encryption: 'tls',
-      fromName: 'B3 Manufacturing',
-      fromEmail: 'noreply@b3manufacturing.com',
-      replyToEmail: 'support@b3manufacturing.com'
-    },
-    templates: {
-      header: 'B3 Manufacturing Solutions',
-      footer: '© 2024 B3 Manufacturing. All rights reserved.',
-      primaryColor: '#3B82F6',
-      logo: true
-    },
-    limits: {
-      dailyLimit: 10000,
-      hourlyLimit: 500,
-      rateLimitPerMinute: 20
-    },
-    settings: {
-      enableEmailNotifications: true,
-      enableMarketingEmails: true,
-      enableTransactionalEmails: true,
-      trackOpens: true,
-      trackClicks: true,
-      unsubscribeLink: true
+  const loadActivity = useCallback(async () => {
+    try {
+      const [s, l] = await Promise.all([
+        ItAdminService.getEmailStats(),
+        ItAdminService.getEmailLog({ status: logFilter || undefined, limit: 50 }),
+      ]);
+      setStats(s);
+      setLog(l);
+    } catch {
+      // the settings load reports errors; activity simply stays empty
     }
-  });
-
-  const [emailStats, setEmailStats] = useState<EmailStatsDto>({
-    sent24h: 0,
-    sentThisMonth: 0,
-    failed: 0,
-    deliveryRate: 0,
-    openRate: 0,
-    clickRate: 0,
-    bounceRate: 0,
-  });
+  }, [logFilter]);
 
   useEffect(() => {
-    let cancelled = false;
     ItAdminService.getEmailSettings()
-      .then((res) => {
-        if (cancelled) return;
-        if (res && res.value) {
-          setSettings((prev) => ({ ...prev, ...(res.value as Partial<EmailSettings>) }));
-        }
+      .then((s) => {
+        setSaved(s);
+        setForm(toForm(s));
       })
-      .catch(() => {
-        // no stored config yet; keep defaults
-      });
-    ItAdminService.getEmailStats()
-      .then((stats) => {
-        if (!cancelled && stats) setEmailStats(stats);
-      })
-      .catch(() => {
-        // keep zeros on error
-      });
-    return () => {
-      cancelled = true;
-    };
+      .catch((e: Error) => setLoadError(e.message));
   }, []);
 
-  const handleChange = (section: keyof EmailSettings, field: string, value: any) => {
-    setSettings((prev) => ({
-      ...prev,
-      [section]: {
-        ...(prev[section] as any),
-        [field]: value
-      }
-    }));
-    setHasChanges(true);
+  useEffect(() => {
+    void loadActivity();
+  }, [loadActivity]);
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
+    setDirty(true);
+    setNotice(null);
   };
 
   const handleSave = async () => {
+    if (!form) return;
+    setSaving(true);
     try {
-      await ItAdminService.saveEmailSettings(settings);
-    } catch {
-      // best-effort persistence
+      const s = await ItAdminService.saveEmailSettings(toInput(form));
+      setSaved(s);
+      setForm(toForm(s));
+      setDirty(false);
+      setNotice({ ok: true, text: 'Email settings saved.' });
+    } catch (e) {
+      setNotice({ ok: false, text: (e as Error).message });
+    } finally {
+      setSaving(false);
     }
-    setHasChanges(false);
   };
 
-  const sendTestEmail = async () => {
-    setTestStatus('sending');
+  const handleTest = async () => {
+    if (!form) return;
+    setTesting(true);
+    setTestResult(null);
     try {
-      const res = await ItAdminService.sendTestEmail({
-        toAddress: testEmail,
-        smtpHost: settings.smtp.host,
-      });
-      setTestStatus(res.success ? 'success' : 'error');
-      // Refresh stats after a recorded test attempt.
-      ItAdminService.getEmailStats()
-        .then((stats) => stats && setEmailStats(stats))
-        .catch(() => {});
-    } catch {
-      setTestStatus('error');
+      const res = await ItAdminService.sendTestEmail({ toAddress: testTo, settings: toInput(form) });
+      setTestResult({ ok: res.success, text: res.message });
+    } catch (e) {
+      setTestResult({ ok: false, text: (e as Error).message });
+    } finally {
+      setTesting(false);
+      void loadActivity();
     }
-    setTimeout(() => setTestStatus('idle'), 3000);
   };
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-gray-50 px-3 py-2">
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm">
+          Could not load email settings: {loadError}
+        </div>
+      </div>
+    );
+  }
+  if (!form || !saved) {
+    return <div className="min-h-screen bg-gray-50 px-3 py-2 text-sm text-gray-500">Loading email settings…</div>;
+  }
+
+  const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100';
+  const label = 'block text-sm font-medium text-gray-700 mb-1';
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
       <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
+        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
           <ArrowLeft className="w-5 h-5 text-gray-600" />
         </button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900">Email Settings</h1>
-          <p className="text-sm text-gray-500 mt-1">Configure SMTP server and email preferences</p>
+          <p className="text-sm text-gray-500 mt-1">
+            How this company&apos;s notifications, reminders and reports are emailed
+          </p>
         </div>
-        {hasChanges && (
-          <button
-            onClick={handleSave}
-            className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" />
-            Save Changes
-          </button>
-        )}
+        <button
+          onClick={handleSave}
+          disabled={!dirty || saving}
+          className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
+        >
+          <Save className="w-4 h-4" />
+          {saving ? 'Saving…' : 'Save Changes'}
+        </button>
       </div>
 
+      {notice && (
+        <div
+          className={`mb-3 rounded-lg p-3 text-sm border ${notice.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
+        >
+          {notice.text}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        {/* Main Settings */}
         <div className="lg:col-span-2 space-y-3">
-          {/* SMTP Configuration */}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Server className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-gray-900">SMTP Configuration</h2>
+          <div className="bg-white rounded-xl border border-gray-200 p-3 space-y-3">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.sendingEnabled}
+                onChange={(e) => set('sendingEnabled', e.target.checked)}
+                className="mt-1 w-4 h-4"
+              />
+              <span>
+                <span className="font-medium text-gray-900">Send emails</span>
+                <span className="block text-sm text-gray-500">
+                  When off, no email is sent for this company; each one is logged as skipped.
+                </span>
+              </span>
+            </label>
+
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Server className="w-5 h-5 text-blue-600" />
+                <h2 className="text-lg font-bold text-gray-900">Mail server</h2>
+              </div>
+              <div className="space-y-2">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="server"
+                    checked={!form.useOwnServer}
+                    onChange={() => set('useOwnServer', false)}
+                    className="mt-1 w-4 h-4"
+                  />
+                  <span>
+                    <span className="font-medium text-gray-900">Platform mail server</span>
+                    <span className="block text-sm text-gray-500">
+                      {saved.platform.configured
+                        ? `Sent from ${saved.platform.from}, with your company name and reply-to address.`
+                        : 'No platform mail server is configured on this deployment (SMTP_HOST is not set).'}
+                    </span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="server"
+                    checked={form.useOwnServer}
+                    onChange={() => set('useOwnServer', true)}
+                    className="mt-1 w-4 h-4"
+                  />
+                  <span>
+                    <span className="font-medium text-gray-900">Our own SMTP server</span>
+                    <span className="block text-sm text-gray-500">
+                      Mail is sent from your address through your server. The host must be reachable from the internet.
+                    </span>
+                  </span>
+                </label>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">SMTP Host *</label>
-                  <input
-                    type="text"
-                    value={settings.smtp.host}
-                    onChange={(e) => handleChange('smtp', 'host', e.target.value)}
-                    placeholder="smtp.gmail.com"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">SMTP Port *</label>
-                  <input
-                    type="number"
-                    value={settings.smtp.port}
-                    onChange={(e) => handleChange('smtp', 'port', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Username *</label>
-                  <input
-                    type="text"
-                    value={settings.smtp.username}
-                    onChange={(e) => handleChange('smtp', 'username', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Lock className="w-4 h-4 inline mr-1" />
-                    Password *
-                  </label>
-                  <input
-                    type="password"
-                    value={settings.smtp.password}
-                    onChange={(e) => handleChange('smtp', 'password', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Encryption *</label>
-                <div className="flex gap-2">
-                  {(['none', 'ssl', 'tls'] as const).map((type) => (
-                    <label key={type} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="encryption"
-                        value={type}
-                        checked={settings.smtp.encryption === type}
-                        onChange={(e) => handleChange('smtp', 'encryption', e.target.value)}
-                        className="w-4 h-4 text-blue-600"
-                      />
-                      <span className="text-sm text-gray-700">{type.toUpperCase()}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-xs text-blue-700">
-                  Common SMTP Ports: 25 (unencrypted), 465 (SSL), 587 (TLS), 2525 (alternative)
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Sender Information */}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Mail className="w-5 h-5 text-green-600" />
-              <h2 className="text-lg font-bold text-gray-900">Sender Information</h2>
-            </div>
-
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">From Name *</label>
-                  <input
-                    type="text"
-                    value={settings.smtp.fromName}
-                    onChange={(e) => handleChange('smtp', 'fromName', e.target.value)}
-                    placeholder="B3 Manufacturing"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">From Email *</label>
-                  <input
-                    type="email"
-                    value={settings.smtp.fromEmail}
-                    onChange={(e) => handleChange('smtp', 'fromEmail', e.target.value)}
-                    placeholder="noreply@company.com"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Reply-To Email</label>
-                <input
-                  type="email"
-                  value={settings.smtp.replyToEmail}
-                  onChange={(e) => handleChange('smtp', 'replyToEmail', e.target.value)}
-                  placeholder="support@company.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Email Template Settings */}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Mail className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-bold text-gray-900">Email Templates</h2>
-            </div>
-
-            <div className="space-y-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Header Text</label>
-                <input
-                  type="text"
-                  value={settings.templates.header}
-                  onChange={(e) => handleChange('templates', 'header', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Footer Text</label>
-                <input
-                  type="text"
-                  value={settings.templates.footer}
-                  onChange={(e) => handleChange('templates', 'footer', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Primary Color</label>
-                  <div className="flex gap-2">
+            {form.useOwnServer && (
+              <div className="space-y-2 border-t border-gray-100 pt-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <div className="md:col-span-2">
+                    <label className={label}>SMTP host *</label>
+                    <input value={form.host} onChange={(e) => set('host', e.target.value)} placeholder="smtp.example.com" className={input} />
+                  </div>
+                  <div>
+                    <label className={label}>Port *</label>
                     <input
-                      type="color"
-                      value={settings.templates.primaryColor}
-                      onChange={(e) => handleChange('templates', 'primaryColor', e.target.value)}
-                      className="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer"
-                    />
-                    <input
-                      type="text"
-                      value={settings.templates.primaryColor}
-                      onChange={(e) => handleChange('templates', 'primaryColor', e.target.value)}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      type="number"
+                      value={form.port}
+                      onChange={(e) => set('port', parseInt(e.target.value, 10) || 0)}
+                      className={input}
                     />
                   </div>
                 </div>
-
-                <div className="flex items-end">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={settings.templates.logo}
-                      onChange={(e) => handleChange('templates', 'logo', e.target.checked)}
-                      className="w-4 h-4 text-blue-600 rounded"
-                    />
-                    <span className="text-sm font-medium text-gray-700">Include Company Logo</span>
-                  </label>
+                <div>
+                  <label className={label}>Encryption *</label>
+                  <div className="flex flex-wrap gap-3">
+                    {SECURITY_OPTIONS.map((o) => (
+                      <label key={o.value} className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+                        <input
+                          type="radio"
+                          name="security"
+                          checked={form.security === o.value}
+                          onChange={() => {
+                            set('security', o.value);
+                            set('port', o.port);
+                          }}
+                          className="w-4 h-4"
+                        />
+                        {o.label}
+                      </label>
+                    ))}
+                  </div>
                 </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div>
+                    <label className={label}>Username</label>
+                    <input value={form.username} onChange={(e) => set('username', e.target.value)} autoComplete="off" className={input} />
+                  </div>
+                  <div>
+                    <label className={label}>
+                      <Lock className="w-4 h-4 inline mr-1" />
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => {
+                        set('password', e.target.value);
+                        set('clearPassword', false);
+                      }}
+                      autoComplete="new-password"
+                      placeholder={saved.hasPassword && !form.clearPassword ? 'Saved (leave blank to keep)' : ''}
+                      className={input}
+                    />
+                    {saved.hasPassword && !form.password && (
+                      <label className="mt-1 flex items-center gap-2 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          checked={form.clearPassword}
+                          onChange={(e) => set('clearPassword', e.target.checked)}
+                        />
+                        Remove the saved password
+                      </label>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500">The password is stored encrypted and is never shown again.</p>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Rate Limits */}
           <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertCircle className="w-5 h-5 text-orange-600" />
-              <h2 className="text-lg font-bold text-gray-900">Rate Limits</h2>
+            <div className="flex items-center gap-2 mb-2">
+              <Mail className="w-5 h-5 text-green-600" />
+              <h2 className="text-lg font-bold text-gray-900">Sender</h2>
             </div>
-
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Daily Limit</label>
-                  <input
-                    type="number"
-                    value={settings.limits.dailyLimit}
-                    onChange={(e) => handleChange('limits', 'dailyLimit', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Max emails per day</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Hourly Limit</label>
-                  <input
-                    type="number"
-                    value={settings.limits.hourlyLimit}
-                    onChange={(e) => handleChange('limits', 'hourlyLimit', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Max emails per hour</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Per Minute</label>
-                  <input
-                    type="number"
-                    value={settings.limits.rateLimitPerMinute}
-                    onChange={(e) => handleChange('limits', 'rateLimitPerMinute', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Max emails per minute</p>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div>
+                <label className={label}>From name</label>
+                <input value={form.fromName} onChange={(e) => set('fromName', e.target.value)} placeholder="Your company" className={input} />
               </div>
-
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                <p className="text-xs text-orange-700">
-                  Rate limits help prevent your domain from being flagged as spam. Adjust based on your SMTP provider's limits.
-                </p>
+              <div>
+                <label className={label}>From email{form.useOwnServer ? ' *' : ''}</label>
+                <input
+                  type="email"
+                  value={form.fromEmail}
+                  onChange={(e) => set('fromEmail', e.target.value)}
+                  placeholder="noreply@yourcompany.com"
+                  className={input}
+                />
+              </div>
+              <div>
+                <label className={label}>Reply-to</label>
+                <input
+                  type="email"
+                  value={form.replyTo}
+                  onChange={(e) => set('replyTo', e.target.value)}
+                  placeholder="support@yourcompany.com"
+                  className={input}
+                />
               </div>
             </div>
+            {!form.useOwnServer && form.fromEmail && (
+              <p className="mt-2 text-xs text-gray-500">
+                On the platform server the sending address stays the platform&apos;s, so mail isn&apos;t marked as spoofed; replies go to{' '}
+                {form.replyTo || form.fromEmail}.
+              </p>
+            )}
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-lg font-bold text-gray-900">Recent emails</h2>
+              <div className="flex items-center gap-2">
+                <select
+                  value={logFilter}
+                  onChange={(e) => setLogFilter(e.target.value as '' | EmailLogDto['status'])}
+                  className="px-2 py-1 border border-gray-300 rounded-lg text-sm"
+                >
+                  <option value="">All</option>
+                  <option value="sent">Sent</option>
+                  <option value="failed">Failed</option>
+                  <option value="skipped">Skipped</option>
+                </select>
+                <button onClick={() => void loadActivity()} className="p-1.5 hover:bg-gray-100 rounded-lg" aria-label="Refresh">
+                  <RefreshCw className="w-4 h-4 text-gray-600" />
+                </button>
+              </div>
+            </div>
+            {log.length === 0 ? (
+              <p className="text-sm text-gray-500 py-4 text-center">No emails sent yet.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-gray-500 border-b">
+                      <th className="py-2 pr-2">When</th>
+                      <th className="py-2 pr-2">To</th>
+                      <th className="py-2 pr-2">Subject</th>
+                      <th className="py-2 pr-2">Type</th>
+                      <th className="py-2 pr-2">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {log.map((row) => (
+                      <tr key={row.id} className="border-b last:border-0 align-top">
+                        <td className="py-2 pr-2 whitespace-nowrap text-gray-600">{new Date(row.createdAt).toLocaleString()}</td>
+                        <td className="py-2 pr-2 break-all">{row.toAddress}</td>
+                        <td className="py-2 pr-2">
+                          {row.subject}
+                          {row.attachmentCount > 0 && (
+                            <span className="ml-1 text-xs text-gray-500">({row.attachmentCount} attachment{row.attachmentCount > 1 ? 's' : ''})</span>
+                          )}
+                        </td>
+                        <td className="py-2 pr-2 capitalize text-gray-600">{row.kind}</td>
+                        <td className="py-2 pr-2">
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[row.status]}`}>{row.status}</span>
+                          <span className="ml-1 text-xs text-gray-500">{row.server === 'company' ? 'own server' : 'platform'}</span>
+                          {row.error && <div className="text-xs text-red-600 mt-1">{row.error}</div>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-3">
-          {/* Test Email */}
           <div className="bg-white rounded-xl border border-gray-200 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <TestTube className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-gray-900">Test Connection</h2>
+              <Send className="w-5 h-5 text-purple-600" />
+              <h2 className="text-lg font-bold text-gray-900">Send a test email</h2>
             </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Test Email Address</label>
-                <input
-                  type="email"
-                  value={testEmail}
-                  onChange={(e) => setTestEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <button
-                onClick={sendTestEmail}
-                disabled={testStatus === 'sending' || !testEmail}
-                className="w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center justify-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
+            <p className="text-xs text-gray-500 mb-2">Uses the settings on screen, including unsaved changes.</p>
+            <input
+              type="email"
+              value={testTo}
+              onChange={(e) => setTestTo(e.target.value)}
+              placeholder="you@yourcompany.com"
+              className={`${input} mb-2`}
+            />
+            <button
+              onClick={handleTest}
+              disabled={!testTo || testing}
+              className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Send className="w-4 h-4" />
+              {testing ? 'Sending…' : 'Send test'}
+            </button>
+            {testResult && (
+              <div
+                className={`mt-2 rounded-lg p-2 text-sm flex items-start gap-2 ${testResult.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}
               >
-                {testStatus === 'sending' ? (
-                  <>Sending...</>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Send Test Email
-                  </>
-                )}
-              </button>
-
-              {testStatus === 'success' && (
-                <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  <p className="text-sm text-green-700">Test email sent successfully!</p>
-                </div>
-              )}
-
-              {testStatus === 'error' && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <XCircle className="w-5 h-5 text-red-600" />
-                  <p className="text-sm text-red-700">Failed to send test email</p>
-                </div>
-              )}
-            </div>
+                {testResult.ok ? <CheckCircle className="w-4 h-4 mt-0.5" /> : <XCircle className="w-4 h-4 mt-0.5" />}
+                <span className="break-words">{testResult.text}</span>
+              </div>
+            )}
           </div>
 
-          {/* Email Statistics */}
-          <div className="bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Mail className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-blue-900">Email Statistics</h2>
-            </div>
-
-            <div className="space-y-3">
-              <div className="bg-white rounded-lg p-3">
-                <p className="text-xs text-gray-600 mb-1">Sent (24h)</p>
-                <p className="text-2xl font-bold text-gray-900">{emailStats.sent24h.toLocaleString()}</p>
-              </div>
-
-              <div className="bg-white rounded-lg p-3">
-                <p className="text-xs text-gray-600 mb-1">This Month</p>
-                <p className="text-2xl font-bold text-gray-900">{emailStats.sentThisMonth.toLocaleString()}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="bg-white rounded-lg p-2">
-                  <p className="text-xs text-gray-600">Delivery</p>
-                  <p className="text-lg font-bold text-green-600">{emailStats.deliveryRate}%</p>
-                </div>
-                <div className="bg-white rounded-lg p-2">
-                  <p className="text-xs text-gray-600">Open Rate</p>
-                  <p className="text-lg font-bold text-blue-600">{emailStats.openRate}%</p>
-                </div>
-                <div className="bg-white rounded-lg p-2">
-                  <p className="text-xs text-gray-600">Click Rate</p>
-                  <p className="text-lg font-bold text-purple-600">{emailStats.clickRate}%</p>
-                </div>
-                <div className="bg-white rounded-lg p-2">
-                  <p className="text-xs text-gray-600">Bounce</p>
-                  <p className="text-lg font-bold text-orange-600">{emailStats.bounceRate}%</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Email Settings */}
           <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Email Features</h2>
-
-            <div className="space-y-3">
-              {Object.entries(settings.settings).map(([key, value]) => (
-                <label key={key} className="flex items-center justify-between gap-2 cursor-pointer p-2 hover:bg-gray-50 rounded-lg">
-                  <span className="text-sm text-gray-700">
-                    {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={value}
-                    onChange={(e) => handleChange('settings', key, e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded"
-                  />
-                </label>
-              ))}
+            <h2 className="text-lg font-bold text-gray-900 mb-2">This month</h2>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="bg-gray-50 rounded-lg p-2">
+                <p className="text-gray-500">Sent (24 h)</p>
+                <p className="text-xl font-bold text-gray-900">{stats.sent24h.toLocaleString()}</p>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-2">
+                <p className="text-gray-500">Sent</p>
+                <p className="text-xl font-bold text-gray-900">{stats.sentThisMonth.toLocaleString()}</p>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-2">
+                <p className="text-gray-500">Failed</p>
+                <p className="text-xl font-bold text-red-600">{stats.failed.toLocaleString()}</p>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-2">
+                <p className="text-gray-500">Delivered to server</p>
+                <p className="text-xl font-bold text-green-600">{stats.sentThisMonth + stats.failed > 0 ? `${stats.deliveryRate}%` : '—'}</p>
+              </div>
             </div>
+            {stats.skipped > 0 && <p className="mt-2 text-xs text-gray-500">{stats.skipped} skipped while sending was off.</p>}
+            <p className="mt-2 text-xs text-gray-500 flex gap-1">
+              <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              Counts are of emails accepted by the mail server; test emails are not counted. Opens and clicks are not tracked.
+            </p>
           </div>
         </div>
       </div>
