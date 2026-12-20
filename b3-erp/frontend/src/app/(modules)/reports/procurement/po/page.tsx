@@ -72,7 +72,7 @@ export default function PurchaseOrderReport() {
                     title="Total POs"
                     value={data.totalPO.toString()}
                     color="blue"
-                    onClick={() => router.push('/reports/procurement/po/status?status=All')}
+                    onClick={() => router.push('/reports/procurement/po/status?status=Total')}
                 />
                 <ClickableKPICard
                     title="Issued"
