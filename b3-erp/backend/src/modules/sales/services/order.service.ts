@@ -18,9 +18,7 @@ import {
   OrderType,
   PaymentStatus,
   OrderItem,
-  OrderValidation,
   HandoverPackage,
-  ApprovalRecord,
 } from '../entities/order.entity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EventBusService } from '../../workflow/services/event-bus.service';
@@ -47,11 +45,6 @@ const EXTRA_FIELDS: (keyof SalesOrder)[] = [
   'qualityRequirements',
   'packagingRequirements',
   'documents',
-  'validations',
-  'approvalStatus',
-  'currentApprovalLevel',
-  'requiredApprovalLevels',
-  'approvalHistory',
   'productionOrderId',
   'workOrderIds',
   'assignedTeam',
@@ -346,20 +339,6 @@ export class OrderService {
 
       documents: createOrderDto.documents || {},
       requestedDeliveryDate: createOrderDto.requestedDeliveryDate || '',
-      validations: {
-        matchesRFP: false,
-        termsAccepted: false,
-        deliveryConfirmed: false,
-        paymentTermsVerified: false,
-        technicalSpecsAligned: false,
-        creditVerified: false,
-        capacityAvailable: false,
-        profitabilityApproved: false,
-      },
-      approvalStatus: 'pending',
-      currentApprovalLevel: 0,
-      requiredApprovalLevels: 1,
-      approvalHistory: [],
       salesPersonId: createOrderDto.salesPersonId || '',
       salesPersonName: createOrderDto.salesPersonName || '',
       createdAt: new Date().toISOString(),
@@ -551,92 +530,6 @@ export class OrderService {
     return { deleted: true };
   }
 
-  async validatePO(orderId: string, poData: {
-    poNumber: string;
-    poDate: string;
-    poValue: number;
-  }): Promise<{ isValid: boolean; errors: string[]; warnings: string[] }> {
-    const order = await this.findOne(orderId);
-    const errors: string[] = [];
-    const warnings: string[] = [];
-
-    // Validate PO number
-    if (!poData.poNumber) {
-      errors.push('PO number is required');
-    }
-
-    // Validate PO date
-    if (!poData.poDate) {
-      errors.push('PO date is required');
-    }
-
-    // Validate PO value matches order
-    const valueDifference = Math.abs(poData.poValue - order.totalAmount);
-    const tolerancePercentage = 0.02; // 2% tolerance
-    if (valueDifference > order.totalAmount * tolerancePercentage) {
-      errors.push(`PO value (${poData.poValue}) differs from order total (${order.totalAmount}) by more than ${tolerancePercentage * 100}%`);
-    } else if (valueDifference > 0) {
-      warnings.push(`PO value differs from order total by ${valueDifference.toFixed(2)}`);
-    }
-
-    // Update order with PO details if valid
-    if (errors.length === 0) {
-      await this.update(orderId, {
-        poNumber: poData.poNumber,
-        poDate: poData.poDate,
-        poValue: poData.poValue,
-        validations: {
-          ...order.validations,
-          matchesRFP: true,
-        },
-      });
-    }
-
-    return {
-      isValid: errors.length === 0,
-      errors,
-      warnings,
-    };
-  }
-
-  async confirmOrder(orderId: string, confirmBy: string): Promise<SalesOrder> {
-    const order = await this.findOne(orderId);
-
-    if (order.status !== OrderStatus.DRAFT) {
-      throw new BadRequestException(`Order ${order.orderNumber} is not in draft status`);
-    }
-
-    // Check all validations
-    const validationErrors = this.checkValidations(order);
-    if (validationErrors.length > 0) {
-      throw new BadRequestException(`Cannot confirm order: ${validationErrors.join(', ')}`);
-    }
-
-    // Check mandatory documents
-    if (!order.documents?.po) {
-      throw new BadRequestException('Cannot confirm order: PO document is missing');
-    }
-
-    const updatedOrder = await this.update(orderId, {
-      status: OrderStatus.CONFIRMED,
-      approvalStatus: 'in_progress',
-      updatedBy: confirmBy,
-    });
-
-    await this.prisma.salesOrder.update({
-      where: { id: orderId },
-      data: { confirmedAt: new Date(), confirmedBy: confirmBy },
-    });
-
-    await this.eventBusService.emit<any>(WorkflowEventType.ORDER_CONFIRMED, {
-      orderId,
-      orderNumber: order.orderNumber,
-      userId: confirmBy,
-    });
-
-    return updatedOrder;
-  }
-
   async createHandoverPackage(orderId: string, createdBy: string): Promise<HandoverPackage> {
     const order = await this.findOne(orderId);
 
@@ -734,15 +627,11 @@ export class OrderService {
       },
     ];
 
-    if (order.approvalHistory.length > 0) {
-      order.approvalHistory.forEach(approval => {
-        timeline.push({
-          status: `approval_${approval.action}`,
-          date: approval.date,
-          description: `${approval.action} by ${approval.approverName} (Level ${approval.level})`,
-        });
-      });
-    }
+    const step = (date: string | undefined, status: string, description: string) => {
+      if (date) timeline.push({ status, date, description });
+    };
+    step(order.confirmedAt, 'confirmed', `Confirmed by ${order.confirmedBy ?? 'unknown'}${order.poNumber ? ` (PO ${order.poNumber})` : ''}`);
+    step(order.approvedAt, 'approved', `Approved by ${order.approvedBy ?? 'unknown'}`);
 
     if (order.handoverPackage) {
       timeline.push({
@@ -829,30 +718,6 @@ export class OrderService {
     order.totalDiscount = totalDiscount;
     order.totalTax = totalTax;
     order.totalAmount = subtotal - totalDiscount + totalTax;
-  }
-
-  private checkValidations(order: SalesOrder): string[] {
-    const errors: string[] = [];
-
-    if (!order.validations.termsAccepted) {
-      errors.push('Terms not accepted');
-    }
-    if (!order.validations.deliveryConfirmed) {
-      errors.push('Delivery not confirmed');
-    }
-    if (!order.validations.paymentTermsVerified) {
-      errors.push('Payment terms not verified');
-    }
-
-    return errors;
-  }
-
-  private determineApprovalLevels(orderValue: number): number {
-    // Value-based approval levels
-    if (orderValue > 10000000) return 4; // CEO
-    if (orderValue > 1000000) return 3;  // CFO
-    if (orderValue > 100000) return 2;   // Regional Head
-    return 1; // Sales Manager
   }
 
   private async generateOrderNumber(): Promise<string> {
@@ -980,11 +845,6 @@ export class OrderService {
         ? row.attachments
         : {};
     const totalAmount = Number(row.totalAmount) || 0;
-    const requiredApprovalLevels =
-      extras.requiredApprovalLevels ?? this.determineApprovalLevels(totalAmount);
-    const approvalStatus = extras.approvalStatus ?? this.deriveApprovalStatus(row.status);
-    const currentApprovalLevel =
-      extras.currentApprovalLevel ?? (approvalStatus === 'approved' ? requiredApprovalLevels : 0);
 
     const items: OrderItem[] = [...(row.items ?? [])]
       .sort((a: any, b: any) => a.lineNumber - b.lineNumber)
@@ -1034,15 +894,14 @@ export class OrderService {
       completedAt: row.completedAt ? row.completedAt.toISOString() : undefined,
       cancelledAt: row.cancelledAt ? row.cancelledAt.toISOString() : undefined,
       cancellationReason: row.cancellationReason ?? undefined,
+      confirmedAt: row.confirmedAt ? row.confirmedAt.toISOString() : undefined,
+      confirmedBy: row.confirmedBy ?? undefined,
+      approvedAt: row.approvedAt ? row.approvedAt.toISOString() : undefined,
+      approvedBy: row.approvedBy ?? undefined,
       specialInstructions: row.notes ?? undefined,
       qualityRequirements: extras.qualityRequirements ?? undefined,
       packagingRequirements: extras.packagingRequirements ?? undefined,
       documents: extras.documents ?? {},
-      validations: extras.validations ?? this.deriveValidations(row),
-      approvalStatus,
-      currentApprovalLevel,
-      requiredApprovalLevels,
-      approvalHistory: extras.approvalHistory ?? [],
       handoverPackage: (row.handoverPackage as any) ?? undefined,
       productionOrderId: extras.productionOrderId ?? undefined,
       workOrderIds: extras.workOrderIds ?? undefined,
@@ -1095,28 +954,6 @@ export class OrderService {
     };
   }
 
-  /** Legacy/seeded rows carry no extras envelope — infer workflow state from status. */
-  private deriveApprovalStatus(status: string): SalesOrder['approvalStatus'] {
-    if (status === OrderStatus.DRAFT) return 'pending';
-    if (status === OrderStatus.CONFIRMED) return 'in_progress';
-    if (status === OrderStatus.CANCELLED) return 'rejected';
-    return 'approved';
-  }
-
-  private deriveValidations(row: any): OrderValidation {
-    const progressed =
-      row.status !== OrderStatus.DRAFT && row.status !== OrderStatus.CANCELLED;
-    return {
-      matchesRFP: !!row.rfpId || progressed,
-      termsAccepted: progressed,
-      deliveryConfirmed: progressed,
-      paymentTermsVerified: progressed,
-      technicalSpecsAligned: progressed,
-      creditVerified: progressed,
-      capacityAvailable: progressed,
-      profitabilityApproved: progressed,
-    };
-  }
 
   private mapPriority(priority: string | null): SalesOrder['priority'] {
     if (priority === 'low' || priority === 'medium' || priority === 'high' || priority === 'urgent') {

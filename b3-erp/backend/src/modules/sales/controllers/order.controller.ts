@@ -28,8 +28,9 @@ export class OrderController {
   @Post()
   async create(@Body() createOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {
     // An order entered here starts as a draft; confirm and approve are steps,
-    // and approval fields are never taken from the body.
-    const { status: _s, approvalStatus: _a, approvalHistory: _h, ...body } = createOrderDto ?? {};
+    // and who confirmed or approved it is never taken from the body.
+    const { status: _s, confirmedAt: _ca, confirmedBy: _cb, approvedAt: _aa, approvedBy: _ab, ...body } =
+      createOrderDto ?? {};
     createOrderDto = body;
     return this.orderService.create(createOrderDto);
   }
@@ -93,22 +94,6 @@ export class OrderController {
   @Post(':id/invoice')
   async createInvoice(@Param('id') id: string) {
     return this.orderService.createInvoice(id);
-  }
-
-  @Post(':id/validate-po')
-  async validatePO(
-    @Param('id') id: string,
-    @Body() poData: { poNumber: string; poDate: string; poValue: number },
-  ) {
-    return this.orderService.validatePO(id, poData);
-  }
-
-  @Patch(':id/confirm')
-  async confirmOrder(
-    @Param('id') id: string,
-    @SessionActor('confirmedBy') confirmedBy: string,
-  ): Promise<SalesOrder> {
-    return this.orderService.confirmOrder(id, confirmedBy);
   }
 
   // Handover to the project team / production: sales/handovers (HandoverService).

@@ -47,17 +47,6 @@ export interface OrderItem {
   notes?: string;
 }
 
-export interface OrderValidation {
-  matchesRFP: boolean;
-  termsAccepted: boolean;
-  deliveryConfirmed: boolean;
-  paymentTermsVerified: boolean;
-  technicalSpecsAligned: boolean;
-  creditVerified: boolean;
-  capacityAvailable: boolean;
-  profitabilityApproved: boolean;
-}
-
 export interface HandoverPackage {
   id: string;
   handoverDate: string;
@@ -80,16 +69,6 @@ export interface HandoverPackage {
   acceptedAt?: string;
   acceptanceStatus: 'pending' | 'accepted' | 'rejected' | 'conditional';
   acceptanceRemarks?: string;
-}
-
-export interface ApprovalRecord {
-  approverId: string;
-  approverName: string;
-  role: string;
-  action: 'approved' | 'rejected' | 'pending';
-  date: string;
-  comments?: string;
-  level: number;
 }
 
 export interface SalesOrder {
@@ -178,14 +157,11 @@ export interface SalesOrder {
     others?: string[];
   };
 
-  // Validation & Compliance
-  validations: OrderValidation;
-
-  // Approval Workflow
-  approvalStatus: 'pending' | 'in_progress' | 'approved' | 'rejected';
-  currentApprovalLevel: number;
-  requiredApprovalLevels: number;
-  approvalHistory: ApprovalRecord[];
+  // Confirm and approve steps (POST sales/orders/:id/steps/:step)
+  confirmedAt?: string;
+  confirmedBy?: string;
+  approvedAt?: string;
+  approvedBy?: string;
 
   // Handover to Production
   handoverPackage?: HandoverPackage;
