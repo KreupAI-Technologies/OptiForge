@@ -90,7 +90,9 @@ export default function WorkflowAutomationPage() {
         description: r.description ?? '',
         trigger: (r.trigger ?? 'manual') as AutomationRule['trigger'],
         triggerDetails: r.triggerDetails ?? '',
-        action: r.action ?? '',
+        action: (r.actions ?? [])
+          .map((a) => `${a.type === 'email' ? 'Email' : 'Notify'} ${(a.roles ?? []).join(', ') || 'chosen users'}`)
+          .join('; ') || 'No action yet',
         status: (r.status ?? 'draft') as AutomationRule['status'],
         frequency: r.frequency ?? '',
         lastRun: r.lastRun ?? '',
@@ -196,9 +198,8 @@ export default function WorkflowAutomationPage() {
     }
   };
 
-  // "Run now" triggers the backend run endpoint, which records the execution
-  // (bumps executionCount + lastRun) and returns a run summary. We then
-  // re-fetch so the displayed stats reflect the server's authoritative state.
+  // "Run now" sends the rule's notifications without an event; the server
+  // stores the run and recomputes the rule's counters, which we re-fetch.
   const handleRunNow = async (automation: AutomationRule) => {
     if (busyId) return;
     setBusyId(automation.id);
@@ -208,7 +209,9 @@ export default function WorkflowAutomationPage() {
       await loadAutomations();
       setActionFeedback({
         kind: 'success',
-        message: `"${automation.name}" run ${result?.run?.status ?? 'completed'}.`,
+        message: `"${automation.name}": ${
+          result.run.status === 'completed' ? 'sent' : result.run.status === 'no_recipients' ? 'nobody to send to' : 'failed'
+        }${result.run.detail ? ` (${result.run.detail})` : ''}.`,
       });
     } catch (err) {
       setActionFeedback({
@@ -481,7 +484,6 @@ export default function WorkflowAutomationPage() {
                     <p className="text-xs font-medium text-green-900">Action</p>
                   </div>
                   <p className="text-xs text-green-700 font-semibold">{automation.action}</p>
-                  <p className="text-xs text-gray-600 mt-1">{automation.frequency}</p>
                 </div>
               </div>
 
@@ -505,11 +507,13 @@ export default function WorkflowAutomationPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Avg Time</p>
-                  <span className="text-sm font-semibold text-gray-900">{automation.avgExecutionTime}</span>
+                  <span className="text-sm font-semibold text-gray-900">{automation.avgExecutionTime || '—'}</span>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">Next Run</p>
-                  <span className="text-xs font-semibold text-gray-900 truncate block">{automation.nextRun}</span>
+                  <p className="text-xs text-gray-500 mb-1">Last Run</p>
+                  <span className="text-xs font-semibold text-gray-900 truncate block">
+                    {automation.lastRun ? new Date(automation.lastRun).toLocaleString() : 'Never'}
+                  </span>
                 </div>
               </div>
 
@@ -517,7 +521,7 @@ export default function WorkflowAutomationPage() {
               <div className="flex items-center justify-between mb-2 text-xs text-gray-500">
                 <div className="flex items-center space-x-1">
                   <Clock className="h-3 w-3" />
-                  <span>Last: {automation.lastRun}</span>
+                  <span>Last: {automation.lastRun ? new Date(automation.lastRun).toLocaleString() : "never"}</span>
                 </div>
                 <div className="flex items-center space-x-1">
                   <Users className="h-3 w-3" />

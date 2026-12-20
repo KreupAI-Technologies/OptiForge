@@ -20,10 +20,49 @@ export interface AutomationRuleDTO {
   category?: string;
   priority?: string;
   createdByName?: string;
-  conditions?: Record<string, unknown>[];
-  actions?: Record<string, unknown>[];
+  conditions?: AutomationConditionDTO[];
+  actions?: AutomationActionDTO[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AutomationConditionDTO {
+  field: string;
+  operator: 'equals' | 'not_equals' | 'greater_than' | 'less_than' | 'contains';
+  value: string;
+}
+
+export interface AutomationActionDTO {
+  type: 'notify' | 'email';
+  roles?: string[];
+  users?: string[];
+  title: string;
+  message: string;
+}
+
+export interface AutomationCatalogueDTO {
+  triggers: string[];
+  events: Array<{ type: string; label: string; area: string }>;
+  operators: AutomationConditionDTO['operator'][];
+  actions: AutomationActionDTO['type'][];
+}
+
+export interface AutomationRunDTO {
+  id: string;
+  ruleId: string;
+  trigger: 'event' | 'manual';
+  eventType: string | null;
+  status: 'completed' | 'failed' | 'no_recipients';
+  delivered: number;
+  detail: string | null;
+  durationMs: number;
+  createdAt: string;
+}
+
+/** The server's reason for a refused save, else the error's own message. */
+export function automationError(e: unknown): string {
+  const m = (e as any)?.response?.data?.message ?? (e as any)?.message;
+  return Array.isArray(m) ? m.join('. ') : String(m || 'Request failed');
 }
 
 // ==================== Service Class ====================
@@ -96,21 +135,30 @@ class WorkflowAutomationService {
     });
   }
 
+  async catalogue(): Promise<AutomationCatalogueDTO> {
+    const response = await apiClient.request<AutomationCatalogueDTO>({ url: `${this.baseUrl}/catalogue`, method: 'GET' });
+    return response.data;
+  }
+
+  async runs(id: string, limit = 50): Promise<AutomationRunDTO[]> {
+    const response = await apiClient.request<AutomationRunDTO[]>({ url: `${this.baseUrl}/${id}/runs?limit=${limit}`, method: 'GET' });
+    return response.data;
+  }
+
   /**
-   * Trigger a rule run now. The backend records the execution (bumps
-   * executionCount + lastRun) and returns the updated rule plus a run summary.
-   * Requires the signed-in company (the server resolves it) for tenant resolution.
+   * Run the rule's actions now (no event: placeholders render empty). The
+   * server stores the run and returns it with the rule's updated counters.
    */
   async run(
     companyId: string,
     id: string,
   ): Promise<{
     rule: AutomationRuleDTO;
-    run: { status: string; executedAt: string; executionCount: number };
+    run: AutomationRunDTO;
   }> {
     const response = await apiClient.request<{
       rule: AutomationRuleDTO;
-      run: { status: string; executedAt: string; executionCount: number };
+      run: AutomationRunDTO;
     }>({
       url: `${this.baseUrl}/${id}/run`,
       method: 'POST',
