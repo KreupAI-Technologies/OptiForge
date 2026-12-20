@@ -27,6 +27,8 @@ export function testSessionProviders() {
             status: (c.status as string) ?? 'Active',
           };
         },
+        // No company in these specs keeps an IP allow-list.
+        assertNetworkAllowed: async () => undefined,
       },
     },
   ];

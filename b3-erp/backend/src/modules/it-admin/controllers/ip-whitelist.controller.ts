@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   Query,
+  Req,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -43,8 +44,9 @@ export class IpWhitelistController {
   @ApiOperation({ summary: 'Create IP whitelist entry' })
   async create(
     @Body(new EntityBodyPipe(IpWhitelistEntry)) data: Partial<IpWhitelistEntry>,
+    @Req() req: { ip?: string },
   ): Promise<IpWhitelistEntry> {
-    return this.service.create(data);
+    return this.service.create(data, req.ip);
   }
 
   @Put(':id')
@@ -52,14 +54,15 @@ export class IpWhitelistController {
   async update(
     @Param('id') id: string,
     @Body(new EntityBodyPipe(IpWhitelistEntry)) data: Partial<IpWhitelistEntry>,
+    @Req() req: { ip?: string },
   ): Promise<IpWhitelistEntry> {
-    return this.service.update(id, data);
+    return this.service.update(id, data, req.ip);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete IP whitelist entry' })
-  async remove(@Param('id') id: string): Promise<void> {
-    return this.service.remove(id);
+  async remove(@Param('id') id: string, @Req() req: { ip?: string }): Promise<void> {
+    return this.service.remove(id, req.ip);
   }
 }

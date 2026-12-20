@@ -1,4 +1,7 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, Optional, UnauthorizedException } from '@nestjs/common';
+import { IpWhitelistService } from '../it-admin/services/ip-whitelist.service';
+import { AuditLogService } from '../it-admin/services/audit-log.service';
+import { AuditAction, AuditSeverity } from '../it-admin/entities/audit-log.entity';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../it-admin/services/user.service';
@@ -91,7 +94,37 @@ export class AuthService {
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
         private readonly sessions: UserSessionService,
+        @Optional() private readonly ipAllowList?: IpWhitelistService,
+        @Optional() private readonly audit?: AuditLogService,
     ) { }
+
+    /**
+     * Refuses a user whose company keeps an IP allow-list when `ip` is not on
+     * it (system administrators are exempt). Refusals are written to the
+     * audit log.
+     */
+    async assertNetworkAllowed(
+        user: { id: string; username?: string; companyId?: string | null; isSystemAdmin?: boolean },
+        ip: string | null | undefined,
+    ): Promise<void> {
+        if (!this.ipAllowList || user.isSystemAdmin || !user.companyId) return;
+        const { allowed } = await this.ipAllowList.check(user.companyId, ip);
+        if (allowed) return;
+        this.logger.warn(`Refused ${user.id} from ${ip}: not on the company's IP allow-list`);
+        await this.audit
+            ?.log({
+                companyId: user.companyId,
+                userId: user.id,
+                username: user.username,
+                module: 'auth',
+                action: AuditAction.LOGIN_FAILED,
+                description: `Blocked by IP allow-list: ${ip ?? 'unknown address'}`,
+                severity: AuditSeverity.HIGH,
+                ipAddress: ip ?? undefined,
+            } as any)
+            .catch(() => undefined);
+        throw new ForbiddenException('Access from this network is not allowed for your company');
+    }
 
     /** Secret used to sign/verify long-lived refresh tokens. Falls back to the
      * access-token secret if a dedicated one is not configured. */
@@ -180,6 +213,7 @@ export class AuthService {
         if (BLOCKED_USER_STATUSES.has(fullUser.status)) {
             throw new UnauthorizedException('Account is not active');
         }
+        await this.assertNetworkAllowed(fullUser, client.ip);
         const payload = {
             username: fullUser.username,
             sub: fullUser.id,
