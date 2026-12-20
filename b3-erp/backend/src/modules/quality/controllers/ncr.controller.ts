@@ -14,8 +14,8 @@ export class NCRController {
     }
 
     @Get()
-    findAll(@Query('status') status?: NCRStatus) {
-        return this.ncrService.findAll({ status });
+    findAll(@Query('status') status?: NCRStatus, @Query('inspectionId') inspectionId?: string) {
+        return this.ncrService.findAll({ status, inspectionId: inspectionId || undefined });
     }
 
     /** Counts by status, severity and source for the quality dashboard. */

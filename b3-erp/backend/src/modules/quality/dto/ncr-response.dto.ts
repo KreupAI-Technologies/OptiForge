@@ -5,6 +5,7 @@ export class NCRResponseDto {
     ncrNumber: string;
     title: string;
     source: string;
+    inspectionId?: string | null;
     severity: NCRSeverity;
     status: NCRStatus;
     description: string;

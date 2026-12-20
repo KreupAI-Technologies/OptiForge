@@ -1,3 +1,4 @@
+import { FailedInspectionNcrListener } from './listeners/failed-inspection-ncr.listener';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WorkflowModule } from '../workflow/workflow.module';
@@ -94,6 +95,7 @@ import {
     ReworkItemController,
   ],
   providers: [
+    FailedInspectionNcrListener,
     QCTemplateService,
     QCParameterService,
     InspectionService,

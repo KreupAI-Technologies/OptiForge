@@ -183,7 +183,7 @@ export class ProcurementInventoryWorkflowService {
       if (payload.referenceType === 'goods_receipt') {
         await this.notificationService.notifyTeam('procurement', {
           title: 'Inspection Failed - Vendor Action Required',
-          message: `${payload.itemName} failed inspection ${payload.inspectionNumber}. Raise an NCR with the vendor if needed.`,
+          message: `${payload.itemName} failed inspection ${payload.inspectionNumber}. An NCR is raised for it; take the vendor action there.`,
           priority: 'high',
           data: { inspectionId: payload.inspectionId, referenceId: payload.referenceId },
         });
@@ -192,7 +192,7 @@ export class ProcurementInventoryWorkflowService {
       // Notify quality team
       await this.notificationService.notifyTeam('quality', {
         title: 'Inspection Failed',
-        message: `${payload.itemName} (Qty: ${payload.quantity}) failed inspection ${payload.inspectionNumber}.`,
+        message: `${payload.itemName} (Qty: ${payload.quantity}) failed inspection ${payload.inspectionNumber}. An NCR is raised for it.`,
         priority: 'high',
         data: { inspectionId: payload.inspectionId },
       });

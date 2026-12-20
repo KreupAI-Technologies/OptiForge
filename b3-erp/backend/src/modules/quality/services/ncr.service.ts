@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { NCR, NCRStatus } from '../entities/ncr.entity';
+import { NCR, NCRSeverity, NCRStatus } from '../entities/ncr.entity';
 import { CreateNCRDto, UpdateNCRDto, NCRResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -22,6 +22,45 @@ export interface NCRStatistics {
     avgResolutionDays: number;
 }
 
+export interface FailedInspection {
+    inspectionId: string;
+    inspectionNumber: string;
+    itemName?: string;
+    quantity?: number;
+    unit?: string;
+    referenceType?: string;
+    reason?: string;
+    defects?: Array<{ type: string; quantity: number; severity: string }>;
+    userId?: string;
+}
+
+/** What an NCR raised for a failed inspection says. */
+export function ncrForFailedInspection(f: FailedInspection): Omit<CreateNCRDto, 'inspectionId'> {
+    const count = (sev: string) => (f.defects ?? []).filter((d) => d.severity === sev).reduce((s, d) => s + (Number(d.quantity) || 0), 0);
+    const severity = count('critical') > 0 ? NCRSeverity.CRITICAL : count('major') > 0 ? NCRSeverity.MAJOR : count('minor') > 0 ? NCRSeverity.MINOR : NCRSeverity.MAJOR;
+    const defects = ['critical', 'major', 'minor']
+        .filter((s) => count(s) > 0)
+        .map((s) => `${count(s)} ${s}`)
+        .join(', ');
+    const qty = Number(f.quantity) || 0;
+    const what = f.itemName ? `${f.itemName}${qty > 0 ? ` (${qty}${f.unit ? ` ${f.unit}` : ''})` : ''}` : 'Material';
+    const from = f.referenceType === 'goods_receipt' ? 'supplier' : f.referenceType === 'production' || f.referenceType === 'in_process' ? 'production' : 'inspection';
+    return {
+        title: `Failed inspection ${f.inspectionNumber}: ${what}`.slice(0, 255),
+        source: `inspection: ${from} ${f.inspectionNumber}`.slice(0, 100),
+        severity,
+        description: [
+            `${what} failed inspection ${f.inspectionNumber}.`,
+            f.reason ? `Reason: ${f.reason}` : '',
+            defects ? `Defects: ${defects}` : '',
+        ]
+            .filter(Boolean)
+            .join('\n'),
+        // The signed-in name when the rejection happened in a request, else the id it carried.
+        reportedBy: TenantContext.current()?.username || (f.userId && f.userId.trim()) || 'system',
+    };
+}
+
 const actor = (given?: string) =>
     (given && given.trim()) || TenantContext.current()?.username || 'system';
 
@@ -33,6 +72,12 @@ export class NCRService {
     ) { }
 
     async create(createDto: CreateNCRDto): Promise<NCRResponseDto> {
+        if (createDto.inspectionId) {
+            const existing = await this.ncrRepository.findOne({ where: { inspectionId: createDto.inspectionId } });
+            if (existing) {
+                throw new ConflictException(`Inspection already has ${existing.ncrNumber}`);
+            }
+        }
         const ncrNumber = await nextDocumentNumber(this.ncrRepository, 'ncrNumber', {
             format: (next) => `NCR-${new Date().getFullYear()}-${(next).toString().padStart(3, '0')}`,
         });
@@ -48,10 +93,13 @@ export class NCRService {
         return this.mapToResponseDto(saved);
     }
 
-    async findAll(filters?: { status?: NCRStatus }): Promise<NCRResponseDto[]> {
+    async findAll(filters?: { status?: NCRStatus; inspectionId?: string }): Promise<NCRResponseDto[]> {
         const query = this.ncrRepository.createQueryBuilder('ncr');
         if (filters?.status) {
             query.andWhere('ncr.status = :status', { status: filters.status });
+        }
+        if (filters?.inspectionId) {
+            query.andWhere('ncr.inspectionId = :inspectionId', { inspectionId: filters.inspectionId });
         }
         query.orderBy('ncr.createdAt', 'DESC');
         const results = await query.getMany();
@@ -166,12 +214,34 @@ export class NCRService {
         }
     }
 
+    /**
+     * The NCR for a rejected inspection, raised once: a second call (event
+     * retried, or a person raised it first) returns the existing one.
+     */
+    async raiseForFailedInspection(failed: FailedInspection): Promise<{ ncr: NCRResponseDto; created: boolean }> {
+        const existing = await this.ncrRepository.findOne({ where: { inspectionId: failed.inspectionId } });
+        if (existing) return { ncr: this.mapToResponseDto(existing), created: false };
+        try {
+            const ncr = await this.create({
+                ...ncrForFailedInspection(failed),
+                inspectionId: failed.inspectionId,
+            });
+            return { ncr, created: true };
+        } catch (e) {
+            // Lost a race with another raise for the same inspection.
+            const raced = await this.ncrRepository.findOne({ where: { inspectionId: failed.inspectionId } });
+            if (raced) return { ncr: this.mapToResponseDto(raced), created: false };
+            throw e;
+        }
+    }
+
     private mapToResponseDto(ncr: NCR): NCRResponseDto {
         return {
             id: ncr.id,
             ncrNumber: ncr.ncrNumber,
             title: ncr.title,
             source: ncr.source,
+            inspectionId: ncr.inspectionId,
             severity: ncr.severity,
             status: ncr.status,
             description: ncr.description,
