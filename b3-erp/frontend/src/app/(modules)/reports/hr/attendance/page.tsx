@@ -96,26 +96,26 @@ export default function AttendanceReport() {
                     title="Avg Attendance"
                     value={`${data.avgAttendance}%`}
                     icon={CheckCircle}
-                    onClick={() => router.push('/reports/hr/attendance/department?department=All Departments')}
+                    onClick={() => router.push('/reports/hr/attendance/department')}
                 />
                 <ClickableKPICard
                     title="Present Today"
                     value={data.presentToday.toString()}
                     icon={Users}
                     subtext={`of ${data.totalEmployees}`}
-                    onClick={() => router.push('/reports/hr/attendance/department?status=Present')}
+                    onClick={() => router.push('/reports/hr/attendance/department?status=Present&period=today')}
                 />
                 <ClickableKPICard
                     title="Absent"
                     value={data.absentToday.toString()}
                     icon={XCircle}
-                    onClick={() => router.push('/reports/hr/attendance/department?status=Absent')}
+                    onClick={() => router.push('/reports/hr/attendance/department?status=Absent&period=today')}
                 />
                 <ClickableKPICard
                     title="Late Arrivals"
                     value={data.lateToday.toString()}
                     icon={Clock}
-                    onClick={() => router.push('/reports/hr/attendance/department?status=Late')}
+                    onClick={() => router.push('/reports/hr/attendance/department?status=Late&period=today')}
                 />
                 <ClickableKPICard
                     title="Overtime Hours"

@@ -113,7 +113,7 @@ export default function ResourceAllocationReport() {
                             {data.byProject.map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
-                                    onClick={() => router.push(`/project-management/projects/${proj.id}`)}
+                                    onClick={() => router.push(`/project-management/${proj.id}`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.project}</td>
                                     <td className="px-4 py-3 text-center text-sm">{proj.resources}</td>

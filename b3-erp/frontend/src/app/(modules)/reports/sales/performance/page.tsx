@@ -78,7 +78,7 @@ export default function SalesPerformanceReport() {
                     value={`₹${(data.totalRevenue / 100000).toFixed(1)}L`}
                     color="green"
                     description="Click for details"
-                    onClick={() => router.push('/reports/sales/orders/status?status=Confirmed')}
+                    onClick={() => router.push('/reports/sales/orders/status?status=All')}
                 />
                 <ClickableKPICard
                     title="Total Orders"

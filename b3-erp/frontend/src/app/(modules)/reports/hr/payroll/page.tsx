@@ -82,7 +82,7 @@ export default function PayrollReport() {
                     title="Total Payroll"
                     value={`$${(data.totalPayroll / 1000).toFixed(0)}K`}
                     icon={DollarSign}
-                    onClick={() => router.push('/reports/hr/payroll/department?department=All Departments')}
+                    onClick={() => router.push('/reports/hr/payroll/department')}
                 />
                 <ClickableKPICard
                     title="Total Deductions"
@@ -94,13 +94,13 @@ export default function PayrollReport() {
                     title="Net Payroll"
                     value={`$${(data.netPayroll / 1000).toFixed(0)}K`}
                     icon={DollarSign}
-                    onClick={() => router.push('/reports/hr/payroll/department?status=Paid')}
+                    onClick={() => router.push('/reports/hr/payroll/department')}
                 />
                 <ClickableKPICard
                     title="Avg Salary"
                     value={`$${data.avgSalary.toLocaleString()}`}
                     icon={Users}
-                    onClick={() => router.push('/reports/hr/payroll/department?department=All Departments')}
+                    onClick={() => router.push('/reports/hr/payroll/department')}
                 />
             </div>
 

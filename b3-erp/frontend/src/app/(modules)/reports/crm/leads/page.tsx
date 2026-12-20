@@ -137,7 +137,7 @@ export default function LeadAnalysisReport() {
 
                     <Card
                         className="cursor-pointer hover:shadow-md transition-all border-l-4 border-l-green-500 hover:-translate-y-1"
-                        onClick={() => router.push('/reports/crm/leads/status?status=New')}
+                        onClick={() => router.push('/reports/crm/leads/status?period=month')}
                     >
                         <CardContent className="p-6">
                             <div className="flex justify-between items-start">

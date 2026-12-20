@@ -1,6 +1,9 @@
 import {
   DETAIL_ROW_REPORTS,
   ageBucket,
+  attendanceGroups,
+  projectGroups,
+  reviewGroups,
   movementType,
   oeeFactors,
   purchaseOrderGroups,
@@ -61,5 +64,18 @@ describe('report drill-down rows', () => {
       expect(seen.length).toBeGreaterThan(0);
       expect(key).toMatch(/^[a-z-]+\.[a-z-]+\.[a-z-]+$/);
     }
+  });
+
+  it('attendance, review and project groups follow their KPIs', () => {
+    expect(attendanceGroups('Late', 15, 0)).toEqual(['Late', 'Present']);
+    expect(attendanceGroups('Present', 0, 2)).toEqual(['Present', 'Overtime']);
+    expect(attendanceGroups('Absent', 0, 0)).toEqual(['Absent']);
+    expect(reviewGroups(4.2, 'Completed', '2026-01-01', '2026-02-01')).toEqual(['High']);
+    expect(reviewGroups(2, 'Draft', '2026-01-15', '2026-02-01')).toEqual(['Low', 'Due']);
+    expect(reviewGroups(null, 'Draft', '2026-03-15', '2026-02-01')).toEqual([]);
+    expect(projectGroups({ status: 'in_progress', budget: 100, actual: 120, progress: 50, schedule: 40 })).toEqual([
+      'in_progress', 'Active', 'Over Budget', 'On Schedule',
+    ]);
+    expect(projectGroups({ status: 'completed', budget: 0, actual: 0, progress: 100, schedule: 100 })).toEqual(['completed']);
   });
 });
