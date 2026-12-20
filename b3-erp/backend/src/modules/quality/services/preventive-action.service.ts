@@ -1,3 +1,4 @@
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -34,6 +35,9 @@ export class PreventiveActionService {
   async update(id: string, updateDto: UpdatePreventiveActionDto): Promise<PreventiveActionResponseDto> {
     const pa = await this.paRepository.findOne({ where: { id } });
     if (!pa) throw new NotFoundException(`Preventive Action with ID ${id} not found`);
+    if ([PreventiveActionStatus.CLOSED, PreventiveActionStatus.CANCELLED].includes(pa.status)) {
+      throw new BadRequestException(`A ${pa.status.toLowerCase()} record can't be edited`);
+    }
     Object.assign(pa, updateDto);
     const updated = await this.paRepository.save(pa);
     return this.mapToResponseDto(updated);
@@ -51,6 +55,7 @@ export class PreventiveActionService {
   async submit(id: string, submittedBy: string): Promise<PreventiveActionResponseDto> {
     const pa = await this.paRepository.findOne({ where: { id } });
     if (!pa) throw new NotFoundException(`Preventive Action with ID ${id} not found`);
+    assertStatusFor(pa.status, [PreventiveActionStatus.DRAFT, PreventiveActionStatus.REJECTED], 'submit', 'preventive action');
     pa.status = PreventiveActionStatus.SUBMITTED;
     pa.submittedBy = submittedBy;
     pa.submittedAt = new Date();
@@ -61,6 +66,7 @@ export class PreventiveActionService {
   async implement(id: string, implementedBy: string): Promise<PreventiveActionResponseDto> {
     const pa = await this.paRepository.findOne({ where: { id } });
     if (!pa) throw new NotFoundException(`Preventive Action with ID ${id} not found`);
+    assertStatusFor(pa.status, [PreventiveActionStatus.SUBMITTED, PreventiveActionStatus.APPROVED, PreventiveActionStatus.IN_PROGRESS], 'mark implemented', 'preventive action');
     pa.status = PreventiveActionStatus.IMPLEMENTED;
     pa.implementedBy = implementedBy;
     pa.implementedAt = new Date();
@@ -72,6 +78,7 @@ export class PreventiveActionService {
   async verify(id: string, verifiedBy: string, isEffective: boolean): Promise<PreventiveActionResponseDto> {
     const pa = await this.paRepository.findOne({ where: { id } });
     if (!pa) throw new NotFoundException(`Preventive Action with ID ${id} not found`);
+    assertStatusFor(pa.status, [PreventiveActionStatus.IMPLEMENTED, PreventiveActionStatus.PENDING_VERIFICATION], 'verify', 'preventive action');
     pa.status = PreventiveActionStatus.VERIFIED;
     pa.verifiedBy = verifiedBy;
     pa.verifiedAt = new Date();
@@ -84,6 +91,7 @@ export class PreventiveActionService {
   async close(id: string, closedBy: string): Promise<PreventiveActionResponseDto> {
     const pa = await this.paRepository.findOne({ where: { id } });
     if (!pa) throw new NotFoundException(`Preventive Action with ID ${id} not found`);
+    assertStatusFor(pa.status, [PreventiveActionStatus.VERIFIED, PreventiveActionStatus.IMPLEMENTED], 'close', 'preventive action');
     pa.status = PreventiveActionStatus.CLOSED;
     pa.closedBy = closedBy;
     pa.closedAt = new Date();
