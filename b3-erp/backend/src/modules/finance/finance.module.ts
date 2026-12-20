@@ -34,9 +34,6 @@ import {
   AssetDepreciation,
   AssetMaintenance,
   TaxMaster,
-  GSTTransaction,
-  TDSTransaction,
-  GSTRPeriod,
   GstReturn,
   TdsReturn,
   TdsChallan,
@@ -217,9 +214,6 @@ import { FinancialStatementsService } from './services/financial-statements.serv
 
       // Taxation
       TaxMaster,
-      GSTTransaction,
-      TDSTransaction,
-      GSTRPeriod,
 
       // Statutory filings (GST/TDS returns, challans) + period close
       GstReturn,

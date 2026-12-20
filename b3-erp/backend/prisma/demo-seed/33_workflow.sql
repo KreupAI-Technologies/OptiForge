@@ -9,7 +9,6 @@
 --   workflow_pending_approvals      "companyId" = :company
 --   workflow_rules                  name IN (explicit demo list)
 --   workflow_builder_graphs         "createdBy" = 'demo-seed'
---   workflow_nodes / workflow_edges data->>'seed' = 'DEMO'
 --   workflow_instances              "instanceNumber" LIKE 'WFI-DEMO-%' (steps/history via subselect first)
 --   workflow_approvals              metadata->>'seed' = 'DEMO' (approval_steps cascade)
 --   workflow_approval_comments      metadata->>'seed' = 'DEMO'
@@ -117,38 +116,6 @@ VALUES
    '[{"id":"e1","source":"n1","target":"n2"},{"id":"e2","source":"n2","target":"n3"},{"id":"e3","source":"n3","target":"n4","label":"critical/major"},{"id":"e4","source":"n3","target":"n5","label":"minor"},{"id":"e5","source":"n4","target":"n5","label":"rework"},{"id":"e6","source":"n5","target":"n6"},{"id":"e7","source":"n6","target":"n7"}]',
    'draft','demo-seed','demo-seed','2026-03-05 11:00:00','2026-03-05 11:00:00');
 
--- ---------------------------------------------------------------------------
--- workflow_nodes / workflow_edges (canvas persisted against workflow_definitions)
--- ---------------------------------------------------------------------------
-DELETE FROM workflow_edges WHERE data->>'seed' = 'DEMO';
-DELETE FROM workflow_nodes WHERE data->>'seed' = 'DEMO';
-INSERT INTO workflow_nodes
-  ("workflowDefinitionId", type, "positionX", "positionY", data, "createdAt", "updatedAt")
-VALUES
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'start',80,200,'{"seed":"DEMO","key":"stp-start","label":"Sales Order Confirmed"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'action',280,200,'{"seed":"DEMO","key":"stp-boq","label":"Generate BOQ","action":"generate_boq"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'approval',480,200,'{"seed":"DEMO","key":"stp-design","label":"Design Sign-off","role":"design_head","slaHours":72}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'action',680,200,'{"seed":"DEMO","key":"stp-wo","label":"Create Work Orders","action":"create_work_orders"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'end',880,200,'{"seed":"DEMO","key":"stp-end","label":"In Production"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'start',80,160,'{"seed":"DEMO","key":"qi-start","label":"WO Reaches QC"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'action',280,160,'{"seed":"DEMO","key":"qi-inspect","label":"Run Checklist","action":"run_qc_checklist"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'condition',480,160,'{"seed":"DEMO","key":"qi-passfail","label":"All Items Pass?"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'action',680,80,'{"seed":"DEMO","key":"qi-release","label":"Release to Dispatch","action":"release_to_dispatch"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'action',680,240,'{"seed":"DEMO","key":"qi-ncr","label":"Raise NCR","action":"create_defect"}','2025-11-06 10:00:00','2025-11-06 10:00:00');
-
-INSERT INTO workflow_edges
-  ("workflowDefinitionId", source, target, label, data, "createdAt", "updatedAt")
-VALUES
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'stp-start','stp-boq',NULL,'{"seed":"DEMO"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'stp-boq','stp-design',NULL,'{"seed":"DEMO"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'stp-design','stp-wo','approved','{"seed":"DEMO"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'stp-design','stp-boq','rejected','{"seed":"DEMO","loop":true}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Sales to Production'),'stp-wo','stp-end',NULL,'{"seed":"DEMO"}','2025-10-16 09:00:00','2025-10-16 09:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'qi-start','qi-inspect',NULL,'{"seed":"DEMO"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'qi-inspect','qi-passfail',NULL,'{"seed":"DEMO"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'qi-passfail','qi-release','pass','{"seed":"DEMO"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'qi-passfail','qi-ncr','fail','{"seed":"DEMO"}','2025-11-06 10:00:00','2025-11-06 10:00:00'),
-  ((SELECT id FROM workflow_definitions WHERE name = 'Quality Inspection'),'qi-ncr','qi-inspect','re-inspect','{"seed":"DEMO","loop":true}','2025-11-06 10:00:00','2025-11-06 10:00:00');
 
 -- ---------------------------------------------------------------------------
 -- workflow_instances (children workflow_steps + workflow_history deleted first)
