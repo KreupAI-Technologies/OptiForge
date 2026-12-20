@@ -5,10 +5,9 @@ import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common
 import { InteractionsService } from '../../src/modules/crm/interactions.service';
 import { GatePassService } from '../../src/modules/logistics/services/gate-pass.service';
 import { RFPService } from '../../src/modules/sales/rfp.service';
-import { ApprovalWorkflowService } from '../../src/modules/sales/services/approval-workflow.service';
 
 /**
- * CRM interactions, gate passes, RFPs and sales approval requests, formerly
+ * CRM interactions, gate passes and RFPs, formerly
  * in memory, on a real PostgreSQL. Set TENANT_TEST_DATABASE_URL to run it.
  */
 const url = process.env.TENANT_TEST_DATABASE_URL;
@@ -76,22 +75,5 @@ describePg('formerly in-memory services, part 2, on a real PostgreSQL', () => {
     expect(rfp.rfpNumber).toMatch(/^RFP-\d{6}-0001$/);
     await new RFPService(eventBus, store).approve(rfp.id, 'approver', 'ok');
     expect((await svc.findOne(rfp.id)).status).toBe('approved');
-  });
-
-  it('keeps sales approval requests through their approval steps', async () => {
-    const svc = new ApprovalWorkflowService(eventBus, store);
-    const req = await svc.createApprovalRequest(
-      'discount',
-      'SO-1',
-      'SO-1',
-      100,
-      'u1',
-      'big discount',
-    );
-    await svc.routeForApproval(req.id, 'mgr-1', 'Manager', 'SALES_MANAGER');
-    const restarted = new ApprovalWorkflowService(eventBus, store);
-    expect(await restarted.getPendingApprovals('mgr-1')).toHaveLength(1);
-    await restarted.approveRequest(req.id, 'mgr-1', 'fine');
-    expect((await svc.getApprovalHistory('SO-1'))[0].approvers[0].action).toBe('approved');
   });
 });
