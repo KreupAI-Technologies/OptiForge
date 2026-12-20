@@ -345,15 +345,7 @@ export class CommonMastersController {
     }
 
     // --- System Masters ---
-    @Get('users')
-    findAllUsers(@Query('companyId') companyId: string) {
-        return this.commonMastersService.findAllUsers(companyId);
-    }
 
-    @Get('roles')
-    findAllRoles(@Query('companyId') companyId: string) {
-        return this.commonMastersService.findAllRoles(companyId);
-    }
 
     @Get('document-types')
     findAllDocumentTypes(@Query('companyId') companyId: string) {

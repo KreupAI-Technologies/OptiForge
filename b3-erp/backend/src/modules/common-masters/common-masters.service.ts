@@ -848,32 +848,7 @@ export class CommonMastersService {
     }
 
     // --- System Masters ---
-    async findAllUsers(companyId: string) {
-        return this.prisma.user.findMany({
-            where: { companyId, isActive: true },
-            include: {
-                role: true,
-                employee: {
-                    include: {
-                        designation: true,
-                        department: true,
-                    }
-                }
-            },
-            orderBy: { username: 'asc' },
-        });
-    }
 
-    async findAllRoles(companyId: string) {
-        return this.prisma.role.findMany({
-            where: { companyId, isActive: true },
-            include: {
-                permissions: true,
-                users: true,
-            },
-            orderBy: { roleName: 'asc' },
-        });
-    }
 
     async findAllDocumentTypes(companyId: string) {
         return this.prisma.documentType.findMany({

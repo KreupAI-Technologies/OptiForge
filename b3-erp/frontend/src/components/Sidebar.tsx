@@ -3763,8 +3763,8 @@ const menuItems: MenuItem[] = [
         href: '#',
         description: 'System configuration',
         subItems: [
-          { id: 'user-master', name: 'User Master', href: '/common-masters/user-master', description: 'System users' },
-          { id: 'role-master', name: 'Role Master', href: '/common-masters/role-master', description: 'User permissions' },
+          { id: 'user-master', name: 'User Master', href: '/it-admin/users', description: 'System users' },
+          { id: 'role-master', name: 'Role Master', href: '/it-admin/roles', description: 'User permissions' },
           { id: 'document-type-master', name: 'Document Type Master', href: '/common-masters/document-type-master', description: 'Document categories' },
           { id: 'number-series-master', name: 'Number Series Master', href: '/common-masters/number-series-master', description: 'Auto-numbering' },
         ],
