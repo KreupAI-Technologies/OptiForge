@@ -104,6 +104,7 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   'hr/recruitment': 'HR_CONFIDENTIAL',
   'hr/disciplinary-actions': 'HR_CONFIDENTIAL',
   'hr/grievances': 'HR_CONFIDENTIAL',
+  'hr/compliance/grievances': 'HR_CONFIDENTIAL',
   'hr/posh-complaints': 'HR_CONFIDENTIAL',
   'hr/exits': 'HR_CONFIDENTIAL',
   'hr/diversity': 'HR_CONFIDENTIAL',

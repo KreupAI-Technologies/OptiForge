@@ -151,3 +151,49 @@ export class MyEnrolDto {
   @IsString()
   scheduleId?: string;
 }
+
+/** A grievance an employee raises about their own work situation. */
+export class MyGrievanceDto {
+  @IsIn(['workplace', 'compensation', 'harassment', 'discrimination', 'manager', 'policy', 'safety', 'other'])
+  category!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(4000)
+  description!: string;
+
+  @IsIn(['critical', 'high', 'medium', 'low'])
+  priority!: string;
+
+  /** Hidden from everyone but the HR officers handling it. */
+  @IsOptional()
+  @IsBoolean()
+  isAnonymous?: boolean;
+}
+
+/** A sexual-harassment complaint to the Internal Committee (POSH Act, s.9). */
+export class MyPoshComplaintDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(200)
+  subject!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(8000)
+  description!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  respondentName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  respondentDepartment?: string;
+
+  @IsOptional()
+  @IsDateString()
+  incidentDate?: string;
+}

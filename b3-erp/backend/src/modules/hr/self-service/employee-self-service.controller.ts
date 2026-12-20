@@ -5,10 +5,13 @@ import {
   ApplyMyLeaveDto,
   MyCertificateRequestDto,
   MyEnrolDto,
+  MyGrievanceDto,
+  MyPoshComplaintDto,
   MyNoteDto,
   UpdateMyContactDto,
 } from './employee-self-service.dto';
 import { EmployeeSelfServiceService } from './employee-self-service.service';
+import { MyConcernsService } from './my-concerns.service';
 
 /**
  * Employee self-service (hr/me): open to every signed-in user, and every
@@ -17,7 +20,10 @@ import { EmployeeSelfServiceService } from './employee-self-service.service';
 @ApiTags('HR - Employee Self-Service')
 @Controller('hr/me')
 export class EmployeeSelfServiceController {
-  constructor(private readonly service: EmployeeSelfServiceService) {}
+  constructor(
+    private readonly service: EmployeeSelfServiceService,
+    private readonly concerns: MyConcernsService,
+  ) {}
 
   @Get()
   profile(@Req() req: any) {
@@ -92,5 +98,20 @@ export class EmployeeSelfServiceController {
   @Post('training/:programId/enrol')
   enrol(@Req() req: any, @Param('programId', ParseUUIDPipe) programId: string, @Body() body: MyEnrolDto) {
     return this.service.enrol(req.user ?? {}, programId, body?.scheduleId);
+  }
+
+  @Get('concerns')
+  myConcerns(@Req() req: any) {
+    return this.concerns.list(req.user ?? {});
+  }
+
+  @Post('grievances')
+  fileGrievance(@Req() req: any, @Body() body: MyGrievanceDto) {
+    return this.concerns.fileGrievance(req.user ?? {}, body);
+  }
+
+  @Post('posh-complaints')
+  filePoshComplaint(@Req() req: any, @Body() body: MyPoshComplaintDto) {
+    return this.concerns.filePoshComplaint(req.user ?? {}, body);
   }
 }
