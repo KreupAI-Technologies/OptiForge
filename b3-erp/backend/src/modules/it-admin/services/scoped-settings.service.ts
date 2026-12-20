@@ -6,6 +6,7 @@ import { ScopedSetting } from '../entities/scoped-setting.entity';
 import { SETTING_KEY, SettingScope, settingScope } from './setting-scope';
 import { PAGE_MANAGED_CONFIGS, SystemConfigService } from './system-config.service';
 import { parseSessionPolicy, SESSION_SETTINGS_KEY, sessionPolicyProblems } from './session-policy';
+import { BRANDING_KEY, brandingProblems, parseBranding } from './branding';
 
 const MAX_VALUE_BYTES = 256 * 1024;
 
@@ -81,6 +82,11 @@ export class ScopedSettingsService {
       const problems = sessionPolicyProblems(policy);
       if (problems.length) throw new BadRequestException(problems.join('; '));
       value = policy;
+    }
+    if (key === BRANDING_KEY) {
+      const problems = brandingProblems(value);
+      if (problems.length) throw new BadRequestException(problems.join('; '));
+      value = parseBranding(value);
     }
     if (Buffer.byteLength(JSON.stringify(value) ?? '', 'utf8') > MAX_VALUE_BYTES) {
       throw new BadRequestException('This setting is too large to store');

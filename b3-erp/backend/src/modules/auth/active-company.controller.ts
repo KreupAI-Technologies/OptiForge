@@ -1,4 +1,6 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Post, Request, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Optional, Post, Request, Res } from '@nestjs/common';
+import { ScopedSettingsService } from '../it-admin/services/scoped-settings.service';
+import { BRANDING_KEY, parseBranding } from '../it-admin/services/branding';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { DataSource } from 'typeorm';
@@ -18,7 +20,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export class ActiveCompanyController {
     private readonly cookies = authCookieSettings();
 
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        @Optional() private readonly settings?: ScopedSettingsService,
+    ) {}
 
     private companies() {
         return this.dataSource.getRepository(Company);
@@ -44,6 +49,22 @@ export class ActiveCompanyController {
             company: company ? this.view(company) : null,
             canSwitch,
             companies: choices.map((c) => this.view(c)),
+        };
+    }
+
+    @Get('branding')
+    @ApiOperation({ summary: "The company's colours and header logo, for every signed-in user" })
+    async branding() {
+        const companyId = TenantContext.current()?.companyId ?? null;
+        const none = { primaryColor: null, accentColor: null, showLogoInHeader: false, logo: null, companyName: null };
+        if (!companyId) return none;
+        const branding = parseBranding(this.settings ? await this.settings.readForCompany(companyId, BRANDING_KEY) : null);
+        const c = await this.companies().findOne({ where: { id: companyId }, select: ['id', 'name', 'logoUrl'] });
+        return {
+            ...branding,
+            showLogoInHeader: branding.showLogoInHeader && Boolean(c?.logoUrl),
+            logo: c?.logoUrl ?? null,
+            companyName: c?.name ?? null,
         };
     }
 

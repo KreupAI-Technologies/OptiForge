@@ -300,6 +300,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
   ],
   exports: [
     MailTransportService,
+    ScopedSettingsService,
     UserService,
     RoleService,
     PermissionService,
