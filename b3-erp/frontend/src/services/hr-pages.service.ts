@@ -136,13 +136,6 @@ export class HrPagesService {
   }
 
   // ---- Performance -------------------------------------------------------
-  static performanceGoals<T = any[]>(recordType?: string): Promise<T> {
-    return request<T>(
-      recordType
-        ? `/hr/performance-goals?recordType=${encodeURIComponent(recordType)}`
-        : '/hr/performance-goals',
-    );
-  }
   static performanceReviews<T = any[]>(): Promise<T> {
     return request<T>('/hr/performance-reviews');
   }

@@ -6,6 +6,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
 import { PerformanceGoal } from '../entities/performance-goal.entity';
 import { sessionEmployee } from '../services/session-employee';
+import { GOAL_LEVELS, GOAL_RECORD_TYPES, GoalScope, GoalView, goalsInScope } from './goal-view';
 import {
   OverallRating,
   PerformanceReview,
@@ -362,9 +363,16 @@ export class PerformanceWorkflowService {
   // ------------------------------------------------------------------- goals
 
   /** Records progress on a goal; 100% completes it, and a completed goal is closed. */
+  /** Goals in a scope with derived health (GET hr/performance/goals?scope=). */
+  async goalList(scope: GoalScope): Promise<GoalView[]> {
+    const rows = await this.goals.find({ where: { recordType: In(GOAL_RECORD_TYPES) }, order: { createdAt: 'DESC' } });
+    const mine = scope === 'mine' ? await this.myEmployeeId() : null;
+    return goalsInScope(rows, scope, mine, new Date().toISOString().slice(0, 10));
+  }
+
   async goalProgress(id: string, dto: GoalProgressDto): Promise<PerformanceGoal> {
     const g = await this.goals.findOne({ where: { id } });
-    if (!g) throw new NotFoundException('Goal not found');
+    if (!g || !GOAL_LEVELS[g.recordType]) throw new NotFoundException('Goal not found');
     if (['completed', 'cancelled'].includes(norm(g.status))) throw new BadRequestException(`The goal is ${g.status}`);
     const data = { ...(g.data ?? {}) } as Record<string, any>;
     const before = Number(data.progress ?? 0);

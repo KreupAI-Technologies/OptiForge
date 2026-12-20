@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TrendingUp, AlertCircle, Loader2, BarChart3 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { HrPerformanceService } from '@/services/hr-performance.service';
 
 interface TrendPoint {
   period: string;
@@ -16,11 +17,6 @@ const numOrNull = (v: unknown): number | null => {
   if (v == null || v === '') return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
-};
-
-const num = (v: unknown): number => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
 };
 
 /** Derive a cycle/period label from a review or goal row. */
@@ -53,7 +49,7 @@ export default function PerformanceTrendsPage() {
       try {
         const [reviews, goals] = await Promise.all([
           HrPagesService.performanceReviews<any[]>().catch(() => []),
-          HrPagesService.performanceGoals<any[]>().catch(() => []),
+          HrPerformanceService.goals('all').catch(() => []),
         ]);
         const rv = Array.isArray(reviews) ? reviews : [];
         const gl = Array.isArray(goals) ? goals : [];
@@ -76,10 +72,10 @@ export default function PerformanceTrendsPage() {
           b.ratingN += 1;
         });
 
-        gl.forEach((g) => {
-          const d = (g?.data && typeof g.data === 'object') ? g.data : {};
-          const progress = num(d?.progress ?? g?.progress);
-          const b = ensure(periodOf(g, 'Unscheduled'));
+        // Goals count in the quarter they are due (else started).
+        gl.filter((g) => g.health !== 'cancelled' && g.health !== 'draft').forEach((g) => {
+          const progress = g.progress;
+          const b = ensure(periodOf({ createdAt: g.dueDate ?? g.startDate }, 'Unscheduled'));
           b.progressSum += progress;
           b.progressN += 1;
         });
