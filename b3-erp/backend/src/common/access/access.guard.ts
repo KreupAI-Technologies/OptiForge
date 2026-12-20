@@ -4,12 +4,15 @@ import {
   ForbiddenException,
   Injectable,
   Logger,
+  Optional,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PATH_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { AUTHENTICATED, hasPermission, requiredPermission } from './access-policy';
+import { emitSecuritySignal } from '../security/security-signal';
 
 function joinPaths(...parts: unknown[]): string {
   return parts
@@ -35,7 +38,10 @@ function joinPaths(...parts: unknown[]): string {
 export class AccessGuard implements CanActivate {
   private readonly logger = new Logger(AccessGuard.name);
 
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    @Optional() private readonly events?: EventEmitter2,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     if (context.getType() !== 'http') {
@@ -78,6 +84,14 @@ export class AccessGuard implements CanActivate {
       );
       return true;
     }
+    emitSecuritySignal(this.events, {
+      kind: 'access_denied',
+      companyId: user.companyId,
+      userId: user.id,
+      username: user.username,
+      ip: req.ip ?? null,
+      detail: { method: req.method, path: `/${path}`, missing: detail },
+    });
     throw new ForbiddenException(`Missing permission: ${detail}`);
   }
 }

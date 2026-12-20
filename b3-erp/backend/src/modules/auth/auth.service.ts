@@ -1,4 +1,6 @@
 import { ForbiddenException, Injectable, Logger, Optional, UnauthorizedException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { SecuritySignal, emitSecuritySignal } from '../../common/security/security-signal';
 import { IpWhitelistService } from '../it-admin/services/ip-whitelist.service';
 import { AuditLogService } from '../it-admin/services/audit-log.service';
 import { AuditAction, AuditSeverity } from '../it-admin/entities/audit-log.entity';
@@ -96,7 +98,12 @@ export class AuthService {
         private readonly sessions: UserSessionService,
         @Optional() private readonly ipAllowList?: IpWhitelistService,
         @Optional() private readonly audit?: AuditLogService,
+        @Optional() private readonly events?: EventEmitter2,
     ) { }
+
+    private signal(kind: SecuritySignal['kind'], user: { id?: string; username?: string; companyId?: string | null }, ip?: string | null, detail?: Record<string, unknown>) {
+        emitSecuritySignal(this.events, { kind, companyId: user.companyId, userId: user.id, username: user.username, ip: ip ?? null, detail });
+    }
 
     /**
      * Refuses a user whose company keeps an IP allow-list when `ip` is not on
@@ -123,6 +130,7 @@ export class AuthService {
                 ipAddress: ip ?? undefined,
             } as any)
             .catch(() => undefined);
+        this.signal('network_blocked', user, ip);
         throw new ForbiddenException('Access from this network is not allowed for your company');
     }
 
@@ -158,7 +166,7 @@ export class AuthService {
      * correct password is refused. The caller gets the same null in every
      * failure case so responses don't reveal which usernames exist.
      */
-    async validateUser(username: string, pass: string): Promise<any> {
+    async validateUser(username: string, pass: string, ip?: string | null): Promise<any> {
         let user: any;
         try {
             user = await this.userService.findByUsername(username);
@@ -171,6 +179,7 @@ export class AuthService {
 
         if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
             this.logger.warn(`Login refused for locked account ${user.id}`);
+            this.signal('login_failed', user, ip, { locked: true });
             return null;
         }
 
@@ -185,8 +194,10 @@ export class AuthService {
                 limits.maxAttempts,
                 limits.lockoutMinutes,
             );
+            this.signal('login_failed', user, ip);
             if (lockedUntil) {
                 this.logger.warn(`Account ${user.id} locked until ${lockedUntil.toISOString()} after repeated failed logins`);
+                this.signal('account_locked', user, ip, { lockedUntil: lockedUntil.toISOString() });
             }
             return null;
         }
@@ -230,6 +241,7 @@ export class AuthService {
             ...client,
             companyId: fullUser.companyId ?? null,
         });
+        this.signal('login_succeeded', fullUser, client.ip, { sid: payload.sid });
 
         return {
             ...tokens,
@@ -283,7 +295,7 @@ export class AuthService {
 
     /** Verify a refresh token and mint a rotated access/refresh pair. Throws
      * UnauthorizedException on a missing, invalid, expired, or wrong-type token. */
-    async refreshTokens(refreshToken?: string) {
+    async refreshTokens(refreshToken?: string, ip?: string | null) {
         if (!refreshToken) {
             throw new UnauthorizedException('Missing refresh token');
         }
@@ -326,7 +338,7 @@ export class AuthService {
             sid: decoded.sid,
         };
         // Rotate first: a reused, ended or expired session gets no new tokens.
-        const jti = await this.sessions.rotate(decoded.sid, decoded.sub, decoded.jti, new Date(Date.now() + this.refreshLifetimeMs()));
+        const jti = await this.sessions.rotate(decoded.sid, decoded.sub, decoded.jti, new Date(Date.now() + this.refreshLifetimeMs()), ip);
         const tokens = this.issueTokens(payload, jti);
 
         return {

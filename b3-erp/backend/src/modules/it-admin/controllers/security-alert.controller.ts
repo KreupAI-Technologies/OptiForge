@@ -1,65 +1,42 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import { SecurityAlertService } from '../services/security-alert.service';
-import { SecurityAlert } from '../entities/security-alert.entity';
+import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { AlertStatusInput, SecurityAlertService } from '../services/security-alert.service';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Security Alerts')
 @Controller('it-admin/security-alerts')
 export class SecurityAlertController {
   constructor(private readonly service: SecurityAlertService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List security alerts' })
-  @ApiQuery({ name: 'companyId', required: false })
+  @ApiOperation({ summary: "This company's security alerts, newest first" })
   @ApiQuery({ name: 'severity', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'type', required: false })
+  @ApiQuery({ name: 'limit', required: false })
   async findAll(
-    @Query('companyId') companyId?: string,
     @Query('severity') severity?: string,
     @Query('status') status?: string,
     @Query('type') type?: string,
-  ): Promise<SecurityAlert[]> {
-    return this.service.findAll({ companyId, severity, status, type });
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.findAll({ severity, status, type, limit: limit ? Number(limit) : undefined });
+  }
+
+  @Get('summary')
+  @ApiOperation({ summary: 'Open, critical, high, last 24 hours and resolved counts' })
+  async summary() {
+    return this.service.summary();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get security alert by ID' })
-  async findOne(@Param('id') id: string): Promise<SecurityAlert> {
+  @ApiOperation({ summary: 'One security alert' })
+  async findOne(@Param('id') id: string) {
     return this.service.findOne(id);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create security alert' })
-  async create(@Body(new EntityBodyPipe(SecurityAlert)) data: Partial<SecurityAlert>): Promise<SecurityAlert> {
-    return this.service.create(data);
-  }
-
-  @Put(':id')
-  @ApiOperation({ summary: 'Update security alert' })
-  async update(
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(SecurityAlert)) data: Partial<SecurityAlert>,
-  ): Promise<SecurityAlert> {
-    return this.service.update(id, data);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete security alert' })
-  async remove(@Param('id') id: string): Promise<void> {
-    return this.service.remove(id);
+  @Post(':id/status')
+  @ApiOperation({ summary: 'Investigate, resolve or dismiss an alert (resolve/dismiss need a note)' })
+  async setStatus(@Param('id') id: string, @Body() body: AlertStatusInput, @Req() req: any) {
+    return this.service.setStatus(id, body, req.user ?? {});
   }
 }

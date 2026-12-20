@@ -34,7 +34,7 @@ export class UserRoleController {
     return this.userRoleService.assignRoles(
       assignRoleDto.userId,
       assignRoleDto.roleIds,
-      undefined,
+      req.user?.username ?? req.user?.id,
       assignRoleDto.primaryRoleId,
     );
   }

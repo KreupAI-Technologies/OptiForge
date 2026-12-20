@@ -628,22 +628,6 @@ class AdminManagementServiceClass {
   }
 
   // ============================================
-  // SECURITY - ALERTS
-  // ============================================
-
-  async getSecurityAlerts(params?: { alertType?: string; severity?: string; status?: string }): Promise<{ alerts: SecurityAlert[]; total: number }> {
-    throw new Error('API not implemented');
-  }
-
-  async acknowledgeSecurityAlert(id: string): Promise<void> {
-    throw new Error('API not implemented');
-  }
-
-  async resolveSecurityAlert(id: string, resolution: string): Promise<void> {
-    throw new Error('API not implemented');
-  }
-
-  // ============================================
   // AUDIT & COMPLIANCE
   // ============================================
 
