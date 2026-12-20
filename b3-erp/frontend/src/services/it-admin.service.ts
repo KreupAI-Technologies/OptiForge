@@ -383,18 +383,6 @@ export interface BackupRecordDto {
   updatedAt: string;
 }
 
-export interface ExportDatasetDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  category: string;
-  recordCount: number;
-  size?: string;
-  exportable: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface UserSessionUserDto {
   id?: string;
   fullName?: string;
@@ -740,21 +728,6 @@ export interface CleanupRunResultDto {
   ranAt: string;
   recordsAffected: number;
   estimatedSpace: string;
-}
-
-export interface ExportTemplateDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  dataset?: string;
-  format: string;
-  tables?: string[];
-  columns?: string[];
-  filters?: string[];
-  lastUsedAt?: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface ImportColumnDto {
@@ -1446,14 +1419,6 @@ class ItAdminServiceClass {
     });
   }
 
-  // --- Export Datasets ---
-  async getExportDatasets(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<ExportDatasetDto[]> {
-    return request<ExportDatasetDto[]>(`/it-admin/export-datasets${qs(params)}`);
-  }
-
   // --- Audit Logs ---
   async getAuditLogs(params?: {
     userId?: string;
@@ -1463,15 +1428,6 @@ class ItAdminServiceClass {
     limit?: string;
   }): Promise<AuditLogPageDto> {
     return request<AuditLogPageDto>(`/it-admin/audit-logs${qs(params)}`);
-  }
-
-  async createExportDataset(
-    data: Partial<ExportDatasetDto>,
-  ): Promise<ExportDatasetDto> {
-    return request<ExportDatasetDto>('/it-admin/export-datasets', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
   }
 
   // --- Error tracking (system administrators) ---
@@ -1888,33 +1844,6 @@ class ItAdminServiceClass {
   async getCleanupReport(id: string): Promise<{ task: CleanupTaskDto; groups: CleanupDuplicateGroupDto[] }> {
     return request<{ task: CleanupTaskDto; groups: CleanupDuplicateGroupDto[] }>(`/it-admin/cleanup-tasks/${id}/report`);
   }
-
-  // --- Export Templates (database/export page) ---
-  async getExportTemplates(params?: {
-    companyId?: string;
-    dataset?: string;
-  }): Promise<ExportTemplateDto[]> {
-    return request<ExportTemplateDto[]>(
-      `/it-admin/export-templates${qs(params)}`,
-    );
-  }
-
-  async applyExportTemplate(id: string): Promise<ExportTemplateDto> {
-    return request<ExportTemplateDto>(
-      `/it-admin/export-templates/${id}/apply`,
-      { method: 'POST' },
-    );
-  }
-
-  async createExportTemplate(
-    data: Partial<ExportTemplateDto>,
-  ): Promise<ExportTemplateDto> {
-    return request<ExportTemplateDto>('/it-admin/export-templates', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
 
   // --- Platform health (backend readiness checks) ---
   /**

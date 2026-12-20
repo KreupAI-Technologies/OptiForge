@@ -17651,20 +17651,6 @@ model ItBackupRecords {
   @@map("it_backup_records")
 }
 
-model ItExportDatasets {
-  id          String   @id @default(uuid())
-  companyId   String?
-  name        String
-  category    String
-  recordCount Int
-  size        String?
-  exportable  Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
-
-  @@map("it_export_datasets")
-}
-
 model LogisticsDeliveryCoordinations {
   id                  String    @id @default(uuid())
   /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.

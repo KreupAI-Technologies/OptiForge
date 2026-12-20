@@ -43,12 +43,10 @@ import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { BackupRecord } from './entities/backup-record.entity';
-import { ExportDataset } from './entities/export-dataset.entity';
 import { TwoFactorSetting } from './entities/two-factor-setting.entity';
 import { TwoFactorEnrollment } from './entities/two-factor-enrollment.entity';
 import { ComplianceViolation } from './entities/compliance-violation.entity';
 import { CleanupTask } from './entities/cleanup-task.entity';
-import { ExportTemplate } from './entities/export-template.entity';
 import { ServerInstance } from './entities/server-instance.entity';
 import { ServerSample } from './entities/server-sample.entity';
 import { ErrorGroup } from './entities/error-group.entity';
@@ -94,11 +92,9 @@ import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiCatalogueService } from './services/api-catalogue.service';
 import { BackupRecordService } from './services/backup-record.service';
-import { ExportDatasetService } from './services/export-dataset.service';
 import { TwoFactorService } from './services/two-factor.service';
 import { ComplianceViolationService } from './services/compliance-violation.service';
 import { CleanupTaskService } from './services/cleanup-task.service';
-import { ExportTemplateService } from './services/export-template.service';
 import { ServerTelemetryService } from './services/server-telemetry.service';
 import { SystemHealthService } from './services/system-health.service';
 import { ErrorTrackingService } from './services/error-tracking.service';
@@ -143,12 +139,10 @@ import { SecurityPolicyController } from './controllers/security-policy.controll
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
 import { ApiCatalogueController } from './controllers/api-catalogue.controller';
 import { BackupRecordController } from './controllers/backup-record.controller';
-import { ExportDatasetController } from './controllers/export-dataset.controller';
 import { SystemMonitorController } from './controllers/system-monitor.controller';
 import { TwoFactorController } from './controllers/two-factor.controller';
 import { ComplianceViolationController } from './controllers/compliance-violation.controller';
 import { CleanupTaskController } from './controllers/cleanup-task.controller';
-import { ExportTemplateController } from './controllers/export-template.controller';
 import { EmailSettingsController } from './controllers/email-settings.controller';
 
 import { NotificationRuleDispatcherService } from './services/notification-rule-dispatcher.service';
@@ -191,13 +185,11 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
-      ExportDataset,
       ComplianceRequirement,
       TwoFactorSetting,
       TwoFactorEnrollment,
       ComplianceViolation,
       CleanupTask,
-      ExportTemplate,
       ServerInstance,
       ServerSample,
       ErrorGroup,
@@ -239,7 +231,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     WebhookEndpointController,
     ApiCatalogueController,
     BackupRecordController,
-    ExportDatasetController,
     SystemMonitorController,
     ErrorTrackingController,
     LicenseController,
@@ -247,7 +238,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     TwoFactorController,
     ComplianceViolationController,
     CleanupTaskController,
-    ExportTemplateController,
     EmailSettingsController,
   ],
   providers: [
@@ -285,12 +275,10 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     WebhookDeliveryService,
     ApiCatalogueService,
     BackupRecordService,
-    ExportDatasetService,
     ComplianceRequirementService,
     TwoFactorService,
     ComplianceViolationService,
     CleanupTaskService,
-    ExportTemplateService,
     ServerTelemetryService,
     SystemHealthService,
     ErrorTrackingService,
