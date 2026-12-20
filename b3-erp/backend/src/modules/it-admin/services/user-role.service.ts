@@ -67,6 +67,25 @@ export class UserRoleService {
     if (refusal) throw new ForbiddenException(refusal);
   }
 
+  /**
+   * Account actions on another user (reset password, lock, unlock, suspend,
+   * activate): a non-system admin may act only on users of their company who
+   * are not system admins and hold no role they could not grant themselves,
+   * so nobody can take over a more privileged account.
+   */
+  async assertMayManageUser(caller: RoleGrantor | undefined, userId: string): Promise<void> {
+    if (caller?.isSystemAdmin) return;
+    const user = await this.repository.manager.getRepository(User).findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.isSystemAdmin) throw new ForbiddenException('Only a system administrator can manage a system administrator');
+    const held = await this.repository.find({
+      where: { userId, status: UserRoleStatus.ACTIVE },
+      relations: ['role', 'role.rolePermissions', 'role.rolePermissions.permission'],
+    });
+    const refusal = roleGrantRefusal(caller, held.map((ur) => ur.role).filter(Boolean));
+    if (refusal) throw new ForbiddenException(`This user has more access than you: ${refusal}`);
+  }
+
   async assignRoles(
     userId: string,
     roleIds: string[],

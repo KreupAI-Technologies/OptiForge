@@ -24,6 +24,7 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
+import { UserRoleService } from '../services/user-role.service';
 import { UserService } from '../services/user.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
@@ -35,7 +36,10 @@ import { AUTHENTICATED } from '../../../common/access/access-policy';
 @Controller('it-admin/users')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class UserController {
-  constructor(private readonly userService: UserService) { }
+  constructor(
+    private readonly userService: UserService,
+    private readonly userRoles: UserRoleService,
+  ) { }
 
   @Post()
   @Permissions('USER_CREATE')
@@ -150,6 +154,7 @@ export class UserController {
     @Body() resetPasswordDto: ResetPasswordDto,
     @Req() req: any,
   ): Promise<any> {
+    await this.userRoles.assertMayManageUser(req.user, id);
     return this.userService.resetPassword(id, resetPasswordDto, req.user?.id);
   }
 
@@ -160,7 +165,8 @@ export class UserController {
     status: HttpStatus.OK,
     description: 'User activated successfully',
   })
-  async activate(@Param('id') id: string): Promise<any> {
+  async activate(@Param('id') id: string, @Req() req: any): Promise<any> {
+    await this.userRoles.assertMayManageUser(req.user, id);
     return this.userService.activate(id);
   }
 
@@ -174,7 +180,9 @@ export class UserController {
   async deactivate(
     @Param('id') id: string,
     @Body() body: { reason: string },
+    @Req() req: any,
   ): Promise<any> {
+    await this.userRoles.assertMayManageUser(req.user, id);
     return this.userService.deactivate(id, body.reason);
   }
 
@@ -185,7 +193,8 @@ export class UserController {
     status: HttpStatus.OK,
     description: 'User suspended successfully',
   })
-  async suspend(@Param('id') id: string): Promise<any> {
+  async suspend(@Param('id') id: string, @Req() req: any): Promise<any> {
+    await this.userRoles.assertMayManageUser(req.user, id);
     return this.userService.suspend(id);
   }
 
@@ -196,7 +205,8 @@ export class UserController {
     status: HttpStatus.OK,
     description: 'User unlocked successfully',
   })
-  async unlock(@Param('id') id: string): Promise<any> {
+  async unlock(@Param('id') id: string, @Req() req: any): Promise<any> {
+    await this.userRoles.assertMayManageUser(req.user, id);
     return this.userService.unlock(id);
   }
 
