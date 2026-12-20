@@ -200,7 +200,11 @@ export default function BankMasterPage() {
     exportToCsv('bank-master', filteredData);
     showToast('Exporting banks data...', 'success');
   };
-  const handleSync = () => showToast('Syncing bank data...', 'success');
+  // Reload the accounts from the server (there is no external bank feed).
+  const handleSync = async () => {
+    await fetchBanks();
+    showToast('Bank accounts reloaded', 'success');
+  };
 
   const filteredData = useMemo(() => {
     return banks.filter(bank => {
@@ -401,7 +405,7 @@ export default function BankMasterPage() {
             <div className="flex items-center gap-3">
               <button onClick={handleSync} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
             <RefreshCw className="w-4 h-4" />
-            <span>Sync</span>
+            <span>Refresh</span>
           </button>
           <button onClick={handleExport} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" />
