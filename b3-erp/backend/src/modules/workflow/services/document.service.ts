@@ -1,7 +1,11 @@
 
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { hasPermission } from '../../../common/access';
+import { User } from '../../it-admin/entities/user.entity';
+import { ApprovalStep } from '../entities/approval-step.entity';
+import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { WorkflowDocument } from '../entities/workflow-document.entity';
 import { ApprovalService } from './approval.service';
 import { AttachmentsService } from '../../attachments/services/attachments.service';
@@ -109,6 +113,33 @@ export class DocumentService {
     }
 
     /**
+     * A document as the caller may see it: project viewers, the uploader and
+     * anyone named as an approver on it. Others get "not found" so ids can't
+     * be probed.
+     */
+    async getDocumentFor(
+        id: string,
+        caller: { id?: string; username?: string; isSystemAdmin?: boolean; permissions?: string[] } | undefined,
+    ): Promise<WorkflowDocument> {
+        const doc = await this.getDocument(id);
+        if (!caller?.id) throw new NotFoundException(`Document ${id} not found`);
+        if (caller.isSystemAdmin || hasPermission(caller.permissions ?? [], 'PROJECT_VIEW')) return doc;
+        if (doc.uploadedBy && doc.uploadedBy === caller.id) return doc;
+        const who = [caller.id, caller.username].filter((v): v is string => !!v);
+        const approvals = await this.documentRepository.manager.getRepository(WorkflowApproval).find({
+            where: { referenceId: doc.id, approvalType: 'document_approval' },
+            select: ['id'],
+        });
+        if (approvals.length) {
+            const assigned = await this.documentRepository.manager.getRepository(ApprovalStep).count({
+                where: { approvalId: In(approvals.map((a) => a.id)), approverId: In(who) },
+            });
+            if (assigned > 0) return doc;
+        }
+        throw new NotFoundException(`Document ${id} not found`);
+    }
+
+    /**
      * Get all versions of a document
      * This assumes we can link them via metadata or some other ID.
      * For simplicity, let's assume we filter by projectId and documentType + fileName
@@ -177,6 +208,7 @@ export class DocumentService {
         if (!document) {
             throw new NotFoundException(`Document with ID ${documentId} not found.`);
         }
+        approverIds = await this.checkApprovers(approverIds, submittedBy);
 
         // Update document status
         document.status = 'pending_review';
@@ -204,4 +236,22 @@ export class DocumentService {
             documentStatus: document.status,
         };
     }
+
+    /** Approvers are distinct users of this company, other than the submitter. */
+    private async checkApprovers(approverIds: unknown, submittedBy: string): Promise<string[]> {
+        if (!Array.isArray(approverIds) || approverIds.length === 0) {
+            throw new BadRequestException('approverIds must list at least one user');
+        }
+        const ids = [...new Set(approverIds.map((v) => String(v)))];
+        if (ids.length > 20) throw new BadRequestException('At most 20 approvers');
+        if (ids.some((v) => !UUID.test(v))) throw new BadRequestException('approverIds must be user ids');
+        if (submittedBy && ids.includes(submittedBy)) {
+            throw new BadRequestException('You cannot approve your own document');
+        }
+        const found = await this.documentRepository.manager.getRepository(User).count({ where: { id: In(ids) } });
+        if (found !== ids.length) throw new NotFoundException('One or more approvers were not found');
+        return ids;
+    }
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
