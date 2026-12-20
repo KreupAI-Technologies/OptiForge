@@ -11,6 +11,10 @@
 -- 8 leads seeded by 01_crm.sql.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "crm_leads" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 DELETE FROM crm_leads WHERE email LIKE '%@demo-seed.b3macbis.com';
 
 INSERT INTO crm_leads
@@ -93,3 +97,7 @@ VALUES
   ('Sofia','Petrov','Owner','Samovar Tea House','sofia.petrov@demo-seed.b3macbis.com','+1-312-555-0450','Cafe','Chicago, IL','USA','new','cold','Social Media',16000,'2027-06-15',10,29,'Espresso Stations','David Williams','2026-09-07 15:20:00','2026-09-07 15:20:00',NULL),
   ('Diego','Ramirez','VP Development','Casa Fuego Restaurant Group','diego.ramirez@demo-seed.b3macbis.com','+1-214-555-0451','Restaurant','Dallas, TX','USA','new','hot','Referral',168000,'2027-03-15',20,72,'Combi Ovens','Sarah Mitchell','2026-09-08 09:40:00','2026-09-08 09:40:00',NULL),
   ('Annie','Lau','Purchasing Manager','Pacific Crest Hotels','annie.lau@demo-seed.b3macbis.com','+1-408-555-0452','Hospitality','San Jose, CA','USA','new','warm','Website',121000,'2027-04-05',15,58,'Banquet Kitchen Line','Sarah Mitchell','2026-09-09 11:55:00','2026-09-09 11:55:00',NULL);
+
+-- Restore the schema (no default company).
+ALTER TABLE "crm_leads" ALTER COLUMN "companyId" DROP DEFAULT;
+

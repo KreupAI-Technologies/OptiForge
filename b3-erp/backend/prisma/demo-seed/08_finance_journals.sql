@@ -8,17 +8,26 @@
 -- Account ids are resolved from chart_of_accounts by accountCode (never invented).
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "financial_years" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "financial_periods" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "journal_entries" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "journal_entry_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- 0. Financial year / periods coverage.
 --    financial_periods currently ends at FY2025-26-P12 (Mar 2026); entries for
 --    Apr–Sep 2026 need FY2026-27 periods. Insert idempotently (unique codes).
 -- ---------------------------------------------------------------------------
+
+
 INSERT INTO financial_years
   (id, "yearCode", "yearName", "startDate", "endDate", status, "isCurrent", description, "createdBy")
 VALUES
   ('de3f0000-2026-4000-8000-000000000027', 'FY2026-27', 'Financial Year 2026-27',
    '2026-04-01', '2027-03-31', 'Open', false, 'Created by demo seed for demo journal entries', 'demo-seed')
-ON CONFLICT ("yearCode") DO NOTHING;
+ON CONFLICT ("companyId", "yearCode") DO NOTHING;
 
 INSERT INTO financial_periods
   ("financialYearId", "periodCode", "periodName", "periodType", "periodNumber",
@@ -34,7 +43,7 @@ CROSS JOIN (VALUES
   ('FY2026-27-P06', 'September 2026', 6, '2026-09-01'::date, '2026-09-30'::date)
 ) v(code, name, num, sd, ed)
 WHERE fy."yearCode" = 'FY2026-27'
-ON CONFLICT ("periodCode") DO NOTHING;
+ON CONFLICT ("companyId", "periodCode") DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- 1. Clear previous demo rows (lines via parent join, then headers).
@@ -301,3 +310,10 @@ CROSS JOIN LATERAL (VALUES
 WHERE m.taxacc > 0;
 
 DROP TABLE IF EXISTS pg_temp.demo_je_months;
+
+-- Restore the schema (no default company).
+ALTER TABLE "financial_years" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "financial_periods" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "journal_entries" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "journal_entry_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+

@@ -12,6 +12,20 @@
 --   * Tables FK'd to projects: deleted by project_id in the 3 demo projects
 --     (PRJ-2026-0001 / PRJ-2026-0005 / PRJ-2026-0006).
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "pm_site_photos" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_tasks" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_milestones" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_budgets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_resources" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "pm_purchase_requisitions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_logs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "qc_records" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "site_readiness" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "tool_deployments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "trial_reports" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 \set company '''b3000000-0000-4000-8000-000000000001'''
 \set p1 '(SELECT id FROM projects WHERE project_code = ''PRJ-2026-0001'')'
 \set p2 '(SELECT id FROM projects WHERE project_code = ''PRJ-2026-0005'')'
@@ -20,6 +34,8 @@
 -- ============================================================================
 -- pm_site_surveys (loosely-typed UI table; project_id stores the project code)
 -- ============================================================================
+
+
 DELETE FROM pm_site_surveys WHERE company_id = :company;
 INSERT INTO pm_site_surveys
   (company_id, survey_number, project_id, project_name, project_type, survey_date,
@@ -423,3 +439,17 @@ VALUES
    '2026-08-18','Suresh Patel','Surveyor','Plant 2 — Line 3','2019 as-builts do not reflect 2023 conveyor modifications','Detail design cannot start from drawings alone','Client modification history not documented',
    'Commission laser scan of line 3 before design freeze','Priya Sharma','2026-10-05',NULL,'Open',NULL,
    18000.00,10,'Mandate laser scan for all retrofit projects at survey stage','1',NULL,'2026-08-18 16:00:00+04','2026-09-08 12:00:00+04');
+
+-- Restore the schema (no default company).
+ALTER TABLE "pm_site_photos" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_tasks" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_milestones" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_budgets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_resources" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "pm_purchase_requisitions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_logs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "qc_records" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "site_readiness" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "tool_deployments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "trial_reports" ALTER COLUMN "companyId" DROP DEFAULT;
+

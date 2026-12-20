@@ -16,11 +16,27 @@
 -- SKIPPED (hard NOT NULL FK to fixed_assets, seeded by another file): asset_depreciation, asset_maintenance.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "bank_accounts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "bank_reconciliations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "bank_statements" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "budgets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "budget_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "cash_flow_transactions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "anticipated_receipts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "anticipated_payments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "finance_ar_customer_account" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "finance_ap_vendor_account" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- Bank accounts (delete dependents first: statements -> reconciliations -> accounts)
 -- ---------------------------------------------------------------------------
 DELETE FROM bank_statements WHERE "bankAccountId" IN
   (SELECT id::text FROM bank_accounts WHERE "accountCode" LIKE 'BNK-DEMO-%');
+-- 37_fk_deferred.sql adds reconciliation_matches under these reconciliations.
+DELETE FROM reconciliation_matches WHERE "reconciliationId" IN
+  (SELECT id FROM bank_reconciliations WHERE "reconciliationNumber" LIKE 'RECON-DEMO-%');
 DELETE FROM bank_reconciliations WHERE "reconciliationNumber" LIKE 'RECON-DEMO-%';
 DELETE FROM bank_accounts WHERE "accountCode" LIKE 'BNK-DEMO-%';
 
@@ -643,3 +659,16 @@ VALUES
   (:company,'Axis FD Receipt - INR 50 Lakh','Treasury','Deposit Receipt','FDR-917040-2025','/documents/finance/demo/axis-fd-receipt.pdf','98 KB','active','anita.krishnan','["fd","treasury"]','2025-11-16 10:00:00','2025-11-16 10:00:00'),
   (:company,'Statutory Audit Report FY2024-25','Compliance','Audit Report','AUD-FY2425-FINAL','/documents/finance/demo/statutory-audit-fy2425.pdf','2.8 MB','archived','suresh.nair','["audit","statutory"]','2025-10-18 12:00:00','2026-04-01 09:00:00'),
   (:company,'FX Forward Contract - EUR 2,240 Chemical Solutions','Treasury','Forward Contract','FXF-2026-0815','/documents/finance/demo/fx-forward-chemsolutions.pdf','142 KB','active','anita.krishnan','["fx","hedge","import"]','2026-08-15 14:00:00','2026-08-15 14:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "bank_accounts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "bank_reconciliations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "bank_statements" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "budgets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "budget_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "cash_flow_transactions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "anticipated_receipts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "anticipated_payments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "finance_ar_customer_account" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "finance_ap_vendor_account" ALTER COLUMN "companyId" DROP DEFAULT;
+

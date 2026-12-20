@@ -11,6 +11,12 @@
 -- Parents are referenced via subselects on their business keys (assetCode / reconciliationNumber /
 -- financial_periods.periodName / bank_statements.description), never hardcoded ids.
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "asset_depreciation" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "asset_maintenance" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "reconciliation_matches" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- 1) asset_depreciation — July 2026 + August 2026 monthly SLM run for all 10 demo assets.
 --    Arithmetic is coherent with fixed_assets: monthly amount = acquisitionCost × rate% ÷ 12,
@@ -19,6 +25,8 @@
 --    (schedules posted through Aug 2026). FA-DEMO-002 carries a 1-paisa rounding
 --    split (43,333.34 / 43,333.33) so the running total stays exact.
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM asset_depreciation
  WHERE "assetId" IN (SELECT id FROM fixed_assets WHERE "assetCode" LIKE 'FA-DEMO-%');
 
@@ -98,3 +106,9 @@ VALUES
   -- RECON-DEMO-002 (August 2026 statement, reconciled 2026-09-03)
   ((SELECT id FROM bank_reconciliations WHERE "reconciliationNumber"='RECON-DEMO-002'),(SELECT id::text FROM bank_statements WHERE description LIKE 'FUND TRANSFER FROM OPERATIONS%' LIMIT 1),'Automatic',1500000.00,'2026-09-03','finance.controller',95,'Auto-matched to inter-account transfer for payroll funding.'),
   ((SELECT id FROM bank_reconciliations WHERE "reconciliationNumber"='RECON-DEMO-002'),(SELECT id::text FROM bank_statements WHERE description LIKE 'SALARY BATCH AUG 2026%' LIMIT 1),'Automatic',1656200.00,'2026-09-03','finance.controller',94,'Auto-matched to August 2026 payroll disbursement batch (92 employees).');
+
+-- Restore the schema (no default company).
+ALTER TABLE "asset_depreciation" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "asset_maintenance" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "reconciliation_matches" ALTER COLUMN "companyId" DROP DEFAULT;
+

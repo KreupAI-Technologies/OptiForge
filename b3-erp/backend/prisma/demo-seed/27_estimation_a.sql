@@ -15,9 +15,17 @@
 -- are rolled up from line items by the UPDATEs at the end of each section.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "estimation_boqs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "estimation_boq_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "estimation_cost_estimate_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- Clear demo rows (children before parents)
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM estimation_cost_estimate_items WHERE "costEstimateId" IN (
   SELECT id FROM estimation_cost_estimates WHERE "companyId" = :company);
 DELETE FROM estimation_estimate_versions WHERE "companyId" = :company;
@@ -457,5 +465,8 @@ FROM (VALUES
 JOIN estimation_cost_estimates e
   ON e."estimateNumber" = v.eno AND e."companyId" = :company;
 
-
+-- Restore the schema (no default company).
+ALTER TABLE "estimation_boqs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "estimation_boq_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "estimation_cost_estimate_items" ALTER COLUMN "companyId" DROP DEFAULT;
 

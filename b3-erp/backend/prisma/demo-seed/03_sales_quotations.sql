@@ -10,6 +10,11 @@
 -- then rolls line totals up into the headers so amounts are coherent.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "sales_quotations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "sales_quotation_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 DELETE FROM sales_quotation_items WHERE "quotationId" IN (
   SELECT id FROM sales_quotations WHERE "quotationNumber" LIKE 'QT-DEMO-%');
 DELETE FROM sales_quotations WHERE "quotationNumber" LIKE 'QT-DEMO-%';
@@ -25,7 +30,7 @@ INSERT INTO sales_quotations
    "deliveryTerms", notes, "createdAt", "updatedAt")
 SELECT
   v.qno, c.id::text, c."customerName", c."contactPerson",
-  v.qdate::date, v.valid::date, v.status::sales_quotations_status_enum,
+  v.qdate::date, v.valid::date, v.status,
   'USD', c."paymentTerms", v.dterms, v.note,
   v.qdate::timestamp + interval '9 hours 30 minutes',
   v.qdate::timestamp + interval '13 hours 30 minutes'
@@ -152,7 +157,7 @@ SET subtotal      = s.sub,
         WHEN s.margin >= 30 THEN 'healthy'
         WHEN s.margin >= 20 THEN 'warning'
         ELSE 'critical'
-      END::sales_quotations_marginstatus_enum
+      END
 FROM (
   SELECT "quotationId",
          sum("totalAmount")                            AS sub,
@@ -162,3 +167,8 @@ FROM (
 ) s
 WHERE s."quotationId" = q.id
   AND q."quotationNumber" LIKE 'QT-DEMO-%';
+
+-- Restore the schema (no default company).
+ALTER TABLE "sales_quotations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "sales_quotation_items" ALTER COLUMN "companyId" DROP DEFAULT;
+

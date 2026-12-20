@@ -7,6 +7,11 @@
 -- validateUser matches the username column exactly) + it_roles/it_user_roles.
 -- Idempotent: deletes scoped to these three emails / the DEMO- role codes.
 \set company '''b3000000-0000-4000-8000-000000000001'''
+
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "it_users" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 SET CONSTRAINTS ALL IMMEDIATE;
 
 -- ============ NestJS: it_users + roles ============
@@ -56,3 +61,7 @@ FROM (VALUES
 ) AS m(email, role_code, is_primary)
 JOIN it_users u ON u.email = m.email
 JOIN it_roles r ON r.code = m.role_code;
+
+-- Restore the schema (no default company).
+ALTER TABLE "it_users" ALTER COLUMN "companyId" DROP DEFAULT;
+

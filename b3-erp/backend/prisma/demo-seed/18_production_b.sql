@@ -5,9 +5,25 @@
 --   DEMO- prefixed unique code/number (documented per table below).
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "production_line_configs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_plans" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_ncrs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_routing_templates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_gantt_tasks" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_floor_activities" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_machine_timelines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_maintenance_requests" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_operation_tasks" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_preventive_maintenance" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_quality_plans" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- 1. production_lines (delete: company_id)
 -- ============================================================================
+
+
 DELETE FROM production_lines WHERE company_id = :company;
 INSERT INTO production_lines
   (company_id, code, name, description, line_type, status, location, building, floor,
@@ -929,3 +945,17 @@ VALUES
   (:company,NULL,'WO-DEMO-0030','OP-CNC-10','machine','DEMO-CNC-01','CNC Milling Machine VMC-850',
    'allocated','2026-09-11 06:00:00','2026-09-11 12:00:00',6.00,NULL,1,'EA',110.00,660.00,'USD',4,true,
    'Shaft turning - Saturday overtime slot','Rajesh Kumar','2026-09-09 16:10:00','2026-09-09 16:10:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "production_line_configs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_plans" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_ncrs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_routing_templates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_gantt_tasks" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_floor_activities" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_machine_timelines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_maintenance_requests" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_operation_tasks" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_preventive_maintenance" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_quality_plans" ALTER COLUMN "companyId" DROP DEFAULT;
+

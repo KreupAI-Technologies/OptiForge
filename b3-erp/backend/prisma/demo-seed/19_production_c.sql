@@ -8,9 +8,23 @@
 -- LIKE 'DEMO-%' markers respectively.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "production_shift_definitions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_shopfloor_attendance" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_shopfloor_material_requests" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_shutter_orders" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_spare_parts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_trial_installations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "routings" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_schedule_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "shop_floor_control" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- Shift definitions (A/B/C)
 -- ============================================================================
+
+
 DELETE FROM production_shift_definitions WHERE code LIKE 'DEMO-%';
 INSERT INTO production_shift_definitions
   (code, name, shift_type, start_time, end_time, duration, break_time, working_days,
@@ -784,3 +798,15 @@ VALUES
   (:company,'2026-07-31','rainwater','process','ZONE-PAINT','Paint Shop Pretreatment',24.2,'kiloliters',24.2,100.0,0,0,'INR',NULL,NULL,'Peak monsoon harvest month',true,'2026-08-02 10:00:00','2026-08-02 10:00:00'),
   (:company,'2026-08-31','municipal','process','ZONE-PAINT','Paint Shop Pretreatment',41.5,'kiloliters',11.9,28.67,25.6,18675,'INR',46.0,90.2,NULL,true,'2026-09-02 10:00:00','2026-09-02 10:00:00'),
   (:company,'2026-09-08','municipal','cooling','ZONE-CNC','CNC Coolant Make-up',3.6,'kiloliters',0.9,25.0,0.6,1620,'INR',13.0,NULL,'Month-to-date figure',true,'2026-09-09 10:00:00','2026-09-09 10:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "production_shift_definitions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_shopfloor_attendance" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_shopfloor_material_requests" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_shutter_orders" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_spare_parts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_trial_installations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "routings" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_schedule_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "shop_floor_control" ALTER COLUMN "companyId" DROP DEFAULT;
+

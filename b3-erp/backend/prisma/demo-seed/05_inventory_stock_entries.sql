@@ -12,9 +12,16 @@
 --
 -- Idempotent: deletes rows whose entryNumber starts with 'STE-DEMO-' then re-inserts.
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "stock_entries" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "stock_entry_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- 1. Clear previous demo rows (lines first via parent join, then headers).
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM stock_entry_lines
 WHERE "stockEntryId" IN (
   SELECT id FROM stock_entries WHERE "entryNumber" LIKE 'STE-DEMO-%'
@@ -187,3 +194,8 @@ FROM (
 ) agg
 WHERE agg."stockEntryId" = se.id
   AND se."entryNumber" LIKE 'STE-DEMO-%';
+
+-- Restore the schema (no default company).
+ALTER TABLE "stock_entries" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "stock_entry_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+

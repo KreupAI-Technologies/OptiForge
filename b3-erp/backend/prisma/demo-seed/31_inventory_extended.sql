@@ -13,10 +13,26 @@
 --   batch_numbers          -> "batchNumber"     LIKE 'BATCH-DEMO-%'
 --   serial_numbers         -> "serialNumber"    LIKE 'SN-DEMO-%'
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "stock_balances" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "stock_transfers" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "stock_transfer_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "stock_adjustments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "stock_adjustment_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "cycle_count_plans" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "cycle_count_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "reorder_rules" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "auto_replenishment_configs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "batch_numbers" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "serial_numbers" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- 1. STOCK BALANCES — computed from the seeded STE-DEMO-* stock entries so the
 --    on-hand figures reconcile with movement history. Only positive nets kept.
 -- ============================================================================
+
+
 DELETE FROM stock_balances WHERE "updatedBy" = 'demo-seed';
 
 INSERT INTO stock_balances
@@ -226,18 +242,18 @@ INSERT INTO cycle_count_plans
    "abcClass","assignedTo","adjustmentId",remarks,"createdAt","updatedAt")
 VALUES
   ('d3300000-0000-4000-8000-000000000001','CC-DEMO-0001','Q4 FY25 A-Class Cycle Count — Raw Material Store',
-   'Completed'::cycle_count_plans_status_enum,DATE '2025-12-15',
+   'Completed',DATE '2025-12-15',
    (SELECT id::text FROM core_warehouses WHERE "warehouseCode"='WH-RM'),'Raw Material Store',
    'A',(SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0006'),
    'd3200000-0000-4000-8000-000000000001',
    'Variances posted via STA-DEMO-0001',TIMESTAMP '2025-12-01 09:00:00',TIMESTAMP '2025-12-16 10:30:00'),
   ('d3300000-0000-4000-8000-000000000002','CC-DEMO-0002','Spare Parts Crib Bin Count — August',
-   'In Progress'::cycle_count_plans_status_enum,DATE '2026-08-20',
+   'In Progress',DATE '2026-08-20',
    (SELECT id::text FROM core_warehouses WHERE "warehouseCode"='WH-SPARE'),'Spare Parts Store',
    'B',(SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0005'),NULL,
    'Two of four bins counted so far',TIMESTAMP '2026-08-14 09:30:00',TIMESTAMP '2026-08-21 16:00:00'),
   ('d3300000-0000-4000-8000-000000000003','CC-DEMO-0003','FG Store September Count',
-   'Scheduled'::cycle_count_plans_status_enum,DATE '2026-09-25',
+   'Scheduled',DATE '2026-09-25',
    (SELECT id::text FROM core_warehouses WHERE "warehouseCode"='WH-FG'),'Finished Goods Store',
    'A',(SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0001'),NULL,
    'Pre-dispatch verification of finished goods on hand',TIMESTAMP '2026-09-05 10:00:00',TIMESTAMP '2026-09-05 10:00:00');
@@ -335,3 +351,17 @@ VALUES
   ('SN-DEMO-0008',(SELECT id::text FROM items WHERE "itemCode"='FG-GBX-001'),'FG-GBX-001','Precision Gearbox PG-50',(SELECT id::text FROM core_warehouses WHERE "warehouseCode"='WH-FG'),'Finished Goods Store','Available'::serial_numbers_status_enum,DATE '2026-08-05','PG-50',DATE '2026-08-12',NULL,NULL,NULL,false,NULL,NULL,NULL,false,NULL,false,'Own','INR','demo-seed','demo-seed',TIMESTAMP '2026-08-12 09:40:00',TIMESTAMP '2026-08-12 09:40:00'),
   ('SN-DEMO-0009',(SELECT id::text FROM items WHERE "itemCode"='FG-GBX-001'),'FG-GBX-001','Precision Gearbox PG-50',(SELECT id::text FROM core_warehouses WHERE "warehouseCode"='WH-MAIN'),'Main Warehouse','In Store'::serial_numbers_status_enum,DATE '2026-04-18','PG-50',DATE '2026-04-27',NULL,NULL,NULL,false,NULL,NULL,NULL,false,NULL,false,'Own','INR','demo-seed','demo-seed',TIMESTAMP '2026-04-27 13:15:00',TIMESTAMP '2026-04-27 13:15:00'),
   ('SN-DEMO-0010',(SELECT id::text FROM items WHERE "itemCode"='AST-CNC-001'),'AST-CNC-001','CNC Milling Machine VMC-850',NULL,NULL,'Installed'::serial_numbers_status_enum,DATE '2025-07-30','VMC-850',DATE '2025-10-08',DATE '2025-10-25',DATE '2028-10-25',36,true,NULL,NULL,NULL,true,DATE '2025-10-25',true,'Own','INR','demo-seed','demo-seed',TIMESTAMP '2025-10-08 10:00:00',TIMESTAMP '2025-10-25 17:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "stock_balances" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "stock_transfers" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "stock_transfer_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "stock_adjustments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "stock_adjustment_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "cycle_count_plans" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "cycle_count_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "reorder_rules" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "auto_replenishment_configs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "batch_numbers" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "serial_numbers" ALTER COLUMN "companyId" DROP DEFAULT;
+

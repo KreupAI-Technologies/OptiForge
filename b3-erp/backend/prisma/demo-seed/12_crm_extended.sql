@@ -7,9 +7,16 @@
 --   * crm_sales_territories (no companyId): deleted by DEMO- name prefix.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "crm_activity_likes" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "crm_sales_territories" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================
 -- Campaigns (before email campaigns / automations that reference them by name)
 -- ============================================================
+
+
 DELETE FROM crm_campaigns WHERE "companyId" = :company;
 INSERT INTO crm_campaigns
   ("companyId", name, type, status, description, "startDate", "endDate", "targetAudience",
@@ -448,3 +455,8 @@ VALUES
   (:company,'Existing Equipment Brand','incumbent_brand','Incumbent Brand','Brand of equipment currently installed at the site.','text','lead','qualification','string',false,false,true,true,true,NULL,'Useful for trade-in offers and competitive positioning.',NULL,'leads:274','David Williams','2025-10-08 09:25:00','2025-10-08 09:25:00'),
   (:company,'GPO Membership','gpo_membership','GPO Membership','Group purchasing organisation the account belongs to.','picklist','customer','commercial','string',false,false,true,true,true,NULL,'Triggers contracted GPO pricing rules.','{"options":["Premier","Vizient","HPS","None"]}','customers:3','Sarah Mitchell','2025-10-08 09:30:00','2025-10-08 09:30:00'),
   (:company,'Demo Attended','demo_attended','Demo Attended','Whether the contact attended a live or virtual equipment demo.','checkbox','lead','engagement','boolean',false,false,true,true,true,'false','Set automatically by event and webinar integrations.',NULL,'leads:198','David Williams','2025-10-08 09:35:00','2025-10-08 09:35:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "crm_activity_likes" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "crm_sales_territories" ALTER COLUMN "companyId" DROP DEFAULT;
+

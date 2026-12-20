@@ -11,9 +11,22 @@
 --   production_bom_verifications .......... "bomCode" LIKE 'DEMO-BOM-%'
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "boms" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "bom_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "machine_maintenance_logs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_andon_lines" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_bom_templates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_bom_verifications" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_die_tool_assets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "production_entries" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- BOMs (5) + BOM items (19)
 -- ============================================================================
+
+
 DELETE FROM bom_items WHERE "bomId" IN (SELECT id FROM boms WHERE "bomCode" LIKE 'DEMO-BOM-%');
 DELETE FROM boms WHERE "bomCode" LIKE 'DEMO-BOM-%';
 
@@ -282,17 +295,17 @@ VALUES
 -- ============================================================================
 -- Andon lines (6)
 -- ============================================================================
-DELETE FROM production_andon_lines WHERE "lineName" LIKE 'DEMO-LINE-%' OR line_name LIKE 'DEMO-LINE-%';
+DELETE FROM production_andon_lines WHERE line_name LIKE 'DEMO-LINE-%';
 INSERT INTO production_andon_lines
-  ("lineName",line_name,status,"currentProduct",current_product,"workOrderNumber",work_order_number,
-   target,actual,oee,"cycleTime",cycle_time,operator,shift,alerts,created_at,updated_at)
+  (line_name,status,current_product,work_order_number,
+   target,actual,oee,cycle_time,operator,shift,alerts,created_at,updated_at)
 VALUES
-  ('DEMO-LINE-01 Motor Assembly','DEMO-LINE-01 Motor Assembly','running','Industrial Motor 5HP','Industrial Motor 5HP','WO-DEMO-0028','WO-DEMO-0028',40,31,78.5,11.5,11.5,'Rajesh Kumar','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
-  ('DEMO-LINE-02 Pump Assembly','DEMO-LINE-02 Pump Assembly','running','Centrifugal Pump CP-200','Centrifugal Pump CP-200','WO-DEMO-0029','WO-DEMO-0029',25,18,72.1,16.8,16.8,'Amit Verma','Shift A','[{"type":"quality","message":"Seal seating check flagged on unit 12","raisedAt":"2026-09-10 11:42:00","status":"open"}]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
-  ('DEMO-LINE-03 Gearbox Cell','DEMO-LINE-03 Gearbox Cell','stopped','Precision Gearbox PG-50','Precision Gearbox PG-50','WO-DEMO-0030','WO-DEMO-0030',12,7,61.4,38.2,38.2,'Suresh Patel','Shift A','[{"type":"material","message":"Waiting for bearing kit from stores","raisedAt":"2026-09-10 13:20:00","status":"open"},{"type":"maintenance","message":"Torque tool 7 drifting, swapped to spare","raisedAt":"2026-09-10 09:05:00","status":"closed"}]','2026-09-10 06:00:00','2026-09-10 13:20:00'),
-  ('DEMO-LINE-04 Laser Cutting','DEMO-LINE-04 Laser Cutting','running','Gearbox Housing Blanks','Gearbox Housing Blanks','WO-DEMO-0026','WO-DEMO-0026',60,52,84.7,4.6,4.6,'Ramesh Yadav','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
-  ('DEMO-LINE-05 Welding Cell','DEMO-LINE-05 Welding Cell','running','Pump Casing Weldments','Pump Casing Weldments','WO-DEMO-0027','WO-DEMO-0027',30,24,76.3,13.4,13.4,'Ganesh Patil','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
-  ('DEMO-LINE-06 Powder Coating','DEMO-LINE-06 Powder Coating','idle','—','—',NULL,NULL,0,0,55.0,0,0,'Vikram Singh','Shift A','[{"type":"maintenance","message":"Booth blower PM in progress, line idle till 15:30","raisedAt":"2026-09-10 12:00:00","status":"open"}]','2026-09-10 06:00:00','2026-09-10 12:00:00');
+  ('DEMO-LINE-01 Motor Assembly','running','Industrial Motor 5HP','WO-DEMO-0028',40,31,78.5,11.5,'Rajesh Kumar','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
+  ('DEMO-LINE-02 Pump Assembly','running','Centrifugal Pump CP-200','WO-DEMO-0029',25,18,72.1,16.8,'Amit Verma','Shift A','[{"type":"quality","message":"Seal seating check flagged on unit 12","raisedAt":"2026-09-10 11:42:00","status":"open"}]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
+  ('DEMO-LINE-03 Gearbox Cell','stopped','Precision Gearbox PG-50','WO-DEMO-0030',12,7,61.4,38.2,'Suresh Patel','Shift A','[{"type":"material","message":"Waiting for bearing kit from stores","raisedAt":"2026-09-10 13:20:00","status":"open"},{"type":"maintenance","message":"Torque tool 7 drifting, swapped to spare","raisedAt":"2026-09-10 09:05:00","status":"closed"}]','2026-09-10 06:00:00','2026-09-10 13:20:00'),
+  ('DEMO-LINE-04 Laser Cutting','running','Gearbox Housing Blanks','WO-DEMO-0026',60,52,84.7,4.6,'Ramesh Yadav','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
+  ('DEMO-LINE-05 Welding Cell','running','Pump Casing Weldments','WO-DEMO-0027',30,24,76.3,13.4,'Ganesh Patil','Shift A','[]','2026-09-10 06:00:00','2026-09-10 14:05:00'),
+  ('DEMO-LINE-06 Powder Coating','idle','—',NULL,0,0,55.0,0,'Vikram Singh','Shift A','[{"type":"maintenance","message":"Booth blower PM in progress, line idle till 15:30","raisedAt":"2026-09-10 12:00:00","status":"open"}]','2026-09-10 06:00:00','2026-09-10 12:00:00');
 
 -- ============================================================================
 -- Anomaly records (6)
@@ -384,20 +397,20 @@ VALUES
 -- ============================================================================
 -- BOM verifications (5)
 -- ============================================================================
-DELETE FROM production_bom_verifications WHERE "bomCode" LIKE 'DEMO-BOM-%' OR bom_code LIKE 'DEMO-BOM-%';
+DELETE FROM production_bom_verifications WHERE bom_code LIKE 'DEMO-BOM-%';
 INSERT INTO production_bom_verifications
-  ("bomCode",bom_code,"productName",product_name,"verificationDate",verification_date,"verifiedBy",verified_by,
-   status,completeness,"submittedToProcurement",submitted_to_procurement,checks,created_at,updated_at)
+  (bom_code,product_name,verification_date,verified_by,
+   status,completeness,submitted_to_procurement,checks,created_at,updated_at)
 VALUES
-  ('DEMO-BOM-001','DEMO-BOM-001','Industrial Motor 5HP','Industrial Motor 5HP','2026-08-02','2026-08-02','Kiran Reddy','Kiran Reddy','verified',100,true,true,
+  ('DEMO-BOM-001','Industrial Motor 5HP','2026-08-02','Kiran Reddy','verified',100,true,
    '[{"check":"All components have valid item codes","result":"pass"},{"check":"Costs rolled up within 2% of standard","result":"pass"},{"check":"Lead times populated","result":"pass"}]','2026-08-02 10:00:00','2026-08-02 12:00:00'),
-  ('DEMO-BOM-002','DEMO-BOM-002','Centrifugal Pump CP-200','Centrifugal Pump CP-200','2026-08-02','2026-08-02','Kiran Reddy','Kiran Reddy','verified',100,true,true,
+  ('DEMO-BOM-002','Centrifugal Pump CP-200','2026-08-02','Kiran Reddy','verified',100,true,
    '[{"check":"All components have valid item codes","result":"pass"},{"check":"Sub-assembly BOM active","result":"pass"}]','2026-08-02 10:30:00','2026-08-02 12:10:00'),
-  ('DEMO-BOM-003','DEMO-BOM-003','Precision Gearbox PG-50','Precision Gearbox PG-50','2026-08-03','2026-08-03','Meera Nair','Meera Nair','verified',96,true,true,
+  ('DEMO-BOM-003','Precision Gearbox PG-50','2026-08-03','Meera Nair','verified',96,true,
    '[{"check":"All components have valid item codes","result":"pass"},{"check":"QC template attached","result":"warning","note":"Inspection plan reference pending"}]','2026-08-03 09:00:00','2026-08-03 11:00:00'),
-  ('DEMO-BOM-004','DEMO-BOM-004','Gearbox Housing (Machined)','Gearbox Housing (Machined)','2026-08-03','2026-08-03','Meera Nair','Meera Nair','verified',100,true,true,
+  ('DEMO-BOM-004','Gearbox Housing (Machined)','2026-08-03','Meera Nair','verified',100,true,
    '[{"check":"Scrap percentage validated against 90-day actuals","result":"pass"}]','2026-08-03 09:30:00','2026-08-03 11:05:00'),
-  ('DEMO-BOM-005','DEMO-BOM-005','Drive Shaft Assembly (WIP)','Drive Shaft Assembly (WIP)','2026-09-05','2026-09-05','Kiran Reddy','Kiran Reddy','in_review',80,false,false,
+  ('DEMO-BOM-005','Drive Shaft Assembly (WIP)','2026-09-05','Kiran Reddy','in_review',80,false,
    '[{"check":"All components have valid item codes","result":"pass"},{"check":"Alternate material approval","result":"pending","note":"EN8 substitute under evaluation"}]','2026-09-05 14:00:00','2026-09-05 14:00:00');
 
 -- ============================================================================
@@ -558,3 +571,14 @@ VALUES
    '{"battery_soh_pct":91,"hyd_pressure_bar":162}','[]',830.00,3.40,1955.00,290.00,'2026-10-28 08:00:00','["Battery equalization charge monthly"]','Mohan Das','2026-09-08 06:35:00','2026-09-08 06:35:00'),
   (:company,'DEMO-EQ-CMP-01','DEMO-EQ-CMP-01','Screw Air Compressor 75kW','utility',NULL,'2026-09-08 06:00:00',43.00,'critical',
    '{"discharge_temp_C":98.5,"vibration_mm_s":8.9,"oil_carryover_ppm":9}','[{"component":"airend bearings","probability":0.85,"window_days":14}]',380.00,9.00,15200.00,610.00,'2026-09-12 08:00:00','["Immediate airend overhaul","Arrange rental compressor for overhaul window"]','Mohan Das','2026-09-08 06:40:00','2026-09-08 06:40:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "boms" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "bom_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "machine_maintenance_logs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_andon_lines" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_bom_templates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_bom_verifications" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_die_tool_assets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "production_entries" ALTER COLUMN "companyId" DROP DEFAULT;
+

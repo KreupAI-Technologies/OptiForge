@@ -12,7 +12,34 @@
 -- All cross-table references resolved via subselects (no hardcoded UUIDs).
 -- NOTE: none of these 22 tables carry a companyId column.
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "audit_plans" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "audit_findings" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "inspections" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "inspection_results" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "ncrs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "non_conformances" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "capas" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "corrective_actions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "preventive_actions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "quality_alerts" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "quality_rework_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_drivers" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_routes" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_trips" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_shipments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_shipment_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_tracking_events" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_delivery_notes" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_delivery_coordinations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_fuel_records" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_freight_charges" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "logistics_notification_logs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============ CLEANUP (children first) ============
+
+
 DELETE FROM inspection_results WHERE "inspectionId" IN (SELECT id FROM inspections WHERE "inspectionNumber" LIKE 'INS-DEMO-%');
 DELETE FROM inspections WHERE "inspectionNumber" LIKE 'INS-DEMO-%';
 DELETE FROM audit_findings WHERE "auditPlanId" IN (SELECT id FROM audit_plans WHERE "auditNumber" LIKE 'AUD-DEMO-%');
@@ -909,3 +936,28 @@ VALUES
    'Coordination pending - SO-DEMO-0007','Delivery coordination for Metro Hospital Kitchens awaiting site contact confirmation.','logistics-team',4,'sent','demo-seed','2026-09-05 11:00:00','2026-09-05 11:00:00'),
   ('site_contact','whatsapp','WO-DEMO-0006',(SELECT id::text FROM logistics_delivery_coordinations WHERE "woNumber"='WO-DEMO-0006' AND "createdBy"='demo-seed' LIMIT 1),
    'Shipment dispatched - SO-DEMO-0006','Shipment SHP-DEMO-0006 dispatched 2026-09-08; ETA Phoenix 2026-10-18.','+1-480-555-0214',1,'delivered','demo-seed','2026-09-08 17:30:00','2026-09-08 17:35:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "audit_plans" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "audit_findings" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "inspections" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "inspection_results" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "ncrs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "non_conformances" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "capas" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "corrective_actions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "preventive_actions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "quality_alerts" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "quality_rework_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_drivers" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_routes" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_trips" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_shipments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_shipment_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_tracking_events" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_delivery_notes" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_delivery_coordinations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_fuel_records" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_freight_charges" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "logistics_notification_logs" ALTER COLUMN "companyId" DROP DEFAULT;
+

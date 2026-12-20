@@ -1,13 +1,35 @@
 # Demo Seed Files
 
-Idempotent SQL seed files for the B3 MACBIS demo dataset. Apply in numeric order:
+Idempotent SQL seed files for the B3 MACBIS demo dataset. They run on a freshly
+migrated database:
 
 ```bash
+cd b3-erp/backend
 export $(grep -E '^DATABASE_URL' .env | sed 's/"//g')
+
+# 1. Schema
+npm run migration:run
+
+# 2. Anchor company (B3 MACBIS)
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f prisma/demo-seed/00_company.sql
+
+# 3. Start the backend once with SEED_DEMO_DATA=true (and INITIAL_ADMIN_PASSWORD
+#    set), wait for it to come up, then stop it. Company provisioning creates the
+#    admin user and the masters the files below read: items, warehouses,
+#    locations, chart of accounts, ...
+
+# 4. Demo data, one transaction per file
 for f in prisma/demo-seed/[0-9]*.sql; do
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f "$f"
 done
 ```
+
+Run each file with `-1`: files that write tables whose `companyId` (or Prisma
+text `id`) the inserts leave out set a column default for the load and drop it
+again at the end of the file, so a file must not stop half way. Rows land in the
+anchor company. Some header notes still say a table has no `companyId`: those
+tables gained the column later, and the delete keys the notes describe still
+apply.
 
 Every file deletes only its own rows before re-inserting (markers: `DEMO-`-prefixed
 document numbers, `@demo-seed.b3macbis.com` emails, `createdBy='demo-seed'`, or
@@ -18,6 +40,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 
 | File | Domain |
 |---|---|
+| 00 | Anchor company (core_companies) |
 | 01 | CRM customers + first leads |
 | 02 | CRM 12-month lead history (feeds derived opportunities) |
 | 03 | Sales quotations + items |

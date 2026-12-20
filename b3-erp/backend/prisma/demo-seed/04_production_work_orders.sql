@@ -16,7 +16,14 @@
 -- On Hold 2, Cancelled 2 — spread 2025-10-01 .. 2026-09-10.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "work_orders" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "work_order_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ── Idempotency: children first (via parent join), then headers ──────────────
+
+
 DELETE FROM work_order_items
  WHERE "workOrderId" IN (SELECT id FROM work_orders WHERE "workOrderNumber" LIKE 'WO-DEMO-%');
 DELETE FROM work_orders
@@ -188,3 +195,8 @@ JOIN (VALUES
   ON m.parent_code = wo."itemCode"
 JOIN items c ON c."itemCode" = m.comp_code
 WHERE wo."workOrderNumber" LIKE 'WO-DEMO-%';
+
+-- Restore the schema (no default company).
+ALTER TABLE "work_orders" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "work_order_items" ALTER COLUMN "companyId" DROP DEFAULT;
+

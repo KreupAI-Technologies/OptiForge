@@ -16,10 +16,28 @@
 \set p2 '(SELECT id FROM projects WHERE project_code = ''PRJ-2026-0005'')'
 \set p3 '(SELECT id FROM projects WHERE project_code = ''PRJ-2026-0006'')'
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "bom_headers" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "bom_details" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "inventory_reservations" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "nesting_assets" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "packaging_crates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "packaging_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "dispatch_records" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "grns" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "installation_tasks" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "installation_team_assignments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "daily_install_reports" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "handover_certificates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "handover_checklist_steps" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- BOM: bom_headers → bom_details → inventory_reservations
 -- (delete children first: reservations reference bom_details)
 -- ============================================================================
+
+
 DELETE FROM inventory_reservations WHERE project_id IN (:p1, :p2, :p3);
 DELETE FROM bom_details WHERE header_id IN (SELECT id FROM bom_headers WHERE name LIKE 'DEMO-BOM%');
 DELETE FROM bom_headers WHERE name LIKE 'DEMO-BOM%';
@@ -368,3 +386,19 @@ VALUES
   (:company, (:p1)::text, 'DEMO-HK-3d-render-banquet.jpg',   'render',    1, '2026-02-05', 'approved', 'demo/design/hk-render-thumb.jpg', 'demo/design/hk-3d-render-banquet.jpg', 'Client presentation render.', true, '2026-02-05 16:00:00', '2026-02-12 09:00:00'),
   (:company, (:p2)::text, 'DEMO-SA-roof-layout-r1.dwg',      'drawing',   1, '2026-05-30', 'approved', NULL, 'demo/design/sa-roof-layout-r1.dwg', NULL, true, '2026-05-30 11:00:00', '2026-06-10 09:00:00'),
   (:company, (:p3)::text, 'DEMO-AL-concept-layout-r0.pdf',   'concept',   1, '2026-08-28', 'pending',  NULL, 'demo/design/al-concept-layout-r0.pdf', 'Concept for client review — throughput study attached.', true, '2026-08-28 15:00:00', '2026-08-28 15:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "bom_headers" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "bom_details" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "inventory_reservations" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "nesting_assets" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "packaging_crates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "packaging_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "dispatch_records" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "grns" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "installation_tasks" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "installation_team_assignments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "daily_install_reports" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "handover_certificates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "handover_checklist_steps" ALTER COLUMN "companyId" DROP DEFAULT;
+

@@ -4,10 +4,16 @@
 -- Only hard FK in this file: hr_attendance.employeeId -> hr_employees(id), satisfied via subselects on employeeCode.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "hr_attendance" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ============================================================================
 -- hr_asset_items (parent for allocations/returns/transfers/maintenance via assetTag)
 -- delete predicate: DEMO- prefixed assetTag within the anchor company
 -- ============================================================================
+
+
 DELETE FROM hr_asset_items WHERE "companyId" = :company AND "assetTag" LIKE 'DEMO-%';
 INSERT INTO hr_asset_items
   ("companyId","assetClass","assetTag",brand,model,item,category,"serialNumber",processor,ram,storage,os,
@@ -590,3 +596,7 @@ VALUES
   (:company,'DEMO-POST-001','da100000-0000-4000-8000-000000000002','Shalini Menon','Congratulations to the team on the Host Bengaluru booth. The new combi line looks world-class.','active','2026-08-28 10:00:00','2026-08-28 10:00:00'),
   (:company,'DEMO-POST-002','da100000-0000-4000-8000-000000000004','Rekha Nambiar','Happy to help anyone preparing for finance certifications - reach out anytime.','active','2026-07-02 10:00:00','2026-07-02 10:00:00'),
   (:company,'DEMO-POST-002','da100000-0000-4000-8000-000000000006','Kavita Joshi','Alumni meetup in Mumbai next month? Count me in for organizing.','active','2026-08-31 10:00:00','2026-08-31 10:00:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "hr_attendance" ALTER COLUMN "companyId" DROP DEFAULT;
+

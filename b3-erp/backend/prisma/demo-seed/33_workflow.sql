@@ -18,9 +18,30 @@
 --   order_tracking                  order_number LIKE 'SO-DEMO-%'
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
+-- Rows below are the anchor company's: inserts that leave out companyId get it
+-- from a default set for this load only (dropped again at the end of the file).
+ALTER TABLE "notification_templates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_rules" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_builder_graphs" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_instances" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_steps" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_history" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_approvals" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "approval_steps" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_approval_comments" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "project_phases" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "phase_transitions" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "quality_gates" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "quality_gate_items" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "defects" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "workflow_documents" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+ALTER TABLE "order_tracking" ALTER COLUMN "companyId" SET DEFAULT 'b3000000-0000-4000-8000-000000000001';
+
 -- ---------------------------------------------------------------------------
 -- notification_templates (unique on code+channel; DEMO- prefix)
 -- ---------------------------------------------------------------------------
+
+
 DELETE FROM notification_templates WHERE code LIKE 'DEMO-%';
 INSERT INTO notification_templates
   (code, channel, "subjectTemplate", "bodyTemplate", "isActive", "createdAt", "updatedAt")
@@ -387,3 +408,22 @@ VALUES
   ((SELECT id::text FROM sales_orders WHERE "orderNumber" = 'SO-DEMO-0010'),'SO-DEMO-0010',(SELECT id::text FROM crm_customers WHERE "customerName" = 'Blue Fig Hotels Group' LIMIT 1),'Blue Fig Hotels Group','material_procurement',204730.00,12,'2026-11-15 00:00:00',NULL,NULL,'[{"status":"order_placed","at":"2026-05-14T10:00:00Z"},{"status":"order_confirmed","at":"2026-05-18T09:00:00Z"},{"status":"production_planning","at":"2026-06-01T08:00:00Z"},{"status":"material_procurement","at":"2026-06-20T08:00:00Z"}]','[]','[]','[]','[{"paymentNo":"PAY-DEMO-0010","amount":61419,"type":"advance"}]','{"seed":"DEMO"}','2026-05-14 10:00:00','2026-06-20 08:00:00'),
   ((SELECT id::text FROM sales_orders WHERE "orderNumber" = 'SO-DEMO-0011'),'SO-DEMO-0011',(SELECT id::text FROM crm_customers WHERE "customerName" = 'Campus Dining Co-op' LIMIT 1),'Campus Dining Co-op','on_hold',90553.20,5,'2026-11-30 00:00:00',NULL,NULL,'[{"status":"order_placed","at":"2026-06-02T09:30:00Z"},{"status":"order_confirmed","at":"2026-06-05T10:00:00Z"},{"status":"on_hold","at":"2026-07-15T14:00:00Z"}]','[]','[]','[]','[]','{"seed":"DEMO","holdReason":"campus renovation delayed to Q1 2027"}','2026-06-02 09:30:00','2026-07-15 14:00:00'),
   ((SELECT id::text FROM sales_orders WHERE "orderNumber" = 'SO-DEMO-0012'),'SO-DEMO-0012',(SELECT id::text FROM crm_customers WHERE "customerName" = 'Metro Hospital Kitchens' LIMIT 1),'Metro Hospital Kitchens','in_production',234230.00,13,'2026-10-30 00:00:00',NULL,NULL,'[{"status":"order_placed","at":"2026-06-11T10:00:00Z"},{"status":"order_confirmed","at":"2026-06-11T12:00:00Z"},{"status":"in_production","at":"2026-06-15T08:00:00Z"}]','["WO-DEMO-0029","WO-DEMO-0030"]','[]','[]','[{"paymentNo":"PAY-DEMO-0012","amount":117115,"type":"advance"}]','{"seed":"DEMO","expedite":true,"linkedInstance":"WFI-DEMO-0008"}','2026-06-11 10:00:00','2026-09-08 17:40:00');
+
+-- Restore the schema (no default company).
+ALTER TABLE "notification_templates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_rules" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_builder_graphs" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_instances" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_steps" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_history" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_approvals" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "approval_steps" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_approval_comments" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "project_phases" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "phase_transitions" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "quality_gates" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "quality_gate_items" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "defects" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "workflow_documents" ALTER COLUMN "companyId" DROP DEFAULT;
+ALTER TABLE "order_tracking" ALTER COLUMN "companyId" DROP DEFAULT;
+
