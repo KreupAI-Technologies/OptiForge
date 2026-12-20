@@ -3,21 +3,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Pencil, Plus, Send } from 'lucide-react';
-import {
-  ItAdminService,
-  type NotificationDeliveryDto,
-  type NotificationRuleDto,
-} from '@/services/it-admin.service';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ItAdminService, type NotificationDeliveryDto } from '@/services/it-admin.service';
 import { StateBadge } from '@/components/it-admin/ConnectorState';
-import { NotificationRuleForm } from '@/components/notifications/NotificationRuleForm';
-import { eventLabel, testSummary } from '@/components/notifications/notification-rules';
+import { AutomationRulesPanel } from '@/components/workflow/AutomationRulesPanel';
 
 const PERIODS = [7, 30, 90];
 const BAR = '#257de0';
 
+/** "purchase_order.created" -> "Purchase order created". */
 function typeLabel(type: string): string {
-  return eventLabel(type || 'other');
+  const text = (type || 'other').replace(/^workflow\./, '').replace(/[._-]+/g, ' ').trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -34,48 +31,20 @@ export default function NotificationSettingsPage() {
   const router = useRouter();
   const [days, setDays] = useState(30);
   const [data, setData] = useState<NotificationDeliveryDto | null>(null);
-  const [rules, setRules] = useState<NotificationRuleDto[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<NotificationRuleDto | null | 'new'>(null);
-  const [tests, setTests] = useState<Record<string, string>>({});
-
-  const loadRules = useCallback(async () => {
-    const rows = await ItAdminService.getNotificationRules();
-    setRules(Array.isArray(rows) ? rows : []);
-  }, []);
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [d] = await Promise.all([ItAdminService.getNotificationDelivery(days), loadRules()]);
-      setData(d);
+      setData(await ItAdminService.getNotificationDelivery(days));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load notifications');
     }
-  }, [days, loadRules]);
+  }, [days]);
 
   useEffect(() => {
     void load();
   }, [load]);
-
-  const toggle = async (rule: NotificationRuleDto) => {
-    try {
-      const updated = await ItAdminService.toggleNotificationRule(rule.id, !rule.isActive);
-      setRules((prev) => prev.map((r) => (r.id === rule.id ? { ...r, isActive: updated?.isActive ?? !rule.isActive } : r)));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not update the rule');
-    }
-  };
-
-  const test = async (rule: NotificationRuleDto) => {
-    setTests((t) => ({ ...t, [rule.id]: 'Sending…' }));
-    try {
-      const report = await ItAdminService.testNotificationRule(rule.id);
-      setTests((t) => ({ ...t, [rule.id]: testSummary(report) }));
-    } catch (e) {
-      setTests((t) => ({ ...t, [rule.id]: e instanceof Error ? e.message : 'Test failed' }));
-    }
-  };
 
   const s = data?.summary;
   const max = Math.max(1, ...(s?.byType.map((t) => t.count) ?? [1]));
@@ -188,88 +157,7 @@ export default function NotificationSettingsPage() {
             </section>
           </div>
 
-          <section className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <h2 className="font-semibold text-gray-900">Routing rules</h2>
-                <p className="text-xs text-gray-500">When an event happens in this company, the rule sends it to the people or roles listed.</p>
-              </div>
-              <button
-                onClick={() => setEditing('new')}
-                className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center gap-1"
-              >
-                <Plus className="w-4 h-4" /> New rule
-              </button>
-            </div>
-
-            {editing && (
-              <div className="mb-3 border border-gray-200 rounded-lg p-3">
-                <NotificationRuleForm
-                  rule={editing === 'new' ? null : editing}
-                  onCancel={() => setEditing(null)}
-                  onSaved={() => {
-                    setEditing(null);
-                    void load();
-                  }}
-                />
-              </div>
-            )}
-
-            {rules.length === 0 ? (
-              <p className="text-sm text-gray-500">No rules yet.</p>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                    <th className="py-2 pr-3">Rule</th>
-                    <th className="py-2 pr-3">Event</th>
-                    <th className="py-2 pr-3">Channel</th>
-                    <th className="py-2 pr-3">Recipients</th>
-                    <th className="py-2 pr-3">Last fired</th>
-                    <th className="py-2 pr-3">On</th>
-                    <th className="py-2 pr-3" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rules.map((r) => (
-                    <React.Fragment key={r.id}>
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 pr-3 font-medium text-gray-900">{r.name}</td>
-                        <td className="py-2 pr-3 text-gray-700">{eventLabel(r.eventType)}</td>
-                        <td className="py-2 pr-3 text-gray-700">{r.channel}</td>
-                        <td className="py-2 pr-3 text-gray-700">{(r.recipients ?? []).join(', ') || '-'}</td>
-                        <td className="py-2 pr-3 text-gray-700">
-                          {r.lastFiredAt ? new Date(r.lastFiredAt).toLocaleString() : 'never'}
-                          {r.fireCount ? ` (${r.fireCount}×)` : ''}
-                        </td>
-                        <td className="py-2 pr-3">
-                          <label className="inline-flex items-center gap-1 text-xs text-gray-700">
-                            <input type="checkbox" checked={r.isActive} onChange={() => void toggle(r)} />
-                            {r.isActive ? 'On' : 'Off'}
-                          </label>
-                        </td>
-                        <td className="py-2 pr-3 whitespace-nowrap">
-                          <button onClick={() => void test(r)} className="p-1.5 hover:bg-gray-100 rounded" aria-label="Send a test" title="Send a test">
-                            <Send className="w-4 h-4 text-gray-600" />
-                          </button>
-                          <button onClick={() => setEditing(r)} className="p-1.5 hover:bg-gray-100 rounded" aria-label="Edit rule" title="Edit">
-                            <Pencil className="w-4 h-4 text-gray-600" />
-                          </button>
-                        </td>
-                      </tr>
-                      {tests[r.id] && (
-                        <tr>
-                          <td colSpan={7} className="pb-2 text-xs text-gray-600">
-                            {tests[r.id]}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
+          <AutomationRulesPanel title="Routing rules" />
         </>
       )}
     </div>

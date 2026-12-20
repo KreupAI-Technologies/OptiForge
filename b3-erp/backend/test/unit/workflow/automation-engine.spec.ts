@@ -1,5 +1,8 @@
 import {
   AUTOMATION_EVENTS,
+  actionText,
+  conditionsFromLegacy,
+  splitAddresses,
   conditionHolds,
   conditionsHold,
   render,
@@ -7,13 +10,14 @@ import {
   ruleStats,
   valueAt,
 } from '../../../src/modules/workflow/services/automation-engine';
-import { WorkflowEventType } from '../../../src/modules/workflow/events/event-types';
+import { RAISED_EVENTS } from '../../../src/modules/workflow/services/raised-events';
 
 describe('workflow automation engine', () => {
   const payload = { orderNumber: 'SO-7', totalAmount: 1200, customer: { name: 'Acme Foods' }, status: 'Confirmed' };
 
-  it('lists every workflow event once, labelled', () => {
-    expect(AUTOMATION_EVENTS).toHaveLength(new Set(Object.values(WorkflowEventType)).size);
+  it('offers only events business code raises, once each, labelled', () => {
+    expect(AUTOMATION_EVENTS).toHaveLength(new Set(RAISED_EVENTS.map((e) => e.value)).size);
+    expect(AUTOMATION_EVENTS.find((e) => e.type === 'purchase_order.sent')).toMatchObject({ area: 'Purchase order', label: 'Purchase order sent' });
     expect(AUTOMATION_EVENTS.find((e) => e.type === 'order.created')).toMatchObject({ area: 'Order', label: 'Order created' });
   });
 
@@ -29,6 +33,10 @@ describe('workflow automation engine', () => {
     expect(conditionHolds({ field: 'totalAmount', operator: 'greater_than', value: '1000' }, payload)).toBe(true);
     expect(conditionHolds({ field: 'totalAmount', operator: 'less_than', value: '1000' }, payload)).toBe(false);
     expect(conditionHolds({ field: 'customer.name', operator: 'greater_than', value: '5' }, payload)).toBe(false);
+    expect(conditionHolds({ field: 'totalAmount', operator: 'at_least', value: '1200' }, payload)).toBe(true);
+    expect(conditionHolds({ field: 'totalAmount', operator: 'at_most', value: '1199' }, payload)).toBe(false);
+    expect(conditionHolds({ field: 'customer.name', operator: 'is_set', value: '' }, payload)).toBe(true);
+    expect(conditionHolds({ field: 'missing', operator: 'is_set', value: '' }, payload)).toBe(false);
   });
 
   it('needs every condition; none always holds', () => {
@@ -55,9 +63,9 @@ describe('workflow automation engine', () => {
     );
     expect(ruleProblems({ name: 'x', trigger: 'event', triggerDetails: 'nope', actions: [] })).toContain('Choose the event that starts the rule');
     expect(
-      ruleProblems({ name: 'x', trigger: 'manual', actions: [{ type: 'sms', roles: [], title: '', message: '' }] }),
+      ruleProblems({ name: 'x', trigger: 'manual', actions: [{ type: 'fax', roles: [], title: '', message: '' }] }),
     ).toEqual([
-      'Action 1: choose notify or email',
+      'Action 1: choose notification, email or SMS',
       'Action 1: choose who receives it',
       'Action 1: add a title or subject',
       'Action 1: add a message',
@@ -71,6 +79,42 @@ describe('workflow automation engine', () => {
         actions: [{ type: 'notify', roles: ['SALES_HEAD'], title: 'Big order', message: '{{orderNumber}}' }],
       }),
     ).toEqual([]);
+  });
+
+  it('splits typed addresses and refuses the rest', () => {
+    expect(splitAddresses(['A@x.com', '+91 98765 43210', 'bob', 'a@x.com'])).toEqual({
+      emails: ['a@x.com'],
+      phones: ['+919876543210'],
+      invalid: ['bob'],
+    });
+    expect(
+      ruleProblems({
+        name: 'x',
+        trigger: 'manual',
+        actions: [{ type: 'notify', to: ['a@x.com'], title: 't', message: 'm' }],
+      }),
+    ).toEqual(['Action 1: in-app notifications go to users and roles, not addresses']);
+    expect(
+      ruleProblems({ name: 'x', trigger: 'manual', actions: [{ type: 'email', to: ['nope'], title: 't', includeDetails: true }] }),
+    ).toEqual(['Action 1: not an email or phone number: nope']);
+  });
+
+  it('builds the message, with the event fields when asked', () => {
+    const a = { type: 'email' as const, title: 'Order {{orderNumber}}', message: 'Check it', includeDetails: true };
+    expect(actionText(a, payload)).toEqual({
+      title: 'Order SO-7',
+      text: 'Check it\nOrder Number: SO-7\nTotal Amount: 1200\nStatus: Confirmed',
+    });
+  });
+
+  it('reads conditions the old notification rules stored', () => {
+    expect(conditionsFromLegacy({ field: 'amount', operator: 'gte', value: 5 })).toEqual([{ field: 'amount', operator: 'at_least', value: '5' }]);
+    expect(conditionsFromLegacy({ all: [{ field: 'a', operator: 'exists' }, { field: 'b', operator: '!=', value: 'x' }] })).toEqual([
+      { field: 'a', operator: 'is_set', value: '' },
+      { field: 'b', operator: 'not_equals', value: 'x' },
+    ]);
+    expect(conditionsFromLegacy({ status: 'Open' })).toEqual([{ field: 'status', operator: 'equals', value: 'Open' }]);
+    expect(conditionsFromLegacy(null)).toEqual([]);
   });
 
   it('derives counters from runs', () => {

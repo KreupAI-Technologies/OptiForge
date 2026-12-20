@@ -81,8 +81,8 @@ export class AutomationRuleController {
   @Post(':id/run')
   async run(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     const rule = await this.automationRuleService.findOne(company(companyId), id);
-    const run = await this.runner.runNow(rule);
-    return { rule: await this.automationRuleService.findOne(rule.companyId, rule.id), run };
+    const { run, report } = await this.runner.runNow(rule);
+    return { rule: await this.automationRuleService.findOne(rule.companyId, rule.id), run, report };
   }
 
   @Delete(':id')

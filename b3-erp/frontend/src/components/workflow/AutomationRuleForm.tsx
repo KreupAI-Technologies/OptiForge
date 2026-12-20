@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Bell, Mail, Plus, Save, Trash2 } from 'lucide-react';
+import { AlertCircle, Bell, Mail, MessageSquare, Plus, Save, Trash2 } from 'lucide-react';
 import {
   automationError,
   workflowAutomationService,
@@ -9,6 +9,8 @@ import {
   type AutomationCatalogueDTO,
   type AutomationConditionDTO,
   type AutomationRuleDTO,
+  AUTOMATION_SCOPES,
+  inAutomationScope,
 } from '@/services/workflow-automation.service';
 import { ItAdminService, type RoleDto } from '@/services/it-admin.service';
 
@@ -16,9 +18,16 @@ const OPERATOR_LABEL: Record<AutomationConditionDTO['operator'], string> = {
   equals: 'equals',
   not_equals: 'does not equal',
   greater_than: 'is more than',
+  at_least: 'is at least',
   less_than: 'is less than',
+  at_most: 'is at most',
   contains: 'contains',
+  is_set: 'has a value',
 };
+
+function splitList(text: string): string[] {
+  return [...new Set(text.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean))];
+}
 
 const CATEGORIES = ['procurement', 'production', 'finance', 'hr', 'inventory', 'sales', 'quality', 'logistics'];
 const PRIORITIES = ['low', 'medium', 'high', 'critical'];
@@ -35,13 +44,13 @@ export interface RuleFormValue {
   actions: AutomationActionDTO[];
 }
 
-export function ruleToForm(r?: Partial<AutomationRuleDTO>): RuleFormValue {
+export function ruleToForm(r?: Partial<AutomationRuleDTO>, defaults?: Partial<RuleFormValue>): RuleFormValue {
   return {
     name: r?.name ?? '',
     description: r?.description ?? '',
     trigger: r?.trigger === 'manual' ? 'manual' : 'event',
     triggerDetails: r?.triggerDetails ?? '',
-    category: r?.category ?? 'sales',
+    category: r?.category ?? defaults?.category ?? 'sales',
     priority: r?.priority ?? 'medium',
     status: r?.status === 'paused' ? 'paused' : 'active',
     conditions: Array.isArray(r?.conditions) ? r!.conditions! : [],
@@ -61,10 +70,15 @@ export function AutomationRuleForm({
   initial,
   submitLabel,
   onSubmit,
+  onCancel,
+  scope,
 }: {
   initial: RuleFormValue;
   submitLabel: string;
   onSubmit: (value: RuleFormValue) => Promise<void>;
+  onCancel?: () => void;
+  /** Offer only this screen's events (finance, procurement). */
+  scope?: keyof typeof AUTOMATION_SCOPES;
 }) {
   const [form, setForm] = useState<RuleFormValue>(initial);
   const [catalogue, setCatalogue] = useState<AutomationCatalogueDTO | null>(null);
@@ -81,13 +95,13 @@ export function AutomationRuleForm({
 
   const areas = useMemo(() => {
     const m = new Map<string, Array<{ type: string; label: string }>>();
-    for (const e of catalogue?.events ?? []) {
+    for (const e of (catalogue?.events ?? []).filter((x) => inAutomationScope(x.type, scope) || x.type === form.triggerDetails)) {
       const list = m.get(e.area) ?? [];
       list.push(e);
       m.set(e.area, list);
     }
     return [...m.entries()];
-  }, [catalogue]);
+  }, [catalogue, scope, form.triggerDetails]);
 
   const set = <K extends keyof RuleFormValue>(k: K, v: RuleFormValue[K]) => setForm((f) => ({ ...f, [k]: v }));
   const setCondition = (i: number, patch: Partial<AutomationConditionDTO>) =>
@@ -242,6 +256,10 @@ export function AutomationRuleForm({
                 <input type="radio" checked={a.type === 'email'} onChange={() => setAction(i, { type: 'email' })} />
                 <Mail className="w-4 h-4" /> Email
               </label>
+              <label className="flex items-center gap-1 text-sm">
+                <input type="radio" checked={a.type === 'sms'} onChange={() => setAction(i, { type: 'sms' })} />
+                <MessageSquare className="w-4 h-4" /> SMS
+              </label>
               {form.actions.length > 1 && (
                 <button
                   type="button"
@@ -279,6 +297,24 @@ export function AutomationRuleForm({
                 );
               })}
             </div>
+            <label className="text-sm text-gray-700 block">
+              Users (usernames, comma separated)
+              <input
+                className={input}
+                defaultValue={(a.users ?? []).join(', ')}
+                onBlur={(e) => setAction(i, { users: splitList(e.target.value) })}
+              />
+            </label>
+            {a.type !== 'notify' && (
+              <label className="text-sm text-gray-700 block">
+                {a.type === 'email' ? 'Other email addresses' : 'Other phone numbers (international format)'}
+                <input
+                  className={input}
+                  defaultValue={(a.to ?? []).join(', ')}
+                  onBlur={(e) => setAction(i, { to: splitList(e.target.value) })}
+                />
+              </label>
+            )}
             <input
               className={input}
               placeholder={a.type === 'email' ? 'Subject' : 'Title'}
@@ -286,6 +322,10 @@ export function AutomationRuleForm({
               onChange={(e) => setAction(i, { title: e.target.value })}
             />
             <textarea className={input} rows={3} placeholder="Message" value={a.message} onChange={(e) => setAction(i, { message: e.target.value })} />
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={!!a.includeDetails} onChange={(e) => setAction(i, { includeDetails: e.target.checked })} />
+              Add the event's details (number, amount, status…) under the message
+            </label>
           </div>
         ))}
         <button
@@ -297,7 +337,12 @@ export function AutomationRuleForm({
         </button>
       </section>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            Cancel
+          </button>
+        )}
         <button
           type="submit"
           disabled={saving}

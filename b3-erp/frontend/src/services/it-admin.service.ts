@@ -45,33 +45,6 @@ export interface NotificationDeliveryDto {
   rules: { total: number; active: number; firedInPeriod: number };
 }
 
-export interface NotificationRuleDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  description?: string;
-  eventType: string;
-  channel: string; // 'email' | 'sms' | 'in-app'
-  recipients?: string[];
-  conditions?: Record<string, unknown> | null;
-  isActive: boolean;
-  lastFiredAt?: string | null;
-  fireCount?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NotificationEventType {
-  value: string;
-  group: string;
-}
-
-export interface NotificationRuleTestReport {
-  channel: string;
-  delivered: string[];
-  failed: Array<{ to: string; reason: string }>;
-}
-
 export interface SecurityAlertDto {
   id: string;
   companyId?: string;
@@ -860,66 +833,6 @@ class ItAdminServiceClass {
       `/it-admin/scheduled-jobs/${encodeURIComponent(jobName)}/run`,
       { method: 'POST' },
     );
-  }
-
-  // --- Notification Rules ---
-  async getNotificationRules(params?: {
-    companyId?: string;
-    eventType?: string;
-    channel?: string;
-    isActive?: string;
-  }): Promise<NotificationRuleDto[]> {
-    return request<NotificationRuleDto[]>(
-      `/it-admin/notification-rules${qs(params)}`,
-    );
-  }
-
-  async createNotificationRule(
-    data: Partial<NotificationRuleDto>,
-  ): Promise<NotificationRuleDto> {
-    return request<NotificationRuleDto>('/it-admin/notification-rules', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateNotificationRule(
-    id: string,
-    data: Partial<NotificationRuleDto>,
-  ): Promise<NotificationRuleDto> {
-    return request<NotificationRuleDto>(`/it-admin/notification-rules/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async toggleNotificationRule(
-    id: string,
-    isActive?: boolean,
-  ): Promise<NotificationRuleDto> {
-    return request<NotificationRuleDto>(
-      `/it-admin/notification-rules/${id}/toggle`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ isActive }),
-      },
-    );
-  }
-
-  /** Event names a rule can listen to (the EventBus event types). */
-  async getNotificationEventTypes(): Promise<NotificationEventType[]> {
-    return request<NotificationEventType[]>('/it-admin/notification-rules/event-types');
-  }
-
-  /** Sends the rule once now with a sample event; reports who it reached. */
-  async testNotificationRule(id: string): Promise<NotificationRuleTestReport> {
-    return request<NotificationRuleTestReport>(`/it-admin/notification-rules/${id}/test`, { method: 'POST' });
-  }
-
-  async deleteNotificationRule(id: string): Promise<void> {
-    return request<void>(`/it-admin/notification-rules/${id}`, {
-      method: 'DELETE',
-    });
   }
 
   // --- Security Alerts ---

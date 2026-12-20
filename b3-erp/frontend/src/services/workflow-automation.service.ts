@@ -28,16 +28,27 @@ export interface AutomationRuleDTO {
 
 export interface AutomationConditionDTO {
   field: string;
-  operator: 'equals' | 'not_equals' | 'greater_than' | 'less_than' | 'contains';
+  operator: 'equals' | 'not_equals' | 'greater_than' | 'at_least' | 'less_than' | 'at_most' | 'contains' | 'is_set';
   value: string;
 }
 
 export interface AutomationActionDTO {
-  type: 'notify' | 'email';
+  type: 'notify' | 'email' | 'sms';
+  /** RBAC role codes: every active holder. */
   roles?: string[];
+  /** User ids or usernames. */
   users?: string[];
+  /** Email addresses or phone numbers. */
+  to?: string[];
   title: string;
   message: string;
+  /** Append the event's own fields under the message. */
+  includeDetails?: boolean;
+}
+
+export interface AutomationDeliveryReportDTO {
+  delivered: string[];
+  failed: Array<{ to: string; reason: string }>;
 }
 
 export interface AutomationCatalogueDTO {
@@ -63,6 +74,25 @@ export interface AutomationRunDTO {
 export function automationError(e: unknown): string {
   const m = (e as any)?.response?.data?.message ?? (e as any)?.message;
   return Array.isArray(m) ? m.join('. ') : String(m || 'Request failed');
+}
+
+/** Event-name prefixes each screen's alert rules belong to. */
+export const AUTOMATION_SCOPES: Record<string, string[]> = {
+  procurement: ['purchase_', 'goods.', 'inspection.', 'rfp.', 'vendor.', 'contract.'],
+  finance: ['invoice.', 'payment.'],
+};
+
+export function inAutomationScope(eventType: string | undefined, scope?: keyof typeof AUTOMATION_SCOPES): boolean {
+  if (!scope) return true;
+  const e = (eventType || '').toLowerCase();
+  return AUTOMATION_SCOPES[scope].some((p) => e.startsWith(p));
+}
+
+/** "Sent to a, b. Not reached: c (reason)". */
+export function reportSummary(r: AutomationDeliveryReportDTO): string {
+  const ok = r.delivered.length ? `Sent to ${r.delivered.join(', ')}.` : 'Nothing was sent.';
+  const bad = r.failed.map((f) => `${f.to} (${f.reason})`).join('; ');
+  return bad ? `${ok} Not reached: ${bad}` : ok;
 }
 
 // ==================== Service Class ====================
@@ -155,10 +185,12 @@ class WorkflowAutomationService {
   ): Promise<{
     rule: AutomationRuleDTO;
     run: AutomationRunDTO;
+    report: AutomationDeliveryReportDTO;
   }> {
     const response = await apiClient.request<{
       rule: AutomationRuleDTO;
       run: AutomationRunDTO;
+      report: AutomationDeliveryReportDTO;
     }>({
       url: `${this.baseUrl}/${id}/run`,
       method: 'POST',

@@ -9,6 +9,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 
 // Entities
 import { User } from './entities/user.entity';
+import { AutomationRule } from '../workflow/entities/automation-rule.entity';
 import { Role } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
@@ -27,7 +28,6 @@ import { SecurityAlert } from './entities/security-alert.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { SecuritySignalRecord } from './entities/security-signal.entity';
 import { PasswordPolicy } from './entities/password-policy.entity';
-import { NotificationRule } from './entities/notification-rule.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { BackupRecord } from './entities/backup-record.entity';
@@ -65,7 +65,6 @@ import { AlertRuleService } from './services/alert-rule.service';
 import { SecurityAlertingService } from './services/security-alerting.service';
 import { PasswordPolicyService } from './services/password-policy.service';
 import { NotificationDeliveryService } from './services/notification-delivery.service';
-import { NotificationRuleService } from './services/notification-rule.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiCatalogueService } from './services/api-catalogue.service';
@@ -103,7 +102,6 @@ import { SecurityAlertController } from './controllers/security-alert.controller
 import { AlertRuleController } from './controllers/alert-rule.controller';
 import { PasswordPolicyController } from './controllers/password-policy.controller';
 import { NotificationDeliveryController } from './controllers/notification-delivery.controller';
-import { NotificationRuleController } from './controllers/notification-rule.controller';
 import { WebhookEndpointController } from './controllers/webhook-endpoint.controller';
 import { ApiCatalogueController } from './controllers/api-catalogue.controller';
 import { BackupRecordController } from './controllers/backup-record.controller';
@@ -113,7 +111,6 @@ import { ComplianceViolationController } from './controllers/compliance-violatio
 import { CleanupTaskController } from './controllers/cleanup-task.controller';
 import { EmailSettingsController } from './controllers/email-settings.controller';
 
-import { NotificationRuleDispatcherService } from './services/notification-rule-dispatcher.service';
 
 @Module({
   imports: [
@@ -121,6 +118,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     DiscoveryModule,
     TypeOrmModule.forFeature([
       User,
+      AutomationRule,
       Role,
       Permission,
       RolePermission,
@@ -138,7 +136,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       AlertRule,
       SecuritySignalRecord,
       PasswordPolicy,
-      NotificationRule,
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
@@ -173,7 +170,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AlertRuleController,
     PasswordPolicyController,
     NotificationDeliveryController,
-    NotificationRuleController,
     WebhookEndpointController,
     ApiCatalogueController,
     BackupRecordController,
@@ -187,7 +183,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     EmailSettingsController,
   ],
   providers: [
-    NotificationRuleDispatcherService,
     CompanyExportService,
     DataImportService,
     UserService,
@@ -207,7 +202,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     SecurityAlertingService,
     PasswordPolicyService,
     NotificationDeliveryService,
-    NotificationRuleService,
     WebhookEndpointService,
     WebhookDeliveryService,
     ApiCatalogueService,
