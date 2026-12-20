@@ -69,3 +69,16 @@ describe('settings scopes', () => {
     );
   });
 });
+
+describe('session rules setting', () => {
+  it('stores normalised rules and refuses nonsense', async () => {
+    const repo: any = { rows: [] as any[], upsert: jest.fn(async (v: any) => repo.rows.push(v)), findOne: jest.fn(async () => null) };
+    const svc = new ScopedSettingsService(repo, {} as any);
+    await TenantContext.run({ companyId: 'A', userId: 'u', username: 'u', isSystemAdmin: false }, async () => {
+      await svc.write('it.session.settings', { maxSessions: 3, sessionTimeout: 480, idleTimeout: 30, rememberMe: true });
+      expect(repo.rows[0].value).toEqual({ maxSessions: 3, sessionTimeoutMinutes: 480, idleTimeoutMinutes: 30 });
+      await expect(svc.write('it.session.settings', { idleTimeoutMinutes: 2 })).rejects.toThrow(/idleTimeoutMinutes/);
+      await expect(svc.write('it.session.settings', { idleTimeoutMinutes: 60, sessionTimeoutMinutes: 30 })).rejects.toThrow(/cannot be longer/);
+    });
+  });
+});

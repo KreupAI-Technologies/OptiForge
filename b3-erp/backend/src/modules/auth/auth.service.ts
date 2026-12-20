@@ -226,7 +226,10 @@ export class AuthService {
         };
         const jti = newTokenId();
         const tokens = this.issueTokens(payload, jti);
-        await this.sessions.start(fullUser.id, { sid: payload.sid, jti }, this.expiryOf(tokens.refresh_token), client);
+        await this.sessions.start(fullUser.id, { sid: payload.sid, jti }, this.expiryOf(tokens.refresh_token), {
+            ...client,
+            companyId: fullUser.companyId ?? null,
+        });
 
         return {
             ...tokens,

@@ -5,6 +5,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { ScopedSetting } from '../entities/scoped-setting.entity';
 import { SETTING_KEY, SettingScope, settingScope } from './setting-scope';
 import { PAGE_MANAGED_CONFIGS, SystemConfigService } from './system-config.service';
+import { parseSessionPolicy, SESSION_SETTINGS_KEY, sessionPolicyProblems } from './session-policy';
 
 const MAX_VALUE_BYTES = 256 * 1024;
 
@@ -74,6 +75,13 @@ export class ScopedSettingsService {
     }
     if (!SETTING_KEY.test(key)) throw new BadRequestException('Invalid setting key');
     if (value === undefined) throw new BadRequestException('value is required');
+    if (key === SESSION_SETTINGS_KEY) {
+      // Enforced on every sign-in and request: store only the normalised rules.
+      const policy = parseSessionPolicy(value);
+      const problems = sessionPolicyProblems(policy);
+      if (problems.length) throw new BadRequestException(problems.join('; '));
+      value = policy;
+    }
     if (Buffer.byteLength(JSON.stringify(value) ?? '', 'utf8') > MAX_VALUE_BYTES) {
       throw new BadRequestException('This setting is too large to store');
     }
@@ -83,6 +91,12 @@ export class ScopedSettingsService {
       { conflictPaths: ['companyId', 'userId', 'key'] },
     );
     return { key, scope, value, isDefault: false };
+  }
+
+  /** A company setting read outside a request (sign-in checks, jobs). */
+  async readForCompany(companyId: string, key: string): Promise<unknown> {
+    const row = await this.repo.findOne({ where: { companyId, userId: '', key } });
+    return row?.value ?? null;
   }
 
   /** Deletes the saved value so the default applies again. */

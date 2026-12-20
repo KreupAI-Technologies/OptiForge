@@ -247,7 +247,7 @@ describe('AuthService', () => {
             // signed twice: once for access, once for refresh
             expect(jwtService.sign).toHaveBeenCalledTimes(2);
             // one session opened, named in both tokens
-            expect(sessions.start).toHaveBeenCalledWith('uuid-1', expect.objectContaining({ sid: expect.any(String), jti: expect.any(String) }), expect.any(Date), {});
+            expect(sessions.start).toHaveBeenCalledWith('uuid-1', expect.objectContaining({ sid: expect.any(String), jti: expect.any(String) }), expect.any(Date), { companyId: null });
             const sid = sessions.start.mock.calls[0][1].sid;
             expect(jwtService.sign).toHaveBeenCalledWith(expect.objectContaining({ sid }));
         });
