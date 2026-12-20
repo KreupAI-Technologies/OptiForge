@@ -1,69 +1,34 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import { ScheduledJobService } from '../services/scheduled-job.service';
-import { ScheduledJob } from '../entities/scheduled-job.entity';
+import { Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SystemJobsService } from '../services/system-jobs.service';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+/**
+ * The system's scheduled jobs (the @Cron jobs that really run), their
+ * schedule, next firing and run history. The old user-defined job records
+ * had no runner ("Run now" only stamped a success), so they are gone.
+ */
 @ApiTags('IT Admin - Scheduled Jobs')
 @Controller('it-admin/scheduled-jobs')
 export class ScheduledJobController {
-  constructor(private readonly service: ScheduledJobService) {}
+  constructor(private readonly jobs: SystemJobsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List scheduled jobs' })
-  @ApiQuery({ name: 'companyId', required: false })
-  @ApiQuery({ name: 'type', required: false })
-  @ApiQuery({ name: 'status', required: false })
-  async findAll(
-    @Query('companyId') companyId?: string,
-    @Query('type') type?: string,
-    @Query('status') status?: string,
-  ): Promise<ScheduledJob[]> {
-    return this.service.findAll({ companyId, type, status });
+  @ApiOperation({ summary: 'Scheduled jobs with schedule, next run and last run' })
+  list() {
+    return this.jobs.list();
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get scheduled job by ID' })
-  async findOne(@Param('id') id: string): Promise<ScheduledJob> {
-    return this.service.findOne(id);
+  @Get('runs')
+  @ApiOperation({ summary: 'Run history (last 30 days kept)' })
+  @ApiQuery({ name: 'jobName', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  history(@Query('jobName') jobName?: string, @Query('limit') limit?: string) {
+    return this.jobs.history(jobName || undefined, Number(limit) || 100);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create scheduled job' })
-  async create(@Body(new EntityBodyPipe(ScheduledJob)) data: Partial<ScheduledJob>): Promise<ScheduledJob> {
-    return this.service.create(data);
-  }
-
-  @Put(':id')
-  @ApiOperation({ summary: 'Update scheduled job' })
-  async update(
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(ScheduledJob)) data: Partial<ScheduledJob>,
-  ): Promise<ScheduledJob> {
-    return this.service.update(id, data);
-  }
-
-  @Post(':id/run')
-  @ApiOperation({ summary: 'Run a scheduled job immediately' })
-  async run(@Param('id') id: string): Promise<ScheduledJob> {
-    return this.service.run(id);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete scheduled job' })
-  async remove(@Param('id') id: string): Promise<void> {
-    return this.service.remove(id);
+  @Post(':jobName/run')
+  @ApiOperation({ summary: 'Run a job now (system administrators only)' })
+  run(@Param('jobName') jobName: string) {
+    return this.jobs.runNow(jobName);
   }
 }

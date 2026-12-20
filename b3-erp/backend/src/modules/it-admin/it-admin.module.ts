@@ -70,7 +70,8 @@ import { CustomFieldService } from './services/custom-field.service';
 import { DocumentTemplateService } from './services/document-template.service';
 import { IntegrationConfigService } from './services/integration-config.service';
 import { IpWhitelistService } from './services/ip-whitelist.service';
-import { ScheduledJobService } from './services/scheduled-job.service';
+import { SystemJobsService } from './services/system-jobs.service';
+import { ScheduledJobRun } from '../../common/jobs/scheduled-job-run.entity';
 import { AutomationRuleService } from './services/automation-rule.service';
 import { SecurityAlertService } from './services/security-alert.service';
 import { AlertRuleService } from './services/alert-rule.service';
@@ -165,6 +166,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       IntegrationConfig,
       IpWhitelistEntry,
       ScheduledJob,
+      ScheduledJobRun,
       AutomationRule,
       SecurityAlert,
       AlertRule,
@@ -254,7 +256,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     DocumentTemplateService,
     IntegrationConfigService,
     IpWhitelistService,
-    ScheduledJobService,
+    SystemJobsService,
     AutomationRuleService,
     SecurityAlertService,
     AlertRuleService,

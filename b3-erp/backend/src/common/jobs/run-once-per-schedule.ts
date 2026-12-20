@@ -68,13 +68,24 @@ export class ScheduledJobLock implements OnModuleInit, OnModuleDestroy {
   }
 }
 
+/** Every method decorated with RunOncePerSchedule: the system's scheduled jobs. */
+export interface RegisteredScheduledJob {
+  jobName: string;
+  target: Function;
+  key: string | symbol;
+}
+export const SCHEDULED_JOBS: RegisteredScheduledJob[] = [];
+
 /**
  * Put on every @Cron method: the firing runs on the one server that claims it.
  * `jobName` must be unique across the app. Without the lock service (unit
  * tests, scripts) the method just runs.
  */
 export function RunOncePerSchedule(jobName: string): MethodDecorator {
-  return (_target, _key, descriptor: PropertyDescriptor) => {
+  return (target, key, descriptor: PropertyDescriptor) => {
+    if (!SCHEDULED_JOBS.some((j) => j.jobName === jobName)) {
+      SCHEDULED_JOBS.push({ jobName, target: (target as { constructor: Function }).constructor, key });
+    }
     const original = descriptor.value as (...args: unknown[]) => unknown;
     const wrapped = async function (this: unknown, ...args: unknown[]) {
       const lock = ScheduledJobLock.current();
