@@ -988,7 +988,6 @@ const menuItems: MenuItem[] = [
         subItems: [
           { id: 'cpq-general-settings', name: 'General Settings', href: '/cpq/settings/general', description: 'System config' },
           { id: 'user-permissions', name: 'User Permissions', href: '/cpq/settings/permissions', description: 'Access control' },
-          { id: 'notification-settings', name: 'Notifications', href: '/cpq/settings/notifications', description: 'Alert settings' },
           { id: 'quote-numbering', name: 'Quote Numbering', href: '/cpq/settings/numbering', description: 'ID generation' },
         ],
       },

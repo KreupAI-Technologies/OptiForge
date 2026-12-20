@@ -5,8 +5,6 @@ CREATE INDEX IF NOT EXISTS "idx_business_continuities_companyId" ON public."busi
 CREATE INDEX IF NOT EXISTS "idx_capacity_flexibilities_companyId" ON public."capacity_flexibilities" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_carbon_footprints_companyId" ON public."carbon_footprints" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_core_warehouses_companyId" ON public."core_warehouses" ("companyId");
-CREATE INDEX IF NOT EXISTS "idx_cpq_approval_requests_companyId" ON public."cpq_approval_requests" ("companyId");
-CREATE INDEX IF NOT EXISTS "idx_cpq_approval_workflows_companyId" ON public."cpq_approval_workflows" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_compatibility_matrix_companyId" ON public."cpq_compatibility_matrix" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_configuration_rules_companyId" ON public."cpq_configuration_rules" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_configurations_companyId" ON public."cpq_configurations" ("companyId");
@@ -19,7 +17,6 @@ CREATE INDEX IF NOT EXISTS "idx_cpq_customer_pricing_companyId" ON public."cpq_c
 CREATE INDEX IF NOT EXISTS "idx_cpq_discount_analytics_companyId" ON public."cpq_discount_analytics" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_dynamic_pricing_companyId" ON public."cpq_dynamic_pricing" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_integrations_companyId" ON public."cpq_integrations" ("companyId");
-CREATE INDEX IF NOT EXISTS "idx_cpq_notification_settings_companyId" ON public."cpq_notification_settings" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_pricing_analytics_companyId" ON public."cpq_pricing_analytics" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_pricing_rules_companyId" ON public."cpq_pricing_rules" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_product_bundles_companyId" ON public."cpq_product_bundles" ("companyId");
@@ -39,7 +36,6 @@ CREATE INDEX IF NOT EXISTS "idx_cpq_recommendation_rules_companyId" ON public."c
 CREATE INDEX IF NOT EXISTS "idx_cpq_sales_cycle_analytics_companyId" ON public."cpq_sales_cycle_analytics" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_sales_playbooks_companyId" ON public."cpq_sales_playbooks" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_sales_questionnaires_companyId" ON public."cpq_sales_questionnaires" ("companyId");
-CREATE INDEX IF NOT EXISTS "idx_cpq_user_permissions_companyId" ON public."cpq_user_permissions" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_volume_discounts_companyId" ON public."cpq_volume_discounts" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_cpq_win_loss_records_companyId" ON public."cpq_win_loss_records" ("companyId");
 CREATE INDEX IF NOT EXISTS "idx_crm_account_relationships_companyId" ON public."crm_account_relationships" ("companyId");

@@ -47,10 +47,6 @@ import {
   ProductPerformance,
   // Settings
   CPQSettings,
-  CPQUserPermission,
-  CPQApprovalWorkflow,
-  CPQApprovalRequest,
-  CPQNotificationSetting,
   CPQIntegration,
 } from './entities';
 import { CPQApprovalItem } from './entities/cpq-approval-item.entity';
@@ -206,10 +202,6 @@ import {
       ProductPerformance,
       // Settings
       CPQSettings,
-      CPQUserPermission,
-      CPQApprovalWorkflow,
-      CPQApprovalRequest,
-      CPQNotificationSetting,
       CPQIntegration,
       CPQApprovalItem,
       // Orphan-page tables

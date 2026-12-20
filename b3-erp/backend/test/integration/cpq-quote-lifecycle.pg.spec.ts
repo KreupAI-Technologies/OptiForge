@@ -26,11 +26,7 @@ import { CPQPricingVersionService } from '../../src/modules/cpq/services/cpq-adv
 import { CPQDocumentTemplate, CPQGeneratedDocument } from '../../src/modules/cpq/entities/cpq-document.entity';
 import { CPQDocumentService } from '../../src/modules/cpq/services/cpq-document.service';
 import {
-  CPQApprovalRequest,
-  CPQApprovalWorkflow,
   CPQIntegration,
-  CPQNotificationSetting,
-  CPQUserPermission,
 } from '../../src/modules/cpq/entities/cpq-settings.entity';
 import { CPQIntegrationSyncLog } from '../../src/modules/cpq/entities/cpq-orphans.entity';
 import { CPQSettingsService, redactIntegration } from '../../src/modules/cpq/services/cpq-settings.service';
@@ -385,10 +381,6 @@ describePg('CPQ quote lifecycle', () => {
   it('integrations keep secrets write-only and log connection tests', async () => {
     const settings = new CPQSettingsService(
       ds.getRepository(CPQSettings),
-      ds.getRepository(CPQUserPermission),
-      ds.getRepository(CPQApprovalWorkflow),
-      ds.getRepository(CPQApprovalRequest),
-      ds.getRepository(CPQNotificationSetting),
       ds.getRepository(CPQIntegration),
       ds.getRepository(CPQIntegrationSyncLog),
     );

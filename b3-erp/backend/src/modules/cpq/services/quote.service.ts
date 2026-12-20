@@ -21,6 +21,7 @@ import { OrderService } from '../../sales/services/order.service';
 import { CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { closeApprovalItems, openApprovalItem } from './approval-inbox';
+import { discountProblem, quoteDefaults } from './quote-defaults';
 import { numberFormat } from './cpq-numbering';
 
 @Injectable()
@@ -49,10 +50,14 @@ export class QuoteService {
     data: Partial<Quote>,
     items?: Partial<QuoteItem>[],
   ): Promise<Quote> {
+    const rules = await this.rules(companyId);
+    const problem = discountProblem(rules, data.discountPercentage, items ?? []);
+    if (problem) throw new BadRequestException(problem);
     const quoteNumber = await this.generateQuoteNumber(companyId);
 
     const quote = this.quoteRepository.create({
       ...data,
+      ...quoteDefaults(data, rules),
       companyId,
       quoteNumber,
       status: QuoteStatus.DRAFT,
@@ -149,6 +154,10 @@ export class QuoteService {
       sentAt: _sa, sentBy: _sb, convertedOrderId: _co, convertedAt: _ca, createdBy: _cb,
       ...editable
     } = data;
+    if ('discountPercentage' in editable) {
+      const problem = discountProblem(await this.rules(companyId), editable.discountPercentage);
+      if (problem) throw new BadRequestException(problem);
+    }
     Object.assign(quote, editable);
     await this.quoteRepository.save(quote);
     await this.recalculateTotals(id);
@@ -164,6 +173,8 @@ export class QuoteService {
     if (quote.status !== QuoteStatus.DRAFT) {
       throw new BadRequestException(`Quote ${quote.quoteNumber} is ${quote.status}; only draft lines can change`);
     }
+    const problem = discountProblem(await this.rules(companyId), quote.discountPercentage, items);
+    if (problem) throw new BadRequestException(problem);
     await this.quoteItemRepository.delete({ quoteId });
 
     const newItems = items.map((item, index) =>
@@ -196,6 +207,11 @@ export class QuoteService {
   // service). Drafts, pending and rejected quotes can be cancelled. Each step
   // checks the expected status in the same UPDATE so two clicks can't both win.
   // ------------------------------------------------------------------------
+
+  /** The company's CPQ settings (null when it has saved none or no repository is wired). */
+  private async rules(companyId: string): Promise<CPQSettings | null> {
+    return this.settingsRepository ? this.settingsRepository.findOne({ where: { companyId } }) : null;
+  }
 
   /** Whether the company's CPQ settings ask for approval before sending. */
   async needsApproval(companyId: string, quote: Quote): Promise<boolean> {

@@ -9,28 +9,6 @@
 \set company '''b3000000-0000-4000-8000-000000000001'''
 
 -- ============================================================================
--- 1. Approval workflows
--- ============================================================================
-DELETE FROM cpq_approval_workflows WHERE "companyId" = :company;
-INSERT INTO cpq_approval_workflows
-  (id, "companyId", name, description, "workflowType", "isActive", "isDefault", steps, conditions,
-   "thresholdAmount", "thresholdDiscountPercentage", "createdBy", "createdAt", "updatedAt")
-VALUES
-  ('dcb00001-0000-4000-8000-000000000001', :company, 'Standard Quote Approval', 'Single-step manager sign-off for quotes up to 50k USD.', 'quote', true, true,
-   '[{"step":1,"role":"Sales Manager","approver":"Rajesh Kumar","slaHours":24}]', '{"maxAmount":50000}', 50000, NULL, 'Rajesh Kumar', '2025-10-02 09:00:00', '2025-10-02 09:00:00'),
-  ('dcb00001-0000-4000-8000-000000000002', :company, 'High-Value Quote Approval', 'Two-step approval for quotes above 50k USD; VP added above 150k.', 'quote', true, false,
-   '[{"step":1,"role":"Sales Manager","approver":"Rajesh Kumar","slaHours":24},{"step":2,"role":"Sales Director","approver":"Priya Sharma","slaHours":48},{"step":3,"role":"VP Sales","approver":"Vikram Singh","slaHours":72,"condition":"amount>150000"}]',
-   '{"minAmount":50000}', 150000, NULL, 'Priya Sharma', '2025-10-02 09:15:00', '2026-01-10 11:20:00'),
-  ('dcb00001-0000-4000-8000-000000000003', :company, 'Discount Approval Ladder', 'Discounts over 10 percent need the sales manager; over 20 percent the director.', 'discount', true, true,
-   '[{"step":1,"role":"Sales Manager","approver":"Rajesh Kumar","threshold":10},{"step":2,"role":"Sales Director","approver":"Priya Sharma","threshold":20}]',
-   '{"minDiscountPercentage":10}', NULL, 10, 'Priya Sharma', '2025-10-02 09:30:00', '2025-10-02 09:30:00'),
-  ('dcb00001-0000-4000-8000-000000000004', :company, 'Proposal Review', 'Content and pricing review before any proposal is sent to a customer.', 'proposal', true, true,
-   '[{"step":1,"role":"Sales Manager","approver":"Anita Desai","slaHours":24}]', NULL, NULL, NULL, 'Anita Desai', '2025-10-03 10:00:00', '2025-10-03 10:00:00'),
-  ('dcb00001-0000-4000-8000-000000000005', :company, 'Contract Sign-off', 'Legal and finance sign-off for all outbound contracts.', 'contract', true, true,
-   '[{"step":1,"role":"Legal Counsel","approver":"Suresh Patel","slaHours":48},{"step":2,"role":"Finance Controller","approver":"Meera Nair","slaHours":48}]',
-   NULL, NULL, NULL, 'Suresh Patel', '2025-10-03 10:30:00', '2025-10-03 10:30:00');
-
--- ============================================================================
 -- 2. Approval matrix (discount / value escalation rules)
 -- ============================================================================
 DELETE FROM cpq_approval_matrix WHERE "companyId" = :company;
@@ -48,45 +26,6 @@ VALUES
    '{"field":"paymentTerms","operator":"in","values":["Net 60","Net 90"]}', '["Finance Controller"]', 'medium', 48, true, '2025-10-04 09:15:00', '2025-10-04 09:15:00'),
   ('dcb00002-0000-4000-8000-000000000005', :company, 'Custom fabrication line items', 'Quotes containing custom stainless fabrication go through engineering review.',
    '{"field":"hasCustomFabrication","operator":"eq","value":true}', '["Engineering Lead","Sales Manager"]', 'urgent', 12, true, '2025-10-04 09:20:00', '2025-10-04 09:20:00');
-
--- ============================================================================
--- 3. Approval requests (tied to demo quotes QTE-DEMO-*)
--- ============================================================================
-DELETE FROM cpq_approval_requests WHERE "companyId" = :company;
-INSERT INTO cpq_approval_requests
-  (id, "companyId", "workflowId", "entityType", "entityId", "entityNumber", status, "currentStep",
-   "stepHistory", "requestedBy", "requestNotes", "requestedAmount", "requestedDiscountPercentage",
-   "finalApproverId", "completedAt", "finalComments", "createdAt", "updatedAt")
-VALUES
-  ('dcb0000c-0000-4000-8000-000000000001', :company, 'dcb00001-0000-4000-8000-000000000002', 'quote',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0001' LIMIT 1),'QTE-DEMO-0001'), 'QTE-DEMO-0001', 'approved', 2,
-   '[{"step":1,"approver":"Rajesh Kumar","action":"approved","at":"2025-11-06T10:30:00Z"},{"step":2,"approver":"Priya Sharma","action":"approved","at":"2025-11-07T09:15:00Z"}]',
-   'Amit Verma', 'Full galley fitout for Fjordline Cruises; pricing per approved margin model.', 415000, 8.00,
-   'Priya Sharma', '2025-11-07 09:15:00', 'Approved. Margin is healthy at this volume.', '2025-11-05 16:40:00', '2025-11-07 09:15:00'),
-  ('dcb0000c-0000-4000-8000-000000000002', :company, 'dcb00001-0000-4000-8000-000000000003', 'discount',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0002' LIMIT 1),'QTE-DEMO-0002'), 'QTE-DEMO-0002', 'approved', 1,
-   '[{"step":1,"approver":"Rajesh Kumar","action":"approved","at":"2025-12-02T11:00:00Z"}]',
-   'Kiran Reddy', 'Requesting 12 percent to match incumbent supplier pricing at Aurelia Grand Hotel.', 388000, 12.00,
-   'Rajesh Kumar', '2025-12-02 11:00:00', 'Approved within manager band.', '2025-12-01 14:20:00', '2025-12-02 11:00:00'),
-  ('dcb0000c-0000-4000-8000-000000000003', :company, 'dcb00001-0000-4000-8000-000000000003', 'discount',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0003' LIMIT 1),'QTE-DEMO-0003'), 'QTE-DEMO-0003', 'rejected', 2,
-   '[{"step":1,"approver":"Rajesh Kumar","action":"approved","at":"2026-01-13T15:30:00Z"},{"step":2,"approver":"Priya Sharma","action":"rejected","at":"2026-01-14T10:05:00Z"}]',
-   'Deepak Joshi', '22 percent requested to win Big Sky Steakhouse against local competitor.', 36000, 22.00,
-   'Priya Sharma', '2026-01-14 10:05:00', 'Rejected. Deal too small to justify sub-floor pricing; offer 15 percent max.', '2026-01-12 09:45:00', '2026-01-14 10:05:00'),
-  ('dcb0000c-0000-4000-8000-000000000004', :company, 'dcb00001-0000-4000-8000-000000000001', 'quote',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0004' LIMIT 1),'QTE-DEMO-0004'), 'QTE-DEMO-0004', 'approved', 1,
-   '[{"step":1,"approver":"Rajesh Kumar","action":"approved","at":"2026-03-04T12:00:00Z"}]',
-   'Ravi Menon', 'Standard combi oven and refrigeration package for St. Aldric Medical Center.', 265000, 5.00,
-   'Rajesh Kumar', '2026-03-04 12:00:00', 'Approved.', '2026-03-03 10:10:00', '2026-03-04 12:00:00'),
-  ('dcb0000c-0000-4000-8000-000000000005', :company, 'dcb00001-0000-4000-8000-000000000002', 'quote',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0005' LIMIT 1),'QTE-DEMO-0005'), 'QTE-DEMO-0005', 'pending', 2,
-   '[{"step":1,"approver":"Rajesh Kumar","action":"approved","at":"2026-08-21T09:30:00Z"}]',
-   'Sunita Rao', 'Banquet kitchen line for Bayside Convention Center; step 2 with director.', 410000, 9.50,
-   NULL, NULL, NULL, '2026-08-20 15:00:00', '2026-08-21 09:30:00'),
-  ('dcb0000c-0000-4000-8000-000000000006', :company, 'dcb00001-0000-4000-8000-000000000003', 'discount',
-   COALESCE((SELECT id::text FROM cpq_quotes WHERE "quoteNumber"='QTE-DEMO-0006' LIMIT 1),'QTE-DEMO-0006'), 'QTE-DEMO-0006', 'pending', 1,
-   NULL, 'Ajay Pillai', '14 percent requested for Campus Dining Co-op summer refresh bundle.', 96000, 14.00,
-   NULL, NULL, NULL, '2026-09-08 11:25:00', '2026-09-08 11:25:00');
 
 -- ============================================================================
 -- 4. Approval items (generic approval queues)
@@ -580,22 +519,6 @@ VALUES
   ('dcb00017-0000-4000-8000-000000000008', :company, 'erp', 'Order push', 1, 'error', '0.8s', 'Order rejected: credit hold on customer account.', '2026-08-30 22:00:00', '2026-08-30 22:00:00');
 
 -- ============================================================================
--- 23. Notification settings (per-user channel preferences)
--- ============================================================================
-DELETE FROM cpq_notification_settings WHERE "companyId" = :company;
-INSERT INTO cpq_notification_settings
-  (id, "companyId", "userId", "notificationType", "emailEnabled", "inAppEnabled", "smsEnabled", "createdAt", "updatedAt")
-VALUES
-  ('dcb00018-0000-4000-8000-000000000001', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0001' LIMIT 1),'EMP0001'), 'approval_required', true, true, true, '2025-10-05 09:00:00', '2025-10-05 09:00:00'),
-  ('dcb00018-0000-4000-8000-000000000002', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0001' LIMIT 1),'EMP0001'), 'quote_expiring', true, true, false, '2025-10-05 09:01:00', '2025-10-05 09:01:00'),
-  ('dcb00018-0000-4000-8000-000000000003', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0002' LIMIT 1),'EMP0002'), 'approval_required', true, true, true, '2025-10-05 09:05:00', '2026-01-12 10:00:00'),
-  ('dcb00018-0000-4000-8000-000000000004', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0002' LIMIT 1),'EMP0002'), 'contract_signed', true, true, false, '2025-10-05 09:06:00', '2025-10-05 09:06:00'),
-  ('dcb00018-0000-4000-8000-000000000005', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0007' LIMIT 1),'EMP0007'), 'quote_approved', true, true, false, '2025-10-06 10:00:00', '2025-10-06 10:00:00'),
-  ('dcb00018-0000-4000-8000-000000000006', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0007' LIMIT 1),'EMP0007'), 'proposal_viewed', false, true, false, '2025-10-06 10:01:00', '2025-10-06 10:01:00'),
-  ('dcb00018-0000-4000-8000-000000000007', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0008' LIMIT 1),'EMP0008'), 'quote_rejected', true, true, false, '2025-10-07 11:00:00', '2025-10-07 11:00:00'),
-  ('dcb00018-0000-4000-8000-000000000008', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0005' LIMIT 1),'EMP0005'), 'contract_expiring', true, true, false, '2025-10-08 09:00:00', '2025-10-08 09:00:00');
-
--- ============================================================================
 -- 24. Notification prefs (templates / escalation rules / toggles / thresholds)
 -- ============================================================================
 DELETE FROM cpq_notification_prefs WHERE "companyId" = :company;
@@ -632,39 +555,6 @@ VALUES
    '{"settings":["*"],"products":["*"],"pricingRules":["*"],"integrations":["*"]}', NULL, '2025-10-04 08:30:00', '2025-10-04 08:30:00'),
   ('dcb0000d-0000-4000-8000-000000000005', :company, 'Finance Reviewer', 'Reviews payment terms and contract values; read-only on quotes.', 2,
    '{"quotes":["view-all"],"contracts":["approve"],"reports":["export"]}', 500000, '2025-10-04 08:40:00', '2025-10-04 08:40:00');
-
--- ============================================================================
--- 26. User permissions
--- ============================================================================
-DELETE FROM cpq_user_permissions WHERE "companyId" = :company;
-INSERT INTO cpq_user_permissions
-  (id, "companyId", "userId", "roleId", "canCreateQuotes", "canApproveQuotes", "quoteApprovalLimit",
-   "canViewAllQuotes", "canEditOwnQuotes", "canEditAllQuotes", "canDeleteQuotes", "canOverridePrice",
-   "canApplyAnyDiscount", "maxDiscountPercentage", "canApproveDiscounts", "discountApprovalLimit",
-   "canCreateConfigurations", "canOverrideRules", "canCreateProposals", "canApproveProposals",
-   "canSendProposals", "canCreateContracts", "canApproveContracts", "contractApprovalLimit",
-   "canModifyContractClauses", "canViewOwnAnalytics", "canViewAllAnalytics", "canExportReports",
-   "canManageSettings", "canManageTemplates", "canManageProducts", "canManagePricingRules",
-   "createdBy", "createdAt", "updatedAt")
-VALUES
-  ('dcb0001a-0000-4000-8000-000000000001', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0001' LIMIT 1),'EMP0001'), 'dcb0000d-0000-4000-8000-000000000002',
-   true, true, 150000, true, true, true, false, true, false, 20.00, true, 150000, true, false, true, true, true, true, false, NULL, false, true, true, true, false, true, false, false,
-   'Sanjay Malhotra', '2025-10-04 09:00:00', '2025-10-04 09:00:00'),
-  ('dcb0001a-0000-4000-8000-000000000002', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0002' LIMIT 1),'EMP0002'), 'dcb0000d-0000-4000-8000-000000000003',
-   true, true, 1000000, true, true, true, true, true, true, 100.00, true, 1000000, true, true, true, true, true, true, true, 1000000, true, true, true, true, false, true, true, true,
-   'Sanjay Malhotra', '2025-10-04 09:05:00', '2026-03-01 09:05:00'),
-  ('dcb0001a-0000-4000-8000-000000000003', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0007' LIMIT 1),'EMP0007'), 'dcb0000d-0000-4000-8000-000000000001',
-   true, false, NULL, true, true, false, false, false, false, 10.00, false, NULL, true, false, true, false, true, false, false, NULL, false, true, false, false, false, false, false, false,
-   'Sanjay Malhotra', '2025-10-04 09:10:00', '2025-10-04 09:10:00'),
-  ('dcb0001a-0000-4000-8000-000000000004', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0008' LIMIT 1),'EMP0008'), 'dcb0000d-0000-4000-8000-000000000001',
-   true, false, NULL, true, true, false, false, false, false, 10.00, false, NULL, true, false, true, false, true, false, false, NULL, false, true, false, false, false, false, false, false,
-   'Sanjay Malhotra', '2025-10-04 09:15:00', '2025-10-04 09:15:00'),
-  ('dcb0001a-0000-4000-8000-000000000005', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0006' LIMIT 1),'EMP0006'), 'dcb0000d-0000-4000-8000-000000000005',
-   false, false, NULL, true, false, false, false, false, false, NULL, false, NULL, false, false, false, false, false, false, true, 500000, false, true, true, true, false, false, false, false,
-   'Sanjay Malhotra', '2025-10-04 09:20:00', '2025-10-04 09:20:00'),
-  ('dcb0001a-0000-4000-8000-000000000006', :company, COALESCE((SELECT id::text FROM hr_employees WHERE "employeeCode"='EMP0017' LIMIT 1),'EMP0017'), 'dcb0000d-0000-4000-8000-000000000004',
-   true, false, NULL, true, true, true, true, true, false, NULL, false, NULL, true, true, true, false, true, true, false, NULL, true, true, true, true, true, true, true, true,
-   'Sanjay Malhotra', '2025-10-04 09:25:00', '2025-10-04 09:25:00');
 
 -- ============================================================================
 -- 27. Win/loss records (aligned with CRM won/lost leads)

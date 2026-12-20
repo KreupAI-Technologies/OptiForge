@@ -443,8 +443,21 @@ export class ProposalContractService {
     data: Partial<Contract>,
   ): Promise<Contract> {
     const contractNumber = await this.generateContractNumber(companyId);
+    // Term: as given, else the company's default contract term (CPQ settings).
+    let termMonths = data.termMonths;
+    if (!termMonths) {
+      const settings = await this.settingsRepository?.findOne({ where: { companyId } });
+      termMonths = Number(settings?.defaultContractTermMonths) || 12;
+    }
+    let endDate = data.endDate;
+    if (!endDate && data.startDate) {
+      endDate = new Date(data.startDate);
+      endDate.setMonth(endDate.getMonth() + termMonths);
+    }
     const contract = this.contractRepository.create({
       ...data,
+      termMonths,
+      ...(endDate ? { endDate } : {}),
       companyId,
       contractNumber,
       status: ContractStatus.DRAFT,
