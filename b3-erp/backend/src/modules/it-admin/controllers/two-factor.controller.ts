@@ -1,73 +1,39 @@
-import { Controller, Get, Put, Post, Body, Param, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import {
-  TwoFactorService,
-  TwoFactorEnrollmentStatus,
-} from '../services/two-factor.service';
-import { TwoFactorSetting } from '../entities/two-factor-setting.entity';
-import { UpdateTwoFactorSettingDto } from '../dto/update-two-factor-setting.dto';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { IsBoolean } from 'class-validator';
+import { TwoFactorService } from '../services/two-factor.service';
+
+export class TwoFactorPolicyDto {
+  @IsBoolean()
+  everyoneRequired: boolean;
+}
 
 @ApiTags('IT Admin - Two-Factor Auth')
 @Controller('it-admin/two-factor')
 export class TwoFactorController {
   constructor(private readonly service: TwoFactorService) {}
 
-  @Get('settings')
-  @ApiOperation({ summary: 'Get 2FA org settings for company' })
-  @ApiQuery({ name: 'companyId', required: false })
-  async getSettings(
-    @Query('companyId') companyId?: string,
-  ): Promise<TwoFactorSetting> {
-    return this.service.getSettings(companyId);
+  @Get()
+  @ApiOperation({ summary: "Who must use two-factor, who has it set up, recovery codes left (this company's users)" })
+  overview() {
+    return this.service.overview();
   }
 
-  @Put('settings')
-  @ApiOperation({ summary: 'Upsert 2FA org settings for company' })
-  @ApiQuery({ name: 'companyId', required: false })
-  async saveSettings(
-    @Body() data: UpdateTwoFactorSettingDto,
-    @Query('companyId') companyId?: string,
-  ): Promise<TwoFactorSetting> {
-    return this.service.saveSettings(data, companyId);
+  @Put('policy')
+  @ApiOperation({ summary: 'Require two-factor for every user of this company (password policy "MFA required")' })
+  setPolicy(@Body() dto: TwoFactorPolicyDto) {
+    return this.service.setEveryoneRequired(dto.everyoneRequired);
   }
 
-  @Get('enrollments')
-  @ApiOperation({ summary: 'Per-user 2FA enrollment statuses' })
-  @ApiQuery({ name: 'companyId', required: false })
-  async listEnrollments(
-    @Query('companyId') companyId?: string,
-  ): Promise<TwoFactorEnrollmentStatus[]> {
-    return this.service.listEnrollments(companyId);
+  @Post('users/:id/reset')
+  @ApiOperation({ summary: "Clear a user's authenticator and recovery codes (lost device)" })
+  reset(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.reset(id);
   }
 
-  @Post('enrollments/:userId/reminder')
-  @ApiOperation({ summary: 'Send (record) a 2FA enrollment reminder' })
-  @ApiQuery({ name: 'companyId', required: false })
-  async sendReminder(
-    @Param('userId') userId: string,
-    @Query('companyId') companyId?: string,
-  ): Promise<{ message: string; sentAt: string }> {
-    return this.service.sendReminder(userId, companyId);
-  }
-
-  @Post('enrollments/:userId/reset')
-  @ApiOperation({ summary: "Reset (clear) a user's 2FA enrollment" })
-  @ApiQuery({ name: 'companyId', required: false })
-  async resetEnrollment(
-    @Param('userId') userId: string,
-    @Query('companyId') companyId?: string,
-  ): Promise<TwoFactorEnrollmentStatus> {
-    return this.service.resetEnrollment(userId, companyId);
-  }
-
-  @Post('enrollments/:userId/backup-codes')
-  @ApiOperation({ summary: 'Generate new backup codes for a user' })
-  @ApiQuery({ name: 'companyId', required: false })
-  async generateBackupCodes(
-    @Param('userId') userId: string,
-    @Body() body?: { count?: number },
-    @Query('companyId') companyId?: string,
-  ): Promise<{ codes: string[]; generatedAt: string }> {
-    return this.service.generateBackupCodes(userId, companyId, body?.count);
+  @Post('users/:id/remind')
+  @ApiOperation({ summary: 'Email a user asking them to set up two-factor' })
+  remind(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.remind(id);
   }
 }

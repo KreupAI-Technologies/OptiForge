@@ -39,8 +39,6 @@ import { SecurityPolicy } from './entities/security-policy.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { BackupRecord } from './entities/backup-record.entity';
-import { TwoFactorSetting } from './entities/two-factor-setting.entity';
-import { TwoFactorEnrollment } from './entities/two-factor-enrollment.entity';
 import { ComplianceViolation } from './entities/compliance-violation.entity';
 import { CleanupTask } from './entities/cleanup-task.entity';
 import { ServerInstance } from './entities/server-instance.entity';
@@ -174,8 +172,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       WebhookEndpoint,
       WebhookDelivery,
       BackupRecord,
-      TwoFactorSetting,
-      TwoFactorEnrollment,
       ComplianceViolation,
       CleanupTask,
       ServerInstance,

@@ -62,7 +62,6 @@ export default function UserMasterPage() {
     jobTitle: '',
     roleId: '',
     password: '',
-    twoFactorEnabled: false,
     status: UserStatus.ACTIVE,
   };
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -89,7 +88,6 @@ export default function UserMasterPage() {
       jobTitle: row.employee?.designation?.name || '',
       roleId: row.roleId || '',
       password: '',
-      twoFactorEnabled: row.mfaEnabled,
       status: row.isActive ? UserStatus.ACTIVE : UserStatus.INACTIVE,
     });
     setIsFormOpen(true);
@@ -119,7 +117,6 @@ export default function UserMasterPage() {
           jobTitle: formData.jobTitle || undefined,
           roleId: formData.roleId || undefined,
           status: formData.status,
-          twoFactorEnabled: formData.twoFactorEnabled,
         });
         showToast('User updated', 'success');
       } else {
@@ -133,7 +130,6 @@ export default function UserMasterPage() {
           jobTitle: formData.jobTitle,
           roleId: formData.roleId,
           password: formData.password,
-          twoFactorEnabled: formData.twoFactorEnabled,
         });
         showToast('User created', 'success');
       }
@@ -768,18 +764,10 @@ export default function UserMasterPage() {
                 </select>
               </div>
             )}
-            <div className="flex items-center gap-2 mt-1">
-              <input
-                id="mfa-toggle"
-                type="checkbox"
-                checked={formData.twoFactorEnabled}
-                onChange={(e) => setFormData({ ...formData, twoFactorEnabled: e.target.checked })}
-                className="w-4 h-4"
-              />
-              <label htmlFor="mfa-toggle" className="text-sm font-medium text-gray-700">
-                Two-Factor Authentication
-              </label>
-            </div>
+            <p className="text-xs text-gray-500 mt-1">
+              Two-factor sign-in is set up by each person from their own profile. Require it or reset it on the{' '}
+              <a href="/it-admin/security/2fa" className="text-blue-600 hover:underline">two-factor page</a>.
+            </p>
           </div>
 
           <div className="flex justify-end gap-3 pt-2 border-t border-gray-200">

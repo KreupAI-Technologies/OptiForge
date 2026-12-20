@@ -660,6 +660,29 @@ export interface ComplianceControlsDto {
   controls: ComplianceControlDto[];
 }
 
+export type TwoFactorState = 'set_up' | 'required_missing' | 'optional_missing';
+
+export interface TwoFactorUserDto {
+  id: string;
+  name: string;
+  username: string;
+  email: string | null;
+  status: string;
+  enrolled: boolean;
+  required: boolean;
+  requiredByRole: boolean;
+  state: TwoFactorState;
+  recoveryCodesLeft: number;
+  lowRecoveryCodes: boolean;
+  lastLoginAt: string | null;
+}
+
+export interface TwoFactorOverviewDto {
+  policy: { requiredRoles: string[]; everyoneRequired: boolean };
+  summary: { users: number; setUp: number; requiredMissing: number; lowRecoveryCodes: number };
+  users: TwoFactorUserDto[];
+}
+
 export interface ComplianceViolationDto {
   id: string;
   companyId?: string;
@@ -808,33 +831,6 @@ export interface DocumentTemplateDto {
   active?: boolean;
   createdAt?: string;
   updatedAt?: string;
-}
-
-export interface TwoFactorSettingDto {
-  id: string;
-  companyId?: string;
-  enabled: boolean;
-  required: boolean;
-  allowedMethods?: string[];
-  gracePeriodDays: number;
-  config?: Record<string, any>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface TwoFactorEnrollmentStatusDto {
-  id: string;
-  userId: string;
-  userName: string;
-  email: string;
-  department: string;
-  role: string;
-  status: string; // Enrolled | Pending | Not Enrolled
-  method: string;
-  enrolled: boolean;
-  enrolledDate: string;
-  lastVerifiedAt: string | null;
-  backupCodes: number;
 }
 
 // ============================================================================
@@ -1616,67 +1612,23 @@ class ItAdminServiceClass {
   }
 
   // --- Two-Factor Authentication (2FA) ---
-  async getTwoFactorSettings(
-    companyId?: string,
-  ): Promise<TwoFactorSettingDto> {
-    return request<TwoFactorSettingDto>(
-      `/it-admin/two-factor/settings${qs({ companyId })}`,
-    );
+  async getTwoFactorOverview(): Promise<TwoFactorOverviewDto> {
+    return request<TwoFactorOverviewDto>('/it-admin/two-factor');
   }
 
-  async saveTwoFactorSettings(
-    data: Partial<TwoFactorSettingDto>,
-    companyId?: string,
-  ): Promise<TwoFactorSettingDto> {
-    return request<TwoFactorSettingDto>(
-      `/it-admin/two-factor/settings${qs({ companyId })}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      },
-    );
+  async setTwoFactorPolicy(everyoneRequired: boolean): Promise<{ everyoneRequired: boolean }> {
+    return request<{ everyoneRequired: boolean }>('/it-admin/two-factor/policy', {
+      method: 'PUT',
+      body: JSON.stringify({ everyoneRequired }),
+    });
   }
 
-  async getTwoFactorEnrollments(
-    companyId?: string,
-  ): Promise<TwoFactorEnrollmentStatusDto[]> {
-    return request<TwoFactorEnrollmentStatusDto[]>(
-      `/it-admin/two-factor/enrollments${qs({ companyId })}`,
-    );
+  async resetTwoFactor(userId: string): Promise<{ reset: true }> {
+    return request<{ reset: true }>(`/it-admin/two-factor/users/${userId}/reset`, { method: 'POST' });
   }
 
-  async sendTwoFactorReminder(
-    userId: string,
-    companyId?: string,
-  ): Promise<{ message: string; sentAt: string }> {
-    return request<{ message: string; sentAt: string }>(
-      `/it-admin/two-factor/enrollments/${userId}/reminder${qs({ companyId })}`,
-      { method: 'POST' },
-    );
-  }
-
-  async resetTwoFactor(
-    userId: string,
-    companyId?: string,
-  ): Promise<TwoFactorEnrollmentStatusDto> {
-    return request<TwoFactorEnrollmentStatusDto>(
-      `/it-admin/two-factor/enrollments/${userId}/reset${qs({ companyId })}`,
-      { method: 'POST' },
-    );
-  }
-
-  async generateTwoFactorBackupCodes(
-    userId: string,
-    count?: number,
-    companyId?: string,
-  ): Promise<{ codes: string[]; generatedAt: string }> {
-    return request<{ codes: string[]; generatedAt: string }>(
-      `/it-admin/two-factor/enrollments/${userId}/backup-codes${qs({ companyId })}`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ count }),
-      },
-    );
+  async remindTwoFactor(userId: string): Promise<{ status: string; to: string }> {
+    return request<{ status: string; to: string }>(`/it-admin/two-factor/users/${userId}/remind`, { method: 'POST' });
   }
 
   // --- Email Settings (system/email page) ---

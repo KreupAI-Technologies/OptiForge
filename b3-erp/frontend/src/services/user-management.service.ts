@@ -60,7 +60,6 @@ export interface CreateUserDto {
   password: string;
   /** Ask for a new password at first login (default true). */
   mustChangePassword?: boolean;
-  twoFactorEnabled?: boolean;
 }
 
 /** Login name from an email: letters, digits, dots, underscores and hyphens (the API's rule). */
@@ -95,7 +94,6 @@ export interface UpdateUserDto {
   jobTitle?: string;
   roleId?: string;
   status?: UserStatus;
-  twoFactorEnabled?: boolean;
 }
 
 export interface ChangePasswordDto {
@@ -144,7 +142,7 @@ function mapBackendUser(raw: any): User {
     avatar: raw.avatar,
     lastLogin: raw.lastLoginAt ?? raw.lastLogin,
     passwordChangedAt: raw.passwordChangedAt,
-    twoFactorEnabled: !!raw.twoFactorEnabled,
+    twoFactorEnabled: !!raw.mfaEnrolled,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
     createdBy: raw.createdBy,
