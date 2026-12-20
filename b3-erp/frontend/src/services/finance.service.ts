@@ -221,25 +221,6 @@ export interface StatutoryComplianceReport {
 // Integration & expense-claim types
 // ============================================================================
 
-export interface FinanceIntegration {
-  id: string;
-  name: string;
-  type: string;
-  provider?: string | null;
-  status: string;
-  connectionType?: string;
-  connection_type?: string;
-  frequency?: string;
-  lastSync?: string | null;
-  last_sync?: string | null;
-  nextSync?: string | null;
-  next_sync?: string | null;
-  dataFlow?: string;
-  data_flow?: string;
-  version?: string | null;
-  endpoint?: string | null;
-}
-
 export interface ExpenseClaimDetail {
   id: string;
   claimNumber?: string;
@@ -1184,16 +1165,6 @@ export class FinanceService {
   }
   static async deleteReportTemplate(id: string): Promise<void> {
     await this.request<any>(`/finance/report-templates/${id}`, { method: 'DELETE' });
-  }
-
-  // ==========================================================================
-  // Financial integrations (external system configs / status)
-  // ==========================================================================
-  static async getIntegrations(): Promise<FinanceIntegration[]> {
-    return this.toArray(await this.request<any>('/finance/integrations'));
-  }
-  static async getIntegration(id: string): Promise<FinanceIntegration> {
-    return this.request<FinanceIntegration>(`/finance/integrations/${id}`);
   }
 
   // ==========================================================================

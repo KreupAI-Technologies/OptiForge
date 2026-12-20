@@ -25,7 +25,9 @@ import { UserPreference } from './entities/user-preference.entity';
 import { AccessPolicyDef } from './entities/access-policy.entity';
 import { CustomFieldDef } from './entities/custom-field.entity';
 import { DocumentTemplate } from './entities/document-template.entity';
-import { IntegrationConfig } from './entities/integration-config.entity';
+import { SsoConnection } from '../auth/sso/sso-connection.entity';
+import { MESIntegration } from '../production/entities/mes-integration.entity';
+import { PushSubscriptionEntity } from '../notifications/entities/push-subscription.entity';
 import { IpWhitelistEntry } from './entities/ip-whitelist-entry.entity';
 import { ScheduledJob } from './entities/scheduled-job.entity';
 import { AutomationRule } from './entities/automation-rule.entity';
@@ -72,11 +74,10 @@ import { PasswordHistoryService } from './services/password-history.service';
 import { SystemConfigService } from './services/system-config.service';
 import { NotificationService } from './services/notification.service';
 import { NotificationPreferenceService } from './services/notification-preference.service';
-import { AdminManagementService } from './services/admin-management.service';
 import { AccessPolicyService } from './services/access-policy.service';
 import { CustomFieldService } from './services/custom-field.service';
 import { DocumentTemplateService } from './services/document-template.service';
-import { IntegrationConfigService } from './services/integration-config.service';
+import { IntegrationStatusService } from './services/integration-status.service';
 import { IpWhitelistService } from './services/ip-whitelist.service';
 import { SystemJobsService } from './services/system-jobs.service';
 import { ScheduledJobRun } from '../../common/jobs/scheduled-job-run.entity';
@@ -128,7 +129,7 @@ import { UserPreferenceService } from './services/user-preference.service';
 import { AccessPolicyController } from './controllers/access-policy.controller';
 import { CustomFieldController } from './controllers/custom-field.controller';
 import { DocumentTemplateController } from './controllers/document-template.controller';
-import { IntegrationConfigController } from './controllers/integration-config.controller';
+import { IntegrationStatusController } from './controllers/integration-status.controller';
 import { IpWhitelistController } from './controllers/ip-whitelist.controller';
 import { ScheduledJobController } from './controllers/scheduled-job.controller';
 import { AutomationRuleController } from './controllers/automation-rule.controller';
@@ -171,7 +172,9 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       AccessPolicyDef,
       CustomFieldDef,
       DocumentTemplate,
-      IntegrationConfig,
+      SsoConnection,
+      MESIntegration,
+      PushSubscriptionEntity,
       IpWhitelistEntry,
       ScheduledJob,
       ScheduledJobRun,
@@ -222,7 +225,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AccessPolicyController,
     CustomFieldController,
     DocumentTemplateController,
-    IntegrationConfigController,
+    IntegrationStatusController,
     IpWhitelistController,
     ScheduledJobController,
     AutomationRuleController,
@@ -263,11 +266,10 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationService,
     NotificationPreferenceService,
     UserPreferenceService,
-    AdminManagementService,
     AccessPolicyService,
     CustomFieldService,
     DocumentTemplateService,
-    IntegrationConfigService,
+    IntegrationStatusService,
     IpWhitelistService,
     SystemJobsService,
     AutomationRuleService,
@@ -322,7 +324,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     NotificationService,
     NotificationPreferenceService,
     UserPreferenceService,
-    AdminManagementService,
   ],
 })
 export class ItAdminModule { }

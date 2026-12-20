@@ -15138,43 +15138,6 @@ model EmailConfiguration {
   @@map("admin_email_configurations")
 }
 
-model Integration {
-  id              String  @id @default(uuid())
-  integrationCode String
-  integrationName String
-  description     String?
-
-  integrationType String // oauth, api_key, webhook, database
-  provider        String // Name of the external service
-
-  configuration Json? // Provider-specific config
-  credentials   Json? // Encrypted credentials
-
-  webhookUrl    String?
-  webhookSecret String?
-
-  isActive    Boolean   @default(true)
-  isConnected Boolean   @default(false)
-  connectedAt DateTime?
-  lastSyncAt  DateTime?
-
-  syncFrequency String? // realtime, hourly, daily, manual
-  syncDirection String  @default("bidirectional") // inbound, outbound, bidirectional
-
-  errorCount  Int       @default(0)
-  lastError   String?
-  lastErrorAt DateTime?
-
-  createdBy String?
-
-  companyId String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([integrationCode, companyId])
-  @@map("admin_integrations")
-}
-
 // IT Admin Module Settings
 model ITAdminModuleSettings {
   id        String @id @default(uuid())
@@ -17462,24 +17425,6 @@ model ItCustomFields {
   updatedAt      DateTime @default(now())
 
   @@map("it_custom_fields")
-}
-
-model ItIntegrationConfigs {
-  id            String   @id @default(uuid())
-  companyId     String?
-  name          String
-  category      String
-  description   String?
-  status        String
-  icon          String?
-  config        Json?
-  lastSync      String?
-  syncFrequency String?
-  features      String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
-
-  @@map("it_integration_configs")
 }
 
 model ItAccessPolicies {
@@ -20280,26 +20225,6 @@ model HrOvertimeSetting {
 }
 
 // --- Finance integrations (external system configs / status) — /finance/integrations ---
-
-model FinanceIntegration {
-  id              String    @id @default(uuid())
-  company_id      String    @default("default-company-id")
-  name            String
-  type            String    @default("custom")
-  provider        String?
-  status          String    @default("inactive")
-  connection_type String    @default("api")
-  frequency       String    @default("manual")
-  last_sync       DateTime?
-  next_sync       DateTime?
-  data_flow       String    @default("inbound")
-  version         String?
-  endpoint        String?
-  created_at      DateTime  @default(now())
-  updated_at      DateTime  @default(now())
-
-  @@map("finance_integrations")
-}
 
 model ProductionVariance {
   id              String    @id @default(uuid())

@@ -779,20 +779,24 @@ export interface ImportResultDto {
   failure: { row: number; message: string } | null;
 }
 
-export interface IntegrationConfigDto {
-  id: string;
-  companyId?: string;
+export type ConnectorState = 'connected' | 'attention' | 'off' | 'not_set_up';
+
+export interface ConnectorStatusDto {
+  key: 'email' | 'sso' | 'webhooks' | 'mes' | 'storage' | 'sms' | 'push';
   name: string;
-  category?: string;
-  description?: string;
-  status?: string;
-  icon?: string;
-  config?: Record<string, any>;
-  lastSync?: string;
-  syncFrequency?: string;
-  features?: string[];
-  createdAt?: string;
-  updatedAt?: string;
+  purpose: string;
+  scope: 'company' | 'server';
+  state: ConnectorState;
+  problem: string | null;
+  facts: { label: string; value: string }[];
+  lastActivityAt: string | null;
+  configureHref: string | null;
+  envVars?: string[];
+}
+
+export interface IntegrationStatusDto {
+  generatedAt: string;
+  connectors: ConnectorStatusDto[];
 }
 
 export interface RoleDto {
@@ -1604,29 +1608,9 @@ class ItAdminServiceClass {
     });
   }
 
-  // --- Integrations ---
-  async getIntegrations(params?: {
-    companyId?: string;
-    category?: string;
-  }): Promise<IntegrationConfigDto[]> {
-    return request<IntegrationConfigDto[]>(`/it-admin/integrations${qs(params)}`);
-  }
-
-  async createIntegration(data: Partial<IntegrationConfigDto>): Promise<IntegrationConfigDto> {
-    return request<IntegrationConfigDto>('/it-admin/integrations', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateIntegration(
-    id: string,
-    data: Partial<IntegrationConfigDto>,
-  ): Promise<IntegrationConfigDto> {
-    return request<IntegrationConfigDto>(`/it-admin/integrations/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+  // --- Integrations (live connector status) ---
+  async getIntegrationStatus(): Promise<IntegrationStatusDto> {
+    return request<IntegrationStatusDto>('/it-admin/integrations/status');
   }
 
   // --- User Sessions (security/sessions console) ---

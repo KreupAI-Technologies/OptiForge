@@ -61,7 +61,6 @@ import {
   FinanceCreditLimit,
   FinanceInvestment,
   FinanceReportTemplate,
-  FinanceIntegration,
 } from './entities/finance-extras.entity';
 
 // Controllers
@@ -253,7 +252,6 @@ import { FinancialStatementsService } from './services/financial-statements.serv
       AssetDisposal,
       FinanceInvestment,
       FinanceReportTemplate,
-      FinanceIntegration,
     ]),
 
     // Async delivery of payment reminders via Bull (Redis from global forRootAsync).
