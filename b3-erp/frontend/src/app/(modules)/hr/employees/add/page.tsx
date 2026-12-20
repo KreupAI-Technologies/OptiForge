@@ -27,7 +27,6 @@ import {
   FileText,
   CreditCard,
   AlertTriangle,
-  Sparkles,
 } from 'lucide-react';
 
 type EmployeeForm = EmployeeFormValues;
@@ -57,16 +56,10 @@ export default function AddEmployeePage() {
     }
   };
 
-  const generateEmployeeId = () => {
-    const prefix = 'B3';
-    const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-    handleInputChange('employeeId', `${prefix}-${random}`);
-  };
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.employeeId.trim()) newErrors.employeeId = 'Employee ID is required';
     if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
     if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
 
@@ -191,7 +184,7 @@ export default function AddEmployeePage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Employee ID <span className="text-red-500">*</span>
+                  Employee ID
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -200,16 +193,8 @@ export default function AddEmployeePage() {
                     onChange={(e) => handleInputChange('employeeId', e.target.value.toUpperCase())}
                     className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase ${errors.employeeId ? 'border-red-500' : 'border-gray-300'
                       }`}
-                    placeholder="B3-0001"
+                    placeholder="Leave blank to number automatically (EMP-00001)"
                   />
-                  <button
-                    type="button"
-                    onClick={generateEmployeeId}
-                    className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 transition-all flex items-center gap-2"
-
-                  >
-                    <Sparkles className="w-4 h-4" />
-                  </button>
                 </div>
                 {errors.employeeId && <p className="mt-1 text-sm text-red-500">{errors.employeeId}</p>}
               </div>

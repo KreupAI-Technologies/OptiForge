@@ -1,3 +1,4 @@
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import {
   Injectable,
   NotFoundException,
@@ -22,12 +23,16 @@ export class EmployeeService {
   ) {}
 
   async create(createDto: CreateEmployeeDto): Promise<EmployeeResponseDto> {
+    // A code left blank is numbered from the company's employee series.
+    const employeeCode =
+      createDto.employeeCode?.trim() ||
+      (await nextDocumentNumber(this.employeeRepository, 'employeeCode', { prefix: 'EMP-', width: 5 }));
     const existing = await this.employeeRepository.findOne({
-      where: { employeeCode: createDto.employeeCode },
+      where: { employeeCode },
     });
 
     if (existing) {
-      throw new BadRequestException(`Employee with code ${createDto.employeeCode} already exists`);
+      throw new BadRequestException(`Employee with code ${employeeCode} already exists`);
     }
 
     const middleName = createDto.middleName || '';
@@ -35,6 +40,7 @@ export class EmployeeService {
 
     const employee = this.employeeRepository.create({
       ...createDto,
+      employeeCode,
       fullName,
     });
 

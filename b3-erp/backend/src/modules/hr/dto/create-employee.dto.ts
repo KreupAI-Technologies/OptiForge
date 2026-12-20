@@ -20,11 +20,11 @@ import {
 } from '../entities/employee.entity';
 
 export class CreateEmployeeDto {
-  @ApiProperty({ description: 'Employee code' })
+  @ApiPropertyOptional({ description: 'Employee code; numbered EMP-00001, EMP-00002, ... when left out' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(50)
-  employeeCode: string;
+  employeeCode?: string;
 
   @ApiPropertyOptional({ description: 'User ID' })
   @IsString()

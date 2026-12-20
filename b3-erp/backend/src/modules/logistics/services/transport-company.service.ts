@@ -1,3 +1,4 @@
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import {
   Injectable,
   NotFoundException,
@@ -27,18 +28,23 @@ export class TransportCompanyService {
   async create(
     createDto: CreateTransportCompanyDto,
   ): Promise<TransportCompanyResponseDto> {
+    // A code left blank is numbered from the company's carrier series.
+    const companyCode =
+      createDto.companyCode?.trim() ||
+      (await nextDocumentNumber(this.transportCompanyRepository, 'companyCode', { prefix: 'CAR-', width: 5 }));
     const existing = await this.transportCompanyRepository.findOne({
-      where: { companyCode: createDto.companyCode },
+      where: { companyCode },
     });
 
     if (existing) {
       throw new BadRequestException(
-        `Transport Company with code ${createDto.companyCode} already exists`,
+        `Transport Company with code ${companyCode} already exists`,
       );
     }
 
     const company = this.transportCompanyRepository.create({
       ...createDto,
+      companyCode,
       status: TransportCompanyStatus.ACTIVE,
     });
 
