@@ -106,7 +106,8 @@ export default function EstimationAnalyticsAccuracyPage() {
 
   // Aggregate-level metrics from the accuracy analysis.
   const totalProjects = byEstimator.reduce((sum, e) => sum + (e.count ?? 0), 0)
-  const accuracyRate = (analysis?.averageAccuracy ?? 0).toFixed(1)
+  // Measured only once a converted estimate's project is completed.
+  const accuracyRate = analysis?.measured ? (analysis.averageAccuracy ?? 0).toFixed(1) : '—'
   const avgVariance = (analysis?.averageTotalVariance ?? 0).toFixed(1)
   const materialVariance = (analysis?.averageMaterialVariance ?? 0).toFixed(1)
   const laborVariance = (analysis?.averageLaborVariance ?? 0).toFixed(1)
@@ -166,7 +167,7 @@ export default function EstimationAnalyticsAccuracyPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600">Avg Accuracy</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{accuracyRate}%</p>
+              <p className="text-2xl font-bold text-green-900 mt-1">{accuracyRate}{accuracyRate === '—' ? '' : '%'}</p>
               <p className="text-xs text-green-700 mt-1">Overall</p>
             </div>
             <CheckCircle className="h-10 w-10 text-green-600" />

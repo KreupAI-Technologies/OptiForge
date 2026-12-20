@@ -63,6 +63,8 @@ export interface AccuracyAnalysis {
   byCategory: { category: string; averageVariance: number; count: number }[];
   byEstimator: { estimatorName: string; averageAccuracy: number; count: number }[];
   trend: { month: string; averageAccuracy: number; count: number }[];
+  /** Converted estimates whose projects are completed. */
+  measured?: number;
 }
 
 export interface RiskAnalysis {
@@ -101,22 +103,21 @@ export interface RiskAnalysis {
   createdAt: string;
 }
 
+/** Computed per estimator from the estimates, recorded outcomes and prices. */
 export interface EstimatorPerformance {
-  id: string;
-  companyId: string;
   estimatorId: string;
   estimatorName: string;
   year: number;
-  month: number;
+  month: number | null;
   totalEstimates: number;
   wonEstimates: number;
   lostEstimates: number;
   winRate: number;
   totalEstimatedValue: number;
   totalWonValue: number;
-  averageAccuracy: number;
-  averageMargin: number;
-  averageTurnaroundDays: number;
+  averageAccuracy: number | null;
+  averageMargin: number | null;
+  averageTurnaroundDays: number | null;
 }
 
 export interface CategoryPerformance {
@@ -124,7 +125,7 @@ export interface CategoryPerformance {
   totalEstimates: number;
   winRate: number;
   avgValue: number;
-  accuracy: number;
+  accuracy: number | null;
 }
 
 export interface HistoricalBenchmark {
@@ -213,24 +214,13 @@ class EstimationAnalyticsService {
   }
 
   // Estimator Performance
-  async getEstimatorPerformance(
-    companyId: string,
-    estimatorId: string,
-    year: number
-  ): Promise<EstimatorPerformance[]> {
-    const response = await apiClient.get<EstimatorPerformance[]>(
-      `${this.baseUrl}/performance/estimator/${estimatorId}?year=${year}`
-    );
-    return response.data;
-  }
-
   async getAllEstimatorsPerformance(
     companyId: string,
     year: number,
-    month: number
+    month?: number
   ): Promise<EstimatorPerformance[]> {
     const response = await apiClient.get<EstimatorPerformance[]>(
-      `${this.baseUrl}/performance/all?year=${year}&month=${month}`
+      `${this.baseUrl}/performance/all?year=${year}${month ? `&month=${month}` : ''}`
     );
     return response.data;
   }

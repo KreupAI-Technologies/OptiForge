@@ -28,11 +28,9 @@ import {
   CostEstimate,
   CostEstimateItem,
   EquipmentRate,
-  EstimateAccuracyRecord,
   EstimateApprovalWorkflow,
   EstimateTemplate,
   EstimateVersion,
-  EstimatorPerformance,
   EstimationCategory,
   HistoricalBenchmark,
   LaborCostRate,
@@ -102,9 +100,7 @@ import {
       EstimateVersion,
       // Analytics
       WinLossRecord,
-      EstimateAccuracyRecord,
       RiskAnalysis,
-      EstimatorPerformance,
       HistoricalBenchmark,
       // Categories & Cost rates (orphan pages)
       EstimationCategory,
