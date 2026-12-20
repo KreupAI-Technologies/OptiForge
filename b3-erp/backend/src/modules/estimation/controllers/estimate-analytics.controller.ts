@@ -16,6 +16,7 @@ import {
   WinLossRecord,
 } from '../entities/estimate-analytics.entity';
 import { EstimateAnalyticsService } from '../services/estimate-analytics.service';
+import { OutcomeInput } from '../services/estimate-outcome';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/analytics')
@@ -24,26 +25,18 @@ export class EstimateAnalyticsController {
     private readonly estimateAnalyticsService: EstimateAnalyticsService,
   ) {}
 
-  // Win/Loss Analysis
-  @Post('win-loss')
-  createWinLossRecord(
-    @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(WinLossRecord)) data: Partial<WinLossRecord>,
-  ): Promise<WinLossRecord> {
-    return this.estimateAnalyticsService.createWinLossRecord(companyId, data);
+  // Win/Loss: the customer's decision on an approved estimate
+  @Get('outcomes/:estimateId')
+  findOutcome(@Param('estimateId') estimateId: string): Promise<WinLossRecord | null> {
+    return this.estimateAnalyticsService.findOutcome(estimateId);
   }
 
-  @Patch('win-loss/:id')
-  updateWinLossRecord(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(WinLossRecord)) data: Partial<WinLossRecord>,
+  @Post('outcomes/:estimateId')
+  recordOutcome(
+    @Param('estimateId') estimateId: string,
+    @Body() input: OutcomeInput,
   ): Promise<WinLossRecord> {
-    return this.estimateAnalyticsService.updateWinLossRecord(
-      companyId,
-      id,
-      data,
-    );
+    return this.estimateAnalyticsService.recordOutcome(estimateId, input);
   }
 
   @Get('win-loss/analysis')
