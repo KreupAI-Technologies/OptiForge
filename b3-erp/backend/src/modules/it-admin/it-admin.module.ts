@@ -20,8 +20,6 @@ import { SystemConfig } from './entities/system-config.entity';
 import { ComplianceRequirement } from './entities/compliance-requirement.entity';
 import { ComplianceRequirementController } from './controllers/compliance-requirement.controller';
 import { ComplianceRequirementService } from './services/compliance-requirement.service';
-import { Notification } from './entities/notification.entity';
-import { NotificationPreference } from './entities/notification-preference.entity';
 import { UserPreference } from './entities/user-preference.entity';
 import { AccessPolicyDef } from './entities/access-policy.entity';
 import { CustomFieldDef } from './entities/custom-field.entity';
@@ -69,8 +67,6 @@ import { AuditLogService } from './services/audit-log.service';
 import { UserSessionService } from './services/user-session.service';
 import { PasswordHistoryService } from './services/password-history.service';
 import { SystemConfigService } from './services/system-config.service';
-import { NotificationService } from './services/notification.service';
-import { NotificationPreferenceService } from './services/notification-preference.service';
 import { AccessPolicyService } from './services/access-policy.service';
 import { CustomFieldService } from './services/custom-field.service';
 import { DocumentTemplateService } from './services/document-template.service';
@@ -117,8 +113,6 @@ import { UserRoleController } from './controllers/user-role.controller';
 import { AuditLogController } from './controllers/audit-log.controller';
 import { UserSessionController } from './controllers/user-session.controller';
 import { SystemConfigController } from './controllers/system-config.controller';
-import { NotificationController } from './controllers/notification.controller';
-import { NotificationPreferenceController } from './controllers/notification-preference.controller';
 import { UserPreferenceController } from './controllers/user-preference.controller';
 import { UserPreferenceService } from './services/user-preference.service';
 import { AccessPolicyController } from './controllers/access-policy.controller';
@@ -160,8 +154,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       UserSession,
       PasswordHistory,
       SystemConfig,
-      Notification,
-      NotificationPreference,
       UserPreference,
       AccessPolicyDef,
       CustomFieldDef,
@@ -210,8 +202,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     AuditLogController,
     UserSessionController,
     SystemConfigController,
-    NotificationController,
-    NotificationPreferenceController,
     AccessPolicyController,
     CustomFieldController,
     DocumentTemplateController,
@@ -251,8 +241,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     UserSessionService,
     PasswordHistoryService,
     SystemConfigService,
-    NotificationService,
-    NotificationPreferenceService,
     UserPreferenceService,
     AccessPolicyService,
     CustomFieldService,
@@ -307,8 +295,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     IpWhitelistService,
     PasswordHistoryService,
     SystemConfigService,
-    NotificationService,
-    NotificationPreferenceService,
     UserPreferenceService,
   ],
 })

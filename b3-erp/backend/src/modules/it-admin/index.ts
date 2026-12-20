@@ -11,8 +11,6 @@ export * from './entities/audit-log.entity';
 export * from './entities/user-session.entity';
 export * from './entities/password-history.entity';
 export * from './entities/system-config.entity';
-export * from './entities/notification.entity';
-export * from './entities/notification-preference.entity';
 
 // Export services
 export * from './services/user.service';
@@ -24,8 +22,6 @@ export * from './services/audit-log.service';
 export * from './services/user-session.service';
 export * from './services/password-history.service';
 export * from './services/system-config.service';
-export * from './services/notification.service';
-export * from './services/notification-preference.service';
 
 // Export DTOs
 export * from './dto/create-user.dto';
@@ -40,7 +36,3 @@ export * from './dto/create-audit-log.dto';
 export * from './dto/audit-log-query.dto';
 export * from './dto/create-system-config.dto';
 export * from './dto/update-system-config.dto';
-export * from './dto/create-notification.dto';
-export * from './dto/notification-query.dto';
-export * from './dto/create-notification-preference.dto';
-export * from './dto/update-notification-preference.dto';

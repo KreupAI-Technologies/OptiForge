@@ -46,8 +46,10 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
     description: 'Deletes in-app notifications that were read more than 90 days ago. Unread ones are kept.',
     category: 'logs',
     impact: 'low',
-    table: 'it_notifications',
-    where: `t."companyId" = $1 AND t."isRead" = true AND t."createdAt" < now() - interval '90 days'`,
+    table: 'notifications',
+    where:
+      `t."userId" IN (SELECT u.id::text FROM it_users u WHERE u."companyId" = $1) AND ` +
+      `t."isRead" = true AND t."createdAt" < now() - interval '90 days'`,
   },
   {
     kind: 'purge',
