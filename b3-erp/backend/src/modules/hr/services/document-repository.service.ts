@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { HrDocument } from '../entities/hr-document.entity';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { withoutFileFields } from './hr-document.service';
 
 /**
  * Document Repository — a VIEW/index over the existing `hr_documents` table.
@@ -79,13 +80,14 @@ export class DocumentRepositoryService {
     data: Partial<HrDocument> & { companyId: string },
   ): Promise<HrDocument> {
     return this.repo.save(
-      this.repo.create({ ...data, companyId: companyOr(data.companyId, 'company-1') }),
+      this.repo.create({ ...withoutFileFields(data), companyId: companyOr(data.companyId, 'company-1') }),
     );
   }
 
   /**
-   * Returns the stored fileUrl if present, otherwise a clear "not available"
-   * response. We NEVER fabricate a file; actual blob storage is a residual TODO.
+   * Returns the stored file's download link, or "not available" for a
+   * document recorded without a file. Files are stored through
+   * POST hr/documents/upload, which links the row to the stored file.
    */
   async download(
     id: string,

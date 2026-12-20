@@ -130,7 +130,6 @@ export default function ExpiredDocumentsPage() {
             renewedForDocumentId: doc.id,
           },
         },
-        doc.id,
       );
       await loadData();
     } catch (err) {
