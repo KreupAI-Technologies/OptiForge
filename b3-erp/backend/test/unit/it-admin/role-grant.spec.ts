@@ -33,4 +33,17 @@ describe('who may grant roles', () => {
     await expect(service({ id: 'u2' }, [role('SUPER_ADMIN', [])]).assertMayChangeRoles(companyAdmin, 'u2', ['SUPER_ADMIN'])).rejects.toThrow(ForbiddenException);
     await expect(service({ id: 'u2' }, [role('VIEWER', ['HR_VIEW'])]).assertMayChangeRoles(companyAdmin, 'u2', ['VIEWER'])).resolves.toBeUndefined();
   });
+
+  it('refuses account actions on users with more access than the caller', async () => {
+    const svc = (user: any, held: any[]) =>
+      new UserRoleService({
+        manager: { getRepository: () => ({ findOne: async () => user }) },
+        find: async () => held.map((r) => ({ role: r })),
+      } as any);
+    await expect(svc({ id: 'u2', isSystemAdmin: true }, []).assertMayManageUser(companyAdmin, 'u2')).rejects.toThrow(ForbiddenException);
+    await expect(svc({ id: 'u2' }, [role('SUPER_ADMIN', [])]).assertMayManageUser(companyAdmin, 'u2')).rejects.toThrow(/more access/);
+    await expect(svc({ id: 'u2' }, [role('FIN', ['FINANCE_APPROVE'])]).assertMayManageUser(companyAdmin, 'u2')).rejects.toThrow(ForbiddenException);
+    await expect(svc({ id: 'u2' }, [role('VIEWER', ['HR_VIEW'])]).assertMayManageUser(companyAdmin, 'u2')).resolves.toBeUndefined();
+    await expect(svc(null, []).assertMayManageUser(companyAdmin, 'u9')).rejects.toThrow(NotFoundException);
+  });
 });
