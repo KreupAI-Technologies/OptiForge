@@ -16,6 +16,7 @@ import {
 } from '@nestjs/swagger';
 import { StateMachineService } from '../services/state-machine.service';
 import { PhaseTransitionDto, PhaseStatusResponseDto } from '../dto/phase-transition.dto';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('Workflow - Phase Management')
 @ApiBearerAuth()
@@ -38,7 +39,7 @@ export class WorkflowController {
         await this.stateMachine.transitionPhase(
             projectId,
             dto.toPhase,
-            dto.userId
+            TenantContext.current()?.userId ?? dto.userId
         );
 
         return {

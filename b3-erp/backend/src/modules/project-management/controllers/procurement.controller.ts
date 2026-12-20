@@ -3,6 +3,7 @@ import { ProcurementService } from '../services/procurement.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { GRN } from '../entities/grn.entity';
 import { GenerateProjectPrDto } from '../dto/project-pr.dto';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('api/procurement')
 export class ProcurementController {
@@ -59,7 +60,7 @@ export class ProcurementController {
 
     @Post('grn')
     createGRN(@Body(new EntityBodyPipe(GRN)) data: { purchaseOrderId: string; receivedBy: string; deliveryNoteRef: string }) {
-        return this.service.createGRN(data.purchaseOrderId, data.receivedBy, data.deliveryNoteRef);
+        return this.service.createGRN(data.purchaseOrderId, actorOr(data.receivedBy), data.deliveryNoteRef);
     }
 
     @Patch('grn/:id/qc')

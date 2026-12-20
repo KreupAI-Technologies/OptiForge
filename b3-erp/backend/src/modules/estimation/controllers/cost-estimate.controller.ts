@@ -26,7 +26,7 @@ import {
 } from '../../../common/utils/report-render.util';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+import { actorOr, companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('estimation/cost-estimates')
 export class CostEstimateController {
   constructor(private readonly costEstimateService: CostEstimateService) {}
@@ -161,7 +161,7 @@ export class CostEstimateController {
     return this.costEstimateService.approve(
       companyId,
       id,
-      data.approvedBy,
+      actorOr(data.approvedBy),
       data.notes,
     );
   }
@@ -175,7 +175,7 @@ export class CostEstimateController {
     return this.costEstimateService.reject(
       companyId,
       id,
-      data.rejectedBy,
+      actorOr(data.rejectedBy),
       data.notes,
     );
   }

@@ -22,6 +22,7 @@ import {
 import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 @Controller('workflow-repository')
 export class WorkflowRepositoryController {
   constructor(
@@ -149,7 +150,7 @@ export class WorkflowRepositoryController {
       id,
       data.errorMessage,
       data.errorDetails,
-      data.userId,
+      TenantContext.current()?.userId ?? data.userId,
     );
   }
 
@@ -161,7 +162,7 @@ export class WorkflowRepositoryController {
       userId?: string;
     },
   ): Promise<WorkflowInstance> {
-    return this.workflowRepository.updateInstanceContext(id, data.context, data.userId);
+    return this.workflowRepository.updateInstanceContext(id, data.context, TenantContext.current()?.userId ?? data.userId);
   }
 
   // ==================== STEPS ====================

@@ -23,6 +23,7 @@ import {
   UpdateChartOfAccountsDto,
   ChartOfAccountsResponseDto,
 } from '../dto';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('Finance - Chart of Accounts')
 @Controller('finance/chart-of-accounts')
@@ -64,7 +65,7 @@ export class ChartOfAccountsController {
     const rows = body?.accounts ?? body?.rows ?? [];
     return this.chartOfAccountsService.bulkImport(rows, {
       validateOnly: body?.validateOnly,
-      createdBy: body?.createdBy,
+      createdBy: actorOr(body?.createdBy),
     });
   }
 

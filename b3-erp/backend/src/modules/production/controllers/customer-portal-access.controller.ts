@@ -6,6 +6,7 @@ import { CustomerPortalAccessService } from '../services/customer-portal-access.
 import { CustomerPortalAccess, PortalAccessLevel, ApprovalStatus } from '../entities/customer-portal-access.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Production - Collaboration - Customer Portal')
 @Controller('production/collaboration/customer-portal')
 export class CustomerPortalAccessController {
@@ -99,7 +100,7 @@ export class CustomerPortalAccessController {
     @Param('documentId') documentId: string,
     @Body() data: { status: ApprovalStatus; approvedBy?: string; comments?: string },
   ): Promise<CustomerPortalAccess> {
-    return this.customerPortalAccessService.updateDocumentApproval(id, documentId, data.status, data.approvedBy, data.comments);
+    return this.customerPortalAccessService.updateDocumentApproval(id, documentId, data.status, actorOr(data.approvedBy), data.comments);
   }
 
   @Post(':id/approval-request')

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Param, Body, Query } from '@nestjs/common';
 import { PettyCashService } from '../services/petty-cash.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { PettyCash } from '../entities/petty-cash.entity';
+import { actorOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('api/accounts/petty-cash')
 export class PettyCashController {
@@ -33,7 +34,7 @@ export class PettyCashController {
 
     @Post(':id/approve')
     async approve(@Param('id') id: string, @Body() body: { approvedBy: string }) {
-        const transaction = await this.pettyCashService.approve(id, body.approvedBy);
+        const transaction = await this.pettyCashService.approve(id, actorOr(body.approvedBy));
         return { success: true, data: transaction, message: 'Petty cash transaction approved' };
     }
 
