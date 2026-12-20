@@ -122,7 +122,7 @@ function ProgressDialog({ goal, onClose, onSaved }: { goal: GoalView; onClose: (
  * Goals in one scope (mine / team / department / all) with derived health and
  * a progress update action. Health rules live in the backend (goal-view.ts).
  */
-export function GoalsBoard({ scope, title, subtitle, emptyText }: { scope: GoalScope; title: string; subtitle: string; emptyText: string }) {
+export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: { scope: GoalScope; title: string; subtitle: string; emptyText: string; hideSetLink?: boolean }) {
   const { goals, loading, error, reload } = useGoals(scope);
   const [health, setHealth] = useState<'all' | GoalView['health']>('all');
   const [editing, setEditing] = useState<GoalView | null>(null);
@@ -140,9 +140,11 @@ export function GoalsBoard({ scope, title, subtitle, emptyText }: { scope: GoalS
           <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
           <p className="mt-1 text-sm text-gray-600">{subtitle}</p>
         </div>
-        <Link href="/hr/performance/goals/set" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          Set a goal
-        </Link>
+        {!hideSetLink && (
+          <Link href="/hr/performance/goals/set" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            Set a goal
+          </Link>
+        )}
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}

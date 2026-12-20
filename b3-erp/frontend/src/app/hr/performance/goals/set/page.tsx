@@ -11,6 +11,7 @@ export default function SetGoalsPage() {
       <GoalsBoard
         key={version}
         scope="all"
+        hideSetLink
         title="All goals"
         subtitle="Every individual, team and department goal."
         emptyText="No goals yet. Set the first one above."

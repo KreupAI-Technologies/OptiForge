@@ -1,5 +1,5 @@
 // HR Talent Service
-// Backs the previously mock-only pages under /hr/succession, /hr/probation and
+// Backs the previously mock-only pages under /hr/succession and
 // /hr/performance against the NestJS domain backend (port 3001, /api/v1).
 //
 // Backend uses three flexible tables keyed by a `recordType` discriminator with
@@ -165,14 +165,6 @@ export class HrTalentService {
     return res.json();
   }
 
-  // --- Probation (/hr/probation/*) ---
-  static getProbation<T = Record<string, any>>(
-    recordType: string,
-    companyId = 'company-1',
-  ): Promise<T[]> {
-    return getRows<T>('/hr/probation-reviews', recordType, companyId);
-  }
-
   // --- Performance goals / KPI / feedback (/hr/performance/*) ---
   static getPerformance<T = Record<string, any>>(
     recordType: string,
@@ -199,48 +191,6 @@ export class HrTalentService {
         status: opts.status,
         data,
       }),
-    });
-    if (!res.ok) {
-      throw new Error(`Request failed (${res.status})`);
-    }
-    return res.json();
-  }
-
-  // --- Probation create/update (POST/PUT /hr/probation-reviews[/:id]) ---
-  // Rows are stored as { companyId, recordType, employeeCode, status, data }
-  // where `data` mirrors the page row model. `getProbation` returns { id, ...data },
-  // so the row's `id` is the DB row id used for updates.
-  static async createProbation<T = Record<string, any>>(
-    data: T,
-    opts: { recordType?: string; companyId?: string; employeeCode?: string; status?: string } = {},
-  ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/probation-reviews`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        companyId: opts.companyId ?? 'company-1',
-        recordType: opts.recordType ?? 'tracking',
-        employeeCode: opts.employeeCode,
-        status: opts.status,
-        data,
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Request failed (${res.status})`);
-    }
-    return res.json();
-  }
-
-  static async updateProbation<T = Record<string, any>>(
-    id: string,
-    payload: { data?: Partial<T>; status?: string; employeeCode?: string },
-  ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/probation-reviews/${id}`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
     });
     if (!res.ok) {
       throw new Error(`Request failed (${res.status})`);

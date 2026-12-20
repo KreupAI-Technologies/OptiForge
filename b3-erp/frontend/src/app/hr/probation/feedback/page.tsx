@@ -3,36 +3,33 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, Star, ThumbsUp, AlertCircle, TrendingUp, Users, Plus, X, Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { HrTalentService } from '@/services/hr-talent.service';
+import { HrProbationService, type FeedbackCategories, type Probationer, type ProbationFeedbackRow, type ProbationRecommendation } from '@/services/hr-probation.service';
 
-interface Feedback {
-  id: string;
-  employeeCode: string;
-  employeeName: string;
-  designation: string;
-  department: string;
-  feedbackFrom: string;
-  feedbackType: 'manager' | 'peer' | 'self';
-  submittedDate: string;
-  overallRating: number;
-  categories: {
-    technicalSkills: number;
-    communication: number;
-    teamwork: number;
-    initiative: number;
-    attendance: number;
-  };
-  strengths: string;
-  improvements: string;
-  recommendation: 'confirm' | 'extend' | 'terminate';
-}
+type Feedback = ProbationFeedbackRow;
+
+const CATEGORY_KEYS: Array<keyof FeedbackCategories> = ['technicalSkills', 'communication', 'teamwork', 'initiative', 'attendance'];
+const CATEGORY_LABELS: Record<keyof FeedbackCategories, string> = {
+  technicalSkills: 'Technical skills',
+  communication: 'Communication',
+  teamwork: 'Teamwork',
+  initiative: 'Initiative',
+  attendance: 'Attendance & punctuality',
+};
 
 export default function Page() {
   const [selectedType, setSelectedType] = useState('all');
   const [showRequestModal, setShowRequestModal] = useState(false);
+  const [probationers, setProbationers] = useState<Probationer[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [giving, setGiving] = useState<Feedback | null>(null);
+  const [giveForm, setGiveForm] = useState({
+    categories: { technicalSkills: 3, communication: 3, teamwork: 3, initiative: 3, attendance: 3 } as FeedbackCategories,
+    strengths: '',
+    improvements: '',
+    recommendation: '' as '' | ProbationRecommendation,
+  });
   const [requestFormData, setRequestFormData] = useState({
-    employeeCode: '',
-    employeeName: '',
+    employeeId: '',
     feedbackFrom: '',
     feedbackType: '',
     dueDate: '',
@@ -47,8 +44,11 @@ export default function Page() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getProbation<Feedback>('feedback');
-        if (!cancelled) setRows(Array.isArray(data) ? data : []);
+        const [data, staff] = await Promise.all([HrProbationService.feedback(), HrProbationService.probationers()]);
+        if (!cancelled) {
+          setRows(data);
+          setProbationers(staff);
+        }
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
       } finally {
@@ -56,15 +56,16 @@ export default function Page() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const filteredFeedback = rows.filter(f =>
     selectedType === 'all' || f.feedbackType === selectedType
   );
 
+  const submitted = rows.filter(f => f.status === 'submitted');
   const stats = {
     total: rows.length,
-    avgRating: (rows.reduce((sum, f) => sum + f.overallRating, 0) / rows.length).toFixed(1),
+    avgRating: submitted.length ? (submitted.reduce((sum, f) => sum + f.overallRating, 0) / submitted.length).toFixed(1) : '—',
     confirmRecommendations: rows.filter(f => f.recommendation === 'confirm').length,
     extendRecommendations: rows.filter(f => f.recommendation === 'extend').length
   };
@@ -78,8 +79,7 @@ export default function Page() {
 
   const handleRequestFeedback = () => {
     setRequestFormData({
-      employeeCode: '',
-      employeeName: '',
+      employeeId: '',
       feedbackFrom: '',
       feedbackType: '',
       dueDate: '',
@@ -92,27 +92,19 @@ export default function Page() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await HrTalentService.createProbation(
-        {
-          employeeCode: requestFormData.employeeCode,
-          employeeName: requestFormData.employeeName,
-          feedbackFrom: requestFormData.feedbackFrom,
-          feedbackType: requestFormData.feedbackType,
-          dueDate: requestFormData.dueDate,
-          message: requestFormData.message,
-          status: 'requested',
-        },
-        {
-          recordType: 'feedback',
-          employeeCode: requestFormData.employeeCode,
-          status: 'requested',
-        },
-      );
+      await HrProbationService.requestFeedback({
+        employeeId: requestFormData.employeeId,
+        feedbackFrom: requestFormData.feedbackFrom,
+        feedbackType: requestFormData.feedbackType as 'manager' | 'peer' | 'self',
+        dueDate: requestFormData.dueDate || undefined,
+        message: requestFormData.message || undefined,
+      });
       toast({
         title: "Feedback Request Sent",
-        description: `Feedback request has been sent to ${requestFormData.feedbackFrom} for ${requestFormData.employeeName}.`
+        description: `Feedback requested from ${requestFormData.feedbackFrom} for ${probationers.find(p => p.id === requestFormData.employeeId)?.name ?? 'the employee'}.`
       });
       setShowRequestModal(false);
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         title: "Request Failed",
@@ -167,7 +159,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Avg Rating</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgRating}/5</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgRating === '—' ? '—' : `${stats.avgRating} / 5`}</p>
             </div>
             <Star className="h-8 w-8 text-purple-600" />
           </div>
@@ -222,8 +214,8 @@ export default function Page() {
                 <p className="text-xs text-gray-500 mt-1">Feedback by: {feedback.feedbackFrom} ({feedback.feedbackType})</p>
               </div>
               <div className="text-right">
-                <div className={`text-3xl font-bold ${getRatingColor(feedback.overallRating)}`}>
-                  {feedback.overallRating}
+                <div className={`text-3xl font-bold ${feedback.status === 'submitted' ? getRatingColor(feedback.overallRating) : 'text-gray-300'}`}>
+                  {feedback.status === 'submitted' ? feedback.overallRating : '—'}
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   {[...Array(5)].map((_, i) => (
@@ -240,8 +232,26 @@ export default function Page() {
               </div>
             </div>
 
+            {feedback.status === 'requested' ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-yellow-50 p-3">
+                <p className="text-sm text-yellow-800">
+                  Waiting for feedback{feedback.dueDate ? `, due ${feedback.dueDate}` : ''}.{feedback.message ? ` "${feedback.message}"` : ''}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGiving(feedback);
+                    setGiveForm({ categories: { technicalSkills: 3, communication: 3, teamwork: 3, initiative: 3, attendance: 3 }, strengths: '', improvements: '', recommendation: '' });
+                  }}
+                  className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  Give feedback
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
-              {Object.entries(feedback.categories).map(([category, rating]) => (
+              {Object.entries(feedback.categories ?? {}).map(([category, rating]) => (
                 <div key={category} className="text-center">
                   <p className="text-xs text-gray-500 uppercase mb-1">
                     {category.replace(/([A-Z])/g, ' $1').trim()}
@@ -277,13 +287,85 @@ export default function Page() {
                 feedback.recommendation === 'extend' ? 'bg-orange-100 text-orange-700' :
                 'bg-red-100 text-red-700'
               }`}>
-                Recommendation: {feedback.recommendation.charAt(0).toUpperCase() + feedback.recommendation.slice(1)}
+                Recommendation: {(feedback.recommendation ?? '').charAt(0).toUpperCase() + (feedback.recommendation ?? '').slice(1)}
               </span>
               <span className="text-xs text-gray-500">Submitted on {feedback.submittedDate}</span>
             </div>
+            </>
+            )}
           </div>
         ))}
       </div>
+
+      {/* Give Feedback Modal */}
+      {giving && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!giveForm.recommendation) return;
+              setIsSubmitting(true);
+              try {
+                await HrProbationService.submitFeedback(giving.id, {
+                  categories: giveForm.categories,
+                  strengths: giveForm.strengths,
+                  improvements: giveForm.improvements,
+                  recommendation: giveForm.recommendation,
+                });
+                toast({ title: 'Feedback submitted', description: `Feedback for ${giving.employeeName} saved.` });
+                setGiving(null);
+                setReloadKey((k) => k + 1);
+              } catch (err) {
+                toast({ title: 'Could not submit', description: err instanceof Error ? err.message : 'Failed', variant: 'destructive' });
+              } finally {
+                setIsSubmitting(false);
+              }
+            }}
+            className="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-3"
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Give feedback</h2>
+                <p className="text-sm text-gray-600">{giving.employeeName} · {giving.feedbackType} feedback requested from {giving.feedbackFrom}</p>
+              </div>
+              <button type="button" onClick={() => setGiving(null)} className="text-gray-400 hover:text-gray-600"><X className="h-6 w-6" /></button>
+            </div>
+            {CATEGORY_KEYS.map((k) => (
+              <label key={k} className="flex items-center justify-between gap-3 text-sm text-gray-800">
+                {CATEGORY_LABELS[k]}
+                <select
+                  value={giveForm.categories[k]}
+                  onChange={(e) => setGiveForm({ ...giveForm, categories: { ...giveForm.categories, [k]: Number(e.target.value) } })}
+                  className="rounded-lg border border-gray-300 px-3 py-1"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            ))}
+            <label className="block text-sm font-semibold text-gray-900">
+              Strengths
+              <textarea value={giveForm.strengths} onChange={(e) => setGiveForm({ ...giveForm, strengths: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal" />
+            </label>
+            <label className="block text-sm font-semibold text-gray-900">
+              Areas for improvement
+              <textarea value={giveForm.improvements} onChange={(e) => setGiveForm({ ...giveForm, improvements: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal" />
+            </label>
+            <label className="block text-sm font-semibold text-gray-900">
+              Recommendation <span className="text-red-500">*</span>
+              <select required value={giveForm.recommendation} onChange={(e) => setGiveForm({ ...giveForm, recommendation: e.target.value as ProbationRecommendation })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal">
+                <option value="">Select…</option>
+                <option value="confirm">Confirm</option>
+                <option value="extend">Extend probation</option>
+                <option value="terminate">Terminate</option>
+              </select>
+            </label>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setGiving(null)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700">Cancel</button>
+              <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{isSubmitting ? 'Saving…' : 'Submit feedback'}</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Request Feedback Modal */}
       {showRequestModal && (
@@ -303,34 +385,22 @@ export default function Page() {
             </div>
 
             <form onSubmit={handleSubmitRequest} className="p-6 space-y-3">
-              {/* Employee Information */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Employee Code <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={requestFormData.employeeCode}
-                    onChange={(e) => setRequestFormData({...requestFormData, employeeCode: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="EMP001"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Employee Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={requestFormData.employeeName}
-                    onChange={(e) => setRequestFormData({...requestFormData, employeeName: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="John Doe"
-                    required
-                  />
-                </div>
+              {/* Employee */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Employee on probation <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={requestFormData.employeeId}
+                  onChange={(e) => setRequestFormData({...requestFormData, employeeId: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                >
+                  <option value="">{probationers.length ? 'Select…' : 'Nobody is on probation'}</option>
+                  {probationers.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name} ({p.employeeCode})</option>
+                  ))}
+                </select>
               </div>
 
               {/* Feedback Details */}

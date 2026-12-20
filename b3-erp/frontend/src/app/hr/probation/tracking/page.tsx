@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Clock, Users, CheckCircle, AlertTriangle, Calendar, TrendingUp, User, Briefcase, X, Eye, FileText, MessageSquare } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { HrTalentService } from '@/services/hr-talent.service';
+import { HrProbationService } from '@/services/hr-probation.service';
 
 interface ProbationEmployee {
   id: string;
@@ -41,8 +41,9 @@ export default function Page() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getProbation<ProbationEmployee>('tracking');
-        if (!cancelled) setRows(Array.isArray(data) ? data : []);
+        // Employees on probation, computed from the employee master and probation records.
+        const data = await HrProbationService.probationers();
+        if (!cancelled) setRows(data as unknown as ProbationEmployee[]);
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
       } finally {
@@ -63,9 +64,11 @@ export default function Page() {
     ongoing: rows.filter(e => e.status === 'ongoing').length,
     dueSoon: rows.filter(e => e.status === 'due_soon').length,
     overdue: rows.filter(e => e.status === 'overdue').length,
-    avgPerformance: Math.round(
-      rows.reduce((sum, e) => sum + e.performanceScore, 0) / rows.length
-    )
+    // Average over probationers with at least one completed review.
+    avgPerformance: (() => {
+      const rated = rows.filter(e => e.reviewsCompleted > 0);
+      return rated.length ? Math.round(rated.reduce((sum, e) => sum + e.performanceScore, 0) / rated.length) : 0;
+    })()
   };
 
   const departments = ['all', ...Array.from(new Set(rows.map(e => e.department)))];
@@ -200,7 +203,6 @@ export default function Page() {
               <option value="ongoing">Ongoing</option>
               <option value="due_soon">Due Soon</option>
               <option value="overdue">Overdue</option>
-              <option value="completed">Completed</option>
               <option value="extended">Extended</option>
             </select>
           </div>
