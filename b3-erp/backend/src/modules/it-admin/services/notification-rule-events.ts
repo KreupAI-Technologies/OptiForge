@@ -25,6 +25,7 @@ export const RULE_EVENTS: Array<{ value: WorkflowEventType; source: string }> = 
   { value: WorkflowEventType.INVOICE_CREATED, source: 'this.announceInvoice(WorkflowEventType.INVOICE_CREATED' },
   { value: WorkflowEventType.INVOICE_SENT, source: 'this.announceInvoice(WorkflowEventType.INVOICE_SENT' },
   { value: WorkflowEventType.PAYMENT_RECEIVED, source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_RECEIVED' },
+  { value: WorkflowEventType.PAYMENT_OVERDUE, source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_OVERDUE' },
   { value: WorkflowEventType.SHIPMENT_DISPATCHED, source: 'this.announce(WorkflowEventType.SHIPMENT_DISPATCHED' },
   { value: WorkflowEventType.SHIPMENT_DELIVERED, source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED' },
 ];

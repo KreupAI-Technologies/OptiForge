@@ -143,6 +143,7 @@ import { CashTransactionService } from './services/cash-transaction.service';
 import { CurrencyMasterService } from './services/currency-master.service';
 import { CollectionActivityService } from './services/collection-activity.service';
 import { PaymentReminderService } from './services/payment-reminder.service';
+import { InvoiceOverdueService } from './services/invoice-overdue.service';
 import { ForecastScenarioService } from './services/forecast-scenario.service';
 import { FinanceExtrasService } from './services/finance-extras.service';
 import { FinanceExtrasController } from './controllers/finance-extras.controller';
@@ -340,6 +341,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CurrencyMasterService,
     CollectionActivityService,
     PaymentReminderService,
+    InvoiceOverdueService,
     PartyStatementService,
     FinanceDashboardService,
     PaymentReminderProcessor,
