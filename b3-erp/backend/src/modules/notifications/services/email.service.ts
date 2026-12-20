@@ -1,7 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { Notification as PrismaNotification } from '@prisma/client';
 import { UserService } from '../../it-admin/services/user.service';
+import { MailTransportService, OutgoingMail } from '../../it-admin/services/mail-transport.service';
 import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 
 /** A file sent with an email (e.g. a scheduled report). */
@@ -13,20 +14,40 @@ export interface EmailAttachment {
 
 @Injectable()
 export class EmailService {
-    private transporter: nodemailer.Transporter;
+    private fallbackTransport?: nodemailer.Transporter;
     private readonly logger = new Logger(EmailService.name);
 
-    constructor(private readonly userService: UserService) {
-        // Configure email transporter
-        this.transporter = nodemailer.createTransport({
+    constructor(
+        private readonly userService: UserService,
+        @Optional() private readonly mail?: MailTransportService,
+    ) {}
+
+    /**
+     * Sends through MailTransportService: the company's own SMTP server when it
+     * has one, else the platform server; each attempt lands in the email log.
+     */
+    private async deliver(mail: OutgoingMail, kind: string): Promise<boolean> {
+        if (this.mail) {
+            const result = await this.mail.send(mail, kind);
+            if (result.status === 'sent') this.logger.log(`Email sent to ${mail.to} (${kind})`);
+            return result.status === 'sent';
+        }
+        this.fallbackTransport ??= nodemailer.createTransport({
             host: process.env.SMTP_HOST || 'smtp.gmail.com',
             port: parseInt(process.env.SMTP_PORT || '587'),
             secure: process.env.SMTP_SECURE === 'true',
-            auth: {
-                user: process.env.SMTP_USER,
-                pass: process.env.SMTP_PASSWORD,
-            },
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
         });
+        try {
+            await this.fallbackTransport.sendMail({
+                from: process.env.SMTP_FROM || '"ERP System" <noreply@erp.com>',
+                ...mail,
+            });
+            return true;
+        } catch (error) {
+            this.logger.error(`Failed to send email to ${mail.to}:`, error);
+            return false;
+        }
     }
 
     /**
@@ -42,15 +63,7 @@ export class EmailService {
 
             const htmlContent = this.generateEmailTemplate(notification);
 
-            await this.transporter.sendMail({
-                from: process.env.SMTP_FROM || '"ERP System" <noreply@erp.com>',
-                to: userEmail,
-                subject: notification.title,
-                html: htmlContent,
-            });
-
-            this.logger.log(`✅ Email sent to ${userEmail} for notification ${notification.id}`);
-            return true;
+            return await this.deliver({ to: userEmail, subject: notification.title, html: htmlContent }, 'notification');
         } catch (error) {
             this.logger.error('❌ Failed to send email:', error);
             return false;
@@ -69,22 +82,7 @@ export class EmailService {
         text?: string,
         attachments?: EmailAttachment[],
     ): Promise<boolean> {
-        try {
-            await this.transporter.sendMail({
-                from: process.env.SMTP_FROM || '"ERP System" <noreply@erp.com>',
-                to,
-                subject,
-                html,
-                text,
-                ...(attachments?.length ? { attachments } : {}),
-            });
-
-            this.logger.log(`✅ Email sent to ${to} (subject: "${subject}")`);
-            return true;
-        } catch (error) {
-            this.logger.error(`❌ Failed to send email to ${to}:`, error);
-            return false;
-        }
+        return this.deliver({ to, subject, html, text, ...(attachments?.length ? { attachments } : {}) }, 'transactional');
     }
 
     /**
@@ -107,15 +105,10 @@ export class EmailService {
 
             const htmlContent = this.generateDigestTemplate(notifications);
 
-            await this.transporter.sendMail({
-                from: process.env.SMTP_FROM || '"ERP System" <noreply@erp.com>',
-                to: userEmail,
-                subject: `Daily Digest - ${notifications.length} Pending Approvals`,
-                html: htmlContent,
-            });
-
-            this.logger.log(`✅ Daily digest sent to ${userEmail}`);
-            return true;
+            return await this.deliver(
+                { to: userEmail, subject: `Daily Digest - ${notifications.length} Pending Approvals`, html: htmlContent },
+                'digest',
+            );
         } catch (error) {
             this.logger.error('❌ Failed to send daily digest:', error);
             return false;

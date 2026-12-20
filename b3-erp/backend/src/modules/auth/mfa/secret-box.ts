@@ -10,7 +10,11 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'crypto'
 export class SecretBox {
   private readonly key: Buffer;
 
-  constructor(opts: { encryptionKey?: string; fallbackSecret?: string }) {
+  /**
+   * `purpose` gives other secrets (e.g. SMTP passwords) their own key derived
+   * from the same master key; MFA leaves it unset so existing secrets open.
+   */
+  constructor(opts: { encryptionKey?: string; fallbackSecret?: string; purpose?: string }) {
     if (opts.encryptionKey) {
       const raw = /^[0-9a-f]{64}$/i.test(opts.encryptionKey)
         ? Buffer.from(opts.encryptionKey, 'hex')
@@ -18,10 +22,12 @@ export class SecretBox {
       if (raw.length !== 32) {
         throw new Error('MFA_ENCRYPTION_KEY must be 32 bytes (64 hex or 44 base64 characters)');
       }
-      this.key = raw;
+      this.key = opts.purpose
+        ? Buffer.from(hkdfSync('sha256', raw, 'optiforge-secret', opts.purpose, 32))
+        : raw;
     } else if (opts.fallbackSecret) {
       this.key = Buffer.from(
-        hkdfSync('sha256', opts.fallbackSecret, 'optiforge-mfa', 'totp-secret-key', 32),
+        hkdfSync('sha256', opts.fallbackSecret, 'optiforge-mfa', opts.purpose ?? 'totp-secret-key', 32),
       );
     } else {
       throw new Error('MFA needs MFA_ENCRYPTION_KEY or JWT_SECRET');

@@ -485,16 +485,61 @@ export interface EmailStatsDto {
   sent24h: number;
   sentThisMonth: number;
   failed: number;
+  skipped: number;
   deliveryRate: number;
-  openRate: number;
-  clickRate: number;
-  bounceRate: number;
+}
+
+export type SmtpSecurity = 'starttls' | 'ssl' | 'none';
+
+/** The signed-in company's outgoing mail settings (the password is never returned). */
+export interface EmailSettingsDto {
+  companyId: string;
+  sendingEnabled: boolean;
+  useOwnServer: boolean;
+  host: string | null;
+  port: number;
+  security: SmtpSecurity;
+  username: string | null;
+  hasPassword: boolean;
+  fromName: string | null;
+  fromEmail: string | null;
+  replyTo: string | null;
+  updatedBy: string | null;
+  updatedAt: string | null;
+  platform: { configured: boolean; from: string };
+}
+
+export interface EmailSettingsInput {
+  sendingEnabled?: boolean;
+  useOwnServer?: boolean;
+  host?: string | null;
+  port?: number;
+  security?: SmtpSecurity;
+  username?: string | null;
+  /** Empty keeps the saved password. */
+  password?: string;
+  clearPassword?: boolean;
+  fromName?: string | null;
+  fromEmail?: string | null;
+  replyTo?: string | null;
 }
 
 export interface EmailTestResultDto {
   success: boolean;
   message: string;
-  loggedAt: string;
+  server: 'company' | 'platform';
+}
+
+export interface EmailLogDto {
+  id: string;
+  toAddress: string;
+  subject: string;
+  kind: string;
+  status: 'sent' | 'failed' | 'skipped';
+  server: 'company' | 'platform';
+  error: string | null;
+  attachmentCount: number;
+  createdAt: string;
 }
 
 export interface NotificationMetricsDto {
@@ -1698,25 +1743,30 @@ class ItAdminServiceClass {
   }
 
   // --- Email Settings (system/email page) ---
-  async getEmailSettings(): Promise<SystemConfigValueDto> {
-    return request<SystemConfigValueDto>('/it-admin/email/settings');
+  async getEmailSettings(): Promise<EmailSettingsDto> {
+    return request<EmailSettingsDto>('/it-admin/email/settings');
   }
 
-  async saveEmailSettings(value: any): Promise<SystemConfigValueDto> {
-    return request<SystemConfigValueDto>('/it-admin/email/settings', {
+  async saveEmailSettings(input: EmailSettingsInput): Promise<EmailSettingsDto> {
+    return request<EmailSettingsDto>('/it-admin/email/settings', {
       method: 'PUT',
-      body: JSON.stringify({ value }),
+      body: JSON.stringify(input),
     });
   }
 
-  async getEmailStats(companyId?: string): Promise<EmailStatsDto> {
-    return request<EmailStatsDto>(`/it-admin/email/stats${qs({ companyId })}`);
+  async getEmailStats(): Promise<EmailStatsDto> {
+    return request<EmailStatsDto>('/it-admin/email/stats');
   }
 
+  async getEmailLog(params: { status?: string; limit?: number } = {}): Promise<EmailLogDto[]> {
+    const query = qs({ status: params.status, limit: params.limit?.toString() });
+    return request<EmailLogDto[]>(`/it-admin/email/log${query}`);
+  }
+
+  /** Really sends a test email; `settings` lets unsaved changes be tried first. */
   async sendTestEmail(body: {
     toAddress: string;
-    smtpHost?: string;
-    companyId?: string;
+    settings?: EmailSettingsInput;
   }): Promise<EmailTestResultDto> {
     return request<EmailTestResultDto>('/it-admin/email/test', {
       method: 'POST',
