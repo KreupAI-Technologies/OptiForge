@@ -62,17 +62,32 @@ export function vendorSummary(vendors: VmVendor[], orders: VmOrder[], evaluation
 }
 
 /** Per-vendor operational figures for the performance table. */
-export function vendorOperations(orders: VmOrder[], receipts: VmReceipt[], evaluations: VmEvaluation[]) {
+/**
+ * Per vendor: open POs, last PO date, PO count, committed spend (all time and
+ * this calendar year), average GRN lead time, latest evaluation rejection rate.
+ */
+export function vendorOperations(orders: VmOrder[], receipts: VmReceipt[], evaluations: VmEvaluation[], now: Date = new Date()) {
   const latest = latestEvaluations(evaluations);
   const poById = new Map(orders.map((o) => [o.id, o]));
-  const out = new Map<string, { openPOs: number; lastPoDate: string | null; avgLeadDays: number | null; rejectionRate: number | null }>();
+  type Ops = {
+    openPOs: number; lastPoDate: string | null; avgLeadDays: number | null; rejectionRate: number | null;
+    totalPOs: number; spend: number; ytdSpend: number;
+  };
+  const blank = (): Ops => ({ openPOs: 0, lastPoDate: null, avgLeadDays: null, rejectionRate: null, totalPOs: 0, spend: 0, ytdSpend: 0 });
+  const out = new Map<string, Ops>();
+  const year = now.getFullYear();
   const lead = new Map<string, number[]>();
   for (const o of orders) {
     if (!o.vendorId) continue;
-    const row = out.get(o.vendorId) ?? { openPOs: 0, lastPoDate: null, avgLeadDays: null, rejectionRate: null };
+    const row = out.get(o.vendorId) ?? blank();
     if (OPEN_PO.has(lower(o.status))) row.openPOs++;
     const d = day(o.poDate);
     if (d && (!row.lastPoDate || d > row.lastPoDate)) row.lastPoDate = d;
+    if (COMMITTED.has(lower(o.status))) {
+      row.totalPOs++;
+      row.spend += num(o.totalAmount);
+      if (d && Number(d.slice(0, 4)) === year) row.ytdSpend += num(o.totalAmount);
+    }
     out.set(o.vendorId, row);
   }
   for (const r of receipts) {
@@ -83,13 +98,13 @@ export function vendorOperations(orders: VmOrder[], receipts: VmReceipt[], evalu
     lead.set(po.vendorId, [...(lead.get(po.vendorId) ?? []), days]);
   }
   for (const [vendorId, list] of lead) {
-    const row = out.get(vendorId) ?? { openPOs: 0, lastPoDate: null, avgLeadDays: null, rejectionRate: null };
+    const row = out.get(vendorId) ?? blank();
     row.avgLeadDays = Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 10) / 10;
     out.set(vendorId, row);
   }
   for (const [vendorId, e] of latest) {
     if (e.rejectionRate == null) continue;
-    const row = out.get(vendorId) ?? { openPOs: 0, lastPoDate: null, avgLeadDays: null, rejectionRate: null };
+    const row = out.get(vendorId) ?? blank();
     row.rejectionRate = num(e.rejectionRate);
     out.set(vendorId, row);
   }

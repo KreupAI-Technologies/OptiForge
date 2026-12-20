@@ -1022,10 +1022,12 @@ export class ProcurementInsightsService {
     ]);
     const now = new Date();
     const vm = vendors.map((v) => ({ id: v.id, name: this.vendorName(v), status: String(v.status ?? ''), createdAt: v.createdAt }));
-    const ops = vendorOperations(orders as any, receipts as any, evaluations as any);
+    const ops = vendorOperations(orders as any, receipts as any, evaluations as any, now);
     return {
       summary: vendorSummary(vm, orders as any, evaluations as any, now),
       operations: [...ops.entries()].map(([vendorId, o]) => ({ vendorId, ...o })),
+      /** Vendor master status by vendor id (Active, Blacklisted, ...). */
+      statuses: Object.fromEntries(vm.map((v) => [v.id, v.status])),
       risks: vendorRisks(vm, orders as any, evaluations as any),
       actions: pendingActions(
         vm,
