@@ -457,16 +457,62 @@ export interface SystemMonitorDto {
   updatedAt: string;
 }
 
-export interface SystemMonitorSummaryDto {
-  total: number;
-  byStatus: Record<string, number>;
-  bySeverity: Record<string, number>;
+export type HealthStatus = 'healthy' | 'warning' | 'critical' | 'unknown';
+
+export interface SystemHealthCheckDto {
+  key: string;
+  name: string;
+  category: string;
+  status: HealthStatus;
+  value: string;
+  detail: string;
 }
 
-export interface SystemMonitorHistoryDto {
-  kind: string;
-  metrics: string[];
-  series: Array<{ timestamp: string; values: Record<string, number> }>;
+/** One running backend process and its latest telemetry. */
+export interface ServerInstanceDto {
+  instanceId: string;
+  hostname: string;
+  pid: number;
+  appVersion: string | null;
+  nodeVersion: string;
+  cpuCount: number;
+  online: boolean;
+  status: HealthStatus;
+  uptime: string;
+  startedAt: string;
+  lastSeenAt: string;
+  latest: Partial<Record<'cpuPct' | 'memPct' | 'diskPct' | 'load1' | 'rssMb' | 'heapUsedMb' | 'eventLoopLagMs' | 'dbLatencyMs' | 'requests' | 'errors5xx' | 'p95Ms', number | null>> | null;
+  current: boolean;
+}
+
+export interface SystemHealthDto {
+  status: HealthStatus;
+  checkedAt: string;
+  checks: SystemHealthCheckDto[];
+  instances: ServerInstanceDto[];
+}
+
+export interface PerformancePointDto {
+  at: string;
+  cpuPct: number | null;
+  memPct: number | null;
+  diskPct: number | null;
+  eventLoopLagMs: number | null;
+  dbLatencyMs: number | null;
+  heapUsedMb: number | null;
+  requestsPerMin: number;
+  errors5xx: number;
+  errorRatePct: number | null;
+  avgMs: number | null;
+  p95Ms: number | null;
+}
+
+export interface PerformanceDto {
+  hours: number;
+  bucketMinutes: number;
+  series: PerformancePointDto[];
+  totals: { requests: number; errors5xx: number; errorRatePct: number | null; p95Ms: number | null };
+  routes: Array<{ method: string; route: string; requests: number; errors5xx: number; avgMs: number }>;
 }
 
 export interface ComplianceRequirementDto {
@@ -698,25 +744,6 @@ export interface ImportResultDto {
   total: number;
   imported: number;
   failure: { row: number; message: string } | null;
-}
-
-export interface MonitoredServerDto {
-  id: string;
-  companyId?: string;
-  name: string;
-  host?: string;
-  role: string;
-  status: string;
-  cpuPct: number;
-  memPct: number;
-  diskPct: number;
-  networkPct: number;
-  uptime?: string;
-  location?: string;
-  lastRestartAt?: string;
-  lastCheckAt?: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface IntegrationConfigDto {
@@ -1468,26 +1495,6 @@ class ItAdminServiceClass {
     return request<SystemMonitorDto[]>(`/it-admin/monitoring${qs(params)}`);
   }
 
-  async getMonitoringSummary(
-    kind: string,
-    companyId?: string,
-  ): Promise<SystemMonitorSummaryDto> {
-    return request<SystemMonitorSummaryDto>(
-      `/it-admin/monitoring/summary${qs({ kind, companyId })}`,
-    );
-  }
-
-  async getMonitoringHistory(params?: {
-    kind?: string;
-    companyId?: string;
-    limit?: string;
-  }): Promise<SystemMonitorHistoryDto> {
-    return request<SystemMonitorHistoryDto>(
-      `/it-admin/monitoring/history${qs(params)}`,
-    );
-  }
-
-  // --- Compliance Requirements ---
   async getComplianceRequirements(params?: {
     companyId?: string;
     standard?: string;
@@ -1973,15 +1980,18 @@ class ItAdminServiceClass {
     };
   }
 
-  // --- Monitored Servers (monitoring/health page) ---
-  async getMonitoredServers(params?: {
-    companyId?: string;
-    status?: string;
-    role?: string;
-  }): Promise<MonitoredServerDto[]> {
-    return request<MonitoredServerDto[]>(
-      `/it-admin/monitored-servers${qs(params)}`,
-    );
+  // --- Platform health and telemetry (system administrators) ---
+  async getSystemHealth(): Promise<SystemHealthDto> {
+    return request<SystemHealthDto>('/it-admin/monitoring/health');
+  }
+
+  async getServerInstances(): Promise<ServerInstanceDto[]> {
+    return request<ServerInstanceDto[]>('/it-admin/monitoring/instances');
+  }
+
+  async getPerformance(hours: number): Promise<PerformanceDto> {
+    const query = qs({ hours: String(hours) });
+    return request<PerformanceDto>(`/it-admin/monitoring/performance${query}`);
   }
 }
 
