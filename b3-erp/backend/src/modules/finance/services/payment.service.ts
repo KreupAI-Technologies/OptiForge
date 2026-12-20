@@ -1,4 +1,7 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { announceEvent } from '../../../common/events/announce';
+import { WorkflowEventType } from '../../workflow/events/event-types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager, In } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
@@ -30,6 +33,7 @@ export class PaymentService {
     private readonly paymentRepository: Repository<Payment>,
     private readonly dataSource: DataSource,
     private readonly ledger: LedgerPostingService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async create(createDto: CreatePaymentDto): Promise<PaymentResponseDto> {
@@ -355,7 +359,28 @@ export class PaymentService {
         },
       );
     });
-    return this.findOne(id);
+    const posted = await this.findOne(id);
+    if (posted.paymentType === PaymentType.RECEIPT) this.announceReceipt(posted);
+    return posted;
+  }
+
+  /** payment.received, once per invoice the receipt settles (once with no invoice when unallocated). */
+  private announceReceipt(p: PaymentResponseDto): void {
+    const allocations = Array.isArray((p as any).invoiceAllocations) ? (p as any).invoiceAllocations : [];
+    const targets: Array<{ invoiceId?: string; amount: number }> = allocations.length
+      ? allocations.map((a: any) => ({ invoiceId: a.invoiceId, amount: Number(a.allocatedAmount ?? a.amount) || 0 }))
+      : [{ invoiceId: undefined, amount: Number(p.amount) || 0 }];
+    for (const t of targets) {
+      announceEvent(this.events, WorkflowEventType.PAYMENT_RECEIVED, {
+        paymentId: p.id,
+        paymentNumber: p.paymentNumber,
+        invoiceId: t.invoiceId,
+        amount: t.amount,
+        paymentMethod: p.paymentMethod,
+        paymentDate: p.paymentDate,
+        partyName: (p as any).partyName,
+      }, (p as any).companyId);
+    }
   }
 
   /**
