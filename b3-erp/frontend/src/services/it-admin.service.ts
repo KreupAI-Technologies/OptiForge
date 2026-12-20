@@ -437,24 +437,50 @@ export interface AuditLogPageDto {
   pages: number;
 }
 
-export interface SystemMonitorDto {
+export interface ErrorGroupDto {
   id: string;
-  companyId?: string;
-  kind: string; // health | error | performance
-  name: string;
-  category?: string;
-  status: string;
-  severity?: string;
-  message?: string;
-  source?: string;
-  value?: number;
-  unit?: string;
-  threshold?: number;
+  fingerprint: string;
+  source: 'http' | 'job' | string;
+  errorName: string;
+  message: string;
+  route: string | null;
+  topFrame: string | null;
   occurrences: number;
-  lastOccurred?: string;
-  metadata?: Record<string, any>;
-  createdAt: string;
-  updatedAt: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  lastCorrelationId: string | null;
+  status: 'open' | 'resolved' | 'ignored' | string;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+  regressedAt: string | null;
+  note: string | null;
+  last24h: number;
+  companiesAffected: number;
+  usersAffected: number;
+}
+
+export interface ErrorOccurrenceDto {
+  id: string;
+  at: string;
+  method: string | null;
+  path: string | null;
+  status: number | null;
+  correlationId: string | null;
+  companyId: string | null;
+  userId: string | null;
+  instanceId: string | null;
+}
+
+export interface ErrorGroupDetailDto extends Omit<ErrorGroupDto, 'last24h' | 'companiesAffected' | 'usersAffected'> {
+  sampleStack: string | null;
+  recent: ErrorOccurrenceDto[];
+}
+
+export interface ErrorStatsDto {
+  open: number;
+  regressed: number;
+  new24h: number;
+  occurrences24h: number;
 }
 
 export type HealthStatus = 'healthy' | 'warning' | 'critical' | 'unknown';
@@ -1484,15 +1510,25 @@ class ItAdminServiceClass {
     });
   }
 
-  // --- System Monitoring (health / errors / performance) ---
-  async getMonitoring(params?: {
-    companyId?: string;
-    kind?: string;
-    status?: string;
-    severity?: string;
-    category?: string;
-  }): Promise<SystemMonitorDto[]> {
-    return request<SystemMonitorDto[]>(`/it-admin/monitoring${qs(params)}`);
+  // --- Error tracking (system administrators) ---
+  async getErrorGroups(params?: { status?: string; source?: string; q?: string; days?: number }): Promise<ErrorGroupDto[]> {
+    const query = qs({ ...params, days: params?.days ? String(params.days) : undefined });
+    return request<ErrorGroupDto[]>(`/it-admin/errors${query}`);
+  }
+
+  async getErrorStats(): Promise<ErrorStatsDto> {
+    return request<ErrorStatsDto>('/it-admin/errors/stats');
+  }
+
+  async getErrorGroup(id: string): Promise<ErrorGroupDetailDto> {
+    return request<ErrorGroupDetailDto>(`/it-admin/errors/${id}`);
+  }
+
+  async setErrorGroupStatus(id: string, status: 'open' | 'resolved' | 'ignored', note?: string): Promise<ErrorGroupDto> {
+    return request<ErrorGroupDto>(`/it-admin/errors/${id}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status, note }),
+    });
   }
 
   async getComplianceRequirements(params?: {
@@ -1513,16 +1549,6 @@ class ItAdminServiceClass {
     return request<ComplianceReportDto>(
       `/it-admin/compliance-requirements/report${qs({ companyId })}`,
     );
-  }
-
-  async updateMonitoring(
-    id: string,
-    data: Partial<SystemMonitorDto>,
-  ): Promise<SystemMonitorDto> {
-    return request<SystemMonitorDto>(`/it-admin/monitoring/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
   }
 
   // --- Single sign-on (OpenID Connect) for the signed-in company ---

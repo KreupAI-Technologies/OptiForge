@@ -9,6 +9,8 @@ import {
 import { Request, Response } from 'express';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
+import { captureError } from '../errors/error-capture';
+import { routeOf } from '../middleware/access-log.middleware';
 
 /** Correlation ids we echo back must be short and plain (no log forging). */
 const SAFE_CORRELATION_ID = /^[A-Za-z0-9._:-]{1,64}$/;
@@ -124,6 +126,21 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     // Ensure we don't accidentally override essential fields
     responseContent.statusCode = status;
     responseContent.correlationId = correlationId;
+
+    if (status >= 500) {
+      const user = (request as Request & { user?: { id?: string; companyId?: string | null } }).user;
+      captureError({
+        source: 'http',
+        error: exception,
+        method: request.method,
+        route: routeOf(request),
+        path: request.path,
+        status,
+        correlationId,
+        companyId: user?.companyId ?? null,
+        userId: user?.id ?? null,
+      });
+    }
 
     response.setHeader('X-Correlation-Id', correlationId);
     response.status(status).json(responseContent);

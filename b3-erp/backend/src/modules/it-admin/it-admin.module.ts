@@ -44,7 +44,6 @@ import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { ApiEndpoint } from './entities/api-endpoint.entity';
 import { BackupRecord } from './entities/backup-record.entity';
 import { ExportDataset } from './entities/export-dataset.entity';
-import { SystemMonitor } from './entities/system-monitor.entity';
 import { TwoFactorSetting } from './entities/two-factor-setting.entity';
 import { TwoFactorEnrollment } from './entities/two-factor-enrollment.entity';
 import { ComplianceViolation } from './entities/compliance-violation.entity';
@@ -52,6 +51,8 @@ import { CleanupTask } from './entities/cleanup-task.entity';
 import { ExportTemplate } from './entities/export-template.entity';
 import { ServerInstance } from './entities/server-instance.entity';
 import { ServerSample } from './entities/server-sample.entity';
+import { ErrorGroup } from './entities/error-group.entity';
+import { ErrorOccurrence } from './entities/error-occurrence.entity';
 import { EmailTestLog } from './entities/email-test-log.entity';
 import { EmailSettings } from './entities/email-settings.entity';
 import { EmailLog } from './entities/email-log.entity';
@@ -93,13 +94,14 @@ import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { ApiEndpointService } from './services/api-endpoint.service';
 import { BackupRecordService } from './services/backup-record.service';
 import { ExportDatasetService } from './services/export-dataset.service';
-import { SystemMonitorService } from './services/system-monitor.service';
 import { TwoFactorService } from './services/two-factor.service';
 import { ComplianceViolationService } from './services/compliance-violation.service';
 import { CleanupTaskService } from './services/cleanup-task.service';
 import { ExportTemplateService } from './services/export-template.service';
 import { ServerTelemetryService } from './services/server-telemetry.service';
 import { SystemHealthService } from './services/system-health.service';
+import { ErrorTrackingService } from './services/error-tracking.service';
+import { ErrorTrackingController } from './controllers/error-tracking.controller';
 import { EmailSettingsService } from './services/email-settings.service';
 import { MailTransportService } from './services/mail-transport.service';
 import { ScopedSettingsService } from './services/scoped-settings.service';
@@ -191,7 +193,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       ApiEndpoint,
       BackupRecord,
       ExportDataset,
-      SystemMonitor,
       ComplianceRequirement,
       TwoFactorSetting,
       TwoFactorEnrollment,
@@ -200,6 +201,8 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       ExportTemplate,
       ServerInstance,
       ServerSample,
+      ErrorGroup,
+      ErrorOccurrence,
       EmailTestLog,
       EmailSettings,
       EmailLog,
@@ -240,6 +243,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     BackupRecordController,
     ExportDatasetController,
     SystemMonitorController,
+    ErrorTrackingController,
     ComplianceRequirementController,
     TwoFactorController,
     ComplianceViolationController,
@@ -286,7 +290,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ApiEndpointService,
     BackupRecordService,
     ExportDatasetService,
-    SystemMonitorService,
     ComplianceRequirementService,
     TwoFactorService,
     ComplianceViolationService,
@@ -294,6 +297,7 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     ExportTemplateService,
     ServerTelemetryService,
     SystemHealthService,
+    ErrorTrackingService,
     EmailSettingsService,
     MailTransportService,
     ScopedSettingsService,
