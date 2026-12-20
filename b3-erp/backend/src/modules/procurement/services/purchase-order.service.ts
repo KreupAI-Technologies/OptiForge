@@ -1,4 +1,7 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { announceEvent } from '../../../common/events/announce';
+import { WorkflowEventType } from '../../workflow/events/event-types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PurchaseOrder, POStatus, POType } from '../entities/purchase-order.entity';
@@ -32,7 +35,44 @@ export class PurchaseOrderService {
     private readonly poRepository: Repository<PurchaseOrder>,
     @InjectRepository(PurchaseOrderItem)
     private readonly poItemRepository: Repository<PurchaseOrderItem>,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
+
+  /**
+   * Raises a purchase order event (for its listeners, the live feed and
+   * notification rules) with the order and its lines as they now stand.
+   * Never fails the action that raised it.
+   */
+  private async announcePO(type: WorkflowEventType, poId: string): Promise<void> {
+    if (!this.events) return;
+    try {
+      const po = await this.poRepository.findOne({ where: { id: poId } });
+      if (!po) return;
+      const lines = await this.poItemRepository.find({ where: { purchaseOrderId: poId }, order: { lineNumber: 'ASC' } });
+      announceEvent(this.events, type, {
+        purchaseOrderId: po.id,
+        poNumber: po.poNumber,
+        vendorId: po.vendorId,
+        vendorName: po.vendorName,
+        totalAmount: num(po.totalAmount),
+        currency: po.currency,
+        department: po.department,
+        items: lines.map((l) => ({
+          itemId: l.itemId,
+          itemCode: l.itemCode,
+          itemName: l.itemName,
+          quantity: num(l.orderedQuantity),
+          unit: l.uom,
+          unitPrice: num(l.unitPrice),
+          expectedDate: l.requiredDate ?? undefined,
+        })),
+        expectedDeliveryDate: po.deliveryDate,
+        status: po.status,
+      }, po.companyId);
+    } catch {
+      // an event is a side effect; the order is already saved
+    }
+  }
 
   async create(createDto: CreatePurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
     const poNumber = await this.generatePONumber();
@@ -109,6 +149,7 @@ export class PurchaseOrderService {
     });
 
     await this.poItemRepository.save(poItems);
+    await this.announcePO(WorkflowEventType.PURCHASE_ORDER_CREATED, savedPO.id);
 
     return this.mapToResponse(savedPO);
   }
@@ -299,7 +340,9 @@ export class PurchaseOrderService {
       sentTo: data.sentTo || po.vendorEmail || po.vendorName,
       sendNotes: data.notes,
     };
-    return this.mapToResponse(await this.poRepository.save(po));
+    const saved = await this.poRepository.save(po);
+    await this.announcePO(WorkflowEventType.PURCHASE_ORDER_SENT, saved.id);
+    return this.mapToResponse(saved);
   }
 
   async delegate(
@@ -351,7 +394,7 @@ export class PurchaseOrderService {
     prId: string,
     dto: ConvertRequisitionToPoDto,
   ): Promise<{ poId: string; poNumber: string }> {
-    return this.poRepository.manager.transaction(async (m) => {
+    const created = await this.poRepository.manager.transaction(async (m) => {
       const prRepo = m.getRepository(PurchaseRequisition);
       const pr = await prRepo.findOne({ where: { id: prId }, lock: { mode: 'pessimistic_write' } });
       if (!pr) {
@@ -420,6 +463,8 @@ export class PurchaseOrderService {
       await prRepo.save(pr);
       return { poId: po.id, poNumber };
     });
+    await this.announcePO(WorkflowEventType.PURCHASE_ORDER_CREATED, created.poId);
+    return created;
   }
 
   private priceLine(item: {

@@ -18,7 +18,5 @@ export const UNIMPLEMENTED_JOBS: ReadonlySet<string> = new Set([
   'quarantine-failed-inspection',
   'release-inspected-inventory',
   'release-waiting-reservations',
-  'schedule-po-delivery-tracking',
-  'send-purchase-order-to-vendor',
   'update-inventory-from-receipt',
 ]);

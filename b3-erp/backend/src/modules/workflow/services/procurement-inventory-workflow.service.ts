@@ -133,50 +133,31 @@ export class ProcurementInventoryWorkflowService {
   }
 
   /**
-   * When a purchase order is created, notify vendor and track delivery
+   * When a purchase order is sent to the vendor it is a firm order: tell the
+   * warehouse a delivery is coming and finance a payable is on the way. This
+   * used to listen for "created" (a draft, maybe never approved) and queue
+   * send-to-vendor / delivery-tracking jobs that no processor handled.
    */
-  @OnEvent(WorkflowEventType.PURCHASE_ORDER_CREATED)
-  async handlePurchaseOrderCreated(payload: PurchaseOrderEventPayload): Promise<void> {
-    this.logger.log(`Handling purchase order created: ${payload.poNumber}`);
-
+  @OnEvent(WorkflowEventType.PURCHASE_ORDER_SENT)
+  async handlePurchaseOrderSent(payload: PurchaseOrderEventPayload): Promise<void> {
+    this.logger.log(`Handling purchase order sent: ${payload.poNumber}`);
+    const when = payload.expectedDeliveryDate ? new Date(payload.expectedDeliveryDate) : null;
+    const due = when && !isNaN(+when) ? when.toISOString().slice(0, 10) : 'not set';
     try {
-      // Queue job to send PO to vendor
-      await this.workflowQueue.add('send-purchase-order-to-vendor', {
-        purchaseOrderId: payload.purchaseOrderId,
-        poNumber: payload.poNumber,
-        vendorId: payload.vendorId,
-        vendorName: payload.vendorName,
-        items: payload.items,
-        expectedDeliveryDate: payload.expectedDeliveryDate,
-        userId: payload.userId,
-      });
-
-      // Queue job to schedule delivery tracking reminders
-      await this.workflowQueue.add('schedule-po-delivery-tracking', {
-        purchaseOrderId: payload.purchaseOrderId,
-        poNumber: payload.poNumber,
-        expectedDeliveryDate: payload.expectedDeliveryDate,
-        userId: payload.userId,
-      });
-
-      // Notify warehouse team about incoming delivery
       await this.notificationService.notifyTeam('warehouse', {
         title: 'Incoming Purchase Order',
-        message: `PO ${payload.poNumber} placed with ${payload.vendorName}. Expected delivery: ${payload.expectedDeliveryDate}`,
+        message: `PO ${payload.poNumber} placed with ${payload.vendorName}. Expected delivery: ${due}`,
         priority: 'normal',
         data: { purchaseOrderId: payload.purchaseOrderId },
       });
-
-      // Notify finance for payment planning
       await this.notificationService.notifyTeam('finance', {
-        title: 'New Purchase Order',
-        message: `PO ${payload.poNumber} created for ${payload.vendorName}. Amount: ${payload.totalAmount}`,
+        title: 'Purchase Order Placed',
+        message: `PO ${payload.poNumber} sent to ${payload.vendorName}. Amount: ${payload.totalAmount}`,
         priority: 'normal',
         data: { purchaseOrderId: payload.purchaseOrderId },
       });
     } catch (error) {
-      this.logger.error(`Failed to handle purchase order created: ${error.message}`, error.stack);
-      throw error;
+      this.logger.error(`Failed to handle purchase order sent: ${error.message}`, error.stack);
     }
   }
 
