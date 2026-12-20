@@ -91,7 +91,6 @@ export {
 // IT Admin Services
 // =============================================================================
 export * from './permission.service';
-export * from './system-config.service';
 export * from './notification.service';
 
 // =============================================================================
