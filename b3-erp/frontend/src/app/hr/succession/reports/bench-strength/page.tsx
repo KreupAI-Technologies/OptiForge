@@ -1,39 +1,37 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart3, Users, TrendingUp, Award, AlertTriangle } from 'lucide-react';
-import { HrTalentService } from '@/services/hr-talent.service';
+import { BarChart3, Users, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
+import Link from 'next/link';
+import { HrTalentService, type SuccessionBenchRow } from '@/services/hr-talent.service';
 
-interface BenchStrength {
-  position: string;
-  department: string;
-  level: 'executive' | 'senior' | 'mid_level';
-  currentHolder: string;
-  successors: {
-    ready_now: number;
-    ready_6months: number;
-    ready_1year: number;
-    ready_2years: number;
-    ready_3plus: number;
-  };
-  totalSuccessors: number;
-  benchDepth: 'strong' | 'adequate' | 'weak' | 'critical';
-  avgQuality: number;
-  retirementRisk: boolean;
-}
+const CRITICALITY_LABEL: Record<string, string> = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  unspecified: 'Criticality not set',
+};
+
+const BANDS = [
+  { key: 'ready_now', label: 'Ready Now', text: 'text-green-700', bar: 'bg-green-500' },
+  { key: '1_year', label: '1 Year', text: 'text-blue-700', bar: 'bg-blue-500' },
+  { key: '2_3_years', label: '2-3 Years', text: 'text-purple-700', bar: 'bg-purple-500' },
+  { key: '3_5_years', label: '3-5 Years', text: 'text-gray-700', bar: 'bg-gray-500' },
+] as const;
 
 export default function Page() {
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [selectedDepth, setSelectedDepth] = useState<string>('all');
 
-  const [rows, setRows] = useState<BenchStrength[]>([]);
+  const [rows, setRows] = useState<SuccessionBenchRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const data = await HrTalentService.getSuccession<BenchStrength>('bench-strength');
+        const data = await HrTalentService.getSuccessionBenchStrength();
         if (!cancelled) setRows(Array.isArray(data) ? data : []);
       } catch (err) {
         if (!cancelled) { setRows([]); setLoadError(err instanceof Error ? err.message : 'Failed to load data'); }
@@ -45,7 +43,7 @@ export default function Page() {
   }, []);
 
   const filteredData = rows.filter(item => {
-    const matchesLevel = selectedLevel === 'all' || item.level === selectedLevel;
+    const matchesLevel = selectedLevel === 'all' || item.criticality === selectedLevel;
     const matchesDepth = selectedDepth === 'all' || item.benchDepth === selectedDepth;
     return matchesLevel && matchesDepth;
   });
@@ -60,19 +58,11 @@ export default function Page() {
     }
   };
 
-  const getQualityColor = (quality: number) => {
-    if (quality >= 85) return 'text-green-600';
-    if (quality >= 75) return 'text-teal-600';
-    if (quality >= 65) return 'text-blue-600';
-    if (quality >= 50) return 'text-yellow-600';
-    return 'text-red-600';
-  };
-
   const strongBench = rows.filter(b => b.benchDepth === 'strong').length;
   const adequateBench = rows.filter(b => b.benchDepth === 'adequate').length;
   const weakBench = rows.filter(b => b.benchDepth === 'weak').length;
   const criticalBench = rows.filter(b => b.benchDepth === 'critical').length;
-  const avgQuality = rows.length ? Math.round(rows.reduce((sum, b) => sum + b.avgQuality, 0) / rows.length) : 0;
+  const retirementRisks = rows.filter(b => b.retirementRisk).length;
 
   return (
     <div className="w-full h-full px-3 py-2">
@@ -81,13 +71,21 @@ export default function Page() {
           <BarChart3 className="h-6 w-6 text-teal-600" />
           Bench Strength
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Talent depth and successor pipeline analysis</p>
+        <p className="text-sm text-gray-600 mt-1">
+          Per <Link href="/hr/succession/plans/tracking" className="text-teal-700 hover:underline">succession plan</Link>: strong = 2+ successors ready within a year, adequate = 1, weak = successors only further out, critical = none.
+        </p>
       </div>
 
       {isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
+        </div>
+      )}
+      {!isLoading && !loadError && rows.length === 0 && (
+        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          No succession plans yet.{' '}
+          <Link href="/hr/succession/plans/create" className="font-medium text-teal-700 hover:underline">Create a succession plan</Link>.
         </div>
       )}
       {loadError && !isLoading && (
@@ -140,10 +138,10 @@ export default function Page() {
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Avg. Quality</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{avgQuality}%</p>
+              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Retirement Risk</p>
+              <p className="text-3xl font-bold text-blue-900 mt-1">{retirementRisks}</p>
             </div>
-            <Award className="h-8 w-8 text-blue-600 opacity-60" />
+            <Clock className="h-8 w-8 text-blue-600 opacity-60" />
           </div>
         </div>
       </div>
@@ -151,12 +149,14 @@ export default function Page() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Level</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Criticality</label>
             <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="all">All Levels</option>
-              <option value="executive">Executive</option>
-              <option value="senior">Senior</option>
-              <option value="mid_level">Mid-Level</option>
+              <option value="all">All Criticalities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+              <option value="unspecified">Not set</option>
             </select>
           </div>
 
@@ -175,7 +175,7 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredData.map((item, idx) => (
-          <div key={idx} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={item.id ?? idx} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-1">
@@ -189,7 +189,7 @@ export default function Page() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-600">{item.department} • {item.currentHolder} • {item.level.replace('_', '-')}</p>
+                <p className="text-sm text-gray-600">{[item.department, item.currentHolder, CRITICALITY_LABEL[item.criticality] ?? item.criticality].filter(Boolean).join(' • ')}</p>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-600">Total Successors</p>
@@ -197,31 +197,13 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-2">
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Ready Now</p>
-                <p className="text-2xl font-bold text-green-700">{item.successors.ready_now}</p>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">6 Months</p>
-                <p className="text-2xl font-bold text-teal-700">{item.successors.ready_6months}</p>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">1 Year</p>
-                <p className="text-2xl font-bold text-blue-700">{item.successors.ready_1year}</p>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">2 Years</p>
-                <p className="text-2xl font-bold text-purple-700">{item.successors.ready_2years}</p>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">3+ Years</p>
-                <p className="text-2xl font-bold text-gray-700">{item.successors.ready_3plus}</p>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-600 uppercase font-medium mb-1">Avg. Quality</p>
-                <p className={`text-2xl font-bold ${getQualityColor(item.avgQuality)}`}>{item.avgQuality || 'N/A'}</p>
-              </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+              {BANDS.map((b) => (
+                <div key={b.key} className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">{b.label}</p>
+                  <p className={`text-2xl font-bold ${b.text}`}>{item.successors[b.key] ?? 0}</p>
+                </div>
+              ))}
             </div>
 
             <div>
@@ -229,11 +211,9 @@ export default function Page() {
               <div className="flex items-center gap-1">
                 {item.totalSuccessors > 0 ? (
                   <>
-                    {item.successors.ready_now > 0 && <div className="bg-green-500 h-3 rounded" style={{ width: `${(item.successors.ready_now / item.totalSuccessors) * 100}%` }} title={`${item.successors.ready_now} ready now`}></div>}
-                    {item.successors.ready_6months > 0 && <div className="bg-teal-500 h-3 rounded" style={{ width: `${(item.successors.ready_6months / item.totalSuccessors) * 100}%` }} title={`${item.successors.ready_6months} in 6 months`}></div>}
-                    {item.successors.ready_1year > 0 && <div className="bg-blue-500 h-3 rounded" style={{ width: `${(item.successors.ready_1year / item.totalSuccessors) * 100}%` }} title={`${item.successors.ready_1year} in 1 year`}></div>}
-                    {item.successors.ready_2years > 0 && <div className="bg-purple-500 h-3 rounded" style={{ width: `${(item.successors.ready_2years / item.totalSuccessors) * 100}%` }} title={`${item.successors.ready_2years} in 2 years`}></div>}
-                    {item.successors.ready_3plus > 0 && <div className="bg-gray-500 h-3 rounded" style={{ width: `${(item.successors.ready_3plus / item.totalSuccessors) * 100}%` }} title={`${item.successors.ready_3plus} in 3+ years`}></div>}
+                    {BANDS.map((b) => (item.successors[b.key] ?? 0) > 0 && (
+                      <div key={b.key} className={`${b.bar} h-3 rounded`} style={{ width: `${((item.successors[b.key] ?? 0) / item.totalSuccessors) * 100}%` }} title={`${item.successors[b.key]} ${b.label.toLowerCase()}`}></div>
+                    ))}
                   </>
                 ) : (
                   <div className="bg-red-500 h-3 rounded flex-1"></div>

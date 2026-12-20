@@ -1,81 +1,49 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import { TrendingUp, Users, Target, Award, BarChart3, AlertCircle } from 'lucide-react';
+import { HrTalentService, type SuccessionAnalytics } from '@/services/hr-talent.service';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+const EMPTY: SuccessionAnalytics = {
+  overview: {
+    totalCriticalPositions: 0,
+    positionsWithSuccessors: 0,
+    coverageRate: 0,
+    readyNowPositions: 0,
+    totalSuccessors: 0,
+    avgReadinessScore: null,
+    highPotentialTalent: 0,
+    activeDevelopmentPlans: 0,
+    atRisk: 0,
+  },
+  byDepartment: [],
+  readinessDistribution: [],
+  riskLevels: [],
+  pipeline: [],
+};
+
+const CRITICALITY_LABEL: Record<string, string> = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  unspecified: 'Not set',
+};
 
 export default function Page() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
-
-  const [analyticsData, setAnalyticsData] = useState(() => ({
-    overview: {
-      totalCriticalPositions: 0,
-      positionsWithSuccessors: 0,
-      coverageRate: 0,
-      avgReadinessScore: 0,
-      highPotentialTalent: 0,
-      activeDevelopmentPlans: 0
-    },
-    byDepartment: [
-      { department: 'IT', critical: 5, covered: 5, coverage: 100, avgReadiness: 85, highPotential: 4 },
-      { department: 'Sales', critical: 4, covered: 4, coverage: 100, avgReadiness: 80, highPotential: 3 },
-      { department: 'Finance', critical: 3, covered: 3, coverage: 100, avgReadiness: 75, highPotential: 2 },
-      { department: 'HR', critical: 3, covered: 3, coverage: 100, avgReadiness: 78, highPotential: 2 },
-      { department: 'Operations', critical: 4, covered: 3, coverage: 75, avgReadiness: 70, highPotential: 3 },
-      { department: 'Marketing', critical: 3, covered: 2, coverage: 67, avgReadiness: 72, highPotential: 2 },
-      { department: 'Supply Chain', critical: 2, covered: 0, coverage: 0, avgReadiness: 0, highPotential: 2 }
-    ],
-    readinessDistribution: [
-      { level: 'Ready Now', count: 5, percentage: 28 },
-      { level: 'Ready in 6 Months', count: 4, percentage: 22 },
-      { level: 'Ready in 1 Year', count: 5, percentage: 28 },
-      { level: 'Ready in 2 Years', count: 3, percentage: 17 },
-      { level: 'Ready in 3+ Years', count: 1, percentage: 5 }
-    ],
-    riskLevels: [
-      { risk: 'Critical Risk', count: 2, percentage: 8 },
-      { risk: 'High Risk', count: 3, percentage: 13 },
-      { risk: 'Medium Risk', count: 6, percentage: 25 },
-      { risk: 'Low Risk', count: 13, percentage: 54 }
-    ],
-    pipeline: {
-      executive: { total: 4, ready: 2, inDevelopment: 2 },
-      senior: { total: 8, ready: 5, inDevelopment: 3 },
-      midLevel: { total: 12, ready: 8, inDevelopment: 4 }
-    }
-  }));
+  const [analyticsData, setAnalyticsData] = useState<SuccessionAnalytics>(EMPTY);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        // Computed analytics from existing succession-plan rows (NestJS).
-        const res = await fetch(`${API_BASE_URL}/hr/succession-plans/analytics?companyId=company-1`, {
-          credentials: 'include',
-        });
-        if (!res.ok) return;
-        const a = await res.json();
-        if (!a || typeof a !== 'object') return;
-
-        setAnalyticsData((prev) => ({
-          ...prev,
-          overview: a.overview ?? prev.overview,
-          // Only override the static layout arrays when the backend has real data.
-          byDepartment: Array.isArray(a.byDepartment) && a.byDepartment.length > 0
-            ? a.byDepartment
-            : prev.byDepartment,
-          readinessDistribution: Array.isArray(a.readinessDistribution) && a.readinessDistribution.length > 0
-            ? a.readinessDistribution
-            : prev.readinessDistribution,
-          riskLevels: Array.isArray(a.riskLevels) && a.riskLevels.length > 0
-            ? a.riskLevels
-            : prev.riskLevels,
-        }));
-      } catch {
-        // keep defaults on failure
-      }
-    }
-    loadData();
+    let cancelled = false;
+    HrTalentService.getSuccessionAnalytics()
+      .then((a) => { if (!cancelled) setAnalyticsData({ ...EMPTY, ...a, overview: { ...EMPTY.overview, ...a.overview } }); })
+      .catch((err) => { if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load analytics'); })
+      .finally(() => { if (!cancelled) setIsLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   const filteredData = useMemo(() => {
@@ -104,8 +72,28 @@ export default function Page() {
           <TrendingUp className="h-6 w-6 text-teal-600" />
           Talent Analytics
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Succession planning insights and metrics</p>
+        <p className="text-sm text-gray-600 mt-1">
+          Computed from your <Link href="/hr/succession/plans/tracking" className="text-teal-700 hover:underline">succession plans</Link>.
+          A position&apos;s readiness is its nearest successor&apos;s; risk follows from that (no successor = critical risk).
+        </p>
       </div>
+
+      {isLoading && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
+          Loading…
+        </div>
+      )}
+      {loadError && !isLoading && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+      )}
+      {!isLoading && !loadError && analyticsData.overview.totalCriticalPositions === 0 && (
+        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          No succession plans yet.{' '}
+          <Link href="/hr/succession/plans/create" className="font-medium text-teal-700 hover:underline">Create a succession plan</Link>{' '}
+          to see coverage, readiness and risk here.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
@@ -146,9 +134,12 @@ export default function Page() {
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Avg. Readiness</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{analyticsData.overview.avgReadinessScore}%</p>
-              <p className="text-xs text-green-700 mt-1">Overall readiness score</p>
+              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Ready Now</p>
+              <p className="text-3xl font-bold text-green-900 mt-1">{analyticsData.overview.readyNowPositions}</p>
+              <p className="text-xs text-green-700 mt-1">
+                Positions with a ready-now successor
+                {analyticsData.overview.avgReadinessScore !== null && ` · avg. score ${analyticsData.overview.avgReadinessScore}`}
+              </p>
             </div>
             <TrendingUp className="h-10 w-10 text-green-600 opacity-60" />
           </div>
@@ -159,7 +150,7 @@ export default function Page() {
             <div>
               <p className="text-xs font-semibold text-orange-600 uppercase tracking-wide">Dev. Plans</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">{analyticsData.overview.activeDevelopmentPlans}</p>
-              <p className="text-xs text-orange-700 mt-1">Active development</p>
+              <p className="text-xs text-orange-700 mt-1">Plans with development needs</p>
             </div>
             <Award className="h-10 w-10 text-orange-600 opacity-60" />
           </div>
@@ -169,7 +160,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">At Risk</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{analyticsData.riskLevels[0].count + analyticsData.riskLevels[1].count}</p>
+              <p className="text-3xl font-bold text-red-900 mt-1">{analyticsData.overview.atRisk}</p>
               <p className="text-xs text-red-700 mt-1">High/Critical risk</p>
             </div>
             <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
@@ -197,18 +188,23 @@ export default function Page() {
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Critical Positions</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Covered</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Coverage %</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Avg. Readiness</th>
+                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Ready Now</th>
+                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Avg. Score</th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">High Potential</th>
               </tr>
             </thead>
             <tbody>
+              {filteredData.length === 0 && (
+                <tr><td colSpan={7} className="py-6 text-center text-sm text-gray-500">No departments with succession plans.</td></tr>
+              )}
               {filteredData.map((dept, idx) => (
                 <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="py-3 px-4 font-semibold text-gray-900">{dept.department}</td>
                   <td className="py-3 px-4 text-center text-gray-700">{dept.critical}</td>
                   <td className="py-3 px-4 text-center text-gray-700">{dept.covered}</td>
                   <td className={`py-3 px-4 text-center font-bold ${getCoverageColor(dept.coverage)}`}>{dept.coverage}%</td>
-                  <td className={`py-3 px-4 text-center font-bold ${getReadinessColor(dept.avgReadiness)}`}>{dept.avgReadiness || 'N/A'}</td>
+                  <td className="py-3 px-4 text-center font-semibold text-green-700">{dept.readyNow}</td>
+                  <td className={`py-3 px-4 text-center font-bold ${dept.avgReadiness === null ? 'text-gray-400' : getReadinessColor(dept.avgReadiness)}`}>{dept.avgReadiness ?? '—'}</td>
                   <td className="py-3 px-4 text-center text-gray-700">{dept.highPotential}</td>
                 </tr>
               ))}
@@ -257,36 +253,43 @@ export default function Page() {
       </div>
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Talent Pipeline by Level</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {Object.entries(analyticsData.pipeline).map(([level, data]) => (
-            <div key={level} className="border border-gray-200 rounded-lg p-3">
-              <h4 className="text-sm font-bold text-gray-900 uppercase mb-3">{level.replace(/([A-Z])/g, ' $1').trim()}</h4>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Total Positions:</span>
-                  <span className="text-sm font-bold text-gray-900">{data.total}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Ready Now:</span>
-                  <span className="text-sm font-bold text-green-600">{data.ready}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">In Development:</span>
-                  <span className="text-sm font-bold text-blue-600">{data.inDevelopment}</span>
-                </div>
-                <div className="mt-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-gray-600">Readiness</span>
-                    <span className="text-xs font-bold text-teal-600">{Math.round((data.ready / data.total) * 100)}%</span>
+        <h3 className="text-lg font-bold text-gray-900 mb-2">Pipeline by Position Criticality</h3>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          {analyticsData.pipeline.map((data) => {
+            const ready = data.total > 0 ? Math.round((data.readyNow / data.total) * 100) : 0;
+            return (
+              <div key={data.criticality} className="border border-gray-200 rounded-lg p-3">
+                <h4 className="text-sm font-bold text-gray-900 uppercase mb-3">{CRITICALITY_LABEL[data.criticality] ?? data.criticality}</h4>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">Positions:</span>
+                    <span className="text-sm font-bold text-gray-900">{data.total}</span>
                   </div>
-                  <div className="bg-gray-200 rounded-full h-2">
-                    <div className="bg-teal-500 rounded-full h-2" style={{ width: `${(data.ready / data.total) * 100}%` }}></div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">With successors:</span>
+                    <span className="text-sm font-bold text-teal-700">{data.covered}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">Ready Now:</span>
+                    <span className="text-sm font-bold text-green-600">{data.readyNow}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">In Development:</span>
+                    <span className="text-sm font-bold text-blue-600">{data.inDevelopment}</span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-gray-600">Ready now</span>
+                      <span className="text-xs font-bold text-teal-600">{data.total > 0 ? `${ready}%` : '—'}</span>
+                    </div>
+                    <div className="bg-gray-200 rounded-full h-2">
+                      <div className="bg-teal-500 rounded-full h-2" style={{ width: `${ready}%` }}></div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
