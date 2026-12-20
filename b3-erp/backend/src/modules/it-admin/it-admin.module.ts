@@ -19,12 +19,10 @@ import { PasswordHistory } from './entities/password-history.entity';
 import { SystemConfig } from './entities/system-config.entity';
 import { ComplianceControlsController } from './controllers/compliance-controls.controller';
 import { ComplianceControlsService } from './services/compliance-controls.service';
-import { UserPreference } from './entities/user-preference.entity';
 import { SsoConnection } from '../auth/sso/sso-connection.entity';
 import { MESIntegration } from '../production/entities/mes-integration.entity';
 import { PushSubscriptionEntity } from '../notifications/entities/push-subscription.entity';
 import { IpWhitelistEntry } from './entities/ip-whitelist-entry.entity';
-import { ScheduledJob } from './entities/scheduled-job.entity';
 import { AutomationRule } from './entities/automation-rule.entity';
 import { SecurityAlert } from './entities/security-alert.entity';
 import { AlertRule } from './entities/alert-rule.entity';
@@ -100,7 +98,6 @@ import { AuditLogController } from './controllers/audit-log.controller';
 import { UserSessionController } from './controllers/user-session.controller';
 import { SystemConfigController } from './controllers/system-config.controller';
 import { UserPreferenceController } from './controllers/user-preference.controller';
-import { UserPreferenceService } from './services/user-preference.service';
 import { IntegrationStatusController } from './controllers/integration-status.controller';
 import { IpWhitelistController } from './controllers/ip-whitelist.controller';
 import { ScheduledJobController } from './controllers/scheduled-job.controller';
@@ -135,12 +132,10 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
       UserSession,
       PasswordHistory,
       SystemConfig,
-      UserPreference,
       SsoConnection,
       MESIntegration,
       PushSubscriptionEntity,
       IpWhitelistEntry,
-      ScheduledJob,
       ScheduledJobRun,
       AutomationRule,
       SecurityAlert,
@@ -209,7 +204,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     UserSessionService,
     PasswordHistoryService,
     SystemConfigService,
-    UserPreferenceService,
     IntegrationStatusService,
     IpWhitelistService,
     SystemJobsService,
@@ -257,7 +251,6 @@ import { NotificationRuleDispatcherService } from './services/notification-rule-
     IpWhitelistService,
     PasswordHistoryService,
     SystemConfigService,
-    UserPreferenceService,
   ],
 })
 export class ItAdminModule { }

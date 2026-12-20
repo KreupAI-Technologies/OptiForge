@@ -5,11 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
-  OneToOne,
   Index,
 } from 'typeorm';
 import { SensitiveData } from '../../../common/decorators/sensitive-data.decorator';
-
 
 export enum UserStatus {
   ACTIVE = 'Active',
@@ -42,7 +40,6 @@ export class User {
   @SensitiveData()
   email: string;
 
-
   @Column({ select: false })
   passwordHash: string;
 
@@ -66,7 +63,6 @@ export class User {
   @Column({ nullable: true, length: 20 })
   @SensitiveData()
   phoneNumber: string;
-
 
   @Column({ nullable: true, length: 50 })
   employeeId: string;
@@ -186,9 +182,6 @@ export class User {
 
   @OneToMany(() => AuditLog, (log) => log.user)
   auditLogs: AuditLog[];
-
-  @OneToOne('UserPreference', (preference: any) => preference.user, { cascade: true })
-  userPreference: any;
 
   /**
    * What an API response may show. Secrets (sealed TOTP secret, recovery code
