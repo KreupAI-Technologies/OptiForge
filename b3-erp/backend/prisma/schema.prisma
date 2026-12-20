@@ -17322,30 +17322,6 @@ model ItIpWhitelistEntries {
 
 
 
-model ItAutomationRules {
-  id             String   @id @default(uuid())
-  companyId      String?
-  name           String
-  description    String?
-  category       String
-  trigger        String?
-  triggerType    String?
-  conditions     String?
-  actions        String?
-  status         String
-  enabled        Boolean  @default(true)
-  priority       String
-  lastTriggered  String?
-  executionCount Int
-  successCount   Int
-  failureCount   Int
-  successRate    Float
-  createdBy      String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
-
-  @@map("it_automation_rules")
-}
 
 model ItSecurityAlerts {
   id          String   @id @default(uuid())
