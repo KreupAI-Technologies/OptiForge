@@ -20,15 +20,7 @@ export class DriverService {
   ) {}
 
   async create(createDto: CreateDriverDto): Promise<DriverResponseDto> {
-    const existing = await this.driverRepository.findOne({
-      where: { licenseNumber: createDto.licenseNumber },
-    });
-
-    if (existing) {
-      throw new BadRequestException(
-        `Driver with license ${createDto.licenseNumber} already exists`,
-      );
-    }
+    await this.assertUnique(createDto);
 
     const driver = this.driverRepository.create({
       ...createDto,
@@ -95,6 +87,10 @@ export class DriverService {
       throw new NotFoundException(`Driver with ID ${id} not found`);
     }
 
+    await this.assertUnique(updateDto, id);
+    if (updateDto.status) {
+      driver.isAvailable = updateDto.status === DriverStatus.ACTIVE;
+    }
     Object.assign(driver, updateDto);
     const updated = await this.driverRepository.save(driver);
     return this.mapToResponseDto(updated);
@@ -159,6 +155,25 @@ export class DriverService {
       onTimeDeliveryRate: driver.onTimeDeliveryRate,
       accidentCount: driver.accidentCount,
     };
+  }
+
+  /** Driver code, email and licence are unique per company: refuse with 400, not a constraint 500. */
+  private async assertUnique(
+    dto: { driverCode?: string; email?: string; licenseNumber?: string },
+    exceptId?: string,
+  ): Promise<void> {
+    const checks: Array<[keyof Driver, string | undefined, string]> = [
+      ['driverCode', dto.driverCode, 'code'],
+      ['email', dto.email, 'email'],
+      ['licenseNumber', dto.licenseNumber, 'licence'],
+    ];
+    for (const [field, value, label] of checks) {
+      if (!value) continue;
+      const clash = await this.driverRepository.findOne({ where: { [field]: value } });
+      if (clash && clash.id !== exceptId) {
+        throw new BadRequestException(`A driver with ${label} ${value} already exists`);
+      }
+    }
   }
 
   private mapToResponseDto(driver: Driver): DriverResponseDto {

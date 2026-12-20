@@ -6,7 +6,11 @@ import {
   Eye, X, Calendar, Mail, MapPin, FileText, Download, Filter, TrendingUp,
   Users, AlertTriangle, Clock, Star
 } from 'lucide-react';
-import { fleetService, Driver as ApiDriver } from '@/services/fleet.service';
+import { fleetService, Driver as ApiDriver, DRIVER_LICENSE_TYPES, DRIVER_STATUSES } from '@/services/fleet.service';
+import {
+  DriverForm, EMPTY_DRIVER_FORM, driverCreatePayload, driverFormFromApi, driverUpdatePayload, validateDriverForm,
+} from './driver-form';
+import { toCsv } from '@/lib/csv';
 
 interface Driver {
   id: string;
@@ -28,12 +32,15 @@ interface Driver {
   vehicleAssigned?: string;
   rating: number;
   totalTrips: number;
-  status: 'Active' | 'Inactive' | 'On Leave' | 'Suspended';
+  status: ApiDriver['status'];
+  raw: ApiDriver;
 }
 
 
-const statusColors = {
+const statusColors: Record<string, string> = {
   'Active': 'bg-green-100 text-green-800 border-green-300',
+  'On Trip': 'bg-blue-100 text-blue-800 border-blue-300',
+  'Terminated': 'bg-gray-200 text-gray-700 border-gray-400',
   'Inactive': 'bg-gray-100 text-gray-800 border-gray-300',
   'On Leave': 'bg-yellow-100 text-yellow-800 border-yellow-300',
   'Suspended': 'bg-red-100 text-red-800 border-red-300'
@@ -51,28 +58,32 @@ export default function DriverMaster() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [drivers, setDrivers] = useState<Driver[]>([]);
 
-  // Map backend Driver shape into the component's local Driver interface (best-effort, guarded)
+  const [form, setForm] = useState<DriverForm>(EMPTY_DRIVER_FORM);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+
   const mapApiDriver = (d: ApiDriver): Driver => ({
-    id: d?.id || '',
-    code: d?.employeeId || d?.id || '',
-    name: d?.fullName || `${d?.firstName || ''} ${d?.lastName || ''}`.trim() || '',
-    phone: d?.phone || '',
-    email: d?.email || '',
-    address: d?.address || '',
-    city: d?.city || '',
-    state: d?.state || '',
-    licenseNumber: d?.licenseNumber || '',
-    licenseType: d?.licenseType || '',
-    licenseExpiry: d?.licenseExpiry ? new Date(d.licenseExpiry) : new Date(),
-    experience: d?.experience || 0,
-    dateOfJoining: d?.dateOfJoining ? new Date(d.dateOfJoining) : new Date(),
-    dateOfBirth: d?.dateOfBirth ? new Date(d.dateOfBirth) : new Date(),
-    emergencyContact: d?.emergencyContactPhone || '',
-    bloodGroup: d?.bloodGroup || '',
-    vehicleAssigned: d?.assignedVehicleNumber || undefined,
-    rating: d?.rating || 0,
-    totalTrips: d?.totalTrips || 0,
-    status: (d?.status as Driver['status']) || 'Inactive',
+    id: d.id,
+    code: d.driverCode || '',
+    name: d.fullName || `${d.firstName || ''} ${d.lastName || ''}`.trim(),
+    phone: d.mobileNumber || '',
+    email: d.email || '',
+    address: d.currentAddress || '',
+    city: d.city || '',
+    state: d.state || '',
+    licenseNumber: d.licenseNumber || '',
+    licenseType: d.licenseType || '',
+    licenseExpiry: new Date(d.licenseExpiryDate),
+    experience: Number(d.experienceYears) || 0,
+    dateOfJoining: new Date(d.joiningDate),
+    dateOfBirth: new Date(d.dateOfBirth),
+    emergencyContact: [d.emergencyContactName, d.emergencyContactPhone].filter(Boolean).join(' · '),
+    bloodGroup: d.bloodGroup || '',
+    vehicleAssigned: d.currentVehicleNumber || undefined,
+    rating: Number(d.performanceRating) || 0,
+    totalTrips: Number(d.totalTrips) || 0,
+    status: d.status,
+    raw: d,
   });
 
   const loadDrivers = async () => {
@@ -131,7 +142,42 @@ export default function DriverMaster() {
 
   const handleEdit = (driver: Driver) => {
     setSelectedDriver(driver);
+    setForm(driverFormFromApi(driver.raw));
+    setFormErrors([]);
     setShowEditModal(true);
+  };
+
+  const closeForm = () => {
+    setShowAddModal(false);
+    setShowEditModal(false);
+    setFormErrors([]);
+  };
+
+  const setField = (key: keyof DriverForm) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleSave = async () => {
+    const errors = validateDriverForm(form);
+    setFormErrors(errors);
+    if (errors.length) return;
+    setSaving(true);
+    try {
+      if (showEditModal && selectedDriver) {
+        await fleetService.updateDriver(selectedDriver.id, driverUpdatePayload(form));
+      } else {
+        await fleetService.createDriver(driverCreatePayload(form));
+      }
+      const name = driverCreatePayload(form).fullName;
+      closeForm();
+      await loadDrivers();
+      setToast({ message: `Driver ${name} saved`, type: 'success' });
+    } catch (error: any) {
+      const msg = error?.response?.data?.message ?? error?.message ?? 'Could not save the driver';
+      setFormErrors([Array.isArray(msg) ? msg.join(', ') : String(msg)]);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (driver: Driver) => {
@@ -148,11 +194,26 @@ export default function DriverMaster() {
   };
 
   const handleAdd = () => {
+    setForm(EMPTY_DRIVER_FORM);
+    setFormErrors([]);
     setShowAddModal(true);
   };
 
   const handleExport = () => {
-    setToast({ message: 'Exporting driver data...', type: 'info' });
+    const day = (d: Date) => (Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10));
+    const csv = toCsv([
+      ['Code', 'Name', 'Mobile', 'Email', 'City', 'State', 'Licence No', 'Licence Type', 'Licence Expiry',
+        'Experience (yrs)', 'Joined', 'Vehicle', 'Trips', 'Status'],
+      ...filteredDrivers.map((d) => [d.code, d.name, d.phone, d.email, d.city, d.state, d.licenseNumber,
+        d.licenseType, day(d.licenseExpiry), d.experience, day(d.dateOfJoining), d.vehicleAssigned ?? '',
+        d.totalTrips, d.status]),
+    ]);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `drivers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -305,10 +366,7 @@ export default function DriverMaster() {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All Status</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="On Leave">On Leave</option>
-                <option value="Suspended">Suspended</option>
+                {DRIVER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
               </select>
 
               <select
@@ -317,8 +375,7 @@ export default function DriverMaster() {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">All License Types</option>
-                <option value="Heavy Vehicle">Heavy Vehicle</option>
-                <option value="Light Commercial">Light Commercial</option>
+                {DRIVER_LICENSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
           )}
@@ -586,41 +643,115 @@ export default function DriverMaster() {
         </div>
       )}
 
-      {/* Add/Edit Modal Placeholder */}
+      {/* Add/Edit Driver */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full shadow-2xl">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
+          <div className="bg-white rounded-lg max-w-3xl w-full shadow-2xl max-h-[90vh] flex flex-col">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between rounded-t-lg">
               <h2 className="text-2xl font-bold text-white">
-                {showAddModal ? 'Add New Driver' : 'Edit Driver'}
+                {showAddModal ? 'Add New Driver' : `Edit ${selectedDriver?.name ?? 'Driver'}`}
               </h2>
-              <button
-                onClick={() => {
-                  setShowAddModal(false);
-                  setShowEditModal(false);
-                }}
-                className="text-white hover:text-gray-200 transition-colors"
-              >
+              <button onClick={closeForm} className="text-white hover:text-gray-200 transition-colors" aria-label="Close">
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <div className="p-6">
-              <p className="text-center text-gray-600">Form implementation coming soon...</p>
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={() => {
-                    setShowAddModal(false);
-                    setShowEditModal(false);
-                  }}
-                  className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
-                >
-                  Close
-                </button>
-              </div>
+            <div className="p-4 overflow-y-auto space-y-4">
+              {formErrors.length > 0 && (
+                <ul className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 list-disc list-inside">
+                  {formErrors.map((e) => <li key={e}>{e}</li>)}
+                </ul>
+              )}
+              <FormSection title="Personal">
+                <Field label="Driver code *"><input className={inputCls} value={form.driverCode} onChange={setField('driverCode')} /></Field>
+                <Field label="First name *"><input className={inputCls} value={form.firstName} onChange={setField('firstName')} /></Field>
+                <Field label="Middle name"><input className={inputCls} value={form.middleName} onChange={setField('middleName')} /></Field>
+                <Field label="Last name *"><input className={inputCls} value={form.lastName} onChange={setField('lastName')} /></Field>
+                <Field label="Date of birth *"><input type="date" className={inputCls} value={form.dateOfBirth} onChange={setField('dateOfBirth')} /></Field>
+                <Field label="Gender *">
+                  <select className={inputCls} value={form.gender} onChange={setField('gender')}>
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </Field>
+              </FormSection>
+              <FormSection title="Contact">
+                <Field label="Mobile *"><input className={inputCls} value={form.mobileNumber} onChange={setField('mobileNumber')} /></Field>
+                <Field label="Alternate number"><input className={inputCls} value={form.alternateNumber} onChange={setField('alternateNumber')} /></Field>
+                <Field label="Email *"><input type="email" className={inputCls} value={form.email} onChange={setField('email')} /></Field>
+                <Field label="Address *" wide><input className={inputCls} value={form.currentAddress} onChange={setField('currentAddress')} /></Field>
+                <Field label="City"><input className={inputCls} value={form.city} onChange={setField('city')} /></Field>
+                <Field label="State"><input className={inputCls} value={form.state} onChange={setField('state')} /></Field>
+                <Field label="PIN code"><input className={inputCls} value={form.postalCode} onChange={setField('postalCode')} /></Field>
+                <Field label="Emergency contact"><input className={inputCls} value={form.emergencyContactName} onChange={setField('emergencyContactName')} /></Field>
+                <Field label="Emergency phone"><input className={inputCls} value={form.emergencyContactPhone} onChange={setField('emergencyContactPhone')} /></Field>
+              </FormSection>
+              <FormSection title="Licence and employment">
+                <Field label="Licence number *"><input className={inputCls} value={form.licenseNumber} onChange={setField('licenseNumber')} /></Field>
+                <Field label="Licence type *">
+                  <select className={inputCls} value={form.licenseType} onChange={setField('licenseType')}>
+                    <option value="">Select</option>
+                    {DRIVER_LICENSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </Field>
+                <Field label="Issued on *"><input type="date" className={inputCls} value={form.licenseIssueDate} onChange={setField('licenseIssueDate')} /></Field>
+                <Field label="Expires on *"><input type="date" className={inputCls} value={form.licenseExpiryDate} onChange={setField('licenseExpiryDate')} /></Field>
+                <Field label="Joined on *"><input type="date" className={inputCls} value={form.joiningDate} onChange={setField('joiningDate')} /></Field>
+                <Field label="Experience (years) *"><input type="number" min={0} step={1} className={inputCls} value={form.experienceYears} onChange={setField('experienceYears')} /></Field>
+                <Field label="Employment type">
+                  <select className={inputCls} value={form.employmentType} onChange={setField('employmentType')}>
+                    <option value="">Select</option>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Contract">Contract</option>
+                  </select>
+                </Field>
+                {showEditModal && (
+                  <Field label="Status">
+                    <select className={inputCls} value={form.status} onChange={setField('status')}>
+                      {DRIVER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                    </select>
+                  </Field>
+                )}
+                <Field label="Notes" wide><textarea rows={2} className={inputCls} value={form.notes} onChange={setField('notes')} /></Field>
+              </FormSection>
+            </div>
+            <div className="flex justify-end gap-3 p-4 border-t border-gray-200">
+              <button onClick={closeForm} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              >
+                {saving ? 'Saving…' : showAddModal ? 'Add Driver' : 'Save Changes'}
+              </button>
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+
+function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-semibold text-gray-900 mb-2">{title}</legend>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">{children}</div>
+    </fieldset>
+  );
+}
+
+function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
+  return (
+    <label className={`block text-xs font-medium text-gray-600 ${wide ? 'md:col-span-2' : ''}`}>
+      <span className="block mb-1">{label}</span>
+      {children}
+    </label>
   );
 }
