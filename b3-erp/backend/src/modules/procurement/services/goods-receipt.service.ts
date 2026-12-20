@@ -213,7 +213,38 @@ export class GoodsReceiptService {
       });
       return grn.id;
     });
-    return this.findOne(grnId);
+    const received = await this.findOne(grnId);
+    await this.announceReceived(grnId);
+    return received;
+  }
+
+  /** goods.received for a GRN raised against a purchase order (procurement, quality, rules). */
+  private async announceReceived(grnId: string): Promise<void> {
+    try {
+      const grn = await this.grnRepository.findOne({ where: { id: grnId } });
+      if (!grn) return;
+      const lines = await this.grnItemRepository.find({ where: { goodsReceiptId: grnId } });
+      await this.eventBus.emitGoodsReceived({
+        receiptId: grn.id,
+        receiptNumber: grn.grnNumber,
+        purchaseOrderId: grn.purchaseOrderId,
+        poNumber: grn.purchaseOrderNumber,
+        vendorId: grn.vendorId,
+        warehouseId: grn.warehouseId,
+        items: lines.map((item) => ({
+          itemId: item.itemId,
+          itemName: item.itemName,
+          orderedQty: item.orderedQuantity,
+          receivedQty: item.receivedQuantity,
+          unit: item.uom,
+          batchNumber: item.batchNumber,
+          inspectionRequired: item.requiresQualityCheck !== false,
+        })),
+        userId: grn.createdBy || 'system',
+      });
+    } catch {
+      // the receipt is saved; an alert failing must not undo it
+    }
   }
 
   async findAll(filters?: any): Promise<GoodsReceiptResponseDto[]> {
