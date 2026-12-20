@@ -12,10 +12,20 @@ async function getJson<T>(path: string): Promise<T> {
     credentials: 'include',
     cache: 'no-store',
   });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
-  }
+  if (!res.ok) throw await failure(res);
   return res.json();
+}
+
+/** Error carrying the server's message (Nest returns { message: string | string[] }). */
+async function failure(res: Response): Promise<Error> {
+  try {
+    const body = await res.json();
+    const msg = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+    if (msg) return new Error(String(msg));
+  } catch {
+    // not JSON
+  }
+  return new Error(`Request failed (${res.status})`);
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
@@ -25,9 +35,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
     credentials: 'include',
     body: JSON.stringify(body),
   });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
-  }
+  if (!res.ok) throw await failure(res);
   return res.json();
 }
 
@@ -38,9 +46,7 @@ async function putJson<T>(path: string, body: unknown): Promise<T> {
     credentials: 'include',
     body: JSON.stringify(body),
   });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
-  }
+  if (!res.ok) throw await failure(res);
   return res.json();
 }
 
@@ -50,9 +56,7 @@ async function deleteJson<T>(path: string): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
   });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
-  }
+  if (!res.ok) throw await failure(res);
   return res.json();
 }
 
@@ -354,6 +358,23 @@ export class HrSelfServiceService {
   }
   static updateAlumni(id: string, payload: Partial<Alumni>) {
     return putJson<Alumni>(`/hr/alumni/${id}`, payload);
+  }
+  /** Post to the alumni feed as the signed-in user. */
+  static createAlumniPost(content: string, type: string) {
+    return postJson<Alumni>('/hr/alumni/network/posts', { content, type });
+  }
+  static createAlumniOpportunity(payload: {
+    title: string; company: string; location?: string; jobType?: string; experience?: string;
+    description: string; skills?: string; applyLink?: string;
+  }) {
+    return postJson<Alumni>('/hr/alumni/network/opportunities', payload);
+  }
+  /** Like or unlike (toggles for the signed-in user). */
+  static toggleAlumniLike(id: string) {
+    return postJson<Alumni>(`/hr/alumni/${id}/like`, {});
+  }
+  static registerForAlumniEvent(id: string) {
+    return postJson<Alumni>(`/hr/alumni/${id}/register`, {});
   }
   static getAlumniComments(filters?: { postId?: string; status?: string }) {
     return list<AlumniComment>(`/hr/alumni-comments${qs({ ...filters })}`);

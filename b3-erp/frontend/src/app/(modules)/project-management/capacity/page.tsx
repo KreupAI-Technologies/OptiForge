@@ -4,6 +4,7 @@ import { exportToCsv } from '@/lib/export'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { projectManagementService } from '@/services/ProjectManagementService'
+import { currentLoad, loadClass, weekStarts, weeklyLoad } from '@/components/project-management/capacity-timeline'
 import {
   BarChart,
   Bar,
@@ -60,6 +61,8 @@ export default function ResourceCapacityPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [skillFilter, setSkillFilter] = useState<string>('all')
   const [isLoading, setIsLoading] = useState(true)
+  const [timelineFrom, setTimelineFrom] = useState(() => new Date().toISOString().slice(0, 10))
+  const TIMELINE_WEEKS = 12
 
   useEffect(() => {
     fetchResourceData()
@@ -107,8 +110,14 @@ export default function ResourceCapacityPage() {
     }
   }
 
-  const calculateUtilization = (resource: Resource): number => {
-    return resource.allocations.reduce((sum, alloc) => sum + alloc.allocationPercentage, 0)
+  // Utilisation = allocations in force today (ended or future ones don't count).
+  const today = new Date().toISOString().slice(0, 10)
+  const calculateUtilization = (resource: Resource): number => currentLoad(resource.allocations, today)
+  const weeks = weekStarts(timelineFrom, TIMELINE_WEEKS)
+  const shiftTimeline = (deltaWeeks: number) => {
+    const d = new Date(`${weeks[0]}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + deltaWeeks * 7)
+    setTimelineFrom(d.toISOString().slice(0, 10))
   }
 
   const getUtilizationStatus = (utilization: number): { color: string; text: string } => {
@@ -488,15 +497,72 @@ export default function ResourceCapacityPage() {
         </div>
       )}
 
-      {/* Calendar View */}
+      {/* Calendar View: weekly load per resource */}
       {selectedView === 'calendar' && (
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <Calendar className="h-16 w-16 text-gray-300 mb-2" />
-              <p className="text-gray-500 font-medium">Calendar View</p>
-              <p className="text-sm text-gray-400 mt-2">Timeline allocation view coming soon</p>
+        <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-gray-500" /> Weekly allocation, {TIMELINE_WEEKS} weeks
+            </h3>
+            <div className="flex items-center gap-2 text-sm">
+              <button onClick={() => shiftTimeline(-4)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">← 4 weeks</button>
+              <button onClick={() => setTimelineFrom(today)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">This week</button>
+              <button onClick={() => shiftTimeline(4)} className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">4 weeks →</button>
             </div>
+          </div>
+          {filteredResources.length === 0 ? (
+            <p className="text-sm text-gray-500 py-6 text-center">No resources match these filters.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs">
+                <thead>
+                  <tr>
+                    <th className="sticky left-0 bg-white px-2 py-1 text-left font-medium text-gray-600">Resource</th>
+                    {weeks.map((w) => (
+                      <th key={w} className="px-1 py-1 font-medium text-gray-500 whitespace-nowrap">
+                        {new Date(`${w}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' })}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredResources.map((r) => {
+                    const load = weeklyLoad(r.allocations, weeks)
+                    return (
+                      <tr key={r.id} className="border-t border-gray-100">
+                        <td className="sticky left-0 bg-white px-2 py-1 whitespace-nowrap">
+                          <div className="font-medium text-gray-900">{r.name}</div>
+                          <div className="text-gray-500">{r.role}</div>
+                        </td>
+                        {load.map((pct, i) => {
+                          const end = new Date(`${weeks[i]}T00:00:00Z`)
+                          end.setUTCDate(end.getUTCDate() + 6)
+                          const projects = r.allocations
+                            .filter((a) => (!a.startDate || a.startDate.slice(0, 10) <= end.toISOString().slice(0, 10)) && (!a.endDate || a.endDate.slice(0, 10) >= weeks[i]))
+                            .map((a) => `${a.projectName || a.projectId}: ${a.allocationPercentage}%`)
+                          return (
+                            <td key={weeks[i]} className="px-1 py-1">
+                              <div
+                                title={projects.length ? projects.join('\n') : 'Free'}
+                                className={`rounded text-center py-1 font-semibold ${loadClass(pct)}`}
+                              >
+                                {pct > 0 ? `${pct}%` : '–'}
+                              </div>
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-3 text-xs text-gray-600">
+            <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-green-400" /> Under 80%</span>
+            <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-yellow-400" /> 80-100%</span>
+            <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-500" /> Over 100%</span>
+            <span>Hover a week to see the projects. Allocations without dates count in every week.</span>
           </div>
         </div>
       )}
