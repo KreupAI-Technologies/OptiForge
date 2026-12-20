@@ -670,6 +670,21 @@ class InventoryService {
         return (response as any)?.data ?? response;
     }
 
+    async updateReorderRule(id: string, data: any): Promise<any> {
+        const response = await apiClient.put<any>(`/inventory/replenishment/rules/${id}`, data);
+        return (response as any)?.data ?? response;
+    }
+
+    async toggleReorderRule(id: string, isActive: boolean): Promise<any> {
+        const response = await apiClient.patch<any>(`/inventory/replenishment/rules/${id}/toggle`, { isActive });
+        return (response as any)?.data ?? response;
+    }
+
+    async emailLowStock(recipients: string[], warehouseId?: string): Promise<{ items: number; sent: string[]; failed: string[] }> {
+        const response = await apiClient.post<any>('/inventory/replenishment/low-stock/email', { recipients, ...(warehouseId ? { warehouseId } : {}) });
+        return (response as any)?.data ?? response;
+    }
+
     async deleteReorderRule(id: string): Promise<void> {
         await apiClient.delete(`/inventory/replenishment/rules/${id}`);
     }

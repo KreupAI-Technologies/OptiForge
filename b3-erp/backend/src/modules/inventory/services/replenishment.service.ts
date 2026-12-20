@@ -10,6 +10,7 @@ import {
     CreateAutoReplenishmentConfigDto,
     UpdateAutoReplenishmentConfigDto,
     CreateReorderRuleDto,
+    UpdateReorderRuleDto,
     CreateReplenishmentRequestDto,
 } from '../dto/replenishment.dto';
 import { nextDocumentNumber } from '../../../common/numbering';
@@ -94,6 +95,15 @@ export class ReplenishmentService {
             safetyStockDays: dto.safetyStockDays ?? 0,
             isActive: dto.isActive ?? true,
         });
+        return this.ruleRepo.save(rule);
+    }
+
+    async updateRule(id: string, dto: UpdateReorderRuleDto): Promise<ReorderRule> {
+        const rule = await this.ruleRepo.findOne({ where: { id } });
+        if (!rule) {
+            throw new NotFoundException(`Reorder rule ${id} not found`);
+        }
+        Object.assign(rule, dto);
         return this.ruleRepo.save(rule);
     }
 

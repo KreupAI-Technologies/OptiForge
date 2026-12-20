@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { inventoryService } from '@/services/InventoryService';
+import { currentActorEmail } from '@/lib/current-actor';
 import {
   AlertTriangle,
   ShoppingCart,
@@ -298,6 +299,42 @@ export default function LowStockPage() {
   };
 
   // Downloads the rows on screen (search and filters applied) as CSV.
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailTo, setEmailTo] = useState('');
+  const [emailing, setEmailing] = useState(false);
+
+  const openEmail = () => {
+    setEmailTo((prev) => prev || currentActorEmail());
+    setActionError(null);
+    setActionSuccess(null);
+    setEmailOpen(true);
+  };
+
+  // POST /inventory/replenishment/low-stock/email: the server re-reads the
+  // reorder analysis, so the mail matches stock at the moment it is sent.
+  const handleSendEmail = async () => {
+    const recipients = emailTo.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (!recipients.length) {
+      setActionError('Add at least one email address.');
+      return;
+    }
+    setEmailing(true);
+    setActionError(null);
+    try {
+      const res = await inventoryService.emailLowStock(recipients);
+      setEmailOpen(false);
+      setActionSuccess(
+        `Low-stock list (${res.items} items) emailed to ${res.sent.join(', ')}` +
+          (res.failed.length ? `; could not send to ${res.failed.join(', ')}` : '') + '.',
+      );
+    } catch (err: any) {
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Could not send the email.';
+      setActionError(Array.isArray(msg) ? msg.join(', ') : String(msg));
+    } finally {
+      setEmailing(false);
+    }
+  };
+
   const handleExport = () => {
     exportToCsv('low-stock', filteredItems as unknown as Record<string, unknown>[]);
   };
@@ -569,14 +606,13 @@ export default function LowStockPage() {
           </button>
 
           <button
-            disabled
-            title="Email notifications are not available yet"
-            className="px-3 py-2 border-2 border-gray-200 rounded-lg flex items-center space-x-3 opacity-60 cursor-not-allowed"
+            onClick={openEmail}
+            className="px-3 py-2 border-2 border-orange-300 rounded-lg hover:bg-orange-50 flex items-center space-x-3 transition-colors"
           >
-            <Send className="w-6 h-6 text-gray-400" />
+            <Send className="w-6 h-6 text-orange-600" />
             <div className="text-left">
-              <div className="font-semibold text-gray-500">Send Email Alerts</div>
-              <div className="text-sm text-gray-400">Not available yet</div>
+              <div className="font-semibold text-gray-900">Send Email Alerts</div>
+              <div className="text-sm text-gray-600">Email the current low-stock list</div>
             </div>
           </button>
 
@@ -592,6 +628,39 @@ export default function LowStockPage() {
           </button>
         </div>
       </div>
+
+      {emailOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
+          <div className="bg-white rounded-lg shadow-2xl max-w-md w-full p-4 space-y-3">
+            <h3 className="text-lg font-semibold text-gray-900">Email low-stock list</h3>
+            <p className="text-sm text-gray-600">
+              Sends every item at or below its reorder level, out-of-stock items first.
+            </p>
+            <label className="block text-sm font-medium text-gray-700">
+              Recipients (comma separated)
+              <textarea
+                rows={3}
+                value={emailTo}
+                onChange={(e) => setEmailTo(e.target.value)}
+                className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                placeholder="stores@yourcompany.com, purchase@yourcompany.com"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setEmailOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                Cancel
+              </button>
+              <button
+                onClick={handleSendEmail}
+                disabled={emailing}
+                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
+              >
+                {emailing ? 'Sending…' : 'Send'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       <ViewStockDetailsModal
