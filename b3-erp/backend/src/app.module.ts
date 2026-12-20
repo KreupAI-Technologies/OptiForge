@@ -27,7 +27,6 @@ import { CsrfGuard } from './common/security/csrf.guard';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { AdvancedFeaturesModule } from './modules/advanced-features/advanced-features.module';
 import { AfterSalesServiceModule } from './modules/after-sales-service/after-sales-service.module';
-import { ApprovalsModule } from './modules/approvals/approvals.module';
 import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
@@ -149,7 +148,6 @@ import { JobsModule } from './common/jobs/jobs.module';
     HrModule,
     QualityModule,
     WorkflowModule,
-    ApprovalsModule,
     AttachmentsModule,
     ReportsModule,
     DashboardModule,
