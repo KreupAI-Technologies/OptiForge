@@ -96,6 +96,6 @@ describePg('Workflow and collaboration actions', () => {
     await expect(
       as('eve', () => svc.sendMessage(undefined, { channelId: channel.id, content: 'hi' }), B),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(await as('eve', () => svc.findMessages(undefined, channel.id), B)).toHaveLength(0);
+    await expect(as('eve', () => svc.findMessages(undefined, channel.id), B)).rejects.toBeInstanceOf(NotFoundException);
   });
 });
