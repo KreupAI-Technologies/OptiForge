@@ -1,761 +1,367 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { LogisticsService } from '@/services/logistics.service';
-import {
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  Truck,
-  Fuel,
-  Package,
-  Users,
-  AlertCircle,
-  Download,
-  Filter,
-  PieChart,
-  BarChart3
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Download, TrendingDown, TrendingUp } from 'lucide-react';
+import { LogisticsService, type LogisticsSpendAnalytics } from '@/services/logistics.service';
+import { toCsv } from '@/lib/csv';
 
-import { exportReport } from '@/lib/report-export';
-interface SpendMetrics {
-  period: string;
-  totalSpend: number; // ₹
-  transportationCost: number; // ₹
-  fuelCost: number; // ₹
-  driverCost: number; // ₹
-  maintenanceCost: number; // ₹
-  tollsAndFees: number; // ₹
-  insuranceCost: number; // ₹
-  otherCosts: number; // ₹
-  costPerDelivery: number; // ₹
-  costPerKm: number; // ₹
-  budgetUtilization: number; // percentage
+/**
+ * Logistics spend: carrier freight invoices (before tax), fuel fills,
+ * completed maintenance jobs and own-fleet trip expenses, for the chosen
+ * period against the period of equal length before it.
+ */
+
+const PERIODS = [
+  { id: '1m', label: 'Last month', months: 1 },
+  { id: '3m', label: 'Last 3 months', months: 3 },
+  { id: '6m', label: 'Last 6 months', months: 6 },
+  { id: '12m', label: 'Last 12 months', months: 12 },
+  { id: 'ytd', label: 'Year to date', months: 0 },
+] as const;
+
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Start/end of a preset: whole months back from the current month, or 1 Jan for year to date. */
+function periodRange(id: string, today = new Date()): { startDate: string; endDate: string } {
+  const p = PERIODS.find((x) => x.id === id) ?? PERIODS[2];
+  const start =
+    p.months === 0
+      ? new Date(today.getFullYear(), 0, 1)
+      : new Date(today.getFullYear(), today.getMonth() - p.months + 1, 1);
+  return { startDate: localDay(start), endDate: localDay(today) };
 }
 
-interface CategorySpend {
-  id: number;
-  category: string;
-  currentSpend: number; // ₹
-  previousSpend: number; // ₹
-  budget: number; // ₹
-  percentage: number; // of total
-  change: number; // percentage change
-  status: 'under-budget' | 'on-budget' | 'over-budget';
-}
+const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const money = (v: number | null | undefined) =>
+  v === null || v === undefined ? '—' : `₹${inr.format(v)}`;
+const monthLabel = (key: string) =>
+  new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleString('en-IN', {
+    month: 'short',
+    year: '2-digit',
+  });
 
-interface VendorSpend {
-  id: number;
-  vendorName: string;
-  vendorType: string;
-  totalSpend: number; // ₹
-  invoiceCount: number;
-  avgInvoiceValue: number; // ₹
-  onTimePayment: number; // percentage
-  discountsReceived: number; // ₹
-  rating: number; // out of 5
-  status: 'active' | 'inactive';
-}
-
-interface MonthlyTrend {
-  month: string;
-  totalSpend: number;
-  transportation: number;
-  fuel: number;
-  maintenance: number;
-  other: number;
-}
+const BAR_COLOURS = [
+  'bg-blue-500',
+  'bg-amber-500',
+  'bg-purple-500',
+  'bg-teal-500',
+  'bg-rose-500',
+  'bg-gray-400',
+];
 
 export default function SpendAnalyticsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('last-6-months');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedVendor, setSelectedVendor] = useState('all');
-
-  const currentMetrics: SpendMetrics = {
-    period: 'Last 6 Months',
-    totalSpend: 165420000,
-    transportationCost: 82710000,
-    fuelCost: 45495600,
-    driverCost: 19850400,
-    maintenanceCost: 9925200,
-    tollsAndFees: 4962600,
-    insuranceCost: 1654200,
-    otherCosts: 821800,
-    costPerDelivery: 14950,
-    costPerKm: 45.2,
-    budgetUtilization: 87.3
-  };
-
-  const previousMetrics: SpendMetrics = {
-    period: 'Previous 6 Months',
-    totalSpend: 158940000,
-    transportationCost: 79470000,
-    fuelCost: 47682000,
-    driverCost: 19073400,
-    maintenanceCost: 7947000,
-    tollsAndFees: 3178800,
-    insuranceCost: 1589400,
-    otherCosts: 0,
-    costPerDelivery: 15120,
-    costPerKm: 47.8,
-    budgetUtilization: 92.8
-  };
-
-  const [categorySpend, setCategorySpend] = useState<CategorySpend[]>([
-    {
-      id: 1,
-      category: 'Transportation & Freight',
-      currentSpend: 82710000,
-      previousSpend: 79470000,
-      budget: 90000000,
-      percentage: 50.0,
-      change: 4.1,
-      status: 'under-budget'
-    },
-    {
-      id: 2,
-      category: 'Fuel & Energy',
-      currentSpend: 45495600,
-      previousSpend: 47682000,
-      budget: 48000000,
-      percentage: 27.5,
-      change: -4.6,
-      status: 'under-budget'
-    },
-    {
-      id: 3,
-      category: 'Driver Salaries & Benefits',
-      currentSpend: 19850400,
-      previousSpend: 19073400,
-      budget: 20000000,
-      percentage: 12.0,
-      change: 4.1,
-      status: 'on-budget'
-    },
-    {
-      id: 4,
-      category: 'Vehicle Maintenance',
-      currentSpend: 9925200,
-      previousSpend: 7947000,
-      budget: 8000000,
-      percentage: 6.0,
-      change: 24.9,
-      status: 'over-budget'
-    },
-    {
-      id: 5,
-      category: 'Tolls & Road Fees',
-      currentSpend: 4962600,
-      previousSpend: 3178800,
-      budget: 4000000,
-      percentage: 3.0,
-      change: 56.1,
-      status: 'over-budget'
-    },
-    {
-      id: 6,
-      category: 'Insurance',
-      currentSpend: 1654200,
-      previousSpend: 1589400,
-      budget: 2000000,
-      percentage: 1.0,
-      change: 4.1,
-      status: 'under-budget'
-    },
-    {
-      id: 7,
-      category: 'Other Costs',
-      currentSpend: 821800,
-      previousSpend: 0,
-      budget: 500000,
-      percentage: 0.5,
-      change: 100.0,
-      status: 'over-budget'
-    }
-  ]);
-
-  const [vendorSpend, setVendorSpend] = useState<VendorSpend[]>([
-    {
-      id: 1,
-      vendorName: 'Indian Oil Corporation',
-      vendorType: 'Fuel Supplier',
-      totalSpend: 28547100,
-      invoiceCount: 156,
-      avgInvoiceValue: 183020,
-      onTimePayment: 98.5,
-      discountsReceived: 570942,
-      rating: 4.8,
-      status: 'active'
-    },
-    {
-      id: 2,
-      vendorName: 'Bharat Petroleum',
-      vendorType: 'Fuel Supplier',
-      totalSpend: 16948500,
-      invoiceCount: 98,
-      avgInvoiceValue: 172945,
-      onTimePayment: 96.9,
-      discountsReceived: 338970,
-      rating: 4.6,
-      status: 'active'
-    },
-    {
-      id: 3,
-      vendorName: 'VRL Logistics',
-      vendorType: 'Transport Partner',
-      totalSpend: 24813000,
-      invoiceCount: 124,
-      avgInvoiceValue: 200105,
-      onTimePayment: 94.4,
-      discountsReceived: 496260,
-      rating: 4.5,
-      status: 'active'
-    },
-    {
-      id: 4,
-      vendorName: 'Blue Dart Express',
-      vendorType: 'Courier Service',
-      totalSpend: 18609750,
-      invoiceCount: 245,
-      avgInvoiceValue: 75957,
-      onTimePayment: 99.2,
-      discountsReceived: 372195,
-      rating: 4.7,
-      status: 'active'
-    },
-    {
-      id: 5,
-      vendorName: 'ABC Vehicle Services',
-      vendorType: 'Maintenance Provider',
-      totalSpend: 8271000,
-      invoiceCount: 68,
-      avgInvoiceValue: 121632,
-      onTimePayment: 91.2,
-      discountsReceived: 165420,
-      rating: 4.2,
-      status: 'active'
-    },
-    {
-      id: 6,
-      vendorName: 'XYZ Auto Parts',
-      vendorType: 'Parts Supplier',
-      totalSpend: 1654200,
-      invoiceCount: 142,
-      avgInvoiceValue: 11650,
-      onTimePayment: 88.0,
-      discountsReceived: 33084,
-      rating: 4.0,
-      status: 'active'
-    },
-    {
-      id: 7,
-      vendorName: 'National Insurance Company',
-      vendorType: 'Insurance Provider',
-      totalSpend: 1654200,
-      invoiceCount: 12,
-      avgInvoiceValue: 137850,
-      onTimePayment: 100.0,
-      discountsReceived: 0,
-      rating: 4.5,
-      status: 'active'
-    },
-    {
-      id: 8,
-      vendorName: 'Highway Toll Services',
-      vendorType: 'Toll Operator',
-      totalSpend: 4962600,
-      invoiceCount: 1,
-      avgInvoiceValue: 4962600,
-      onTimePayment: 100.0,
-      discountsReceived: 0,
-      rating: 4.0,
-      status: 'active'
-    }
-  ]);
-
-  const [monthlyTrends, setMonthlyTrends] = useState<MonthlyTrend[]>([
-    {
-      month: 'Apr 2024',
-      totalSpend: 25650000,
-      transportation: 12825000,
-      fuel: 7695000,
-      maintenance: 1539000,
-      other: 3591000
-    },
-    {
-      month: 'May 2024',
-      totalSpend: 26460000,
-      transportation: 13230000,
-      fuel: 7938000,
-      maintenance: 1587600,
-      other: 3704400
-    },
-    {
-      month: 'Jun 2024',
-      totalSpend: 27120000,
-      transportation: 13560000,
-      fuel: 8136000,
-      maintenance: 1627200,
-      other: 3796800
-    },
-    {
-      month: 'Jul 2024',
-      totalSpend: 27540000,
-      transportation: 13770000,
-      fuel: 8262000,
-      maintenance: 1652400,
-      other: 3855600
-    },
-    {
-      month: 'Aug 2024',
-      totalSpend: 28230000,
-      transportation: 14115000,
-      fuel: 8469000,
-      maintenance: 1693800,
-      other: 3952200
-    },
-    {
-      month: 'Sep 2024',
-      totalSpend: 30420000,
-      transportation: 15210000,
-      fuel: 9126000,
-      maintenance: 1825200,
-      other: 4258800
-    }
-  ]);
+  const [period, setPeriod] = useState('6m');
+  const [data, setData] = useState<LogisticsSpendAnalytics | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const spend = await LogisticsService.getFreightSpend();
-        // byParty is a Record<partyName, totalSpend> (see getFreightSpendAnalysis).
-        // Normalize to a { name, value } list, then map into VendorSpend fields.
-        const partyEntries: Array<{ name: string; value: number }> = Array.isArray(
-          spend?.byParty,
-        )
-          ? spend.byParty.map((p: any) => ({
-              name: p?.name ?? p?.partyName ?? 'Unknown',
-              value: Number(p?.value ?? p?.totalSpend ?? p?.totalAmount ?? 0),
-            }))
-          : spend?.byParty && typeof spend.byParty === 'object'
-            ? Object.entries(spend.byParty as Record<string, number>).map(
-                ([name, value]) => ({ name, value: Number(value) || 0 }),
-              )
-            : [];
-
-        if (partyEntries.length > 0) {
-          const mapped: VendorSpend[] = partyEntries.map((party, idx) => ({
-            id: idx + 1,
-            vendorName: party.name,
-            vendorType: 'Freight Vendor',
-            totalSpend: party.value,
-            invoiceCount: 0,
-            avgInvoiceValue: 0,
-            onTimePayment: 0,
-            discountsReceived: 0,
-            rating: 0,
-            status: 'active',
-          }));
-          if (mounted) setVendorSpend(mapped);
-        }
-      } catch {
-        // On error keep the existing seed so the UI is not empty.
-      }
-    })();
+    let cancelled = false;
+    const { startDate, endDate } = periodRange(period);
+    setIsLoading(true);
+    setLoadError(null);
+    LogisticsService.getSpendAnalytics(startDate, endDate)
+      .then((d) => !cancelled && setData(d))
+      .catch(
+        (e) => !cancelled && setLoadError(e instanceof Error ? e.message : 'Failed to load spend')
+      )
+      .finally(() => !cancelled && setIsLoading(false));
     return () => {
-      mounted = false;
+      cancelled = true;
     };
-  }, []);
+  }, [period]);
 
-  const getStatusColor = (status: string) => {
-    const colors: { [key: string]: string } = {
-      'under-budget': 'text-green-600 bg-green-50 border-green-200',
-      'on-budget': 'text-blue-600 bg-blue-50 border-blue-200',
-      'over-budget': 'text-red-600 bg-red-50 border-red-200'
-    };
-    return colors[status] || 'text-gray-600 bg-gray-50 border-gray-200';
-  };
+  const maxMonth = useMemo(() => Math.max(1, ...(data?.monthly ?? []).map((m) => m.total)), [data]);
+  const categoryNames = data?.categories.map((c) => c.category) ?? [];
 
-  const calculateChange = (current: number, previous: number) => {
-    return ((current - previous) / previous * 100).toFixed(1);
-  };
-
-  const getTrendIcon = (current: number, previous: number, reverse: boolean = false) => {
-    const change = current - previous;
-    if (reverse) {
-      return change < 0 ? <TrendingDown className="w-4 h-4 text-green-600" /> : <TrendingUp className="w-4 h-4 text-red-600" />;
-    }
-    return change > 0 ? <TrendingUp className="w-4 h-4 text-red-600" /> : <TrendingDown className="w-4 h-4 text-green-600" />;
+  const exportCsv = () => {
+    if (!data) return;
+    const rows: unknown[][] = [
+      ['Logistics spend', `${data.period.from} to ${data.period.to}`],
+      [],
+      ['Category', 'Current', 'Previous', 'Share %', 'Change %'],
+      ...data.categories.map((c) => [c.category, c.current, c.previous, c.share, c.change ?? '']),
+      ['Total', data.total, data.previousTotal, 100, data.change ?? ''],
+      [],
+      ['Month', ...categoryNames, 'Total'],
+      ...data.monthly.map((m) => [
+        m.month,
+        ...categoryNames.map((c) => m.byCategory[c] ?? 0),
+        m.total,
+      ]),
+      [],
+      ['Carrier', 'Invoices', 'Spend', 'Average invoice', 'Outstanding', 'Paid on time %'],
+      ...data.vendors.map((v) => [
+        v.vendor,
+        v.invoices,
+        v.spend,
+        v.avgInvoice,
+        v.outstanding,
+        v.paidOnTime ?? '',
+      ]),
+    ];
+    const blob = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logistics-spend-${data.period.from}-${data.period.to}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="p-6 space-y-3">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="w-full p-3 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <DollarSign className="w-8 h-8 text-green-600" />
-            <span>Spend Analytics</span>
-          </h1>
-          <p className="text-gray-600 mt-1">Comprehensive logistics spend analysis and cost optimization</p>
+          <h1 className="text-2xl font-bold text-gray-900">Logistics Spend</h1>
+          <p className="text-sm text-gray-600">
+            Carrier freight invoices, fuel, maintenance and trip expenses
+            {data
+              ? ` · ${data.period.from} to ${data.period.to}, compared with ${data.period.previousFrom} to ${data.period.previousTo}`
+              : ''}
+          </p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportReport('Freight Spend', { categorySpend, vendorSpend, monthlyTrends })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export Report</span>
+        <div className="flex gap-2">
+          <select
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+            className="rounded-lg border px-3 py-2 text-sm"
+            aria-label="Period"
+          >
+            {PERIODS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={exportCsv}
+            disabled={!data}
+            className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" /> Export
           </button>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-          >
-            <option value="last-30-days">Last 30 Days</option>
-            <option value="last-90-days">Last 90 Days</option>
-            <option value="last-6-months">Last 6 Months</option>
-            <option value="last-year">Last Year</option>
-            <option value="ytd">Year to Date</option>
-          </select>
+      {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
+      {loadError && (
+        <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {loadError}
+        </p>
+      )}
 
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-          >
-            <option value="all">All Categories</option>
-            <option value="transportation">Transportation</option>
-            <option value="fuel">Fuel</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="driver">Driver Costs</option>
-            <option value="other">Other</option>
-          </select>
-
-          <select
-            value={selectedVendor}
-            onChange={(e) => setSelectedVendor(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-          >
-            <option value="all">All Vendors</option>
-            <option value="fuel">Fuel Suppliers</option>
-            <option value="transport">Transport Partners</option>
-            <option value="maintenance">Maintenance Providers</option>
-          </select>
-
-        </div>
-      </div>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 text-green-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(currentMetrics.totalSpend, previousMetrics.totalSpend, true)}
-              <span className="text-sm text-green-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.totalSpend, previousMetrics.totalSpend)))}%
-              </span>
-            </div>
+      {data && (
+        <>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat
+              label="Total spend"
+              value={money(data.total)}
+              change={data.change}
+              sub={`Previous ${money(data.previousTotal)}`}
+            />
+            <Stat
+              label="Cost per delivery"
+              value={money(data.costPerDelivery)}
+              sub={`${data.deliveries} deliveries`}
+            />
+            <Stat
+              label="Fleet cost per km"
+              value={data.costPerKm === null ? '—' : `₹${data.costPerKm.toFixed(2)}`}
+              sub={`${inr.format(data.distanceKm)} km over ${data.trips} trips`}
+            />
+            <Stat
+              label="Carriers billed"
+              value={String(data.vendors.length)}
+              sub={`${data.vendors.reduce((s, v) => s + v.invoices, 0)} freight invoices`}
+            />
           </div>
-          <div className="text-3xl font-bold text-green-900">₹{(currentMetrics.totalSpend / 10000000).toFixed(1)}Cr</div>
-          <div className="text-sm font-medium text-green-700">Total Logistics Spend</div>
-          <div className="text-xs text-green-600 mt-1">{currentMetrics.budgetUtilization}% of budget</div>
-        </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(previousMetrics.costPerDelivery, currentMetrics.costPerDelivery, true)}
-              <span className="text-sm text-blue-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.costPerDelivery, previousMetrics.costPerDelivery)))}%
-              </span>
-            </div>
-          </div>
-          <div className="text-3xl font-bold text-blue-900">₹{currentMetrics.costPerDelivery.toLocaleString()}</div>
-          <div className="text-sm font-medium text-blue-700">Cost per Delivery</div>
-          <div className="text-xs text-blue-600 mt-1">₹{currentMetrics.costPerKm}/km average</div>
-        </div>
+          {data.total === 0 && data.previousTotal === 0 && (
+            <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              No logistics costs recorded for these periods. Spend comes from{' '}
+              <Link href="/logistics/freight/invoicing" className="underline">
+                freight invoices
+              </Link>
+              ,{' '}
+              <Link href="/logistics/fleet/fuel" className="underline">
+                fuel records
+              </Link>
+              ,{' '}
+              <Link href="/logistics/fleet/maintenance" className="underline">
+                completed maintenance jobs
+              </Link>{' '}
+              and trip expenses.
+            </p>
+          )}
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <div className="flex items-center justify-between mb-2">
-            <Fuel className="w-8 h-8 text-orange-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(currentMetrics.fuelCost, previousMetrics.fuelCost, true)}
-              <span className="text-sm text-orange-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.fuelCost, previousMetrics.fuelCost)))}%
-              </span>
-            </div>
+          <div className="rounded-lg border bg-white">
+            <h2 className="border-b px-4 py-3 font-semibold">Spend by category</h2>
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                <tr>
+                  <th className="px-4 py-2 text-left">Category</th>
+                  <th className="px-4 py-2 text-right">This period</th>
+                  <th className="px-4 py-2 text-right">Previous period</th>
+                  <th className="px-4 py-2 text-right">Change</th>
+                  <th className="px-4 py-2 text-left">Share</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {data.categories.map((c, i) => (
+                  <tr key={c.category}>
+                    <td className="px-4 py-2">{c.category}</td>
+                    <td className="px-4 py-2 text-right font-medium">{money(c.current)}</td>
+                    <td className="px-4 py-2 text-right text-gray-600">{money(c.previous)}</td>
+                    <td className="px-4 py-2 text-right">
+                      <Change value={c.change} />
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-32 rounded bg-gray-100">
+                          <div
+                            className={`h-2 rounded ${BAR_COLOURS[i % BAR_COLOURS.length]}`}
+                            style={{ width: `${c.share}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-gray-600">{c.share}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                <tr className="bg-gray-50 font-semibold">
+                  <td className="px-4 py-2">Total</td>
+                  <td className="px-4 py-2 text-right">{money(data.total)}</td>
+                  <td className="px-4 py-2 text-right">{money(data.previousTotal)}</td>
+                  <td className="px-4 py-2 text-right">
+                    <Change value={data.change} />
+                  </td>
+                  <td />
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div className="text-3xl font-bold text-orange-900">₹{(currentMetrics.fuelCost / 10000000).toFixed(1)}Cr</div>
-          <div className="text-sm font-medium text-orange-700">Fuel Costs</div>
-          <div className="text-xs text-orange-600 mt-1">{((currentMetrics.fuelCost/currentMetrics.totalSpend)*100).toFixed(1)}% of total spend</div>
-        </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-purple-600" />
-            <div className="flex items-center space-x-1">
-              {getTrendIcon(currentMetrics.transportationCost, previousMetrics.transportationCost, true)}
-              <span className="text-sm text-purple-600">
-                {Math.abs(parseFloat(calculateChange(currentMetrics.transportationCost, previousMetrics.transportationCost)))}%
-              </span>
-            </div>
-          </div>
-          <div className="text-3xl font-bold text-purple-900">₹{(currentMetrics.transportationCost / 10000000).toFixed(1)}Cr</div>
-          <div className="text-sm font-medium text-purple-700">Transportation Costs</div>
-          <div className="text-xs text-purple-600 mt-1">{((currentMetrics.transportationCost/currentMetrics.totalSpend)*100).toFixed(1)}% of total spend</div>
-        </div>
-      </div>
-
-      {/* Spend Trends */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Monthly Spend Trends</h2>
-          <div className="flex items-center space-x-4 text-sm">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-purple-500 rounded"></div>
-              <span className="text-gray-600">Transportation</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-orange-500 rounded"></div>
-              <span className="text-gray-600">Fuel</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-blue-500 rounded"></div>
-              <span className="text-gray-600">Maintenance</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-gray-500 rounded"></div>
-              <span className="text-gray-600">Other</span>
-            </div>
-          </div>
-        </div>
-        <div className="space-y-2">
-          {monthlyTrends.map((trend, index) => (
-            <div key={index} className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-700 w-24">{trend.month}</span>
-                <span className="font-semibold text-gray-900">₹{(trend.totalSpend / 10000000).toFixed(2)}Cr</span>
-              </div>
-              <div className="flex items-center space-x-1 h-8">
-                <div 
-                  className="bg-purple-500 h-full rounded-l flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.transportation / trend.totalSpend) * 100}%` }}
-                  title={`Transportation: ₹${(trend.transportation / 10000000).toFixed(2)}Cr`}
-                >
-                  {((trend.transportation / trend.totalSpend) * 100).toFixed(0)}%
+          <div className="rounded-lg border bg-white">
+            <h2 className="border-b px-4 py-3 font-semibold">Monthly spend</h2>
+            <div className="space-y-2 p-4">
+              {data.monthly.map((m) => (
+                <div key={m.month} className="flex items-center gap-3 text-sm">
+                  <span className="w-16 text-gray-600">{monthLabel(m.month)}</span>
+                  <div
+                    className="flex h-4 flex-1 overflow-hidden rounded bg-gray-100"
+                    title={money(m.total)}
+                  >
+                    {categoryNames.map((c, i) => {
+                      const v = m.byCategory[c] ?? 0;
+                      return v > 0 ? (
+                        <div
+                          key={c}
+                          className={BAR_COLOURS[i % BAR_COLOURS.length]}
+                          style={{ width: `${(v / maxMonth) * 100}%` }}
+                          title={`${c}: ${money(v)}`}
+                        />
+                      ) : null;
+                    })}
+                  </div>
+                  <span className="w-28 text-right font-medium">{money(m.total)}</span>
                 </div>
-                <div 
-                  className="bg-orange-500 h-full flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.fuel / trend.totalSpend) * 100}%` }}
-                  title={`Fuel: ₹${(trend.fuel / 10000000).toFixed(2)}Cr`}
-                >
-                  {((trend.fuel / trend.totalSpend) * 100).toFixed(0)}%
-                </div>
-                <div 
-                  className="bg-blue-500 h-full flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.maintenance / trend.totalSpend) * 100}%` }}
-                  title={`Maintenance: ₹${(trend.maintenance / 10000000).toFixed(2)}Cr`}
-                >
-                  {((trend.maintenance / trend.totalSpend) * 100).toFixed(0)}%
-                </div>
-                <div 
-                  className="bg-gray-500 h-full rounded-r flex items-center justify-center text-xs text-white font-medium"
-                  style={{ width: `${(trend.other / trend.totalSpend) * 100}%` }}
-                  title={`Other: ₹${(trend.other / 10000000).toFixed(2)}Cr`}
-                >
-                  {((trend.other / trend.totalSpend) * 100).toFixed(0)}%
-                </div>
+              ))}
+              <div className="flex flex-wrap gap-3 pt-2 text-xs text-gray-600">
+                {categoryNames.map((c, i) => (
+                  <span key={c} className="flex items-center gap-1">
+                    <span
+                      className={`inline-block h-2 w-2 rounded ${BAR_COLOURS[i % BAR_COLOURS.length]}`}
+                    />
+                    {c}
+                  </span>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      {/* Category Spend Analysis */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Spend by Category</h2>
-          <p className="text-sm text-gray-600 mt-1">Budget utilization and variance analysis</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Spend</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budget</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilization</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">% of Total</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Change</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {categorySpend.map((category) => (
-                <tr key={category.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div className="font-medium text-gray-900">{category.category}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-gray-900">₹{(category.currentSpend / 10000000).toFixed(2)}Cr</div>
-                    <div className="text-xs text-gray-500">Previous: ₹{(category.previousSpend / 10000000).toFixed(2)}Cr</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    ₹{(category.budget / 10000000).toFixed(2)}Cr
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
-                      {((category.currentSpend / category.budget) * 100).toFixed(1)}%
-                    </div>
-                    <div className="w-24 bg-gray-200 rounded-full h-2 mt-1">
-                      <div
-                        className={`h-2 rounded-full ${
-                          (category.currentSpend / category.budget) > 1 ? 'bg-red-500' :
-                          (category.currentSpend / category.budget) > 0.95 ? 'bg-yellow-500' :
-                          'bg-green-500'
-                        }`}
-                        style={{ width: `${Math.min(((category.currentSpend / category.budget) * 100), 100)}%` }}
-                      />
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    {category.percentage.toFixed(1)}%
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className={`flex items-center space-x-1 ${category.change > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                      {category.change > 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span className="text-sm font-medium">{Math.abs(category.change).toFixed(1)}%</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(category.status)}`}>
-                      {category.status.replace('-', ' ').toUpperCase()}
-                    </span>
-                  </td>
+          <div className="rounded-lg border bg-white">
+            <h2 className="border-b px-4 py-3 font-semibold">Carrier freight invoices</h2>
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                <tr>
+                  <th className="px-4 py-2 text-left">Carrier</th>
+                  <th className="px-4 py-2 text-right">Invoices</th>
+                  <th className="px-4 py-2 text-right">Spend (before tax)</th>
+                  <th className="px-4 py-2 text-right">Average invoice</th>
+                  <th className="px-4 py-2 text-right">Outstanding</th>
+                  <th className="px-4 py-2 text-right">Paid on time</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody className="divide-y">
+                {data.vendors.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                      No freight invoices in this period.
+                    </td>
+                  </tr>
+                )}
+                {data.vendors.map((v) => (
+                  <tr key={v.vendor}>
+                    <td className="px-4 py-2">{v.vendor}</td>
+                    <td className="px-4 py-2 text-right">{v.invoices}</td>
+                    <td className="px-4 py-2 text-right font-medium">{money(v.spend)}</td>
+                    <td className="px-4 py-2 text-right">{money(v.avgInvoice)}</td>
+                    <td className="px-4 py-2 text-right">{money(v.outstanding)}</td>
+                    <td className="px-4 py-2 text-right">
+                      {v.paidOnTime === null ? '—' : `${v.paidOnTime}%`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
-      {/* Vendor Spend */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Top Vendors by Spend</h2>
-          <p className="text-sm text-gray-600 mt-1">Vendor performance and payment analysis</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendor</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Spend</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoices</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Invoice</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">On-Time Payment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discounts</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {vendorSpend.map((vendor) => (
-                <tr key={vendor.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
-                    <div className="font-medium text-gray-900">{vendor.vendorName}</div>
-                    <div className="text-sm text-gray-600">{vendor.vendorType}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-gray-900">₹{(vendor.totalSpend / 10000000).toFixed(2)}Cr</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    {vendor.invoiceCount}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    ₹{vendor.avgInvoiceValue.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-green-600">{vendor.onTimePayment}%</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-green-600">₹{vendor.discountsReceived.toLocaleString()}</div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center space-x-1">
-                      <span className="text-yellow-500">★</span>
-                      <span className="text-sm font-medium text-gray-900">{vendor.rating}</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <DollarSign className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Identify cost-saving opportunities through spend pattern analysis and vendor optimization.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Category-wise spend analysis</div>
-            <div>• Budget variance tracking</div>
-            <div>• Trend-based forecasting</div>
-            <div>• Cost reduction opportunities</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Users className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Vendor Management</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track vendor performance, payment patterns, and leverage discounts for better cost management.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Vendor spend concentration</div>
-            <div>• Payment performance tracking</div>
-            <div>• Discount utilization analysis</div>
-            <div>• Vendor rating and selection</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Budget Planning</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Plan budgets based on historical trends, seasonal patterns, and business growth projections.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Historical spend patterns</div>
-            <div>• Budget allocation optimization</div>
-            <div>• Variance analysis and alerts</div>
-            <div>• Forecasting and planning</div>
-          </div>
-        </div>
+function Stat({
+  label,
+  value,
+  sub,
+  change,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  change?: number | null;
+}) {
+  return (
+    <div className="rounded-lg border bg-white p-4">
+      <p className="text-sm text-gray-600">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+      <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">
+        {change !== undefined && <Change value={change} />}
+        {sub && <span>{sub}</span>}
       </div>
     </div>
+  );
+}
+
+/** Spend going up is shown red, down green. */
+function Change({ value }: { value: number | null | undefined }) {
+  if (value === null || value === undefined) return <span className="text-gray-400">—</span>;
+  const up = value > 0;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 ${up ? 'text-red-600' : value < 0 ? 'text-green-600' : 'text-gray-600'}`}
+    >
+      {up ? (
+        <TrendingUp className="h-3 w-3" />
+      ) : value < 0 ? (
+        <TrendingDown className="h-3 w-3" />
+      ) : null}
+      {value > 0 ? '+' : ''}
+      {value}%
+    </span>
   );
 }

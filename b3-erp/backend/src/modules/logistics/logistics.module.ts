@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PrismaModule } from '../prisma/prisma.module';
+import { LogisticsSpendService } from './services/logistics-spend.service';
 
 // Entities
 import {
@@ -122,6 +123,7 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
     GpsTrackingController,
   ],
   providers: [
+    LogisticsSpendService,
     CarrierContractService,
     ShipmentService,
     DeliveryNoteService,
