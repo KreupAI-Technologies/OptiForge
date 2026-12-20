@@ -17427,21 +17427,6 @@ model ItCustomFields {
   @@map("it_custom_fields")
 }
 
-model ItAccessPolicies {
-  id           String   @id @default(uuid())
-  companyId    String?
-  name         String
-  description  String?
-  type         String
-  enabled      Boolean  @default(true)
-  appliedRoles String?
-  severity     String
-  config       Json?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
-
-  @@map("it_access_policies")
-}
 
 model ItScheduledJobs {
   id             String   @id @default(uuid())
@@ -17584,21 +17569,6 @@ model ItUserGroups {
   @@map("it_user_groups")
 }
 
-model ItSecurityPolicies {
-  id           String   @id @default(uuid())
-  companyId    String?
-  name         String
-  description  String?
-  type         String
-  enabled      Boolean  @default(true)
-  appliedRoles String?
-  severity     String
-  config       Json?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
-
-  @@map("it_security_policies")
-}
 
 model ItWebhookEndpoints {
   id            String   @id @default(uuid())
