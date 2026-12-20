@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Settings,
 } from 'lucide-react';
+import { escapeHtml as esc } from '@/lib/html';
 
 // Types
 export type ChartExportFormat = 'png' | 'svg' | 'pdf' | 'jpg';
@@ -274,7 +275,7 @@ export async function exportToPDF(
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${options.title || 'Chart Export'}</title>
+        <title>${esc(options.title || 'Chart Export')}</title>
         <style>
           @page { margin: 20mm; }
           body { margin: 0; padding: 20px; font-family: system-ui, sans-serif; }
@@ -290,8 +291,8 @@ export async function exportToPDF(
       <body>
         ${options.includeTitle && options.title ? `
           <div class="header">
-            <h1 class="title">${options.title}</h1>
-            ${timestamp ? `<p class="timestamp">Generated: ${timestamp}</p>` : ''}
+            <h1 class="title">${esc(options.title)}</h1>
+            ${timestamp ? `<p class="timestamp">Generated: ${esc(timestamp)}</p>` : ''}
           </div>
         ` : ''}
         <img src="${dataUrl}" class="chart" />

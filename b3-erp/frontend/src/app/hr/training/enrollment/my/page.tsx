@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { User, BookOpen, Calendar, Clock, Award, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { escapeHtml as esc } from '@/lib/html';
 
 interface MyTraining {
   id: string;
@@ -112,7 +113,7 @@ export default function MyTrainingsPage() {
       ? new Date(training.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Certificate — ${training.programTitle}</title>
+<html><head><meta charset="utf-8"><title>Certificate — ${esc(training.programTitle)}</title>
 <style>body{font-family:Georgia,serif;text-align:center;padding:60px;color:#1f2937}
 .frame{border:8px double #7c3aed;padding:48px;border-radius:12px}
 h1{font-size:34px;color:#7c3aed;margin-bottom:8px}
@@ -121,11 +122,11 @@ h2{font-size:26px;margin:24px 0}
 <body><div class="frame">
 <h1>Certificate of Completion</h1>
 <p>This certifies successful completion of the training program</p>
-<h2>${training.programTitle}</h2>
-<p>Program Code: ${training.programCode || '—'} &bull; Category: ${training.category || '—'}</p>
+<h2>${esc(training.programTitle)}</h2>
+<p>Program Code: ${esc(training.programCode || '—')} &bull; Category: ${esc(training.category || '—')}</p>
 <div class="meta">
-<p>Duration: ${training.duration} hours${training.instructor ? ` &bull; Instructor: ${training.instructor}` : ''}</p>
-<p>Completed on ${completed}</p>
+<p>Duration: ${esc(training.duration)} hours${training.instructor ? ` &bull; Instructor: ${esc(training.instructor)}` : ''}</p>
+<p>Completed on ${esc(completed)}</p>
 </div></div></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

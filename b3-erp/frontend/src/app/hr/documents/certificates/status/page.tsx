@@ -5,6 +5,7 @@ import { Clock, Download, FileText, CheckCircle, XCircle, AlertCircle, X } from 
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { openUrl } from '@/lib/safe-url';
+import { escapeHtml as esc } from '@/lib/html';
 
 interface CertificateRequest {
   id: string;
@@ -93,20 +94,20 @@ export default function CertificateStatusPage() {
       ? new Date(request.deliveredOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${typeLabel}</title>
+<html><head><meta charset="utf-8"><title>${esc(typeLabel)}</title>
 <style>body{font-family:Georgia,serif;text-align:center;padding:60px;color:#1f2937}
 .frame{border:8px double #2563eb;padding:48px;border-radius:12px}
 h1{font-size:34px;color:#2563eb;margin-bottom:8px}
 h2{font-size:22px;margin:24px 0}
 .meta{color:#6b7280;margin-top:24px;font-size:14px}</style></head>
 <body><div class="frame">
-<h1>${typeLabel}</h1>
+<h1>${esc(typeLabel)}</h1>
 <p>This certifies the following request</p>
-<h2>Purpose: ${request.purpose || '—'}</h2>
+<h2>Purpose: ${esc(request.purpose || '—')}</h2>
 <div class="meta">
-<p>Request ID: ${request.id} &bull; Requested on: ${requestedOn}</p>
-${request.approvedBy ? `<p>Approved by: ${request.approvedBy}</p>` : ''}
-${deliveredOn ? `<p>Delivered on: ${deliveredOn}</p>` : ''}
+<p>Request ID: ${esc(request.id)} &bull; Requested on: ${esc(requestedOn)}</p>
+${request.approvedBy ? `<p>Approved by: ${esc(request.approvedBy)}</p>` : ''}
+${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
 </div></div></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
