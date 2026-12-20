@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { DECISION_RECORD_FIELDS } from './entity-body.pipe';
 
 /**
  * Validates a request body against a Prisma model, for endpoints that used to
@@ -215,6 +216,10 @@ function collect(
   for (const [key, raw] of Object.entries(body)) {
     let value = raw;
     if (ALWAYS_DENIED.has(key) || deny.has(key) || value === undefined) {
+      continue;
+    }
+    // Who approved/rejected/posted and when: only action endpoints record it.
+    if (DECISION_RECORD_FIELDS.has(key) && !allow.has(key)) {
       continue;
     }
     if (children[key]) {

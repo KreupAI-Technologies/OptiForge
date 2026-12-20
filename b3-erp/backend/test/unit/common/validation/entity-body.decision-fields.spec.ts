@@ -33,3 +33,13 @@ describe('EntityBodyPipe decision fields', () => {
     expect(out).toEqual({});
   });
 });
+
+describe('PrismaBodyPipe decision fields', () => {
+  it('drops approvedBy/approvedAt from Prisma bodies too', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { validatePrismaBody } = require('../../../../src/common/validation/prisma-body.pipe');
+    const out = validatePrismaBody('CarrierRate', { approvedBy: 'mallory', approvedAt: '2026-12-20T00:00:00Z' });
+    expect(out).not.toHaveProperty('approvedBy');
+    expect(out).not.toHaveProperty('approvedAt');
+  });
+});
