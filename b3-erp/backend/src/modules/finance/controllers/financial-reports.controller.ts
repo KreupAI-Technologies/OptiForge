@@ -1,141 +1,103 @@
-import {
-  Controller,
-  Get,
-  Query,
-  HttpStatus,
-  Post,
-  Body,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { Controller, Get, Query, HttpStatus } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { FinancialReportsService } from '../services/financial-reports.service';
+import { FinancialStatementsService } from '../services/financial-statements.service';
 
+/**
+ * Financial statements read from the posted general ledger of the signed-in
+ * company. Dates are YYYY-MM-DD; without them a range defaults to the
+ * financial year to date.
+ */
 @ApiTags('Finance - Financial Reports')
 @Controller('finance/reports')
 export class FinancialReportsController {
   constructor(
     private readonly financialReportsService: FinancialReportsService,
+    private readonly statements: FinancialStatementsService,
   ) {}
 
   @Get('profit-loss')
-  @ApiOperation({ summary: 'Generate Profit & Loss Statement (Income Statement)' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Financial period ID' })
-  @ApiQuery({ name: 'startDate', required: false, description: 'Start date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'endDate', required: false, description: 'End date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'costCenter', required: false, description: 'Filter by cost center' })
-  @ApiQuery({ name: 'department', required: false, description: 'Filter by department' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Profit & Loss Statement',
-  })
-  async getProfitLossStatement(
+  @ApiOperation({ summary: 'Profit and loss by account, with a comparison period' })
+  @ApiQuery({ name: 'periodId', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'compareStartDate', required: false, description: 'Default: the same number of days just before' })
+  @ApiQuery({ name: 'compareEndDate', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Profit & Loss Statement' })
+  getProfitLossStatement(
     @Query('periodId') periodId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
-    @Query('costCenter') costCenter?: string,
-    @Query('department') department?: string,
-  ): Promise<any> {
-    return this.financialReportsService.getProfitLossStatement({
-      periodId,
-      startDate,
-      endDate,
-      costCenter,
-      department,
-    });
+    @Query('compareStartDate') compareStartDate?: string,
+    @Query('compareEndDate') compareEndDate?: string,
+  ) {
+    return this.statements.profitLoss({ periodId, startDate, endDate, compareStartDate, compareEndDate });
   }
 
   @Get('balance-sheet')
-  @ApiOperation({ summary: 'Generate Balance Sheet' })
-  @ApiQuery({ name: 'asOfDate', required: true, description: 'Balance sheet as of date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'costCenter', required: false, description: 'Filter by cost center' })
-  @ApiQuery({ name: 'department', required: false, description: 'Filter by department' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Balance Sheet',
-  })
-  async getBalanceSheet(
-    @Query('asOfDate') asOfDate: string,
-    @Query('costCenter') costCenter?: string,
-    @Query('department') department?: string,
-  ): Promise<any> {
-    return this.financialReportsService.getBalanceSheet({
-      asOfDate,
-      costCenter,
-      department,
-    });
+  @ApiOperation({ summary: 'Balance sheet as at a date, with a comparison date' })
+  @ApiQuery({ name: 'asOfDate', required: false, description: 'Default: today' })
+  @ApiQuery({ name: 'endDate', required: false, description: 'Same as asOfDate' })
+  @ApiQuery({ name: 'compareAsOfDate', required: false, description: 'Default: one year earlier' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Balance Sheet' })
+  getBalanceSheet(
+    @Query('asOfDate') asOfDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('compareAsOfDate') compareAsOfDate?: string,
+  ) {
+    return this.statements.balanceSheet({ asOfDate: asOfDate || endDate, compareAsOfDate });
   }
 
   @Get('cash-flow')
-  @ApiOperation({ summary: 'Generate Cash Flow Statement' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Financial period ID' })
-  @ApiQuery({ name: 'startDate', required: false, description: 'Start date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'endDate', required: false, description: 'End date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'method', required: false, enum: ['direct', 'indirect'], description: 'Cash flow method' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Cash Flow Statement',
-  })
-  async getCashFlowStatement(
+  @ApiOperation({ summary: 'Cash flow statement (direct method) from postings to cash and bank accounts' })
+  @ApiQuery({ name: 'periodId', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Cash Flow Statement' })
+  getCashFlowStatement(
     @Query('periodId') periodId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
-    @Query('method') method?: 'direct' | 'indirect',
-  ): Promise<any> {
-    return this.financialReportsService.getCashFlowStatement({
-      periodId,
-      startDate,
-      endDate,
-      method: method || 'indirect',
-    });
+  ) {
+    return this.statements.cashFlow({ periodId, startDate, endDate });
   }
 
   @Get('trial-balance')
-  @ApiOperation({ summary: 'Generate Trial Balance' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Financial period ID' })
-  @ApiQuery({ name: 'asOfDate', required: false, description: 'Trial balance as of date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'includeZeroBalances', required: false, description: 'Include accounts with zero balance' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Trial Balance',
-  })
-  async getTrialBalance(
+  @ApiOperation({ summary: 'Trial balance: opening, period debits and credits, closing per account' })
+  @ApiQuery({ name: 'periodId', required: false })
+  @ApiQuery({ name: 'startDate', required: false, description: 'Default: start of the financial year' })
+  @ApiQuery({ name: 'asOfDate', required: false, description: 'Default: today' })
+  @ApiQuery({ name: 'includeZeroBalances', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Trial Balance' })
+  getTrialBalance(
     @Query('periodId') periodId?: string,
+    @Query('startDate') startDate?: string,
     @Query('asOfDate') asOfDate?: string,
-    @Query('includeZeroBalances') includeZeroBalances?: boolean,
-  ): Promise<any> {
-    return this.financialReportsService.getTrialBalance({
+    @Query('endDate') endDate?: string,
+    @Query('includeZeroBalances') includeZeroBalances?: string,
+  ) {
+    return this.statements.trialBalance({
       periodId,
-      asOfDate,
-      includeZeroBalances: includeZeroBalances === true,
+      startDate,
+      asOfDate: asOfDate || endDate,
+      includeZeroBalances: includeZeroBalances === 'true',
     });
   }
 
   @Get('general-ledger-report')
-  @ApiOperation({ summary: 'Generate General Ledger Report' })
-  @ApiQuery({ name: 'accountId', required: false, description: 'Account ID filter' })
-  @ApiQuery({ name: 'startDate', required: false, description: 'Start date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'endDate', required: false, description: 'End date (YYYY-MM-DD)' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Financial period ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'General Ledger Report',
-  })
-  async getGeneralLedgerReport(
+  @ApiOperation({ summary: 'Ledger lines with running balances (one account, or all)' })
+  @ApiQuery({ name: 'accountId', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  @ApiQuery({ name: 'periodId', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'General Ledger Report' })
+  getGeneralLedgerReport(
     @Query('accountId') accountId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
     @Query('periodId') periodId?: string,
-  ): Promise<any> {
-    return this.financialReportsService.getGeneralLedgerReport({
-      accountId,
-      startDate,
-      endDate,
-      periodId,
-    });
+  ) {
+    return this.statements.generalLedger({ accountId, startDate, endDate, periodId });
   }
 
   @Get('receivables-aging')
@@ -175,57 +137,25 @@ export class FinancialReportsController {
   }
 
   @Get('budget-variance')
-  @ApiOperation({ summary: 'Generate Budget vs Actual Variance Report' })
-  @ApiQuery({ name: 'budgetId', required: true, description: 'Budget ID' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Period ID for specific period analysis' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Budget Variance Report',
-  })
-  async getBudgetVarianceReport(
-    @Query('budgetId') budgetId: string,
-    @Query('periodId') periodId?: string,
-  ): Promise<any> {
-    return this.financialReportsService.getBudgetVarianceReport({
-      budgetId,
-      periodId,
-    });
+  @ApiOperation({ summary: 'Budget lines against ledger actuals on the same accounts' })
+  @ApiQuery({ name: 'budgetId', required: true })
+  @ApiQuery({ name: 'periodId', required: false, description: 'One period of the budget' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Budget Variance Report' })
+  getBudgetVarianceReport(@Query('budgetId') budgetId: string, @Query('periodId') periodId?: string) {
+    return this.statements.budgetVariance({ budgetId, periodId });
   }
 
   @Get('financial-ratios')
-  @ApiOperation({ summary: 'Calculate Financial Ratios' })
-  @ApiQuery({ name: 'periodId', required: false, description: 'Financial period ID' })
-  @ApiQuery({ name: 'asOfDate', required: false, description: 'Calculate ratios as of date (YYYY-MM-DD)' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Financial Ratios',
-  })
-  async getFinancialRatios(
+  @ApiOperation({ summary: 'Liquidity, profitability, leverage and efficiency ratios' })
+  @ApiQuery({ name: 'periodId', required: false })
+  @ApiQuery({ name: 'startDate', required: false, description: 'Start of the profit period; default financial year start' })
+  @ApiQuery({ name: 'asOfDate', required: false })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Financial Ratios' })
+  getFinancialRatios(
     @Query('periodId') periodId?: string,
+    @Query('startDate') startDate?: string,
     @Query('asOfDate') asOfDate?: string,
-  ): Promise<any> {
-    return this.financialReportsService.getFinancialRatios({
-      periodId,
-      asOfDate,
-    });
-  }
-
-  @Post('custom-report')
-  @ApiOperation({ summary: 'Generate custom financial report' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Custom Report',
-  })
-  async getCustomReport(
-    @Body() reportParams: {
-      reportType: string;
-      accounts?: string[];
-      startDate?: string;
-      endDate?: string;
-      groupBy?: string;
-      filters?: any;
-    },
-  ): Promise<any> {
-    return this.financialReportsService.getCustomReport(reportParams);
+  ) {
+    return this.statements.ratios({ periodId, startDate, asOfDate });
   }
 }

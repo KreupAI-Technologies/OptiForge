@@ -158,7 +158,8 @@ import { PeriodCloseService } from './services/period-close.service';
 import { GstReturnController } from './controllers/gst-return.controller';
 import { TdsReturnController } from './controllers/tds-return.controller';
 import { PeriodCloseController } from './controllers/period-close.controller';
-import { ProfitLossExportController } from './controllers/profit-loss-export.controller';
+import { StatementsExportController } from './controllers/statements-export.controller';
+import { FinancialStatementsService } from './services/financial-statements.service';
 
 @Module({
   imports: [
@@ -303,7 +304,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     GstReturnController,
     TdsReturnController,
     PeriodCloseController,
-    ProfitLossExportController,
+    StatementsExportController,
   ],
   providers: [
     ChartOfAccountsService,
@@ -315,6 +316,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     InvoiceService,
     PaymentService,
     FinancialReportsService,
+    FinancialStatementsService,
     BankReconciliationService,
     BankAccountService,
     CreditControlService,
@@ -362,6 +364,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     InvoiceService,
     PaymentService,
     FinancialReportsService,
+    FinancialStatementsService,
     BankReconciliationService,
     FinancialPeriodSeederService,
     TaxConfigSeederService,
