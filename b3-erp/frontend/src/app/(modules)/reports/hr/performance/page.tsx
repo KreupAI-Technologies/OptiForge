@@ -81,28 +81,28 @@ export default function PerformanceReport() {
                     icon={TrendingUp}
                     trend="+0.2 vs last qtr"
                     trendUp={true}
-                    onClick={() => router.push('/reports/hr/performance/department?department=All Departments')}
+                    onClick={() => router.push('/reports/hr/performance/department')}
                 />
                 <ClickableKPICard
                     title="High Performers"
                     value={data.highPerformers.toString()}
                     icon={Award}
                     subtext="Rating > 4.5"
-                    onClick={() => router.push('/reports/hr/performance/department?status=Outstanding')}
+                    onClick={() => router.push('/reports/hr/performance/department?status=High')}
                 />
                 <ClickableKPICard
                     title="Low Performers"
                     value={data.lowPerformers.toString()}
                     icon={AlertCircle}
                     subtext="Rating < 3.0"
-                    onClick={() => router.push('/reports/hr/performance/department?status=Average')}
+                    onClick={() => router.push('/reports/hr/performance/department?status=Low')}
                 />
                 <ClickableKPICard
                     title="Reviews Due"
                     value={data.reviewsDue.toString()}
                     icon={Users}
                     subtext="This Month"
-                    onClick={() => router.push('/reports/hr/performance/department?status=Pending')}
+                    onClick={() => router.push('/reports/hr/performance/department?status=Due')}
                 />
             </div>
 

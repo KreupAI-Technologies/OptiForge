@@ -95,13 +95,13 @@ export default function ProjectPerformanceReport() {
                     title="On Budget"
                     value={`${data.onBudget}%`}
                     color="green"
-                    onClick={() => router.push('/reports/project-management/performance/status?status=On Track')}
+                    onClick={() => router.push('/reports/project-management/performance/status?status=On Budget')}
                 />
                 <ClickableKPICard
                     title="On Schedule"
                     value={`${data.onSchedule}%`}
                     color="purple"
-                    onClick={() => router.push('/reports/project-management/performance/status?status=On Track')}
+                    onClick={() => router.push('/reports/project-management/performance/status?status=On Schedule')}
                 />
                 <ClickableKPICard
                     title="Team Members"
@@ -150,7 +150,7 @@ export default function ProjectPerformanceReport() {
                             {data.projects.map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
-                                    onClick={() => router.push(`/project-management/projects/${proj.id}`)}
+                                    onClick={() => router.push(`/project-management/${proj.id}`)}
                                 >
                                     <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.name}</td>
                                     <td className="px-4 py-3 text-sm text-right">

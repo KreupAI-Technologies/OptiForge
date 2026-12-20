@@ -91,7 +91,7 @@ export default function NCRCAPAReport() {
                     value={data.activeCAPAs.toString()}
                     icon={ClipboardCheck}
                     color="blue"
-                    onClick={() => router.push('/reports/quality/ncr-capa/status?status=In Progress')}
+                    onClick={() => router.push('/quality/capa')}
                 />
                 <ClickableKPICard
                     title="Closed NCRs"
@@ -105,7 +105,7 @@ export default function NCRCAPAReport() {
                     value={data.closedCAPAs.toString()}
                     icon={CheckCircle}
                     color="green"
-                    onClick={() => router.push('/reports/quality/ncr-capa/status?status=Closed')}
+                    onClick={() => router.push('/quality/capa')}
                 />
             </div>
 

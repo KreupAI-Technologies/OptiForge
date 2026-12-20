@@ -472,6 +472,402 @@ async function spendCategories(q: CompanyQuery): Promise<Payload> {
   };
 }
 
+// ----------------------------------------------------------------------- hr
+
+const PRESENT = ['Present', 'Late', 'Half Day', 'Work From Home', 'On Duty'];
+
+export function attendanceGroups(status: string, lateBy: number, overtime: number): string[] {
+  const groups = [status];
+  if (PRESENT.includes(status)) groups.push('Present');
+  if (status === 'Late' || lateBy > 0) groups.push('Late');
+  if (overtime > 0) groups.push('Overtime');
+  return [...new Set(groups)];
+}
+
+/** Attendance marked in the last 30 days (the window of the attendance KPIs). */
+async function attendanceRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT a.id, a.date, a.status::text status, a."checkInTime", a."checkOutTime", a."workingHours",
+       a."overtimeHours", a."lateBy", e.id employee_id, e."employeeCode", e."fullName", e."firstName", e."lastName",
+       COALESCE(d.name, 'Unassigned') dept, (a.date = CURRENT_DATE) today
+     FROM hr_attendance a JOIN hr_employees e ON e.id = a."employeeId"
+     LEFT JOIN hr_departments d ON d.id = e."departmentId"
+     WHERE a."companyId" = $1 AND a.date >= CURRENT_DATE - 30
+       AND NOT COALESCE(a."isHoliday",false) AND NOT COALESCE(a."isWeekOff",false)
+     ORDER BY a.date DESC, e."employeeCode" LIMIT 3000`,
+  );
+  return {
+    rows: rows.map((r) => ({
+      id: r.id,
+      employeeId: r.employee_id,
+      code: r.employeeCode,
+      name: r.fullName || [r.firstName, r.lastName].filter(Boolean).join(' '),
+      department: r.dept,
+      date: day(r.date),
+      checkIn: r.checkInTime ? String(r.checkInTime).slice(0, 5) : '',
+      checkOut: r.checkOutTime ? String(r.checkOutTime).slice(0, 5) : '',
+      hours: num(r.workingHours),
+      overtime: num(r.overtimeHours),
+      status: r.status,
+      groups: attendanceGroups(String(r.status), num(r.lateBy), num(r.overtimeHours)),
+      periods: r.today ? ['30d', 'today'] : ['30d'],
+    })),
+  };
+}
+
+/** Payslips of the latest payroll period (the period the payroll KPIs show). */
+async function payslipRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "payslipNumber", "employeeId", "employeeCode", "employeeName",
+       COALESCE("departmentName",'Unassigned') dept, "designationName", "periodMonth", "periodYear",
+       "paidDays", "grossEarnings", "grossDeductions", "netPayable", "paymentStatus", status
+     FROM payroll_payslips WHERE "companyId" = $1
+       AND "periodYear" * 100 + "periodMonth" = (SELECT max("periodYear" * 100 + "periodMonth") FROM payroll_payslips WHERE "companyId" = $1)
+     ORDER BY "employeeCode"`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const paid = String(r.paymentStatus ?? '').toLowerCase() === 'paid';
+      return {
+        id: r.id,
+        employeeId: r.employeeId,
+        code: r.employeeCode,
+        name: r.employeeName,
+        department: r.dept,
+        designation: r.designationName || '',
+        period: `${r.periodYear}-${String(r.periodMonth).padStart(2, '0')}`,
+        paidDays: num(r.paidDays),
+        gross: num(r.grossEarnings),
+        deductions: num(r.grossDeductions),
+        net: num(r.netPayable),
+        status: r.paymentStatus || r.status,
+        groups: [
+          String(r.paymentStatus || r.status),
+          ...(num(r.grossDeductions) > 0 ? ['Deductions'] : []),
+          ...(paid ? ['Paid'] : ['Unpaid']),
+        ],
+      };
+    }),
+  };
+}
+
+export function reviewGroups(rating: number | null, status: string, dueDate: string, horizon: string): string[] {
+  const groups: string[] = [];
+  if (rating !== null && rating >= 4) groups.push('High');
+  if (rating !== null && rating < 2.5) groups.push('Low');
+  if (!['completed', 'closed', 'acknowledged'].includes(status.toLowerCase()) && dueDate && dueDate <= horizon) {
+    groups.push('Due');
+  }
+  return groups;
+}
+
+async function reviewRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT r.id, r."reviewNumber", r."employeeId", COALESCE(e."employeeCode", r."employeeCode") code,
+       COALESCE(e."fullName", r."employeeName") name, COALESCE(d.name, r.department, 'Unassigned') dept,
+       r.designation, r.cycle, r."reviewPeriodFrom", r."reviewPeriodTo", r."reviewDate", r."scheduledDate",
+       COALESCE(r.status,'') status, COALESCE(r."calibratedRating", r."finalRating", r."managerRating") rating,
+       r."reviewerName", (CURRENT_DATE + 30)::text horizon
+     FROM hr_performance_reviews r LEFT JOIN hr_employees e ON e.id = r."employeeId"
+     LEFT JOIN hr_departments d ON d.id = e."departmentId"
+     WHERE r."companyId" = $1 ORDER BY COALESCE(r."reviewDate", r."scheduledDate") DESC NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const rating = r.rating === null || r.rating === undefined ? null : round(num(r.rating));
+      const due = day(r.scheduledDate) || day(r.reviewPeriodTo);
+      return {
+        id: r.id,
+        employeeId: r.employeeId,
+        code: r.code,
+        name: r.name,
+        department: r.dept,
+        designation: r.designation || '',
+        period: [day(r.reviewPeriodFrom), day(r.reviewPeriodTo)].filter(Boolean).join(' to ') || r.cycle || '',
+        reviewer: r.reviewerName || '',
+        rating,
+        reviewDate: day(r.reviewDate) || due,
+        status: r.status || 'Draft',
+        groups: reviewGroups(rating, String(r.status), due, String(r.horizon)),
+      };
+    }),
+  };
+}
+
+// ---------------------------------------------------------------------- crm
+
+const LEAD_QUALIFIED = ['qualified', 'proposal', 'negotiation', 'won'];
+
+async function leadRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "firstName", "lastName", company, email, COALESCE(NULLIF(trim("leadSource"), ''), 'Unknown') source,
+       status, "estimatedValue", "assignedTo", "createdAt",
+       EXTRACT(EPOCH FROM (now() - "updatedAt")) / 86400 idle,
+       ("createdAt" >= date_trunc('month', now())) this_month
+     FROM crm_leads WHERE "companyId" = $1 ORDER BY "createdAt" DESC LIMIT 2000`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const status = String(r.status ?? '');
+      const closed = ['won', 'lost'].includes(status);
+      return {
+        id: r.id,
+        name: [r.firstName, r.lastName].filter(Boolean).join(' '),
+        company: r.company || '',
+        source: r.source,
+        value: num(r.estimatedValue),
+        created: day(r.createdAt),
+        idleDays: closed ? null : round(num(r.idle), 0),
+        status,
+        groups: [status, ...(LEAD_QUALIFIED.includes(status) ? ['Qualified'] : [])],
+        periods: r.this_month ? ['all', 'month'] : ['all'],
+      };
+    }),
+  };
+}
+
+const CLOSED_WON = ['closed_won', 'won'];
+const CLOSED_LOST = ['closed_lost', 'lost'];
+
+async function opportunityRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "opportunityNumber", name, "customerName", COALESCE("ownerName", 'Unassigned') owner,
+       stage, COALESCE(probability,0) probability, amount, "expectedCloseDate", "actualCloseDate"
+     FROM crm_opportunities WHERE "companyId" = $1 AND COALESCE("isActive", true)
+     ORDER BY "expectedCloseDate" NULLS LAST`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const stage = String(r.stage ?? '');
+      const state = CLOSED_WON.includes(stage) ? 'Won' : CLOSED_LOST.includes(stage) ? 'Lost' : 'Open';
+      return {
+        id: r.id,
+        number: r.opportunityNumber,
+        name: r.name,
+        customer: r.customerName || '',
+        owner: r.owner,
+        stage,
+        probability: num(r.probability),
+        closeDate: day(r.actualCloseDate) || day(r.expectedCloseDate),
+        amount: num(r.amount),
+        weighted: state === 'Open' ? round((num(r.amount) * num(r.probability)) / 100, 0) : null,
+        status: state,
+        groups: [stage, state],
+      };
+    }),
+  };
+}
+
+async function customerRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT id, "customerCode", "customerName", "customerType"::text type, industry, territory,
+       COALESCE("salesPerson", '') sales_person, "createdAt", "totalSales", "lastSaleDate", status::text status,
+       ("createdAt" >= now() - interval '90 days') is_new
+     FROM customers WHERE "companyId" = $1 ORDER BY "createdAt" DESC LIMIT 2000`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const lost = ['inactive', 'blocked', 'closed'].includes(String(r.status).toLowerCase());
+      return {
+        id: r.id,
+        code: r.customerCode,
+        name: r.customerName,
+        type: r.type || '',
+        industry: r.industry || '',
+        territory: r.territory || '',
+        salesPerson: r.sales_person,
+        since: day(r.createdAt),
+        totalSales: num(r.totalSales),
+        lastSale: day(r.lastSaleDate),
+        status: r.status,
+        groups: [String(r.status), ...(r.is_new ? ['New'] : []), lost ? 'Lost' : 'Retained'],
+      };
+    }),
+  };
+}
+
+// -------------------------------------------------------------------- sales
+
+/** Booked order lines (not draft or cancelled), the basis of top products. */
+async function salesLineRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT i.id, o.id order_id, o."orderNumber", o."orderDate", o."customerName", o.status,
+       COALESCE(i."itemCode", i."itemName") product_id, i."itemName", i.quantity, i.uom, i."lineTotal"
+     FROM sales_order_items i JOIN sales_orders o ON o.id = i."orderId"
+     WHERE o."companyId" = $1 AND o.status NOT IN ('cancelled','draft')
+     ORDER BY o."orderDate" DESC NULLS LAST LIMIT 3000`,
+  );
+  return {
+    rows: rows.map((r) => ({
+      id: r.id,
+      orderId: r.order_id,
+      number: r.orderNumber,
+      date: day(r.orderDate),
+      customer: r.customerName,
+      productId: String(r.product_id ?? ''),
+      product: r.itemName,
+      quantity: num(r.quantity),
+      uom: r.uom,
+      value: num(r.lineTotal),
+      status: r.status,
+    })),
+  };
+}
+
+async function salespersonRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT COALESCE("salesPersonId","salesPersonName",'unassigned') id, COALESCE("salesPersonName",'Unassigned') name,
+       count(*) orders, COALESCE(sum("totalAmount"),0) revenue,
+       count(*) FILTER (WHERE status IN ('delivered','completed')) delivered,
+       max("orderDate") last_order
+     FROM sales_orders WHERE "companyId" = $1 AND status NOT IN ('cancelled','draft')
+     GROUP BY 1, 2 ORDER BY revenue DESC`,
+  );
+  const total = rows.reduce((s, r) => s + num(r.revenue), 0);
+  return {
+    rows: rows.map((r) => ({
+      id: String(r.id),
+      name: r.name,
+      orders: num(r.orders),
+      revenue: num(r.revenue),
+      share: pct(num(r.revenue), total),
+      avgOrder: num(r.orders) ? round(num(r.revenue) / num(r.orders), 0) : 0,
+      delivered: num(r.delivered),
+      lastOrder: day(r.last_order),
+    })),
+  };
+}
+
+// ------------------------------------------------------------------ quality
+
+async function ncrRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT n.id, n."ncrNumber", n.title, n.source, n.severity::text severity, n.status::text status,
+       n."reportedBy", n."reportedDate", n."assignedTo",
+       CURRENT_DATE - COALESCE(n."reportedDate", n."createdAt"::date) age,
+       (SELECT string_agg(c."capaNumber", ', ') FROM capas c WHERE c."companyId" = n."companyId" AND c."ncrId"::text = n.id::text) capas
+     FROM ncrs n WHERE n."companyId" = $1 ORDER BY n."createdAt" DESC`,
+  );
+  return {
+    rows: rows.map((r) => {
+      const closed = String(r.status) === 'closed';
+      return {
+        id: r.id,
+        number: r.ncrNumber,
+        title: r.title,
+        source: r.source || '',
+        severity: r.severity,
+        reportedBy: r.reportedBy || '',
+        assignedTo: r.assignedTo || '',
+        date: day(r.reportedDate),
+        age: closed ? null : num(r.age),
+        capa: r.capas || '',
+        status: r.status,
+        groups: [String(r.status), closed ? 'Closed' : 'Open'],
+      };
+    }),
+  };
+}
+
+// ----------------------------------------------------------------- projects
+
+export function projectGroups(p: {
+  status: string;
+  budget: number;
+  actual: number;
+  progress: number;
+  schedule: number;
+}): string[] {
+  const active = !['completed', 'closed', 'cancelled'].includes(p.status.toLowerCase());
+  const groups = [p.status];
+  if (active) groups.push('Active');
+  if (p.budget > 0) groups.push(p.actual <= p.budget ? 'On Budget' : 'Over Budget');
+  if (active) groups.push(p.progress >= p.schedule ? 'On Schedule' : 'Behind Schedule');
+  return groups;
+}
+
+async function projectRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `SELECT p.id, p.name, p.project_code, p."clientName", p.status, COALESCE(p.budget_allocated,0) budget,
+       COALESCE(p.budget_spent,0) spent, COALESCE(p.progress,0) progress,
+       COALESCE(p.planned_start, p."startDate") s, COALESCE(p.planned_end, p."endDate") e,
+       COALESCE(u."fullName", NULLIF(trim(concat(u."firstName", ' ', u."lastName")), ''), '') manager
+     FROM projects p LEFT JOIN it_users u ON u.id::text = COALESCE(p.project_manager_id, p."managerId")::text
+     WHERE p."companyId" = $1 ORDER BY p."createdAt" DESC`,
+  );
+  const now = Date.now();
+  return {
+    rows: rows.map((p) => {
+      const s = p.s ? new Date(String(p.s)).getTime() : 0;
+      const e = p.e ? new Date(String(p.e)).getTime() : 0;
+      const schedule = s && e && e > s ? round(Math.min(100, Math.max(0, ((now - s) / (e - s)) * 100)), 0) : 0;
+      const row = {
+        status: String(p.status ?? 'unknown'),
+        budget: num(p.budget),
+        actual: num(p.spent),
+        progress: num(p.progress),
+        schedule,
+      };
+      return {
+        id: p.id,
+        code: p.project_code || '',
+        name: p.name,
+        client: p.clientName || '',
+        manager: p.manager,
+        ...row,
+        end: day(p.e),
+        groups: projectGroups(row),
+      };
+    }),
+  };
+}
+
+/**
+ * Active employees with their current project allocations (allocations are
+ * keyed by user account; employees link through hr_employees.userId), plus
+ * allocated users without an employee record.
+ */
+async function resourceRows(q: CompanyQuery): Promise<Payload> {
+  const rows = await q(
+    `WITH alloc AS (
+       SELECT r.user_id::text user_id, string_agg(DISTINCT p.name, ', ') projects,
+         string_agg(DISTINCT r.role, ', ') roles, COALESCE(sum(r.allocation_percentage),0) pct,
+         COALESCE(sum(r.total_hours_allocated),0) hours, COALESCE(sum(r.total_hours_spent),0) spent
+       FROM project_resources r JOIN projects p ON p.id = r.project_id
+       WHERE r."companyId" = $1 AND (r.end_date IS NULL OR r.end_date >= CURRENT_DATE)
+       GROUP BY 1)
+     SELECT e.id::text id, e."employeeCode" code, e."fullName" name, d.name dept, a.*
+     FROM hr_employees e LEFT JOIN hr_departments d ON d.id = e."departmentId"
+     LEFT JOIN alloc a ON a.user_id = e."userId"::text
+     WHERE e."companyId" = $1 AND NOT COALESCE(e."isExited",false)
+     UNION ALL
+     SELECT a.user_id, NULL, COALESCE(u."fullName", u.username), u.department, a.*
+     FROM alloc a LEFT JOIN it_users u ON u.id::text = a.user_id
+     WHERE NOT EXISTS (SELECT 1 FROM hr_employees e WHERE e."companyId" = $1 AND e."userId"::text = a.user_id)`,
+  );
+  return {
+    rows: rows
+      .map((r) => {
+        const allocated = r.user_id !== null && r.user_id !== undefined;
+        return {
+          id: r.id,
+          isEmployee: r.code !== null && r.code !== undefined,
+          code: r.code || '',
+          name: r.name || '',
+          department: r.dept || '',
+          role: r.roles || '',
+          projects: r.projects || '',
+          allocation: allocated ? num(r.pct) : 0,
+          hours: num(r.hours),
+          spent: num(r.spent),
+          utilization: num(r.hours) > 0 ? pct(num(r.spent), num(r.hours)) : null,
+          status: allocated ? 'Allocated' : 'Available',
+        };
+      })
+      .sort((a, b) => b.allocation - a.allocation || String(a.name).localeCompare(String(b.name))),
+  };
+}
+
 // ------------------------------------------------------------------ registry
 
 export interface DetailRowReport {
@@ -494,4 +890,15 @@ export const DETAIL_ROW_REPORTS: Record<string, DetailRowReport> = {
   'production.performance.work-centers': { title: 'OEE by Work Center', category: 'production', build: workCenterOee },
   'procurement.po.list': { title: 'Purchase Orders', category: 'procurement', build: purchaseOrderRows },
   'procurement.spend.categories': { title: 'Spend by Category', category: 'procurement', build: spendCategories },
+  'hr.attendance.records': { title: 'Attendance Records', category: 'hr', build: attendanceRows },
+  'hr.payroll.payslips': { title: 'Payslips', category: 'hr', build: payslipRows },
+  'hr.performance.reviews': { title: 'Performance Reviews', category: 'hr', build: reviewRows },
+  'crm.leads.list': { title: 'Leads', category: 'crm', build: leadRows },
+  'crm.pipeline.opportunities': { title: 'Opportunities', category: 'crm', build: opportunityRows },
+  'crm.customers.list': { title: 'Customers', category: 'crm', build: customerRows },
+  'sales.performance.lines': { title: 'Order Lines', category: 'sales', build: salesLineRows },
+  'sales.performance.salespeople': { title: 'Sales by Salesperson', category: 'sales', build: salespersonRows },
+  'quality.ncr-capa.ncrs': { title: 'Nonconformance Reports', category: 'quality', build: ncrRows },
+  'project-management.performance.projects': { title: 'Projects', category: 'project-management', build: projectRows },
+  'project-management.resources.people': { title: 'Resources', category: 'project-management', build: resourceRows },
 };
