@@ -1,92 +1,91 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
-import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
-import { fetchDomainList } from '@/services/reports-data.service';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { useLoader } from '@/components/ui/LiveTabShell';
 import { exportToCsv } from '@/lib/export';
+import { FinancialReportsService } from '@/services/financial-reports.service';
+import { Figure, PeriodControls, StatementFrame } from '@/components/finance/statements/StatementParts';
+import { formatAmount, formatPercent, resolvePeriod, type PeriodKey } from '@/components/finance/statements/statement-periods';
 
+/** Revenue before tax per customer: posted sales invoices less credit notes, against the previous period. */
 export default function RevenueAnalysisReport() {
-    const router = useRouter();
-    const [revenueStreams, setRevenueStreams] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            setIsLoading(true);
-            setLoadError(null);
-            try {
-                // Revenue analysis derives from posted sales invoices, grouped by customer.
-                const raw = await fetchDomainList<any>('finance/invoices?invoiceType=Sales Invoice');
-                const groups = new Map<string, number>();
-                (Array.isArray(raw) ? raw : []).forEach((r: any) => {
-                    const key = r.partyName ?? 'Unknown';
-                    groups.set(key, (groups.get(key) ?? 0) + Number(r.totalAmount ?? 0));
-                });
-                const mapped = Array.from(groups.entries())
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([product, revenue], i) => ({
-                        id: `REV-${String(i + 1).padStart(3, '0')}`,
-                        product,
-                        category: 'Sales',
-                        revenue,
-                        growth: 0,
-                    }));
-                if (!cancelled) setRevenueStreams(mapped);
-            } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setRevenueStreams([]); }
-            } finally {
-                if (!cancelled) setIsLoading(false);
-            }
-        })();
-        return () => { cancelled = true; };
-    }, []);
-
-    return (
-        <div className="w-full p-3">
-            {isLoading && <div className="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading…</div>}
-            {loadError && !isLoading && <div className="mb-3 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
-            <div className="flex justify-between items-center mb-3">
-                <div>
-                    <h1 className="text-3xl font-bold mb-2">Revenue Analysis</h1>
-                    <p className="text-gray-600">Detailed breakdown of revenue by product/service</p>
-                </div>
-                <Button variant="outline" onClick={() => exportToCsv('revenue-analysis', revenueStreams)} disabled={revenueStreams.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
-            </div>
-
-            <Card>
-                <CardHeader><CardTitle>Revenue by Product Line</CardTitle></CardHeader>
-                <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Product/Service</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Category</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Revenue</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">YoY Growth</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {revenueStreams.map((item) => (
-                                <ClickableTableRow
-                                    key={item.id}
-                                    onClick={() => router.push(`/reports/finance/revenue-analysis/details?product=${encodeURIComponent(item.product)}`)}
-                                >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.product}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-500">{item.category}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.revenue.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-green-600">+{item.growth}%</td>
-                                </ClickableTableRow>
-                            ))}
-                        </tbody>
-                    </table>
-                </CardContent>
-            </Card>
-        </div>
-    );
+  const [period, setPeriod] = useState<PeriodKey>('fy-to-date');
+  const [custom, setCustom] = useState({ from: '', to: '' });
+  const range = useMemo(() => resolvePeriod(period, new Date(), custom), [period, custom]);
+  const { data: r, loading, error, retry } = useLoader(
+    () => FinancialReportsService.getRevenueByCustomer({ startDate: range.from, endDate: range.to }),
+    [range.from, range.to],
+  );
+  const qs = r ? `startDate=${r.periodStart}&endDate=${r.periodEnd}` : '';
+  return (
+    <StatementFrame
+      title="Revenue by Customer"
+      subtitle={r ? `${r.periodStart} to ${r.periodEnd}, compared with ${r.comparePeriod.start} to ${r.comparePeriod.end}` : 'Posted sales invoices less credit notes'}
+      loading={loading}
+      error={error}
+      onRetry={retry}
+      controls={
+        <>
+          <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
+          <button
+            disabled={!r?.customers.length}
+            onClick={() => r && exportToCsv(`revenue-by-customer-${r.periodStart}-${r.periodEnd}`, r.customers.map(({ partyId, ...c }) => c))}
+            className="ml-auto rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+        </>
+      }
+    >
+      {r && (
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <Figure label="Revenue (before tax)" value={formatAmount(r.totals.revenue)} note={`Previous ${formatAmount(r.totals.previous)}`} />
+            <Figure label="Change" value={formatPercent(r.totals.growth)} tone={(r.totals.growth ?? 0) < 0 ? 'text-red-600' : 'text-green-700'} />
+            <Figure label="Customers invoiced" value={r.totals.customers} note={`${r.totals.invoices} invoices, ${r.totals.creditNotes} credit notes`} />
+            <Figure label="Output tax billed" value={formatAmount(r.totals.tax)} />
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                  <th className="px-3 py-2 text-left">Customer</th>
+                  <th className="px-3 py-2 text-right">Invoices</th>
+                  <th className="px-3 py-2 text-right">Revenue</th>
+                  <th className="px-3 py-2 text-right">Share</th>
+                  <th className="px-3 py-2 text-right">Previous period</th>
+                  <th className="px-3 py-2 text-right">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.customers.map((c) => (
+                  <tr key={c.partyId} className="border-t border-gray-100">
+                    <td className="px-3 py-1.5">
+                      <Link href={`/reports/finance/revenue-analysis/details?party=${encodeURIComponent(c.partyId)}&${qs}`} className="text-blue-700 hover:underline">
+                        {c.partyName}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-1.5 text-right">
+                      {c.invoices}
+                      {c.creditNotes ? <span className="text-xs text-gray-500"> / {c.creditNotes} CN</span> : null}
+                    </td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{formatAmount(c.revenue)}</td>
+                    <td className="px-3 py-1.5 text-right">{formatPercent(c.share)}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums text-gray-500">{formatAmount(c.previous)}</td>
+                    <td className={`px-3 py-1.5 text-right ${(c.growth ?? 0) < 0 ? 'text-red-600' : 'text-green-700'}`}>{formatPercent(c.growth)}</td>
+                  </tr>
+                ))}
+                {!r.customers.length && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-4 text-center text-gray-500">No sales invoice was posted in these periods.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </StatementFrame>
+  );
 }

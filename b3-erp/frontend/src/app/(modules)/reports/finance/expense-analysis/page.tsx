@@ -1,76 +1,107 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
-import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
-import { fetchDomainList } from '@/services/reports-data.service';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useLoader } from '@/components/ui/LiveTabShell';
 import { exportToCsv } from '@/lib/export';
+import { FinancialReportsService } from '@/services/financial-reports.service';
+import { Figure, StatementFrame } from '@/components/finance/statements/StatementParts';
+import { formatAmount, formatPercent } from '@/components/finance/statements/statement-periods';
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const label = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`;
+
+/** Expense per account per month from the posted ledger. */
 export default function ExpenseAnalysisReport() {
-    const router = useRouter();
-    const [expenses, setExpenses] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            setIsLoading(true); setLoadError(null);
-            try {
-                const raw = await fetchDomainList<any>('finance/cost-centers');
-                const mapped = raw.map((r: any) => ({ id: r.costCenterCode ?? r.id, category: r.costCenterName ?? '', amount: Number(r.actualAmount ?? 0), budget: Number(r.budgetAmount ?? 0), variance: Number(r.actualAmount ?? 0) - Number(r.budgetAmount ?? 0) }));
-                if (!cancelled) setExpenses(mapped);
-            } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setExpenses([]); }
-            } finally { if (!cancelled) setIsLoading(false); }
-        })();
-        return () => { cancelled = true; };
-    }, []);
-
-    return (
-        <div className="w-full p-3">
-            {isLoading && <div className="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading…</div>}
-            {loadError && !isLoading && <div className="mb-3 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>}
-            <div className="flex justify-between items-center mb-3">
-                <div>
-                    <h1 className="text-3xl font-bold mb-2">Expense Analysis</h1>
-                    <p className="text-gray-600">Categorized expense tracking and trends</p>
-                </div>
-                <Button variant="outline" onClick={() => exportToCsv('expense-analysis', expenses)} disabled={expenses.length === 0}><Download className="mr-2 h-4 w-4" />Export</Button>
-            </div>
-
-            <Card>
-                <CardHeader><CardTitle>Expenses by Category</CardTitle></CardHeader>
-                <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Category</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Actual Spend</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Budget</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Variance</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {expenses.map((item) => (
-                                <ClickableTableRow
-                                    key={item.id}
-                                    onClick={() => router.push(`/reports/finance/expense-analysis/details?category=${encodeURIComponent(item.category)}`)}
-                                >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.category}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.amount.toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-sm text-right text-gray-500">₹{item.budget.toLocaleString()}</td>
-                                    <td className={`px-4 py-3 text-sm text-right font-medium ${item.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                        {item.variance > 0 ? '+' : ''}₹{item.variance.toLocaleString()}
-                                    </td>
-                                </ClickableTableRow>
-                            ))}
-                        </tbody>
-                    </table>
-                </CardContent>
-            </Card>
-        </div>
-    );
+  const [months, setMonths] = useState(12);
+  const { data: t, loading, error, retry } = useLoader(() => FinancialReportsService.getMonthlyTrend({ type: 'Expense', months }), [months]);
+  return (
+    <StatementFrame
+      title="Expense Analysis"
+      subtitle={t ? `Expense accounts by month, ${t.periodStart} to ${t.periodEnd}` : 'Expense accounts by month'}
+      loading={loading}
+      error={error}
+      onRetry={retry}
+      controls={
+        <>
+          <label className="text-sm">
+            <span className="mb-1 block text-xs text-gray-500">Months</span>
+            <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+              {[3, 6, 12, 24].map((m) => (
+                <option key={m} value={m}>
+                  Last {m}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            disabled={!t?.lines.length}
+            onClick={() =>
+              t &&
+              exportToCsv(
+                `expense-analysis-${t.periodEnd}`,
+                t.lines.map((l) => ({ Code: l.accountCode, Account: l.accountName, ...Object.fromEntries(t.months.map((m, i) => [m, l.values[i]])), Total: l.total })),
+              )
+            }
+            className="ml-auto rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+        </>
+      }
+    >
+      {t && (
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <Figure label={`Expenses, last ${t.months.length} months`} value={formatAmount(t.total)} />
+            <Figure label={`This month (${label(t.months[t.months.length - 1])})`} value={formatAmount(t.totals[t.totals.length - 1] ?? 0)} note={`Against last month: ${formatPercent(t.lastMonthChange)}`} />
+            <Figure label="Accounts with spend" value={t.lines.length} />
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+                <tr>
+                  <th className="sticky left-0 bg-gray-100 px-3 py-2 text-left">Account</th>
+                  {t.months.map((m) => (
+                    <th key={m} className="px-3 py-2 text-right whitespace-nowrap">{label(m)}</th>
+                  ))}
+                  <th className="px-3 py-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.lines.map((l) => (
+                  <tr key={l.accountId} className="border-t border-gray-100">
+                    <td className="sticky left-0 bg-white px-3 py-1.5 whitespace-nowrap">
+                      <Link href={`/reports/finance/expense-analysis/details?code=${encodeURIComponent(l.accountCode)}`} className="text-blue-700 hover:underline">
+                        <span className="mr-1 font-mono text-xs text-gray-400">{l.accountCode}</span>
+                        {l.accountName}
+                      </Link>
+                    </td>
+                    {l.values.map((v, i) => (
+                      <td key={i} className="px-3 py-1.5 text-right tabular-nums">{v ? formatAmount(v) : ''}</td>
+                    ))}
+                    <td className="px-3 py-1.5 text-right font-medium tabular-nums">{formatAmount(l.total)}</td>
+                  </tr>
+                ))}
+                {t.lines.length > 0 && (
+                  <tr className="border-t-2 border-gray-300 bg-blue-50 font-semibold">
+                    <td className="sticky left-0 bg-blue-50 px-3 py-2">Total</td>
+                    {t.totals.map((v, i) => (
+                      <td key={i} className="px-3 py-2 text-right tabular-nums">{formatAmount(v)}</td>
+                    ))}
+                    <td className="px-3 py-2 text-right tabular-nums">{formatAmount(t.total)}</td>
+                  </tr>
+                )}
+                {!t.lines.length && (
+                  <tr>
+                    <td colSpan={t.months.length + 2} className="px-3 py-4 text-center text-gray-500">No expense was posted in these months.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </StatementFrame>
+  );
 }
