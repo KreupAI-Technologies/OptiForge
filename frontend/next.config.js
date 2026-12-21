@@ -1,3 +1,8 @@
+// NEXT_LOW_MEMORY_BUILD=1 (set on Render, whose build machine has 8 GB) trades
+// build speed for memory: one static-generation worker, webpack's memory
+// optimizations, and no in-build typecheck (run `npm run type-check` instead).
+const lowMemoryBuild = process.env.NEXT_LOW_MEMORY_BUILD === '1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -32,6 +37,7 @@ const nextConfig = {
     // Proxied API calls (API_PROXY_TARGET) are cut after this; Next's own
     // default is 30 s, too short for reports and exports.
     proxyTimeout: Number(process.env.API_PROXY_TIMEOUT_MS) || 120000,
+    ...(lowMemoryBuild ? { cpus: 1, webpackMemoryOptimizations: true } : {}),
   },
   eslint: {
     // ESLint is run separately; keep it out of the production build to avoid
@@ -40,7 +46,8 @@ const nextConfig = {
   },
   typescript: {
     // Typecheck is now clean (npx tsc --noEmit → 0 errors); enforce it in the build.
-    ignoreBuildErrors: false,
+    // Skipped only in a low-memory build.
+    ignoreBuildErrors: lowMemoryBuild,
   },
 }
 
