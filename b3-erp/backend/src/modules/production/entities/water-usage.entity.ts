@@ -6,7 +6,13 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type WaterSource = 'municipal' | 'groundwater' | 'rainwater' | 'recycled' | 'surface_water' | 'other';
+export type WaterSource =
+  | 'municipal'
+  | 'groundwater'
+  | 'rainwater'
+  | 'recycled'
+  | 'surface_water'
+  | 'other';
 export type WaterUseType = 'process' | 'cooling' | 'cleaning' | 'sanitary' | 'landscape' | 'other';
 
 @Entity('water_usages')

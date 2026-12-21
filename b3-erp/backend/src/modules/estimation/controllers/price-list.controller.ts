@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { PriceList } from '../entities/price-list.entity';
 import { PriceListService } from '../services/price-list.service';
 
@@ -35,10 +25,7 @@ export class PriceListController {
   }
 
   @Get(':id')
-  findOne(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<PriceList> {
+  findOne(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<PriceList> {
     return this.priceListService.findOne(companyId, id);
   }
 
@@ -52,10 +39,7 @@ export class PriceListController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.priceListService.delete(companyId, id);
   }
 }

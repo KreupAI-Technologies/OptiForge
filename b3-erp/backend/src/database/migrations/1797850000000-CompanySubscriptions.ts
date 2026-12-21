@@ -25,7 +25,9 @@ export class CompanySubscriptions1797850000000 implements MigrationInterface {
         "updatedAt" TIMESTAMP NOT NULL DEFAULT now(),
         CONSTRAINT "PK_it_company_subscriptions" PRIMARY KEY ("id")
       )`);
-    await queryRunner.query(`CREATE UNIQUE INDEX "UQ_it_company_subscriptions_company" ON "it_company_subscriptions" ("companyId")`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "UQ_it_company_subscriptions_company" ON "it_company_subscriptions" ("companyId")`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

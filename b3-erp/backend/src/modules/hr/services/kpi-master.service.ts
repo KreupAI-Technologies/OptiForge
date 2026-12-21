@@ -27,9 +27,7 @@ export class KpiMasterService {
     return entity;
   }
 
-  async create(
-    data: Partial<KpiMaster> & { companyId: string },
-  ): Promise<KpiMaster> {
+  async create(data: Partial<KpiMaster> & { companyId: string }): Promise<KpiMaster> {
     const entity = this.repo.create(data);
     if (!entity.kpiCode) {
       entity.kpiCode = await nextDocumentNumber(this.repo, 'kpiCode', {

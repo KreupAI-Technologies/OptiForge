@@ -28,16 +28,26 @@ function build(opts: { approvals?: any[]; assigned?: number; users?: number } = 
 describe('workflow documents access', () => {
   it('lets project viewers and the uploader open a document', async () => {
     const { svc } = build();
-    await expect(svc.getDocumentFor('d1', { id: 'x', permissions: ['PROJECT_VIEW'] })).resolves.toBeTruthy();
-    await expect(svc.getDocumentFor('d1', { id: 'uploader', permissions: [] })).resolves.toBeTruthy();
+    await expect(
+      svc.getDocumentFor('d1', { id: 'x', permissions: ['PROJECT_VIEW'] }),
+    ).resolves.toBeTruthy();
+    await expect(
+      svc.getDocumentFor('d1', { id: 'uploader', permissions: [] }),
+    ).resolves.toBeTruthy();
   });
 
   it('lets an assigned approver open it and hides it from everyone else', async () => {
     await expect(
-      build({ approvals: [{ id: 'a1' }], assigned: 1 }).svc.getDocumentFor('d1', { id: 'appr', permissions: [] }),
+      build({ approvals: [{ id: 'a1' }], assigned: 1 }).svc.getDocumentFor('d1', {
+        id: 'appr',
+        permissions: [],
+      }),
     ).resolves.toBeTruthy();
     await expect(
-      build({ approvals: [{ id: 'a1' }], assigned: 0 }).svc.getDocumentFor('d1', { id: 'other', permissions: [] }),
+      build({ approvals: [{ id: 'a1' }], assigned: 0 }).svc.getDocumentFor('d1', {
+        id: 'other',
+        permissions: [],
+      }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
@@ -45,12 +55,26 @@ describe('workflow documents access', () => {
     const ok = build({ users: 2 });
     await ok.svc.submitForApproval('d1', [U1, U2, U1], 'me');
     expect(ok.approvalService.createApproval).toHaveBeenCalledWith(
-      'p1', 'document_approval', 'd1', 'parallel',
-      [{ approverId: U1, stepNumber: 1 }, { approverId: U2, stepNumber: 1 }], 'me', expect.any(String),
+      'p1',
+      'document_approval',
+      'd1',
+      'parallel',
+      [
+        { approverId: U1, stepNumber: 1 },
+        { approverId: U2, stepNumber: 1 },
+      ],
+      'me',
+      expect.any(String),
     );
-    await expect(build({ users: 1 }).svc.submitForApproval('d1', [U1, U2], 'me')).rejects.toBeInstanceOf(NotFoundException);
-    await expect(build({ users: 1 }).svc.submitForApproval('d1', [U1], U1)).rejects.toBeInstanceOf(BadRequestException);
-    await expect(build().svc.submitForApproval('d1', [], 'me')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      build({ users: 1 }).svc.submitForApproval('d1', [U1, U2], 'me'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(build({ users: 1 }).svc.submitForApproval('d1', [U1], U1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(build().svc.submitForApproval('d1', [], 'me')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 
   it('maps workflow documents to the project module', () => {

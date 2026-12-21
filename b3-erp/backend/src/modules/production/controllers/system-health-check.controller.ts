@@ -1,6 +1,4 @@
-import {
-  Controller, Get, Post, Param, Query, HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SystemHealthCheckService } from '../services/system-health-check.service';
 import { SystemHealthCheck } from '../entities/system-health-check.entity';

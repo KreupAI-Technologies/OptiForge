@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn, Unique} from 'typeorm';
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { WorkCenter } from './work-center.entity';
 
 export type CapacityPlanStatus = 'draft' | 'active' | 'completed' | 'cancelled';
@@ -20,7 +22,7 @@ export class CapacityPlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number'})
+  @Column({ name: 'plan_number' })
   planNumber: string;
 
   @Column()
@@ -61,26 +63,32 @@ export class CapacityPlan {
   capacityUnit: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  capacityBreakdown: {
-    period: string;
-    available: number;
-    required: number;
-    utilization: number;
-  }[] | null;
+  capacityBreakdown:
+    | {
+        period: string;
+        available: number;
+        required: number;
+        utilization: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  resourceAllocations: {
-    resourceId: string;
-    resourceType: string;
-    allocatedHours: number;
-  }[] | null;
+  resourceAllocations:
+    | {
+        resourceId: string;
+        resourceType: string;
+        allocatedHours: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  constraints: {
-    type: string;
-    description: string;
-    impact: string;
-  }[] | null;
+  constraints:
+    | {
+        type: string;
+        description: string;
+        impact: string;
+      }[]
+    | null;
 
   @Column({ name: 'is_bottleneck', type: 'boolean', default: false })
   isBottleneck: boolean;

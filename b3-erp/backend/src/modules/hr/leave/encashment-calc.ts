@@ -18,7 +18,9 @@ export function perDayRate(monthlyBasic: number, divisor: number): number {
   return r2(monthlyBasic / divisor);
 }
 
-export function encashmentDivisor(env: string | undefined = process.env.LEAVE_ENCASHMENT_DAYS_DIVISOR): number {
+export function encashmentDivisor(
+  env: string | undefined = process.env.LEAVE_ENCASHMENT_DAYS_DIVISOR,
+): number {
   const n = Number(env);
   return Number.isFinite(n) && n > 0 ? n : 26;
 }
@@ -28,7 +30,11 @@ export function encashmentDivisor(env: string | undefined = process.env.LEAVE_EN
  * less what is pending in leave applications and encashments), capped by the
  * leave type's maxEncashmentDays when that is set.
  */
-export function encashableDays(input: { available: number; pending: number; maxEncashmentDays: number | null }): number {
+export function encashableDays(input: {
+  available: number;
+  pending: number;
+  maxEncashmentDays: number | null;
+}): number {
   const free = Math.max(0, Number(input.available) - Number(input.pending));
   const cap = Number(input.maxEncashmentDays ?? 0);
   return r2(cap > 0 ? Math.min(free, cap) : free);

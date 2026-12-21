@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type HealthCheckStatus = 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
 export type ComponentType = 'database' | 'api' | 'integration' | 'service' | 'hardware' | 'network';
@@ -17,7 +19,7 @@ export class SystemHealthCheck {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'check_number'})
+  @Column({ name: 'check_number' })
   checkNumber: string;
 
   @Column({ name: 'check_timestamp', type: 'timestamp' })
@@ -30,16 +32,18 @@ export class SystemHealthCheck {
   overallHealthScore: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  componentStatuses: {
-    componentId: string;
-    componentName: string;
-    componentType: ComponentType;
-    status: HealthCheckStatus;
-    healthScore: number;
-    responseTime: number;
-    lastError: string | null;
-    metrics: Record<string, number>;
-  }[] | null;
+  componentStatuses:
+    | {
+        componentId: string;
+        componentName: string;
+        componentType: ComponentType;
+        status: HealthCheckStatus;
+        healthScore: number;
+        responseTime: number;
+        lastError: string | null;
+        metrics: Record<string, number>;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   databaseHealth: {
@@ -50,23 +54,27 @@ export class SystemHealthCheck {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  apiHealth: {
-    endpoint: string;
-    status: string;
-    responseTime: number;
-    errorRate: number;
-    requestsPerMinute: number;
-  }[] | null;
+  apiHealth:
+    | {
+        endpoint: string;
+        status: string;
+        responseTime: number;
+        errorRate: number;
+        requestsPerMinute: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  integrationHealth: {
-    integrationId: string;
-    integrationName: string;
-    status: string;
-    lastSync: string;
-    pendingItems: number;
-    errorCount: number;
-  }[] | null;
+  integrationHealth:
+    | {
+        integrationId: string;
+        integrationName: string;
+        status: string;
+        lastSync: string;
+        pendingItems: number;
+        errorCount: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   resourceUsage: {
@@ -77,32 +85,38 @@ export class SystemHealthCheck {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  performanceMetrics: {
-    metric: string;
-    currentValue: number;
-    threshold: number;
-    status: string;
-    trend: string;
-  }[] | null;
+  performanceMetrics:
+    | {
+        metric: string;
+        currentValue: number;
+        threshold: number;
+        status: string;
+        trend: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  activeAlerts: {
-    alertId: string;
-    severity: string;
-    component: string;
-    message: string;
-    triggeredAt: string;
-    acknowledged: boolean;
-  }[] | null;
+  activeAlerts:
+    | {
+        alertId: string;
+        severity: string;
+        component: string;
+        message: string;
+        triggeredAt: string;
+        acknowledged: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  scheduledMaintenance: {
-    maintenanceId: string;
-    component: string;
-    scheduledStart: string;
-    scheduledEnd: string;
-    impact: string;
-  }[] | null;
+  scheduledMaintenance:
+    | {
+        maintenanceId: string;
+        component: string;
+        scheduledStart: string;
+        scheduledEnd: string;
+        impact: string;
+      }[]
+    | null;
 
   @Column({ name: 'issues_detected', type: 'int', default: 0 })
   issuesDetected: number;
@@ -111,12 +125,14 @@ export class SystemHealthCheck {
   criticalIssues: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  recommendations: {
-    priority: number;
-    component: string;
-    recommendation: string;
-    expectedImprovement: string;
-  }[] | null;
+  recommendations:
+    | {
+        priority: number;
+        component: string;
+        recommendation: string;
+        expectedImprovement: string;
+      }[]
+    | null;
 
   @Column({ name: 'check_duration_ms', type: 'int' })
   checkDurationMs: number;

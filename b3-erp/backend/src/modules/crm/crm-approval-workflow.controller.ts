@@ -35,7 +35,10 @@ export class CrmApprovalWorkflowController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmApprovalWorkflow)) data: Partial<CrmApprovalWorkflow>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmApprovalWorkflow)) data: Partial<CrmApprovalWorkflow>,
+  ) {
     return this.service.update(id, data);
   }
 

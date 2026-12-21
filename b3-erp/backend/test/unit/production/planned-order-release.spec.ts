@@ -5,7 +5,8 @@ function setup(order: Record<string, any>, opts: { prFails?: boolean } = {}) {
   const repo = {
     findOne: jest.fn(async () => ({ ...row })),
     update: jest.fn(async (where: any, patch: any) => {
-      const statuses: string[] | undefined = where.status?._value ?? (where.status ? [where.status] : undefined);
+      const statuses: string[] | undefined =
+        where.status?._value ?? (where.status ? [where.status] : undefined);
       if (statuses && !statuses.includes(row.status)) return { affected: 0 };
       Object.assign(row, patch);
       return { affected: 1 };
@@ -43,15 +44,29 @@ describe('planned order release', () => {
   it('raises a purchase requisition for a buy order and links it', async () => {
     const { service, row, prs } = setup({ ...base, orderType: 'purchase', status: 'firmed' });
     const res = await service.release('po-1');
-    expect(res.document).toEqual({ type: 'purchase_requisition', id: 'pr-1', number: 'PR-2026-0007' });
+    expect(res.document).toEqual({
+      type: 'purchase_requisition',
+      id: 'pr-1',
+      number: 'PR-2026-0007',
+    });
     expect(row).toMatchObject({ status: 'released', releasedOrderId: 'pr-1' });
     const pr = (prs.create.mock.calls[0] as any[])[0];
     expect(pr.requiredByDate).toBe('2027-01-20');
-    expect(pr.items[0]).toMatchObject({ itemCode: 'RM-STEEL', quantity: 40, uom: 'KG', estimatedUnitPrice: 100 });
+    expect(pr.items[0]).toMatchObject({
+      itemCode: 'RM-STEEL',
+      quantity: 40,
+      uom: 'KG',
+      estimatedUnitPrice: 100,
+    });
   });
 
   it('raises a draft work order for a make order', async () => {
-    const { service, row, wos } = setup({ ...base, orderType: 'production', status: 'planned', bomId: 'bom-1' });
+    const { service, row, wos } = setup({
+      ...base,
+      orderType: 'production',
+      status: 'planned',
+      bomId: 'bom-1',
+    });
     const res = await service.release('po-1');
     expect(res.document).toEqual({ type: 'work_order', id: 'wo-1', number: 'WO-2026-0003' });
     expect((wos.create.mock.calls[0] as any[])[0]).toMatchObject({
@@ -64,7 +79,10 @@ describe('planned order release', () => {
   });
 
   it('puts the order back when the document cannot be created', async () => {
-    const { service, row } = setup({ ...base, orderType: 'purchase', status: 'firmed' }, { prFails: true });
+    const { service, row } = setup(
+      { ...base, orderType: 'purchase', status: 'firmed' },
+      { prFails: true },
+    );
     await expect(service.release('po-1')).rejects.toThrow('procurement down');
     expect(row.status).toBe('firmed');
     expect(row.releasedOrderId).toBeUndefined();

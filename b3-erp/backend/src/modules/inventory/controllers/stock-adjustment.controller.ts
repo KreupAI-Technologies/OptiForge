@@ -10,14 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-  ApiBody,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody } from '@nestjs/swagger';
 import { StockAdjustmentService } from '../services/stock-adjustment.service';
 import {
   CreateStockAdjustmentDto,
@@ -29,9 +22,7 @@ import { RejectStockAdjustmentDto } from '../dto/create-stock-adjustment.dto';
 @ApiTags('Inventory - Stock Adjustment')
 @Controller('inventory/stock-adjustments')
 export class StockAdjustmentController {
-  constructor(
-    private readonly stockAdjustmentService: StockAdjustmentService,
-  ) { }
+  constructor(private readonly stockAdjustmentService: StockAdjustmentService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new stock adjustment' })
@@ -39,9 +30,7 @@ export class StockAdjustmentController {
     status: HttpStatus.CREATED,
     type: StockAdjustmentResponseDto,
   })
-  async create(
-    @Body() createDto: CreateStockAdjustmentDto,
-  ): Promise<StockAdjustmentResponseDto> {
+  async create(@Body() createDto: CreateStockAdjustmentDto): Promise<StockAdjustmentResponseDto> {
     return this.stockAdjustmentService.create(createDto);
   }
 

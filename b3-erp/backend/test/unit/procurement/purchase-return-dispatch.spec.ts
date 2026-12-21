@@ -148,7 +148,9 @@ describe('PurchaseReturnService.dispatch', () => {
     const r = await service.dispatch('ret-1', {} as any);
     expect(saved.some((s) => s.__entity === StockMovementOutboxEntry)).toBe(false);
     expect(events.emit).not.toHaveBeenCalled();
-    expect(saved.find((s) => s.__entity === PurchaseInvoice)).toMatchObject({ againstInvoiceId: null });
+    expect(saved.find((s) => s.__entity === PurchaseInvoice)).toMatchObject({
+      againstInvoiceId: null,
+    });
     expect(r.debitNoteNumber).toBe('DN-202612-00001');
   });
 

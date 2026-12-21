@@ -55,7 +55,11 @@ function regionOf(...addresses: unknown[]): string {
 }
 
 /** Booked sales orders (confirmed onward) dated within [from, to], with their lines. */
-export async function bookedOrders(prisma: PrismaService, from?: Date, to?: Date): Promise<BookedOrder[]> {
+export async function bookedOrders(
+  prisma: PrismaService,
+  from?: Date,
+  to?: Date,
+): Promise<BookedOrder[]> {
   const orderDate: Record<string, Date> = {};
   if (from) orderDate.gte = from;
   if (to) orderDate.lte = to;

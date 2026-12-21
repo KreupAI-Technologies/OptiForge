@@ -1,13 +1,9 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsNotEmpty,
-  IsDateString,
-  MaxLength,
-} from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsNotEmpty, IsDateString, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PreventiveActionPriority, PreventiveActionType } from '../entities/preventive-action.entity';
+import {
+  PreventiveActionPriority,
+  PreventiveActionType,
+} from '../entities/preventive-action.entity';
 
 export class CreatePreventiveActionDto {
   @ApiProperty({ description: 'PA number', maxLength: 50 })

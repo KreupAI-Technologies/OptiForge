@@ -10,10 +10,7 @@ export class EstimationCategoryService {
     private categoryRepository: Repository<EstimationCategory>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<EstimationCategory>,
-  ): Promise<EstimationCategory> {
+  async create(companyId: string, data: Partial<EstimationCategory>): Promise<EstimationCategory> {
     const entity = this.categoryRepository.create({ ...data, companyId });
     return this.categoryRepository.save(entity);
   }

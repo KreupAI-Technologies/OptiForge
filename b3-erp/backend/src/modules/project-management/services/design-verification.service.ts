@@ -1,5 +1,10 @@
 import * as crypto from 'crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -106,7 +111,10 @@ export class DesignVerificationService {
     });
   }
 
-  async createDiscrepancy(data: Partial<DiscrepancyLog>, automatic = false): Promise<DiscrepancyLog> {
+  async createDiscrepancy(
+    data: Partial<DiscrepancyLog>,
+    automatic = false,
+  ): Promise<DiscrepancyLog> {
     if (!data.projectId) throw new BadRequestException('projectId is required');
     if (!data.description?.trim()) throw new BadRequestException('Describe the discrepancy');
     const log = this.discrepancyRepository.create({

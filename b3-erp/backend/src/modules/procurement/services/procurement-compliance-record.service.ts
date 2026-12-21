@@ -38,10 +38,7 @@ export class ProcurementComplianceRecordService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementComplianceRecord> {
+  async findOne(companyId: string, id: string): Promise<ProcurementComplianceRecord> {
     const entity = await this.repository.findOne({ where: { id, companyId } });
     if (!entity) {
       throw new NotFoundException(`Compliance Record with ID ${id} not found`);

@@ -62,7 +62,9 @@ export class InformationRequestService {
   async findAll(f: InformationRequestFilters = {}) {
     const qb = this.repo.createQueryBuilder('r').orderBy('r.createdAt', 'DESC');
     if (f.status) {
-      qb.andWhere('r.status IN (:...statuses)', { statuses: f.status.split(',').map((s) => s.trim()) });
+      qb.andWhere('r.status IN (:...statuses)', {
+        statuses: f.status.split(',').map((s) => s.trim()),
+      });
     }
     if (f.customerId) qb.andWhere('r.customerId = :customerId', { customerId: f.customerId });
     if (f.leadId) qb.andWhere('r.leadId = :leadId', { leadId: f.leadId });
@@ -119,7 +121,8 @@ export class InformationRequestService {
     if (dto.leadId) {
       const l = await this.leads.findOne({ where: { id: dto.leadId } });
       if (!l) throw new BadRequestException('Lead not found');
-      leadName = [l.firstName, l.lastName].filter(Boolean).join(' ') || (l as any).companyName || null;
+      leadName =
+        [l.firstName, l.lastName].filter(Boolean).join(' ') || (l as any).companyName || null;
     }
     const priority = dto.priority ?? 'medium';
     const dueDate = dto.dueDate
@@ -175,7 +178,12 @@ export class InformationRequestService {
     const row = await this.load(id);
     this.expect(row, ['new', 'in_progress', 'awaiting_customer'], 'assign');
     row.assignedTo = dto.assignedTo.trim();
-    return this.move(row, row.status === 'new' ? 'in_progress' : row.status, 'assigned', row.assignedTo);
+    return this.move(
+      row,
+      row.status === 'new' ? 'in_progress' : row.status,
+      'assigned',
+      row.assignedTo,
+    );
   }
 
   async start(id: string) {
@@ -267,7 +275,9 @@ export class InformationRequestService {
 
   private expect(row: InformationRequest, allowed: InformationRequestStatus[], verb: string) {
     if (!allowed.includes(row.status)) {
-      throw new BadRequestException(`Cannot ${verb} a request that is ${row.status.replace('_', ' ')}`);
+      throw new BadRequestException(
+        `Cannot ${verb} a request that is ${row.status.replace('_', ' ')}`,
+      );
     }
   }
 
@@ -287,7 +297,11 @@ export class InformationRequestService {
   }
 
   private isOverdue(r: InformationRequest, today: string) {
-    return !!r.dueDate && ['new', 'in_progress', 'awaiting_customer'].includes(r.status) && r.dueDate < today;
+    return (
+      !!r.dueDate &&
+      ['new', 'in_progress', 'awaiting_customer'].includes(r.status) &&
+      r.dueDate < today
+    );
   }
 
   private view(r: InformationRequest) {

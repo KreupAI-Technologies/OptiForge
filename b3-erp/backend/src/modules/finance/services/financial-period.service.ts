@@ -1,5 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Between, DataSource, EntityManager, In, LessThan, LessThanOrEqual, MoreThan, MoreThanOrEqual } from 'typeorm';
+import {
+  Between,
+  DataSource,
+  EntityManager,
+  In,
+  LessThan,
+  LessThanOrEqual,
+  MoreThan,
+  MoreThanOrEqual,
+} from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   FinancialPeriod,
@@ -11,7 +20,20 @@ import { GeneralLedger } from '../entities/general-ledger.entity';
 import { JournalEntry, JournalStatus } from '../entities/journal-entry.entity';
 import { PeriodCloseStep } from '../entities/period-close-step.entity';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 const day = (d: Date | string) => String(d instanceof Date ? d.toISOString() : d).slice(0, 10);
 
 /**
@@ -30,7 +52,10 @@ export class FinancialPeriodService {
   }
 
   private async period(manager: EntityManager, id: string): Promise<FinancialPeriod> {
-    const p = await manager.findOne(FinancialPeriod, { where: { id }, lock: { mode: 'pessimistic_write' } });
+    const p = await manager.findOne(FinancialPeriod, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
     if (!p) throw new NotFoundException(`Financial period ${id} not found`);
     return p;
   }
@@ -46,11 +71,7 @@ export class FinancialPeriodService {
   }
 
   /** Tick or untick one close-checklist task; who and when come from the session. */
-  async setChecklistTask(
-    id: string,
-    index: number,
-    completed: boolean,
-  ): Promise<FinancialPeriod> {
+  async setChecklistTask(id: string, index: number, completed: boolean): Promise<FinancialPeriod> {
     return this.dataSource.transaction(async (manager) => {
       const p = await this.period(manager, id);
       if (p.status !== PeriodStatus.OPEN) {
@@ -85,7 +106,9 @@ export class FinancialPeriodService {
         order: { startDate: 'ASC' },
       });
       if (earlierOpen) {
-        throw new BadRequestException(`Close ${earlierOpen.periodName} first: periods close in order`);
+        throw new BadRequestException(
+          `Close ${earlierOpen.periodName} first: periods close in order`,
+        );
       }
       const openTasks = (p.closingChecklist ?? []).filter((t) => !t.completed);
       if (openTasks.length) {
@@ -105,9 +128,13 @@ export class FinancialPeriodService {
             .join(', ')}`,
         );
       }
-      const closeSteps = await manager.find(PeriodCloseStep, { where: { financialPeriodId: p.id } });
+      const closeSteps = await manager.find(PeriodCloseStep, {
+        where: { financialPeriodId: p.id },
+      });
       if (!closeSteps.length) {
-        throw new BadRequestException(`Work through the period-close checklist of ${p.periodName} first`);
+        throw new BadRequestException(
+          `Work through the period-close checklist of ${p.periodName} first`,
+        );
       }
       const openSteps = closeSteps.filter((s) => s.status !== 'completed');
       if (openSteps.length) {
@@ -127,7 +154,9 @@ export class FinancialPeriodService {
           closedAt: new Date(),
           isCurrent: false,
           updatedBy: this.actor(),
-          ...(notes ? { description: [p.description, `Closed: ${notes}`].filter(Boolean).join('\n') } : {}),
+          ...(notes
+            ? { description: [p.description, `Closed: ${notes}`].filter(Boolean).join('\n') }
+            : {}),
         },
       );
     });
@@ -139,7 +168,9 @@ export class FinancialPeriodService {
     await this.dataSource.transaction(async (manager) => {
       const p = await this.period(manager, id);
       if (p.status !== PeriodStatus.CLOSED) {
-        throw new BadRequestException(`Only a closed period can be locked (${p.periodName} is ${p.status.toLowerCase()})`);
+        throw new BadRequestException(
+          `Only a closed period can be locked (${p.periodName} is ${p.status.toLowerCase()})`,
+        );
       }
       const earlierUnlocked = await manager.findOne(FinancialPeriod, {
         where: {
@@ -150,9 +181,15 @@ export class FinancialPeriodService {
         },
       });
       if (earlierUnlocked) {
-        throw new BadRequestException(`Lock ${earlierUnlocked.periodName} first: periods lock in order`);
+        throw new BadRequestException(
+          `Lock ${earlierUnlocked.periodName} first: periods lock in order`,
+        );
       }
-      await manager.update(FinancialPeriod, { id }, { status: PeriodStatus.LOCKED, updatedBy: this.actor() });
+      await manager.update(
+        FinancialPeriod,
+        { id },
+        { status: PeriodStatus.LOCKED, updatedBy: this.actor() },
+      );
     });
     return this.dataSource.getRepository(FinancialPeriod).findOneOrFail({ where: { id } });
   }
@@ -172,7 +209,9 @@ export class FinancialPeriodService {
       }
       const year = await manager.findOne(FinancialYear, { where: { id: p.financialYearId } });
       if (year && year.status !== PeriodStatus.OPEN) {
-        throw new BadRequestException(`Financial year ${year.yearCode} is ${year.status.toLowerCase()}`);
+        throw new BadRequestException(
+          `Financial year ${year.yearCode} is ${year.status.toLowerCase()}`,
+        );
       }
       const laterLocked = await manager.findOne(FinancialPeriod, {
         where: {
@@ -192,7 +231,10 @@ export class FinancialPeriodService {
           openedBy: this.actor(),
           openedAt: new Date(),
           updatedBy: this.actor(),
-          description: [p.description, `Reopened by ${this.actor()} on ${day(new Date())}: ${reason.trim()}`]
+          description: [
+            p.description,
+            `Reopened by ${this.actor()} on ${day(new Date())}: ${reason.trim()}`,
+          ]
             .filter(Boolean)
             .join('\n'),
         },
@@ -238,10 +280,15 @@ export class FinancialPeriodService {
   /** Closes a financial year once all its periods are closed or locked. */
   async closeYear(yearId: string): Promise<FinancialYear> {
     await this.dataSource.transaction(async (manager) => {
-      const year = await manager.findOne(FinancialYear, { where: { id: yearId }, lock: { mode: 'pessimistic_write' } });
+      const year = await manager.findOne(FinancialYear, {
+        where: { id: yearId },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!year) throw new NotFoundException(`Financial year ${yearId} not found`);
       if (year.status !== PeriodStatus.OPEN) {
-        throw new BadRequestException(`Financial year ${year.yearCode} is already ${year.status.toLowerCase()}`);
+        throw new BadRequestException(
+          `Financial year ${year.yearCode} is already ${year.status.toLowerCase()}`,
+        );
       }
       const open = await manager.count(FinancialPeriod, {
         where: { financialYearId: yearId, status: PeriodStatus.OPEN },
@@ -252,7 +299,13 @@ export class FinancialPeriodService {
       await manager.update(
         FinancialYear,
         { id: yearId },
-        { status: PeriodStatus.CLOSED, closedBy: this.actor(), closedAt: new Date(), isCurrent: false, updatedBy: this.actor() },
+        {
+          status: PeriodStatus.CLOSED,
+          closedBy: this.actor(),
+          closedAt: new Date(),
+          isCurrent: false,
+          updatedBy: this.actor(),
+        },
       );
     });
     return this.dataSource.getRepository(FinancialYear).findOneOrFail({ where: { id: yearId } });
@@ -263,9 +316,13 @@ export class FinancialPeriodService {
     const p = await this.dataSource.getRepository(FinancialPeriod).findOne({ where: { id } });
     if (!p) throw new NotFoundException(`Financial period ${id} not found`);
     if (p.status !== PeriodStatus.OPEN) {
-      throw new BadRequestException(`${p.periodName} is ${p.status.toLowerCase()} and cannot be deleted`);
+      throw new BadRequestException(
+        `${p.periodName} is ${p.status.toLowerCase()} and cannot be deleted`,
+      );
     }
-    const lines = await this.dataSource.getRepository(GeneralLedger).count({ where: { periodId: id } });
+    const lines = await this.dataSource
+      .getRepository(GeneralLedger)
+      .count({ where: { periodId: id } });
     if (lines > 0) {
       throw new BadRequestException(`${p.periodName} has ledger postings and cannot be deleted`);
     }
@@ -276,7 +333,10 @@ export class FinancialPeriodService {
  * Refuses a posting dated in a closed or locked period. Used by manual
  * journal posting; LedgerPostingService also requires a period to exist.
  */
-export async function assertPostingPeriodOpen(manager: EntityManager, date: Date | string): Promise<void> {
+export async function assertPostingPeriodOpen(
+  manager: EntityManager,
+  date: Date | string,
+): Promise<void> {
   const d = day(date);
   const periods = await manager.find(FinancialPeriod, {
     where: { startDate: LessThanOrEqual(d as any), endDate: MoreThanOrEqual(d as any) },

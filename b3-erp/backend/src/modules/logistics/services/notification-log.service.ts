@@ -29,19 +29,27 @@ export class NotifyRequest {
   @IsIn(['email'])
   channel?: string;
 
-  @IsOptional() @IsString() @MaxLength(100)
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
   projectId?: string;
 
-  @IsOptional() @IsString() @MaxLength(50)
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
   woNumber?: string;
 
-  @IsOptional() @IsString() @MaxLength(100)
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
   coordinationId?: string;
 
-  @IsString() @MaxLength(200)
+  @IsString()
+  @MaxLength(200)
   subject: string;
 
-  @IsString() @MaxLength(5000)
+  @IsString()
+  @MaxLength(5000)
   message: string;
 
   @IsArray()
@@ -64,7 +72,11 @@ export class NotificationLogService {
   ) {}
 
   /** People who can be told about a project's delivery, from the records. */
-  async recipients(projectId: string, audience: string, woNumber?: string): Promise<NotifyRecipient[]> {
+  async recipients(
+    projectId: string,
+    audience: string,
+    woNumber?: string,
+  ): Promise<NotifyRecipient[]> {
     const em = this.repo.manager;
     const out: NotifyRecipient[] = [];
     const shipments = await em.find(Shipment, {
@@ -82,7 +94,13 @@ export class NotificationLogService {
         driverIds.length ? em.find(Driver, { where: { id: In(driverIds) } }) : [],
       ]);
       for (const c of carriers) {
-        out.push({ name: c.companyName, role: 'Transporter', phone: c.phone || undefined, email: c.email || undefined, source: 'carrier' });
+        out.push({
+          name: c.companyName,
+          role: 'Transporter',
+          phone: c.phone || undefined,
+          email: c.email || undefined,
+          source: 'carrier',
+        });
       }
       for (const d of drivers) {
         out.push({
@@ -96,15 +114,20 @@ export class NotificationLogService {
     }
 
     if (audience === 'site') {
-      const team = await em.find(InstallationTeamAssignment, { where: { projectId, isActive: true } });
+      const team = await em.find(InstallationTeamAssignment, {
+        where: { projectId, isActive: true },
+      });
       const ids = team.map((t) => t.installerId).filter(Boolean);
       const employees = ids.length
-        ? await em.find(Employee, { where: [{ id: In(ids.filter(isUuid)) }, { employeeCode: In(ids) }] })
+        ? await em.find(Employee, {
+            where: [{ id: In(ids.filter(isUuid)) }, { employeeCode: In(ids) }],
+          })
         : [];
       for (const t of team) {
         const e = employees.find((x) => x.id === t.installerId || x.employeeCode === t.installerId);
         out.push({
-          name: t.installerName || e?.fullName || [e?.firstName, e?.lastName].filter(Boolean).join(' '),
+          name:
+            t.installerName || e?.fullName || [e?.firstName, e?.lastName].filter(Boolean).join(' '),
           role: t.role ? `Installation ${t.role}` : 'Installer',
           phone: e?.mobileNumber || undefined,
           email: e?.companyEmail || e?.personalEmail || undefined,
@@ -143,7 +166,11 @@ export class NotificationLogService {
         continue;
       }
       const ok = await this.email.sendMail(r.email, req.subject, html, req.message);
-      results.push({ ...r, delivered: ok, reason: ok ? undefined : 'Mail server refused or unreachable' });
+      results.push({
+        ...r,
+        delivered: ok,
+        reason: ok ? undefined : 'Mail server refused or unreachable',
+      });
     }
     const ctx = TenantContext.current();
     const entity = this.repo.create({
@@ -160,7 +187,8 @@ export class NotificationLogService {
       createdBy: ctx?.username ?? ctx?.userId,
     });
     const saved = await this.repo.save(entity);
-    if (saved.status !== 'sent') this.logger.warn(`Logistics notification ${saved.id}: ${saved.status}`);
+    if (saved.status !== 'sent')
+      this.logger.warn(`Logistics notification ${saved.id}: ${saved.status}`);
     return saved;
   }
 

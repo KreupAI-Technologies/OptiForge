@@ -19,18 +19,26 @@ export class MaterialConsumptionController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(MaterialConsumptionEntity)) body: Partial<MaterialConsumptionEntity>) {
+  create(
+    @Body(new EntityBodyPipe(MaterialConsumptionEntity)) body: Partial<MaterialConsumptionEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Post('bulk')
-  bulkCreate(@Body() body: { items: Partial<MaterialConsumptionEntity>[] } | Partial<MaterialConsumptionEntity>[]) {
-    const items = Array.isArray(body) ? body : body?.items ?? [];
+  bulkCreate(
+    @Body()
+    body: { items: Partial<MaterialConsumptionEntity>[] } | Partial<MaterialConsumptionEntity>[],
+  ) {
+    const items = Array.isArray(body) ? body : (body?.items ?? []);
     return this.service.bulkCreate(items);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(MaterialConsumptionEntity)) body: Partial<MaterialConsumptionEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(MaterialConsumptionEntity)) body: Partial<MaterialConsumptionEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

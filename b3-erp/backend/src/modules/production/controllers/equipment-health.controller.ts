@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { EquipmentHealthService } from '../services/equipment-health.service';
@@ -14,7 +23,9 @@ export class EquipmentHealthController {
   @Post()
   @ApiOperation({ summary: 'Create a new equipment health record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(EquipmentHealth)) createDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
+  async create(
+    @Body(new EntityBodyPipe(EquipmentHealth)) createDto: Partial<EquipmentHealth>,
+  ): Promise<EquipmentHealth> {
     return this.equipmentHealthService.create(createDto);
   }
 
@@ -60,7 +71,10 @@ export class EquipmentHealthController {
   @Put(':id')
   @ApiOperation({ summary: 'Update equipment health record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(EquipmentHealth)) updateDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(EquipmentHealth)) updateDto: Partial<EquipmentHealth>,
+  ): Promise<EquipmentHealth> {
     return this.equipmentHealthService.update(id, updateDto);
   }
 

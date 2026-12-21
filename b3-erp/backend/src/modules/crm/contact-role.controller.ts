@@ -35,7 +35,10 @@ export class ContactRoleController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ContactRole)) data: Partial<ContactRole>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ContactRole)) data: Partial<ContactRole>,
+  ) {
     return this.service.update(id, data);
   }
 

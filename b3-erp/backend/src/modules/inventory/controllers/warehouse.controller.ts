@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WarehouseService } from '../services/warehouse.service';
-import {
-  CreateWarehouseDto,
-  UpdateWarehouseDto,
-  WarehouseResponseDto,
-} from '../dto';
+import { CreateWarehouseDto, UpdateWarehouseDto, WarehouseResponseDto } from '../dto';
 
 @ApiTags('Inventory - Warehouse')
 @Controller('inventory/warehouses')
@@ -40,9 +30,7 @@ export class WarehouseController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid input',
   })
-  async create(
-    @Body() createDto: CreateWarehouseDto,
-  ): Promise<WarehouseResponseDto> {
+  async create(@Body() createDto: CreateWarehouseDto): Promise<WarehouseResponseDto> {
     return this.warehouseService.create(createDto);
   }
 

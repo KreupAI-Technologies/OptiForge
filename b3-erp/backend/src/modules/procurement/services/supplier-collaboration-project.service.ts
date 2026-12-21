@@ -54,7 +54,10 @@ export class SupplierCollaborationProjectService {
     }
   }
 
-  async create(companyId: string, dto: CreateCollabProjectDto): Promise<SupplierCollaborationProject> {
+  async create(
+    companyId: string,
+    dto: CreateCollabProjectDto,
+  ): Promise<SupplierCollaborationProject> {
     const company = this.company(companyId);
     this.checkDates(dto.startDate, dto.endDate);
     const projectNumber = await nextDocumentNumber(this.repo, 'projectNumber', {
@@ -74,17 +77,27 @@ export class SupplierCollaborationProjectService {
     );
   }
 
-  async update(companyId: string, id: string, dto: UpdateCollabProjectDto): Promise<SupplierCollaborationProject> {
+  async update(
+    companyId: string,
+    id: string,
+    dto: UpdateCollabProjectDto,
+  ): Promise<SupplierCollaborationProject> {
     const p = await this.findOne(companyId, id);
     if (['completed', 'cancelled'].includes(p.status)) {
-      throw new BadRequestException(`Project ${p.projectNumber} is ${p.status} and can no longer be edited`);
+      throw new BadRequestException(
+        `Project ${p.projectNumber} is ${p.status} and can no longer be edited`,
+      );
     }
     this.checkDates(dto.startDate ?? p.startDate, dto.endDate ?? p.endDate);
     Object.assign(p, dto);
     return this.repo.save(p);
   }
 
-  async changeStatus(companyId: string, id: string, dto: CollabProjectStatusDto): Promise<SupplierCollaborationProject> {
+  async changeStatus(
+    companyId: string,
+    id: string,
+    dto: CollabProjectStatusDto,
+  ): Promise<SupplierCollaborationProject> {
     const p = await this.findOne(companyId, id);
     if (!(COLLAB_PROJECT_TRANSITIONS[p.status] ?? []).includes(dto.status)) {
       throw new BadRequestException(`Project cannot move from ${p.status} to ${dto.status}`);
@@ -99,7 +112,13 @@ export class SupplierCollaborationProjectService {
     }
     p.history = [
       ...(Array.isArray(p.history) ? p.history : []),
-      { from: p.status, to: dto.status, at: new Date().toISOString(), by: actor(), notes: dto.notes ?? null },
+      {
+        from: p.status,
+        to: dto.status,
+        at: new Date().toISOString(),
+        by: actor(),
+        notes: dto.notes ?? null,
+      },
     ];
     p.status = dto.status;
     return this.repo.save(p);

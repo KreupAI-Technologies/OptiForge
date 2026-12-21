@@ -9,15 +9,35 @@ import { User } from '../../it-admin/entities/user.entity';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 import { SLATrackingService } from './sla-tracking.service';
 
-import { canonicalTicketStatus, isOpenTicketStatus, OPEN_TICKET_STATUS_VALUES } from './ticket-status';
+import {
+  canonicalTicketStatus,
+  isOpenTicketStatus,
+  OPEN_TICKET_STATUS_VALUES,
+} from './ticket-status';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const companyId = () => TenantContext.current()?.companyId ?? '';
 
-export const TICKET_STATUSES = ['new', 'assigned', 'in_progress', 'pending', 'resolved', 'closed', 'cancelled'] as const;
+export const TICKET_STATUSES = [
+  'new',
+  'assigned',
+  'in_progress',
+  'pending',
+  'resolved',
+  'closed',
+  'cancelled',
+] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 export const TICKET_PRIORITIES = ['urgent', 'high', 'medium', 'low'] as const;
-export const TICKET_CHANNELS = ['email', 'phone', 'chat', 'web', 'portal', 'social', 'walk_in'] as const;
+export const TICKET_CHANNELS = [
+  'email',
+  'phone',
+  'chat',
+  'web',
+  'portal',
+  'social',
+  'walk_in',
+] as const;
 export const TICKET_TYPES = ['question', 'incident', 'problem', 'request', 'complaint'] as const;
 const OPEN: TicketStatus[] = ['new', 'assigned', 'in_progress', 'pending'];
 const isOpen = (status: string) => isOpenTicketStatus(status);
@@ -63,7 +83,8 @@ export class SupportDeskService {
     private readonly prisma: PrismaService,
     private readonly sla: SLATrackingService,
     @InjectRepository(SupportAgent) private readonly agents: Repository<SupportAgent>,
-    @InjectRepository(SupportTicketCategory) private readonly categories: Repository<SupportTicketCategory>,
+    @InjectRepository(SupportTicketCategory)
+    private readonly categories: Repository<SupportTicketCategory>,
   ) {}
 
   async list(f: TicketFilters = {}) {
@@ -119,7 +140,8 @@ export class SupportDeskService {
     const states = light.map((t) => ({ t, sla: this.sla.state(t, now) }));
     const matches = wanted
       ? states.filter(
-          ({ t, sla }) => wanted.includes(sla) || (wanted.includes('breached') && this.responseBreached(t, now)),
+          ({ t, sla }) =>
+            wanted.includes(sla) || (wanted.includes('breached') && this.responseBreached(t, now)),
         )
       : states;
     const counts = {
@@ -129,10 +151,18 @@ export class SupportDeskService {
       breached: matches.filter(({ sla }) => sla === 'breached').length,
     };
     const ids = matches.slice((p - 1) * size, p * size).map(({ t }) => t.id);
-    const loaded = ids.length ? await this.prisma.supportTicket.findMany({ where: { id: { in: ids } } }) : [];
+    const loaded = ids.length
+      ? await this.prisma.supportTicket.findMany({ where: { id: { in: ids } } })
+      : [];
     const byId = new Map(loaded.map((r) => [r.id, r]));
     const rows = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
-    return { items: await this.withNames(rows, now), total: matches.length, page: p, pageSize: size, counts };
+    return {
+      items: await this.withNames(rows, now),
+      total: matches.length,
+      page: p,
+      pageSize: size,
+      counts,
+    };
   }
 
   /**
@@ -142,7 +172,10 @@ export class SupportDeskService {
    */
   private async matching(where: any, sla?: string) {
     const now = new Date();
-    const out = await this.withNames(await this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' } }), now);
+    const out = await this.withNames(
+      await this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' } }),
+      now,
+    );
     if (!sla) return out;
     const wanted = sla.split(',').map((s) => s.trim());
     return out.filter(
@@ -154,7 +187,12 @@ export class SupportDeskService {
   }
 
   private responseBreached(
-    t: { status: string; firstResponseBreached?: boolean | null; firstResponseAt?: Date | null; firstResponseDue?: Date | null },
+    t: {
+      status: string;
+      firstResponseBreached?: boolean | null;
+      firstResponseAt?: Date | null;
+      firstResponseDue?: Date | null;
+    },
     now: Date,
   ) {
     if (t.firstResponseBreached) return true;
@@ -166,8 +204,14 @@ export class SupportDeskService {
   async get(id: string) {
     const t = await this.load(id);
     const [comments, history] = await Promise.all([
-      this.prisma.ticketComment.findMany({ where: { ticketId: id, isActive: true }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.ticketHistory.findMany({ where: { ticketId: id }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.ticketComment.findMany({
+        where: { ticketId: id, isActive: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.ticketHistory.findMany({
+        where: { ticketId: id },
+        orderBy: { createdAt: 'asc' },
+      }),
     ]);
     const [view] = await this.withNames([t]);
     return { ...view, comments, history };
@@ -192,14 +236,21 @@ export class SupportDeskService {
       if (!category) throw new BadRequestException('Category not found');
       priority = priority ?? category.defaultPriority;
     }
-    priority = (TICKET_PRIORITIES as readonly string[]).includes(String(priority)) ? String(priority) : 'medium';
+    priority = (TICKET_PRIORITIES as readonly string[]).includes(String(priority))
+      ? String(priority)
+      : 'medium';
     const now = new Date();
     const sla = await this.sla.resolve(priority);
     const due = this.sla.dueDates(sla, now);
-    const ticketNumber = await nextDocumentNumberPrisma(this.prisma, 'SupportTicket', 'ticketNumber', {
-      companyId: companyId(),
-      format: (n) => `TKT-${String(n).padStart(6, '0')}`,
-    });
+    const ticketNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'SupportTicket',
+      'ticketNumber',
+      {
+        companyId: companyId(),
+        format: (n) => `TKT-${String(n).padStart(6, '0')}`,
+      },
+    );
     const assignedAgentId = category?.defaultAgentId ?? null;
     const t = await this.prisma.supportTicket.create({
       data: {
@@ -227,15 +278,36 @@ export class SupportDeskService {
         companyId: companyId(),
       } as any,
     });
-    await this.log(t.id, 'created', null, t.status, `SLA ${sla.code}: respond by ${due.firstResponseDue.toISOString()}, resolve by ${due.resolutionDue.toISOString()}`);
+    await this.log(
+      t.id,
+      'created',
+      null,
+      t.status,
+      `SLA ${sla.code}: respond by ${due.firstResponseDue.toISOString()}, resolve by ${due.resolutionDue.toISOString()}`,
+    );
     return this.get(t.id);
   }
 
-  async update(id: string, data: Partial<Pick<CreateTicketInput, 'subject' | 'description' | 'priority' | 'channel' | 'ticketType' | 'categoryId' | 'tags'>>) {
+  async update(
+    id: string,
+    data: Partial<
+      Pick<
+        CreateTicketInput,
+        'subject' | 'description' | 'priority' | 'channel' | 'ticketType' | 'categoryId' | 'tags'
+      >
+    >,
+  ) {
     const t = await this.load(id);
     this.expect(t, OPEN, 'edit');
     const patch: any = {};
-    for (const k of ['subject', 'description', 'channel', 'ticketType', 'categoryId', 'tags'] as const) {
+    for (const k of [
+      'subject',
+      'description',
+      'channel',
+      'ticketType',
+      'categoryId',
+      'tags',
+    ] as const) {
       if (data[k] !== undefined) patch[k] = data[k];
     }
     const notes: string[] = Object.keys(patch);
@@ -263,7 +335,11 @@ export class SupportDeskService {
     const to: TicketStatus = current === 'new' ? 'assigned' : current;
     await this.prisma.supportTicket.update({
       where: { id },
-      data: { assignedAgentId: agent.id, assignedTeam: team ?? agent.team ?? t.assignedTeam, status: to },
+      data: {
+        assignedAgentId: agent.id,
+        assignedTeam: team ?? agent.team ?? t.assignedTeam,
+        status: to,
+      },
     });
     await this.log(id, 'assigned', t.status, to, agent.name);
     return this.get(id);
@@ -276,17 +352,23 @@ export class SupportDeskService {
   async assignToMe(id: string) {
     const ctx = TenantContext.current();
     const userId = ctx?.userId;
-    const user = userId ? await this.agents.manager.findOne(User, { where: { id: userId }, select: ['id', 'email'] }) : null;
+    const user = userId
+      ? await this.agents.manager.findOne(User, { where: { id: userId }, select: ['id', 'email'] })
+      : null;
     const email = user?.email?.trim().toLowerCase();
     const agent = email
       ? await this.agents
           .createQueryBuilder('a')
           .where('LOWER(a.email) = :email', { email })
-          .andWhere(ctx?.companyId ? 'a.companyId = :companyId' : '1=1', { companyId: ctx?.companyId })
+          .andWhere(ctx?.companyId ? 'a.companyId = :companyId' : '1=1', {
+            companyId: ctx?.companyId,
+          })
           .getOne()
       : null;
     if (!agent) {
-      throw new BadRequestException('You are not set up as a support agent: add an agent with your login email first');
+      throw new BadRequestException(
+        'You are not set up as a support agent: add an agent with your login email first',
+      );
     }
     return this.assign(id, agent.id);
   }
@@ -295,7 +377,12 @@ export class SupportDeskService {
     const t = await this.load(id);
     this.expect(t, ['new', 'assigned', 'pending'], 'start work on');
     await this.prisma.supportTicket.update({ where: { id }, data: { status: 'in_progress' } });
-    await this.log(id, canonicalTicketStatus(t.status) === 'pending' ? 'resumed' : 'started', t.status, 'in_progress');
+    await this.log(
+      id,
+      canonicalTicketStatus(t.status) === 'pending' ? 'resumed' : 'started',
+      t.status,
+      'in_progress',
+    );
     return this.get(id);
   }
 
@@ -337,11 +424,13 @@ export class SupportDeskService {
       if (!t.firstResponseAt) {
         const now = new Date();
         patch.firstResponseAt = now;
-        if (t.firstResponseDue && now > new Date(t.firstResponseDue)) patch.firstResponseBreached = true;
+        if (t.firstResponseDue && now > new Date(t.firstResponseDue))
+          patch.firstResponseBreached = true;
       }
       if (canonicalTicketStatus(t.status) === 'new') patch.status = 'in_progress';
     }
-    if (Object.keys(patch).length) await this.prisma.supportTicket.update({ where: { id }, data: patch });
+    if (Object.keys(patch).length)
+      await this.prisma.supportTicket.update({ where: { id }, data: patch });
     await this.log(id, internal ? 'note_added' : 'replied', t.status, patch.status ?? t.status);
     return this.get(id);
   }
@@ -360,7 +449,8 @@ export class SupportDeskService {
     if (t.resolutionDue && now > new Date(t.resolutionDue)) patch.resolutionBreached = true;
     if (!t.firstResponseAt) {
       patch.firstResponseAt = now;
-      if (t.firstResponseDue && now > new Date(t.firstResponseDue)) patch.firstResponseBreached = true;
+      if (t.firstResponseDue && now > new Date(t.firstResponseDue))
+        patch.firstResponseBreached = true;
     }
     await this.prisma.supportTicket.update({ where: { id }, data: patch });
     await this.log(id, 'resolved', t.status, 'resolved', resolution.trim());
@@ -372,7 +462,12 @@ export class SupportDeskService {
     this.expect(t, ['resolved'], 'close');
     await this.prisma.supportTicket.update({
       where: { id },
-      data: { status: 'closed', closedAt: new Date(), closedBy: actor(), closureReason: reason?.trim() || 'resolved' },
+      data: {
+        status: 'closed',
+        closedAt: new Date(),
+        closedBy: actor(),
+        closureReason: reason?.trim() || 'resolved',
+      },
     });
     await this.log(id, 'closed', t.status, 'closed', reason);
     return this.get(id);
@@ -402,7 +497,12 @@ export class SupportDeskService {
     this.expect(t, OPEN, 'cancel');
     await this.prisma.supportTicket.update({
       where: { id },
-      data: { status: 'cancelled', closedAt: new Date(), closedBy: actor(), closureReason: reason.trim() },
+      data: {
+        status: 'cancelled',
+        closedAt: new Date(),
+        closedBy: actor(),
+        closureReason: reason.trim(),
+      },
     });
     await this.log(id, 'cancelled', t.status, 'cancelled', reason);
     return this.get(id);
@@ -420,9 +520,19 @@ export class SupportDeskService {
     this.expect(t, ['resolved', 'closed'], 'rate');
     await this.prisma.supportTicket.update({
       where: { id },
-      data: { csatScore: score, csatFeedback: feedback?.trim() || null, csatSubmittedAt: new Date() },
+      data: {
+        csatScore: score,
+        csatFeedback: feedback?.trim() || null,
+        csatSubmittedAt: new Date(),
+      },
     });
-    await this.log(id, 'csat_recorded', t.status, t.status, `${score}/5${feedback ? `: ${feedback}` : ''}`);
+    await this.log(
+      id,
+      'csat_recorded',
+      t.status,
+      t.status,
+      `${score}/5${feedback ? `: ${feedback}` : ''}`,
+    );
     return this.get(id);
   }
 
@@ -439,7 +549,12 @@ export class SupportDeskService {
     let breaches = 0;
     for (const t of open) {
       const patch: any = {};
-      if (!t.firstResponseAt && t.firstResponseDue && now > new Date(t.firstResponseDue) && !t.firstResponseBreached) {
+      if (
+        !t.firstResponseAt &&
+        t.firstResponseDue &&
+        now > new Date(t.firstResponseDue) &&
+        !t.firstResponseBreached
+      ) {
         patch.firstResponseBreached = true;
         breaches++;
       }
@@ -449,14 +564,29 @@ export class SupportDeskService {
       }
       if (Object.keys(patch).length) {
         await this.prisma.supportTicket.update({ where: { id: t.id }, data: patch });
-        await this.log(t.id, 'sla_breached', t.status, t.status, Object.keys(patch).join(', '), 'system');
+        await this.log(
+          t.id,
+          'sla_breached',
+          t.status,
+          t.status,
+          Object.keys(patch).join(', '),
+          'system',
+        );
       }
       if (canonicalTicketStatus(t.status) === 'pending') continue; // the clock is with the customer
       const sla = await this.sla.resolve(t.priority);
       const share = this.sla.elapsedShare(t, now, sla);
-      const step = sla.steps.filter((s) => share >= s.atPercent && s.level > (t.escalationLevel ?? 0)).sort((a, b) => b.level - a.level)[0];
+      const step = sla.steps
+        .filter((s) => share >= s.atPercent && s.level > (t.escalationLevel ?? 0))
+        .sort((a, b) => b.level - a.level)[0];
       if (step) {
-        await this.raise(t, step.level, step.escalateTo, `${Math.round(step.atPercent * 100)}% of the resolution time used`, 'system');
+        await this.raise(
+          t,
+          step.level,
+          step.escalateTo,
+          `${Math.round(step.atPercent * 100)}% of the resolution time used`,
+          'system',
+        );
         escalated.push(t.ticketNumber);
         if (step.ruleId) await this.sla.recordRuleExecution(step.ruleId);
       }
@@ -466,11 +596,15 @@ export class SupportDeskService {
 
   /** SLA performance for the SLA pages. */
   async slaDashboard(now = new Date()) {
-    const all = await this.withNames(await this.prisma.supportTicket.findMany({ where: { isActive: true } }), now);
+    const all = await this.withNames(
+      await this.prisma.supportTicket.findMany({ where: { isActive: true } }),
+      now,
+    );
     const open = all.filter((t) => isOpen(t.status));
     const responded = all.filter((t) => t.firstResponseAt);
     const resolved = all.filter((t) => t.resolvedAt);
-    const avgMin = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0);
+    const avgMin = (xs: number[]) =>
+      xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0;
     const mins = (a: Date, b: Date) => (new Date(b).getTime() - new Date(a).getTime()) / 60_000;
     const byPriority: Record<string, any> = {};
     for (const p of TICKET_PRIORITIES) {
@@ -480,7 +614,9 @@ export class SupportDeskService {
         total: rows.length,
         open: rows.filter((t) => isOpen(t.status)).length,
         breached: rows.filter((t) => t.slaStatus === 'breached').length,
-        compliance: done.length ? Math.round((done.filter((t) => t.slaStatus === 'met').length / done.length) * 100) : null,
+        compliance: done.length
+          ? Math.round((done.filter((t) => t.slaStatus === 'met').length / done.length) * 100)
+          : null,
       };
     }
     const settings = await this.sla.settingsFor();
@@ -491,16 +627,24 @@ export class SupportDeskService {
       breachedOpen: open.filter((t) => t.slaStatus === 'breached').length,
       escalatedOpen: open.filter((t) => (t.escalationLevel ?? 0) > 0).length,
       firstResponseCompliance: responded.length
-        ? Math.round((responded.filter((t) => !t.firstResponseBreached).length / responded.length) * 1000) / 10
+        ? Math.round(
+            (responded.filter((t) => !t.firstResponseBreached).length / responded.length) * 1000,
+          ) / 10
         : null,
       resolutionCompliance: resolved.length
-        ? Math.round((resolved.filter((t) => t.slaStatus === 'met').length / resolved.length) * 1000) / 10
+        ? Math.round(
+            (resolved.filter((t) => t.slaStatus === 'met').length / resolved.length) * 1000,
+          ) / 10
         : null,
-      averageFirstResponseMinutes: avgMin(responded.map((t) => mins(t.createdAt, t.firstResponseAt!))),
+      averageFirstResponseMinutes: avgMin(
+        responded.map((t) => mins(t.createdAt, t.firstResponseAt!)),
+      ),
       averageResolutionMinutes: avgMin(resolved.map((t) => mins(t.createdAt, t.resolvedAt!))),
       byPriority,
       breaches: all
-        .filter((t) => t.firstResponseBreached || t.resolutionBreached || t.slaStatus === 'breached')
+        .filter(
+          (t) => t.firstResponseBreached || t.resolutionBreached || t.slaStatus === 'breached',
+        )
         .slice(0, 100),
       watchList: open
         .filter((t) => t.slaStatus !== 'on_track' || (t.escalationLevel ?? 0) > 0)
@@ -532,7 +676,8 @@ export class SupportDeskService {
     ]);
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const today = now.toDateString();
-    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+    const avg = (xs: number[]) =>
+      xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
     return agents.map((a) => {
       const rows = tickets.filter((t) => t.assignedAgentId === a.id);
       const resolved = rows.filter((t) => t.resolvedAt);
@@ -542,17 +687,33 @@ export class SupportDeskService {
         ...a,
         openTickets: rows.filter((t) => isOpen(t.status)).length,
         overdueTickets: rows.filter(
-          (t) => isOpen(t.status) && (t.resolutionBreached || (t.resolutionDue && now > new Date(t.resolutionDue))),
+          (t) =>
+            isOpen(t.status) &&
+            (t.resolutionBreached || (t.resolutionDue && now > new Date(t.resolutionDue))),
         ).length,
-        resolvedToday: resolved.filter((t) => new Date(t.resolvedAt!).toDateString() === today).length,
+        resolvedToday: resolved.filter((t) => new Date(t.resolvedAt!).toDateString() === today)
+          .length,
         resolvedThisMonth: resolved.filter((t) => new Date(t.resolvedAt!) >= monthStart).length,
-        averageResolutionMinutes: avg(resolved.map((t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000)),
-        averageFirstResponseMinutes: avg(
-          responded.map((t) => (new Date(t.firstResponseAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000),
+        averageResolutionMinutes: avg(
+          resolved.map(
+            (t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000,
+          ),
         ),
-        csat: rated.length ? Math.round((rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length) * 10) / 10 : null,
+        averageFirstResponseMinutes: avg(
+          responded.map(
+            (t) =>
+              (new Date(t.firstResponseAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000,
+          ),
+        ),
+        csat: rated.length
+          ? Math.round((rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length) * 10) / 10
+          : null,
         slaCompliance: resolved.length
-          ? Math.round((resolved.filter((t) => !t.resolutionBreached && !t.firstResponseBreached).length / resolved.length) * 100)
+          ? Math.round(
+              (resolved.filter((t) => !t.resolutionBreached && !t.firstResponseBreached).length /
+                resolved.length) *
+                100,
+            )
           : null,
       };
     });
@@ -564,7 +725,14 @@ export class SupportDeskService {
       this.categories.find({ order: { name: 'ASC' } }),
       this.prisma.supportTicket.findMany({
         where: { isActive: true },
-        select: { categoryId: true, status: true, createdAt: true, resolvedAt: true, resolutionBreached: true, firstResponseBreached: true },
+        select: {
+          categoryId: true,
+          status: true,
+          createdAt: true,
+          resolvedAt: true,
+          resolutionBreached: true,
+          firstResponseBreached: true,
+        },
       }),
     ]);
     const agentIds = cats.map((c) => c.defaultAgentId).filter((x): x is string => !!x);
@@ -572,14 +740,18 @@ export class SupportDeskService {
     return cats.map((c) => {
       const rows = tickets.filter((t) => t.categoryId === c.id);
       const done = rows.filter((t) => t.resolvedAt);
-      const mins = done.map((t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000);
+      const mins = done.map(
+        (t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000,
+      );
       return {
         ...c,
         defaultAgentName: agents.find((a) => a.id === c.defaultAgentId)?.name ?? null,
         tickets: rows.length,
         open: rows.filter((t) => isOpen(t.status)).length,
         breached: rows.filter((t) => t.resolutionBreached || t.firstResponseBreached).length,
-        averageResolutionMinutes: mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null,
+        averageResolutionMinutes: mins.length
+          ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length)
+          : null,
       };
     });
   }
@@ -591,7 +763,14 @@ export class SupportDeskService {
       where: { id: t.id },
       data: { escalationLevel: level, escalatedTo: to ?? t.escalatedTo },
     });
-    await this.log(t.id, 'escalated', t.status, t.status, `Level ${level}${to ? ` to ${to}` : ''}: ${reason}`, by);
+    await this.log(
+      t.id,
+      'escalated',
+      t.status,
+      t.status,
+      `Level ${level}${to ? ` to ${to}` : ''}: ${reason}`,
+      by,
+    );
   }
 
   private async load(id: string) {
@@ -602,11 +781,20 @@ export class SupportDeskService {
 
   private expect(t: { status: string }, allowed: TicketStatus[], verb: string) {
     if (!allowed.includes(canonicalTicketStatus(t.status) as TicketStatus)) {
-      throw new BadRequestException(`Cannot ${verb} a ticket that is ${t.status.replace('_', ' ')}`);
+      throw new BadRequestException(
+        `Cannot ${verb} a ticket that is ${t.status.replace('_', ' ')}`,
+      );
     }
   }
 
-  private async log(ticketId: string, action: string, from: string | null, to: string | null, notes?: string | null, by = actor()) {
+  private async log(
+    ticketId: string,
+    action: string,
+    from: string | null,
+    to: string | null,
+    notes?: string | null,
+    by = actor(),
+  ) {
     await this.prisma.ticketHistory.create({
       data: {
         ticketId,
@@ -623,10 +811,16 @@ export class SupportDeskService {
   }
 
   /** Adds agent names, the SLA state and time left. */
-  private async withNames<T extends { assignedAgentId: string | null; status: string; createdAt: Date; resolutionDue: Date | null; resolvedAt: Date | null; resolutionBreached: boolean }>(
-    rows: T[],
-    now = new Date(),
-  ) {
+  private async withNames<
+    T extends {
+      assignedAgentId: string | null;
+      status: string;
+      createdAt: Date;
+      resolutionDue: Date | null;
+      resolvedAt: Date | null;
+      resolutionBreached: boolean;
+    },
+  >(rows: T[], now = new Date()) {
     const ids = [...new Set(rows.map((r) => r.assignedAgentId).filter((x): x is string => !!x))];
     const agents = ids.length ? await this.agents.findByIds(ids) : [];
     return rows.map((r) => ({

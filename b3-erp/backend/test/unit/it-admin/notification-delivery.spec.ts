@@ -21,6 +21,12 @@ describe('notification delivery summary', () => {
   });
 
   it('has no read rate when nothing was sent', () => {
-    expect(summarise([])).toEqual({ total: 0, unread: 0, readRate: null, byType: [], byPriority: [] });
+    expect(summarise([])).toEqual({
+      total: 0,
+      unread: 0,
+      readRate: null,
+      byType: [],
+      byPriority: [],
+    });
   });
 });

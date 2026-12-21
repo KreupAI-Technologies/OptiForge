@@ -41,7 +41,10 @@ export class CrmCampaignController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmCampaign)) data: Partial<CrmCampaign>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmCampaign)) data: Partial<CrmCampaign>,
+  ) {
     return this.service.update(id, data);
   }
 

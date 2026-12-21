@@ -35,7 +35,10 @@ export class CrmPricingRuleController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmPricingRule)) data: Partial<CrmPricingRule>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmPricingRule)) data: Partial<CrmPricingRule>,
+  ) {
     return this.service.update(id, data);
   }
 

@@ -1,6 +1,17 @@
-import { AUTHENTICATED, hasPermission, requiredPermission } from '../../common/access/access-policy';
+import {
+  AUTHENTICATED,
+  hasPermission,
+  requiredPermission,
+} from '../../common/access/access-policy';
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, EntityTarget, FindOptionsWhere, In, MoreThanOrEqual, ObjectLiteral } from 'typeorm';
+import {
+  DataSource,
+  EntityTarget,
+  FindOptionsWhere,
+  In,
+  MoreThanOrEqual,
+  ObjectLiteral,
+} from 'typeorm';
 import { PrismaService } from '../prisma/prisma.service';
 import { Invoice, InvoiceType } from '../finance/entities/invoice.entity';
 import { Item } from '../core/entities/item.entity';
@@ -19,7 +30,12 @@ import { Project } from '../project/entities/project.entity';
 import { ServiceRequestRecord } from '../after-sales-service/entities/service-request-record.entity';
 import { WorkCenter } from '../production/entities/work-center.entity';
 import { AuditEvent } from '../../common/audit/audit-event.entity';
-import { ACTIVITY_ENTITY_NAMES, ActivityItem, describeActivity, insertedRef } from './activity-feed';
+import {
+  ACTIVITY_ENTITY_NAMES,
+  ActivityItem,
+  describeActivity,
+  insertedRef,
+} from './activity-feed';
 
 /** Records created within this many days count as "new" on the module cards. */
 export const NEW_RECORD_WINDOW_DAYS = 7;
@@ -63,7 +79,9 @@ export class DashboardService {
       const value = await fn();
       return typeof value === 'number' && Number.isFinite(value) ? value : null;
     } catch (err) {
-      this.logger.warn(`dashboard overview: count "${label}" failed (${(err as Error)?.message ?? err})`);
+      this.logger.warn(
+        `dashboard overview: count "${label}" failed (${(err as Error)?.message ?? err})`,
+      );
       return null;
     }
   }
@@ -83,7 +101,10 @@ export class DashboardService {
     const [total, fresh] = await Promise.all([
       this.safe(label, () => this.count(entity, where)),
       this.safe(`${label} new`, () =>
-        this.count(entity, { ...where, createdAt: MoreThanOrEqual(since) } as unknown as FindOptionsWhere<T>),
+        this.count(entity, {
+          ...where,
+          createdAt: MoreThanOrEqual(since),
+        } as unknown as FindOptionsWhere<T>),
       ),
     ]);
     return { unit, total, new: fresh };
@@ -95,7 +116,9 @@ export class DashboardService {
     startOfDay.setHours(0, 0, 0, 0);
     const [released, inProgress, onHold, completedToday, centers] = await Promise.all([
       this.safe('wo released', () => this.count(WorkOrder, { status: WorkOrderStatus.RELEASED })),
-      this.safe('wo in progress', () => this.count(WorkOrder, { status: WorkOrderStatus.IN_PROGRESS })),
+      this.safe('wo in progress', () =>
+        this.count(WorkOrder, { status: WorkOrderStatus.IN_PROGRESS }),
+      ),
       this.safe('wo on hold', () => this.count(WorkOrder, { status: WorkOrderStatus.ON_HOLD })),
       this.safe('wo completed today', () =>
         this.count(WorkOrder, {
@@ -107,7 +130,9 @@ export class DashboardService {
         .getRepository(WorkCenter)
         .find({ where: { isActive: true }, order: { workCenterName: 'ASC' }, take: 6 })
         .catch((err) => {
-          this.logger.warn(`dashboard production: work centers failed (${(err as Error)?.message ?? err})`);
+          this.logger.warn(
+            `dashboard production: work centers failed (${(err as Error)?.message ?? err})`,
+          );
           return [] as WorkCenter[];
         }),
     ]);
@@ -116,7 +141,12 @@ export class DashboardService {
       inProgress,
       onHold,
       completedToday,
-      workCenters: centers.map((c) => ({ id: c.id, code: c.workCenterCode, name: c.workCenterName, status: c.status })),
+      workCenters: centers.map((c) => ({
+        id: c.id,
+        code: c.workCenterCode,
+        name: c.workCenterName,
+        status: c.status,
+      })),
     };
   }
 
@@ -125,7 +155,10 @@ export class DashboardService {
     const repo = this.dataSource.getRepository(AuditEvent);
     const events = await repo
       .find({
-        where: { entityName: In(ACTIVITY_ENTITY_NAMES), action: In(['insert', 'update', 'remove']) },
+        where: {
+          entityName: In(ACTIVITY_ENTITY_NAMES),
+          action: In(['insert', 'update', 'remove']),
+        },
         order: { occurredAt: 'DESC' },
         take: limit * 6,
       })
@@ -133,7 +166,11 @@ export class DashboardService {
         this.logger.warn(`dashboard activity failed (${(err as Error)?.message ?? err})`);
         return [] as AuditEvent[];
       });
-    const needRef = [...new Set(events.filter((e) => e.action !== 'insert' && e.entityId).map((e) => e.entityId as string))];
+    const needRef = [
+      ...new Set(
+        events.filter((e) => e.action !== 'insert' && e.entityId).map((e) => e.entityId as string),
+      ),
+    ];
     const refs = new Map<string, string>();
     for (const e of events) {
       const r = insertedRef(e);
@@ -142,7 +179,9 @@ export class DashboardService {
     const missing = needRef.filter((id) => !refs.has(id));
     if (missing.length) {
       const inserts = await repo
-        .find({ where: { entityId: In(missing), action: 'insert', entityName: In(ACTIVITY_ENTITY_NAMES) } })
+        .find({
+          where: { entityId: In(missing), action: 'insert', entityName: In(ACTIVITY_ENTITY_NAMES) },
+        })
         .catch(() => [] as AuditEvent[]);
       for (const e of inserts) {
         const r = insertedRef(e);
@@ -198,7 +237,9 @@ export class DashboardService {
       this.typeorm('items', 'items', Item, since),
       this.typeorm('workOrders', 'work orders', WorkOrder, since),
       this.typeorm('purchaseOrders', 'purchase orders', PurchaseOrder, since),
-      this.typeorm('salesInvoices', 'invoices', Invoice, since, { invoiceType: InvoiceType.SALES_INVOICE }),
+      this.typeorm('salesInvoices', 'invoices', Invoice, since, {
+        invoiceType: InvoiceType.SALES_INVOICE,
+      }),
       this.typeorm('employees', 'employees', Employee, since),
       this.typeorm('pendingApprovals', 'pending approvals', WorkflowApproval, since, {
         status: In(['pending', 'in_review']),
@@ -207,14 +248,20 @@ export class DashboardService {
       this.typeorm('shipments', 'shipments', Shipment, since),
       (async (): Promise<ModuleSummary> => ({
         unit: 'open tickets',
-        total: await this.safe('openTickets', () => this.prisma.supportTicket.count({ where: openTicketWhere })),
+        total: await this.safe('openTickets', () =>
+          this.prisma.supportTicket.count({ where: openTicketWhere }),
+        ),
         new: await this.safe('openTickets new', () =>
-          this.prisma.supportTicket.count({ where: { ...openTicketWhere, createdAt: { gte: since } } }),
+          this.prisma.supportTicket.count({
+            where: { ...openTicketWhere, createdAt: { gte: since } },
+          }),
         ),
       }))(),
       this.typeorm('users', 'users', User, since),
       this.safe('customers', () => this.count(CrmCustomer)),
-      this.safe('activeWorkOrders', () => this.count(WorkOrder, { status: In(ACTIVE_WORK_ORDER_STATUSES) })),
+      this.safe('activeWorkOrders', () =>
+        this.count(WorkOrder, { status: In(ACTIVE_WORK_ORDER_STATUSES) }),
+      ),
       this.typeorm('projects', 'projects', Project, since),
       this.typeorm('serviceRequests', 'service requests', ServiceRequestRecord, since),
     ]);

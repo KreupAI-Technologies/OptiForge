@@ -1,4 +1,8 @@
-import { buildSpendAnalytics, monthsBetween, spendEntries } from '../../../src/modules/logistics/services/logistics-spend';
+import {
+  buildSpendAnalytics,
+  monthsBetween,
+  spendEntries,
+} from '../../../src/modules/logistics/services/logistics-spend';
 
 const trip = (id: string, date: string, fuel = 0) => ({
   id,
@@ -18,7 +22,15 @@ describe('logistics spend', () => {
       fuel: [{ date: '2026-11-02', amount: 420, tripId: 't1' }],
       maintenance: [{ date: '2026-11-10', amount: 1000, vendor: 'Workshop' }],
       invoices: [
-        { date: '2026-11-05', vendor: 'Blue Dart', amount: 2000, total: 2360, paid: 2360, dueDate: '2026-11-20', paidDate: '2026-11-18' },
+        {
+          date: '2026-11-05',
+          vendor: 'Blue Dart',
+          amount: 2000,
+          total: 2360,
+          paid: 2360,
+          dueDate: '2026-11-20',
+          paidDate: '2026-11-18',
+        },
       ],
     });
     const fuel = entries.filter((e) => e.category === 'Fuel').reduce((s, e) => s + e.amount, 0);
@@ -28,9 +40,33 @@ describe('logistics spend', () => {
 
   it('compares with the previous period and splits vendors, months and unit costs', () => {
     const invoices = [
-      { date: '2026-11-05', vendor: 'Blue Dart', amount: 2000, total: 2360, paid: 2360, dueDate: '2026-11-20', paidDate: '2026-11-25' },
-      { date: '2026-12-01', vendor: 'Blue Dart', amount: 1000, total: 1180, paid: 0, dueDate: '2026-12-15', paidDate: null },
-      { date: '2026-10-01', vendor: 'Gati', amount: 500, total: 590, paid: 590, dueDate: null, paidDate: '2026-10-02' },
+      {
+        date: '2026-11-05',
+        vendor: 'Blue Dart',
+        amount: 2000,
+        total: 2360,
+        paid: 2360,
+        dueDate: '2026-11-20',
+        paidDate: '2026-11-25',
+      },
+      {
+        date: '2026-12-01',
+        vendor: 'Blue Dart',
+        amount: 1000,
+        total: 1180,
+        paid: 0,
+        dueDate: '2026-12-15',
+        paidDate: null,
+      },
+      {
+        date: '2026-10-01',
+        vendor: 'Gati',
+        amount: 500,
+        total: 590,
+        paid: 590,
+        dueDate: null,
+        paidDate: '2026-10-02',
+      },
     ];
     const trips = [trip('t1', '2026-11-02', 400)];
     const r = buildSpendAnalytics({
@@ -53,12 +89,28 @@ describe('logistics spend', () => {
       ['2026-12', 1000],
     ]);
     expect(r.vendors).toEqual([
-      { vendor: 'Blue Dart', invoices: 2, spend: 3000, avgInvoice: 1500, outstanding: 1180, paidOnTime: 0 },
+      {
+        vendor: 'Blue Dart',
+        invoices: 2,
+        spend: 3000,
+        avgInvoice: 1500,
+        outstanding: 1180,
+        paidOnTime: 0,
+      },
     ]);
-    expect(r.categories.find((c) => c.category === 'Freight (carriers)')).toMatchObject({ current: 3000, previous: 500, share: 84.5 });
+    expect(r.categories.find((c) => c.category === 'Freight (carriers)')).toMatchObject({
+      current: 3000,
+      previous: 500,
+      share: 84.5,
+    });
   });
 
   it('lists months across a year end', () => {
-    expect(monthsBetween('2026-11-15', '2027-02-01')).toEqual(['2026-11', '2026-12', '2027-01', '2027-02']);
+    expect(monthsBetween('2026-11-15', '2027-02-01')).toEqual([
+      '2026-11',
+      '2026-12',
+      '2027-01',
+      '2027-02',
+    ]);
   });
 });

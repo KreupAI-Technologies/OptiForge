@@ -224,4 +224,4 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportManagementService,
   ],
 })
-export class SupportModule { }
+export class SupportModule {}

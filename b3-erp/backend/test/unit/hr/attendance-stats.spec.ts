@@ -11,7 +11,17 @@ describe('attendance stats', () => {
       ],
       6,
     );
-    expect(s).toEqual({ total: 6, totalEmployees: 6, present: 2, absent: 3, late: 1, onLeave: 1, workFromHome: 0, markedAbsent: 1, notMarked: 2 });
+    expect(s).toEqual({
+      total: 6,
+      totalEmployees: 6,
+      present: 2,
+      absent: 3,
+      late: 1,
+      onLeave: 1,
+      workFromHome: 0,
+      markedAbsent: 1,
+      notMarked: 2,
+    });
   });
 
   it('summarises a month', () => {
@@ -22,6 +32,16 @@ describe('attendance stats', () => {
       { employeeId: 'a', status: 'On Leave' },
       { employeeId: 'a', status: 'Week Off' },
     ]);
-    expect(m).toMatchObject({ presentDays: 2, halfDays: 1, lateDays: 1, leaveDays: 1, holidays: 1, absentDays: 0, totalWorkingHours: 19.5, overtimeHours: 1, recordedDays: 5 });
+    expect(m).toMatchObject({
+      presentDays: 2,
+      halfDays: 1,
+      lateDays: 1,
+      leaveDays: 1,
+      holidays: 1,
+      absentDays: 0,
+      totalWorkingHours: 19.5,
+      overtimeHours: 1,
+      recordedDays: 5,
+    });
   });
 });

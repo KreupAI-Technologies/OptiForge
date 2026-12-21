@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CapacityPlanService } from '../services/capacity-plan.service';
@@ -14,7 +23,9 @@ export class CapacityPlanController {
   @Post()
   @ApiOperation({ summary: 'Create a new capacity plan' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(CapacityPlan)) createDto: Partial<CapacityPlan>): Promise<CapacityPlan> {
+  async create(
+    @Body(new EntityBodyPipe(CapacityPlan)) createDto: Partial<CapacityPlan>,
+  ): Promise<CapacityPlan> {
     return this.capacityPlanService.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class CapacityPlanController {
   @Put(':id')
   @ApiOperation({ summary: 'Update capacity plan' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CapacityPlan)) updateDto: Partial<CapacityPlan>): Promise<CapacityPlan> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CapacityPlan)) updateDto: Partial<CapacityPlan>,
+  ): Promise<CapacityPlan> {
     return this.capacityPlanService.update(id, updateDto);
   }
 

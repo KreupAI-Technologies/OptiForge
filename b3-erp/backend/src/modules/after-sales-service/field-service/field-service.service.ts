@@ -46,7 +46,8 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   const r = (d: number) => (d * Math.PI) / 180;
   const dLat = r(b.lat - a.lat);
   const dLng = r(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -56,10 +57,9 @@ export function distanceKm(a: LatLng, b: LatLng): number {
  * the distance only decides within a slot). Stops without coordinates go last
  * within their slot. Returns each stop with the km from the previous stop.
  */
-export function planRoute<T extends { gpsCoordinates: string | null; scheduledTimeSlot: string | null }>(
-  start: LatLng | null,
-  stops: T[],
-): Array<{ stop: T; legKm: number | null }> {
+export function planRoute<
+  T extends { gpsCoordinates: string | null; scheduledTimeSlot: string | null },
+>(start: LatLng | null, stops: T[]): Array<{ stop: T; legKm: number | null }> {
   const slots = [...new Set(stops.map((s) => s.scheduledTimeSlot ?? '~'))].sort();
   const out: Array<{ stop: T; legKm: number | null }> = [];
   let here = start;
@@ -121,9 +121,11 @@ const dayRange = (date: string | Date) => {
 @Injectable()
 export class FieldServiceService {
   constructor(
-    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(FieldServiceJobRecord)
+    private readonly jobs: Repository<FieldServiceJobRecord>,
     @InjectRepository(Technician) private readonly techs: Repository<Technician>,
-    @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly requests: Repository<ServiceRequestRecord>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
     private readonly serviceRequests: ServiceRequestsService,
     private readonly contracts: ServiceContractsService,
@@ -152,10 +154,14 @@ export class FieldServiceService {
     });
 
     if (dto.serviceRequestId) {
-      const sr = await this.requests.findOne({ where: { id: dto.serviceRequestId, isActive: true } });
+      const sr = await this.requests.findOne({
+        where: { id: dto.serviceRequestId, isActive: true },
+      });
       if (!sr) throw new BadRequestException('Service request not found');
       if (!SR_WORKABLE.includes(sr.status)) {
-        throw new BadRequestException(`Service request ${sr.requestNumber} is ${sr.status}; no visit can be booked`);
+        throw new BadRequestException(
+          `Service request ${sr.requestNumber} is ${sr.status}; no visit can be booked`,
+        );
       }
       job.serviceRequestId = sr.id;
       job.customerId = sr.customerId;
@@ -169,7 +175,13 @@ export class FieldServiceService {
       job.workDescription = job.workDescription ?? sr.issueDescription;
       job.contractId = sr.contractId;
       job.isBillable = dto.isBillable ?? sr.isBillable;
-      if (!dto.jobType) job.jobType = sr.requestType === 'installation' ? 'installation' : sr.requestType === 'preventive_maintenance' ? 'maintenance' : 'repair';
+      if (!dto.jobType)
+        job.jobType =
+          sr.requestType === 'installation'
+            ? 'installation'
+            : sr.requestType === 'preventive_maintenance'
+              ? 'maintenance'
+              : 'repair';
     } else if (dto.customerId) {
       const c = await this.customers.findOne({ where: { id: dto.customerId } });
       if (!c) throw new BadRequestException('Customer not found');
@@ -179,7 +191,8 @@ export class FieldServiceService {
       job.customerPhone = c.phone ?? null;
       job.serviceAddress = dto.serviceAddress?.trim() || c.location || '';
     } else {
-      if (!dto.customerName?.trim()) throw new BadRequestException('Pick the service request or customer');
+      if (!dto.customerName?.trim())
+        throw new BadRequestException('Pick the service request or customer');
       job.customerName = dto.customerName.trim();
       job.serviceAddress = dto.serviceAddress?.trim() ?? '';
     }
@@ -191,7 +204,8 @@ export class FieldServiceService {
         job.contractId = cover.contract.id;
         // Fully covered (labour and parts) visits are not billed; under a labour-only or
         // parts-only contract the uncovered charges still are (see completeJob).
-        if (dto.isBillable === undefined && cover.covers.labor && cover.covers.parts) job.isBillable = false;
+        if (dto.isBillable === undefined && cover.covers.labor && cover.covers.parts)
+          job.isBillable = false;
       }
     }
 
@@ -201,13 +215,21 @@ export class FieldServiceService {
     });
     job.jobNumber = number;
     job.jobCode = number;
-    this.event(job, 'created', null, 'scheduled', job.serviceRequestId ? `For a service request` : null);
+    this.event(
+      job,
+      'created',
+      null,
+      'scheduled',
+      job.serviceRequestId ? `For a service request` : null,
+    );
     // A booking with a technician is checked before anything is saved: a technician on
     // leave, a slot clash or a full day rejects the booking without leaving a job behind.
     const tech = dto.technicianId ? await this.loadTech(dto.technicianId) : null;
     if (tech) {
-      if (!tech.isActive || tech.status !== 'active') throw new BadRequestException(`${tech.technicianName} is not active`);
-      if (tech.availabilityStatus === 'on_leave') throw new BadRequestException(`${tech.technicianName} is on leave`);
+      if (!tech.isActive || tech.status !== 'active')
+        throw new BadRequestException(`${tech.technicianName} is not active`);
+      if (tech.availabilityStatus === 'on_leave')
+        throw new BadRequestException(`${tech.technicianName} is on leave`);
       await this.checkBooking(tech, job, false);
     }
     let saved = await this.jobs.save(job);
@@ -223,17 +245,23 @@ export class FieldServiceService {
     return this.view(saved);
   }
 
-  async findAllJobs(f: {
-    status?: string;
-    technicianId?: string;
-    customerId?: string;
-    serviceRequestId?: string;
-    from?: string;
-    to?: string;
-    search?: string;
-  } = {}) {
-    const qb = this.jobs.createQueryBuilder('j').where('j.isActive = true').orderBy('j.scheduledDate', 'ASC');
-    if (f.status) qb.andWhere('j.status IN (:...st)', { st: f.status.split(',').map((s) => s.trim()) });
+  async findAllJobs(
+    f: {
+      status?: string;
+      technicianId?: string;
+      customerId?: string;
+      serviceRequestId?: string;
+      from?: string;
+      to?: string;
+      search?: string;
+    } = {},
+  ) {
+    const qb = this.jobs
+      .createQueryBuilder('j')
+      .where('j.isActive = true')
+      .orderBy('j.scheduledDate', 'ASC');
+    if (f.status)
+      qb.andWhere('j.status IN (:...st)', { st: f.status.split(',').map((s) => s.trim()) });
     if (f.technicianId) qb.andWhere('j.technicianId = :t', { t: f.technicianId });
     if (f.customerId) qb.andWhere('j.customerId = :c', { c: f.customerId });
     if (f.serviceRequestId) qb.andWhere('j.serviceRequestId = :sr', { sr: f.serviceRequestId });
@@ -250,10 +278,19 @@ export class FieldServiceService {
 
   async findOneJob(id: string) {
     const j = await this.load(id);
-    const sr = j.serviceRequestId ? await this.requests.findOne({ where: { id: j.serviceRequestId } }) : null;
+    const sr = j.serviceRequestId
+      ? await this.requests.findOne({ where: { id: j.serviceRequestId } })
+      : null;
     return {
       ...this.view(j),
-      serviceRequest: sr ? { id: sr.id, requestNumber: sr.requestNumber, status: sr.status, subject: sr.problemReported } : null,
+      serviceRequest: sr
+        ? {
+            id: sr.id,
+            requestNumber: sr.requestNumber,
+            status: sr.status,
+            subject: sr.problemReported,
+          }
+        : null,
     };
   }
 
@@ -281,7 +318,9 @@ export class FieldServiceService {
     const j = await this.load(id);
     this.expect(j, ['assigned', 'dispatched'], 'unassign');
     const from = j.status;
-    const tech = j.technicianId ? await this.techs.findOne({ where: { id: j.technicianId } }) : null;
+    const tech = j.technicianId
+      ? await this.techs.findOne({ where: { id: j.technicianId } })
+      : null;
     j.technicianId = null;
     j.technicianName = null;
     j.technicianContact = null;
@@ -314,7 +353,13 @@ export class FieldServiceService {
       j.dispatchedAt = null;
     }
     const after = `${dayLabel(j.scheduledDate)} ${j.scheduledTimeSlot ?? ''}`.trim();
-    this.event(j, 'rescheduled', from, j.status, `${before} -> ${after}${dto.reason ? `: ${dto.reason}` : ''}`);
+    this.event(
+      j,
+      'rescheduled',
+      from,
+      j.status,
+      `${before} -> ${after}${dto.reason ? `: ${dto.reason}` : ''}`,
+    );
     return this.view(await this.jobs.save(j));
   }
 
@@ -324,7 +369,9 @@ export class FieldServiceService {
     this.expect(j, ['assigned'], 'dispatch');
     const tech = await this.loadTech(j.technicianId!);
     if (['off_duty', 'on_leave'].includes(tech.availabilityStatus)) {
-      throw new BadRequestException(`${tech.technicianName} is ${tech.availabilityStatus.replace('_', ' ')}`);
+      throw new BadRequestException(
+        `${tech.technicianName} is ${tech.availabilityStatus.replace('_', ' ')}`,
+      );
     }
     j.dispatchedAt = new Date();
     j.status = 'dispatched';
@@ -343,9 +390,16 @@ export class FieldServiceService {
     this.expect(j, ['dispatched'], 'start');
     const now = new Date();
     j.actualStartTime = now;
-    if (j.dispatchedAt) j.travelTime = Math.max(0, Math.round((now.getTime() - j.dispatchedAt.getTime()) / 60_000));
+    if (j.dispatchedAt)
+      j.travelTime = Math.max(0, Math.round((now.getTime() - j.dispatchedAt.getTime()) / 60_000));
     j.status = 'in_progress';
-    this.event(j, 'started', 'dispatched', 'in_progress', location ? `Checked in at ${location}` : 'Checked in');
+    this.event(
+      j,
+      'started',
+      'dispatched',
+      'in_progress',
+      location ? `Checked in at ${location}` : 'Checked in',
+    );
     const saved = await this.jobs.save(j);
     const tech = await this.techs.findOne({ where: { id: j.technicianId! } });
     if (tech) {
@@ -357,7 +411,10 @@ export class FieldServiceService {
       const sr = await this.requests.findOne({ where: { id: j.serviceRequestId } });
       if (sr && ['open', 'acknowledged'].includes(sr.status)) {
         if (!sr.assignedTechnician) {
-          await this.serviceRequests.assign(sr.id, { technician: j.technicianName!, technicianId: j.technicianId! });
+          await this.serviceRequests.assign(sr.id, {
+            technician: j.technicianName!,
+            technicianId: j.technicianId!,
+          });
         }
         await this.serviceRequests.start(sr.id);
       } else if (sr && sr.status === 'on_hold') {
@@ -408,15 +465,24 @@ export class FieldServiceService {
     // Charges the contract covers are not billed; anything left (parts under a labour-only
     // contract, travel, other charges) still goes to invoicing.
     const covers = await this.contractCovers(j.contractId);
-    const billable = (covers.labor ? 0 : laborCost) + (covers.parts ? 0 : partsCost) + travel + other;
+    const billable =
+      (covers.labor ? 0 : laborCost) + (covers.parts ? 0 : partsCost) + travel + other;
     j.billingStatus = j.isBillable && billable > 0 ? 'to_invoice' : 'not_billable';
     // First-time fix: no follow-up needed and no earlier completed visit for the same request.
     const earlier = j.serviceRequestId
-      ? await this.jobs.count({ where: { serviceRequestId: j.serviceRequestId, status: 'completed', id: Not(j.id) } })
+      ? await this.jobs.count({
+          where: { serviceRequestId: j.serviceRequestId, status: 'completed', id: Not(j.id) },
+        })
       : 0;
     j.firstTimeFix = !j.followUpRequired && earlier === 0;
     j.status = 'completed';
-    this.event(j, 'completed', 'in_progress', 'completed', j.followUpRequired ? 'Follow-up visit needed' : null);
+    this.event(
+      j,
+      'completed',
+      'in_progress',
+      'completed',
+      j.followUpRequired ? 'Follow-up visit needed' : null,
+    );
     const saved = await this.jobs.save(j);
 
     if (j.contractId) await this.contracts.useVisit(j.contractId, j.jobNumber);
@@ -432,7 +498,11 @@ export class FieldServiceService {
         await this.serviceRequests.resolve(sr.id, {
           resolution: `Field visit ${j.jobNumber}: ${j.workPerformed}`,
           laborHours: hours,
-          partsUsed: parts.map((p) => ({ partNumber: p.partNumber, description: p.description, quantity: p.quantity })),
+          partsUsed: parts.map((p) => ({
+            partNumber: p.partNumber,
+            description: p.description,
+            quantity: p.quantity,
+          })),
         });
       }
     }
@@ -462,7 +532,10 @@ export class FieldServiceService {
 
   async removeJob(id: string) {
     const j = await this.load(id);
-    if (j.status !== 'scheduled') throw new BadRequestException('Only an unassigned scheduled job can be deleted; cancel it instead');
+    if (j.status !== 'scheduled')
+      throw new BadRequestException(
+        'Only an unassigned scheduled job can be deleted; cancel it instead',
+      );
     j.isActive = false;
     this.event(j, 'deleted', j.status, j.status);
     await this.jobs.save(j);
@@ -480,22 +553,33 @@ export class FieldServiceService {
       .filter((j) => j.actualStartTime && j.actualEndTime)
       .map((j) => (j.actualEndTime!.getTime() - j.actualStartTime!.getTime()) / 60_000);
     const travel = done.filter((j) => j.travelTime != null).map((j) => j.travelTime!);
-    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0);
+    const avg = (xs: number[]) =>
+      xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0;
     const rated = done.filter((j) => j.customerRating);
     return {
       total: all.length,
       byStatus,
-      today: all.filter((j) => j.scheduledDate >= from && j.scheduledDate <= to && j.status !== 'cancelled').length,
+      today: all.filter(
+        (j) => j.scheduledDate >= from && j.scheduledDate <= to && j.status !== 'cancelled',
+      ).length,
       unassigned: all.filter((j) => j.status === 'scheduled').length,
       inField: all.filter((j) => ['dispatched', 'in_progress'].includes(j.status)).length,
       overdue: all.filter((j) => ACTIVE.includes(j.status) && j.scheduledDate < from).length,
       completed: done.length,
-      firstTimeFixRate: ftf.length ? Math.round((ftf.filter((j) => j.firstTimeFix).length / ftf.length) * 1000) / 10 : null,
+      firstTimeFixRate: ftf.length
+        ? Math.round((ftf.filter((j) => j.firstTimeFix).length / ftf.length) * 1000) / 10
+        : null,
       averageJobMinutes: avg(durations),
       averageTravelMinutes: avg(travel),
-      averageRating: rated.length ? Math.round((rated.reduce((s, j) => s + j.customerRating!, 0) / rated.length) * 10) / 10 : null,
+      averageRating: rated.length
+        ? Math.round((rated.reduce((s, j) => s + j.customerRating!, 0) / rated.length) * 10) / 10
+        : null,
       toInvoice: done.filter((j) => j.billingStatus === 'to_invoice').length,
-      revenueToInvoice: money(done.filter((j) => j.billingStatus === 'to_invoice').reduce((s, j) => s + Number(j.totalCost ?? 0), 0)),
+      revenueToInvoice: money(
+        done
+          .filter((j) => j.billingStatus === 'to_invoice')
+          .reduce((s, j) => s + Number(j.totalCost ?? 0), 0),
+      ),
     };
   }
 
@@ -512,7 +596,10 @@ export class FieldServiceService {
       where: { isActive: true, scheduledDate: Between(from, to), status: In(ACTIVE) },
       order: { scheduledTimeSlot: 'ASC', routeSequence: 'ASC' },
     });
-    const techs = await this.techs.find({ where: { isActive: true, status: 'active' }, order: { technicianName: 'ASC' } });
+    const techs = await this.techs.find({
+      where: { isActive: true, status: 'active' },
+      order: { technicianName: 'ASC' },
+    });
     const loadOf = (t: Technician) => day.filter((j) => j.technicianId === t.id).length;
     const unassigned = day.filter((j) => j.status === 'scheduled');
     return {
@@ -541,7 +628,11 @@ export class FieldServiceService {
       where: { isActive: true, scheduledDate: Between(from, to), status: In(BOOKED) },
     });
     const techs = await this.techs.find({ where: { isActive: true, status: 'active' } });
-    return this.suggest(j, techs, (t) => day.filter((x) => x.technicianId === t.id && x.id !== j.id).length);
+    return this.suggest(
+      j,
+      techs,
+      (t) => day.filter((x) => x.technicianId === t.id && x.id !== j.id).length,
+    );
   }
 
   /** A technician's route for the day (as saved, or planned now when not yet optimised). */
@@ -550,7 +641,12 @@ export class FieldServiceService {
     const stops = await this.dayJobs(tech.id, date);
     const saved = stops.length > 0 && stops.every((s) => s.routeSequence != null);
     const ordered = saved
-      ? [...stops].sort((a, b) => a.routeSequence! - b.routeSequence!).map((s) => ({ stop: s, legKm: s.travelDistance != null ? Number(s.travelDistance) : null }))
+      ? [...stops]
+          .sort((a, b) => a.routeSequence! - b.routeSequence!)
+          .map((s) => ({
+            stop: s,
+            legKm: s.travelDistance != null ? Number(s.travelDistance) : null,
+          }))
       : planRoute(this.startOf(tech), stops);
     return this.routeView(tech, date, ordered, saved);
   }
@@ -581,8 +677,15 @@ export class FieldServiceService {
   }
 
   async createTechnician(dto: TechnicianDto) {
-    const technicianCode = await nextDocumentNumber(this.techs, 'technicianCode', { prefix: 'TECH-', width: 4 });
-    const t = this.techs.create({ ...this.techFields(dto), technicianCode, availabilityStatus: 'available' });
+    const technicianCode = await nextDocumentNumber(this.techs, 'technicianCode', {
+      prefix: 'TECH-',
+      width: 4,
+    });
+    const t = this.techs.create({
+      ...this.techFields(dto),
+      technicianCode,
+      availabilityStatus: 'available',
+    });
     return this.techView(await this.techs.save(t));
   }
 
@@ -596,8 +699,13 @@ export class FieldServiceService {
     const t = await this.loadTech(id);
     const status = dto.availabilityStatus as TechAvailability;
     if (['off_duty', 'on_leave'].includes(status)) {
-      const busy = await this.jobs.count({ where: { technicianId: t.id, status: In(['dispatched', 'in_progress']) } });
-      if (busy) throw new BadRequestException(`${t.technicianName} has ${busy} job(s) in the field; finish or reassign them first`);
+      const busy = await this.jobs.count({
+        where: { technicianId: t.id, status: In(['dispatched', 'in_progress']) },
+      });
+      if (busy)
+        throw new BadRequestException(
+          `${t.technicianName} has ${busy} job(s) in the field; finish or reassign them first`,
+        );
     }
     t.availabilityStatus = status;
     t.isAvailable = status === 'available';
@@ -607,8 +715,13 @@ export class FieldServiceService {
 
   async deactivateTechnician(id: string) {
     const t = await this.loadTech(id);
-    const open = await this.jobs.count({ where: { technicianId: t.id, status: In(BOOKED), isActive: true } });
-    if (open) throw new BadRequestException(`${t.technicianName} still has ${open} open job(s); reassign them first`);
+    const open = await this.jobs.count({
+      where: { technicianId: t.id, status: In(BOOKED), isActive: true },
+    });
+    if (open)
+      throw new BadRequestException(
+        `${t.technicianName} still has ${open} open job(s); reassign them first`,
+      );
     t.isActive = false;
     t.status = 'inactive';
     await this.techs.save(t);
@@ -617,8 +730,12 @@ export class FieldServiceService {
 
   async technicianPerformance(id: string) {
     const t = await this.loadTech(id);
-    const done = await this.jobs.find({ where: { technicianId: t.id, status: 'completed', isActive: true } });
-    const open = await this.jobs.count({ where: { technicianId: t.id, status: In(BOOKED), isActive: true } });
+    const done = await this.jobs.find({
+      where: { technicianId: t.id, status: 'completed', isActive: true },
+    });
+    const open = await this.jobs.count({
+      where: { technicianId: t.id, status: In(BOOKED), isActive: true },
+    });
     const mins = done
       .filter((j) => j.actualStartTime && j.actualEndTime)
       .map((j) => (j.actualEndTime!.getTime() - j.actualStartTime!.getTime()) / 60_000);
@@ -629,7 +746,9 @@ export class FieldServiceService {
       openJobs: open,
       firstTimeFixRate: t.firstTimeFixRate != null ? Number(t.firstTimeFixRate) : null,
       averageRating: t.averageRating != null ? Number(t.averageRating) : null,
-      averageJobMinutes: mins.length ? Math.round(mins.reduce((s, x) => s + x, 0) / mins.length) : 0,
+      averageJobMinutes: mins.length
+        ? Math.round(mins.reduce((s, x) => s + x, 0) / mins.length)
+        : 0,
       ratedJobs: rated.length,
       hoursWorked: Math.round(done.reduce((s, j) => s + Number(j.laborHours ?? 0), 0) * 10) / 10,
       recent: done
@@ -644,8 +763,10 @@ export class FieldServiceService {
   private async assignRecord(j: FieldServiceJobRecord, dto: AssignFieldJobDto) {
     this.expect(j, ['scheduled', 'assigned'], 'assign');
     const tech = await this.loadTech(dto.technicianId);
-    if (!tech.isActive || tech.status !== 'active') throw new BadRequestException(`${tech.technicianName} is not active`);
-    if (tech.availabilityStatus === 'on_leave') throw new BadRequestException(`${tech.technicianName} is on leave`);
+    if (!tech.isActive || tech.status !== 'active')
+      throw new BadRequestException(`${tech.technicianName} is not active`);
+    if (tech.availabilityStatus === 'on_leave')
+      throw new BadRequestException(`${tech.technicianName} is on leave`);
     await this.checkBooking(tech, j, !!dto.overrideCapacity);
     const from = j.status;
     const prev = j.technicianName;
@@ -655,7 +776,13 @@ export class FieldServiceService {
     j.assignedAt = new Date();
     j.routeSequence = null;
     j.status = 'assigned';
-    this.event(j, prev ? 'reassigned' : 'assigned', from, 'assigned', prev ? `${prev} -> ${tech.technicianName}` : tech.technicianName);
+    this.event(
+      j,
+      prev ? 'reassigned' : 'assigned',
+      from,
+      'assigned',
+      prev ? `${prev} -> ${tech.technicianName}` : tech.technicianName,
+    );
     const saved = await this.jobs.save(j);
     if (j.serviceRequestId) {
       const sr = await this.requests.findOne({ where: { id: j.serviceRequestId } });
@@ -674,10 +801,17 @@ export class FieldServiceService {
   private async checkBooking(tech: Technician, j: FieldServiceJobRecord, override: boolean) {
     const { from, to } = dayRange(j.scheduledDate);
     const day = await this.jobs.find({
-      where: { technicianId: tech.id, isActive: true, status: In(BOOKED), scheduledDate: Between(from, to) },
+      where: {
+        technicianId: tech.id,
+        isActive: true,
+        status: In(BOOKED),
+        scheduledDate: Between(from, to),
+      },
     });
     const others = day.filter((x) => x.id !== j.id);
-    const clash = j.scheduledTimeSlot ? others.find((x) => x.scheduledTimeSlot === j.scheduledTimeSlot) : undefined;
+    const clash = j.scheduledTimeSlot
+      ? others.find((x) => x.scheduledTimeSlot === j.scheduledTimeSlot)
+      : undefined;
     if (clash) {
       throw new BadRequestException(
         `${tech.technicianName} already has ${clash.jobNumber} in the ${j.scheduledTimeSlot} slot that day`,
@@ -690,7 +824,11 @@ export class FieldServiceService {
     }
   }
 
-  private suggest(j: FieldServiceJobRecord, techs: Technician[], loadOf: (t: Technician) => number) {
+  private suggest(
+    j: FieldServiceJobRecord,
+    techs: Technician[],
+    loadOf: (t: Technician) => number,
+  ) {
     const site = parseLatLng(j.gpsCoordinates);
     const words = [j.jobType, j.productName ?? ''].map((s) => s.toLowerCase()).filter(Boolean);
     return techs
@@ -699,12 +837,17 @@ export class FieldServiceService {
         const load = loadOf(t);
         const reasons: string[] = [];
         let score = 0;
-        const skills = [...(t.skills ?? []), ...(t.productExpertise ?? [])].map((s) => s.toLowerCase());
+        const skills = [...(t.skills ?? []), ...(t.productExpertise ?? [])].map((s) =>
+          s.toLowerCase(),
+        );
         if (skills.some((s) => words.some((w) => w.includes(s) || s.includes(w)))) {
           score += 40;
           reasons.push('skill match');
         }
-        if (j.city && (t.serviceAreas ?? []).some((a) => a.toLowerCase() === j.city!.toLowerCase())) {
+        if (
+          j.city &&
+          (t.serviceAreas ?? []).some((a) => a.toLowerCase() === j.city!.toLowerCase())
+        ) {
           score += 25;
           reasons.push(`covers ${j.city}`);
         }
@@ -738,7 +881,12 @@ export class FieldServiceService {
     });
   }
 
-  private routeView(tech: Technician, date: string, ordered: Array<{ stop: FieldServiceJobRecord; legKm: number | null }>, saved: boolean) {
+  private routeView(
+    tech: Technician,
+    date: string,
+    ordered: Array<{ stop: FieldServiceJobRecord; legKm: number | null }>,
+    saved: boolean,
+  ) {
     const totalKm = Math.round(ordered.reduce((s, o) => s + (o.legKm ?? 0), 0) * 10) / 10;
     const workMin = ordered.reduce((s, o) => s + (o.stop.estimatedDuration ?? 0), 0);
     return {
@@ -783,18 +931,30 @@ export class FieldServiceService {
   /** Back to available when nothing is in the field any more. */
   private async refreshAvailability(t: Technician) {
     if (['off_duty', 'on_leave'].includes(t.availabilityStatus)) return;
-    const inField = await this.jobs.find({ where: { technicianId: t.id, status: In(['dispatched', 'in_progress']), isActive: true } });
-    t.availabilityStatus = inField.some((j) => j.status === 'in_progress') ? 'on_job' : inField.length ? 'en_route' : 'available';
+    const inField = await this.jobs.find({
+      where: { technicianId: t.id, status: In(['dispatched', 'in_progress']), isActive: true },
+    });
+    t.availabilityStatus = inField.some((j) => j.status === 'in_progress')
+      ? 'on_job'
+      : inField.length
+        ? 'en_route'
+        : 'available';
     t.isAvailable = t.availabilityStatus === 'available';
     await this.techs.save(t);
   }
 
   private async refreshTechStats(t: Technician) {
-    const done = await this.jobs.find({ where: { technicianId: t.id, status: 'completed', isActive: true } });
+    const done = await this.jobs.find({
+      where: { technicianId: t.id, status: 'completed', isActive: true },
+    });
     const ftf = done.filter((j) => j.firstTimeFix != null);
     const rated = done.filter((j) => j.customerRating);
-    t.firstTimeFixRate = ftf.length ? money((ftf.filter((j) => j.firstTimeFix).length / ftf.length) * 100) : null;
-    t.averageRating = rated.length ? money(rated.reduce((s, j) => s + j.customerRating!, 0) / rated.length) : null;
+    t.firstTimeFixRate = ftf.length
+      ? money((ftf.filter((j) => j.firstTimeFix).length / ftf.length) * 100)
+      : null;
+    t.averageRating = rated.length
+      ? money(rated.reduce((s, j) => s + j.customerRating!, 0) / rated.length)
+      : null;
   }
 
   private techView(t: Technician) {
@@ -823,7 +983,13 @@ export class FieldServiceService {
     }
   }
 
-  private event(j: FieldServiceJobRecord, action: string, from: string | null, to: string | null, note?: string | null) {
+  private event(
+    j: FieldServiceJobRecord,
+    action: string,
+    from: string | null,
+    to: string | null,
+    note?: string | null,
+  ) {
     j.timeline = [
       ...(j.timeline ?? []),
       { at: new Date().toISOString(), by: actor(), action, from, to, note: note ?? null },
@@ -834,7 +1000,9 @@ export class FieldServiceService {
     const start = dayRange(new Date()).from;
     const actualMinutes =
       j.actualStartTime && j.actualEndTime
-        ? Math.round((new Date(j.actualEndTime).getTime() - new Date(j.actualStartTime).getTime()) / 60_000)
+        ? Math.round(
+            (new Date(j.actualEndTime).getTime() - new Date(j.actualStartTime).getTime()) / 60_000,
+          )
         : null;
     return {
       ...j,

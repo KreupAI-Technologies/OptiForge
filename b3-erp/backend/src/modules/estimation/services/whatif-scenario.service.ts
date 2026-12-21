@@ -14,10 +14,7 @@ export class WhatIfScenarioService {
     private whatIfRepository: Repository<EstimationWhatIfScenario>,
   ) {}
 
-  private compute(
-    baseValue: number,
-    variables: WhatIfVariable[],
-  ): WhatIfResults {
+  private compute(baseValue: number, variables: WhatIfVariable[]): WhatIfResults {
     const base = Number(baseValue) || 0;
     const vars = Array.isArray(variables) ? variables : [];
 
@@ -62,10 +59,7 @@ export class WhatIfScenarioService {
     return this.whatIfRepository.save(entity);
   }
 
-  async findAll(
-    companyId: string,
-    estimateId?: string,
-  ): Promise<EstimationWhatIfScenario[]> {
+  async findAll(companyId: string, estimateId?: string): Promise<EstimationWhatIfScenario[]> {
     const query = this.whatIfRepository
       .createQueryBuilder('scenario')
       .where('scenario.companyId = :companyId', { companyId })
@@ -77,10 +71,7 @@ export class WhatIfScenarioService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<EstimationWhatIfScenario> {
+  async findOne(companyId: string, id: string): Promise<EstimationWhatIfScenario> {
     const entity = await this.whatIfRepository.findOne({
       where: { id, companyId },
     });

@@ -208,18 +208,14 @@ export class ItemService {
     // Check if item code already exists
     const existingItem = await this.findByCode(createItemDto.itemCode);
     if (existingItem) {
-      throw new ConflictException(
-        `Item with code ${createItemDto.itemCode} already exists`,
-      );
+      throw new ConflictException(`Item with code ${createItemDto.itemCode} already exists`);
     }
 
     // Check if barcode already exists (if provided)
     if (createItemDto.barcode) {
       const barcodeExists = await this.findByBarcode(createItemDto.barcode);
       if (barcodeExists) {
-        throw new ConflictException(
-          `Item with barcode ${createItemDto.barcode} already exists`,
-        );
+        throw new ConflictException(`Item with barcode ${createItemDto.barcode} already exists`);
       }
     }
 
@@ -234,9 +230,7 @@ export class ItemService {
     if (updateItemDto.itemCode && updateItemDto.itemCode !== item.itemCode) {
       const existingItem = await this.findByCode(updateItemDto.itemCode);
       if (existingItem) {
-        throw new ConflictException(
-          `Item with code ${updateItemDto.itemCode} already exists`,
-        );
+        throw new ConflictException(`Item with code ${updateItemDto.itemCode} already exists`);
       }
     }
 
@@ -244,9 +238,7 @@ export class ItemService {
     if (updateItemDto.barcode && updateItemDto.barcode !== item.barcode) {
       const barcodeExists = await this.findByBarcode(updateItemDto.barcode);
       if (barcodeExists) {
-        throw new ConflictException(
-          `Item with barcode ${updateItemDto.barcode} already exists`,
-        );
+        throw new ConflictException(`Item with barcode ${updateItemDto.barcode} already exists`);
       }
     }
 
@@ -337,11 +329,7 @@ export class ItemService {
     return this.itemRepository.save(item);
   }
 
-  async updatePurchaseData(
-    id: string,
-    price: number,
-    purchaseDate: Date,
-  ): Promise<Item> {
+  async updatePurchaseData(id: string, price: number, purchaseDate: Date): Promise<Item> {
     const item = await this.findOne(id);
 
     item.lastPurchasePrice = price;
@@ -416,8 +404,7 @@ export class ItemService {
     if (item.currentStock === 0) return 'Out of Stock';
     if (item.currentStock <= item.reorderLevel) return 'Reorder Required';
     if (item.currentStock <= item.safetyStock) return 'Low Stock';
-    if (item.currentStock >= item.maximumStock && item.maximumStock > 0)
-      return 'Overstock';
+    if (item.currentStock >= item.maximumStock && item.maximumStock > 0) return 'Overstock';
     return 'In Stock';
   }
 }

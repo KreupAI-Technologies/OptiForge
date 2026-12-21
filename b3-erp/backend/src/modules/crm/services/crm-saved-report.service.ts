@@ -34,7 +34,11 @@ export function nextScheduledRun(schedule: string | null | undefined, from: Date
 export function resultToCsv(result: ReportResult): string {
   const lines = [result.columns.map(csvCell).join(',')];
   for (const row of result.rows) {
-    lines.push(result.columns.map((c) => csvCell(row[c] === null || row[c] === undefined ? '' : String(row[c]))).join(','));
+    lines.push(
+      result.columns
+        .map((c) => csvCell(row[c] === null || row[c] === undefined ? '' : String(row[c])))
+        .join(','),
+    );
   }
   return lines.join('\r\n');
 }
@@ -42,7 +46,11 @@ export function resultToCsv(result: ReportResult): string {
 // definition is stored as a JSON string; (de)serialize at the boundary.
 const serialize = (data: any): any => {
   const out = { ...data };
-  if (out.definition !== undefined && out.definition !== null && typeof out.definition !== 'string') {
+  if (
+    out.definition !== undefined &&
+    out.definition !== null &&
+    typeof out.definition !== 'string'
+  ) {
     out.definition = JSON.stringify(out.definition);
   }
   return out;
@@ -79,7 +87,10 @@ export class CrmSavedReportService {
   ) {}
 
   /** Checks the definition and schedule before they are stored. */
-  private prepare(data: Partial<CrmSavedReport>, existing?: CrmSavedReport): Partial<CrmSavedReport> {
+  private prepare(
+    data: Partial<CrmSavedReport>,
+    existing?: CrmSavedReport,
+  ): Partial<CrmSavedReport> {
     const out: any = serialize(data);
     if (out.definition !== undefined && out.definition !== null) {
       try {
@@ -98,7 +109,9 @@ export class CrmSavedReportService {
       }
     }
     if (Array.isArray(out.recipients)) {
-      const bad = out.recipients.find((r: string) => !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(String(r).trim()));
+      const bad = out.recipients.find(
+        (r: string) => !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(String(r).trim()),
+      );
       if (bad) throw new BadRequestException(`"${bad}" is not an email address`);
       out.recipients = out.recipients.map((r: string) => String(r).trim());
     }
@@ -186,34 +199,37 @@ export class CrmSavedReportService {
     }
     let sent = 0;
     for (const report of due) {
-      await TenantContext.run({ companyId: report.companyId ?? null, isSystemAdmin: false }, async () => {
-        try {
-          const def = normalizeDefinition(report.definition, report.module);
-          const result = runReport(def, await this.loadRecords(def.dataSource), now);
-          const csv = resultToCsv(result);
-          const recipients = report.recipients ?? [];
-          if (!recipients.length) throw new Error('No recipients for the scheduled report');
-          let delivered = 0;
-          for (const to of recipients) {
-            const ok = await this.email.sendMail(
-              to,
-              `Scheduled report: ${report.name}`,
-              `<p>${escapeHtml(report.name)} — ${result.totalRecords} record(s), generated ${result.generatedAt}.</p><pre>${escapeHtml(csv)}</pre>`,
-              csv,
-            );
-            if (ok) delivered += 1;
+      await TenantContext.run(
+        { companyId: report.companyId ?? null, isSystemAdmin: false },
+        async () => {
+          try {
+            const def = normalizeDefinition(report.definition, report.module);
+            const result = runReport(def, await this.loadRecords(def.dataSource), now);
+            const csv = resultToCsv(result);
+            const recipients = report.recipients ?? [];
+            if (!recipients.length) throw new Error('No recipients for the scheduled report');
+            let delivered = 0;
+            for (const to of recipients) {
+              const ok = await this.email.sendMail(
+                to,
+                `Scheduled report: ${report.name}`,
+                `<p>${escapeHtml(report.name)} — ${result.totalRecords} record(s), generated ${result.generatedAt}.</p><pre>${escapeHtml(csv)}</pre>`,
+                csv,
+              );
+              if (ok) delivered += 1;
+            }
+            report.runCount = (report.runCount ?? 0) + 1;
+            report.lastRun = result.generatedAt;
+            report.lastError = delivered ? null : 'Email could not be sent';
+            if (delivered) sent += 1;
+          } catch (e) {
+            report.lastError = (e as Error).message.slice(0, 250);
+            this.logger.warn(`Scheduled CRM report ${report.id} failed: ${report.lastError}`);
           }
-          report.runCount = (report.runCount ?? 0) + 1;
-          report.lastRun = result.generatedAt;
-          report.lastError = delivered ? null : 'Email could not be sent';
-          if (delivered) sent += 1;
-        } catch (e) {
-          report.lastError = (e as Error).message.slice(0, 250);
-          this.logger.warn(`Scheduled CRM report ${report.id} failed: ${report.lastError}`);
-        }
-        report.nextRunAt = nextScheduledRun(report.schedule, now);
-        await this.repo.save(report);
-      });
+          report.nextRunAt = nextScheduledRun(report.schedule, now);
+          await this.repo.save(report);
+        },
+      );
     }
     return sent;
   }
@@ -231,7 +247,9 @@ export class CrmSavedReportService {
   }
 
   async create(data: Partial<CrmSavedReport>): Promise<any> {
-    const saved = await this.repo.save(this.repo.create(this.prepare(data) as Partial<CrmSavedReport>));
+    const saved = await this.repo.save(
+      this.repo.create(this.prepare(data) as Partial<CrmSavedReport>),
+    );
     return deserialize(saved);
   }
 

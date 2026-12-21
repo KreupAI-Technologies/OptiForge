@@ -51,9 +51,7 @@ export class PayrollReportService {
     return entity;
   }
 
-  async create(
-    data: Partial<PayrollReport> & { companyId?: string },
-  ): Promise<PayrollReport> {
+  async create(data: Partial<PayrollReport> & { companyId?: string }): Promise<PayrollReport> {
     const entity = this.repo.create({
       ...data,
       companyId: companyOr(data.companyId, 'company-1'),
@@ -61,10 +59,7 @@ export class PayrollReportService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<PayrollReport>,
-  ): Promise<PayrollReport> {
+  async update(id: string, data: Partial<PayrollReport>): Promise<PayrollReport> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

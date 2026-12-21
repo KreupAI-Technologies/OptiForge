@@ -41,14 +41,17 @@ export class PerformanceManagementService {
     });
   }
 
-  async getGoals(companyId: string, options?: {
-    goalType?: string;
-    ownerId?: string;
-    departmentId?: string;
-    status?: string;
-    reviewCycleId?: string;
-    parentGoalId?: string;
-  }) {
+  async getGoals(
+    companyId: string,
+    options?: {
+      goalType?: string;
+      ownerId?: string;
+      departmentId?: string;
+      status?: string;
+      reviewCycleId?: string;
+      parentGoalId?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.goalType) where.goalType = options.goalType;
     if (options?.ownerId) where.ownerId = options.ownerId;
@@ -84,13 +87,16 @@ export class PerformanceManagementService {
     });
   }
 
-  async updateGoalProgress(id: string, data: {
-    currentValue?: number;
-    progress?: number;
-    status?: string;
-    comments?: any;
-    lastUpdatedBy: string;
-  }) {
+  async updateGoalProgress(
+    id: string,
+    data: {
+      currentValue?: number;
+      progress?: number;
+      status?: string;
+      comments?: any;
+      lastUpdatedBy: string;
+    },
+  ) {
     return this.prisma.goal.update({
       where: { id },
       data: {
@@ -166,10 +172,13 @@ export class PerformanceManagementService {
     });
   }
 
-  async getReviewCycles(companyId: string, options?: {
-    status?: string;
-    fiscalYear?: string;
-  }) {
+  async getReviewCycles(
+    companyId: string,
+    options?: {
+      status?: string;
+      fiscalYear?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.status) where.status = options.status;
     if (options?.fiscalYear) where.fiscalYear = options.fiscalYear;
@@ -218,13 +227,16 @@ export class PerformanceManagementService {
     });
   }
 
-  async getPerformanceReviews(companyId: string, options?: {
-    reviewCycleId?: string;
-    employeeId?: string;
-    managerId?: string;
-    status?: string;
-    department?: string;
-  }) {
+  async getPerformanceReviews(
+    companyId: string,
+    options?: {
+      reviewCycleId?: string;
+      employeeId?: string;
+      managerId?: string;
+      status?: string;
+      department?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.reviewCycleId) where.reviewCycleId = options.reviewCycleId;
     if (options?.employeeId) where.employeeId = options.employeeId;
@@ -242,14 +254,17 @@ export class PerformanceManagementService {
     });
   }
 
-  async submitSelfAppraisal(reviewId: string, data: {
-    selfAppraisalComments?: string;
-    selfGoalRatings?: any;
-    selfCompetencyRatings?: any;
-    selfOverallRating?: number;
-    selfStrengths?: string;
-    selfImprovementAreas?: string;
-  }) {
+  async submitSelfAppraisal(
+    reviewId: string,
+    data: {
+      selfAppraisalComments?: string;
+      selfGoalRatings?: any;
+      selfCompetencyRatings?: any;
+      selfOverallRating?: number;
+      selfStrengths?: string;
+      selfImprovementAreas?: string;
+    },
+  ) {
     return this.prisma.performanceReview.update({
       where: { id: reviewId },
       data: {
@@ -261,15 +276,18 @@ export class PerformanceManagementService {
     });
   }
 
-  async submitManagerReview(reviewId: string, data: {
-    managerComments?: string;
-    managerGoalRatings?: any;
-    managerCompetencyRatings?: any;
-    managerOverallRating?: number;
-    managerStrengths?: string;
-    managerImprovementAreas?: string;
-    managerRecommendations?: string;
-  }) {
+  async submitManagerReview(
+    reviewId: string,
+    data: {
+      managerComments?: string;
+      managerGoalRatings?: any;
+      managerCompetencyRatings?: any;
+      managerOverallRating?: number;
+      managerStrengths?: string;
+      managerImprovementAreas?: string;
+      managerRecommendations?: string;
+    },
+  ) {
     return this.prisma.performanceReview.update({
       where: { id: reviewId },
       data: {
@@ -281,12 +299,15 @@ export class PerformanceManagementService {
     });
   }
 
-  async submitFinalRating(reviewId: string, data: {
-    finalRating: number;
-    finalRatingLabel?: string;
-    calibratedRating?: number;
-    calibrationNotes?: string;
-  }) {
+  async submitFinalRating(
+    reviewId: string,
+    data: {
+      finalRating: number;
+      finalRatingLabel?: string;
+      calibratedRating?: number;
+      calibrationNotes?: string;
+    },
+  ) {
     return this.prisma.performanceReview.update({
       where: { id: reviewId },
       data: {
@@ -335,13 +356,16 @@ export class PerformanceManagementService {
     });
   }
 
-  async completeReviewMeeting(meetingId: string, data: {
-    discussionPoints?: any;
-    actionItems?: any;
-    meetingNotes?: string;
-    outcomes?: string;
-    completedBy: string;
-  }) {
+  async completeReviewMeeting(
+    meetingId: string,
+    data: {
+      discussionPoints?: any;
+      actionItems?: any;
+      meetingNotes?: string;
+      outcomes?: string;
+      completedBy: string;
+    },
+  ) {
     return this.prisma.reviewMeeting.update({
       where: { id: meetingId },
       data: {
@@ -384,13 +408,16 @@ export class PerformanceManagementService {
     });
   }
 
-  async getFeedback(companyId: string, options?: {
-    employeeId?: string;
-    direction?: 'given' | 'received';
-    feedbackType?: string;
-    fromDate?: Date;
-    toDate?: Date;
-  }) {
+  async getFeedback(
+    companyId: string,
+    options?: {
+      employeeId?: string;
+      direction?: 'given' | 'received';
+      feedbackType?: string;
+      fromDate?: Date;
+      toDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
 
     if (options?.employeeId) {
@@ -399,10 +426,7 @@ export class PerformanceManagementService {
       } else if (options?.direction === 'received') {
         where.toEmployeeId = options.employeeId;
       } else {
-        where.OR = [
-          { fromEmployeeId: options.employeeId },
-          { toEmployeeId: options.employeeId },
-        ];
+        where.OR = [{ fromEmployeeId: options.employeeId }, { toEmployeeId: options.employeeId }];
       }
     }
 
@@ -515,14 +539,17 @@ export class PerformanceManagementService {
     });
   }
 
-  async getRecognitions(companyId: string, options?: {
-    receiverId?: string;
-    giverId?: string;
-    recognitionType?: string;
-    visibility?: string;
-    fromDate?: Date;
-    toDate?: Date;
-  }) {
+  async getRecognitions(
+    companyId: string,
+    options?: {
+      receiverId?: string;
+      giverId?: string;
+      recognitionType?: string;
+      visibility?: string;
+      fromDate?: Date;
+      toDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.receiverId) where.receiverId = options.receiverId;
     if (options?.giverId) where.giverId = options.giverId;
@@ -571,10 +598,13 @@ export class PerformanceManagementService {
     return this.prisma.kPIMaster.create({ data });
   }
 
-  async getKPIMasters(companyId: string, options?: {
-    category?: string;
-    kpiType?: string;
-  }) {
+  async getKPIMasters(
+    companyId: string,
+    options?: {
+      category?: string;
+      kpiType?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.category) where.category = options.category;
     if (options?.kpiType) where.kpiType = options.kpiType;
@@ -614,12 +644,15 @@ export class PerformanceManagementService {
     });
   }
 
-  async getKPIAssignments(companyId: string, options?: {
-    assigneeId?: string;
-    kpiId?: string;
-    periodType?: string;
-    status?: string;
-  }) {
+  async getKPIAssignments(
+    companyId: string,
+    options?: {
+      assigneeId?: string;
+      kpiId?: string;
+      periodType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.assigneeId) where.assigneeId = options.assigneeId;
     if (options?.kpiId) where.kpiId = options.kpiId;
@@ -653,7 +686,8 @@ export class PerformanceManagementService {
   }) {
     const variance = data.actualValue - data.targetValue;
     const variancePercent = data.targetValue > 0 ? (variance / data.targetValue) * 100 : 0;
-    const achievementPercent = data.targetValue > 0 ? (data.actualValue / data.targetValue) * 100 : 0;
+    const achievementPercent =
+      data.targetValue > 0 ? (data.actualValue / data.targetValue) * 100 : 0;
 
     let trend = 'stable';
     if (data.previousValue !== undefined) {
@@ -707,11 +741,14 @@ export class PerformanceManagementService {
     });
   }
 
-  async getPIPs(companyId: string, options?: {
-    employeeId?: string;
-    managerId?: string;
-    status?: string;
-  }) {
+  async getPIPs(
+    companyId: string,
+    options?: {
+      employeeId?: string;
+      managerId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (options?.employeeId) where.employeeId = options.employeeId;
     if (options?.managerId) where.managerId = options.managerId;

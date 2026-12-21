@@ -7,7 +7,9 @@ import {
   Param,
   Patch,
   Post,
-  Query, BadRequestException } from '@nestjs/common';
+  Query,
+  BadRequestException,
+} from '@nestjs/common';
 import {
   EquipmentRate,
   LaborRateCard,
@@ -55,10 +57,7 @@ export class ResourceRateController {
   }
 
   @Get(':id/history')
-  resourceRateHistory(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  resourceRateHistory(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.resourceRateService.resourceRateHistory(companyId, id);
   }
 
@@ -68,11 +67,7 @@ export class ResourceRateController {
     @Param('id') id: string,
     @Query('quantity') quantity: string,
   ): Promise<number> {
-    return this.resourceRateService.getEffectiveRate(
-      companyId,
-      id,
-      parseFloat(quantity),
-    );
+    return this.resourceRateService.getEffectiveRate(companyId, id, parseFloat(quantity));
   }
 
   @Patch(':id')
@@ -106,10 +101,7 @@ export class ResourceRateController {
     @Headers('x-company-id') companyId: string,
     @Query('activeOnly') activeOnly?: string,
   ): Promise<MaterialRateCard[]> {
-    return this.resourceRateService.findAllMaterialRateCards(
-      companyId,
-      activeOnly === 'true',
-    );
+    return this.resourceRateService.findAllMaterialRateCards(companyId, activeOnly === 'true');
   }
 
   @Get('material-cards/:id')
@@ -151,10 +143,7 @@ export class ResourceRateController {
     @Headers('x-company-id') companyId: string,
     @Query('activeOnly') activeOnly?: string,
   ): Promise<LaborRateCard[]> {
-    return this.resourceRateService.findAllLaborRateCards(
-      companyId,
-      activeOnly === 'true',
-    );
+    return this.resourceRateService.findAllLaborRateCards(companyId, activeOnly === 'true');
   }
 
   @Get('labor-cards/:id')
@@ -212,10 +201,7 @@ export class ResourceRateController {
   }
 
   @Get('equipment/:id/history')
-  equipmentRateHistory(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  equipmentRateHistory(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.resourceRateService.equipmentRateHistory(companyId, id);
   }
 
@@ -278,17 +264,11 @@ export class ResourceRateController {
     @Query('serviceName') serviceName: string,
   ): Promise<SubcontractorRate[]> {
     if (!serviceName?.trim()) throw new BadRequestException('serviceName is required');
-    return this.resourceRateService.findSubcontractorsByService(
-      companyId,
-      serviceName,
-    );
+    return this.resourceRateService.findSubcontractorsByService(companyId, serviceName);
   }
 
   @Get('subcontractors/:id/history')
-  subcontractorRateHistory(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  subcontractorRateHistory(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.resourceRateService.subcontractorRateHistory(companyId, id);
   }
 

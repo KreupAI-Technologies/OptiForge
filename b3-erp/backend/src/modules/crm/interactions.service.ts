@@ -18,8 +18,12 @@ export class InteractionsService {
     const interaction: Interaction = {
       id,
       ...createInteractionDto,
-      dateTime: createInteractionDto.dateTime ? new Date(createInteractionDto.dateTime) : new Date(),
-      followUpDate: createInteractionDto.followUpDate ? new Date(createInteractionDto.followUpDate) : undefined,
+      dateTime: createInteractionDto.dateTime
+        ? new Date(createInteractionDto.dateTime)
+        : new Date(),
+      followUpDate: createInteractionDto.followUpDate
+        ? new Date(createInteractionDto.followUpDate)
+        : undefined,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -46,7 +50,9 @@ export class InteractionsService {
 
     Object.assign(interaction, updateInteractionDto, {
       id: interaction.id,
-      dateTime: updateInteractionDto.dateTime ? new Date(updateInteractionDto.dateTime) : interaction.dateTime,
+      dateTime: updateInteractionDto.dateTime
+        ? new Date(updateInteractionDto.dateTime)
+        : interaction.dateTime,
       followUpDate: updateInteractionDto.followUpDate
         ? new Date(updateInteractionDto.followUpDate)
         : interaction.followUpDate,
@@ -62,7 +68,11 @@ export class InteractionsService {
   }
 
   // Automatic page visit logging
-  logPageVisit(userId: string, pageUrl: string, metadata?: Record<string, any>): Promise<Interaction> {
+  logPageVisit(
+    userId: string,
+    pageUrl: string,
+    metadata?: Record<string, any>,
+  ): Promise<Interaction> {
     const pageVisitData: CreateInteractionDto = {
       type: 'page_visit' as any,
       subject: `Page visit: ${pageUrl}`,
@@ -87,10 +97,10 @@ export class InteractionsService {
 
     return {
       total: allInteractions.length,
-      thisWeek: allInteractions.filter(i => new Date(i.dateTime) >= oneWeekAgo).length,
-      calls: allInteractions.filter(i => i.type === 'call').length,
-      meetings: allInteractions.filter(i => i.type === 'meeting').length,
-      pageVisits: allInteractions.filter(i => i.type === 'page_visit').length,
+      thisWeek: allInteractions.filter((i) => new Date(i.dateTime) >= oneWeekAgo).length,
+      calls: allInteractions.filter((i) => i.type === 'call').length,
+      meetings: allInteractions.filter((i) => i.type === 'meeting').length,
+      pageVisits: allInteractions.filter((i) => i.type === 'page_visit').length,
       byType: this.getCountByType(allInteractions),
       byOutcome: this.getCountByOutcome(allInteractions),
     };
@@ -98,7 +108,7 @@ export class InteractionsService {
 
   private getCountByType(interactions: Interaction[]) {
     const counts: Record<string, number> = {};
-    interactions.forEach(i => {
+    interactions.forEach((i) => {
       counts[i.type] = (counts[i.type] || 0) + 1;
     });
     return counts;
@@ -106,7 +116,7 @@ export class InteractionsService {
 
   private getCountByOutcome(interactions: Interaction[]) {
     const counts: Record<string, number> = {};
-    interactions.forEach(i => {
+    interactions.forEach((i) => {
       if (i.outcome) {
         counts[i.outcome] = (counts[i.outcome] || 0) + 1;
       }

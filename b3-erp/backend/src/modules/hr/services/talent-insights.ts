@@ -11,7 +11,13 @@
 export type Band = 'low' | 'medium' | 'high';
 export const BANDS: Band[] = ['low', 'medium', 'high'];
 
-export const NINE_BOX: Record<`${Band}/${Band}`, { label: string; classification: 'star' | 'high_potential' | 'core_player' | 'solid_performer' | 'at_risk' }> = {
+export const NINE_BOX: Record<
+  `${Band}/${Band}`,
+  {
+    label: string;
+    classification: 'star' | 'high_potential' | 'core_player' | 'solid_performer' | 'at_risk';
+  }
+> = {
   // performance/potential
   'high/high': { label: 'Star', classification: 'star' },
   'medium/high': { label: 'High potential', classification: 'high_potential' },
@@ -66,11 +72,14 @@ export interface PlanRow {
   data?: Record<string, any> | null;
 }
 
-const nameOf = (e: TalentEmployee) => e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode;
+const nameOf = (e: TalentEmployee) =>
+  e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode;
 const time = (v: unknown) => (v ? new Date(v as any).getTime() || 0 : 0);
 
 /** Latest completed review per employee: its final rating (else the manager's). */
-export function latestRatings(reviews: ReviewLike[]): Map<string, { rating: number; period: string | null }> {
+export function latestRatings(
+  reviews: ReviewLike[],
+): Map<string, { rating: number; period: string | null }> {
   const out = new Map<string, { rating: number; period: string | null; at: number }>();
   for (const r of reviews) {
     if (String(r.status ?? '').toLowerCase() !== 'completed') continue;
@@ -79,10 +88,18 @@ export function latestRatings(reviews: ReviewLike[]): Map<string, { rating: numb
     const at = time(r.reviewPeriodTo) || time(r.updatedAt);
     const prev = out.get(r.employeeId);
     if (!prev || at > prev.at) {
-      out.set(r.employeeId, { rating, period: r.reviewPeriodTo ? new Date(r.reviewPeriodTo as any).toISOString().slice(0, 10) : null, at });
+      out.set(r.employeeId, {
+        rating,
+        period: r.reviewPeriodTo
+          ? new Date(r.reviewPeriodTo as any).toISOString().slice(0, 10)
+          : null,
+        at,
+      });
     }
   }
-  return new Map(Array.from(out.entries()).map(([k, v]) => [k, { rating: v.rating, period: v.period }]));
+  return new Map(
+    Array.from(out.entries()).map(([k, v]) => [k, { rating: v.rating, period: v.period }]),
+  );
 }
 
 /** Plans that name this employee as a successor (by employee code, else by name). */
@@ -90,12 +107,22 @@ export function successorFor(e: TalentEmployee, plans: PlanRow[]) {
   const name = nameOf(e).toLowerCase();
   const out: Array<{ planId: string; position: string; readiness: string }> = [];
   for (const p of plans) {
-    if (p.recordType && !['plan', 'critical-position', 'position-profile'].includes(p.recordType)) continue;
+    if (p.recordType && !['plan', 'critical-position', 'position-profile'].includes(p.recordType))
+      continue;
     const successors: any[] = Array.isArray(p.data?.successors) ? p.data!.successors : [];
     const hit = successors.find((s) =>
-      s?.employeeCode ? String(s.employeeCode) === e.employeeCode : String(s?.employeeName ?? '').trim().toLowerCase() === name,
+      s?.employeeCode
+        ? String(s.employeeCode) === e.employeeCode
+        : String(s?.employeeName ?? '')
+            .trim()
+            .toLowerCase() === name,
     );
-    if (hit) out.push({ planId: p.id, position: String(p.data?.positionTitle ?? p.title ?? ''), readiness: String(hit.readiness ?? '') });
+    if (hit)
+      out.push({
+        planId: p.id,
+        position: String(p.data?.positionTitle ?? p.title ?? ''),
+        readiness: String(hit.readiness ?? ''),
+      });
   }
   return out;
 }
@@ -118,7 +145,10 @@ export function talentRows(
       const potential: Band = BANDS.includes(d.potential) ? d.potential : 'medium';
       const box = performance ? NINE_BOX[`${performance}/${potential}`] : null;
       const joined = e.joiningDate ? new Date(e.joiningDate as any) : null;
-      const years = joined && !Number.isNaN(joined.getTime()) ? Math.max(0, Math.floor((now.getTime() - joined.getTime()) / (365.25 * 86_400_000))) : null;
+      const years =
+        joined && !Number.isNaN(joined.getTime())
+          ? Math.max(0, Math.floor((now.getTime() - joined.getTime()) / (365.25 * 86_400_000)))
+          : null;
       return {
         id: a.id,
         employeeId: e.id,

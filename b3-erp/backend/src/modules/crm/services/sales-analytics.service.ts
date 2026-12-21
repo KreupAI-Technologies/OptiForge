@@ -32,7 +32,16 @@ export class SalesAnalyticsService {
   async getDashboard(range: SalesRange) {
     const [leads, members] = await Promise.all([
       this.leadRepository.find({
-        select: ['id', 'assignedTo', 'status', 'estimatedValue', 'productInterest', 'createdAt', 'updatedAt', 'wonAt'],
+        select: [
+          'id',
+          'assignedTo',
+          'status',
+          'estimatedValue',
+          'productInterest',
+          'createdAt',
+          'updatedAt',
+          'wonAt',
+        ],
       }),
       this.members.find(),
     ]);
@@ -59,10 +68,7 @@ export class SalesAnalyticsService {
 
     const statusMap = new Map<string, { count: number; value: number }>();
     const sourceMap = new Map<string, { count: number; value: number }>();
-    const ownerMap = new Map<
-      string,
-      { count: number; value: number; wonCount: number }
-    >();
+    const ownerMap = new Map<string, { count: number; value: number; wonCount: number }>();
 
     for (const l of leads) {
       const status = l.status || 'unknown';

@@ -15,7 +15,11 @@ const TABLES = [
   'cpq_discount_analytics',
   'cpq_product_performance',
 ];
-const ENUMS = ['cpq_pricing_analytics_periodtype_enum', 'cpq_quote_analytics_outcome_enum', 'cpq_win_loss_records_outcome_enum'];
+const ENUMS = [
+  'cpq_pricing_analytics_periodtype_enum',
+  'cpq_quote_analytics_outcome_enum',
+  'cpq_win_loss_records_outcome_enum',
+];
 
 export class DropCpqAnalyticsSnapshots1798110000000 implements MigrationInterface {
   name = 'DropCpqAnalyticsSnapshots1798110000000';
@@ -30,9 +34,15 @@ export class DropCpqAnalyticsSnapshots1798110000000 implements MigrationInterfac
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE TYPE public.cpq_pricing_analytics_periodtype_enum AS ENUM ('daily', 'weekly', 'monthly', 'quarterly')`);
-    await queryRunner.query(`CREATE TYPE public.cpq_quote_analytics_outcome_enum AS ENUM ('won', 'lost', 'pending', 'expired', 'cancelled')`);
-    await queryRunner.query(`CREATE TYPE public.cpq_win_loss_records_outcome_enum AS ENUM ('won', 'lost')`);
+    await queryRunner.query(
+      `CREATE TYPE public.cpq_pricing_analytics_periodtype_enum AS ENUM ('daily', 'weekly', 'monthly', 'quarterly')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.cpq_quote_analytics_outcome_enum AS ENUM ('won', 'lost', 'pending', 'expired', 'cancelled')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.cpq_win_loss_records_outcome_enum AS ENUM ('won', 'lost')`,
+    );
     await queryRunner.query(`CREATE TABLE public.cpq_discount_analytics (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     "companyId" character varying NOT NULL,

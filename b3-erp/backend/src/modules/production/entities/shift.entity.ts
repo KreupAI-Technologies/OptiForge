@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type ShiftStatus = 'active' | 'inactive';
 export type ShiftType = 'day' | 'evening' | 'night' | 'rotating' | 'flexible';
@@ -42,13 +44,15 @@ export class Shift {
   durationHours: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  breaks: {
-    name: string;
-    startTime: string;
-    endTime: string;
-    durationMinutes: number;
-    isPaid: boolean;
-  }[] | null;
+  breaks:
+    | {
+        name: string;
+        startTime: string;
+        endTime: string;
+        durationMinutes: number;
+        isPaid: boolean;
+      }[]
+    | null;
 
   @Column({ name: 'total_break_minutes', type: 'int', default: 0 })
   totalBreakMinutes: number;
@@ -57,24 +61,34 @@ export class Shift {
   effectiveHours: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  workingDays: {
-    dayOfWeek: number;
-    dayName: string;
-    isWorking: boolean;
-  }[] | null;
+  workingDays:
+    | {
+        dayOfWeek: number;
+        dayName: string;
+        isWorking: boolean;
+      }[]
+    | null;
 
-  @Column({ name: 'overtime_multiplier', type: 'decimal', precision: 3, scale: 2, default: () => '1.5' })
+  @Column({
+    name: 'overtime_multiplier',
+    type: 'decimal',
+    precision: 3,
+    scale: 2,
+    default: () => '1.5',
+  })
   overtimeMultiplier: number;
 
   @Column({ name: 'night_shift_premium', type: 'decimal', precision: 3, scale: 2, default: 1.0 })
   nightShiftPremium: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  rotationPattern: {
-    weekNumber: number;
-    shiftId: string;
-    shiftName: string;
-  }[] | null;
+  rotationPattern:
+    | {
+        weekNumber: number;
+        shiftId: string;
+        shiftName: string;
+      }[]
+    | null;
 
   @Column({ name: 'min_staff', type: 'int', default: 1 })
   minStaff: number;
@@ -86,12 +100,14 @@ export class Shift {
   supervisorRequired: boolean;
 
   @Column({ type: 'jsonb', nullable: true })
-  requiredSkills: {
-    skillId: string;
-    skillName: string;
-    minimumLevel: number;
-    count: number;
-  }[] | null;
+  requiredSkills:
+    | {
+        skillId: string;
+        skillName: string;
+        minimumLevel: number;
+        count: number;
+      }[]
+    | null;
 
   @Column({ name: 'color_code', type: 'varchar', nullable: true })
   colorCode: string | null;

@@ -27,10 +27,7 @@ export class ForecastScenarioService {
     return this.repo.save(row);
   }
 
-  async update(
-    id: string,
-    dto: Partial<ForecastScenario>,
-  ): Promise<ForecastScenario> {
+  async update(id: string, dto: Partial<ForecastScenario>): Promise<ForecastScenario> {
     const row = await this.findOne(id);
     Object.assign(row, dto);
     return this.repo.save(row);

@@ -16,11 +16,7 @@ import {
   IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-  CustomerType,
-  CustomerStatus,
-  CreditRating,
-} from '../entities/customer.entity';
+import { CustomerType, CustomerStatus, CreditRating } from '../entities/customer.entity';
 
 class AttachmentDto {
   @ApiProperty()

@@ -181,7 +181,9 @@ export class BankAccountService {
         where: { bankAccountId: id, status: ReconciliationStatus.IN_PROGRESS },
       });
       if (open > 0) {
-        throw new BadRequestException('Finish or cancel the open reconciliation before closing the account');
+        throw new BadRequestException(
+          'Finish or cancel the open reconciliation before closing the account',
+        );
       }
     }
     await this.dataSource.transaction(async (manager) => {
@@ -207,8 +209,12 @@ export class BankAccountService {
   }
 
   private async hasActivity(id: string): Promise<boolean> {
-    const payments = await this.dataSource.getRepository(Payment).count({ where: { bankAccountId: id } });
-    const lines = await this.dataSource.getRepository(BankStatement).count({ where: { bankAccountId: id } });
+    const payments = await this.dataSource
+      .getRepository(Payment)
+      .count({ where: { bankAccountId: id } });
+    const lines = await this.dataSource
+      .getRepository(BankStatement)
+      .count({ where: { bankAccountId: id } });
     return payments + lines > 0;
   }
 
@@ -220,9 +226,13 @@ export class BankAccountService {
         'This bank account has payments or statement lines; set its status to Closed instead',
       );
     }
-    const recs = await this.dataSource.getRepository(BankReconciliation).count({ where: { bankAccountId: id } });
+    const recs = await this.dataSource
+      .getRepository(BankReconciliation)
+      .count({ where: { bankAccountId: id } });
     if (recs > 0) {
-      throw new BadRequestException('This bank account has reconciliations; set its status to Closed instead');
+      throw new BadRequestException(
+        'This bank account has reconciliations; set its status to Closed instead',
+      );
     }
     await this.repo.delete({ id });
   }

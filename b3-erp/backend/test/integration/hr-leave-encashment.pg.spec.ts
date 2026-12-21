@@ -3,7 +3,11 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { Employee, EmployeeStatus, EmploymentType } from '../../src/modules/hr/entities/employee.entity';
+import {
+  Employee,
+  EmployeeStatus,
+  EmploymentType,
+} from '../../src/modules/hr/entities/employee.entity';
 import { LeaveBalance } from '../../src/modules/hr/entities/leave-balance.entity';
 import { LeaveEncashment } from '../../src/modules/hr/entities/leave-encashment.entity';
 import { LeaveEncashmentRule } from '../../src/modules/hr/entities/leave-encashment-rule.entity';
@@ -38,7 +42,10 @@ describePg('HR leave encashment', () => {
     u.pathname = `/${DB}`;
     return u.toString();
   };
-  const balance = () => as('x', () => ds.getRepository(LeaveBalance).findOneByOrFail({ employeeId, leaveTypeId: earned.id, year }));
+  const balance = () =>
+    as('x', () =>
+      ds.getRepository(LeaveBalance).findOneByOrFail({ employeeId, leaveTypeId: earned.id, year }),
+    );
 
   beforeAll(async () => {
     admin = new DataSource({ type: 'postgres', url: baseUrl });
@@ -57,8 +64,15 @@ describePg('HR leave encashment', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
-    svc = new LeaveEncashmentService(ds.getRepository(LeaveEncashment), ds.getRepository(LeaveEncashmentRule), ds);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
+    svc = new LeaveEncashmentService(
+      ds.getRepository(LeaveEncashment),
+      ds.getRepository(LeaveEncashmentRule),
+      ds,
+    );
     await as('hr', async () => {
       const e = await ds.getRepository(Employee).save(
         ds.getRepository(Employee).create({
@@ -74,10 +88,20 @@ describePg('HR leave encashment', () => {
       );
       employeeId = e.id;
       const types = ds.getRepository(LeaveType);
-      earned = await types.save(types.create({ code: 'EL', name: 'Earned Leave', maxDaysPerYear: 18, allowEncashment: true, maxEncashmentDays: 10 }));
+      earned = await types.save(
+        types.create({
+          code: 'EL',
+          name: 'Earned Leave',
+          maxDaysPerYear: 18,
+          allowEncashment: true,
+          maxEncashmentDays: 10,
+        }),
+      );
       await types.save(types.create({ code: 'CL', name: 'Casual Leave', maxDaysPerYear: 12 }));
       const bal = ds.getRepository(LeaveBalance);
-      await bal.save(bal.create({ employeeId, leaveTypeId: earned.id, year, allocated: 15, available: 15 }));
+      await bal.save(
+        bal.create({ employeeId, leaveTypeId: earned.id, year, allocated: 15, available: 15 }),
+      );
     });
   });
 
@@ -91,17 +115,32 @@ describePg('HR leave encashment', () => {
 
   it('computes, reserves, rejects, resubmits and approves against the balance', async () => {
     const opts = await emp(() => svc.encashable(employeeId));
-    expect(opts).toEqual([expect.objectContaining({ code: 'EL', encashable: 10, perDayRate: 1000 })]);
+    expect(opts).toEqual([
+      expect.objectContaining({ code: 'EL', encashable: 10, perDayRate: 1000 }),
+    ]);
 
-    await expect(emp(() => svc.create({ employeeId, leaveTypeCode: 'CL', encashedDays: 1 }))).rejects.toThrow(/can't be encashed/);
-    await expect(emp(() => svc.create({ employeeId, leaveTypeCode: 'EL', encashedDays: 11 }))).rejects.toThrow(/Only 10 day/);
+    await expect(
+      emp(() => svc.create({ employeeId, leaveTypeCode: 'CL', encashedDays: 1 })),
+    ).rejects.toThrow(/can't be encashed/);
+    await expect(
+      emp(() => svc.create({ employeeId, leaveTypeCode: 'EL', encashedDays: 11 })),
+    ).rejects.toThrow(/Only 10 day/);
 
-    const r = await emp(() => svc.create({ employeeId, leaveTypeCode: 'EL', encashedDays: 6, remarks: 'year end' }));
-    expect(r).toMatchObject({ status: 'pending', employeeName: 'Ravi Kumar', perDayRate: '1000.00', grossAmount: '6000.00' });
+    const r = await emp(() =>
+      svc.create({ employeeId, leaveTypeCode: 'EL', encashedDays: 6, remarks: 'year end' }),
+    );
+    expect(r).toMatchObject({
+      status: 'pending',
+      employeeName: 'Ravi Kumar',
+      perDayRate: '1000.00',
+      grossAmount: '6000.00',
+    });
     expect(Number((await balance()).pending)).toBe(6);
     expect((await emp(() => svc.encashable(employeeId)))[0].encashable).toBe(9);
 
-    await expect(emp(() => svc.approve(r.id))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(emp(() => svc.approve(r.id))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
     await mgr(() => svc.reject(r.id, 'budget'));
     expect(Number((await balance()).pending)).toBe(0);
 
@@ -112,15 +151,30 @@ describePg('HR leave encashment', () => {
     const b = await balance();
     expect([Number(b.pending), Number(b.encashed), Number(b.available)]).toEqual([0, 4, 11]);
 
-    await expect(mgr(() => svc.process(r.id, { paymentMode: 'bank_transfer' }))).rejects.toThrow(/payment reference/);
-    const paid = await mgr(() => svc.process(r.id, { paymentMode: 'payroll', paymentMonth: '2026-12' }));
+    await expect(mgr(() => svc.process(r.id, { paymentMode: 'bank_transfer' }))).rejects.toThrow(
+      /payment reference/,
+    );
+    const paid = await mgr(() =>
+      svc.process(r.id, { paymentMode: 'payroll', paymentMonth: '2026-12' }),
+    );
     expect(paid.status).toBe('processed');
   });
 
   it('needs every level of a matching rule, by different approvers', async () => {
-    await as('hr', () => svc.saveRule(null, { name: 'Big', minAmount: 2000, levels: [{ level: 1, role: 'HR_MANAGER' }, { level: 2, role: 'FINANCE' }] } as any));
+    await as('hr', () =>
+      svc.saveRule(null, {
+        name: 'Big',
+        minAmount: 2000,
+        levels: [
+          { level: 1, role: 'HR_MANAGER' },
+          { level: 2, role: 'FINANCE' },
+        ],
+      } as any),
+    );
     const r = await emp(() => svc.create({ employeeId, leaveTypeCode: 'EL', encashedDays: 3 }));
-    await expect(mgr(() => svc.approve(r.id))).rejects.toThrow(/needs a holder of the HR_MANAGER role/);
+    await expect(mgr(() => svc.approve(r.id))).rejects.toThrow(
+      /needs a holder of the HR_MANAGER role/,
+    );
     expect((await as('boss', () => svc.approve(r.id), true)).status).toBe('pending');
     await expect(as('boss', () => svc.approve(r.id), true)).rejects.toThrow(/already approved/);
     expect((await as('cfo', () => svc.approve(r.id), true)).status).toBe('approved');

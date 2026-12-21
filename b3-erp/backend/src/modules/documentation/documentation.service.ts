@@ -33,9 +33,7 @@ export class DocumentationService {
         orderBy: [{ category: 'asc' }, { title: 'asc' }],
       });
     } catch (err) {
-      this.logger.warn(
-        `documentation read fell back to []: ${(err as Error).message}`,
-      );
+      this.logger.warn(`documentation read fell back to []: ${(err as Error).message}`);
       return [];
     }
   }

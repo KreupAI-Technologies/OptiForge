@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BatchNumberService } from '../services/batch-number.service';
-import {
-  CreateBatchNumberDto,
-  UpdateBatchNumberDto,
-  BatchNumberResponseDto,
-} from '../dto';
+import { CreateBatchNumberDto, UpdateBatchNumberDto, BatchNumberResponseDto } from '../dto';
 
 @ApiTags('Inventory - Batch Number')
 @Controller('inventory/batch-numbers')
@@ -32,9 +22,7 @@ export class BatchNumberController {
   @Post()
   @ApiOperation({ summary: 'Create a new batch number' })
   @ApiResponse({ status: HttpStatus.CREATED, type: BatchNumberResponseDto })
-  async create(
-    @Body() createDto: CreateBatchNumberDto,
-  ): Promise<BatchNumberResponseDto> {
+  async create(@Body() createDto: CreateBatchNumberDto): Promise<BatchNumberResponseDto> {
     return this.batchNumberService.create(createDto);
   }
 
@@ -54,9 +42,7 @@ export class BatchNumberController {
   @ApiOperation({ summary: 'Get available batches' })
   @ApiQuery({ name: 'itemId', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: [BatchNumberResponseDto] })
-  async findAvailable(
-    @Query('itemId') itemId: string,
-  ): Promise<BatchNumberResponseDto[]> {
+  async findAvailable(@Query('itemId') itemId: string): Promise<BatchNumberResponseDto[]> {
     return this.batchNumberService.findAvailable(itemId);
   }
 
@@ -64,9 +50,7 @@ export class BatchNumberController {
   @ApiOperation({ summary: 'Get batches expiring soon' })
   @ApiQuery({ name: 'days', required: false, description: 'Days threshold' })
   @ApiResponse({ status: HttpStatus.OK, type: [BatchNumberResponseDto] })
-  async getExpiringSoon(
-    @Query('days') days?: number,
-  ): Promise<BatchNumberResponseDto[]> {
+  async getExpiringSoon(@Query('days') days?: number): Promise<BatchNumberResponseDto[]> {
     return this.batchNumberService.getExpiringSoon(days || 30);
   }
 

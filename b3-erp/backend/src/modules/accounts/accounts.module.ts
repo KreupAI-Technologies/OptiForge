@@ -18,23 +18,9 @@ import { ExpenseClaimController } from './controllers/expense-claim.controller';
  * finance module (finance/bank-accounts, finance/bank-reconciliations).
  */
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      PettyCash,
-      ExpenseClaim,
-    ]),
-  ],
-  controllers: [
-    PettyCashController,
-    ExpenseClaimController,
-  ],
-  providers: [
-    PettyCashService,
-    ExpenseClaimService,
-  ],
-  exports: [
-    PettyCashService,
-    ExpenseClaimService,
-  ],
+  imports: [TypeOrmModule.forFeature([PettyCash, ExpenseClaim])],
+  controllers: [PettyCashController, ExpenseClaimController],
+  providers: [PettyCashService, ExpenseClaimService],
+  exports: [PettyCashService, ExpenseClaimService],
 })
-export class AccountsModule { }
+export class AccountsModule {}

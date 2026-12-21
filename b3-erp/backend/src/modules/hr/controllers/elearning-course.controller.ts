@@ -24,7 +24,10 @@ export class ElearningCourseController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(ElearningCourse)) body: Partial<ElearningCourse> & { companyId: string }): Promise<ElearningCourse> {
+  create(
+    @Body(new EntityBodyPipe(ElearningCourse))
+    body: Partial<ElearningCourse> & { companyId: string },
+  ): Promise<ElearningCourse> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),

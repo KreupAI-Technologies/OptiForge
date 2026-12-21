@@ -10,10 +10,7 @@ export class OverheadCostService {
     private overheadCostRepository: Repository<OverheadCost>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<OverheadCost>,
-  ): Promise<OverheadCost> {
+  async create(companyId: string, data: Partial<OverheadCost>): Promise<OverheadCost> {
     const entity = this.overheadCostRepository.create({ ...data, companyId });
     return this.overheadCostRepository.save(entity);
   }
@@ -49,11 +46,7 @@ export class OverheadCostService {
     return entity;
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<OverheadCost>,
-  ): Promise<OverheadCost> {
+  async update(companyId: string, id: string, data: Partial<OverheadCost>): Promise<OverheadCost> {
     const entity = await this.findOne(companyId, id);
     Object.assign(entity, data);
     return this.overheadCostRepository.save(entity);

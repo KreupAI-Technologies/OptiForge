@@ -21,7 +21,10 @@ export class ServiceRequestEvent {
   serviceRequestId: string;
 
   @ManyToOne(() => ServiceRequestRecord, { onDelete: 'RESTRICT', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'serviceRequestId', foreignKeyConstraintName: 'service_request_history_serviceRequestId_fkey' })
+  @JoinColumn({
+    name: 'serviceRequestId',
+    foreignKeyConstraintName: 'service_request_history_serviceRequestId_fkey',
+  })
   serviceRequest?: ServiceRequestRecord;
 
   /** created, acknowledged, assigned, started, on_hold, resumed, resolved, closed, reopened, escalated, cancelled, note_added, updated */

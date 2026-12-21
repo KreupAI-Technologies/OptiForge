@@ -37,7 +37,9 @@ export class FieldServiceJobsTable1797470000000 implements MigrationInterface {
       ADD COLUMN IF NOT EXISTS "timeline" jsonb NOT NULL DEFAULT '[]',
       ADD COLUMN IF NOT EXISTS "createdBy" text`);
     await q.query(`ALTER TABLE "field_service_jobs" ALTER COLUMN "status" SET DEFAULT 'scheduled'`);
-    await q.query(`ALTER TABLE "technicians" ADD COLUMN IF NOT EXISTS "maxJobsPerDay" integer NOT NULL DEFAULT 4`);
+    await q.query(
+      `ALTER TABLE "technicians" ADD COLUMN IF NOT EXISTS "maxJobsPerDay" integer NOT NULL DEFAULT 4`,
+    );
     for (const t of ['field_service_jobs', 'technicians']) {
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "createdAt" SET DEFAULT now()`);
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "updatedAt" SET DEFAULT now()`);

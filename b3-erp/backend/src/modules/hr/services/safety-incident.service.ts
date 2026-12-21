@@ -5,7 +5,13 @@ import { SafetyCorrectiveAction, SafetyIncident } from '../entities/safety-incid
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Attendance } from '../entities/attendance.entity';
-import { attendanceHoursByMonth, isLostTime, isNearMiss, isRecordable, oshaRate } from './safety-kpi';
+import {
+  attendanceHoursByMonth,
+  isLostTime,
+  isNearMiss,
+  isRecordable,
+  oshaRate,
+} from './safety-kpi';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -48,7 +54,8 @@ export class SafetyIncidentService {
     daysLost?: number;
     immediateAction?: string;
   }): Promise<SafetyIncident> {
-    if (data.incidentDate > today()) throw new BadRequestException('The incident date cannot be in the future');
+    if (data.incidentDate > today())
+      throw new BadRequestException('The incident date cannot be in the future');
     const year = new Date().getFullYear();
     const incidentNumber = await nextDocumentNumber(this.repo, 'incidentNumber', {
       format: (n) => `INC-${year}-${String(n).padStart(4, '0')}`,
@@ -67,7 +74,8 @@ export class SafetyIncidentService {
 
   async startInvestigation(id: string, investigator: string): Promise<SafetyIncident> {
     const i = await this.findOne(id);
-    if (i.status !== 'reported') throw new BadRequestException(`Incident is ${i.status}, not awaiting investigation`);
+    if (i.status !== 'reported')
+      throw new BadRequestException(`Incident is ${i.status}, not awaiting investigation`);
     if (!investigator?.trim()) throw new BadRequestException('Name the investigator');
     i.investigator = investigator.trim();
     i.status = 'investigating';
@@ -81,7 +89,12 @@ export class SafetyIncidentService {
     body: {
       rootCause: string;
       daysLost?: number;
-      actions: Array<{ action: string; owner: string; dueDate: string; kind?: 'corrective' | 'preventive' }>;
+      actions: Array<{
+        action: string;
+        owner: string;
+        dueDate: string;
+        kind?: 'corrective' | 'preventive';
+      }>;
     },
   ): Promise<SafetyIncident> {
     const i = await this.findOne(id);
@@ -114,12 +127,19 @@ export class SafetyIncidentService {
 
   async completeAction(id: string, index: number, note?: string): Promise<SafetyIncident> {
     const i = await this.findOne(id);
-    if (i.status !== 'action-pending') throw new BadRequestException('No actions are open on this incident');
+    if (i.status !== 'action-pending')
+      throw new BadRequestException('No actions are open on this incident');
     const actions = [...(i.correctiveActions ?? [])];
     const a = actions[index];
     if (!a) throw new NotFoundException('No such action');
     if (a.done) throw new BadRequestException('That action is already done');
-    actions[index] = { ...a, done: true, doneAt: new Date().toISOString(), doneBy: actor(), note: note?.trim() || null };
+    actions[index] = {
+      ...a,
+      done: true,
+      doneAt: new Date().toISOString(),
+      doneBy: actor(),
+      note: note?.trim() || null,
+    };
     i.correctiveActions = actions;
     return this.repo.save(i);
   }
@@ -127,9 +147,11 @@ export class SafetyIncidentService {
   /** Close once every corrective action is done; not by whoever reported it. */
   async close(id: string): Promise<SafetyIncident> {
     const i = await this.findOne(id);
-    if (i.status !== 'action-pending') throw new BadRequestException('Only an incident with its actions recorded can be closed');
+    if (i.status !== 'action-pending')
+      throw new BadRequestException('Only an incident with its actions recorded can be closed');
     const open = (i.correctiveActions ?? []).filter((a) => !a.done);
-    if (open.length) throw new BadRequestException(`${open.length} corrective action(s) are still open`);
+    if (open.length)
+      throw new BadRequestException(`${open.length} corrective action(s) are still open`);
     if (i.reportedBy && i.reportedBy === actor() && process.env.ALLOW_SELF_APPROVAL !== 'true') {
       throw new BadRequestException('The person who reported an incident cannot close it');
     }
@@ -204,8 +226,18 @@ export class SafetyIncidentService {
       }
     >();
     const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     for (let i = monthsBack - 1; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -263,8 +295,11 @@ export class SafetyIncidentService {
 
     const first = new Date(now.getFullYear(), now.getMonth() - monthsBack + 1, 1);
     const attendance =
-      hoursPerMonth && hoursPerMonth > 0 ? null : await attendanceHoursByMonth(this.attendanceRepo, companyId, first);
-    const hoursFor = (key: string) => (attendance ? attendance.get(key) ?? 0 : (hoursPerMonth as number));
+      hoursPerMonth && hoursPerMonth > 0
+        ? null
+        : await attendanceHoursByMonth(this.attendanceRepo, companyId, first);
+    const hoursFor = (key: string) =>
+      attendance ? (attendance.get(key) ?? 0) : (hoursPerMonth as number);
 
     const monthlyTrends = Array.from(buckets.values()).map((b) => {
       const hoursWorked = hoursFor(b.monthKey);
@@ -307,11 +342,7 @@ export class SafetyIncidentService {
     const total = rows.length;
     const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
 
-    const shiftLabels = [
-      'Morning (6AM-2PM)',
-      'Afternoon (2PM-10PM)',
-      'Night (10PM-6AM)',
-    ];
+    const shiftLabels = ['Morning (6AM-2PM)', 'Afternoon (2PM-10PM)', 'Night (10PM-6AM)'];
     const shiftCounts = [0, 0, 0];
     const parseHour = (raw?: string | null): number | null => {
       if (!raw) return null;
@@ -352,16 +383,11 @@ export class SafetyIncidentService {
     return { incidentsByShift, rootCauses };
   }
 
-  async create(
-    data: Partial<SafetyIncident> & { companyId: string },
-  ): Promise<SafetyIncident> {
+  async create(data: Partial<SafetyIncident> & { companyId: string }): Promise<SafetyIncident> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SafetyIncident>,
-  ): Promise<SafetyIncident> {
+  async update(id: string, data: Partial<SafetyIncident>): Promise<SafetyIncident> {
     const entity = await this.findOne(id);
     // The lifecycle moves only through its own steps.
     const {

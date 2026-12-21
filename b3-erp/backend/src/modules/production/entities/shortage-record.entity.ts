@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn, Unique} from 'typeorm';
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { MRPRun } from './mrp-run.entity';
 
 export type ShortageStatus = 'open' | 'resolved' | 'escalated' | 'cancelled';
@@ -20,7 +22,7 @@ export class ShortageRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'shortage_number'})
+  @Column({ name: 'shortage_number' })
   shortageNumber: string;
 
   @Column({ name: 'mrp_run_id', type: 'varchar', nullable: true })
@@ -64,22 +66,26 @@ export class ShortageRecord {
   warehouseId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  affectedOrders: {
-    orderType: 'work_order' | 'sales_order' | 'production_order';
-    orderId: string;
-    orderNumber: string;
-    impactedQuantity: number;
-    dueDate: string;
-  }[] | null;
+  affectedOrders:
+    | {
+        orderType: 'work_order' | 'sales_order' | 'production_order';
+        orderId: string;
+        orderNumber: string;
+        impactedQuantity: number;
+        dueDate: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  resolutionOptions: {
-    option: string;
-    description: string;
-    leadTime: number;
-    cost: number;
-    isRecommended: boolean;
-  }[] | null;
+  resolutionOptions:
+    | {
+        option: string;
+        description: string;
+        leadTime: number;
+        cost: number;
+        isRecommended: boolean;
+      }[]
+    | null;
 
   @Column({ name: 'selected_resolution', type: 'varchar', nullable: true })
   selectedResolution: string | null;
@@ -99,7 +105,13 @@ export class ShortageRecord {
   @Column({ name: 'escalated_at', type: 'timestamp', nullable: true })
   escalatedAt: Date | null;
 
-  @Column({ name: 'estimated_impact_cost', type: 'decimal', precision: 15, scale: 2, nullable: true })
+  @Column({
+    name: 'estimated_impact_cost',
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
   estimatedImpactCost: number | null;
 
   @Column({ type: 'varchar', length: 3, default: 'USD' })

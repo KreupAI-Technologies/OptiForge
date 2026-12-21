@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportScheduledChangeService } from '../services/support-scheduled-change.service';
 import { SupportScheduledChange } from '../entities/support-scheduled-change.entity';
@@ -20,9 +11,7 @@ export class SupportScheduledChangeController {
   constructor(private readonly service: SupportScheduledChangeService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId: string,
-  ): Promise<SupportScheduledChange[]> {
+  findAll(@Query('companyId') companyId: string): Promise<SupportScheduledChange[]> {
     return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
@@ -33,7 +22,8 @@ export class SupportScheduledChangeController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportScheduledChange)) body: Partial<SupportScheduledChange> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportScheduledChange))
+    body: Partial<SupportScheduledChange> & { companyId: string },
   ): Promise<SupportScheduledChange> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

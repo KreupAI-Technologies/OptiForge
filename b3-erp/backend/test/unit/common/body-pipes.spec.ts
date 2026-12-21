@@ -73,14 +73,21 @@ describe('PrismaBodyPipe', () => {
 
 describe('PrismaBodyPipe time-of-day fields', () => {
   it('turns HH:MM into the Date Prisma writes to a time column, and back', () => {
-    const out = validatePrismaBody('Shift', { code: 'G', name: 'General', startTime: '09:30', endTime: '18:00:15' });
+    const out = validatePrismaBody('Shift', {
+      code: 'G',
+      name: 'General',
+      startTime: '09:30',
+      endTime: '18:00:15',
+    });
     expect(out.startTime).toEqual(new Date('1970-01-01T09:30:00Z'));
     expect(formatTimeOfDay(out.endTime as Date)).toBe('18:00:15');
   });
 
   it('refuses a value that is not a time of day', () => {
     expect(() => validatePrismaBody('Shift', { startTime: '25:00' })).toThrow(BadRequestException);
-    expect(() => validatePrismaBody('Shift', { startTime: '2026-01-01' })).toThrow(BadRequestException);
+    expect(() => validatePrismaBody('Shift', { startTime: '2026-01-01' })).toThrow(
+      BadRequestException,
+    );
   });
 });
 

@@ -11,10 +11,7 @@ import { Quote, QuoteStatus } from '../entities/quote.entity';
  * The Quote status enum only exposes a coarse lifecycle, so "won" is treated as
  * ACCEPTED or CONVERTED and "lost" as REJECTED, DECLINED or EXPIRED.
  */
-const WON_STATUSES: QuoteStatus[] = [
-  QuoteStatus.ACCEPTED,
-  QuoteStatus.CONVERTED,
-];
+const WON_STATUSES: QuoteStatus[] = [QuoteStatus.ACCEPTED, QuoteStatus.CONVERTED];
 const LOST_STATUSES: QuoteStatus[] = [
   QuoteStatus.REJECTED,
   QuoteStatus.DECLINED,
@@ -22,8 +19,18 @@ const LOST_STATUSES: QuoteStatus[] = [
 ];
 
 const MONTH_LABELS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 const RANGE_DAYS: Record<string, number> = {
@@ -85,7 +92,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Win Rate dashboard -----
-  async getWinRateDashboard(companyId: string, range?: string): Promise<{
+  async getWinRateDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       overallWinRate: number;
       dealsWon: number;
@@ -206,7 +216,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Quotes dashboard -----
-  async getQuotesDashboard(companyId: string, range?: string): Promise<{
+  async getQuotesDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       totalQuotes: number;
       totalValue: number;
@@ -216,7 +229,13 @@ export class CPQAnalyticsDashboardsService {
     volumeTrend: { month: string; count: number; value: number }[];
     statusDistribution: { status: string; count: number }[];
     avgQuoteValue: { month: string; value: number }[];
-    topPerformers: { name: string; quotes: number; converted: number; conversionRate: number; value: number }[];
+    topPerformers: {
+      name: string;
+      quotes: number;
+      converted: number;
+      conversionRate: number;
+      value: number;
+    }[];
     turnaroundTime: { range: string; count: number; percentage: number }[];
   }> {
     const quotes = await this.loadQuotes(companyId, range);
@@ -314,7 +333,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Discounts dashboard -----
-  async getDiscountsDashboard(companyId: string, range?: string): Promise<{
+  async getDiscountsDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       avgDiscountPercentage: number;
       totalDiscountAmount: number;
@@ -326,10 +348,7 @@ export class CPQAnalyticsDashboardsService {
   }> {
     const quotes = await this.loadQuotes(companyId, range);
     const total = quotes.length;
-    const totalDiscountAmount = quotes.reduce(
-      (s, q) => s + this.num(q.totalDiscount),
-      0,
-    );
+    const totalDiscountAmount = quotes.reduce((s, q) => s + this.num(q.totalDiscount), 0);
     const withDiscount = quotes.filter((q) => this.num(q.totalDiscount) > 0).length;
     const avgDiscountPercentage = total
       ? quotes.reduce((s, q) => s + this.num(q.discountPercentage), 0) / total
@@ -362,9 +381,7 @@ export class CPQAnalyticsDashboardsService {
       { range: '>20%', test: (v) => v >= 20 },
     ];
     const discountDistribution = distBuckets.map((bucket) => {
-      const count = quotes.filter((q) =>
-        bucket.test(this.num(q.discountPercentage)),
-      ).length;
+      const count = quotes.filter((q) => bucket.test(this.num(q.discountPercentage))).length;
       return {
         range: bucket.range,
         count,
@@ -385,7 +402,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Sales cycle dashboard -----
-  async getSalesCycleDashboard(companyId: string, range?: string): Promise<{
+  async getSalesCycleDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       avgCycleDays: number;
       avgApprovalDays: number;
@@ -470,9 +490,7 @@ export class CPQAnalyticsDashboardsService {
       const list = cycleDaysList.filter((c) => bucket.test(c.amount));
       return {
         range: bucket.range,
-        avgDays: list.length
-          ? this.round(list.reduce((s, c) => s + c.days, 0) / list.length)
-          : 0,
+        avgDays: list.length ? this.round(list.reduce((s, c) => s + c.days, 0) / list.length) : 0,
       };
     });
 
@@ -492,7 +510,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Pricing dashboard -----
-  async getPricingDashboard(companyId: string, range?: string): Promise<{
+  async getPricingDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       avgDiscountPercentage: number;
       avgMarginPercentage: number;
@@ -545,10 +566,7 @@ export class CPQAnalyticsDashboardsService {
         range: bucket.range,
         count: list.length,
         avgDiscount: list.length
-          ? this.round(
-              list.reduce((s, q) => s + this.num(q.discountPercentage), 0) /
-                list.length,
-            )
+          ? this.round(list.reduce((s, q) => s + this.num(q.discountPercentage), 0) / list.length)
           : 0,
       };
     });
@@ -573,7 +591,10 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Products dashboard (aggregates over quote items) -----
-  async getProductsDashboard(companyId: string, range?: string): Promise<{
+  async getProductsDashboard(
+    companyId: string,
+    range?: string,
+  ): Promise<{
     metrics: {
       totalLineItems: number;
       distinctProducts: number;
@@ -604,10 +625,7 @@ export class CPQAnalyticsDashboardsService {
       .select('item."productId"', 'productId')
       .addSelect('MAX(item.name)', 'name')
       .addSelect('COUNT(*)', 'timesQuoted')
-      .addSelect(
-        'SUM(item.quantity * item."unitPrice")',
-        'totalRevenue',
-      )
+      .addSelect('SUM(item.quantity * item."unitPrice")', 'totalRevenue')
       .addSelect('AVG(item."unitPrice")', 'avgSellingPrice')
       .groupBy('item."productId"')
       .orderBy('SUM(item.quantity * item."unitPrice")', 'DESC')

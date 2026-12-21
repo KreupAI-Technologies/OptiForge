@@ -1,4 +1,14 @@
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class AutomationTicketDto {
   @IsUUID()
@@ -6,16 +16,24 @@ export class AutomationTicketDto {
 }
 
 export class AssignmentSettingsDto {
-  @IsOptional() @IsBoolean()
+  @IsOptional()
+  @IsBoolean()
   autoAssignEnabled?: boolean;
 
-  @IsOptional() @IsBoolean()
+  @IsOptional()
+  @IsBoolean()
   notifyAgentOnAssign?: boolean;
 
-  @IsOptional() @IsInt() @Min(1) @Max(500)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(500)
   maxTicketsPerAgent?: number;
 
-  @IsOptional() @IsInt() @Min(1) @Max(100)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
   loadBalancingThreshold?: number;
 }
 
@@ -23,7 +41,8 @@ export class SuggestReplyDto {
   @IsUUID()
   ticketId!: string;
 
-  @IsOptional() @IsIn(['professional', 'friendly', 'empathetic', 'technical', 'concise'])
+  @IsOptional()
+  @IsIn(['professional', 'friendly', 'empathetic', 'technical', 'concise'])
   tone?: string;
 }
 
@@ -31,10 +50,12 @@ export class SendReplyDto {
   @IsUUID()
   ticketId!: string;
 
-  @IsString() @MaxLength(20000)
+  @IsString()
+  @MaxLength(20000)
   content!: string;
 
-  @IsOptional() @IsUUID()
+  @IsOptional()
+  @IsUUID()
   templateId?: string;
 }
 

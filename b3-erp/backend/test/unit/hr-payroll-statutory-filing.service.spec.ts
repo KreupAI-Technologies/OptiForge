@@ -76,10 +76,9 @@ describe('PayrollStatutoryFilingService', () => {
       expect(qb.andWhere).toHaveBeenCalledWith('row.status = :status', {
         status: 'Filed',
       });
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        expect.stringContaining('LIKE :search'),
-        { search: '%john%' },
-      );
+      expect(qb.andWhere).toHaveBeenCalledWith(expect.stringContaining('LIKE :search'), {
+        search: '%john%',
+      });
     });
   });
 
@@ -117,9 +116,7 @@ describe('PayrollStatutoryFilingService', () => {
       repo.create.mockImplementation((x: any) => x);
       repo.save.mockImplementation(async (x: any) => x);
       await service.create({ companyId: 'c42' } as any);
-      expect(repo.create).toHaveBeenCalledWith(
-        expect.objectContaining({ companyId: 'c42' }),
-      );
+      expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({ companyId: 'c42' }));
     });
   });
 
@@ -139,9 +136,7 @@ describe('PayrollStatutoryFilingService', () => {
 
     it('throws when target is missing', async () => {
       repo.findOne.mockResolvedValue(null);
-      await expect(service.update('x', {} as any)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.update('x', {} as any)).rejects.toThrow(NotFoundException);
     });
 
     it('locks the row and refuses to change a filed return', async () => {

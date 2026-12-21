@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { LeaveBalanceService } from '../services/leave-balance.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { LeaveBalance } from '../entities/leave-balance.entity';
@@ -42,9 +36,7 @@ export class LeaveBalanceController {
     status: HttpStatus.OK,
     description: 'List of leave-balances',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

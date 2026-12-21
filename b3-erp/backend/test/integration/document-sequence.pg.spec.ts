@@ -65,7 +65,9 @@ describePg('document numbers on a real PostgreSQL', () => {
       { docNumber: 'NCR-2025-950', companyId: A },
       { docNumber: 'NCR-2026-900', companyId: B },
     ]);
-    const n = await asCompany(A, () => nextDocumentNumber(repo(), 'docNumber', { prefix: 'NCR-2026-', width: 3 }));
+    const n = await asCompany(A, () =>
+      nextDocumentNumber(repo(), 'docNumber', { prefix: 'NCR-2026-', width: 3 }),
+    );
     expect(n).toBe('NCR-2026-008');
   });
 
@@ -84,19 +86,33 @@ describePg('document numbers on a real PostgreSQL', () => {
   });
 
   it('numbers each company separately; the signed-in company beats a passed one', async () => {
-    const a = await asCompany(A, () => nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4 }));
+    const a = await asCompany(A, () =>
+      nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4 }),
+    );
     // Rows are stamped with the signed-in company, so the series must be too.
     const a2 = await asCompany(A, () =>
-      nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4, companyId: 'default-company-id' }),
+      nextDocumentNumber(repo(), 'docNumber', {
+        prefix: 'QT-',
+        width: 4,
+        companyId: 'default-company-id',
+      }),
     );
     // Outside a request (a job), the passed company is used.
-    const b = await nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4, companyId: B });
-    const b2 = await asCompany(B, () => nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4 }));
+    const b = await nextDocumentNumber(repo(), 'docNumber', {
+      prefix: 'QT-',
+      width: 4,
+      companyId: B,
+    });
+    const b2 = await asCompany(B, () =>
+      nextDocumentNumber(repo(), 'docNumber', { prefix: 'QT-', width: 4 }),
+    );
     expect([a, a2, b, b2]).toEqual(['QT-0001', 'QT-0002', 'QT-0001', 'QT-0002']);
   });
 
   it('starts a new series when the prefix changes (new year or month)', async () => {
-    const n = await asCompany(B, () => nextDocumentNumber(repo(), 'docNumber', { prefix: 'NCR-2027-', width: 3 }));
+    const n = await asCompany(B, () =>
+      nextDocumentNumber(repo(), 'docNumber', { prefix: 'NCR-2027-', width: 3 }),
+    );
     expect(n).toBe('NCR-2027-001');
   });
 
@@ -148,7 +164,9 @@ describePg('document numbers on a real PostgreSQL', () => {
     try {
       const got = await asCompany(A, () =>
         Promise.all(
-          [1, 2, 3].map(() => nextDocumentNumberPrisma(prisma, 'Asset', 'assetCode', { prefix: 'AST-', width: 6 })),
+          [1, 2, 3].map(() =>
+            nextDocumentNumberPrisma(prisma, 'Asset', 'assetCode', { prefix: 'AST-', width: 6 }),
+          ),
         ),
       );
       expect([...got].sort()).toEqual(['AST-000042', 'AST-000043', 'AST-000044']);

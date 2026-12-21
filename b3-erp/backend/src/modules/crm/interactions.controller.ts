@@ -1,14 +1,5 @@
 import { TenantContext } from '../../common/tenancy/tenant-context';
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { InteractionsService } from './interactions.service';
 import { CreateInteractionDto } from './dto/create-interaction.dto';
 import { UpdateInteractionDto } from './dto/update-interaction.dto';
@@ -38,10 +29,7 @@ export class InteractionsController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateInteractionDto: UpdateInteractionDto,
-  ) {
+  update(@Param('id') id: string, @Body() updateInteractionDto: UpdateInteractionDto) {
     return this.interactionsService.update(id, updateInteractionDto);
   }
 
@@ -53,9 +41,7 @@ export class InteractionsController {
 
   // Automatic page visit logging endpoint
   @Post('log-visit')
-  logPageVisit(
-    @Body() body: { userId?: string; pageUrl: string; metadata?: Record<string, any> },
-  ) {
+  logPageVisit(@Body() body: { userId?: string; pageUrl: string; metadata?: Record<string, any> }) {
     // The visit is the signed-in user's, whatever the body says.
     return this.interactionsService.logPageVisit(
       TenantContext.current()?.userId || body.userId || 'anonymous',

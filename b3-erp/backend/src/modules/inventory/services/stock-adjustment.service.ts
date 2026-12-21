@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
 import {
@@ -53,58 +49,56 @@ export class StockAdjustmentService {
     private readonly stockEntryService: StockEntryService,
   ) {}
 
-  async create(
-    createDto: CreateStockAdjustmentDto,
-  ): Promise<StockAdjustmentResponseDto> {
+  async create(createDto: CreateStockAdjustmentDto): Promise<StockAdjustmentResponseDto> {
     const rates = await this.currentRates(
       createDto.warehouseId,
       createDto.lines.map((l) => l.itemId),
     );
-    return await this.dataSource.transaction(async (manager) => {
-      const adjustmentNumber = await this.generateAdjustmentNumber();
-      const lines = createDto.lines.map((lineDto, index) => {
-        const adjustmentQuantity =
-          Number(lineDto.physicalQuantity) - Number(lineDto.systemQuantity);
-        const valuationRate = Number(
-          lineDto.valuationRate ?? rates.get(lineDto.itemId) ?? 0,
+    return await this.dataSource
+      .transaction(async (manager) => {
+        const adjustmentNumber = await this.generateAdjustmentNumber();
+        const lines = createDto.lines.map((lineDto, index) => {
+          const adjustmentQuantity =
+            Number(lineDto.physicalQuantity) - Number(lineDto.systemQuantity);
+          const valuationRate = Number(lineDto.valuationRate ?? rates.get(lineDto.itemId) ?? 0);
+          return {
+            ...lineDto,
+            lineNumber: lineDto.lineNumber ?? index + 1,
+            adjustmentQuantity,
+            valuationRate,
+            adjustmentValue: round2(adjustmentQuantity * valuationRate),
+            systemValue: round2(Number(lineDto.systemQuantity) * valuationRate),
+            physicalValue: round2(Number(lineDto.physicalQuantity) * valuationRate),
+            variancePercentage:
+              Number(lineDto.systemQuantity) > 0
+                ? round2((adjustmentQuantity / Number(lineDto.systemQuantity)) * 100)
+                : 0,
+          };
+        });
+        const totals = adjustmentTotals(lines);
+
+        const saved = await manager.save(
+          StockAdjustment,
+          manager.create(StockAdjustment, {
+            ...createDto,
+            lines: undefined,
+            warehouseName: createDto.warehouseName || createDto.warehouseId,
+            adjustmentNumber,
+            status: AdjustmentStatus.DRAFT,
+            createdBy: TenantContext.current()?.userId,
+            ...totals,
+          } as any),
         );
-        return {
-          ...lineDto,
-          lineNumber: lineDto.lineNumber ?? index + 1,
-          adjustmentQuantity,
-          valuationRate,
-          adjustmentValue: round2(adjustmentQuantity * valuationRate),
-          systemValue: round2(Number(lineDto.systemQuantity) * valuationRate),
-          physicalValue: round2(Number(lineDto.physicalQuantity) * valuationRate),
-          variancePercentage:
-            Number(lineDto.systemQuantity) > 0
-              ? round2((adjustmentQuantity / Number(lineDto.systemQuantity)) * 100)
-              : 0,
-        };
-      });
-      const totals = adjustmentTotals(lines);
 
-      const saved = await manager.save(
-        StockAdjustment,
-        manager.create(StockAdjustment, {
-          ...createDto,
-          lines: undefined,
-          warehouseName: createDto.warehouseName || createDto.warehouseId,
-          adjustmentNumber,
-          status: AdjustmentStatus.DRAFT,
-          createdBy: TenantContext.current()?.userId,
-          ...totals,
-        } as any),
-      );
-
-      await manager.save(
-        StockAdjustmentLine,
-        lines.map((l) =>
-          manager.create(StockAdjustmentLine, { ...l, stockAdjustmentId: saved.id } as any),
-        ),
-      );
-      return saved.id;
-    }).then((id) => this.findOne(id));
+        await manager.save(
+          StockAdjustmentLine,
+          lines.map((l) =>
+            manager.create(StockAdjustmentLine, { ...l, stockAdjustmentId: saved.id } as any),
+          ),
+        );
+        return saved.id;
+      })
+      .then((id) => this.findOne(id));
   }
 
   /** Current valuation rate per item in a warehouse (0 when never stocked). */
@@ -117,8 +111,7 @@ export class StockAdjustmentService {
   }
 
   async findAll(filters?: any): Promise<StockAdjustmentResponseDto[]> {
-    const query =
-      this.stockAdjustmentRepository.createQueryBuilder('stockAdjustment');
+    const query = this.stockAdjustmentRepository.createQueryBuilder('stockAdjustment');
 
     if (filters?.status) {
       query.andWhere('stockAdjustment.status = :status', {
@@ -258,7 +251,10 @@ export class StockAdjustmentService {
     );
   }
 
-  async reject(id: string, rejectData?: RejectStockAdjustmentDto): Promise<StockAdjustmentResponseDto> {
+  async reject(
+    id: string,
+    rejectData?: RejectStockAdjustmentDto,
+  ): Promise<StockAdjustmentResponseDto> {
     return this.transition(
       id,
       [AdjustmentStatus.SUBMITTED, AdjustmentStatus.APPROVED],
@@ -356,9 +352,7 @@ export class StockAdjustmentService {
     });
   }
 
-  private mapToResponseDto(
-    adjustment: StockAdjustment,
-  ): StockAdjustmentResponseDto {
+  private mapToResponseDto(adjustment: StockAdjustment): StockAdjustmentResponseDto {
     return {
       ...adjustment,
       lines: adjustment.lines?.map((line) => ({ ...line })) || [],

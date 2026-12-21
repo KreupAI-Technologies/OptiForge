@@ -33,8 +33,14 @@ const enr = (p: Partial<IEnrollment>): IEnrollment => ({
 describe('training insights', () => {
   it('ranges: YTD against same span last year, last quarter, last year', () => {
     const t = new Date('2026-05-15T10:00:00Z');
-    expect(costRange('ytd', t)).toMatchObject({ range: { from: '2026-01-01', to: '2026-05-15' }, prev: { from: '2025-01-01', to: '2025-05-15' } });
-    expect(costRange('last-quarter', t)).toMatchObject({ range: { from: '2026-01-01', to: '2026-03-31' }, prev: { from: '2025-10-01', to: '2025-12-31' } });
+    expect(costRange('ytd', t)).toMatchObject({
+      range: { from: '2026-01-01', to: '2026-05-15' },
+      prev: { from: '2025-01-01', to: '2025-05-15' },
+    });
+    expect(costRange('last-quarter', t)).toMatchObject({
+      range: { from: '2026-01-01', to: '2026-03-31' },
+      prev: { from: '2025-10-01', to: '2025-12-31' },
+    });
     expect(costRange('last-year', t).range).toEqual({ from: '2025-01-01', to: '2025-12-31' });
   });
 
@@ -43,14 +49,26 @@ describe('training insights', () => {
     const prev = { from: '2025-10-01', to: '2025-12-31' };
     const out = trainingCostAnalytics(
       [
-        cost({ amount: 1000, vendorName: 'Acme', programId: 'p1', programName: 'Welding', budgetId: 'b1' }),
+        cost({
+          amount: 1000,
+          vendorName: 'Acme',
+          programId: 'p1',
+          programName: 'Welding',
+          budgetId: 'b1',
+        }),
         cost({ amount: 500, costDate: '2026-02-03', costType: 'travel' }),
         cost({ amount: 600, costDate: '2025-11-01' }),
         cost({ amount: 999, costDate: '2026-04-01' }),
       ],
       [
         enr({ employeeId: 'e1', programId: 'p1', duration: 10 }),
-        enr({ employeeId: 'e2', programId: 'p1', duration: 20, status: 'completed', completedAt: '2026-02-01' }),
+        enr({
+          employeeId: 'e2',
+          programId: 'p1',
+          duration: 20,
+          status: 'completed',
+          completedAt: '2026-02-01',
+        }),
         enr({ employeeId: 'e3', duration: 40, status: 'rejected' }),
         enr({ employeeId: 'e4', duration: 5, startDate: '2025-11-02' }),
       ],
@@ -72,7 +90,12 @@ describe('training insights', () => {
       { name: 'Acme', value: 1000 },
       { name: 'Internal / no vendor', value: 500 },
     ]);
-    expect(out.byProgram[0]).toEqual({ program: 'Welding', spend: 1000, participants: 2, costPerParticipant: 500 });
+    expect(out.byProgram[0]).toEqual({
+      program: 'Welding',
+      spend: 1000,
+      participants: 2,
+      costPerParticipant: 500,
+    });
     expect(out.budgetWatch.map((b) => b.id)).toEqual(['b1']);
     expect(out.unbudgetedSpend).toBe(500);
     expect(out.trend.map((t) => t.month)).toEqual(['Jan', 'Feb', 'Mar']);
@@ -85,16 +108,58 @@ describe('training insights', () => {
       {
         costs: [cost({ amount: 900, departmentName: 'Ops' })],
         enrollments: [
-          enr({ employeeId: 'a', status: 'completed', completedAt: '2026-03-01', duration: 30, passed: true }),
-          enr({ employeeId: 'b', status: 'completed', completedAt: '2026-04-01', duration: 4, passed: false }),
+          enr({
+            employeeId: 'a',
+            status: 'completed',
+            completedAt: '2026-03-01',
+            duration: 30,
+            passed: true,
+          }),
+          enr({
+            employeeId: 'b',
+            status: 'completed',
+            completedAt: '2026-04-01',
+            duration: 4,
+            passed: false,
+          }),
           enr({ employeeId: 'c', status: 'enrolled' }),
         ],
         employees: [
-          { id: 'a', department: 'Ops', joiningDate: '2020-01-01', relievingDate: null, isExited: false },
-          { id: 'b', department: 'Ops', joiningDate: '2020-01-01', relievingDate: null, isExited: false },
-          { id: 'c', department: 'Ops', joiningDate: '2020-01-01', relievingDate: '2026-06-01', isExited: true },
-          { id: 'd', department: 'Ops', joiningDate: '2020-01-01', relievingDate: null, isExited: false },
-          { id: 'x', department: 'Ops', joiningDate: '2026-05-01', relievingDate: null, isExited: false },
+          {
+            id: 'a',
+            department: 'Ops',
+            joiningDate: '2020-01-01',
+            relievingDate: null,
+            isExited: false,
+          },
+          {
+            id: 'b',
+            department: 'Ops',
+            joiningDate: '2020-01-01',
+            relievingDate: null,
+            isExited: false,
+          },
+          {
+            id: 'c',
+            department: 'Ops',
+            joiningDate: '2020-01-01',
+            relievingDate: '2026-06-01',
+            isExited: true,
+          },
+          {
+            id: 'd',
+            department: 'Ops',
+            joiningDate: '2020-01-01',
+            relievingDate: null,
+            isExited: false,
+          },
+          {
+            id: 'x',
+            department: 'Ops',
+            joiningDate: '2026-05-01',
+            relievingDate: null,
+            isExited: false,
+          },
         ],
         reviews: [
           { employeeId: 'a', score: 4.5, at: '2026-10-01', isPromotionRecommended: true },
@@ -117,8 +182,18 @@ describe('training insights', () => {
     expect(out.retention.untrained).toEqual({ employees: 2, left: 1, retention: 50 });
     expect(out.reviews.trained).toEqual({ reviewed: 1, avgScore: 4.5, promotionRecommended: 100 });
     expect(out.reviews.untrained).toEqual({ reviewed: 1, avgScore: 3, promotionRecommended: 0 });
-    expect(out.buckets.find((b) => b.bucket === '25+ h')).toEqual({ bucket: '25+ h', employees: 1, avgScore: 4.5 });
+    expect(out.buckets.find((b) => b.bucket === '25+ h')).toEqual({
+      bucket: '25+ h',
+      employees: 1,
+      avgScore: 4.5,
+    });
     expect(out.feedback).toEqual({ responses: 2, avgRating: 4.5, recommendRate: 50 });
-    expect(trainingImpact({ costs: [], enrollments: [], employees: [], reviews: [], feedback: [] }, window, 'Sales').completionRate).toBeNull();
+    expect(
+      trainingImpact(
+        { costs: [], enrollments: [], employees: [], reviews: [], feedback: [] },
+        window,
+        'Sales',
+      ).completionRate,
+    ).toBeNull();
   });
 });

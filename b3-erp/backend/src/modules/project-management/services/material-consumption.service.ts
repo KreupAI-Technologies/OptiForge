@@ -11,7 +11,10 @@ export class MaterialConsumptionService {
     private readonly repo: Repository<MaterialConsumptionEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<MaterialConsumptionEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<MaterialConsumptionEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,13 +31,20 @@ export class MaterialConsumptionService {
     return this.repo.save(row);
   }
 
-  async bulkCreate(items: Partial<MaterialConsumptionEntity>[]): Promise<MaterialConsumptionEntity[]> {
-    const rows = (items || []).map((item) => this.repo.create({ companyId: companyOr(undefined, 'default'), ...item }));
+  async bulkCreate(
+    items: Partial<MaterialConsumptionEntity>[],
+  ): Promise<MaterialConsumptionEntity[]> {
+    const rows = (items || []).map((item) =>
+      this.repo.create({ companyId: companyOr(undefined, 'default'), ...item }),
+    );
     if (rows.length === 0) return [];
     return this.repo.save(rows);
   }
 
-  async update(id: string, data: Partial<MaterialConsumptionEntity>): Promise<MaterialConsumptionEntity> {
+  async update(
+    id: string,
+    data: Partial<MaterialConsumptionEntity>,
+  ): Promise<MaterialConsumptionEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

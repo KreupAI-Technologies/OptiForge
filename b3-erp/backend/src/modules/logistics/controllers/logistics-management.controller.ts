@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, Put, Query } from '@nestjs/common';
 import { LogisticsManagementService } from '../services/logistics-management.service';
 import { LogisticsSpendService } from '../services/logistics-spend.service';
 import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
@@ -166,11 +157,7 @@ export class LogisticsManagementController {
     const start = startDate
       ? new Date(startDate)
       : new Date(end.getFullYear(), end.getMonth() - 6, end.getDate());
-    return this.service.getDeliveryPerformanceReport(
-      this.company(companyId),
-      start,
-      end,
-    );
+    return this.service.getDeliveryPerformanceReport(this.company(companyId), start, end);
   }
 
   @Get('freight-spend')
@@ -183,11 +170,7 @@ export class LogisticsManagementController {
     const start = startDate
       ? new Date(startDate)
       : new Date(end.getFullYear(), end.getMonth() - 6, end.getDate());
-    return this.service.getFreightSpendAnalysis(
-      this.company(companyId),
-      start,
-      end,
-    );
+    return this.service.getFreightSpendAnalysis(this.company(companyId), start, end);
   }
 
   /**

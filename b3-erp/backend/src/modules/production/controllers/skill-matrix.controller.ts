@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SkillMatrixService } from '../services/skill-matrix.service';
@@ -14,7 +23,9 @@ export class SkillMatrixController {
   @Post()
   @ApiOperation({ summary: 'Create a new skill matrix' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(SkillMatrix)) createDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
+  async create(
+    @Body(new EntityBodyPipe(SkillMatrix)) createDto: Partial<SkillMatrix>,
+  ): Promise<SkillMatrix> {
     return this.skillMatrixService.create(createDto);
   }
 
@@ -66,7 +77,10 @@ export class SkillMatrixController {
   @Put(':id')
   @ApiOperation({ summary: 'Update skill matrix' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SkillMatrix)) updateDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SkillMatrix)) updateDto: Partial<SkillMatrix>,
+  ): Promise<SkillMatrix> {
     return this.skillMatrixService.update(id, updateDto);
   }
 
@@ -100,7 +114,10 @@ export class SkillMatrixController {
   @Post(':id/certification')
   @ApiOperation({ summary: 'Add certification' })
   @ApiParam({ name: 'id' })
-  async addCertification(@Param('id') id: string, @Body() certification: any): Promise<SkillMatrix> {
+  async addCertification(
+    @Param('id') id: string,
+    @Body() certification: any,
+  ): Promise<SkillMatrix> {
     return this.skillMatrixService.addCertification(id, certification);
   }
 

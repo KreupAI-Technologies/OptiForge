@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { EmployeeMovementService } from '../services/employee-movement.service';
 import { EmployeeMovement } from '../entities/employee-movement.entity';
@@ -42,7 +33,8 @@ export class EmployeeMovementController {
   @Post()
   @ApiOperation({ summary: 'Create an employee movement' })
   create(
-    @Body(new EntityBodyPipe(EmployeeMovement)) body: Partial<EmployeeMovement> & { companyId?: string },
+    @Body(new EntityBodyPipe(EmployeeMovement))
+    body: Partial<EmployeeMovement> & { companyId?: string },
   ): Promise<EmployeeMovement> {
     return this.service.create(body);
   }

@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
 import { Skill } from '../entities/skill.entity';
-import {
-  CreateSkillDto,
-  UpdateSkillDto,
-  SkillResponseDto,
-} from '../dto';
+import { CreateSkillDto, UpdateSkillDto, SkillResponseDto } from '../dto';
 
 @Injectable()
 export class SkillService {

@@ -47,10 +47,7 @@ export class ProcurementQualityService {
     return this.inspectionRepo.save(entity);
   }
 
-  private async getInspection(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementInspection> {
+  private async getInspection(companyId: string, id: string): Promise<ProcurementInspection> {
     const entity = await this.inspectionRepo.findOne({
       where: { id, companyId: companyOr(companyId, DEFAULT_COMPANY) },
     });
@@ -111,10 +108,7 @@ export class ProcurementQualityService {
     return this.templateRepo.save(entity);
   }
 
-  private async getTemplate(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementInspectionTemplate> {
+  private async getTemplate(companyId: string, id: string): Promise<ProcurementInspectionTemplate> {
     const entity = await this.templateRepo.findOne({
       where: { id, companyId: companyOr(companyId, DEFAULT_COMPANY) },
     });
@@ -135,10 +129,7 @@ export class ProcurementQualityService {
   }
 
   // "Use template" bumps the usage counter and stamps lastUsed.
-  async markTemplateUsed(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementInspectionTemplate> {
+  async markTemplateUsed(companyId: string, id: string): Promise<ProcurementInspectionTemplate> {
     const entity = await this.getTemplate(companyId, id);
     entity.usage = (Number(entity.usage) || 0) + 1;
     entity.lastUsed = new Date();
@@ -197,14 +188,12 @@ export class ProcurementQualityService {
     return this.ncrRepo.save(entity);
   }
 
-  async updateNcr(
-    companyId: string,
-    id: string,
-    data: UpdateNcrDto,
-  ): Promise<ProcurementNcr> {
+  async updateNcr(companyId: string, id: string, data: UpdateNcrDto): Promise<ProcurementNcr> {
     const entity = await this.findNcr(companyId, id);
     if (NCR_TERMINAL.includes(entity.status)) {
-      throw new BadRequestException(`NCR ${entity.ncrNumber} is ${entity.status} and can no longer be edited`);
+      throw new BadRequestException(
+        `NCR ${entity.ncrNumber} is ${entity.status} and can no longer be edited`,
+      );
     }
     Object.assign(entity, data);
     return this.ncrRepo.save(entity);
@@ -237,7 +226,9 @@ export class ProcurementQualityService {
       throw new BadRequestException('Record the root cause before starting corrective action');
     }
     if (to === 'verification' && !entity.correctiveAction?.trim()) {
-      throw new BadRequestException('Record the corrective action before submitting for verification');
+      throw new BadRequestException(
+        'Record the corrective action before submitting for verification',
+      );
     }
     if (to === 'closed' && !entity.verificationNotes?.trim()) {
       throw new BadRequestException('Record how the corrective action was verified before closing');

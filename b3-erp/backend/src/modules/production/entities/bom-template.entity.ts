@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 // Net-new entity backing assembly/BOM templates used by /production/bom/add.
 // A template is a reusable set of component rows the user can start a new BOM from.
@@ -13,7 +21,7 @@ export class BomTemplate {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar'})
+  @Column({ type: 'varchar' })
   code: string;
 
   @Column({ type: 'varchar' })

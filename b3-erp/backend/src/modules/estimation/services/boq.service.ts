@@ -51,10 +51,7 @@ export class BOQService {
     return this.findOne(savedBOQ.id);
   }
 
-  async createFromTemplate(
-    templateId: string,
-    data: Partial<BOQ>,
-  ): Promise<BOQ> {
+  async createFromTemplate(templateId: string, data: Partial<BOQ>): Promise<BOQ> {
     const template = await this.boqTemplateRepository.findOne({
       where: { id: templateId },
     });
@@ -86,13 +83,8 @@ export class BOQService {
     return this.create(data, items);
   }
 
-  async findAll(filters?: {
-    status?: BOQStatus;
-    clientName?: string;
-  }): Promise<BOQ[]> {
-    const query = this.boqRepository
-      .createQueryBuilder('boq')
-      .orderBy('boq.createdAt', 'DESC');
+  async findAll(filters?: { status?: BOQStatus; clientName?: string }): Promise<BOQ[]> {
+    const query = this.boqRepository.createQueryBuilder('boq').orderBy('boq.createdAt', 'DESC');
 
     if (filters?.status) {
       query.andWhere('boq.status = :status', { status: filters.status });
@@ -144,10 +136,7 @@ export class BOQService {
     const savedItems = await this.boqItemRepository.save(boqItems);
 
     // Update BOQ total
-    const estimatedValue = savedItems.reduce(
-      (sum, item) => sum + Number(item.totalAmount),
-      0,
-    );
+    const estimatedValue = savedItems.reduce((sum, item) => sum + Number(item.totalAmount), 0);
     await this.boqRepository.update(boqId, { estimatedValue });
 
     return savedItems;
@@ -194,16 +183,10 @@ export class BOQService {
     const boq = await this.findOne(id);
     const items = await this.findItems(id);
 
-    const totalAmount = items.reduce(
-      (sum, item) => sum + Number(item.totalAmount),
-      0,
-    );
+    const totalAmount = items.reduce((sum, item) => sum + Number(item.totalAmount), 0);
 
     // Group by category
-    const categoryMap = new Map<
-      string,
-      { itemCount: number; totalAmount: number }
-    >();
+    const categoryMap = new Map<string, { itemCount: number; totalAmount: number }>();
     items.forEach((item) => {
       const cat = categoryMap.get(item.category) || {
         itemCount: 0,
@@ -214,12 +197,10 @@ export class BOQService {
       categoryMap.set(item.category, cat);
     });
 
-    const byCategory = Array.from(categoryMap.entries()).map(
-      ([category, stats]) => ({
-        category,
-        ...stats,
-      }),
-    );
+    const byCategory = Array.from(categoryMap.entries()).map(([category, stats]) => ({
+      category,
+      ...stats,
+    }));
 
     // Top items by value
     const topItems = [...items]
@@ -228,8 +209,7 @@ export class BOQService {
       .map((item) => ({
         description: item.description,
         totalAmount: Number(item.totalAmount),
-        percentage:
-          totalAmount > 0 ? (Number(item.totalAmount) / totalAmount) * 100 : 0,
+        percentage: totalAmount > 0 ? (Number(item.totalAmount) / totalAmount) * 100 : 0,
       }));
 
     return {
@@ -312,12 +292,9 @@ export class BOQService {
       }
     }
 
-    const valueDifference =
-      Number(boq2.estimatedValue) - Number(boq1.estimatedValue);
+    const valueDifference = Number(boq2.estimatedValue) - Number(boq1.estimatedValue);
     const percentageDifference =
-      boq1.estimatedValue > 0
-        ? (valueDifference / Number(boq1.estimatedValue)) * 100
-        : 0;
+      boq1.estimatedValue > 0 ? (valueDifference / Number(boq1.estimatedValue)) * 100 : 0;
 
     return {
       boq1,

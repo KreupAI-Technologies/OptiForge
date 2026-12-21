@@ -134,4 +134,4 @@ import {
     DefectCodeSeederService,
   ],
 })
-export class QualityModule { }
+export class QualityModule {}

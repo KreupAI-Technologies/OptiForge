@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DigitalTwin, TwinStatus } from '../entities/digital-twin.entity';
@@ -102,9 +98,7 @@ export class DigitalTwinService {
         predictedOutput: 1000,
         efficiency: 0.85,
         bottlenecks: [],
-        recommendations: [
-          { action: 'Increase speed by 5%', impact: 'Improve throughput' },
-        ],
+        recommendations: [{ action: 'Increase speed by 5%', impact: 'Improve throughput' }],
       },
       simulatedAt: new Date(),
     };

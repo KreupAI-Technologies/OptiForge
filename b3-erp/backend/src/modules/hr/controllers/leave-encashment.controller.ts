@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { LeaveEncashment } from '../entities/leave-encashment.entity';
@@ -36,7 +46,10 @@ export class LeaveEncashmentController {
   }
 
   @Put('rules/:id')
-  updateRule(@Param('id', ParseUUIDPipe) id: string, @Body(new EntityBodyPipe(LeaveEncashmentRule)) body: Partial<LeaveEncashmentRule>) {
+  updateRule(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new EntityBodyPipe(LeaveEncashmentRule)) body: Partial<LeaveEncashmentRule>,
+  ) {
     return this.service.saveRule(id, body);
   }
 
@@ -58,14 +71,19 @@ export class LeaveEncashmentController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Raise a request (submitted unless status is draft); days, rate and amount computed' })
+  @ApiOperation({
+    summary: 'Raise a request (submitted unless status is draft); days, rate and amount computed',
+  })
   create(@Body() body: EncashmentRequestDto): Promise<LeaveEncashment> {
     return this.service.create(body ?? {});
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Edit a draft or rejected request' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() body: EncashmentRequestDto): Promise<LeaveEncashment> {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: EncashmentRequestDto,
+  ): Promise<LeaveEncashment> {
     return this.service.update(id, body ?? {});
   }
 
@@ -91,10 +109,7 @@ export class LeaveEncashmentController {
 
   @Post(':id/process')
   @ApiOperation({ summary: 'Record the payout of an approved request' })
-  process(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: ProcessEncashmentDto,
-  ) {
+  process(@Param('id', ParseUUIDPipe) id: string, @Body() body: ProcessEncashmentDto) {
     return this.service.process(id, body);
   }
 

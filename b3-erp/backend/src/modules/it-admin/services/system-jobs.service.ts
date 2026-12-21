@@ -13,7 +13,12 @@ export interface SystemJobView {
   module: string;
   cron: string | null;
   nextRun: string | null;
-  lastRun: { startedAt: string; finishedAt: string | null; status: string; error: string | null } | null;
+  lastRun: {
+    startedAt: string;
+    finishedAt: string | null;
+    status: string;
+    error: string | null;
+  } | null;
   runs30d: number;
   failed30d: number;
   avgDurationMs: number | null;
@@ -56,7 +61,10 @@ export class SystemJobsService {
 
   async list(): Promise<SystemJobView[]> {
     const since = new Date(Date.now() - 30 * 86_400_000);
-    const recent = await this.runs.find({ where: { startedAt: MoreThan(since) }, order: { startedAt: 'DESC' } });
+    const recent = await this.runs.find({
+      where: { startedAt: MoreThan(since) },
+      order: { startedAt: 'DESC' },
+    });
     const showErrors = this.isSystemAdmin();
     return [...SCHEDULED_JOBS]
       .sort((a, b) => a.jobName.localeCompare(b.jobName))
@@ -75,22 +83,34 @@ export class SystemJobsService {
                 startedAt: new Date(last.startedAt).toISOString(),
                 finishedAt: last.finishedAt ? new Date(last.finishedAt).toISOString() : null,
                 status: last.status,
-                error: showErrors ? last.error : last.error ? 'Failed (details for system administrators)' : null,
+                error: showErrors
+                  ? last.error
+                  : last.error
+                    ? 'Failed (details for system administrators)'
+                    : null,
               }
             : null,
           runs30d: mine.length,
           failed30d: mine.filter((r) => r.status === 'failed').length,
           avgDurationMs: finished.length
             ? Math.round(
-                finished.reduce((s, r) => s + (new Date(r.finishedAt!).getTime() - new Date(r.startedAt).getTime()), 0) /
-                  finished.length,
+                finished.reduce(
+                  (s, r) =>
+                    s + (new Date(r.finishedAt!).getTime() - new Date(r.startedAt).getTime()),
+                  0,
+                ) / finished.length,
               )
             : null,
         };
       });
   }
 
-  async history(jobName?: string, limit = 100): Promise<Array<Omit<ScheduledJobRun, 'host'> & { durationMs: number | null; host?: string | null }>> {
+  async history(
+    jobName?: string,
+    limit = 100,
+  ): Promise<
+    Array<Omit<ScheduledJobRun, 'host'> & { durationMs: number | null; host?: string | null }>
+  > {
     const rows = await this.runs.find({
       where: jobName ? { jobName } : {},
       order: { startedAt: 'DESC' },
@@ -101,20 +121,28 @@ export class SystemJobsService {
       ...r,
       host: showErrors ? r.host : undefined,
       error: showErrors ? r.error : r.error ? 'Failed (details for system administrators)' : null,
-      durationMs: r.finishedAt ? new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime() : null,
+      durationMs: r.finishedAt
+        ? new Date(r.finishedAt).getTime() - new Date(r.startedAt).getTime()
+        : null,
     }));
   }
 
   /** Runs a job now, as its schedule would. System administrators only. */
   async runNow(jobName: string): Promise<{ jobName: string; ran: boolean; message: string }> {
     if (!this.isSystemAdmin()) {
-      throw new ForbiddenException('Only a system administrator can start a scheduled job; it works across all companies');
+      throw new ForbiddenException(
+        'Only a system administrator can start a scheduled job; it works across all companies',
+      );
     }
     const job = SCHEDULED_JOBS.find((j) => j.jobName === jobName);
     if (!job) throw new NotFoundException(`No scheduled job named ${jobName}`);
-    const instance = this.moduleRef.get(job.target as any, { strict: false }) as Record<string | symbol, unknown>;
+    const instance = this.moduleRef.get(job.target as any, { strict: false }) as Record<
+      string | symbol,
+      unknown
+    >;
     const fn = instance?.[job.key];
-    if (typeof fn !== 'function') throw new NotFoundException(`${jobName} is not available on this server`);
+    if (typeof fn !== 'function')
+      throw new NotFoundException(`${jobName} is not available on this server`);
     const before = await this.runs.count({ where: { jobName } });
     await TenantContext.outside(() => (fn as () => Promise<unknown>).call(instance));
     const after = await this.runs.count({ where: { jobName } });

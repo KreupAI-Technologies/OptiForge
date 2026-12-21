@@ -17,8 +17,15 @@ import {
 } from '../dto/support-itil.dto';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
-const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
+const esc = (s: unknown) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+const norm = (s: unknown) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase();
 
 /** Change statuses waiting for a CAB decision (assessment/approval are older spellings). */
 export const CHANGE_PENDING = ['submitted', 'assessment', 'approval'];
@@ -42,7 +49,8 @@ export function assertChangeStep(status: string, step: string) {
   };
   const allowed = from[step];
   if (step === 'cancel') {
-    if (CHANGE_CLOSED.includes(status)) throw new BadRequestException(`The change is already ${status}`);
+    if (CHANGE_CLOSED.includes(status))
+      throw new BadRequestException(`The change is already ${status}`);
     return;
   }
   if (!allowed?.includes(status)) {
@@ -59,7 +67,9 @@ export function assertProblemStep(status: string, step: string) {
     close: ['resolved'],
   };
   if (!from[step]?.includes(status)) {
-    throw new BadRequestException(`A problem that is ${status.replace(/_/g, ' ')} cannot take that step`);
+    throw new BadRequestException(
+      `A problem that is ${status.replace(/_/g, ' ')} cannot take that step`,
+    );
   }
 }
 
@@ -86,7 +96,14 @@ export class ItilLifecycleService {
   async addNote(recordType: RecordType, recordId: string, content: string, kind = 'comment') {
     await this.record(recordType, recordId);
     return this.notes.save(
-      this.notes.create({ companyId: this.company(), recordType, recordId, kind, content, author: actor() }),
+      this.notes.create({
+        companyId: this.company(),
+        recordType,
+        recordId,
+        kind,
+        content,
+        author: actor(),
+      }),
     );
   }
 
@@ -125,7 +142,10 @@ export class ItilLifecycleService {
   }
 
   async getChange(id: string) {
-    const change = await this.prisma.iTILChange.findFirst({ where: { id, isActive: true }, include: { approvals: true } });
+    const change = await this.prisma.iTILChange.findFirst({
+      where: { id, isActive: true },
+      include: { approvals: true },
+    });
     if (!change) throw new NotFoundException('The change was not found');
     return { ...change, notes: await this.listNotes('change', id) };
   }
@@ -133,9 +153,15 @@ export class ItilLifecycleService {
   private changeData(dto: ChangeFieldsDto) {
     const { plannedStartDate, plannedEndDate, ...rest } = dto;
     const data: any = { ...rest };
-    if (plannedStartDate !== undefined) data.plannedStartDate = plannedStartDate ? new Date(plannedStartDate) : null;
-    if (plannedEndDate !== undefined) data.plannedEndDate = plannedEndDate ? new Date(plannedEndDate) : null;
-    if (data.plannedStartDate && data.plannedEndDate && data.plannedEndDate < data.plannedStartDate) {
+    if (plannedStartDate !== undefined)
+      data.plannedStartDate = plannedStartDate ? new Date(plannedStartDate) : null;
+    if (plannedEndDate !== undefined)
+      data.plannedEndDate = plannedEndDate ? new Date(plannedEndDate) : null;
+    if (
+      data.plannedStartDate &&
+      data.plannedEndDate &&
+      data.plannedEndDate < data.plannedStartDate
+    ) {
       throw new BadRequestException('The planned end is before the planned start');
     }
     return data;
@@ -160,7 +186,12 @@ export class ItilLifecycleService {
         status: submit ? 'submitted' : 'draft',
       },
     });
-    await this.addNote('change', created.id, submit ? 'Raised and submitted for approval' : 'Saved as draft', submit ? 'submitted' : 'created');
+    await this.addNote(
+      'change',
+      created.id,
+      submit ? 'Raised and submitted for approval' : 'Saved as draft',
+      submit ? 'submitted' : 'created',
+    );
     return this.getChange(created.id);
   }
 
@@ -171,7 +202,13 @@ export class ItilLifecycleService {
     return this.getChange(id);
   }
 
-  private async moveChange(id: string, step: string, data: Record<string, unknown>, note: string, kind = step) {
+  private async moveChange(
+    id: string,
+    step: string,
+    data: Record<string, unknown>,
+    note: string,
+    kind = step,
+  ) {
     const c = await this.record('change', id);
     assertChangeStep(c.status, step);
     await this.prisma.iTILChange.update({ where: { id }, data });
@@ -180,7 +217,13 @@ export class ItilLifecycleService {
   }
 
   submitChange(id: string) {
-    return this.moveChange(id, 'submit', { status: 'submitted' }, 'Submitted for approval', 'submitted');
+    return this.moveChange(
+      id,
+      'submit',
+      { status: 'submitted' },
+      'Submitted for approval',
+      'submitted',
+    );
   }
 
   async decideChange(id: string, approved: boolean, comments?: string) {
@@ -247,7 +290,13 @@ export class ItilLifecycleService {
   }
 
   cancelChange(id: string, reason: string) {
-    return this.moveChange(id, 'cancel', { status: 'cancelled' }, `Cancelled: ${reason}`, 'cancelled');
+    return this.moveChange(
+      id,
+      'cancel',
+      { status: 'cancelled' },
+      `Cancelled: ${reason}`,
+      'cancelled',
+    );
   }
 
   // ─── Problems ────────────────────────────────────────────────────────────
@@ -269,7 +318,12 @@ export class ItilLifecycleService {
         investigationStarted: new Date(),
       },
     });
-    await this.addNote('problem', id, `Root cause analysis started by ${dto.analyst} using ${dto.method}`, 'rca_started');
+    await this.addNote(
+      'problem',
+      id,
+      `Root cause analysis started by ${dto.analyst} using ${dto.method}`,
+      'rca_started',
+    );
     return this.getProblem(id);
   }
 
@@ -301,15 +355,24 @@ export class ItilLifecycleService {
         investigationStarted: p.investigationStarted ?? new Date(),
       },
     });
-    await this.addNote('problem', id, `Root cause recorded${knownErrorId ? ' and known error documented' : ''}: ${dto.rootCause}`, 'root_cause');
+    await this.addNote(
+      'problem',
+      id,
+      `Root cause recorded${knownErrorId ? ' and known error documented' : ''}: ${dto.rootCause}`,
+      'root_cause',
+    );
     return this.getProblem(id);
   }
 
   async resolveProblem(id: string, notes?: string) {
     const p = await this.record('problem', id);
     assertProblemStep(p.status, 'resolve');
-    if (!p.rootCause) throw new BadRequestException('Record the root cause before resolving the problem');
-    await this.prisma.iTILProblem.update({ where: { id }, data: { status: 'resolved', resolvedAt: new Date() } });
+    if (!p.rootCause)
+      throw new BadRequestException('Record the root cause before resolving the problem');
+    await this.prisma.iTILProblem.update({
+      where: { id },
+      data: { status: 'resolved', resolvedAt: new Date() },
+    });
     await this.addNote('problem', id, `Resolved${notes ? `: ${notes}` : ''}`, 'resolved');
     return this.getProblem(id);
   }
@@ -317,7 +380,10 @@ export class ItilLifecycleService {
   async closeProblem(id: string) {
     const p = await this.record('problem', id);
     assertProblemStep(p.status, 'close');
-    await this.prisma.iTILProblem.update({ where: { id }, data: { status: 'closed', closedAt: new Date() } });
+    await this.prisma.iTILProblem.update({
+      where: { id },
+      data: { status: 'closed', closedAt: new Date() },
+    });
     await this.addNote('problem', id, 'Closed', 'closed');
     return this.getProblem(id);
   }
@@ -329,10 +395,23 @@ export class ItilLifecycleService {
     const inc = await this.record('incident', id);
     const all = await this.agents.find({ order: { name: 'ASC' } });
     const assignee = inc.assignedTo
-      ? all.find((a) => a.id === inc.assignedTo || norm(a.name) === norm(inc.assignedTo) || norm(a.email) === norm(inc.assignedTo)) ?? null
+      ? (all.find(
+          (a) =>
+            a.id === inc.assignedTo ||
+            norm(a.name) === norm(inc.assignedTo) ||
+            norm(a.email) === norm(inc.assignedTo),
+        ) ?? null)
       : null;
-    const group = inc.assignedGroup ? all.filter((a) => norm(a.team) === norm(inc.assignedGroup) && a.id !== assignee?.id) : [];
-    const pick = (a: SupportAgent) => ({ id: a.id, name: a.name, email: a.email ?? null, phone: a.phone ?? null, team: a.team ?? null });
+    const group = inc.assignedGroup
+      ? all.filter((a) => norm(a.team) === norm(inc.assignedGroup) && a.id !== assignee?.id)
+      : [];
+    const pick = (a: SupportAgent) => ({
+      id: a.id,
+      name: a.name,
+      email: a.email ?? null,
+      phone: a.phone ?? null,
+      team: a.team ?? null,
+    });
     return { assignee: assignee ? pick(assignee) : null, group: group.map(pick) };
   }
 
@@ -340,9 +419,13 @@ export class ItilLifecycleService {
   async notifyIncident(id: string, message?: string) {
     const inc = await this.record('incident', id);
     const { assignee, group } = await this.incidentContacts(id);
-    const to = Array.from(new Set([assignee, ...group].map((a) => a?.email).filter((e): e is string => !!e)));
+    const to = Array.from(
+      new Set([assignee, ...group].map((a) => a?.email).filter((e): e is string => !!e)),
+    );
     if (!to.length) {
-      throw new BadRequestException('Nobody with an e-mail address is assigned to this incident (assignee or group)');
+      throw new BadRequestException(
+        'Nobody with an e-mail address is assigned to this incident (assignee or group)',
+      );
     }
     const subject = `[${inc.incidentNumber}] ${inc.priority} incident: ${inc.title}`;
     const html =
@@ -350,7 +433,9 @@ export class ItilLifecycleService {
       `<p>${esc(inc.title)}</p>` +
       (message ? `<p>${esc(message)}</p>` : '') +
       `<p>${esc(inc.description)}</p>`;
-    const results = await Promise.all(to.map(async (addr) => ({ addr, ok: await this.email.sendMail(addr, subject, html) })));
+    const results = await Promise.all(
+      to.map(async (addr) => ({ addr, ok: await this.email.sendMail(addr, subject, html) })),
+    );
     const sent = results.filter((r) => r.ok).map((r) => r.addr);
     const failed = results.filter((r) => !r.ok).map((r) => r.addr);
     await this.addNote(

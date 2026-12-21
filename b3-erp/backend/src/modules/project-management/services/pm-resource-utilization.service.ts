@@ -11,7 +11,10 @@ export class PmResourceUtilizationService {
     private readonly repo: Repository<PmResourceUtilizationEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmResourceUtilizationEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmResourceUtilizationEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,7 +31,10 @@ export class PmResourceUtilizationService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmResourceUtilizationEntity>): Promise<PmResourceUtilizationEntity> {
+  async update(
+    id: string,
+    data: Partial<PmResourceUtilizationEntity>,
+  ): Promise<PmResourceUtilizationEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);
@@ -37,6 +43,7 @@ export class PmResourceUtilizationService {
 
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
-    if (result.affected === 0) throw new NotFoundException(`Resource utilization record ${id} not found`);
+    if (result.affected === 0)
+      throw new NotFoundException(`Resource utilization record ${id} not found`);
   }
 }

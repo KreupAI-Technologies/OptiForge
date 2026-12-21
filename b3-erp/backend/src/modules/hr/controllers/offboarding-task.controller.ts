@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { OffboardingTaskService } from '../services/offboarding-task.service';
 import { OffboardingTask } from '../entities/offboarding-task.entity';
@@ -44,7 +35,8 @@ export class OffboardingTaskController {
   @Post()
   @ApiOperation({ summary: 'Create an offboarding task record' })
   create(
-    @Body(new EntityBodyPipe(OffboardingTask)) body: Partial<OffboardingTask> & { companyId?: string },
+    @Body(new EntityBodyPipe(OffboardingTask))
+    body: Partial<OffboardingTask> & { companyId?: string },
   ): Promise<OffboardingTask> {
     return this.service.create(body);
   }

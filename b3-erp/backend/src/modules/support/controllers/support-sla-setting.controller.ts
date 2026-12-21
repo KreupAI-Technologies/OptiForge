@@ -11,15 +11,14 @@ export class SupportSlaSettingController {
   constructor(private readonly service: SupportSlaSettingService) {}
 
   @Get()
-  findByCompany(
-    @Query('companyId') companyId: string,
-  ): Promise<SupportSlaSetting> {
+  findByCompany(@Query('companyId') companyId: string): Promise<SupportSlaSetting> {
     return this.service.findByCompany(companyOr(companyId, 'company-1'));
   }
 
   @Put()
   upsert(
-    @Body(new EntityBodyPipe(SupportSlaSetting)) body: Partial<SupportSlaSetting> & { companyId?: string },
+    @Body(new EntityBodyPipe(SupportSlaSetting))
+    body: Partial<SupportSlaSetting> & { companyId?: string },
   ): Promise<SupportSlaSetting> {
     return this.service.upsert(companyOr(body.companyId, 'company-1'), body);
   }

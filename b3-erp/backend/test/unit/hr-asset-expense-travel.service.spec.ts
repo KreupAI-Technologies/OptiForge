@@ -19,10 +19,7 @@ describe('AssetItemService', () => {
   beforeEach(async () => {
     repo = createMockRepository<AssetItem>();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        AssetItemService,
-        { provide: getRepositoryToken(AssetItem), useValue: repo },
-      ],
+      providers: [AssetItemService, { provide: getRepositoryToken(AssetItem), useValue: repo }],
     }).compile();
     service = module.get(AssetItemService);
   });
@@ -73,8 +70,14 @@ describe('ExpenseClaimService', () => {
       providers: [
         ExpenseClaimService,
         { provide: getRepositoryToken(ExpenseClaim), useValue: repo },
-        { provide: getRepositoryToken(ExpenseCategory), useValue: createMockRepository<ExpenseCategory>() },
-        { provide: getRepositoryToken(ExpenseApprovalRule), useValue: createMockRepository<ExpenseApprovalRule>() },
+        {
+          provide: getRepositoryToken(ExpenseCategory),
+          useValue: createMockRepository<ExpenseCategory>(),
+        },
+        {
+          provide: getRepositoryToken(ExpenseApprovalRule),
+          useValue: createMockRepository<ExpenseApprovalRule>(),
+        },
         { provide: DataSource, useValue: {} },
       ],
     }).compile();
@@ -105,7 +108,12 @@ describe('ExpenseClaimService', () => {
   });
 
   it('update refuses a submitted claim', async () => {
-    repo.findOne.mockResolvedValue({ id: 'e1', status: 'pending', employeeName: 'Asha', amount: 100 } as any);
+    repo.findOne.mockResolvedValue({
+      id: 'e1',
+      status: 'pending',
+      employeeName: 'Asha',
+      amount: 100,
+    } as any);
     await expect(service.update('e1', { amount: 5 } as any)).rejects.toThrow(/can't be edited/);
   });
 
@@ -147,7 +155,14 @@ describe('TravelRequestService', () => {
   });
 
   it('create submits the request and works out its duration', async () => {
-    const dto = { companyId: 'c1', requestNumber: 'TR-1', employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-11' } as any;
+    const dto = {
+      companyId: 'c1',
+      requestNumber: 'TR-1',
+      employeeName: 'Asha',
+      toLocation: 'Pune',
+      startDate: '2027-01-10',
+      endDate: '2027-01-11',
+    } as any;
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create(dto);
@@ -156,7 +171,13 @@ describe('TravelRequestService', () => {
 
   it('create refuses a trip that ends before it starts', async () => {
     await expect(
-      service.create({ companyId: 'c1', employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-09' } as any),
+      service.create({
+        companyId: 'c1',
+        employeeName: 'Asha',
+        toLocation: 'Pune',
+        startDate: '2027-01-10',
+        endDate: '2027-01-09',
+      } as any),
     ).rejects.toThrow(/before it starts/);
   });
 });

@@ -47,8 +47,12 @@ export class ConsolidateCrmActivities1797525000000 implements MigrationInterface
       `SELECT to_regclass('public.crm_activities') IS NOT NULL AS present`,
     );
     if (!present) return;
-    const contacts = (await queryRunner.query(`SELECT to_regclass('public.crm_contacts') IS NOT NULL AS p`))[0].p;
-    const opps = (await queryRunner.query(`SELECT to_regclass('public.crm_opportunities') IS NOT NULL AS p`))[0].p;
+    const contacts = (
+      await queryRunner.query(`SELECT to_regclass('public.crm_contacts') IS NOT NULL AS p`)
+    )[0].p;
+    const opps = (
+      await queryRunner.query(`SELECT to_regclass('public.crm_opportunities') IS NOT NULL AS p`)
+    )[0].p;
 
     await queryRunner.query(`
       INSERT INTO "crm_activity_records" (
@@ -108,7 +112,9 @@ export class ConsolidateCrmActivities1797525000000 implements MigrationInterface
       `);
     }
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_crm_activity_records_customer"`);
-    await queryRunner.query(`ALTER TABLE "crm_activity_records" DROP COLUMN IF EXISTS "customerId"`);
+    await queryRunner.query(
+      `ALTER TABLE "crm_activity_records" DROP COLUMN IF EXISTS "customerId"`,
+    );
     await queryRunner.query(`ALTER TABLE "crm_activity_records" DROP COLUMN IF EXISTS "contactId"`);
   }
 }

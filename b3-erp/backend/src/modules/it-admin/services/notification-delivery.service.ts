@@ -32,7 +32,8 @@ export class NotificationDeliveryService {
     rules: { total: number; active: number; firedInPeriod: number };
   }> {
     const companyId = TenantContext.companyId();
-    if (!companyId) throw new ForbiddenException('Pick a company first: notifications belong to a company');
+    if (!companyId)
+      throw new ForbiddenException('Pick a company first: notifications belong to a company');
     const period = Math.min(Math.max(Math.floor(Number(days)) || 30, 1), 365);
     const since = new Date(Date.now() - period * DAY);
 
@@ -48,16 +49,26 @@ export class NotificationDeliveryService {
 
     const [status, ruleRows] = await Promise.all([
       this.integrations.status(),
-      this.rules.find({ where: { companyId, trigger: 'event' }, select: ['id', 'status', 'lastRun'] }),
+      this.rules.find({
+        where: { companyId, trigger: 'event' },
+        select: ['id', 'status', 'lastRun'],
+      }),
     ]);
 
     return {
       since: since.toISOString(),
       days: period,
       summary: summarise(
-        grouped.map((g) => ({ type: g.type, priority: g.priority, isRead: g.isRead, count: g._count._all })),
+        grouped.map((g) => ({
+          type: g.type,
+          priority: g.priority,
+          isRead: g.isRead,
+          count: g._count._all,
+        })),
       ),
-      channels: status.connectors.filter((c) => c.key === 'email' || c.key === 'push' || c.key === 'sms'),
+      channels: status.connectors.filter(
+        (c) => c.key === 'email' || c.key === 'push' || c.key === 'sms',
+      ),
       rules: {
         total: ruleRows.length,
         active: ruleRows.filter((r) => r.status === 'active').length,

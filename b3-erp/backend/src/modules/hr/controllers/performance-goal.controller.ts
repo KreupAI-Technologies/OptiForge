@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PerformanceGoalService } from '../services/performance-goal.service';
 import { PerformanceGoal } from '../entities/performance-goal.entity';
@@ -34,7 +25,8 @@ export class PerformanceGoalController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(PerformanceGoal)) body: Partial<PerformanceGoal> & { companyId: string; recordType: string },
+    @Body(new EntityBodyPipe(PerformanceGoal))
+    body: Partial<PerformanceGoal> & { companyId: string; recordType: string },
   ): Promise<PerformanceGoal> {
     return this.service.create({
       ...body,

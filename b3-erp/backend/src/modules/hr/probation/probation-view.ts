@@ -29,12 +29,15 @@ export function isoDay(v: unknown): string | null {
 export function addMonths(day: string, months: number): string {
   const d = new Date(`${day}T00:00:00Z`);
   const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
-  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
   target.setUTCDate(Math.min(d.getUTCDate(), lastDay));
   return target.toISOString().slice(0, 10);
 }
 
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 
 export interface ProbationEmployeeLike {
   id: string;
@@ -69,7 +72,10 @@ export function probationWindow(e: ProbationEmployeeLike, defaultMonths: number)
 }
 
 /** When each standard review falls for a probation window (never after its end). */
-export function standardSchedule(joining: string, end: string): Array<{ reviewType: ReviewType; scheduledDate: string }> {
+export function standardSchedule(
+  joining: string,
+  end: string,
+): Array<{ reviewType: ReviewType; scheduledDate: string }> {
   const at = (months: number) => {
     const d = addMonths(joining, months);
     return d < end ? d : end;
@@ -84,7 +90,10 @@ export function standardSchedule(joining: string, end: string): Array<{ reviewTy
   return plan.filter((p) => p.reviewType === 'final' || p.scheduledDate < end);
 }
 
-export function reviewStatus(r: ProbationRecord, today: string): 'scheduled' | 'rescheduled' | 'missed' | 'completed' | 'cancelled' {
+export function reviewStatus(
+  r: ProbationRecord,
+  today: string,
+): 'scheduled' | 'rescheduled' | 'missed' | 'completed' | 'cancelled' {
   const s = String(r.status ?? r.data?.status ?? '').toLowerCase();
   if (s === 'completed' || s === 'cancelled') return s;
   const date = isoDay(r.data?.scheduledDate);
@@ -92,7 +101,8 @@ export function reviewStatus(r: ProbationRecord, today: string): 'scheduled' | '
   return s === 'rescheduled' ? 'rescheduled' : 'scheduled';
 }
 
-const of = (rows: ProbationRecord[], employeeId: string) => rows.filter((r) => r.data?.employeeId === employeeId);
+const of = (rows: ProbationRecord[], employeeId: string) =>
+  rows.filter((r) => r.data?.employeeId === employeeId);
 
 export function trackingRow(
   e: ProbationEmployeeLike,
@@ -101,12 +111,25 @@ export function trackingRow(
   defaultMonths: number,
 ) {
   const { joining, end } = probationWindow(e, defaultMonths);
-  const reviews = of(records.filter((r) => r.recordType === 'review'), e.id);
-  const feedback = of(records.filter((r) => r.recordType === 'feedback'), e.id);
-  const confirmations = of(records.filter((r) => r.recordType === 'confirmation'), e.id);
+  const reviews = of(
+    records.filter((r) => r.recordType === 'review'),
+    e.id,
+  );
+  const feedback = of(
+    records.filter((r) => r.recordType === 'feedback'),
+    e.id,
+  );
+  const confirmations = of(
+    records.filter((r) => r.recordType === 'confirmation'),
+    e.id,
+  );
   const completed = reviews.filter((r) => reviewStatus(r, today) === 'completed');
-  const ratings = completed.map((r) => Number(r.data?.performanceRating)).filter((n) => Number.isFinite(n) && n > 0);
-  const avgRating = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : 0;
+  const ratings = completed
+    .map((r) => Number(r.data?.performanceRating))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const avgRating = ratings.length
+    ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
+    : 0;
   const open = reviews
     .filter((r) => ['scheduled', 'rescheduled', 'missed'].includes(reviewStatus(r, today)))
     .map((r) => isoDay(r.data?.scheduledDate))
@@ -119,14 +142,21 @@ export function trackingRow(
     .pop();
   const latestRecommendation = completed
     .slice()
-    .sort((a, b) => String(a.data?.completedDate ?? '').localeCompare(String(b.data?.completedDate ?? '')))
+    .sort((a, b) =>
+      String(a.data?.completedDate ?? '').localeCompare(String(b.data?.completedDate ?? '')),
+    )
     .pop()?.data?.recommendation;
-  const extensions = confirmations.filter((c) => c.status === 'approved' && c.data?.recommendation === 'extend').length;
+  const extensions = confirmations.filter(
+    (c) => c.status === 'approved' && c.data?.recommendation === 'extend',
+  ).length;
   const pendingConfirmation = confirmations.find((c) => c.status === 'pending');
 
   const daysRemaining = end ? daysBetween(today, end) : null;
   const total = joining && end ? Math.max(daysBetween(joining, end), 1) : null;
-  const completion = joining && total ? Math.min(Math.max(Math.round((daysBetween(joining, today) / total) * 100), 0), 100) : 0;
+  const completion =
+    joining && total
+      ? Math.min(Math.max(Math.round((daysBetween(joining, today) / total) * 100), 0), 100)
+      : 0;
   const status =
     daysRemaining === null
       ? 'ongoing'
@@ -150,7 +180,8 @@ export function trackingRow(
     reportingManager: e.reportingManagerName ?? '',
     joiningDate: joining ?? '',
     probationEndDate: end ?? '',
-    probationPeriod: joining && end ? Math.max(Math.round(daysBetween(joining, end) / 30.44), 0) : defaultMonths,
+    probationPeriod:
+      joining && end ? Math.max(Math.round(daysBetween(joining, end) / 30.44), 0) : defaultMonths,
     daysRemaining: daysRemaining ?? 0,
     completionPercentage: completion,
     status,

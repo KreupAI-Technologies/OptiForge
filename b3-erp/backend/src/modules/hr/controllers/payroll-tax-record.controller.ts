@@ -64,21 +64,33 @@ export class PayrollTaxRecordController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const { buffer, fileBase } = await this.service.form16Bundle(financialYear);
-    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileBase}.pdf"` });
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${fileBase}.pdf"`,
+    });
     return new StreamableFile(buffer);
   }
 
   @Get(':id/form16.pdf')
   @ApiOperation({ summary: 'Form 16 (Part B) certificate as PDF' })
-  async form16Pdf(@Param('id') id: string, @Res({ passthrough: true }) res: Response): Promise<StreamableFile> {
+  async form16Pdf(
+    @Param('id') id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
     const { buffer, fileBase } = await this.service.form16Pdf([id]);
-    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileBase}.pdf"` });
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${fileBase}.pdf"`,
+    });
     return new StreamableFile(buffer);
   }
 
   @Post(':id/form16/email')
   @ApiOperation({ summary: 'E-mail the Form 16 (Part B) PDF to the employee' })
-  emailForm16(@Param('id') id: string, @Body() body: EmailForm16Dto): Promise<{ sentTo: string; status: string }> {
+  emailForm16(
+    @Param('id') id: string,
+    @Body() body: EmailForm16Dto,
+  ): Promise<{ sentTo: string; status: string }> {
     return this.service.emailForm16(id, body?.to, body?.message);
   }
 
@@ -91,7 +103,8 @@ export class PayrollTaxRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a tax record' })
   create(
-    @Body(new EntityBodyPipe(PayrollTaxRecord)) body: Partial<PayrollTaxRecord> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollTaxRecord))
+    body: Partial<PayrollTaxRecord> & { companyId?: string },
   ): Promise<PayrollTaxRecord> {
     return this.service.create(body);
   }

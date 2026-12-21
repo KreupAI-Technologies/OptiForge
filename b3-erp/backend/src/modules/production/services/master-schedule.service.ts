@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MasterSchedule, MasterScheduleStatus } from '../entities/master-schedule.entity';
@@ -83,7 +79,9 @@ export class MasterScheduleService {
   async unfreeze(id: string): Promise<MasterSchedule> {
     const schedule = await this.findOne(id);
     if (schedule.status !== 'frozen') {
-      throw new BadRequestException(`Only a frozen schedule can be unfrozen; this one is ${schedule.status}`);
+      throw new BadRequestException(
+        `Only a frozen schedule can be unfrozen; this one is ${schedule.status}`,
+      );
     }
     schedule.status = 'released';
     return this.masterScheduleRepository.save(schedule);
@@ -93,19 +91,21 @@ export class MasterScheduleService {
     const schedule = await this.findOne(id);
 
     // Available-to-Promise calculation from weekly schedules
-    const atpResults = schedule.scheduleItems?.map(item => ({
-      itemId: item.itemId,
-      itemCode: item.itemCode,
-      itemName: item.itemName,
-      totalMpsQuantity: item.totalMpsQuantity,
-      totalAtp: item.totalAtp,
-      weeklyAtp: item.weeklySchedule?.map(week => ({
-        week: week.week,
-        weekStart: week.weekStart,
-        mpsQuantity: week.mpsQuantity,
-        availableToPromise: week.availableToPromise,
-      })) || [],
-    })) || [];
+    const atpResults =
+      schedule.scheduleItems?.map((item) => ({
+        itemId: item.itemId,
+        itemCode: item.itemCode,
+        itemName: item.itemName,
+        totalMpsQuantity: item.totalMpsQuantity,
+        totalAtp: item.totalAtp,
+        weeklyAtp:
+          item.weeklySchedule?.map((week) => ({
+            week: week.week,
+            weekStart: week.weekStart,
+            mpsQuantity: week.mpsQuantity,
+            availableToPromise: week.availableToPromise,
+          })) || [],
+      })) || [];
 
     return {
       scheduleId: schedule.id,

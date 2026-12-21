@@ -1,6 +1,12 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { AddActivityDto, ClosePlanDto, CreateDevelopmentPlanDto, UpdateActivityDto, UpdateDevelopmentPlanDto } from './development.dto';
+import {
+  AddActivityDto,
+  ClosePlanDto,
+  CreateDevelopmentPlanDto,
+  UpdateActivityDto,
+  UpdateDevelopmentPlanDto,
+} from './development.dto';
 import { DevelopmentPlanService } from './development.service';
 
 @ApiTags('HR - Development plans')

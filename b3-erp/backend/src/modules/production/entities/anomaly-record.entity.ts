@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type AnomalyStatus = 'detected' | 'investigating' | 'resolved' | 'false_positive';
 export type AnomalySeverity = 'critical' | 'high' | 'medium' | 'low';
@@ -18,7 +20,7 @@ export class AnomalyRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'anomaly_number'})
+  @Column({ name: 'anomaly_number' })
   anomalyNumber: string;
 
   @Column()
@@ -48,7 +50,13 @@ export class AnomalyRecord {
   @Column({ name: 'expected_value', type: 'decimal', precision: 15, scale: 4, nullable: true })
   expectedValue: number | null;
 
-  @Column({ name: 'deviation_percentage', type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({
+    name: 'deviation_percentage',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
   deviationPercentage: number | null;
 
   @Column({ name: 'anomaly_score', type: 'decimal', precision: 5, scale: 2 })
@@ -65,10 +73,12 @@ export class AnomalyRecord {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  historicalData: {
-    timestamp: string;
-    value: number;
-  }[] | null;
+  historicalData:
+    | {
+        timestamp: string;
+        value: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   statisticalAnalysis: {
@@ -80,18 +90,22 @@ export class AnomalyRecord {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  possibleCauses: {
-    cause: string;
-    probability: number;
-    relatedFactors: string[];
-  }[] | null;
+  possibleCauses:
+    | {
+        cause: string;
+        probability: number;
+        relatedFactors: string[];
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  correlatedAnomalies: {
-    anomalyId: string;
-    metric: string;
-    correlationScore: number;
-  }[] | null;
+  correlatedAnomalies:
+    | {
+        anomalyId: string;
+        metric: string;
+        correlationScore: number;
+      }[]
+    | null;
 
   @Column({ name: 'detection_model', type: 'varchar', nullable: true })
   detectionModel: string | null;

@@ -366,20 +366,30 @@ export class PaymentService {
 
   /** payment.received, once per invoice the receipt settles (once with no invoice when unallocated). */
   private announceReceipt(p: PaymentResponseDto): void {
-    const allocations = Array.isArray((p as any).invoiceAllocations) ? (p as any).invoiceAllocations : [];
+    const allocations = Array.isArray((p as any).invoiceAllocations)
+      ? (p as any).invoiceAllocations
+      : [];
     const targets: Array<{ invoiceId?: string; amount: number }> = allocations.length
-      ? allocations.map((a: any) => ({ invoiceId: a.invoiceId, amount: Number(a.allocatedAmount ?? a.amount) || 0 }))
+      ? allocations.map((a: any) => ({
+          invoiceId: a.invoiceId,
+          amount: Number(a.allocatedAmount ?? a.amount) || 0,
+        }))
       : [{ invoiceId: undefined, amount: Number(p.amount) || 0 }];
     for (const t of targets) {
-      announceEvent(this.events, WorkflowEventType.PAYMENT_RECEIVED, {
-        paymentId: p.id,
-        paymentNumber: p.paymentNumber,
-        invoiceId: t.invoiceId,
-        amount: t.amount,
-        paymentMethod: p.paymentMethod,
-        paymentDate: p.paymentDate,
-        partyName: (p as any).partyName,
-      }, (p as any).companyId);
+      announceEvent(
+        this.events,
+        WorkflowEventType.PAYMENT_RECEIVED,
+        {
+          paymentId: p.id,
+          paymentNumber: p.paymentNumber,
+          invoiceId: t.invoiceId,
+          amount: t.amount,
+          paymentMethod: p.paymentMethod,
+          paymentDate: p.paymentDate,
+          partyName: (p as any).partyName,
+        },
+        (p as any).companyId,
+      );
     }
   }
 
@@ -485,7 +495,11 @@ export class PaymentService {
       order: { dueDate: 'ASC' },
     });
     const items = invoices
-      .filter((i) => Number(i.balanceAmount) > 0 && ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status))
+      .filter(
+        (i) =>
+          Number(i.balanceAmount) > 0 &&
+          ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status),
+      )
       .map((i) => ({
         id: i.id,
         number: i.invoiceNumber,
@@ -502,7 +516,11 @@ export class PaymentService {
         where: {
           vendorId: partyId,
           isPostedToAccounting: true,
-          status: In([PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE]),
+          status: In([
+            PurchaseInvoiceStatus.POSTED,
+            PurchaseInvoiceStatus.PARTIALLY_PAID,
+            PurchaseInvoiceStatus.OVERDUE,
+          ]),
         },
         order: { dueDate: 'ASC' },
       });
@@ -510,7 +528,9 @@ export class PaymentService {
         if (!(Number(b.balanceAmount) > 0)) continue;
         items.push({
           id: b.id,
-          number: b.vendorInvoiceNumber ? `${b.internalInvoiceNumber} (${b.vendorInvoiceNumber})` : b.internalInvoiceNumber,
+          number: b.vendorInvoiceNumber
+            ? `${b.internalInvoiceNumber} (${b.vendorInvoiceNumber})`
+            : b.internalInvoiceNumber,
           source: 'Supplier Invoice',
           invoiceDate: b.invoiceDate,
           dueDate: b.dueDate,
@@ -525,7 +545,9 @@ export class PaymentService {
   }
 
   async bankAccounts() {
-    const rows = await this.dataSource.getRepository(BankAccount).find({ order: { accountName: 'ASC' } });
+    const rows = await this.dataSource
+      .getRepository(BankAccount)
+      .find({ order: { accountName: 'ASC' } });
     return rows
       .filter((b) => String(b.status ?? 'Active').toLowerCase() === 'active')
       .map((b) => ({
@@ -586,7 +608,11 @@ export class PaymentService {
           : due < today
             ? PurchaseInvoiceStatus.OVERDUE
             : PurchaseInvoiceStatus.POSTED;
-    await manager.update(PurchaseInvoice, { id: bill.id }, { paidAmount: paid, balanceAmount: balance, status });
+    await manager.update(
+      PurchaseInvoice,
+      { id: bill.id },
+      { paidAmount: paid, balanceAmount: balance, status },
+    );
   }
 
   /**

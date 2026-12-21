@@ -1,16 +1,6 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import {
-  ComplianceRow,
-  DocumentComplianceService,
-} from '../services/document-compliance.service';
+import { ComplianceRow, DocumentComplianceService } from '../services/document-compliance.service';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - Document Compliance')

@@ -13,6 +13,8 @@ export class DropAfterSalesSparePartStockLevel1797560000000 implements Migration
   }
 
   public async down(q: QueryRunner): Promise<void> {
-    await q.query(`ALTER TABLE "after_sales_spare_parts" ADD "stockLevel" integer NOT NULL DEFAULT '0'`);
+    await q.query(
+      `ALTER TABLE "after_sales_spare_parts" ADD "stockLevel" integer NOT NULL DEFAULT '0'`,
+    );
   }
 }

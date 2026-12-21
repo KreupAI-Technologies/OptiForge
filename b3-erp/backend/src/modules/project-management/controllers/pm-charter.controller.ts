@@ -24,7 +24,10 @@ export class PmCharterController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmCharterEntity)) body: Partial<PmCharterEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmCharterEntity)) body: Partial<PmCharterEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

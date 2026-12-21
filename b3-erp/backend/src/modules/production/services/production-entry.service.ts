@@ -2,7 +2,11 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionEntry, ProductionEntryStatus } from '../entities/production-entry.entity';
-import { CreateProductionEntryDto, UpdateProductionEntryDto, ProductionEntryResponseDto } from '../dto';
+import {
+  CreateProductionEntryDto,
+  UpdateProductionEntryDto,
+  ProductionEntryResponseDto,
+} from '../dto';
 import { editableStatus } from '../../../common/approvals/edit-status';
 
 const ENTRY_EDIT_MOVES = {
@@ -80,7 +84,10 @@ export class ProductionEntryService {
     return this.mapToResponseDto(entry);
   }
 
-  async update(id: string, updateDto: UpdateProductionEntryDto): Promise<ProductionEntryResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateProductionEntryDto,
+  ): Promise<ProductionEntryResponseDto> {
     const entry = await this.productionEntryRepository.findOne({ where: { id } });
 
     if (!entry) {
@@ -92,7 +99,12 @@ export class ProductionEntryService {
     }
     // Submitting and posting (which moves stock) have their own actions; an
     // edit may only cancel an unposted entry.
-    const nextStatus = editableStatus(entry.status, updateDto.status, ENTRY_EDIT_MOVES, 'production entry');
+    const nextStatus = editableStatus(
+      entry.status,
+      updateDto.status,
+      ENTRY_EDIT_MOVES,
+      'production entry',
+    );
     const { status: _ignored, ...fields } = updateDto;
 
     Object.assign(entry, fields, nextStatus ? { status: nextStatus } : {});
@@ -136,7 +148,10 @@ export class ProductionEntryService {
     return this.mapToResponseDto(updatedEntry);
   }
 
-  async consumeMaterials(id: string, materialsConsumed: any[]): Promise<ProductionEntryResponseDto> {
+  async consumeMaterials(
+    id: string,
+    materialsConsumed: any[],
+  ): Promise<ProductionEntryResponseDto> {
     const entry = await this.productionEntryRepository.findOne({ where: { id } });
 
     if (!entry) {
@@ -148,7 +163,7 @@ export class ProductionEntryService {
     // Calculate material cost
     entry.totalMaterialCost = materialsConsumed.reduce(
       (sum, material) => sum + (material.totalCost || 0),
-      0
+      0,
     );
 
     entry.totalCost = entry.totalMaterialCost + entry.totalLaborCost + entry.overheadCost;
@@ -158,7 +173,11 @@ export class ProductionEntryService {
     return this.mapToResponseDto(updatedEntry);
   }
 
-  async reverse(id: string, reversedBy: string, reason: string): Promise<ProductionEntryResponseDto> {
+  async reverse(
+    id: string,
+    reversedBy: string,
+    reason: string,
+  ): Promise<ProductionEntryResponseDto> {
     const entry = await this.productionEntryRepository.findOne({ where: { id } });
 
     if (!entry) {

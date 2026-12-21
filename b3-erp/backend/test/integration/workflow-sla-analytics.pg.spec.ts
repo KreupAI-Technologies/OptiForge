@@ -39,8 +39,17 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
   };
   // A fresh set of services, as after a restart.
   const services = () => ({
-    sla: new SLAService(ds.getRepository(WorkflowApproval), ds.getRepository(ApprovalStep), notifications as any),
-    slaWithRoles: new SLAService(ds.getRepository(WorkflowApproval), ds.getRepository(ApprovalStep), notifications as any, ds),
+    sla: new SLAService(
+      ds.getRepository(WorkflowApproval),
+      ds.getRepository(ApprovalStep),
+      notifications as any,
+    ),
+    slaWithRoles: new SLAService(
+      ds.getRepository(WorkflowApproval),
+      ds.getRepository(ApprovalStep),
+      notifications as any,
+      ds,
+    ),
     analytics: new WorkflowAnalyticsService(ds.getRepository(WorkflowApproval)),
     tasks: new UserTaskService(ds.getRepository(WorkflowApproval), approvals),
   });
@@ -62,7 +71,10 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     approvals = new ApprovalService(
       ds.getRepository(WorkflowApproval),
       ds.getRepository(ApprovalStep),
@@ -133,9 +145,16 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     const activeA = await as(A, 'mgr', () => sla.getAllActiveSLAs());
     expect(activeA.map((t) => t.approvalId).sort()).toEqual([breachedA, freshA].sort());
     const old = activeA.find((t) => t.approvalId === breachedA)!;
-    expect(old).toMatchObject({ stepNumber: 1, slaHours: 24, status: 'breached', remainingHours: 0 });
+    expect(old).toMatchObject({
+      stepNumber: 1,
+      slaHours: 24,
+      status: 'breached',
+      remainingHours: 0,
+    });
     expect(activeA.find((t) => t.approvalId === freshA)).toMatchObject({ status: 'on-track' });
-    expect((await as(A, 'mgr', () => sla.getBreachedSLAs())).map((t) => t.approvalId)).toEqual([breachedA]);
+    expect((await as(A, 'mgr', () => sla.getBreachedSLAs())).map((t) => t.approvalId)).toEqual([
+      breachedA,
+    ]);
 
     const activeB = await as(B, 'mgr', () => sla.getAllActiveSLAs());
     expect(activeB).toHaveLength(1);
@@ -154,7 +173,12 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
   it('computes approval metrics from the stored steps, per company', async () => {
     const { analytics } = services();
     const m = await as(A, 'mgr', () => analytics.getWorkflowMetrics());
-    expect(m).toMatchObject({ totalWorkflows: 3, completedWorkflows: 1, pendingWorkflows: 2, rejectedWorkflows: 0 });
+    expect(m).toMatchObject({
+      totalWorkflows: 3,
+      completedWorkflows: 1,
+      pendingWorkflows: 2,
+      rejectedWorkflows: 0,
+    });
     expect(m.averageCompletionTime).toBeCloseTo(32, 0);
     // PR-A-OLD (step 1 overdue) and PR-A-DONE (step 2 took 30h) breached their SLA.
     expect(m.slaComplianceRate).toBeCloseTo(100 / 3, 1);
@@ -179,7 +203,9 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     expect(told).toEqual(expect.arrayContaining([`mgr:${breachedA}`, `requester:${breachedA}`]));
     expect(told.some((t) => t.endsWith(freshA))).toBe(false);
 
-    const step = await ds.getRepository(ApprovalStep).findOneOrFail({ where: { approvalId: breachedA, stepNumber: 1 } });
+    const step = await ds
+      .getRepository(ApprovalStep)
+      .findOneOrFail({ where: { approvalId: breachedA, stepNumber: 1 } });
     expect(step.metadata?.slaEscalations).toEqual(['escalate@100']);
     expect(step.companyId).toBe(A);
 
@@ -188,13 +214,15 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     expect(notifications.notifySLABreached).not.toHaveBeenCalled();
   });
 
-
-  it('escalates to the users holding the rule\'s role in that company, else falls back', async () => {
+  it("escalates to the users holding the rule's role in that company, else falls back", async () => {
     const HEAD_A = '00000000-0000-4000-8000-00000000ead1';
     const HEAD_B = '00000000-0000-4000-8000-00000000ead2';
     const OLD_HEAD = '00000000-0000-4000-8000-00000000ead3';
     const ROLE = '00000000-0000-4000-8000-0000000000e1';
-    await ds.query(`INSERT INTO it_roles (id, code, name, status) VALUES ($1, 'PROCUREMENT_HEAD', 'Procurement Head', 'Active')`, [ROLE]);
+    await ds.query(
+      `INSERT INTO it_roles (id, code, name, status) VALUES ($1, 'PROCUREMENT_HEAD', 'Procurement Head', 'Active')`,
+      [ROLE],
+    );
     const user = (id: string, name: string, company: string, status = 'Active') =>
       ds.query(
         `INSERT INTO it_users (id, username, email, "passwordHash", "firstName", "lastName", "fullName", "companyId", status)
@@ -205,7 +233,10 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     await user(HEAD_B, 'wf-sla-head-b', B);
     await user(OLD_HEAD, 'wf-sla-old-head', A, 'Inactive');
     for (const u of [HEAD_A, HEAD_B, OLD_HEAD]) {
-      await ds.query(`INSERT INTO it_user_roles ("userId", "roleId", status) VALUES ($1, $2, 'Active')`, [u, ROLE]);
+      await ds.query(
+        `INSERT INTO it_user_roles ("userId", "roleId", status) VALUES ($1, $2, 'Active')`,
+        [u, ROLE],
+      );
     }
     expect(await services().slaWithRoles.usersInRoles(['procurement_head'], A)).toEqual([HEAD_A]);
 

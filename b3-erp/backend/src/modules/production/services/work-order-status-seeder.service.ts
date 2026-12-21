@@ -25,7 +25,8 @@ export class WorkOrderStatusSeederService {
       {
         code: 'DRAFT',
         name: 'Draft',
-        description: 'Work order is in draft state, not yet submitted for processing. Can be freely edited.',
+        description:
+          'Work order is in draft state, not yet submitted for processing. Can be freely edited.',
         color: '#6B7280',
         sequenceOrder: 1,
         isInitial: true,
@@ -46,7 +47,8 @@ export class WorkOrderStatusSeederService {
       {
         code: 'PLANNED',
         name: 'Planned',
-        description: 'Work order has been planned and scheduled. Materials and resources are being allocated.',
+        description:
+          'Work order has been planned and scheduled. Materials and resources are being allocated.',
         color: '#3B82F6',
         sequenceOrder: 2,
         isInitial: false,
@@ -67,7 +69,8 @@ export class WorkOrderStatusSeederService {
       {
         code: 'RELEASED',
         name: 'Released',
-        description: 'Work order has been released for production. All materials have been allocated.',
+        description:
+          'Work order has been released for production. All materials have been allocated.',
         color: '#8B5CF6',
         sequenceOrder: 3,
         isInitial: false,
@@ -109,7 +112,8 @@ export class WorkOrderStatusSeederService {
       {
         code: 'ON_HOLD',
         name: 'On Hold',
-        description: 'Work order is temporarily paused due to issues or waiting for resources/approvals.',
+        description:
+          'Work order is temporarily paused due to issues or waiting for resources/approvals.',
         color: '#EF4444',
         sequenceOrder: 5,
         isInitial: false,
@@ -130,7 +134,8 @@ export class WorkOrderStatusSeederService {
       {
         code: 'COMPLETED',
         name: 'Completed',
-        description: 'Work order production is complete. Ready for quality inspection and stock receipt.',
+        description:
+          'Work order production is complete. Ready for quality inspection and stock receipt.',
         color: '#22C55E',
         sequenceOrder: 6,
         isInitial: false,
@@ -188,7 +193,9 @@ export class WorkOrderStatusSeederService {
             createdBy: 'system',
           });
           await this.workOrderStatusRepository.save(workOrderStatus);
-          this.logger.log(`Created work order status: ${statusData.name} (Sequence: ${statusData.sequenceOrder})`);
+          this.logger.log(
+            `Created work order status: ${statusData.name} (Sequence: ${statusData.sequenceOrder})`,
+          );
         } else {
           this.logger.debug(`Work order status already exists: ${statusData.code}`);
         }
@@ -199,6 +206,8 @@ export class WorkOrderStatusSeederService {
 
     this.logger.log('Work order statuses seeding completed');
     this.logger.log('Status Flow: DRAFT -> PLANNED -> RELEASED -> IN_PROGRESS -> COMPLETED');
-    this.logger.log('Alternative: Any status (except COMPLETED) can transition to ON_HOLD or CANCELLED');
+    this.logger.log(
+      'Alternative: Any status (except COMPLETED) can transition to ON_HOLD or CANCELLED',
+    );
   }
 }

@@ -23,11 +23,18 @@ export interface TwoFactorRow extends Omit<TwoFactorUserFacts, 'lastLoginAt'> {
   lastLoginAt: string | null;
 }
 
-export function twoFactorRows(users: TwoFactorUserFacts[], everyoneRequired: boolean): TwoFactorRow[] {
+export function twoFactorRows(
+  users: TwoFactorUserFacts[],
+  everyoneRequired: boolean,
+): TwoFactorRow[] {
   return users
     .map((u) => {
       const required = everyoneRequired || u.requiredByRole;
-      const state: TwoFactorState = u.enrolled ? 'set_up' : required ? 'required_missing' : 'optional_missing';
+      const state: TwoFactorState = u.enrolled
+        ? 'set_up'
+        : required
+          ? 'required_missing'
+          : 'optional_missing';
       return {
         ...u,
         required,

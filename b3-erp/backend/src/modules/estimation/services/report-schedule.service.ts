@@ -10,10 +10,7 @@ export class ReportScheduleService {
     private reportScheduleRepository: Repository<ReportSchedule>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<ReportSchedule>,
-  ): Promise<ReportSchedule> {
+  async create(companyId: string, data: Partial<ReportSchedule>): Promise<ReportSchedule> {
     const entity = this.reportScheduleRepository.create({ ...data, companyId });
     return this.reportScheduleRepository.save(entity);
   }

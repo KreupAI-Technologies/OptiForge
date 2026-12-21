@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   BundleItem,
   CompatibilityRule,
@@ -23,9 +13,7 @@ import { ProductConfigurationService } from '../services/product-configuration.s
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/products')
 export class ProductConfigurationController {
-  constructor(
-    private readonly productConfigurationService: ProductConfigurationService,
-  ) {}
+  constructor(private readonly productConfigurationService: ProductConfigurationService) {}
 
   // Products
   @Post()
@@ -46,7 +34,8 @@ export class ProductConfigurationController {
   ): Promise<CPQProduct[]> {
     return this.productConfigurationService.findAllProducts(companyId, {
       category,
-      isConfigurable: isConfigurable === 'true' ? true : isConfigurable === 'false' ? false : undefined,
+      isConfigurable:
+        isConfigurable === 'true' ? true : isConfigurable === 'false' ? false : undefined,
       isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined,
       search,
     });
@@ -79,10 +68,7 @@ export class ProductConfigurationController {
   }
 
   @Delete('options/:id')
-  deleteOption(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  deleteOption(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.productConfigurationService.deleteOption(companyId, id);
   }
 
@@ -92,11 +78,7 @@ export class ProductConfigurationController {
     @Headers('x-company-id') companyId: string,
     @Body() body: { bundle: Partial<ProductBundle>; items?: Partial<BundleItem>[] },
   ): Promise<ProductBundle> {
-    return this.productConfigurationService.createBundle(
-      companyId,
-      body.bundle,
-      body.items,
-    );
+    return this.productConfigurationService.createBundle(companyId, body.bundle, body.items);
   }
 
   @Get('bundles')
@@ -157,10 +139,7 @@ export class ProductConfigurationController {
   }
 
   @Delete('bundles/:id')
-  deleteBundle(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  deleteBundle(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.productConfigurationService.deleteBundle(companyId, id);
   }
 
@@ -197,10 +176,7 @@ export class ProductConfigurationController {
   }
 
   @Delete('rules/:id')
-  deleteRule(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  deleteRule(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.productConfigurationService.deleteRule(companyId, id);
   }
 
@@ -222,9 +198,7 @@ export class ProductConfigurationController {
   }
 
   @Get('compatibility/matrix')
-  getCompatibilityMatrix(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<{
+  getCompatibilityMatrix(@Headers('x-company-id') companyId: string): Promise<{
     products: { id: string; name: string }[];
     matrix: { sourceId: string; targetId: string; type: string }[];
   }> {

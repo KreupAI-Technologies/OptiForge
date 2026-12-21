@@ -1,4 +1,7 @@
-import { extractOcrFields, parseOcrAmount } from '../../../src/modules/advanced-features/services/ocr-fields';
+import {
+  extractOcrFields,
+  parseOcrAmount,
+} from '../../../src/modules/advanced-features/services/ocr-fields';
 
 const byName = (text: string) =>
   Object.fromEntries(extractOcrFields(text).map((f) => [f.name, f.value]));
@@ -32,7 +35,10 @@ describe('extractOcrFields', () => {
   });
 
   it('takes a value from the next line when the label stands alone', () => {
-    expect(byName('Invoice Number\nAB-77\nTotal\n2500')).toMatchObject({ invoiceNumber: 'AB-77', totalAmount: '2500' });
+    expect(byName('Invoice Number\nAB-77\nTotal\n2500')).toMatchObject({
+      invoiceNumber: 'AB-77',
+      totalAmount: '2500',
+    });
   });
 
   it('prefers grand total over a plain total line and ignores sub total', () => {
@@ -55,7 +61,12 @@ describe('extractOcrFields', () => {
 
   it('keeps the source line for checking', () => {
     const [f] = extractOcrFields('Receipt No: R-19');
-    expect(f).toEqual({ name: 'receiptNumber', label: 'Receipt number', value: 'R-19', source: 'Receipt No: R-19' });
+    expect(f).toEqual({
+      name: 'receiptNumber',
+      label: 'Receipt number',
+      value: 'R-19',
+      source: 'Receipt No: R-19',
+    });
   });
 });
 

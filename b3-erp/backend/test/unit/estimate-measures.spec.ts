@@ -32,7 +32,11 @@ describe('estimate measures', () => {
   });
 
   it('compares an estimate with the project actuals, leaving equipment and subcontract out', () => {
-    const r = accuracyRow(est({ otherCost: 20000, totalCost: 120000 }), { material: 66000, labour: 27000, overhead: 12000 });
+    const r = accuracyRow(est({ otherCost: 20000, totalCost: 120000 }), {
+      material: 66000,
+      labour: 27000,
+      overhead: 12000,
+    });
     expect(r.estimatedTotal).toBe(100000);
     expect(r.actualTotal).toBe(105000);
     expect(r.totalVariancePct).toBe(5);
@@ -44,7 +48,11 @@ describe('estimate measures', () => {
 
   it('summarises by type, estimator and month', () => {
     const a = accuracyRow(est({}), { material: 60000, labour: 30000, overhead: 10000 });
-    const b = accuracyRow(est({ id: 'e2', createdBy: 'ravi', createdAt: '2026-04-02T00:00:00Z' }), { material: 80000, labour: 30000, overhead: 10000 });
+    const b = accuracyRow(est({ id: 'e2', createdBy: 'ravi', createdAt: '2026-04-02T00:00:00Z' }), {
+      material: 80000,
+      labour: 30000,
+      overhead: 10000,
+    });
     const s = summariseAccuracy([a, b]);
     expect(s.measured).toBe(2);
     expect(s.averageAccuracy).toBe(90);
@@ -55,13 +63,21 @@ describe('estimate measures', () => {
 
   it('computes estimator performance from outcomes, approvals, accuracy and margins', () => {
     const rows = estimatorPerformance(
-      [est({}), est({ id: 'e2' }), est({ id: 'e3', approvedAt: null }), est({ id: 'e4', createdBy: 'ravi' })],
+      [
+        est({}),
+        est({ id: 'e2' }),
+        est({ id: 'e3', approvedAt: null }),
+        est({ id: 'e4', createdBy: 'ravi' }),
+      ],
       new Map([
         ['e1', { estimateId: 'e1', status: 'Won', estimatedAmount: 100000, actualAmount: 95000 }],
         ['e2', { estimateId: 'e2', status: 'Lost', estimatedAmount: 100000 }],
       ]),
       new Map([['e1', 96]]),
-      new Map([['e1', 20], ['e2', 10]]),
+      new Map([
+        ['e1', 20],
+        ['e2', 10],
+      ]),
       { year: 2026, month: null },
     );
     const asha = rows.find((r) => r.estimatorName === 'asha')!;

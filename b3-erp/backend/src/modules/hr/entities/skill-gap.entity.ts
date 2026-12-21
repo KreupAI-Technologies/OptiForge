@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 import { Skill } from './skill.entity';
 
 export enum SkillGapStatus {
@@ -32,7 +42,7 @@ export class SkillGap {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 200 })

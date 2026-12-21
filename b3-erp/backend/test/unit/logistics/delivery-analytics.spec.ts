@@ -1,17 +1,43 @@
-import { deliveryAnalytics, deliveryMetrics, laneRating } from '../../../src/modules/logistics/services/delivery-analytics';
+import {
+  deliveryAnalytics,
+  deliveryMetrics,
+  laneRating,
+} from '../../../src/modules/logistics/services/delivery-analytics';
 
 const now = new Date('2026-12-19T12:00:00Z');
-const ship = (o: Record<string, unknown>) => ({ id: String(Math.random()), status: 'Delivered', ...o }) as any;
+const ship = (o: Record<string, unknown>) =>
+  ({ id: String(Math.random()), status: 'Delivered', ...o }) as any;
 
 describe('delivery analytics', () => {
   it('measures on-time, transit, distance and cost', () => {
     const m = deliveryMetrics([
-      ship({ dispatchedDate: '2026-12-10T08:00:00Z', plannedDeliveryDate: '2026-12-11', actualDeliveryDate: '2026-12-11T08:00:00Z', actualDistance: 200, totalAmount: 5000 }),
-      ship({ dispatchedDate: '2026-12-10T08:00:00Z', plannedDeliveryDate: '2026-12-11', actualDeliveryDate: '2026-12-13T08:00:00Z', estimatedDistance: 100, freightCharges: 1000 }),
+      ship({
+        dispatchedDate: '2026-12-10T08:00:00Z',
+        plannedDeliveryDate: '2026-12-11',
+        actualDeliveryDate: '2026-12-11T08:00:00Z',
+        actualDistance: 200,
+        totalAmount: 5000,
+      }),
+      ship({
+        dispatchedDate: '2026-12-10T08:00:00Z',
+        plannedDeliveryDate: '2026-12-11',
+        actualDeliveryDate: '2026-12-13T08:00:00Z',
+        estimatedDistance: 100,
+        freightCharges: 1000,
+      }),
       ship({ status: 'Failed' }),
       ship({ status: 'In Transit' }),
     ]);
-    expect(m).toMatchObject({ shipments: 4, delivered: 2, failed: 1, inTransit: 1, measured: 2, onTime: 1, late: 1, onTimeRate: 50 });
+    expect(m).toMatchObject({
+      shipments: 4,
+      delivered: 2,
+      failed: 1,
+      inTransit: 1,
+      measured: 2,
+      onTime: 1,
+      late: 1,
+      onTimeRate: 50,
+    });
     expect(m.avgTransitHours).toBe(48);
     expect(m.totalDistance).toBe(300);
     expect(m.avgDistance).toBe(150);
@@ -27,10 +53,33 @@ describe('delivery analytics', () => {
 
   it('splits current vs previous period, lanes, filters and leaves out drafts/inbound', () => {
     const rows = [
-      ship({ dispatchedDate: '2026-12-15', originCity: 'Pune', destinationCity: 'Mumbai', destinationState: 'Maharashtra', shipmentMode: 'Road' }),
-      ship({ dispatchedDate: '2026-12-16', originCity: 'Pune', destinationCity: 'Mumbai', destinationState: 'Maharashtra', shipmentMode: 'Road' }),
-      ship({ dispatchedDate: '2026-12-17', originCity: 'Pune', destinationCity: 'Delhi', destinationState: 'Delhi', shipmentMode: 'Air' }),
-      ship({ dispatchedDate: '2026-11-05', originCity: 'Pune', destinationCity: 'Mumbai', destinationState: 'Maharashtra' }),
+      ship({
+        dispatchedDate: '2026-12-15',
+        originCity: 'Pune',
+        destinationCity: 'Mumbai',
+        destinationState: 'Maharashtra',
+        shipmentMode: 'Road',
+      }),
+      ship({
+        dispatchedDate: '2026-12-16',
+        originCity: 'Pune',
+        destinationCity: 'Mumbai',
+        destinationState: 'Maharashtra',
+        shipmentMode: 'Road',
+      }),
+      ship({
+        dispatchedDate: '2026-12-17',
+        originCity: 'Pune',
+        destinationCity: 'Delhi',
+        destinationState: 'Delhi',
+        shipmentMode: 'Air',
+      }),
+      ship({
+        dispatchedDate: '2026-11-05',
+        originCity: 'Pune',
+        destinationCity: 'Mumbai',
+        destinationState: 'Maharashtra',
+      }),
       ship({ status: 'Draft', dispatchedDate: '2026-12-15' }),
       ship({ shipmentType: 'Inbound', dispatchedDate: '2026-12-15' }),
     ];

@@ -2,7 +2,11 @@ import { BadRequestException, Injectable, NotFoundException, Optional } from '@n
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
-import { PurchaseReturn, PurchaseReturnStatus, ReturnReason } from '../entities/purchase-return.entity';
+import {
+  PurchaseReturn,
+  PurchaseReturnStatus,
+  ReturnReason,
+} from '../entities/purchase-return.entity';
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem, GRNItemStatus } from '../entities/goods-receipt-item.entity';
 import {
@@ -17,7 +21,11 @@ import {
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { PurchaseInvoice, PurchaseInvoiceStatus, InvoiceType } from '../entities/purchase-invoice.entity';
+import {
+  PurchaseInvoice,
+  PurchaseInvoiceStatus,
+  InvoiceType,
+} from '../entities/purchase-invoice.entity';
 import {
   STOCK_MOVEMENT_OUTBOX_EVENT,
   StockMovementOutboxEntry,
@@ -109,12 +117,18 @@ export class PurchaseReturnService {
     return this.mapToResponse(saved);
   }
 
-  async findAll(query: PurchaseReturnQueryDto = new PurchaseReturnQueryDto()): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
-    const page = Object.assign(new PaginationDto(), { page: query.page ?? 1, limit: query.limit ?? 50 });
+  async findAll(
+    query: PurchaseReturnQueryDto = new PurchaseReturnQueryDto(),
+  ): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
+    const page = Object.assign(new PaginationDto(), {
+      page: query.page ?? 1,
+      limit: query.limit ?? 50,
+    });
     const qb = this.returnRepository.createQueryBuilder('r');
     if (query.status) qb.andWhere('r.status = :status', { status: query.status });
     if (query.vendorId) qb.andWhere('r.vendorId = :vendorId', { vendorId: query.vendorId });
-    if (query.goodsReceiptId) qb.andWhere('r.goodsReceiptId = :grnId', { grnId: query.goodsReceiptId });
+    if (query.goodsReceiptId)
+      qb.andWhere('r.goodsReceiptId = :grnId', { grnId: query.goodsReceiptId });
     const search = query.search?.trim();
     if (search) {
       qb.andWhere(
@@ -122,22 +136,34 @@ export class PurchaseReturnService {
         { q: `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%` },
       );
     }
-    qb.orderBy('r.createdAt', 'DESC').addOrderBy('r.returnNumber', 'DESC').skip(page.offset).take(page.take);
+    qb.orderBy('r.createdAt', 'DESC')
+      .addOrderBy('r.returnNumber', 'DESC')
+      .skip(page.offset)
+      .take(page.take);
     const [rows, total] = await qb.getManyAndCount();
-    return paginated(rows.map((r) => this.mapToResponse(r)), total, page);
+    return paginated(
+      rows.map((r) => this.mapToResponse(r)),
+      total,
+      page,
+    );
   }
 
   /** The vendors that have purchase returns, for the list's vendor filter. */
   async vendors(): Promise<Array<{ vendorId: string; vendorName: string; returns: number }>> {
-    const rows: Array<{ vendorId: string; vendorName: string; returns: string }> = await this.returnRepository
-      .createQueryBuilder('r')
-      .select('r.vendorId', 'vendorId')
-      .addSelect('MAX(r.vendorName)', 'vendorName')
-      .addSelect('COUNT(*)', 'returns')
-      .groupBy('r.vendorId')
-      .orderBy('MAX(r.vendorName)', 'ASC')
-      .getRawMany();
-    return rows.map((v) => ({ vendorId: v.vendorId, vendorName: v.vendorName, returns: Number(v.returns) }));
+    const rows: Array<{ vendorId: string; vendorName: string; returns: string }> =
+      await this.returnRepository
+        .createQueryBuilder('r')
+        .select('r.vendorId', 'vendorId')
+        .addSelect('MAX(r.vendorName)', 'vendorName')
+        .addSelect('COUNT(*)', 'returns')
+        .groupBy('r.vendorId')
+        .orderBy('MAX(r.vendorName)', 'ASC')
+        .getRawMany();
+    return rows.map((v) => ({
+      vendorId: v.vendorId,
+      vendorName: v.vendorName,
+      returns: Number(v.returns),
+    }));
   }
 
   /** Inspected goods receipts with rejected lines not yet on a purchase return. */
@@ -193,7 +219,10 @@ export class PurchaseReturnService {
     const against = note.againstInvoiceId
       ? await invoices.findOne({ where: { id: note.againstInvoiceId } })
       : null;
-    return { debitNote: this.summary(note), againstInvoice: against ? this.summary(against) : null };
+    return {
+      debitNote: this.summary(note),
+      againstInvoice: against ? this.summary(against) : null,
+    };
   }
 
   private summary(i: PurchaseInvoice): DebitNoteSummary {
@@ -238,7 +267,9 @@ export class PurchaseReturnService {
   async remove(id: string): Promise<void> {
     const purchaseReturn = await this.load(id);
     if (purchaseReturn.status !== PurchaseReturnStatus.DRAFT) {
-      throw new BadRequestException('Only a draft purchase return can be deleted; cancel it instead');
+      throw new BadRequestException(
+        'Only a draft purchase return can be deleted; cancel it instead',
+      );
     }
     await this.dataSource.transaction(async (manager) => {
       await this.releaseGoodsReceiptLines(manager, purchaseReturn);
@@ -252,23 +283,35 @@ export class PurchaseReturnService {
    * rejected goods never went into stock (only accepted quantities post),
    * so no stock leaves here; the vendor owes a credit note.
    */
-  async createFromGoodsReceipt(grnId: string, dto: ReturnRejectedGoodsDto): Promise<PurchaseReturnResponseDto> {
+  async createFromGoodsReceipt(
+    grnId: string,
+    dto: ReturnRejectedGoodsDto,
+  ): Promise<PurchaseReturnResponseDto> {
     const saved = await this.dataSource.transaction(async (manager) => {
-      const grn = await manager.findOne(GoodsReceipt, { where: { id: grnId }, lock: { mode: 'pessimistic_write' } });
+      const grn = await manager.findOne(GoodsReceipt, {
+        where: { id: grnId },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!grn) throw new NotFoundException(`Goods Receipt with ID ${grnId} not found`);
       if (!grn.qualityCheckCompleted) {
         throw new BadRequestException('Inspect the goods receipt before returning rejected goods');
       }
-      const lines = (await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: grnId } })).filter(
-        (i) => Number(i.rejectedQuantity ?? 0) > 0 && !i.isReturnedToVendor,
-      );
-      if (!lines.length) throw new BadRequestException('Nothing rejected on this goods receipt is waiting to be returned');
+      const lines = (
+        await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: grnId } })
+      ).filter((i) => Number(i.rejectedQuantity ?? 0) > 0 && !i.isReturnedToVendor);
+      if (!lines.length)
+        throw new BadRequestException(
+          'Nothing rejected on this goods receipt is waiting to be returned',
+        );
 
       const items = lines.map((i, index) => {
         const lineTotal = round2(Number(i.rejectedQuantity) * Number(i.unitPrice ?? 0));
         // Tax pro rata to the received line's tax.
         const received = Number(i.receivedQuantity ?? 0);
-        const taxAmount = received > 0 ? round2((Number(i.taxAmount ?? 0) * Number(i.rejectedQuantity)) / received) : 0;
+        const taxAmount =
+          received > 0
+            ? round2((Number(i.taxAmount ?? 0) * Number(i.rejectedQuantity)) / received)
+            : 0;
         return {
           lineNumber: index + 1,
           grnItemId: i.id,
@@ -291,7 +334,12 @@ export class PurchaseReturnService {
       });
       const subtotal = round2(items.reduce((s, i) => s + i.lineTotal, 0));
       const taxAmount = round2(items.reduce((s, i) => s + i.taxAmount, 0));
-      const returnNumber = await nextDocumentNumber(manager, PurchaseReturn, 'returnNumber', RETURN_SERIES());
+      const returnNumber = await nextDocumentNumber(
+        manager,
+        PurchaseReturn,
+        'returnNumber',
+        RETURN_SERIES(),
+      );
       const row = await manager.save(
         manager.create(PurchaseReturn, {
           returnNumber,
@@ -377,7 +425,10 @@ export class PurchaseReturnService {
   async dispatch(id: string, dto: DispatchPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
     let queued = false;
     const saved = await this.dataSource.transaction(async (manager) => {
-      const r = await manager.findOne(PurchaseReturn, { where: { id }, lock: { mode: 'pessimistic_write' } });
+      const r = await manager.findOne(PurchaseReturn, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!r) throw new NotFoundException(`Purchase Return with ID ${id} not found`);
       this.expect(r, [PurchaseReturnStatus.APPROVED], 'dispatched');
       const by = actor();
@@ -442,8 +493,12 @@ export class PurchaseReturnService {
       ? await manager.find(GoodsReceiptItem, { where: { id: In(grnItemIds) } })
       : [];
     const byId = new Map(grnItems.map((g) => [g.id, g]));
-    const grnIds = [...new Set([r.goodsReceiptId, ...grnItems.map((g) => g.goodsReceiptId)].filter(Boolean))];
-    const grns = grnIds.length ? await manager.find(GoodsReceipt, { where: { id: In(grnIds) } }) : [];
+    const grnIds = [
+      ...new Set([r.goodsReceiptId, ...grnItems.map((g) => g.goodsReceiptId)].filter(Boolean)),
+    ];
+    const grns = grnIds.length
+      ? await manager.find(GoodsReceipt, { where: { id: In(grnIds) } })
+      : [];
     const grnById = new Map(grns.map((g) => [g.id, g]));
 
     const out: Array<{
@@ -519,10 +574,15 @@ export class PurchaseReturnService {
       null;
 
     const ym = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}`;
-    const internalInvoiceNumber = await nextDocumentNumber(manager, PurchaseInvoice, 'internalInvoiceNumber', {
-      prefix: `DN-${ym}-`,
-      width: 5,
-    });
+    const internalInvoiceNumber = await nextDocumentNumber(
+      manager,
+      PurchaseInvoice,
+      'internalInvoiceNumber',
+      {
+        prefix: `DN-${ym}-`,
+        width: 5,
+      },
+    );
     const day = date.toISOString().slice(0, 10);
     return manager.save(
       manager.create(PurchaseInvoice, {
@@ -554,7 +614,8 @@ export class PurchaseReturnService {
           discountAmount: 0,
           netUnitPrice: Number(l.unitPrice),
           taxCode: '',
-          taxRate: Number(l.lineTotal) > 0 ? round2((Number(l.taxAmount) / Number(l.lineTotal)) * 100) : 0,
+          taxRate:
+            Number(l.lineTotal) > 0 ? round2((Number(l.taxAmount) / Number(l.lineTotal)) * 100) : 0,
           taxAmount: Number(l.taxAmount),
           lineTotal: Number(l.lineTotal),
           totalAmount: Number(l.totalAmount),
@@ -572,14 +633,20 @@ export class PurchaseReturnService {
   }
 
   /** The vendor confirmed the dispatched goods arrived at their end. */
-  async vendorReceived(id: string, dto: VendorReceivedPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+  async vendorReceived(
+    id: string,
+    dto: VendorReceivedPurchaseReturnDto,
+  ): Promise<PurchaseReturnResponseDto> {
     const r = await this.load(id);
     this.expect(r, [PurchaseReturnStatus.DISPATCHED], 'marked received by the vendor');
     const receivedDate = dto.receivedDate ? new Date(dto.receivedDate) : new Date();
-    if (Number.isNaN(receivedDate.getTime())) throw new BadRequestException('Invalid received date');
+    if (Number.isNaN(receivedDate.getTime()))
+      throw new BadRequestException('Invalid received date');
     const day = (d: Date | string) => (typeof d === 'string' ? d : d.toISOString()).slice(0, 10);
     if (r.dispatchDate && day(receivedDate) < day(r.dispatchDate)) {
-      throw new BadRequestException('The vendor cannot receive the goods before they were dispatched');
+      throw new BadRequestException(
+        'The vendor cannot receive the goods before they were dispatched',
+      );
     }
     Object.assign(r, {
       status: PurchaseReturnStatus.RECEIVED_BY_VENDOR,
@@ -596,9 +663,15 @@ export class PurchaseReturnService {
   /** The vendor's credit note closes the return. */
   async complete(id: string, dto: CompletePurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
     const r = await this.load(id);
-    this.expect(r, [PurchaseReturnStatus.DISPATCHED, PurchaseReturnStatus.RECEIVED_BY_VENDOR], 'completed');
+    this.expect(
+      r,
+      [PurchaseReturnStatus.DISPATCHED, PurchaseReturnStatus.RECEIVED_BY_VENDOR],
+      'completed',
+    );
     if (dto.creditNoteAmount > Number(r.totalAmount) + 0.01) {
-      throw new BadRequestException(`Credit note (${dto.creditNoteAmount}) exceeds the return value (${r.totalAmount})`);
+      throw new BadRequestException(
+        `Credit note (${dto.creditNoteAmount}) exceeds the return value (${r.totalAmount})`,
+      );
     }
     Object.assign(r, {
       status: PurchaseReturnStatus.COMPLETED,
@@ -614,7 +687,11 @@ export class PurchaseReturnService {
 
   async cancel(id: string): Promise<PurchaseReturnResponseDto> {
     const r = await this.load(id);
-    this.expect(r, [PurchaseReturnStatus.DRAFT, PurchaseReturnStatus.SUBMITTED, PurchaseReturnStatus.APPROVED], 'cancelled');
+    this.expect(
+      r,
+      [PurchaseReturnStatus.DRAFT, PurchaseReturnStatus.SUBMITTED, PurchaseReturnStatus.APPROVED],
+      'cancelled',
+    );
     r.status = PurchaseReturnStatus.CANCELLED;
     await this.dataSource.transaction(async (manager) => {
       await this.releaseGoodsReceiptLines(manager, r);
@@ -631,7 +708,9 @@ export class PurchaseReturnService {
 
   private expect(r: PurchaseReturn, allowed: PurchaseReturnStatus[], verb: string): void {
     if (!allowed.includes(r.status)) {
-      throw new BadRequestException(`Purchase return ${r.returnNumber} is ${r.status} and cannot be ${verb}`);
+      throw new BadRequestException(
+        `Purchase return ${r.returnNumber} is ${r.status} and cannot be ${verb}`,
+      );
     }
   }
 
@@ -639,7 +718,9 @@ export class PurchaseReturnService {
   private async releaseGoodsReceiptLines(manager: EntityManager, r: PurchaseReturn): Promise<void> {
     const ids = (r.items ?? []).map((i) => i.grnItemId).filter(Boolean);
     if (!ids.length) return;
-    const lines = await manager.find(GoodsReceiptItem, { where: { id: In(ids), purchaseReturnId: r.id } });
+    const lines = await manager.find(GoodsReceiptItem, {
+      where: { id: In(ids), purchaseReturnId: r.id },
+    });
     for (const line of lines) {
       line.isReturnedToVendor = false;
       line.purchaseReturnId = null as unknown as string;
@@ -679,7 +760,10 @@ export class PurchaseReturnService {
       returnReasonDescription: purchaseReturn.returnReasonDescription,
       items: purchaseReturn.items,
       creditNoteNumber: purchaseReturn.creditNoteNumber,
-      creditNoteAmount: purchaseReturn.creditNoteAmount != null ? Number(purchaseReturn.creditNoteAmount) : undefined,
+      creditNoteAmount:
+        purchaseReturn.creditNoteAmount != null
+          ? Number(purchaseReturn.creditNoteAmount)
+          : undefined,
       debitNoteId: purchaseReturn.debitNoteId ?? null,
       debitNoteNumber: purchaseReturn.debitNoteNumber ?? null,
       isInventoryAdjusted: purchaseReturn.isInventoryAdjusted,

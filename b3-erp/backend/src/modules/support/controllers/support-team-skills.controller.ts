@@ -1,7 +1,12 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportTeamSkillsService } from '../services/support-team-skills.service';
-import { AgentSkillsDto, SkillRequirementDto, TrainingPlanDto, TrainingStatusDto } from '../dto/support-team-skills.dto';
+import {
+  AgentSkillsDto,
+  SkillRequirementDto,
+  TrainingPlanDto,
+  TrainingStatusDto,
+} from '../dto/support-team-skills.dto';
 
 /** Skills matrix per agent, skill requirements and training plans. */
 @ApiTags('Support Team Skills')

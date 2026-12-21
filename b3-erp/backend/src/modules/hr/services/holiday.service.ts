@@ -1,23 +1,15 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { Holiday } from '../entities/holiday.entity';
-import {
-  CreateHolidayDto,
-  UpdateHolidayDto,
-  HolidayResponseDto,
-} from '../dto';
+import { CreateHolidayDto, UpdateHolidayDto, HolidayResponseDto } from '../dto';
 
 @Injectable()
 export class HolidayService {
   constructor(
     @InjectRepository(Holiday)
     private readonly holidayRepository: Repository<Holiday>,
-  ) { }
+  ) {}
 
   async create(createDto: CreateHolidayDto): Promise<HolidayResponseDto> {
     const holiday = this.holidayRepository.create(createDto);

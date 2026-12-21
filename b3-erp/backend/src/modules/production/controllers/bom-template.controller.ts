@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BomTemplateService } from '../services/bom-template.service';
@@ -14,7 +23,9 @@ export class BomTemplateController {
   @Post()
   @ApiOperation({ summary: 'Create an assembly / BOM template' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(BomTemplate)) createDto: Partial<BomTemplate>): Promise<BomTemplate> {
+  async create(
+    @Body(new EntityBodyPipe(BomTemplate)) createDto: Partial<BomTemplate>,
+  ): Promise<BomTemplate> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class BomTemplateController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BOM template' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BomTemplate)) updateDto: Partial<BomTemplate>): Promise<BomTemplate> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(BomTemplate)) updateDto: Partial<BomTemplate>,
+  ): Promise<BomTemplate> {
     return this.service.update(id, updateDto);
   }
 

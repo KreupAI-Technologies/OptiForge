@@ -3,9 +3,17 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { Employee, EmployeeStatus, EmploymentType } from '../../src/modules/hr/entities/employee.entity';
+import {
+  Employee,
+  EmployeeStatus,
+  EmploymentType,
+} from '../../src/modules/hr/entities/employee.entity';
 import { PerformanceGoal } from '../../src/modules/hr/entities/performance-goal.entity';
-import { OverallRating, PerformanceReview, ReviewStatus } from '../../src/modules/hr/entities/performance-review.entity';
+import {
+  OverallRating,
+  PerformanceReview,
+  ReviewStatus,
+} from '../../src/modules/hr/entities/performance-review.entity';
 import { ReviewCycle } from '../../src/modules/hr/entities/review-cycle.entity';
 import { PerformanceImprovementPlan } from '../../src/modules/hr/entities/performance-improvement-plan.entity';
 import { PerformanceImprovementPlanService } from '../../src/modules/hr/services/performance-improvement-plan.service';
@@ -52,8 +60,16 @@ describePg('HR performance workflow', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
-    svc = new PerformanceWorkflowService(ds.getRepository(ReviewCycle), ds.getRepository(PerformanceReview), ds.getRepository(PerformanceGoal), ds);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
+    svc = new PerformanceWorkflowService(
+      ds.getRepository(ReviewCycle),
+      ds.getRepository(PerformanceReview),
+      ds.getRepository(PerformanceGoal),
+      ds,
+    );
   });
 
   afterAll(async () => {
@@ -64,46 +80,120 @@ describePg('HR performance workflow', () => {
     }
   });
 
-
   it('runs a cycle from launch to acknowledged, rated reviews', async () => {
     const emps = ds.getRepository(Employee);
     const mk = (code: string, first: string, status = EmployeeStatus.ACTIVE) =>
-      as(() => emps.save(emps.create({ employeeCode: code, firstName: first, lastName: 'K', fullName: `${first} K`, employmentType: EmploymentType.FULL_TIME, joiningDate: '2020-01-01' as any, status, reportingManagerName: 'Asha Boss' })));
+      as(() =>
+        emps.save(
+          emps.create({
+            employeeCode: code,
+            firstName: first,
+            lastName: 'K',
+            fullName: `${first} K`,
+            employmentType: EmploymentType.FULL_TIME,
+            joiningDate: '2020-01-01' as any,
+            status,
+            reportingManagerName: 'Asha Boss',
+          }),
+        ),
+      );
     const ravi = await mk('E1', 'Ravi');
     await mk('E2', 'Neha');
     await mk('E3', 'Old', EmployeeStatus.RESIGNED);
     const cycles = ds.getRepository(ReviewCycle);
-    const noDates = await as(() => cycles.save(cycles.create({ companyId: A, cycleCode: 'C0', cycleName: 'No dates', cycleType: 'annual', fiscalYear: '2026', startDate: null as any, endDate: null as any })).catch(() => null));
+    const noDates = await as(() =>
+      cycles
+        .save(
+          cycles.create({
+            companyId: A,
+            cycleCode: 'C0',
+            cycleName: 'No dates',
+            cycleType: 'annual',
+            fiscalYear: '2026',
+            startDate: null as any,
+            endDate: null as any,
+          }),
+        )
+        .catch(() => null),
+    );
     if (noDates) await expect(as(() => svc.launch(noDates.id, {}))).rejects.toThrow(/dates/);
-    const cyc = await as(() => cycles.save(cycles.create({ companyId: A, cycleCode: 'C1', cycleName: 'FY26 annual', cycleType: 'annual', fiscalYear: '2026', startDate: new Date('2026-04-01'), endDate: new Date('2027-03-31'), selfAppraisalWeightage: 20, managerReviewWeightage: 60 })));
+    const cyc = await as(() =>
+      cycles.save(
+        cycles.create({
+          companyId: A,
+          cycleCode: 'C1',
+          cycleName: 'FY26 annual',
+          cycleType: 'annual',
+          fiscalYear: '2026',
+          startDate: new Date('2026-04-01'),
+          endDate: new Date('2027-03-31'),
+          selfAppraisalWeightage: 20,
+          managerReviewWeightage: 60,
+        }),
+      ),
+    );
 
     const launched = await as(() => svc.launch(cyc.id, {}));
     expect([launched.created, launched.cycle.status]).toEqual([2, 'active']);
     expect((await as(() => svc.launch(cyc.id, {}))).created).toBe(0);
     // Concurrent relaunches create nothing twice.
-    const again = await Promise.all([as(() => svc.launch(cyc.id, {})), as(() => svc.launch(cyc.id, {}))]);
+    const again = await Promise.all([
+      as(() => svc.launch(cyc.id, {})),
+      as(() => svc.launch(cyc.id, {})),
+    ]);
     expect(again.map((x) => x.created)).toEqual([0, 0]);
     const reviews = await as(() => svc.cycleReviews(cyc.id));
     const r = reviews.find((x) => x.employeeId === ravi.id)!;
-    expect([r.status, r.employeeName, r.reviewerName]).toEqual([ReviewStatus.SELF_ASSESSMENT, 'Ravi K', 'Asha Boss']);
+    expect([r.status, r.employeeName, r.reviewerName]).toEqual([
+      ReviewStatus.SELF_ASSESSMENT,
+      'Ravi K',
+      'Asha Boss',
+    ]);
     expect(r.reviewNumber).toMatch(/^PR-\d{4}-\d{5}$/);
 
-    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }, true))).rejects.toThrow(/Self Assessment/);
+    await expect(
+      as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }, true)),
+    ).rejects.toThrow(/Self Assessment/);
     // 'it' acts as an HR officer here (no employee record behind the login).
-    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }))).rejects.toThrow(/Only the reviewer/);
-    await as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'Delivered the ERP rollout' }, true));
-    await expect(as(() => svc.selfAssessment(r.id, { rating: 5, comments: 'again' }, true))).rejects.toThrow(/Manager Review/);
+    await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }))).rejects.toThrow(
+      /Only the reviewer/,
+    );
+    await as(() =>
+      svc.selfAssessment(r.id, { rating: 3, comments: 'Delivered the ERP rollout' }, true),
+    );
+    await expect(
+      as(() => svc.selfAssessment(r.id, { rating: 5, comments: 'again' }, true)),
+    ).rejects.toThrow(/Manager Review/);
     // The reviewed employee cannot rate themselves, whatever their login is called.
     await expect(
-      TenantContext.run({ companyId: A, userId: 'u-ravi', username: 'rk.login', employeeId: ravi.id, isSystemAdmin: false } as any, () =>
-        svc.managerReview(r.id, { rating: 5, comments: 'Great' }, true),
+      TenantContext.run(
+        {
+          companyId: A,
+          userId: 'u-ravi',
+          username: 'rk.login',
+          employeeId: ravi.id,
+          isSystemAdmin: false,
+        } as any,
+        () => svc.managerReview(r.id, { rating: 5, comments: 'Great' }, true),
       ),
     ).rejects.toThrow(/cannot review yourself/);
-    await as(() => svc.managerReview(r.id, { rating: 4, comments: 'Solid year', strengths: ['Ownership'] }, true));
-    await expect(as(() => svc.finalize(r.id, { calibratedRating: 5 }))).rejects.toThrow(/needs a note/);
+    await as(() =>
+      svc.managerReview(
+        r.id,
+        { rating: 4, comments: 'Solid year', strengths: ['Ownership'] },
+        true,
+      ),
+    );
+    await expect(as(() => svc.finalize(r.id, { calibratedRating: 5 }))).rejects.toThrow(
+      /needs a note/,
+    );
     const done = await as(() => svc.finalize(r.id, {}));
     // (3*20 + 4*60) / 80 = 3.75 -> Exceeds Expectations
-    expect([done.status, Number(done.finalRating), done.overallRating]).toEqual([ReviewStatus.COMPLETED, 3.75, OverallRating.EXCEEDS_EXPECTATIONS]);
+    expect([done.status, Number(done.finalRating), done.overallRating]).toEqual([
+      ReviewStatus.COMPLETED,
+      3.75,
+      OverallRating.EXCEEDS_EXPECTATIONS,
+    ]);
     const ack = await as(() => svc.acknowledge(r.id, 'Agreed', true));
     expect(ack.isEmployeeAcknowledged).toBe(true);
     await expect(as(() => svc.acknowledge(r.id, undefined, true))).rejects.toThrow(/already/);
@@ -115,28 +205,65 @@ describePg('HR performance workflow', () => {
     expect((await as(() => svc.close(cyc.id))).status).toBe('completed');
 
     const goals = ds.getRepository(PerformanceGoal);
-    const g = await as(() => goals.save(goals.create({ companyId: A, recordType: 'set-goal', title: 'Cut scrap 10%', status: 'not_started', data: {} })));
+    const g = await as(() =>
+      goals.save(
+        goals.create({
+          companyId: A,
+          recordType: 'set-goal',
+          title: 'Cut scrap 10%',
+          status: 'not_started',
+          data: {},
+        }),
+      ),
+    );
     await as(() => svc.goalProgress(g.id, { progress: 40 }));
     await expect(as(() => svc.goalProgress(g.id, { progress: 20 }))).rejects.toThrow(/add a note/);
     const full = await as(() => svc.goalProgress(g.id, { progress: 100, note: 'Done' }));
-    expect([full.status, full.data.progress, full.data.updates.length]).toEqual(['completed', 100, 2]);
-    await expect(as(() => svc.goalProgress(g.id, { progress: 90, note: 'x' }))).rejects.toThrow(/completed/);
+    expect([full.status, full.data.progress, full.data.updates.length]).toEqual([
+      'completed',
+      100,
+      2,
+    ]);
+    await expect(as(() => svc.goalProgress(g.id, { progress: 90, note: 'x' }))).rejects.toThrow(
+      /completed/,
+    );
 
-    await expect(as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'x' }, true), B)).rejects.toThrow(/not found/);
+    await expect(
+      as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'x' }, true), B),
+    ).rejects.toThrow(/not found/);
   });
 
   it('moves a PIP only along its allowed outcomes', async () => {
-    const pips = new PerformanceImprovementPlanService(ds.getRepository(PerformanceImprovementPlan));
-    await expect(as(() => pips.create({ companyId: A, employeeName: 'Ravi', startDate: '2026-05-01', endDate: '2026-04-01' }))).rejects.toThrow(/ends before/);
-    const draft = await as(() => pips.create({ companyId: A, employeeName: 'Ravi', status: 'draft' }));
+    const pips = new PerformanceImprovementPlanService(
+      ds.getRepository(PerformanceImprovementPlan),
+    );
+    await expect(
+      as(() =>
+        pips.create({
+          companyId: A,
+          employeeName: 'Ravi',
+          startDate: '2026-05-01',
+          endDate: '2026-04-01',
+        }),
+      ),
+    ).rejects.toThrow(/ends before/);
+    const draft = await as(() =>
+      pips.create({ companyId: A, employeeName: 'Ravi', status: 'draft' }),
+    );
     expect(draft.status).toBe('draft');
-    await expect(as(() => pips.transition(draft.id, 'active'))).rejects.toThrow(/start and end dates/);
+    await expect(as(() => pips.transition(draft.id, 'active'))).rejects.toThrow(
+      /start and end dates/,
+    );
     await as(() => pips.update(draft.id, { startDate: '2026-04-01', endDate: '2026-06-30' }));
     await as(() => pips.transition(draft.id, 'active'));
     await expect(as(() => pips.transition(draft.id, 'passed'))).rejects.toThrow(/review notes/);
     await as(() => pips.transition(draft.id, 'extended', 'Needs 30 more days'));
     const passed = await as(() => pips.transition(draft.id, 'passed', 'Targets met'));
-    expect([passed.status, passed.outcome, passed.progress]).toEqual(['passed', 'Targets met', 100]);
+    expect([passed.status, passed.outcome, passed.progress]).toEqual([
+      'passed',
+      'Targets met',
+      100,
+    ]);
     await expect(as(() => pips.transition(draft.id, 'active'))).rejects.toThrow(/cannot become/);
   });
 });

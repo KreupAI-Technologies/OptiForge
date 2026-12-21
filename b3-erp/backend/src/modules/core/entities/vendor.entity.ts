@@ -1,4 +1,13 @@
-import { AfterLoad, Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  AfterLoad,
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum VendorType {
   MANUFACTURER = 'Manufacturer',

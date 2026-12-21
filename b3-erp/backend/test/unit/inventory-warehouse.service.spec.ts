@@ -27,9 +27,18 @@ describe('WarehouseService', () => {
         WarehouseService,
         { provide: getRepositoryToken(Warehouse), useValue: repo },
         { provide: PrismaService, useValue: prisma },
-        { provide: getRepositoryToken(StockLocation), useValue: createMockRepository<StockLocation>() },
-        { provide: getRepositoryToken(WarehouseBinStock), useValue: createMockRepository<WarehouseBinStock>() },
-        { provide: StockEntryService, useValue: { ledgerMovesFor: jest.fn().mockResolvedValue([]) } },
+        {
+          provide: getRepositoryToken(StockLocation),
+          useValue: createMockRepository<StockLocation>(),
+        },
+        {
+          provide: getRepositoryToken(WarehouseBinStock),
+          useValue: createMockRepository<WarehouseBinStock>(),
+        },
+        {
+          provide: StockEntryService,
+          useValue: { ledgerMovesFor: jest.fn().mockResolvedValue([]) },
+        },
       ],
     }).compile();
     service = module.get(WarehouseService);
@@ -40,9 +49,9 @@ describe('WarehouseService', () => {
   describe('create', () => {
     it('rejects a duplicate warehouse code', async () => {
       repo.findOne.mockResolvedValue({ id: 'w1' } as any);
-      await expect(
-        service.create({ warehouseCode: 'WH-1' } as any),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.create({ warehouseCode: 'WH-1' } as any)).rejects.toThrow(
+        BadRequestException,
+      );
       expect(repo.save).not.toHaveBeenCalled();
     });
 

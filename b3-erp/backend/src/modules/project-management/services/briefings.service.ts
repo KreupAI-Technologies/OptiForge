@@ -12,7 +12,11 @@ export class BriefingsService {
     private readonly repo: Repository<LayoutBriefingEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string, projectId?: string): Promise<LayoutBriefingEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+    projectId?: string,
+  ): Promise<LayoutBriefingEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     if (projectId) where.projectId = projectId;
@@ -30,8 +34,17 @@ export class BriefingsService {
     const attachments = Array.isArray(data.attachments) ? data.attachments : [];
     const briefingNumber =
       data.briefingNumber ||
-      (await nextDocumentNumber(this.repo, 'briefingNumber', { prefix: `BRF-${new Date().getFullYear()}-`, width: 4 }));
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, briefingNumber, attendees, attachments });
+      (await nextDocumentNumber(this.repo, 'briefingNumber', {
+        prefix: `BRF-${new Date().getFullYear()}-`,
+        width: 4,
+      }));
+    const row = this.repo.create({
+      companyId: companyOr(undefined, 'default'),
+      ...data,
+      briefingNumber,
+      attendees,
+      attachments,
+    });
     return this.repo.save(row);
   }
 

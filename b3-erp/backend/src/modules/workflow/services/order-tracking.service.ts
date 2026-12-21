@@ -11,7 +11,11 @@ import {
   PaymentEventPayload,
   InspectionEventPayload,
 } from '../events/event-types';
-import { OrderTracking, OrderTrackingStatus, OrderTrackingEvent } from '../entities/order-tracking.entity';
+import {
+  OrderTracking,
+  OrderTrackingStatus,
+  OrderTrackingEvent,
+} from '../entities/order-tracking.entity';
 import { NotificationService } from './notification.service';
 
 @Injectable()
@@ -124,7 +128,7 @@ export class OrderTrackingService {
       if (!tracking) return;
 
       // Update work order status
-      const wo = tracking.workOrders?.find(w => w.workOrderId === payload.workOrderId);
+      const wo = tracking.workOrders?.find((w) => w.workOrderId === payload.workOrderId);
       if (wo) {
         wo.status = 'in_progress';
         wo.actualStartDate = new Date();
@@ -143,7 +147,10 @@ export class OrderTrackingService {
 
       await this.orderTrackingRepository.save(tracking);
     } catch (error) {
-      this.logger.error(`Failed to update tracking for work order start: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to update tracking for work order start: ${error.message}`,
+        error.stack,
+      );
     }
   }
 
@@ -159,14 +166,14 @@ export class OrderTrackingService {
       if (!tracking) return;
 
       // Update work order status
-      const wo = tracking.workOrders?.find(w => w.workOrderId === payload.workOrderId);
+      const wo = tracking.workOrders?.find((w) => w.workOrderId === payload.workOrderId);
       if (wo) {
         wo.status = 'completed';
         wo.actualEndDate = new Date();
       }
 
       // Check if all work orders are completed
-      const allCompleted = tracking.workOrders?.every(w => w.status === 'completed') ?? false;
+      const allCompleted = tracking.workOrders?.every((w) => w.status === 'completed') ?? false;
 
       if (allCompleted) {
         tracking.status = OrderTrackingStatus.QUALITY_CHECK;
@@ -187,7 +194,10 @@ export class OrderTrackingService {
 
       await this.orderTrackingRepository.save(tracking);
     } catch (error) {
-      this.logger.error(`Failed to update tracking for work order completion: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to update tracking for work order completion: ${error.message}`,
+        error.stack,
+      );
     }
   }
 
@@ -271,7 +281,7 @@ export class OrderTrackingService {
       if (!tracking) return;
 
       // Update shipment status
-      const shipment = tracking.shipments?.find(s => s.shipmentId === payload.shipmentId);
+      const shipment = tracking.shipments?.find((s) => s.shipmentId === payload.shipmentId);
       if (shipment) {
         shipment.status = 'dispatched';
         shipment.dispatchDate = new Date();
@@ -309,7 +319,7 @@ export class OrderTrackingService {
       if (!tracking) return;
 
       // Update shipment status
-      const shipment = tracking.shipments?.find(s => s.shipmentId === payload.shipmentId);
+      const shipment = tracking.shipments?.find((s) => s.shipmentId === payload.shipmentId);
       if (shipment) {
         shipment.status = 'delivered';
         shipment.actualDelivery = payload.actualDelivery;
@@ -395,7 +405,7 @@ export class OrderTrackingService {
       });
 
       // Update invoice status
-      const invoice = tracking.invoices?.find(i => i.invoiceId === payload.invoiceId);
+      const invoice = tracking.invoices?.find((i) => i.invoiceId === payload.invoiceId);
       if (invoice) {
         invoice.status = 'paid';
         invoice.paidDate = payload.paymentDate;
@@ -471,12 +481,14 @@ export class OrderTrackingService {
   private async findByWorkOrderId(workOrderId: string): Promise<OrderTracking | null> {
     // This would use a more efficient query in production
     const trackings = await this.orderTrackingRepository.find();
-    return trackings.find(t => t.workOrders?.some(wo => wo.workOrderId === workOrderId)) || null;
+    return (
+      trackings.find((t) => t.workOrders?.some((wo) => wo.workOrderId === workOrderId)) || null
+    );
   }
 
   private async findByInvoiceId(invoiceId: string): Promise<OrderTracking | null> {
     const trackings = await this.orderTrackingRepository.find();
-    return trackings.find(t => t.invoices?.some(inv => inv.invoiceId === invoiceId)) || null;
+    return trackings.find((t) => t.invoices?.some((inv) => inv.invoiceId === invoiceId)) || null;
   }
 
   private async updateOrderStatus(

@@ -1,7 +1,17 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { CreditControlService } from '../services/credit-control.service';
 
 class CreditCheckDto {
@@ -64,7 +74,9 @@ export class CreditControlController {
   constructor(private readonly service: CreditControlService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Customers with a credit limit and their live exposure (open receivables)' })
+  @ApiOperation({
+    summary: 'Customers with a credit limit and their live exposure (open receivables)',
+  })
   positions() {
     return this.service.positions();
   }

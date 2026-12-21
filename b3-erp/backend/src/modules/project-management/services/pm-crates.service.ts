@@ -4,7 +4,9 @@ import { nextDocumentNumber } from '../../../common/numbering/document-sequence'
 /** Rule 6.8: actual weight may deviate at most 5% from the design weight. */
 const TOLERANCE = 0.05;
 const deviates = (design?: number | null, actual?: number | null) =>
-  !!design && actual != null && Math.abs(Number(actual) - Number(design)) / Number(design) > TOLERANCE;
+  !!design &&
+  actual != null &&
+  Math.abs(Number(actual) - Number(design)) / Number(design) > TOLERANCE;
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmCrateEntity } from '../entities/pm-crate.entity';
@@ -37,7 +39,10 @@ export class PmCratesService {
   async create(data: Partial<PmCrateEntity>): Promise<PmCrateEntity> {
     const number =
       data.number ||
-      (await nextDocumentNumber(this.repo, 'number', { prefix: `CR-${new Date().getFullYear()}-`, width: 4 }));
+      (await nextDocumentNumber(this.repo, 'number', {
+        prefix: `CR-${new Date().getFullYear()}-`,
+        width: 4,
+      }));
     const row = this.repo.create({
       companyId: companyOr(undefined, 'default'),
       items: 0,
@@ -61,11 +66,14 @@ export class PmCratesService {
   /** Seal after weighing within tolerance. */
   async seal(id: string): Promise<PmCrateEntity> {
     const row = await this.findOne(id);
-    if (row.status === 'Sealed') throw new ConflictException(`Crate ${row.number} is already sealed.`);
+    if (row.status === 'Sealed')
+      throw new ConflictException(`Crate ${row.number} is already sealed.`);
     if (!row.items) throw new ConflictException('Pack at least one item before sealing.');
     if (row.actualWeight == null) throw new ConflictException('Weigh the crate before sealing.');
     if (deviates(row.designWeight, row.actualWeight)) {
-      throw new ConflictException('Weight deviates more than 5% from design: verify contents against the BOQ.');
+      throw new ConflictException(
+        'Weight deviates more than 5% from design: verify contents against the BOQ.',
+      );
     }
     row.status = 'Sealed';
     return this.repo.save(row);

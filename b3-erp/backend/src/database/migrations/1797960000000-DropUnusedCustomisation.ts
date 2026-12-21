@@ -34,7 +34,9 @@ export class DropUnusedCustomisation1797960000000 implements MigrationInterface 
           "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
           CONSTRAINT "PK_42a159d277b5bc9acf54eed6877" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_7767777d5e1784f359511dc94b" ON it_custom_fields USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_7767777d5e1784f359511dc94b" ON it_custom_fields USING btree ("companyId")`,
+    );
     await queryRunner.query(`CREATE TABLE it_document_templates (
           id uuid DEFAULT uuid_generate_v4() NOT NULL,
           "companyId" character varying,
@@ -53,6 +55,8 @@ export class DropUnusedCustomisation1797960000000 implements MigrationInterface 
           "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
           CONSTRAINT "PK_9ed46a3693304506b442878676e" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_6f155ad6774eb28b45d8728d4b" ON it_document_templates USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_6f155ad6774eb28b45d8728d4b" ON it_document_templates USING btree ("companyId")`,
+    );
   }
 }

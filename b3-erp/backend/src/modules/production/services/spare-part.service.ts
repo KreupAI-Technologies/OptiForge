@@ -86,9 +86,7 @@ export class SparePartService {
     const leadDays = part.leadTime || 7;
     const requiredBy =
       body?.requiredByDate ||
-      new Date(Date.now() + leadDays * 24 * 60 * 60 * 1000)
-        .toISOString()
-        .split('T')[0];
+      new Date(Date.now() + leadDays * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
     const priorityMap: Record<string, PRPriority> = {
       low: PRPriority.LOW,

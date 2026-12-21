@@ -42,17 +42,12 @@ export class WorkflowConfigTemplateService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<WorkflowConfigTemplate> {
+  async findOne(companyId: string, id: string): Promise<WorkflowConfigTemplate> {
     const template = await this.configTemplateRepository.findOne({
       where: { id, companyId },
     });
     if (!template) {
-      throw new NotFoundException(
-        `Workflow config template with ID ${id} not found`,
-      );
+      throw new NotFoundException(`Workflow config template with ID ${id} not found`);
     }
     return template;
   }

@@ -15,7 +15,13 @@ export interface OcrField {
   source: string;
 }
 
-export const OCR_DOC_TYPES = ['invoice', 'purchase_order', 'receipt', 'delivery_challan', 'other'] as const;
+export const OCR_DOC_TYPES = [
+  'invoice',
+  'purchase_order',
+  'receipt',
+  'delivery_challan',
+  'other',
+] as const;
 export type OcrDocType = (typeof OCR_DOC_TYPES)[number];
 
 /** Indian GSTIN: 2-digit state, PAN (5 letters, 4 digits, letter), entity, Z, check. */
@@ -66,7 +72,8 @@ const RULES: LabelRule[] = [
   {
     name: 'documentDate',
     label: 'Date',
-    labels: /\b(?:invoice\s+date|bill\s+date|po\s+date|order\s+date|challan\s+date|receipt\s+date|dated|date)\s*[:.\-]?\s*/i,
+    labels:
+      /\b(?:invoice\s+date|bill\s+date|po\s+date|order\s+date|challan\s+date|receipt\s+date|dated|date)\s*[:.\-]?\s*/i,
     value: DATE,
   },
   {
@@ -78,7 +85,8 @@ const RULES: LabelRule[] = [
   {
     name: 'totalAmount',
     label: 'Total amount',
-    labels: /\b(?:grand\s+total|total\s+amount|invoice\s+total|amount\s+payable|net\s+payable|total\s+payable|balance\s+due|total)\b/i,
+    labels:
+      /\b(?:grand\s+total|total\s+amount|invoice\s+total|amount\s+payable|net\s+payable|total\s+payable|balance\s+due|total)\b/i,
     value: AMOUNT,
   },
   {
@@ -103,8 +111,10 @@ function tidy(value: string): string {
 
 /** Labels that outrank a bare "total" / "date" when several lines match. */
 const PREFERRED: Record<string, RegExp> = {
-  totalAmount: /grand\s+total|amount\s+payable|net\s+payable|total\s+payable|invoice\s+total|total\s+amount|balance\s+due/i,
-  documentDate: /invoice\s+date|bill\s+date|po\s+date|order\s+date|challan\s+date|receipt\s+date|dated/i,
+  totalAmount:
+    /grand\s+total|amount\s+payable|net\s+payable|total\s+payable|invoice\s+total|total\s+amount|balance\s+due/i,
+  documentDate:
+    /invoice\s+date|bill\s+date|po\s+date|order\s+date|challan\s+date|receipt\s+date|dated/i,
 };
 
 function findLabelled(lines: string[], rule: LabelRule): OcrField | null {
@@ -155,19 +165,35 @@ export function extractOcrFields(text: string, _docType: string = 'other'): OcrF
     for (const m of line.toUpperCase().matchAll(GSTIN)) {
       if (seen.has(m[1])) continue;
       seen.add(m[1]);
-      out.push({ name: `gstin${seen.size}`, label: seen.size === 1 ? 'GSTIN' : `GSTIN ${seen.size}`, value: m[1], source: line });
+      out.push({
+        name: `gstin${seen.size}`,
+        label: seen.size === 1 ? 'GSTIN' : `GSTIN ${seen.size}`,
+        value: m[1],
+        source: line,
+      });
     }
   }
 
   if (seen.size === 0) {
     const panLine = lines.find((l) => /\bpan\b/i.test(l) && PAN.test(l.toUpperCase()));
     if (panLine) {
-      out.push({ name: 'pan', label: 'PAN', value: PAN.exec(panLine.toUpperCase())![1], source: panLine });
+      out.push({
+        name: 'pan',
+        label: 'PAN',
+        value: PAN.exec(panLine.toUpperCase())![1],
+        source: panLine,
+      });
     }
   }
 
   const emailLine = lines.find((l) => EMAIL.test(l));
-  if (emailLine) out.push({ name: 'email', label: 'Email', value: EMAIL.exec(emailLine)![1], source: emailLine });
+  if (emailLine)
+    out.push({
+      name: 'email',
+      label: 'Email',
+      value: EMAIL.exec(emailLine)![1],
+      source: emailLine,
+    });
 
   return out;
 }

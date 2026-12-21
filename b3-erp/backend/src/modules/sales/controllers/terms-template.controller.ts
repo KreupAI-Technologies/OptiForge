@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { TermsTemplateService } from '../services/terms-template.service';
 import { TermsTemplate } from '../entities/terms-template.entity';
 
@@ -32,7 +23,10 @@ export class TermsTemplateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(TermsTemplate)) data: Partial<TermsTemplate>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(TermsTemplate)) data: Partial<TermsTemplate>,
+  ) {
     return this.service.update(id, data);
   }
 

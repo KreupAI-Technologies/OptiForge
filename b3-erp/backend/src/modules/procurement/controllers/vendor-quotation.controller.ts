@@ -65,7 +65,10 @@ export class VendorQuotationController {
 
   @Post(':id/evaluate')
   @ApiOperation({ summary: 'Evaluate vendor quotation' })
-  async evaluate(@Param('id') id: string, @Body() evaluationData: any): Promise<VendorQuotationResponseDto> {
+  async evaluate(
+    @Param('id') id: string,
+    @Body() evaluationData: any,
+  ): Promise<VendorQuotationResponseDto> {
     return this.quotationService.evaluate(id, evaluationData);
   }
 

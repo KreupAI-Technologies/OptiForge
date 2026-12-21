@@ -1,51 +1,51 @@
 import { IsString, IsOptional, IsDateString, IsObject } from 'class-validator';
 
 export class CreateProjectMilestoneDto {
-    @IsString()
-    projectId: string;
+  @IsString()
+  projectId: string;
 
-    @IsString()
-    name: string;
+  @IsString()
+  name: string;
 
-    @IsString()
-    @IsOptional()
-    description?: string;
+  @IsString()
+  @IsOptional()
+  description?: string;
 
-    @IsDateString()
-    @IsOptional()
-    dueDate?: string;
+  @IsDateString()
+  @IsOptional()
+  dueDate?: string;
 
-    @IsString()
-    @IsOptional()
-    status?: string;
+  @IsString()
+  @IsOptional()
+  status?: string;
 
-    @IsObject()
-    @IsOptional()
-    deliverables?: any;
+  @IsObject()
+  @IsOptional()
+  deliverables?: any;
 }
 
 export class UpdateProjectMilestoneDto {
-    @IsString()
-    @IsOptional()
-    name?: string;
+  @IsString()
+  @IsOptional()
+  name?: string;
 
-    @IsString()
-    @IsOptional()
-    description?: string;
+  @IsString()
+  @IsOptional()
+  description?: string;
 
-    @IsDateString()
-    @IsOptional()
-    dueDate?: string;
+  @IsDateString()
+  @IsOptional()
+  dueDate?: string;
 
-    @IsDateString()
-    @IsOptional()
-    completedDate?: string;
+  @IsDateString()
+  @IsOptional()
+  completedDate?: string;
 
-    @IsString()
-    @IsOptional()
-    status?: string;
+  @IsString()
+  @IsOptional()
+  status?: string;
 
-    @IsObject()
-    @IsOptional()
-    deliverables?: any;
+  @IsObject()
+  @IsOptional()
+  deliverables?: any;
 }

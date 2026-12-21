@@ -12,13 +12,7 @@ import {
   ParseUUIDPipe,
   Patch,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { VendorService } from '../services/vendor.service';
 import { CreateVendorDto } from '../dto/create-vendor.dto';
 import { UpdateVendorDto } from '../dto/update-vendor.dto';
@@ -96,9 +90,7 @@ export class VendorController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 409, description: 'Vendor already exists' })
-  async create(
-    @Body() createVendorDto: CreateVendorDto,
-  ): Promise<VendorResponseDto> {
+  async create(@Body() createVendorDto: CreateVendorDto): Promise<VendorResponseDto> {
     return this.vendorService.create(createVendorDto);
   }
 
@@ -111,9 +103,7 @@ export class VendorController {
     type: VendorResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<VendorResponseDto> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<VendorResponseDto> {
     return this.vendorService.findOne(id);
   }
 
@@ -173,9 +163,7 @@ export class VendorController {
     description: 'Vendors retrieved successfully',
     type: [VendorResponseDto],
   })
-  async getVendorsByCategory(
-    @Param('category') category: string,
-  ): Promise<VendorResponseDto[]> {
+  async getVendorsByCategory(@Param('category') category: string): Promise<VendorResponseDto[]> {
     return this.vendorService.getVendorsByCategory(category);
   }
 
@@ -198,12 +186,8 @@ export class VendorController {
     description: 'Top vendors retrieved successfully',
     type: [VendorResponseDto],
   })
-  async getTopVendorsByPurchases(
-    @Query('limit') limit?: number,
-  ): Promise<VendorResponseDto[]> {
-    return this.vendorService.getTopVendorsByPurchases(
-      limit ? Number(limit) : undefined,
-    );
+  async getTopVendorsByPurchases(@Query('limit') limit?: number): Promise<VendorResponseDto[]> {
+    return this.vendorService.getTopVendorsByPurchases(limit ? Number(limit) : undefined);
   }
 
   @Get('reports/outstanding-payables')
@@ -225,11 +209,7 @@ export class VendorController {
     description: 'Top rated vendors retrieved successfully',
     type: [VendorResponseDto],
   })
-  async getTopRatedVendors(
-    @Query('limit') limit?: number,
-  ): Promise<VendorResponseDto[]> {
-    return this.vendorService.getTopRatedVendors(
-      limit ? Number(limit) : undefined,
-    );
+  async getTopRatedVendors(@Query('limit') limit?: number): Promise<VendorResponseDto[]> {
+    return this.vendorService.getTopRatedVendors(limit ? Number(limit) : undefined);
   }
 }

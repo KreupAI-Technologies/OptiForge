@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { VendorScorecard } from '../entities/vendor-scorecard.entity';
 import { VendorScorecardService } from '../services/vendor-scorecard.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/vendor-scorecards')
 export class VendorScorecardController {
-  constructor(
-    private readonly vendorScorecardService: VendorScorecardService,
-  ) {}
+  constructor(private readonly vendorScorecardService: VendorScorecardService) {}
 
   @Post()
   create(
@@ -65,10 +53,7 @@ export class VendorScorecardController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.vendorScorecardService.delete(companyId, id);
   }
 }

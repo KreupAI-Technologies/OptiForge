@@ -17,8 +17,25 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export const POLICY_CATEGORIES = ['Operational Safety', 'Emergency Response', 'Health & Wellness', 'Compliance', 'Environmental', 'Other'];
-export const TRAINING_CATEGORIES = ['Induction', 'Fire safety', 'First aid', 'Machine safety', 'Electrical', 'Chemical handling', 'Working at height', 'Forklift', 'Other'];
+export const POLICY_CATEGORIES = [
+  'Operational Safety',
+  'Emergency Response',
+  'Health & Wellness',
+  'Compliance',
+  'Environmental',
+  'Other',
+];
+export const TRAINING_CATEGORIES = [
+  'Induction',
+  'Fire safety',
+  'First aid',
+  'Machine safety',
+  'Electrical',
+  'Chemical handling',
+  'Working at height',
+  'Forklift',
+  'Other',
+];
 
 export class PolicyDto {
   @IsString() @IsNotEmpty() @MaxLength(200) title: string;
@@ -60,7 +77,16 @@ export class CompleteTrainingDto {
 
 export class MemberDto {
   @IsString() @IsNotEmpty() @MaxLength(200) memberName: string;
-  @IsIn(['Chairperson', 'Secretary', 'Management representative', 'Worker representative', 'Safety officer', 'Medical officer', 'Member']) role: string;
+  @IsIn([
+    'Chairperson',
+    'Secretary',
+    'Management representative',
+    'Worker representative',
+    'Safety officer',
+    'Medical officer',
+    'Member',
+  ])
+  role: string;
   @IsOptional() @IsString() @MaxLength(100) department?: string;
   @IsDateString() termEnds: string;
 }
@@ -83,5 +109,10 @@ export class MeetingActionDto {
 export class MinutesDto {
   @IsString() @IsNotEmpty() @MaxLength(5000) minutes: string;
   @IsArray() @ArrayMaxSize(50) @IsString({ each: true }) attendees: string[];
-  @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => MeetingActionDto) actions?: MeetingActionDto[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => MeetingActionDto)
+  actions?: MeetingActionDto[];
 }

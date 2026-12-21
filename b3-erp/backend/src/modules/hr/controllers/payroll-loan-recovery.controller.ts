@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollLoanRecoveryService } from '../services/payroll-loan-recovery.service';
 import { PayrollLoanRecovery } from '../entities/payroll-loan-recovery.entity';
@@ -42,7 +33,8 @@ export class PayrollLoanRecoveryController {
   @Post()
   @ApiOperation({ summary: 'Create a loan recovery' })
   create(
-    @Body(new EntityBodyPipe(PayrollLoanRecovery)) body: Partial<PayrollLoanRecovery> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollLoanRecovery))
+    body: Partial<PayrollLoanRecovery> & { companyId?: string },
   ): Promise<PayrollLoanRecovery> {
     return this.service.create(body);
   }

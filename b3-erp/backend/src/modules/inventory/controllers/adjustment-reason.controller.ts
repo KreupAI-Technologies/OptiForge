@@ -12,17 +12,12 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AdjustmentReasonService } from '../services/adjustment-reason.service';
-import {
-  CreateAdjustmentReasonDto,
-  UpdateAdjustmentReasonDto,
-} from '../dto/adjustment-reason.dto';
+import { CreateAdjustmentReasonDto, UpdateAdjustmentReasonDto } from '../dto/adjustment-reason.dto';
 
 @ApiTags('Inventory - Adjustment Reasons')
 @Controller('inventory/adjustment-reasons')
 export class AdjustmentReasonController {
-  constructor(
-    private readonly adjustmentReasonService: AdjustmentReasonService,
-  ) {}
+  constructor(private readonly adjustmentReasonService: AdjustmentReasonService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all adjustment reason codes' })

@@ -3,10 +3,17 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type DemandPlanStatus = 'draft' | 'active' | 'approved' | 'archived';
-export type ForecastMethod = 'moving_average' | 'exponential_smoothing' | 'regression' | 'seasonal' | 'manual';
+export type ForecastMethod =
+  | 'moving_average'
+  | 'exponential_smoothing'
+  | 'regression'
+  | 'seasonal'
+  | 'manual';
 
 @Unique('UQ_production_demand_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('production_demand_plans')
@@ -17,7 +24,7 @@ export class DemandPlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number'})
+  @Column({ name: 'plan_number' })
   planNumber: string;
 
   @Column()
@@ -42,29 +49,35 @@ export class DemandPlan {
   endDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  demandItems: {
-    itemId: string;
-    itemCode: string;
-    itemName: string;
-    forecastQuantity: number;
-    actualQuantity: number;
-    variance: number;
-    period: string;
-  }[] | null;
+  demandItems:
+    | {
+        itemId: string;
+        itemCode: string;
+        itemName: string;
+        forecastQuantity: number;
+        actualQuantity: number;
+        variance: number;
+        period: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  forecastAccuracy: {
-    period: string;
-    mape: number;
-    bias: number;
-    rmse: number;
-  }[] | null;
+  forecastAccuracy:
+    | {
+        period: string;
+        mape: number;
+        bias: number;
+        rmse: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  seasonalFactors: {
-    period: string;
-    factor: number;
-  }[] | null;
+  seasonalFactors:
+    | {
+        period: string;
+        factor: number;
+      }[]
+    | null;
 
   @Column({ name: 'total_forecast_quantity', type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalForecastQuantity: number;

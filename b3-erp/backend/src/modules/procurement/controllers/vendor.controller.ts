@@ -113,11 +113,10 @@ export class VendorController {
       requestedBy?: string;
     },
   ): Promise<ProcurementVendor> {
-    return this.vendorService.requestDocuments(
-      companyOr(companyId, 'default'),
-      id,
-      { ...(data || {}), requestedBy: actorOr(data?.requestedBy) },
-    );
+    return this.vendorService.requestDocuments(companyOr(companyId, 'default'), id, {
+      ...(data || {}),
+      requestedBy: actorOr(data?.requestedBy),
+    });
   }
 
   @Post(':id/complete-onboarding')
@@ -126,18 +125,11 @@ export class VendorController {
     @Param('id') id: string,
     @Body() data: { completedBy?: string; notes?: string },
   ): Promise<ProcurementVendor> {
-    return this.vendorService.completeOnboarding(
-      companyOr(companyId, 'default'),
-      id,
-      data || {},
-    );
+    return this.vendorService.completeOnboarding(companyOr(companyId, 'default'), id, data || {});
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.vendorService.delete(companyOr(companyId, 'default'), id);
   }
 }

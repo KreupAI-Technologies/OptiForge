@@ -16,11 +16,7 @@ import {
   IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-  VendorType,
-  VendorStatus,
-  VendorRating,
-} from '../entities/vendor.entity';
+import { VendorType, VendorStatus, VendorRating } from '../entities/vendor.entity';
 
 class CertificationDto {
   @ApiProperty()

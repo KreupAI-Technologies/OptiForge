@@ -22,7 +22,13 @@ import { AfterSalesEvent, WarrantyRecord } from './warranty-record.entity';
  * period, the warranty is not void and its claim limit is not used up; the
  * approved amount is limited to what the coverage pays and the cap left.
  */
-export const CLAIM_STATUSES = ['submitted', 'under_review', 'approved', 'rejected', 'closed'] as const;
+export const CLAIM_STATUSES = [
+  'submitted',
+  'under_review',
+  'approved',
+  'rejected',
+  'closed',
+] as const;
 export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
 export const CLAIM_RESOLUTIONS = ['repair', 'replace', 'refund', 'credit_note'] as const;
 
@@ -114,7 +120,12 @@ export class WarrantyClaimRecord {
   resolution: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  partsReplaced: Array<{ partNumber?: string; description: string; quantity: number; unitPrice: number }> | null;
+  partsReplaced: Array<{
+    partNumber?: string;
+    description: string;
+    quantity: number;
+    unitPrice: number;
+  }> | null;
 
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   partsCost: string | null;

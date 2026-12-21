@@ -3,7 +3,10 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { JobCostSheetService } from '../../src/modules/finance/services/job-cost-sheet.service';
-import { JobCostSheet, JobCostSheetStatus } from '../../src/modules/finance/entities/job-cost-sheet.entity';
+import {
+  JobCostSheet,
+  JobCostSheetStatus,
+} from '../../src/modules/finance/entities/job-cost-sheet.entity';
 import { createMockRepository } from '../utils/test-setup';
 
 function makeQb() {
@@ -35,9 +38,7 @@ describe('JobCostSheetService', () => {
 
   describe('findAll (variance decoration)', () => {
     it('computes variance and variancePercent from estimated vs actual', async () => {
-      qb.getMany.mockResolvedValue([
-        { id: 'cs1', totalEstimatedCost: 1000, totalActualCost: 750 },
-      ]);
+      qb.getMany.mockResolvedValue([{ id: 'cs1', totalEstimatedCost: 1000, totalActualCost: 750 }]);
       const rows = await service.findAll();
       // variance = 1000 - 750 = 250; percent = 25
       expect(rows[0].variance).toBe(250);
@@ -54,10 +55,7 @@ describe('JobCostSheetService', () => {
     it('applies status filter but ignores the sentinel "All"', async () => {
       qb.getMany.mockResolvedValue([]);
       await service.findAll({ status: 'All' });
-      expect(qb.andWhere).not.toHaveBeenCalledWith(
-        'cs.status = :status',
-        expect.anything(),
-      );
+      expect(qb.andWhere).not.toHaveBeenCalledWith('cs.status = :status', expect.anything());
       await service.findAll({ status: 'Draft' });
       expect(qb.andWhere).toHaveBeenCalledWith('cs.status = :status', { status: 'Draft' });
     });
@@ -80,7 +78,11 @@ describe('JobCostSheetService', () => {
         totalEstimatedCost: '200',
         totalActualCost: '150',
       } as any);
-      const result = await service.create({ costSheetNumber: 'CS1', jobNumber: 'J1', jobName: 'Job' } as any);
+      const result = await service.create({
+        costSheetNumber: 'CS1',
+        jobNumber: 'J1',
+        jobName: 'Job',
+      } as any);
       expect(repo.create).toHaveBeenCalledWith(
         expect.objectContaining({ status: JobCostSheetStatus.DRAFT }),
       );

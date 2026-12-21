@@ -1,11 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TeamMessage, ChannelType, MessageType, MessageStatus } from '../entities/team-message.entity';
+import {
+  TeamMessage,
+  ChannelType,
+  MessageType,
+  MessageStatus,
+} from '../entities/team-message.entity';
 
 @Injectable()
 export class TeamMessageService {
@@ -30,7 +31,8 @@ export class TeamMessageService {
     before?: Date;
     after?: Date;
   }): Promise<TeamMessage[]> {
-    const query = this.teamMessageRepository.createQueryBuilder('message')
+    const query = this.teamMessageRepository
+      .createQueryBuilder('message')
       .where('message.isDeleted = :isDeleted', { isDeleted: false });
 
     if (filters?.companyId) {
@@ -91,11 +93,14 @@ export class TeamMessageService {
     await this.teamMessageRepository.save(record);
   }
 
-  async getChannelMessages(channelId: string, options?: {
-    limit?: number;
-    before?: Date;
-    after?: Date;
-  }): Promise<TeamMessage[]> {
+  async getChannelMessages(
+    channelId: string,
+    options?: {
+      limit?: number;
+      before?: Date;
+      after?: Date;
+    },
+  ): Promise<TeamMessage[]> {
     return this.findAll({
       channelId,
       limit: options?.limit || 50,
@@ -109,19 +114,24 @@ export class TeamMessageService {
     if (!record.readBy) {
       record.readBy = [];
     }
-    if (!record.readBy.find(r => r.userId === userId)) {
+    if (!record.readBy.find((r) => r.userId === userId)) {
       record.readBy.push({ userId, readAt: new Date() });
       record.status = 'read';
     }
     return this.teamMessageRepository.save(record);
   }
 
-  async addReaction(messageId: string, userId: string, userName: string, emoji: string): Promise<TeamMessage> {
+  async addReaction(
+    messageId: string,
+    userId: string,
+    userName: string,
+    emoji: string,
+  ): Promise<TeamMessage> {
     const record = await this.findOne(messageId);
     if (!record.reactions) {
       record.reactions = [];
     }
-    const existing = record.reactions.findIndex(r => r.userId === userId && r.emoji === emoji);
+    const existing = record.reactions.findIndex((r) => r.userId === userId && r.emoji === emoji);
     if (existing === -1) {
       record.reactions.push({ emoji, userId, userName, reactedAt: new Date() });
     }
@@ -131,7 +141,9 @@ export class TeamMessageService {
   async removeReaction(messageId: string, userId: string, emoji: string): Promise<TeamMessage> {
     const record = await this.findOne(messageId);
     if (record.reactions) {
-      record.reactions = record.reactions.filter(r => !(r.userId === userId && r.emoji === emoji));
+      record.reactions = record.reactions.filter(
+        (r) => !(r.userId === userId && r.emoji === emoji),
+      );
     }
     return this.teamMessageRepository.save(record);
   }
@@ -175,10 +187,13 @@ export class TeamMessageService {
       .andWhere('message.createdAt > :since', { since })
       .andWhere('message.senderId != :userId', { userId })
       .andWhere('message.isDeleted = :isDeleted', { isDeleted: false })
-      .andWhere(`NOT EXISTS (
+      .andWhere(
+        `NOT EXISTS (
         SELECT 1 FROM jsonb_array_elements(message."readBy") AS r
         WHERE r->>'userId' = :userId
-      )`, { userId })
+      )`,
+        { userId },
+      )
       .getCount();
   }
 }

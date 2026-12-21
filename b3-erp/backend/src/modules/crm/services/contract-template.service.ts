@@ -27,10 +27,7 @@ export class ContractTemplateService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<ContractTemplate>,
-  ): Promise<ContractTemplate> {
+  async update(id: string, data: Partial<ContractTemplate>): Promise<ContractTemplate> {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);

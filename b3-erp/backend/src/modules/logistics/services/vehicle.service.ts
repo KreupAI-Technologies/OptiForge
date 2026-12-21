@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleStatus } from '../entities';
-import {
-  CreateVehicleDto,
-  UpdateVehicleDto,
-  VehicleResponseDto,
-} from '../dto';
+import { CreateVehicleDto, UpdateVehicleDto, VehicleResponseDto } from '../dto';
 
 @Injectable()
 export class VehicleService {
@@ -84,10 +76,7 @@ export class VehicleService {
     return this.mapToResponseDto(vehicle);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateVehicleDto,
-  ): Promise<VehicleResponseDto> {
+  async update(id: string, updateDto: UpdateVehicleDto): Promise<VehicleResponseDto> {
     const vehicle = await this.vehicleRepository.findOne({ where: { id } });
 
     if (!vehicle) {
@@ -128,10 +117,7 @@ export class VehicleService {
     return this.mapToResponseDto(updated);
   }
 
-  async updateOdometer(
-    id: string,
-    reading: number,
-  ): Promise<VehicleResponseDto> {
+  async updateOdometer(id: string, reading: number): Promise<VehicleResponseDto> {
     const vehicle = await this.vehicleRepository.findOne({ where: { id } });
 
     if (!vehicle) {

@@ -5,7 +5,16 @@
  * (progress, status, spend, overdue items) is derived here from those facts.
  */
 
-export const ACTIVITY_TYPES = ['training', 'course', 'mentoring', 'project', 'certification', 'job_rotation', 'workshop', 'leadership_program'] as const;
+export const ACTIVITY_TYPES = [
+  'training',
+  'course',
+  'mentoring',
+  'project',
+  'certification',
+  'job_rotation',
+  'workshop',
+  'leadership_program',
+] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export const ACTIVITY_STATUSES = ['planned', 'in_progress', 'completed', 'cancelled'] as const;
 export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
@@ -63,7 +72,12 @@ export function skillGapsOf(d: Record<string, any>): Array<SkillGap & { gap: num
   return (Array.isArray(d.skillGaps) ? d.skillGaps : []).map((g: any) => {
     const currentLevel = num(g?.currentLevel);
     const requiredLevel = num(g?.requiredLevel);
-    return { skill: String(g?.skill ?? ''), currentLevel, requiredLevel, gap: Math.max(0, requiredLevel - currentLevel) };
+    return {
+      skill: String(g?.skill ?? ''),
+      currentLevel,
+      requiredLevel,
+      gap: Math.max(0, requiredLevel - currentLevel),
+    };
   });
 }
 
@@ -83,16 +97,22 @@ export function planView(row: PlanRecord, now: Date = new Date()) {
   const progress = live.length ? Math.round((done / live.length) * 100) : 0;
   const overdue = live.filter((a) => isOverdue(a, today));
   const targetDate = day(d.targetDate);
-  const state = (PLAN_STATES as readonly string[]).includes(String(row.status)) ? String(row.status) : 'active';
+  const state = (PLAN_STATES as readonly string[]).includes(String(row.status))
+    ? String(row.status)
+    : 'active';
 
   let status: PlanStatus;
   if (state === 'cancelled') status = 'cancelled';
   else if (state === 'completed') status = 'completed';
-  else if (!live.some((a) => a.status !== 'planned')) status = overdue.length || (targetDate && targetDate < today) ? 'at_risk' : 'not_started';
-  else if (overdue.length || (targetDate && targetDate < today && done < live.length)) status = 'at_risk';
+  else if (!live.some((a) => a.status !== 'planned'))
+    status = overdue.length || (targetDate && targetDate < today) ? 'at_risk' : 'not_started';
+  else if (overdue.length || (targetDate && targetDate < today && done < live.length))
+    status = 'at_risk';
   else status = 'on_track';
 
-  const spent = live.filter((a) => a.status === 'completed' || a.status === 'in_progress').reduce((s, a) => s + a.cost, 0);
+  const spent = live
+    .filter((a) => a.status === 'completed' || a.status === 'in_progress')
+    .reduce((s, a) => s + a.cost, 0);
   const planned = live.reduce((s, a) => s + a.cost, 0);
   return {
     id: row.id,
@@ -137,7 +157,9 @@ export function developmentSummary(plans: PlanView[]) {
     atRisk: byStatus('at_risk'),
     notStarted: byStatus('not_started'),
     completed: byStatus('completed'),
-    avgProgress: open.length ? Math.round(open.reduce((s, p) => s + p.progress, 0) / open.length) : 0,
+    avgProgress: open.length
+      ? Math.round(open.reduce((s, p) => s + p.progress, 0) / open.length)
+      : 0,
     budget: open.reduce((s, p) => s + p.budget, 0),
     spent: open.reduce((s, p) => s + p.spent, 0),
   };
@@ -152,28 +174,47 @@ export interface ReadinessInput {
   positionTitle: string;
   department: string;
   criticality: string;
-  successor: { employeeName: string; employeeCode: string; readiness: string; risk: string; priority: number };
+  successor: {
+    employeeName: string;
+    employeeCode: string;
+    readiness: string;
+    risk: string;
+    priority: number;
+  };
   developmentNeeds: string[];
 }
 
 export function readinessRows(
   inputs: ReadinessInput[],
   idps: PlanView[],
-  talent: Array<{ employeeCode: string; performance: string | null; potential: string; box: string; department: string; position: string }>,
+  talent: Array<{
+    employeeCode: string;
+    performance: string | null;
+    potential: string;
+    box: string;
+    department: string;
+    position: string;
+  }>,
 ) {
   const idpByCode = new Map<string, PlanView>();
   for (const p of idps) {
     if (!p.employeeCode) continue;
     const prev = idpByCode.get(p.employeeCode);
     // Prefer an active plan, then the most recently updated one.
-    if (!prev || (prev.state !== 'active' && p.state === 'active') || (prev.state === p.state && (p.updatedAt ?? '') > (prev.updatedAt ?? ''))) idpByCode.set(p.employeeCode, p);
+    if (
+      !prev ||
+      (prev.state !== 'active' && p.state === 'active') ||
+      (prev.state === p.state && (p.updatedAt ?? '') > (prev.updatedAt ?? ''))
+    )
+      idpByCode.set(p.employeeCode, p);
   }
   const talentByCode = new Map(talent.map((t) => [t.employeeCode, t]));
   return inputs.map((i) => {
     const idp = idpByCode.get(i.successor.employeeCode) ?? null;
     const t = talentByCode.get(i.successor.employeeCode) ?? null;
     const gaps = [...i.developmentNeeds];
-    for (const g of idp?.skillGaps ?? []) if (g.gap > 0 && !gaps.includes(g.skill)) gaps.push(g.skill);
+    for (const g of idp?.skillGaps ?? [])
+      if (g.gap > 0 && !gaps.includes(g.skill)) gaps.push(g.skill);
     return {
       key: `${i.planId}:${i.successor.employeeCode || i.successor.employeeName}`,
       planId: i.planId,
@@ -197,7 +238,9 @@ export function readinessRows(
             status: idp.status,
             progress: idp.progress,
             targetDate: idp.targetDate,
-            openActivities: idp.activities.filter((a) => a.status === 'planned' || a.status === 'in_progress').map((a) => ({ title: a.title, status: a.status, endDate: a.endDate })),
+            openActivities: idp.activities
+              .filter((a) => a.status === 'planned' || a.status === 'in_progress')
+              .map((a) => ({ title: a.title, status: a.status, endDate: a.endDate })),
           }
         : null,
     };

@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn, Unique} from 'typeorm';
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { DowntimeRecord } from './downtime-record.entity';
 
 export type RCAStatus = 'open' | 'in_progress' | 'completed' | 'closed';
@@ -20,7 +22,7 @@ export class RootCauseAnalysis {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'rca_number'})
+  @Column({ name: 'rca_number' })
   rcaNumber: string;
 
   @Column({ name: 'downtime_record_id', type: 'varchar', nullable: true })
@@ -46,50 +48,60 @@ export class RootCauseAnalysis {
   analysisDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  fiveWhys: {
-    whyNumber: number;
-    question: string;
-    answer: string;
-  }[] | null;
+  fiveWhys:
+    | {
+        whyNumber: number;
+        question: string;
+        answer: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  fishboneDiagram: {
-    category: string;
-    causes: {
-      cause: string;
-      subCauses: string[];
-    }[];
-  }[] | null;
+  fishboneDiagram:
+    | {
+        category: string;
+        causes: {
+          cause: string;
+          subCauses: string[];
+        }[];
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  contributingFactors: {
-    factor: string;
-    category: string;
-    impact: 'high' | 'medium' | 'low';
-    description: string;
-  }[] | null;
+  contributingFactors:
+    | {
+        factor: string;
+        category: string;
+        impact: 'high' | 'medium' | 'low';
+        description: string;
+      }[]
+    | null;
 
   @Column({ name: 'root_cause', type: 'text', nullable: true })
   rootCause: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  correctiveActions: {
-    action: string;
-    assignedTo: string;
-    dueDate: string;
-    status: string;
-    completedDate: string;
-    effectiveness: string;
-  }[] | null;
+  correctiveActions:
+    | {
+        action: string;
+        assignedTo: string;
+        dueDate: string;
+        status: string;
+        completedDate: string;
+        effectiveness: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  preventiveActions: {
-    action: string;
-    assignedTo: string;
-    dueDate: string;
-    status: string;
-    completedDate: string;
-  }[] | null;
+  preventiveActions:
+    | {
+        action: string;
+        assignedTo: string;
+        dueDate: string;
+        status: string;
+        completedDate: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   lessonsLearned: string[] | null;
@@ -104,21 +116,25 @@ export class RootCauseAnalysis {
   verifiedBy: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  teamMembers: {
-    userId: string;
-    name: string;
-    role: string;
-  }[] | null;
+  teamMembers:
+    | {
+        userId: string;
+        name: string;
+        role: string;
+      }[]
+    | null;
 
   @Column({ name: 'lead_investigator' })
   leadInvestigator: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  attachments: {
-    fileName: string;
-    fileUrl: string;
-    fileType: string;
-  }[] | null;
+  attachments:
+    | {
+        fileName: string;
+        fileUrl: string;
+        fileType: string;
+      }[]
+    | null;
 
   @Column({ name: 'created_by' })
   createdBy: string;

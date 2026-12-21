@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AggregatePlan, AggregatePlanStatus } from '../entities/aggregate-plan.entity';
@@ -71,9 +67,10 @@ export class AggregatePlanService {
     const plan = await this.findOne(id);
 
     // Calculate total cost from entity fields
-    const totalCost = (plan.costs?.regularLaborCost || 0) +
-                      (plan.costs?.overtimeCost || 0) +
-                      (plan.costs?.inventoryHoldingCost || 0);
+    const totalCost =
+      (plan.costs?.regularLaborCost || 0) +
+      (plan.costs?.overtimeCost || 0) +
+      (plan.costs?.inventoryHoldingCost || 0);
 
     return {
       planId: plan.id,

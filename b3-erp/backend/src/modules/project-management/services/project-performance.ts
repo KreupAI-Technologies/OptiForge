@@ -61,7 +61,10 @@ export type HealthStatus = 'on-track' | 'at-risk' | 'critical' | 'not-started' |
 const DAY = 86_400_000;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const r1 = (n: number) => Math.round(n * 10) / 10;
-const lc = (s: string | null | undefined) => String(s ?? '').trim().toLowerCase();
+const lc = (s: string | null | undefined) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase();
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const avg = (xs: Array<number | null>) => {
   const v = xs.filter((x): x is number => x !== null);
@@ -71,9 +74,14 @@ const avg = (xs: Array<number | null>) => {
 const CLOSED_ISSUE = new Set(['resolved', 'closed', 'cancelled', 'rejected']);
 const HIGH = new Set(['high', 'critical', 'urgent']);
 const DONE_PROJECT = new Set(['completed', 'complete', 'closed', 'cancelled']);
-export const isCompletedStatus = (s: string | null | undefined) => ['completed', 'complete', 'done', 'closed'].includes(lc(s));
+export const isCompletedStatus = (s: string | null | undefined) =>
+  ['completed', 'complete', 'done', 'closed'].includes(lc(s));
 
-export function plannedPercent(start: string | null, end: string | null, today: string): number | null {
+export function plannedPercent(
+  start: string | null,
+  end: string | null,
+  today: string,
+): number | null {
   if (!start || !end) return null;
   const s = Date.parse(start);
   const e = Date.parse(end);
@@ -83,7 +91,13 @@ export function plannedPercent(start: string | null, end: string | null, today: 
 }
 
 export function projectPerformance(
-  input: { projects: PProject[]; milestones: PMilestone[]; tasks: PTask[]; inspections: PInspection[]; issues: PIssue[] },
+  input: {
+    projects: PProject[];
+    milestones: PMilestone[];
+    tasks: PTask[];
+    inspections: PInspection[];
+    issues: PIssue[];
+  },
   today: string,
 ) {
   const byName = new Map<string, string>();
@@ -102,12 +116,17 @@ export function projectPerformance(
     const ms = input.milestones.filter((m) => m.projectId === p.id);
     const done = ms.filter((m) => m.completedDate || isCompletedStatus(m.status));
     const judged = done.filter((m) => m.dueDate && m.completedDate);
-    const onTime = judged.filter((m) => (m.completedDate as string) <= (m.dueDate as string)).length;
-    const overdue = ms.filter((m) => !(m.completedDate || isCompletedStatus(m.status)) && m.dueDate && m.dueDate < today).length;
+    const onTime = judged.filter(
+      (m) => (m.completedDate as string) <= (m.dueDate as string),
+    ).length;
+    const overdue = ms.filter(
+      (m) => !(m.completedDate || isCompletedStatus(m.status)) && m.dueDate && m.dueDate < today,
+    ).length;
 
     const insp = input.inspections.filter((i) => inspOf(i) === p.id);
     const checked = insp.reduce((s, i) => s + i.passed + i.failed, 0);
-    const passRate = checked > 0 ? r1((insp.reduce((s, i) => s + i.passed, 0) / checked) * 100) : null;
+    const passRate =
+      checked > 0 ? r1((insp.reduce((s, i) => s + i.passed, 0) / checked) * 100) : null;
     const defects = insp.reduce((s, i) => s + i.defects, 0);
 
     const issues = input.issues.filter((i) => {
@@ -133,7 +152,8 @@ export function projectPerformance(
         if (spi !== null && spi < 0.95) reasons.push(`SPI ${spi}`);
         if (cpi !== null && cpi < 0.95) reasons.push(`CPI ${cpi}`);
         if (overdue === 1) reasons.push('1 milestone overdue');
-        if (openHigh > 0) reasons.push(`${openHigh} high-priority issue${openHigh > 1 ? 's' : ''} open`);
+        if (openHigh > 0)
+          reasons.push(`${openHigh} high-priority issue${openHigh > 1 ? 's' : ''} open`);
       }
       status = critical ? 'critical' : reasons.length ? 'at-risk' : 'on-track';
     }
@@ -174,21 +194,32 @@ export function projectPerformance(
   const live = rows.filter((r) => r.status !== 'closed');
 
   // Tasks closed per ISO-ish week (Monday start), last 8 weeks.
-  const monday = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)));
+  const monday = (d: Date) =>
+    new Date(
+      Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)),
+    );
   const thisWeek = monday(new Date(`${today}T00:00:00Z`));
-  const weeks = Array.from({ length: 8 }, (_, i) => new Date(thisWeek.getTime() - (7 - i) * 7 * DAY));
+  const weeks = Array.from(
+    { length: 8 },
+    (_, i) => new Date(thisWeek.getTime() - (7 - i) * 7 * DAY),
+  );
   const velocity = weeks.map((w) => {
     const from = w.toISOString().slice(0, 10);
     const to = new Date(w.getTime() + 6 * DAY).toISOString().slice(0, 10);
     return {
       week: `${MONTHS[w.getUTCMonth()]} ${w.getUTCDate()}`,
-      tasksClosed: input.tasks.filter((t) => isCompletedStatus(t.status) && t.closedOn && t.closedOn >= from && t.closedOn <= to).length,
+      tasksClosed: input.tasks.filter(
+        (t) => isCompletedStatus(t.status) && t.closedOn && t.closedOn >= from && t.closedOn <= to,
+      ).length,
     };
   });
 
   // Quality by month, last 6 months.
   const t = new Date(`${today}T00:00:00Z`);
-  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 5 + i, 1)));
+  const months = Array.from(
+    { length: 6 },
+    (_, i) => new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 5 + i, 1)),
+  );
   const quality = months.map((m) => {
     const key = m.toISOString().slice(0, 7);
     const insp = input.inspections.filter((i) => (i.date ?? '').startsWith(key));
@@ -232,12 +263,20 @@ export function projectPerformance(
     costVariance: acSum > 0 ? r2(evSum - acSum) : null,
     costVariancePct: acSum > 0 && evSum > 0 ? r1(((evSum - acSum) / evSum) * 100) : null,
     milestoneOnTime: msJudged.length
-      ? r1((msJudged.filter((m) => (m.completedDate as string) <= (m.dueDate as string)).length / msJudged.length) * 100)
+      ? r1(
+          (msJudged.filter((m) => (m.completedDate as string) <= (m.dueDate as string)).length /
+            msJudged.length) *
+            100,
+        )
       : null,
     milestonesJudged: msJudged.length,
     milestonesOverdue: rows.reduce((s, r) => s + r.milestonesOverdue, 0),
-    qualityPassRate: insChecked ? r1((input.inspections.reduce((s, i) => s + i.passed, 0) / insChecked) * 100) : null,
-    defectsPerInspection: input.inspections.length ? r2(input.inspections.reduce((s, i) => s + i.defects, 0) / input.inspections.length) : null,
+    qualityPassRate: insChecked
+      ? r1((input.inspections.reduce((s, i) => s + i.passed, 0) / insChecked) * 100)
+      : null,
+    defectsPerInspection: input.inspections.length
+      ? r2(input.inspections.reduce((s, i) => s + i.defects, 0) / input.inspections.length)
+      : null,
     criticalDefects: input.inspections.reduce((s, i) => s + i.criticalDefects, 0),
     openIssues: rows.reduce((s, r) => s + r.openIssues, 0),
     openHighIssues: rows.reduce((s, r) => s + r.openHighIssues, 0),
@@ -248,7 +287,9 @@ export function projectPerformance(
   const nameOf = new Map(input.projects.map((p) => [p.id, p.name]));
   const horizon = new Date(Date.parse(today) + 30 * DAY).toISOString().slice(0, 10);
   const upcomingMilestones = input.milestones
-    .filter((m) => m.dueDate && m.dueDate <= horizon && !(m.completedDate || isCompletedStatus(m.status)))
+    .filter(
+      (m) => m.dueDate && m.dueDate <= horizon && !(m.completedDate || isCompletedStatus(m.status)),
+    )
     .filter((m) => !DONE_PROJECT.has(lc(input.projects.find((p) => p.id === m.projectId)?.status)))
     .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))
     .slice(0, 10)

@@ -18,7 +18,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-ADMIN',
     costCenterName: 'Administration',
     department: 'Administration',
-    description: 'Administrative overhead cost center - includes general administration, HR, finance, and legal departments',
+    description:
+      'Administrative overhead cost center - includes general administration, HR, finance, and legal departments',
     isProfitCenter: false,
     location: 'Head Office',
   },
@@ -26,7 +27,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-SALES',
     costCenterName: 'Sales & Marketing',
     department: 'Sales',
-    description: 'Sales and Marketing cost center - includes sales team, marketing, customer relations, and business development',
+    description:
+      'Sales and Marketing cost center - includes sales team, marketing, customer relations, and business development',
     isProfitCenter: true,
     location: 'Head Office',
   },
@@ -34,7 +36,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-PROD',
     costCenterName: 'Production',
     department: 'Production',
-    description: 'Production cost center - includes manufacturing, assembly, and production operations',
+    description:
+      'Production cost center - includes manufacturing, assembly, and production operations',
     isProfitCenter: true,
     location: 'Factory',
   },
@@ -42,7 +45,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-QC',
     costCenterName: 'Quality Control',
     department: 'Quality',
-    description: 'Quality Control cost center - includes quality assurance, testing, and inspection activities',
+    description:
+      'Quality Control cost center - includes quality assurance, testing, and inspection activities',
     isProfitCenter: false,
     location: 'Factory',
   },
@@ -50,7 +54,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-MAINT',
     costCenterName: 'Maintenance',
     department: 'Maintenance',
-    description: 'Maintenance cost center - includes equipment maintenance, facility upkeep, and repairs',
+    description:
+      'Maintenance cost center - includes equipment maintenance, facility upkeep, and repairs',
     isProfitCenter: false,
     location: 'Factory',
   },
@@ -58,7 +63,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-IT',
     costCenterName: 'Information Technology',
     department: 'IT',
-    description: 'IT cost center - includes software development, infrastructure, support, and IT operations',
+    description:
+      'IT cost center - includes software development, infrastructure, support, and IT operations',
     isProfitCenter: false,
     location: 'Head Office',
   },
@@ -66,7 +72,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-HR',
     costCenterName: 'Human Resources',
     department: 'HR',
-    description: 'Human Resources cost center - includes recruitment, training, payroll, and employee welfare',
+    description:
+      'Human Resources cost center - includes recruitment, training, payroll, and employee welfare',
     isProfitCenter: false,
     location: 'Head Office',
   },
@@ -82,7 +89,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-PROC',
     costCenterName: 'Procurement',
     department: 'Procurement',
-    description: 'Procurement cost center - includes purchasing, vendor management, and supply chain',
+    description:
+      'Procurement cost center - includes purchasing, vendor management, and supply chain',
     isProfitCenter: false,
     location: 'Head Office',
   },
@@ -90,7 +98,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-WH',
     costCenterName: 'Warehouse',
     department: 'Warehouse',
-    description: 'Warehouse cost center - includes inventory storage, logistics, and material handling',
+    description:
+      'Warehouse cost center - includes inventory storage, logistics, and material handling',
     isProfitCenter: false,
     location: 'Warehouse',
   },
@@ -98,7 +107,8 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
     costCenterCode: 'CC-RND',
     costCenterName: 'Research & Development',
     department: 'R&D',
-    description: 'R&D cost center - includes product development, research, and innovation activities',
+    description:
+      'R&D cost center - includes product development, research, and innovation activities',
     isProfitCenter: false,
     location: 'Head Office',
   },
@@ -178,9 +188,13 @@ export class CostCenterSeederService {
 
           await this.costCenterRepository.save(costCenter);
           result.created++;
-          this.logger.debug(`Created cost center: ${ccData.costCenterCode} - ${ccData.costCenterName}`);
+          this.logger.debug(
+            `Created cost center: ${ccData.costCenterCode} - ${ccData.costCenterName}`,
+          );
         } catch (error) {
-          this.logger.error(`Error creating cost center ${ccData.costCenterCode}: ${error.message}`);
+          this.logger.error(
+            `Error creating cost center ${ccData.costCenterCode}: ${error.message}`,
+          );
           result.errors++;
         }
       }

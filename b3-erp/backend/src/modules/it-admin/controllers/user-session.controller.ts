@@ -9,13 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UserSessionService } from '../services/user-session.service';
 import { actorOr } from '../../../common/tenancy/tenant-context';
 
@@ -86,11 +80,7 @@ export class UserSessionController {
     @Param('id') id: string,
     @Body() body: { terminatedBy: string; reason: string },
   ): Promise<any> {
-    await this.sessionService.terminateSession(
-      id,
-      actorOr(body.terminatedBy),
-      body.reason,
-    );
+    await this.sessionService.terminateSession(id, actorOr(body.terminatedBy), body.reason);
     return { message: 'Session terminated' };
   }
 

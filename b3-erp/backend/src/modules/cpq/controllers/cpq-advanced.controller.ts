@@ -1,17 +1,5 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
-import {
-  CPQApprovalMatrixRule,
-  CPQPricingVersion,
-} from '../entities/cpq-advanced.entity';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post } from '@nestjs/common';
+import { CPQApprovalMatrixRule, CPQPricingVersion } from '../entities/cpq-advanced.entity';
 import {
   CPQApprovalMatrixService,
   CPQPricingVersionService,
@@ -21,14 +9,10 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Pricing version-control tab of cpq/advanced-features.
 @Controller('cpq/advanced/pricing-versions')
 export class CPQPricingVersionController {
-  constructor(
-    private readonly pricingVersionService: CPQPricingVersionService,
-  ) {}
+  constructor(private readonly pricingVersionService: CPQPricingVersionService) {}
 
   @Get()
-  findAll(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQPricingVersion[]> {
+  findAll(@Headers('x-company-id') companyId: string): Promise<CPQPricingVersion[]> {
     return this.pricingVersionService.findAll(companyId);
   }
 
@@ -60,14 +44,10 @@ export class CPQPricingVersionController {
 // Approval-matrix tab of cpq/advanced-features.
 @Controller('cpq/advanced/approval-matrix')
 export class CPQApprovalMatrixController {
-  constructor(
-    private readonly approvalMatrixService: CPQApprovalMatrixService,
-  ) {}
+  constructor(private readonly approvalMatrixService: CPQApprovalMatrixService) {}
 
   @Get()
-  findAll(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQApprovalMatrixRule[]> {
+  findAll(@Headers('x-company-id') companyId: string): Promise<CPQApprovalMatrixRule[]> {
     return this.approvalMatrixService.findAll(companyId);
   }
 
@@ -89,10 +69,7 @@ export class CPQApprovalMatrixController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.approvalMatrixService.remove(companyId, id);
   }
 }

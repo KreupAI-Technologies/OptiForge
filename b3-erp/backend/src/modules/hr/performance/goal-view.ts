@@ -86,7 +86,8 @@ export function goalHealth(
 /** set-goal rows carried their level in data.category. */
 function levelOf(row: GoalRow): GoalView['level'] {
   const category = String(row.data?.category ?? '').toLowerCase();
-  if (row.recordType === 'set-goal' && (category === 'team' || category === 'department')) return category;
+  if (row.recordType === 'set-goal' && (category === 'team' || category === 'department'))
+    return category;
   return GOAL_LEVELS[row.recordType] ?? 'individual';
 }
 
@@ -125,7 +126,12 @@ export function goalView(row: GoalRow, today: string): GoalView {
  * Goals in a scope: mine = owned by the signed-in employee (none without an
  * employee link), team / department = goals at that level, all = every goal.
  */
-export function goalsInScope(rows: GoalRow[], scope: GoalScope, myEmployeeId: string | null, today: string): GoalView[] {
+export function goalsInScope(
+  rows: GoalRow[],
+  scope: GoalScope,
+  myEmployeeId: string | null,
+  today: string,
+): GoalView[] {
   const views = rows.filter((r) => GOAL_LEVELS[r.recordType]).map((r) => goalView(r, today));
   const picked =
     scope === 'mine'
@@ -137,5 +143,8 @@ export function goalsInScope(rows: GoalRow[], scope: GoalScope, myEmployeeId: st
         : scope === 'department'
           ? views.filter((g) => g.level === 'department')
           : views;
-  return picked.sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || a.title.localeCompare(b.title));
+  return picked.sort(
+    (a, b) =>
+      (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || a.title.localeCompare(b.title),
+  );
 }

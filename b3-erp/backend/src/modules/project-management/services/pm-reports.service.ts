@@ -11,7 +11,10 @@ export class PmReportsService {
     private readonly repo: Repository<PmReportEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmReportEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmReportEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });

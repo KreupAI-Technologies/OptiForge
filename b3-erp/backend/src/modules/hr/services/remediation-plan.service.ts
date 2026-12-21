@@ -22,9 +22,7 @@ export class RemediationPlanService {
     return entity;
   }
 
-  async create(
-    data: Partial<RemediationPlan> & { companyId: string },
-  ): Promise<RemediationPlan> {
+  async create(data: Partial<RemediationPlan> & { companyId: string }): Promise<RemediationPlan> {
     return this.repo.save(this.repo.create(data));
   }
 

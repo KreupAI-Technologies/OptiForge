@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 export type TrialInstallationType =
   | 'Wall Cabinet'
@@ -6,11 +13,7 @@ export type TrialInstallationType =
   | 'Full Kitchen'
   | 'Partition'
   | 'Other';
-export type TrialInstallationStatus =
-  | 'Scheduled'
-  | 'In Progress'
-  | 'Completed'
-  | 'Issues Found';
+export type TrialInstallationStatus = 'Scheduled' | 'In Progress' | 'Completed' | 'Issues Found';
 
 // Net-new orphan list entity backing /production/trial-installations.
 @Entity('production_trial_installations')
@@ -48,12 +51,14 @@ export class TrialInstallation {
   location: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  checklist: {
-    id: string;
-    item: string;
-    status: 'Pass' | 'Fail' | 'Pending';
-    notes?: string;
-  }[] | null;
+  checklist:
+    | {
+        id: string;
+        item: string;
+        status: 'Pass' | 'Fail' | 'Pending';
+        notes?: string;
+      }[]
+    | null;
 
   @Column({ name: 'issues_found', type: 'int', default: 0 })
   issuesFound: number;

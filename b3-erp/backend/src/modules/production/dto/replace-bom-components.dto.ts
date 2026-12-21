@@ -26,7 +26,10 @@ export class BomComponentRowDto {
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) unitCost?: number;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) level?: number;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) sequenceNumber?: number;
-  @ApiPropertyOptional({ enum: ['make', 'buy'] }) @IsOptional() @IsIn(['make', 'buy']) makeOrBuy?: string;
+  @ApiPropertyOptional({ enum: ['make', 'buy'] })
+  @IsOptional()
+  @IsIn(['make', 'buy'])
+  makeOrBuy?: string;
 }
 
 /** PUT /production/bom/:id/components: the full component list of a draft BOM. */

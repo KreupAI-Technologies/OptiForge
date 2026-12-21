@@ -26,10 +26,7 @@ export class ProcurementCalendarEventService {
     private readonly repo: Repository<ProcurementCalendarEvent>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    type?: string,
-  ): Promise<ProcurementCalendarEvent[]> {
+  async findAll(companyId: string, type?: string): Promise<ProcurementCalendarEvent[]> {
     const where: Record<string, any> = { companyId };
     if (type && type !== 'all') where.type = type;
     return this.repo.find({ where, order: { eventDate: 'ASC' } });

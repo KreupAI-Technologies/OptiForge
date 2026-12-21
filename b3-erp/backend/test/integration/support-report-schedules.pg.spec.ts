@@ -56,7 +56,10 @@ describePg('Support scheduled report sender', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
     const analytics = new SupportAnalyticsService(
@@ -75,7 +78,11 @@ describePg('Support scheduled report sender', () => {
       ds.getRepository(SupportReportSchedule),
       ds.getRepository(SupportReportTemplate),
     );
-    sender = new SupportReportSenderService(ds.getRepository(SupportReportSchedule), analytics, email);
+    sender = new SupportReportSenderService(
+      ds.getRepository(SupportReportSchedule),
+      analytics,
+      email,
+    );
 
     const ticket = (companyId: string, n: number, priority: string, createdAt: Date) =>
       prisma.supportTicket.create({
@@ -108,13 +115,23 @@ describePg('Support scheduled report sender', () => {
   });
 
   it('validates schedules and times the first send', async () => {
-    await expect(as(A, () => schedules.create(A, { reportName: 'X', reportType: 'nope', recipients: ['a@x.io'] }))).rejects.toThrow(
-      /Report must be/,
-    );
     await expect(
-      as(A, () => schedules.create(A, { reportName: 'X', reportType: 'by_priority', recipients: ['not-an-email'] })),
+      as(A, () =>
+        schedules.create(A, { reportName: 'X', reportType: 'nope', recipients: ['a@x.io'] }),
+      ),
+    ).rejects.toThrow(/Report must be/);
+    await expect(
+      as(A, () =>
+        schedules.create(A, {
+          reportName: 'X',
+          reportType: 'by_priority',
+          recipients: ['not-an-email'],
+        }),
+      ),
     ).rejects.toThrow(/not an email/);
-    await expect(as(A, () => schedules.create(A, { reportName: 'X', format: 'powerpoint' }))).rejects.toThrow(/Format/);
+    await expect(
+      as(A, () => schedules.create(A, { reportName: 'X', format: 'powerpoint' })),
+    ).rejects.toThrow(/Format/);
     const s = await as(A, () =>
       schedules.create(A, {
         reportName: 'Weekly SLA',
@@ -164,7 +181,13 @@ describePg('Support scheduled report sender', () => {
     expect(csv).not.toMatch(/\r\nlow,/);
 
     const after = await repo.findOneByOrFail({ id: s.id });
-    expect(after).toMatchObject({ lastRunStatus: 'success', lastError: null, lastDeliveredCount: 1, lastRowCount: 1, runCount: 1 });
+    expect(after).toMatchObject({
+      lastRunStatus: 'success',
+      lastError: null,
+      lastDeliveredCount: 1,
+      lastRowCount: 1,
+      runCount: 1,
+    });
     expect(after.nextRunAt).toEqual(new Date('2026-12-28T09:00:00Z'));
 
     // Nothing is due any more
@@ -176,7 +199,13 @@ describePg('Support scheduled report sender', () => {
   it('runs a schedule now without moving its next run, and records a failure', async () => {
     const repo = ds.getRepository(SupportReportSchedule);
     const s = await as(A, () =>
-      schedules.create(A, { reportName: 'Exec', reportType: 'summary', frequency: 'daily', format: 'excel', recipients: ['ceo@a.io'] }),
+      schedules.create(A, {
+        reportName: 'Exec',
+        reportType: 'summary',
+        frequency: 'daily',
+        format: 'excel',
+        recipients: ['ceo@a.io'],
+      }),
     );
     const before = await repo.findOneByOrFail({ id: s.id });
     mails.length = 0;
@@ -188,6 +217,10 @@ describePg('Support scheduled report sender', () => {
     await expect(as(B, () => sender.runNow(B, s.id))).rejects.toThrow(/not found/);
     await repo.update({ id: s.id }, { recipients: [] });
     const failed = await as(A, () => sender.runNow(A, s.id));
-    expect(failed).toMatchObject({ lastRunStatus: 'failed', lastError: 'The schedule has no valid recipients', runCount: 2 });
+    expect(failed).toMatchObject({
+      lastRunStatus: 'failed',
+      lastError: 'The schedule has no valid recipients',
+      runCount: 2,
+    });
   });
 });

@@ -7,7 +7,14 @@ import {
 } from 'typeorm';
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
-export type RiskCategory = 'supply' | 'demand' | 'operational' | 'financial' | 'geopolitical' | 'environmental' | 'cyber';
+export type RiskCategory =
+  | 'supply'
+  | 'demand'
+  | 'operational'
+  | 'financial'
+  | 'geopolitical'
+  | 'environmental'
+  | 'cyber';
 export type SourceType = 'single' | 'dual' | 'multi';
 export type StockStatus = 'adequate' | 'low' | 'critical' | 'stockout';
 

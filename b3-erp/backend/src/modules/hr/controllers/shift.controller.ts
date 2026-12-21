@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShiftService } from '../services/shift.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { Shift } from '../entities/shift.entity';
@@ -42,9 +36,7 @@ export class ShiftController {
     status: HttpStatus.OK,
     description: 'List of shifts',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

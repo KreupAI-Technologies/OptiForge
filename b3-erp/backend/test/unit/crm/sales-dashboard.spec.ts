@@ -5,12 +5,50 @@ const d = (m: number, day: number, y = 2026) => new Date(y, m, day);
 
 describe('salesDashboard', () => {
   const leads = [
-    { assignedTo: 'Asha', status: 'won', estimatedValue: 300000, productInterest: ['Ovens', 'Hoods'], createdAt: d(10, 1), wonAt: d(11, 5) },
-    { assignedTo: 'asha@x.in', status: 'won', estimatedValue: 50000, productInterest: [], createdAt: d(11, 1), wonAt: d(11, 11) },
-    { assignedTo: 'Ravi', status: 'lost', estimatedValue: 90000, createdAt: d(9, 1), updatedAt: d(11, 2) },
-    { assignedTo: 'Ravi', status: 'won', estimatedValue: 100000, createdAt: d(9, 1), wonAt: d(10, 20) },
-    { assignedTo: 'Ravi', status: 'proposal', estimatedValue: 70000, createdAt: d(11, 3), updatedAt: d(11, 3) },
-    { assignedTo: 'Outside Agent', status: 'won', estimatedValue: 6000000, createdAt: d(11, 1), wonAt: d(11, 15) },
+    {
+      assignedTo: 'Asha',
+      status: 'won',
+      estimatedValue: 300000,
+      productInterest: ['Ovens', 'Hoods'],
+      createdAt: d(10, 1),
+      wonAt: d(11, 5),
+    },
+    {
+      assignedTo: 'asha@x.in',
+      status: 'won',
+      estimatedValue: 50000,
+      productInterest: [],
+      createdAt: d(11, 1),
+      wonAt: d(11, 11),
+    },
+    {
+      assignedTo: 'Ravi',
+      status: 'lost',
+      estimatedValue: 90000,
+      createdAt: d(9, 1),
+      updatedAt: d(11, 2),
+    },
+    {
+      assignedTo: 'Ravi',
+      status: 'won',
+      estimatedValue: 100000,
+      createdAt: d(9, 1),
+      wonAt: d(10, 20),
+    },
+    {
+      assignedTo: 'Ravi',
+      status: 'proposal',
+      estimatedValue: 70000,
+      createdAt: d(11, 3),
+      updatedAt: d(11, 3),
+    },
+    {
+      assignedTo: 'Outside Agent',
+      status: 'won',
+      estimatedValue: 6000000,
+      createdAt: d(11, 1),
+      wonAt: d(11, 15),
+    },
   ];
   const members = [
     { id: 'm1', name: 'Asha', email: 'asha@x.in', quota: 1000000, status: 'active' },
@@ -32,7 +70,13 @@ describe('salesDashboard', () => {
     const asha = r.team.find((t) => t.name === 'Asha')!;
     expect(asha).toMatchObject({ dealsWon: 2, revenue: 350000, quotaAttainment: 35 });
     const ravi = r.team.find((t) => t.name === 'Ravi')!;
-    expect(ravi).toMatchObject({ dealsWon: 0, winRate: 0, openDeals: 1, pipelineValue: 70000, quotaAttainment: null });
+    expect(ravi).toMatchObject({
+      dealsWon: 0,
+      winRate: 0,
+      openDeals: 1,
+      pipelineValue: 70000,
+      quotaAttainment: null,
+    });
     expect(r.team[0]).toMatchObject({ name: 'Outside Agent', inMaster: false, revenue: 6000000 });
     expect(r.team.find((t) => t.name === 'Gone')).toBeUndefined();
   });
@@ -51,7 +95,11 @@ describe('salesDashboard', () => {
 
   it('computes week, quarter and year bounds', () => {
     expect(periodBounds('week', now).from).toEqual(d(11, 14));
-    expect(periodBounds('quarter', now)).toMatchObject({ from: d(9, 1), to: d(0, 1, 2027), label: 'Q4 2026' });
+    expect(periodBounds('quarter', now)).toMatchObject({
+      from: d(9, 1),
+      to: d(0, 1, 2027),
+      label: 'Q4 2026',
+    });
     expect(periodBounds('year', now).prevFrom).toEqual(d(0, 1, 2025));
   });
 });

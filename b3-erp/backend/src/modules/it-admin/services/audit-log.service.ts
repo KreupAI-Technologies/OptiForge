@@ -10,9 +10,12 @@ export class AuditLogService {
   constructor(
     @InjectRepository(AuditLog)
     private readonly repository: Repository<AuditLog>,
-  ) { }
+  ) {}
 
-  async log(createDto: Partial<CreateAuditLogDto> & Pick<CreateAuditLogDto, 'module' | 'action' | 'description'>): Promise<AuditLog> {
+  async log(
+    createDto: Partial<CreateAuditLogDto> &
+      Pick<CreateAuditLogDto, 'module' | 'action' | 'description'>,
+  ): Promise<AuditLog> {
     const log = this.repository.create({
       ...createDto,
       description: String(createDto.description ?? '').slice(0, 200),
@@ -93,10 +96,7 @@ export class AuditLogService {
     };
   }
 
-  async getUserActivity(
-    userId: string,
-    days: number = 30,
-  ): Promise<AuditLog[]> {
+  async getUserActivity(userId: string, days: number = 30): Promise<AuditLog[]> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
@@ -110,10 +110,7 @@ export class AuditLogService {
     });
   }
 
-  async getLoginHistory(
-    userId: string,
-    limit: number = 20,
-  ): Promise<AuditLog[]> {
+  async getLoginHistory(userId: string, limit: number = 20): Promise<AuditLog[]> {
     return await this.repository.find({
       where: {
         userId,
@@ -124,10 +121,7 @@ export class AuditLogService {
     });
   }
 
-  async getModuleActivity(
-    module: string,
-    days: number = 7,
-  ): Promise<AuditLog[]> {
+  async getModuleActivity(module: string, days: number = 7): Promise<AuditLog[]> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
@@ -141,10 +135,7 @@ export class AuditLogService {
     });
   }
 
-  async getEntityHistory(
-    entityType: string,
-    entityId: string,
-  ): Promise<AuditLog[]> {
+  async getEntityHistory(entityType: string, entityId: string): Promise<AuditLog[]> {
     return await this.repository.find({
       where: { entityType, entityId },
       order: { createdAt: 'DESC' },

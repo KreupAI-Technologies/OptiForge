@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -16,10 +21,12 @@ const NEXT: Record<AlertStatus, AlertStatus[]> = {
 };
 
 export function statusChangeProblem(from: string, to: string, note?: string): string | null {
-  if (!ALERT_STATUSES.includes(to as AlertStatus)) return `Status must be one of ${ALERT_STATUSES.join(', ')}`;
+  if (!ALERT_STATUSES.includes(to as AlertStatus))
+    return `Status must be one of ${ALERT_STATUSES.join(', ')}`;
   const allowed = NEXT[from as AlertStatus] ?? ['investigating'];
   if (!allowed.includes(to as AlertStatus)) return `A ${from} alert can't be marked ${to}`;
-  if ((to === 'resolved' || to === 'dismissed') && !note?.trim()) return 'Say what was done (or why it is dismissed)';
+  if ((to === 'resolved' || to === 'dismissed') && !note?.trim())
+    return 'Say what was done (or why it is dismissed)';
   return null;
 }
 
@@ -42,11 +49,17 @@ export class SecurityAlertService {
 
   private companyId(): string {
     const id = TenantContext.companyId();
-    if (!id) throw new ForbiddenException('Pick a company first: security alerts belong to a company');
+    if (!id)
+      throw new ForbiddenException('Pick a company first: security alerts belong to a company');
     return id;
   }
 
-  async findAll(filters?: { severity?: string; status?: string; type?: string; limit?: number }): Promise<SecurityAlert[]> {
+  async findAll(filters?: {
+    severity?: string;
+    status?: string;
+    type?: string;
+    limit?: number;
+  }): Promise<SecurityAlert[]> {
     const where: Record<string, any> = { companyId: this.companyId() };
     if (filters?.severity && filters.severity !== 'all') where.severity = filters.severity;
     if (filters?.status && filters.status !== 'all') where.status = filters.status;
@@ -55,15 +68,30 @@ export class SecurityAlertService {
     return this.repository.find({ where, order: { createdAt: 'DESC' }, take });
   }
 
-  async summary(): Promise<{ open: number; critical: number; high: number; last24h: number; resolved30d: number }> {
+  async summary(): Promise<{
+    open: number;
+    critical: number;
+    high: number;
+    last24h: number;
+    resolved30d: number;
+  }> {
     const companyId = this.companyId();
     const row = await this.repository
       .createQueryBuilder('a')
       .select(`COUNT(*) FILTER (WHERE a.status IN ('new','investigating'))`, 'open')
-      .addSelect(`COUNT(*) FILTER (WHERE a.status IN ('new','investigating') AND a.severity = 'critical')`, 'critical')
-      .addSelect(`COUNT(*) FILTER (WHERE a.status IN ('new','investigating') AND a.severity = 'high')`, 'high')
+      .addSelect(
+        `COUNT(*) FILTER (WHERE a.status IN ('new','investigating') AND a.severity = 'critical')`,
+        'critical',
+      )
+      .addSelect(
+        `COUNT(*) FILTER (WHERE a.status IN ('new','investigating') AND a.severity = 'high')`,
+        'high',
+      )
       .addSelect(`COUNT(*) FILTER (WHERE a.createdAt > now() - interval '24 hours')`, 'last24h')
-      .addSelect(`COUNT(*) FILTER (WHERE a.status = 'resolved' AND a.resolvedAt > now() - interval '30 days')`, 'resolved30d')
+      .addSelect(
+        `COUNT(*) FILTER (WHERE a.status = 'resolved' AND a.resolvedAt > now() - interval '30 days')`,
+        'resolved30d',
+      )
       .where('a.companyId = :companyId', { companyId })
       .getRawOne<Record<string, string>>();
     return {
@@ -81,7 +109,11 @@ export class SecurityAlertService {
     return alert;
   }
 
-  async setStatus(id: string, input: AlertStatusInput, user: { id?: string; username?: string } = {}): Promise<SecurityAlert> {
+  async setStatus(
+    id: string,
+    input: AlertStatusInput,
+    user: { id?: string; username?: string } = {},
+  ): Promise<SecurityAlert> {
     const alert = await this.findOne(id);
     const to = String(input?.status ?? '').toLowerCase();
     const problem = statusChangeProblem(alert.status, to, input?.note);

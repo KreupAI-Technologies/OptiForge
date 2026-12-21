@@ -35,7 +35,10 @@ export class CrmContractAmendmentController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmContractAmendment)) data: Partial<CrmContractAmendment>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmContractAmendment)) data: Partial<CrmContractAmendment>,
+  ) {
     return this.service.update(id, data);
   }
 

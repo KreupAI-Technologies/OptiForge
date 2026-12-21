@@ -16,28 +16,28 @@ import { SsoService } from './sso/sso.service';
 import { SsoAdminController, SsoController } from './sso/sso.controller';
 
 @Module({
-    imports: [
-        ItAdminModule,
-        TypeOrmModule.forFeature([User, SsoConnection]),
-        PassportModule,
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            useFactory: async (configService: ConfigService) => {
-                const secret = configService.get<string>('JWT_SECRET');
-                if (!secret) {
-                    throw new Error('JWT_SECRET environment variable is not defined');
-                }
-                return {
-                    secret,
-                    signOptions: { expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') },
-                };
-            },
+  imports: [
+    ItAdminModule,
+    TypeOrmModule.forFeature([User, SsoConnection]),
+    PassportModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => {
+        const secret = configService.get<string>('JWT_SECRET');
+        if (!secret) {
+          throw new Error('JWT_SECRET environment variable is not defined');
+        }
+        return {
+          secret,
+          signOptions: { expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') },
+        };
+      },
 
-            inject: [ConfigService],
-        }),
-    ],
-    providers: [AuthService, MfaService, SsoService, LocalStrategy, JwtStrategy],
-    controllers: [AuthController, ActiveCompanyController, SsoController, SsoAdminController],
-    exports: [AuthService],
+      inject: [ConfigService],
+    }),
+  ],
+  providers: [AuthService, MfaService, SsoService, LocalStrategy, JwtStrategy],
+  controllers: [AuthController, ActiveCompanyController, SsoController, SsoAdminController],
+  exports: [AuthService],
 })
-export class AuthModule { }
+export class AuthModule {}

@@ -3,11 +3,19 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type IntegrationStatus = 'active' | 'inactive' | 'error' | 'maintenance' | 'pending';
 export type IntegrationType = 'mes' | 'scada' | 'plc' | 'erp' | 'wms' | 'qms';
-export type CommunicationProtocol = 'opc_ua' | 'mqtt' | 'rest_api' | 'modbus' | 'profinet' | 'ethernet_ip';
+export type CommunicationProtocol =
+  | 'opc_ua'
+  | 'mqtt'
+  | 'rest_api'
+  | 'modbus'
+  | 'profinet'
+  | 'ethernet_ip';
 
 @Unique('UQ_production_mes_integrations_company_integrationCode', ['companyId', 'integrationCode'])
 @Entity('production_mes_integrations')
@@ -18,7 +26,7 @@ export class MESIntegration {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'integration_code'})
+  @Column({ name: 'integration_code' })
   integrationCode: string;
 
   @Column({ name: 'integration_name' })
@@ -57,13 +65,15 @@ export class MESIntegration {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  dataMapping: {
-    sourceField: string;
-    targetField: string;
-    dataType: string;
-    transformation: string | null;
-    required: boolean;
-  }[] | null;
+  dataMapping:
+    | {
+        sourceField: string;
+        targetField: string;
+        dataType: string;
+        transformation: string | null;
+        required: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   syncConfig: {
@@ -75,12 +85,14 @@ export class MESIntegration {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  supportedOperations: {
-    operation: string;
-    description: string;
-    enabled: boolean;
-    lastUsed: string | null;
-  }[] | null;
+  supportedOperations:
+    | {
+        operation: string;
+        description: string;
+        enabled: boolean;
+        lastUsed: string | null;
+      }[]
+    | null;
 
   @Column({ name: 'last_sync_at', type: 'timestamp', nullable: true })
   lastSyncAt: Date | null;
@@ -104,20 +116,24 @@ export class MESIntegration {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  alerts: {
-    alertType: string;
-    threshold: number;
-    recipients: string[];
-    enabled: boolean;
-  }[] | null;
+  alerts:
+    | {
+        alertType: string;
+        threshold: number;
+        recipients: string[];
+        enabled: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  logs: {
-    timestamp: string;
-    level: string;
-    message: string;
-    details: Record<string, any>;
-  }[] | null;
+  logs:
+    | {
+        timestamp: string;
+        level: string;
+        message: string;
+        details: Record<string, any>;
+      }[]
+    | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;

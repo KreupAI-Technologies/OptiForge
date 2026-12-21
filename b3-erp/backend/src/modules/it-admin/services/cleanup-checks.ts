@@ -43,7 +43,8 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
   {
     kind: 'purge',
     name: 'Read notifications older than 90 days',
-    description: 'Deletes in-app notifications that were read more than 90 days ago. Unread ones are kept.',
+    description:
+      'Deletes in-app notifications that were read more than 90 days ago. Unread ones are kept.',
     category: 'logs',
     impact: 'low',
     table: 'notifications',
@@ -54,7 +55,8 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
   {
     kind: 'purge',
     name: 'Ended sessions older than 30 days',
-    description: 'Deletes sign-in sessions of this company\'s users that ended or expired more than 30 days ago.',
+    description:
+      "Deletes sign-in sessions of this company's users that ended or expired more than 30 days ago.",
     category: 'temp',
     impact: 'low',
     table: 'it_user_sessions',
@@ -86,7 +88,8 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
   {
     kind: 'review',
     name: 'Possible duplicate customers',
-    description: 'Customers sharing a name, GSTIN or email. Review and merge by hand; nothing is changed.',
+    description:
+      'Customers sharing a name, GSTIN or email. Review and merge by hand; nothing is changed.',
     category: 'duplicates',
     impact: 'high',
     table: 'customers',
@@ -101,7 +104,8 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
   {
     kind: 'review',
     name: 'Possible duplicate vendors',
-    description: 'Vendors sharing a name, GSTIN or email. Review and merge by hand; nothing is changed.',
+    description:
+      'Vendors sharing a name, GSTIN or email. Review and merge by hand; nothing is changed.',
     category: 'duplicates',
     impact: 'high',
     table: 'vendors',
@@ -116,7 +120,8 @@ export const CLEANUP_CHECKS: CleanupCheck[] = [
   {
     kind: 'review',
     name: 'Possible duplicate items',
-    description: 'Items sharing a name, barcode or SKU. Review and merge by hand; nothing is changed.',
+    description:
+      'Items sharing a name, barcode or SKU. Review and merge by hand; nothing is changed.',
     category: 'duplicates',
     impact: 'high',
     table: 'items',
@@ -140,14 +145,16 @@ export function deleteSql(c: PurgeCheck): string {
 
 /** One row per group of duplicates: which field matched, the shared value and the records. */
 export function duplicatesSql(c: ReviewCheck): string {
-  return c.matches
-    .map(
-      (m) =>
-        `SELECT '${m.label}' AS "match", ${m.expr} AS "value", ` +
-        `json_agg(json_build_object('id', t.id, 'code', t."${c.codeColumn}", 'name', t."${c.nameColumn}") ORDER BY t."${c.codeColumn}") AS "records" ` +
-        `FROM ${c.table} t WHERE t."companyId" = $1 AND coalesce(${m.expr}, '') <> '' GROUP BY 2 HAVING count(*) > 1`,
-    )
-    .join(' UNION ALL ') + ' ORDER BY 1, 2';
+  return (
+    c.matches
+      .map(
+        (m) =>
+          `SELECT '${m.label}' AS "match", ${m.expr} AS "value", ` +
+          `json_agg(json_build_object('id', t.id, 'code', t."${c.codeColumn}", 'name', t."${c.nameColumn}") ORDER BY t."${c.codeColumn}") AS "records" ` +
+          `FROM ${c.table} t WHERE t."companyId" = $1 AND coalesce(${m.expr}, '') <> '' GROUP BY 2 HAVING count(*) > 1`,
+      )
+      .join(' UNION ALL ') + ' ORDER BY 1, 2'
+  );
 }
 
 export function formatBytes(bytes: number): string {

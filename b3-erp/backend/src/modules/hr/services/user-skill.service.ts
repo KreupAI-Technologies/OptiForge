@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserSkill, UserSkillStatus } from '../entities/user-skill.entity';
-import {
-  CreateUserSkillDto,
-  UpdateUserSkillDto,
-  UserSkillResponseDto,
-} from '../dto';
+import { CreateUserSkillDto, UpdateUserSkillDto, UserSkillResponseDto } from '../dto';
 
 @Injectable()
 export class UserSkillService {
@@ -97,7 +89,10 @@ export class UserSkillService {
     return userSkills.map((us) => this.mapToResponseDto(us));
   }
 
-  async findByEmployeeAndSkill(employeeId: string, skillId: string): Promise<UserSkillResponseDto | null> {
+  async findByEmployeeAndSkill(
+    employeeId: string,
+    skillId: string,
+  ): Promise<UserSkillResponseDto | null> {
     const userSkill = await this.repository.findOne({
       where: { employeeId, skillId },
       relations: ['skill', 'skill.category'],

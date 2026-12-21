@@ -19,11 +19,17 @@ const CLOSED = new Set(['completed', 'cancelled', 'closed']);
 
 export function supervisorLoad(
   people: PersonRef[],
-  assignments: { userId: string; projectId: string; role: string | null; projectStatus: string | null }[],
+  assignments: {
+    userId: string;
+    projectId: string;
+    role: string | null;
+    projectStatus: string | null;
+  }[],
   projectId?: string,
 ): SupervisorRow[] {
   const live = assignments.filter(
-    (a) => /supervisor/i.test(a.role ?? '') && !CLOSED.has(String(a.projectStatus ?? '').toLowerCase()),
+    (a) =>
+      /supervisor/i.test(a.role ?? '') && !CLOSED.has(String(a.projectStatus ?? '').toLowerCase()),
   );
   const projectsOf = new Map<string, Set<string>>();
   for (const a of live) {
@@ -36,5 +42,10 @@ export function supervisorLoad(
       activeProjects: projectsOf.get(p.id)?.size ?? 0,
       assigned: !!projectId && (projectsOf.get(p.id)?.has(projectId) ?? false),
     }))
-    .sort((a, b) => Number(b.assigned) - Number(a.assigned) || a.activeProjects - b.activeProjects || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        Number(b.assigned) - Number(a.assigned) ||
+        a.activeProjects - b.activeProjects ||
+        a.name.localeCompare(b.name),
+    );
 }

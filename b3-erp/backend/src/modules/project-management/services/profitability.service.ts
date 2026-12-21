@@ -11,7 +11,10 @@ export class ProfitabilityService {
     private readonly repo: Repository<ProjectProfitabilityEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<ProjectProfitabilityEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<ProjectProfitabilityEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,7 +31,10 @@ export class ProfitabilityService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<ProjectProfitabilityEntity>): Promise<ProjectProfitabilityEntity> {
+  async update(
+    id: string,
+    data: Partial<ProjectProfitabilityEntity>,
+  ): Promise<ProjectProfitabilityEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

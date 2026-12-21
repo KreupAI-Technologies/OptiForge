@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollStatutoryFilingService } from '../services/payroll-statutory-filing.service';
 import { PayrollStatutoryFiling } from '../entities/payroll-statutory-filing.entity';
@@ -42,14 +33,19 @@ export class PayrollStatutoryFilingController {
   }
 
   @Post('returns/generate')
-  @ApiOperation({ summary: 'Prepare the monthly PF / ESI / PT return or TDS challan from approved payroll' })
+  @ApiOperation({
+    summary: 'Prepare the monthly PF / ESI / PT return or TDS challan from approved payroll',
+  })
   generateReturn(@Body() body: GenerateReturnDto): Promise<PayrollStatutoryFiling> {
     return this.service.generateReturn(body.kind, body.month, body.year);
   }
 
   @Post(':id/file')
   @ApiOperation({ summary: 'Record the challan / filing of a generated return' })
-  fileReturn(@Param('id') id: string, @Body() body: FileReturnDto): Promise<PayrollStatutoryFiling> {
+  fileReturn(
+    @Param('id') id: string,
+    @Body() body: FileReturnDto,
+  ): Promise<PayrollStatutoryFiling> {
     return this.service.fileReturn(id, body);
   }
 
@@ -62,7 +58,8 @@ export class PayrollStatutoryFilingController {
   @Post()
   @ApiOperation({ summary: 'Create a statutory filing' })
   create(
-    @Body(new EntityBodyPipe(PayrollStatutoryFiling)) body: Partial<PayrollStatutoryFiling> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollStatutoryFiling))
+    body: Partial<PayrollStatutoryFiling> & { companyId?: string },
   ): Promise<PayrollStatutoryFiling> {
     return this.service.create(body);
   }

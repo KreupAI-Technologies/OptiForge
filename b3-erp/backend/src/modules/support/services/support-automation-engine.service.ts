@@ -35,8 +35,15 @@ import { isOpenTicketStatus, OPEN_TICKET_STATUS_VALUES } from './ticket-status';
 /** Ticket fields a rule can test, keyed by the normalised field name. */
 type TicketFacts = Record<string, string | string[]>;
 
-const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const norm = (s: string | null | undefined) => String(s ?? '').trim().toLowerCase();
+const esc = (s: unknown) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+const norm = (s: string | null | undefined) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase();
 const FIELD_ALIASES: Record<string, string> = {
   priority: 'priority',
   status: 'status',
@@ -68,11 +75,15 @@ export function evaluateCondition(c: RuleCondition, facts: TicketFacts): Conditi
   const actual = Array.isArray(raw) ? raw.join(', ') : String(raw ?? '');
   const op = norm(c.operator).replace(/[\s-]+/g, '_');
   const want = norm(c.value);
-  const list = want.split(',').map((x) => x.trim()).filter(Boolean);
+  const list = want
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
   let passed = false;
   if (!key) passed = false;
   else if (op === 'equals' || op === 'is' || op === '=') passed = values.some((v) => v === want);
-  else if (op === 'not_equals' || op === 'is_not' || op === '!=') passed = values.every((v) => v !== want);
+  else if (op === 'not_equals' || op === 'is_not' || op === '!=')
+    passed = values.every((v) => v !== want);
   else if (op === 'contains') passed = values.some((v) => v.includes(want));
   else if (op === 'not_contains') passed = values.every((v) => !v.includes(want));
   else if (op === 'in') passed = values.some((v) => list.includes(v));
@@ -95,12 +106,17 @@ export class SupportAutomationEngineService {
     private readonly prisma: PrismaService,
     private readonly desk: SupportDeskService,
     private readonly email: EmailService,
-    @InjectRepository(SupportAutomationRule) private readonly rules: Repository<SupportAutomationRule>,
-    @InjectRepository(SupportAssignmentRule) private readonly assignmentRules: Repository<SupportAssignmentRule>,
-    @InjectRepository(SupportAssignmentSettings) private readonly settingsRepo: Repository<SupportAssignmentSettings>,
+    @InjectRepository(SupportAutomationRule)
+    private readonly rules: Repository<SupportAutomationRule>,
+    @InjectRepository(SupportAssignmentRule)
+    private readonly assignmentRules: Repository<SupportAssignmentRule>,
+    @InjectRepository(SupportAssignmentSettings)
+    private readonly settingsRepo: Repository<SupportAssignmentSettings>,
     @InjectRepository(SupportAgent) private readonly agents: Repository<SupportAgent>,
-    @InjectRepository(SupportTicketCategory) private readonly categories: Repository<SupportTicketCategory>,
-    @InjectRepository(SupportResponseTemplate) private readonly templates: Repository<SupportResponseTemplate>,
+    @InjectRepository(SupportTicketCategory)
+    private readonly categories: Repository<SupportTicketCategory>,
+    @InjectRepository(SupportResponseTemplate)
+    private readonly templates: Repository<SupportResponseTemplate>,
   ) {}
 
   // ─── Settings ────────────────────────────────────────────────────────────
@@ -108,7 +124,16 @@ export class SupportAutomationEngineService {
   async getSettings(): Promise<SupportAssignmentSettings> {
     const companyId = companyOr(undefined, 'company-1');
     const found = await this.settingsRepo.findOne({ where: { companyId } });
-    return found ?? this.settingsRepo.create({ companyId, autoAssignEnabled: true, notifyAgentOnAssign: true, maxTicketsPerAgent: 15, loadBalancingThreshold: 80 });
+    return (
+      found ??
+      this.settingsRepo.create({
+        companyId,
+        autoAssignEnabled: true,
+        notifyAgentOnAssign: true,
+        maxTicketsPerAgent: 15,
+        loadBalancingThreshold: 80,
+      })
+    );
   }
 
   async saveSettings(data: Partial<SupportAssignmentSettings>): Promise<SupportAssignmentSettings> {
@@ -125,13 +150,17 @@ export class SupportAutomationEngineService {
   // ─── Facts ───────────────────────────────────────────────────────────────
 
   private async ticket(ticketId: string) {
-    const t = await this.prisma.supportTicket.findFirst({ where: { id: ticketId, isActive: true } });
+    const t = await this.prisma.supportTicket.findFirst({
+      where: { id: ticketId, isActive: true },
+    });
     if (!t) throw new NotFoundException(`Ticket ${ticketId} not found`);
     return t as any;
   }
 
   private async facts(t: any): Promise<TicketFacts> {
-    const category = t.categoryId ? await this.categories.findOne({ where: { id: t.categoryId } }) : null;
+    const category = t.categoryId
+      ? await this.categories.findOne({ where: { id: t.categoryId } })
+      : null;
     return {
       priority: t.priority ?? '',
       status: t.status ?? '',
@@ -151,10 +180,16 @@ export class SupportAutomationEngineService {
   private async loads(): Promise<Map<string, number>> {
     const rows = await this.prisma.supportTicket.groupBy({
       by: ['assignedAgentId'],
-      where: { isActive: true, status: { in: OPEN_TICKET_STATUS_VALUES }, assignedAgentId: { not: null } },
+      where: {
+        isActive: true,
+        status: { in: OPEN_TICKET_STATUS_VALUES },
+        assignedAgentId: { not: null },
+      },
       _count: { _all: true },
     } as any);
-    return new Map((rows as any[]).map((r) => [r.assignedAgentId as string, r._count._all as number]));
+    return new Map(
+      (rows as any[]).map((r) => [r.assignedAgentId as string, r._count._all as number]),
+    );
   }
 
   // ─── Assignment rules ────────────────────────────────────────────────────
@@ -164,31 +199,53 @@ export class SupportAutomationEngineService {
    * Candidates are the agents of the rule's team (or the agent it names),
    * not offline and below the per-agent ticket cap.
    */
-  async pickAgent(rule: SupportAssignmentRule, t: any, facts: TicketFacts, settings: SupportAssignmentSettings) {
-    if (rule.assignmentLogic === 'Manual') return { agent: null as SupportAgent | null, reason: 'Manual: left for a person to assign' };
+  async pickAgent(
+    rule: SupportAssignmentRule,
+    t: any,
+    facts: TicketFacts,
+    settings: SupportAssignmentSettings,
+  ) {
+    if (rule.assignmentLogic === 'Manual')
+      return { agent: null as SupportAgent | null, reason: 'Manual: left for a person to assign' };
     const all = await this.agents.find();
     const target = norm(rule.assignTo);
-    let pool = target && target !== 'any'
-      ? all.filter((a) => norm(a.team) === target || norm(a.name) === target || a.id === rule.assignTo)
-      : all;
+    let pool =
+      target && target !== 'any'
+        ? all.filter(
+            (a) => norm(a.team) === target || norm(a.name) === target || a.id === rule.assignTo,
+          )
+        : all;
     if (!pool.length) return { agent: null, reason: `No agents in "${rule.assignTo}"` };
     const load = await this.loads();
     const cap = settings.maxTicketsPerAgent || Number.MAX_SAFE_INTEGER;
     pool = pool.filter((a) => norm(a.status) !== 'offline' && (load.get(a.id) ?? 0) < cap);
-    if (!pool.length) return { agent: null, reason: 'Every candidate is offline or at the ticket cap' };
-    const byLoad = (xs: SupportAgent[]) => [...xs].sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.name.localeCompare(b.name));
+    if (!pool.length)
+      return { agent: null, reason: 'Every candidate is offline or at the ticket cap' };
+    const byLoad = (xs: SupportAgent[]) =>
+      [...xs].sort(
+        (a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.name.localeCompare(b.name),
+      );
 
     switch (rule.assignmentLogic) {
       case 'Round Robin': {
         const ordered = [...pool].sort((a, b) => a.name.localeCompare(b.name));
-        return { agent: ordered[(rule.matchedTickets ?? 0) % ordered.length], reason: 'Round robin' };
+        return {
+          agent: ordered[(rule.matchedTickets ?? 0) % ordered.length],
+          reason: 'Round robin',
+        };
       }
       case 'Skill-based': {
-        const wanted = [facts.category as string, ...((facts.tags as string[]) ?? [])].map(norm).filter(Boolean);
+        const wanted = [facts.category as string, ...((facts.tags as string[]) ?? [])]
+          .map(norm)
+          .filter(Boolean);
         const skilled = pool.filter((a) =>
           [...(a.skills ?? []), ...(a.specializations ?? [])].some((s) => wanted.includes(norm(s))),
         );
-        if (!skilled.length) return { agent: null, reason: `Nobody has the skill (${wanted.join(', ') || 'no category or tags'})` };
+        if (!skilled.length)
+          return {
+            agent: null,
+            reason: `Nobody has the skill (${wanted.join(', ') || 'no category or tags'})`,
+          };
         return { agent: byLoad(skilled)[0], reason: 'Skill match, least loaded' };
       }
       case 'Availability': {
@@ -217,7 +274,9 @@ export class SupportAutomationEngineService {
       ticketNumber: t.ticketNumber,
       matched,
       conditions,
-      agent: pick?.agent ? { id: pick.agent.id, name: pick.agent.name, team: pick.agent.team } : null,
+      agent: pick?.agent
+        ? { id: pick.agent.id, name: pick.agent.name, team: pick.agent.team }
+        : null,
       reason: pick?.reason ?? 'Conditions not met',
     };
   }
@@ -229,13 +288,19 @@ export class SupportAutomationEngineService {
     const t = await this.ticket(ticketId);
     if (t.assignedAgentId || !isOpenTicketStatus(t.status)) return null;
     const facts = await this.facts(t);
-    const rules = await this.assignmentRules.find({ where: { active: true }, order: { priority: 'ASC' } });
+    const rules = await this.assignmentRules.find({
+      where: { active: true },
+      order: { priority: 'ASC' },
+    });
     for (const rule of rules) {
       if (!(rule.conditions ?? []).every((c) => evaluateCondition(c, facts).passed)) continue;
       const { agent } = await this.pickAgent(rule, t, facts, settings);
       if (!agent) continue;
       await this.desk.assign(t.id, agent.id);
-      const seconds = Math.max(0, Math.round((Date.now() - new Date(t.createdAt).getTime()) / 1000));
+      const seconds = Math.max(
+        0,
+        Math.round((Date.now() - new Date(t.createdAt).getTime()) / 1000),
+      );
       const prev = Number(String(rule.avgAssignmentTime ?? '').replace(/[^\d.]/g, '')) || 0;
       const n = rule.matchedTickets ?? 0;
       rule.avgAssignmentTime = `${Math.round((prev * n + seconds) / (n + 1))}s`;
@@ -276,7 +341,12 @@ export class SupportAutomationEngineService {
       ticketNumber: t.ticketNumber,
       matched,
       conditions,
-      actions: (rule.actions ?? []).map((a) => ({ type: a.type, description: this.describe(a), ok: matched, message: matched ? 'Would apply' : 'Skipped: conditions not met' })),
+      actions: (rule.actions ?? []).map((a) => ({
+        type: a.type,
+        description: this.describe(a),
+        ok: matched,
+        message: matched ? 'Would apply' : 'Skipped: conditions not met',
+      })),
     };
   }
 
@@ -289,21 +359,36 @@ export class SupportAutomationEngineService {
     const results: ActionResult[] = [];
     for (const a of rule.actions ?? []) {
       try {
-        results.push({ type: a.type, description: this.describe(a), ok: true, message: await this.apply(a, ticketId, rule.name) });
+        results.push({
+          type: a.type,
+          description: this.describe(a),
+          ok: true,
+          message: await this.apply(a, ticketId, rule.name),
+        });
       } catch (e) {
-        results.push({ type: a.type, description: this.describe(a), ok: false, message: e instanceof Error ? e.message : String(e) });
+        results.push({
+          type: a.type,
+          description: this.describe(a),
+          ok: false,
+          message: e instanceof Error ? e.message : String(e),
+        });
       }
     }
     const ok = results.every((r) => r.ok);
     const n = rule.executionCount ?? 0;
-    rule.successRate = Math.round((((Number(rule.successRate) || 0) * n + (ok ? 100 : 0)) / (n + 1)) * 100) / 100;
+    rule.successRate =
+      Math.round((((Number(rule.successRate) || 0) * n + (ok ? 100 : 0)) / (n + 1)) * 100) / 100;
     rule.executionCount = n + 1;
     rule.lastExecuted = new Date();
     await this.rules.save(rule);
     return { ...test, applied: true, actions: results };
   }
 
-  private async apply(a: { type: string; details?: string; value?: string }, ticketId: string, ruleName: string): Promise<string> {
+  private async apply(
+    a: { type: string; details?: string; value?: string },
+    ticketId: string,
+    ruleName: string,
+  ): Promise<string> {
     const value = (a.value ?? '').trim();
     const t = await this.ticket(ticketId);
     switch (a.type) {
@@ -323,23 +408,38 @@ export class SupportAutomationEngineService {
         return `Assigned to ${team[0].name} (${team[0].team})`;
       }
       case 'Escalate':
-        await this.desk.escalate(ticketId, a.details || `Automation rule ${ruleName}`, value || undefined);
+        await this.desk.escalate(
+          ticketId,
+          a.details || `Automation rule ${ruleName}`,
+          value || undefined,
+        );
         return `Escalated${value ? ` to ${value}` : ''}`;
       case 'Update Status': {
         const s = norm(value).replace(/\s+/g, '_');
         if (s === 'in_progress') await this.desk.start(ticketId);
-        else if (s === 'pending') await this.desk.pend(ticketId, a.details || `Automation rule ${ruleName}`);
-        else if (s === 'resolved') await this.desk.resolve(ticketId, a.details || `Resolved by automation rule ${ruleName}`);
+        else if (s === 'pending')
+          await this.desk.pend(ticketId, a.details || `Automation rule ${ruleName}`);
+        else if (s === 'resolved')
+          await this.desk.resolve(ticketId, a.details || `Resolved by automation rule ${ruleName}`);
         else if (s === 'closed') await this.desk.close(ticketId, a.details || undefined);
         else throw new Error(`Status "${value}" cannot be set by a rule`);
         return `Status set to ${s.replace('_', ' ')}`;
       }
       case 'Set Priority':
-        if (!['urgent', 'high', 'medium', 'low'].includes(norm(value))) throw new Error(`Priority "${value}" is not valid`);
+        if (!['urgent', 'high', 'medium', 'low'].includes(norm(value)))
+          throw new Error(`Priority "${value}" is not valid`);
         await this.desk.update(ticketId, { priority: norm(value) });
         return `Priority set to ${norm(value)}`;
       case 'Add Tag': {
-        const tags = Array.from(new Set([...(t.tags ?? []), ...value.split(',').map((x) => x.trim()).filter(Boolean)]));
+        const tags = Array.from(
+          new Set([
+            ...(t.tags ?? []),
+            ...value
+              .split(',')
+              .map((x) => x.trim())
+              .filter(Boolean),
+          ]),
+        );
         await this.desk.update(ticketId, { tags });
         return `Tagged ${value}`;
       }
@@ -369,12 +469,16 @@ export class SupportAutomationEngineService {
     try {
       await this.autoAssign(ticketId);
       const rules = await this.rules.find({ where: { active: true }, order: { priority: 'ASC' } });
-      for (const r of rules.filter((x) => x.trigger?.type === 'Ticket Created' && (x.trigger?.criteria ?? []).length)) {
+      for (const r of rules.filter(
+        (x) => x.trigger?.type === 'Ticket Created' && (x.trigger?.criteria ?? []).length,
+      )) {
         await this.runRule(r.id, ticketId);
       }
     } catch (e) {
       // Automation must never lose the ticket the user just created.
-      this.logger.warn(`Automation on ticket ${ticketId} failed: ${e instanceof Error ? e.message : e}`);
+      this.logger.warn(
+        `Automation on ticket ${ticketId} failed: ${e instanceof Error ? e.message : e}`,
+      );
     }
   }
 
@@ -390,14 +494,24 @@ export class SupportAutomationEngineService {
     const t = await this.ticket(ticketId);
     const facts = await this.facts(t);
     const text = norm(`${t.subject} ${t.description} ${(t.tags ?? []).join(' ')}`);
-    const words = (s: string) => Array.from(new Set(norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 3)));
+    const words = (s: string) =>
+      Array.from(
+        new Set(
+          norm(s)
+            .split(/[^a-z0-9]+/)
+            .filter((w) => w.length > 3),
+        ),
+      );
     const ticketWords = new Set(words(text));
 
     const scored = (await this.templates.find({ where: { active: true } }))
       .map((tpl) => {
-        const kw = words(`${tpl.name} ${tpl.subject ?? ''} ${(tpl.trigger?.conditions ?? []).join(' ')}`);
+        const kw = words(
+          `${tpl.name} ${tpl.subject ?? ''} ${(tpl.trigger?.conditions ?? []).join(' ')}`,
+        );
         const hits = kw.filter((w) => ticketWords.has(w)).length;
-        const categoryHit = facts.category && norm(tpl.category) === norm(facts.category as string) ? 1 : 0;
+        const categoryHit =
+          facts.category && norm(tpl.category) === norm(facts.category as string) ? 1 : 0;
         return { tpl, score: kw.length ? (hits + categoryHit) / (kw.length + 1) : 0 };
       })
       .sort((a, b) => b.score - a.score || (b.tpl.usageCount ?? 0) - (a.tpl.usageCount ?? 0));
@@ -431,9 +545,14 @@ export class SupportAutomationEngineService {
         .replace(/\{\{\s*subject\s*\}\}/g, t.subject);
     const parts = [greeting[tone] ?? greeting.professional];
     if (best) parts.push(fill(best.tpl.body ?? ''));
-    else parts.push(`Thank you for contacting us about "${t.subject}" (${t.ticketNumber}). We are looking into it and will update you shortly.`);
+    else
+      parts.push(
+        `Thank you for contacting us about "${t.subject}" (${t.ticketNumber}). We are looking into it and will update you shortly.`,
+      );
     if (articles.length) {
-      parts.push(`These articles may help:\n${articles.map((a) => `- ${a.title} (${a.articleNumber})`).join('\n')}`);
+      parts.push(
+        `These articles may help:\n${articles.map((a) => `- ${a.title} (${a.articleNumber})`).join('\n')}`,
+      );
     }
     if (tone !== 'concise') parts.push('Best regards,\nSupport Team');
 
@@ -442,7 +561,9 @@ export class SupportAutomationEngineService {
       ticketNumber: t.ticketNumber,
       subject: t.subject,
       response: parts.join('\n\n'),
-      confidence: Math.round((best ? Math.min(1, 0.4 + best.score) : articles.length ? 0.35 : 0.2) * 100),
+      confidence: Math.round(
+        (best ? Math.min(1, 0.4 + best.score) : articles.length ? 0.35 : 0.2) * 100,
+      ),
       template: best ? { id: best.tpl.id, name: best.tpl.name } : null,
       articles: articles.map((a) => ({ id: a.id, title: a.title, articleNumber: a.articleNumber })),
     };

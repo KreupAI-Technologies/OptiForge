@@ -23,11 +23,15 @@ export class InstallationToolRegister1797437920351 implements MigrationInterface
       "updated_at" TIMESTAMP NOT NULL DEFAULT now(),
       CONSTRAINT "PK_installation_tools" PRIMARY KEY ("id")
     )`);
-    await queryRunner.query(`CREATE INDEX "IDX_installation_tools_companyId" ON "installation_tools" ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_installation_tools_companyId" ON "installation_tools" ("companyId")`,
+    );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "UQ_installation_tools_company_code" ON "installation_tools" ("companyId", "code")`,
     );
-    await queryRunner.query(`CREATE INDEX "IDX_tool_deployments_tool_id" ON "tool_deployments" ("tool_id")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_tool_deployments_tool_id" ON "tool_deployments" ("tool_id")`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

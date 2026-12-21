@@ -19,12 +19,19 @@ export class PmInstallationTrackingController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmInstallationActivityEntity)) body: Partial<PmInstallationActivityEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmInstallationActivityEntity))
+    body: Partial<PmInstallationActivityEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmInstallationActivityEntity)) body: Partial<PmInstallationActivityEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmInstallationActivityEntity))
+    body: Partial<PmInstallationActivityEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

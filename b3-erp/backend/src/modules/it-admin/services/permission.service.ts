@@ -20,19 +20,14 @@ export class PermissionService {
     private readonly auditLogService: AuditLogService,
   ) {}
 
-  async create(
-    createDto: CreatePermissionDto,
-    createdBy?: string,
-  ): Promise<Permission> {
+  async create(createDto: CreatePermissionDto, createdBy?: string): Promise<Permission> {
     // Check if code already exists
     const existing = await this.repository.findOne({
       where: { code: createDto.code },
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Permission with code ${createDto.code} already exists`,
-      );
+      throw new ConflictException(`Permission with code ${createDto.code} already exists`);
     }
 
     const permission = this.repository.create({
@@ -77,10 +72,9 @@ export class PermissionService {
     }
 
     if (filters?.search) {
-      query.andWhere(
-        '(permission.code ILIKE :search OR permission.name ILIKE :search)',
-        { search: `%${filters.search}%` },
-      );
+      query.andWhere('(permission.code ILIKE :search OR permission.name ILIKE :search)', {
+        search: `%${filters.search}%`,
+      });
     }
 
     query.orderBy('permission.module', 'ASC').addOrderBy('permission.action', 'ASC');
@@ -167,10 +161,7 @@ export class PermissionService {
     return updated;
   }
 
-  async bulkCreate(
-    permissions: CreatePermissionDto[],
-    createdBy?: string,
-  ): Promise<Permission[]> {
+  async bulkCreate(permissions: CreatePermissionDto[], createdBy?: string): Promise<Permission[]> {
     const created: Permission[] = [];
 
     for (const dto of permissions) {

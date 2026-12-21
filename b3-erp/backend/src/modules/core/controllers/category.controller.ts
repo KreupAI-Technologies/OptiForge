@@ -12,13 +12,7 @@ import {
   ParseUUIDPipe,
   Patch,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { CategoryService } from '../services/category.service';
 import { CreateCategoryDto } from '../dto/create-category.dto';
 import { UpdateCategoryDto } from '../dto/update-category.dto';
@@ -83,9 +77,7 @@ export class CategoryController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 409, description: 'Category already exists' })
-  async create(
-    @Body() createCategoryDto: CreateCategoryDto,
-  ): Promise<CategoryResponseDto> {
+  async create(@Body() createCategoryDto: CreateCategoryDto): Promise<CategoryResponseDto> {
     return this.categoryService.create(createCategoryDto);
   }
 
@@ -98,9 +90,7 @@ export class CategoryController {
     type: CategoryResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Category not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<CategoryResponseDto> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<CategoryResponseDto> {
     return this.categoryService.findOne(id);
   }
 
@@ -147,9 +137,7 @@ export class CategoryController {
     description: 'Category hierarchy retrieved successfully',
     type: [CategoryResponseDto],
   })
-  async getHierarchy(
-    @Query('categoryType') categoryType?: string,
-  ): Promise<CategoryResponseDto[]> {
+  async getHierarchy(@Query('categoryType') categoryType?: string): Promise<CategoryResponseDto[]> {
     return this.categoryService.getHierarchy(categoryType);
   }
 
@@ -190,9 +178,7 @@ export class CategoryController {
     type: CategoryResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Category not found' })
-  async toggleActive(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<CategoryResponseDto> {
+  async toggleActive(@Param('id', ParseUUIDPipe) id: string): Promise<CategoryResponseDto> {
     return this.categoryService.toggleActive(id);
   }
 

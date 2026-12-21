@@ -20,7 +20,9 @@ export class WorkflowProcessor {
   async reserveMaterials(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, userId } = job.data;
     const r = await this.workOrderStock.reserve(workOrderId, userId || 'system');
-    this.logger.log(`WO ${workOrderNumber}: ${r.reserved.length} component(s) held, ${r.shortages.length} short`);
+    this.logger.log(
+      `WO ${workOrderNumber}: ${r.reserved.length} component(s) held, ${r.shortages.length} short`,
+    );
   }
 
   /** Issues the work order's components when it is released. */
@@ -29,7 +31,9 @@ export class WorkflowProcessor {
   async issueMaterials(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, userId } = job.data;
     const r = await this.workOrderStock.issue(workOrderId, userId || 'system');
-    this.logger.log(`WO ${workOrderNumber}: issued in ${r.posted.join(', ') || 'nothing'}${r.failed.length ? `; not issued ${r.failed.join(', ')}` : ''}`);
+    this.logger.log(
+      `WO ${workOrderNumber}: issued in ${r.posted.join(', ') || 'nothing'}${r.failed.length ? `; not issued ${r.failed.join(', ')}` : ''}`,
+    );
   }
 
   /** Receives a completed work order's good output at the issued material cost. */
@@ -38,6 +42,8 @@ export class WorkflowProcessor {
   async receiveFinishedGoods(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, userId } = job.data;
     const r = await this.workOrderStock.receive(workOrderId, userId || 'system');
-    this.logger.log(`WO ${workOrderNumber}: ${r.entryNumber ? `received in ${r.entryNumber}` : `no receipt (${r.skipped})`}`);
+    this.logger.log(
+      `WO ${workOrderNumber}: ${r.entryNumber ? `received in ${r.entryNumber}` : `no receipt (${r.skipped})`}`,
+    );
   }
 }

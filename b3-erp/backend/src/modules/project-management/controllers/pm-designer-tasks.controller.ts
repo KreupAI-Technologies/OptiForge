@@ -24,7 +24,10 @@ export class PmDesignerTasksController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmDesignerTaskEntity)) body: Partial<PmDesignerTaskEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmDesignerTaskEntity)) body: Partial<PmDesignerTaskEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

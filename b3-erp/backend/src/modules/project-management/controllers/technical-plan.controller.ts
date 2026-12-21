@@ -1,7 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { TechnicalPlanService } from '../services/technical-plan.service';
-import { ConfirmDrawingPlanDto, CreateAccessoryItemDto, ShutterSpecsDto } from '../dto/technical-plan.dto';
+import {
+  ConfirmDrawingPlanDto,
+  CreateAccessoryItemDto,
+  ShutterSpecsDto,
+} from '../dto/technical-plan.dto';
 
 @ApiTags('Project Management - Technical design')
 @Controller('project-management/technical')

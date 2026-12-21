@@ -38,14 +38,17 @@ export class OvertimeSettingsService {
     });
   }
 
-  updateRate(id: string, data: {
-    grade?: string;
-    designation?: string;
-    hourlyRate?: number;
-    multiplier?: number;
-    effectiveFrom?: string;
-    status?: string;
-  }) {
+  updateRate(
+    id: string,
+    data: {
+      grade?: string;
+      designation?: string;
+      hourlyRate?: number;
+      multiplier?: number;
+      effectiveFrom?: string;
+      status?: string;
+    },
+  ) {
     return this.prisma.hrOvertimeRate.update({
       where: { id },
       data: {

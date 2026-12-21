@@ -18,7 +18,15 @@ import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export const SCHEDULE_FREQUENCIES = ['daily', 'weekly', 'monthly', 'quarterly'] as const;
 /** Index = Date.getUTCDay(). */
-export const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+export const WEEKDAYS = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+] as const;
 export const EMAIL_RE = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -46,7 +54,9 @@ export function nextRunAfter(s: Timing, after: Date): Date | null {
       return c;
     }
     case 'weekly': {
-      const idx = WEEKDAYS.indexOf(String(s.dayOfWeek ?? '').toLowerCase() as (typeof WEEKDAYS)[number]);
+      const idx = WEEKDAYS.indexOf(
+        String(s.dayOfWeek ?? '').toLowerCase() as (typeof WEEKDAYS)[number],
+      );
       const dow = idx >= 0 ? idx : 1;
       const c = new Date(Date.UTC(y, mo, d + ((dow - after.getUTCDay() + 7) % 7), h, m));
       if (c <= after) c.setUTCDate(c.getUTCDate() + 7);
@@ -86,7 +96,11 @@ export interface ReportRunOutcome {
 }
 
 const escapeHtml = (v: unknown) =>
-  (v === null || v === undefined ? '' : String(v)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  (v === null || v === undefined ? '' : String(v))
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 /**
  * Sends support scheduled reports. Every 10 minutes it finds active schedules
@@ -100,7 +114,8 @@ export class SupportReportSenderService {
   private readonly logger = new Logger(SupportReportSenderService.name);
 
   constructor(
-    @InjectRepository(SupportReportSchedule) private readonly repo: Repository<SupportReportSchedule>,
+    @InjectRepository(SupportReportSchedule)
+    private readonly repo: Repository<SupportReportSchedule>,
     private readonly analytics: SupportAnalyticsService,
     private readonly email: EmailService,
   ) {}
@@ -127,13 +142,20 @@ export class SupportReportSenderService {
       // A schedule with no company would read every company's tickets: never run it.
       if (!s.companyId) continue;
       await TenantContext.run(
-        { companyId: s.companyId, userId: 'system', username: 'report-scheduler', isSystemAdmin: false },
+        {
+          companyId: s.companyId,
+          userId: 'system',
+          username: 'report-scheduler',
+          isSystemAdmin: false,
+        },
         async () => {
           try {
             const out = await this.runScheduled(s, now);
             if (out && out.delivered > 0) sent += 1;
           } catch (err) {
-            this.logger.error(`Support report ${s.id} (${s.reportName}) failed: ${(err as Error)?.message}`);
+            this.logger.error(
+              `Support report ${s.id} (${s.reportName}) failed: ${(err as Error)?.message}`,
+            );
           }
         },
       );
@@ -153,7 +175,12 @@ export class SupportReportSenderService {
       await this.repo
         .createQueryBuilder()
         .update(SupportReportSchedule)
-        .set({ isActive: false, nextRunAt: null as any, lastRunStatus: 'failed', lastError: `Unknown frequency "${s.frequency}"` })
+        .set({
+          isActive: false,
+          nextRunAt: null as any,
+          lastRunStatus: 'failed',
+          lastError: `Unknown frequency "${s.frequency}"`,
+        })
         .where('id = :id', { id: s.id })
         .execute();
       return null;
@@ -188,11 +215,17 @@ export class SupportReportSenderService {
   }
 
   /** "Run now": sends the period ending now, without moving the schedule. */
-  async runNow(companyId: string, id: string): Promise<SupportReportSchedule & { outcome: ReportRunOutcome }> {
+  async runNow(
+    companyId: string,
+    id: string,
+  ): Promise<SupportReportSchedule & { outcome: ReportRunOutcome }> {
     const s = await this.repo.findOne({ where: { id, companyId } });
     if (!s) throw new NotFoundException(`Report schedule with ID ${id} not found`);
     const now = new Date();
-    await this.repo.update({ id: s.id }, { lastRunAt: now, lastRunStatus: 'running', lastError: null });
+    await this.repo.update(
+      { id: s.id },
+      { lastRunAt: now, lastRunStatus: 'running', lastError: null },
+    );
     const { from, to } = periodEnding(s.frequency, now);
     const outcome = await this.deliver(s, from, to, now);
     const fresh = await this.repo.findOneOrFail({ where: { id: s.id } });
@@ -200,9 +233,22 @@ export class SupportReportSenderService {
   }
 
   /** Renders the report for [from, to], emails it, and records how it went. */
-  async deliver(s: SupportReportSchedule, from: Date, to: Date, now: Date): Promise<ReportRunOutcome> {
-    const recipients = (s.recipients ?? []).map((r) => String(r).trim()).filter((r) => EMAIL_RE.test(r));
-    let out: ReportRunOutcome = { status: 'failed', error: null, rows: null, delivered: 0, recipients: recipients.length };
+  async deliver(
+    s: SupportReportSchedule,
+    from: Date,
+    to: Date,
+    now: Date,
+  ): Promise<ReportRunOutcome> {
+    const recipients = (s.recipients ?? [])
+      .map((r) => String(r).trim())
+      .filter((r) => EMAIL_RE.test(r));
+    let out: ReportRunOutcome = {
+      status: 'failed',
+      error: null,
+      rows: null,
+      delivered: 0,
+      recipients: recipients.length,
+    };
     try {
       if (!recipients.length) throw new Error('The schedule has no valid recipients');
       const table = await this.analytics.reportFor(s.reportType, s.reportName, from, to);
@@ -229,13 +275,20 @@ export class SupportReportSenderService {
       }
       out = {
         status: delivered === recipients.length ? 'success' : delivered ? 'partial' : 'failed',
-        error: delivered === recipients.length ? null : `${recipients.length - delivered} of ${recipients.length} email(s) could not be sent`,
+        error:
+          delivered === recipients.length
+            ? null
+            : `${recipients.length - delivered} of ${recipients.length} email(s) could not be sent`,
         rows: table.rows.length,
         delivered,
         recipients: recipients.length,
       };
     } catch (err) {
-      out = { ...out, status: 'failed', error: ((err as Error)?.message ?? String(err)).slice(0, 500) };
+      out = {
+        ...out,
+        status: 'failed',
+        error: ((err as Error)?.message ?? String(err)).slice(0, 500),
+      };
     }
     await this.repo
       .createQueryBuilder()
@@ -250,15 +303,24 @@ export class SupportReportSenderService {
       })
       .where('id = :id', { id: s.id })
       .execute();
-    if (out.status !== 'success') this.logger.warn(`Support report ${s.id} ${out.status}: ${out.error}`);
+    if (out.status !== 'success')
+      this.logger.warn(`Support report ${s.id} ${out.status}: ${out.error}`);
     return out;
   }
 
   private html(def: ReportDefinition, rows: number, filename: string): string {
-    const head = def.columns.map((c) => `<th style="text-align:left;padding:4px;border-bottom:1px solid #ccc">${escapeHtml(c.header)}</th>`).join('');
+    const head = def.columns
+      .map(
+        (c) =>
+          `<th style="text-align:left;padding:4px;border-bottom:1px solid #ccc">${escapeHtml(c.header)}</th>`,
+      )
+      .join('');
     const body = def.rows
       .slice(0, 50)
-      .map((r) => `<tr>${def.columns.map((c) => `<td style="padding:4px">${escapeHtml(r[c.key])}</td>`).join('')}</tr>`)
+      .map(
+        (r) =>
+          `<tr>${def.columns.map((c) => `<td style="padding:4px">${escapeHtml(r[c.key])}</td>`).join('')}</tr>`,
+      )
       .join('');
     const more = rows > 50 ? `<p>Showing 50 of ${rows} rows; the full report is attached.</p>` : '';
     return `<h2>${escapeHtml(def.title)}</h2><p>${escapeHtml(def.subtitle)}</p>

@@ -37,22 +37,43 @@ const DAY = 86400000;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const money = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const time = (v: unknown) => (v ? new Date(v as any).getTime() : NaN);
-const key = (v: unknown) => String(v ?? '').trim().toLowerCase();
+const key = (v: unknown) =>
+  String(v ?? '')
+    .trim()
+    .toLowerCase();
 
 /** [from, to) of the range containing `now`, and of the one before it. */
-export function periodBounds(range: SalesRange, now: Date): { from: Date; to: Date; prevFrom: Date; label: string } {
+export function periodBounds(
+  range: SalesRange,
+  now: Date,
+): { from: Date; to: Date; prevFrom: Date; label: string } {
   const y = now.getFullYear();
   const m = now.getMonth();
   if (range === 'week') {
     const start = new Date(y, m, now.getDate() - ((now.getDay() + 6) % 7)); // Monday
-    return { from: start, to: new Date(start.getTime() + 7 * DAY), prevFrom: new Date(start.getTime() - 7 * DAY), label: 'This week' };
+    return {
+      from: start,
+      to: new Date(start.getTime() + 7 * DAY),
+      prevFrom: new Date(start.getTime() - 7 * DAY),
+      label: 'This week',
+    };
   }
   if (range === 'quarter') {
     const q = Math.floor(m / 3) * 3;
-    return { from: new Date(y, q, 1), to: new Date(y, q + 3, 1), prevFrom: new Date(y, q - 3, 1), label: `Q${q / 3 + 1} ${y}` };
+    return {
+      from: new Date(y, q, 1),
+      to: new Date(y, q + 3, 1),
+      prevFrom: new Date(y, q - 3, 1),
+      label: `Q${q / 3 + 1} ${y}`,
+    };
   }
   if (range === 'year') {
-    return { from: new Date(y, 0, 1), to: new Date(y + 1, 0, 1), prevFrom: new Date(y - 1, 0, 1), label: String(y) };
+    return {
+      from: new Date(y, 0, 1),
+      to: new Date(y + 1, 0, 1),
+      prevFrom: new Date(y - 1, 0, 1),
+      label: String(y),
+    };
   }
   return {
     from: new Date(y, m, 1),
@@ -63,13 +84,16 @@ export function periodBounds(range: SalesRange, now: Date): { from: Date; to: Da
 }
 
 const wonTime = (l: DashLead) => time(l.wonAt ?? l.updatedAt);
-const within = (t: number, from: Date, to: Date) => Number.isFinite(t) && t >= from.getTime() && t < to.getTime();
+const within = (t: number, from: Date, to: Date) =>
+  Number.isFinite(t) && t >= from.getTime() && t < to.getTime();
 
 function stats(leads: DashLead[], from: Date, to: Date) {
   const won = leads.filter((l) => l.status === 'won' && within(wonTime(l), from, to));
   const lost = leads.filter((l) => l.status === 'lost' && within(time(l.updatedAt), from, to));
   const revenue = won.reduce((s, l) => s + money(l.estimatedValue), 0);
-  const cycles = won.map((l) => (wonTime(l) - time(l.createdAt)) / DAY).filter((d) => Number.isFinite(d) && d >= 0);
+  const cycles = won
+    .map((l) => (wonTime(l) - time(l.createdAt)) / DAY)
+    .filter((d) => Number.isFinite(d) && d >= 0);
   return {
     won,
     revenue,
@@ -96,7 +120,12 @@ export const DEAL_SIZE_BANDS: Array<{ label: string; min: number; max: number }>
   { label: '₹50L and above', min: 5000000, max: Infinity },
 ];
 
-export function salesDashboard(leads: DashLead[], members: DashMember[], range: SalesRange, now = new Date()) {
+export function salesDashboard(
+  leads: DashLead[],
+  members: DashMember[],
+  range: SalesRange,
+  now = new Date(),
+) {
   const p = periodBounds(range, now);
   const cur = stats(leads, p.from, p.to);
   const prev = stats(leads, p.prevFrom, p.from);
@@ -166,7 +195,9 @@ export function salesDashboard(leads: DashLead[], members: DashMember[], range: 
   team.sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name));
 
   const dealSizes = DEAL_SIZE_BANDS.map((b) => {
-    const count = cur.won.filter((l) => money(l.estimatedValue) >= b.min && money(l.estimatedValue) < b.max).length;
+    const count = cur.won.filter(
+      (l) => money(l.estimatedValue) >= b.min && money(l.estimatedValue) < b.max,
+    ).length;
     return { range: b.label, count, percentage: cur.deals ? r1((count / cur.deals) * 100) : 0 };
   });
 
@@ -183,7 +214,12 @@ export function salesDashboard(leads: DashLead[], members: DashMember[], range: 
     }
   }
   const productMix = [...mix.entries()]
-    .map(([product, v]) => ({ product, revenue: Math.round(v.revenue), deals: v.deals, avgDeal: Math.round(v.revenue / v.deals) }))
+    .map(([product, v]) => ({
+      product,
+      revenue: Math.round(v.revenue),
+      deals: v.deals,
+      avgDeal: Math.round(v.revenue / v.deals),
+    }))
     .sort((a, b) => b.revenue - a.revenue || a.product.localeCompare(b.product));
 
   return {
@@ -197,7 +233,10 @@ export function salesDashboard(leads: DashLead[], members: DashMember[], range: 
       salesCycle: metric(cur.salesCycle, prev.salesCycle),
       newLeads: metric(cur.newLeads, prev.newLeads),
     },
-    quota: { total: totalQuota, attainment: totalQuota ? r1((cur.revenue / totalQuota) * 100) : null },
+    quota: {
+      total: totalQuota,
+      attainment: totalQuota ? r1((cur.revenue / totalQuota) * 100) : null,
+    },
     monthly,
     team,
     dealSizes,

@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { PendingApprovalItem } from '../entities/pending-approval-item.entity';
 import { PendingApprovalItemService } from '../services/pending-approval-item.service';
 
@@ -20,9 +10,7 @@ import { PendingApprovalDecisionDto } from '../dto/pending-approval-decision.dto
 const company = (header?: string) => companyOr(header, 'default');
 @Controller('workflow/pending-approvals')
 export class PendingApprovalItemController {
-  constructor(
-    private readonly pendingApprovalService: PendingApprovalItemService,
-  ) {}
+  constructor(private readonly pendingApprovalService: PendingApprovalItemService) {}
 
   @Post()
   create(
@@ -68,10 +56,7 @@ export class PendingApprovalItemController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.pendingApprovalService.delete(company(companyId), id);
   }
 }

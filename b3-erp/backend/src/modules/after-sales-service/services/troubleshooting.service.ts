@@ -16,7 +16,11 @@ export class TroubleshootingService {
     private readonly repo: Repository<TroubleshootingGuide>,
   ) {}
 
-  getGuides(filters?: { status?: string; category?: string; search?: string }): Promise<TroubleshootingGuide[]> {
+  getGuides(filters?: {
+    status?: string;
+    category?: string;
+    search?: string;
+  }): Promise<TroubleshootingGuide[]> {
     const qb = this.repo.createQueryBuilder('g').where("g.status <> 'archived'");
     if (filters?.status) qb.andWhere('g.status = :status', { status: filters.status });
     if (filters?.category) qb.andWhere('g.category = :category', { category: filters.category });

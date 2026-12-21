@@ -1,5 +1,8 @@
 import { PurchaseReturnService } from '../../../src/modules/procurement/services/purchase-return.service';
-import { PurchaseReturn, PurchaseReturnStatus } from '../../../src/modules/procurement/entities/purchase-return.entity';
+import {
+  PurchaseReturn,
+  PurchaseReturnStatus,
+} from '../../../src/modules/procurement/entities/purchase-return.entity';
 import { GoodsReceipt } from '../../../src/modules/procurement/entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../../../src/modules/procurement/entities/goods-receipt-item.entity';
 import { PurchaseInvoice } from '../../../src/modules/procurement/entities/purchase-invoice.entity';
@@ -28,7 +31,16 @@ describe('PurchaseReturnService views', () => {
 
   it('filters by status, vendor and text and returns the paged envelope', async () => {
     const { qb, calls } = qbMock(
-      [{ id: 'r1', returnNumber: 'PRN-1', status: PurchaseReturnStatus.APPROVED, totalAmount: '590.00', subtotal: '500', taxAmount: '90' }],
+      [
+        {
+          id: 'r1',
+          returnNumber: 'PRN-1',
+          status: PurchaseReturnStatus.APPROVED,
+          totalAmount: '590.00',
+          subtotal: '500',
+          taxAmount: '90',
+        },
+      ],
       61,
     );
     const repo = { createQueryBuilder: jest.fn(() => qb) };
@@ -52,21 +64,70 @@ describe('PurchaseReturnService views', () => {
     expect(qb.skip).toHaveBeenCalledWith(40);
     expect(qb.take).toHaveBeenCalledWith(20);
     expect(res.pagination).toMatchObject({ total: 61, page: 3, limit: 20 });
-    expect(res.results[0]).toMatchObject({ id: 'r1', totalAmount: 590, subtotal: 500, taxAmount: 90 });
+    expect(res.results[0]).toMatchObject({
+      id: 'r1',
+      totalAmount: 590,
+      subtotal: 500,
+      taxAmount: 90,
+    });
   });
 
   it('lists inspected receipts with rejected lines not yet returned', async () => {
     const { qb } = qbMock([
-      { id: 'gi-2', goodsReceiptId: 'g1', lineNumber: 2, itemCode: 'B', itemName: 'Bolt', uom: 'Nos', receivedQuantity: '50', rejectedQuantity: '5', unitPrice: '2', rejectionReason: 'Thread' },
-      { id: 'gi-1', goodsReceiptId: 'g1', lineNumber: 1, itemCode: 'S', itemName: 'Sheet', uom: 'Sheets', receivedQuantity: '10', rejectedQuantity: '3', unitPrice: '100', rejectionReason: null },
-      { id: 'gi-9', goodsReceiptId: 'g-uninspected', lineNumber: 1, itemCode: 'X', itemName: 'X', uom: 'Nos', receivedQuantity: '1', rejectedQuantity: '1', unitPrice: '1' },
+      {
+        id: 'gi-2',
+        goodsReceiptId: 'g1',
+        lineNumber: 2,
+        itemCode: 'B',
+        itemName: 'Bolt',
+        uom: 'Nos',
+        receivedQuantity: '50',
+        rejectedQuantity: '5',
+        unitPrice: '2',
+        rejectionReason: 'Thread',
+      },
+      {
+        id: 'gi-1',
+        goodsReceiptId: 'g1',
+        lineNumber: 1,
+        itemCode: 'S',
+        itemName: 'Sheet',
+        uom: 'Sheets',
+        receivedQuantity: '10',
+        rejectedQuantity: '3',
+        unitPrice: '100',
+        rejectionReason: null,
+      },
+      {
+        id: 'gi-9',
+        goodsReceiptId: 'g-uninspected',
+        lineNumber: 1,
+        itemCode: 'X',
+        itemName: 'X',
+        uom: 'Nos',
+        receivedQuantity: '1',
+        rejectedQuantity: '1',
+        unitPrice: '1',
+      },
     ]);
     const grnFind = jest.fn(async () => [
-      { id: 'g1', grnNumber: 'GRN-1', grnDate: '2026-12-01', vendorId: 'V1', vendorName: 'Alpha', purchaseOrderNumber: 'PO-1', warehouseName: 'Main' },
+      {
+        id: 'g1',
+        grnNumber: 'GRN-1',
+        grnDate: '2026-12-01',
+        vendorId: 'V1',
+        vendorName: 'Alpha',
+        purchaseOrderNumber: 'PO-1',
+        warehouseName: 'Main',
+      },
     ]);
     const ds = {
       getRepository: jest.fn((e: unknown) =>
-        e === GoodsReceiptItem ? { createQueryBuilder: () => qb } : e === GoodsReceipt ? { find: grnFind } : null,
+        e === GoodsReceiptItem
+          ? { createQueryBuilder: () => qb }
+          : e === GoodsReceipt
+            ? { find: grnFind }
+            : null,
       ),
     };
     const service = new PurchaseReturnService({} as any, ds as any);
@@ -84,7 +145,9 @@ describe('PurchaseReturnService views', () => {
   it('returns nothing when no line is waiting', async () => {
     const { qb } = qbMock([]);
     const ds = { getRepository: jest.fn(() => ({ createQueryBuilder: () => qb })) };
-    expect(await new PurchaseReturnService({} as any, ds as any).returnableGoodsReceipts()).toEqual([]);
+    expect(await new PurchaseReturnService({} as any, ds as any).returnableGoodsReceipts()).toEqual(
+      [],
+    );
   });
 
   it('shows the debit note and the invoice it is against', async () => {
@@ -100,14 +163,37 @@ describe('PurchaseReturnService views', () => {
       balanceAmount: '0',
       againstInvoiceId: 'inv-1',
     };
-    const invoice = { id: 'inv-1', internalInvoiceNumber: 'PI-1', invoiceType: 'Standard', status: 'Posted', totalAmount: '1180', balanceAmount: '826', debitNoteAmount: '354' };
-    const findOne = jest.fn(async ({ where }: any) => (where.id === 'dn-1' ? note : where.id === 'inv-1' ? invoice : null));
-    const returns = { findOne: jest.fn(async () => ({ id: 'r1', debitNoteId: 'dn-1' }) as Partial<PurchaseReturn>) };
-    const ds = { getRepository: jest.fn((e: unknown) => (e === PurchaseInvoice ? { findOne } : null)) };
+    const invoice = {
+      id: 'inv-1',
+      internalInvoiceNumber: 'PI-1',
+      invoiceType: 'Standard',
+      status: 'Posted',
+      totalAmount: '1180',
+      balanceAmount: '826',
+      debitNoteAmount: '354',
+    };
+    const findOne = jest.fn(async ({ where }: any) =>
+      where.id === 'dn-1' ? note : where.id === 'inv-1' ? invoice : null,
+    );
+    const returns = {
+      findOne: jest.fn(async () => ({ id: 'r1', debitNoteId: 'dn-1' }) as Partial<PurchaseReturn>),
+    };
+    const ds = {
+      getRepository: jest.fn((e: unknown) => (e === PurchaseInvoice ? { findOne } : null)),
+    };
     const view = await new PurchaseReturnService(returns as any, ds as any).debitNote('r1');
 
-    expect(view.debitNote).toMatchObject({ id: 'dn-1', status: 'Posted', isPostedToAccounting: true, totalAmount: 354 });
-    expect(view.againstInvoice).toMatchObject({ id: 'inv-1', balanceAmount: 826, debitNoteAmount: 354 });
+    expect(view.debitNote).toMatchObject({
+      id: 'dn-1',
+      status: 'Posted',
+      isPostedToAccounting: true,
+      totalAmount: 354,
+    });
+    expect(view.againstInvoice).toMatchObject({
+      id: 'inv-1',
+      balanceAmount: 826,
+      debitNoteAmount: 354,
+    });
   });
 
   it('has no debit note before dispatch', async () => {
@@ -123,6 +209,8 @@ describe('PurchaseReturnService views', () => {
 
   it('a missing return is not found', async () => {
     const returns = { findOne: jest.fn(async () => null) };
-    await expect(new PurchaseReturnService(returns as any, {} as any).debitNote('x')).rejects.toThrow(/not found/);
+    await expect(
+      new PurchaseReturnService(returns as any, {} as any).debitNote('x'),
+    ).rejects.toThrow(/not found/);
   });
 });

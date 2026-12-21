@@ -14,18 +14,12 @@ export class TrainingReportController {
   }
 
   @Get('employee/:id')
-  getEmployeeReport(
-    @Query('companyId') companyId: string,
-    @Param('id') id: string,
-  ) {
+  getEmployeeReport(@Query('companyId') companyId: string, @Param('id') id: string) {
     return this.service.getEmployeeReport(companyOr(companyId, 'company-1'), id);
   }
 
   @Get('department/:id')
-  getDepartmentReport(
-    @Query('companyId') companyId: string,
-    @Param('id') id: string,
-  ) {
+  getDepartmentReport(@Query('companyId') companyId: string, @Param('id') id: string) {
     return this.service.getDepartmentReport(companyOr(companyId, 'company-1'), id);
   }
 

@@ -1,10 +1,19 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
 
 export enum HandoverStepStatus {
-    PENDING = 'pending',
-    IN_PROGRESS = 'in_progress',
-    COMPLETED = 'completed',
+  PENDING = 'pending',
+  IN_PROGRESS = 'in_progress',
+  COMPLETED = 'completed',
 }
 
 /**
@@ -20,38 +29,38 @@ export class HandoverChecklistStep {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({ name: 'project_id' })
-    projectId: string;
+  @Column({ name: 'project_id' })
+  projectId: string;
 
-    @ManyToOne(() => Project)
-    @JoinColumn({ name: 'project_id' })
-    project: Project;
+  @ManyToOne(() => Project)
+  @JoinColumn({ name: 'project_id' })
+  project: Project;
 
-    @Column({ name: 'step_no' })
-    stepNo: number; // 1..8
+  @Column({ name: 'step_no' })
+  stepNo: number; // 1..8
 
-    @Column()
-    title: string;
+  @Column()
+  title: string;
 
-    @Column({
-        type: 'enum',
-        enum: HandoverStepStatus,
-        default: HandoverStepStatus.PENDING,
-    })
-    status: HandoverStepStatus;
+  @Column({
+    type: 'enum',
+    enum: HandoverStepStatus,
+    default: HandoverStepStatus.PENDING,
+  })
+  status: HandoverStepStatus;
 
-    @Column({ type: 'text', nullable: true })
-    notes: string;
+  @Column({ type: 'text', nullable: true })
+  notes: string;
 
-    @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
-    completedAt: Date;
+  @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
+  completedAt: Date;
 
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
 }

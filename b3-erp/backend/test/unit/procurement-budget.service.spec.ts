@@ -33,7 +33,13 @@ describe('ProcurementBudgetService', () => {
 
   describe('update', () => {
     it('applies the change and recomputes available', async () => {
-      repo.findOne.mockResolvedValue({ id: 'b1', name: 'IT', budget: 1000, spent: 200, committed: 100 } as any);
+      repo.findOne.mockResolvedValue({
+        id: 'b1',
+        name: 'IT',
+        budget: 1000,
+        spent: 200,
+        committed: 100,
+      } as any);
       repo.save.mockImplementation(async (row: any) => row);
       const result = await service.update('b1', { name: 'IT Ops', budget: 1500 });
       expect(result.name).toBe('IT Ops');
@@ -67,8 +73,22 @@ describe('ProcurementBudgetService', () => {
   describe('getSummary (aggregation)', () => {
     it('aggregates department + category budgets and derives utilization', async () => {
       repo.find.mockResolvedValue([
-        { name: 'IT', budgetType: 'department', budget: 1000, spent: 400, committed: 100, available: 500 },
-        { name: 'Facilities', budgetType: 'department', budget: 500, spent: 100, committed: 0, available: 400 },
+        {
+          name: 'IT',
+          budgetType: 'department',
+          budget: 1000,
+          spent: 400,
+          committed: 100,
+          available: 500,
+        },
+        {
+          name: 'Facilities',
+          budgetType: 'department',
+          budget: 500,
+          spent: 100,
+          committed: 0,
+          available: 400,
+        },
         { name: 'Raw Materials', budgetType: 'category', budget: 800, spent: 300 },
       ] as any);
 

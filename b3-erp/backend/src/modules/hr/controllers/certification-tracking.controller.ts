@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CertificationTrackingService } from '../services/certification-tracking.service';
 import { CertificationTracking } from '../entities/certification-tracking.entity';
@@ -38,7 +29,8 @@ export class CertificationTrackingController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(CertificationTracking)) body: Partial<CertificationTracking> & { companyId: string },
+    @Body(new EntityBodyPipe(CertificationTracking))
+    body: Partial<CertificationTracking> & { companyId: string },
   ): Promise<CertificationTracking> {
     return this.service.create({
       ...body,

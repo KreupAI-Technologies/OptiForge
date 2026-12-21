@@ -6,7 +6,14 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type EnergyType = 'electricity' | 'natural_gas' | 'diesel' | 'solar' | 'wind' | 'other_renewable' | 'other';
+export type EnergyType =
+  | 'electricity'
+  | 'natural_gas'
+  | 'diesel'
+  | 'solar'
+  | 'wind'
+  | 'other_renewable'
+  | 'other';
 
 @Entity('energy_consumptions')
 export class EnergyConsumption {

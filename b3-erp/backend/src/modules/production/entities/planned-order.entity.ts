@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn, Unique} from 'typeorm';
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { MRPRun } from './mrp-run.entity';
 
 export type PlannedOrderStatus = 'planned' | 'firmed' | 'released' | 'cancelled';
@@ -20,7 +22,7 @@ export class PlannedOrder {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'order_number'})
+  @Column({ name: 'order_number' })
   orderNumber: string;
 
   @Column({ name: 'mrp_run_id', type: 'varchar', nullable: true })
@@ -79,19 +81,23 @@ export class PlannedOrder {
   routingId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  demandSources: {
-    type: 'work_order' | 'sales_order' | 'forecast' | 'safety_stock' | 'dependent_demand';
-    sourceId: string;
-    quantity: number;
-    dueDate: string;
-  }[] | null;
+  demandSources:
+    | {
+        type: 'work_order' | 'sales_order' | 'forecast' | 'safety_stock' | 'dependent_demand';
+        sourceId: string;
+        quantity: number;
+        dueDate: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  pegging: {
-    parentItemId: string;
-    parentOrderId: string;
-    quantity: number;
-  }[] | null;
+  pegging:
+    | {
+        parentItemId: string;
+        parentOrderId: string;
+        quantity: number;
+      }[]
+    | null;
 
   @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
   estimatedCost: number | null;

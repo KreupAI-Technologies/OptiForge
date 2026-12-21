@@ -1,4 +1,7 @@
-import { NCRService, ncrForFailedInspection } from '../../../src/modules/quality/services/ncr.service';
+import {
+  NCRService,
+  ncrForFailedInspection,
+} from '../../../src/modules/quality/services/ncr.service';
 import { NCRSeverity } from '../../../src/modules/quality/entities/ncr.entity';
 
 describe('NCR for a failed inspection', () => {
@@ -25,8 +28,15 @@ describe('NCR for a failed inspection', () => {
     expect(d.description).toContain('Reason: Thickness out of tolerance');
     expect(d.description).toContain('Defects: 3 major');
     expect(d.reportedBy).toBe('qc.lead');
-    expect(ncrForFailedInspection({ ...failed, defects: [{ type: 'c', quantity: 1, severity: 'critical' }] }).severity).toBe(NCRSeverity.CRITICAL);
-    expect(ncrForFailedInspection({ inspectionId: 'x', inspectionNumber: 'QI-8' }).severity).toBe(NCRSeverity.MAJOR);
+    expect(
+      ncrForFailedInspection({
+        ...failed,
+        defects: [{ type: 'c', quantity: 1, severity: 'critical' }],
+      }).severity,
+    ).toBe(NCRSeverity.CRITICAL);
+    expect(ncrForFailedInspection({ inspectionId: 'x', inspectionNumber: 'QI-8' }).severity).toBe(
+      NCRSeverity.MAJOR,
+    );
   });
 
   it('raises once per inspection', async () => {
@@ -40,7 +50,10 @@ describe('NCR for a failed inspection', () => {
     const first = await svc.raiseForFailedInspection(failed);
     const second = await svc.raiseForFailedInspection(failed);
     expect(first.created).toBe(true);
-    expect(second).toMatchObject({ created: false, ncr: { ncrNumber: 'NCR-2026-001', inspectionId: failed.inspectionId } });
+    expect(second).toMatchObject({
+      created: false,
+      ncr: { ncrNumber: 'NCR-2026-001', inspectionId: failed.inspectionId },
+    });
     expect(svc.create).toHaveBeenCalledTimes(1);
   });
 });

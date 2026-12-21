@@ -3,7 +3,10 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { BankAccount, BankAccountType } from '../../src/modules/finance/entities/bank-account.entity';
+import {
+  BankAccount,
+  BankAccountType,
+} from '../../src/modules/finance/entities/bank-account.entity';
 import {
   AccountSubType,
   AccountType,
@@ -17,9 +20,21 @@ import {
   PeriodStatus,
   PeriodType,
 } from '../../src/modules/finance/entities/financial-period.entity';
-import { GeneralLedger, TransactionType } from '../../src/modules/finance/entities/general-ledger.entity';
-import { Invoice, InvoiceLine, InvoiceStatus, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
-import { JournalEntry, JournalEntryLine, JournalStatus } from '../../src/modules/finance/entities/journal-entry.entity';
+import {
+  GeneralLedger,
+  TransactionType,
+} from '../../src/modules/finance/entities/general-ledger.entity';
+import {
+  Invoice,
+  InvoiceLine,
+  InvoiceStatus,
+  InvoiceType,
+} from '../../src/modules/finance/entities/invoice.entity';
+import {
+  JournalEntry,
+  JournalEntryLine,
+  JournalStatus,
+} from '../../src/modules/finance/entities/journal-entry.entity';
 import {
   Payment,
   PaymentMethod,
@@ -39,11 +54,20 @@ import { ProfitCenterService } from '../../src/modules/finance/services/profit-c
 import { CostCenter } from '../../src/modules/finance/entities/cost-accounting.entity';
 import { AssetDisposalService } from '../../src/modules/finance/services/asset-disposal.service';
 import { DisposalMethod } from '../../src/modules/finance/entities/asset-disposal.entity';
-import { AssetDepreciation, AssetStatus, FixedAsset } from '../../src/modules/finance/entities/fixed-asset.entity';
+import {
+  AssetDepreciation,
+  AssetStatus,
+  FixedAsset,
+} from '../../src/modules/finance/entities/fixed-asset.entity';
 import { FixedAssetService } from '../../src/modules/finance/services/fixed-asset.service';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 import { BudgetCrudService } from '../../src/modules/finance/services/budget-crud.service';
-import { Budget, BudgetLine, BudgetStatus, BudgetType } from '../../src/modules/finance/entities/budget.entity';
+import {
+  Budget,
+  BudgetLine,
+  BudgetStatus,
+  BudgetType,
+} from '../../src/modules/finance/entities/budget.entity';
 import { JournalType } from '../../src/modules/finance/entities/journal-entry.entity';
 import { ExpenseClaimService } from '../../src/modules/accounts/services/expense-claim.service';
 import { ExpenseClaim } from '../../src/modules/accounts/entities/expense-claim.entity';
@@ -86,14 +110,21 @@ describePg('Finance banking, periods and credit control', () => {
     return u.toString();
   };
 
-  const account = (accountCode: string, accountName: string, accountType: AccountType, accountSubType: AccountSubType) =>
+  const account = (
+    accountCode: string,
+    accountName: string,
+    accountType: AccountType,
+    accountSubType: AccountSubType,
+  ) =>
     as(() =>
       ds.getRepository(ChartOfAccounts).save({
         accountCode,
         accountName,
         accountType,
         accountSubType,
-        normalBalance: [AccountType.ASSET, AccountType.EXPENSE].includes(accountType) ? BalanceType.DEBIT : BalanceType.CREDIT,
+        normalBalance: [AccountType.ASSET, AccountType.EXPENSE].includes(accountType)
+          ? BalanceType.DEBIT
+          : BalanceType.CREDIT,
         isActive: true,
         allowPosting: true,
       } as Partial<ChartOfAccounts>),
@@ -116,7 +147,10 @@ describePg('Finance banking, periods and credit control', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     journals = new JournalEntryService(
       ds.getRepository(JournalEntry),
@@ -124,17 +158,33 @@ describePg('Finance banking, periods and credit control', () => {
       ds.getRepository(GeneralLedger),
       ds,
     );
-    ledger = new LedgerPostingService(new PostingAccountsService(ds.getRepository(PostingAccount)), journals);
+    ledger = new LedgerPostingService(
+      new PostingAccountsService(ds.getRepository(PostingAccount)),
+      journals,
+    );
     banks = new BankAccountService(ds.getRepository(BankAccount), ds);
     recs = new BankReconciliationService(
-      ds.getRepository((await import('../../src/modules/finance/entities/bank-reconciliation.entity')).BankReconciliation),
-      ds.getRepository((await import('../../src/modules/finance/entities/bank-reconciliation.entity')).BankStatement),
+      ds.getRepository(
+        (await import('../../src/modules/finance/entities/bank-reconciliation.entity'))
+          .BankReconciliation,
+      ),
+      ds.getRepository(
+        (await import('../../src/modules/finance/entities/bank-reconciliation.entity'))
+          .BankStatement,
+      ),
       ds,
       ledger,
     );
     periods = new FinancialPeriodService(ds);
     credit = new CreditControlService(ds);
-    invoices = new InvoiceService(ds.getRepository(Invoice), ds.getRepository(InvoiceLine), ds, ledger, undefined, credit);
+    invoices = new InvoiceService(
+      ds.getRepository(Invoice),
+      ds.getRepository(InvoiceLine),
+      ds,
+      ledger,
+      undefined,
+      credit,
+    );
 
     await as(async () => {
       const fy = await ds.getRepository(FinancialYear).save({
@@ -146,20 +196,40 @@ describePg('Finance banking, periods and credit control', () => {
       const generated = await periods.generateMonthlyPeriods(fy.id);
       expect(generated).toHaveLength(12);
       // Earlier months are closed so June can close in order.
-      await ds.getRepository(FinancialPeriod).update(
-        { financialYearId: fy.id, periodNumber: 1 },
-        { status: PeriodStatus.CLOSED },
-      );
+      await ds
+        .getRepository(FinancialPeriod)
+        .update({ financialYearId: fy.id, periodNumber: 1 }, { status: PeriodStatus.CLOSED });
       for (let n = 2; n <= 5; n++) {
-        await ds.getRepository(FinancialPeriod).update({ financialYearId: fy.id, periodNumber: n }, { status: PeriodStatus.CLOSED });
+        await ds
+          .getRepository(FinancialPeriod)
+          .update({ financialYearId: fy.id, periodNumber: n }, { status: PeriodStatus.CLOSED });
       }
-      june = await ds.getRepository(FinancialPeriod).findOneByOrFail({ financialYearId: fy.id, periodNumber: 6 });
-      july = await ds.getRepository(FinancialPeriod).findOneByOrFail({ financialYearId: fy.id, periodNumber: 7 });
+      june = await ds
+        .getRepository(FinancialPeriod)
+        .findOneByOrFail({ financialYearId: fy.id, periodNumber: 6 });
+      july = await ds
+        .getRepository(FinancialPeriod)
+        .findOneByOrFail({ financialYearId: fy.id, periodNumber: 7 });
       expect(june).toMatchObject({ periodName: `June ${Y}`, periodType: PeriodType.MONTH });
     });
-    bankGl = await account('1201', 'HDFC current account', AccountType.ASSET, AccountSubType.CURRENT_ASSET);
-    chargesGl = await account('6801', 'Bank charges', AccountType.EXPENSE, AccountSubType.FINANCIAL_EXPENSE);
-    incomeGl = await account('4801', 'Interest income', AccountType.INCOME, AccountSubType.NON_OPERATING_INCOME);
+    bankGl = await account(
+      '1201',
+      'HDFC current account',
+      AccountType.ASSET,
+      AccountSubType.CURRENT_ASSET,
+    );
+    chargesGl = await account(
+      '6801',
+      'Bank charges',
+      AccountType.EXPENSE,
+      AccountSubType.FINANCIAL_EXPENSE,
+    );
+    incomeGl = await account(
+      '4801',
+      'Interest income',
+      AccountType.INCOME,
+      AccountSubType.NON_OPERATING_INCOME,
+    );
   });
 
   afterAll(async () => {
@@ -195,7 +265,12 @@ describePg('Finance banking, periods and credit control', () => {
         glAccountId: bankGl.id,
       }),
     );
-    expect(bank).toMatchObject({ isDefault: true, bookBalance: 0, glAccountCode: '1201', status: 'Active' });
+    expect(bank).toMatchObject({
+      isDefault: true,
+      bookBalance: 0,
+      glAccountCode: '1201',
+      status: 'Active',
+    });
     await expect(
       as(() =>
         banks.create({
@@ -268,8 +343,19 @@ describePg('Finance banking, periods and credit control', () => {
     const imported = await as(() =>
       recs.importStatement(bank.id, {
         lines: [
-          { transactionDate: `${Y}-06-11`, description: 'NEFT HARBOUR GRILL', referenceNumber: 'RCPT-0001', creditAmount: 1000, balance: 1000 },
-          { transactionDate: `${Y}-06-30`, description: 'SMS charges', debitAmount: 50, balance: 950 },
+          {
+            transactionDate: `${Y}-06-11`,
+            description: 'NEFT HARBOUR GRILL',
+            referenceNumber: 'RCPT-0001',
+            creditAmount: 1000,
+            balance: 1000,
+          },
+          {
+            transactionDate: `${Y}-06-30`,
+            description: 'SMS charges',
+            debitAmount: 50,
+            balance: 950,
+          },
         ],
       }),
     );
@@ -278,7 +364,14 @@ describePg('Finance banking, periods and credit control', () => {
     expect(
       await as(() =>
         recs.importStatement(bank.id, {
-          lines: [{ transactionDate: `${Y}-06-30`, description: 'SMS charges', debitAmount: 50, balance: 950 }],
+          lines: [
+            {
+              transactionDate: `${Y}-06-30`,
+              description: 'SMS charges',
+              debitAmount: 50,
+              balance: 950,
+            },
+          ],
         }),
       ),
     ).toEqual({ imported: 0, skipped: 1 });
@@ -307,12 +400,18 @@ describePg('Finance banking, periods and credit control', () => {
     ).rejects.toThrow(/still in progress/);
 
     expect(await as(() => recs.autoMatch(id))).toEqual({ matched: 1 });
-    await expect(as(() => recs.complete(id))).rejects.toThrow(/1 statement line\(s\) are not matched/);
+    await expect(as(() => recs.complete(id))).rejects.toThrow(
+      /1 statement line\(s\) are not matched/,
+    );
 
     let ws = await as(() => recs.workspace(id));
     const charge = ws.statementLines.find((s) => !s.isMatched)!;
     ws = await as(() =>
-      recs.postAdjustment(id, { statementLineId: charge.id, accountId: chargesGl.id, description: 'Bank SMS charges' }),
+      recs.postAdjustment(id, {
+        statementLineId: charge.id,
+        accountId: chargesGl.id,
+        description: 'Bank SMS charges',
+      }),
     );
     expect(ws.summary).toMatchObject({
       bookBalance: 650,
@@ -327,8 +426,14 @@ describePg('Finance banking, periods and credit control', () => {
     });
 
     const done = await as(() => recs.complete(id));
-    expect(done.reconciliation).toMatchObject({ status: 'Completed', reconciledBy: 'alice', isBalanced: true });
-    expect(await as(() => ds.getRepository(Payment).findOneByOrFail({ id: payment.id }))).toMatchObject({
+    expect(done.reconciliation).toMatchObject({
+      status: 'Completed',
+      reconciledBy: 'alice',
+      isBalanced: true,
+    });
+    expect(
+      await as(() => ds.getRepository(Payment).findOneByOrFail({ id: payment.id })),
+    ).toMatchObject({
       isReconciled: true,
       status: PaymentStatus.RECONCILED,
     });
@@ -370,20 +475,40 @@ describePg('Finance banking, periods and credit control', () => {
       } as Partial<JournalEntry>),
     );
     await expect(as(() => periods.close(june.id))).rejects.toThrow(/JE-DRAFT-1 \(Draft\)/);
-    await as(() => ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.APPROVED }));
+    await as(() =>
+      ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.APPROVED }),
+    );
     await expect(as(() => periods.close(june.id))).rejects.toThrow(/not posted/);
-    await as(() => ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.REJECTED }));
+    await as(() =>
+      ds.getRepository(JournalEntry).update({ id: draft.id }, { status: JournalStatus.REJECTED }),
+    );
 
     // The period-close checklist must be worked through and completed.
-    await expect(as(() => periods.close(june.id))).rejects.toThrow(/Work through the period-close checklist/);
+    await expect(as(() => periods.close(june.id))).rejects.toThrow(
+      /Work through the period-close checklist/,
+    );
     const steps = ds.getRepository(PeriodCloseStep);
     await as(() =>
       steps.save([
-        steps.create({ financialPeriodId: june.id, stepKey: 'bank_reconciliation', stepName: 'Bank Reconciliation', sortOrder: 1, status: 'in-progress' }),
-        steps.create({ financialPeriodId: june.id, stepKey: 'management_review', stepName: 'Management Review', sortOrder: 2, status: 'completed' }),
+        steps.create({
+          financialPeriodId: june.id,
+          stepKey: 'bank_reconciliation',
+          stepName: 'Bank Reconciliation',
+          sortOrder: 1,
+          status: 'in-progress',
+        }),
+        steps.create({
+          financialPeriodId: june.id,
+          stepKey: 'management_review',
+          stepName: 'Management Review',
+          sortOrder: 2,
+          status: 'completed',
+        }),
       ]),
     );
-    await expect(as(() => periods.close(june.id))).rejects.toThrow(/Complete the period-close steps first: Bank Reconciliation$/);
+    await expect(as(() => periods.close(june.id))).rejects.toThrow(
+      /Complete the period-close steps first: Bank Reconciliation$/,
+    );
     await as(() => steps.update({ financialPeriodId: june.id }, { status: 'completed' }));
 
     const closed = await as(() => periods.close(june.id, 'June books final'));
@@ -420,20 +545,24 @@ describePg('Finance banking, periods and credit control', () => {
         totalCredit: 5,
       } as Partial<JournalEntry>),
     );
-    await expect(as(() => ds.transaction((m) => journals.postWithin(m, manual, 'alice')))).rejects.toThrow(
-      /June 2031 is closed/,
-    );
+    await expect(
+      as(() => ds.transaction((m) => journals.postWithin(m, manual, 'alice'))),
+    ).rejects.toThrow(/June 2031 is closed/);
 
     await expect(as(() => periods.reopen(june.id, ' '))).rejects.toThrow(/reason/);
     const reopened = await as(() => periods.reopen(june.id, 'Missed supplier invoice'));
     expect(reopened.status).toBe(PeriodStatus.OPEN);
     expect(reopened.description).toMatch(/Missed supplier invoice/);
-    await as(() => ds.getRepository(JournalEntry).update({ id: manual.id }, { status: JournalStatus.REJECTED }));
+    await as(() =>
+      ds.getRepository(JournalEntry).update({ id: manual.id }, { status: JournalStatus.REJECTED }),
+    );
 
     await expect(as(() => periods.lock(june.id))).rejects.toThrow(/Only a closed period/);
     await as(() => periods.close(june.id));
     const firstFive = await as(() =>
-      ds.getRepository(FinancialPeriod).find({ where: { financialYearId: june.financialYearId }, order: { periodNumber: 'ASC' } }),
+      ds
+        .getRepository(FinancialPeriod)
+        .find({ where: { financialYearId: june.financialYearId }, order: { periodNumber: 'ASC' } }),
     );
     for (const p of firstFive.slice(0, 5)) await as(() => periods.lock(p.id));
     expect((await as(() => periods.lock(june.id))).status).toBe(PeriodStatus.LOCKED);
@@ -443,7 +572,9 @@ describePg('Finance banking, periods and credit control', () => {
 
   it('checks credit limits against open receivables; limit changes need another approver', async () => {
     const limit = await as(() =>
-      ds.getRepository(FinanceCreditLimit).save({ customerId: 'cust-9', customerName: 'Spice Route', creditLimit: 1000 } as any),
+      ds
+        .getRepository(FinanceCreditLimit)
+        .save({ customerId: 'cust-9', customerName: 'Spice Route', creditLimit: 1000 } as any),
     );
     const sale = (n: string, total: number, status: InvoiceStatus) =>
       as(() =>
@@ -467,15 +598,27 @@ describePg('Finance banking, periods and credit control', () => {
     const next = await sale('INV-NEXT-1', 300, InvoiceStatus.SUBMITTED);
 
     const [pos] = await as(() => credit.positions());
-    expect(pos).toMatchObject({ outstanding: 800, overdue: 800, available: 200, utilizationPercent: 80, position: 'good' });
-    await expect(as(() => invoices.approve(next.id))).rejects.toThrow(/over the credit limit of 1000.00/);
-
-    const req = await as(() => credit.requestChange(limit.id, { requestedLimit: 2000, justification: 'Seasonal orders' }));
-    expect(req.requestNumber).toMatch(/^CLR-\d{4}-00001$/);
-    await expect(as(() => credit.requestChange(limit.id, { requestedLimit: 3000, justification: 'x' }))).rejects.toThrow(
-      /still pending/,
+    expect(pos).toMatchObject({
+      outstanding: 800,
+      overdue: 800,
+      available: 200,
+      utilizationPercent: 80,
+      position: 'good',
+    });
+    await expect(as(() => invoices.approve(next.id))).rejects.toThrow(
+      /over the credit limit of 1000.00/,
     );
-    await expect(as(() => credit.decide(req.id, { approve: true }))).rejects.toThrow(/another user must approve/i);
+
+    const req = await as(() =>
+      credit.requestChange(limit.id, { requestedLimit: 2000, justification: 'Seasonal orders' }),
+    );
+    expect(req.requestNumber).toMatch(/^CLR-\d{4}-00001$/);
+    await expect(
+      as(() => credit.requestChange(limit.id, { requestedLimit: 3000, justification: 'x' })),
+    ).rejects.toThrow(/still pending/);
+    await expect(as(() => credit.decide(req.id, { approve: true }))).rejects.toThrow(
+      /another user must approve/i,
+    );
     const decided = await asUser('bob', () => credit.decide(req.id, { approve: true }));
     expect(decided).toMatchObject({ status: 'Approved', decidedBy: 'bob' });
     expect(Number(decided.approvedLimit)).toBe(2000);
@@ -490,13 +633,29 @@ describePg('Finance banking, periods and credit control', () => {
   });
 
   it('reports profit-center results from the posted ledger, children rolled up', async () => {
-    const cogs = await account('5101', 'Cost of goods sold', AccountType.EXPENSE, AccountSubType.COST_OF_GOODS_SOLD);
-    const sales = await account('4101', 'Sales', AccountType.INCOME, AccountSubType.OPERATING_INCOME);
+    const cogs = await account(
+      '5101',
+      'Cost of goods sold',
+      AccountType.EXPENSE,
+      AccountSubType.COST_OF_GOODS_SOLD,
+    );
+    const sales = await account(
+      '4101',
+      'Sales',
+      AccountType.INCOME,
+      AccountSubType.OPERATING_INCOME,
+    );
     const pc = await as(() =>
-      ds.getRepository(CostCenter).save({ costCenterCode: 'PC-OVENS', costCenterName: 'Ovens', isProfitCenter: true } as any),
+      ds
+        .getRepository(CostCenter)
+        .save({ costCenterCode: 'PC-OVENS', costCenterName: 'Ovens', isProfitCenter: true } as any),
     );
     await as(() =>
-      ds.getRepository(CostCenter).save({ costCenterCode: 'CC-OVEN-SVC', costCenterName: 'Oven service', parentCostCenterId: pc.id } as any),
+      ds.getRepository(CostCenter).save({
+        costCenterCode: 'CC-OVEN-SVC',
+        costCenterName: 'Oven service',
+        parentCostCenterId: pc.id,
+      } as any),
     );
     const journal = async (n: string, lines: Array<[string, number, number, string | null]>) =>
       as(async () => {
@@ -511,16 +670,36 @@ describePg('Finance banking, periods and credit control', () => {
           totalCredit: lines.reduce((s, l) => s + l[2], 0),
         } as Partial<JournalEntry>);
         await ds.getRepository(JournalEntryLine).save(
-          lines.map(([accountId, debitAmount, creditAmount, costCenter], i) => ({
-            journalEntryId: je.id, lineNumber: i + 1, accountId, debitAmount, creditAmount, costCenter, description: n,
-          }) as any),
+          lines.map(
+            ([accountId, debitAmount, creditAmount, costCenter], i) =>
+              ({
+                journalEntryId: je.id,
+                lineNumber: i + 1,
+                accountId,
+                debitAmount,
+                creditAmount,
+                costCenter,
+                description: n,
+              }) as any,
+          ),
         );
         await ds.transaction((m) => journals.postWithin(m, je, 'alice'));
       });
-    await journal('JE-PC-1', [[bankGl.id, 10000, 0, null], [sales.id, 0, 10000, 'PC-OVENS']]);
-    await journal('JE-PC-2', [[cogs.id, 6000, 0, 'PC-OVENS'], [bankGl.id, 0, 6000, null]]);
-    await journal('JE-PC-3', [[chargesGl.id, 1000, 0, 'CC-OVEN-SVC'], [bankGl.id, 0, 1000, null]]);
-    const [row] = await as(() => new ProfitCenterService(ds).performance(`${Y}-07-01`, `${Y}-07-31`));
+    await journal('JE-PC-1', [
+      [bankGl.id, 10000, 0, null],
+      [sales.id, 0, 10000, 'PC-OVENS'],
+    ]);
+    await journal('JE-PC-2', [
+      [cogs.id, 6000, 0, 'PC-OVENS'],
+      [bankGl.id, 0, 6000, null],
+    ]);
+    await journal('JE-PC-3', [
+      [chargesGl.id, 1000, 0, 'CC-OVEN-SVC'],
+      [bankGl.id, 0, 1000, null],
+    ]);
+    const [row] = await as(() =>
+      new ProfitCenterService(ds).performance(`${Y}-07-01`, `${Y}-07-31`),
+    );
     expect(row).toMatchObject({
       code: 'PC-OVENS',
       costCenters: ['CC-OVEN-SVC'],
@@ -537,14 +716,29 @@ describePg('Finance banking, periods and credit control', () => {
   it('disposes of a fixed asset: request, second-person approval, gain or loss at book value', async () => {
     const asset = await as(() =>
       ds.getRepository(FixedAsset).save({
-        assetCode: 'FA-001', assetName: 'Combi oven line', assetCategory: 'Machinery',
-        acquisitionDate: `${Y}-01-01` as any, acquisitionCost: 100000, accumulatedDepreciation: 30000,
-        netBookValue: 70000, usefulLifeYears: 5, depreciationStartDate: `${Y}-01-01` as any, status: AssetStatus.ACTIVE,
+        assetCode: 'FA-001',
+        assetName: 'Combi oven line',
+        assetCategory: 'Machinery',
+        acquisitionDate: `${Y}-01-01` as any,
+        acquisitionCost: 100000,
+        accumulatedDepreciation: 30000,
+        netBookValue: 70000,
+        usefulLifeYears: 5,
+        depreciationStartDate: `${Y}-01-01` as any,
+        status: AssetStatus.ACTIVE,
       } as any),
     );
     const svc = new AssetDisposalService(ds, ledger);
     const d = await as(() =>
-      svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SALE, disposalDate: `${Y}-08-01`, saleProceeds: 65000, disposalCost: 1000, buyer: 'Kitchen Resale', reason: 'Replaced' }),
+      svc.request({
+        assetId: asset.id,
+        disposalMethod: DisposalMethod.SALE,
+        disposalDate: `${Y}-08-01`,
+        saleProceeds: 65000,
+        disposalCost: 1000,
+        buyer: 'Kitchen Resale',
+        reason: 'Replaced',
+      }),
     );
     expect(d.disposalNumber).toBe(`AD-${Y}-00001`);
     await expect(as(() => svc.complete(d.id))).rejects.toThrow(/Only an approved/);
@@ -555,24 +749,52 @@ describePg('Finance banking, periods and credit control', () => {
     expect(Number(done.bookValue)).toBe(70000);
     expect(Number(done.gainLoss)).toBe(-6000);
     // Off the books: Dr acc. dep 30000 + bank 64000 + loss 6000 = Cr cost 100000.
-    const je = await as(() => ds.getRepository(JournalEntry).findOneOrFail({ where: { id: done.journalEntryId! }, relations: ['lines'] }));
-    expect(je).toMatchObject({ sourceType: 'AssetDisposal', sourceId: d.id, status: JournalStatus.POSTED });
+    const je = await as(() =>
+      ds
+        .getRepository(JournalEntry)
+        .findOneOrFail({ where: { id: done.journalEntryId! }, relations: ['lines'] }),
+    );
+    expect(je).toMatchObject({
+      sourceType: 'AssetDisposal',
+      sourceId: d.id,
+      status: JournalStatus.POSTED,
+    });
     const codes = await as(() => ds.getRepository(ChartOfAccounts).find());
     const codeOf = (accountId: string) => codes.find((c) => c.id === accountId)?.accountCode;
     const sides = je.lines
       .map((l: any) => [codeOf(l.accountId), Number(l.debitAmount) - Number(l.creditAmount)])
       .sort((a: any, b: any) => String(a[0]).localeCompare(String(b[0])));
-    expect(sides).toEqual([['1021', 64000], ['1530', -100000], ['1531', 30000], ['7530', 6000]]);
-    expect(await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id }))).toMatchObject({ status: AssetStatus.SOLD });
+    expect(sides).toEqual([
+      ['1021', 64000],
+      ['1530', -100000],
+      ['1531', 30000],
+      ['7530', 6000],
+    ]);
+    expect(
+      await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id })),
+    ).toMatchObject({ status: AssetStatus.SOLD });
     await expect(
-      as(() => svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SCRAP, disposalDate: `${Y}-08-02`, reason: 'x' })),
+      as(() =>
+        svc.request({
+          assetId: asset.id,
+          disposalMethod: DisposalMethod.SCRAP,
+          disposalDate: `${Y}-08-02`,
+          reason: 'x',
+        }),
+      ),
     ).rejects.toThrow(/sold/);
   });
 
   it('creates budgets in the right financial year and rolls a year forward as drafts', async () => {
     const budgets = new BudgetCrudService(ds.getRepository(Budget), ds);
     await expect(
-      as(() => budgets.create({ budgetName: 'Too early', startDate: '2020-04-01', totalBudget: 10 } as any)),
+      as(() =>
+        budgets.create({
+          budgetName: 'Too early',
+          startDate: '2020-04-01',
+          totalBudget: 10,
+        } as any),
+      ),
     ).rejects.toThrow(/No financial year covers 2020-04-01/);
     const ops = await as(() =>
       budgets.create({
@@ -585,45 +807,89 @@ describePg('Finance banking, periods and credit control', () => {
         status: BudgetStatus.APPROVED,
       } as any),
     );
-    expect(ops).toMatchObject({ budgetCode: `BUD-${Y}-0001`, budgetType: BudgetType.OPERATING, status: BudgetStatus.DRAFT, totalBudget: 1000 });
+    expect(ops).toMatchObject({
+      budgetCode: `BUD-${Y}-0001`,
+      budgetType: BudgetType.OPERATING,
+      status: BudgetStatus.DRAFT,
+      totalBudget: 1000,
+    });
     await as(() =>
       ds.getRepository(BudgetLine).save({
-        budgetId: ops.id, accountId: chargesGl.id, accountName: 'Bank charges', accountCode: '6801', annualBudgetedAmount: 1000,
+        budgetId: ops.id,
+        accountId: chargesGl.id,
+        accountName: 'Bank charges',
+        accountCode: '6801',
+        annualBudgetedAmount: 1000,
       } as any),
     );
-    await expect(as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 }))).rejects.toThrow(
-      /No financial year covers/,
-    );
+    await expect(
+      as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 })),
+    ).rejects.toThrow(/No financial year covers/);
     await as(() =>
-      ds.getRepository(FinancialYear).save({ yearCode: `FY${Y + 1}`, yearName: `FY ${Y + 1}`, startDate: `${Y + 1}-01-01` as any, endDate: `${Y + 1}-12-31` as any }),
+      ds.getRepository(FinancialYear).save({
+        yearCode: `FY${Y + 1}`,
+        yearName: `FY ${Y + 1}`,
+        startDate: `${Y + 1}-01-01` as any,
+        endDate: `${Y + 1}-12-31` as any,
+      }),
     );
-    const { created } = await as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 }));
+    const { created } = await as(() =>
+      budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 }),
+    );
     expect(created).toHaveLength(1);
-    expect(created[0]).toMatchObject({ budgetCode: `BUD-${Y + 1}-0001`, budgetName: `Operations ${Y + 1}`, status: BudgetStatus.DRAFT, totalBudget: 1100, spent: 0 });
+    expect(created[0]).toMatchObject({
+      budgetCode: `BUD-${Y + 1}-0001`,
+      budgetName: `Operations ${Y + 1}`,
+      status: BudgetStatus.DRAFT,
+      totalBudget: 1100,
+      spent: 0,
+    });
     const lines = await as(() => ds.getRepository(BudgetLine).findBy({ budgetId: created[0].id }));
     expect(lines.map((l) => Number(l.annualBudgetedAmount))).toEqual([1100]);
-    await expect(as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1 }))).rejects.toThrow(/already exists/);
+    await expect(as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1 }))).rejects.toThrow(
+      /already exists/,
+    );
   });
 
   it('records who raised a journal and refuses self-approval', async () => {
     const open = await as(() =>
-      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' } }),
+      ds
+        .getRepository(FinancialPeriod)
+        .find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' } }),
     );
     const period = open[open.length - 1];
     const day = String(period.startDate).slice(0, 10);
     const je = await as(() =>
       journals.create({
-        journalType: JournalType.STANDARD, periodId: period.id, journalDate: day, postingDate: day, description: 'Accrue bank charges',
+        journalType: JournalType.STANDARD,
+        periodId: period.id,
+        journalDate: day,
+        postingDate: day,
+        description: 'Accrue bank charges',
         lines: [
-          { lineNumber: 1, accountId: chargesGl.id, description: 'Charges', debitAmount: 50, creditAmount: 0 },
-          { lineNumber: 2, accountId: bankGl.id, description: 'Charges', debitAmount: 0, creditAmount: 50 },
+          {
+            lineNumber: 1,
+            accountId: chargesGl.id,
+            description: 'Charges',
+            debitAmount: 50,
+            creditAmount: 0,
+          },
+          {
+            lineNumber: 2,
+            accountId: bankGl.id,
+            description: 'Charges',
+            debitAmount: 0,
+            creditAmount: 50,
+          },
         ],
       } as any),
     );
     expect(je.createdBy).toBe('alice');
     const submitted = await as(() => journals.submit(je.id));
     expect(submitted.submittedBy).toBe('alice');
-    await expect(as(() => journals.approve(je.id, 'someone-else'))).rejects.toThrow(/another user must approve/i);
+    await expect(as(() => journals.approve(je.id, 'someone-else'))).rejects.toThrow(
+      /another user must approve/i,
+    );
     await expect(asUser('bob', () => journals.reject(je.id, 'bob', ' '))).rejects.toThrow(/reason/);
     const approved = await asUser('bob', () => journals.approve(je.id, 'spoofed'));
     expect(approved).toMatchObject({ status: JournalStatus.APPROVED, approvedBy: 'bob' });
@@ -631,73 +897,138 @@ describePg('Finance banking, periods and credit control', () => {
 
   it('will not close a period while its close checklist has open tasks', async () => {
     const [first] = await as(() =>
-      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' }, take: 1 }),
+      ds
+        .getRepository(FinancialPeriod)
+        .find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' }, take: 1 }),
     );
     await as(() =>
       ds.getRepository(FinancialPeriod).update(first.id, {
         closingChecklist: [{ taskName: 'Bank reconciled', completed: false }] as any,
       }),
     );
-    await expect(as(() => periods.close(first.id))).rejects.toThrow(/Finish the close checklist first: Bank reconciled/);
+    await expect(as(() => periods.close(first.id))).rejects.toThrow(
+      /Finish the close checklist first: Bank reconciled/,
+    );
     const ticked = await as(() => periods.setChecklistTask(first.id, 0, true));
     expect(ticked.closingChecklist[0]).toMatchObject({ completed: true, completedBy: 'alice' });
-    await expect(as(() => periods.setChecklistTask(first.id, 5, true))).rejects.toThrow(/No such checklist task/);
+    await expect(as(() => periods.setChecklistTask(first.id, 5, true))).rejects.toThrow(
+      /No such checklist task/,
+    );
   });
 
   it('expense claims move through guarded states; the claimant cannot approve', async () => {
     const claims = new ExpenseClaimService(ds.getRepository(ExpenseClaim));
     const asClaimant = <T>(fn: () => Promise<T>) =>
-      TenantContext.run({ companyId: A, userId: 'carol', username: 'carol', employeeId: 'E-7', isSystemAdmin: false }, fn);
+      TenantContext.run(
+        {
+          companyId: A,
+          userId: 'carol',
+          username: 'carol',
+          employeeId: 'E-7',
+          isSystemAdmin: false,
+        },
+        fn,
+      );
     const c = await asClaimant(() =>
-      claims.create({ employeeId: 'E-7', employeeName: 'Carol', claimDate: `${Y}-06-10` as any, totalAmount: 1200, category: 'Travel', description: 'Site visit', status: 'approved', approvedBy: 'carol' } as any),
+      claims.create({
+        employeeId: 'E-7',
+        employeeName: 'Carol',
+        claimDate: `${Y}-06-10` as any,
+        totalAmount: 1200,
+        category: 'Travel',
+        description: 'Site visit',
+        status: 'approved',
+        approvedBy: 'carol',
+      } as any),
     );
     expect(c).toMatchObject({ status: 'draft' });
     expect(c.approvedBy ?? null).toBeNull();
     await expect(asUser('bob', () => claims.approve(c.id))).rejects.toThrow(/it is draft/);
     await asClaimant(() => claims.submit(c.id));
-    await expect(asClaimant(() => claims.update(c.id, { totalAmount: 9999 } as any))).rejects.toThrow(/Cannot edit/);
-    await expect(asClaimant(() => claims.approve(c.id))).rejects.toThrow(/another user must approve/i);
+    await expect(
+      asClaimant(() => claims.update(c.id, { totalAmount: 9999 } as any)),
+    ).rejects.toThrow(/Cannot edit/);
+    await expect(asClaimant(() => claims.approve(c.id))).rejects.toThrow(
+      /another user must approve/i,
+    );
     const ok = await asUser('bob', () => claims.approve(c.id));
     expect(ok).toMatchObject({ status: 'approved', approvedBy: 'bob' });
-    await expect(asUser('bob', () => claims.processPayment(c.id, ''))).rejects.toThrow(/payment reference/);
+    await expect(asUser('bob', () => claims.processPayment(c.id, ''))).rejects.toThrow(
+      /payment reference/,
+    );
     const paid = await asUser('dave', () => claims.processPayment(c.id, 'UTR-1'));
     expect(paid).toMatchObject({ status: 'paid', paidBy: 'dave', paymentReference: 'UTR-1' });
   });
 
   it('depreciates once per monthly period and posts the charge to the ledger', async () => {
     const svc = new FixedAssetService(
-      ds.getRepository(FixedAsset), ds, ledger, new PostingAccountsService(ds.getRepository(PostingAccount)),
+      ds.getRepository(FixedAsset),
+      ds,
+      ledger,
+      new PostingAccountsService(ds.getRepository(PostingAccount)),
     );
     const asset = await as(() =>
       ds.getRepository(FixedAsset).save({
-        assetCode: 'FA-DEP-1', assetName: 'Dishwasher tunnel', assetCategory: 'Plant and Machinery',
-        acquisitionDate: `${Y}-01-01` as any, acquisitionCost: 120000, salvageValue: 0, accumulatedDepreciation: 0,
-        netBookValue: 120000, usefulLifeYears: 5, depreciationStartDate: `${Y}-01-01` as any, status: AssetStatus.ACTIVE,
+        assetCode: 'FA-DEP-1',
+        assetName: 'Dishwasher tunnel',
+        assetCategory: 'Plant and Machinery',
+        acquisitionDate: `${Y}-01-01` as any,
+        acquisitionCost: 120000,
+        salvageValue: 0,
+        accumulatedDepreciation: 0,
+        netBookValue: 120000,
+        usefulLifeYears: 5,
+        depreciationStartDate: `${Y}-01-01` as any,
+        status: AssetStatus.ACTIVE,
       } as any),
     );
     const [open] = await as(() =>
-      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN, periodType: PeriodType.MONTH }, order: { startDate: 'ASC' }, take: 1 }),
+      ds.getRepository(FinancialPeriod).find({
+        where: { status: PeriodStatus.OPEN, periodType: PeriodType.MONTH },
+        order: { startDate: 'ASC' },
+        take: 1,
+      }),
     );
     const first = await as(() => svc.runDepreciation(open.id));
-    expect(first).toMatchObject({ periodId: open.id, processed: 1, alreadyDone: 0, totalDepreciation: 2000 });
+    expect(first).toMatchObject({
+      periodId: open.id,
+      processed: 1,
+      alreadyDone: 0,
+      totalDepreciation: 2000,
+    });
     const again = await as(() => svc.runDepreciation(open.id));
     expect(again).toMatchObject({ processed: 0, alreadyDone: 1, totalDepreciation: 0 });
 
     const after = await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id }));
     expect(Number(after.accumulatedDepreciation)).toBe(2000);
     expect(Number(after.netBookValue)).toBe(118000);
-    const [row] = await as(() => ds.getRepository(AssetDepreciation).find({ where: { assetId: asset.id } }));
+    const [row] = await as(() =>
+      ds.getRepository(AssetDepreciation).find({ where: { assetId: asset.id } }),
+    );
     expect(row).toMatchObject({ periodId: open.id, kind: 'run', isPosted: true });
-    const je = await as(() => ds.getRepository(JournalEntry).findOneOrFail({ where: { id: row.journalEntryId! }, relations: ['lines'] }));
+    const je = await as(() =>
+      ds
+        .getRepository(JournalEntry)
+        .findOneOrFail({ where: { id: row.journalEntryId! }, relations: ['lines'] }),
+    );
     expect(je).toMatchObject({ sourceType: 'AssetDepreciation', status: JournalStatus.POSTED });
     const debit = je.lines.find((l: any) => Number(l.debitAmount) > 0) as any;
     const credit = je.lines.find((l: any) => Number(l.creditAmount) > 0) as any;
     expect(Number(debit.debitAmount)).toBe(2000);
     expect(Number(credit.creditAmount)).toBe(2000);
 
-    await expect(as(() => svc.manualDepreciationEntry('FA-DEP-1', 500000))).rejects.toThrow(/Only 118000 is left/);
+    await expect(as(() => svc.manualDepreciationEntry('FA-DEP-1', 500000))).rejects.toThrow(
+      /Only 118000 is left/,
+    );
     await expect(
-      as(() => ds.getRepository(AssetDepreciation).save({ ...row, id: undefined, depreciationNumber: `${row.depreciationNumber}-X`, journalEntryId: null } as any)),
+      as(() =>
+        ds.getRepository(AssetDepreciation).save({
+          ...row,
+          id: undefined,
+          depreciationNumber: `${row.depreciationNumber}-X`,
+          journalEntryId: null,
+        } as any),
+      ),
     ).rejects.toThrow(/UQ_asset_depreciation_asset_period_run|duplicate key/);
   });
 });

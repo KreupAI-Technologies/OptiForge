@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany, Unique} from 'typeorm';
+  OneToMany,
+  Unique,
+} from 'typeorm';
 import { StockLocation } from './stock-location.entity';
 
 export enum WarehouseType {

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollBonusRecordService } from '../services/payroll-bonus-record.service';
 import { PayrollBonusRecord } from '../entities/payroll-bonus-record.entity';
@@ -50,7 +41,8 @@ export class PayrollBonusRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a bonus record' })
   create(
-    @Body(new EntityBodyPipe(PayrollBonusRecord)) body: Partial<PayrollBonusRecord> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollBonusRecord))
+    body: Partial<PayrollBonusRecord> & { companyId?: string },
   ): Promise<PayrollBonusRecord> {
     return this.service.create(body);
   }

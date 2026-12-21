@@ -167,7 +167,9 @@ export class MfaService {
   async disable(userId: string, code: string, profile: MfaProfile) {
     const user = await this.users.findOneByOrFail({ id: userId });
     if (await this.isRequiredForUser(user, profile)) {
-      throw new ForbiddenException('Two-factor sign-in is required for your role or by your company');
+      throw new ForbiddenException(
+        'Two-factor sign-in is required for your role or by your company',
+      );
     }
     await this.verifyCode(userId, code);
     await this.users.update(userId, {

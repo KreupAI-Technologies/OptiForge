@@ -112,7 +112,13 @@ export class SalesReportService {
       for (const o of orders) {
         for (const l of o.lines) {
           const key = l.itemCode || l.itemName;
-          const r = map.get(key) ?? { code: l.itemCode, name: l.itemName, units: 0, revenue: 0, orders: 0 };
+          const r = map.get(key) ?? {
+            code: l.itemCode,
+            name: l.itemName,
+            units: 0,
+            revenue: 0,
+            orders: 0,
+          };
           r.units += l.quantity;
           r.revenue += l.net;
           r.orders += 1;
@@ -130,7 +136,11 @@ export class SalesReportService {
         ],
         rows: [...map.values()]
           .sort((a, b) => b.revenue - a.revenue)
-          .map((r) => ({ ...r, revenue: round2(r.revenue), avgPrice: r.units ? round2(r.revenue / r.units) : 0 })),
+          .map((r) => ({
+            ...r,
+            revenue: round2(r.revenue),
+            avgPrice: r.units ? round2(r.revenue / r.units) : 0,
+          })),
       };
     }
     const keyOf: Record<Exclude<ReportType, 'sales' | 'product'>, (o: BookedOrder) => string> = {

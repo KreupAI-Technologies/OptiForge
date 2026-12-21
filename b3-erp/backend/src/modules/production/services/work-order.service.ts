@@ -1,11 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Not, Repository } from 'typeorm';
-import { WorkOrder, WorkOrderStatus, WorkOrderPriority, WorkOrderType } from '../entities/work-order.entity';
+import {
+  WorkOrder,
+  WorkOrderStatus,
+  WorkOrderPriority,
+  WorkOrderType,
+} from '../entities/work-order.entity';
 import { BOM, BOMStatus } from '../entities/bom.entity';
 import { WorkOrderItem } from '../entities/work-order-item.entity';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
@@ -30,7 +31,10 @@ export class WorkOrderService {
   }
 
   /** Saves a draft work order through `repo` (a transaction's, or the injected one). */
-  private async insertWorkOrder(repo: Repository<WorkOrder>, createDto: CreateWorkOrderDto): Promise<WorkOrder> {
+  private async insertWorkOrder(
+    repo: Repository<WorkOrder>,
+    createDto: CreateWorkOrderDto,
+  ): Promise<WorkOrder> {
     if (!createDto.workOrderNumber) {
       createDto.workOrderNumber = await this.nextWorkOrderNumber(repo);
     }
@@ -39,9 +43,7 @@ export class WorkOrderService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Work Order ${createDto.workOrderNumber} already exists`,
-      );
+      throw new BadRequestException(`Work Order ${createDto.workOrderNumber} already exists`);
     }
 
     const workOrder = repo.create({
@@ -137,10 +139,7 @@ export class WorkOrderService {
     return this.mapToResponseDto(workOrder);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateWorkOrderDto,
-  ): Promise<WorkOrderResponseDto> {
+  async update(id: string, updateDto: UpdateWorkOrderDto): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
     });
@@ -154,9 +153,7 @@ export class WorkOrderService {
       workOrder.status === WorkOrderStatus.COMPLETED ||
       workOrder.status === WorkOrderStatus.CLOSED
     ) {
-      throw new BadRequestException(
-        'Cannot modify completed or closed work orders',
-      );
+      throw new BadRequestException('Cannot modify completed or closed work orders');
     }
 
     Object.assign(workOrder, updateDto);
@@ -212,9 +209,7 @@ export class WorkOrderService {
     }
 
     if (workOrder.status !== WorkOrderStatus.SUBMITTED) {
-      throw new BadRequestException(
-        'Only submitted work orders can be released',
-      );
+      throw new BadRequestException('Only submitted work orders can be released');
     }
 
     workOrder.status = WorkOrderStatus.RELEASED;
@@ -253,9 +248,7 @@ export class WorkOrderService {
     }
 
     if (workOrder.status !== WorkOrderStatus.RELEASED) {
-      throw new BadRequestException(
-        'Only released work orders can be started',
-      );
+      throw new BadRequestException('Only released work orders can be started');
     }
 
     workOrder.status = WorkOrderStatus.IN_PROGRESS;
@@ -285,10 +278,7 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
-  async complete(
-    id: string,
-    completedBy: string,
-  ): Promise<WorkOrderResponseDto> {
+  async complete(id: string, completedBy: string): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
     });
@@ -298,9 +288,7 @@ export class WorkOrderService {
     }
 
     if (workOrder.status !== WorkOrderStatus.IN_PROGRESS) {
-      throw new BadRequestException(
-        'Only in-progress work orders can be completed',
-      );
+      throw new BadRequestException('Only in-progress work orders can be completed');
     }
 
     workOrder.status = WorkOrderStatus.COMPLETED;
@@ -378,9 +366,7 @@ export class WorkOrderService {
     }
 
     if (workOrder.status !== WorkOrderStatus.COMPLETED) {
-      throw new BadRequestException(
-        'Only completed work orders can be closed',
-      );
+      throw new BadRequestException('Only completed work orders can be closed');
     }
 
     workOrder.status = WorkOrderStatus.CLOSED;
@@ -391,11 +377,7 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
-  async cancel(
-    id: string,
-    cancelledBy: string,
-    reason: string,
-  ): Promise<WorkOrderResponseDto> {
+  async cancel(id: string, cancelledBy: string, reason: string): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
     });
@@ -408,9 +390,7 @@ export class WorkOrderService {
       workOrder.status === WorkOrderStatus.COMPLETED ||
       workOrder.status === WorkOrderStatus.CLOSED
     ) {
-      throw new BadRequestException(
-        'Cannot cancel completed or closed work orders',
-      );
+      throw new BadRequestException('Cannot cancel completed or closed work orders');
     }
 
     workOrder.status = WorkOrderStatus.CANCELLED;
@@ -422,7 +402,11 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
-  async updateProgress(id: string, producedQty: number, rejectedQty?: number): Promise<WorkOrderResponseDto> {
+  async updateProgress(
+    id: string,
+    producedQty: number,
+    rejectedQty?: number,
+  ): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
     });
@@ -444,8 +428,7 @@ export class WorkOrderService {
       workOrder.rejectedQuantity = rejected;
     }
     workOrder.pendingQuantity = workOrder.plannedQuantity - producedQty;
-    workOrder.progressPercentage =
-      (producedQty / workOrder.plannedQuantity) * 100;
+    workOrder.progressPercentage = (producedQty / workOrder.plannedQuantity) * 100;
 
     const updatedWorkOrder = await this.workOrderRepository.save(workOrder);
     return this.mapToResponseDto(updatedWorkOrder);
@@ -462,7 +445,9 @@ export class WorkOrderService {
    * same order wait for each other; the later one finds the first one's work
    * orders and returns them instead of doubling production.
    */
-  async createForSalesOrder(order: SalesOrderForProduction): Promise<{ created: boolean; workOrders: WorkOrderResponseDto[] }> {
+  async createForSalesOrder(
+    order: SalesOrderForProduction,
+  ): Promise<{ created: boolean; workOrders: WorkOrderResponseDto[] }> {
     if (!order?.orderId) throw new BadRequestException('A sales order is required');
     const result = await this.workOrderRepository.manager.transaction(async (m) => {
       await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
@@ -477,27 +462,41 @@ export class WorkOrderService {
     });
     // Announce new work orders only once they are committed.
     if (result.created) result.rows.forEach((wo) => this.emitCreated(wo));
-    return { created: result.created, workOrders: result.rows.map((wo) => this.mapToResponseDto(wo)) };
+    return {
+      created: result.created,
+      workOrders: result.rows.map((wo) => this.mapToResponseDto(wo)),
+    };
   }
 
-  private async insertForSalesOrder(m: EntityManager, order: SalesOrderForProduction): Promise<WorkOrder[]> {
+  private async insertForSalesOrder(
+    m: EntityManager,
+    order: SalesOrderForProduction,
+  ): Promise<WorkOrder[]> {
     const lines = (order.items ?? []).filter((i) => Number(i?.quantity) > 0);
     if (!lines.length) throw new BadRequestException('The sales order has no lines to produce');
 
     const boms = m.getRepository(BOM);
-    const itemIds = [...new Set(lines.filter((l) => !l.bomId && l.itemId).map((l) => l.itemId as string))];
+    const itemIds = [
+      ...new Set(lines.filter((l) => !l.bomId && l.itemId).map((l) => l.itemId as string)),
+    ];
     const defaults = itemIds.length
-      ? await boms.find({ where: { itemId: In(itemIds), isActive: true, status: BOMStatus.ACTIVE } })
+      ? await boms.find({
+          where: { itemId: In(itemIds), isActive: true, status: BOMStatus.ACTIVE },
+        })
       : [];
     const bomIds = lines.map((l) => l.bomId).filter(Boolean) as string[];
     const named = bomIds.length ? await boms.find({ where: { id: In(bomIds) } }) : [];
     const pickBom = (line: SalesOrderLineForProduction): BOM | undefined => {
       if (line.bomId) return named.find((b) => b.id === line.bomId);
       const forItem = defaults.filter((b) => b.itemId === line.itemId);
-      return forItem.find((b) => b.isDefault) ?? forItem.sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+      return (
+        forItem.find((b) => b.isDefault) ??
+        forItem.sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
+      );
     };
 
-    const day = (d?: string | Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
+    const day = (d?: string | Date | null) =>
+      d ? new Date(d).toISOString().slice(0, 10) : undefined;
     const start = day(new Date())!;
     const fallbackDue = day(new Date(Date.now() + 14 * 86400000))!;
     const created: WorkOrder[] = [];
@@ -505,7 +504,11 @@ export class WorkOrderService {
       const due = day(line.deliveryDate) ?? day(order.requestedDeliveryDate) ?? fallbackDue;
       const bom = pickBom(line);
       const wo = await this.insertWorkOrder(m.getRepository(WorkOrder), {
-        workOrderName: `${order.orderNumber ?? 'Sales order'}: ${line.itemName ?? line.itemCode ?? 'item'}`.slice(0, 255),
+        workOrderName:
+          `${order.orderNumber ?? 'Sales order'}: ${line.itemName ?? line.itemCode ?? 'item'}`.slice(
+            0,
+            255,
+          ),
         description: line.specifications || line.description || undefined,
         workOrderType: WorkOrderType.PRODUCTION,
         priority: WorkOrderPriority.NORMAL,
@@ -535,7 +538,9 @@ export class WorkOrderService {
   }
 
   /** Next number in the WO-YYYY-NNNNN series, for orders created without one. */
-  async nextWorkOrderNumber(repo: Repository<WorkOrder> = this.workOrderRepository): Promise<string> {
+  async nextWorkOrderNumber(
+    repo: Repository<WorkOrder> = this.workOrderRepository,
+  ): Promise<string> {
     return nextDocumentNumber(repo, 'workOrderNumber', {
       format: (n) => `WO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
     });

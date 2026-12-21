@@ -6,7 +6,10 @@ import { configuredRedis, pingRedis } from '../../../common/jobs/redis-config';
 import { routeStats } from '../../../common/metrics/metrics';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { LedgerOutboxEntry, LedgerOutboxStatus } from '../../finance/posting/ledger-outbox.entity';
-import { StockMovementOutboxEntry, StockMovementOutboxStatus } from '../../inventory/outbox/stock-movement-outbox.entity';
+import {
+  StockMovementOutboxEntry,
+  StockMovementOutboxStatus,
+} from '../../inventory/outbox/stock-movement-outbox.entity';
 import { EmailLog } from '../entities/email-log.entity';
 import { ServerInstance } from '../entities/server-instance.entity';
 import { ServerSample } from '../entities/server-sample.entity';
@@ -81,12 +84,14 @@ export class SystemHealthService {
       const online = isOnline(r.lastSeenAt, interval);
       const l = r.latest ?? {};
       const status = online
-        ? worstOf([
-            statusOf(l.cpuPct, THRESHOLDS.cpuPct),
-            statusOf(l.memPct, THRESHOLDS.memPct),
-            statusOf(l.diskPct, THRESHOLDS.diskPct),
-            statusOf(l.eventLoopLagMs, THRESHOLDS.eventLoopLagMs),
-          ].filter((s) => s !== 'unknown'))
+        ? worstOf(
+            [
+              statusOf(l.cpuPct, THRESHOLDS.cpuPct),
+              statusOf(l.memPct, THRESHOLDS.memPct),
+              statusOf(l.diskPct, THRESHOLDS.diskPct),
+              statusOf(l.eventLoopLagMs, THRESHOLDS.eventLoopLagMs),
+            ].filter((s) => s !== 'unknown'),
+          )
         : 'critical';
       return {
         instanceId: r.instanceId,
@@ -97,7 +102,9 @@ export class SystemHealthService {
         cpuCount: r.cpuCount,
         online,
         status,
-        uptime: online ? formatUptime((Date.now() - new Date(r.startedAt).getTime()) / 1000) : 'offline',
+        uptime: online
+          ? formatUptime((Date.now() - new Date(r.startedAt).getTime()) / 1000)
+          : 'offline',
         startedAt: new Date(r.startedAt).toISOString(),
         lastSeenAt: new Date(r.lastSeenAt).toISOString(),
         latest: r.latest,
@@ -106,7 +113,12 @@ export class SystemHealthService {
     });
   }
 
-  async health(): Promise<{ status: HealthStatus; checkedAt: string; checks: HealthCheck[]; instances: InstanceView[] }> {
+  async health(): Promise<{
+    status: HealthStatus;
+    checkedAt: string;
+    checks: HealthCheck[];
+    instances: InstanceView[];
+  }> {
     this.assertSystemAdmin();
     const instances = await this.listInstances();
     // The queue summary checks the caller itself; the rest reads all companies.
@@ -117,8 +129,20 @@ export class SystemHealthService {
       await this.connectionsCheck(),
       await this.redisCheck(),
       jobs,
-      await this.outboxCheck('ledger', 'Ledger posting outbox', this.dataSource.getRepository(LedgerOutboxEntry), LedgerOutboxStatus.PENDING, LedgerOutboxStatus.FAILED),
-      await this.outboxCheck('stock', 'Stock movement outbox', this.dataSource.getRepository(StockMovementOutboxEntry), StockMovementOutboxStatus.PENDING, StockMovementOutboxStatus.FAILED),
+      await this.outboxCheck(
+        'ledger',
+        'Ledger posting outbox',
+        this.dataSource.getRepository(LedgerOutboxEntry),
+        LedgerOutboxStatus.PENDING,
+        LedgerOutboxStatus.FAILED,
+      ),
+      await this.outboxCheck(
+        'stock',
+        'Stock movement outbox',
+        this.dataSource.getRepository(StockMovementOutboxEntry),
+        StockMovementOutboxStatus.PENDING,
+        StockMovementOutboxStatus.FAILED,
+      ),
       await this.emailCheck(),
       this.storageCheck(),
     ]);
@@ -134,13 +158,22 @@ export class SystemHealthService {
     hours: number;
     bucketMinutes: number;
     series: SeriesPoint[];
-    totals: { requests: number; errors5xx: number; errorRatePct: number | null; p95Ms: number | null };
+    totals: {
+      requests: number;
+      errors5xx: number;
+      errorRatePct: number | null;
+      p95Ms: number | null;
+    };
     routes: Awaited<ReturnType<typeof routeStats>>;
   }> {
     this.assertSystemAdmin();
     const h = Math.min(Math.max(Number(hours) || 24, 1), 24 * 7);
     const since = new Date(Date.now() - h * 3_600_000);
-    const rows = await this.samples.find({ where: { at: MoreThan(since) }, order: { at: 'ASC' }, take: 50_000 });
+    const rows = await this.samples.find({
+      where: { at: MoreThan(since) },
+      order: { at: 'ASC' },
+      take: 50_000,
+    });
     const bucket = bucketMinutes(h);
     const series = toSeries(rows, bucket);
     const requests = rows.reduce((a, r) => a + r.requests, 0);
@@ -150,7 +183,12 @@ export class SystemHealthService {
       hours: h,
       bucketMinutes: bucket,
       series,
-      totals: { requests, errors5xx: errors, errorRatePct: errorRatePct(requests, errors), p95Ms: p95s.length ? Math.max(...p95s) : null },
+      totals: {
+        requests,
+        errors5xx: errors,
+        errorRatePct: errorRatePct(requests, errors),
+        p95Ms: p95s.length ? Math.max(...p95s) : null,
+      },
       routes: await routeStats(15),
     };
   }
@@ -162,7 +200,11 @@ export class SystemHealthService {
       key: 'instances',
       name: 'Backend instances',
       category: 'Application',
-      status: !this.telemetry.intervalMs ? 'unknown' : online.length === 0 ? 'critical' : worstOf(online.map((i) => i.status)),
+      status: !this.telemetry.intervalMs
+        ? 'unknown'
+        : online.length === 0
+          ? 'critical'
+          : worstOf(online.map((i) => i.status)),
       value: `${online.length} online`,
       detail: !this.telemetry.intervalMs
         ? 'Telemetry is off on this instance (SERVER_TELEMETRY_INTERVAL_MS=0).'
@@ -176,7 +218,9 @@ export class SystemHealthService {
     const ms = await this.telemetry.dbLatencyMs();
     let size = '';
     try {
-      const [row] = await this.dataSource.query(`SELECT pg_size_pretty(pg_database_size(current_database())) AS size`);
+      const [row] = await this.dataSource.query(
+        `SELECT pg_size_pretty(pg_database_size(current_database())) AS size`,
+      );
       size = row?.size ? `, database size ${row.size}` : '';
     } catch {
       size = '';
@@ -207,20 +251,48 @@ export class SystemHealthService {
         detail: `${pct}% of max_connections in use (all clients of this database).`,
       };
     } catch (err) {
-      return { key: 'db_connections', name: 'Database connections', category: 'Database', status: 'unknown', value: '-', detail: (err as Error).message };
+      return {
+        key: 'db_connections',
+        name: 'Database connections',
+        category: 'Database',
+        status: 'unknown',
+        value: '-',
+        detail: (err as Error).message,
+      };
     }
   }
 
   private async redisCheck(): Promise<HealthCheck> {
     const target = configuredRedis();
     if (!target) {
-      return { key: 'redis', name: 'Redis', category: 'Cache & jobs', status: 'warning', value: 'not configured', detail: 'Background jobs wait in the database outbox until REDIS_URL is set.' };
+      return {
+        key: 'redis',
+        name: 'Redis',
+        category: 'Cache & jobs',
+        status: 'warning',
+        value: 'not configured',
+        detail: 'Background jobs wait in the database outbox until REDIS_URL is set.',
+      };
     }
     try {
       const ms = await pingRedis(target);
-      return { key: 'redis', name: 'Redis', category: 'Cache & jobs', status: statusOf(ms, THRESHOLDS.redisLatencyMs), value: `${ms} ms`, detail: 'PING round trip.' };
+      return {
+        key: 'redis',
+        name: 'Redis',
+        category: 'Cache & jobs',
+        status: statusOf(ms, THRESHOLDS.redisLatencyMs),
+        value: `${ms} ms`,
+        detail: 'PING round trip.',
+      };
     } catch (err) {
-      return { key: 'redis', name: 'Redis', category: 'Cache & jobs', status: 'critical', value: 'unreachable', detail: (err as Error).message };
+      return {
+        key: 'redis',
+        name: 'Redis',
+        category: 'Cache & jobs',
+        status: 'critical',
+        value: 'unreachable',
+        detail: (err as Error).message,
+      };
     }
   }
 
@@ -228,7 +300,10 @@ export class SystemHealthService {
     try {
       const queues = await this.jobs.summary();
       const failed = queues.reduce((a, q) => a + Number(q.counts?.failed ?? 0), 0);
-      const waiting = queues.reduce((a, q) => a + Number(q.counts?.waiting ?? 0) + Number(q.counts?.delayed ?? 0), 0);
+      const waiting = queues.reduce(
+        (a, q) => a + Number(q.counts?.waiting ?? 0) + Number(q.counts?.delayed ?? 0),
+        0,
+      );
       const parked = queues.reduce((a, q) => a + q.parked, 0);
       const status: HealthStatus = parked > 0 ? 'warning' : failed > 0 ? 'warning' : 'healthy';
       return {
@@ -237,21 +312,42 @@ export class SystemHealthService {
         category: 'Cache & jobs',
         status,
         value: `${queues.length} queues`,
-        detail: parked ? `${waiting} waiting, ${failed} failed, ${parked} held in the database until Redis is back.` : `${waiting} waiting, ${failed} failed.`,
+        detail: parked
+          ? `${waiting} waiting, ${failed} failed, ${parked} held in the database until Redis is back.`
+          : `${waiting} waiting, ${failed} failed.`,
       };
     } catch (err) {
-      return { key: 'jobs', name: 'Background job queues', category: 'Cache & jobs', status: 'unknown', value: '-', detail: (err as Error).message };
+      return {
+        key: 'jobs',
+        name: 'Background job queues',
+        category: 'Cache & jobs',
+        status: 'unknown',
+        value: '-',
+        detail: (err as Error).message,
+      };
     }
   }
 
-  private async outboxCheck(key: string, name: string, repo: Repository<any>, pending: string, failed: string): Promise<HealthCheck> {
+  private async outboxCheck(
+    key: string,
+    name: string,
+    repo: Repository<any>,
+    pending: string,
+    failed: string,
+  ): Promise<HealthCheck> {
     try {
       const [p, f, oldest] = await Promise.all([
         repo.count({ where: { status: pending } }),
         repo.count({ where: { status: failed } }),
-        repo.findOne({ where: { status: pending }, order: { createdAt: 'ASC' }, select: ['id', 'createdAt'] }),
+        repo.findOne({
+          where: { status: pending },
+          order: { createdAt: 'ASC' },
+          select: ['id', 'createdAt'],
+        }),
       ]);
-      const ageMin = oldest ? Math.round((Date.now() - new Date(oldest.createdAt).getTime()) / 60_000) : 0;
+      const ageMin = oldest
+        ? Math.round((Date.now() - new Date(oldest.createdAt).getTime()) / 60_000)
+        : 0;
       const status: HealthStatus = f > 0 ? 'critical' : ageMin > 15 ? 'warning' : 'healthy';
       return {
         key: `${key}_outbox`,
@@ -259,10 +355,22 @@ export class SystemHealthService {
         category: 'Integrations',
         status,
         value: `${p} pending, ${f} failed`,
-        detail: f > 0 ? 'Failed rows need fixing and a retry.' : p ? `Oldest pending is ${ageMin} min old.` : 'Nothing waiting.',
+        detail:
+          f > 0
+            ? 'Failed rows need fixing and a retry.'
+            : p
+              ? `Oldest pending is ${ageMin} min old.`
+              : 'Nothing waiting.',
       };
     } catch (err) {
-      return { key: `${key}_outbox`, name, category: 'Integrations', status: 'unknown', value: '-', detail: (err as Error).message };
+      return {
+        key: `${key}_outbox`,
+        name,
+        category: 'Integrations',
+        status: 'unknown',
+        value: '-',
+        detail: (err as Error).message,
+      };
     }
   }
 
@@ -284,12 +392,21 @@ export class SystemHealthService {
         detail: 'Last 24 hours, all companies.',
       };
     } catch (err) {
-      return { key: 'email', name: 'Outgoing email', category: 'Integrations', status: 'unknown', value: '-', detail: (err as Error).message };
+      return {
+        key: 'email',
+        name: 'Outgoing email',
+        category: 'Integrations',
+        status: 'unknown',
+        value: '-',
+        detail: (err as Error).message,
+      };
     }
   }
 
   private storageCheck(): HealthCheck {
-    const s3 = Boolean(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY);
+    const s3 = Boolean(
+      process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY,
+    );
     const prod = process.env.NODE_ENV === 'production';
     return {
       key: 'storage',

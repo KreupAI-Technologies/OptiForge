@@ -43,7 +43,9 @@ export class DemandPlanService {
     }
     const horizon = Math.max(1, Math.min(60, Number(createDto.planningHorizonMonths) || 12));
     // End = last day of the horizon's final month.
-    const end = createDto.endDate ?? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + horizon, 0));
+    const end =
+      createDto.endDate ??
+      new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + horizon, 0));
     const planNumber =
       createDto.planNumber ||
       (await nextDocumentNumber(this.demandPlanRepository, 'planNumber', {

@@ -27,7 +27,14 @@ export function runTrend(runs: RunRow[], now: Date, months = 6, labels?: string[
   for (let i = months - 1; i >= 0; i--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     const key = `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
-    out.push({ key, month: labels ? labels[d.getUTCMonth()] : key, matched: 0, noMatch: 0, skipped: 0, failed: 0 });
+    out.push({
+      key,
+      month: labels ? labels[d.getUTCMonth()] : key,
+      matched: 0,
+      noMatch: 0,
+      skipped: 0,
+      failed: 0,
+    });
   }
   for (const r of runs) {
     if (r.mode && r.mode !== 'schedule') continue;
@@ -66,7 +73,10 @@ const ms = (v: Date | string | null | undefined): number | null => {
   return Number.isNaN(t) ? null : t;
 };
 
-function firstBy<T extends { purchaseOrderId?: string | null }>(rows: T[], date: (r: T) => Date | string | null | undefined) {
+function firstBy<T extends { purchaseOrderId?: string | null }>(
+  rows: T[],
+  date: (r: T) => Date | string | null | undefined,
+) {
   const first = new Map<string, number>();
   for (const r of rows) {
     const t = ms(date(r));
@@ -86,9 +96,27 @@ export function cycleTimes(input: CycleInput, now: Date, windowDays = 90): Stage
   const receipt = firstBy(input.receipts, (r) => r.grnDate);
   const invoice = firstBy(input.invoices, (r) => r.invoiceDate);
   const stages = [
-    { stage: 'Approval', from: 'PO date', to: 'approved', span: (po: CycleInput['pos'][number]) => [ms(po.poDate), ms(po.approvedAt)] },
-    { stage: 'Receipt', from: 'approved', to: 'first goods receipt', span: (po: CycleInput['pos'][number]) => [ms(po.approvedAt), receipt.get(po.id) ?? null] },
-    { stage: 'Invoicing', from: 'first goods receipt', to: 'first supplier invoice', span: (po: CycleInput['pos'][number]) => [receipt.get(po.id) ?? null, invoice.get(po.id) ?? null] },
+    {
+      stage: 'Approval',
+      from: 'PO date',
+      to: 'approved',
+      span: (po: CycleInput['pos'][number]) => [ms(po.poDate), ms(po.approvedAt)],
+    },
+    {
+      stage: 'Receipt',
+      from: 'approved',
+      to: 'first goods receipt',
+      span: (po: CycleInput['pos'][number]) => [ms(po.approvedAt), receipt.get(po.id) ?? null],
+    },
+    {
+      stage: 'Invoicing',
+      from: 'first goods receipt',
+      to: 'first supplier invoice',
+      span: (po: CycleInput['pos'][number]) => [
+        receipt.get(po.id) ?? null,
+        invoice.get(po.id) ?? null,
+      ],
+    },
   ];
   const end = now.getTime();
   const curStart = end - windowDays * DAY;
@@ -103,7 +131,8 @@ export function cycleTimes(input: CycleInput, now: Date, windowDays = 90): Stage
       if (b >= curStart) cur.push(days);
       else if (b >= prevStart) prev.push(days);
     }
-    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 10) / 10 : null);
+    const avg = (xs: number[]) =>
+      xs.length ? Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 10) / 10 : null;
     return {
       stage: s.stage,
       from: s.from,

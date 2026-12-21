@@ -12,7 +12,8 @@ import {
 import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 const day = (s?: string | null) => {
   if (!s) return null;
@@ -39,7 +40,9 @@ export class PmResourceRequestsService {
     if (rest.priority) {
       rest.priority = rest.priority.toLowerCase();
       if (!(RESOURCE_REQUEST_PRIORITIES as readonly string[]).includes(rest.priority)) {
-        throw new BadRequestException(`priority must be one of ${RESOURCE_REQUEST_PRIORITIES.join(', ')}`);
+        throw new BadRequestException(
+          `priority must be one of ${RESOURCE_REQUEST_PRIORITIES.join(', ')}`,
+        );
       }
     }
     const s = day(rest.startDate);
@@ -95,7 +98,9 @@ export class PmResourceRequestsService {
         .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!row) throw new NotFoundException(`Resource request ${id} not found`);
       if (row.status !== 'pending') {
-        throw new BadRequestException(`Only a pending request can be ${what} (this one is ${row.status})`);
+        throw new BadRequestException(
+          `Only a pending request can be ${what} (this one is ${row.status})`,
+        );
       }
       return fn(row, em);
     });

@@ -25,14 +25,19 @@ export const webhookRetryDelayMs = (attempts: number) =>
   Math.min(60_000 * 5 ** Math.max(0, attempts - 1), 12 * 3_600_000);
 
 /** True when an endpoint subscribed to this event. */
-export function subscribes(endpoint: Pick<WebhookEndpoint, 'events' | 'status'>, type: string): boolean {
+export function subscribes(
+  endpoint: Pick<WebhookEndpoint, 'events' | 'status'>,
+  type: string,
+): boolean {
   if (endpoint.status !== 'active') return false;
   const events = (endpoint.events ?? []).map((e) => String(e).trim());
   return events.includes(type) || events.includes('*');
 }
 
 /** The JSON body an endpoint receives. */
-export function webhookBody(delivery: Pick<WebhookDelivery, 'id' | 'eventType' | 'payload' | 'createdAt'>): string {
+export function webhookBody(
+  delivery: Pick<WebhookDelivery, 'id' | 'eventType' | 'payload' | 'createdAt'>,
+): string {
   return JSON.stringify({
     id: delivery.id,
     type: delivery.eventType,
@@ -81,12 +86,18 @@ export class WebhookDeliveryService implements OnApplicationBootstrap, OnModuleD
   }
 
   @OnEvent('workflow.event', { async: true })
-  async onWorkflowEvent(event: { type?: string; payload?: unknown; companyId?: string | null }): Promise<void> {
+  async onWorkflowEvent(event: {
+    type?: string;
+    payload?: unknown;
+    companyId?: string | null;
+  }): Promise<void> {
     const companyId = event?.companyId;
     const type = event?.type;
     if (!companyId || !type) return;
     try {
-      const queued = await runAsCompany(companyId, 'webhooks', () => this.enqueue(companyId, type, event.payload));
+      const queued = await runAsCompany(companyId, 'webhooks', () =>
+        this.enqueue(companyId, type, event.payload),
+      );
       if (queued) this.kick();
     } catch (err) {
       // A webhook problem must never break the business action that raised the event.
@@ -96,7 +107,9 @@ export class WebhookDeliveryService implements OnApplicationBootstrap, OnModuleD
 
   /** Writes one delivery per subscribed endpoint; returns how many. */
   async enqueue(companyId: string, type: string, payload: unknown): Promise<number> {
-    const hits = (await this.endpoints.find({ where: { companyId, status: 'active' } })).filter((e) => subscribes(e, type));
+    const hits = (await this.endpoints.find({ where: { companyId, status: 'active' } })).filter(
+      (e) => subscribes(e, type),
+    );
     if (!hits.length) return 0;
     const data = jsonSafe(payload);
     await this.deliveries.save(
@@ -163,13 +176,20 @@ export class WebhookDeliveryService implements OnApplicationBootstrap, OnModuleD
         ? { status: null, error: 'The endpoint is no longer active', durationMs: 0 }
         : await this.post(endpoint, row);
     const ok = res.error === null;
-    const giveUp = !ok && (!endpoint || endpoint.status !== 'active' || row.attempts >= WEBHOOK_MAX_ATTEMPTS);
+    const giveUp =
+      !ok && (!endpoint || endpoint.status !== 'active' || row.attempts >= WEBHOOK_MAX_ATTEMPTS);
     await this.deliveries.update(row.id, {
-      status: ok ? WebhookDeliveryStatus.DELIVERED : giveUp ? WebhookDeliveryStatus.FAILED : WebhookDeliveryStatus.PENDING,
+      status: ok
+        ? WebhookDeliveryStatus.DELIVERED
+        : giveUp
+          ? WebhookDeliveryStatus.FAILED
+          : WebhookDeliveryStatus.PENDING,
       responseStatus: res.status,
       lastError: res.error ? res.error.slice(0, 2000) : null,
       deliveredAt: ok ? new Date() : null,
-      ...(ok || giveUp ? {} : { nextAttemptAt: new Date(Date.now() + webhookRetryDelayMs(row.attempts)) }),
+      ...(ok || giveUp
+        ? {}
+        : { nextAttemptAt: new Date(Date.now() + webhookRetryDelayMs(row.attempts)) }),
     });
     if (endpoint) {
       await this.endpoints.increment({ id: endpoint.id }, ok ? 'successCount' : 'failureCount', 1);
@@ -249,7 +269,9 @@ export class WebhookDeliveryService implements OnApplicationBootstrap, OnModuleD
 function jsonSafe(value: unknown): Record<string, unknown> {
   try {
     const parsed = JSON.parse(JSON.stringify(value ?? {}));
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : { value: parsed };
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? parsed
+      : { value: parsed };
   } catch {
     return {};
   }

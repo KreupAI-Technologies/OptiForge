@@ -35,7 +35,10 @@ export class ProgressController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ProgressEntryEntity)) body: Partial<ProgressEntryEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProgressEntryEntity)) body: Partial<ProgressEntryEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

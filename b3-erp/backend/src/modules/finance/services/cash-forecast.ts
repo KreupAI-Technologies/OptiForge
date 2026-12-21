@@ -66,7 +66,9 @@ export function forecastPeriods(today: string, horizonDays: number, bucket: 'wee
     const monthEnd = toDay(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)), 0));
     const whole = s.slice(8, 10) === '01' && e === monthEnd;
     const label =
-      bucket === 'week' || !whole ? `${mon(s)} - ${mon(e)}` : `${MONTHS[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`;
+      bucket === 'week' || !whole
+        ? `${mon(s)} - ${mon(e)}`
+        : `${MONTHS[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`;
     out.push({ start: s, end: e, label });
     cursor = end + DAY_MS;
   }
@@ -96,7 +98,11 @@ export function buildCashForecast(input: {
   const place = (items: OpenItem[], delay: number, factor: number) => {
     const per = periods.map(() => 0);
     let later = 0;
-    const dated = items.map((i) => ({ ...i, expected: expectedDay(i.dueDate, delay, input.today), amount: round2(i.amount * factor) }));
+    const dated = items.map((i) => ({
+      ...i,
+      expected: expectedDay(i.dueDate, delay, input.today),
+      amount: round2(i.amount * factor),
+    }));
     for (const i of dated) {
       const idx = periods.findIndex((p) => i.expected >= p.start && i.expected <= p.end);
       if (idx >= 0) per[idx] += i.amount;
@@ -129,14 +135,23 @@ export function buildCashForecast(input: {
       status: balance < 0 ? 'critical' : net < 0 ? 'deficit' : 'surplus',
     };
   });
-  const lowest = rows.reduce<ForecastPeriod | null>((m, r) => (!m || r.closingBalance < m.closingBalance ? r : m), null);
+  const lowest = rows.reduce<ForecastPeriod | null>(
+    (m, r) => (!m || r.closingBalance < m.closingBalance ? r : m),
+    null,
+  );
   const firstShortfall = rows.find((r) => r.closingBalance < 0) ?? null;
   const top = (list: typeof rec.dated) =>
     list
       .filter((i) => i.expected <= horizonEnd)
       .sort((x, y) => x.expected.localeCompare(y.expected) || y.amount - x.amount)
       .slice(0, 15)
-      .map((i) => ({ documentNumber: i.documentNumber, partyName: i.partyName, dueDate: i.dueDate, expectedDate: i.expected, amount: i.amount }));
+      .map((i) => ({
+        documentNumber: i.documentNumber,
+        partyName: i.partyName,
+        dueDate: i.dueDate,
+        expectedDate: i.expected,
+        amount: i.amount,
+      }));
 
   return {
     periods: rows,
@@ -147,10 +162,14 @@ export function buildCashForecast(input: {
       closingBalance: round2(balance),
       receivablesAfterHorizon: rec.later,
       payablesAfterHorizon: pay.later,
-      uncollectedReceivables: round2(input.receivables.reduce((s, i) => s + i.amount, 0) * (1 - share)),
+      uncollectedReceivables: round2(
+        input.receivables.reduce((s, i) => s + i.amount, 0) * (1 - share),
+      ),
     },
     lowestBalance: lowest ? { period: lowest.label, amount: lowest.closingBalance } : null,
-    firstShortfall: firstShortfall ? { period: firstShortfall.label, amount: firstShortfall.closingBalance } : null,
+    firstShortfall: firstShortfall
+      ? { period: firstShortfall.label, amount: firstShortfall.closingBalance }
+      : null,
     expectedReceipts: top(rec.dated),
     expectedPayments: top(pay.dated),
   };

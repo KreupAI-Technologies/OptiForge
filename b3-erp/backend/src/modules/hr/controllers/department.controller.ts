@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DepartmentService } from '../services/department.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { Department } from '../entities/department.entity';
@@ -42,9 +36,7 @@ export class DepartmentController {
     status: HttpStatus.OK,
     description: 'List of departments',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

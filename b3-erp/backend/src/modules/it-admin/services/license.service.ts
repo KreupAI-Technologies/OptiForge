@@ -4,7 +4,14 @@ import { In, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { CompanySubscription } from '../entities/company-subscription.entity';
 import { User } from '../entities/user.entity';
-import { LICENSABLE_MODULES, SEAT_STATUSES, SubscriptionState, holdsSeat, subscriptionProblems, subscriptionState } from './license';
+import {
+  LICENSABLE_MODULES,
+  SEAT_STATUSES,
+  SubscriptionState,
+  holdsSeat,
+  subscriptionProblems,
+  subscriptionState,
+} from './license';
 
 const CACHE_MS = 60_000;
 
@@ -59,7 +66,9 @@ export class LicenseService {
 
   async seatsUsed(companyId: string): Promise<number> {
     return TenantContext.outside(() =>
-      this.users.count({ where: { companyId, status: In(SEAT_STATUSES as any[]), isSystemAdmin: false } }),
+      this.users.count({
+        where: { companyId, status: In(SEAT_STATUSES as any[]), isSystemAdmin: false },
+      }),
     );
   }
 
@@ -81,14 +90,20 @@ export class LicenseService {
   }
 
   /** For user create/update: only a move into a seat-holding status needs a free seat. */
-  async assertSeatForStatusChange(companyId: string | null | undefined, from: string | null | undefined, to: string | null | undefined, isSystemAdmin = false): Promise<void> {
+  async assertSeatForStatusChange(
+    companyId: string | null | undefined,
+    from: string | null | undefined,
+    to: string | null | undefined,
+    isSystemAdmin = false,
+  ): Promise<void> {
     if (isSystemAdmin || !holdsSeat(to) || holdsSeat(from)) return;
     await this.assertSeatAvailable(companyId);
   }
 
   private companyId(): string {
     const id = TenantContext.companyId();
-    if (!id) throw new ForbiddenException('Pick a company first: the subscription belongs to a company');
+    if (!id)
+      throw new ForbiddenException('Pick a company first: the subscription belongs to a company');
     return id;
   }
 
@@ -119,22 +134,37 @@ export class LicenseService {
     }));
   }
 
-  async update(input: SubscriptionInput, user: { id?: string; username?: string } = {}): Promise<LicenceView> {
+  async update(
+    input: SubscriptionInput,
+    user: { id?: string; username?: string } = {},
+  ): Promise<LicenceView> {
     if (!TenantContext.current()?.isSystemAdmin) {
       throw new ForbiddenException('Only a system administrator can change a subscription');
     }
     const companyId = this.companyId();
     const clean = {
       plan: input.plan === undefined ? undefined : input.plan?.trim() || null,
-      seatLimit: input.seatLimit === undefined ? undefined : input.seatLimit === null ? null : Number(input.seatLimit),
-      modules: input.modules === undefined ? undefined : input.modules === null ? null : [...new Set(input.modules.map(String))],
+      seatLimit:
+        input.seatLimit === undefined
+          ? undefined
+          : input.seatLimit === null
+            ? null
+            : Number(input.seatLimit),
+      modules:
+        input.modules === undefined
+          ? undefined
+          : input.modules === null
+            ? null
+            : [...new Set(input.modules.map(String))],
       validUntil: input.validUntil === undefined ? undefined : input.validUntil || null,
       graceDays: input.graceDays === undefined ? undefined : Number(input.graceDays),
       notes: input.notes === undefined ? undefined : input.notes?.trim() || null,
     };
     const problems = subscriptionProblems(clean);
     if (problems.length) throw new BadRequestException(problems.join('; '));
-    const row = (await this.subs.findOne({ where: { companyId } })) ?? this.subs.create({ companyId, graceDays: 14 });
+    const row =
+      (await this.subs.findOne({ where: { companyId } })) ??
+      this.subs.create({ companyId, graceDays: 14 });
     for (const [k, v] of Object.entries(clean)) if (v !== undefined) (row as any)[k] = v;
     row.updatedBy = user.username || user.id || null;
     await this.subs.save(row);
@@ -148,7 +178,10 @@ export class LicenseService {
       plan: sub?.plan ?? null,
       seatLimit: sub?.seatLimit ?? null,
       seatsUsed: await this.seatsUsed(companyId),
-      modules: LICENSABLE_MODULES.map((m) => ({ ...m, included: !sub?.modules || sub.modules.includes(m.code) })),
+      modules: LICENSABLE_MODULES.map((m) => ({
+        ...m,
+        included: !sub?.modules || sub.modules.includes(m.code),
+      })),
       allModules: !sub?.modules,
       validUntil: sub?.validUntil ?? null,
       graceDays: sub?.graceDays ?? 14,

@@ -1,4 +1,16 @@
-import { IsArray, IsEnum, IsIn, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { InstallationToolStatus } from '../entities/installation-tool.entity';
 
 export const TOOL_CATEGORIES = ['Power Tool', 'Hand Tool', 'Safety Gear', 'Measuring'] as const;
@@ -7,7 +19,9 @@ export const RETURN_OUTCOMES = ['RETURNED', 'DAMAGED', 'LOST'] as const;
 
 export class CreateInstallationToolDto {
   @IsString()
-  @Matches(/^[A-Za-z0-9][A-Za-z0-9._\-\/]{1,59}$/, { message: 'code must be 2-60 letters, digits or . _ - /' })
+  @Matches(/^[A-Za-z0-9][A-Za-z0-9._\-\/]{1,59}$/, {
+    message: 'code must be 2-60 letters, digits or . _ - /',
+  })
   code: string;
 
   @IsString()

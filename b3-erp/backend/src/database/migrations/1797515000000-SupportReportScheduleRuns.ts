@@ -8,11 +8,15 @@ export class SupportReportScheduleRuns1797515000000 implements MigrationInterfac
   name = 'SupportReportScheduleRuns1797515000000';
 
   public async up(q: QueryRunner): Promise<void> {
-    await q.query(`ALTER TABLE "support_report_schedules" ADD "lastRunStatus" character varying(20)`);
+    await q.query(
+      `ALTER TABLE "support_report_schedules" ADD "lastRunStatus" character varying(20)`,
+    );
     await q.query(`ALTER TABLE "support_report_schedules" ADD "lastError" text`);
     await q.query(`ALTER TABLE "support_report_schedules" ADD "lastRowCount" integer`);
     await q.query(`ALTER TABLE "support_report_schedules" ADD "lastDeliveredCount" integer`);
-    await q.query(`ALTER TABLE "support_report_schedules" ADD "runCount" integer NOT NULL DEFAULT '0'`);
+    await q.query(
+      `ALTER TABLE "support_report_schedules" ADD "runCount" integer NOT NULL DEFAULT '0'`,
+    );
     await q.query(
       `CREATE INDEX "IDX_support_report_schedules_due" ON "support_report_schedules" ("isActive", "nextRunAt")`,
     );

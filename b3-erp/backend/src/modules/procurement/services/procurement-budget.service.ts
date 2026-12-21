@@ -59,7 +59,8 @@ export class ProcurementBudgetService {
 
   async create(dto: UpsertBudgetDto): Promise<ProcurementBudget> {
     const entity = this.repo.create(dto);
-    entity.available = (Number(entity.budget) || 0) - (Number(entity.spent) || 0) - (Number(entity.committed) || 0);
+    entity.available =
+      (Number(entity.budget) || 0) - (Number(entity.spent) || 0) - (Number(entity.committed) || 0);
     return this.repo.save(entity);
   }
 
@@ -76,7 +77,8 @@ export class ProcurementBudgetService {
     if (dto.budgetType !== undefined) row.budgetType = dto.budgetType;
     if (dto.fiscalYear !== undefined) row.fiscalYear = dto.fiscalYear;
     if (dto.budget !== undefined) row.budget = dto.budget;
-    row.available = (Number(row.budget) || 0) - (Number(row.spent) || 0) - (Number(row.committed) || 0);
+    row.available =
+      (Number(row.budget) || 0) - (Number(row.spent) || 0) - (Number(row.committed) || 0);
     return this.repo.save(row);
   }
 
@@ -84,7 +86,9 @@ export class ProcurementBudgetService {
     const row = await this.repo.findOne({ where: { id } });
     if (!row) return { deleted: false };
     if ((Number(row.committed) || 0) > 0) {
-      throw new BadRequestException('This budget has commitments from open purchase orders; close or cancel them first');
+      throw new BadRequestException(
+        'This budget has commitments from open purchase orders; close or cancel them first',
+      );
     }
     await this.repo.remove(row);
     return { deleted: true };
@@ -95,10 +99,7 @@ export class ProcurementBudgetService {
    * category breakdown shape the budget dashboard renders. Pure aggregation
    * over the existing procurement_budgets table (no new storage).
    */
-  async getSummary(
-    companyId: string,
-    fiscalYear?: string,
-  ): Promise<BudgetSummary> {
+  async getSummary(companyId: string, fiscalYear?: string): Promise<BudgetSummary> {
     const rows = await this.findAll(companyId, undefined, fiscalYear);
 
     const num = (v: unknown): number => Number(v) || 0;
@@ -140,12 +141,8 @@ export class ProcurementBudgetService {
       }
     }
 
-    const utilizationRate =
-      totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
-    const savingsAchieved = Math.max(
-      totalBudget - totalSpent - totalCommitted - totalAvailable,
-      0,
-    );
+    const utilizationRate = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+    const savingsAchieved = Math.max(totalBudget - totalSpent - totalCommitted - totalAvailable, 0);
 
     return {
       overview: {

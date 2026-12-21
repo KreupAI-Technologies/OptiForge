@@ -103,24 +103,45 @@ export class Customer360Service {
       infoRequests,
       serviceRequests,
     ] = await Promise.all([
-      this.prisma.crmContact.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
-      this.prisma.crmOpportunity.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
-      this.prisma.crmQuote.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
-      this.prisma.salesQuotation.findMany({ where: byCustomer, orderBy: { quotationDate: 'desc' } }),
+      this.prisma.crmContact.findMany({
+        where: { ...byCustomer, isActive: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.crmOpportunity.findMany({
+        where: { ...byCustomer, isActive: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.crmQuote.findMany({
+        where: { ...byCustomer, isActive: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.salesQuotation.findMany({
+        where: byCustomer,
+        orderBy: { quotationDate: 'desc' },
+      }),
       this.prisma.salesOrder.findMany({ where: byCustomer, orderBy: { orderDate: 'desc' } }),
       this.invoices.find({
         where: { partyId: customerId, invoiceType: InvoiceType.SALES_INVOICE },
         order: { invoiceDate: 'DESC' },
       }),
       this.prisma.supportTicket.findMany({ where: byCustomer, orderBy: { createdAt: 'desc' } }),
-      this.prisma.crmSupportTicket.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
-      this.prisma.crmInteraction.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { dateTime: 'desc' } }),
+      this.prisma.crmSupportTicket.findMany({
+        where: { ...byCustomer, isActive: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.crmInteraction.findMany({
+        where: { ...byCustomer, isActive: true },
+        orderBy: { dateTime: 'desc' },
+      }),
       this.activityRecords.find({
         where: [{ customerId }, { relatedType: 'customer', relatedId: customerId }],
         order: { createdAt: 'DESC' },
       }),
       this.infoRequests.find({ where: { customerId }, order: { createdAt: 'DESC' } }),
-      this.serviceRequests.find({ where: { customerId, isActive: true }, order: { createdAt: 'DESC' } }),
+      this.serviceRequests.find({
+        where: { customerId, isActive: true },
+        order: { createdAt: 'DESC' },
+      }),
     ]);
 
     const now = Date.now();
@@ -133,21 +154,28 @@ export class Customer360Service {
     const openInvoices = invoices.filter((i) => OPEN_INVOICE.includes(i.status));
     const outstanding = openInvoices.reduce((s, i) => s + num(i.balanceAmount), 0);
     const overdueInvoices = openInvoices.filter(
-      (i) => i.status === InvoiceStatus.OVERDUE || (i.dueDate && new Date(i.dueDate).getTime() < now),
+      (i) =>
+        i.status === InvoiceStatus.OVERDUE || (i.dueDate && new Date(i.dueDate).getTime() < now),
     );
     const overdueAmount = overdueInvoices.reduce((s, i) => s + num(i.balanceAmount), 0);
     const openOpps = opportunities.filter(
       (o) => !OPEN_OPPORTUNITY_STAGES_EXCLUDED.includes(String(o.stage).toLowerCase()),
     );
-    const wonOpps = opportunities.filter((o) => ['closed_won', 'won'].includes(String(o.stage).toLowerCase()));
-    const lostOpps = opportunities.filter((o) => ['closed_lost', 'lost'].includes(String(o.stage).toLowerCase()));
+    const wonOpps = opportunities.filter((o) =>
+      ['closed_won', 'won'].includes(String(o.stage).toLowerCase()),
+    );
+    const lostOpps = opportunities.filter((o) =>
+      ['closed_lost', 'lost'].includes(String(o.stage).toLowerCase()),
+    );
     const openTickets =
       supportTickets.filter((t) => !CLOSED_TICKET.includes(t.status)).length +
       crmTickets.filter((t) => !CLOSED_TICKET.includes(t.status)).length;
     const openServiceRequests = serviceRequests.filter(
       (r) => !['resolved', 'closed', 'cancelled'].includes(String(r.status)),
     ).length;
-    const openInfoRequests = infoRequests.filter((r) => !['closed', 'cancelled'].includes(r.status)).length;
+    const openInfoRequests = infoRequests.filter(
+      (r) => !['closed', 'cancelled'].includes(r.status),
+    ).length;
 
     const touchDates = [
       ...interactions.map((i) => i.dateTime),
@@ -155,12 +183,16 @@ export class Customer360Service {
     ]
       .map((d) => (d ? new Date(d).getTime() : 0))
       .filter((t) => t > 0 && t <= now);
-    const lastContactAt = touchDates.length ? new Date(Math.max(...touchDates)).toISOString() : null;
+    const lastContactAt = touchDates.length
+      ? new Date(Math.max(...touchDates)).toISOString()
+      : null;
     const csat = [
       ...supportTickets.map((t) => t.csatScore).filter((s): s is number => s != null),
       ...crmTickets.map((t) => t.customerSatisfaction).filter((s): s is number => s != null),
     ];
-    const avgCsat = csat.length ? Math.round((csat.reduce((s, v) => s + v, 0) / csat.length) * 10) / 10 : null;
+    const avgCsat = csat.length
+      ? Math.round((csat.reduce((s, v) => s + v, 0) / csat.length) * 10) / 10
+      : null;
 
     const health = this.health({
       overdueAmount,
@@ -321,7 +353,8 @@ export class Customer360Service {
         outstandingBalance: outstanding,
         overdueAmount,
         overdueInvoices: overdueInvoices.length,
-        creditAvailable: num(customer.creditLimit) > 0 ? num(customer.creditLimit) - outstanding : null,
+        creditAvailable:
+          num(customer.creditLimit) > 0 ? num(customer.creditLimit) - outstanding : null,
         openOpportunities: openOpps.length,
         pipelineValue: openOpps.reduce((s, o) => s + num(o.amount), 0),
         weightedPipeline: Math.round(
@@ -484,10 +517,14 @@ export class Customer360Service {
       score -= hit;
       factors.push(`Low satisfaction ${p.avgCsat}/5 (-${hit})`);
     }
-    const quietDays = p.lastContactAt ? (p.now - new Date(p.lastContactAt).getTime()) / 86_400_000 : null;
+    const quietDays = p.lastContactAt
+      ? (p.now - new Date(p.lastContactAt).getTime()) / 86_400_000
+      : null;
     if (quietDays == null || quietDays > 90) {
       score -= 15;
-      factors.push(quietDays == null ? 'No recorded contact (-15)' : 'No contact in 90+ days (-15)');
+      factors.push(
+        quietDays == null ? 'No recorded contact (-15)' : 'No contact in 90+ days (-15)',
+      );
     } else if (quietDays > 30) {
       score -= 5;
       factors.push('No contact in 30+ days (-5)');

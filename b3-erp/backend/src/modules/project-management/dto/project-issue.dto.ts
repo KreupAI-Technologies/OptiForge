@@ -14,7 +14,15 @@ import {
 } from 'class-validator';
 
 export const ISSUE_TYPES = ['Issue', 'Risk'];
-export const ISSUE_CATEGORIES = ['Technical', 'Financial', 'Resource', 'Schedule', 'Quality', 'Safety', 'Client'];
+export const ISSUE_CATEGORIES = [
+  'Technical',
+  'Financial',
+  'Resource',
+  'Schedule',
+  'Quality',
+  'Safety',
+  'Client',
+];
 export const ISSUE_LEVELS = ['Critical', 'High', 'Medium', 'Low'];
 export const ISSUE_PROBABILITIES = ['Very High', 'High', 'Medium', 'Low'];
 export const ISSUE_STATUSES = ['Open', 'In Progress', 'Resolved', 'Closed', 'Deferred'];
@@ -90,6 +98,10 @@ export class IssueRootCauseDto {
 
 export class IssueBulkDto {
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(200) @IsString({ each: true }) ids!: string[];
-  @IsIn(['status', 'priority', 'assign', 'category']) action!: 'status' | 'priority' | 'assign' | 'category';
+  @IsIn(['status', 'priority', 'assign', 'category']) action!:
+    | 'status'
+    | 'priority'
+    | 'assign'
+    | 'category';
   @IsString() @MaxLength(120) value!: string;
 }

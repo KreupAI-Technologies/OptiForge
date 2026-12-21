@@ -63,9 +63,7 @@ describe('PayrollTaxRecordService', () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create({ employeeCode: 'E1' } as any);
-    expect(result).toEqual(
-      expect.objectContaining({ companyId: 'company-1', employeeCode: 'E1' }),
-    );
+    expect(result).toEqual(expect.objectContaining({ companyId: 'company-1', employeeCode: 'E1' }));
   });
 
   it('update merges and saves', async () => {

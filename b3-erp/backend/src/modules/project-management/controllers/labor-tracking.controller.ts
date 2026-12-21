@@ -25,7 +25,10 @@ export class LaborTrackingController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(LaborEntryEntity)) body: Partial<LaborEntryEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(LaborEntryEntity)) body: Partial<LaborEntryEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

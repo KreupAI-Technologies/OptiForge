@@ -74,7 +74,13 @@ export class ProductivityMetric {
   @Column({ name: 'output_per_hour', type: 'decimal', precision: 15, scale: 4 })
   outputPerHour: number;
 
-  @Column({ name: 'output_per_labor_hour', type: 'decimal', precision: 15, scale: 4, nullable: true })
+  @Column({
+    name: 'output_per_labor_hour',
+    type: 'decimal',
+    precision: 15,
+    scale: 4,
+    nullable: true,
+  })
   outputPerLaborHour: number | null;
 
   @Column({ type: 'jsonb', nullable: true })
@@ -109,7 +115,13 @@ export class ProductivityMetric {
   @Column({ type: 'varchar', length: 3, default: 'USD' })
   currency: string;
 
-  @Column({ name: 'benchmark_productivity', type: 'decimal', precision: 5, scale: 2, nullable: true })
+  @Column({
+    name: 'benchmark_productivity',
+    type: 'decimal',
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
   benchmarkProductivity: number | null;
 
   @Column({ name: 'recorded_by' })

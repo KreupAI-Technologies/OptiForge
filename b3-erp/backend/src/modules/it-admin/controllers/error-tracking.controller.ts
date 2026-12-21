@@ -13,7 +13,12 @@ export class ErrorTrackingController {
   @ApiQuery({ name: 'source', required: false, enum: ['http', 'job', 'all'] })
   @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'days', required: false })
-  async list(@Query('status') status?: string, @Query('source') source?: string, @Query('q') q?: string, @Query('days') days?: string) {
+  async list(
+    @Query('status') status?: string,
+    @Query('source') source?: string,
+    @Query('q') q?: string,
+    @Query('days') days?: string,
+  ) {
     return this.service.list({ status, source, q, days: days ? Number(days) : undefined });
   }
 
@@ -31,7 +36,11 @@ export class ErrorTrackingController {
 
   @Post(':id/status')
   @ApiOperation({ summary: 'Mark an issue resolved, ignored or open again' })
-  async setStatus(@Param('id') id: string, @Body() body: { status?: string; note?: string }, @Req() req: any) {
+  async setStatus(
+    @Param('id') id: string,
+    @Body() body: { status?: string; note?: string },
+    @Req() req: any,
+  ) {
     return this.service.setStatus(id, body, req.user ?? {});
   }
 }

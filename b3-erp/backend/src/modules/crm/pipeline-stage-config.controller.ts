@@ -19,10 +19,7 @@ export class PipelineStageConfigController {
   constructor(private readonly service: PipelineStageConfigService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId?: string,
-    @Query('pipelineType') pipelineType?: string,
-  ) {
+  findAll(@Query('companyId') companyId?: string, @Query('pipelineType') pipelineType?: string) {
     return this.service.findAll(companyId, pipelineType);
   }
 
@@ -38,7 +35,10 @@ export class PipelineStageConfigController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PipelineStageConfig)) data: Partial<PipelineStageConfig>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PipelineStageConfig)) data: Partial<PipelineStageConfig>,
+  ) {
     return this.service.update(id, data);
   }
 

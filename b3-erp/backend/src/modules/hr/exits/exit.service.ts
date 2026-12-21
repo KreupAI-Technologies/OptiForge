@@ -18,8 +18,10 @@ import { LeaveType } from '../entities/leave-type.entity';
 const actor = () => TenantContext.current()?.username ?? 'system';
 const companyId = () => TenantContext.current()?.companyId ?? '';
 const DAY = 86_400_000;
-const dateOnly = (d: Date | string) => new Date(`${String(d instanceof Date ? d.toISOString() : d).slice(0, 10)}T00:00:00Z`);
-const daysBetween = (a: Date, b: Date) => Math.round((dateOnly(b).getTime() - dateOnly(a).getTime()) / DAY);
+const dateOnly = (d: Date | string) =>
+  new Date(`${String(d instanceof Date ? d.toISOString() : d).slice(0, 10)}T00:00:00Z`);
+const daysBetween = (a: Date, b: Date) =>
+  Math.round((dateOnly(b).getTime() - dateOnly(a).getTime()) / DAY);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export const EXIT_DEPARTMENTS = ['IT', 'HR', 'Finance', 'Admin', 'Manager'] as const;
@@ -96,7 +98,9 @@ export class ExitService {
   // ---------------------------------------------------------------- helpers
 
   private async employee(id: string) {
-    const e = await this.ds.getRepository(Employee).findOne({ where: { id }, relations: ['department', 'designation'] });
+    const e = await this.ds
+      .getRepository(Employee)
+      .findOne({ where: { id }, relations: ['department', 'designation'] });
     if (!e) throw new NotFoundException('Employee not found');
     return e;
   }
@@ -107,18 +111,30 @@ export class ExitService {
     return r;
   }
 
-  private async moveResignation(id: string, from: string[], data: Prisma.ResignationRequestUpdateManyMutationInput) {
-    const res = await this.prisma.resignationRequest.updateMany({ where: { id, status: { in: from }, isActive: true }, data });
+  private async moveResignation(
+    id: string,
+    from: string[],
+    data: Prisma.ResignationRequestUpdateManyMutationInput,
+  ) {
+    const res = await this.prisma.resignationRequest.updateMany({
+      where: { id, status: { in: from }, isActive: true },
+      data,
+    });
     if (!res.count) {
       const r = await this.resignation(id);
-      throw new ConflictException(`The resignation is ${r.status.replace(/_/g, ' ')}; this needs it to be ${from.join(' or ').replace(/_/g, ' ')}`);
+      throw new ConflictException(
+        `The resignation is ${r.status.replace(/_/g, ' ')}; this needs it to be ${from.join(' or ').replace(/_/g, ' ')}`,
+      );
     }
   }
 
   private async clearanceOf(resignationId: string) {
     const c = await this.prisma.exitClearance.findFirst({
       where: { resignationId, isActive: true },
-      include: { clearanceItems: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } }, assetReturns: { where: { isActive: true } } },
+      include: {
+        clearanceItems: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
+        assetReturns: { where: { isActive: true } },
+      },
     });
     if (!c) throw new BadRequestException('Clearance starts once the resignation is accepted');
     return c;
@@ -127,7 +143,10 @@ export class ExitService {
   // ----------------------------------------------------------- resignations
 
   async list(filters: { status?: string; stage?: string; search?: string }) {
-    const statuses = filters.status?.split(',').map((s) => s.trim()).filter(Boolean);
+    const statuses = filters.status
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const rows = await this.prisma.resignationRequest.findMany({
       where: {
         isActive: true,
@@ -142,7 +161,12 @@ export class ExitService {
             }
           : {}),
       },
-      include: { clearance: true, exitInterview: true, settlement: true, exitDocuments: { where: { isActive: true } } },
+      include: {
+        clearance: true,
+        exitInterview: true,
+        settlement: true,
+        exitDocuments: { where: { isActive: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
     const out = rows.map((r) => this.withStage(r));
@@ -150,7 +174,15 @@ export class ExitService {
   }
 
   /** Where the exit stands, for the boards. */
-  private withStage<T extends { status: string; clearance?: any; settlement?: any; approvedLastDay?: Date | null; requestedLastDay: Date }>(r: T) {
+  private withStage<
+    T extends {
+      status: string;
+      clearance?: any;
+      settlement?: any;
+      approvedLastDay?: Date | null;
+      requestedLastDay: Date;
+    },
+  >(r: T) {
     let stage: string = r.status;
     if (r.status === 'accepted') {
       if (r.clearance?.status !== 'completed') stage = 'clearance';
@@ -158,7 +190,12 @@ export class ExitService {
       else stage = 'ready_to_exit';
     }
     const lastDay = r.approvedLastDay ?? r.requestedLastDay;
-    return { ...r, stage, lastWorkingDay: lastDay, daysToLastDay: daysBetween(new Date(), lastDay) };
+    return {
+      ...r,
+      stage,
+      lastWorkingDay: lastDay,
+      daysToLastDay: daysBetween(new Date(), lastDay),
+    };
   }
 
   async detail(id: string) {
@@ -182,23 +219,36 @@ export class ExitService {
 
   async submit(input: SubmitResignationInput) {
     const e = await this.employee(input.employeeId);
-    if (![EmployeeStatus.ACTIVE, EmployeeStatus.ON_PROBATION, EmployeeStatus.ON_LEAVE].includes(e.status)) {
+    if (
+      ![EmployeeStatus.ACTIVE, EmployeeStatus.ON_PROBATION, EmployeeStatus.ON_LEAVE].includes(
+        e.status,
+      )
+    ) {
       throw new BadRequestException(`${e.fullName ?? e.employeeCode} is ${e.status}`);
     }
     const live = await this.prisma.resignationRequest.findFirst({
       where: { employeeId: e.id, status: { in: LIVE }, isActive: true },
     });
-    if (live) throw new ConflictException(`${e.fullName ?? e.employeeCode} already has resignation ${live.resignationNumber} in progress`);
+    if (live)
+      throw new ConflictException(
+        `${e.fullName ?? e.employeeCode} already has resignation ${live.resignationNumber} in progress`,
+      );
     const resignationDate = dateOnly(input.resignationDate ?? new Date());
     const notice = input.noticePeriodDays ?? (e.status === EmployeeStatus.ON_PROBATION ? 15 : 30);
     const requestedLastDay = input.requestedLastDay
       ? dateOnly(input.requestedLastDay)
       : new Date(resignationDate.getTime() + notice * DAY);
-    if (requestedLastDay < resignationDate) throw new BadRequestException('The last working day cannot be before the resignation date');
-    const resignationNumber = await nextDocumentNumberPrisma(this.prisma, 'ResignationRequest', 'resignationNumber', {
-      prefix: 'RES-',
-      width: 5,
-    });
+    if (requestedLastDay < resignationDate)
+      throw new BadRequestException('The last working day cannot be before the resignation date');
+    const resignationNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'ResignationRequest',
+      'resignationNumber',
+      {
+        prefix: 'RES-',
+        width: 5,
+      },
+    );
     const created = await this.prisma.resignationRequest.create({
       data: {
         resignationNumber,
@@ -229,12 +279,18 @@ export class ExitService {
     const r = await this.resignation(id);
     assertNotOwnRecord(r as any);
     const lastDay = dateOnly(input.approvedLastDay ?? r.requestedLastDay);
-    if (lastDay < dateOnly(r.resignationDate)) throw new BadRequestException('The last working day cannot be before the resignation date');
+    if (lastDay < dateOnly(r.resignationDate))
+      throw new BadRequestException('The last working day cannot be before the resignation date');
     const served = daysBetween(r.resignationDate, lastDay);
-    const clearanceNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitClearance', 'clearanceNumber', {
-      prefix: 'CLR-',
-      width: 5,
-    });
+    const clearanceNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'ExitClearance',
+      'clearanceNumber',
+      {
+        prefix: 'CLR-',
+        width: 5,
+      },
+    );
     await this.prisma.$transaction(async (tx) => {
       const res = await tx.resignationRequest.updateMany({
         where: { id, status: 'submitted', isActive: true },
@@ -248,7 +304,10 @@ export class ExitService {
           hrComments: input.comments,
         },
       });
-      if (!res.count) throw new ConflictException(`The resignation is ${r.status.replace(/_/g, ' ')}; only a submitted one can be accepted`);
+      if (!res.count)
+        throw new ConflictException(
+          `The resignation is ${r.status.replace(/_/g, ' ')}; only a submitted one can be accepted`,
+        );
       const clearance = await tx.exitClearance.create({
         data: {
           clearanceNumber,
@@ -276,7 +335,11 @@ export class ExitService {
   async reject(id: string, comments: string) {
     const r = await this.resignation(id);
     assertNotOwnRecord(r as any);
-    await this.moveResignation(id, ['submitted'], { status: 'rejected', hrComments: comments, hrApprovalDate: new Date() });
+    await this.moveResignation(id, ['submitted'], {
+      status: 'rejected',
+      hrComments: comments,
+      hrApprovalDate: new Date(),
+    });
     return this.detail(id);
   }
 
@@ -284,11 +347,23 @@ export class ExitService {
   async withdraw(id: string, reason?: string) {
     const r = await this.detail(id);
     if (r.settlement && ['approved', 'paid'].includes(r.settlement.status)) {
-      throw new BadRequestException('The settlement is already approved; the resignation can no longer be withdrawn');
+      throw new BadRequestException(
+        'The settlement is already approved; the resignation can no longer be withdrawn',
+      );
     }
-    await this.moveResignation(id, LIVE, { status: 'withdrawn', reasonDetails: [r.reasonDetails, reason && `Withdrawn: ${reason}`].filter(Boolean).join('\n') || null });
-    await this.prisma.exitClearance.updateMany({ where: { resignationId: id }, data: { status: 'on_hold' } });
-    await this.prisma.exitInterview.updateMany({ where: { resignationId: id, status: 'scheduled' }, data: { status: 'cancelled' } });
+    await this.moveResignation(id, LIVE, {
+      status: 'withdrawn',
+      reasonDetails:
+        [r.reasonDetails, reason && `Withdrawn: ${reason}`].filter(Boolean).join('\n') || null,
+    });
+    await this.prisma.exitClearance.updateMany({
+      where: { resignationId: id },
+      data: { status: 'on_hold' },
+    });
+    await this.prisma.exitInterview.updateMany({
+      where: { resignationId: id, status: 'scheduled' },
+      data: { status: 'cancelled' },
+    });
     return this.detail(id);
   }
 
@@ -296,10 +371,15 @@ export class ExitService {
   private async settlementChanged(id: string, what: string) {
     const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
     if (s && ['approved', 'paid'].includes(s.status)) {
-      throw new BadRequestException(`The settlement is already ${s.status}; ${what} can no longer change`);
+      throw new BadRequestException(
+        `The settlement is already ${s.status}; ${what} can no longer change`,
+      );
     }
     if (s?.status === 'pending_approval') {
-      await this.prisma.fullFinalSettlement.updateMany({ where: { id: s.id, status: 'pending_approval' }, data: { status: 'pending' } });
+      await this.prisma.fullFinalSettlement.updateMany({
+        where: { id: s.id, status: 'pending_approval' },
+        data: { status: 'pending' },
+      });
     }
   }
 
@@ -307,12 +387,16 @@ export class ExitService {
     const r = await this.resignation(id);
     const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
     if (s && ['approved', 'paid'].includes(s.status)) {
-      throw new BadRequestException(`The settlement is already ${s.status}; the last working day can no longer change`);
+      throw new BadRequestException(
+        `The settlement is already ${s.status}; the last working day can no longer change`,
+      );
     }
     const date = dateOnly(input.earlyReleaseDate);
     const current = r.approvedLastDay ?? r.requestedLastDay;
-    if (date >= dateOnly(current)) throw new BadRequestException('Early release must be before the current last working day');
-    if (date < dateOnly(r.resignationDate)) throw new BadRequestException('Early release cannot be before the resignation date');
+    if (date >= dateOnly(current))
+      throw new BadRequestException('Early release must be before the current last working day');
+    if (date < dateOnly(r.resignationDate))
+      throw new BadRequestException('Early release cannot be before the resignation date');
     await this.moveResignation(id, ['accepted'], {
       status: 'early_release_requested',
       earlyReleaseRequested: true,
@@ -344,14 +428,25 @@ export class ExitService {
     }
     await this.moveResignation(id, ['early_release_requested'], data);
     if (approve && r.earlyReleaseDate) {
-      await this.prisma.exitClearance.updateMany({ where: { resignationId: id }, data: { lastWorkingDay: r.earlyReleaseDate } });
+      await this.prisma.exitClearance.updateMany({
+        where: { resignationId: id },
+        data: { lastWorkingDay: r.earlyReleaseDate },
+      });
     }
     return this.detail(id);
   }
 
   // -------------------------------------------------------------- clearance
 
-  async addClearanceItem(id: string, input: { department: ExitDepartment; itemName: string; description?: string; isMandatory?: boolean }) {
+  async addClearanceItem(
+    id: string,
+    input: {
+      department: ExitDepartment;
+      itemName: string;
+      description?: string;
+      isMandatory?: boolean;
+    },
+  ) {
     const c = await this.clearanceOf(id);
     if (c.status === 'completed') throw new BadRequestException('Clearance is complete');
     if (c[`${DEPT_FIELD[input.department]}Clearance` as const]) {
@@ -371,7 +466,11 @@ export class ExitService {
     return this.detail(id);
   }
 
-  async updateClearanceItem(id: string, itemId: string, input: { status: 'pending' | 'completed' | 'not_applicable'; remarks?: string }) {
+  async updateClearanceItem(
+    id: string,
+    itemId: string,
+    input: { status: 'pending' | 'completed' | 'not_applicable'; remarks?: string },
+  ) {
     const c = await this.clearanceOf(id);
     const item = c.clearanceItems.find((i) => i.id === itemId);
     if (!item) throw new NotFoundException('Clearance item not found');
@@ -393,7 +492,10 @@ export class ExitService {
     return this.detail(id);
   }
 
-  async addAssetReturn(id: string, input: { assetType: string; assetName: string; assetTag?: string; serialNumber?: string }) {
+  async addAssetReturn(
+    id: string,
+    input: { assetType: string; assetName: string; assetTag?: string; serialNumber?: string },
+  ) {
     const c = await this.clearanceOf(id);
     if (c.itClearance) throw new BadRequestException('IT has already signed off');
     await this.prisma.assetReturn.create({
@@ -406,14 +508,21 @@ export class ExitService {
   async recordAssetReturn(
     id: string,
     assetId: string,
-    input: { status: 'returned' | 'damaged' | 'not_returned'; condition?: string; recoveryAmount?: number; remarks?: string },
+    input: {
+      status: 'returned' | 'damaged' | 'not_returned';
+      condition?: string;
+      recoveryAmount?: number;
+      remarks?: string;
+    },
   ) {
     const c = await this.clearanceOf(id);
     const a = c.assetReturns.find((x) => x.id === assetId);
     if (!a) throw new NotFoundException('Asset not found on this clearance');
     if (c.itClearance) throw new BadRequestException('IT has already signed off');
     if (input.status !== 'returned' && !(input.recoveryAmount! >= 0)) {
-      throw new BadRequestException('Enter the amount to recover for a damaged or missing asset (0 to write it off)');
+      throw new BadRequestException(
+        'Enter the amount to recover for a damaged or missing asset (0 to write it off)',
+      );
     }
     // The recovery feeds the settlement: a calculated one has to be recalculated.
     await this.settlementChanged(id, 'asset recoveries');
@@ -421,7 +530,13 @@ export class ExitService {
       where: { id: assetId },
       data: {
         status: input.status,
-        condition: input.condition ?? (input.status === 'returned' ? 'good' : input.status === 'damaged' ? 'damaged' : 'missing'),
+        condition:
+          input.condition ??
+          (input.status === 'returned'
+            ? 'good'
+            : input.status === 'damaged'
+              ? 'damaged'
+              : 'missing'),
         returnedAt: input.status === 'not_returned' ? null : new Date(),
         receivedBy: input.status === 'not_returned' ? null : actor(),
         recoveryAmount: input.status === 'returned' ? 0 : input.recoveryAmount,
@@ -435,14 +550,26 @@ export class ExitService {
   async signOff(id: string, department: ExitDepartment, remarks?: string) {
     const c = await this.clearanceOf(id);
     const f = DEPT_FIELD[department];
-    const open = c.clearanceItems.filter((i) => i.department === department && i.isMandatory && i.status === 'pending');
-    if (open.length) throw new BadRequestException(`${department} still has open items: ${open.map((i) => i.itemName).join(', ')}`);
+    const open = c.clearanceItems.filter(
+      (i) => i.department === department && i.isMandatory && i.status === 'pending',
+    );
+    if (open.length)
+      throw new BadRequestException(
+        `${department} still has open items: ${open.map((i) => i.itemName).join(', ')}`,
+      );
     if (department === 'IT' && c.assetReturns.some((a) => a.status === 'pending')) {
-      throw new BadRequestException('Record every asset as returned, damaged or not returned first');
+      throw new BadRequestException(
+        'Record every asset as returned, damaged or not returned first',
+      );
     }
     const res = await this.prisma.exitClearance.updateMany({
       where: { id: c.id, [`${f}Clearance`]: false, status: 'in_progress' },
-      data: { [`${f}Clearance`]: true, [`${f}ClearedAt`]: new Date(), [`${f}ClearedBy`]: actor(), [`${f}Remarks`]: remarks },
+      data: {
+        [`${f}Clearance`]: true,
+        [`${f}ClearedAt`]: new Date(),
+        [`${f}ClearedBy`]: actor(),
+        [`${f}Remarks`]: remarks,
+      },
     });
     if (!res.count) throw new ConflictException(`${department} has already signed off`);
     const after = await this.prisma.exitClearance.findUniqueOrThrow({ where: { id: c.id } });
@@ -459,16 +586,27 @@ export class ExitService {
 
   async scheduleInterview(id: string, input: { scheduledDate: string; interviewerName?: string }) {
     const r = await this.resignation(id);
-    if (!['accepted', 'early_release_requested'].includes(r.status)) throw new BadRequestException('Schedule the exit interview after acceptance');
+    if (!['accepted', 'early_release_requested'].includes(r.status))
+      throw new BadRequestException('Schedule the exit interview after acceptance');
     const existing = await this.prisma.exitInterview.findFirst({ where: { resignationId: id } });
-    if (existing?.status === 'completed') throw new BadRequestException('The exit interview is already done');
+    if (existing?.status === 'completed')
+      throw new BadRequestException('The exit interview is already done');
     if (existing) {
       await this.prisma.exitInterview.update({
         where: { id: existing.id },
-        data: { scheduledDate: new Date(input.scheduledDate), interviewerName: input.interviewerName, status: 'scheduled' },
+        data: {
+          scheduledDate: new Date(input.scheduledDate),
+          interviewerName: input.interviewerName,
+          status: 'scheduled',
+        },
       });
     } else {
-      const interviewNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitInterview', 'interviewNumber', { prefix: 'EXI-', width: 5 });
+      const interviewNumber = await nextDocumentNumberPrisma(
+        this.prisma,
+        'ExitInterview',
+        'interviewNumber',
+        { prefix: 'EXI-', width: 5 },
+      );
       await this.prisma.exitInterview.create({
         data: {
           interviewNumber,
@@ -494,7 +632,10 @@ export class ExitService {
   }
 
   async closeInterview(id: string, status: 'no_show' | 'cancelled') {
-    const res = await this.prisma.exitInterview.updateMany({ where: { resignationId: id, status: 'scheduled' }, data: { status } });
+    const res = await this.prisma.exitInterview.updateMany({
+      where: { resignationId: id, status: 'scheduled' },
+      data: { status },
+    });
     if (!res.count) throw new BadRequestException('No scheduled exit interview');
     return this.detail(id);
   }
@@ -514,34 +655,49 @@ export class ExitService {
    */
   async calculateSettlement(id: string, input: SettlementInput) {
     const r = await this.resignation(id);
-    if (r.status !== 'accepted') throw new BadRequestException('The settlement is worked out for an accepted resignation');
-    const existing = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
+    if (r.status !== 'accepted')
+      throw new BadRequestException('The settlement is worked out for an accepted resignation');
+    const existing = await this.prisma.fullFinalSettlement.findFirst({
+      where: { resignationId: id },
+    });
     if (existing && !['pending', 'pending_approval'].includes(existing.status)) {
-      throw new BadRequestException(`The settlement is ${existing.status}; it can no longer be recalculated`);
+      throw new BadRequestException(
+        `The settlement is ${existing.status}; it can no longer be recalculated`,
+      );
     }
     const e = await this.employee(r.employeeId);
     const lastDay = dateOnly(r.approvedLastDay ?? r.requestedLastDay);
     const gross = Number(e.grossSalary) || (Number(e.ctc) ? Number(e.ctc) / 12 : 0);
     const basic = Number(e.basicSalary) || round2(gross * 0.4);
-    if (!gross) throw new BadRequestException(`${r.employeeName} has no salary on file; set it on the employee record first`);
+    if (!gross)
+      throw new BadRequestException(
+        `${r.employeeName} has no salary on file; set it on the employee record first`,
+      );
 
-    const daysInMonth = new Date(Date.UTC(lastDay.getUTCFullYear(), lastDay.getUTCMonth() + 1, 0)).getUTCDate();
+    const daysInMonth = new Date(
+      Date.UTC(lastDay.getUTCFullYear(), lastDay.getUTCMonth() + 1, 0),
+    ).getUTCDate();
     const salaryDays = input.salaryDays ?? lastDay.getUTCDate();
     const salaryDue = round2((gross / daysInMonth) * salaryDays);
 
     let leaveDays = input.leaveEncashDays;
     let leaveBalance = 0;
     if (leaveDays === undefined) {
-      const balances = await this.ds.getRepository(LeaveBalance).find({ where: { employeeId: e.id, year: lastDay.getUTCFullYear() } });
+      const balances = await this.ds
+        .getRepository(LeaveBalance)
+        .find({ where: { employeeId: e.id, year: lastDay.getUTCFullYear() } });
       const types = balances.length
-        ? await this.ds.getRepository(LeaveType).find({ where: { id: In(balances.map((b) => b.leaveTypeId)) } })
+        ? await this.ds
+            .getRepository(LeaveType)
+            .find({ where: { id: In(balances.map((b) => b.leaveTypeId)) } })
         : [];
       leaveDays = 0;
       for (const b of balances) {
         const t = types.find((x) => x.id === b.leaveTypeId);
         const avail = Math.max(0, Number(b.available) || 0);
         leaveBalance += avail;
-        if (t?.allowEncashment) leaveDays += t.maxEncashmentDays ? Math.min(avail, Number(t.maxEncashmentDays)) : avail;
+        if (t?.allowEncashment)
+          leaveDays += t.maxEncashmentDays ? Math.min(avail, Number(t.maxEncashmentDays)) : avail;
       }
     }
     const leaveEncashment = round2((basic / 26) * leaveDays);
@@ -549,14 +705,20 @@ export class ExitService {
     const joined = e.joiningDate ? dateOnly(e.joiningDate) : null;
     const serviceYears = joined ? (lastDay.getTime() - joined.getTime()) / (365.25 * DAY) : 0;
     const countedYears = Math.floor(serviceYears) + (serviceYears % 1 > 0.5 ? 1 : 0);
-    const gratuity = serviceYears >= 4.65 ? Math.min(2_000_000, round2(basic * (15 / 26) * countedYears)) : 0;
+    const gratuity =
+      serviceYears >= 4.65 ? Math.min(2_000_000, round2(basic * (15 / 26) * countedYears)) : 0;
 
     const shortfall = r.shortfallDays ?? 0;
-    const waived = input.waiveNoticeRecovery ?? (r.earlyReleaseApproved === true);
+    const waived = input.waiveNoticeRecovery ?? r.earlyReleaseApproved === true;
     const noticePeriodRecovery = waived ? 0 : round2((gross / 30) * shortfall);
 
-    const clearance = await this.prisma.exitClearance.findFirst({ where: { resignationId: id }, include: { assetReturns: true } });
-    const assetRecovery = round2((clearance?.assetReturns ?? []).reduce((s, a) => s + Number(a.recoveryAmount ?? 0), 0));
+    const clearance = await this.prisma.exitClearance.findFirst({
+      where: { resignationId: id },
+      include: { assetReturns: true },
+    });
+    const assetRecovery = round2(
+      (clearance?.assetReturns ?? []).reduce((s, a) => s + Number(a.recoveryAmount ?? 0), 0),
+    );
 
     const bonus = input.bonus ?? 0;
     const otherEarnings = input.otherEarnings ?? 0;
@@ -565,7 +727,14 @@ export class ExitService {
     const taxDeduction = input.taxDeduction ?? 0;
     const otherDeductions = input.otherDeductions ?? 0;
     const totalEarnings = round2(salaryDue + leaveEncashment + gratuity + bonus + otherEarnings);
-    const totalDeductions = round2(noticePeriodRecovery + loanRecovery + advanceRecovery + assetRecovery + taxDeduction + otherDeductions);
+    const totalDeductions = round2(
+      noticePeriodRecovery +
+        loanRecovery +
+        advanceRecovery +
+        assetRecovery +
+        taxDeduction +
+        otherDeductions,
+    );
 
     const data = {
       lastWorkingDay: lastDay,
@@ -591,7 +760,13 @@ export class ExitService {
       calculatedAt: new Date(),
       calculatedBy: actor(),
       remarks: input.remarks,
-      otherEarningsDetails: { salaryDays, daysInMonth, monthlyGross: gross, monthlyBasic: basic, noticeWaived: waived } as any,
+      otherEarningsDetails: {
+        salaryDays,
+        daysInMonth,
+        monthlyGross: gross,
+        monthlyBasic: basic,
+        noticeWaived: waived,
+      } as any,
     };
     if (existing) {
       const res = await this.prisma.fullFinalSettlement.updateMany({
@@ -600,10 +775,15 @@ export class ExitService {
       });
       if (!res.count) throw new ConflictException('The settlement moved on in the meantime');
     } else {
-      const settlementNumber = await nextDocumentNumberPrisma(this.prisma, 'FullFinalSettlement', 'settlementNumber', {
-        prefix: 'FNF-',
-        width: 5,
-      });
+      const settlementNumber = await nextDocumentNumberPrisma(
+        this.prisma,
+        'FullFinalSettlement',
+        'settlementNumber',
+        {
+          prefix: 'FNF-',
+          width: 5,
+        },
+      );
       await this.prisma.fullFinalSettlement.create({
         data: {
           ...data,
@@ -640,18 +820,32 @@ export class ExitService {
    * carry exactly what was recorded.
    */
   private async assertRecoveriesFinal(id: string, settled: number) {
-    const c = await this.prisma.exitClearance.findFirst({ where: { resignationId: id }, include: { assetReturns: true } });
-    if (c && !c.itClearance) throw new BadRequestException('IT must sign off the asset returns before the settlement is approved');
-    const recorded = round2((c?.assetReturns ?? []).reduce((sum, a) => sum + Number(a.recoveryAmount ?? 0), 0));
+    const c = await this.prisma.exitClearance.findFirst({
+      where: { resignationId: id },
+      include: { assetReturns: true },
+    });
+    if (c && !c.itClearance)
+      throw new BadRequestException(
+        'IT must sign off the asset returns before the settlement is approved',
+      );
+    const recorded = round2(
+      (c?.assetReturns ?? []).reduce((sum, a) => sum + Number(a.recoveryAmount ?? 0), 0),
+    );
     if (Math.abs(recorded - round2(settled)) > 0.005) {
-      throw new BadRequestException(`Asset recoveries changed to ${recorded}; recalculate the settlement`);
+      throw new BadRequestException(
+        `Asset recoveries changed to ${recorded}; recalculate the settlement`,
+      );
     }
   }
 
   /** Pay once the clearance is complete. */
-  async paySettlement(id: string, input: { paymentDate?: string; paymentMode: string; paymentReference: string }) {
+  async paySettlement(
+    id: string,
+    input: { paymentDate?: string; paymentMode: string; paymentReference: string },
+  ) {
     const clearance = await this.prisma.exitClearance.findFirst({ where: { resignationId: id } });
-    if (clearance?.status !== 'completed') throw new BadRequestException('Complete the clearance before paying the settlement');
+    if (clearance?.status !== 'completed')
+      throw new BadRequestException('Complete the clearance before paying the settlement');
     const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
     if (!s) throw new BadRequestException('Calculate the settlement first');
     await this.assertRecoveriesFinal(id, Number(s.assetRecovery ?? 0));
@@ -664,7 +858,10 @@ export class ExitService {
         paymentReference: input.paymentReference,
       },
     });
-    if (!res.count) throw new ConflictException(`Only an approved settlement can be paid (this one is ${s.status.replace(/_/g, ' ')})`);
+    if (!res.count)
+      throw new ConflictException(
+        `Only an approved settlement can be paid (this one is ${s.status.replace(/_/g, ' ')})`,
+      );
     return this.detail(id);
   }
 
@@ -676,15 +873,27 @@ export class ExitService {
    */
   async generateDocument(id: string, type: ExitDocumentType) {
     const r = await this.detail(id);
-    if (!['accepted', 'exited'].includes(r.status)) throw new BadRequestException('Exit documents are issued for an accepted resignation');
-    if (type === 'relieving_letter' && (r.clearance?.status !== 'completed' || r.settlement?.status !== 'paid')) {
-      throw new BadRequestException('The relieving letter needs the clearance complete and the settlement paid');
+    if (!['accepted', 'exited'].includes(r.status))
+      throw new BadRequestException('Exit documents are issued for an accepted resignation');
+    if (
+      type === 'relieving_letter' &&
+      (r.clearance?.status !== 'completed' || r.settlement?.status !== 'paid')
+    ) {
+      throw new BadRequestException(
+        'The relieving letter needs the clearance complete and the settlement paid',
+      );
     }
     if (dateOnly(r.lastWorkingDay) > dateOnly(new Date())) {
       throw new BadRequestException('Exit documents are issued from the last working day');
     }
-    if (r.exitDocuments.some((d) => d.documentType === type)) throw new ConflictException(`${EXIT_DOCUMENT_TYPES[type]} was already issued`);
-    const documentNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitDocument', 'documentNumber', { prefix: 'EXD-', width: 5 });
+    if (r.exitDocuments.some((d) => d.documentType === type))
+      throw new ConflictException(`${EXIT_DOCUMENT_TYPES[type]} was already issued`);
+    const documentNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'ExitDocument',
+      'documentNumber',
+      { prefix: 'EXD-', width: 5 },
+    );
     await this.prisma.exitDocument.create({
       data: {
         documentNumber,
@@ -702,12 +911,17 @@ export class ExitService {
     return this.detail(id);
   }
 
-  async deliverDocument(id: string, docId: string, input: { deliveryMode: string; trackingNumber?: string; deliveryAddress?: string }) {
+  async deliverDocument(
+    id: string,
+    docId: string,
+    input: { deliveryMode: string; trackingNumber?: string; deliveryAddress?: string },
+  ) {
     const res = await this.prisma.exitDocument.updateMany({
       where: { id: docId, resignationId: id, status: 'generated' },
       data: { status: 'delivered', deliveredAt: new Date(), ...input },
     });
-    if (!res.count) throw new BadRequestException('Only a generated document can be marked delivered');
+    if (!res.count)
+      throw new BadRequestException('Only a generated document can be marked delivered');
     return this.detail(id);
   }
 
@@ -736,9 +950,12 @@ export class ExitService {
   /** Close the exit: clearance done and settlement paid; the employee is marked resigned. */
   async complete(id: string) {
     const r = await this.detail(id);
-    if (r.status !== 'accepted') throw new BadRequestException(`The resignation is ${r.status.replace(/_/g, ' ')}`);
-    if (r.clearance?.status !== 'completed') throw new BadRequestException('The clearance is not complete');
-    if (r.settlement?.status !== 'paid') throw new BadRequestException('The settlement is not paid');
+    if (r.status !== 'accepted')
+      throw new BadRequestException(`The resignation is ${r.status.replace(/_/g, ' ')}`);
+    if (r.clearance?.status !== 'completed')
+      throw new BadRequestException('The clearance is not complete');
+    if (r.settlement?.status !== 'paid')
+      throw new BadRequestException('The settlement is not paid');
     if (dateOnly(r.lastWorkingDay) > dateOnly(new Date())) {
       throw new BadRequestException('The exit is completed from the last working day');
     }
@@ -765,8 +982,16 @@ export class ExitService {
       inClearance: count((r) => r.stage === 'clearance'),
       settlementPending: count((r) => r.stage === 'settlement'),
       readyToExit: count((r) => r.stage === 'ready_to_exit'),
-      exitedThisYear: count((r) => r.status === 'exited' && new Date(r.updatedAt).getFullYear() === new Date().getFullYear()),
-      leavingIn30Days: count((r) => ['accepted', 'early_release_requested'].includes(r.status) && r.daysToLastDay >= 0 && r.daysToLastDay <= 30),
+      exitedThisYear: count(
+        (r) =>
+          r.status === 'exited' && new Date(r.updatedAt).getFullYear() === new Date().getFullYear(),
+      ),
+      leavingIn30Days: count(
+        (r) =>
+          ['accepted', 'early_release_requested'].includes(r.status) &&
+          r.daysToLastDay >= 0 &&
+          r.daysToLastDay <= 30,
+      ),
     };
   }
 }

@@ -51,12 +51,18 @@ export class ExpenseCategoriesAndApprovalRules1797620000000 implements Migration
     await queryRunner.query(
       `ALTER TABLE "hr_expense_claims" ADD COLUMN IF NOT EXISTS "approvalLevel" integer NOT NULL DEFAULT 0`,
     );
-    await queryRunner.query(`ALTER TABLE "hr_expense_claims" ADD COLUMN IF NOT EXISTS "approvalTrail" jsonb`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_expense_claims" ADD COLUMN IF NOT EXISTS "approvalTrail" jsonb`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "hr_expense_claims" DROP COLUMN IF EXISTS "approvalTrail"`);
-    await queryRunner.query(`ALTER TABLE "hr_expense_claims" DROP COLUMN IF EXISTS "approvalLevel"`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_expense_claims" DROP COLUMN IF EXISTS "approvalTrail"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_expense_claims" DROP COLUMN IF EXISTS "approvalLevel"`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "hr_expense_approval_rules"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "hr_expense_categories"`);
   }

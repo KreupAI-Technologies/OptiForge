@@ -38,11 +38,19 @@ export function profitLossDocument(pl: PL, company: string): ReportDefinition {
       ...sectionRows(s.costOfGoodsSold),
       { line: 'Gross Profit', amount: pl.grossProfit.current, previous: pl.grossProfit.previous },
       ...sectionRows(s.operatingExpenses),
-      { line: 'Operating Profit', amount: pl.operatingProfit.current, previous: pl.operatingProfit.previous },
+      {
+        line: 'Operating Profit',
+        amount: pl.operatingProfit.current,
+        previous: pl.operatingProfit.previous,
+      },
       ...sectionRows(s.otherIncome),
       ...sectionRows(s.financialExpenses),
       ...sectionRows(s.otherExpenses),
-      { line: 'Net Profit / (Loss)', amount: pl.netProfit.current, previous: pl.netProfit.previous },
+      {
+        line: 'Net Profit / (Loss)',
+        amount: pl.netProfit.current,
+        previous: pl.netProfit.previous,
+      },
     ],
     summary: {
       Revenue: s.revenue.total,
@@ -123,13 +131,25 @@ export function trialBalanceDocument(tb: TB, company: string): ReportDefinition 
 }
 
 export function cashFlowDocument(cf: CF, company: string): ReportDefinition {
-  const rows: Record<string, unknown>[] = [{ line: 'Opening cash and bank', inflow: null, outflow: null, net: cf.openingCash }];
+  const rows: Record<string, unknown>[] = [
+    { line: 'Opening cash and bank', inflow: null, outflow: null, net: cf.openingCash },
+  ];
   for (const a of [cf.activities.operating, cf.activities.investing, cf.activities.financing]) {
     rows.push({ line: a.name, inflow: null, outflow: null, net: null });
     for (const i of a.items) {
-      rows.push({ line: `    ${i.accountCode ? `${i.accountCode} ` : ''}${i.accountName}`, inflow: i.inflow, outflow: i.outflow, net: i.net });
+      rows.push({
+        line: `    ${i.accountCode ? `${i.accountCode} ` : ''}${i.accountName}`,
+        inflow: i.inflow,
+        outflow: i.outflow,
+        net: i.net,
+      });
     }
-    rows.push({ line: `Net cash from ${a.name.toLowerCase()}`, inflow: a.inflow, outflow: a.outflow, net: a.net });
+    rows.push({
+      line: `Net cash from ${a.name.toLowerCase()}`,
+      inflow: a.inflow,
+      outflow: a.outflow,
+      net: a.net,
+    });
   }
   rows.push({ line: 'Net change in cash', inflow: null, outflow: null, net: cf.netChange });
   rows.push({ line: 'Closing cash and bank', inflow: null, outflow: null, net: cf.closingCash });

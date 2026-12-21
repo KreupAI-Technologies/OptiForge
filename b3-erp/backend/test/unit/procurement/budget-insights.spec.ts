@@ -22,9 +22,21 @@ describe('budget run-rate forecast', () => {
 
   it('has actuals for past quarters and a forecast for the current and later ones', () => {
     const q = budgetForecast(orders, 4000, now).quarters;
-    expect(q[0]).toEqual({ quarter: 'Q1 2026', budget: 1000, actual: 600, forecast: null, variance: 400 });
+    expect(q[0]).toEqual({
+      quarter: 'Q1 2026',
+      budget: 1000,
+      actual: 600,
+      forecast: null,
+      variance: 400,
+    });
     // Q2: 400 so far + 10/day for the 81 days after today.
-    expect(q[1]).toEqual({ quarter: 'Q2 2026', budget: 1000, actual: 400, forecast: 1210, variance: -210 });
+    expect(q[1]).toEqual({
+      quarter: 'Q2 2026',
+      budget: 1000,
+      actual: 400,
+      forecast: 1210,
+      variance: -210,
+    });
     expect(q[2].forecast).toBe(920);
   });
 

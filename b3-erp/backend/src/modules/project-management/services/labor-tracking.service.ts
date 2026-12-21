@@ -8,10 +8,29 @@ import { laborEntryProblems, laborRowFields, laborTotals } from './labor-calc';
 
 /** Fields a user may set; totals, status and approval fields are the server's. */
 const EDITABLE = [
-  'date', 'projectId', 'workPackage', 'laborCategory', 'workersDeployed', 'hoursWorked', 'overtimeHours',
-  'plannedManhours', 'hourlyRate', 'overtimeRate', 'workDescription', 'shift', 'supervisor', 'remarks',
+  'date',
+  'projectId',
+  'workPackage',
+  'laborCategory',
+  'workersDeployed',
+  'hoursWorked',
+  'overtimeHours',
+  'plannedManhours',
+  'hourlyRate',
+  'overtimeRate',
+  'workDescription',
+  'shift',
+  'supervisor',
+  'remarks',
 ] as const;
-const NUMERIC = new Set(['workersDeployed', 'hoursWorked', 'overtimeHours', 'plannedManhours', 'hourlyRate', 'overtimeRate']);
+const NUMERIC = new Set([
+  'workersDeployed',
+  'hoursWorked',
+  'overtimeHours',
+  'plannedManhours',
+  'hourlyRate',
+  'overtimeRate',
+]);
 
 export const MAX_LABOR_IMPORT_ROWS = 500;
 
@@ -24,7 +43,10 @@ export class LaborTrackingService {
     private readonly projects: Repository<Project>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), laborCategory?: string): Promise<LaborEntryEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    laborCategory?: string,
+  ): Promise<LaborEntryEntity[]> {
     const where: any = { companyId };
     if (laborCategory) where.laborCategory = laborCategory;
     return this.repo.find({ where, order: { date: 'DESC', createdAt: 'DESC' } });
@@ -110,7 +132,8 @@ export class LaborTrackingService {
    * all rows are valid. `project` may be the project id, code or name.
    */
   async importRows(rows: Record<string, unknown>[]): Promise<{ created: number }> {
-    if (!Array.isArray(rows) || rows.length === 0) throw new BadRequestException('The file has no rows');
+    if (!Array.isArray(rows) || rows.length === 0)
+      throw new BadRequestException('The file has no rows');
     if (rows.length > MAX_LABOR_IMPORT_ROWS) {
       throw new BadRequestException(`Import at most ${MAX_LABOR_IMPORT_ROWS} rows at a time`);
     }
@@ -133,11 +156,15 @@ export class LaborTrackingService {
       const problems = laborEntryProblems(f).map((p) =>
         p === 'project is required' && label ? `project "${label}" not found` : p,
       );
-      if (problems.length) errors.push({ row: i + 2, problems }); // +2: header is row 1
+      if (problems.length)
+        errors.push({ row: i + 2, problems }); // +2: header is row 1
       else prepared.push({ ...f, projectName: project!.name });
     });
     if (errors.length) {
-      throw new BadRequestException({ message: `${errors.length} row(s) have problems; nothing was imported`, errors });
+      throw new BadRequestException({
+        message: `${errors.length} row(s) have problems; nothing was imported`,
+        errors,
+      });
     }
     const companyId = companyOr(undefined, 'default');
     const createdBy = actorOr(undefined);

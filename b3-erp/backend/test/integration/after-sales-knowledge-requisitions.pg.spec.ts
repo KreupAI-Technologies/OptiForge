@@ -51,7 +51,10 @@ describePg('After-sales knowledge base on a real PostgreSQL', () => {
     await ds.initialize();
     articles = new KnowledgeArticleService(ds.getRepository(KnowledgeBase));
     faqs = new KnowledgeFaqService(ds.getRepository(KnowledgeFaq));
-    manuals = new KnowledgeManualService(ds.getRepository(KnowledgeManual), ds.getRepository(Attachment));
+    manuals = new KnowledgeManualService(
+      ds.getRepository(KnowledgeManual),
+      ds.getRepository(Attachment),
+    );
     guides = new TroubleshootingService(ds.getRepository(TroubleshootingGuide));
     votes = new KnowledgeVoteService(ds.getRepository(KnowledgeVote));
   });
@@ -61,7 +64,10 @@ describePg('After-sales knowledge base on a real PostgreSQL', () => {
   });
 
   it('drafts, publishes and withdraws an article', async () => {
-    const a = await articles.create({ title: 'Descaling a combi oven', content: 'Step 1 ...' }, 'kb.author');
+    const a = await articles.create(
+      { title: 'Descaling a combi oven', content: 'Step 1 ...' },
+      'kb.author',
+    );
     expect(a).toMatchObject({ status: 'draft', author: 'kb.author', publishedAt: null });
     expect(await articles.findAll({ status: 'published' })).toHaveLength(0);
 
@@ -90,7 +96,9 @@ describePg('After-sales knowledge base on a real PostgreSQL', () => {
     expect(await faqs.findOne(faq.id)).toMatchObject({ helpful: 2, unhelpful: 0 });
     expect(await votes.myVotes('faq', 'u2')).toEqual({ [faq.id]: true });
 
-    await expect(votes.vote('faq', faq.id, undefined, true)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(votes.vote('faq', faq.id, undefined, true)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it('turns guide votes into a success rate', async () => {
@@ -116,9 +124,19 @@ describePg('After-sales knowledge base on a real PostgreSQL', () => {
       size: 2 * 1024 * 1024,
       storageKey: 'uploads/x.pdf',
     } as Attachment);
-    const m = await manuals.create({ title: 'Combi oven manual', attachmentId: file.id }, 'kb.author');
-    expect(m).toMatchObject({ attachmentId: file.id, fileName: 'combi-oven.pdf', format: 'pdf', fileSize: '2.0 MB' });
-    expect((await ds.getRepository(Attachment).findOneByOrFail({ id: file.id })).entityId).toBe(m.id);
+    const m = await manuals.create(
+      { title: 'Combi oven manual', attachmentId: file.id },
+      'kb.author',
+    );
+    expect(m).toMatchObject({
+      attachmentId: file.id,
+      fileName: 'combi-oven.pdf',
+      format: 'pdf',
+      fileSize: '2.0 MB',
+    });
+    expect((await ds.getRepository(Attachment).findOneByOrFail({ id: file.id })).entityId).toBe(
+      m.id,
+    );
 
     expect(await manuals.download(m.id)).toMatchObject({ attachmentId: file.id, downloads: 1 });
 

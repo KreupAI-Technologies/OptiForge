@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { QualityForecastService } from '../services/quality-forecast.service';
@@ -15,7 +24,9 @@ export class QualityForecastController {
   @Post()
   @ApiOperation({ summary: 'Create a new quality forecast' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(QualityForecast)) createDto: Partial<QualityForecast>): Promise<QualityForecast> {
+  async create(
+    @Body(new EntityBodyPipe(QualityForecast)) createDto: Partial<QualityForecast>,
+  ): Promise<QualityForecast> {
     return this.qualityForecastService.create(createDto);
   }
 
@@ -42,7 +53,10 @@ export class QualityForecastController {
   @Put(':id')
   @ApiOperation({ summary: 'Update quality forecast' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(QualityForecast)) updateDto: Partial<QualityForecast>): Promise<QualityForecast> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(QualityForecast)) updateDto: Partial<QualityForecast>,
+  ): Promise<QualityForecast> {
     return this.qualityForecastService.update(id, updateDto);
   }
 
@@ -64,14 +78,20 @@ export class QualityForecastController {
   @Post(':id/validate')
   @ApiOperation({ summary: 'Validate forecast' })
   @ApiParam({ name: 'id' })
-  async validate(@Param('id') id: string, @SessionActor('validatedBy') validatedBy: string): Promise<QualityForecast> {
+  async validate(
+    @Param('id') id: string,
+    @SessionActor('validatedBy') validatedBy: string,
+  ): Promise<QualityForecast> {
     return this.qualityForecastService.validate(id, validatedBy);
   }
 
   @Post(':id/validation-result')
   @ApiOperation({ summary: 'Add validation result' })
   @ApiParam({ name: 'id' })
-  async addValidationResult(@Param('id') id: string, @Body() result: any): Promise<QualityForecast> {
+  async addValidationResult(
+    @Param('id') id: string,
+    @Body() result: any,
+  ): Promise<QualityForecast> {
     return this.qualityForecastService.addValidationResult(id, result);
   }
 

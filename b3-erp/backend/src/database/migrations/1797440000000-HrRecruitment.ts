@@ -143,7 +143,9 @@ export class HrRecruitment1797440000000 implements MigrationInterface {
     await queryRunner.query(
       `CREATE UNIQUE INDEX "UQ_hr_job_offers_company_number" ON "hr_job_offers" ("companyId", "offerNumber")`,
     );
-    await queryRunner.query(`CREATE INDEX "IDX_hr_job_offers_candidate" ON "hr_job_offers" ("candidateId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_hr_job_offers_candidate" ON "hr_job_offers" ("candidateId")`,
+    );
     // At most one live offer per candidate.
     await queryRunner.query(
       `CREATE UNIQUE INDEX "UQ_hr_job_offers_live" ON "hr_job_offers" ("candidateId") WHERE "status" IN ('Draft', 'Sent', 'Accepted')`,

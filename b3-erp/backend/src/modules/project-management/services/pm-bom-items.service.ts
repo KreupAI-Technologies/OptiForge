@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmBomItemEntity } from '../entities/pm-bom-item.entity';
@@ -28,13 +33,16 @@ export class PmBomItemsService {
     if (locked) throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
   }
 
-  async setLocked(projectId: string, locked: boolean): Promise<{ projectId: string; locked: boolean; lines: number }> {
+  async setLocked(
+    projectId: string,
+    locked: boolean,
+  ): Promise<{ projectId: string; locked: boolean; lines: number }> {
     const rows = await this.repo.find({ where: { projectId } });
     if (locked && !rows.length) throw new BadRequestException('Add BOM lines before locking.');
     const c = TenantContext.current();
     for (const r of rows) {
       r.locked = locked;
-      r.lockedBy = locked ? c?.userId ?? c?.username ?? 'system' : null;
+      r.lockedBy = locked ? (c?.userId ?? c?.username ?? 'system') : null;
     }
     await this.repo.save(rows);
     return { projectId, locked, lines: rows.length };
@@ -52,7 +60,8 @@ export class PmBomItemsService {
     // locked BOM.
     if (data.parentId) {
       const parent = await this.findOne(data.parentId);
-      if (parent.locked) throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
+      if (parent.locked)
+        throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
       data.projectId = data.projectId ?? parent.projectId;
       data.level = (parent.level ?? 0) + 1;
     }
@@ -63,7 +72,8 @@ export class PmBomItemsService {
 
   async update(id: string, data: Partial<PmBomItemEntity>): Promise<PmBomItemEntity> {
     const row = await this.findOne(id);
-    if (row.locked) throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
+    if (row.locked)
+      throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);
     return this.repo.save(row);
@@ -71,7 +81,8 @@ export class PmBomItemsService {
 
   async remove(id: string): Promise<void> {
     const row = await this.findOne(id);
-    if (row.locked) throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
+    if (row.locked)
+      throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
     await this.repo.delete({ parentId: id });
     const result = await this.repo.delete(id);
     if (result.affected === 0) throw new NotFoundException(`BOM item ${id} not found`);

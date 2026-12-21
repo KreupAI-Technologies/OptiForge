@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
 import { BatchNumber, BatchStatus } from '../entities/batch-number.entity';
-import {
-  CreateBatchNumberDto,
-  UpdateBatchNumberDto,
-  BatchNumberResponseDto,
-} from '../dto';
+import { CreateBatchNumberDto, UpdateBatchNumberDto, BatchNumberResponseDto } from '../dto';
 
 @Injectable()
 export class BatchNumberService {
@@ -115,27 +107,19 @@ export class BatchNumberService {
     return this.mapToResponseDto(batch);
   }
 
-  async findByBatch(
-    batchNumber: string,
-    itemId: string,
-  ): Promise<BatchNumberResponseDto> {
+  async findByBatch(batchNumber: string, itemId: string): Promise<BatchNumberResponseDto> {
     const batch = await this.batchNumberRepository.findOne({
       where: { batchNumber, itemId },
     });
 
     if (!batch) {
-      throw new NotFoundException(
-        `Batch number ${batchNumber} not found for this item`,
-      );
+      throw new NotFoundException(`Batch number ${batchNumber} not found for this item`);
     }
 
     return this.mapToResponseDto(batch);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateBatchNumberDto,
-  ): Promise<BatchNumberResponseDto> {
+  async update(id: string, updateDto: UpdateBatchNumberDto): Promise<BatchNumberResponseDto> {
     const batch = await this.batchNumberRepository.findOne({
       where: { id },
     });
@@ -159,9 +143,7 @@ export class BatchNumberService {
     }
 
     if (Number(batch.availableQuantity) > 0) {
-      throw new BadRequestException(
-        'Cannot delete batch with available quantity',
-      );
+      throw new BadRequestException('Cannot delete batch with available quantity');
     }
 
     await this.batchNumberRepository.remove(batch);

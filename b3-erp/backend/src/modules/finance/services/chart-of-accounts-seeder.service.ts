@@ -2,10 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
-import {
-  DEFAULT_CHART_OF_ACCOUNTS,
-  DefaultAccount,
-} from '../data/default-chart-of-accounts.data';
+import { DEFAULT_CHART_OF_ACCOUNTS, DefaultAccount } from '../data/default-chart-of-accounts.data';
 import { CompanySeeder } from '../../../common/seeding';
 
 @CompanySeeder('reference', 10)
@@ -30,7 +27,9 @@ export class ChartOfAccountsSeederService {
         this.logger.log('No chart of accounts found. Seeding default accounts...');
         await this.seed(false);
       } else {
-        this.logger.log(`Chart of accounts already has ${existingCount} accounts. Skipping auto-seed.`);
+        this.logger.log(
+          `Chart of accounts already has ${existingCount} accounts. Skipping auto-seed.`,
+        );
       }
     } catch (error) {
       this.logger.error(`Failed to auto-seed chart of accounts: ${error.message}`);
@@ -90,9 +89,7 @@ export class ChartOfAccountsSeederService {
       const accountCodeToIdMap = new Map<string, string>();
 
       // Sort accounts by level to ensure parents are created before children
-      const sortedAccounts = [...DEFAULT_CHART_OF_ACCOUNTS].sort(
-        (a, b) => a.level - b.level,
-      );
+      const sortedAccounts = [...DEFAULT_CHART_OF_ACCOUNTS].sort((a, b) => a.level - b.level);
 
       // First pass: Create all accounts
       for (const defaultAccount of sortedAccounts) {
@@ -111,9 +108,7 @@ export class ChartOfAccountsSeederService {
           // Resolve parent account ID if parentAccountCode is provided
           let parentAccountId: string | undefined;
           if (defaultAccount.parentAccountCode) {
-            parentAccountId = accountCodeToIdMap.get(
-              defaultAccount.parentAccountCode,
-            );
+            parentAccountId = accountCodeToIdMap.get(defaultAccount.parentAccountCode);
 
             if (!parentAccountId) {
               this.logger.error(
@@ -148,8 +143,7 @@ export class ChartOfAccountsSeederService {
             allowMultiCurrency: false,
           });
 
-          const savedAccount =
-            await this.chartOfAccountsRepository.save(account);
+          const savedAccount = await this.chartOfAccountsRepository.save(account);
           accountCodeToIdMap.set(defaultAccount.accountCode, savedAccount.id);
           result.created++;
 
@@ -203,9 +197,7 @@ export class ChartOfAccountsSeederService {
     });
 
     // Sort accounts by level
-    const sortedAccounts = [...DEFAULT_CHART_OF_ACCOUNTS].sort(
-      (a, b) => a.level - b.level,
-    );
+    const sortedAccounts = [...DEFAULT_CHART_OF_ACCOUNTS].sort((a, b) => a.level - b.level);
 
     // Create missing accounts
     for (const defaultAccount of sortedAccounts) {
@@ -219,9 +211,7 @@ export class ChartOfAccountsSeederService {
         // Resolve parent account ID if parentAccountCode is provided
         let parentAccountId: string | undefined;
         if (defaultAccount.parentAccountCode) {
-          parentAccountId = existingCodesMap.get(
-            defaultAccount.parentAccountCode,
-          );
+          parentAccountId = existingCodesMap.get(defaultAccount.parentAccountCode);
 
           if (!parentAccountId) {
             this.logger.error(
@@ -264,9 +254,7 @@ export class ChartOfAccountsSeederService {
           `Created missing account: ${defaultAccount.accountCode} - ${defaultAccount.accountName}`,
         );
       } catch (error) {
-        this.logger.error(
-          `Error creating account ${defaultAccount.accountCode}: ${error.message}`,
-        );
+        this.logger.error(`Error creating account ${defaultAccount.accountCode}: ${error.message}`);
         result.errors++;
       }
     }
@@ -296,8 +284,7 @@ export class ChartOfAccountsSeederService {
       stats.byLevel[account.level] = (stats.byLevel[account.level] || 0) + 1;
 
       // Count by type
-      stats.byType[account.accountType] =
-        (stats.byType[account.accountType] || 0) + 1;
+      stats.byType[account.accountType] = (stats.byType[account.accountType] || 0) + 1;
 
       // Count special accounts
       if (account.isSystemAccount) stats.systemAccounts++;
@@ -328,9 +315,7 @@ export class ChartOfAccountsSeederService {
     DEFAULT_CHART_OF_ACCOUNTS.forEach((account, index) => {
       // Check for duplicate account codes
       if (accountCodes.has(account.accountCode)) {
-        result.errors.push(
-          `Duplicate account code: ${account.accountCode} at index ${index}`,
-        );
+        result.errors.push(`Duplicate account code: ${account.accountCode} at index ${index}`);
         result.isValid = false;
       }
       accountCodes.add(account.accountCode);
@@ -360,9 +345,7 @@ export class ChartOfAccountsSeederService {
 
       // Validate account code format
       if (!/^\d{4}$/.test(account.accountCode)) {
-        result.warnings.push(
-          `Account code ${account.accountCode} does not follow 4-digit format`,
-        );
+        result.warnings.push(`Account code ${account.accountCode} does not follow 4-digit format`);
       }
     });
 

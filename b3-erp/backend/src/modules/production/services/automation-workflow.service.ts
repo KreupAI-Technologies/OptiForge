@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AutomationWorkflow, WorkflowStatus, WorkflowType } from '../entities/automation-workflow.entity';
+import {
+  AutomationWorkflow,
+  WorkflowStatus,
+  WorkflowType,
+} from '../entities/automation-workflow.entity';
 
 @Injectable()
 export class AutomationWorkflowService {
@@ -44,7 +48,9 @@ export class AutomationWorkflowService {
     }
 
     if (filters?.workflowType) {
-      query.andWhere('workflow.workflowType = :workflowType', { workflowType: filters.workflowType });
+      query.andWhere('workflow.workflowType = :workflowType', {
+        workflowType: filters.workflowType,
+      });
     }
 
     query.orderBy('workflow.createdAt', 'DESC');
@@ -105,7 +111,9 @@ export class AutomationWorkflowService {
       throw new BadRequestException('Workflow is not active');
     }
 
-    const actions = Array.from(new Set((workflow.steps ?? []).map((s) => s.action).filter(Boolean)));
+    const actions = Array.from(
+      new Set((workflow.steps ?? []).map((s) => s.action).filter(Boolean)),
+    );
     throw new NotImplementedException(
       `No step runner is installed, so ${workflow.workflowName} cannot run yet` +
         (actions.length ? ` (actions: ${actions.join(', ')})` : ''),
@@ -120,7 +128,8 @@ export class AutomationWorkflowService {
       executionCount: workflow.executionCount,
       successCount: workflow.successCount,
       failureCount: workflow.failureCount,
-      successRate: workflow.executionCount > 0 ? (workflow.successCount / workflow.executionCount) * 100 : 0,
+      successRate:
+        workflow.executionCount > 0 ? (workflow.successCount / workflow.executionCount) * 100 : 0,
       history: workflow.executionHistory || [],
     };
   }

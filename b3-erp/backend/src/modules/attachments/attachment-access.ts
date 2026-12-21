@@ -30,7 +30,10 @@ const RULES: Array<[RegExp, AttachmentRule]> = [
   [/^hr-employee-|^hr-document$|^talent-development$/, { modules: ['HR_CONFIDENTIAL'] }],
   [/^card-transaction$|^hr-/, { modules: ['HR'] }],
   // Projects, site and installation work.
-  [/^(project|pm)([-_]|$)|^site[-_]|^installation|^trial-wall|^quality_inspection$|^(accessory-fix|cabinet-align|final-align|final-inspection|kitchen-cleaning)$/, { modules: ['PROJECT', 'LOGISTICS'] }],
+  [
+    /^(project|pm)([-_]|$)|^site[-_]|^installation|^trial-wall|^quality_inspection$|^(accessory-fix|cabinet-align|final-align|final-inspection|kitchen-cleaning)$/,
+    { modules: ['PROJECT', 'LOGISTICS'] },
+  ],
   [/^production[-_]/, { modules: ['PRODUCTION'] }],
   [/^logistics[-_]/, { modules: ['LOGISTICS'] }],
   [/^(purchase[-_]|goods_receipt$|vendor_contract$)/, { modules: ['PROCUREMENT'] }],
@@ -75,9 +78,12 @@ export function assertAttachmentAccess(
   if (rule?.open) return;
   if (rule?.self && ownEmployeeId && target.entityId === ownEmployeeId) return;
   // Your own upload stays yours to see and remove.
-  const mine = !!target.uploadedBy && (target.uploadedBy === caller.username || target.uploadedBy === caller.id);
+  const mine =
+    !!target.uploadedBy &&
+    (target.uploadedBy === caller.username || target.uploadedBy === caller.id);
   if (mine && action !== 'upload') return;
-  if (rule?.modules?.some((m) => hasPermission(caller.permissions, `${m}_${SUFFIX[action]}`))) return;
+  if (rule?.modules?.some((m) => hasPermission(caller.permissions, `${m}_${SUFFIX[action]}`)))
+    return;
   if (!rule && action === 'upload') {
     // Unknown record types may be uploaded to; the file is then private to the uploader.
     return;

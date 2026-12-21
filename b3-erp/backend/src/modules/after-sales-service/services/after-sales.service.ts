@@ -64,7 +64,9 @@ export class AfterSalesService {
     if (!part || !part.isActive) {
       throw new NotFoundException('Spare part not found');
     }
-    const onHand = part.itemId ? ((await this.partStock.onHand([part.itemId])).get(part.itemId) ?? 0) : 0;
+    const onHand = part.itemId
+      ? ((await this.partStock.onHand([part.itemId])).get(part.itemId) ?? 0)
+      : 0;
 
     return this.partsRepository.manager.transaction(async (m) => {
       const inStock = Math.max(0, Math.min(onHand, quantity));

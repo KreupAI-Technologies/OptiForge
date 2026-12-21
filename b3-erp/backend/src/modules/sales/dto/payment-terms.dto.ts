@@ -1,4 +1,13 @@
-import { IsEnum, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { PaymentTermsStatus } from '../entities/payment-terms.entity';
 
 export class CreatePaymentTermsDto {

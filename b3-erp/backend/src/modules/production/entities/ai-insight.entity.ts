@@ -3,12 +3,20 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type InsightType = 'anomaly' | 'prediction' | 'recommendation' | 'alert' | 'trend';
 export type InsightStatus = 'new' | 'acknowledged' | 'acted_upon' | 'dismissed' | 'expired';
 export type InsightPriority = 'critical' | 'high' | 'medium' | 'low';
-export type InsightCategory = 'quality' | 'maintenance' | 'efficiency' | 'cost' | 'safety' | 'capacity';
+export type InsightCategory =
+  | 'quality'
+  | 'maintenance'
+  | 'efficiency'
+  | 'cost'
+  | 'safety'
+  | 'capacity';
 
 @Unique('UQ_production_ai_insights_company_insightNumber', ['companyId', 'insightNumber'])
 @Entity('production_ai_insights')
@@ -19,7 +27,7 @@ export class AIInsight {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'insight_number'})
+  @Column({ name: 'insight_number' })
   insightNumber: string;
 
   @Column()
@@ -50,19 +58,23 @@ export class AIInsight {
   expiresAt: Date | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  relatedEntities: {
-    entityType: string;
-    entityId: string;
-    entityName: string;
-  }[] | null;
+  relatedEntities:
+    | {
+        entityType: string;
+        entityId: string;
+        entityName: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  dataPoints: {
-    metric: string;
-    value: number;
-    timestamp: string;
-    isAnomaly: boolean;
-  }[] | null;
+  dataPoints:
+    | {
+        metric: string;
+        value: number;
+        timestamp: string;
+        isAnomaly: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   analysis: {
@@ -74,13 +86,15 @@ export class AIInsight {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  recommendedActions: {
-    priority: number;
-    action: string;
-    expectedBenefit: string;
-    estimatedCost: number;
-    implementationTime: string;
-  }[] | null;
+  recommendedActions:
+    | {
+        priority: number;
+        action: string;
+        expectedBenefit: string;
+        estimatedCost: number;
+        implementationTime: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   predictedImpact: {

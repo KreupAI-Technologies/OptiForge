@@ -94,9 +94,7 @@ export class ProcurementReportSchedulerService {
         // one bad address does not block the rest.
         await this.emailService.sendMail(to, subject, html, csv);
       }
-      this.logger.log(
-        `Report "${template.name}" emailed to ${recipients.length} recipient(s)`,
-      );
+      this.logger.log(`Report "${template.name}" emailed to ${recipients.length} recipient(s)`);
     }
 
     const now = new Date();
@@ -134,9 +132,7 @@ export class ProcurementReportSchedulerService {
         lines.push('(none),0,0');
       } else {
         for (const row of poByStatus) {
-          lines.push(
-            `${this.csvEscape(row.status ?? 'unknown')},${row.count},${row.total}`,
-          );
+          lines.push(`${this.csvEscape(row.status ?? 'unknown')},${row.count},${row.total}`);
         }
       }
       lines.push('');

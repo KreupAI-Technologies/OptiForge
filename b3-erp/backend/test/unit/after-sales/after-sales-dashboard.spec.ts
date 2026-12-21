@@ -9,10 +9,34 @@ describe('afterSalesDashboard', () => {
     today,
     monthLabels: MONTHS,
     contracts: [
-      { status: 'active', startDate: '2026-01-01', endDate: '2027-01-10', totalAmount: '100000', createdAt: d(2026, 12, 2) },
-      { status: 'active', startDate: '2026-06-01', endDate: '2027-06-01', totalAmount: 50000, createdAt: d(2026, 11, 5) },
-      { status: 'active', startDate: '2025-01-01', endDate: '2026-12-01', totalAmount: 999, createdAt: d(2025, 1, 1) }, // lapsed
-      { status: 'draft', startDate: null, endDate: null, totalAmount: 5, createdAt: d(2026, 12, 3) },
+      {
+        status: 'active',
+        startDate: '2026-01-01',
+        endDate: '2027-01-10',
+        totalAmount: '100000',
+        createdAt: d(2026, 12, 2),
+      },
+      {
+        status: 'active',
+        startDate: '2026-06-01',
+        endDate: '2027-06-01',
+        totalAmount: 50000,
+        createdAt: d(2026, 11, 5),
+      },
+      {
+        status: 'active',
+        startDate: '2025-01-01',
+        endDate: '2026-12-01',
+        totalAmount: 999,
+        createdAt: d(2025, 1, 1),
+      }, // lapsed
+      {
+        status: 'draft',
+        startDate: null,
+        endDate: null,
+        totalAmount: 5,
+        createdAt: d(2026, 12, 3),
+      },
     ],
     warranties: [
       { status: 'active', warrantyEndDate: '2027-03-01' },
@@ -20,25 +44,90 @@ describe('afterSalesDashboard', () => {
       { status: 'active', warrantyEndDate: '2026-10-01' },
       { status: 'void', warrantyEndDate: '2030-01-01' },
     ],
-    claims: [{ status: 'submitted', claimDate: d(2026, 12, 1) }, { status: 'approved', claimDate: d(2026, 11, 1) }],
-    requests: [
-      { status: 'open', priority: 'critical', createdAt: d(2026, 12, 18), completedAt: null, slaStatus: 'at_risk' },
-      { status: 'in_progress', priority: 'high', createdAt: d(2026, 12, 10), completedAt: null, slaStatus: 'breached' },
-      { status: 'resolved', priority: 'medium', createdAt: d(2026, 12, 1), completedAt: d(2026, 12, 2), slaStatus: 'met' },
-      { status: 'closed', priority: 'low', createdAt: d(2026, 11, 1), completedAt: d(2026, 11, 3), slaStatus: 'met' },
-      { status: 'closed', priority: 'low', createdAt: d(2026, 11, 4), completedAt: d(2026, 11, 20), slaStatus: 'breached' },
+    claims: [
+      { status: 'submitted', claimDate: d(2026, 12, 1) },
+      { status: 'approved', claimDate: d(2026, 11, 1) },
     ],
-    installations: [{ status: 'scheduled', scheduledDate: d(2026, 12, 22) }, { status: 'in_progress', scheduledDate: null }, { status: 'completed', scheduledDate: null }],
+    requests: [
+      {
+        status: 'open',
+        priority: 'critical',
+        createdAt: d(2026, 12, 18),
+        completedAt: null,
+        slaStatus: 'at_risk',
+      },
+      {
+        status: 'in_progress',
+        priority: 'high',
+        createdAt: d(2026, 12, 10),
+        completedAt: null,
+        slaStatus: 'breached',
+      },
+      {
+        status: 'resolved',
+        priority: 'medium',
+        createdAt: d(2026, 12, 1),
+        completedAt: d(2026, 12, 2),
+        slaStatus: 'met',
+      },
+      {
+        status: 'closed',
+        priority: 'low',
+        createdAt: d(2026, 11, 1),
+        completedAt: d(2026, 11, 3),
+        slaStatus: 'met',
+      },
+      {
+        status: 'closed',
+        priority: 'low',
+        createdAt: d(2026, 11, 4),
+        completedAt: d(2026, 11, 20),
+        slaStatus: 'breached',
+      },
+    ],
+    installations: [
+      { status: 'scheduled', scheduledDate: d(2026, 12, 22) },
+      { status: 'in_progress', scheduledDate: null },
+      { status: 'completed', scheduledDate: null },
+    ],
     jobs: [
       { status: 'dispatched', scheduledDate: d(2026, 12, 19), actualEndTime: null },
       { status: 'completed', scheduledDate: d(2026, 12, 5), actualEndTime: d(2026, 12, 5) },
       { status: 'completed', scheduledDate: d(2026, 11, 5), actualEndTime: d(2026, 11, 5) },
     ],
     invoices: [
-      { status: 'paid', invoiceDate: d(2026, 12, 5), dueDate: '2026-12-20', grandTotal: '1000', amountPaid: '1000', balanceDue: '0' },
-      { status: 'posted', invoiceDate: d(2026, 11, 5), dueDate: '2026-12-05', grandTotal: '500', amountPaid: '0', balanceDue: '500' },
-      { status: 'partially_paid', invoiceDate: d(2026, 7, 5), dueDate: '2027-01-05', grandTotal: '300', amountPaid: '100', balanceDue: '200' },
-      { status: 'draft', invoiceDate: d(2026, 12, 6), dueDate: null, grandTotal: '9999', amountPaid: null, balanceDue: null },
+      {
+        status: 'paid',
+        invoiceDate: d(2026, 12, 5),
+        dueDate: '2026-12-20',
+        grandTotal: '1000',
+        amountPaid: '1000',
+        balanceDue: '0',
+      },
+      {
+        status: 'posted',
+        invoiceDate: d(2026, 11, 5),
+        dueDate: '2026-12-05',
+        grandTotal: '500',
+        amountPaid: '0',
+        balanceDue: '500',
+      },
+      {
+        status: 'partially_paid',
+        invoiceDate: d(2026, 7, 5),
+        dueDate: '2027-01-05',
+        grandTotal: '300',
+        amountPaid: '100',
+        balanceDue: '200',
+      },
+      {
+        status: 'draft',
+        invoiceDate: d(2026, 12, 6),
+        dueDate: null,
+        grandTotal: '9999',
+        amountPaid: null,
+        balanceDue: null,
+      },
     ],
   });
 
@@ -57,7 +146,12 @@ describe('afterSalesDashboard', () => {
   });
 
   it('bills only posted invoices and flags overdue balances', () => {
-    expect(result.billing).toEqual({ invoiced: 1800, collected: 1100, outstanding: 700, overdue: 1 });
+    expect(result.billing).toEqual({
+      invoiced: 1800,
+      collected: 1100,
+      outstanding: 700,
+      overdue: 1,
+    });
     expect(result.revenueByMonth).toEqual([
       { month: 'Jul', amount: 300 },
       { month: 'Aug', amount: 0 },

@@ -15,12 +15,16 @@ export function criteriaConditions(criteria: unknown): ListCondition[] {
   if (!criteria || typeof criteria !== 'object' || Array.isArray(criteria)) return [];
   const c = criteria as Record<string, any>;
   if (Array.isArray(c.conditions)) {
-    return c.conditions.filter((x: any) => x && typeof x.field === 'string' && x.field && typeof x.operator === 'string');
+    return c.conditions.filter(
+      (x: any) => x && typeof x.field === 'string' && x.field && typeof x.operator === 'string',
+    );
   }
   return Object.entries(c)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([field, v]) =>
-      Array.isArray(v) ? { field, operator: 'in', value: v.join(',') } : { field, operator: 'equals', value: v },
+      Array.isArray(v)
+        ? { field, operator: 'in', value: v.join(',') }
+        : { field, operator: 'equals', value: v },
     );
 }
 

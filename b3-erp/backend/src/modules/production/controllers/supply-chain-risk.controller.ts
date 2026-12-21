@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ApproveReorderInput, SupplyChainRiskService } from '../services/supply-chain-risk.service';
@@ -14,7 +23,9 @@ export class SupplyChainRiskController {
   @Post()
   @ApiOperation({ summary: 'Create supply chain risk' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(SupplyChainRisk)) createDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
+  async create(
+    @Body(new EntityBodyPipe(SupplyChainRisk)) createDto: Partial<SupplyChainRisk>,
+  ): Promise<SupplyChainRisk> {
     return this.supplyChainRiskService.create(createDto);
   }
 
@@ -57,7 +68,10 @@ export class SupplyChainRiskController {
   @Put(':id')
   @ApiOperation({ summary: 'Update supply chain risk' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SupplyChainRisk)) updateDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SupplyChainRisk)) updateDto: Partial<SupplyChainRisk>,
+  ): Promise<SupplyChainRisk> {
     return this.supplyChainRiskService.update(id, updateDto);
   }
 
@@ -73,14 +87,21 @@ export class SupplyChainRiskController {
   @ApiOperation({ summary: 'Raise a purchase requisition for an affected item, once' })
   @ApiParam({ name: 'id' })
   @ApiParam({ name: 'itemId' })
-  async approveReorder(@Param('id') id: string, @Param('itemId') itemId: string, @Body() body: ApproveReorderInput) {
+  async approveReorder(
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() body: ApproveReorderInput,
+  ) {
     return this.supplyChainRiskService.approveReorder(id, itemId, body);
   }
 
   @Post(':id/mitigation')
   @ApiOperation({ summary: 'Add mitigation action' })
   @ApiParam({ name: 'id' })
-  async addMitigationAction(@Param('id') id: string, @Body() action: any): Promise<SupplyChainRisk> {
+  async addMitigationAction(
+    @Param('id') id: string,
+    @Body() action: any,
+  ): Promise<SupplyChainRisk> {
     return this.supplyChainRiskService.addMitigationAction(id, action);
   }
 

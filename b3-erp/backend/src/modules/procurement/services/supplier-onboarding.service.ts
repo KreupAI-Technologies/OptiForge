@@ -116,7 +116,9 @@ export class SupplierOnboardingService {
 
   private assertOpen(app: SupplierOnboardingApplication): void {
     if (TERMINAL.includes(app.status)) {
-      throw new BadRequestException(`Application ${app.applicationNumber} is already ${app.status}`);
+      throw new BadRequestException(
+        `Application ${app.applicationNumber} is already ${app.status}`,
+      );
     }
   }
 
@@ -143,7 +145,11 @@ export class SupplierOnboardingService {
    * Moves the application to its next stage. Verification needs every
    * required document received; approval needs them verified and a risk score.
    */
-  async advance(companyId: string, id: string, notes?: string): Promise<SupplierOnboardingApplication> {
+  async advance(
+    companyId: string,
+    id: string,
+    notes?: string,
+  ): Promise<SupplierOnboardingApplication> {
     const app = await this.findOne(companyId, id);
     this.assertOpen(app);
     const idx = ONBOARDING_STAGES.indexOf(app.status as (typeof ONBOARDING_STAGES)[number]);
@@ -216,8 +222,15 @@ export class SupplierOnboardingService {
       doc = { name: dto.name, required: dto.required ?? false, status: 'pending' };
       docs.push(doc);
     }
-    if (dto.status === 'verified' && !['received', 'verified'].includes(doc.status) && !dto.reference && !doc.reference) {
-      throw new BadRequestException(`Mark ${dto.name} received (with its reference) before verifying it`);
+    if (
+      dto.status === 'verified' &&
+      !['received', 'verified'].includes(doc.status) &&
+      !dto.reference &&
+      !doc.reference
+    ) {
+      throw new BadRequestException(
+        `Mark ${dto.name} received (with its reference) before verifying it`,
+      );
     }
     Object.assign(doc, {
       status: dto.status,
@@ -249,14 +262,20 @@ export class SupplierOnboardingService {
       legalName: app.companyName,
       gstNumber: app.gstNumber ?? undefined,
       panNumber: app.panNumber ?? undefined,
-      contactPersons: app.contactName || app.email || app.phone
-        ? [{ name: app.contactName, email: app.email, phone: app.phone, primary: true }]
-        : [],
+      contactPersons:
+        app.contactName || app.email || app.phone
+          ? [{ name: app.contactName, email: app.email, phone: app.phone, primary: true }]
+          : [],
       addresses: app.address ? [{ type: 'registered', address: app.address }] : [],
       categories: app.category ? [app.category] : [],
       documents: (app.documents ?? [])
         .filter((d) => d.status === 'verified')
-        .map((d) => ({ name: d.name, reference: d.reference ?? null, expiryDate: d.expiryDate ?? null, verified: true })),
+        .map((d) => ({
+          name: d.name,
+          reference: d.reference ?? null,
+          expiryDate: d.expiryDate ?? null,
+          verified: true,
+        })),
       registeredDate: new Date(),
       notes: `Onboarded through application ${app.applicationNumber}${notes ? `: ${notes}` : ''}`,
     });
@@ -268,10 +287,15 @@ export class SupplierOnboardingService {
     return { application: await this.repo.save(app), vendor };
   }
 
-  async reject(companyId: string, id: string, reason: string): Promise<SupplierOnboardingApplication> {
+  async reject(
+    companyId: string,
+    id: string,
+    reason: string,
+  ): Promise<SupplierOnboardingApplication> {
     const app = await this.findOne(companyId, id);
     this.assertOpen(app);
-    if (!reason?.trim()) throw new BadRequestException('Give the reason for rejecting the application');
+    if (!reason?.trim())
+      throw new BadRequestException('Give the reason for rejecting the application');
     app.rejectionReason = reason.trim();
     app.decidedAt = new Date();
     app.decidedBy = actor();

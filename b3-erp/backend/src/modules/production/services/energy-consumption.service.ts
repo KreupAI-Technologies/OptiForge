@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EnergyConsumption, EnergyType } from '../entities/energy-consumption.entity';
@@ -72,11 +69,11 @@ export class EnergyConsumptionService {
     const totalConsumption = records.reduce((sum, r) => sum + Number(r.consumptionAmount), 0);
     const totalCost = records.reduce((sum, r) => sum + Number(r.cost || 0), 0);
     const totalRenewable = records
-      .filter(r => ['solar', 'wind', 'other_renewable'].includes(r.energyType))
+      .filter((r) => ['solar', 'wind', 'other_renewable'].includes(r.energyType))
       .reduce((sum, r) => sum + Number(r.consumptionAmount), 0);
 
     const byType: Record<string, number> = {};
-    records.forEach(r => {
+    records.forEach((r) => {
       byType[r.energyType] = (byType[r.energyType] || 0) + Number(r.consumptionAmount);
     });
 
@@ -92,12 +89,12 @@ export class EnergyConsumptionService {
 
   async getByZone(companyId: string, recordDate: Date): Promise<any> {
     const records = await this.findAll({ companyId });
-    const filtered = records.filter(r =>
-      new Date(r.recordDate).toDateString() === new Date(recordDate).toDateString()
+    const filtered = records.filter(
+      (r) => new Date(r.recordDate).toDateString() === new Date(recordDate).toDateString(),
     );
 
     const byZone: Record<string, { consumption: number; cost: number }> = {};
-    filtered.forEach(r => {
+    filtered.forEach((r) => {
       const zone = r.zoneName || 'Unknown';
       if (!byZone[zone]) {
         byZone[zone] = { consumption: 0, cost: 0 };

@@ -38,7 +38,10 @@ export interface LeadLike {
   company?: string | null;
 }
 
-const norm = (v: unknown) => String(v ?? '').trim().toLowerCase();
+const norm = (v: unknown) =>
+  String(v ?? '')
+    .trim()
+    .toLowerCase();
 const inList = (list: string[] | undefined, value: unknown) =>
   !list || list.length === 0 || list.some((x) => norm(x) === norm(value));
 
@@ -90,7 +93,9 @@ export function chooseAssignment(
   rules: RuleLike[],
   lead: LeadLike,
 ): { rule: RuleLike; assignee: RuleAssignee } | null {
-  const ordered = rules.filter((r) => r.active).sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+  const ordered = rules
+    .filter((r) => r.active)
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
   for (const rule of ordered) {
     if (!ruleMatches(rule, lead)) continue;
     const assignee = pickAssignee(rule, lead);

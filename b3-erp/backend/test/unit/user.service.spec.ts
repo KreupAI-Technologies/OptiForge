@@ -304,7 +304,11 @@ describe('UserService', () => {
       expect(result.status).toBe(UserStatus.INACTIVE);
       expect(result.deactivationReason).toBe(reason);
       // a deactivated account is signed out everywhere
-      expect(mockSessions.endAllForUser).toHaveBeenCalledWith(user.id, expect.stringContaining(reason), 'admin');
+      expect(mockSessions.endAllForUser).toHaveBeenCalledWith(
+        user.id,
+        expect.stringContaining(reason),
+        'admin',
+      );
     });
   });
 

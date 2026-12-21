@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionLineConfig } from '../entities/production-line-config.entity';
@@ -42,7 +38,10 @@ export class ProductionLineConfigService {
     return entity;
   }
 
-  async update(id: string, updateDto: Partial<ProductionLineConfig>): Promise<ProductionLineConfig> {
+  async update(
+    id: string,
+    updateDto: Partial<ProductionLineConfig>,
+  ): Promise<ProductionLineConfig> {
     const entity = await this.findOne(id);
     Object.assign(entity, updateDto);
     return this.repo.save(entity);

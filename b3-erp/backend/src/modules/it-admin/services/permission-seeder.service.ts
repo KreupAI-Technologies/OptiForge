@@ -26,8 +26,8 @@ export class PermissionSeederService implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
+    if (process.env.SEED_ON_BOOT === 'false') return;
     await this.seedPermissions();
   }
 
@@ -41,7 +41,8 @@ export class PermissionSeederService implements OnModuleInit {
         module: 'hr',
         action: 'view',
         name: 'HR View',
-        description: 'View HR records including employees, departments, and organizational structure',
+        description:
+          'View HR records including employees, departments, and organizational structure',
         category: 'HR',
         apiEndpoint: '/api/hr/*',
         httpMethod: 'GET',
@@ -62,7 +63,8 @@ export class PermissionSeederService implements OnModuleInit {
         module: 'hr',
         action: 'edit',
         name: 'HR Edit',
-        description: 'Edit existing HR records including employee details and department structures',
+        description:
+          'Edit existing HR records including employee details and department structures',
         category: 'HR',
         apiEndpoint: '/api/hr/*',
         httpMethod: 'PUT',
@@ -98,7 +100,8 @@ export class PermissionSeederService implements OnModuleInit {
         module: 'hr',
         action: 'view',
         name: 'HR Confidential View',
-        description: 'View confidential HR records: payroll and salaries, loans and advances, tax, performance reviews and PIPs, probation, succession and development plans, recruitment, disciplinary cases, grievances, POSH complaints and exits',
+        description:
+          'View confidential HR records: payroll and salaries, loans and advances, tax, performance reviews and PIPs, probation, succession and development plans, recruitment, disciplinary cases, grievances, POSH complaints and exits',
         category: 'HR',
         apiEndpoint: '/api/hr/*',
         httpMethod: 'GET',
@@ -108,7 +111,8 @@ export class PermissionSeederService implements OnModuleInit {
         module: 'hr',
         action: 'create',
         name: 'HR Confidential Create',
-        description: 'Create confidential HR records (payroll runs, salary revisions, reviews, cases, exits)',
+        description:
+          'Create confidential HR records (payroll runs, salary revisions, reviews, cases, exits)',
         category: 'HR',
         apiEndpoint: '/api/hr/*',
         httpMethod: 'POST',
@@ -141,7 +145,8 @@ export class PermissionSeederService implements OnModuleInit {
         module: 'hr',
         action: 'approve',
         name: 'HR Confidential Approve',
-        description: 'Approve confidential HR actions (payroll, settlements, salary revisions, review outcomes)',
+        description:
+          'Approve confidential HR actions (payroll, settlements, salary revisions, review outcomes)',
         category: 'HR',
         apiEndpoint: '/api/hr/*',
         httpMethod: 'POST',
@@ -626,7 +631,9 @@ export class PermissionSeederService implements OnModuleInit {
       }
     }
 
-    this.logger.log(`System permissions seeding completed. Total: ${permissions.length} permissions`);
+    this.logger.log(
+      `System permissions seeding completed. Total: ${permissions.length} permissions`,
+    );
   }
 }
 

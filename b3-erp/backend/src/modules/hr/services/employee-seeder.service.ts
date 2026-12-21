@@ -53,44 +53,244 @@ export class EmployeeSeederService {
     // Demo employee data
     const demoEmployees: DemoEmployeeData[] = [
       // Management
-      { firstName: 'Rajesh', lastName: 'Kumar', gender: Gender.MALE, departmentCode: 'MGMT', designationCode: 'CEO', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 20, basicSalary: 250000 },
-      { firstName: 'Priya', lastName: 'Sharma', gender: Gender.FEMALE, departmentCode: 'MGMT', designationCode: 'COO', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 15, basicSalary: 200000 },
+      {
+        firstName: 'Rajesh',
+        lastName: 'Kumar',
+        gender: Gender.MALE,
+        departmentCode: 'MGMT',
+        designationCode: 'CEO',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 20,
+        basicSalary: 250000,
+      },
+      {
+        firstName: 'Priya',
+        lastName: 'Sharma',
+        gender: Gender.FEMALE,
+        departmentCode: 'MGMT',
+        designationCode: 'COO',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 15,
+        basicSalary: 200000,
+      },
 
       // HR Department
-      { firstName: 'Anita', lastName: 'Desai', gender: Gender.FEMALE, departmentCode: 'HR', designationCode: 'MANAGER', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 10, basicSalary: 80000 },
-      { firstName: 'Vikram', lastName: 'Singh', gender: Gender.MALE, departmentCode: 'HR', designationCode: 'SR_EXEC', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 5, basicSalary: 50000 },
+      {
+        firstName: 'Anita',
+        lastName: 'Desai',
+        gender: Gender.FEMALE,
+        departmentCode: 'HR',
+        designationCode: 'MANAGER',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 10,
+        basicSalary: 80000,
+      },
+      {
+        firstName: 'Vikram',
+        lastName: 'Singh',
+        gender: Gender.MALE,
+        departmentCode: 'HR',
+        designationCode: 'SR_EXEC',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 5,
+        basicSalary: 50000,
+      },
 
       // Finance Department
-      { firstName: 'Suresh', lastName: 'Patel', gender: Gender.MALE, departmentCode: 'FIN', designationCode: 'CFO', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 18, basicSalary: 180000 },
-      { firstName: 'Meera', lastName: 'Nair', gender: Gender.FEMALE, departmentCode: 'FIN', designationCode: 'MANAGER', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 8, basicSalary: 75000 },
+      {
+        firstName: 'Suresh',
+        lastName: 'Patel',
+        gender: Gender.MALE,
+        departmentCode: 'FIN',
+        designationCode: 'CFO',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 18,
+        basicSalary: 180000,
+      },
+      {
+        firstName: 'Meera',
+        lastName: 'Nair',
+        gender: Gender.FEMALE,
+        departmentCode: 'FIN',
+        designationCode: 'MANAGER',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 8,
+        basicSalary: 75000,
+      },
 
       // Production Department
-      { firstName: 'Amit', lastName: 'Verma', gender: Gender.MALE, departmentCode: 'PROD', designationCode: 'GM', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 12, basicSalary: 120000 },
-      { firstName: 'Kiran', lastName: 'Reddy', gender: Gender.MALE, departmentCode: 'PROD', designationCode: 'ASST_MANAGER', shiftCode: 'MORNING', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 6, basicSalary: 55000 },
-      { firstName: 'Deepak', lastName: 'Joshi', gender: Gender.MALE, departmentCode: 'PROD', designationCode: 'EXEC', shiftCode: 'EVENING', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 3, basicSalary: 35000 },
-      { firstName: 'Ravi', lastName: 'Menon', gender: Gender.MALE, departmentCode: 'PROD', designationCode: 'JR_EXEC', shiftCode: 'NIGHT', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 1, basicSalary: 25000 },
+      {
+        firstName: 'Amit',
+        lastName: 'Verma',
+        gender: Gender.MALE,
+        departmentCode: 'PROD',
+        designationCode: 'GM',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 12,
+        basicSalary: 120000,
+      },
+      {
+        firstName: 'Kiran',
+        lastName: 'Reddy',
+        gender: Gender.MALE,
+        departmentCode: 'PROD',
+        designationCode: 'ASST_MANAGER',
+        shiftCode: 'MORNING',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 6,
+        basicSalary: 55000,
+      },
+      {
+        firstName: 'Deepak',
+        lastName: 'Joshi',
+        gender: Gender.MALE,
+        departmentCode: 'PROD',
+        designationCode: 'EXEC',
+        shiftCode: 'EVENING',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 3,
+        basicSalary: 35000,
+      },
+      {
+        firstName: 'Ravi',
+        lastName: 'Menon',
+        gender: Gender.MALE,
+        departmentCode: 'PROD',
+        designationCode: 'JR_EXEC',
+        shiftCode: 'NIGHT',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 1,
+        basicSalary: 25000,
+      },
 
       // Quality Control
-      { firstName: 'Sunita', lastName: 'Rao', gender: Gender.FEMALE, departmentCode: 'QC', designationCode: 'MANAGER', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 9, basicSalary: 70000 },
-      { firstName: 'Ajay', lastName: 'Pillai', gender: Gender.MALE, departmentCode: 'QC', designationCode: 'SR_EXEC', shiftCode: 'MORNING', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 4, basicSalary: 45000 },
+      {
+        firstName: 'Sunita',
+        lastName: 'Rao',
+        gender: Gender.FEMALE,
+        departmentCode: 'QC',
+        designationCode: 'MANAGER',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 9,
+        basicSalary: 70000,
+      },
+      {
+        firstName: 'Ajay',
+        lastName: 'Pillai',
+        gender: Gender.MALE,
+        departmentCode: 'QC',
+        designationCode: 'SR_EXEC',
+        shiftCode: 'MORNING',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 4,
+        basicSalary: 45000,
+      },
 
       // Stores & Inventory
-      { firstName: 'Mohan', lastName: 'Das', gender: Gender.MALE, departmentCode: 'STORE', designationCode: 'ASST_MANAGER', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 7, basicSalary: 50000 },
-      { firstName: 'Lakshmi', lastName: 'Iyer', gender: Gender.FEMALE, departmentCode: 'STORE', designationCode: 'EXEC', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 2, basicSalary: 32000 },
+      {
+        firstName: 'Mohan',
+        lastName: 'Das',
+        gender: Gender.MALE,
+        departmentCode: 'STORE',
+        designationCode: 'ASST_MANAGER',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 7,
+        basicSalary: 50000,
+      },
+      {
+        firstName: 'Lakshmi',
+        lastName: 'Iyer',
+        gender: Gender.FEMALE,
+        departmentCode: 'STORE',
+        designationCode: 'EXEC',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 2,
+        basicSalary: 32000,
+      },
 
       // IT Department
-      { firstName: 'Arun', lastName: 'Gupta', gender: Gender.MALE, departmentCode: 'IT', designationCode: 'CTO', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 14, basicSalary: 150000 },
-      { firstName: 'Neha', lastName: 'Agarwal', gender: Gender.FEMALE, departmentCode: 'IT', designationCode: 'SR_EXEC', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 5, basicSalary: 60000 },
+      {
+        firstName: 'Arun',
+        lastName: 'Gupta',
+        gender: Gender.MALE,
+        departmentCode: 'IT',
+        designationCode: 'CTO',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 14,
+        basicSalary: 150000,
+      },
+      {
+        firstName: 'Neha',
+        lastName: 'Agarwal',
+        gender: Gender.FEMALE,
+        departmentCode: 'IT',
+        designationCode: 'SR_EXEC',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 5,
+        basicSalary: 60000,
+      },
 
       // Sales & Marketing
-      { firstName: 'Sanjay', lastName: 'Malhotra', gender: Gender.MALE, departmentCode: 'SALES', designationCode: 'AGM', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 10, basicSalary: 90000 },
-      { firstName: 'Pooja', lastName: 'Mehta', gender: Gender.FEMALE, departmentCode: 'SALES', designationCode: 'EXEC', shiftCode: 'GENERAL', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 3, basicSalary: 40000 },
+      {
+        firstName: 'Sanjay',
+        lastName: 'Malhotra',
+        gender: Gender.MALE,
+        departmentCode: 'SALES',
+        designationCode: 'AGM',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 10,
+        basicSalary: 90000,
+      },
+      {
+        firstName: 'Pooja',
+        lastName: 'Mehta',
+        gender: Gender.FEMALE,
+        departmentCode: 'SALES',
+        designationCode: 'EXEC',
+        shiftCode: 'GENERAL',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 3,
+        basicSalary: 40000,
+      },
 
       // Maintenance
-      { firstName: 'Ramesh', lastName: 'Yadav', gender: Gender.MALE, departmentCode: 'MAINT', designationCode: 'ASST_MANAGER', shiftCode: 'MORNING', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 8, basicSalary: 48000 },
+      {
+        firstName: 'Ramesh',
+        lastName: 'Yadav',
+        gender: Gender.MALE,
+        departmentCode: 'MAINT',
+        designationCode: 'ASST_MANAGER',
+        shiftCode: 'MORNING',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 8,
+        basicSalary: 48000,
+      },
 
       // Dispatch & Logistics
-      { firstName: 'Ganesh', lastName: 'Patil', gender: Gender.MALE, departmentCode: 'DISPATCH', designationCode: 'EXEC', shiftCode: 'MORNING', employmentType: EmploymentType.FULL_TIME, yearsOfExperience: 4, basicSalary: 35000 },
+      {
+        firstName: 'Ganesh',
+        lastName: 'Patil',
+        gender: Gender.MALE,
+        departmentCode: 'DISPATCH',
+        designationCode: 'EXEC',
+        shiftCode: 'MORNING',
+        employmentType: EmploymentType.FULL_TIME,
+        yearsOfExperience: 4,
+        basicSalary: 35000,
+      },
     ];
 
     // Load departments, designations, and shifts into maps for quick lookup
@@ -98,9 +298,9 @@ export class EmployeeSeederService {
     const designations = await this.designationRepository.find();
     const shifts = await this.shiftRepository.find();
 
-    const departmentMap = new Map(departments.map(d => [d.code, d]));
-    const designationMap = new Map(designations.map(d => [d.code, d]));
-    const shiftMap = new Map(shifts.map(s => [s.code, s]));
+    const departmentMap = new Map(departments.map((d) => [d.code, d]));
+    const designationMap = new Map(designations.map((d) => [d.code, d]));
+    const shiftMap = new Map(shifts.map((s) => [s.code, s]));
 
     let employeeCounter = 1;
 
@@ -125,7 +325,9 @@ export class EmployeeSeederService {
         const shift = shiftMap.get(empData.shiftCode);
 
         if (!department || !designation) {
-          this.logger.warn(`Missing department or designation for ${empData.firstName} ${empData.lastName}, skipping...`);
+          this.logger.warn(
+            `Missing department or designation for ${empData.firstName} ${empData.lastName}, skipping...`,
+          );
           employeeCounter++;
           continue;
         }
@@ -136,7 +338,10 @@ export class EmployeeSeederService {
         joiningDate.setMonth(Math.floor(Math.random() * 12));
 
         const dateOfBirth = new Date();
-        dateOfBirth.setFullYear(dateOfBirth.getFullYear() - (22 + empData.yearsOfExperience + Math.floor(Math.random() * 10)));
+        dateOfBirth.setFullYear(
+          dateOfBirth.getFullYear() -
+            (22 + empData.yearsOfExperience + Math.floor(Math.random() * 10)),
+        );
         dateOfBirth.setMonth(Math.floor(Math.random() * 12));
         dateOfBirth.setDate(Math.floor(Math.random() * 28) + 1);
 
@@ -185,7 +390,10 @@ export class EmployeeSeederService {
           shiftId: shift?.id,
           employmentType: empData.employmentType,
           joiningDate,
-          confirmationDate: empData.yearsOfExperience > 0 ? new Date(joiningDate.getTime() + 180 * 24 * 60 * 60 * 1000) : undefined,
+          confirmationDate:
+            empData.yearsOfExperience > 0
+              ? new Date(joiningDate.getTime() + 180 * 24 * 60 * 60 * 1000)
+              : undefined,
           status,
           basicSalary: empData.basicSalary,
           grossSalary,
@@ -219,10 +427,14 @@ export class EmployeeSeederService {
         } as Partial<Employee>);
 
         await this.employeeRepository.save(employee);
-        this.logger.log(`Created employee: ${employeeCode} - ${empData.firstName} ${empData.lastName} (${department.name})`);
+        this.logger.log(
+          `Created employee: ${employeeCode} - ${empData.firstName} ${empData.lastName} (${department.name})`,
+        );
         employeeCounter++;
       } catch (error) {
-        this.logger.error(`Failed to seed employee ${empData.firstName} ${empData.lastName}: ${error.message}`);
+        this.logger.error(
+          `Failed to seed employee ${empData.firstName} ${empData.lastName}: ${error.message}`,
+        );
         employeeCounter++;
       }
     }
@@ -232,17 +444,71 @@ export class EmployeeSeederService {
 
   private getSkillsForDepartment(departmentCode: string): string[] {
     const skillsMap: Record<string, string[]> = {
-      MGMT: ['Leadership', 'Strategic Planning', 'Decision Making', 'Team Building', 'Business Development'],
-      HR: ['Recruitment', 'Employee Relations', 'Payroll Management', 'Training & Development', 'Compliance'],
+      MGMT: [
+        'Leadership',
+        'Strategic Planning',
+        'Decision Making',
+        'Team Building',
+        'Business Development',
+      ],
+      HR: [
+        'Recruitment',
+        'Employee Relations',
+        'Payroll Management',
+        'Training & Development',
+        'Compliance',
+      ],
       FIN: ['Financial Analysis', 'Budgeting', 'Accounting', 'Tax Planning', 'Auditing'],
       SALES: ['Sales Management', 'Customer Relations', 'Negotiation', 'Market Analysis', 'CRM'],
-      PROD: ['Production Planning', 'Quality Control', 'Lean Manufacturing', 'Machine Operation', 'Safety Management'],
-      QC: ['Quality Assurance', 'Testing', 'ISO Standards', 'Statistical Analysis', 'Documentation'],
-      STORE: ['Inventory Management', 'Warehouse Operations', 'Stock Control', 'ERP Systems', 'Logistics'],
-      MAINT: ['Equipment Maintenance', 'Preventive Maintenance', 'Troubleshooting', 'Electrical Systems', 'Mechanical Systems'],
-      IT: ['System Administration', 'Network Management', 'Database Management', 'Cybersecurity', 'Software Development'],
-      ADMIN: ['Office Management', 'Document Management', 'Scheduling', 'Communication', 'Vendor Management'],
-      DISPATCH: ['Logistics Coordination', 'Route Planning', 'Shipment Tracking', 'Customer Service', 'Documentation'],
+      PROD: [
+        'Production Planning',
+        'Quality Control',
+        'Lean Manufacturing',
+        'Machine Operation',
+        'Safety Management',
+      ],
+      QC: [
+        'Quality Assurance',
+        'Testing',
+        'ISO Standards',
+        'Statistical Analysis',
+        'Documentation',
+      ],
+      STORE: [
+        'Inventory Management',
+        'Warehouse Operations',
+        'Stock Control',
+        'ERP Systems',
+        'Logistics',
+      ],
+      MAINT: [
+        'Equipment Maintenance',
+        'Preventive Maintenance',
+        'Troubleshooting',
+        'Electrical Systems',
+        'Mechanical Systems',
+      ],
+      IT: [
+        'System Administration',
+        'Network Management',
+        'Database Management',
+        'Cybersecurity',
+        'Software Development',
+      ],
+      ADMIN: [
+        'Office Management',
+        'Document Management',
+        'Scheduling',
+        'Communication',
+        'Vendor Management',
+      ],
+      DISPATCH: [
+        'Logistics Coordination',
+        'Route Planning',
+        'Shipment Tracking',
+        'Customer Service',
+        'Documentation',
+      ],
     };
 
     return skillsMap[departmentCode] || ['General Skills'];

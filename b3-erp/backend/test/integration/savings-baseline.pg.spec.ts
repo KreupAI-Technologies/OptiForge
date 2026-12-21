@@ -47,7 +47,7 @@ describePg('Savings initiative baselines on a real PostgreSQL', () => {
     expect(Number(reread.actualSavings)).toBe(300);
   });
 
-  it('does not touch another company\'s initiative', async () => {
+  it("does not touch another company's initiative", async () => {
     const i = await service.create('c1', { title: 'Other' });
     await expect(
       service.setBaseline('c2', i.id, { baselineCost: 1, currentCost: 0 }),

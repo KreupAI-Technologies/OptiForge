@@ -26,10 +26,7 @@ export class GuidedSellingService {
   ) {}
 
   // Sales Playbooks
-  async createPlaybook(
-    companyId: string,
-    data: Partial<SalesPlaybook>,
-  ): Promise<SalesPlaybook> {
+  async createPlaybook(companyId: string, data: Partial<SalesPlaybook>): Promise<SalesPlaybook> {
     const playbook = this.playbookRepository.create({
       ...data,
       companyId,
@@ -145,13 +142,15 @@ export class GuidedSellingService {
     companyId: string,
     productId: string,
     recommendationType?: 'cross_sell' | 'up_sell',
-  ): Promise<{
-    productId: string;
-    productName: string;
-    reason: string;
-    priority: number;
-    discountOffer?: number;
-  }[]> {
+  ): Promise<
+    {
+      productId: string;
+      productName: string;
+      reason: string;
+      priority: number;
+      discountOffer?: number;
+    }[]
+  > {
     const query = this.recommendationRepository
       .createQueryBuilder('rule')
       .where('rule.companyId = :companyId', { companyId })
@@ -251,10 +250,7 @@ export class GuidedSellingService {
     return query.getMany();
   }
 
-  async findQuestionnaireById(
-    companyId: string,
-    id: string,
-  ): Promise<SalesQuestionnaire> {
+  async findQuestionnaireById(companyId: string, id: string): Promise<SalesQuestionnaire> {
     const questionnaire = await this.questionnaireRepository.findOne({
       where: { id, companyId },
     });
@@ -284,15 +280,14 @@ export class GuidedSellingService {
     companyId: string,
     data: Partial<QuestionnaireResponse>,
   ): Promise<QuestionnaireResponse> {
-    const questionnaire = await this.findQuestionnaireById(
-      companyId,
-      data.questionnaireId!,
-    );
+    const questionnaire = await this.findQuestionnaireById(companyId, data.questionnaireId!);
 
     // Score: the chosen options' scores (each choice of a multiple-choice answer counts).
     let totalScore = 0;
     for (const response of data.responses ?? []) {
-      const question = (questionnaire.questions ?? []).find((q) => q.questionId === response.questionId);
+      const question = (questionnaire.questions ?? []).find(
+        (q) => q.questionId === response.questionId,
+      );
       if (!question?.options) continue;
       const chosen = Array.isArray(response.answer) ? response.answer : [response.answer];
       for (const value of chosen) {
@@ -311,9 +306,7 @@ export class GuidedSellingService {
     if (questionnaire.outcomeMapping && data.responses) {
       for (const mapping of questionnaire.outcomeMapping) {
         const matches = mapping.conditions.every((cond) => {
-          const response = data.responses?.find(
-            (r) => r.questionId === cond.questionId,
-          );
+          const response = data.responses?.find((r) => r.questionId === cond.questionId);
           return response && response.answer === cond.value;
         });
 
@@ -362,10 +355,7 @@ export class GuidedSellingService {
     });
   }
 
-  async findResponseById(
-    companyId: string,
-    id: string,
-  ): Promise<QuestionnaireResponse> {
+  async findResponseById(companyId: string, id: string): Promise<QuestionnaireResponse> {
     const response = await this.responseRepository.findOne({
       where: { id, companyId },
     });

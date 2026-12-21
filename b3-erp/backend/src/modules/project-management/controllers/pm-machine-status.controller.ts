@@ -24,7 +24,10 @@ export class PmMachineStatusController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmMachineStatusEntity)) body: Partial<PmMachineStatusEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmMachineStatusEntity)) body: Partial<PmMachineStatusEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

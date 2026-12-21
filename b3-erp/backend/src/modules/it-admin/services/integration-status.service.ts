@@ -33,7 +33,8 @@ export class IntegrationStatusService {
     @InjectRepository(WebhookDelivery) private readonly deliveries: Repository<WebhookDelivery>,
     @InjectRepository(SsoConnection) private readonly sso: Repository<SsoConnection>,
     @InjectRepository(MESIntegration) private readonly mes: Repository<MESIntegration>,
-    @InjectRepository(PushSubscriptionEntity) private readonly push: Repository<PushSubscriptionEntity>,
+    @InjectRepository(PushSubscriptionEntity)
+    private readonly push: Repository<PushSubscriptionEntity>,
   ) {}
 
   private companyId(): string {
@@ -73,9 +74,16 @@ export class IntegrationStatusService {
     const [view, stats, lastSent, lastFailed] = await Promise.all([
       this.emailSettings.getSettings(),
       this.emailSettings.stats(),
-      this.emailLog.findOne({ where: { companyId, status: 'sent' as const }, order: { createdAt: 'DESC' } }),
       this.emailLog.findOne({
-        where: { companyId, status: 'failed' as const, createdAt: MoreThanOrEqual(new Date(Date.now() - 30 * DAY)) },
+        where: { companyId, status: 'sent' as const },
+        order: { createdAt: 'DESC' },
+      }),
+      this.emailLog.findOne({
+        where: {
+          companyId,
+          status: 'failed' as const,
+          createdAt: MoreThanOrEqual(new Date(Date.now() - 30 * DAY)),
+        },
         order: { createdAt: 'DESC' },
       }),
     ]);
@@ -124,12 +132,18 @@ export class IntegrationStatusService {
         order: { deliveredAt: 'DESC' },
       }),
       this.deliveries.findOne({
-        where: { companyId, status: WebhookDeliveryStatus.FAILED, updatedAt: MoreThanOrEqual(new Date(Date.now() - 30 * DAY)) },
+        where: {
+          companyId,
+          status: WebhookDeliveryStatus.FAILED,
+          updatedAt: MoreThanOrEqual(new Date(Date.now() - 30 * DAY)),
+        },
         order: { updatedAt: 'DESC' },
       }),
     ]);
     const by = (s: string) => counts.find((c) => c.status === s);
-    const failedEndpoint = lastFailed ? endpoints.find((e) => e.id === lastFailed.endpointId) : undefined;
+    const failedEndpoint = lastFailed
+      ? endpoints.find((e) => e.id === lastFailed.endpointId)
+      : undefined;
     return webhookConnector({
       endpoints: endpoints.length,
       activeEndpoints: endpoints.filter((e) => e.status === 'active').length,
@@ -138,7 +152,11 @@ export class IntegrationStatusService {
       pending: Number(by(WebhookDeliveryStatus.PENDING)?.total ?? 0),
       lastDeliveredAt: lastDelivered?.deliveredAt ?? null,
       lastFailure: lastFailed
-        ? { at: lastFailed.updatedAt, endpoint: failedEndpoint?.name ?? 'an endpoint', error: lastFailed.lastError }
+        ? {
+            at: lastFailed.updatedAt,
+            endpoint: failedEndpoint?.name ?? 'an endpoint',
+            error: lastFailed.lastError,
+          }
         : null,
     });
   }

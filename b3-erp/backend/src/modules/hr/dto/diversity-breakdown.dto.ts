@@ -134,7 +134,4 @@ export interface PoshBreakdownDto {
   trainingData: PoshTrainingSessionDto[];
 }
 
-export type DiversityBreakdownDto =
-  | EeoBreakdownDto
-  | MetricsBreakdownDto
-  | PoshBreakdownDto;
+export type DiversityBreakdownDto = EeoBreakdownDto | MetricsBreakdownDto | PoshBreakdownDto;

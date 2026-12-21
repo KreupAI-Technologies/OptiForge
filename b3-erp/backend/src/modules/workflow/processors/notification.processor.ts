@@ -21,7 +21,7 @@ export class NotificationProcessor {
     private readonly emailService: EmailService,
     private readonly sms: SmsService,
     private readonly webPush: WebPushService,
-  ) { }
+  ) {}
 
   /**
    * Send notification to all members of a team
@@ -31,7 +31,9 @@ export class NotificationProcessor {
   @TenantJob()
   async sendTeamNotification(job: Job): Promise<void> {
     const { teamName, members, notification } = job.data;
-    this.logger.log(`Sending notification to team "${teamName}" (${members.length} members): ${notification.title}`);
+    this.logger.log(
+      `Sending notification to team "${teamName}" (${members.length} members): ${notification.title}`,
+    );
 
     const results = await Promise.allSettled(
       members.map((userId: string) =>
@@ -44,9 +46,13 @@ export class NotificationProcessor {
 
     const failed = results.filter((r) => r.status === 'rejected');
     if (failed.length > 0) {
-      this.logger.warn(`${failed.length}/${members.length} team notifications failed for team "${teamName}"`);
+      this.logger.warn(
+        `${failed.length}/${members.length} team notifications failed for team "${teamName}"`,
+      );
     } else {
-      this.logger.log(`Team notification delivered to all ${members.length} members of "${teamName}"`);
+      this.logger.log(
+        `Team notification delivered to all ${members.length} members of "${teamName}"`,
+      );
     }
   }
 
@@ -73,7 +79,10 @@ export class NotificationProcessor {
 
       this.logger.log(`Notification delivered to user ${userId}`);
     } catch (error) {
-      this.logger.error(`Failed to deliver notification to user ${userId}: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to deliver notification to user ${userId}: ${error.message}`,
+        error.stack,
+      );
       throw error;
     }
   }
@@ -186,7 +195,10 @@ export class NotificationProcessor {
       this.logger.warn(`Push is not set up; push to ${userIds.length} user(s) dropped`);
       return;
     }
-    const url = typeof data?.actionUrl === 'string' && data.actionUrl.startsWith('/') ? data.actionUrl : undefined;
+    const url =
+      typeof data?.actionUrl === 'string' && data.actionUrl.startsWith('/')
+        ? data.actionUrl
+        : undefined;
     for (const userId of userIds) {
       await this.webPush.sendToUser(userId, { title, body: message, url });
     }

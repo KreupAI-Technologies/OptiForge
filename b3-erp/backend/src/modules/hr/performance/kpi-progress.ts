@@ -13,7 +13,9 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export function parseTarget(target: unknown): number | null {
   if (typeof target === 'number') return Number.isFinite(target) ? target : null;
-  const m = String(target ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+  const m = String(target ?? '')
+    .replace(/,/g, '')
+    .match(/-?\d+(\.\d+)?/);
   return m ? Number(m[0]) : null;
 }
 
@@ -36,7 +38,11 @@ export function kpiProgress(
   return r1((actual / target) * 100);
 }
 
-export function kpiStatus(progress: number | null, dueDate?: string | null, today = new Date().toISOString().slice(0, 10)): KpiStatus {
+export function kpiStatus(
+  progress: number | null,
+  dueDate?: string | null,
+  today = new Date().toISOString().slice(0, 10),
+): KpiStatus {
   if (progress === null) return dueDate && dueDate < today ? 'missed' : 'not-started';
   if (progress >= 100) return 'completed';
   if (dueDate && dueDate < today) return 'missed';
@@ -84,9 +90,17 @@ export function kpiSummary(rows: SummaryRow[]) {
     atRisk: count('at-risk'),
     missed: count('missed'),
     notStarted: count('not-started'),
-    topPerformers: people.filter((p) => p.score !== null).sort((a, b) => b.score! - a.score! || a.employeeName.localeCompare(b.employeeName)).slice(0, 5),
+    topPerformers: people
+      .filter((p) => p.score !== null)
+      .sort((a, b) => b.score! - a.score! || a.employeeName.localeCompare(b.employeeName))
+      .slice(0, 5),
     departments: [...group((r) => r.department ?? 'Unassigned').entries()]
-      .map(([name, xs]) => ({ name, kpis: xs.length, score: wavg(xs), atRisk: xs.filter((r) => r.status === 'at-risk' || r.status === 'missed').length }))
+      .map(([name, xs]) => ({
+        name,
+        kpis: xs.length,
+        score: wavg(xs),
+        atRisk: xs.filter((r) => r.status === 'at-risk' || r.status === 'missed').length,
+      }))
       .sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name)),
     periods: [...group((r) => r.period ?? 'No period').entries()]
       .map(([period, xs]) => ({ period, kpis: xs.length, score: wavg(xs) }))

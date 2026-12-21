@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { HrPolicyService } from '../services/hr-policy.service';
 import { HrPolicy } from '../entities/hr-policy.entity';
@@ -53,10 +44,7 @@ export class HrPolicyController {
   }
 
   @Post(':id/publish')
-  publish(
-    @Param('id') id: string,
-    @Body() body: { publishedBy?: string },
-  ): Promise<HrPolicy> {
+  publish(@Param('id') id: string, @Body() body: { publishedBy?: string }): Promise<HrPolicy> {
     return this.service.publish(id, actorOr(body?.publishedBy));
   }
 

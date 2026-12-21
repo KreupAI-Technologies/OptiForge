@@ -1,7 +1,27 @@
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export const FEEDBACK_TYPES = ['praise', 'constructive', 'suggestion'] as const;
-export const FEEDBACK_CATEGORIES = ['general', 'teamwork', 'communication', 'technical', 'leadership', 'delivery', 'customer_focus'] as const;
+export const FEEDBACK_CATEGORIES = [
+  'general',
+  'teamwork',
+  'communication',
+  'technical',
+  'leadership',
+  'delivery',
+  'customer_focus',
+] as const;
 
 /** POST hr/performance/feedback: the signed-in employee's feedback to a colleague. */
 export class GiveFeedbackDto {

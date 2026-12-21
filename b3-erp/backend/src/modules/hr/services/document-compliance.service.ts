@@ -41,10 +41,7 @@ export class DocumentComplianceService {
     return isNaN(d.getTime()) ? null : d;
   }
 
-  private computeStatus(
-    doc: HrDocument,
-    withinDays: number,
-  ): ComplianceRow['complianceStatus'] {
+  private computeStatus(doc: HrDocument, withinDays: number): ComplianceRow['complianceStatus'] {
     const status = (doc.status || '').toLowerCase();
     if (status === 'missing' || status === 'pending' || status === 'rejected') {
       return 'missing';
@@ -60,10 +57,7 @@ export class DocumentComplianceService {
     return 'compliant';
   }
 
-  private toRow(
-    doc: HrDocument,
-    withinDays: number,
-  ): ComplianceRow {
+  private toRow(doc: HrDocument, withinDays: number): ComplianceRow {
     return {
       id: doc.id,
       employeeId: doc.employeeId ?? '',
@@ -77,9 +71,7 @@ export class DocumentComplianceService {
       expiryDate: doc.expiryDate ?? undefined,
       submittedDate: doc.uploadedOn ?? undefined,
       remindersSent: doc.remindersSent ?? 0,
-      lastReminderAt: doc.lastReminderAt
-        ? doc.lastReminderAt.toISOString()
-        : undefined,
+      lastReminderAt: doc.lastReminderAt ? doc.lastReminderAt.toISOString() : undefined,
       resolvedAt: doc.resolvedAt ? doc.resolvedAt.toISOString() : undefined,
       resolvedBy: doc.resolvedBy ?? undefined,
     };
@@ -113,31 +105,22 @@ export class DocumentComplianceService {
     const docs = await this.allDocs(companyId, filters);
     let rows = docs.map((d) => this.toRow(d, 30));
     if (filters?.complianceStatus) {
-      rows = rows.filter(
-        (r) => r.complianceStatus === filters.complianceStatus,
-      );
+      rows = rows.filter((r) => r.complianceStatus === filters.complianceStatus);
     }
     return rows;
   }
 
   async missing(companyId: string): Promise<ComplianceRow[]> {
     const docs = await this.allDocs(companyId);
-    return docs
-      .map((d) => this.toRow(d, 30))
-      .filter((r) => r.complianceStatus === 'missing');
+    return docs.map((d) => this.toRow(d, 30)).filter((r) => r.complianceStatus === 'missing');
   }
 
   async expired(companyId: string): Promise<ComplianceRow[]> {
     const docs = await this.allDocs(companyId);
-    return docs
-      .map((d) => this.toRow(d, 30))
-      .filter((r) => r.complianceStatus === 'expired');
+    return docs.map((d) => this.toRow(d, 30)).filter((r) => r.complianceStatus === 'expired');
   }
 
-  async expiring(
-    companyId: string,
-    withinDays = 30,
-  ): Promise<ComplianceRow[]> {
+  async expiring(companyId: string, withinDays = 30): Promise<ComplianceRow[]> {
     const docs = await this.allDocs(companyId);
     return docs
       .map((d) => this.toRow(d, withinDays))
@@ -159,10 +142,7 @@ export class DocumentComplianceService {
     return this.toRow(saved, 30);
   }
 
-  async resolve(
-    id: string,
-    data: { resolvedBy?: string; notes?: string },
-  ): Promise<ComplianceRow> {
+  async resolve(id: string, data: { resolvedBy?: string; notes?: string }): Promise<ComplianceRow> {
     const doc = await this.findDoc(id);
     doc.status = 'verified';
     doc.resolvedAt = new Date();

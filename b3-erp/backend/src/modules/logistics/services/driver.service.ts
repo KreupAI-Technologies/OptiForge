@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Driver, DriverStatus } from '../entities';
-import {
-  CreateDriverDto,
-  UpdateDriverDto,
-  DriverResponseDto,
-} from '../dto';
+import { CreateDriverDto, UpdateDriverDto, DriverResponseDto } from '../dto';
 
 @Injectable()
 export class DriverService {
@@ -77,10 +69,7 @@ export class DriverService {
     return this.mapToResponseDto(driver);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateDriverDto,
-  ): Promise<DriverResponseDto> {
+  async update(id: string, updateDto: UpdateDriverDto): Promise<DriverResponseDto> {
     const driver = await this.driverRepository.findOne({ where: { id } });
 
     if (!driver) {

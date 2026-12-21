@@ -23,9 +23,7 @@ export class SupportGuideService {
     return found;
   }
 
-  create(
-    data: Partial<SupportGuide> & { companyId: string },
-  ): Promise<SupportGuide> {
+  create(data: Partial<SupportGuide> & { companyId: string }): Promise<SupportGuide> {
     return this.repo.save(this.repo.create(data));
   }
 

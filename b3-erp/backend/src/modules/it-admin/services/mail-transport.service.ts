@@ -126,7 +126,11 @@ export class MailTransportService {
         // A company may still set its display name and reply-to on platform mail;
         // the sender address stays the platform's so SPF/DKIM keep passing.
         const platformAddress = /<([^>]+)>/.exec(platform.from)?.[1] ?? platform.from;
-        return { ...platform, from: formatFrom(settings.fromName, platformAddress), replyTo: settings.replyTo || settings.fromEmail };
+        return {
+          ...platform,
+          from: formatFrom(settings.fromName, platformAddress),
+          replyTo: settings.replyTo || settings.fromEmail,
+        };
       }
       return { ...platform, replyTo: settings?.replyTo };
     }
@@ -135,7 +139,9 @@ export class MailTransportService {
       try {
         password = this.box.open(settings.passwordSealed);
       } catch {
-        throw new Error('The saved SMTP password can no longer be decrypted (encryption key changed): enter it again');
+        throw new Error(
+          'The saved SMTP password can no longer be decrypted (encryption key changed): enter it again',
+        );
       }
     }
     return {
@@ -145,7 +151,10 @@ export class MailTransportService {
       security: settings.security,
       username: settings.username,
       password,
-      from: formatFrom(settings.fromName, settings.fromEmail || settings.username || `noreply@${settings.host}`),
+      from: formatFrom(
+        settings.fromName,
+        settings.fromEmail || settings.username || `noreply@${settings.host}`,
+      ),
       replyTo: settings.replyTo,
     };
   }
@@ -161,7 +170,11 @@ export class MailTransportService {
       this.logger.warn(`Could not read email settings: ${(err as Error).message}`);
     }
     if (settings && !settings.sendingEnabled) {
-      result = { status: 'skipped', server: settings.useOwnServer ? 'company' : 'platform', error: 'Email sending is turned off for this company' };
+      result = {
+        status: 'skipped',
+        server: settings.useOwnServer ? 'company' : 'platform',
+        error: 'Email sending is turned off for this company',
+      };
     } else {
       result = await this.deliver(settings, mail);
     }
@@ -206,7 +219,12 @@ export class MailTransportService {
     return nodemailer.createTransport(smtpTransportOptions(target, address));
   }
 
-  private async log(companyId: string | null, mail: OutgoingMail, kind: string, result: MailResult): Promise<void> {
+  private async log(
+    companyId: string | null,
+    mail: OutgoingMail,
+    kind: string,
+    result: MailResult,
+  ): Promise<void> {
     try {
       await this.logRepo.insert({
         companyId,

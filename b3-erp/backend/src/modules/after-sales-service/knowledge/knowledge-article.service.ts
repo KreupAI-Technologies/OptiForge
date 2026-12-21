@@ -2,10 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KnowledgeBase, KnowledgeCategory } from '../entities/knowledge-base.entity';
-import {
-  CreateKnowledgeArticleDto,
-  UpdateKnowledgeArticleDto,
-} from '../dto/knowledge.dto';
+import { CreateKnowledgeArticleDto, UpdateKnowledgeArticleDto } from '../dto/knowledge.dto';
 
 /** After-sales knowledge-base articles: author, publish, withdraw, archive. */
 @Injectable()
@@ -29,9 +26,12 @@ export class KnowledgeArticleService {
       qb.andWhere('kb.status = :status', { status: filters.status });
     }
     if (filters?.search) {
-      qb.andWhere('(kb.title ILIKE :search OR kb.content ILIKE :search OR kb.summary ILIKE :search)', {
-        search: `%${filters.search}%`,
-      });
+      qb.andWhere(
+        '(kb.title ILIKE :search OR kb.content ILIKE :search OR kb.summary ILIKE :search)',
+        {
+          search: `%${filters.search}%`,
+        },
+      );
     }
     return qb.orderBy('kb.updatedAt', 'DESC').getMany();
   }

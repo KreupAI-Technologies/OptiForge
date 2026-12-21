@@ -16,7 +16,10 @@ const SCHEMA = 'misc2_carrier_contracts';
 const A = '0a0a0a0a-0000-4000-8000-0000000000c1';
 const B = '0b0b0b0b-0000-4000-8000-0000000000c2';
 const as = <T>(companyId: string, fn: () => Promise<T>, user = 'buyer') =>
-  TenantContext.run({ companyId, userId: user, username: user, isSystemAdmin: false }, async () => await fn());
+  TenantContext.run(
+    { companyId, userId: user, username: user, isSystemAdmin: false },
+    async () => await fn(),
+  );
 const inA = <T>(fn: () => Promise<T>, user?: string) => as(A, fn, user);
 const day = (offset: number) => {
   const d = new Date();
@@ -37,7 +40,10 @@ describePg('Carrier contracts', () => {
     const admin = new PrismaClient({ datasourceUrl: baseUrl });
     await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
     await admin.$disconnect();
-    execSync('npx prisma db push --skip-generate', { env: { ...process.env, DATABASE_URL: url }, stdio: 'ignore' });
+    execSync('npx prisma db push --skip-generate', {
+      env: { ...process.env, DATABASE_URL: url },
+      stdio: 'ignore',
+    });
     process.env.DATABASE_URL = url;
     prisma = new PrismaService();
     raw = new PrismaClient({ datasourceUrl: url });
@@ -93,7 +99,12 @@ describePg('Carrier contracts', () => {
   it('drafts, edits, submits and approves a contract into force', async () => {
     await expect(draft(10, 5)).rejects.toThrow(/end date must be after/);
     const c = await draft(-300, 60);
-    expect(c).toMatchObject({ status: 'draft', carrier: 'BlueDart', value: 1_200_000, sla: '98% on time' });
+    expect(c).toMatchObject({
+      status: 'draft',
+      carrier: 'BlueDart',
+      value: 1_200_000,
+      sla: '98% on time',
+    });
     expect(c.contractNo).toMatch(/^CC-\d{4}-0001$/);
     const edited = await inA(() => svc.update(c.id, { minimumGuarantee: 1_500_000 }));
     expect(edited.value).toBe(1_500_000);
@@ -104,7 +115,12 @@ describePg('Carrier contracts', () => {
     expect(back.status).toBe('draft');
     await inA(() => svc.submit(c.id));
     const active = await inA(() => svc.approve(c.id), 'manager');
-    expect(active).toMatchObject({ status: 'active', approvedBy: 'manager', expiring: true, daysToExpiry: 60 });
+    expect(active).toMatchObject({
+      status: 'active',
+      approvedBy: 'manager',
+      expiring: true,
+      daysToExpiry: 60,
+    });
     expect((await inA(() => svc.list({ status: 'expiring' }))).map((x) => x.id)).toEqual([c.id]);
     // Another company sees none of it.
     expect(await as(B, () => svc.list())).toEqual([]);
@@ -119,12 +135,25 @@ describePg('Carrier contracts', () => {
     await inA(() => svc.terminate(overlap.id, 'duplicate'));
 
     const renewal = await inA(() => svc.renew(active.id));
-    expect(renewal).toMatchObject({ status: 'draft', startDate: day(61), sla: '98% on time', value: 1_500_000 });
-    await expect(inA(() => svc.renew(active.id))).rejects.toThrow(/already covers the renewal period/);
+    expect(renewal).toMatchObject({
+      status: 'draft',
+      startDate: day(61),
+      sla: '98% on time',
+      value: 1_500_000,
+    });
+    await expect(inA(() => svc.renew(active.id))).rejects.toThrow(
+      /already covers the renewal period/,
+    );
 
     const t = await inA(() => svc.terminate(active.id, 'service failures'), 'manager');
-    expect(t).toMatchObject({ status: 'terminated', terminatedBy: 'manager', terminationReason: 'service failures' });
-    await expect(inA(() => svc.terminate(active.id, 'again'))).rejects.toThrow(/Cannot terminate a terminated/);
+    expect(t).toMatchObject({
+      status: 'terminated',
+      terminatedBy: 'manager',
+      terminationReason: 'service failures',
+    });
+    await expect(inA(() => svc.terminate(active.id, 'again'))).rejects.toThrow(
+      /Cannot terminate a terminated/,
+    );
     await expect(inA(() => svc.renew(active.id))).rejects.toThrow(/Only active or expired/);
   });
 
@@ -135,7 +164,9 @@ describePg('Carrier contracts', () => {
   });
 
   it('edits a rate card line and clears its approval', async () => {
-    await expect(inA(() => svc.updateRate(rateId, { minWeight: 50, maxWeight: 10 }))).rejects.toThrow(/Max weight/);
+    await expect(
+      inA(() => svc.updateRate(rateId, { minWeight: 50, maxWeight: 10 })),
+    ).rejects.toThrow(/Max weight/);
     const r = await inA(() => svc.updateRate(rateId, { baseRate: 550, fuelSurcharge: 12.5 }));
     expect(r).toMatchObject({ baseRate: 550, fuelSurcharge: 12.5 });
     const row = await raw.carrierRate.findUniqueOrThrow({ where: { id: rateId } });

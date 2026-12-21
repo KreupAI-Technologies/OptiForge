@@ -90,6 +90,8 @@ export class SecurityAlertRules1797820000000 implements MigrationInterface {
         ADD COLUMN "actions" text,
         ADD COLUMN "notifyVia" text,
         ADD COLUMN "recipients" text`);
-    await queryRunner.query(`CREATE INDEX "IDX_8490925cf002db7c97b3591b5b" ON "it_alert_rules" ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_8490925cf002db7c97b3591b5b" ON "it_alert_rules" ("companyId")`,
+    );
   }
 }

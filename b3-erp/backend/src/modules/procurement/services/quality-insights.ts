@@ -32,7 +32,8 @@ export interface NcrRow {
 const t = (v: Date | string | null | undefined) => (v ? new Date(v).getTime() : NaN);
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const done = (i: InspectionRow) => i.result === 'pass' || i.result === 'fail';
-const openNcr = (n: NcrRow) => !['closed', 'cancelled', 'void'].includes(String(n.status ?? '').toLowerCase());
+const openNcr = (n: NcrRow) =>
+  !['closed', 'cancelled', 'void'].includes(String(n.status ?? '').toLowerCase());
 
 function rates(rows: InspectionRow[]) {
   const d = rows.filter(done);
@@ -50,28 +51,53 @@ function rates(rows: InspectionRow[]) {
 export function qualityKpis(inspections: InspectionRow[], ncrs: NcrRow[], now: Date) {
   const end = now.getTime();
   const cur = inspections.filter((i) => done(i) && t(i.updatedAt) >= end - 90 * DAY);
-  const prev = inspections.filter((i) => done(i) && t(i.updatedAt) < end - 90 * DAY && t(i.updatedAt) >= end - 180 * DAY);
+  const prev = inspections.filter(
+    (i) => done(i) && t(i.updatedAt) < end - 90 * DAY && t(i.updatedAt) >= end - 180 * DAY,
+  );
   const today = now.toISOString().slice(0, 10);
-  const durations = cur.map((i) => (t(i.updatedAt) - t(i.createdAt)) / DAY).filter((x) => Number.isFinite(x) && x >= 0);
+  const durations = cur
+    .map((i) => (t(i.updatedAt) - t(i.createdAt)) / DAY)
+    .filter((x) => Number.isFinite(x) && x >= 0);
   const closed = ncrs.filter((n) => n.closedAt && n.createdAt);
   return {
     current: rates(cur),
     previous: rates(prev),
-    completedToday: inspections.filter((i) => done(i) && String(new Date(i.updatedAt ?? 0).toISOString()).slice(0, 10) === today).length,
-    pending: inspections.filter((i) => !done(i) && !['rejected'].includes(String(i.status ?? '').toLowerCase())).length,
-    overdue: inspections.filter((i) => !done(i) && i.dueDate && String(i.dueDate).slice(0, 10) < today).length,
-    avgDaysToInspect: durations.length ? r1(durations.reduce((a, b) => a + b, 0) / durations.length) : null,
+    completedToday: inspections.filter(
+      (i) => done(i) && String(new Date(i.updatedAt ?? 0).toISOString()).slice(0, 10) === today,
+    ).length,
+    pending: inspections.filter(
+      (i) => !done(i) && !['rejected'].includes(String(i.status ?? '').toLowerCase()),
+    ).length,
+    overdue: inspections.filter(
+      (i) => !done(i) && i.dueDate && String(i.dueDate).slice(0, 10) < today,
+    ).length,
+    avgDaysToInspect: durations.length
+      ? r1(durations.reduce((a, b) => a + b, 0) / durations.length)
+      : null,
     openNcrs: ncrs.filter(openNcr).length,
-    openNcrQuantity: ncrs.filter(openNcr).reduce((s, n) => s + (Number(n.quantityAffected) || 0), 0),
-    avgNcrCloseDays: closed.length ? r1(closed.reduce((s, n) => s + (t(n.closedAt) - t(n.createdAt)) / DAY, 0) / closed.length) : null,
+    openNcrQuantity: ncrs
+      .filter(openNcr)
+      .reduce((s, n) => s + (Number(n.quantityAffected) || 0), 0),
+    avgNcrCloseDays: closed.length
+      ? r1(closed.reduce((s, n) => s + (t(n.closedAt) - t(n.createdAt)) / DAY, 0) / closed.length)
+      : null,
   };
 }
 
-export function qualityTrend(inspections: InspectionRow[], now: Date, labels: string[], months = 6) {
+export function qualityTrend(
+  inspections: InspectionRow[],
+  now: Date,
+  labels: string[],
+  months = 6,
+) {
   const out: Array<{ key: string; month: string; rows: InspectionRow[] }> = [];
   for (let i = months - 1; i >= 0; i--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push({ key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`, month: labels[d.getUTCMonth()], rows: [] });
+    out.push({
+      key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`,
+      month: labels[d.getUTCMonth()],
+      rows: [],
+    });
   }
   for (const i of inspections) {
     if (!done(i)) continue;
@@ -80,22 +106,36 @@ export function qualityTrend(inspections: InspectionRow[], now: Date, labels: st
   }
   return out.map((b) => {
     const r = rates(b.rows);
-    return { month: b.month, passRate: r.passRate ?? 0, defectRate: r.defectRate ?? 0, inspections: r.inspections };
+    return {
+      month: b.month,
+      passRate: r.passRate ?? 0,
+      defectRate: r.defectRate ?? 0,
+      inspections: r.inspections,
+    };
   });
 }
 
 export function ncrBySeverity(ncrs: NcrRow[]) {
-  const palette: Record<string, string> = { critical: '#dc2626', major: '#f97316', minor: '#eab308' };
+  const palette: Record<string, string> = {
+    critical: '#dc2626',
+    major: '#f97316',
+    minor: '#eab308',
+  };
   const m = new Map<string, number>();
   for (const n of ncrs) {
     const k = String(n.severity ?? 'unspecified').toLowerCase();
     m.set(k, (m.get(k) ?? 0) + 1);
   }
-  return Array.from(m.entries()).map(([name, value]) => ({ name, value, color: palette[name] ?? '#6b7280' }));
+  return Array.from(m.entries()).map(([name, value]) => ({
+    name,
+    value,
+    color: palette[name] ?? '#6b7280',
+  }));
 }
 
 export function supplierQuality(inspections: InspectionRow[], ncrs: NcrRow[]) {
-  const key = (r: { supplierId?: string | null; supplier?: string | null }) => r.supplierId || r.supplier || '';
+  const key = (r: { supplierId?: string | null; supplier?: string | null }) =>
+    r.supplierId || r.supplier || '';
   const names = new Map<string, string>();
   const by = new Map<string, InspectionRow[]>();
   for (const i of inspections) {
@@ -119,7 +159,14 @@ export function supplierQuality(inspections: InspectionRow[], ncrs: NcrRow[]) {
       const half = Math.floor(doneRows.length / 2);
       const early = rates(doneRows.slice(0, half)).passRate;
       const late = rates(doneRows.slice(half)).passRate;
-      const trend = doneRows.length < 4 || early === null || late === null ? 'stable' : late > early ? 'up' : late < early ? 'down' : 'stable';
+      const trend =
+        doneRows.length < 4 || early === null || late === null
+          ? 'stable'
+          : late > early
+            ? 'up'
+            : late < early
+              ? 'down'
+              : 'stable';
       return {
         supplierId: k,
         supplier: names.get(k) ?? k,
@@ -142,7 +189,11 @@ export function inspectorPerformance(inspections: InspectionRow[]) {
   return Array.from(by.entries())
     .map(([inspector, rows]) => {
       const withDue = rows.filter((i) => i.dueDate);
-      const onTime = withDue.filter((i) => String(new Date(i.updatedAt ?? 0).toISOString()).slice(0, 10) <= String(i.dueDate).slice(0, 10)).length;
+      const onTime = withDue.filter(
+        (i) =>
+          String(new Date(i.updatedAt ?? 0).toISOString()).slice(0, 10) <=
+          String(i.dueDate).slice(0, 10),
+      ).length;
       return {
         inspector,
         completed: rows.length,

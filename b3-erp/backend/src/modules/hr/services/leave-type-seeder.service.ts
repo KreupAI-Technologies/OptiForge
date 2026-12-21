@@ -25,7 +25,8 @@ export class LeaveTypeSeederService {
       {
         code: 'CL',
         name: 'Casual Leave',
-        description: 'Leave for personal reasons, emergencies, or short-term requirements. Can be taken for a minimum of half day.',
+        description:
+          'Leave for personal reasons, emergencies, or short-term requirements. Can be taken for a minimum of half day.',
         isPaid: true,
         maxDaysPerYear: 12,
         minDaysPerApplication: 0.5,
@@ -53,7 +54,8 @@ export class LeaveTypeSeederService {
       {
         code: 'SL',
         name: 'Sick Leave',
-        description: 'Leave for medical reasons, illness, or health-related issues. Medical certificate required for more than 2 consecutive days.',
+        description:
+          'Leave for medical reasons, illness, or health-related issues. Medical certificate required for more than 2 consecutive days.',
         isPaid: true,
         maxDaysPerYear: 12,
         minDaysPerApplication: 0.5,
@@ -81,7 +83,8 @@ export class LeaveTypeSeederService {
       {
         code: 'EL',
         name: 'Earned Leave',
-        description: 'Annual leave earned based on service. Can be accumulated and encashed. Must be planned in advance.',
+        description:
+          'Annual leave earned based on service. Can be accumulated and encashed. Must be planned in advance.',
         isPaid: true,
         maxDaysPerYear: 15,
         minDaysPerApplication: 1,
@@ -109,7 +112,8 @@ export class LeaveTypeSeederService {
       {
         code: 'ML',
         name: 'Maternity Leave',
-        description: 'Leave for female employees before and after childbirth as per Maternity Benefit Act. Applicable for up to two surviving children.',
+        description:
+          'Leave for female employees before and after childbirth as per Maternity Benefit Act. Applicable for up to two surviving children.',
         isPaid: true,
         maxDaysPerYear: 180,
         minDaysPerApplication: 1,
@@ -138,7 +142,8 @@ export class LeaveTypeSeederService {
       {
         code: 'PL',
         name: 'Paternity Leave',
-        description: 'Leave for male employees to care for their newborn child and support the mother. Must be taken within 6 months of childbirth.',
+        description:
+          'Leave for male employees to care for their newborn child and support the mother. Must be taken within 6 months of childbirth.',
         isPaid: true,
         maxDaysPerYear: 15,
         minDaysPerApplication: 1,
@@ -167,7 +172,8 @@ export class LeaveTypeSeederService {
       {
         code: 'LWP',
         name: 'Leave Without Pay',
-        description: 'Unpaid leave when all other leave types are exhausted or for extended personal requirements.',
+        description:
+          'Unpaid leave when all other leave types are exhausted or for extended personal requirements.',
         isPaid: false,
         maxDaysPerYear: 365,
         minDaysPerApplication: 1,
@@ -195,7 +201,8 @@ export class LeaveTypeSeederService {
       {
         code: 'COMP',
         name: 'Compensatory Off',
-        description: 'Leave earned for working on holidays or weekends. Must be availed within 30 days of earning.',
+        description:
+          'Leave earned for working on holidays or weekends. Must be availed within 30 days of earning.',
         isPaid: true,
         maxDaysPerYear: 12,
         minDaysPerApplication: 0.5,
@@ -223,7 +230,8 @@ export class LeaveTypeSeederService {
       {
         code: 'BL',
         name: 'Bereavement Leave',
-        description: 'Leave granted in case of death of immediate family members (spouse, children, parents, siblings).',
+        description:
+          'Leave granted in case of death of immediate family members (spouse, children, parents, siblings).',
         isPaid: true,
         maxDaysPerYear: 5,
         minDaysPerApplication: 1,
@@ -251,7 +259,8 @@ export class LeaveTypeSeederService {
       {
         code: 'WFH',
         name: 'Work From Home',
-        description: 'Permission to work from home for specific days. Not a leave type but recorded for attendance purposes.',
+        description:
+          'Permission to work from home for specific days. Not a leave type but recorded for attendance purposes.',
         isPaid: true,
         maxDaysPerYear: 52,
         minDaysPerApplication: 1,

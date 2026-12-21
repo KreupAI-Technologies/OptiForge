@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShutterOrderService } from '../services/shutter-order.service';
@@ -14,7 +23,9 @@ export class ShutterOrderController {
   @Post()
   @ApiOperation({ summary: 'Create a new shutter order' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ShutterOrder)) createDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
+  async create(
+    @Body(new EntityBodyPipe(ShutterOrder)) createDto: Partial<ShutterOrder>,
+  ): Promise<ShutterOrder> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class ShutterOrderController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shutter order' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShutterOrder)) updateDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ShutterOrder)) updateDto: Partial<ShutterOrder>,
+  ): Promise<ShutterOrder> {
     return this.service.update(id, updateDto);
   }
 

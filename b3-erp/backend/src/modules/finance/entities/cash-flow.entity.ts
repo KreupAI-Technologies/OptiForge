@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 import { FinancialPeriod } from './financial-period.entity';
 
 export enum CashFlowCategory {
@@ -29,7 +39,7 @@ export class CashFlowTransaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   transactionNumber: string;
 
   @Column()
@@ -138,7 +148,7 @@ export class AnticipatedReceipt {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   receiptNumber: string;
 
   @Column({ type: 'date' })
@@ -225,7 +235,7 @@ export class AnticipatedPayment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   paymentNumber: string;
 
   @Column({ type: 'date' })

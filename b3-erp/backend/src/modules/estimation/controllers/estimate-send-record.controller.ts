@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { EstimateSendRecord } from '../entities/estimate-send-record.entity';
 import { EstimateSendRecordService } from '../services/estimate-send-record.service';
 
@@ -14,9 +7,7 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // estimation/workflow/send page.
 @Controller('estimation/workflow/send')
 export class EstimateSendRecordController {
-  constructor(
-    private readonly sendRecordService: EstimateSendRecordService,
-  ) {}
+  constructor(private readonly sendRecordService: EstimateSendRecordService) {}
 
   @Post(':estimateId')
   send(

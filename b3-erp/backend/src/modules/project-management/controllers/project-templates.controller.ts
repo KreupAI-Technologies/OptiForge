@@ -24,7 +24,10 @@ export class ProjectTemplatesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ProjectTemplateEntity)) body: Partial<ProjectTemplateEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProjectTemplateEntity)) body: Partial<ProjectTemplateEntity>,
+  ) {
     return this.templatesService.update(id, body);
   }
 

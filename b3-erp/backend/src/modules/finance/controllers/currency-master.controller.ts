@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CurrencyMasterService } from '../services/currency-master.service';
 import { CurrencyMaster } from '../entities/currency-master.entity';
@@ -31,7 +23,9 @@ export class CurrencyMasterController {
 
   @Post()
   @ApiOperation({ summary: 'Create currency' })
-  create(@Body(new EntityBodyPipe(CurrencyMaster)) dto: Partial<CurrencyMaster>): Promise<CurrencyMaster> {
+  create(
+    @Body(new EntityBodyPipe(CurrencyMaster)) dto: Partial<CurrencyMaster>,
+  ): Promise<CurrencyMaster> {
     return this.service.create(dto);
   }
 

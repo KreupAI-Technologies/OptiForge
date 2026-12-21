@@ -2,10 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Repository } from 'typeorm';
-import {
-  CPQDocumentTemplate,
-  CPQGeneratedDocument,
-} from '../entities/cpq-document.entity';
+import { CPQDocumentTemplate, CPQGeneratedDocument } from '../entities/cpq-document.entity';
 import {
   normalizeFormat,
   renderReport,
@@ -53,7 +50,12 @@ export class CPQDocumentService {
     data: Partial<CPQDocumentTemplate>,
   ): Promise<CPQDocumentTemplate> {
     const entity = await this.findTemplate(companyId, id);
-    const { id: _id, companyId: _c, createdAt: _a, ...rest } = data as Partial<CPQDocumentTemplate> & { createdAt?: unknown };
+    const {
+      id: _id,
+      companyId: _c,
+      createdAt: _a,
+      ...rest
+    } = data as Partial<CPQDocumentTemplate> & { createdAt?: unknown };
     Object.assign(entity, rest);
     return this.templateRepo.save(entity);
   }
@@ -63,15 +65,14 @@ export class CPQDocumentService {
     const entity = await this.findTemplate(companyId, id);
     const used = await this.documentRepo.count({ where: { companyId, templateId: id } });
     if (used > 0) {
-      throw new ConflictException(`Template is used by ${used} generated document(s); archive it instead`);
+      throw new ConflictException(
+        `Template is used by ${used} generated document(s); archive it instead`,
+      );
     }
     await this.templateRepo.remove(entity);
   }
 
-  async findTemplate(
-    companyId: string,
-    id: string,
-  ): Promise<CPQDocumentTemplate> {
+  async findTemplate(companyId: string, id: string): Promise<CPQDocumentTemplate> {
     const entity = await this.templateRepo.findOne({
       where: { id, companyId },
     });
@@ -90,10 +91,7 @@ export class CPQDocumentService {
     });
   }
 
-  async findDocument(
-    companyId: string,
-    id: string,
-  ): Promise<CPQGeneratedDocument> {
+  async findDocument(companyId: string, id: string): Promise<CPQGeneratedDocument> {
     const entity = await this.documentRepo.findOne({
       where: { id, companyId },
     });
@@ -128,9 +126,7 @@ export class CPQDocumentService {
       baseContent =
         data.content ??
         template.content ??
-        (template.sections ?? [])
-          .map((s) => `${s.title}\n${s.body}`)
-          .join('\n\n');
+        (template.sections ?? []).map((s) => `${s.title}\n${s.body}`).join('\n\n');
       documentType = data.documentType ?? template.documentType;
       title = data.title ?? template.name;
     }
@@ -163,7 +159,9 @@ export class CPQDocumentService {
     );
     if (!result.affected) {
       const doc = await this.findDocument(companyId, id);
-      throw new ConflictException(`Document is ${doc.status}; only a generated document can be marked sent`);
+      throw new ConflictException(
+        `Document is ${doc.status}; only a generated document can be marked sent`,
+      );
     }
     return this.findDocument(companyId, id);
   }
@@ -173,11 +171,7 @@ export class CPQDocumentService {
    * The document content is split into paragraphs and rendered as a single
    * "Content" column table so the shared report renderer can produce the file.
    */
-  async exportDocument(
-    companyId: string,
-    id: string,
-    rawFormat?: string,
-  ): Promise<GeneratedFile> {
+  async exportDocument(companyId: string, id: string, rawFormat?: string): Promise<GeneratedFile> {
     const doc = await this.findDocument(companyId, id);
     const format: ReportFormat = normalizeFormat(rawFormat);
 
@@ -190,9 +184,7 @@ export class CPQDocumentService {
     const buffer = await renderReport(
       {
         title: doc.title,
-        subtitle: doc.customerName
-          ? `Prepared for ${doc.customerName}`
-          : undefined,
+        subtitle: doc.customerName ? `Prepared for ${doc.customerName}` : undefined,
         columns: [
           { key: 'line', header: '#', width: 1, numeric: true },
           { key: 'content', header: 'Content', width: 12 },
@@ -211,16 +203,10 @@ export class CPQDocumentService {
     };
   }
 
-  private applyVariables(
-    template: string,
-    variables: Record<string, unknown>,
-  ): string {
-    return (template ?? '').replace(
-      /\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g,
-      (_match, key: string) => {
-        const value = variables[key];
-        return value === undefined || value === null ? '' : String(value);
-      },
-    );
+  private applyVariables(template: string, variables: Record<string, unknown>): string {
+    return (template ?? '').replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_match, key: string) => {
+      const value = variables[key];
+      return value === undefined || value === null ? '' : String(value);
+    });
   }
 }

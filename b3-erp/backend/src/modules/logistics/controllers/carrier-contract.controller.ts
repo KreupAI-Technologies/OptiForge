@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   CreateCarrierContractDto,
@@ -15,7 +25,9 @@ export class CarrierContractController {
   constructor(private readonly contracts: CarrierContractService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Carrier contracts (status=expiring lists active ones ending within 90 days)' })
+  @ApiOperation({
+    summary: 'Carrier contracts (status=expiring lists active ones ending within 90 days)',
+  })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'carrier', required: false })
   findAll(@Query('status') status?: string, @Query('carrier') carrier?: string) {

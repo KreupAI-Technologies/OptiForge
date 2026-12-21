@@ -9,7 +9,9 @@ describe('after-sales helpers', () => {
       { productName: 'Fryer', quantity: 1, serialNumber: null },
     ]);
     expect(units).toHaveLength(4);
-    expect(units.map((u) => [u.productName, u.quantity, u.serialNumber, u.warrantyId ?? null])).toEqual([
+    expect(
+      units.map((u) => [u.productName, u.quantity, u.serialNumber, u.warrantyId ?? null]),
+    ).toEqual([
       ['Oven', 1, 'OV-1', 'w1'],
       ['Oven', 1, null, null],
       ['Oven', 1, null, null],

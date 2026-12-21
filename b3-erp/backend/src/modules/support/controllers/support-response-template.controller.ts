@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportResponseTemplateService } from '../services/support-response-template.service';
 import { SupportResponseTemplate } from '../entities/support-response-template.entity';
@@ -38,7 +29,8 @@ export class SupportResponseTemplateController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportResponseTemplate)) body: Partial<SupportResponseTemplate> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportResponseTemplate))
+    body: Partial<SupportResponseTemplate> & { companyId: string },
   ): Promise<SupportResponseTemplate> {
     return this.service.create({
       ...body,

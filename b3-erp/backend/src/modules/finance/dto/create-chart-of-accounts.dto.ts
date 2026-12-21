@@ -8,11 +8,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-  AccountType,
-  AccountSubType,
-  BalanceType,
-} from '../entities/chart-of-accounts.entity';
+import { AccountType, AccountSubType, BalanceType } from '../entities/chart-of-accounts.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateChartOfAccountsDto {

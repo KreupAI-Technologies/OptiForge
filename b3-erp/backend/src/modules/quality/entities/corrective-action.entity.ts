@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum CorrectiveActionStatus {
   DRAFT = 'Draft',
@@ -44,7 +52,11 @@ export class CorrectiveAction {
   @Column({ type: 'enum', enum: CorrectiveActionStatus, default: CorrectiveActionStatus.DRAFT })
   status: CorrectiveActionStatus;
 
-  @Column({ type: 'enum', enum: CorrectiveActionPriority, default: CorrectiveActionPriority.MEDIUM })
+  @Column({
+    type: 'enum',
+    enum: CorrectiveActionPriority,
+    default: CorrectiveActionPriority.MEDIUM,
+  })
   priority: CorrectiveActionPriority;
 
   // Source reference

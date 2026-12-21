@@ -130,7 +130,7 @@ export class PartsMovementService {
       // raise / approve / reject / issue (PartsRequisitionService).
       if (patch.status !== undefined && String(patch.status) !== row.status) {
         throw new BadRequestException(
-          'Change a requisition\'s status with approve, reject or issue',
+          "Change a requisition's status with approve, reject or issue",
         );
       }
       if (patch.items !== undefined && !['draft', 'submitted'].includes(row.status)) {

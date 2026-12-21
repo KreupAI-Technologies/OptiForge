@@ -15,13 +15,7 @@ import {
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../../common/guards/permissions.guard';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RoleService } from '../services/role.service';
 import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
@@ -30,7 +24,7 @@ import { UpdateRoleDto } from '../dto/update-role.dto';
 @Controller('it-admin/roles')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class RoleController {
-  constructor(private readonly roleService: RoleService) { }
+  constructor(private readonly roleService: RoleService) {}
 
   @Post()
   @Permissions('ROLE_CREATE')
@@ -99,10 +93,7 @@ export class RoleController {
     status: HttpStatus.OK,
     description: 'Role updated successfully',
   })
-  async update(
-    @Param('id') id: string,
-    @Body() updateDto: UpdateRoleDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() updateDto: UpdateRoleDto): Promise<any> {
     return this.roleService.update(id, updateDto);
   }
 

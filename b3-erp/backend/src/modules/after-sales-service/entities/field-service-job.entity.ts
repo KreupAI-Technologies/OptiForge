@@ -20,11 +20,31 @@ import { ServiceRequestRecord } from './service-request-record.entity';
  *   scheduled / assigned / dispatched -> cancelled
  *   assigned / dispatched -> scheduled (unassign or reschedule)
  */
-export const FSJ_STATUSES = ['scheduled', 'assigned', 'dispatched', 'in_progress', 'completed', 'cancelled'] as const;
+export const FSJ_STATUSES = [
+  'scheduled',
+  'assigned',
+  'dispatched',
+  'in_progress',
+  'completed',
+  'cancelled',
+] as const;
 export type FsjStatus = (typeof FSJ_STATUSES)[number];
-export const FSJ_TYPES = ['repair', 'installation', 'maintenance', 'inspection', 'emergency', 'follow_up'] as const;
+export const FSJ_TYPES = [
+  'repair',
+  'installation',
+  'maintenance',
+  'inspection',
+  'emergency',
+  'follow_up',
+] as const;
 export const FSJ_PRIORITIES = ['critical', 'high', 'medium', 'low'] as const;
-export const FSJ_TIME_SLOTS = ['08:00-10:00', '10:00-12:00', '12:00-14:00', '14:00-16:00', '16:00-18:00'] as const;
+export const FSJ_TIME_SLOTS = [
+  '08:00-10:00',
+  '10:00-12:00',
+  '12:00-14:00',
+  '14:00-16:00',
+  '16:00-18:00',
+] as const;
 
 export interface FsjPart {
   partNumber?: string;
@@ -71,7 +91,10 @@ export class FieldServiceJobRecord {
   serviceRequestId: string | null;
 
   @ManyToOne(() => ServiceRequestRecord, { onDelete: 'SET NULL', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'serviceRequestId', foreignKeyConstraintName: 'field_service_jobs_serviceRequestId_fkey' })
+  @JoinColumn({
+    name: 'serviceRequestId',
+    foreignKeyConstraintName: 'field_service_jobs_serviceRequestId_fkey',
+  })
   serviceRequest?: ServiceRequestRecord;
 
   @Column({ type: 'text', nullable: true })

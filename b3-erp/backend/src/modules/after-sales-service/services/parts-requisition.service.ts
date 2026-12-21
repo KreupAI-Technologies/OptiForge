@@ -127,7 +127,12 @@ export class PartsRequisitionService {
         approvedQuantity: Number(i.requestedQuantity) || 0,
         status: 'approved',
       }));
-      row.meta = { ...(row.meta ?? {}), approvedBy: actor ?? null, approvalDate: today(), approvalNote: note ?? null };
+      row.meta = {
+        ...(row.meta ?? {}),
+        approvedBy: actor ?? null,
+        approvalDate: today(),
+        approvalNote: note ?? null,
+      };
     });
   }
 
@@ -137,8 +142,17 @@ export class PartsRequisitionService {
     }
     return this.transition(id, ['submitted', 'draft', 'approved'], async (row) => {
       row.status = 'rejected';
-      row.items = (row.items ?? []).map((i: any) => ({ ...i, approvedQuantity: 0, status: 'rejected' }));
-      row.meta = { ...(row.meta ?? {}), rejectedBy: actor ?? null, rejectionDate: today(), rejectionReason: note };
+      row.items = (row.items ?? []).map((i: any) => ({
+        ...i,
+        approvedQuantity: 0,
+        status: 'rejected',
+      }));
+      row.meta = {
+        ...(row.meta ?? {}),
+        rejectedBy: actor ?? null,
+        rejectionDate: today(),
+        rejectionReason: note,
+      };
     });
   }
 

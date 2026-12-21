@@ -1,4 +1,12 @@
-import { IsDateString, IsNumber, IsObject, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class SubmitBidDto {
   /** Unit price bid per RFP item id. */

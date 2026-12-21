@@ -12,13 +12,21 @@
 export interface ExecWorkOrder {
   plannedQuantity: number | string;
   producedQuantity?: number | string | null;
-  submittedAt?: Date | null; submittedBy?: string | null;
-  releasedAt?: Date | null; releasedBy?: string | null;
-  startedAt?: Date | null; startedBy?: string | null;
-  completedAt?: Date | null; completedBy?: string | null;
-  closedAt?: Date | null; closedBy?: string | null;
-  cancelledAt?: Date | null; cancelledBy?: string | null; cancellationReason?: string | null;
-  createdAt?: Date | null; createdBy?: string | null;
+  submittedAt?: Date | null;
+  submittedBy?: string | null;
+  releasedAt?: Date | null;
+  releasedBy?: string | null;
+  startedAt?: Date | null;
+  startedBy?: string | null;
+  completedAt?: Date | null;
+  completedBy?: string | null;
+  closedAt?: Date | null;
+  closedBy?: string | null;
+  cancelledAt?: Date | null;
+  cancelledBy?: string | null;
+  cancellationReason?: string | null;
+  createdAt?: Date | null;
+  createdBy?: string | null;
 }
 
 export interface ExecRoutingOp {
@@ -113,7 +121,11 @@ export function buildExecution(
   const ops = [...routingOps].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
 
   const forOp = (op: ExecRoutingOp) =>
-    booked.filter((e) => (op.operationId && e.operationId === op.operationId) || (op.operationCode && e.operationCode === op.operationCode));
+    booked.filter(
+      (e) =>
+        (op.operationId && e.operationId === op.operationId) ||
+        (op.operationCode && e.operationCode === op.operationCode),
+    );
   // Entries not tied to a routing operation count for the work order as a whole.
   const untied = booked.filter((e) => !ops.some((op) => forOp(op).includes(e)));
 
@@ -124,7 +136,11 @@ export function buildExecution(
     const plannedMinutes = setup + n(op.runTimePerUnitMinutes) * qty;
     const actualMinutes = mine.reduce((s, e) => s + n(e.totalTimeMinutes), 0);
     const completion = qty ? Math.min(100, Math.round((produced / qty) * 100)) : 0;
-    const dates = mine.map((e) => e.postingDate).filter(Boolean).map((d) => new Date(d as any).getTime()).sort((a, b) => a - b);
+    const dates = mine
+      .map((e) => e.postingDate)
+      .filter(Boolean)
+      .map((d) => new Date(d as any).getTime())
+      .sort((a, b) => a - b);
     return {
       id: op.operationId || op.operationCode || String(op.sequenceNumber),
       sequence: op.sequenceNumber,
@@ -139,12 +155,20 @@ export function buildExecution(
       status: completion >= 100 ? 'completed' : mine.length ? 'in_progress' : 'pending',
       firstEntry: dates.length ? new Date(dates[0]).toISOString() : null,
       lastEntry: dates.length ? new Date(dates[dates.length - 1]).toISOString() : null,
-      operators: [...new Set(mine.flatMap((e) => [e.operatorName, ...(e.laborEntries ?? []).map((l) => l.operatorName)]).filter(Boolean) as string[])],
+      operators: [
+        ...new Set(
+          mine
+            .flatMap((e) => [e.operatorName, ...(e.laborEntries ?? []).map((l) => l.operatorName)])
+            .filter(Boolean) as string[],
+        ),
+      ],
     };
   });
 
   const progress = [...booked]
-    .sort((a, b) => new Date(b.postingDate as any).getTime() - new Date(a.postingDate as any).getTime())
+    .sort(
+      (a, b) => new Date(b.postingDate as any).getTime() - new Date(a.postingDate as any).getTime(),
+    )
     .map((e) => ({
       id: e.id,
       entryNumber: e.entryNumber ?? '',
@@ -154,14 +178,26 @@ export function buildExecution(
       quantityProduced: n(e.quantity),
       quantityRejected: n(e.rejectedQuantity),
       quantityScrap: n(e.scrapQuantity),
-      operator: e.operatorName || (e.laborEntries ?? []).map((l) => l.operatorName).filter(Boolean).join(', '),
+      operator:
+        e.operatorName ||
+        (e.laborEntries ?? [])
+          .map((l) => l.operatorName)
+          .filter(Boolean)
+          .join(', '),
       status: e.status ?? '',
     }));
 
   // Labour: standard hours earned for what was produced vs hours booked.
   const producedTotal = n(wo.producedQuantity) || booked.reduce((s, e) => s + n(e.quantity), 0);
   const stdHours = (q: number) =>
-    ops.reduce((s, op) => s + ((n(op.setupTimeMinutes) + n(op.teardownTimeMinutes) + n(op.runTimePerUnitMinutes) * q) * Math.max(1, n(op.numberOfOperators))) / 60, 0);
+    ops.reduce(
+      (s, op) =>
+        s +
+        ((n(op.setupTimeMinutes) + n(op.teardownTimeMinutes) + n(op.runTimePerUnitMinutes) * q) *
+          Math.max(1, n(op.numberOfOperators))) /
+          60,
+      0,
+    );
   const laborBooked = booked.reduce((s, e) => {
     const lab = (e.laborEntries ?? []).reduce((t, l) => t + n(l.hoursWorked), 0);
     return s + (lab || n(e.totalTimeMinutes) / 60);
@@ -170,7 +206,9 @@ export function buildExecution(
 
   const operatingHours = booked.reduce((s, e) => s + n(e.totalTimeMinutes), 0) / 60;
   const downtimeHours =
-    (downtime.reduce((s, d) => s + n(d.durationMinutes), 0) + booked.reduce((s, e) => s + n(e.downtimeMinutes), 0)) / 60;
+    (downtime.reduce((s, d) => s + n(d.durationMinutes), 0) +
+      booked.reduce((s, e) => s + n(e.downtimeMinutes), 0)) /
+    60;
 
   const activity: Array<{ at: string; action: string; by: string; details: string }> = [];
   const stamp = (at: unknown, action: string, by?: string | null, details = '') => {
@@ -184,11 +222,29 @@ export function buildExecution(
   stamp(wo.closedAt, 'Closed', wo.closedBy);
   stamp(wo.cancelledAt, 'Cancelled', wo.cancelledBy, wo.cancellationReason ?? '');
   for (const e of booked) {
-    stamp(e.postingDate, 'Production booked', e.operatorName || e.createdBy, `${e.entryNumber ?? ''}: ${n(e.quantity)} produced${n(e.rejectedQuantity) ? `, ${n(e.rejectedQuantity)} rejected` : ''}`);
+    stamp(
+      e.postingDate,
+      'Production booked',
+      e.operatorName || e.createdBy,
+      `${e.entryNumber ?? ''}: ${n(e.quantity)} produced${n(e.rejectedQuantity) ? `, ${n(e.rejectedQuantity)} rejected` : ''}`,
+    );
   }
-  for (const d of downtime) stamp(d.startTime, 'Downtime', d.reportedBy, `${d.category ?? ''}: ${d.reason ?? ''}${d.durationMinutes ? ` (${d.durationMinutes} min)` : ''}`);
-  for (const i of inspections) stamp(i.actualEndTime ?? i.scheduledDate, 'Inspection', i.inspectedByName, `${i.inspectionNumber ?? ''} ${i.inspectionType ?? ''}: ${i.result ?? i.status ?? ''}`);
-  for (const c of ncrs) stamp(c.detectedDate, 'NCR raised', c.reportedByName, `${c.ncrNumber ?? ''}: ${c.title ?? ''}`);
+  for (const d of downtime)
+    stamp(
+      d.startTime,
+      'Downtime',
+      d.reportedBy,
+      `${d.category ?? ''}: ${d.reason ?? ''}${d.durationMinutes ? ` (${d.durationMinutes} min)` : ''}`,
+    );
+  for (const i of inspections)
+    stamp(
+      i.actualEndTime ?? i.scheduledDate,
+      'Inspection',
+      i.inspectedByName,
+      `${i.inspectionNumber ?? ''} ${i.inspectionType ?? ''}: ${i.result ?? i.status ?? ''}`,
+    );
+  for (const c of ncrs)
+    stamp(c.detectedDate, 'NCR raised', c.reportedByName, `${c.ncrNumber ?? ''}: ${c.title ?? ''}`);
   activity.sort((a, b) => b.at.localeCompare(a.at));
 
   return {
@@ -256,7 +312,10 @@ export function buildExecution(
     machine: {
       operatingHours: r1(operatingHours),
       downtimeHours: r1(downtimeHours),
-      utilization: operatingHours + downtimeHours ? r1((operatingHours / (operatingHours + downtimeHours)) * 100) : null,
+      utilization:
+        operatingHours + downtimeHours
+          ? r1((operatingHours / (operatingHours + downtimeHours)) * 100)
+          : null,
     },
     activity,
   };

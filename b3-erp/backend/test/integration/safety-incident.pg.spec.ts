@@ -47,7 +47,10 @@ describePg('Safety incident lifecycle', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    incidents = new SafetyIncidentService(ds.getRepository(SafetyIncident), ds.getRepository(Attendance));
+    incidents = new SafetyIncidentService(
+      ds.getRepository(SafetyIncident),
+      ds.getRepository(Attendance),
+    );
     inspections = new SafetyInspectionService(ds.getRepository(SafetyInspection));
   });
 
@@ -74,16 +77,27 @@ describePg('Safety incident lifecycle', () => {
     expect(inc).toMatchObject({ status: 'reported', reportedBy: 'operator' });
     expect(inc.incidentNumber).toMatch(/^INC-\d{4}-0001$/);
 
-    await expect(as('safety', () => incidents.recordFindings(inc.id, { rootCause: 'x', actions: [] }))).rejects.toThrow(/investigation/);
+    await expect(
+      as('safety', () => incidents.recordFindings(inc.id, { rootCause: 'x', actions: [] })),
+    ).rejects.toThrow(/investigation/);
     await as('safety', () => incidents.startInvestigation(inc.id, 'Sunita Rao'));
-    await expect(as('safety', () => incidents.recordFindings(inc.id, { rootCause: 'Sleeves rolled up', actions: [] }))).rejects.toThrow(/at least one/);
+    await expect(
+      as('safety', () =>
+        incidents.recordFindings(inc.id, { rootCause: 'Sleeves rolled up', actions: [] }),
+      ),
+    ).rejects.toThrow(/at least one/);
     const withActions = await as('safety', () =>
       incidents.recordFindings(inc.id, {
         rootCause: 'FR sleeves not worn',
         daysLost: 2,
         actions: [
           { action: 'Toolbox talk on full PPE', owner: 'Supervisor', dueDate: '2030-01-01' },
-          { action: 'Sleeve check at gate', owner: 'Security', dueDate: '2030-01-10', kind: 'preventive' },
+          {
+            action: 'Sleeve check at gate',
+            owner: 'Security',
+            dueDate: '2030-01-10',
+            kind: 'preventive',
+          },
         ],
       }),
     );
@@ -96,7 +110,9 @@ describePg('Safety incident lifecycle', () => {
     const added = await as('safety', () =>
       incidents.recordFindings(inc.id, {
         rootCause: 'FR sleeves not worn',
-        actions: [{ action: 'Stock FR sleeves at the bay', owner: 'Stores', dueDate: '2030-01-05' }],
+        actions: [
+          { action: 'Stock FR sleeves at the bay', owner: 'Stores', dueDate: '2030-01-05' },
+        ],
       }),
     );
     expect((added.correctiveActions ?? []).map((a) => a.action)).toEqual([
@@ -106,26 +122,48 @@ describePg('Safety incident lifecycle', () => {
     ]);
     await as('safety', () => incidents.completeAction(inc.id, 2));
     await as('safety', () => incidents.completeAction(inc.id, 0, 'Held on Monday'));
-    await expect(as('safety', () => incidents.completeAction(inc.id, 0))).rejects.toThrow(/already done/);
+    await expect(as('safety', () => incidents.completeAction(inc.id, 0))).rejects.toThrow(
+      /already done/,
+    );
     await as('safety', () => incidents.completeAction(inc.id, 1));
-    await expect(as('operator', () => incidents.close(inc.id))).rejects.toThrow(/reported an incident/);
+    await expect(as('operator', () => incidents.close(inc.id))).rejects.toThrow(
+      /reported an incident/,
+    );
     const closed = await as('safety', () => incidents.close(inc.id));
     expect(closed).toMatchObject({ status: 'closed', closedBy: 'safety' });
     await expect(as('safety', () => incidents.remove(inc.id))).rejects.toThrow(/can be deleted/);
 
     // The generic update cannot move the lifecycle.
-    const edited = await as('safety', () => incidents.update(inc.id, { status: 'reported', location: 'Welding Bay 3' } as any));
+    const edited = await as('safety', () =>
+      incidents.update(inc.id, { status: 'reported', location: 'Welding Bay 3' } as any),
+    );
     expect(edited).toMatchObject({ status: 'closed', location: 'Welding Bay 3' });
-    expect(await as('safety', () => incidents.findAll(A, 'closed,action-pending', 'injury'))).toHaveLength(1);
+    expect(
+      await as('safety', () => incidents.findAll(A, 'closed,action-pending', 'injury')),
+    ).toHaveLength(1);
   });
 
   it('schedule -> complete with findings -> resolve -> verify by someone else', async () => {
     const today = new Date().toISOString().slice(0, 10);
     await expect(
-      as('safety', () => inspections.schedule({ title: 'x', auditType: 'Fire', area: 'Stores', auditor: 'A', scheduledDate: '2000-01-01' })),
+      as('safety', () =>
+        inspections.schedule({
+          title: 'x',
+          auditType: 'Fire',
+          area: 'Stores',
+          auditor: 'A',
+          scheduledDate: '2000-01-01',
+        }),
+      ),
     ).rejects.toThrow(/today or later/);
     const ins = await as('safety', () =>
-      inspections.schedule({ title: 'Fire extinguisher round', auditType: 'Fire', area: 'Whole plant', auditor: 'Amit', scheduledDate: today }),
+      inspections.schedule({
+        title: 'Fire extinguisher round',
+        auditType: 'Fire',
+        area: 'Whole plant',
+        auditor: 'Amit',
+        scheduledDate: today,
+      }),
     );
     expect(ins).toMatchObject({ recordType: 'inspection', status: 'scheduled' });
     expect(ins.code).toMatch(/^INS-\d{4}-0001$/);
@@ -134,32 +172,62 @@ describePg('Safety incident lifecycle', () => {
       inspections.complete(ins.id, {
         score: 82,
         findings: [
-          { title: 'CO2 extinguisher under weight', severity: 'High', assignedTo: 'maint', dueDate: today },
-          { title: 'Blocked exit near stores', severity: 'Critical', assignedTo: 'stores', dueDate: today },
+          {
+            title: 'CO2 extinguisher under weight',
+            severity: 'High',
+            assignedTo: 'maint',
+            dueDate: today,
+          },
+          {
+            title: 'Blocked exit near stores',
+            severity: 'Critical',
+            assignedTo: 'stores',
+            dueDate: today,
+          },
         ],
       }),
     );
     expect(inspection).toMatchObject({ status: 'completed', findingsCount: 2 });
     expect(Number(inspection.score)).toBe(82);
-    await expect(as('safety', () => inspections.complete(ins.id, { score: 90 }))).rejects.toThrow(/completed/);
-    await expect(as('safety', () => inspections.remove(ins.id))).rejects.toThrow(/cannot be deleted/);
+    await expect(as('safety', () => inspections.complete(ins.id, { score: 90 }))).rejects.toThrow(
+      /completed/,
+    );
+    await expect(as('safety', () => inspections.remove(ins.id))).rejects.toThrow(
+      /cannot be deleted/,
+    );
 
     const [f1] = findings;
-    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/resolved finding/);
+    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(
+      /resolved finding/,
+    );
     await as('maint', () => inspections.resolveFinding(f1.id, 'Refilled and tagged'));
-    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/cannot verify/);
+    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(
+      /cannot verify/,
+    );
     // The generic update cannot rewrite who resolved it to get round that rule.
-    const tampered = await as('maint', () => inspections.update(f1.id, { meta: { resolvedBy: null, note: 'x' } } as any));
+    const tampered = await as('maint', () =>
+      inspections.update(f1.id, { meta: { resolvedBy: null, note: 'x' } } as any),
+    );
     expect(tampered.meta).toMatchObject({ resolvedBy: 'maint', note: 'x' });
-    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/cannot verify/);
+    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(
+      /cannot verify/,
+    );
     // ...nor create a finding that is already resolved by someone else.
     const seeded = await as('maint', () =>
-      inspections.create({ companyId: A, recordType: 'finding', title: 'x', status: 'resolved', meta: { resolvedBy: 'ghost' } } as any),
+      inspections.create({
+        companyId: A,
+        recordType: 'finding',
+        title: 'x',
+        status: 'resolved',
+        meta: { resolvedBy: 'ghost' },
+      } as any),
     );
     expect(seeded.status).toBe('open');
     expect((seeded.meta as any).resolvedBy).toBeUndefined();
     await as('maint', () => inspections.remove(seeded.id));
-    const reopened = await as('safety', () => inspections.verifyFinding(f1.id, false, 'Tag missing'));
+    const reopened = await as('safety', () =>
+      inspections.verifyFinding(f1.id, false, 'Tag missing'),
+    );
     expect(reopened.status).toBe('open');
     await as('maint', () => inspections.resolveFinding(f1.id, 'Tag added'));
     const closed = await as('safety', () => inspections.verifyFinding(f1.id, true));
@@ -169,7 +237,8 @@ describePg('Safety incident lifecycle', () => {
   });
 
   it('normalises inspections saved by the old pages', async () => {
-    const SafetyLegacy = require('../../src/database/migrations/1797483100000-SafetyLegacyStatuses').SafetyLegacyStatuses1797483100000;
+    const SafetyLegacy =
+      require('../../src/database/migrations/1797483100000-SafetyLegacyStatuses').SafetyLegacyStatuses1797483100000;
     await ds.query(
       `INSERT INTO "hr_safety_inspections" ("companyId", "recordType", "title", "status") VALUES ($1, 'schedule', 'Old A', 'Scheduled'), ($1, 'inspection', 'Old B', 'In Progress'), ($1, 'inspection', 'Old C', 'Completed')`,
       [A],

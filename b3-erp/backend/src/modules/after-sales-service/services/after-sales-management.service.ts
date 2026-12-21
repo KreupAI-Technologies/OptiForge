@@ -1044,8 +1044,7 @@ export class AfterSalesManagementService {
     const rating = await this.prisma.serviceRating.create({
       data: {
         ...data,
-        npsCategory:
-          data.npsScore >= 9 ? 'promoter' : data.npsScore >= 7 ? 'passive' : 'detractor',
+        npsCategory: data.npsScore >= 9 ? 'promoter' : data.npsScore >= 7 ? 'passive' : 'detractor',
         companyId,
       },
     });
@@ -1387,8 +1386,7 @@ export class AfterSalesManagementService {
     return Array.from(result.values()).map((tech) => ({
       ...tech,
       avgRating: tech.ratingCount > 0 ? (tech.totalRating / tech.ratingCount).toFixed(2) : null,
-      completionRate:
-        tech.totalJobs > 0 ? ((tech.completed / tech.totalJobs) * 100).toFixed(2) : 0,
+      completionRate: tech.totalJobs > 0 ? ((tech.completed / tech.totalJobs) * 100).toFixed(2) : 0,
     }));
   }
 }

@@ -23,9 +23,7 @@ export class VehicleFuelService {
     return entity;
   }
 
-  async create(
-    data: Partial<VehicleFuel> & { companyId: string },
-  ): Promise<VehicleFuel> {
+  async create(data: Partial<VehicleFuel> & { companyId: string }): Promise<VehicleFuel> {
     return this.repo.save(this.repo.create(data));
   }
 

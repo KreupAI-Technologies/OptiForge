@@ -44,7 +44,11 @@ export function seriesOf(format: (counter: number) => string): { prefix: string;
   const probe = format(PROBE);
   const one = format(1);
   const prefix = probe.slice(0, -String(PROBE).length);
-  if (!probe.endsWith(String(PROBE)) || !one.startsWith(prefix) || !/^\d+$/.test(one.slice(prefix.length))) {
+  if (
+    !probe.endsWith(String(PROBE)) ||
+    !one.startsWith(prefix) ||
+    !/^\d+$/.test(one.slice(prefix.length))
+  ) {
     throw new Error(`Document number format must end with the counter (got "${probe}")`);
   }
   return { prefix, width: one.length - prefix.length };
@@ -75,9 +79,7 @@ async function next(run: Run, t: Target, opts: DocumentNumberOptions): Promise<s
   // tenant subscriber and Prisma scope stamp it over whatever the caller
   // passed). opts.companyId counts only outside a request: jobs, seeders,
   // and system admins working without a selected company.
-  const companyId = t.companyColumn
-    ? TenantContext.companyId() ?? opts.companyId ?? null
-    : null;
+  const companyId = t.companyColumn ? (TenantContext.companyId() ?? opts.companyId ?? null) : null;
   const key = companyId ?? '';
   const series = sequenceSeries(t, prefix);
 
@@ -139,7 +141,8 @@ export async function nextDocumentNumber(
   b: any,
   c?: DocumentNumberOptions,
 ): Promise<string> {
-  const isRepo = first instanceof Repository || (first as unknown as Repository<any>).metadata !== undefined;
+  const isRepo =
+    first instanceof Repository || (first as unknown as Repository<any>).metadata !== undefined;
   const manager = isRepo ? (first as Repository<any>).manager : (first as EntityManager);
   const meta = isRepo ? (first as Repository<any>).metadata : manager.connection.getMetadata(a);
   const column: string = isRepo ? a : b;

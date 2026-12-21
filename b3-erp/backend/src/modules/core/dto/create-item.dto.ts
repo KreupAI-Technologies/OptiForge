@@ -15,11 +15,7 @@ import {
   IsISO8601,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-  ItemType,
-  ItemStatus,
-  ValuationMethod,
-} from '../entities/item.entity';
+import { ItemType, ItemStatus, ValuationMethod } from '../entities/item.entity';
 
 class AlternateUOMDto {
   @ApiProperty()

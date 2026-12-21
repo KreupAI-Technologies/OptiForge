@@ -66,7 +66,11 @@ describePg('Logistics actions', () => {
 
     // The carrier's bill: variance = billed - expected.
     const billed = (await as('alice', () =>
-      svc.recordBill(id, { invoiceNumber: ' CAR-9 ', invoiceDate: '2026-12-01', billedAmount: 1300 }),
+      svc.recordBill(id, {
+        invoiceNumber: ' CAR-9 ',
+        invoiceDate: '2026-12-01',
+        billedAmount: 1300,
+      }),
     )) as unknown as FreightCharge;
     expect(billed).toMatchObject({ invoiceNumber: 'CAR-9', updatedBy: 'alice' });
     expect(Number(billed.actualAmount)).toBe(1300);
@@ -82,30 +86,60 @@ describePg('Logistics actions', () => {
       as('carol', () => svc.recordBill(id, { invoiceNumber: 'CAR-9', billedAmount: 1 })),
     ).rejects.toThrow(/already approved/);
     await expect(
-      as('alice', () => svc.create({ chargeType: 'Toll' as any, chargeName: 'x', baseAmount: 1, transportCompanyId: '00000000-0000-0000-0000-000000000000' } as any)),
+      as('alice', () =>
+        svc.create({
+          chargeType: 'Toll' as any,
+          chargeName: 'x',
+          baseAmount: 1,
+          transportCompanyId: '00000000-0000-0000-0000-000000000000',
+        } as any),
+      ),
     ).rejects.toThrow(/Unknown carrier/);
   });
 
   it('lists issued gate passes newest first and rejects incomplete ones', async () => {
-    const store = new DocumentStore(ds.getRepository(AppDocument), ds.getRepository(AppDocumentCounter));
+    const store = new DocumentStore(
+      ds.getRepository(AppDocument),
+      ds.getRepository(AppDocumentCounter),
+    );
     const svc = new GatePassService(store);
     await as('guard', async () => {
       const first = await svc.createGatePass({
-        type: 'returnable', referenceId: '', vehicleNumber: 'KA01', driverName: 'Ravi', items: [], issuedBy: 'guard',
+        type: 'returnable',
+        referenceId: '',
+        vehicleNumber: 'KA01',
+        driverName: 'Ravi',
+        items: [],
+        issuedBy: 'guard',
       });
       const second = await svc.createGatePass({
-        type: 'non-returnable', referenceId: 'SHP-2', vehicleNumber: 'KA02', driverName: 'Anil', items: [], issuedBy: 'guard',
+        type: 'non-returnable',
+        referenceId: 'SHP-2',
+        vehicleNumber: 'KA02',
+        driverName: 'Anil',
+        items: [],
+        issuedBy: 'guard',
       });
       const list = await svc.listGatePasses();
       expect(list.map((p) => p.id)).toEqual([second.id, first.id]);
       await expect(
         svc.createGatePass({
-          type: 'returnable', referenceId: '', vehicleNumber: ' ', driverName: 'X', items: [], issuedBy: 'guard',
+          type: 'returnable',
+          referenceId: '',
+          vehicleNumber: ' ',
+          driverName: 'X',
+          items: [],
+          issuedBy: 'guard',
         }),
       ).rejects.toBeInstanceOf(BadRequestException);
       await expect(
         svc.createGatePass({
-          type: 'loan' as any, referenceId: '', vehicleNumber: 'KA03', driverName: 'X', items: [], issuedBy: 'guard',
+          type: 'loan' as any,
+          referenceId: '',
+          vehicleNumber: 'KA03',
+          driverName: 'X',
+          items: [],
+          issuedBy: 'guard',
         }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });

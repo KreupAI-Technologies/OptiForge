@@ -27,7 +27,12 @@ describe('RouteService.optimizeRoute', () => {
       stop(4, 'Bengaluru', 12.97, 77.59),
     ]);
     const out: any = await svc.optimizeRoute('r1');
-    expect(route.stops.map((s: any) => s.stopName)).toEqual(['Chennai', 'Vellore', 'Coimbatore', 'Bengaluru']);
+    expect(route.stops.map((s: any) => s.stopName)).toEqual([
+      'Chennai',
+      'Vellore',
+      'Coimbatore',
+      'Bengaluru',
+    ]);
     expect(route.stops.map((s: any) => s.stopNumber)).toEqual([1, 2, 3, 4]);
     expect(out.optimization.reordered).toBe(true);
     expect(out.optimization.savedKm).toBeGreaterThan(0);

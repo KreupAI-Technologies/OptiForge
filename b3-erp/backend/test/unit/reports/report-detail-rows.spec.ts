@@ -28,30 +28,62 @@ describe('report drill-down rows', () => {
     expect(stockClass('Finished Good')).toBe('Finished Goods');
     expect(stockClass(null)).toBe('Other');
     expect([0, 30, 31, 90, 91, 181].map(ageBucket)).toEqual([
-      '0-30 Days', '0-30 Days', '31-90 Days', '31-90 Days', '91-180 Days', '180+ Days',
+      '0-30 Days',
+      '0-30 Days',
+      '31-90 Days',
+      '31-90 Days',
+      '91-180 Days',
+      '180+ Days',
     ]);
-    expect([movementType('In'), movementType('Out'), movementType('Internal')]).toEqual(['Receipt', 'Issue', 'Transfer']);
+    expect([movementType('In'), movementType('Out'), movementType('Internal')]).toEqual([
+      'Receipt',
+      'Issue',
+      'Transfer',
+    ]);
   });
 
   it('work order groups follow the work order KPIs', () => {
-    expect(workOrderGroups('In Progress', '2026-01-01', '2026-02-01')).toEqual(['In Progress', 'Active', 'Delayed']);
+    expect(workOrderGroups('In Progress', '2026-01-01', '2026-02-01')).toEqual([
+      'In Progress',
+      'Active',
+      'Delayed',
+    ]);
     expect(workOrderGroups('Released', '2026-03-01', '2026-02-01')).toEqual(['Released', 'Active']);
     expect(workOrderGroups('Closed', '2026-01-01', '2026-02-01')).toEqual(['Closed', 'Completed']);
     expect(workOrderGroups('Draft', '2026-01-01', '2026-02-01')).toEqual(['Draft']);
   });
 
   it('purchase order groups follow the PO KPIs', () => {
-    expect(purchaseOrderGroups('Approved', '2026-01-01', '2026-02-01')).toEqual(['Approved', 'Total', 'Issued', 'Overdue']);
-    expect(purchaseOrderGroups('Fully Received', '2026-01-01', '2026-02-01')).toEqual(['Fully Received', 'Total', 'Received']);
+    expect(purchaseOrderGroups('Approved', '2026-01-01', '2026-02-01')).toEqual([
+      'Approved',
+      'Total',
+      'Issued',
+      'Overdue',
+    ]);
+    expect(purchaseOrderGroups('Fully Received', '2026-01-01', '2026-02-01')).toEqual([
+      'Fully Received',
+      'Total',
+      'Received',
+    ]);
     expect(purchaseOrderGroups('Cancelled', '2026-01-01', '2026-02-01')).toEqual(['Cancelled']);
   });
 
   it('OEE factors from time and counts', () => {
-    const f = oeeFactors({ planned: 100, operating: 80, net: 60, productive: 50, total: 10, good: 9 });
+    const f = oeeFactors({
+      planned: 100,
+      operating: 80,
+      net: 60,
+      productive: 50,
+      total: 10,
+      good: 9,
+    });
     expect(f.availability).toBeCloseTo(0.8);
     expect(f.performance).toBeCloseTo(0.75);
     expect(f.quality).toBeCloseTo(0.9);
-    expect(oeeFactors({ planned: 0, operating: 0, net: 0, productive: 0, total: 0, good: 0 }).availability).toBe(0);
+    expect(
+      oeeFactors({ planned: 0, operating: 0, net: 0, productive: 0, total: 0, good: 0 })
+        .availability,
+    ).toBe(0);
   });
 
   it('passes the company query to every builder', async () => {
@@ -75,14 +107,29 @@ describe('report drill-down rows', () => {
     expect(reviewGroups(4.2, 'Completed', '2026-01-01', '2026-02-01')).toEqual(['High']);
     expect(reviewGroups(2, 'Draft', '2026-01-15', '2026-02-01')).toEqual(['Low', 'Due']);
     expect(reviewGroups(null, 'Draft', '2026-03-15', '2026-02-01')).toEqual([]);
-    expect(projectGroups({ status: 'in_progress', budget: 100, actual: 120, progress: 50, schedule: 40 })).toEqual([
-      'in_progress', 'Active', 'Over Budget', 'On Schedule',
-    ]);
-    expect(projectGroups({ status: 'completed', budget: 0, actual: 0, progress: 100, schedule: 100 })).toEqual(['completed']);
+    expect(
+      projectGroups({
+        status: 'in_progress',
+        budget: 100,
+        actual: 120,
+        progress: 50,
+        schedule: 40,
+      }),
+    ).toEqual(['in_progress', 'Active', 'Over Budget', 'On Schedule']);
+    expect(
+      projectGroups({ status: 'completed', budget: 0, actual: 0, progress: 100, schedule: 100 }),
+    ).toEqual(['completed']);
   });
 
   it('NPS groups', () => {
-    expect([10, 9, 8, 7, 6, 0].map(npsCategory)).toEqual(['Promoter', 'Promoter', 'Passive', 'Passive', 'Detractor', 'Detractor']);
+    expect([10, 9, 8, 7, 6, 0].map(npsCategory)).toEqual([
+      'Promoter',
+      'Promoter',
+      'Passive',
+      'Passive',
+      'Detractor',
+      'Detractor',
+    ]);
     expect(npsCategory(null)).toBeNull();
   });
 

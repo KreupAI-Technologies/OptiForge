@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { DocumentAuditLogService } from '../services/document-audit-log.service';
 import { DocumentAuditLog } from '../entities/document-audit-log.entity';
@@ -32,7 +25,8 @@ export class DocumentAuditLogController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(DocumentAuditLog)) body: Partial<DocumentAuditLog> & { companyId: string },
+    @Body(new EntityBodyPipe(DocumentAuditLog))
+    body: Partial<DocumentAuditLog> & { companyId: string },
   ): Promise<DocumentAuditLog> {
     return this.service.create({
       ...body,

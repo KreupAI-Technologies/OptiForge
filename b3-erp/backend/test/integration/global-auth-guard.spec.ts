@@ -23,43 +23,47 @@ import { Public } from '../../src/common/decorators/public.decorator';
  */
 @Controller('probe')
 class ProbeController {
-    @Get('protected')
-    protected() {
-        return { ok: true };
-    }
+  @Get('protected')
+  protected() {
+    return { ok: true };
+  }
 
-    @Public()
-    @Get('open')
-    open() {
-        return { ok: true };
-    }
+  @Public()
+  @Get('open')
+  open() {
+    return { ok: true };
+  }
 }
 
 describe('Global JwtAuthGuard (integration)', () => {
-    let app: INestApplication;
+  let app: INestApplication;
 
-    beforeAll(async () => {
-        process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-guard-integration';
+  beforeAll(async () => {
+    process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-guard-integration';
 
-        const moduleRef = await Test.createTestingModule({
-            imports: [ConfigModule.forRoot({ isGlobal: true }), PassportModule],
-            controllers: [ProbeController],
-            providers: [JwtStrategy, ...testSessionProviders(), { provide: APP_GUARD, useClass: JwtAuthGuard }],
-        }).compile();
+    const moduleRef = await Test.createTestingModule({
+      imports: [ConfigModule.forRoot({ isGlobal: true }), PassportModule],
+      controllers: [ProbeController],
+      providers: [
+        JwtStrategy,
+        ...testSessionProviders(),
+        { provide: APP_GUARD, useClass: JwtAuthGuard },
+      ],
+    }).compile();
 
-        app = moduleRef.createNestApplication();
-        await app.init();
-    });
+    app = moduleRef.createNestApplication();
+    await app.init();
+  });
 
-    afterAll(async () => {
-        await app?.close();
-    });
+  afterAll(async () => {
+    await app?.close();
+  });
 
-    it('rejects an anonymous request to a non-public route with 401', () => {
-        return request(app.getHttpServer()).get('/probe/protected').expect(401);
-    });
+  it('rejects an anonymous request to a non-public route with 401', () => {
+    return request(app.getHttpServer()).get('/probe/protected').expect(401);
+  });
 
-    it('allows an anonymous request to a @Public() route with 200', () => {
-        return request(app.getHttpServer()).get('/probe/open').expect(200, { ok: true });
-    });
+  it('allows an anonymous request to a @Public() route with 200', () => {
+    return request(app.getHttpServer()).get('/probe/open').expect(200, { ok: true });
+  });
 });

@@ -10,10 +10,7 @@ export class AssetMaintenanceService {
     private readonly repo: Repository<AssetMaintenance>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    recordType?: string,
-  ): Promise<AssetMaintenance[]> {
+  async findAll(companyId: string, recordType?: string): Promise<AssetMaintenance[]> {
     const where: Record<string, string> = { companyId };
     if (recordType) where.recordType = recordType;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -21,21 +18,15 @@ export class AssetMaintenanceService {
 
   async findOne(id: string): Promise<AssetMaintenance> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Maintenance record ${id} not found`);
+    if (!entity) throw new NotFoundException(`Maintenance record ${id} not found`);
     return entity;
   }
 
-  async create(
-    data: Partial<AssetMaintenance> & { companyId: string },
-  ): Promise<AssetMaintenance> {
+  async create(data: Partial<AssetMaintenance> & { companyId: string }): Promise<AssetMaintenance> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<AssetMaintenance>,
-  ): Promise<AssetMaintenance> {
+  async update(id: string, data: Partial<AssetMaintenance>): Promise<AssetMaintenance> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

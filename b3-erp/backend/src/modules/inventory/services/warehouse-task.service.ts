@@ -118,8 +118,13 @@ export class WarehouseTaskService {
       .where('b.quantity > 0')
       .groupBy('b.locationId');
     if (warehouseId) qb.andWhere('b.warehouseId = :warehouseId', { warehouseId });
-    const rows: Array<{ locationId: string; items: string; quantity: string }> = await qb.getRawMany();
-    return rows.map((r) => ({ locationId: r.locationId, items: num(r.items), quantity: num(r.quantity) }));
+    const rows: Array<{ locationId: string; items: string; quantity: string }> =
+      await qb.getRawMany();
+    return rows.map((r) => ({
+      locationId: r.locationId,
+      items: num(r.items),
+      quantity: num(r.quantity),
+    }));
   }
 
   /** The bin the system proposes for a task right now. */

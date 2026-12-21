@@ -31,7 +31,10 @@ export function normalizeRecipients(raw: unknown): NotifyRecipient[] {
   for (const r of list) {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
-    const str = (k: string) => (typeof o[k] === 'string' && (o[k] as string).trim() ? (o[k] as string).trim().slice(0, 200) : undefined);
+    const str = (k: string) =>
+      typeof o[k] === 'string' && (o[k] as string).trim()
+        ? (o[k] as string).trim().slice(0, 200)
+        : undefined;
     const email = str('email');
     const rec: NotifyRecipient = {
       name: str('name') ?? email ?? '',
@@ -57,5 +60,8 @@ export function deliveryStatus(results: DeliveryResult[]): 'sent' | 'partially_s
 }
 
 export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 }

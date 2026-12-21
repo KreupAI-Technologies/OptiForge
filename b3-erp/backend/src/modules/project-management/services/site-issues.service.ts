@@ -11,7 +11,10 @@ export class SiteIssuesService {
     private readonly repo: Repository<SiteIssueEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<SiteIssueEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<SiteIssueEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -25,7 +28,11 @@ export class SiteIssuesService {
 
   async create(data: Partial<SiteIssueEntity>): Promise<SiteIssueEntity> {
     const relatedIssues = Array.isArray(data.relatedIssues) ? data.relatedIssues : [];
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, relatedIssues });
+    const row = this.repo.create({
+      companyId: companyOr(undefined, 'default'),
+      ...data,
+      relatedIssues,
+    });
     return this.repo.save(row);
   }
 

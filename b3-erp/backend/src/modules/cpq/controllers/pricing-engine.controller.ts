@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   ContractPricing,
   CustomerPricing,
@@ -142,11 +132,7 @@ export class PricingEngineController {
     @Query('customerId') customerId?: string,
     @Query('productId') productId?: string,
   ): Promise<CustomerPricing[]> {
-    return this.pricingEngineService.findCustomerPricing(
-      companyId,
-      customerId,
-      productId,
-    );
+    return this.pricingEngineService.findCustomerPricing(companyId, customerId, productId);
   }
 
   @Patch('customer-pricing/:id')
@@ -195,11 +181,7 @@ export class PricingEngineController {
     @Query('customerId') customerId: string,
     @Query('productId') productId: string,
   ): Promise<ContractPricing | null> {
-    return this.pricingEngineService.getActiveContractPrice(
-      companyId,
-      customerId,
-      productId,
-    );
+    return this.pricingEngineService.getActiveContractPrice(companyId, customerId, productId);
   }
 
   @Patch('contract-pricing/:id')

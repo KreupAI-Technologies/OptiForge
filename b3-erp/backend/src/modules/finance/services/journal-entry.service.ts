@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager, In } from 'typeorm';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
@@ -13,16 +9,8 @@ import {
   JournalStatus,
   JournalType,
 } from '../entities/journal-entry.entity';
-import {
-  EntryStatus,
-  GeneralLedger,
-  TransactionType,
-} from '../entities/general-ledger.entity';
-import {
-  CreateJournalEntryDto,
-  UpdateJournalEntryDto,
-  JournalEntryResponseDto,
-} from '../dto';
+import { EntryStatus, GeneralLedger, TransactionType } from '../entities/general-ledger.entity';
+import { CreateJournalEntryDto, UpdateJournalEntryDto, JournalEntryResponseDto } from '../dto';
 
 import { assertPostingPeriodOpen } from './financial-period.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -42,20 +30,12 @@ export class JournalEntryService {
     @InjectRepository(GeneralLedger)
     private readonly generalLedgerRepository: Repository<GeneralLedger>,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
-  async create(
-    createDto: CreateJournalEntryDto,
-  ): Promise<JournalEntryResponseDto> {
+  async create(createDto: CreateJournalEntryDto): Promise<JournalEntryResponseDto> {
     // Validate that the entry is balanced
-    const totalDebit = createDto.lines.reduce(
-      (sum, line) => sum + line.debitAmount,
-      0,
-    );
-    const totalCredit = createDto.lines.reduce(
-      (sum, line) => sum + line.creditAmount,
-      0,
-    );
+    const totalDebit = createDto.lines.reduce((sum, line) => sum + line.debitAmount, 0);
+    const totalCredit = createDto.lines.reduce((sum, line) => sum + line.creditAmount, 0);
 
     if (Math.abs(totalDebit - totalCredit) > 0.01) {
       throw new BadRequestException(
@@ -106,8 +86,7 @@ export class JournalEntryService {
     startDate?: string;
     endDate?: string;
   }): Promise<JournalEntryResponseDto[]> {
-    const query =
-      this.journalEntryRepository.createQueryBuilder('journalEntry');
+    const query = this.journalEntryRepository.createQueryBuilder('journalEntry');
 
     if (filters?.status) {
       query.andWhere('journalEntry.status = :status', {
@@ -174,7 +153,9 @@ export class JournalEntryService {
       throw new NotFoundException(`Journal Entry with ID ${id} not found`);
     }
 
-    const accountIds = [...new Set((journalEntry.lines ?? []).map((l) => l.accountId).filter(Boolean))];
+    const accountIds = [
+      ...new Set((journalEntry.lines ?? []).map((l) => l.accountId).filter(Boolean)),
+    ];
     const accounts = accountIds.length
       ? await this.dataSource.getRepository(ChartOfAccounts).find({
           where: { id: In(accountIds) },
@@ -184,10 +165,7 @@ export class JournalEntryService {
     return this.mapToResponseDto(journalEntry, new Map(accounts.map((a) => [a.id, a])));
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateJournalEntryDto,
-  ): Promise<JournalEntryResponseDto> {
+  async update(id: string, updateDto: UpdateJournalEntryDto): Promise<JournalEntryResponseDto> {
     const journalEntry = await this.journalEntryRepository.findOne({
       where: { id },
       relations: ['lines'],
@@ -205,14 +183,8 @@ export class JournalEntryService {
       // If lines are being updated, delete old lines and create new ones
       if (updateDto.lines) {
         // Validate balance
-        const totalDebit = updateDto.lines.reduce(
-          (sum, line) => sum + line.debitAmount,
-          0,
-        );
-        const totalCredit = updateDto.lines.reduce(
-          (sum, line) => sum + line.creditAmount,
-          0,
-        );
+        const totalDebit = updateDto.lines.reduce((sum, line) => sum + line.debitAmount, 0);
+        const totalCredit = updateDto.lines.reduce((sum, line) => sum + line.creditAmount, 0);
 
         if (Math.abs(totalDebit - totalCredit) > 0.01) {
           throw new BadRequestException('Journal entry is not balanced');
@@ -302,9 +274,7 @@ export class JournalEntryService {
     }
 
     if (journalEntry.status !== JournalStatus.PENDING_APPROVAL) {
-      throw new BadRequestException(
-        'Can only approve journal entries pending approval',
-      );
+      throw new BadRequestException('Can only approve journal entries pending approval');
     }
 
     // Whoever raised or submitted the journal may not approve it.
@@ -317,11 +287,7 @@ export class JournalEntryService {
     return this.findOne(id);
   }
 
-  async reject(
-    id: string,
-    rejectedBy: string,
-    reason: string,
-  ): Promise<JournalEntryResponseDto> {
+  async reject(id: string, rejectedBy: string, reason: string): Promise<JournalEntryResponseDto> {
     const journalEntry = await this.journalEntryRepository.findOne({
       where: { id },
     });
@@ -331,9 +297,7 @@ export class JournalEntryService {
     }
 
     if (journalEntry.status !== JournalStatus.PENDING_APPROVAL) {
-      throw new BadRequestException(
-        'Can only reject journal entries pending approval',
-      );
+      throw new BadRequestException('Can only reject journal entries pending approval');
     }
 
     if (!reason || !String(reason).trim()) {
@@ -353,12 +317,7 @@ export class JournalEntryService {
     await this.dataSource.transaction(async (manager) => {
       // Re-check under a row lock so two concurrent posts can't both write
       // GL lines.
-      const journalEntry = await this.lockStatus(
-        manager,
-        id,
-        JournalStatus.APPROVED,
-        'post',
-      );
+      const journalEntry = await this.lockStatus(manager, id, JournalStatus.APPROVED, 'post');
       await this.postWithin(manager, journalEntry, sessionActor(postedBy));
     });
     // Read after commit: the repository uses its own connection and
@@ -477,10 +436,7 @@ export class JournalEntryService {
         isBalanced: true,
       });
 
-      const savedReversalJournal = await manager.save(
-        JournalEntry,
-        reversalJournal,
-      );
+      const savedReversalJournal = await manager.save(JournalEntry, reversalJournal);
 
       // Create reversal lines (flip debit and credit)
       for (const line of journalEntry.lines) {
@@ -504,11 +460,7 @@ export class JournalEntryService {
       }
 
       // Post the reversal journal automatically, in this same transaction
-      await this.postWithin(
-        manager,
-        savedReversalJournal,
-        sessionActor(reverseData.reversedBy),
-      );
+      await this.postWithin(manager, savedReversalJournal, sessionActor(reverseData.reversedBy));
 
       // Mark original journal as reversed
       journalEntry.isReversed = true;
@@ -574,9 +526,7 @@ export class JournalEntryService {
       throw new NotFoundException(`Journal Entry with ID ${id} not found`);
     }
     if (current.status !== expected) {
-      throw new BadRequestException(
-        `Cannot ${action} a journal entry in status ${current.status}`,
-      );
+      throw new BadRequestException(`Cannot ${action} a journal entry in status ${current.status}`);
     }
     return current;
   }
@@ -639,26 +589,26 @@ export class JournalEntryService {
       updatedAt: journalEntry.updatedAt,
       lines: journalEntry.lines
         ? journalEntry.lines.map((line) => ({
-          id: line.id,
-          journalEntryId: line.journalEntryId,
-          lineNumber: line.lineNumber,
-          accountId: line.accountId,
-          accountCode: accounts.get(line.accountId)?.accountCode ?? null,
-          accountName: accounts.get(line.accountId)?.accountName ?? null,
-          description: line.description,
-          debitAmount: line.debitAmount,
-          creditAmount: line.creditAmount,
-          costCenter: line.costCenter,
-          department: line.department,
-          project: line.project,
-          location: line.location,
-          partyId: line.partyId,
-          partyName: line.partyName,
-          partyType: line.partyType,
-          generalLedgerId: line.generalLedgerId,
-          createdAt: line.createdAt,
-          updatedAt: line.updatedAt,
-        }))
+            id: line.id,
+            journalEntryId: line.journalEntryId,
+            lineNumber: line.lineNumber,
+            accountId: line.accountId,
+            accountCode: accounts.get(line.accountId)?.accountCode ?? null,
+            accountName: accounts.get(line.accountId)?.accountName ?? null,
+            description: line.description,
+            debitAmount: line.debitAmount,
+            creditAmount: line.creditAmount,
+            costCenter: line.costCenter,
+            department: line.department,
+            project: line.project,
+            location: line.location,
+            partyId: line.partyId,
+            partyName: line.partyName,
+            partyType: line.partyType,
+            generalLedgerId: line.generalLedgerId,
+            createdAt: line.createdAt,
+            updatedAt: line.updatedAt,
+          }))
         : [],
     };
   }

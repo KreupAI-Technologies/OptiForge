@@ -10,7 +10,10 @@ import { safeFileName } from '../../../common/utils/report-render.util';
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/;
 
 const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 
 /**
  * Sends an estimate to the customer by email with the estimate PDF attached,
@@ -34,7 +37,9 @@ export class EstimateSendRecordService {
   ): Promise<EstimateSendRecord> {
     const channel = data.channel || 'email';
     if (channel !== 'email') {
-      throw new BadRequestException('Estimates can be sent by email; no WhatsApp provider is set up');
+      throw new BadRequestException(
+        'Estimates can be sent by email; no WhatsApp provider is set up',
+      );
     }
     const recipient = (data.recipient ?? '').trim();
     if (!EMAIL.test(recipient)) throw new BadRequestException('Enter the customer email address');
@@ -42,9 +47,12 @@ export class EstimateSendRecordService {
     const company = companyOr(companyId, 'default');
     const estimate = await this.estimates.findOne(company, estimateId);
     const { buffer, title } = await this.estimates.exportEstimate(company, estimateId, 'pdf');
-    const subject = (data.subject ?? '').trim() || `Estimate ${estimate.estimateNumber ?? ''}`.trim();
+    const subject =
+      (data.subject ?? '').trim() || `Estimate ${estimate.estimateNumber ?? ''}`.trim();
     const message = data.message ?? '';
-    const validity = data.validityDays ? `\n\nThis estimate is valid for ${data.validityDays} days.` : '';
+    const validity = data.validityDays
+      ? `\n\nThis estimate is valid for ${data.validityDays} days.`
+      : '';
     const text = message + validity;
     const ok = await this.email.sendMail(
       recipient,
@@ -73,10 +81,7 @@ export class EstimateSendRecordService {
     return this.sendRecordRepository.save(record);
   }
 
-  async findByEstimate(
-    companyId: string,
-    estimateId: string,
-  ): Promise<EstimateSendRecord[]> {
+  async findByEstimate(companyId: string, estimateId: string): Promise<EstimateSendRecord[]> {
     return this.sendRecordRepository.find({
       where: { companyId: companyOr(companyId, 'default'), estimateId },
       order: { createdAt: 'DESC' },

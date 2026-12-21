@@ -25,7 +25,8 @@ export class RemediationPlanController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(RemediationPlan)) body: Partial<RemediationPlan> & { companyId: string },
+    @Body(new EntityBodyPipe(RemediationPlan))
+    body: Partial<RemediationPlan> & { companyId: string },
   ): Promise<RemediationPlan> {
     return this.service.create({
       ...body,

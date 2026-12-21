@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { SupplierPortalService } from '../services/supplier-portal.service';
 import { SupplierPortalMessage } from '../entities/supplier-portal-message.entity';
 import { SupplierPortalDocument } from '../entities/supplier-portal-document.entity';
@@ -33,10 +25,7 @@ export class SupplierPortalController {
   }
 
   @Get('messages')
-  messages(
-    @Headers('x-company-id') companyId: string,
-    @Query('supplierId') supplierId?: string,
-  ) {
+  messages(@Headers('x-company-id') companyId: string, @Query('supplierId') supplierId?: string) {
     return this.service.getMessages(companyId, supplierId);
   }
 
@@ -55,10 +44,7 @@ export class SupplierPortalController {
   }
 
   @Get('documents')
-  documents(
-    @Headers('x-company-id') companyId: string,
-    @Query('supplierId') supplierId?: string,
-  ) {
+  documents(@Headers('x-company-id') companyId: string, @Query('supplierId') supplierId?: string) {
     return this.service.getDocuments(companyId, supplierId);
   }
 
@@ -78,10 +64,7 @@ export class SupplierPortalController {
 
   // ---- supplier invoices ----
   @Get('invoices')
-  invoices(
-    @Headers('x-company-id') companyId: string,
-    @Query('supplierId') supplierId?: string,
-  ) {
+  invoices(@Headers('x-company-id') companyId: string, @Query('supplierId') supplierId?: string) {
     return this.service.getInvoices(companyId, supplierId);
   }
 
@@ -95,10 +78,7 @@ export class SupplierPortalController {
 
   // ---- supplier quotes ----
   @Get('quotes')
-  quotes(
-    @Headers('x-company-id') companyId: string,
-    @Query('supplierId') supplierId?: string,
-  ) {
+  quotes(@Headers('x-company-id') companyId: string, @Query('supplierId') supplierId?: string) {
     return this.service.getQuotes(companyId, supplierId);
   }
 
@@ -112,10 +92,7 @@ export class SupplierPortalController {
 
   // ---- supplier catalog (upsert by sku) ----
   @Get('catalog')
-  catalog(
-    @Headers('x-company-id') companyId: string,
-    @Query('supplierId') supplierId?: string,
-  ) {
+  catalog(@Headers('x-company-id') companyId: string, @Query('supplierId') supplierId?: string) {
     return this.service.getCatalogItems(companyId, supplierId);
   }
 

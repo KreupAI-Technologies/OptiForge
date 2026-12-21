@@ -35,7 +35,10 @@ export class ContractTemplateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>,
+  ) {
     return this.service.update(id, data);
   }
 

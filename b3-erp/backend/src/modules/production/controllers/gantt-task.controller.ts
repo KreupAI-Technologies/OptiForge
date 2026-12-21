@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GanttTaskService } from '../services/gantt-task.service';
@@ -14,7 +23,9 @@ export class GanttTaskController {
   @Post()
   @ApiOperation({ summary: 'Create a new gantt task' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(GanttTask)) createDto: Partial<GanttTask>): Promise<GanttTask> {
+  async create(
+    @Body(new EntityBodyPipe(GanttTask)) createDto: Partial<GanttTask>,
+  ): Promise<GanttTask> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class GanttTaskController {
   @Put(':id')
   @ApiOperation({ summary: 'Update gantt task' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(GanttTask)) updateDto: Partial<GanttTask>): Promise<GanttTask> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(GanttTask)) updateDto: Partial<GanttTask>,
+  ): Promise<GanttTask> {
     return this.service.update(id, updateDto);
   }
 

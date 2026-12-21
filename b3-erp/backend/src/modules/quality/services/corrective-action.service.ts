@@ -3,7 +3,11 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CorrectiveAction, CorrectiveActionStatus } from '../entities/corrective-action.entity';
-import { CreateCorrectiveActionDto, UpdateCorrectiveActionDto, CorrectiveActionResponseDto } from '../dto';
+import {
+  CreateCorrectiveActionDto,
+  UpdateCorrectiveActionDto,
+  CorrectiveActionResponseDto,
+} from '../dto';
 
 @Injectable()
 export class CorrectiveActionService {
@@ -18,7 +22,9 @@ export class CorrectiveActionService {
     return this.mapToResponseDto(saved);
   }
 
-  async findAll(filters?: { status?: CorrectiveActionStatus }): Promise<CorrectiveActionResponseDto[]> {
+  async findAll(filters?: {
+    status?: CorrectiveActionStatus;
+  }): Promise<CorrectiveActionResponseDto[]> {
     const query = this.caRepository.createQueryBuilder('ca');
     if (filters?.status) query.andWhere('ca.status = :status', { status: filters.status });
     query.orderBy('ca.createdAt', 'DESC');
@@ -32,7 +38,10 @@ export class CorrectiveActionService {
     return this.mapToResponseDto(ca);
   }
 
-  async update(id: string, updateDto: UpdateCorrectiveActionDto): Promise<CorrectiveActionResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateCorrectiveActionDto,
+  ): Promise<CorrectiveActionResponseDto> {
     const ca = await this.caRepository.findOne({ where: { id } });
     if (!ca) throw new NotFoundException(`Corrective Action with ID ${id} not found`);
     if ([CorrectiveActionStatus.CLOSED, CorrectiveActionStatus.CANCELLED].includes(ca.status)) {
@@ -55,7 +64,12 @@ export class CorrectiveActionService {
   async submit(id: string, submittedBy: string): Promise<CorrectiveActionResponseDto> {
     const ca = await this.caRepository.findOne({ where: { id } });
     if (!ca) throw new NotFoundException(`Corrective Action with ID ${id} not found`);
-    assertStatusFor(ca.status, [CorrectiveActionStatus.DRAFT, CorrectiveActionStatus.REJECTED], 'submit', 'corrective action');
+    assertStatusFor(
+      ca.status,
+      [CorrectiveActionStatus.DRAFT, CorrectiveActionStatus.REJECTED],
+      'submit',
+      'corrective action',
+    );
     ca.status = CorrectiveActionStatus.SUBMITTED;
     ca.submittedBy = submittedBy;
     ca.submittedAt = new Date();
@@ -77,7 +91,12 @@ export class CorrectiveActionService {
   async implement(id: string, implementedBy: string): Promise<CorrectiveActionResponseDto> {
     const ca = await this.caRepository.findOne({ where: { id } });
     if (!ca) throw new NotFoundException(`Corrective Action with ID ${id} not found`);
-    assertStatusFor(ca.status, [CorrectiveActionStatus.APPROVED, CorrectiveActionStatus.IN_PROGRESS], 'mark implemented', 'corrective action');
+    assertStatusFor(
+      ca.status,
+      [CorrectiveActionStatus.APPROVED, CorrectiveActionStatus.IN_PROGRESS],
+      'mark implemented',
+      'corrective action',
+    );
     ca.status = CorrectiveActionStatus.IMPLEMENTED;
     ca.implementedBy = implementedBy;
     ca.implementedAt = new Date();
@@ -86,10 +105,19 @@ export class CorrectiveActionService {
     return this.mapToResponseDto(updated);
   }
 
-  async verify(id: string, verifiedBy: string, isEffective: boolean): Promise<CorrectiveActionResponseDto> {
+  async verify(
+    id: string,
+    verifiedBy: string,
+    isEffective: boolean,
+  ): Promise<CorrectiveActionResponseDto> {
     const ca = await this.caRepository.findOne({ where: { id } });
     if (!ca) throw new NotFoundException(`Corrective Action with ID ${id} not found`);
-    assertStatusFor(ca.status, [CorrectiveActionStatus.IMPLEMENTED, CorrectiveActionStatus.PENDING_VERIFICATION], 'verify', 'corrective action');
+    assertStatusFor(
+      ca.status,
+      [CorrectiveActionStatus.IMPLEMENTED, CorrectiveActionStatus.PENDING_VERIFICATION],
+      'verify',
+      'corrective action',
+    );
     ca.status = CorrectiveActionStatus.VERIFIED;
     ca.verifiedBy = verifiedBy;
     ca.verifiedAt = new Date();
@@ -102,7 +130,12 @@ export class CorrectiveActionService {
   async close(id: string, closedBy: string): Promise<CorrectiveActionResponseDto> {
     const ca = await this.caRepository.findOne({ where: { id } });
     if (!ca) throw new NotFoundException(`Corrective Action with ID ${id} not found`);
-    assertStatusFor(ca.status, [CorrectiveActionStatus.VERIFIED, CorrectiveActionStatus.IMPLEMENTED], 'close', 'corrective action');
+    assertStatusFor(
+      ca.status,
+      [CorrectiveActionStatus.VERIFIED, CorrectiveActionStatus.IMPLEMENTED],
+      'close',
+      'corrective action',
+    );
     ca.status = CorrectiveActionStatus.CLOSED;
     ca.closedBy = closedBy;
     ca.closedAt = new Date();

@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TripService } from '../services/trip.service';
-import {
-  CreateTripDto,
-  UpdateTripDto,
-  TripResponseDto,
-} from '../dto';
+import { CreateTripDto, UpdateTripDto, TripResponseDto } from '../dto';
 
 @ApiTags('Logistics - Trip')
 @Controller('logistics/trips')
@@ -35,9 +25,7 @@ export class TripController {
     status: HttpStatus.CREATED,
     type: TripResponseDto,
   })
-  async create(
-    @Body() createDto: CreateTripDto,
-  ): Promise<TripResponseDto> {
+  async create(@Body() createDto: CreateTripDto): Promise<TripResponseDto> {
     return this.tripService.create(createDto);
   }
 
@@ -131,10 +119,7 @@ export class TripController {
     status: HttpStatus.OK,
     type: TripResponseDto,
   })
-  async cancel(
-    @Param('id') id: string,
-    @Body('reason') reason: string,
-  ): Promise<TripResponseDto> {
+  async cancel(@Param('id') id: string, @Body('reason') reason: string): Promise<TripResponseDto> {
     return this.tripService.cancelTrip(id, reason);
   }
 

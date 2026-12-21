@@ -1,4 +1,9 @@
-import { deliveryStatus, escapeHtml, isEmail, normalizeRecipients } from '../../../src/modules/logistics/services/notify-recipients';
+import {
+  deliveryStatus,
+  escapeHtml,
+  isEmail,
+  normalizeRecipients,
+} from '../../../src/modules/logistics/services/notify-recipients';
 
 describe('normalizeRecipients', () => {
   it('cleans, validates emails and drops repeats', () => {
@@ -13,7 +18,13 @@ describe('normalizeRecipients', () => {
         null,
       ]),
     ).toEqual([
-      { name: 'Blue Dart', email: 'ops@bluedart.com', role: 'Transporter', phone: undefined, source: undefined },
+      {
+        name: 'Blue Dart',
+        email: 'ops@bluedart.com',
+        role: 'Transporter',
+        phone: undefined,
+        source: undefined,
+      },
       { name: 'Ravi', phone: '99', email: undefined, role: undefined, source: undefined },
     ]);
   });
@@ -26,7 +37,12 @@ describe('normalizeRecipients', () => {
 describe('deliveryStatus', () => {
   it('summarises per-recipient results', () => {
     expect(deliveryStatus([{ name: 'a', delivered: true }])).toBe('sent');
-    expect(deliveryStatus([{ name: 'a', delivered: true }, { name: 'b', delivered: false }])).toBe('partially_sent');
+    expect(
+      deliveryStatus([
+        { name: 'a', delivered: true },
+        { name: 'b', delivered: false },
+      ]),
+    ).toBe('partially_sent');
     expect(deliveryStatus([{ name: 'a', delivered: false }])).toBe('failed');
   });
 });

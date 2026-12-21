@@ -5,7 +5,12 @@ import { Lead, LeadStatus } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InteractionsService } from '../interactions.service';
 import { conversionReport } from '../engines/conversion-report';
-import { idsToResolve, inPeriod, periodStart, sourceBreakdown } from '../engines/crm-analytics-period';
+import {
+  idsToResolve,
+  inPeriod,
+  periodStart,
+  sourceBreakdown,
+} from '../engines/crm-analytics-period';
 import { User } from '../../it-admin/entities/user.entity';
 
 const num = (v: any): number => {
@@ -39,11 +44,20 @@ export class CrmAnalyticsService {
 
   /** Lead conversion over the last `days` days, compared with the period before. */
   async getConversion(days: number): Promise<ReturnType<typeof conversionReport>> {
-    const since = new Date(Date.now() - 2 * Math.max(1, Math.min(3650, days)) * 24 * 60 * 60 * 1000);
+    const since = new Date(
+      Date.now() - 2 * Math.max(1, Math.min(3650, days)) * 24 * 60 * 60 * 1000,
+    );
     const earliestWeek = new Date(Date.now() - 8 * 7 * 24 * 60 * 60 * 1000);
     const leads = await this.leadRepo
       .createQueryBuilder('lead')
-      .select(['lead.id', 'lead.status', 'lead.leadSource', 'lead.estimatedValue', 'lead.createdAt', 'lead.wonAt'])
+      .select([
+        'lead.id',
+        'lead.status',
+        'lead.leadSource',
+        'lead.estimatedValue',
+        'lead.createdAt',
+        'lead.wonAt',
+      ])
       .where('lead.createdAt >= :from', { from: since < earliestWeek ? since : earliestWeek })
       .getMany();
     return conversionReport(leads as any, days);
@@ -125,9 +139,7 @@ export class CrmAnalyticsService {
   async getForecast(): Promise<any> {
     const leads = await this.leadRepo.find();
 
-    const open = leads.filter(
-      (l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST,
-    );
+    const open = leads.filter((l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST);
     const won = leads.filter((l) => l.status === LeadStatus.WON);
 
     const weightedPipeline = open.reduce(
@@ -136,14 +148,8 @@ export class CrmAnalyticsService {
     );
     const totalPipeline = open.reduce((s, l) => s + num(l.estimatedValue), 0);
 
-    const stageMap = new Map<
-      string,
-      { count: number; value: number; weighted: number }
-    >();
-    const monthMap = new Map<
-      string,
-      { count: number; value: number; weighted: number }
-    >();
+    const stageMap = new Map<string, { count: number; value: number; weighted: number }>();
+    const monthMap = new Map<string, { count: number; value: number; weighted: number }>();
 
     for (const l of open) {
       const stage = l.status || 'unknown';
@@ -193,7 +199,9 @@ export class CrmAnalyticsService {
   /** Interaction analysis aggregated over the stored interactions. */
   async getInteractionAnalysis(days = 0): Promise<any> {
     const since = periodStart(days);
-    const interactions = (await this.interactionsService.findAll()).filter((i) => inPeriod(i.dateTime, since));
+    const interactions = (await this.interactionsService.findAll()).filter((i) =>
+      inPeriod(i.dateTime, since),
+    );
     const total = interactions.length;
 
     const typeMap = new Map<string, number>();
@@ -238,9 +246,7 @@ export class CrmAnalyticsService {
     const customers = await this.customerRepo.find();
     const total = customers.length;
 
-    const active = customers.filter(
-      (c) => (c.status || '').toLowerCase() === 'active',
-    ).length;
+    const active = customers.filter((c) => (c.status || '').toLowerCase() === 'active').length;
     const totalRevenue = customers.reduce((s, c) => s + num(c.lifetimeValue), 0);
     const totalOrders = customers.reduce((s, c) => s + num(c.totalOrders), 0);
 
@@ -314,24 +320,15 @@ export class CrmAnalyticsService {
 
   /** Revenue analytics aggregated over crm_customers (won revenue) + crm_leads (pipeline). */
   async getRevenueAnalytics(): Promise<any> {
-    const [customers, leads] = await Promise.all([
-      this.customerRepo.find(),
-      this.leadRepo.find(),
-    ]);
+    const [customers, leads] = await Promise.all([this.customerRepo.find(), this.leadRepo.find()]);
 
-    const realizedRevenue = customers.reduce(
-      (s, c) => s + num(c.lifetimeValue),
-      0,
-    );
+    const realizedRevenue = customers.reduce((s, c) => s + num(c.lifetimeValue), 0);
     const wonLeads = leads.filter((l) => l.status === LeadStatus.WON);
     const openLeads = leads.filter(
       (l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST,
     );
     const wonRevenue = wonLeads.reduce((s, l) => s + num(l.estimatedValue), 0);
-    const pipelineValue = openLeads.reduce(
-      (s, l) => s + num(l.estimatedValue),
-      0,
-    );
+    const pipelineValue = openLeads.reduce((s, l) => s + num(l.estimatedValue), 0);
     const weightedPipeline = openLeads.reduce(
       (s, l) => s + (num(l.estimatedValue) * num(l.probability)) / 100,
       0,
@@ -385,15 +382,14 @@ export class CrmAnalyticsService {
     for (const l of leads) {
       const owner =
         (l as any).assignedTo || (l as any).ownerName || (l as any).owner || 'Unassigned';
-      const m =
-        memberMap.get(owner) || {
-          total: 0,
-          won: 0,
-          lost: 0,
-          open: 0,
-          pipeline: 0,
-          wonValue: 0,
-        };
+      const m = memberMap.get(owner) || {
+        total: 0,
+        won: 0,
+        lost: 0,
+        open: 0,
+        pipeline: 0,
+        wonValue: 0,
+      };
       m.total += 1;
       if (l.status === LeadStatus.WON) {
         m.won += 1;
@@ -466,9 +462,7 @@ export class CrmAnalyticsService {
       lostLeads: lostLeads.length,
       conversionRate: closed ? Math.round((wonLeads.length / closed) * 100) : 0,
       totalCustomers: customers.length,
-      activeCustomers: customers.filter(
-        (c) => (c.status || '').toLowerCase() === 'active',
-      ).length,
+      activeCustomers: customers.filter((c) => (c.status || '').toLowerCase() === 'active').length,
       pipelineValue: openLeads.reduce((s, l) => s + num(l.estimatedValue), 0),
       wonValue: wonLeads.reduce((s, l) => s + num(l.estimatedValue), 0),
       customerRevenue: customers.reduce((s, c) => s + num(c.lifetimeValue), 0),
@@ -483,9 +477,7 @@ export class CrmAnalyticsService {
   async getPipelineForecast(): Promise<any> {
     const base = await this.getForecast();
     const leads = await this.leadRepo.find();
-    const open = leads.filter(
-      (l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST,
-    );
+    const open = leads.filter((l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST);
 
     // Confidence bands based on probability.
     const bands = { high: 0, medium: 0, low: 0 };

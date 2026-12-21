@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RootCauseAnalysisService } from '../services/root-cause-analysis.service';
@@ -15,7 +24,9 @@ export class RootCauseAnalysisController {
   @Post()
   @ApiOperation({ summary: 'Create a new RCA' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(RootCauseAnalysis)) createDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
+  async create(
+    @Body(new EntityBodyPipe(RootCauseAnalysis)) createDto: Partial<RootCauseAnalysis>,
+  ): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.create(createDto);
   }
 
@@ -40,7 +51,10 @@ export class RootCauseAnalysisController {
   @Put(':id')
   @ApiOperation({ summary: 'Update RCA' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(RootCauseAnalysis)) updateDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(RootCauseAnalysis)) updateDto: Partial<RootCauseAnalysis>,
+  ): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.update(id, updateDto);
   }
 
@@ -65,7 +79,10 @@ export class RootCauseAnalysisController {
   @Post(':id/corrective-action')
   @ApiOperation({ summary: 'Add corrective action' })
   @ApiParam({ name: 'id' })
-  async addCorrectiveAction(@Param('id') id: string, @Body() action: any): Promise<RootCauseAnalysis> {
+  async addCorrectiveAction(
+    @Param('id') id: string,
+    @Body() action: any,
+  ): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.addCorrectiveAction(id, action);
   }
 

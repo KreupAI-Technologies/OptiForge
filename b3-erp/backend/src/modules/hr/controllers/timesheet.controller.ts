@@ -24,7 +24,9 @@ export class TimesheetController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet> & { companyId: string }): Promise<Timesheet> {
+  create(
+    @Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet> & { companyId: string },
+  ): Promise<Timesheet> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),
@@ -32,7 +34,10 @@ export class TimesheetController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet>): Promise<Timesheet> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet>,
+  ): Promise<Timesheet> {
     return this.service.update(id, body);
   }
 

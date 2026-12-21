@@ -68,10 +68,7 @@ export class EstimationReportController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format || body.format);
-    const def = await this.reportService.buildCustomReport(
-      companyOr(companyId, 'default'),
-      body,
-    );
+    const def = await this.reportService.buildCustomReport(companyOr(companyId, 'default'), body);
     const buffer = await renderReport(def, fmt);
     const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
     res.set({
@@ -106,25 +103,20 @@ export class EstimationReportController {
       workbook.created = new Date();
       for (const t of types) {
         const def = await this.reportService.buildReport(cid, t, fromDate, toDate);
-        const sheet = workbook.addWorksheet(
-          def.title.slice(0, 31) || String(t),
-        );
+        const sheet = workbook.addWorksheet(def.title.slice(0, 31) || String(t));
         sheet.addRow(def.columns.map((c) => c.header)).font = { bold: true };
         for (const row of def.rows) {
           sheet.addRow(def.columns.map((c) => row[c.key] ?? ''));
         }
         def.columns.forEach((c, i) => {
-          sheet.getColumn(i + 1).width = c.width
-            ? Math.max(12, c.header.length + 4)
-            : 16;
+          sheet.getColumn(i + 1).width = c.width ? Math.max(12, c.header.length + 4) : 16;
         });
       }
       const arrayBuffer = await workbook.xlsx.writeBuffer();
       const buffer = Buffer.from(arrayBuffer as ArrayBuffer);
       res.set({
         'Content-Type': contentTypeFor('excel'),
-        'Content-Disposition':
-          'attachment; filename="estimation-reports-bulk.xlsx"',
+        'Content-Disposition': 'attachment; filename="estimation-reports-bulk.xlsx"',
       });
       return new StreamableFile(buffer);
     }
@@ -132,17 +124,11 @@ export class EstimationReportController {
     // PDF fallback: render each report then concatenate is non-trivial, so we
     // build a single combined definition with section headers as rows is not
     // ideal; instead return the estimates report as the primary bulk PDF.
-    const def = await this.reportService.buildReport(
-      cid,
-      'estimates',
-      fromDate,
-      toDate,
-    );
+    const def = await this.reportService.buildReport(cid, 'estimates', fromDate, toDate);
     const buffer = await renderReport(def, 'pdf');
     res.set({
       'Content-Type': contentTypeFor('pdf'),
-      'Content-Disposition':
-        'attachment; filename="estimation-reports-bulk.pdf"',
+      'Content-Disposition': 'attachment; filename="estimation-reports-bulk.pdf"',
     });
     return new StreamableFile(buffer);
   }

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JobSequence, SequenceStatus, SequencingRule } from '../entities/job-sequence.entity';
@@ -35,7 +31,9 @@ export class JobSequenceService {
     }
 
     if (filters?.workCenterId) {
-      query.andWhere('sequence.workCenterId = :workCenterId', { workCenterId: filters.workCenterId });
+      query.andWhere('sequence.workCenterId = :workCenterId', {
+        workCenterId: filters.workCenterId,
+      });
     }
 
     query.orderBy('sequence.createdAt', 'DESC');

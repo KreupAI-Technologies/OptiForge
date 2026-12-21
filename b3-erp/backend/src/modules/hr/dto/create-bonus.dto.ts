@@ -1,4 +1,11 @@
-import { IsString, IsNotEmpty, IsNumber, IsOptional, IsBoolean, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsBoolean,
+  IsDateString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -19,7 +26,10 @@ export class CreateBonusTypeDto {
   @IsOptional()
   description?: string;
 
-  @ApiProperty({ description: 'Calculation type', enum: ['Fixed', 'PercentageOfBasic', 'PercentageOfGross', 'PercentageOfCTC', 'Custom'] })
+  @ApiProperty({
+    description: 'Calculation type',
+    enum: ['Fixed', 'PercentageOfBasic', 'PercentageOfGross', 'PercentageOfCTC', 'Custom'],
+  })
   @IsString()
   @IsNotEmpty()
   calculationType: string;
@@ -124,7 +134,10 @@ export class CreateBonusCalculationDto {
   @IsNotEmpty()
   financialYear: string;
 
-  @ApiPropertyOptional({ description: 'Period for quarterly bonus', enum: ['Q1', 'Q2', 'Q3', 'Q4'] })
+  @ApiPropertyOptional({
+    description: 'Period for quarterly bonus',
+    enum: ['Q1', 'Q2', 'Q3', 'Q4'],
+  })
   @IsString()
   @IsOptional()
   period?: string;

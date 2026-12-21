@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as webpush from 'web-push';
@@ -40,7 +45,10 @@ export function readVapidKeys(env: NodeJS.ProcessEnv = process.env): VapidKeys |
 }
 
 /** True when the browser-supplied endpoint is an https URL of a known push service (or PUSH_ALLOWED_HOSTS). */
-export function isAllowedPushEndpoint(endpoint: string, env: NodeJS.ProcessEnv = process.env): boolean {
+export function isAllowedPushEndpoint(
+  endpoint: string,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   let url: URL;
   try {
     url = new URL(endpoint);
@@ -71,9 +79,13 @@ export class WebPushService {
     @InjectRepository(PushSubscriptionEntity)
     private readonly subscriptions: Repository<PushSubscriptionEntity>,
   ) {
-    const partial = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'].filter((k) => process.env[k]);
+    const partial = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'].filter(
+      (k) => process.env[k],
+    );
     if (!this.keys && partial.length) {
-      this.logger.error(`Push is off: set all of VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (only ${partial.join(', ')} set)`);
+      this.logger.error(
+        `Push is off: set all of VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (only ${partial.join(', ')} set)`,
+      );
     }
   }
 
@@ -86,9 +98,15 @@ export class WebPushService {
   }
 
   /** Saves the browser's subscription for this user (a re-used browser moves to the new user). */
-  async subscribe(userId: string, sub: { endpoint: string; p256dh: string; auth: string }, userAgent?: string) {
-    if (!this.keys) throw new ServiceUnavailableException('Push notifications are not set up on this server');
-    if (!isAllowedPushEndpoint(sub.endpoint)) throw new BadRequestException('Unsupported push service');
+  async subscribe(
+    userId: string,
+    sub: { endpoint: string; p256dh: string; auth: string },
+    userAgent?: string,
+  ) {
+    if (!this.keys)
+      throw new ServiceUnavailableException('Push notifications are not set up on this server');
+    if (!isAllowedPushEndpoint(sub.endpoint))
+      throw new BadRequestException('Unsupported push service');
     await this.subscriptions
       .createQueryBuilder()
       .insert()
@@ -102,7 +120,10 @@ export class WebPushService {
         userAgent: userAgent?.slice(0, 255) ?? null,
         failureCount: 0,
       })
-      .orUpdate(['userId', 'companyId', 'p256dh', 'auth', 'userAgent', 'failureCount'], ['endpoint'])
+      .orUpdate(
+        ['userId', 'companyId', 'p256dh', 'auth', 'userAgent', 'failureCount'],
+        ['endpoint'],
+      )
       .execute();
     return { subscribed: true };
   }
@@ -117,7 +138,10 @@ export class WebPushService {
   }
 
   /** Sends to every browser the user subscribed; drops subscriptions the push service says are gone. */
-  async sendToUser(userId: string, payload: PushPayload): Promise<{ sent: number; failed: number; removed: number }> {
+  async sendToUser(
+    userId: string,
+    payload: PushPayload,
+  ): Promise<{ sent: number; failed: number; removed: number }> {
     const result = { sent: 0, failed: 0, removed: 0 };
     if (!this.keys) return result;
     const subs = await this.subscriptions.find({ where: { userId } });
@@ -129,12 +153,19 @@ export class WebPushService {
         continue;
       }
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, {
-          vapidDetails: this.keys,
-          TTL: 24 * 3600,
-          timeout: 10_000,
-        });
-        await this.subscriptions.update({ id: s.id }, { lastSuccessAt: new Date(), failureCount: 0 });
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          body,
+          {
+            vapidDetails: this.keys,
+            TTL: 24 * 3600,
+            timeout: 10_000,
+          },
+        );
+        await this.subscriptions.update(
+          { id: s.id },
+          { lastSuccessAt: new Date(), failureCount: 0 },
+        );
         result.sent++;
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
@@ -144,7 +175,9 @@ export class WebPushService {
         } else {
           await this.subscriptions.update({ id: s.id }, { failureCount: s.failureCount + 1 });
           result.failed++;
-          this.logger.warn(`Push to a subscription of user ${userId} failed (${status ?? (e as Error).message})`);
+          this.logger.warn(
+            `Push to a subscription of user ${userId} failed (${status ?? (e as Error).message})`,
+          );
         }
       }
     }

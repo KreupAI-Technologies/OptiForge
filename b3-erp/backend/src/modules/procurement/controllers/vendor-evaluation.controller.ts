@@ -21,7 +21,7 @@ import {
 @ApiTags('Procurement - Vendor Evaluations')
 @Controller('procurement/vendor-evaluations')
 export class VendorEvaluationController {
-  constructor(private readonly evaluationService: VendorEvaluationService) { }
+  constructor(private readonly evaluationService: VendorEvaluationService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new vendor evaluation' })
@@ -71,7 +71,10 @@ export class VendorEvaluationController {
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve vendor evaluation' })
-  async approve(@Param('id') id: string, @Body() approverData: any): Promise<VendorEvaluationResponseDto> {
+  async approve(
+    @Param('id') id: string,
+    @Body() approverData: any,
+  ): Promise<VendorEvaluationResponseDto> {
     return this.evaluationService.approve(id, approverData);
   }
 }

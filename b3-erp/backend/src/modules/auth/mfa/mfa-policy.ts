@@ -34,6 +34,9 @@ export function roleRequiresMfa(read: Read, profile: MfaProfile): boolean {
 }
 
 /** twoFactorEnabled defaults to true on old rows; only a stored secret means the user enrolled. */
-export function isMfaEnrolled(user: { twoFactorEnabled?: boolean | null; twoFactorSecret?: string | null }): boolean {
+export function isMfaEnrolled(user: {
+  twoFactorEnabled?: boolean | null;
+  twoFactorSecret?: string | null;
+}): boolean {
   return !!user.twoFactorSecret && user.twoFactorEnabled !== false;
 }

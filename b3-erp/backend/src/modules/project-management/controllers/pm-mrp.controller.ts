@@ -42,7 +42,10 @@ export class PmMrpController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmMrpMaterialEntity)) body: Partial<PmMrpMaterialEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmMrpMaterialEntity)) body: Partial<PmMrpMaterialEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

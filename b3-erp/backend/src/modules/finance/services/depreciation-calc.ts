@@ -28,14 +28,18 @@ export function monthlyCharge(a: DepreciableAsset): number {
   // usefulLifeYears is the asset's life; usefulLifeMonths is the same life in
   // months (the service stores years x 12; the column defaults to 12), so it
   // is only a fallback when no years are given.
-  const lifeMonths = Number(a.usefulLifeYears) > 0 ? Number(a.usefulLifeYears) * 12 : Number(a.usefulLifeMonths) || 60;
+  const lifeMonths =
+    Number(a.usefulLifeYears) > 0
+      ? Number(a.usefulLifeYears) * 12
+      : Number(a.usefulLifeMonths) || 60;
   let monthly: number;
   switch (a.depreciationMethod) {
     case DepreciationMethod.WRITTEN_DOWN_VALUE:
     case DepreciationMethod.DOUBLE_DECLINING: {
       const rate = Number(a.depreciationRate)
         ? Number(a.depreciationRate) / 100
-        : (a.depreciationMethod === DepreciationMethod.DOUBLE_DECLINING ? 2 : 1) / (lifeMonths / 12);
+        : (a.depreciationMethod === DepreciationMethod.DOUBLE_DECLINING ? 2 : 1) /
+          (lifeMonths / 12);
       monthly = ((cost - accumulated) * rate) / 12;
       break;
     }

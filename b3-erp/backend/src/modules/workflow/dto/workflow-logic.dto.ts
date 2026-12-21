@@ -28,7 +28,9 @@ export class BranchRuleDto {
   @MaxLength(2000)
   description?: string;
 
-  @ApiProperty({ description: 'Branches with condition groups and THEN/ELSE actions (validated by the service)' })
+  @ApiProperty({
+    description: 'Branches with condition groups and THEN/ELSE actions (validated by the service)',
+  })
   @IsArray()
   @ArrayMaxSize(50)
   branches: Record<string, unknown>[];

@@ -14,12 +14,11 @@ import { createMockRepository } from '../utils/test-setup';
 
 // Numbering talks to the database; these unit tests only need a number.
 jest.mock('../../src/common/numbering/document-sequence', () => ({
-    ...jest.requireActual('../../src/common/numbering/document-sequence'),
-    nextDocumentNumber: jest.fn(async (_repo: unknown, _col: string, opts: any) =>
-        'format' in opts ? opts.format(5) : `${opts.prefix}${'5'.padStart(opts.width, '0')}`,
-    ),
+  ...jest.requireActual('../../src/common/numbering/document-sequence'),
+  nextDocumentNumber: jest.fn(async (_repo: unknown, _col: string, opts: any) =>
+    'format' in opts ? opts.format(5) : `${opts.prefix}${'5'.padStart(opts.width, '0')}`,
+  ),
 }));
-
 
 function makeQb(rows: any[]) {
   return {
@@ -88,9 +87,7 @@ describe('StockAdjustmentService', () => {
         expect.objectContaining({ status: AdjustmentStatus.DRAFT }),
       );
       // A line's adjustmentQuantity + variancePercentage derived from qty deltas.
-      const linesCall = manager.create.mock.calls.find(
-        (c) => c[0] === StockAdjustmentLine,
-      );
+      const linesCall = manager.create.mock.calls.find((c) => c[0] === StockAdjustmentLine);
       expect(linesCall![1]).toMatchObject({
         adjustmentQuantity: 2,
         variancePercentage: 20,
@@ -107,10 +104,9 @@ describe('StockAdjustmentService', () => {
 
       const result = await service.findAll({ status: 'Draft' });
 
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        'stockAdjustment.status = :status',
-        { status: 'Draft' },
-      );
+      expect(qb.andWhere).toHaveBeenCalledWith('stockAdjustment.status = :status', {
+        status: 'Draft',
+      });
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('a1');
     });
@@ -138,9 +134,7 @@ describe('StockAdjustmentService', () => {
         id: 'a1',
         status: AdjustmentStatus.SUBMITTED,
       } as any);
-      await expect(service.update('a1', {} as any)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(service.update('a1', {} as any)).rejects.toThrow(BadRequestException);
     });
 
     it('saves and reloads a draft adjustment', async () => {
@@ -179,11 +173,18 @@ describe('StockAdjustmentService', () => {
   describe('approve/post', () => {
     it('approve moves only a submitted adjustment and stamps approvedAt', async () => {
       repo.update.mockResolvedValue({ affected: 1 } as any);
-      repo.findOne.mockResolvedValue({ id: 'a1', status: AdjustmentStatus.APPROVED, lines: [] } as any);
+      repo.findOne.mockResolvedValue({
+        id: 'a1',
+        status: AdjustmentStatus.APPROVED,
+        lines: [],
+      } as any);
       const result = await service.approve('a1');
       expect(repo.update).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'a1' }),
-        expect.objectContaining({ status: AdjustmentStatus.APPROVED, approvedAt: expect.any(Date) }),
+        expect.objectContaining({
+          status: AdjustmentStatus.APPROVED,
+          approvedAt: expect.any(Date),
+        }),
       );
       expect(result.status).toBe(AdjustmentStatus.APPROVED);
     });
@@ -213,9 +214,30 @@ describe('StockAdjustmentService', () => {
         warehouseId: 'W1',
         status: AdjustmentStatus.APPROVED,
         lines: [
-          { itemId: 'i1', itemCode: 'I1', itemName: 'I1', adjustmentQuantity: 2, valuationRate: 5, uom: 'pcs' },
-          { itemId: 'i2', itemCode: 'I2', itemName: 'I2', adjustmentQuantity: -3, valuationRate: 7, uom: 'pcs' },
-          { itemId: 'i3', itemCode: 'I3', itemName: 'I3', adjustmentQuantity: 0, valuationRate: 1, uom: 'pcs' },
+          {
+            itemId: 'i1',
+            itemCode: 'I1',
+            itemName: 'I1',
+            adjustmentQuantity: 2,
+            valuationRate: 5,
+            uom: 'pcs',
+          },
+          {
+            itemId: 'i2',
+            itemCode: 'I2',
+            itemName: 'I2',
+            adjustmentQuantity: -3,
+            valuationRate: 7,
+            uom: 'pcs',
+          },
+          {
+            itemId: 'i3',
+            itemCode: 'I3',
+            itemName: 'I3',
+            adjustmentQuantity: 0,
+            valuationRate: 1,
+            uom: 'pcs',
+          },
         ],
       } as any);
       stock.postForSource.mockResolvedValue({ id: 'se-1' });
@@ -238,7 +260,9 @@ describe('StockAdjustmentService', () => {
         id: 'a1',
         warehouseId: 'W1',
         status: AdjustmentStatus.APPROVED,
-        lines: [{ itemId: 'i1', itemCode: 'I1', itemName: 'I1', adjustmentQuantity: -1, uom: 'pcs' }],
+        lines: [
+          { itemId: 'i1', itemCode: 'I1', itemName: 'I1', adjustmentQuantity: -1, uom: 'pcs' },
+        ],
       } as any);
       stock.postForSource.mockRejectedValue(new BadRequestException('Insufficient stock'));
       await expect(service.post('a1')).rejects.toThrow('Insufficient stock');

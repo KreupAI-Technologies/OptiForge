@@ -156,11 +156,7 @@ export class QuoteService {
     });
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<Quote>,
-  ): Promise<Quote> {
+  async update(companyId: string, id: string, data: Partial<Quote>): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     if (quote.status !== QuoteStatus.DRAFT) {
       throw new BadRequestException(
@@ -168,8 +164,16 @@ export class QuoteService {
       );
     }
     const {
-      status: _s, quoteNumber: _n, companyId: _c, approvedBy: _a, approvedAt: _at,
-      sentAt: _sa, sentBy: _sb, convertedOrderId: _co, convertedAt: _ca, createdBy: _cb,
+      status: _s,
+      quoteNumber: _n,
+      companyId: _c,
+      approvedBy: _a,
+      approvedAt: _at,
+      sentAt: _sa,
+      sentBy: _sb,
+      convertedOrderId: _co,
+      convertedAt: _ca,
+      createdBy: _cb,
       approvalSignoffs: _so,
       ...editable
     } = data;
@@ -199,7 +203,9 @@ export class QuoteService {
   ): Promise<QuoteItem[]> {
     const quote = await this.findOne(companyId, quoteId);
     if (quote.status !== QuoteStatus.DRAFT) {
-      throw new BadRequestException(`Quote ${quote.quoteNumber} is ${quote.status}; only draft lines can change`);
+      throw new BadRequestException(
+        `Quote ${quote.quoteNumber} is ${quote.status}; only draft lines can change`,
+      );
     }
     const problem = discountProblem(await this.rules(companyId), quote.discountPercentage, items);
     if (problem) throw new BadRequestException(problem);
@@ -238,7 +244,9 @@ export class QuoteService {
 
   /** The company's CPQ settings (null when it has saved none or no repository is wired). */
   private async rules(companyId: string): Promise<CPQSettings | null> {
-    return this.settingsRepository ? this.settingsRepository.findOne({ where: { companyId } }) : null;
+    return this.settingsRepository
+      ? this.settingsRepository.findOne({ where: { companyId } })
+      : null;
   }
 
   /** Whether the company's CPQ settings ask for approval before sending. */
@@ -250,7 +258,10 @@ export class QuoteService {
     if (!settings) return false;
     const discount = Number(quote.discountPercentage) || 0;
     const total = Number(quote.totalAmount) || 0;
-    if (settings.requireDiscountApproval && discount > Number(settings.discountApprovalThreshold || 0)) {
+    if (
+      settings.requireDiscountApproval &&
+      discount > Number(settings.discountApprovalThreshold || 0)
+    ) {
       return true;
     }
     if (settings.requireQuoteApproval) {
@@ -263,9 +274,16 @@ export class QuoteService {
   async submitForApproval(companyId: string, id: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     await this.requireLines(quote);
-    const moved = await this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit', {
-      approvalSignoffs: [],
-    });
+    const moved = await this.move(
+      companyId,
+      quote,
+      [QuoteStatus.DRAFT],
+      QuoteStatus.PENDING_APPROVAL,
+      'submit',
+      {
+        approvalSignoffs: [],
+      },
+    );
     const discount = Number(moved.discountPercentage) || 0;
     const matrix = await this.matrixFor(companyId, moved);
     const reasons = [
@@ -282,7 +300,9 @@ export class QuoteService {
       customerName: moved.customerName,
       value: Number(moved.totalAmount) || 0,
       reason: reasons.length ? reasons.join('; ') : null,
-      priority: ((p) => (p === 'critical' ? 'urgent' : p))(matrixPriority(matrix.rules)) ?? (discount >= 20 ? 'high' : 'medium'),
+      priority:
+        ((p) => (p === 'critical' ? 'urgent' : p))(matrixPriority(matrix.rules)) ??
+        (discount >= 20 ? 'high' : 'medium'),
     });
     return moved;
   }
@@ -292,12 +312,25 @@ export class QuoteService {
     assertNotOwnRecord(quote as unknown as Record<string, unknown>);
     const matrix = await this.matrixFor(companyId, quote);
     if (matrix.required.length) return this.signOff(companyId, quote, matrix.required, notes);
-    const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.APPROVED, 'approve', {
-      approvedBy: this.actor(),
-      approvedAt: new Date(),
-      ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
-    });
-    await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'approved');
+    const moved = await this.move(
+      companyId,
+      quote,
+      [QuoteStatus.PENDING_APPROVAL],
+      QuoteStatus.APPROVED,
+      'approve',
+      {
+        approvedBy: this.actor(),
+        approvedAt: new Date(),
+        ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
+      },
+    );
+    await closeApprovalItems(
+      this.approvalItems,
+      companyId,
+      ['quote', 'discount'],
+      quote.quoteNumber,
+      'approved',
+    );
     return moved;
   }
 
@@ -311,10 +344,23 @@ export class QuoteService {
         `Only an approver this quote needs can reject it: ${describeSignoffs(matrix.required)}`,
       );
     }
-    const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.REJECTED, 'reject', {
-      approvalNotes: notes.trim(),
-    });
-    await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'rejected');
+    const moved = await this.move(
+      companyId,
+      quote,
+      [QuoteStatus.PENDING_APPROVAL],
+      QuoteStatus.REJECTED,
+      'reject',
+      {
+        approvalNotes: notes.trim(),
+      },
+    );
+    await closeApprovalItems(
+      this.approvalItems,
+      companyId,
+      ['quote', 'discount'],
+      quote.quoteNumber,
+      'rejected',
+    );
     return moved;
   }
 
@@ -335,8 +381,7 @@ export class QuoteService {
     return this.move(companyId, quote, from, QuoteStatus.SENT, 'send', {
       sentAt,
       sentBy: this.actor(),
-      expirationDate:
-        quote.expirationDate ?? new Date(sentAt.getTime() + validity * 86_400_000),
+      expirationDate: quote.expirationDate ?? new Date(sentAt.getTime() + validity * 86_400_000),
     });
   }
 
@@ -372,7 +417,11 @@ export class QuoteService {
       [QuoteStatus.DRAFT, QuoteStatus.PENDING_APPROVAL, QuoteStatus.APPROVED, QuoteStatus.REJECTED],
       QuoteStatus.CANCELLED,
       'cancel',
-      { internalNotes: [quote.internalNotes, `Cancelled: ${reason.trim()}`].filter(Boolean).join('\n') },
+      {
+        internalNotes: [quote.internalNotes, `Cancelled: ${reason.trim()}`]
+          .filter(Boolean)
+          .join('\n'),
+      },
     );
   }
 
@@ -474,7 +523,8 @@ export class QuoteService {
 
   private async requireLines(quote: Quote): Promise<void> {
     const count = await this.quoteItemRepository.count({ where: { quoteId: quote.id } });
-    if (!count) throw new BadRequestException(`Add at least one line to quote ${quote.quoteNumber}`);
+    if (!count)
+      throw new BadRequestException(`Add at least one line to quote ${quote.quoteNumber}`);
   }
 
   /** Active approval-matrix rules that match this quote and the sign-offs they need. */
@@ -546,11 +596,18 @@ export class QuoteService {
       }
       const signoffs: Signoff[] = locked.approvalSignoffs ?? [];
       if (signoffs.some((s) => s.by === who)) {
-        throw new BadRequestException('You have already signed off this quote; another approver is needed');
+        throw new BadRequestException(
+          'You have already signed off this quote; another approver is needed',
+        );
       }
       const next: Signoff[] = [
         ...signoffs,
-        { role, by: who, at: new Date().toISOString(), ...(notes?.trim() ? { notes: notes.trim() } : {}) },
+        {
+          role,
+          by: who,
+          at: new Date().toISOString(),
+          ...(notes?.trim() ? { notes: notes.trim() } : {}),
+        },
       ];
       done = outstandingSignoffs(required, next).length === 0;
       await m.getRepository(Quote).update(
@@ -567,7 +624,13 @@ export class QuoteService {
       );
     });
     if (done) {
-      await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'approved');
+      await closeApprovalItems(
+        this.approvalItems,
+        companyId,
+        ['quote', 'discount'],
+        quote.quoteNumber,
+        'approved',
+      );
     }
     return this.findOne(companyId, quote.id);
   }
@@ -585,10 +648,10 @@ export class QuoteService {
         `Quote ${quote.quoteNumber} is ${quote.status}; you cannot ${action} it now`,
       );
     }
-    const moved = await this.quoteRepository.update(
-      { id: quote.id, companyId, status: In(from) },
-      { ...patch, status: to } as never,
-    );
+    const moved = await this.quoteRepository.update({ id: quote.id, companyId, status: In(from) }, {
+      ...patch,
+      status: to,
+    } as never);
     if (!moved.affected) {
       throw new ConflictException(`Quote ${quote.quoteNumber} changed meanwhile; reload`);
     }
@@ -600,11 +663,7 @@ export class QuoteService {
   }
 
   // Versioning
-  async createVersion(
-    companyId: string,
-    id: string,
-    changeDescription?: string,
-  ): Promise<Quote> {
+  async createVersion(companyId: string, id: string, changeDescription?: string): Promise<Quote> {
     const createdBy = this.actor();
     const original = await this.findOne(companyId, id);
     const items = await this.findItems(id);
@@ -624,10 +683,24 @@ export class QuoteService {
 
     // Create new version
     const {
-      id: _, quoteNumber: _n, version: v, status: _s, approvedBy: _a, approvedAt: _aa,
-      approvalNotes: _an, approvalSignoffs: _so, sentAt: _sa, sentBy: _sb, customerResponseAt: _cr,
-      customerFeedback: _cf, convertedOrderId: _co, convertedAt: _ca, createdAt: _c,
-      updatedAt: _u, expirationDate: _e, ...quoteData
+      id: _,
+      quoteNumber: _n,
+      version: v,
+      status: _s,
+      approvedBy: _a,
+      approvedAt: _aa,
+      approvalNotes: _an,
+      approvalSignoffs: _so,
+      sentAt: _sa,
+      sentBy: _sb,
+      customerResponseAt: _cr,
+      customerFeedback: _cf,
+      convertedOrderId: _co,
+      convertedAt: _ca,
+      createdAt: _c,
+      updatedAt: _u,
+      expirationDate: _e,
+      ...quoteData
     } = original;
     const newQuote = await this.create(
       companyId,
@@ -655,15 +728,32 @@ export class QuoteService {
   }
 
   /** Every quote that is part of a version chain, as rows for the versions screen. */
-  async versionRows(companyId: string, filters: { quoteNumber?: string; status?: string } = {}): Promise<QuoteVersionRow[]> {
+  async versionRows(
+    companyId: string,
+    filters: { quoteNumber?: string; status?: string } = {},
+  ): Promise<QuoteVersionRow[]> {
     const quotes = await this.quoteRepository.find({
       where: { companyId },
       select: [
-        'id', 'quoteNumber', 'version', 'parentQuoteId', 'customerName', 'totalAmount', 'status', 'createdBy', 'createdAt',
-        'discountPercentage', 'validityDays', 'paymentTerms', 'deliveryTerms',
+        'id',
+        'quoteNumber',
+        'version',
+        'parentQuoteId',
+        'customerName',
+        'totalAmount',
+        'status',
+        'createdBy',
+        'createdAt',
+        'discountPercentage',
+        'validityDays',
+        'paymentTerms',
+        'deliveryTerms',
       ],
     });
-    const notes = await this.versionRepository.find({ where: { companyId }, select: ['quoteId', 'changeDescription'] });
+    const notes = await this.versionRepository.find({
+      where: { companyId },
+      select: ['quoteId', 'changeDescription'],
+    });
     // Lines are matched through the company's quotes (older lines have no companyId).
     const counts = quotes.length
       ? await this.quoteItemRepository
@@ -677,15 +767,14 @@ export class QuoteService {
     const itemCounts = new Map(counts.map((c) => [c.quoteId, Number(c.n)]));
     return versionRows(quotes, notes, itemCounts).filter(
       (r) =>
-        (!filters.quoteNumber || r.quoteNumber === filters.quoteNumber || r.versionQuoteNumber === filters.quoteNumber) &&
+        (!filters.quoteNumber ||
+          r.quoteNumber === filters.quoteNumber ||
+          r.versionQuoteNumber === filters.quoteNumber) &&
         (!filters.status || r.status === filters.status),
     );
   }
 
-  async findVersions(
-    companyId: string,
-    quoteId: string,
-  ): Promise<QuoteVersion[]> {
+  async findVersions(companyId: string, quoteId: string): Promise<QuoteVersion[]> {
     return this.versionRepository.find({
       where: { companyId, quoteId },
       order: { versionNumber: 'DESC' },
@@ -730,15 +819,9 @@ export class QuoteService {
   }
 
   // Templates
-  async createTemplate(
-    companyId: string,
-    data: Partial<QuoteTemplate>,
-  ): Promise<QuoteTemplate> {
+  async createTemplate(companyId: string, data: Partial<QuoteTemplate>): Promise<QuoteTemplate> {
     if (data.isDefault) {
-      await this.templateRepository.update(
-        { companyId, isDefault: true },
-        { isDefault: false },
-      );
+      await this.templateRepository.update({ companyId, isDefault: true }, { isDefault: false });
     }
     const template = this.templateRepository.create({
       ...data,
@@ -796,8 +879,7 @@ export class QuoteService {
         ...data,
         paymentTerms: data.paymentTerms || template.defaultPaymentTerms,
         deliveryTerms: data.deliveryTerms || template.defaultDeliveryTerms,
-        termsAndConditions:
-          data.termsAndConditions || template.defaultTermsAndConditions,
+        termsAndConditions: data.termsAndConditions || template.defaultTermsAndConditions,
         validityDays: data.validityDays || template.defaultValidityDays,
       },
       template.defaultItems?.map((item) => ({
@@ -816,10 +898,7 @@ export class QuoteService {
     data: Partial<QuoteTemplate>,
   ): Promise<QuoteTemplate> {
     if (data.isDefault) {
-      await this.templateRepository.update(
-        { companyId, isDefault: true },
-        { isDefault: false },
-      );
+      await this.templateRepository.update({ companyId, isDefault: true }, { isDefault: false });
     }
     const template = await this.findTemplateById(companyId, id);
     Object.assign(template, data);
@@ -831,10 +910,7 @@ export class QuoteService {
     await this.templateRepository.remove(template);
   }
 
-  async toggleTemplateFavorite(
-    companyId: string,
-    id: string,
-  ): Promise<QuoteTemplate> {
+  async toggleTemplateFavorite(companyId: string, id: string): Promise<QuoteTemplate> {
     const template = await this.findTemplateById(companyId, id);
     template.isFavorite = !template.isFavorite;
     return this.templateRepository.save(template);
@@ -851,9 +927,7 @@ export class QuoteService {
       values: { quoteId: string; value: unknown }[];
     }[];
   }> {
-    const quotes = await Promise.all(
-      quoteIds.map((id) => this.findOne(companyId, id)),
-    );
+    const quotes = await Promise.all(quoteIds.map((id) => this.findOne(companyId, id)));
 
     const comparisonFields = [
       'totalAmount',
@@ -906,10 +980,8 @@ export class QuoteService {
     const quote = await this.quoteRepository.findOne({ where: { id: quoteId } });
     if (quote) {
       const subtotalAfterDiscount = subtotal - totalDiscount;
-      const taxAmount =
-        subtotalAfterDiscount * (Number(quote.taxPercentage) / 100);
-      const totalAmount =
-        subtotalAfterDiscount + taxAmount + Number(quote.shippingAmount || 0);
+      const taxAmount = subtotalAfterDiscount * (Number(quote.taxPercentage) / 100);
+      const totalAmount = subtotalAfterDiscount + taxAmount + Number(quote.shippingAmount || 0);
 
       await this.quoteRepository.update(quoteId, {
         subtotal,
@@ -917,10 +989,8 @@ export class QuoteService {
         taxAmount,
         totalAmount,
         marginAmount,
-        marginPercentage:
-          subtotal > 0 ? (marginAmount / subtotal) * 100 : 0,
-        discountPercentage:
-          subtotal > 0 ? (totalDiscount / subtotal) * 100 : 0,
+        marginPercentage: subtotal > 0 ? (marginAmount / subtotal) * 100 : 0,
+        discountPercentage: subtotal > 0 ? (totalDiscount / subtotal) * 100 : 0,
       });
     }
   }

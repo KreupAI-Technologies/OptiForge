@@ -10,21 +10,19 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
-import { FreightChargeService } from '../services/freight-charge.service';
 import {
-  CreateFreightChargeDto,
-  UpdateFreightChargeDto,
-  FreightChargeResponseDto,
-} from '../dto';
+  IsDateString,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { FreightChargeService } from '../services/freight-charge.service';
+import { CreateFreightChargeDto, UpdateFreightChargeDto, FreightChargeResponseDto } from '../dto';
 
 /** What the carrier billed for a charge. */
 export class RecordFreightBillDto {
@@ -54,9 +52,7 @@ export class FreightChargeController {
     status: HttpStatus.CREATED,
     type: FreightChargeResponseDto,
   })
-  async create(
-    @Body() createDto: CreateFreightChargeDto,
-  ): Promise<FreightChargeResponseDto> {
+  async create(@Body() createDto: CreateFreightChargeDto): Promise<FreightChargeResponseDto> {
     return this.freightChargeService.create(createDto);
   }
 
@@ -133,9 +129,14 @@ export class FreightChargeController {
   }
 
   @Post(':id/bill')
-  @ApiOperation({ summary: "Record the carrier's bill for a charge (variance = billed - expected)" })
+  @ApiOperation({
+    summary: "Record the carrier's bill for a charge (variance = billed - expected)",
+  })
   @ApiParam({ name: 'id', description: 'Freight Charge ID' })
-  async recordBill(@Param('id') id: string, @Body() dto: RecordFreightBillDto): Promise<FreightChargeResponseDto> {
+  async recordBill(
+    @Param('id') id: string,
+    @Body() dto: RecordFreightBillDto,
+  ): Promise<FreightChargeResponseDto> {
     return this.freightChargeService.recordBill(id, dto);
   }
 

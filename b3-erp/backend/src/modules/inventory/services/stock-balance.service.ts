@@ -5,7 +5,13 @@ import { CreateStockBalanceDto, UpdateStockBalanceDto, StockBalanceResponseDto }
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { StockEntryType } from '../entities/stock-entry.entity';
 import { itemStockAnalytics, ledgerMoves, LedgerEntryInput, stockLedger } from './stock-ledger';
-import { abcAnalysis, agingBuckets, belowReorder, valuationByCategory, type BalanceRow } from './stock-analytics';
+import {
+  abcAnalysis,
+  agingBuckets,
+  belowReorder,
+  valuationByCategory,
+  type BalanceRow,
+} from './stock-analytics';
 
 @Injectable()
 export class StockBalanceService {
@@ -79,18 +85,31 @@ export class StockBalanceService {
   }
 
   async getAgingReport(warehouseId?: string): Promise<any> {
-    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
-    return { reportDate: new Date(), warehouseId, agingBuckets: agingBuckets(balances as BalanceRow[]) };
+    const balances = await this.prisma.stockBalance.findMany({
+      where: warehouseId ? { warehouseId } : {},
+    });
+    return {
+      reportDate: new Date(),
+      warehouseId,
+      agingBuckets: agingBuckets(balances as BalanceRow[]),
+    };
   }
 
   async getABCAnalysis(warehouseId?: string): Promise<any> {
-    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
+    const balances = await this.prisma.stockBalance.findMany({
+      where: warehouseId ? { warehouseId } : {},
+    });
     return { reportDate: new Date(), warehouseId, ...abcAnalysis(balances as BalanceRow[]) };
   }
 
   async getValuationReport(warehouseId?: string, asOfDate?: string): Promise<any> {
-    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
-    const totalValue = balances.reduce((sum: number, b: any) => sum + (Number(b.stockValue) || 0), 0);
+    const balances = await this.prisma.stockBalance.findMany({
+      where: warehouseId ? { warehouseId } : {},
+    });
+    const totalValue = balances.reduce(
+      (sum: number, b: any) => sum + (Number(b.stockValue) || 0),
+      0,
+    );
     return {
       reportDate: asOfDate || new Date(),
       warehouseId,
@@ -105,7 +124,13 @@ export class StockBalanceService {
       where: { reorderLevel: { gt: 0 }, ...(warehouseId ? { warehouseId } : {}) },
     });
     const items = belowReorder(balances as BalanceRow[]);
-    return { reportDate: new Date(), asOf: new Date(), warehouseId, itemCount: items.length, itemsBelowReorder: items };
+    return {
+      reportDate: new Date(),
+      asOf: new Date(),
+      warehouseId,
+      itemCount: items.length,
+      itemsBelowReorder: items,
+    };
   }
 
   async findOne(id: string): Promise<StockBalanceResponseDto> {
@@ -134,7 +159,10 @@ export class StockBalanceService {
         where: { isPosted: true, lines: { some: { itemId: balance.itemId } } },
         include: { lines: true },
       }),
-      this.prisma.stockBalance.findMany({ where: { itemId: balance.itemId }, orderBy: { totalQuantity: 'desc' } }),
+      this.prisma.stockBalance.findMany({
+        where: { itemId: balance.itemId },
+        orderBy: { totalQuantity: 'desc' },
+      }),
     ]);
     const ledgerInput = entries.map((e) => ({
       ...e,

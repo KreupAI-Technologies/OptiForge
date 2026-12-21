@@ -1,9 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  ChargeType,
-  CalculationMethod,
-  TaxType,
-} from '../entities/freight-charge.entity';
+import { ChargeType, CalculationMethod, TaxType } from '../entities/freight-charge.entity';
 
 export class FreightChargeResponseDto {
   @ApiProperty()

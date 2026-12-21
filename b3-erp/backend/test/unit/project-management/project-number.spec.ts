@@ -1,4 +1,7 @@
-import { nextProjectNumber, normalisePrefix } from '../../../src/modules/project-management/services/project-number';
+import {
+  nextProjectNumber,
+  normalisePrefix,
+} from '../../../src/modules/project-management/services/project-number';
 
 describe('project numbers', () => {
   it('starts at 0001 and follows the last number with the same prefix', () => {

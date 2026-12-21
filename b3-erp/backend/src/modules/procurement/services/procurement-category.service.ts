@@ -6,10 +6,7 @@ import { POStatus, PurchaseOrder } from '../entities/purchase-order.entity';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { categoryOverview } from './category-insights';
-import {
-  AssignCategorySuppliersDto,
-  SetCategoryBudgetDto,
-} from '../dto/procurement-category.dto';
+import { AssignCategorySuppliersDto, SetCategoryBudgetDto } from '../dto/procurement-category.dto';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -204,10 +201,7 @@ export class ProcurementCategoryService {
             .createQueryBuilder('po')
             .select('po.vendorId', 'vendorId')
             .addSelect('MAX(po.vendorName)', 'vendorName')
-            .addSelect(
-              'SUM(po.totalAmount * COALESCE(NULLIF(po.exchangeRate, 0), 1))',
-              'spend',
-            )
+            .addSelect('SUM(po.totalAmount * COALESCE(NULLIF(po.exchangeRate, 0), 1))', 'spend')
             .addSelect('COUNT(*)', 'orders')
             .where('po.companyId = :companyId', { companyId })
             .andWhere('po.vendorId IN (:...vendorIds)', { vendorIds })

@@ -31,7 +31,11 @@ interface PdfDoc {
   addPage(): PdfDoc;
   end(): void;
   y: number;
-  page: { width: number; height: number; margins: { left: number; right: number; top: number; bottom: number } };
+  page: {
+    width: number;
+    height: number;
+    margins: { left: number; right: number; top: number; bottom: number };
+  };
 }
 
 type PdfDocumentCtor = new (opts?: Record<string, unknown>) => PdfDoc;
@@ -61,8 +65,7 @@ export interface ReportDefinition {
 
 export type ReportFormat = 'pdf' | 'excel' | 'csv';
 
-const EXCEL_CONTENT_TYPE =
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const EXCEL_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 export function contentTypeFor(format: ReportFormat): string {
   switch (format) {
@@ -121,9 +124,7 @@ export async function renderExcel(def: ReportDefinition): Promise<Buffer> {
     const subRow = sheet.addRow([def.subtitle]);
     subRow.font = { italic: true, size: 10, color: { argb: 'FF666666' } };
   }
-  sheet.addRow([
-    `Generated: ${(def.generatedAt || new Date()).toISOString().split('T')[0]}`,
-  ]);
+  sheet.addRow([`Generated: ${(def.generatedAt || new Date()).toISOString().split('T')[0]}`]);
   sheet.addRow([]);
 
   // Header row
@@ -176,9 +177,7 @@ export function renderCsv(def: ReportDefinition): Buffer {
   const lines: string[] = [];
   lines.push(def.columns.map((c) => escape(c.header)).join(','));
   for (const row of def.rows) {
-    lines.push(
-      def.columns.map((c) => escape(cellToString(row[c.key]))).join(','),
-    );
+    lines.push(def.columns.map((c) => escape(cellToString(row[c.key]))).join(','));
   }
   return Buffer.from(lines.join('\r\n'), 'utf-8');
 }
@@ -295,10 +294,7 @@ export function renderPdf(def: ReportDefinition): Promise<Buffer> {
 }
 
 /** Render a report definition to the requested format as a Buffer. */
-export async function renderReport(
-  def: ReportDefinition,
-  format: ReportFormat,
-): Promise<Buffer> {
+export async function renderReport(def: ReportDefinition, format: ReportFormat): Promise<Buffer> {
   switch (format) {
     case 'excel':
       return renderExcel(def);

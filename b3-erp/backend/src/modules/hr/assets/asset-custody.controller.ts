@@ -1,6 +1,11 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { AllocateAssetDto, AssetNoteDto, RetireAssetDto, ReturnAssetDto } from './asset-custody.dto';
+import {
+  AllocateAssetDto,
+  AssetNoteDto,
+  RetireAssetDto,
+  ReturnAssetDto,
+} from './asset-custody.dto';
 import { AssetCustodyService } from './asset-custody.service';
 
 @ApiTags('HR - Asset Custody')

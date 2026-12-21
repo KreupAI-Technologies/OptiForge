@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupplyChainRisk, RiskLevel, RiskCategory } from '../entities/supply-chain-risk.entity';
@@ -36,13 +32,20 @@ export class SupplyChainRiskService {
     id: string,
     itemId: string,
     input: ApproveReorderInput,
-  ): Promise<{ created: boolean; requisitionId?: string; requisitionNumber?: string; risk: SupplyChainRisk }> {
+  ): Promise<{
+    created: boolean;
+    requisitionId?: string;
+    requisitionNumber?: string;
+    risk: SupplyChainRisk;
+  }> {
     const quantity = Number(input?.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new BadRequestException('quantity must be a positive number');
     }
     return this.supplyChainRiskRepository.manager.transaction(async (m) => {
-      const risk = await m.getRepository(SupplyChainRisk).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      const risk = await m
+        .getRepository(SupplyChainRisk)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!risk) throw new NotFoundException(`Supply Chain Risk with ID ${id} not found`);
       const item = (risk.affectedItems ?? []).find((i) => i.itemId === itemId);
       if (!item) throw new NotFoundException(`Item ${itemId} is not affected by this risk`);
@@ -51,7 +54,12 @@ export class SupplyChainRiskService {
         if (settled.effectiveness !== 'requisitioned') {
           throw new BadRequestException(`The reorder of ${item.itemName} was already dismissed`);
         }
-        return { created: false, requisitionId: settled.requisitionId, requisitionNumber: settled.requisitionNumber, risk };
+        return {
+          created: false,
+          requisitionId: settled.requisitionId,
+          requisitionNumber: settled.requisitionNumber,
+          risk,
+        };
       }
       const ctx = TenantContext.current();
       const who = ctx?.username || ctx?.userId || 'system';
@@ -95,7 +103,8 @@ export class SupplyChainRiskService {
 
   async create(createDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
     const record = this.supplyChainRiskRepository.create(createDto);
-    record.overallRiskScore = (Number(createDto.probabilityScore) + Number(createDto.impactScore)) / 2;
+    record.overallRiskScore =
+      (Number(createDto.probabilityScore) + Number(createDto.impactScore)) / 2;
     record.riskLevel = this.calculateRiskLevel(record.overallRiskScore);
     return this.supplyChainRiskRepository.save(record);
   }
@@ -150,9 +159,14 @@ export class SupplyChainRiskService {
    * transaction, so no writer can save a stale copy of the array over a
    * reorder approval (and its requisition marker) committed meanwhile.
    */
-  private withLockedRisk(id: string, fn: (risk: SupplyChainRisk) => void): Promise<SupplyChainRisk> {
+  private withLockedRisk(
+    id: string,
+    fn: (risk: SupplyChainRisk) => void,
+  ): Promise<SupplyChainRisk> {
     return this.supplyChainRiskRepository.manager.transaction(async (m) => {
-      const risk = await m.getRepository(SupplyChainRisk).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      const risk = await m
+        .getRepository(SupplyChainRisk)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!risk) throw new NotFoundException(`Supply Chain Risk with ID ${id} not found`);
       fn(risk);
       return m.getRepository(SupplyChainRisk).save(risk);
@@ -166,14 +180,17 @@ export class SupplyChainRiskService {
       if (updateDto.mitigationActions) {
         // A reorder approval or dismissal is a record of what was done (and
         // of a requisition raised): an edit of the list cannot drop it.
-        const kept = new Set((record.mitigationActions ?? []).map((a) => a?.reorderItemId).filter(Boolean));
+        const kept = new Set(
+          (record.mitigationActions ?? []).map((a) => a?.reorderItemId).filter(Boolean),
+        );
         record.mitigationActions = [
           ...(record.mitigationActions ?? []),
           ...settled.filter((a) => !kept.has(a.reorderItemId)),
         ];
       }
       if (updateDto.probabilityScore || updateDto.impactScore) {
-        record.overallRiskScore = (Number(record.probabilityScore) + Number(record.impactScore)) / 2;
+        record.overallRiskScore =
+          (Number(record.probabilityScore) + Number(record.impactScore)) / 2;
         record.riskLevel = this.calculateRiskLevel(record.overallRiskScore);
       }
     });
@@ -203,10 +220,16 @@ export class SupplyChainRiskService {
     });
   }
 
-  async updateMitigationStatus(id: string, actionIndex: number, status: 'pending' | 'in_progress' | 'completed'): Promise<SupplyChainRisk> {
+  async updateMitigationStatus(
+    id: string,
+    actionIndex: number,
+    status: 'pending' | 'in_progress' | 'completed',
+  ): Promise<SupplyChainRisk> {
     return this.withLockedRisk(id, (record) => {
       if (record.mitigationActions && record.mitigationActions[actionIndex]) {
-        record.mitigationActions = record.mitigationActions.map((a, i) => (i === actionIndex ? { ...a, status } : a));
+        record.mitigationActions = record.mitigationActions.map((a, i) =>
+          i === actionIndex ? { ...a, status } : a,
+        );
       }
     });
   }
@@ -215,19 +238,23 @@ export class SupplyChainRiskService {
     const risks = await this.findAll({ companyId, isActive: true });
 
     const byLevel: Record<RiskLevel, number> = {
-      critical: 0, high: 0, medium: 0, low: 0,
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
     };
     const byCategory: Record<string, number> = {};
 
-    risks.forEach(r => {
+    risks.forEach((r) => {
       byLevel[r.riskLevel]++;
       byCategory[r.category] = (byCategory[r.category] || 0) + 1;
     });
 
-    const singleSourceRisks = risks.filter(r => r.sourceType === 'single');
-    const avgRiskScore = risks.length > 0
-      ? risks.reduce((sum, r) => sum + Number(r.overallRiskScore), 0) / risks.length
-      : 0;
+    const singleSourceRisks = risks.filter((r) => r.sourceType === 'single');
+    const avgRiskScore =
+      risks.length > 0
+        ? risks.reduce((sum, r) => sum + Number(r.overallRiskScore), 0) / risks.length
+        : 0;
 
     return {
       totalRisks: risks.length,
@@ -235,12 +262,14 @@ export class SupplyChainRiskService {
       byCategory,
       singleSourceCount: singleSourceRisks.length,
       averageRiskScore: avgRiskScore,
-      criticalItems: risks.filter(r => r.riskLevel === 'critical').map(r => ({
-        id: r.id,
-        name: r.riskName,
-        supplier: r.supplierName,
-        score: r.overallRiskScore,
-      })),
+      criticalItems: risks
+        .filter((r) => r.riskLevel === 'critical')
+        .map((r) => ({
+          id: r.id,
+          name: r.riskName,
+          supplier: r.supplierName,
+          score: r.overallRiskScore,
+        })),
     };
   }
 
@@ -248,8 +277,8 @@ export class SupplyChainRiskService {
     const risks = await this.findAll({ companyId, isActive: true });
 
     const alerts: any[] = [];
-    risks.forEach(r => {
-      (r.affectedItems || []).forEach(item => {
+    risks.forEach((r) => {
+      (r.affectedItems || []).forEach((item) => {
         if (item.stockStatus === 'critical' || item.stockStatus === 'low') {
           alerts.push({
             riskId: r.id,

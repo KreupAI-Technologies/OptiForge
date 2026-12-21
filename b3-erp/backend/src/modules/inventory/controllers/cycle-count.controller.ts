@@ -27,7 +27,9 @@ export class CycleCountController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create/schedule a cycle count plan (generates items by warehouse/ABC scope)' })
+  @ApiOperation({
+    summary: 'Create/schedule a cycle count plan (generates items by warehouse/ABC scope)',
+  })
   async create(
     @Body()
     body: {
@@ -64,7 +66,9 @@ export class CycleCountController {
   }
 
   @Post(':id/complete')
-  @ApiOperation({ summary: 'Complete and reconcile a plan (creates a stock adjustment for variances)' })
+  @ApiOperation({
+    summary: 'Complete and reconcile a plan (creates a stock adjustment for variances)',
+  })
   async complete(
     @Param('id') id: string,
     @Body() body: { results?: { itemId: string; actualQty: number }[] },

@@ -16,28 +16,48 @@ describe('support scheduled reports: due calculation', () => {
 
   it('weekly runs on the chosen day (Monday by default)', () => {
     // 2026-12-17 is a Thursday
-    expect(nextRunAfter({ frequency: 'weekly', dayOfWeek: 'friday', time: '07:00' }, at('2026-12-17T12:00:00Z'))).toEqual(
-      at('2026-12-18T07:00:00Z'),
-    );
-    expect(nextRunAfter({ frequency: 'weekly', dayOfWeek: null as any, time: '09:00' }, at('2026-12-17T12:00:00Z'))).toEqual(
-      at('2026-12-21T09:00:00Z'),
-    );
-    expect(nextRunAfter({ frequency: 'weekly', dayOfWeek: 'thursday', time: '09:00' }, at('2026-12-17T12:00:00Z'))).toEqual(
-      at('2026-12-24T09:00:00Z'),
-    );
+    expect(
+      nextRunAfter(
+        { frequency: 'weekly', dayOfWeek: 'friday', time: '07:00' },
+        at('2026-12-17T12:00:00Z'),
+      ),
+    ).toEqual(at('2026-12-18T07:00:00Z'));
+    expect(
+      nextRunAfter(
+        { frequency: 'weekly', dayOfWeek: null as any, time: '09:00' },
+        at('2026-12-17T12:00:00Z'),
+      ),
+    ).toEqual(at('2026-12-21T09:00:00Z'));
+    expect(
+      nextRunAfter(
+        { frequency: 'weekly', dayOfWeek: 'thursday', time: '09:00' },
+        at('2026-12-17T12:00:00Z'),
+      ),
+    ).toEqual(at('2026-12-24T09:00:00Z'));
   });
 
   it('monthly on the 1st, quarterly on the 1st of the quarter', () => {
-    expect(nextRunAfter({ frequency: 'monthly', dayOfWeek: null as any, time: '06:00' }, at('2026-12-17T12:00:00Z'))).toEqual(
-      at('2027-01-01T06:00:00Z'),
-    );
-    expect(nextRunAfter({ frequency: 'quarterly', dayOfWeek: null as any, time: '06:00' }, at('2026-11-02T00:00:00Z'))).toEqual(
-      at('2027-01-01T06:00:00Z'),
-    );
-    expect(nextRunAfter({ frequency: 'quarterly', dayOfWeek: null as any, time: '06:00' }, at('2026-01-01T05:00:00Z'))).toEqual(
-      at('2026-01-01T06:00:00Z'),
-    );
-    expect(nextRunAfter({ frequency: 'hourly', dayOfWeek: null as any, time: '06:00' }, new Date())).toBeNull();
+    expect(
+      nextRunAfter(
+        { frequency: 'monthly', dayOfWeek: null as any, time: '06:00' },
+        at('2026-12-17T12:00:00Z'),
+      ),
+    ).toEqual(at('2027-01-01T06:00:00Z'));
+    expect(
+      nextRunAfter(
+        { frequency: 'quarterly', dayOfWeek: null as any, time: '06:00' },
+        at('2026-11-02T00:00:00Z'),
+      ),
+    ).toEqual(at('2027-01-01T06:00:00Z'));
+    expect(
+      nextRunAfter(
+        { frequency: 'quarterly', dayOfWeek: null as any, time: '06:00' },
+        at('2026-01-01T05:00:00Z'),
+      ),
+    ).toEqual(at('2026-01-01T06:00:00Z'));
+    expect(
+      nextRunAfter({ frequency: 'hourly', dayOfWeek: null as any, time: '06:00' }, new Date()),
+    ).toBeNull();
   });
 
   it('a send covers the period ending at its slot', () => {
@@ -45,7 +65,9 @@ describe('support scheduled reports: due calculation', () => {
       from: at('2026-12-14T09:00:00Z'),
       to: at('2026-12-21T09:00:00Z'),
     });
-    expect(periodEnding('monthly', at('2027-01-01T06:00:00Z')).from).toEqual(at('2026-12-01T06:00:00Z'));
+    expect(periodEnding('monthly', at('2027-01-01T06:00:00Z')).from).toEqual(
+      at('2026-12-01T06:00:00Z'),
+    );
   });
 });
 
@@ -55,7 +77,10 @@ describe('support scheduled reports: claim and send', () => {
     dataset: 'by_priority',
     from: '',
     to: '',
-    columns: [{ key: 'label', header: 'Priority' }, { key: 'total', header: 'Tickets' }],
+    columns: [
+      { key: 'label', header: 'Priority' },
+      { key: 'total', header: 'Tickets' },
+    ],
     rows: [{ label: 'high', total: 3 }],
   };
 
@@ -78,7 +103,7 @@ describe('support scheduled reports: claim and send', () => {
       execute: jest.fn(async () => {
         updates.push({ set: qb._set, where: qb._where });
         const isClaim = qb._where.some(([sql]: [string]) => sql.includes('= :slot'));
-        return { affected: isClaim ? opts.affected ?? 1 : 1 };
+        return { affected: isClaim ? (opts.affected ?? 1) : 1 };
       }),
     };
     const repo: any = {
@@ -88,7 +113,13 @@ describe('support scheduled reports: claim and send', () => {
     const analytics: any = { reportFor: jest.fn(async () => table) };
     const results = [...(opts.mail ?? [true, true])];
     const email: any = { sendMail: jest.fn(async () => results.shift() ?? true) };
-    return { svc: new SupportReportSenderService(repo, analytics, email), repo, analytics, email, updates };
+    return {
+      svc: new SupportReportSenderService(repo, analytics, email),
+      repo,
+      analytics,
+      email,
+      updates,
+    };
   }
 
   const schedule = (over: any = {}) => ({
@@ -115,8 +146,16 @@ describe('support scheduled reports: claim and send', () => {
     expect(updates[0].where).toEqual(
       expect.arrayContaining([['"nextRunAt" = :slot', { slot: at('2026-12-21T09:00:00Z') }]]),
     );
-    expect(updates[0].set).toMatchObject({ nextRunAt: at('2026-12-28T09:00:00Z'), lastRunStatus: 'running' });
-    expect(analytics.reportFor).toHaveBeenCalledWith('by_priority', 'Weekly SLA', at('2026-12-14T09:00:00Z'), at('2026-12-21T09:00:00Z'));
+    expect(updates[0].set).toMatchObject({
+      nextRunAt: at('2026-12-28T09:00:00Z'),
+      lastRunStatus: 'running',
+    });
+    expect(analytics.reportFor).toHaveBeenCalledWith(
+      'by_priority',
+      'Weekly SLA',
+      at('2026-12-14T09:00:00Z'),
+      at('2026-12-21T09:00:00Z'),
+    );
     expect(email.sendMail).toHaveBeenCalledTimes(2);
     const [to, subject, , , attachments] = email.sendMail.mock.calls[0];
     expect(to).toBe('a@x.io');
@@ -124,7 +163,12 @@ describe('support scheduled reports: claim and send', () => {
     expect(attachments[0].filename).toBe('weekly-sla-2026-12-21.xlsx');
     expect(Buffer.isBuffer(attachments[0].content)).toBe(true);
     expect(attachments[0].content.subarray(0, 2).toString()).toBe('PK');
-    expect(updates[1].set).toMatchObject({ lastRunStatus: 'success', lastError: null, lastDeliveredCount: 2, lastRowCount: 1 });
+    expect(updates[1].set).toMatchObject({
+      lastRunStatus: 'success',
+      lastError: null,
+      lastDeliveredCount: 2,
+      lastRowCount: 1,
+    });
   });
 
   it('sends nothing when another instance claimed the slot first', async () => {
@@ -136,7 +180,9 @@ describe('support scheduled reports: claim and send', () => {
 
   it('gives an untimed schedule its first slot without sending', async () => {
     const { svc, email, updates } = setup();
-    expect(await svc.runScheduled(schedule({ nextRunAt: null }) as any, at('2026-12-17T12:00:00Z'))).toBeNull();
+    expect(
+      await svc.runScheduled(schedule({ nextRunAt: null }) as any, at('2026-12-17T12:00:00Z')),
+    ).toBeNull();
     expect(updates[0].set).toEqual({ nextRunAt: at('2026-12-21T09:00:00Z') });
     expect(updates[0].where).toEqual(expect.arrayContaining([['"nextRunAt" IS NULL', undefined]]));
     expect(email.sendMail).not.toHaveBeenCalled();
@@ -144,13 +190,17 @@ describe('support scheduled reports: claim and send', () => {
 
   it('records partial and failed sends with the reason', async () => {
     const a = setup({ mail: [true, false] });
-    expect(await a.svc.runScheduled(schedule({ format: 'csv' }) as any, at('2026-12-21T09:05:00Z'))).toMatchObject({
+    expect(
+      await a.svc.runScheduled(schedule({ format: 'csv' }) as any, at('2026-12-21T09:05:00Z')),
+    ).toMatchObject({
       status: 'partial',
       error: '1 of 2 email(s) could not be sent',
     });
     expect(a.email.sendMail.mock.calls[0][4][0]).toMatchObject({ contentType: 'text/csv' });
     const b = setup();
-    expect(await b.svc.runScheduled(schedule({ recipients: [] }) as any, at('2026-12-21T09:05:00Z'))).toMatchObject({
+    expect(
+      await b.svc.runScheduled(schedule({ recipients: [] }) as any, at('2026-12-21T09:05:00Z')),
+    ).toMatchObject({
       status: 'failed',
       error: 'The schedule has no valid recipients',
     });

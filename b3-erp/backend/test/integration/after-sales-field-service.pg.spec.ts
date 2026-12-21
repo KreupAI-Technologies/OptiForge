@@ -10,7 +10,10 @@ import { FieldServiceJobRecord } from '../../src/modules/after-sales-service/ent
 import { ServiceContractRecord } from '../../src/modules/after-sales-service/entities/service-contract-record.entity';
 import { ServiceContractsService } from '../../src/modules/after-sales-service/service-contracts/service-contracts.service';
 import { Technician } from '../../src/modules/after-sales-service/entities/technician.entity';
-import { FieldServiceService, planRoute } from '../../src/modules/after-sales-service/field-service/field-service.service';
+import {
+  FieldServiceService,
+  planRoute,
+} from '../../src/modules/after-sales-service/field-service/field-service.service';
 import { ServiceRequestsService } from '../../src/modules/after-sales-service/service-requests/service-requests.service';
 import { FieldServiceJobsTable1797470000000 } from '../../src/database/migrations/1797470000000-FieldServiceJobsTable';
 import { CrmCustomer } from '../../src/modules/crm/entities/crm-customer.entity';
@@ -60,7 +63,10 @@ describePg('After-sales field service dispatch and routing', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     svc = new ServiceRequestsService(
       ds.getRepository(ServiceRequestRecord),
       ds.getRepository(ServiceRequestEvent),
@@ -73,12 +79,19 @@ describePg('After-sales field service dispatch and routing', () => {
       ds.getRepository(ServiceRequestRecord),
       ds.getRepository(CrmCustomer),
       svc,
-      new ServiceContractsService(ds.getRepository(ServiceContractRecord), ds.getRepository(CrmCustomer)),
+      new ServiceContractsService(
+        ds.getRepository(ServiceContractRecord),
+        ds.getRepository(CrmCustomer),
+      ),
     );
     const c = await desk(() =>
-      ds.getRepository(CrmCustomer).save(
-        ds.getRepository(CrmCustomer).create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
-      ),
+      ds
+        .getRepository(CrmCustomer)
+        .save(
+          ds
+            .getRepository(CrmCustomer)
+            .create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
+        ),
     );
     customerId = c.id;
   });
@@ -99,17 +112,44 @@ describePg('After-sales field service dispatch and routing', () => {
 
   it('books, dispatches and completes a visit for a service request', async () => {
     const ravi = await desk(() =>
-      fs.createTechnician({ technicianName: 'Ravi', phone: '90000 00001', skills: ['repair'], serviceAreas: ['Kochi'], baseLocation: '9.97,76.28', maxJobsPerDay: 2 }),
+      fs.createTechnician({
+        technicianName: 'Ravi',
+        phone: '90000 00001',
+        skills: ['repair'],
+        serviceAreas: ['Kochi'],
+        baseLocation: '9.97,76.28',
+        maxJobsPerDay: 2,
+      }),
     );
-    const anu = await desk(() => fs.createTechnician({ technicianName: 'Anu', phone: '90000 00002', baseLocation: '10.5,76.2' }));
+    const anu = await desk(() =>
+      fs.createTechnician({
+        technicianName: 'Anu',
+        phone: '90000 00002',
+        baseLocation: '10.5,76.2',
+      }),
+    );
     expect(ravi.technicianCode).toBe('TECH-0001');
 
-    const sr = await desk(() => svc.create({ customerId, subject: 'Oven not heating', priority: 'high' }));
+    const sr = await desk(() =>
+      svc.create({ customerId, subject: 'Oven not heating', priority: 'high' }),
+    );
     const day = tomorrow();
     const job = await desk(() =>
-      fs.createJob({ serviceRequestId: sr.id, scheduledDate: day, scheduledTimeSlot: '10:00-12:00', city: 'Kochi', gpsCoordinates: '9.98,76.29' }),
+      fs.createJob({
+        serviceRequestId: sr.id,
+        scheduledDate: day,
+        scheduledTimeSlot: '10:00-12:00',
+        city: 'Kochi',
+        gpsCoordinates: '9.98,76.29',
+      }),
     );
-    expect(job).toMatchObject({ status: 'scheduled', customerName: 'Harbour Grill', serviceAddress: 'Kochi', priority: 'high', createdBy: 'desk' });
+    expect(job).toMatchObject({
+      status: 'scheduled',
+      customerName: 'Harbour Grill',
+      serviceAddress: 'Kochi',
+      priority: 'high',
+      createdBy: 'desk',
+    });
     // The booked day comes back as that day, whatever the server's time zone.
     expect(job.scheduledDate).toBe(day);
     expect((await desk(() => fs.findOneJob(job.id))).scheduledDate).toBe(day);
@@ -124,21 +164,52 @@ describePg('After-sales field service dispatch and routing', () => {
     const assigned = await desk(() => fs.assignEngineer(job.id, { technicianId: ravi.id }));
     expect(assigned).toMatchObject({ status: 'assigned', technicianName: 'Ravi' });
     // The request is assigned (and acknowledged) too.
-    expect(await desk(() => svc.findOne(sr.id))).toMatchObject({ status: 'acknowledged', assignedTechnician: 'Ravi' });
+    expect(await desk(() => svc.findOne(sr.id))).toMatchObject({
+      status: 'acknowledged',
+      assignedTechnician: 'Ravi',
+    });
 
     // Same slot clash, then the daily limit.
-    const clash = await desk(() => fs.createJob({ customerId, scheduledDate: day, scheduledTimeSlot: '10:00-12:00', gpsCoordinates: '9.99,76.30' }));
-    await expect(desk(() => fs.assignEngineer(clash.id, { technicianId: ravi.id }))).rejects.toThrow(/already has FSJ/);
-    await desk(() => fs.rescheduleJob(clash.id, { scheduledDate: day, scheduledTimeSlot: '08:00-10:00' }));
+    const clash = await desk(() =>
+      fs.createJob({
+        customerId,
+        scheduledDate: day,
+        scheduledTimeSlot: '10:00-12:00',
+        gpsCoordinates: '9.99,76.30',
+      }),
+    );
+    await expect(
+      desk(() => fs.assignEngineer(clash.id, { technicianId: ravi.id })),
+    ).rejects.toThrow(/already has FSJ/);
+    await desk(() =>
+      fs.rescheduleJob(clash.id, { scheduledDate: day, scheduledTimeSlot: '08:00-10:00' }),
+    );
     await desk(() => fs.assignEngineer(clash.id, { technicianId: ravi.id }));
     // Booking straight onto a full day fails as a whole: no job is left behind.
     const before = (await desk(() => fs.findAllJobs({}))).length;
     await expect(
-      desk(() => fs.createJob({ customerName: 'Walk-in', serviceAddress: 'Aluva', scheduledDate: day, scheduledTimeSlot: '16:00-18:00', technicianId: ravi.id })),
+      desk(() =>
+        fs.createJob({
+          customerName: 'Walk-in',
+          serviceAddress: 'Aluva',
+          scheduledDate: day,
+          scheduledTimeSlot: '16:00-18:00',
+          technicianId: ravi.id,
+        }),
+      ),
     ).rejects.toThrow(/limit 2/);
     expect((await desk(() => fs.findAllJobs({}))).length).toBe(before);
-    const third = await desk(() => fs.createJob({ customerName: 'Walk-in', serviceAddress: 'Aluva', scheduledDate: day, scheduledTimeSlot: '14:00-16:00' }));
-    await expect(desk(() => fs.assignEngineer(third.id, { technicianId: ravi.id }))).rejects.toThrow(/limit 2/);
+    const third = await desk(() =>
+      fs.createJob({
+        customerName: 'Walk-in',
+        serviceAddress: 'Aluva',
+        scheduledDate: day,
+        scheduledTimeSlot: '14:00-16:00',
+      }),
+    );
+    await expect(
+      desk(() => fs.assignEngineer(third.id, { technicianId: ravi.id })),
+    ).rejects.toThrow(/limit 2/);
     await desk(() => fs.assignEngineer(third.id, { technicianId: anu.id }));
 
     // Route: earlier slot first, then the later one.
@@ -151,15 +222,21 @@ describePg('After-sales field service dispatch and routing', () => {
     expect((await desk(() => fs.dispatchJob(job.id))).status).toBe('dispatched');
     const onTheWay = (await desk(() => fs.listTechnicians())).find((t) => t.id === ravi.id)!;
     expect(onTheWay.availabilityStatus).toBe('en_route');
-    await expect(desk(() => fs.setTechnicianStatus(ravi.id, { availabilityStatus: 'off_duty' }))).rejects.toThrow(/in the field/);
+    await expect(
+      desk(() => fs.setTechnicianStatus(ravi.id, { availabilityStatus: 'off_duty' })),
+    ).rejects.toThrow(/in the field/);
     expect((await desk(() => fs.startJob(job.id, '9.98,76.29'))).status).toBe('in_progress');
     expect((await desk(() => svc.findOne(sr.id))).status).toBe('in_progress');
 
-    await expect(desk(() => fs.cancelJob(job.id, 'no longer needed'))).rejects.toThrow(/Cannot cancel/);
+    await expect(desk(() => fs.cancelJob(job.id, 'no longer needed'))).rejects.toThrow(
+      /Cannot cancel/,
+    );
     const done = await desk(() =>
       fs.completeJob(job.id, {
         workPerformed: 'Replaced thermostat',
-        partsUsed: [{ partNumber: 'TH-20', description: 'Thermostat', quantity: 2, unitPrice: 450 }],
+        partsUsed: [
+          { partNumber: 'TH-20', description: 'Thermostat', quantity: 2, unitPrice: 450 },
+        ],
         laborHours: 1.5,
         laborRate: 600,
         travelCost: 100,
@@ -175,7 +252,13 @@ describePg('After-sales field service dispatch and routing', () => {
       firstTimeFix: true,
       billingStatus: 'to_invoice',
     });
-    expect(done.timeline.map((e) => e.action)).toEqual(['created', 'assigned', 'dispatched', 'started', 'completed']);
+    expect(done.timeline.map((e) => e.action)).toEqual([
+      'created',
+      'assigned',
+      'dispatched',
+      'started',
+      'completed',
+    ]);
     expect(done.timeline.every((e) => e.by === 'desk')).toBe(true);
     const resolved = await desk(() => svc.findOne(sr.id));
     expect(resolved.status).toBe('resolved');
@@ -191,7 +274,9 @@ describePg('After-sales field service dispatch and routing', () => {
     expect(await as(B, 'other', () => fs.findAllJobs())).toHaveLength(0);
     expect(await as(B, 'other', () => fs.listTechnicians())).toHaveLength(0);
     await expect(as(B, 'other', () => fs.findOneJob(job.id))).rejects.toThrow(/not found/);
-    await expect(as(B, 'other', () => fs.assignEngineer(third.id, { technicianId: anu.id }))).rejects.toThrow(/not found/);
+    await expect(
+      as(B, 'other', () => fs.assignEngineer(third.id, { technicianId: anu.id })),
+    ).rejects.toThrow(/not found/);
   });
 
   it('plans a route by slot, then nearest stop', () => {
@@ -249,7 +334,16 @@ describePg('After-sales field service dispatch and routing', () => {
     );
     await ds.query(
       `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-reports', 'SR-000001', $1, $2)`,
-      [A, JSON.stringify({ id: 'SR-000001', fieldServiceJobId: 'FSJ-000008', workDescription: 'Replaced igniter', customerSignature: 'Chef Joseph', signedDate: '2025-01-03T10:00:00.000Z' })],
+      [
+        A,
+        JSON.stringify({
+          id: 'SR-000001',
+          fieldServiceJobId: 'FSJ-000008',
+          workDescription: 'Replaced igniter',
+          customerSignature: 'Chef Joseph',
+          signedDate: '2025-01-03T10:00:00.000Z',
+        }),
+      ],
     );
     const qr = ds.createQueryRunner();
     await new FieldServiceJobsTable1797470000000().up(qr);
@@ -266,10 +360,18 @@ describePg('After-sales field service dispatch and routing', () => {
     });
     expect(JSON.parse(served.jobReport!)).toMatchObject({ id: 'SR-000001' });
     const [moved] = await desk(() => fs.findAllJobs({ search: 'FS-2025-000007' }));
-    expect(moved).toMatchObject({ priority: 'critical', status: 'dispatched', technicianName: 'Mani', estimatedDuration: 120, workDescription: 'Fryer check' });
+    expect(moved).toMatchObject({
+      priority: 'critical',
+      status: 'dispatched',
+      technicianName: 'Mani',
+      estimatedDuration: 120,
+      workDescription: 'Fryer check',
+    });
     expect(moved.technicianId).toBeTruthy();
     // The source documents stay as an archive.
-    const left = await ds.query(`SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.field-service-jobs'`);
+    const left = await ds.query(
+      `SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.field-service-jobs'`,
+    );
     expect(left[0].n).toBe(2);
   });
 });

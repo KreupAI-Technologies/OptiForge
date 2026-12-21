@@ -31,7 +31,11 @@ export class SsoController {
     // The provider sends the browser back with a cross-site top-level GET:
     // the state cookie must be Lax (or None) to come along.
     const base = clearCookieOptions(this.cookies);
-    return { ...base, sameSite: base.sameSite === 'none' ? ('none' as const) : ('lax' as const), maxAge: 10 * 60 * 1000 };
+    return {
+      ...base,
+      sameSite: base.sameSite === 'none' ? ('none' as const) : ('lax' as const),
+      maxAge: 10 * 60 * 1000,
+    };
   }
 
   private toLogin(res: Response, message: string) {
@@ -42,13 +46,20 @@ export class SsoController {
   @Public()
   @Get('start')
   @ApiOperation({ summary: "Redirects to the company's identity provider for this email's domain" })
-  async start(@Query('email') email: string, @Query('next') next: string | undefined, @Res() res: Response) {
+  async start(
+    @Query('email') email: string,
+    @Query('next') next: string | undefined,
+    @Res() res: Response,
+  ) {
     try {
       const { redirect, state } = await this.sso.start(email, next);
       res.cookie(STATE_COOKIE, state, this.stateCookieOptions());
       return res.redirect(302, redirect);
     } catch (err) {
-      return this.toLogin(res, err instanceof SsoLoginError ? err.message : 'Single sign-on is not available right now');
+      return this.toLogin(
+        res,
+        err instanceof SsoLoginError ? err.message : 'Single sign-on is not available right now',
+      );
     }
   }
 
@@ -67,7 +78,10 @@ export class SsoController {
         cookie: req.cookies?.[STATE_COOKIE],
       });
       const ua = req.headers['user-agent'];
-      const result = await this.auth.login({ id: userId }, { ip: req.ip ?? null, userAgent: typeof ua === 'string' ? ua : null });
+      const result = await this.auth.login(
+        { id: userId },
+        { ip: req.ip ?? null, userAgent: typeof ua === 'string' ? ua : null },
+      );
       res.cookie(ACCESS_COOKIE, result.access_token, accessCookieOptions(this.cookies));
       res.cookie(REFRESH_COOKIE, result.refresh_token, refreshCookieOptions(this.cookies));
       // Continue with a navigation that starts on our own site, so cookies set

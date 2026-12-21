@@ -41,7 +41,9 @@ export class BackupRecordController {
 
   @Post()
   @ApiOperation({ summary: 'Create backup record' })
-  async create(@Body(new EntityBodyPipe(BackupRecord)) data: Partial<BackupRecord>): Promise<BackupRecord> {
+  async create(
+    @Body(new EntityBodyPipe(BackupRecord)) data: Partial<BackupRecord>,
+  ): Promise<BackupRecord> {
     return this.service.create(data);
   }
 
@@ -53,9 +55,6 @@ export class BackupRecordController {
   ): Promise<BackupRecord> {
     return this.service.update(id, data);
   }
-
-
-
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

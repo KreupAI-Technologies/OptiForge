@@ -40,7 +40,9 @@ export class CashForecastService {
       horizonDays: Math.round(num(q.horizonDays, 'horizonDays', 90, 7, 366)),
       bucket: (q.bucket as 'week' | 'month') || 'week',
       collectionEfficiency: num(q.collectionEfficiency, 'collectionEfficiency', 100, 0, 100),
-      collectionDelayDays: Math.round(num(q.collectionDelayDays, 'collectionDelayDays', 0, -60, 180)),
+      collectionDelayDays: Math.round(
+        num(q.collectionDelayDays, 'collectionDelayDays', 0, -60, 180),
+      ),
       paymentDelayDays: Math.round(num(q.paymentDelayDays, 'paymentDelayDays', 0, -60, 180)),
     };
     const includeRunRate = q.includeRunRate !== 'false';

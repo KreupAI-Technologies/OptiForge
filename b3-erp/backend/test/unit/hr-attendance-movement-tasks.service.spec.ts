@@ -65,9 +65,7 @@ describe('AttendanceRecordService', () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create({ present: 22 } as any);
-    expect(result).toEqual(
-      expect.objectContaining({ companyId: 'company-1', present: 22 }),
-    );
+    expect(result).toEqual(expect.objectContaining({ companyId: 'company-1', present: 22 }));
   });
 });
 
@@ -108,9 +106,7 @@ describe('EmployeeMovementService', () => {
 
   it('update throws when missing', async () => {
     repo.findOne.mockResolvedValue(null);
-    await expect(service.update('x', {} as any)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.update('x', {} as any)).rejects.toThrow(NotFoundException);
   });
 
   it('remove deletes the found entity', async () => {

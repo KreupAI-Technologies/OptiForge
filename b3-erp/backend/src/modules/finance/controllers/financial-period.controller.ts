@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { FinancialPeriodService } from '../services/financial-period.service';
@@ -33,7 +42,10 @@ export class FinancialPeriodController {
   ) {}
 
   @Get('profit-centers/performance')
-  @ApiOperation({ summary: 'Revenue, direct and operating costs and profit per profit center, from the posted ledger' })
+  @ApiOperation({
+    summary:
+      'Revenue, direct and operating costs and profit per profit center, from the posted ledger',
+  })
   profitCenterPerformance(@Query('from') from?: string, @Query('to') to?: string) {
     return this.profitCenters.performance(from, to);
   }

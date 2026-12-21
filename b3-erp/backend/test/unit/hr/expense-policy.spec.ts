@@ -40,10 +40,18 @@ describe('expense policy', () => {
   });
 
   it('checks cap, receipt threshold, window and active flag', () => {
-    expect(policyViolations({ amount: 400, billDate: '2026-12-01' }, travel, '2026-12-19')).toEqual([]);
-    expect(policyViolations({ amount: 600, receiptAttached: true }, travel, '2026-12-19')).toEqual([]);
+    expect(policyViolations({ amount: 400, billDate: '2026-12-01' }, travel, '2026-12-19')).toEqual(
+      [],
+    );
+    expect(policyViolations({ amount: 600, receiptAttached: true }, travel, '2026-12-19')).toEqual(
+      [],
+    );
     expect(policyViolations({ amount: 600, documentsCount: 1 }, travel, '2026-12-19')).toEqual([]);
-    const v = policyViolations({ amount: 6000, billDate: '2026-10-01' }, { ...travel, isActive: false }, '2026-12-19');
+    const v = policyViolations(
+      { amount: 6000, billDate: '2026-10-01' },
+      { ...travel, isActive: false },
+      '2026-12-19',
+    );
     expect(v).toHaveLength(4);
     expect(v.join(' ')).toMatch(/no longer in use/);
     expect(v.join(' ')).toMatch(/capped at 5000.00/);
@@ -52,9 +60,9 @@ describe('expense policy', () => {
   });
 
   it('needs a receipt on every claim when there is no threshold', () => {
-    expect(policyViolations({ amount: 1 }, { ...travel, receiptThreshold: null }, '2026-12-19')).toEqual([
-      'Travel claims need a receipt',
-    ]);
+    expect(
+      policyViolations({ amount: 1 }, { ...travel, receiptThreshold: null }, '2026-12-19'),
+    ).toEqual(['Travel claims need a receipt']);
   });
 
   it('prefers the category rule, then the narrowest band', () => {
@@ -70,7 +78,15 @@ describe('expense policy', () => {
 
   it('orders and renumbers levels and validates rules', () => {
     expect(
-      orderedLevels(rule({ levels: [{ level: 5, role: 'CFO' }, { level: 2, role: ' MANAGER ' }, { level: 3, role: '' }] })),
+      orderedLevels(
+        rule({
+          levels: [
+            { level: 5, role: 'CFO' },
+            { level: 2, role: ' MANAGER ' },
+            { level: 3, role: '' },
+          ],
+        }),
+      ),
     ).toEqual([
       { level: 1, role: 'MANAGER' },
       { level: 2, role: 'CFO' },

@@ -1,15 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsNumber } from 'class-validator';
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { KpiAssignmentService } from '../services/kpi-assignment.service';
 import { KpiAssignment } from '../entities/kpi-assignment.entity';

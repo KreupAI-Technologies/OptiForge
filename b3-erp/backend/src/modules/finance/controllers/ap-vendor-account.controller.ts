@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ApVendorAccountService } from '../services/ap-vendor-account.service';
 import { ApVendorAccount } from '../entities/ap-vendor-account.entity';
@@ -28,7 +19,9 @@ export class ApVendorAccountController {
   @Post()
   @ApiOperation({ summary: 'Create AP vendor account' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  create(@Body(new EntityBodyPipe(ApVendorAccount)) dto: Partial<ApVendorAccount>): Promise<ApVendorAccount> {
+  create(
+    @Body(new EntityBodyPipe(ApVendorAccount)) dto: Partial<ApVendorAccount>,
+  ): Promise<ApVendorAccount> {
     return this.service.create(dto);
   }
 

@@ -4,9 +4,17 @@ import { Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Project } from '../../project/entities/project.entity';
 import { PmAccessoryItem } from '../entities/pm-accessory-item.entity';
-import { DrawingPlanDoc, PmTechnicalPlan, ShutterSpecsDoc } from '../entities/pm-technical-plan.entity';
+import {
+  DrawingPlanDoc,
+  PmTechnicalPlan,
+  ShutterSpecsDoc,
+} from '../entities/pm-technical-plan.entity';
 import { ProjectTask } from '../entities/project-task.entity';
-import { ConfirmDrawingPlanDto, CreateAccessoryItemDto, ShutterSpecsDto } from '../dto/technical-plan.dto';
+import {
+  ConfirmDrawingPlanDto,
+  CreateAccessoryItemDto,
+  ShutterSpecsDto,
+} from '../dto/technical-plan.dto';
 import { drawingPlanDates } from './drawing-plan';
 
 /** Name of the project task the confirmed drawing plan schedules. */
@@ -42,7 +50,10 @@ export class TechnicalPlanService {
   }
 
   listAccessories(projectId: string) {
-    return this.accessories.find({ where: { projectId }, order: { category: 'ASC', createdAt: 'ASC' } });
+    return this.accessories.find({
+      where: { projectId },
+      order: { category: 'ASC', createdAt: 'ASC' },
+    });
   }
 
   async addAccessory(projectId: string, dto: CreateAccessoryItemDto) {
@@ -73,7 +84,12 @@ export class TechnicalPlanService {
 
   async saveShutterSpecs(projectId: string, dto: ShutterSpecsDto): Promise<ShutterSpecsDoc> {
     const plan = await this.plan(projectId);
-    plan.shutterSpecs = { glass: { ...dto.glass }, wood: { ...dto.wood }, stone: { ...dto.stone }, metal: { ...dto.metal } };
+    plan.shutterSpecs = {
+      glass: { ...dto.glass },
+      wood: { ...dto.wood },
+      stone: { ...dto.stone },
+      metal: { ...dto.metal },
+    };
     plan.updatedBy = actor();
     return (await this.plans.save(plan)).shutterSpecs!;
   }
@@ -89,13 +105,26 @@ export class TechnicalPlanService {
    * plan shows up on the project schedule.
    */
   async confirmDrawingPlan(projectId: string, dto: ConfirmDrawingPlanDto): Promise<DrawingPlanDoc> {
-    if (Number.isNaN(Date.parse(dto.startDate))) throw new BadRequestException('startDate is not a valid day');
+    if (Number.isNaN(Date.parse(dto.startDate)))
+      throw new BadRequestException('startDate is not a valid day');
     const plan = await this.plan(projectId);
-    const { estimatedDays, completionDate } = drawingPlanDates(dto.complexity, dto.resources, dto.startDate);
+    const { estimatedDays, completionDate } = drawingPlanDates(
+      dto.complexity,
+      dto.resources,
+      dto.startDate,
+    );
     return this.plans.manager.transaction(async (em) => {
       const taskRepo = em.getRepository(ProjectTask);
-      let task = plan.drawingTaskId ? await taskRepo.findOne({ where: { id: plan.drawingTaskId } }) : null;
-      if (!task) task = taskRepo.create({ projectId, name: DRAWING_TASK_NAME, status: 'not_started', progress: 0 });
+      let task = plan.drawingTaskId
+        ? await taskRepo.findOne({ where: { id: plan.drawingTaskId } })
+        : null;
+      if (!task)
+        task = taskRepo.create({
+          projectId,
+          name: DRAWING_TASK_NAME,
+          status: 'not_started',
+          progress: 0,
+        });
       task.description = `${dto.complexity} complexity, ${dto.resources} designer(s), ${estimatedDays} working days`;
       task.startDate = dto.startDate as unknown as Date;
       task.endDate = completionDate as unknown as Date;
@@ -122,7 +151,12 @@ export class TechnicalPlanService {
   /** Drawing/design work on the project schedule (tasks named for drawings, designs, renders or layouts). */
   async drawingTasks(projectId: string) {
     await this.project(projectId);
-    const rows = await this.tasks.find({ where: { projectId }, order: { startDate: 'ASC', createdAt: 'ASC' } });
-    return rows.filter((t) => /drawing|design|render|layout/i.test(`${t.name} ${t.description ?? ''}`));
+    const rows = await this.tasks.find({
+      where: { projectId },
+      order: { startDate: 'ASC', createdAt: 'ASC' },
+    });
+    return rows.filter((t) =>
+      /drawing|design|render|layout/i.test(`${t.name} ${t.description ?? ''}`),
+    );
   }
 }

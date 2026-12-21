@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { ShippingMethodService } from '../services/shipping-method.service';
 import { ShippingMethod } from '../entities/shipping-method.entity';
 
@@ -32,7 +23,10 @@ export class ShippingMethodController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ShippingMethod)) data: Partial<ShippingMethod>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ShippingMethod)) data: Partial<ShippingMethod>,
+  ) {
     return this.service.update(id, data);
   }
 

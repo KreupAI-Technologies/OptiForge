@@ -5,20 +5,23 @@ import { ProjectAttachment } from '../../project/entities/project-attachment.ent
 
 @Controller('api/project-attachments')
 export class ProjectAttachmentController {
-    constructor(private readonly service: ProjectAttachmentService) { }
+  constructor(private readonly service: ProjectAttachmentService) {}
 
-    @Post(':projectId')
-    create(@Param('projectId') projectId: string, @Body(new EntityBodyPipe(ProjectAttachment)) data: any) {
-        return this.service.createAttachment(projectId, data);
-    }
+  @Post(':projectId')
+  create(
+    @Param('projectId') projectId: string,
+    @Body(new EntityBodyPipe(ProjectAttachment)) data: any,
+  ) {
+    return this.service.createAttachment(projectId, data);
+  }
 
-    @Get(':projectId')
-    findAll(@Param('projectId') projectId: string, @Query('category') category?: string) {
-        return this.service.getProjectAttachments(projectId, category);
-    }
+  @Get(':projectId')
+  findAll(@Param('projectId') projectId: string, @Query('category') category?: string) {
+    return this.service.getProjectAttachments(projectId, category);
+  }
 
-    @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.service.deleteAttachment(id);
-    }
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.service.deleteAttachment(id);
+  }
 }

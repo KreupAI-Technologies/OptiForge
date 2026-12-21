@@ -11,26 +11,26 @@ export class ApprovalComment {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    // Same name as prisma/manual/orphan_workflow_comments.sql created it.
-    @Index('IDX_workflow_approval_comments_approval')
-    approvalId: string;
+  @Column()
+  // Same name as prisma/manual/orphan_workflow_comments.sql created it.
+  @Index('IDX_workflow_approval_comments_approval')
+  approvalId: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    authorId: string;
+  @Column({ type: 'varchar', nullable: true })
+  authorId: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    authorName: string;
+  @Column({ type: 'varchar', nullable: true })
+  authorName: string;
 
-    @Column({ type: 'text' })
-    body: string;
+  @Column({ type: 'text' })
+  body: string;
 
-    @Column({ type: 'jsonb', nullable: true })
-    metadata: Record<string, any>;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: Record<string, any>;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 }

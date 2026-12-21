@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum PurchaseInvoiceStatus {
   DRAFT = 'Draft',
@@ -33,7 +41,10 @@ export enum MatchingStatus {
   TOLERANCE_EXCEEDED = 'Tolerance Exceeded',
 }
 
-@Unique('UQ_purchase_invoices_company_internalInvoiceNumber', ['companyId', 'internalInvoiceNumber'])
+@Unique('UQ_purchase_invoices_company_internalInvoiceNumber', [
+  'companyId',
+  'internalInvoiceNumber',
+])
 @Unique('UQ_purchase_invoices_company_purchaseReturnId', ['companyId', 'purchaseReturnId'])
 @Entity('purchase_invoices')
 export class PurchaseInvoice {

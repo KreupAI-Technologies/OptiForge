@@ -39,13 +39,15 @@ export interface EvaluationInput {
   performanceGrade?: string | null;
   onTimeDeliveryPercentage?: number | string | null;
   rejectionRate?: number | string | null;
-  actionItems?: {
-    action: string;
-    assignedTo?: string;
-    dueDate?: Date | string;
-    status?: string;
-    completedDate?: Date | string;
-  }[] | null;
+  actionItems?:
+    | {
+        action: string;
+        assignedTo?: string;
+        dueDate?: Date | string;
+        status?: string;
+        completedDate?: Date | string;
+      }[]
+    | null;
 }
 
 export interface StoredScorecardInput {
@@ -206,11 +208,36 @@ export function scorecardOverview(
   // Criteria: weight and the average sub-score across evaluated vendors.
   const evaluated = suppliers.filter((c) => c.source === 'evaluation');
   const criteria = [
-    { key: 'quality', label: 'Quality', weight: EVALUATION_WEIGHTS.quality, average: avg((c) => c.qualityScore, evaluated) },
-    { key: 'delivery', label: 'Delivery', weight: EVALUATION_WEIGHTS.delivery, average: avg((c) => c.deliveryScore, evaluated) },
-    { key: 'price', label: 'Price', weight: EVALUATION_WEIGHTS.price, average: avg((c) => c.priceScore, evaluated) },
-    { key: 'responsiveness', label: 'Responsiveness', weight: EVALUATION_WEIGHTS.responsiveness, average: avg((c) => c.responsivenessScore, evaluated) },
-    { key: 'compliance', label: 'Compliance', weight: EVALUATION_WEIGHTS.compliance, average: avg((c) => c.complianceScore, evaluated) },
+    {
+      key: 'quality',
+      label: 'Quality',
+      weight: EVALUATION_WEIGHTS.quality,
+      average: avg((c) => c.qualityScore, evaluated),
+    },
+    {
+      key: 'delivery',
+      label: 'Delivery',
+      weight: EVALUATION_WEIGHTS.delivery,
+      average: avg((c) => c.deliveryScore, evaluated),
+    },
+    {
+      key: 'price',
+      label: 'Price',
+      weight: EVALUATION_WEIGHTS.price,
+      average: avg((c) => c.priceScore, evaluated),
+    },
+    {
+      key: 'responsiveness',
+      label: 'Responsiveness',
+      weight: EVALUATION_WEIGHTS.responsiveness,
+      average: avg((c) => c.responsivenessScore, evaluated),
+    },
+    {
+      key: 'compliance',
+      label: 'Compliance',
+      weight: EVALUATION_WEIGHTS.compliance,
+      average: avg((c) => c.complianceScore, evaluated),
+    },
   ];
 
   // Quarterly history over every usable evaluation (last 5 quarters).
@@ -284,7 +311,10 @@ export function scorecardOverview(
       });
     }
   }
-  actions.sort((a, b) => Number(b.overdue) - Number(a.overdue) || (a.dueDate ?? '9').localeCompare(b.dueDate ?? '9'));
+  actions.sort(
+    (a, b) =>
+      Number(b.overdue) - Number(a.overdue) || (a.dueDate ?? '9').localeCompare(b.dueDate ?? '9'),
+  );
 
   const withActions = new Set(actions.map((a) => a.vendorId));
   const needsPlan = suppliers
@@ -334,7 +364,10 @@ export function scorecardOverview(
     actions,
     needsPlan,
     pendingApproval,
-    reviewDue: reviewDue.map((c) => ({ vendorName: c.vendorName, lastEvaluation: c.lastEvaluation })),
+    reviewDue: reviewDue.map((c) => ({
+      vendorName: c.vendorName,
+      lastEvaluation: c.lastEvaluation,
+    })),
   };
 }
 

@@ -31,12 +31,23 @@ import { OrderService } from './order.service';
  * Every step checks the status and updates in one statement, so two people
  * acting on the same return can't both succeed.
  */
-export const RETURN_STATUSES = ['pending', 'approved', 'rejected', 'received', 'inspected', 'completed'] as const;
+export const RETURN_STATUSES = [
+  'pending',
+  'approved',
+  'rejected',
+  'received',
+  'inspected',
+  'completed',
+] as const;
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 export type ReturnResolution = 'refund' | 'replacement';
 export type Disposition = 'restock' | 'scrap' | 'repair';
 
-const RETURNABLE_ORDER: string[] = [OrderStatus.SHIPPED, OrderStatus.DELIVERED, OrderStatus.COMPLETED];
+const RETURNABLE_ORDER: string[] = [
+  OrderStatus.SHIPPED,
+  OrderStatus.DELIVERED,
+  OrderStatus.COMPLETED,
+];
 const LIVE_RETURN = ['pending', 'approved', 'received', 'inspected', 'completed'];
 
 export interface CreateReturnInput {
@@ -58,7 +69,12 @@ export interface ReceiveInput {
 
 export interface InspectInput {
   notes?: string;
-  lines: Array<{ id: string; inspectionResult: 'pass' | 'fail'; disposition: Disposition; notes?: string }>;
+  lines: Array<{
+    id: string;
+    inspectionResult: 'pass' | 'fail';
+    disposition: Disposition;
+    notes?: string;
+  }>;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -73,8 +89,12 @@ export class SalesReturnService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly orders: OrderService,
-    @Optional() @Inject(forwardRef(() => InvoiceService)) private readonly invoices?: InvoiceService,
-    @Optional() @Inject(forwardRef(() => StockEntryService)) private readonly stock?: StockEntryService,
+    @Optional()
+    @Inject(forwardRef(() => InvoiceService))
+    private readonly invoices?: InvoiceService,
+    @Optional()
+    @Inject(forwardRef(() => StockEntryService))
+    private readonly stock?: StockEntryService,
     @Optional() private readonly dataSource?: DataSource,
   ) {}
 
@@ -137,9 +157,11 @@ export class SalesReturnService {
   }
 
   async create(input: CreateReturnInput) {
-    if (!input.returnReason?.trim()) throw new BadRequestException('Give the reason for the return');
+    if (!input.returnReason?.trim())
+      throw new BadRequestException('Give the reason for the return');
     const lines = (input.lines ?? []).filter((l) => Number(l.quantity) > 0);
-    if (!lines.length) throw new BadRequestException('Choose at least one line and quantity to return');
+    if (!lines.length)
+      throw new BadRequestException('Choose at least one line and quantity to return');
     const info = await this.returnable(input.orderId);
     if (!info.canReturn) {
       throw new BadRequestException(
@@ -176,11 +198,17 @@ export class SalesReturnService {
     const subtotal = round2(items.reduce((s, i) => s + i.lineTotal, 0));
     const restockingFee = round2(Number(input.restockingFee) || 0);
     const shippingRefund = round2(Number(input.shippingRefund) || 0);
-    if (restockingFee < 0 || shippingRefund < 0) throw new BadRequestException('Fees cannot be negative');
-    const returnNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesReturn', 'returnNumber', {
-      companyId: companyId ?? undefined,
-      format: (n) => `RET-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
-    });
+    if (restockingFee < 0 || shippingRefund < 0)
+      throw new BadRequestException('Fees cannot be negative');
+    const returnNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'SalesReturn',
+      'returnNumber',
+      {
+        companyId: companyId ?? undefined,
+        format: (n) => `RET-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+      },
+    );
     const order = await this.prisma.salesOrder.findFirst({ where: { id: input.orderId } });
     const created = await this.prisma.salesReturn.create({
       data: {
@@ -246,11 +274,14 @@ export class SalesReturnService {
     for (const item of r.items) {
       const qty = Number(got.get(item.id)?.receivedQuantity ?? 0);
       if (qty < 0 || qty > Number(item.returnQuantity) + 1e-9) {
-        throw new BadRequestException(`${item.productName}: received quantity must be 0 to ${item.returnQuantity}`);
+        throw new BadRequestException(
+          `${item.productName}: received quantity must be 0 to ${item.returnQuantity}`,
+        );
       }
       if (qty > 0) any = true;
     }
-    if (!any) throw new BadRequestException('Nothing was received; enter the quantities that came back');
+    if (!any)
+      throw new BadRequestException('Nothing was received; enter the quantities that came back');
     return this.prisma.$transaction(async (tx) => {
       const moved = await tx.salesReturn.updateMany({
         where: { id, status: 'approved' },
@@ -286,17 +317,29 @@ export class SalesReturnService {
     const by = new Map((input.lines ?? []).map((l) => [l.id, l]));
     for (const item of r.items.filter((i) => Number(i.receivedQuantity) > 0)) {
       const l = by.get(item.id);
-      if (!l || !['pass', 'fail'].includes(l.inspectionResult) || !['restock', 'scrap', 'repair'].includes(l.disposition)) {
-        throw new BadRequestException(`${item.productName}: give the inspection result and what to do with it`);
+      if (
+        !l ||
+        !['pass', 'fail'].includes(l.inspectionResult) ||
+        !['restock', 'scrap', 'repair'].includes(l.disposition)
+      ) {
+        throw new BadRequestException(
+          `${item.productName}: give the inspection result and what to do with it`,
+        );
       }
       if (l.disposition === 'restock' && !item.productId) {
-        throw new BadRequestException(`${item.productName} has no item code in inventory, so it cannot be restocked`);
+        throw new BadRequestException(
+          `${item.productName} has no item code in inventory, so it cannot be restocked`,
+        );
       }
     }
     return this.prisma.$transaction(async (tx) => {
       const moved = await tx.salesReturn.updateMany({
         where: { id, status: 'received' },
-        data: { status: 'inspected', inspectedAt: new Date(), inspectionNotes: input.notes?.trim() || null },
+        data: {
+          status: 'inspected',
+          inspectedAt: new Date(),
+          inspectionNotes: input.notes?.trim() || null,
+        },
       });
       if (moved.count !== 1) throw this.changed(r);
       for (const item of r.items) {
@@ -304,7 +347,11 @@ export class SalesReturnService {
         if (!l || Number(item.receivedQuantity) <= 0) continue;
         await tx.salesReturnItem.update({
           where: { id: item.id },
-          data: { inspectionResult: l.inspectionResult, disposition: l.disposition, inspectionNotes: l.notes?.trim() || null },
+          data: {
+            inspectionResult: l.inspectionResult,
+            disposition: l.disposition,
+            inspectionNotes: l.notes?.trim() || null,
+          },
         });
       }
       return this.view(await this.row(id, tx));
@@ -326,7 +373,8 @@ export class SalesReturnService {
     }
     if (restock.length && !this.stock) throw new BadRequestException('Inventory is not available');
     const replacement = r.returnType === 'replacement';
-    if (!replacement && (!this.invoices || !this.dataSource)) throw new BadRequestException('Invoicing is not available');
+    if (!replacement && (!this.invoices || !this.dataSource))
+      throw new BadRequestException('Invoicing is not available');
 
     const moved = await this.prisma.salesReturn.updateMany({
       where: { id, status: 'inspected' },
@@ -366,7 +414,11 @@ export class SalesReturnService {
         } as any);
         await this.stock!.submit(entry.id);
         await this.stock!.post(entry.id);
-        Object.assign(done, { stockEntryId: entry.id, stockEntryNumber: entry.entryNumber, warehouseId });
+        Object.assign(done, {
+          stockEntryId: entry.id,
+          stockEntryNumber: entry.entryNumber,
+          warehouseId,
+        });
       }
 
       if (replacement) {
@@ -411,8 +463,11 @@ export class SalesReturnService {
           : [];
         const taxRate = (i: (typeof received)[number]) =>
           Number(
-            orderLines.find((o) => this.lineKey(o.itemId, o.itemCode, o.itemName) === this.lineKey(i.productId, i.productCode, i.productName))
-              ?.taxRate,
+            orderLines.find(
+              (o) =>
+                this.lineKey(o.itemId, o.itemCode, o.itemName) ===
+                this.lineKey(i.productId, i.productCode, i.productName),
+            )?.taxRate,
           ) || 0;
         const note: any = await this.invoices!.create({
           invoiceType: InvoiceType.CREDIT_NOTE,
@@ -446,7 +501,11 @@ export class SalesReturnService {
         } as any);
         await this.prisma.salesReturn.update({
           where: { id },
-          data: { refundStatus: 'credit_note_raised', refundReference: note.invoiceNumber, refundMethod: 'credit_note' },
+          data: {
+            refundStatus: 'credit_note_raised',
+            refundReference: note.invoiceNumber,
+            refundMethod: 'credit_note',
+          },
         });
         Object.assign(done, { creditNoteId: note.id, creditNoteNumber: note.invoiceNumber });
       }
@@ -474,13 +533,18 @@ export class SalesReturnService {
       include: { items: { orderBy: { lineNumber: 'asc' } } },
     });
     if (!r) throw new NotFoundException('Sales return not found');
-    return r as Awaited<ReturnType<PrismaService['salesReturn']['findFirst']>> & { items: any[] } & Record<string, any>;
+    return r as Awaited<ReturnType<PrismaService['salesReturn']['findFirst']>> & {
+      items: any[];
+    } & Record<string, any>;
   }
 
   private async step(id: string, from: string[], action: string, data: Record<string, unknown>) {
     const r = await this.row(id);
     if (!from.includes(r.status)) throw this.wrongStatus(r, action);
-    const moved = await this.prisma.salesReturn.updateMany({ where: { id, status: { in: from } }, data: data as any });
+    const moved = await this.prisma.salesReturn.updateMany({
+      where: { id, status: { in: from } },
+      data: data as any,
+    });
     if (moved.count !== 1) throw this.changed(r);
     return this.findOne(id);
   }
@@ -492,7 +556,9 @@ export class SalesReturnService {
       where: { id },
       data: {
         subtotal,
-        totalRefundAmount: round2(Math.max(0, subtotal - Number(r.restockingFee) + Number(r.shippingRefund))),
+        totalRefundAmount: round2(
+          Math.max(0, subtotal - Number(r.restockingFee) + Number(r.shippingRefund)),
+        ),
       },
     });
   }
@@ -522,7 +588,12 @@ export class SalesReturnService {
   }
 
   /** Unit price after the line discount, so a refund never exceeds what was charged. */
-  private netPrice(i: { quantity: number; unitPrice: number; discountPercent: number; discountAmount: number }) {
+  private netPrice(i: {
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+  }) {
     const qty = Number(i.quantity) || 0;
     const price = Number(i.unitPrice) || 0;
     const pct = Number(i.discountPercent) || 0;
@@ -533,7 +604,9 @@ export class SalesReturnService {
 
   private async liveSalesInvoice(orderId: string): Promise<Invoice | null> {
     if (!this.dataSource) return null;
-    const found = await this.dataSource.getRepository(Invoice).find({ where: { referenceId: orderId } });
+    const found = await this.dataSource
+      .getRepository(Invoice)
+      .find({ where: { referenceId: orderId } });
     return (
       found.find(
         (i) =>
@@ -544,11 +617,15 @@ export class SalesReturnService {
   }
 
   private wrongStatus(r: { returnNumber: string; status: string }, action: string) {
-    return new BadRequestException(`Return ${r.returnNumber} is ${r.status}; you cannot ${action} it now`);
+    return new BadRequestException(
+      `Return ${r.returnNumber} is ${r.status}; you cannot ${action} it now`,
+    );
   }
 
   private changed(r: { returnNumber: string }) {
-    return new BadRequestException(`Return ${r.returnNumber} changed meanwhile; reload and try again`);
+    return new BadRequestException(
+      `Return ${r.returnNumber} changed meanwhile; reload and try again`,
+    );
   }
 
   private view(r: any) {

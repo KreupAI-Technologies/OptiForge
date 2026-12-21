@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ShiftAssignment, AssignmentStatus } from '../entities/shift-assignment.entity';
@@ -45,7 +41,9 @@ export class ShiftAssignmentService {
     }
 
     if (filters?.assignmentDate) {
-      query.andWhere('assignment.assignmentDate = :assignmentDate', { assignmentDate: filters.assignmentDate });
+      query.andWhere('assignment.assignmentDate = :assignmentDate', {
+        assignmentDate: filters.assignmentDate,
+      });
     }
 
     query.orderBy('assignment.assignmentDate', 'DESC');
@@ -87,7 +85,9 @@ export class ShiftAssignmentService {
     assignment.status = 'completed';
 
     if (assignment.actualStart) {
-      const hoursWorked = (assignment.actualEnd.getTime() - new Date(assignment.actualStart).getTime()) / (1000 * 60 * 60);
+      const hoursWorked =
+        (assignment.actualEnd.getTime() - new Date(assignment.actualStart).getTime()) /
+        (1000 * 60 * 60);
       assignment.actualHours = hoursWorked;
     }
 
@@ -98,9 +98,11 @@ export class ShiftAssignmentService {
     const assignments = await this.findAll({ companyId, assignmentDate: date });
 
     const total = assignments.length;
-    const present = assignments.filter(a => a.status === 'active' || a.status === 'completed').length;
-    const absent = assignments.filter(a => a.status === 'absent').length;
-    const late = assignments.filter(a => {
+    const present = assignments.filter(
+      (a) => a.status === 'active' || a.status === 'completed',
+    ).length;
+    const absent = assignments.filter((a) => a.status === 'absent').length;
+    const late = assignments.filter((a) => {
       if (a.actualStart && a.scheduledStart) {
         return new Date(a.actualStart) > new Date(a.scheduledStart);
       }

@@ -14,7 +14,14 @@ describe('Form 16 document', () => {
     employeeCode: 'EMP-7',
     financialYear: '2025-26',
     amount: 41000,
-    details: { totalIncome: 900000, totalDeductions: 200000, taxRelief: 0, netTaxPayable: 42000, form16Number: 'F16-25-007', tanNumber: 'BLRA12345B' },
+    details: {
+      totalIncome: 900000,
+      totalDeductions: 200000,
+      taxRelief: 0,
+      netTaxPayable: 42000,
+      form16Number: 'F16-25-007',
+      tanNumber: 'BLRA12345B',
+    },
   };
 
   it('derives assessment year', () => {
@@ -24,7 +31,11 @@ describe('Form 16 document', () => {
   });
 
   it('builds a certificate from the record, PAN from the employee when missing', () => {
-    const c = form16Certificate(record, { name: 'Acme', address: 'Pune' }, { panNumber: 'ABCDE1234F' });
+    const c = form16Certificate(
+      record,
+      { name: 'Acme', address: 'Pune' },
+      { panNumber: 'ABCDE1234F' },
+    );
     expect(c).toMatchObject({
       certificateNumber: 'F16-25-007',
       assessmentYear: '2026-27',
@@ -38,8 +49,12 @@ describe('Form 16 document', () => {
   });
 
   it('refuses drafts and other categories', () => {
-    expect(() => form16Certificate({ ...record, status: 'draft' }, {})).toThrow(BadRequestException);
-    expect(() => form16Certificate({ ...record, category: 'tds' }, {})).toThrow(BadRequestException);
+    expect(() => form16Certificate({ ...record, status: 'draft' }, {})).toThrow(
+      BadRequestException,
+    );
+    expect(() => form16Certificate({ ...record, category: 'tds' }, {})).toThrow(
+      BadRequestException,
+    );
   });
 
   it('renders a PDF', async () => {

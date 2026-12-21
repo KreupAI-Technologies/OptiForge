@@ -1,6 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import { TenantContext } from '../../../src/common/tenancy/tenant-context';
-import { CollaborationService, canUseChannel } from '../../../src/modules/collaboration/services/collaboration.service';
+import {
+  CollaborationService,
+  canUseChannel,
+} from '../../../src/modules/collaboration/services/collaboration.service';
 
 const channels = [
   { id: 'c1', channelType: 'channel', meta: {} },
@@ -17,14 +20,16 @@ function service() {
   const ds: any = {
     query: jest.fn(async (sql: string, params: any[]) => {
       if (sql.includes('FROM collab_channels')) return channels;
-      if (sql.includes('FROM collab_messages') && sql.includes('"channelId" = $2')) return messages.filter((m) => m.channelId === params[1]);
+      if (sql.includes('FROM collab_messages') && sql.includes('"channelId" = $2'))
+        return messages.filter((m) => m.channelId === params[1]);
       if (sql.includes('FROM collab_messages')) return messages;
       return [];
     }),
   };
   return new CollaborationService(ds);
 }
-const as = <T>(userId: string, fn: () => Promise<T>) => TenantContext.run({ companyId: 'co', userId, username: userId, isSystemAdmin: false }, fn);
+const as = <T>(userId: string, fn: () => Promise<T>) =>
+  TenantContext.run({ companyId: 'co', userId, username: userId, isSystemAdmin: false }, fn);
 
 describe('collaboration privacy', () => {
   it('shows company channels to all and conversations only to members', () => {
@@ -41,7 +46,9 @@ describe('collaboration privacy', () => {
   });
 
   it('refuses reading a conversation you are not in', async () => {
-    await expect(as('u3', () => service().findMessages(undefined, 'd1'))).rejects.toThrow(NotFoundException);
+    await expect(as('u3', () => service().findMessages(undefined, 'd1'))).rejects.toThrow(
+      NotFoundException,
+    );
     expect(await as('u2', () => service().findMessages(undefined, 'd1'))).toHaveLength(1);
   });
 });

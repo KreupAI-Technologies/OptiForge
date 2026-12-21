@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Req } from '@nestjs/common';
 import { RFPService } from './rfp.service';
 import { CreateRFPDto } from './dto/create-rfp.dto';
 import { UpdateRFPDto } from './dto/update-rfp.dto';
@@ -86,19 +76,11 @@ export class RFPController {
       comments?: string;
     },
   ) {
-    return this.rfpService.updateStatus(
-      id,
-      body.status,
-      actorOr(body.updatedBy),
-      body.comments,
-    );
+    return this.rfpService.updateStatus(id, body.status, actorOr(body.updatedBy), body.comments);
   }
 
   @Post(':id/attachments')
-  addAttachment(
-    @Param('id') id: string,
-    @Body() body: { attachment: any; uploadedBy: string },
-  ) {
+  addAttachment(@Param('id') id: string, @Body() body: { attachment: any; uploadedBy: string }) {
     return this.rfpService.addAttachment(id, body.attachment, actorOr(body.uploadedBy));
   }
 
@@ -117,21 +99,13 @@ export class RFPController {
   }
 
   @Post(':id/approve')
-  approve(
-    @Param('id') id: string,
-    @Body() body: { comments?: string },
-    @Req() req: any,
-  ) {
+  approve(@Param('id') id: string, @Body() body: { comments?: string }, @Req() req: any) {
     // The approver is the logged-in user, never a body field.
     return this.rfpService.approve(id, req.user?.username ?? req.user?.id, body.comments);
   }
 
   @Post(':id/reject')
-  reject(
-    @Param('id') id: string,
-    @Body() body: { comments: string },
-    @Req() req: any,
-  ) {
+  reject(@Param('id') id: string, @Body() body: { comments: string }, @Req() req: any) {
     return this.rfpService.reject(id, req.user?.username ?? req.user?.id, body.comments);
   }
 

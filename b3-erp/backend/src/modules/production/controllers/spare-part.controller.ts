@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SparePartService } from '../services/spare-part.service';
@@ -14,7 +23,9 @@ export class SparePartController {
   @Post()
   @ApiOperation({ summary: 'Create a new spare part' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(SparePart)) createDto: Partial<SparePart>): Promise<SparePart> {
+  async create(
+    @Body(new EntityBodyPipe(SparePart)) createDto: Partial<SparePart>,
+  ): Promise<SparePart> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class SparePartController {
   @Put(':id')
   @ApiOperation({ summary: 'Update spare part' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SparePart)) updateDto: Partial<SparePart>): Promise<SparePart> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SparePart)) updateDto: Partial<SparePart>,
+  ): Promise<SparePart> {
     return this.service.update(id, updateDto);
   }
 
@@ -57,10 +71,7 @@ export class SparePartController {
   })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Purchase requisition created' })
-  async createPurchaseRequisition(
-    @Param('id') id: string,
-    @Body() body?: any,
-  ): Promise<any> {
+  async createPurchaseRequisition(@Param('id') id: string, @Body() body?: any): Promise<any> {
     return this.service.createPurchaseRequisition(id, body);
   }
 }

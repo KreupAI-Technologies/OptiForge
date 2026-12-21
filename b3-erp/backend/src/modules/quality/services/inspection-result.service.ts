@@ -1,11 +1,15 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { InspectionResult as InspectionResultEntity, ResultStatus } from '../entities/inspection-result.entity';
-import { CreateInspectionResultDto, UpdateInspectionResultDto, InspectionResultResponseDto } from '../dto';
+import {
+  InspectionResult as InspectionResultEntity,
+  ResultStatus,
+} from '../entities/inspection-result.entity';
+import {
+  CreateInspectionResultDto,
+  UpdateInspectionResultDto,
+  InspectionResultResponseDto,
+} from '../dto';
 
 @Injectable()
 export class InspectionResultService {
@@ -31,9 +35,7 @@ export class InspectionResultService {
     return this.mapToResponseDto(savedResult);
   }
 
-  async findAll(filters?: {
-    inspectionId?: string;
-  }): Promise<InspectionResultResponseDto[]> {
+  async findAll(filters?: { inspectionId?: string }): Promise<InspectionResultResponseDto[]> {
     const query = this.inspectionResultRepository.createQueryBuilder('ir');
 
     if (filters?.inspectionId) {

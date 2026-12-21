@@ -1,5 +1,16 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus, Req, BadRequestException,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+  Req,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ErgonomicAlertService } from '../services/ergonomic-alert.service';
@@ -14,7 +25,9 @@ export class ErgonomicAlertController {
   @Post()
   @ApiOperation({ summary: 'Create a new ergonomic alert' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ErgonomicAlert)) createDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
+  async create(
+    @Body(new EntityBodyPipe(ErgonomicAlert)) createDto: Partial<ErgonomicAlert>,
+  ): Promise<ErgonomicAlert> {
     return this.ergonomicAlertService.create(createDto);
   }
 
@@ -57,7 +70,10 @@ export class ErgonomicAlertController {
   @Put(':id')
   @ApiOperation({ summary: 'Update ergonomic alert' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ErgonomicAlert)) updateDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ErgonomicAlert)) updateDto: Partial<ErgonomicAlert>,
+  ): Promise<ErgonomicAlert> {
     return this.ergonomicAlertService.update(id, updateDto);
   }
 
@@ -85,8 +101,13 @@ export class ErgonomicAlertController {
     @Body('resolutionAction') resolutionAction: string,
     @Req() req: any,
   ): Promise<ErgonomicAlert> {
-    if (!resolutionAction || !String(resolutionAction).trim()) throw new BadRequestException('resolutionAction is required');
-    return this.ergonomicAlertService.resolve(id, String(resolutionAction).trim(), req.user?.username ?? req.user?.id);
+    if (!resolutionAction || !String(resolutionAction).trim())
+      throw new BadRequestException('resolutionAction is required');
+    return this.ergonomicAlertService.resolve(
+      id,
+      String(resolutionAction).trim(),
+      req.user?.username ?? req.user?.id,
+    );
   }
 
   @Post(':id/dismiss')
@@ -99,7 +120,10 @@ export class ErgonomicAlertController {
   @Post(':id/follow-up')
   @ApiOperation({ summary: 'Schedule follow-up' })
   @ApiParam({ name: 'id' })
-  async scheduleFollowUp(@Param('id') id: string, @Body('followUpDate') followUpDate: string): Promise<ErgonomicAlert> {
+  async scheduleFollowUp(
+    @Param('id') id: string,
+    @Body('followUpDate') followUpDate: string,
+  ): Promise<ErgonomicAlert> {
     const when = new Date(String(followUpDate ?? ''));
     if (Number.isNaN(when.getTime())) throw new BadRequestException('followUpDate must be a date');
     return this.ergonomicAlertService.scheduleFollowUp(id, when);

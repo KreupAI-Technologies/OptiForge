@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WorkOrderService } from '../services/work-order.service';
@@ -55,7 +64,10 @@ export class WorkOrderController {
   }
 
   @Get(':id/execution')
-  @ApiOperation({ summary: 'Operations vs production entries, downtime, inspections, NCRs, labour/machine hours, activity' })
+  @ApiOperation({
+    summary:
+      'Operations vs production entries, downtime, inspections, NCRs, labour/machine hours, activity',
+  })
   @ApiParam({ name: 'id' })
   async execution(@Param('id') id: string) {
     return this.execution_.forWorkOrder(id);
@@ -73,7 +85,10 @@ export class WorkOrderController {
   @ApiOperation({ summary: 'Update work order' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: WorkOrderResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateWorkOrderDto): Promise<WorkOrderResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateWorkOrderDto,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.update(id, updateDto);
   }
 
@@ -88,35 +103,50 @@ export class WorkOrderController {
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit work order' })
   @ApiParam({ name: 'id' })
-  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<WorkOrderResponseDto> {
+  async submit(
+    @Param('id') id: string,
+    @SessionActor('submittedBy') submittedBy: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.submit(id, signedInUser(submittedBy));
   }
 
   @Post(':id/release')
   @ApiOperation({ summary: 'Release work order to production' })
   @ApiParam({ name: 'id' })
-  async release(@Param('id') id: string, @SessionActor('releasedBy') releasedBy: string): Promise<WorkOrderResponseDto> {
+  async release(
+    @Param('id') id: string,
+    @SessionActor('releasedBy') releasedBy: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.release(id, signedInUser(releasedBy));
   }
 
   @Post(':id/start')
   @ApiOperation({ summary: 'Start work order production' })
   @ApiParam({ name: 'id' })
-  async start(@Param('id') id: string, @SessionActor('startedBy') startedBy: string): Promise<WorkOrderResponseDto> {
+  async start(
+    @Param('id') id: string,
+    @SessionActor('startedBy') startedBy: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.start(id, signedInUser(startedBy));
   }
 
   @Post(':id/complete')
   @ApiOperation({ summary: 'Complete work order' })
   @ApiParam({ name: 'id' })
-  async complete(@Param('id') id: string, @SessionActor('completedBy') completedBy: string): Promise<WorkOrderResponseDto> {
+  async complete(
+    @Param('id') id: string,
+    @SessionActor('completedBy') completedBy: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.complete(id, signedInUser(completedBy));
   }
 
   @Post(':id/hold')
   @ApiOperation({ summary: 'Put an in-progress work order on hold' })
   @ApiParam({ name: 'id' })
-  async hold(@Param('id') id: string, @Body('reason') reason?: string): Promise<WorkOrderResponseDto> {
+  async hold(
+    @Param('id') id: string,
+    @Body('reason') reason?: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.hold(id, reason);
   }
 
@@ -130,7 +160,10 @@ export class WorkOrderController {
   @Post(':id/close')
   @ApiOperation({ summary: 'Close work order' })
   @ApiParam({ name: 'id' })
-  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<WorkOrderResponseDto> {
+  async close(
+    @Param('id') id: string,
+    @SessionActor('closedBy') closedBy: string,
+  ): Promise<WorkOrderResponseDto> {
     return this.workOrderService.close(id, signedInUser(closedBy));
   }
 

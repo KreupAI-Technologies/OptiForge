@@ -11,20 +11,10 @@ import {
   HttpStatus,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { EmployeeService } from '../services/employee.service';
 import { EmployeeConfidentialInterceptor } from '../access/employee-confidential.interceptor';
-import {
-  CreateEmployeeDto,
-  UpdateEmployeeDto,
-  EmployeeResponseDto,
-} from '../dto';
+import { CreateEmployeeDto, UpdateEmployeeDto, EmployeeResponseDto } from '../dto';
 
 @ApiTags('HR - Employee')
 @Controller('hr/employees')
@@ -39,9 +29,7 @@ export class EmployeeController {
     description: 'Employee created successfully',
     type: EmployeeResponseDto,
   })
-  async create(
-    @Body() createDto: CreateEmployeeDto,
-  ): Promise<EmployeeResponseDto> {
+  async create(@Body() createDto: CreateEmployeeDto): Promise<EmployeeResponseDto> {
     return this.employeeService.create(createDto);
   }
 
@@ -82,7 +70,9 @@ export class EmployeeController {
     description: 'List of employees in department',
     type: [EmployeeResponseDto],
   })
-  async getByDepartment(@Param('departmentId') departmentId: string): Promise<EmployeeResponseDto[]> {
+  async getByDepartment(
+    @Param('departmentId') departmentId: string,
+  ): Promise<EmployeeResponseDto[]> {
     return this.employeeService.getByDepartment(departmentId);
   }
 

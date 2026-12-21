@@ -129,7 +129,9 @@ describePg('packaging and yard screens are company-scoped', () => {
   it('assigns a waiting vehicle to an available dock door once', async () => {
     const door = await as(A, () => doors.create({ doorNo: 'A-DOCK-1' }));
     const v1 = await as(A, () =>
-      ds.getRepository(YardVehicle).save({ vehicleNo: 'MH-01', status: 'waiting', carrierName: 'Fast' }),
+      ds
+        .getRepository(YardVehicle)
+        .save({ vehicleNo: 'MH-01', status: 'waiting', carrierName: 'Fast' }),
     );
     const v2 = await as(A, () =>
       ds.getRepository(YardVehicle).save({ vehicleNo: 'MH-02', status: 'waiting' }),

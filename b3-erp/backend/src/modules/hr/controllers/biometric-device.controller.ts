@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { BiometricDeviceService } from '../services/biometric-device.service';
 import { BiometricDevice } from '../entities/biometric-device.entity';
@@ -34,7 +25,8 @@ export class BiometricDeviceController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(BiometricDevice)) body: Partial<BiometricDevice> & { companyId?: string },
+    @Body(new EntityBodyPipe(BiometricDevice))
+    body: Partial<BiometricDevice> & { companyId?: string },
   ): Promise<BiometricDevice> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

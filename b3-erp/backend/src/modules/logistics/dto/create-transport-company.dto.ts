@@ -11,10 +11,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  TransportCompanyType,
-  ServiceType,
-} from '../entities/transport-company.entity';
+import { TransportCompanyType, ServiceType } from '../entities/transport-company.entity';
 
 export class CreateTransportCompanyDto {
   @ApiPropertyOptional({ description: 'Carrier code; numbered CAR-00001, ... when left out' })

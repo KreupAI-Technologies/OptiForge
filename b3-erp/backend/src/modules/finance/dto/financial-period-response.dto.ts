@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  PeriodType,
-  PeriodStatus,
-} from '../entities/financial-period.entity';
+import { PeriodType, PeriodStatus } from '../entities/financial-period.entity';
 
 export class FinancialPeriodResponseDto {
   @ApiProperty()

@@ -13,21 +13,31 @@ export class CertificateRequestService {
   ) {}
 
   async findAll(companyId: string, filter?: string): Promise<CertificateRequest[]> {
-    const where: FindOptionsWhere<CertificateRequest> = { companyId } as FindOptionsWhere<CertificateRequest>;
+    const where: FindOptionsWhere<CertificateRequest> = {
+      companyId,
+    } as FindOptionsWhere<CertificateRequest>;
     if (filter) (where as Record<string, string>).recordType = filter;
     return this.repo.find({ where, order: { requestDate: 'DESC' } as any });
   }
 
   async findOne(id: string): Promise<CertificateRequest> {
-    const entity = await this.repo.findOne({ where: { id } as FindOptionsWhere<CertificateRequest> });
+    const entity = await this.repo.findOne({
+      where: { id } as FindOptionsWhere<CertificateRequest>,
+    });
     if (!entity) throw new NotFoundException(`Certificate request ${id} not found`);
     return entity;
   }
 
-  async create(data: Partial<CertificateRequest> & { companyId: string }): Promise<CertificateRequest> {
+  async create(
+    data: Partial<CertificateRequest> & { companyId: string },
+  ): Promise<CertificateRequest> {
     // The certificate is for whoever asked for it unless HR names someone:
     // store the caller's employee code, which the certificate lookup resolves.
-    const requestedBy = data.requestedBy || (await this.callerEmployeeCode()) || TenantContext.current()?.username || undefined;
+    const requestedBy =
+      data.requestedBy ||
+      (await this.callerEmployeeCode()) ||
+      TenantContext.current()?.username ||
+      undefined;
     return this.repo.save(this.repo.create({ ...data, requestedBy } as CertificateRequest));
   }
 

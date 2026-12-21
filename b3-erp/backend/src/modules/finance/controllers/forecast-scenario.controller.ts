@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ForecastScenarioService } from '../services/forecast-scenario.service';
 import { ForecastScenario } from '../entities/forecast-scenario.entity';
@@ -31,7 +23,9 @@ export class ForecastScenarioController {
 
   @Post()
   @ApiOperation({ summary: 'Create/save forecast scenario' })
-  create(@Body(new EntityBodyPipe(ForecastScenario)) dto: Partial<ForecastScenario>): Promise<ForecastScenario> {
+  create(
+    @Body(new EntityBodyPipe(ForecastScenario)) dto: Partial<ForecastScenario>,
+  ): Promise<ForecastScenario> {
     return this.service.create(dto);
   }
 

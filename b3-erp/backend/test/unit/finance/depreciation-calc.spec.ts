@@ -1,9 +1,18 @@
 import { DepreciationMethod } from '../../../src/modules/finance/entities/fixed-asset.entity';
-import { accumulatedDepreciationCode, monthlyCharge } from '../../../src/modules/finance/services/depreciation-calc';
+import {
+  accumulatedDepreciationCode,
+  monthlyCharge,
+} from '../../../src/modules/finance/services/depreciation-calc';
 
 describe('depreciation arithmetic', () => {
   it('straight line over the life, capped at salvage', () => {
-    const a = { acquisitionCost: 120000, salvageValue: 0, accumulatedDepreciation: 0, usefulLifeYears: 10, depreciationMethod: DepreciationMethod.STRAIGHT_LINE };
+    const a = {
+      acquisitionCost: 120000,
+      salvageValue: 0,
+      accumulatedDepreciation: 0,
+      usefulLifeYears: 10,
+      depreciationMethod: DepreciationMethod.STRAIGHT_LINE,
+    };
     expect(monthlyCharge(a)).toBe(1000);
     expect(monthlyCharge({ ...a, accumulatedDepreciation: 119500 })).toBe(500);
     expect(monthlyCharge({ ...a, accumulatedDepreciation: 120000 })).toBe(0);
@@ -13,9 +22,22 @@ describe('depreciation arithmetic', () => {
   });
 
   it('written-down value on book value', () => {
-    const a = { acquisitionCost: 100000, salvageValue: 5000, accumulatedDepreciation: 20000, usefulLifeYears: 5, depreciationMethod: DepreciationMethod.WRITTEN_DOWN_VALUE, depreciationRate: 15 };
+    const a = {
+      acquisitionCost: 100000,
+      salvageValue: 5000,
+      accumulatedDepreciation: 20000,
+      usefulLifeYears: 5,
+      depreciationMethod: DepreciationMethod.WRITTEN_DOWN_VALUE,
+      depreciationRate: 15,
+    };
     expect(monthlyCharge(a)).toBe(1000);
-    expect(monthlyCharge({ ...a, depreciationRate: 0, depreciationMethod: DepreciationMethod.DOUBLE_DECLINING })).toBe(2666.67);
+    expect(
+      monthlyCharge({
+        ...a,
+        depreciationRate: 0,
+        depreciationMethod: DepreciationMethod.DOUBLE_DECLINING,
+      }),
+    ).toBe(2666.67);
   });
 
   it('maps categories to accumulated depreciation accounts', () => {
@@ -29,7 +51,9 @@ describe('depreciation arithmetic', () => {
 
 describe('fixedAssetCostCode', () => {
   it('maps a category to its cost account in the standard chart', () => {
-    const { fixedAssetCostCode } = require('../../../src/modules/finance/services/depreciation-calc');
+    const {
+      fixedAssetCostCode,
+    } = require('../../../src/modules/finance/services/depreciation-calc');
     expect(fixedAssetCostCode('Plant and Machinery')).toBe('1530');
     expect(fixedAssetCostCode('Buildings')).toBe('1520');
     expect(fixedAssetCostCode('Vehicles')).toBe('1550');

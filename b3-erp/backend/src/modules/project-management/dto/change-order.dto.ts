@@ -14,7 +14,13 @@ import {
   Min,
 } from 'class-validator';
 
-export const CHANGE_TYPES = ['Scope Change', 'Design Change', 'Material Change', 'Schedule Change', 'Other'];
+export const CHANGE_TYPES = [
+  'Scope Change',
+  'Design Change',
+  'Material Change',
+  'Schedule Change',
+  'Other',
+];
 export const CHANGE_PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
 export const REQUESTER_ROLES = ['Client', 'Project Manager', 'Engineer', 'Site Supervisor'];
 

@@ -4,30 +4,30 @@ import { CreateProjectMilestoneDto, UpdateProjectMilestoneDto } from '../dto/pro
 
 @Controller('project-milestones')
 export class ProjectMilestonesController {
-    constructor(private readonly milestonesService: ProjectMilestonesService) { }
+  constructor(private readonly milestonesService: ProjectMilestonesService) {}
 
-    @Post()
-    create(@Body() createMilestoneDto: CreateProjectMilestoneDto) {
-        return this.milestonesService.create(createMilestoneDto);
-    }
+  @Post()
+  create(@Body() createMilestoneDto: CreateProjectMilestoneDto) {
+    return this.milestonesService.create(createMilestoneDto);
+  }
 
-    @Get()
-    findAll(@Query('projectId') projectId: string) {
-        return this.milestonesService.findAll(projectId);
-    }
+  @Get()
+  findAll(@Query('projectId') projectId: string) {
+    return this.milestonesService.findAll(projectId);
+  }
 
-    @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.milestonesService.findOne(id);
-    }
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.milestonesService.findOne(id);
+  }
 
-    @Patch(':id')
-    update(@Param('id') id: string, @Body() updateMilestoneDto: UpdateProjectMilestoneDto) {
-        return this.milestonesService.update(id, updateMilestoneDto);
-    }
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateMilestoneDto: UpdateProjectMilestoneDto) {
+    return this.milestonesService.update(id, updateMilestoneDto);
+  }
 
-    @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.milestonesService.remove(id);
-    }
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.milestonesService.remove(id);
+  }
 }

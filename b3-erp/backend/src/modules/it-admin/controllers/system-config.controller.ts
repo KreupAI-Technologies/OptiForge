@@ -12,13 +12,7 @@ import {
   HttpStatus,
   Patch,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SystemConfigService } from '../services/system-config.service';
 import { CreateSystemConfigDto } from '../dto/create-system-config.dto';
 import { UpdateSystemConfigDto } from '../dto/update-system-config.dto';
@@ -29,7 +23,9 @@ import { ForbiddenException } from '@nestjs/common';
 /** it_system_configs applies to every company: only system admins change its rows. */
 function assertPlatformAdmin(): void {
   if (!TenantContext.current()?.isSystemAdmin) {
-    throw new ForbiddenException('Platform settings apply to every company: only a system administrator can change them');
+    throw new ForbiddenException(
+      'Platform settings apply to every company: only a system administrator can change them',
+    );
   }
 }
 
@@ -39,7 +35,7 @@ export class SystemConfigController {
   constructor(
     private readonly configService: SystemConfigService,
     private readonly scoped: ScopedSettingsService,
-  ) { }
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new system config' })
@@ -130,10 +126,7 @@ export class SystemConfigController {
     status: HttpStatus.OK,
     description: 'Config value updated',
   })
-  async setValue(
-    @Param('key') key: string,
-    @Body() body: { value: any },
-  ): Promise<any> {
+  async setValue(@Param('key') key: string, @Body() body: { value: any }): Promise<any> {
     return this.scoped.write(key, body?.value);
   }
 
@@ -152,10 +145,7 @@ export class SystemConfigController {
     status: HttpStatus.OK,
     description: 'Config updated successfully',
   })
-  async update(
-    @Param('id') id: string,
-    @Body() updateDto: UpdateSystemConfigDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() updateDto: UpdateSystemConfigDto): Promise<any> {
     assertPlatformAdmin();
     return this.configService.update(id, updateDto, TenantContext.current()?.username ?? undefined);
   }

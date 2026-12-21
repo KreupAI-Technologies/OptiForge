@@ -312,8 +312,13 @@ import {
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      DieToolAsset, OperationTask, ProductionLineConfig, RoutingTemplate,
-      ShiftDefinition, ShutterOrder, TrialInstallation,
+      DieToolAsset,
+      OperationTask,
+      ProductionLineConfig,
+      RoutingTemplate,
+      ShiftDefinition,
+      ShutterOrder,
+      TrialInstallation,
       // Main entities
       BOM,
       BOMItem,
@@ -413,18 +418,31 @@ import {
     ProcurementModule,
   ],
   controllers: [
-    DieToolAssetController, OperationTaskController, ProductionLineConfigController,
-    RoutingTemplateController, ShiftDefinitionController, ShutterOrderController,
+    DieToolAssetController,
+    OperationTaskController,
+    ProductionLineConfigController,
+    RoutingTemplateController,
+    ShiftDefinitionController,
+    ShutterOrderController,
     TrialInstallationController,
     // Follow-up orphan controllers
-    SparePartController, PreventiveMaintenanceController, MaintenanceRequestController,
-    NcrController, QualityPlanController,
+    SparePartController,
+    PreventiveMaintenanceController,
+    MaintenanceRequestController,
+    NcrController,
+    QualityPlanController,
     // Newly-built controllers
-    FloorActivityController, BomVerificationController, GanttTaskController,
-    MachineTimelineController, AndonLineController, ScheduleLineController,
+    FloorActivityController,
+    BomVerificationController,
+    GanttTaskController,
+    MachineTimelineController,
+    AndonLineController,
+    ScheduleLineController,
     // Production-execution build controllers
-    BomTemplateController, QualitySpecsController,
-    ShopFloorMaterialRequestController, ShopFloorAttendanceController,
+    BomTemplateController,
+    QualitySpecsController,
+    ShopFloorMaterialRequestController,
+    ShopFloorAttendanceController,
     // Analytics Controllers
     ProductionVarianceController,
     // Planning action controllers (bulk PR / WO generation)
@@ -500,15 +518,26 @@ import {
     CustomerPortalAccessController,
   ],
   providers: [
-    DieToolAssetService, OperationTaskService, ProductionLineConfigService,
-    RoutingTemplateService, ShiftDefinitionService, ShutterOrderService,
+    DieToolAssetService,
+    OperationTaskService,
+    ProductionLineConfigService,
+    RoutingTemplateService,
+    ShiftDefinitionService,
+    ShutterOrderService,
     TrialInstallationService,
     // Follow-up orphan services
-    SparePartService, PreventiveMaintenanceService, MaintenanceRequestService,
-    NcrService, QualityPlanService,
+    SparePartService,
+    PreventiveMaintenanceService,
+    MaintenanceRequestService,
+    NcrService,
+    QualityPlanService,
     // Newly-built services
-    FloorActivityService, BomVerificationService, GanttTaskService,
-    MachineTimelineService, AndonLineService, ScheduleLineService,
+    FloorActivityService,
+    BomVerificationService,
+    GanttTaskService,
+    MachineTimelineService,
+    AndonLineService,
+    ScheduleLineService,
     // Production-execution build services
     BomTemplateService,
     ShopFloorMaterialRequestService,
@@ -663,4 +692,4 @@ import {
     CustomerPortalAccessService,
   ],
 })
-export class ProductionModule { }
+export class ProductionModule {}

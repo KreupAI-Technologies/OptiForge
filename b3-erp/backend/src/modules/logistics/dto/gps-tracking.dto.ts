@@ -58,7 +58,7 @@ export class IngestPositionsDto {
   @IsUUID()
   vehicleId: string;
 
-  @ApiPropertyOptional({ description: 'Defaults to the vehicle\'s trip in progress' })
+  @ApiPropertyOptional({ description: "Defaults to the vehicle's trip in progress" })
   @IsOptional()
   @IsUUID()
   tripId?: string;
@@ -218,7 +218,10 @@ export class ProofOfDeliveryDto {
   @MaxLength(2000)
   remarks?: string;
 
-  @ApiPropertyOptional({ type: [PodLineDto], description: 'Per-line count; a short or damaged line makes the delivery partial' })
+  @ApiPropertyOptional({
+    type: [PodLineDto],
+    description: 'Per-line count; a short or damaged line makes the delivery partial',
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(500)

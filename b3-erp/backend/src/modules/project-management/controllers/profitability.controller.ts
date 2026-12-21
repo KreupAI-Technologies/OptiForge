@@ -19,12 +19,17 @@ export class ProfitabilityController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(ProjectProfitabilityEntity)) body: Partial<ProjectProfitabilityEntity>) {
+  create(
+    @Body(new EntityBodyPipe(ProjectProfitabilityEntity)) body: Partial<ProjectProfitabilityEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ProjectProfitabilityEntity)) body: Partial<ProjectProfitabilityEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProjectProfitabilityEntity)) body: Partial<ProjectProfitabilityEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

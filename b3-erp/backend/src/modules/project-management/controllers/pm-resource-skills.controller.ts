@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Body,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Param, Delete, Query } from '@nestjs/common';
 import { PmResourceSkillsService } from '../services/pm-resource-skills.service';
 import { SaveResourceSkillsDto } from '../dto/pm-resource-skill.dto';
 

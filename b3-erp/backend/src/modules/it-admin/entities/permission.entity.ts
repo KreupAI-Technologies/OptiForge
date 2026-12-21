@@ -100,10 +100,7 @@ export class Permission {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @OneToMany(
-    () => RolePermission,
-    (rolePermission) => rolePermission.permission,
-  )
+  @OneToMany(() => RolePermission, (rolePermission) => rolePermission.permission)
   rolePermissions: RolePermission[];
 }
 

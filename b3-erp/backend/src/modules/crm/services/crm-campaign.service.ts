@@ -21,9 +21,15 @@ export class CrmCampaignService {
     const campaign = await this.findOne(id);
     const keys = [campaign.id, campaign.name].filter(Boolean);
     const leads = await this.leads.find({ where: { campaign: In(keys) } });
-    const count = (statuses: LeadStatus[]) => leads.filter((l) => statuses.includes(l.status)).length;
+    const count = (statuses: LeadStatus[]) =>
+      leads.filter((l) => statuses.includes(l.status)).length;
     const totalLeads = leads.length;
-    const qualified = count([LeadStatus.QUALIFIED, LeadStatus.PROPOSAL, LeadStatus.NEGOTIATION, LeadStatus.WON]);
+    const qualified = count([
+      LeadStatus.QUALIFIED,
+      LeadStatus.PROPOSAL,
+      LeadStatus.NEGOTIATION,
+      LeadStatus.WON,
+    ]);
     const won = count([LeadStatus.WON]);
     const lost = count([LeadStatus.LOST]);
     const pipelineValue = leads

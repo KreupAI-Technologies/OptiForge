@@ -288,7 +288,9 @@ export class TaxConfigSeederService {
         this.logger.log('No tax configurations found. Seeding default Indian taxes...');
         await this.seed();
       } else {
-        this.logger.log(`Tax configurations already has ${existingCount} records. Skipping auto-seed.`);
+        this.logger.log(
+          `Tax configurations already has ${existingCount} records. Skipping auto-seed.`,
+        );
       }
     } catch (error) {
       this.logger.error(`Failed to auto-seed tax configurations: ${error.message}`);

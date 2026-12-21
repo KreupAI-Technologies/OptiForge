@@ -3,11 +3,28 @@ import { DashboardService } from '../../../src/modules/dashboard/dashboard.servi
 const repo = {
   count: jest.fn(async () => 3),
   find: jest.fn(async () => [
-    { id: 'a1', occurredAt: new Date(), entityId: 'i1', action: 'insert', entityName: 'Invoice', changes: { invoiceNumber: 'INV-1', status: 'Draft' } },
-    { id: 'a2', occurredAt: new Date(), entityId: 'p1', action: 'insert', entityName: 'PurchaseOrder', changes: { poNumber: 'PO-1', status: 'Draft' } },
+    {
+      id: 'a1',
+      occurredAt: new Date(),
+      entityId: 'i1',
+      action: 'insert',
+      entityName: 'Invoice',
+      changes: { invoiceNumber: 'INV-1', status: 'Draft' },
+    },
+    {
+      id: 'a2',
+      occurredAt: new Date(),
+      entityId: 'p1',
+      action: 'insert',
+      entityName: 'PurchaseOrder',
+      changes: { poNumber: 'PO-1', status: 'Draft' },
+    },
   ]),
 };
-const prisma = { salesOrder: { count: jest.fn(async () => 5) }, supportTicket: { count: jest.fn(async () => 2) } };
+const prisma = {
+  salesOrder: { count: jest.fn(async () => 5) },
+  supportTicket: { count: jest.fn(async () => 2) },
+};
 const service = () => new DashboardService(prisma as any, { getRepository: () => repo } as any);
 
 describe('dashboard overview is limited to modules the caller may view', () => {

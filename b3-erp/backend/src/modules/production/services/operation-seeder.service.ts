@@ -1,7 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Operation, OperationType, OperationStatus, TimeCalculationMethod } from '../entities/operation.entity';
+import {
+  Operation,
+  OperationType,
+  OperationStatus,
+  TimeCalculationMethod,
+} from '../entities/operation.entity';
 import { WorkCenter } from '../entities/work-center.entity';
 import { CompanySeeder } from '../../../common/seeding';
 
@@ -135,9 +140,7 @@ export class OperationSeederService {
         });
 
         if (existingOperation) {
-          this.logger.debug(
-            `Operation ${operationData.operationCode} already exists, skipping...`,
-          );
+          this.logger.debug(`Operation ${operationData.operationCode} already exists, skipping...`);
           continue;
         }
 
@@ -174,8 +177,7 @@ export class OperationSeederService {
           numberOfMachines: 1,
           targetEfficiency: 100,
           isActive: true,
-          requiresQualityInspection:
-            operationData.operationType === OperationType.INSPECTION,
+          requiresQualityInspection: operationData.operationType === OperationType.INSPECTION,
           createdBy: 'system',
         });
 

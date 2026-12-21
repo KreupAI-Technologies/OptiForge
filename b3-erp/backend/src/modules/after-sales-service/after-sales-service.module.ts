@@ -181,4 +181,4 @@ import { AfterSalesController } from './after-sales.controller';
     AfterSalesManagementService,
   ],
 })
-export class AfterSalesServiceModule { }
+export class AfterSalesServiceModule {}

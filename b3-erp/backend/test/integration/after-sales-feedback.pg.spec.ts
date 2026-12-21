@@ -51,14 +51,23 @@ describePg('After-sales customer feedback', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     svc = new ServiceFeedbackService(
       ds.getRepository(ServiceFeedback),
       ds.getRepository(CrmCustomer),
       ds.getRepository(ServiceRequestRecord),
     );
     const c = await desk(() =>
-      ds.getRepository(CrmCustomer).save(ds.getRepository(CrmCustomer).create({ customerName: 'Harbour Grill', phone: '98450 00000' })),
+      ds
+        .getRepository(CrmCustomer)
+        .save(
+          ds
+            .getRepository(CrmCustomer)
+            .create({ customerName: 'Harbour Grill', phone: '98450 00000' }),
+        ),
     );
     customerId = c.id;
   });
@@ -72,20 +81,48 @@ describePg('After-sales customer feedback', () => {
   });
 
   it('runs a complaint through acknowledgement, resolution, closure and reopening', async () => {
-    await expect(desk(() => svc.createComplaint({ subject: 'Late visit' }))).rejects.toThrow(/customer/);
-    const c = await desk(() => svc.createComplaint({ subject: 'Technician came late', customerId, priority: 'high', category: 'Scheduling' }));
-    expect(c).toMatchObject({ reference: 'CMP-0001', status: 'open', customerName: 'Harbour Grill', phone: '98450 00000' });
-    await expect(desk(() => svc.resolveComplaint(c.id, 'Apologised'))).rejects.toThrow(/Cannot resolve a complaint that is open/);
+    await expect(desk(() => svc.createComplaint({ subject: 'Late visit' }))).rejects.toThrow(
+      /customer/,
+    );
+    const c = await desk(() =>
+      svc.createComplaint({
+        subject: 'Technician came late',
+        customerId,
+        priority: 'high',
+        category: 'Scheduling',
+      }),
+    );
+    expect(c).toMatchObject({
+      reference: 'CMP-0001',
+      status: 'open',
+      customerName: 'Harbour Grill',
+      phone: '98450 00000',
+    });
+    await expect(desk(() => svc.resolveComplaint(c.id, 'Apologised'))).rejects.toThrow(
+      /Cannot resolve a complaint that is open/,
+    );
     await desk(() => svc.acknowledge(c.id));
     await desk(() => svc.assignComplaint(c.id, 'Priya'));
     await desk(() => svc.startComplaint(c.id));
     const resolved = await desk(() => svc.resolveComplaint(c.id, 'Rescheduled with a fixed slot'));
-    expect(resolved).toMatchObject({ status: 'resolved', assignedTo: 'Priya', resolution: 'Rescheduled with a fixed slot' });
+    expect(resolved).toMatchObject({
+      status: 'resolved',
+      assignedTo: 'Priya',
+      resolution: 'Rescheduled with a fixed slot',
+    });
     expect(resolved.responseHours).not.toBeNull();
     await desk(() => svc.closeComplaint(c.id));
     const reopened = await desk(() => svc.reopenComplaint(c.id, 'Happened again'));
     expect(reopened).toMatchObject({ status: 'in_progress', reopenCount: 1 });
-    expect(reopened.history.map((h: any) => h.action)).toEqual(['raised', 'acknowledged', 'assigned', 'investigating', 'resolved', 'closed', 'reopened']);
+    expect(reopened.history.map((h: any) => h.action)).toEqual([
+      'raised',
+      'acknowledged',
+      'assigned',
+      'investigating',
+      'resolved',
+      'closed',
+      'reopened',
+    ]);
     expect(await as(B, 'other', () => svc.getComplaints())).toHaveLength(0);
   });
 
@@ -110,28 +147,61 @@ describePg('After-sales customer feedback', () => {
     );
     await expect(desk(() => svc.createRating({ score: 6, customerId }))).rejects.toThrow(/1 to 5/);
     const r = await desk(() => svc.createRating({ score: 5, customerId, comment: 'Great' }));
-    expect(r).toMatchObject({ source: 'feedback', reference: 'RAT-0001', score: 5, customerName: 'Harbour Grill' });
+    expect(r).toMatchObject({
+      source: 'feedback',
+      reference: 'RAT-0001',
+      score: 5,
+      customerName: 'Harbour Grill',
+    });
     const ratings = await desk(() => svc.getRatings());
     expect(ratings.map((x) => x.reference).sort()).toEqual(['RAT-0001', 'SR-9001']);
-    expect(ratings.find((x) => x.reference === 'SR-9001')).toMatchObject({ score: 4, technician: 'Ravi', source: 'service_request' });
+    expect(ratings.find((x) => x.reference === 'SR-9001')).toMatchObject({
+      score: 4,
+      technician: 'Ravi',
+      source: 'service_request',
+    });
     // rating the same request directly replaces the derived one
     await desk(() => svc.createRating({ score: 3, serviceRequestId: sr.id }));
-    expect((await desk(() => svc.getRatings())).filter((x) => x.serviceRequestId === sr.id)).toHaveLength(1);
+    expect(
+      (await desk(() => svc.getRatings())).filter((x) => x.serviceRequestId === sr.id),
+    ).toHaveLength(1);
 
-    for (const score of [10, 9, 7, 3]) await desk(() => svc.createNps({ score, customerName: 'Walk-in' }));
+    for (const score of [10, 9, 7, 3])
+      await desk(() => svc.createNps({ score, customerName: 'Walk-in' }));
     const nps = await desk(() => svc.getNps());
-    expect(nps.summary).toMatchObject({ responses: 4, promoters: 2, passives: 1, detractors: 1, nps: 25 });
+    expect(nps.summary).toMatchObject({
+      responses: 4,
+      promoters: 2,
+      passives: 1,
+      detractors: 1,
+      nps: 25,
+    });
 
-    await expect(desk(() => svc.createSurvey({ title: 'Post visit', questions: [' '] }))).rejects.toThrow(/question/);
-    const s = await desk(() => svc.createSurvey({ title: 'Post visit', questions: ['Was the technician on time?', 'Was the fault fixed?'] }));
+    await expect(
+      desk(() => svc.createSurvey({ title: 'Post visit', questions: [' '] })),
+    ).rejects.toThrow(/question/);
+    const s = await desk(() =>
+      svc.createSurvey({
+        title: 'Post visit',
+        questions: ['Was the technician on time?', 'Was the fault fixed?'],
+      }),
+    );
     expect(s).toMatchObject({ reference: 'SUR-0001', status: 'draft', responses: 0 });
-    await expect(desk(() => svc.recordSurveyResponse(s.id, { score: 4, customerName: 'X' }))).rejects.toThrow(/active/);
+    await expect(
+      desk(() => svc.recordSurveyResponse(s.id, { score: 4, customerName: 'X' })),
+    ).rejects.toThrow(/active/);
     await desk(() => svc.activateSurvey(s.id));
-    await desk(() => svc.recordSurveyResponse(s.id, { score: 4, customerId, answers: ['Yes', 'Yes'] }));
-    const done = await desk(() => svc.recordSurveyResponse(s.id, { score: 2, customerName: 'Cafe Uno', answers: ['No'] }));
+    await desk(() =>
+      svc.recordSurveyResponse(s.id, { score: 4, customerId, answers: ['Yes', 'Yes'] }),
+    );
+    const done = await desk(() =>
+      svc.recordSurveyResponse(s.id, { score: 2, customerName: 'Cafe Uno', answers: ['No'] }),
+    );
     expect(done).toMatchObject({ responses: 2, averageScore: 3 });
     expect(done.responseList[0].answers.length).toBeGreaterThan(0);
-    await expect(desk(() => svc.updateSurvey(s.id, { questions: ['New'] }))).rejects.toThrow(/draft/);
+    await expect(desk(() => svc.updateSurvey(s.id, { questions: ['New'] }))).rejects.toThrow(
+      /draft/,
+    );
     expect((await desk(() => svc.closeSurvey(s.id))).status).toBe('closed');
 
     expect(await desk(() => svc.summary())).toMatchObject({ openComplaints: 1, nps: 25 });

@@ -10,7 +10,12 @@ import {
 import { MRPRun } from './mrp-run.entity';
 
 export type RequirementType = 'independent' | 'dependent';
-export type RequirementSource = 'sales_order' | 'work_order' | 'forecast' | 'safety_stock' | 'manual';
+export type RequirementSource =
+  | 'sales_order'
+  | 'work_order'
+  | 'forecast'
+  | 'safety_stock'
+  | 'manual';
 
 @Entity('production_material_requirements')
 export class MaterialRequirement {
@@ -98,12 +103,14 @@ export class MaterialRequirement {
   lowLevelCode: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  pegging: {
-    parentItemId: string;
-    parentItemCode: string;
-    quantity: number;
-    workOrderId: string;
-  }[] | null;
+  pegging:
+    | {
+        parentItemId: string;
+        parentItemCode: string;
+        quantity: number;
+        workOrderId: string;
+      }[]
+    | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

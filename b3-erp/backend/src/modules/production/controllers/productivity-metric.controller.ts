@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductivityMetricService } from '../services/productivity-metric.service';
@@ -14,7 +23,9 @@ export class ProductivityMetricController {
   @Post()
   @ApiOperation({ summary: 'Create a new productivity metric' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ProductivityMetric)) createDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
+  async create(
+    @Body(new EntityBodyPipe(ProductivityMetric)) createDto: Partial<ProductivityMetric>,
+  ): Promise<ProductivityMetric> {
     return this.productivityMetricService.create(createDto);
   }
 
@@ -59,7 +70,10 @@ export class ProductivityMetricController {
   @Put(':id')
   @ApiOperation({ summary: 'Update productivity metric' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductivityMetric)) updateDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProductivityMetric)) updateDto: Partial<ProductivityMetric>,
+  ): Promise<ProductivityMetric> {
     return this.productivityMetricService.update(id, updateDto);
   }
 

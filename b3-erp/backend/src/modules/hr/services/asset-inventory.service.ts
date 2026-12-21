@@ -24,9 +24,7 @@ export class AssetInventoryService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetInventory> & { companyId: string },
-  ): Promise<AssetInventory> {
+  async create(data: Partial<AssetInventory> & { companyId: string }): Promise<AssetInventory> {
     const entity = this.repo.create(data);
     if (!entity.assetCode) {
       entity.assetCode = await nextDocumentNumber(this.repo, 'assetCode', {
@@ -38,10 +36,7 @@ export class AssetInventoryService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<AssetInventory>,
-  ): Promise<AssetInventory> {
+  async update(id: string, data: Partial<AssetInventory>): Promise<AssetInventory> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

@@ -23,7 +23,8 @@ import { addSlaHours, DEFAULT_ESCALATION, DEFAULT_SLA, slaState } from './sla';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const OPEN: SrStatus[] = ['open', 'acknowledged', 'in_progress', 'on_hold'];
-const hoursBetween = (a: Date, b: Date) => Math.round(((b.getTime() - a.getTime()) / 3_600_000) * 10) / 10;
+const hoursBetween = (a: Date, b: Date) =>
+  Math.round(((b.getTime() - a.getTime()) / 3_600_000) * 10) / 10;
 
 export interface ServiceRequestFilters {
   status?: string;
@@ -108,14 +109,25 @@ export class ServiceRequestsService {
       createdBy: actor(),
     });
     const saved = await this.repo.save(row);
-    await this.log(saved, 'created', null, 'open', sla.policyName ? `SLA: ${sla.policyName}` : 'Default SLA');
+    await this.log(
+      saved,
+      'created',
+      null,
+      'open',
+      sla.policyName ? `SLA: ${sla.policyName}` : 'Default SLA',
+    );
     return this.view(saved);
   }
 
   async findAll(f: ServiceRequestFilters = {}) {
-    const qb = this.repo.createQueryBuilder('r').where('r.isActive = true').orderBy('r.createdAt', 'DESC');
-    if (f.status) qb.andWhere('r.status IN (:...st)', { st: f.status.split(',').map((s) => s.trim()) });
-    if (f.priority) qb.andWhere('r.priority IN (:...pr)', { pr: f.priority.split(',').map((s) => s.trim()) });
+    const qb = this.repo
+      .createQueryBuilder('r')
+      .where('r.isActive = true')
+      .orderBy('r.createdAt', 'DESC');
+    if (f.status)
+      qb.andWhere('r.status IN (:...st)', { st: f.status.split(',').map((s) => s.trim()) });
+    if (f.priority)
+      qb.andWhere('r.priority IN (:...pr)', { pr: f.priority.split(',').map((s) => s.trim()) });
     if (f.customerId) qb.andWhere('r.customerId = :cid', { cid: f.customerId });
     if (f.assignedTo) qb.andWhere('r.assignedTechnician = :tech', { tech: f.assignedTo });
     if (f.escalated) qb.andWhere('r.escalationLevel > 0');
@@ -200,7 +212,12 @@ export class ServiceRequestsService {
     if (dto.scheduledDate) r.scheduledDate = new Date(dto.scheduledDate);
     const to: SrStatus = r.status === 'open' ? 'acknowledged' : r.status;
     if (r.status === 'open') this.firstResponse(r);
-    return this.move(r, to, 'assigned', `${r.assignedTechnician}${dto.team ? ` (${dto.team})` : ''}`);
+    return this.move(
+      r,
+      to,
+      'assigned',
+      `${r.assignedTechnician}${dto.team ? ` (${dto.team})` : ''}`,
+    );
   }
 
   async start(id: string) {
@@ -292,7 +309,9 @@ export class ServiceRequestsService {
   async runEscalations(now = new Date()) {
     const open = await this.repo.find({ where: { status: In(OPEN), isActive: true } });
     const policyIds = [...new Set(open.map((r) => r.slaPolicyId).filter((x): x is string => !!x))];
-    const policies = policyIds.length ? await this.policies.find({ where: { id: In(policyIds) } }) : [];
+    const policies = policyIds.length
+      ? await this.policies.find({ where: { id: In(policyIds) } })
+      : [];
     const steps = (r: ServiceRequestRecord): SlaEscalationStep[] =>
       policies.find((p) => p.id === r.slaPolicyId)?.escalationRules?.length
         ? policies.find((p) => p.id === r.slaPolicyId)!.escalationRules!
@@ -301,7 +320,12 @@ export class ServiceRequestsService {
     let breachesFlagged = 0;
     for (const r of open) {
       let dirty = false;
-      if (!r.acknowledgedAt && r.slaResponseDue && now > new Date(r.slaResponseDue) && !r.responseBreached) {
+      if (
+        !r.acknowledgedAt &&
+        r.slaResponseDue &&
+        now > new Date(r.slaResponseDue) &&
+        !r.responseBreached
+      ) {
         r.responseBreached = true;
         dirty = true;
       }
@@ -312,7 +336,8 @@ export class ServiceRequestsService {
       }
       if (r.status !== 'on_hold' && r.slaResolutionDue) {
         const start = new Date(r.createdAt).getTime();
-        const share = (now.getTime() - start) / Math.max(1, new Date(r.slaResolutionDue).getTime() - start);
+        const share =
+          (now.getTime() - start) / Math.max(1, new Date(r.slaResolutionDue).getTime() - start);
         const reached = steps(r)
           .filter((s) => share >= s.atPercent && s.level > r.escalationLevel)
           .sort((a, b) => b.level - a.level)[0];
@@ -336,7 +361,9 @@ export class ServiceRequestsService {
   async remove(id: string) {
     const r = await this.load(id);
     if (r.status !== 'open' || r.acknowledgedAt) {
-      throw new BadRequestException('Only an untouched open request can be deleted; cancel it instead');
+      throw new BadRequestException(
+        'Only an untouched open request can be deleted; cancel it instead',
+      );
     }
     r.isActive = false;
     await this.repo.save(r);
@@ -351,9 +378,13 @@ export class ServiceRequestsService {
     const open = all.filter((r) => OPEN.includes(r.status));
     const done = all.filter((r) => r.completedAt);
     const responded = all.filter((r) => r.responseTimeHours != null);
-    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : 0);
+    const avg = (xs: number[]) =>
+      xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : 0;
     const met = done.filter((r) => r.slaStatus === 'met').length;
-    const byPriority: Record<string, { total: number; open: number; breached: number; compliance: number | null }> = {};
+    const byPriority: Record<
+      string,
+      { total: number; open: number; breached: number; compliance: number | null }
+    > = {};
     for (const p of ['critical', 'high', 'medium', 'low']) {
       const rows = all.filter((r) => r.priority === p);
       const fin = rows.filter((r) => r.completedAt);
@@ -361,7 +392,9 @@ export class ServiceRequestsService {
         total: rows.length,
         open: rows.filter((r) => OPEN.includes(r.status)).length,
         breached: rows.filter((r) => r.slaStatus === 'breached').length,
-        compliance: fin.length ? Math.round((fin.filter((r) => r.slaStatus === 'met').length / fin.length) * 100) : null,
+        compliance: fin.length
+          ? Math.round((fin.filter((r) => r.slaStatus === 'met').length / fin.length) * 100)
+          : null,
       };
     }
     const byStatus: Record<string, number> = {};
@@ -375,7 +408,9 @@ export class ServiceRequestsService {
       responseBreaches: all.filter((r) => r.responseBreached).length,
       slaComplianceRate: done.length ? Math.round((met / done.length) * 1000) / 10 : null,
       responseComplianceRate: responded.length
-        ? Math.round((responded.filter((r) => !r.responseBreached).length / responded.length) * 1000) / 10
+        ? Math.round(
+            (responded.filter((r) => !r.responseBreached).length / responded.length) * 1000,
+          ) / 10
         : null,
       averageResponseHours: avg(responded.map((r) => r.responseTimeHours!)),
       averageResolutionHours: avg(done.map((r) => r.resolutionTimeHours!)),
@@ -397,7 +432,10 @@ export class ServiceRequestsService {
 
   async createPolicy(dto: SlaPolicyDto) {
     this.checkPolicy(dto);
-    const slaCode = await nextDocumentNumber(this.policies, 'slaCode', { prefix: 'SLA-', width: 3 });
+    const slaCode = await nextDocumentNumber(this.policies, 'slaCode', {
+      prefix: 'SLA-',
+      width: 3,
+    });
     const row = this.policies.create({
       slaCode,
       slaName: dto.name.trim(),
@@ -453,7 +491,8 @@ export class ServiceRequestsService {
       throw new BadRequestException('Resolution time cannot be shorter than response time');
     }
     const levels = (dto.escalationRules ?? []).map((s) => s.level);
-    if (new Set(levels).size !== levels.length) throw new BadRequestException('Each escalation level only once');
+    if (new Set(levels).size !== levels.length)
+      throw new BadRequestException('Each escalation level only once');
   }
 
   /** The most specific active policy: priority + service type, then priority alone. */
@@ -470,13 +509,20 @@ export class ServiceRequestsService {
       };
     }
     const d = DEFAULT_SLA[priority as SrPriority] ?? DEFAULT_SLA.medium;
-    return { policyId: null, policyName: null, response: d.response, resolution: d.resolution, businessHours: false };
+    return {
+      policyId: null,
+      policyName: null,
+      response: d.response,
+      resolution: d.resolution,
+      businessHours: false,
+    };
   }
 
   private firstResponse(r: ServiceRequestRecord) {
     if (r.acknowledgedAt) return;
     r.acknowledgedAt = new Date();
-    if (r.slaResponseDue && r.acknowledgedAt > new Date(r.slaResponseDue)) r.responseBreached = true;
+    if (r.slaResponseDue && r.acknowledgedAt > new Date(r.slaResponseDue))
+      r.responseBreached = true;
   }
 
   private async raise(
@@ -492,7 +538,14 @@ export class ServiceRequestsService {
     r.escalatedTo = to ?? r.escalatedTo;
     if (r.slaResolutionDue && new Date() > new Date(r.slaResolutionDue)) r.slaBreached = true;
     const saved = await this.repo.save(r);
-    await this.log(saved, 'escalated', r.status, r.status, `Level ${level}${to ? ` to ${to}` : ''}: ${reason}`, by);
+    await this.log(
+      saved,
+      'escalated',
+      r.status,
+      r.status,
+      `Level ${level}${to ? ` to ${to}` : ''}: ${reason}`,
+      by,
+    );
     return this.view(saved);
   }
 
@@ -504,7 +557,9 @@ export class ServiceRequestsService {
 
   private expect(r: ServiceRequestRecord, allowed: SrStatus[], verb: string) {
     if (!allowed.includes(r.status)) {
-      throw new BadRequestException(`Cannot ${verb} a request that is ${r.status.replace('_', ' ')}`);
+      throw new BadRequestException(
+        `Cannot ${verb} a request that is ${r.status.replace('_', ' ')}`,
+      );
     }
   }
 
@@ -539,8 +594,12 @@ export class ServiceRequestsService {
 
   view(r: ServiceRequestRecord) {
     const now = new Date();
-    const responseTimeHours = r.acknowledgedAt ? hoursBetween(new Date(r.createdAt), new Date(r.acknowledgedAt)) : null;
-    const resolutionTimeHours = r.completedAt ? hoursBetween(new Date(r.createdAt), new Date(r.completedAt)) : null;
+    const responseTimeHours = r.acknowledgedAt
+      ? hoursBetween(new Date(r.createdAt), new Date(r.acknowledgedAt))
+      : null;
+    const resolutionTimeHours = r.completedAt
+      ? hoursBetween(new Date(r.createdAt), new Date(r.completedAt))
+      : null;
     const state = slaState(r, now);
     const remaining =
       r.slaResolutionDue && !r.completedAt && OPEN.includes(r.status)

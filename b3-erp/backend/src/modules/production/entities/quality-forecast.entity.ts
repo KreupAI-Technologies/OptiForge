@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type ForecastType = 'defect_rate' | 'yield' | 'scrap' | 'rework' | 'compliance';
 export type ForecastStatus = 'draft' | 'active' | 'validated' | 'expired';
@@ -18,7 +20,7 @@ export class QualityForecast {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'forecast_number'})
+  @Column({ name: 'forecast_number' })
   forecastNumber: string;
 
   @Column()
@@ -52,29 +54,35 @@ export class QualityForecast {
   workCenterId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  forecastData: {
-    period: string;
-    predictedDefectRate: number;
-    predictedYield: number;
-    confidenceInterval: { lower: number; upper: number };
-    riskLevel: string;
-  }[] | null;
+  forecastData:
+    | {
+        period: string;
+        predictedDefectRate: number;
+        predictedYield: number;
+        confidenceInterval: { lower: number; upper: number };
+        riskLevel: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  inputFactors: {
-    factor: string;
-    weight: number;
-    currentValue: number;
-    trend: string;
-    impact: string;
-  }[] | null;
+  inputFactors:
+    | {
+        factor: string;
+        weight: number;
+        currentValue: number;
+        trend: string;
+        impact: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  historicalBaseline: {
-    period: string;
-    actualDefectRate: number;
-    actualYield: number;
-  }[] | null;
+  historicalBaseline:
+    | {
+        period: string;
+        actualDefectRate: number;
+        actualYield: number;
+      }[]
+    | null;
 
   @Column({ name: 'model_name', type: 'varchar', nullable: true })
   modelName: string | null;
@@ -89,29 +97,35 @@ export class QualityForecast {
   accuracyRating: ForecastAccuracy | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  riskAssessment: {
-    riskType: string;
-    probability: number;
-    impact: string;
-    mitigation: string;
-  }[] | null;
+  riskAssessment:
+    | {
+        riskType: string;
+        probability: number;
+        impact: string;
+        mitigation: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  recommendations: {
-    priority: number;
-    area: string;
-    recommendation: string;
-    expectedImprovement: number;
-  }[] | null;
+  recommendations:
+    | {
+        priority: number;
+        area: string;
+        recommendation: string;
+        expectedImprovement: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  validationResults: {
-    validatedAt: string;
-    actualValue: number;
-    predictedValue: number;
-    accuracy: number;
-    notes: string;
-  }[] | null;
+  validationResults:
+    | {
+        validatedAt: string;
+        actualValue: number;
+        predictedValue: number;
+        accuracy: number;
+        notes: string;
+      }[]
+    | null;
 
   @Column({ name: 'created_by' })
   createdBy: string;

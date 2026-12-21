@@ -3,13 +3,23 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
-export type WorkloadAssignmentStatus = 'planned' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+export type WorkloadAssignmentStatus =
+  | 'planned'
+  | 'assigned'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled';
 export type WorkloadType = 'production' | 'maintenance' | 'quality' | 'setup' | 'cleanup';
 export type BalanceStatus = 'balanced' | 'overloaded' | 'underutilized';
 
-@Unique('UQ_production_workload_assignments_company_assignmentNumber', ['companyId', 'assignmentNumber'])
+@Unique('UQ_production_workload_assignments_company_assignmentNumber', [
+  'companyId',
+  'assignmentNumber',
+])
 @Entity('production_workload_assignments')
 export class WorkloadAssignment {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +28,7 @@ export class WorkloadAssignment {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'assignment_number'})
+  @Column({ name: 'assignment_number' })
   assignmentNumber: string;
 
   @Column({ name: 'employee_id' })
@@ -40,21 +50,23 @@ export class WorkloadAssignment {
   status: WorkloadAssignmentStatus;
 
   @Column({ type: 'jsonb', nullable: true })
-  assignedTasks: {
-    taskId: string;
-    taskType: WorkloadType;
-    description: string;
-    workOrderId: string | null;
-    operationId: string | null;
-    plannedStart: string;
-    plannedEnd: string;
-    actualStart: string | null;
-    actualEnd: string | null;
-    estimatedHours: number;
-    actualHours: number | null;
-    priority: number;
-    status: string;
-  }[] | null;
+  assignedTasks:
+    | {
+        taskId: string;
+        taskType: WorkloadType;
+        description: string;
+        workOrderId: string | null;
+        operationId: string | null;
+        plannedStart: string;
+        plannedEnd: string;
+        actualStart: string | null;
+        actualEnd: string | null;
+        estimatedHours: number;
+        actualHours: number | null;
+        priority: number;
+        status: string;
+      }[]
+    | null;
 
   @Column({ name: 'total_planned_hours', type: 'decimal', precision: 10, scale: 2, default: 0 })
   totalPlannedHours: number;
@@ -72,20 +84,24 @@ export class WorkloadAssignment {
   balanceStatus: BalanceStatus;
 
   @Column({ type: 'jsonb', nullable: true })
-  capacityBreakdown: {
-    taskType: WorkloadType;
-    plannedHours: number;
-    percentage: number;
-  }[] | null;
+  capacityBreakdown:
+    | {
+        taskType: WorkloadType;
+        plannedHours: number;
+        percentage: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  skillRequirements: {
-    skillId: string;
-    skillName: string;
-    required: boolean;
-    employeeLevel: string;
-    matchScore: number;
-  }[] | null;
+  skillRequirements:
+    | {
+        skillId: string;
+        skillName: string;
+        required: boolean;
+        employeeLevel: string;
+        matchScore: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   performanceMetrics: {
@@ -96,14 +112,16 @@ export class WorkloadAssignment {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  breaks: {
-    breakType: string;
-    scheduledStart: string;
-    scheduledEnd: string;
-    actualStart: string | null;
-    actualEnd: string | null;
-    duration: number;
-  }[] | null;
+  breaks:
+    | {
+        breakType: string;
+        scheduledStart: string;
+        scheduledEnd: string;
+        actualStart: string | null;
+        actualEnd: string | null;
+        duration: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   overtimeDetails: {

@@ -3,7 +3,9 @@ import { TenantContext } from '../../../src/common/tenancy/tenant-context';
 
 const U = '11111111-2222-4333-8444-555555555555';
 const meta = (types: Record<string, unknown>) =>
-  ({ findColumnWithPropertyName: (p: string) => (p in types ? { type: types[p] } : undefined) }) as any;
+  ({
+    findColumnWithPropertyName: (p: string) => (p in types ? { type: types[p] } : undefined),
+  }) as any;
 const run = <T>(fn: () => T, userId: string | null = U) =>
   TenantContext.run({ companyId: 'c1', userId: userId ?? undefined, username: 'alice' } as any, fn);
 
@@ -30,7 +32,10 @@ describe('ActorStampSubscriber', () => {
     run(() => sub.beforeInsert({ entity, metadata: meta({ createdBy: 'uuid' }) } as any), null);
     expect(entity.createdBy).toBeUndefined();
     const e2: any = {};
-    run(() => sub.beforeInsert({ entity: e2, metadata: meta({ createdBy: 'uuid' }) } as any), 'admin');
+    run(
+      () => sub.beforeInsert({ entity: e2, metadata: meta({ createdBy: 'uuid' }) } as any),
+      'admin',
+    );
     expect(e2.createdBy).toBeUndefined();
   });
 

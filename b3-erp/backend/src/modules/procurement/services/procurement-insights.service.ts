@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { pendingActions, vendorActivities, vendorOperations, vendorRisks, vendorSummary } from './vendor-management-insights';
+import {
+  pendingActions,
+  vendorActivities,
+  vendorOperations,
+  vendorRisks,
+  vendorSummary,
+} from './vendor-management-insights';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vendor } from '../entities/vendor.entity';
@@ -24,7 +30,13 @@ import { ProcurementRiskAssessment } from '../entities/procurement-risk-assessme
 import { registerSummary, registerTrend, vendorSignals } from './risk-insights';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
-import { inspectorPerformance, ncrBySeverity, qualityKpis, qualityTrend, supplierQuality } from './quality-insights';
+import {
+  inspectorPerformance,
+  ncrBySeverity,
+  qualityKpis,
+  qualityTrend,
+  supplierQuality,
+} from './quality-insights';
 import { ProcurementComplianceRecord } from '../entities/procurement-compliance-record.entity';
 import { recordSummary, vendorRequirements, violations } from './compliance-insights';
 import {
@@ -43,7 +55,13 @@ import { RFQ } from '../entities/rfq.entity';
 import { budgetForecast } from './budget-insights';
 import { SupplierEngagement } from '../entities/supplier-engagement.entity';
 import { collaborationSummary, relationshipInsights } from './relationship-insights';
-import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
+import {
+  classifyVendors,
+  committedSpend,
+  monthlySpend,
+  overallGoal,
+  STANDARD,
+} from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
 // (analytics, automation, compliance, risk, diversity, quality-assurance,
@@ -52,13 +70,29 @@ import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } 
 // remaining structured metrics deterministically so the dashboards render with
 // live-shaped data instead of hard-coded arrays.
 /** Purchase-order statuses that count as spend (approved onwards). */
-const COMMITTED_PO_STATUSES = ['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed'];
+const COMMITTED_PO_STATUSES = [
+  'Approved',
+  'In Progress',
+  'Partially Received',
+  'Fully Received',
+  'Closed',
+];
 
 @Injectable()
 export class ProcurementInsightsService {
   private static readonly MONTH_LABELS = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   constructor(
@@ -217,9 +251,9 @@ export class ProcurementInsightsService {
   }
 
   // Monthly spend + order count from real PO rows (poDate + totalAmount).
-  private async monthlySpendTrend(months = 6): Promise<
-    Array<{ month: string; spend: number; orders: number; avgValue: number }>
-  > {
+  private async monthlySpendTrend(
+    months = 6,
+  ): Promise<Array<{ month: string; spend: number; orders: number; avgValue: number }>> {
     const window = this.lastMonths(months);
     const rows = await this.poRepo
       .createQueryBuilder('po')
@@ -253,14 +287,13 @@ export class ProcurementInsightsService {
     const { totalSpend, orderCount, byVendor } = await this.poAggregate();
     const activeVendors = vendors.filter((v) => v.status === 'active').length;
     const avgOrderValue = orderCount ? totalSpend / orderCount : 0;
-    const [spendByCategory, monthlyTrend, evaluations, contracts, savings] =
-      await Promise.all([
-        this.spendByCategory(),
-        this.monthlySpendTrend(6),
-        this.evaluationRepo.find(),
-        this.contractRepo.find(),
-        this.savingsRepo.find(),
-      ]);
+    const [spendByCategory, monthlyTrend, evaluations, contracts, savings] = await Promise.all([
+      this.spendByCategory(),
+      this.monthlySpendTrend(6),
+      this.evaluationRepo.find(),
+      this.contractRepo.find(),
+      this.savingsRepo.find(),
+    ]);
     const scores = latestScores(evaluations);
     const topVendors = vendors
       .map((v) => ({
@@ -291,20 +324,11 @@ export class ProcurementInsightsService {
       prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : 0;
     const spendChange = pctDelta(curMonth?.spend ?? 0, prevMonth?.spend ?? 0);
     const ordersChange = pctDelta(curMonth?.orders ?? 0, prevMonth?.orders ?? 0);
-    const avgOrderValueChange = pctDelta(
-      curMonth?.avgValue ?? 0,
-      prevMonth?.avgValue ?? 0,
-    );
+    const avgOrderValueChange = pctDelta(curMonth?.avgValue ?? 0, prevMonth?.avgValue ?? 0);
 
     // savings achieved/target from real savings-initiative rows.
-    const savingsAchieved = savings.reduce(
-      (s, i) => s + (Number(i.actualSavings) || 0),
-      0,
-    );
-    const savingsTarget = savings.reduce(
-      (s, i) => s + (Number(i.targetSavings) || 0),
-      0,
-    );
+    const savingsAchieved = savings.reduce((s, i) => s + (Number(i.actualSavings) || 0), 0);
+    const savingsTarget = savings.reduce((s, i) => s + (Number(i.targetSavings) || 0), 0);
 
     // contract compliance: % of contracts currently active (real contract rows).
     const activeContracts = contracts.filter(
@@ -317,9 +341,18 @@ export class ProcurementInsightsService {
     // Stage times over the last 90 days vs the 90 before (see automation-insights.ts).
     const cycleSince = new Date(Date.now() - 400 * 86_400_000);
     const [cyclePos, receipts, invoices] = await Promise.all([
-      this.poRepo.find({ where: { poDate: MoreThanOrEqual(cycleSince) }, select: ['id', 'poDate', 'approvedAt'] }),
-      this.grnRepo.find({ where: { grnDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'grnDate'] }),
-      this.invoiceRepo.find({ where: { invoiceDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'invoiceDate'] }),
+      this.poRepo.find({
+        where: { poDate: MoreThanOrEqual(cycleSince) },
+        select: ['id', 'poDate', 'approvedAt'],
+      }),
+      this.grnRepo.find({
+        where: { grnDate: MoreThanOrEqual(cycleSince) },
+        select: ['purchaseOrderId', 'grnDate'],
+      }),
+      this.invoiceRepo.find({
+        where: { invoiceDate: MoreThanOrEqual(cycleSince) },
+        select: ['purchaseOrderId', 'invoiceDate'],
+      }),
     ]);
     const cycleTimeAnalysis = cycleTimes({ pos: cyclePos, receipts, invoices }, new Date());
 
@@ -340,9 +373,7 @@ export class ProcurementInsightsService {
           opportunity: i.title,
           potential: remaining,
           difficulty,
-          timeline: i.endDate
-            ? new Date(i.endDate).toISOString().slice(0, 10)
-            : 'Ongoing',
+          timeline: i.endDate ? new Date(i.endDate).toISOString().slice(0, 10) : 'Ongoing',
         };
       })
       .sort((a, b) => b.potential - a.potential)
@@ -352,9 +383,7 @@ export class ProcurementInsightsService {
     const evalAvg = (pick: (e: VendorEvaluation) => number) =>
       evaluations.length
         ? Math.round(
-            (evaluations.reduce((s, e) => s + (Number(pick(e)) || 0), 0) /
-              evaluations.length) *
-              10,
+            (evaluations.reduce((s, e) => s + (Number(pick(e)) || 0), 0) / evaluations.length) * 10,
           ) / 10
         : 0;
     const statusOf = (score: number): 'good' | 'warning' | 'critical' =>
@@ -382,9 +411,7 @@ export class ProcurementInsightsService {
         vendorCount: vendors.length,
         activeVendors,
         savingsRate:
-          savingsTarget > 0
-            ? Math.round((savingsAchieved / savingsTarget) * 1000) / 10
-            : 0,
+          savingsTarget > 0 ? Math.round((savingsAchieved / savingsTarget) * 1000) / 10 : 0,
         // real deltas + savings + compliance
         spendChange,
         ordersChange,
@@ -414,13 +441,27 @@ export class ProcurementInsightsService {
     const cycleSince = new Date(now.getTime() - 400 * 86_400_000);
     const [rules, runs, pos, receipts, invoices] = await Promise.all([
       this.ruleRepo.find(),
-      this.runRepo.find({ where: { startedAt: MoreThanOrEqual(since) }, select: ['outcome', 'startedAt', 'notified', 'mode'] }),
-      this.poRepo.find({ where: { poDate: MoreThanOrEqual(cycleSince) }, select: ['id', 'poDate', 'approvedAt'] }),
-      this.grnRepo.find({ where: { grnDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'grnDate'] }),
-      this.invoiceRepo.find({ where: { invoiceDate: MoreThanOrEqual(cycleSince) }, select: ['purchaseOrderId', 'invoiceDate'] }),
+      this.runRepo.find({
+        where: { startedAt: MoreThanOrEqual(since) },
+        select: ['outcome', 'startedAt', 'notified', 'mode'],
+      }),
+      this.poRepo.find({
+        where: { poDate: MoreThanOrEqual(cycleSince) },
+        select: ['id', 'poDate', 'approvedAt'],
+      }),
+      this.grnRepo.find({
+        where: { grnDate: MoreThanOrEqual(cycleSince) },
+        select: ['purchaseOrderId', 'grnDate'],
+      }),
+      this.invoiceRepo.find({
+        where: { invoiceDate: MoreThanOrEqual(cycleSince) },
+        select: ['purchaseOrderId', 'invoiceDate'],
+      }),
     ]);
     const last30 = now.getTime() - 30 * 86_400_000;
-    const recent = runs.filter((r) => r.mode === 'schedule' && new Date(r.startedAt).getTime() >= last30);
+    const recent = runs.filter(
+      (r) => r.mode === 'schedule' && new Date(r.startedAt).getTime() >= last30,
+    );
     return {
       summary: {
         activeRules: rules.filter((r) => r.isActive).length,
@@ -441,13 +482,24 @@ export class ProcurementInsightsService {
     const [vendors, records, evaluations] = await Promise.all([
       this.loadVendors(),
       this.complianceRecordRepo.find(),
-      this.evaluationRepo.find({ select: ['id', 'evaluationNumber', 'vendorId', 'vendorName', 'evaluationDate', 'regulatoryViolations'] }),
+      this.evaluationRepo.find({
+        select: [
+          'id',
+          'evaluationNumber',
+          'vendorId',
+          'vendorName',
+          'evaluationDate',
+          'regulatoryViolations',
+        ],
+      }),
     ]);
     const now = new Date();
-    const requirements = vendorRequirements(vendors.map((v) => ({ ...v, name: this.vendorName(v) })));
+    const requirements = vendorRequirements(
+      vendors.map((v) => ({ ...v, name: this.vendorName(v) })),
+    );
     const rec = recordSummary(records, now);
     const names = new Map(vendors.map((v) => [v.id, this.vendorName(v)]));
-    const open = violations(records, evaluations, (id) => (id ? names.get(id) ?? '' : ''), now);
+    const open = violations(records, evaluations, (id) => (id ? (names.get(id) ?? '') : ''), now);
     const met = requirements.reduce((s, r) => s + r.met, 0);
     const total = requirements.reduce((s, r) => s + r.total, 0);
     return {
@@ -456,11 +508,13 @@ export class ProcurementInsightsService {
         totalRequirements: requirements.length,
         compliant: requirements.filter((r) => r.status === 'compliant').length,
         nonCompliant: requirements.filter((r) => r.status === 'non-compliant').length,
-        pending: requirements.filter((r) => r.status === 'at-risk' || r.status === 'pending').length,
+        pending: requirements.filter((r) => r.status === 'at-risk' || r.status === 'pending')
+          .length,
         auditScore: total ? Math.round((met / total) * 1000) / 10 : null,
         records: rec,
         openViolations: open.length,
-        criticalViolations: open.filter((v) => v.severity === 'Critical' || v.severity === 'High').length,
+        criticalViolations: open.filter((v) => v.severity === 'Critical' || v.severity === 'High')
+          .length,
       },
       requirements,
     };
@@ -473,7 +527,15 @@ export class ProcurementInsightsService {
       this.loadVendors(),
       this.riskRepo.find(),
       this.evaluationRepo.find({
-        select: ['vendorId', 'evaluationDate', 'overallScore', 'qualityScore', 'deliveryScore', 'priceScore', 'complianceScore'],
+        select: [
+          'vendorId',
+          'evaluationDate',
+          'overallScore',
+          'qualityScore',
+          'deliveryScore',
+          'priceScore',
+          'complianceScore',
+        ],
       }),
       this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status'] }),
     ]);
@@ -516,7 +578,11 @@ export class ProcurementInsightsService {
       this.poRepo.find({ select: ['vendorId', 'poDate', 'totalAmount', 'status'] }),
     ]);
     const classified = classifyVendors(
-      vendors.map((v) => ({ id: v.id, name: this.vendorName(v), msmeRegistration: v.msmeRegistration })),
+      vendors.map((v) => ({
+        id: v.id,
+        name: this.vendorName(v),
+        msmeRegistration: v.msmeRegistration,
+      })),
       programs,
       orders,
     );
@@ -550,7 +616,13 @@ export class ProcurementInsightsService {
         target: goal,
       },
       breakdown,
-      monthlySpend: monthlySpend(classified, orders, goal, new Date(), ProcurementInsightsService.MONTH_LABELS),
+      monthlySpend: monthlySpend(
+        classified,
+        orders,
+        goal,
+        new Date(),
+        ProcurementInsightsService.MONTH_LABELS,
+      ),
       vendors: classified.sort((a, b) => b.spend - a.spend),
     };
   }
@@ -559,15 +631,19 @@ export class ProcurementInsightsService {
   /** Inspections and NCRs (quality-insights.ts) plus vendor-evaluation compliance. */
   async getQualityAssurance() {
     const now = new Date();
-    const [inspections, ncrs] = await Promise.all([this.inspectionRepo.find(), this.ncrRepo.find()]);
+    const [inspections, ncrs] = await Promise.all([
+      this.inspectionRepo.find(),
+      this.ncrRepo.find(),
+    ]);
     const evaluations = await this.evaluationRepo.find();
 
     const avgOf = (arr: number[]) =>
       arr.length ? Math.round((arr.reduce((s, n) => s + n, 0) / arr.length) * 10) / 10 : 0;
-    const lastAudit = evaluations
-      .map((e) => (e.evaluationDate ? new Date(e.evaluationDate).toISOString().slice(0, 10) : ''))
-      .sort()
-      .pop() ?? '';
+    const lastAudit =
+      evaluations
+        .map((e) => (e.evaluationDate ? new Date(e.evaluationDate).toISOString().slice(0, 10) : ''))
+        .sort()
+        .pop() ?? '';
 
     // complianceStandards[]: real certification validity across evaluations.
     const totalEval = evaluations.length;
@@ -586,18 +662,13 @@ export class ProcurementInsightsService {
               avgOf(evaluations.map((e) => Number(e.onTimeDeliveryPercentage) || 0)) >= 90
                 ? 'compliant'
                 : 'at-risk',
-            score: avgOf(
-              evaluations.map((e) => Number(e.onTimeDeliveryPercentage) || 0),
-            ),
+            score: avgOf(evaluations.map((e) => Number(e.onTimeDeliveryPercentage) || 0)),
             lastAudit,
           },
           {
             standard: 'Regulatory Compliance',
             status:
-              evaluations.reduce(
-                (s, e) => s + (Number(e.regulatoryViolations) || 0),
-                0,
-              ) === 0
+              evaluations.reduce((s, e) => s + (Number(e.regulatoryViolations) || 0), 0) === 0
                 ? 'compliant'
                 : 'non-compliant',
             score: avgOf(evaluations.map((e) => Number(e.complianceScore) || 0)),
@@ -620,17 +691,18 @@ export class ProcurementInsightsService {
   // ---- strategic sourcing dashboard ----
   /** See sourcing-insights.ts for where each figure comes from. */
   async getStrategicSourcing() {
-    const [vendors, orders, budgets, strategies, savings, evaluations, contracts, rfqs, register] = await Promise.all([
-      this.loadVendors(),
-      this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status', 'poDate'] }),
-      this.budgetRepo.find(),
-      this.strategyRepo.find(),
-      this.savingsRepo.find(),
-      this.evaluationRepo.find({ select: ['vendorId', 'evaluationDate', 'overallScore'] }),
-      this.contractRepo.find({ select: ['vendorId', 'status'] }),
-      this.rfqRepo.find({ select: ['id', 'status', 'estimatedTotal'] }),
-      this.riskRepo.find(),
-    ]);
+    const [vendors, orders, budgets, strategies, savings, evaluations, contracts, rfqs, register] =
+      await Promise.all([
+        this.loadVendors(),
+        this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status', 'poDate'] }),
+        this.budgetRepo.find(),
+        this.strategyRepo.find(),
+        this.savingsRepo.find(),
+        this.evaluationRepo.find({ select: ['vendorId', 'evaluationDate', 'overallScore'] }),
+        this.contractRepo.find({ select: ['vendorId', 'status'] }),
+        this.rfqRepo.find({ select: ['id', 'status', 'estimatedTotal'] }),
+        this.riskRepo.find(),
+      ]);
     const now = new Date();
     const categoryOfVendor = new Map<string, string>();
     const names = new Map<string, string>();
@@ -638,7 +710,8 @@ export class ProcurementInsightsService {
       categoryOfVendor.set(v.id, this.vendorCategory(v));
       names.set(v.id, this.vendorName(v));
     }
-    const categoryOf = (id: string | null | undefined) => (id && categoryOfVendor.get(id)) || 'Unassigned vendor';
+    const categoryOf = (id: string | null | undefined) =>
+      (id && categoryOfVendor.get(id)) || 'Unassigned vendor';
     const vendorsByCategory = new Map<string, string[]>();
     for (const o of orders) {
       if (!o.vendorId) continue;
@@ -660,8 +733,15 @@ export class ProcurementInsightsService {
         const remaining = Math.max(0, target - actual);
         const st = String(i.status).toLowerCase();
         const status: OpportunityRow['status'] =
-          st === 'completed' ? 'realized' : st === 'active' ? 'implementing' : st === 'on-hold' ? 'evaluating' : 'identified';
-        const priority: 'high' | 'medium' | 'low' = remaining >= 100000 ? 'high' : remaining >= 25000 ? 'medium' : 'low';
+          st === 'completed'
+            ? 'realized'
+            : st === 'active'
+              ? 'implementing'
+              : st === 'on-hold'
+                ? 'evaluating'
+                : 'identified';
+        const priority: 'high' | 'medium' | 'low' =
+          remaining >= 100000 ? 'high' : remaining >= 25000 ? 'medium' : 'low';
         return {
           id: i.id,
           title: i.title,
@@ -687,7 +767,11 @@ export class ProcurementInsightsService {
     // (null when no budget is set). No forecast line: nothing models one.
     const fy = String(now.getFullYear());
     const annualBudget = budgets
-      .filter((b) => String(b.budgetType ?? 'department') === 'department' && (!b.fiscalYear || String(b.fiscalYear).includes(fy)))
+      .filter(
+        (b) =>
+          String(b.budgetType ?? 'department') === 'department' &&
+          (!b.fiscalYear || String(b.fiscalYear).includes(fy)),
+      )
       .reduce((n, b) => n + (Number(b.budget) || 0), 0);
     const trend = await this.monthlySpendTrend(6);
     const spendTrendData = trend.map((t) => ({
@@ -700,18 +784,24 @@ export class ProcurementInsightsService {
     const openRfqs = rfqs.filter((r) => OPEN_RFQ.has(String(r.status)));
     const spendTotal = categorySpendData.reduce((n, c) => n + c.current, 0);
     const strategy = strategySummary(strategies);
-    const scored = Array.from(new Set(orders.map((o) => o.vendorId).filter((v): v is string => !!v && scores.has(v))));
+    const scored = Array.from(
+      new Set(orders.map((o) => o.vendorId).filter((v): v is string => !!v && scores.has(v))),
+    );
     const open = opportunities.filter((o) => o.status !== 'realized');
 
     return {
       summary: {
         ...strategy,
         spend12m: spendTotal,
-        managedShare: spendTotal ? Math.round((strategy.spendUnderManagement / spendTotal) * 1000) / 10 : null,
+        managedShare: spendTotal
+          ? Math.round((strategy.spendUnderManagement / spendTotal) * 1000) / 10
+          : null,
         consolidation: supplierConsolidation(orders, now),
         openOpportunities: open.length,
         openOpportunityValue: open.reduce((n, o) => n + o.potentialSavings, 0),
-        highRiskSpend: riskMatrixData.filter((r) => r.quadrant === 'high').reduce((n, r) => n + r.value, 0),
+        highRiskSpend: riskMatrixData
+          .filter((r) => r.quadrant === 'high')
+          .reduce((n, r) => n + r.value, 0),
         openRfqs: openRfqs.length,
         openRfqValue: openRfqs.reduce((n, r) => n + (Number(r.estimatedTotal) || 0), 0),
         avgSupplierScore: scored.length
@@ -728,11 +818,14 @@ export class ProcurementInsightsService {
       topSuppliers: topSuppliers(orders, names, scores, liveContracts, now),
       // Open risk-register entries that carry a mitigation plan.
       mitigations: register
-        .filter((r) => String(r.status ?? '').toLowerCase() !== 'closed' && (r.mitigationPlan ?? '').trim())
+        .filter(
+          (r) =>
+            String(r.status ?? '').toLowerCase() !== 'closed' && (r.mitigationPlan ?? '').trim(),
+        )
         .map((r) => ({
           id: r.id,
           category: r.category,
-          supplier: r.supplierId ? names.get(r.supplierId) ?? r.supplierId : null,
+          supplier: r.supplierId ? (names.get(r.supplierId) ?? r.supplierId) : null,
           riskLevel: r.riskLevel,
           mitigationPlan: r.mitigationPlan,
           status: r.status,
@@ -764,7 +857,12 @@ export class ProcurementInsightsService {
     return marketplaceInsights({
       catalog,
       requisitions,
-      vendors: vendors.map((v) => ({ id: v.id, name: this.vendorName(v), rating: v.rating, createdAt: v.createdAt })),
+      vendors: vendors.map((v) => ({
+        id: v.id,
+        name: this.vendorName(v),
+        rating: v.rating,
+        createdAt: v.createdAt,
+      })),
       evaluations,
       paidPrices: paid,
     });
@@ -848,23 +946,23 @@ export class ProcurementInsightsService {
     const budgets = await this.budgetRepo.find();
     const totalBudget = budgets.reduce((s, b) => s + (Number(b.budget) || 0), 0);
     const totalSpent = budgets.reduce((s, b) => s + (Number(b.spent) || 0), 0);
-    const totalCommitted = budgets.reduce(
-      (s, b) => s + (Number(b.committed) || 0),
-      0,
-    );
-    const totalAvailable = budgets.reduce(
-      (s, b) => s + (Number(b.available) || 0),
-      0,
-    );
+    const totalCommitted = budgets.reduce((s, b) => s + (Number(b.committed) || 0), 0);
+    const totalAvailable = budgets.reduce((s, b) => s + (Number(b.available) || 0), 0);
 
     // monthlyTrend[]: monthly PO spend against the annual budget / 12 (budgets
     // are stored per year). No forecast or per-month committed series exists.
     const trend = await this.monthlySpendTrend(6);
     const monthlyBudget = totalBudget ? Math.round(totalBudget / 12) : 0;
-    const monthlyTrend = trend.map((t) => ({ month: t.month, budget: monthlyBudget, spent: t.spend }));
+    const monthlyTrend = trend.map((t) => ({
+      month: t.month,
+      budget: monthlyBudget,
+      spent: t.spend,
+    }));
 
     // Run-rate forecast for this calendar year (see budget-insights.ts).
-    const orders = await this.poRepo.find({ select: ['totalAmount', 'exchangeRate', 'status', 'poDate'] });
+    const orders = await this.poRepo.find({
+      select: ['totalAmount', 'exchangeRate', 'status', 'poDate'],
+    });
     const forecast = budgetForecast(orders, totalBudget, new Date());
     const quarterlyForecast = forecast.quarters;
 
@@ -874,9 +972,7 @@ export class ProcurementInsightsService {
         totalSpent,
         totalCommitted,
         totalAvailable,
-        utilizationRate: totalBudget
-          ? Math.round((totalSpent / totalBudget) * 1000) / 10
-          : 0,
+        utilizationRate: totalBudget ? Math.round((totalSpent / totalBudget) * 1000) / 10 : 0,
       },
       budgets: budgets.map((b) => ({
         id: b.id,
@@ -904,14 +1000,8 @@ export class ProcurementInsightsService {
   // ---- savings dashboard ----
   async getSavings() {
     const savings = await this.savingsRepo.find();
-    const totalTarget = savings.reduce(
-      (s, i) => s + (Number(i.targetSavings) || 0),
-      0,
-    );
-    const totalActual = savings.reduce(
-      (s, i) => s + (Number(i.actualSavings) || 0),
-      0,
-    );
+    const totalTarget = savings.reduce((s, i) => s + (Number(i.targetSavings) || 0), 0);
+    const totalActual = savings.reduce((s, i) => s + (Number(i.actualSavings) || 0), 0);
 
     // monthlySavings[]: target and actual savings of the initiatives due in
     // each month (end date, else start date), with a cumulative actual total.
@@ -947,10 +1037,7 @@ export class ProcurementInsightsService {
       cur.initiatives += 1;
       byType.set(t, cur);
     }
-    const typeTotal = Array.from(byType.values()).reduce(
-      (s, d) => s + d.savings,
-      0,
-    );
+    const typeTotal = Array.from(byType.values()).reduce((s, d) => s + d.savings, 0);
     const savingsByType = Array.from(byType.entries())
       .map(([type, d]) => ({
         type,
@@ -974,9 +1061,7 @@ export class ProcurementInsightsService {
         category,
         savings: d.savings,
         target: d.target,
-        achievement: d.target
-          ? Math.round((d.savings / d.target) * 100)
-          : 0,
+        achievement: d.target ? Math.round((d.savings / d.target) * 100) : 0,
       }))
       .sort((a, b) => b.savings - a.savings);
 
@@ -984,12 +1069,9 @@ export class ProcurementInsightsService {
       summary: {
         totalTarget,
         totalActual,
-        achievement: totalTarget
-          ? Math.round((totalActual / totalTarget) * 1000) / 10
-          : 0,
-        activeInitiatives: savings.filter(
-          (i) => String(i.status).toLowerCase() === 'active',
-        ).length,
+        achievement: totalTarget ? Math.round((totalActual / totalTarget) * 1000) / 10 : 0,
+        activeInitiatives: savings.filter((i) => String(i.status).toLowerCase() === 'active')
+          .length,
       },
       monthlySavings,
       savingsByType,
@@ -1002,26 +1084,75 @@ export class ProcurementInsightsService {
     const [vendors, records, evaluations] = await Promise.all([
       this.loadVendors(),
       this.complianceRecordRepo.find(),
-      this.evaluationRepo.find({ select: ['id', 'evaluationNumber', 'vendorId', 'vendorName', 'evaluationDate', 'regulatoryViolations'] }),
+      this.evaluationRepo.find({
+        select: [
+          'id',
+          'evaluationNumber',
+          'vendorId',
+          'vendorName',
+          'evaluationDate',
+          'regulatoryViolations',
+        ],
+      }),
     ]);
     const names = new Map(vendors.map((v) => [v.id, this.vendorName(v)]));
-    return violations(records, evaluations, (id) => (id ? names.get(id) ?? '' : ''), new Date());
+    return violations(records, evaluations, (id) => (id ? (names.get(id) ?? '') : ''), new Date());
   }
-
 
   // ---- vendor-management dashboard; see vendor-management-insights.ts ----
   async getVendorManagement() {
     const [vendors, orders, evaluations, receipts, contracts] = await Promise.all([
-      this.vendorRepo.find({ select: ['id', 'vendorName', 'tradeName', 'vendorCode', 'status', 'createdAt'] }),
-      this.poRepo.find({ select: ['id', 'poNumber', 'vendorId', 'vendorName', 'status', 'poDate', 'deliveryDate', 'totalAmount', 'createdAt'] }),
-      this.evaluationRepo.find({
-        select: ['id', 'vendorId', 'vendorName', 'evaluationDate', 'status', 'overallScore', 'rejectionRate', 'averageDeliveryDelay', 'qualityScore', 'deliveryScore', 'priceScore'],
+      this.vendorRepo.find({
+        select: ['id', 'vendorName', 'tradeName', 'vendorCode', 'status', 'createdAt'],
       }),
-      this.grnRepo.find({ select: ['id', 'grnNumber', 'vendorId', 'vendorName', 'grnDate', 'status', 'purchaseOrderId'] }),
+      this.poRepo.find({
+        select: [
+          'id',
+          'poNumber',
+          'vendorId',
+          'vendorName',
+          'status',
+          'poDate',
+          'deliveryDate',
+          'totalAmount',
+          'createdAt',
+        ],
+      }),
+      this.evaluationRepo.find({
+        select: [
+          'id',
+          'vendorId',
+          'vendorName',
+          'evaluationDate',
+          'status',
+          'overallScore',
+          'rejectionRate',
+          'averageDeliveryDelay',
+          'qualityScore',
+          'deliveryScore',
+          'priceScore',
+        ],
+      }),
+      this.grnRepo.find({
+        select: [
+          'id',
+          'grnNumber',
+          'vendorId',
+          'vendorName',
+          'grnDate',
+          'status',
+          'purchaseOrderId',
+        ],
+      }),
       this.contractRepo.find(),
     ]);
     const now = new Date();
-    const vm = vendors.map((v) => ({ id: v.id, name: this.vendorName(v), status: String(v.status ?? ''), createdAt: v.createdAt }));
+    const vm = vendors.map((v) => ({
+      id: v.id,
+      name: this.vendorName(v),
+      status: String(v.status ?? ''),
+      createdAt: v.createdAt,
+    }));
     const ops = vendorOperations(orders as any, receipts as any, evaluations as any, now);
     return {
       summary: vendorSummary(vm, orders as any, evaluations as any, now),
@@ -1033,7 +1164,14 @@ export class ProcurementInsightsService {
         vm,
         orders as any,
         evaluations as any,
-        contracts.map((c: any) => ({ id: c.id, contractNumber: c.contractNumber, vendorId: c.vendorId, vendorName: c.vendorName, status: String(c.status ?? ''), endDate: c.endDate })),
+        contracts.map((c: any) => ({
+          id: c.id,
+          contractNumber: c.contractNumber,
+          vendorId: c.vendorId,
+          vendorName: c.vendorName,
+          status: String(c.status ?? ''),
+          endDate: c.endDate,
+        })),
         now,
       ),
       activities: vendorActivities(orders as any, receipts as any, evaluations as any),

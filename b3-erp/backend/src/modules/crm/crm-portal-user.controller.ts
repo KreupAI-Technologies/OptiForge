@@ -35,7 +35,10 @@ export class CrmPortalUserController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmPortalUser)) data: Partial<CrmPortalUser>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmPortalUser)) data: Partial<CrmPortalUser>,
+  ) {
     return this.service.update(id, data);
   }
 

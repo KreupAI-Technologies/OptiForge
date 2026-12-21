@@ -26,7 +26,9 @@ export class PaymentReminderController {
 
   @Post()
   @ApiOperation({ summary: 'Send/create a reminder' })
-  create(@Body(new EntityBodyPipe(PaymentReminder)) dto: Partial<PaymentReminder>): Promise<PaymentReminder> {
+  create(
+    @Body(new EntityBodyPipe(PaymentReminder)) dto: Partial<PaymentReminder>,
+  ): Promise<PaymentReminder> {
     return this.service.create(dto);
   }
 }

@@ -74,7 +74,6 @@ export class CostCenterCrudService {
 
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
-    if (!result.affected)
-      throw new NotFoundException(`Cost center ${id} not found`);
+    if (!result.affected) throw new NotFoundException(`Cost center ${id} not found`);
   }
 }

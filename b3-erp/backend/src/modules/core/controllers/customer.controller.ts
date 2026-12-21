@@ -11,13 +11,7 @@ import {
   HttpStatus,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { CustomerService } from '../services/customer.service';
 import { CreateCustomerDto } from '../dto/create-customer.dto';
 import { UpdateCustomerDto } from '../dto/update-customer.dto';
@@ -88,9 +82,7 @@ export class CustomerController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 409, description: 'Customer already exists' })
-  async create(
-    @Body() createCustomerDto: CreateCustomerDto,
-  ): Promise<CustomerResponseDto> {
+  async create(@Body() createCustomerDto: CreateCustomerDto): Promise<CustomerResponseDto> {
     return this.customerService.create(createCustomerDto);
   }
 
@@ -103,9 +95,7 @@ export class CustomerController {
     type: CustomerResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Customer not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<CustomerResponseDto> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<CustomerResponseDto> {
     return this.customerService.findOne(id);
   }
 
@@ -176,12 +166,8 @@ export class CustomerController {
     description: 'Top customers retrieved successfully',
     type: [CustomerResponseDto],
   })
-  async getTopCustomersBySales(
-    @Query('limit') limit?: number,
-  ): Promise<CustomerResponseDto[]> {
-    return this.customerService.getTopCustomersBySales(
-      limit ? Number(limit) : undefined,
-    );
+  async getTopCustomersBySales(@Query('limit') limit?: number): Promise<CustomerResponseDto[]> {
+    return this.customerService.getTopCustomersBySales(limit ? Number(limit) : undefined);
   }
 
   @Get('reports/outstanding-balance')

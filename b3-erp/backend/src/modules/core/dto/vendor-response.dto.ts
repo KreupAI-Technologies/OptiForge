@@ -1,9 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  VendorType,
-  VendorStatus,
-  VendorRating,
-} from '../entities/vendor.entity';
+import { VendorType, VendorStatus, VendorRating } from '../entities/vendor.entity';
 
 export class VendorResponseDto {
   @ApiProperty()

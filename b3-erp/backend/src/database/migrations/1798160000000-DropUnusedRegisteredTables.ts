@@ -212,15 +212,33 @@ export class DropUnusedRegisteredTables1798160000000 implements MigrationInterfa
     ADD CONSTRAINT "UQ_replenishment_requests_company_requestNumber" UNIQUE ("companyId", "requestNumber")`);
     await queryRunner.query(`ALTER TABLE ONLY public.tds_transactions
     ADD CONSTRAINT "UQ_tds_transactions_company_tdsNumber" UNIQUE ("companyId", "tdsNumber")`);
-    await queryRunner.query(`CREATE INDEX "IDX_0cb27a252273dd1f6b4612b31e" ON public.replenishment_requests USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_2cd6463a19252d14f34b124302" ON public.workflow_edges USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_3a7a702bd08b851812d7d66648" ON public.gstr_periods USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_78df7258fe8a3934352389499f" ON public.gst_transactions USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_90837bf46d213c2331754d5c93" ON public.it_email_test_logs USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_ac691d4dd2be29abbc33a7df7f" ON public.resource_capacity USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_c68ed8173a26560f92f3b0dd2a" ON public.workflow_nodes USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_c83306dca5016ca94dc75cea57" ON public.cms_content_categories USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_f79a814015e51649c1cb02c68b" ON public.tds_transactions USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_0cb27a252273dd1f6b4612b31e" ON public.replenishment_requests USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_2cd6463a19252d14f34b124302" ON public.workflow_edges USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_3a7a702bd08b851812d7d66648" ON public.gstr_periods USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_78df7258fe8a3934352389499f" ON public.gst_transactions USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_90837bf46d213c2331754d5c93" ON public.it_email_test_logs USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_ac691d4dd2be29abbc33a7df7f" ON public.resource_capacity USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_c68ed8173a26560f92f3b0dd2a" ON public.workflow_nodes USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_c83306dca5016ca94dc75cea57" ON public.cms_content_categories USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_f79a814015e51649c1cb02c68b" ON public.tds_transactions USING btree ("companyId")`,
+    );
     await queryRunner.query(`ALTER TABLE ONLY public.workflow_edges
     ADD CONSTRAINT "FK_01c53719a706f3a80933571c41b" FOREIGN KEY ("workflowDefinitionId") REFERENCES public.workflow_definitions(id) ON DELETE CASCADE`);
     await queryRunner.query(`ALTER TABLE ONLY public.cms_content_categories

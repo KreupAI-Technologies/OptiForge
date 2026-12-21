@@ -42,16 +42,9 @@ export class TrainingReportService {
     const schedules = await this.scheduleRepo.find({ where: { companyId } });
 
     const totalParticipants = enrollments.length;
-    const uniqueEmployees = new Set(
-      enrollments.map((e) => e.employeeId).filter(Boolean),
-    ).size;
-    const totalHours = enrollments.reduce(
-      (sum, e) => sum + (Number(e.duration) || 0),
-      0,
-    );
-    const completed = enrollments.filter(
-      (e) => e.status === 'completed',
-    ).length;
+    const uniqueEmployees = new Set(enrollments.map((e) => e.employeeId).filter(Boolean)).size;
+    const totalHours = enrollments.reduce((sum, e) => sum + (Number(e.duration) || 0), 0);
+    const completed = enrollments.filter((e) => e.status === 'completed').length;
     const completionRate = totalParticipants
       ? Math.round((completed / totalParticipants) * 100)
       : 0;
@@ -63,9 +56,11 @@ export class TrainingReportService {
       cur.participants += 1;
       categoryMap.set(cat, cur);
     }
-    const byCategory = Array.from(categoryMap.entries()).map(
-      ([category, v]) => ({ category, count: v.count, participants: v.participants }),
-    );
+    const byCategory = Array.from(categoryMap.entries()).map(([category, v]) => ({
+      category,
+      count: v.count,
+      participants: v.participants,
+    }));
 
     return {
       period: 'all',
@@ -111,10 +106,7 @@ export class TrainingReportService {
       where: { companyId, employeeId },
       order: { startDate: 'DESC' },
     });
-    const totalHours = enrollments.reduce(
-      (sum, e) => sum + (Number(e.duration) || 0),
-      0,
-    );
+    const totalHours = enrollments.reduce((sum, e) => sum + (Number(e.duration) || 0), 0);
     const scores = enrollments
       .map((e) => (e.score === null || e.score === undefined ? null : Number(e.score)))
       .filter((n): n is number => n !== null && Number.isFinite(n));
@@ -126,8 +118,7 @@ export class TrainingReportService {
       department: first?.department || '',
       designation: '',
       totalTrainings: enrollments.length,
-      completedTrainings: enrollments.filter((e) => e.status === 'completed')
-        .length,
+      completedTrainings: enrollments.filter((e) => e.status === 'completed').length,
       inProgressTrainings: enrollments.filter(
         (e) => e.status === 'in-progress' || e.status === 'in_progress',
       ).length,
@@ -169,20 +160,14 @@ export class TrainingReportService {
     // No department column on the enrollment entity; return an honest empty
     // report keyed by the requested department rather than fabricating rows.
     const enrollments = await this.enrollmentRepo.find({ where: { companyId } });
-    const totalHours = enrollments.reduce(
-      (sum, e) => sum + (Number(e.duration) || 0),
-      0,
-    );
-    const employeeCount = new Set(
-      enrollments.map((e) => e.employeeId).filter(Boolean),
-    ).size;
+    const totalHours = enrollments.reduce((sum, e) => sum + (Number(e.duration) || 0), 0);
+    const employeeCount = new Set(enrollments.map((e) => e.employeeId).filter(Boolean)).size;
     const completed = enrollments.filter((e) => e.status === 'completed').length;
 
     const programMap = new Map<string, number>();
     const categoryMap = new Map<string, number>();
     for (const e of enrollments) {
-      if (e.programTitle)
-        programMap.set(e.programTitle, (programMap.get(e.programTitle) || 0) + 1);
+      if (e.programTitle) programMap.set(e.programTitle, (programMap.get(e.programTitle) || 0) + 1);
       const cat = e.category || 'General';
       categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
     }
@@ -192,12 +177,8 @@ export class TrainingReportService {
       employeeCount,
       totalTrainings: enrollments.length,
       totalHours,
-      averageHoursPerEmployee: employeeCount
-        ? Math.round(totalHours / employeeCount)
-        : 0,
-      completionRate: enrollments.length
-        ? Math.round((completed / enrollments.length) * 100)
-        : 0,
+      averageHoursPerEmployee: employeeCount ? Math.round(totalHours / employeeCount) : 0,
+      completionRate: enrollments.length ? Math.round((completed / enrollments.length) * 100) : 0,
       byCategory: Array.from(categoryMap.entries()).map(([category, count]) => ({
         category,
         count,

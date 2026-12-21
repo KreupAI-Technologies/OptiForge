@@ -33,7 +33,10 @@ export class PmCratesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmCrateEntity)) body: Partial<PmCrateEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmCrateEntity)) body: Partial<PmCrateEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

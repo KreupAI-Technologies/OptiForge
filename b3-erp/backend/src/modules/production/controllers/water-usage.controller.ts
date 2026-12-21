@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WaterUsageService } from '../services/water-usage.service';
@@ -14,7 +23,9 @@ export class WaterUsageController {
   @Post()
   @ApiOperation({ summary: 'Create water usage record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(WaterUsage)) createDto: Partial<WaterUsage>): Promise<WaterUsage> {
+  async create(
+    @Body(new EntityBodyPipe(WaterUsage)) createDto: Partial<WaterUsage>,
+  ): Promise<WaterUsage> {
     return this.waterUsageService.create(createDto);
   }
 
@@ -41,7 +52,11 @@ export class WaterUsageController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.waterUsageService.getUsageSummary(companyId, new Date(startDate), new Date(endDate));
+    return this.waterUsageService.getUsageSummary(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get('leak-detection')
@@ -61,7 +76,10 @@ export class WaterUsageController {
   @Put(':id')
   @ApiOperation({ summary: 'Update water usage record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WaterUsage)) updateDto: Partial<WaterUsage>): Promise<WaterUsage> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(WaterUsage)) updateDto: Partial<WaterUsage>,
+  ): Promise<WaterUsage> {
     return this.waterUsageService.update(id, updateDto);
   }
 

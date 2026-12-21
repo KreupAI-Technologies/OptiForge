@@ -68,7 +68,9 @@ describePg('Procurement lifecycle', () => {
     );
 
   const budgetRow = () =>
-    as('admin', () => ds.getRepository(ProcurementBudget).findOneOrFail({ where: { name: 'Production' } }));
+    as('admin', () =>
+      ds.getRepository(ProcurementBudget).findOneOrFail({ where: { name: 'Production' } }),
+    );
 
   beforeAll(async () => {
     admin = new DataSource({ type: 'postgres', url: baseUrl });
@@ -87,11 +89,21 @@ describePg('Procurement lifecycle', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    for (const [id, name] of [[A, 'Company A'], [B, 'Company B']]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, name, id]);
+    for (const [id, name] of [
+      [A, 'Company A'],
+      [B, 'Company B'],
+    ]) {
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        name,
+        id,
+      ]);
     }
     prs = new PurchaseRequisitionService(ds.getRepository(PurchaseRequisition));
-    pos = new PurchaseOrderService(ds.getRepository(PurchaseOrder), ds.getRepository(PurchaseOrderItem));
+    pos = new PurchaseOrderService(
+      ds.getRepository(PurchaseOrder),
+      ds.getRepository(PurchaseOrderItem),
+    );
     await as('admin', () =>
       ds.getRepository(ProcurementBudget).save(
         ds.getRepository(ProcurementBudget).create({
@@ -120,7 +132,9 @@ describePg('Procurement lifecycle', () => {
     // Approval needs a submitted PR, and not by the person who raised it.
     await expect(manager(() => prs.approve(pr.id))).rejects.toThrow(/Only submitted/);
     await requester(() => prs.submit(pr.id));
-    await expect(requester(() => prs.approve(pr.id))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(requester(() => prs.approve(pr.id))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
 
     // Sent back for information, then resubmitted and approved.
     await manager(() => prs.requestInfo(pr.id, { message: 'Which thickness?' }));
@@ -139,12 +153,16 @@ describePg('Procurement lifecycle', () => {
     const ordered = await buyer(() => prs.findOne(pr.id));
     expect(ordered.status).toBe('Fully Ordered');
     expect(ordered.purchaseOrders?.[0]).toMatchObject({ poId, poNumber });
-    await expect(buyer(() => pos.createFromRequisition(pr.id, { vendorId: 'V-1', vendorName: 'x' }))).rejects.toThrow(
-      /Only approved/,
-    );
+    await expect(
+      buyer(() => pos.createFromRequisition(pr.id, { vendorId: 'V-1', vendorName: 'x' })),
+    ).rejects.toThrow(/Only approved/);
 
     const draft = await buyer(() => pos.findOne(poId));
-    expect(draft).toMatchObject({ status: 'Draft', prNumber: pr.prNumber, department: 'Production' });
+    expect(draft).toMatchObject({
+      status: 'Draft',
+      prNumber: pr.prNumber,
+      department: 'Production',
+    });
     expect(Number(draft.totalAmount)).toBe(1180);
     expect(draft.items).toHaveLength(1);
 
@@ -152,7 +170,9 @@ describePg('Procurement lifecycle', () => {
     await expect(manager(() => pos.approve(poId))).rejects.toThrow(/Draft cannot be approved/);
     await expect(buyer(() => pos.send(poId))).rejects.toThrow(/Draft cannot be sent/);
     await buyer(() => pos.submit(poId));
-    await expect(buyer(() => pos.approve(poId))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(buyer(() => pos.approve(poId))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
     const poApproved = await manager(() => pos.approve(poId, { notes: 'go' }));
     expect(poApproved.status).toBe('Approved');
     expect(poApproved.budgetCommitment).toMatchObject({ amount: 1180, budgetName: 'Production' });
@@ -167,17 +187,25 @@ describePg('Procurement lifecycle', () => {
     const closed = await buyer(() => pos.close(poId));
     expect(closed.status).toBe('Closed');
     budget = await budgetRow();
-    expect([Number(budget.committed), Number(budget.spent), Number(budget.available)]).toEqual([0, 590, 1410]);
-    await expect(buyer(() => pos.cancel(poId, 'late'))).rejects.toThrow(/Closed cannot be cancelled/);
+    expect([Number(budget.committed), Number(budget.spent), Number(budget.available)]).toEqual([
+      0, 590, 1410,
+    ]);
+    await expect(buyer(() => pos.cancel(poId, 'late'))).rejects.toThrow(
+      /Closed cannot be cancelled/,
+    );
   });
 
   it('refuses approval over budget, and cancel releases the commitment', async () => {
     const big = await newPr('Production', 20, 100); // 2000 > 1410 left
     await requester(() => prs.submit(big.id));
     await manager(() => prs.approve(big.id));
-    const { poId } = await buyer(() => pos.createFromRequisition(big.id, { vendorId: 'V-1', vendorName: 'Steel Co' }));
+    const { poId } = await buyer(() =>
+      pos.createFromRequisition(big.id, { vendorId: 'V-1', vendorName: 'Steel Co' }),
+    );
     await buyer(() => pos.submit(poId));
-    await expect(manager(() => pos.approve(poId))).rejects.toThrow(/Budget exceeded: Production has 1410 available/);
+    await expect(manager(() => pos.approve(poId))).rejects.toThrow(
+      /Budget exceeded: Production has 1410 available/,
+    );
 
     // Rejected, trimmed, resubmitted, approved, then cancelled.
     await manager(() => pos.reject(poId, 'Over budget, order half'));
@@ -214,7 +242,9 @@ describePg('Procurement lifecycle', () => {
   it('departments without a budget are not controlled; rejected PRs need a reason', async () => {
     const pr = await newPr('Maintenance');
     await requester(() => prs.submit(pr.id));
-    await expect(manager(() => prs.reject(pr.id, { reason: '' }))).rejects.toThrow(/reason is required/);
+    await expect(manager(() => prs.reject(pr.id, { reason: '' }))).rejects.toThrow(
+      /reason is required/,
+    );
     await manager(() => prs.reject(pr.id, { reason: 'Use stock' }));
     // Editing reopens it as a draft; cancelling closes it for good.
     expect((await requester(() => prs.update(pr.id, { notes: 'retry' }))).status).toBe('Draft');
@@ -223,7 +253,9 @@ describePg('Procurement lifecycle', () => {
     const other = await newPr('Maintenance');
     await requester(() => prs.submit(other.id));
     await manager(() => prs.approve(other.id));
-    const { poId } = await buyer(() => pos.createFromRequisition(other.id, { vendorId: 'V-2', vendorName: 'Tools Ltd' }));
+    const { poId } = await buyer(() =>
+      pos.createFromRequisition(other.id, { vendorId: 'V-2', vendorName: 'Tools Ltd' }),
+    );
     await buyer(() => pos.submit(poId));
     expect((await manager(() => pos.approve(poId))).budgetCommitment).toBeNull();
 
@@ -240,11 +272,25 @@ describePg('Procurement lifecycle', () => {
         vendorName: 'Fasteners Inc',
         department: 'Maintenance',
         items: [
-          { lineNumber: 1, itemId: 'BOLT', itemCode: 'B-1', itemName: 'Bolt', uom: 'Nos', orderedQuantity: 100, unitPrice: 2, taxRate: 18 },
+          {
+            lineNumber: 1,
+            itemId: 'BOLT',
+            itemCode: 'B-1',
+            itemName: 'Bolt',
+            uom: 'Nos',
+            orderedQuantity: 100,
+            unitPrice: 2,
+            taxRate: 18,
+          },
         ],
       }),
     );
-    expect(po).toMatchObject({ status: 'Draft', buyerId: 'buyer', poType: 'Standard', deliveryAddress: 'Main warehouse' });
+    expect(po).toMatchObject({
+      status: 'Draft',
+      buyerId: 'buyer',
+      poType: 'Standard',
+      deliveryAddress: 'Main warehouse',
+    });
     const full = await buyer(() => pos.findOne(po.id));
     expect(full.items).toHaveLength(1);
     expect(Number(full.totalAmount)).toBe(236);

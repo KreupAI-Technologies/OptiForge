@@ -49,7 +49,9 @@ export class CrmCustomFieldService {
   }
 
   async create(data: Partial<CrmCustomField>): Promise<any> {
-    const saved = await this.repo.save(this.repo.create(serialize(data) as Partial<CrmCustomField>));
+    const saved = await this.repo.save(
+      this.repo.create(serialize(data) as Partial<CrmCustomField>),
+    );
     return deserialize(saved);
   }
 

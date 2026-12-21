@@ -51,7 +51,11 @@ describePg('Supplier onboarding to an approved vendor', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c}`,
+        c,
+      ]);
     }
     service = new SupplierOnboardingService(
       ds.getRepository(SupplierOnboardingApplication),
@@ -83,13 +87,19 @@ describePg('Supplier onboarding to an approved vendor', () => {
     expect(required.length).toBeGreaterThan(0);
 
     await buyer(() => service.advance(A, app.id));
-    const requested = await buyer(() => service.requestDocuments(A, app.id, { message: 'Within 7 days' }));
+    const requested = await buyer(() =>
+      service.requestDocuments(A, app.id, { message: 'Within 7 days' }),
+    );
     expect(requested.status).toBe('documentation');
-    expect(requested.documents.filter((d) => d.status === 'requested').map((d) => d.name)).toEqual(required);
+    expect(requested.documents.filter((d) => d.status === 'requested').map((d) => d.name)).toEqual(
+      required,
+    );
 
     await expect(buyer(() => service.advance(A, app.id))).rejects.toThrow(/not received/);
     for (const name of required) {
-      await buyer(() => service.updateDocument(A, app.id, { name, status: 'received', reference: `${name} #1` }));
+      await buyer(() =>
+        service.updateDocument(A, app.id, { name, status: 'received', reference: `${name} #1` }),
+      );
     }
     await buyer(() => service.advance(A, app.id));
     await expect(buyer(() => service.advance(A, app.id))).rejects.toThrow(/not verified/);
@@ -102,8 +112,14 @@ describePg('Supplier onboarding to an approved vendor', () => {
     const ready = await buyer(() => service.advance(A, app.id));
     expect(ready.status).toBe('approval');
 
-    const { application, vendor } = await buyer(() => service.approve(A, app.id, 'Strategic sheet supplier'));
-    expect(application).toMatchObject({ status: 'approved', vendorId: vendor.id, decidedBy: 'buyer' });
+    const { application, vendor } = await buyer(() =>
+      service.approve(A, app.id, 'Strategic sheet supplier'),
+    );
+    expect(application).toMatchObject({
+      status: 'approved',
+      vendorId: vendor.id,
+      decidedBy: 'buyer',
+    });
     expect(vendor.status).toBe('active');
     const stored = await buyer(() => ds.getRepository(Vendor).findOneByOrFail({ id: vendor.id }));
     expect(stored).toMatchObject({
@@ -123,17 +139,24 @@ describePg('Supplier onboarding to an approved vendor', () => {
       'approved',
     ]);
 
-    await expect(buyer(() => service.reject(A, app.id, 'late'))).rejects.toThrow(/already approved/);
+    await expect(buyer(() => service.reject(A, app.id, 'late'))).rejects.toThrow(
+      /already approved/,
+    );
     await expect(as(B, () => service.findOne(B, app.id))).rejects.toThrow(/not found/);
   });
 
   it('rejects with a reason and creates no vendor', async () => {
     const before = await buyer(() => ds.getRepository(Vendor).count());
-    const app = await buyer(() => service.create(A, { companyName: 'Shell Co', requiredDocuments: ['Trade licence'] }));
+    const app = await buyer(() =>
+      service.create(A, { companyName: 'Shell Co', requiredDocuments: ['Trade licence'] }),
+    );
     expect(app.documents).toEqual([{ name: 'Trade licence', required: true, status: 'pending' }]);
     await expect(buyer(() => service.reject(A, app.id, ' '))).rejects.toThrow(/reason/);
     const rejected = await buyer(() => service.reject(A, app.id, 'Failed sanctions screening'));
-    expect(rejected).toMatchObject({ status: 'rejected', rejectionReason: 'Failed sanctions screening' });
+    expect(rejected).toMatchObject({
+      status: 'rejected',
+      rejectionReason: 'Failed sanctions screening',
+    });
     expect(await buyer(() => ds.getRepository(Vendor).count())).toBe(before);
     await expect(buyer(() => service.advance(A, app.id))).rejects.toThrow(/already rejected/);
   });

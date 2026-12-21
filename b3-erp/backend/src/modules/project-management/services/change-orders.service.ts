@@ -40,7 +40,8 @@ const AWAITING_DECISION: string[] = [CO_STATUS.SUBMITTED, 'Pending', 'Under Revi
 const EDITABLE: string[] = [CO_STATUS.DRAFT, CO_STATUS.REJECTED, ...AWAITING_DECISION];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
 
 function addDays(date: string | Date | null | undefined, days: number): string | null {
@@ -75,9 +76,17 @@ export class ChangeOrdersService {
     @Optional() private readonly email?: EmailService,
   ) {}
 
-  async findAll(filter: { status?: string; projectId?: string } = {}): Promise<ChangeOrderEntity[]> {
+  async findAll(
+    filter: { status?: string; projectId?: string } = {},
+  ): Promise<ChangeOrderEntity[]> {
     const where: Record<string, unknown> = {};
-    if (filter.status) where.status = In(filter.status.split(',').map((s) => s.trim()).filter(Boolean));
+    if (filter.status)
+      where.status = In(
+        filter.status
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
     if (filter.projectId) where.projectId = filter.projectId;
     const rows = await this.repo.find({ where, order: { createdAt: 'DESC' } });
     return this.withAttachmentCounts(rows);
@@ -120,7 +129,10 @@ export class ChangeOrdersService {
    * read under a write lock in a transaction, so approval, rejection, edits
    * and history appends serialize and never save a stale snapshot.
    */
-  private locked<T>(id: string, fn: (row: ChangeOrderEntity, m: EntityManager) => Promise<T>): Promise<T> {
+  private locked<T>(
+    id: string,
+    fn: (row: ChangeOrderEntity, m: EntityManager) => Promise<T>,
+  ): Promise<T> {
     return this.repo.manager.transaction(async (m) => {
       const row = await m
         .getRepository(ChangeOrderEntity)
@@ -133,7 +145,13 @@ export class ChangeOrdersService {
   private log(row: ChangeOrderEntity, action: string, details?: string) {
     row.history = [
       ...(row.history ?? []),
-      { at: new Date().toISOString(), by: actor(), action, details: details || undefined, status: row.status },
+      {
+        at: new Date().toISOString(),
+        by: actor(),
+        action,
+        details: details || undefined,
+        status: row.status,
+      },
     ];
   }
 
@@ -195,7 +213,9 @@ export class ChangeOrdersService {
         if (input[f] !== undefined) (row as any)[f] = input[f];
       }
       row.revisedBudget = Number(row.originalBudget ?? 0) + Number(row.impactOnCost ?? 0);
-      row.revisedEndDate = addDays(row.originalEndDate, Number(row.impactOnSchedule ?? 0)) ?? (row.revisedEndDate as any);
+      row.revisedEndDate =
+        addDays(row.originalEndDate, Number(row.impactOnSchedule ?? 0)) ??
+        (row.revisedEndDate as any);
       this.log(row, 'Edited');
       return m.getRepository(ChangeOrderEntity).save(row);
     });
@@ -204,9 +224,12 @@ export class ChangeOrdersService {
   async submit(id: string): Promise<ChangeOrderEntity> {
     return this.locked(id, async (row, m) => {
       if (![CO_STATUS.DRAFT, CO_STATUS.REJECTED].includes(row.status as any)) {
-        throw new ConflictException(`Only a draft or rejected change order can be submitted (this one is ${row.status})`);
+        throw new ConflictException(
+          `Only a draft or rejected change order can be submitted (this one is ${row.status})`,
+        );
       }
-      if (!row.title?.trim()) throw new BadRequestException('Give the change order a title before submitting it');
+      if (!row.title?.trim())
+        throw new BadRequestException('Give the change order a title before submitting it');
       row.status = CO_STATUS.SUBMITTED;
       row.submittedBy = actor();
       row.submittedAt = new Date();
@@ -226,9 +249,14 @@ export class ChangeOrdersService {
     return this.locked(id, async (row, m) => {
       const repo = m.getRepository(ChangeOrderEntity);
       if (!AWAITING_DECISION.includes(row.status)) {
-        throw new ConflictException(`Only a submitted change order can be approved (this one is ${row.status})`);
+        throw new ConflictException(
+          `Only a submitted change order can be approved (this one is ${row.status})`,
+        );
       }
-      assertNotOwnRecord({ createdBy: row.createdBy, submittedBy: row.submittedBy } as Record<string, unknown>);
+      assertNotOwnRecord({ createdBy: row.createdBy, submittedBy: row.submittedBy } as Record<
+        string,
+        unknown
+      >);
       if (!row.appliedToProject && row.projectId) {
         // Locked so concurrent approvals of other change orders on the same
         // project apply their impacts one after another, not to a stale budget.
@@ -257,7 +285,9 @@ export class ChangeOrdersService {
       this.log(
         row,
         'Approved',
-        [remarks?.trim(), `Project budget ${row.originalBudget} -> ${row.revisedBudget}`].filter(Boolean).join('. '),
+        [remarks?.trim(), `Project budget ${row.originalBudget} -> ${row.revisedBudget}`]
+          .filter(Boolean)
+          .join('. '),
       );
       return repo.save(row);
     });
@@ -267,9 +297,14 @@ export class ChangeOrdersService {
     if (!reason?.trim()) throw new BadRequestException('Say why the change order is rejected');
     return this.locked(id, async (row, m) => {
       if (!AWAITING_DECISION.includes(row.status)) {
-        throw new ConflictException(`Only a submitted change order can be rejected (this one is ${row.status})`);
+        throw new ConflictException(
+          `Only a submitted change order can be rejected (this one is ${row.status})`,
+        );
       }
-      assertNotOwnRecord({ createdBy: row.createdBy, submittedBy: row.submittedBy } as Record<string, unknown>);
+      assertNotOwnRecord({ createdBy: row.createdBy, submittedBy: row.submittedBy } as Record<
+        string,
+        unknown
+      >);
       row.status = CO_STATUS.REJECTED;
       row.rejectedBy = actor();
       row.rejectedAt = new Date();
@@ -279,10 +314,15 @@ export class ChangeOrdersService {
     });
   }
 
-  async implementation(id: string, input: ChangeOrderImplementationDto): Promise<ChangeOrderEntity> {
+  async implementation(
+    id: string,
+    input: ChangeOrderImplementationDto,
+  ): Promise<ChangeOrderEntity> {
     return this.locked(id, async (row, m) => {
       if (![CO_STATUS.APPROVED, CO_STATUS.IN_PROGRESS].includes(row.status as any)) {
-        throw new ConflictException(`Only an approved change order can be implemented (this one is ${row.status})`);
+        throw new ConflictException(
+          `Only an approved change order can be implemented (this one is ${row.status})`,
+        );
       }
       const progress = Math.max(0, Math.min(100, Math.round(Number(input.progress))));
       row.implementationProgress = progress;
@@ -304,14 +344,18 @@ export class ChangeOrdersService {
   async remove(id: string): Promise<void> {
     await this.locked(id, async (row, m) => {
       if (row.status !== CO_STATUS.DRAFT) {
-        throw new ConflictException(`Only a draft change order can be deleted (this one is ${row.status})`);
+        throw new ConflictException(
+          `Only a draft change order can be deleted (this one is ${row.status})`,
+        );
       }
       await m.getRepository(ChangeOrderEntity).delete(id);
     });
   }
 
   /** Applies one action to many change orders; each succeeds or fails on its own. */
-  async bulk(input: ChangeOrderBulkDto): Promise<{ done: string[]; failed: Array<{ id: string; error: string }> }> {
+  async bulk(
+    input: ChangeOrderBulkDto,
+  ): Promise<{ done: string[]; failed: Array<{ id: string; error: string }> }> {
     const done: string[] = [];
     const failed: Array<{ id: string; error: string }> = [];
     for (const id of input.ids) {
@@ -329,12 +373,16 @@ export class ChangeOrdersService {
   }
 
   /** Emails the change order to the stakeholders and records it in the history. */
-  async notify(id: string, input: ChangeOrderNotifyDto): Promise<{ sent: string[]; failed: string[] }> {
+  async notify(
+    id: string,
+    input: ChangeOrderNotifyDto,
+  ): Promise<{ sent: string[]; failed: string[] }> {
     const row = await this.findOne(id);
-    const details = input.includeDetails === false
-      ? ''
-      : `<p><b>${escapeHtml(row.changeOrderNumber)}</b> — ${escapeHtml(row.title)}<br/>Project: ${escapeHtml(row.projectName ?? row.projectId)}<br/>` +
-        `Status: ${escapeHtml(row.status)}<br/>Cost impact: ${escapeHtml(row.impactOnCost)}<br/>Schedule impact: ${escapeHtml(row.impactOnSchedule)} days</p>`;
+    const details =
+      input.includeDetails === false
+        ? ''
+        : `<p><b>${escapeHtml(row.changeOrderNumber)}</b> — ${escapeHtml(row.title)}<br/>Project: ${escapeHtml(row.projectName ?? row.projectId)}<br/>` +
+          `Status: ${escapeHtml(row.status)}<br/>Cost impact: ${escapeHtml(row.impactOnCost)}<br/>Schedule impact: ${escapeHtml(row.impactOnSchedule)} days</p>`;
     const html = `${escapeHtmlLines(input.message ?? '')}${details}`;
     const sent: string[] = [];
     const failed: string[] = [];

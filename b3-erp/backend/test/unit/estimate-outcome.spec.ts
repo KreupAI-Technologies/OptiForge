@@ -22,8 +22,12 @@ describe('estimate outcome rules', () => {
 
   it('refuses negative amounts and bad dates', () => {
     expect(outcomeProblem({ status: WinLossStatus.WON, actualAmount: -1 })).toMatch(/order value/);
-    expect(outcomeProblem({ status: WinLossStatus.LOST, reason: 'x', competitorPrice: -5 })).toMatch(/competitor/);
-    expect(outcomeProblem({ status: WinLossStatus.WON, decisionDate: 'soon' })).toMatch(/YYYY-MM-DD/);
+    expect(
+      outcomeProblem({ status: WinLossStatus.LOST, reason: 'x', competitorPrice: -5 }),
+    ).toMatch(/competitor/);
+    expect(outcomeProblem({ status: WinLossStatus.WON, decisionDate: 'soon' })).toMatch(
+      /YYYY-MM-DD/,
+    );
   });
 
   it('turns a won estimate into an order and puts others back at Approved', () => {

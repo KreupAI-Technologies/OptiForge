@@ -65,7 +65,14 @@ export interface Range {
   to: string; // inclusive YYYY-MM-DD
 }
 
-const TAKEN = new Set(['approved', 'enrolled', 'upcoming', 'in_progress', 'in-progress', 'completed']);
+const TAKEN = new Set([
+  'approved',
+  'enrolled',
+  'upcoming',
+  'in_progress',
+  'in-progress',
+  'completed',
+]);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -76,12 +83,14 @@ const change = (now: number | null, before: number | null) =>
 const inRange = (d: string | null | undefined, r: Range) => !!d && d >= r.from && d <= r.to;
 const norm = (s: string | null | undefined) => (s ?? '').trim();
 
-export const isTaken = (e: Pick<IEnrollment, 'status'>) => TAKEN.has(String(e.status ?? 'upcoming').toLowerCase());
+export const isTaken = (e: Pick<IEnrollment, 'status'>) =>
+  TAKEN.has(String(e.status ?? 'upcoming').toLowerCase());
 export const isCompleted = (e: Pick<IEnrollment, 'status' | 'completedAt'>) =>
   String(e.status ?? '').toLowerCase() === 'completed' || !!e.completedAt;
 
 /** The day an enrollment counts in: completion if completed, else its start. */
-const enrolDay = (e: IEnrollment) => (isCompleted(e) ? e.completedAt ?? e.startDate : e.startDate);
+const enrolDay = (e: IEnrollment) =>
+  isCompleted(e) ? (e.completedAt ?? e.startDate) : e.startDate;
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -95,7 +104,11 @@ export function costRange(kind: string, today: Date): { range: Range; prev: Rang
     const end = new Date(Date.UTC(y, q * 3, 0));
     const pStart = new Date(Date.UTC(y, (q - 2) * 3, 1));
     const pEnd = new Date(Date.UTC(y, (q - 1) * 3, 0));
-    return { range: { from: ymd(start), to: ymd(end) }, prev: { from: ymd(pStart), to: ymd(pEnd) }, label: 'Last quarter' };
+    return {
+      range: { from: ymd(start), to: ymd(end) },
+      prev: { from: ymd(pStart), to: ymd(pEnd) },
+      label: 'Last quarter',
+    };
   }
   if (kind === 'last-year') {
     return {
@@ -139,7 +152,13 @@ function periodFigures(costs: ICost[], enrollments: IEnrollment[], r: Range) {
   const taken = enrollments.filter((e) => isTaken(e) && inRange(enrolDay(e), r));
   const participants = new Set(taken.map((e) => e.employeeId).filter(Boolean)).size;
   const hours = r1(taken.reduce((s, e) => s + (Number(e.duration) || 0), 0));
-  return { spend, participants, hours, costPerEmployee: per(spend, participants), costPerHour: per(spend, hours) };
+  return {
+    spend,
+    participants,
+    hours,
+    costPerEmployee: per(spend, participants),
+    costPerHour: per(spend, hours),
+  };
 }
 
 function topN<T extends { value: number }>(rows: T[], n: number, other: (value: number) => T): T[] {
@@ -164,9 +183,21 @@ export function trainingCostAnalytics(
   const months = monthsOf(range);
   const multiYear = months[0].slice(0, 4) !== months[months.length - 1].slice(0, 4);
   const trend = months.map((key) => {
-    const spend = r2(inR.filter((c) => c.costDate.startsWith(key)).reduce((s, c) => s + c.amount, 0));
-    const people = new Set(taken.filter((e) => (enrolDay(e) ?? '').startsWith(key)).map((e) => e.employeeId).filter(Boolean)).size;
-    return { month: monthLabel(key, multiYear), spend, participants: people, costPerEmployee: per(spend, people) };
+    const spend = r2(
+      inR.filter((c) => c.costDate.startsWith(key)).reduce((s, c) => s + c.amount, 0),
+    );
+    const people = new Set(
+      taken
+        .filter((e) => (enrolDay(e) ?? '').startsWith(key))
+        .map((e) => e.employeeId)
+        .filter(Boolean),
+    ).size;
+    return {
+      month: monthLabel(key, multiYear),
+      spend,
+      participants: people,
+      costPerEmployee: per(spend, people),
+    };
   });
 
   const group = (key: (c: ICost) => string) => {
@@ -174,7 +205,11 @@ export function trainingCostAnalytics(
     for (const c of inR) m.set(key(c), (m.get(key(c)) ?? 0) + c.amount);
     return [...m.entries()].map(([name, value]) => ({ name, value: r2(value) }));
   };
-  const byVendor = topN(group((c) => norm(c.vendorName) || 'Internal / no vendor'), 5, (value) => ({ name: 'Other vendors', value }));
+  const byVendor = topN(
+    group((c) => norm(c.vendorName) || 'Internal / no vendor'),
+    5,
+    (value) => ({ name: 'Other vendors', value }),
+  );
   const byType = group((c) => norm(c.costType) || 'other').sort((a, b) => b.value - a.value);
 
   const programs = new Map<string, { program: string; spend: number; people: Set<string> }>();
@@ -182,7 +217,11 @@ export function trainingCostAnalytics(
   for (const c of inR) {
     const k = progKey(c.programId, c.programName);
     if (!k) continue;
-    const p = programs.get(k) ?? { program: norm(c.programName) || k, spend: 0, people: new Set<string>() };
+    const p = programs.get(k) ?? {
+      program: norm(c.programName) || k,
+      spend: 0,
+      people: new Set<string>(),
+    };
     p.spend += c.amount;
     programs.set(k, p);
   }
@@ -192,13 +231,24 @@ export function trainingCostAnalytics(
     if (p && e.employeeId) p.people.add(e.employeeId);
   }
   const byProgram = [...programs.values()]
-    .map((p) => ({ program: p.program, spend: r2(p.spend), participants: p.people.size, costPerParticipant: per(p.spend, p.people.size) }))
+    .map((p) => ({
+      program: p.program,
+      spend: r2(p.spend),
+      participants: p.people.size,
+      costPerParticipant: per(p.spend, p.people.size),
+    }))
     .sort((a, b) => b.spend - a.spend)
     .slice(0, 10);
 
   const budgetWatch = budgets
     .filter((b) => b.allocated > 0)
-    .map((b) => ({ id: b.id, name: b.name, allocated: r2(b.allocated), utilized: r2(b.utilized), utilization: pct(b.utilized, b.allocated) ?? 0 }))
+    .map((b) => ({
+      id: b.id,
+      name: b.name,
+      allocated: r2(b.allocated),
+      utilized: r2(b.utilized),
+      utilization: pct(b.utilized, b.allocated) ?? 0,
+    }))
     .filter((b) => b.utilization >= 80)
     .sort((a, b) => b.utilization - a.utilization);
   const unbudgeted = r2(inR.filter((c) => !c.budgetId).reduce((s, c) => s + c.amount, 0));
@@ -225,7 +275,10 @@ export function trainingCostAnalytics(
     byProgram,
     budgetWatch,
     unbudgetedSpend: unbudgeted,
-    topVendorShare: vendorTop && now.spend > 0 && vendorTop.name !== 'Other vendors' ? pct(vendorTop.value, now.spend) : null,
+    topVendorShare:
+      vendorTop && now.spend > 0 && vendorTop.name !== 'Other vendors'
+        ? pct(vendorTop.value, now.spend)
+        : null,
   };
 }
 
@@ -254,14 +307,30 @@ export function trainingImpact(
   department?: string | null,
 ) {
   const dept = norm(department);
-  const employees = dept ? input.employees.filter((e) => norm(e.department) === dept) : input.employees;
+  const employees = dept
+    ? input.employees.filter((e) => norm(e.department) === dept)
+    : input.employees;
   const empIds = new Set(employees.map((e) => e.id));
-  const enrollments = (dept ? input.enrollments.filter((e) => norm(e.department) === dept || (e.employeeId && empIds.has(e.employeeId))) : input.enrollments).filter(isTaken);
-  const costs = (dept ? input.costs.filter((c) => norm(c.departmentName) === dept) : input.costs).filter((c) => inRange(c.costDate, window));
-  const feedback = dept ? input.feedback.filter((f) => norm(f.department) === dept) : input.feedback;
+  const enrollments = (
+    dept
+      ? input.enrollments.filter(
+          (e) => norm(e.department) === dept || (e.employeeId && empIds.has(e.employeeId)),
+        )
+      : input.enrollments
+  ).filter(isTaken);
+  const costs = (
+    dept ? input.costs.filter((c) => norm(c.departmentName) === dept) : input.costs
+  ).filter((c) => inRange(c.costDate, window));
+  const feedback = dept
+    ? input.feedback.filter((f) => norm(f.department) === dept)
+    : input.feedback;
 
-  const started = enrollments.filter((e) => inRange(e.startDate, window) || inRange(e.completedAt, window));
-  const completed = enrollments.filter((e) => isCompleted(e) && inRange(e.completedAt ?? e.startDate, window));
+  const started = enrollments.filter(
+    (e) => inRange(e.startDate, window) || inRange(e.completedAt, window),
+  );
+  const completed = enrollments.filter(
+    (e) => isCompleted(e) && inRange(e.completedAt ?? e.startDate, window),
+  );
   const graded = completed.filter((e) => e.passed !== null && e.passed !== undefined);
   const hoursBy = new Map<string, number>();
   for (const e of completed) {
@@ -270,11 +339,15 @@ export function trainingImpact(
   }
   const spend = r2(costs.reduce((s, c) => s + c.amount, 0));
   const ratings = feedback.map((f) => Number(f.rating)).filter((n) => Number.isFinite(n) && n > 0);
-  const recommendAnswers = feedback.filter((f) => f.wouldRecommend !== null && f.wouldRecommend !== undefined);
+  const recommendAnswers = feedback.filter(
+    (f) => f.wouldRecommend !== null && f.wouldRecommend !== undefined,
+  );
 
   // Retention: employees on the books at the window start.
   const onBooks = employees.filter(
-    (e) => (!e.joiningDate || e.joiningDate <= window.from) && !(e.relievingDate && e.relievingDate < window.from),
+    (e) =>
+      (!e.joiningDate || e.joiningDate <= window.from) &&
+      !(e.relievingDate && e.relievingDate < window.from),
   );
   const left = (e: IEmployee) => (e.relievingDate ? inRange(e.relievingDate, window) : false);
   const retention = (group: IEmployee[]) => ({
@@ -303,11 +376,19 @@ export function trainingImpact(
     };
   };
   const scatter = reviewed
-    .map((r) => ({ employeeId: r.employeeId, trainingHours: r1(hoursBy.get(r.employeeId) ?? 0), score: Number(r.score) }))
+    .map((r) => ({
+      employeeId: r.employeeId,
+      trainingHours: r1(hoursBy.get(r.employeeId) ?? 0),
+      score: Number(r.score),
+    }))
     .slice(0, 500);
   const buckets = BUCKETS.map((b) => {
     const g = scatter.filter((s) => s.trainingHours >= b.min && s.trainingHours <= b.max);
-    return { bucket: b.label, employees: g.length, avgScore: g.length ? r2(g.reduce((s, x) => s + x.score, 0) / g.length) : null };
+    return {
+      bucket: b.label,
+      employees: g.length,
+      avgScore: g.length ? r2(g.reduce((s, x) => s + x.score, 0) / g.length) : null,
+    };
   });
 
   const months = monthsOf(window);
@@ -315,10 +396,13 @@ export function trainingImpact(
   const trend = months.map((key) => ({
     month: monthLabel(key, multiYear),
     spend: r2(costs.filter((c) => c.costDate.startsWith(key)).reduce((s, c) => s + c.amount, 0)),
-    completions: completed.filter((e) => (e.completedAt ?? e.startDate ?? '').startsWith(key)).length,
+    completions: completed.filter((e) => (e.completedAt ?? e.startDate ?? '').startsWith(key))
+      .length,
   }));
 
-  const departments = [...new Set(input.employees.map((e) => norm(e.department)).filter(Boolean))].sort();
+  const departments = [
+    ...new Set(input.employees.map((e) => norm(e.department)).filter(Boolean)),
+  ].sort();
 
   return {
     window,
@@ -335,7 +419,10 @@ export function trainingImpact(
     feedback: {
       responses: feedback.length,
       avgRating: ratings.length ? r2(ratings.reduce((a, b) => a + b, 0) / ratings.length) : null,
-      recommendRate: pct(recommendAnswers.filter((f) => f.wouldRecommend).length, recommendAnswers.length),
+      recommendRate: pct(
+        recommendAnswers.filter((f) => f.wouldRecommend).length,
+        recommendAnswers.length,
+      ),
     },
     retention: { trained: retention(trainedOnBooks), untrained: retention(untrainedOnBooks) },
     reviews: { trained: reviewGroup(true), untrained: reviewGroup(false) },

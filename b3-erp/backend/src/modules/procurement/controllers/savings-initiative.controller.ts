@@ -17,9 +17,7 @@ import { SavingsInitiativeService } from '../services/savings-initiative.service
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/savings-initiatives')
 export class SavingsInitiativeController {
-  constructor(
-    private readonly savingsInitiativeService: SavingsInitiativeService,
-  ) {}
+  constructor(private readonly savingsInitiativeService: SavingsInitiativeService) {}
 
   @Post()
   create(
@@ -79,10 +77,7 @@ export class SavingsInitiativeController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.savingsInitiativeService.delete(companyId, id);
   }
 }

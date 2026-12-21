@@ -14,7 +14,9 @@ export class CleanupTaskController {
   constructor(private readonly service: CleanupTaskService) {}
 
   @Get()
-  @ApiOperation({ summary: "Cleanup checks for the signed-in company, measured now (rows and size)" })
+  @ApiOperation({
+    summary: 'Cleanup checks for the signed-in company, measured now (rows and size)',
+  })
   @ApiQuery({ name: 'category', required: false })
   findAll(@Query('category') category?: string) {
     return this.service.findAll({ category });

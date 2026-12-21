@@ -3,7 +3,11 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { Invoice, InvoiceLine, InvoiceStatus } from '../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceLine,
+  InvoiceStatus,
+} from '../../src/modules/finance/entities/invoice.entity';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { OrderStatus } from '../../src/modules/sales/entities/order.entity';
@@ -11,10 +15,19 @@ import { OrderService } from '../../src/modules/sales/services/order.service';
 import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
 import { RFPService } from '../../src/modules/sales/rfp.service';
 import { QuotationService } from '../../src/modules/sales/services/quotation.service';
-import { Quotation, QuotationItem, QuotationStatus } from '../../src/modules/sales/entities/quotation.entity';
+import {
+  Quotation,
+  QuotationItem,
+  QuotationStatus,
+} from '../../src/modules/sales/entities/quotation.entity';
 import { Item } from '../../src/modules/core/entities/item.entity';
 import { TaxMaster } from '../../src/modules/finance/entities/tax.entity';
-import { BidStatus, RFPPriority, RFPStatus, RFPType } from '../../src/modules/sales/entities/rfp.entity';
+import {
+  BidStatus,
+  RFPPriority,
+  RFPStatus,
+  RFPType,
+} from '../../src/modules/sales/entities/rfp.entity';
 
 /**
  * GAP-23 Sales: sales orders move through fulfilment (production, dispatch,
@@ -55,12 +68,29 @@ describePg('Sales order fulfilment', () => {
           customerName: 'Acme Kitchens',
           status,
           paymentTerms: 'Net 45',
-          billingAddress: { addressLine1: '1 Main St', city: 'Kochi', state: 'Kerala', postalCode: '682001', country: 'India' },
+          billingAddress: {
+            addressLine1: '1 Main St',
+            city: 'Kochi',
+            state: 'Kerala',
+            postalCode: '682001',
+            country: 'India',
+          },
           poNumber: 'PO-77',
           companyId: A,
           items: {
             create: [
-              { lineNumber: 1, itemName: 'Range hood', itemCode: 'RH-1', quantity: 2, uom: 'Nos', unitPrice: 1000, discountPercent: 10, taxRate: 18, taxAmount: 324, lineTotal: 2124 },
+              {
+                lineNumber: 1,
+                itemName: 'Range hood',
+                itemCode: 'RH-1',
+                quantity: 2,
+                uom: 'Nos',
+                unitPrice: 1000,
+                discountPercent: 10,
+                taxRate: 18,
+                taxAmount: 324,
+                lineTotal: 2124,
+              },
             ],
           },
         } as any,
@@ -86,7 +116,10 @@ describePg('Sales order fulfilment', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
@@ -126,8 +159,12 @@ describePg('Sales order fulfilment', () => {
     const id = await order();
     await as(() => orders.advance(id, 'start-production'));
     await as(() => orders.advance(id, 'ready'));
-    await expect(as(() => orders.advance(id, 'ship'))).rejects.toThrow(/carrier or the tracking number/);
-    const shipped = await as(() => orders.advance(id, 'ship', { carrier: 'BlueDart', trackingNumber: 'BD123' }));
+    await expect(as(() => orders.advance(id, 'ship'))).rejects.toThrow(
+      /carrier or the tracking number/,
+    );
+    const shipped = await as(() =>
+      orders.advance(id, 'ship', { carrier: 'BlueDart', trackingNumber: 'BD123' }),
+    );
     expect(shipped.status).toBe(OrderStatus.SHIPPED);
     expect(shipped.carrier).toBe('BlueDart');
     expect(shipped.trackingNumber).toBe('BD123');
@@ -136,12 +173,16 @@ describePg('Sales order fulfilment', () => {
     expect(delivered.actualDeliveryDate?.slice(0, 10)).toBe('2026-12-10');
     const done = await as(() => orders.advance(id, 'complete'));
     expect(done.status).toBe(OrderStatus.COMPLETED);
-    await expect(as(() => orders.advance(id, 'cancel', { reason: 'late' }))).rejects.toThrow(/cannot cancel/);
+    await expect(as(() => orders.advance(id, 'cancel', { reason: 'late' }))).rejects.toThrow(
+      /cannot cancel/,
+    );
   });
 
   it('refuses steps out of order and cancels only with a reason', async () => {
     const id = await order(OrderStatus.DRAFT);
-    await expect(as(() => orders.advance(id, 'ship', { carrier: 'X' }))).rejects.toThrow(/cannot ship/);
+    await expect(as(() => orders.advance(id, 'ship', { carrier: 'X' }))).rejects.toThrow(
+      /cannot ship/,
+    );
     await expect(as(() => orders.advance(id, 'cancel'))).rejects.toThrow(/reason/);
     const cancelled = await as(() => orders.advance(id, 'cancel', { reason: 'Customer withdrew' }));
     expect(cancelled.status).toBe(OrderStatus.CANCELLED);
@@ -176,18 +217,28 @@ describePg('Sales order fulfilment', () => {
     const id = await order();
     const { invoiceId, invoiceNumber } = await as(() => orders.createInvoice(id));
     expect(invoiceNumber).toBeTruthy();
-    const inv = await as(() => ds.getRepository(Invoice).findOneOrFail({ where: { id: invoiceId }, relations: ['lines'] as any }));
+    const inv = await as(() =>
+      ds
+        .getRepository(Invoice)
+        .findOneOrFail({ where: { id: invoiceId }, relations: ['lines'] as any }),
+    );
     expect(inv.status).toBe(InvoiceStatus.DRAFT);
     expect(inv.referenceId).toBe(id);
     expect(inv.billingAddress).toContain('Kochi');
     expect(Number(inv.subtotal)).toBeCloseTo(1800, 2);
     expect(Number(inv.taxAmount)).toBeCloseTo(324, 2);
     expect(Number(inv.totalAmount)).toBeCloseTo(2124, 2);
-    const days = Math.round((new Date(inv.dueDate as any).getTime() - new Date(inv.invoiceDate as any).getTime()) / 86_400_000);
+    const days = Math.round(
+      (new Date(inv.dueDate as any).getTime() - new Date(inv.invoiceDate as any).getTime()) /
+        86_400_000,
+    );
     expect(days).toBe(45);
     await expect(as(() => orders.createInvoice(id))).rejects.toThrow(/already invoiced/);
 
-    await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [InvoiceStatus.CANCELLED, invoiceId]);
+    await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [
+      InvoiceStatus.CANCELLED,
+      invoiceId,
+    ]);
     await expect(as(() => orders.createInvoice(id))).resolves.toHaveProperty('invoiceId');
   });
   it('tracks an RFP bid to a win and raises a draft order at the bid prices', async () => {
@@ -216,18 +267,29 @@ describePg('Sales order fulfilment', () => {
     const prices = { [oven.id]: 250000, [hood.id]: 80000 };
     await expect(as(() => rfps.submitBid(rfp.id, { prices }))).rejects.toThrow(/must be approved/);
     await asManager(() => rfps.approve(rfp.id, 'manager'));
-    await expect(as(() => rfps.submitBid(rfp.id, { prices: { [oven.id]: 1 } }))).rejects.toThrow(/bid price for Exhaust hood/);
+    await expect(as(() => rfps.submitBid(rfp.id, { prices: { [oven.id]: 1 } }))).rejects.toThrow(
+      /bid price for Exhaust hood/,
+    );
     await expect(as(() => rfps.markWon(rfp.id))).rejects.toThrow(/not submitted/);
 
     const submitted = await as(() => rfps.submitBid(rfp.id, { prices, validityDays: 45 }));
-    expect(submitted).toMatchObject({ bidStatus: BidStatus.SUBMITTED, proposalValue: 580000, proposalValidityDays: 45 });
+    expect(submitted).toMatchObject({
+      bidStatus: BidStatus.SUBMITTED,
+      proposalValue: 580000,
+      proposalValidityDays: 45,
+    });
     await as(() => rfps.shortlist(rfp.id, 'Down to two'));
 
     const won = await as(() => rfps.markWon(rfp.id, { customerPoNumber: 'CH-PO-9' }));
     expect(won.bidStatus).toBe(BidStatus.WON);
     expect(won.relatedOrderNumber).toBeTruthy();
     const order = await as(() => orders.findOne(won.relatedOrderId!));
-    expect(order).toMatchObject({ status: OrderStatus.DRAFT, customerName: 'City Hospital', rfpId: rfp.id, poNumber: 'CH-PO-9' });
+    expect(order).toMatchObject({
+      status: OrderStatus.DRAFT,
+      customerName: 'City Hospital',
+      rfpId: rfp.id,
+      poNumber: 'CH-PO-9',
+    });
     expect(order.items.map((i) => [i.itemName, i.quantity, i.unitPrice])).toEqual([
       ['Combi oven', 2, 250000],
       ['Exhaust hood', 1, 80000],
@@ -241,23 +303,39 @@ describePg('Sales order fulfilment', () => {
     const make = () =>
       as(() =>
         rfps.create({
-          title: 'Canteen', description: '', type: RFPType.NEW_PROJECT, priority: RFPPriority.LOW,
-          customerName: 'Acme', issueDate: '2026-11-01', submissionDeadline: '2026-12-01',
-          projectScope: '', deliverables: [], items: [{ itemName: 'Fryer', description: '', quantity: 1, unit: 'Nos' }],
-          createdBy: 'clerk', status: RFPStatus.SUBMITTED,
+          title: 'Canteen',
+          description: '',
+          type: RFPType.NEW_PROJECT,
+          priority: RFPPriority.LOW,
+          customerName: 'Acme',
+          issueDate: '2026-11-01',
+          submissionDeadline: '2026-12-01',
+          projectScope: '',
+          deliverables: [],
+          items: [{ itemName: 'Fryer', description: '', quantity: 1, unit: 'Nos' }],
+          createdBy: 'clerk',
+          status: RFPStatus.SUBMITTED,
         } as any),
       ).then((r) => asManager(() => rfps.approve(r.id, 'manager')));
     const a = await make();
     await as(() => rfps.submitBid(a.id, { prices: { [a.items[0].id]: 1000 } }));
     await expect(as(() => rfps.markLost(a.id, { reason: ' ' }))).rejects.toThrow(/reason/);
     const lost = await as(() => rfps.markLost(a.id, { reason: 'Price', competitor: 'Rival Co' }));
-    expect(lost).toMatchObject({ bidStatus: BidStatus.LOST, lostReason: 'Price', winningCompetitor: 'Rival Co' });
+    expect(lost).toMatchObject({
+      bidStatus: BidStatus.LOST,
+      lostReason: 'Price',
+      winningCompetitor: 'Rival Co',
+    });
 
     const b = await make();
     const declined = await as(() => rfps.noBid(b.id, 'Outside our range'));
     expect(declined.bidStatus).toBe(BidStatus.NO_BID);
-    await expect(as(() => rfps.submitBid(b.id, { prices: { [b.items[0].id]: 1 } }))).rejects.toThrow(/no bid/);
-    expect((await as(() => rfps.findAll({ bidStatus: 'lost,no_bid' }))).map((r) => r.id).sort()).toEqual([a.id, b.id].sort());
+    await expect(
+      as(() => rfps.submitBid(b.id, { prices: { [b.items[0].id]: 1 } })),
+    ).rejects.toThrow(/no bid/);
+    expect(
+      (await as(() => rfps.findAll({ bidStatus: 'lost,no_bid' }))).map((r) => r.id).sort(),
+    ).toEqual([a.id, b.id].sort());
   });
   const quote = (validUntil = '2099-12-31') =>
     as(() =>
@@ -269,7 +347,15 @@ describePg('Sales order fulfilment', () => {
         currency: 'INR',
         paymentTerms: 'Net 15',
         items: [
-          { productId: '44444444-4444-4444-8444-444444444444', productCode: 'TBL', productName: 'Work table', quantity: 3, unitPrice: 20000, discountPercentage: 5, taxRate: 18 },
+          {
+            productId: '44444444-4444-4444-8444-444444444444',
+            productCode: 'TBL',
+            productName: 'Work table',
+            quantity: 3,
+            unitPrice: 20000,
+            discountPercentage: 5,
+            taxRate: 18,
+          },
         ],
       } as any),
     );
@@ -280,26 +366,43 @@ describePg('Sales order fulfilment', () => {
     await expect(as(() => quotes.accept(q.id))).rejects.toThrow(/draft; you cannot accept/);
     const sent = await as(() => quotes.send(q.id));
     expect(sent.status).toBe(QuotationStatus.SENT);
-    await expect(as(() => quotes.update(q.id, { ...q, items: [] } as any))).rejects.toThrow(/only drafts can be edited/);
+    await expect(as(() => quotes.update(q.id, { ...q, items: [] } as any))).rejects.toThrow(
+      /only drafts can be edited/,
+    );
     await as(() => quotes.accept(q.id, { customerReference: 'HG-77' }));
     const { orderId, orderNumber, quotation } = await as(() => quotes.convert(q.id));
     expect(quotation.status).toBe(QuotationStatus.CONVERTED);
     expect(quotation.convertedToOrderId).toBe(orderId);
     expect(orderNumber).toBeTruthy();
     const order = await as(() => orders.findOne(orderId));
-    expect(order).toMatchObject({ status: OrderStatus.DRAFT, quotationId: q.id, customerName: 'Hotel Grand' });
-    expect(order.items[0]).toMatchObject({ quantity: 3, unitPrice: 20000, discount: 5, taxRate: 18 });
+    expect(order).toMatchObject({
+      status: OrderStatus.DRAFT,
+      quotationId: q.id,
+      customerName: 'Hotel Grand',
+    });
+    expect(order.items[0]).toMatchObject({
+      quantity: 3,
+      unitPrice: 20000,
+      discount: 5,
+      taxRate: 18,
+    });
     await expect(as(() => quotes.convert(q.id))).rejects.toThrow(/only accepted/);
   });
 
   it('expires lapsed quotations and revises them into a new draft', async () => {
     const q = await quote();
     await as(() => quotes.send(q.id));
-    await ds.query(`UPDATE sales_quotations SET "validUntil" = current_date - 1 WHERE id = $1`, [q.id]);
+    await ds.query(`UPDATE sales_quotations SET "validUntil" = current_date - 1 WHERE id = $1`, [
+      q.id,
+    ]);
     const expired = await as(() => quotes.findAll({ status: 'Expired' }));
     expect(expired.map((x) => x.id)).toContain(q.id);
     const rev = await as(() => quotes.revise(q.id));
-    expect(rev).toMatchObject({ status: QuotationStatus.DRAFT, revision: 2, quotationNumber: `${q.quotationNumber}-R2` });
+    expect(rev).toMatchObject({
+      status: QuotationStatus.DRAFT,
+      revision: 2,
+      quotationNumber: `${q.quotationNumber}-R2`,
+    });
     expect(rev.items).toHaveLength(1);
     await expect(as(() => quotes.reject(rev.id, 'x'))).rejects.toThrow(/draft; you cannot reject/);
     const dup = await as(() => quotes.duplicate(rev.id));

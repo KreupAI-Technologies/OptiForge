@@ -19,7 +19,13 @@
  */
 import type { ImpactSeverity, ScenarioPlanning } from '../entities/scenario-planning.entity';
 
-export type ParameterRole = 'impact' | 'available' | 'duration' | 'mitigating' | 'exposure' | 'info';
+export type ParameterRole =
+  | 'impact'
+  | 'available'
+  | 'duration'
+  | 'mitigating'
+  | 'exposure'
+  | 'info';
 
 export interface ScenarioParameterInput {
   name: string;
@@ -37,13 +43,21 @@ export interface ScenarioAssessment {
   impactPercent: number;
 }
 
-const ROLES: ParameterRole[] = ['impact', 'available', 'duration', 'mitigating', 'exposure', 'info'];
+const ROLES: ParameterRole[] = [
+  'impact',
+  'available',
+  'duration',
+  'mitigating',
+  'exposure',
+  'info',
+];
 
 export function parameterRole(p: ScenarioParameterInput): ParameterRole {
   if (p.impact && (ROLES as string[]).includes(p.impact)) return p.impact as ParameterRole;
   const name = (p.name ?? '').toLowerCase();
   const unit = (p.unit ?? '').toLowerCase();
-  if (/day|week|month|hour/.test(unit) || /duration|repair time|recovery time|downtime/.test(name)) return 'duration';
+  if (/day|week|month|hour/.test(unit) || /duration|repair time|recovery time|downtime/.test(name))
+    return 'duration';
   if (/coverage|recovery|backup/.test(name) && unit === '%') return 'mitigating';
   if (/availab/.test(name) && unit === '%') return 'available';
   if (/currency|usd|inr|eur|\$|₹/.test(unit) || /revenue|exposure/.test(name)) return 'exposure';
@@ -76,7 +90,9 @@ export function severityFor(impactPercent: number, durationDays: number | null):
   return 'minimal';
 }
 
-export function assessScenario(parameters: ScenarioParameterInput[] | null | undefined): ScenarioAssessment {
+export function assessScenario(
+  parameters: ScenarioParameterInput[] | null | undefined,
+): ScenarioAssessment {
   const params = Array.isArray(parameters) ? parameters : [];
   let impactPercent = 0;
   let durationDays: number | null = null;
@@ -123,7 +139,8 @@ export function assessScenario(parameters: ScenarioParameterInput[] | null | und
     // Spread the loss over the impact rows in proportion to their share.
     const impactRows = rows.filter((r) => r.metric !== 'currency');
     const total = impactRows.reduce((s, r) => s + r.projectedValue, 0);
-    for (const r of impactRows) r.financialImpact = total ? round2((financial * r.projectedValue) / total) : 0;
+    for (const r of impactRows)
+      r.financialImpact = total ? round2((financial * r.projectedValue) / total) : 0;
   }
 
   return {

@@ -8,7 +8,21 @@ import { companyOr } from '../../../common/tenancy/tenant-context';
 
 /** Seat, decision and outcome move only through /hr/training/* (TrainingWorkflowService). */
 const WORKFLOW_OWNED = {
-  deny: ['status', 'score', 'passed', 'certification', 'certificateId', 'decidedBy', 'decidedAt', 'decisionNote', 'completedAt', 'attendance', 'progress', 'programId', 'scheduleId'],
+  deny: [
+    'status',
+    'score',
+    'passed',
+    'certification',
+    'certificateId',
+    'decidedBy',
+    'decidedAt',
+    'decisionNote',
+    'completedAt',
+    'attendance',
+    'progress',
+    'programId',
+    'scheduleId',
+  ],
 };
 @ApiTags('HR - TrainingEnrollment')
 @Controller('hr/training-enrollments')
@@ -30,7 +44,8 @@ export class TrainingEnrollmentController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(TrainingEnrollment, WORKFLOW_OWNED)) body: Partial<TrainingEnrollment> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingEnrollment, WORKFLOW_OWNED))
+    body: Partial<TrainingEnrollment> & { companyId: string },
   ): Promise<TrainingEnrollment> {
     return this.service.create({
       ...body,

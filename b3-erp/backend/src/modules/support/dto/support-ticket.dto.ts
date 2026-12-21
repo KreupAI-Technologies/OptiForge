@@ -12,11 +12,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import {
-  TICKET_CHANNELS,
-  TICKET_PRIORITIES,
-  TICKET_TYPES,
-} from '../services/support-desk.service';
+import { TICKET_CHANNELS, TICKET_PRIORITIES, TICKET_TYPES } from '../services/support-desk.service';
 
 const list = (xs: readonly string[]) => xs as unknown as string[];
 

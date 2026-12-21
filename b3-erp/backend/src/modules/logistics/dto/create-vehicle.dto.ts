@@ -12,11 +12,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  VehicleType,
-  OwnershipType,
-  FuelType,
-} from '../entities/vehicle.entity';
+import { VehicleType, OwnershipType, FuelType } from '../entities/vehicle.entity';
 
 export class CreateVehicleDto {
   @ApiProperty()

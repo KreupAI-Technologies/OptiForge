@@ -36,8 +36,10 @@ export class SupplierEngagementService {
       .orderBy('e.scheduledDate', 'DESC')
       .addOrderBy('e.createdAt', 'DESC');
     if (filters?.type) qb.andWhere('e.type IN (:...types)', { types: filters.type.split(',') });
-    if (filters?.status) qb.andWhere('e.status IN (:...statuses)', { statuses: filters.status.split(',') });
-    if (filters?.supplierId) qb.andWhere('e.supplierId = :supplierId', { supplierId: filters.supplierId });
+    if (filters?.status)
+      qb.andWhere('e.status IN (:...statuses)', { statuses: filters.status.split(',') });
+    if (filters?.supplierId)
+      qb.andWhere('e.supplierId = :supplierId', { supplierId: filters.supplierId });
     return qb.getMany();
   }
 
@@ -52,7 +54,12 @@ export class SupplierEngagementService {
       throw new BadRequestException('Choose the supplier for this engagement');
     }
     return this.repo.save(
-      this.repo.create({ ...dto, companyId: this.company(companyId), status: 'scheduled', createdBy: actor() }),
+      this.repo.create({
+        ...dto,
+        companyId: this.company(companyId),
+        status: 'scheduled',
+        createdBy: actor(),
+      }),
     );
   }
 
@@ -62,14 +69,22 @@ export class SupplierEngagementService {
     }
   }
 
-  async update(companyId: string, id: string, dto: UpdateEngagementDto): Promise<SupplierEngagement> {
+  async update(
+    companyId: string,
+    id: string,
+    dto: UpdateEngagementDto,
+  ): Promise<SupplierEngagement> {
     const e = await this.findOne(companyId, id);
     this.assertScheduled(e);
     Object.assign(e, dto);
     return this.repo.save(e);
   }
 
-  async complete(companyId: string, id: string, dto: CompleteEngagementDto): Promise<SupplierEngagement> {
+  async complete(
+    companyId: string,
+    id: string,
+    dto: CompleteEngagementDto,
+  ): Promise<SupplierEngagement> {
     const e = await this.findOne(companyId, id);
     this.assertScheduled(e);
     if (!dto.outcome?.trim()) throw new BadRequestException('Record the outcome of the engagement');
@@ -93,17 +108,33 @@ export class SupplierEngagementService {
     return this.repo.save(e);
   }
 
-  async addActionItem(companyId: string, id: string, dto: AddActionItemDto): Promise<SupplierEngagement> {
+  async addActionItem(
+    companyId: string,
+    id: string,
+    dto: AddActionItemDto,
+  ): Promise<SupplierEngagement> {
     const e = await this.findOne(companyId, id);
     if (e.status === 'cancelled') throw new BadRequestException('The engagement was cancelled');
     e.actionItems = [
       ...(e.actionItems ?? []),
-      { id: randomUUID(), text: dto.text, owner: dto.owner ?? null, dueDate: dto.dueDate ?? null, done: false, doneAt: null },
+      {
+        id: randomUUID(),
+        text: dto.text,
+        owner: dto.owner ?? null,
+        dueDate: dto.dueDate ?? null,
+        done: false,
+        doneAt: null,
+      },
     ];
     return this.repo.save(e);
   }
 
-  async setActionItem(companyId: string, id: string, itemId: string, done: boolean): Promise<SupplierEngagement> {
+  async setActionItem(
+    companyId: string,
+    id: string,
+    itemId: string,
+    done: boolean,
+  ): Promise<SupplierEngagement> {
     const e = await this.findOne(companyId, id);
     const item = (e.actionItems ?? []).find((a) => a.id === itemId);
     if (!item) throw new NotFoundException(`Action item ${itemId} not found`);

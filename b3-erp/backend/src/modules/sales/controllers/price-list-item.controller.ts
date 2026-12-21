@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { PriceListItemService } from '../services/price-list-item.service';
 import { PriceListItem } from '../entities/price-list-item.entity';
 import { BulkPriceUpdateDto } from '../dto/pricing.dto';
@@ -39,7 +30,10 @@ export class PriceListItemController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PriceListItem)) data: Partial<PriceListItem>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PriceListItem)) data: Partial<PriceListItem>,
+  ) {
     return this.service.update(id, data);
   }
 

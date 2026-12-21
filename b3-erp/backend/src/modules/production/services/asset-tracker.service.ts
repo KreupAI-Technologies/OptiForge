@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AssetTracker, AssetStatus, AssetType } from '../entities/asset-tracker.entity';
@@ -85,7 +81,12 @@ export class AssetTrackerService {
     await this.assetTrackerRepository.remove(asset);
   }
 
-  async updateLocation(id: string, location: any, movedBy: string, reason: string): Promise<AssetTracker> {
+  async updateLocation(
+    id: string,
+    location: any,
+    movedBy: string,
+    reason: string,
+  ): Promise<AssetTracker> {
     const asset = await this.findOne(id);
 
     if (!asset.locationHistory) {

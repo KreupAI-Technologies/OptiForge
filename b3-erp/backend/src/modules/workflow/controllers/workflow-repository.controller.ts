@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Param,
-  Body,
-  Query,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, HttpStatus } from '@nestjs/common';
 import { WorkflowRepositoryService } from '../services/workflow-repository.service';
 import {
   WorkflowDefinition,
@@ -25,9 +16,7 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { TenantContext, actorOr } from '../../../common/tenancy/tenant-context';
 @Controller('workflow-repository')
 export class WorkflowRepositoryController {
-  constructor(
-    private readonly workflowRepository: WorkflowRepositoryService,
-  ) {}
+  constructor(private readonly workflowRepository: WorkflowRepositoryService) {}
 
   // ==================== DEFINITIONS ====================
 
@@ -108,7 +97,8 @@ export class WorkflowRepositoryController {
 
   @Post('instances')
   async createInstance(
-    @Body() data: {
+    @Body()
+    data: {
       definitionId?: string;
       sourceType: string;
       sourceId: string;
@@ -140,7 +130,8 @@ export class WorkflowRepositoryController {
   @Put('instances/:id/fail')
   async failInstance(
     @Param('id') id: string,
-    @Body() data: {
+    @Body()
+    data: {
       errorMessage: string;
       errorDetails?: Record<string, any>;
       userId?: string;
@@ -157,20 +148,23 @@ export class WorkflowRepositoryController {
   @Put('instances/:id/context')
   async updateInstanceContext(
     @Param('id') id: string,
-    @Body() data: {
+    @Body()
+    data: {
       context: Record<string, any>;
       userId?: string;
     },
   ): Promise<WorkflowInstance> {
-    return this.workflowRepository.updateInstanceContext(id, data.context, TenantContext.current()?.userId ?? data.userId);
+    return this.workflowRepository.updateInstanceContext(
+      id,
+      data.context,
+      TenantContext.current()?.userId ?? data.userId,
+    );
   }
 
   // ==================== STEPS ====================
 
   @Get('instances/:instanceId/steps')
-  async getStepsByInstance(
-    @Param('instanceId') instanceId: string,
-  ): Promise<any[]> {
+  async getStepsByInstance(@Param('instanceId') instanceId: string): Promise<any[]> {
     return this.workflowRepository.getStepsByInstance(instanceId);
   }
 
@@ -212,9 +206,7 @@ export class WorkflowRepositoryController {
   }
 
   @Get('recent-activity')
-  async getRecentActivity(
-    @Query('limit') limit?: number,
-  ): Promise<WorkflowHistory[]> {
+  async getRecentActivity(@Query('limit') limit?: number): Promise<WorkflowHistory[]> {
     return this.workflowRepository.getRecentActivity(limit ? Number(limit) : 20);
   }
 }

@@ -26,10 +26,7 @@ export class SupportSoftwareAssetService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportSoftwareAsset>,
-  ): Promise<SupportSoftwareAsset> {
+  async update(id: string, data: Partial<SupportSoftwareAsset>): Promise<SupportSoftwareAsset> {
     const found = await this.findOne(id);
     Object.assign(found, data);
     return this.repo.save(found);

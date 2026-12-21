@@ -14,7 +14,12 @@ describe('SupportController tenancy', () => {
   const calls: Array<{ name: string; args: unknown[] }> = [];
   const svc = new Proxy(
     {},
-    { get: (_t, name: string) => (...args: unknown[]) => calls.push({ name, args }) },
+    {
+      get:
+        (_t, name: string) =>
+        (...args: unknown[]) =>
+          calls.push({ name, args }),
+    },
   ) as any;
   const ctl = new SupportController(svc, {} as any, {} as any);
   const signedIn = <T>(fn: () => T) =>

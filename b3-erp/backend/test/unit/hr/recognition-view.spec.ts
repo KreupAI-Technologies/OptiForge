@@ -12,7 +12,10 @@ describe('recognition visibility and likes', () => {
   });
 
   it('hides liker ids and reports likedByMe and mine', () => {
-    const v = recognitionView({ id: 'r', fromEmployeeId: 'e1', likedBy: ['u1', 'u2'], likes: 7 } as any, actor);
+    const v = recognitionView(
+      { id: 'r', fromEmployeeId: 'e1', likedBy: ['u1', 'u2'], likes: 7 } as any,
+      actor,
+    );
     expect(v).toMatchObject({ likes: 2, likedByMe: true, mine: true });
     expect('likedBy' in v).toBe(false);
   });

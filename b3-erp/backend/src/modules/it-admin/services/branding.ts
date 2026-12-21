@@ -19,7 +19,10 @@ function color(v: unknown): string | null {
 /** Reads a stored value, including the older page's `colors.primary/secondary`. */
 export function parseBranding(value: unknown): Branding {
   const v = (value && typeof value === 'object' ? value : {}) as Record<string, any>;
-  const colors = (v.colors && typeof v.colors === 'object' ? v.colors : {}) as Record<string, unknown>;
+  const colors = (v.colors && typeof v.colors === 'object' ? v.colors : {}) as Record<
+    string,
+    unknown
+  >;
   return {
     primaryColor: color(v.primaryColor ?? colors.primary),
     accentColor: color(v.accentColor ?? colors.accent ?? colors.secondary),
@@ -31,7 +34,8 @@ export function brandingProblems(value: unknown): string[] {
   const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
   const problems: string[] = [];
   for (const k of ['primaryColor', 'accentColor'] as const) {
-    if (v[k] !== undefined && v[k] !== null && v[k] !== '' && !color(v[k])) problems.push(`${k} must be a colour like #1d4ed8`);
+    if (v[k] !== undefined && v[k] !== null && v[k] !== '' && !color(v[k]))
+      problems.push(`${k} must be a colour like #1d4ed8`);
   }
   return problems;
 }

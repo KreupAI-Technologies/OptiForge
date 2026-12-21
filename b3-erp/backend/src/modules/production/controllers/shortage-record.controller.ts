@@ -1,6 +1,4 @@
-import {
-  Controller, Get, Post, Put, Body, Param, Query, HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Param, Query, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShortageRecordService } from '../services/shortage-record.service';
 import { ShortageRecord } from '../entities/shortage-record.entity';
@@ -15,7 +13,9 @@ export class ShortageRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new shortage record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ShortageRecord)) createDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
+  async create(
+    @Body(new EntityBodyPipe(ShortageRecord)) createDto: Partial<ShortageRecord>,
+  ): Promise<ShortageRecord> {
     return this.shortageRecordService.create(createDto);
   }
 
@@ -49,7 +49,10 @@ export class ShortageRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shortage record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShortageRecord)) updateDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ShortageRecord)) updateDto: Partial<ShortageRecord>,
+  ): Promise<ShortageRecord> {
     return this.shortageRecordService.update(id, updateDto);
   }
 
@@ -67,7 +70,10 @@ export class ShortageRecordController {
   @Post(':id/escalate')
   @ApiOperation({ summary: 'Escalate shortage' })
   @ApiParam({ name: 'id' })
-  async escalate(@Param('id') id: string, @Body('escalateTo') escalateTo: string): Promise<ShortageRecord> {
+  async escalate(
+    @Param('id') id: string,
+    @Body('escalateTo') escalateTo: string,
+  ): Promise<ShortageRecord> {
     return this.shortageRecordService.escalate(id, escalateTo);
   }
 }

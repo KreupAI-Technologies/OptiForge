@@ -11,10 +11,7 @@ export class SourcingStrategyService {
     private readonly strategyRepository: Repository<SourcingStrategy>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<SourcingStrategy>,
-  ): Promise<SourcingStrategy> {
+  async create(companyId: string, data: Partial<SourcingStrategy>): Promise<SourcingStrategy> {
     const entity = this.strategyRepository.create({
       ...data,
       companyId,

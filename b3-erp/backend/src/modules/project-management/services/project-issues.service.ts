@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { ProjectIssueEntity } from '../entities/project-issue.entity';
@@ -20,7 +25,8 @@ import {
   UpdateIssueDto,
 } from '../dto/project-issue.dto';
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Where each status may go next. Closed is final; resolving or closing has its own action. */
@@ -46,7 +52,13 @@ export class ProjectIssuesService {
 
   async findAll(status?: string): Promise<ProjectIssueEntity[]> {
     const where: Record<string, unknown> = {};
-    if (status) where.status = In(status.split(',').map((s) => s.trim()).filter(Boolean));
+    if (status)
+      where.status = In(
+        status
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 
@@ -56,12 +68,21 @@ export class ProjectIssuesService {
     return row;
   }
 
-  private log(row: ProjectIssueEntity, text: string, kind: 'comment' | 'change' = 'change', isPrivate?: boolean) {
-    row.activity = [...(row.activity ?? []), { at: new Date().toISOString(), by: actor(), kind, text, isPrivate }];
+  private log(
+    row: ProjectIssueEntity,
+    text: string,
+    kind: 'comment' | 'change' = 'change',
+    isPrivate?: boolean,
+  ) {
+    row.activity = [
+      ...(row.activity ?? []),
+      { at: new Date().toISOString(), by: actor(), kind, text, isPrivate },
+    ];
   }
 
   private open(row: ProjectIssueEntity) {
-    if (row.status === 'Closed') throw new ConflictException(`${row.number || 'This issue'} is closed`);
+    if (row.status === 'Closed')
+      throw new ConflictException(`${row.number || 'This issue'} is closed`);
   }
 
   async create(input: CreateIssueDto): Promise<ProjectIssueEntity> {
@@ -108,11 +129,15 @@ export class ProjectIssuesService {
   async assign(id: string, input: IssueAssignDto) {
     const row = await this.findOne(id);
     this.open(row);
-    if (!input.assignedTo?.trim()) throw new BadRequestException('Choose who the issue is assigned to');
+    if (!input.assignedTo?.trim())
+      throw new BadRequestException('Choose who the issue is assigned to');
     const from = row.assignedTo;
     row.assignedTo = input.assignedTo.trim();
     if (row.status === 'Open') row.status = 'In Progress';
-    this.log(row, `Assigned to ${row.assignedTo}${from ? ` (was ${from})` : ''}${input.comment ? `: ${input.comment}` : ''}`);
+    this.log(
+      row,
+      `Assigned to ${row.assignedTo}${from ? ` (was ${from})` : ''}${input.comment ? `: ${input.comment}` : ''}`,
+    );
     return this.repo.save(row);
   }
 
@@ -120,7 +145,9 @@ export class ProjectIssuesService {
     const row = await this.findOne(id);
     if (input.status === row.status) return row;
     if (input.status === 'Resolved' || input.status === 'Closed') {
-      throw new BadRequestException(`Use ${input.status === 'Resolved' ? 'Resolve' : 'Close'} to record how the issue ended`);
+      throw new BadRequestException(
+        `Use ${input.status === 'Resolved' ? 'Resolve' : 'Close'} to record how the issue ended`,
+      );
     }
     if (!(NEXT[row.status] ?? Object.keys(NEXT)).includes(input.status)) {
       throw new ConflictException(`An issue that is ${row.status} cannot move to ${input.status}`);
@@ -153,7 +180,8 @@ export class ProjectIssuesService {
     const row = await this.findOne(id);
     const before = row.links ?? [];
     row.links = before.filter((l) => !(l.itemType === itemType && l.itemId === itemId));
-    if (row.links.length === before.length) throw new NotFoundException(`${itemType} ${itemId} is not linked`);
+    if (row.links.length === before.length)
+      throw new NotFoundException(`${itemType} ${itemId} is not linked`);
     this.log(row, `Unlinked ${itemType} ${itemId}`);
     return this.repo.save(row);
   }
@@ -164,8 +192,12 @@ export class ProjectIssuesService {
     if (!input.reason?.trim()) throw new BadRequestException('Say why the issue is escalated');
     row.escalatedTo = input.escalateTo.trim();
     row.escalationLevel = (row.escalationLevel ?? 0) + 1;
-    if (input.urgency === 'Critical' || input.urgency === 'High') row.priority = input.urgency === 'Critical' ? 'P1' : 'P2';
-    this.log(row, `Escalated (level ${row.escalationLevel}) to ${row.escalatedTo}: ${input.reason.trim()}`);
+    if (input.urgency === 'Critical' || input.urgency === 'High')
+      row.priority = input.urgency === 'Critical' ? 'P1' : 'P2';
+    this.log(
+      row,
+      `Escalated (level ${row.escalationLevel}) to ${row.escalatedTo}: ${input.reason.trim()}`,
+    );
     return this.repo.save(row);
   }
 
@@ -213,11 +245,12 @@ export class ProjectIssuesService {
         if (input.action === 'status') await this.setStatus(id, { status: input.value });
         else if (input.action === 'assign') await this.assign(id, { assignedTo: input.value });
         else if (input.action === 'category') {
-          if (!ISSUE_CATEGORIES.includes(input.value)) throw new BadRequestException(`Unknown category ${input.value}`);
+          if (!ISSUE_CATEGORIES.includes(input.value))
+            throw new BadRequestException(`Unknown category ${input.value}`);
           await this.update(id, { category: input.value });
-        }
-        else {
-          if (!ISSUE_PRIORITIES.includes(input.value)) throw new BadRequestException(`Unknown priority ${input.value}`);
+        } else {
+          if (!ISSUE_PRIORITIES.includes(input.value))
+            throw new BadRequestException(`Unknown priority ${input.value}`);
           await this.update(id, { priority: input.value });
         }
         done.push(id);
@@ -232,7 +265,9 @@ export class ProjectIssuesService {
   async remove(id: string): Promise<void> {
     const row = await this.findOne(id);
     if (row.status !== 'Open' || (row.activity ?? []).some((a) => a.kind === 'comment')) {
-      throw new ConflictException('Only an open issue without comments can be deleted; close it instead');
+      throw new ConflictException(
+        'Only an open issue without comments can be deleted; close it instead',
+      );
     }
     await this.repo.delete(id);
   }

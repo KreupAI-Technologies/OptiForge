@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsString, Matches, MaxLength } from 'class-validator';
 import { TenantContext } from '../../common/tenancy/tenant-context';
@@ -44,7 +54,10 @@ export class PushController {
   ) {}
 
   @Get('config')
-  @ApiOperation({ summary: 'Whether browser push and SMS are set up, the VAPID public key, and this user\'s subscription count' })
+  @ApiOperation({
+    summary:
+      "Whether browser push and SMS are set up, the VAPID public key, and this user's subscription count",
+  })
   async config() {
     const userId = me();
     return {
@@ -56,14 +69,14 @@ export class PushController {
   }
 
   @Post('subscriptions')
-  @ApiOperation({ summary: 'Save this browser\'s push subscription for the signed-in user' })
+  @ApiOperation({ summary: "Save this browser's push subscription for the signed-in user" })
   subscribe(@Body() dto: PushSubscribeDto, @Headers('user-agent') userAgent?: string) {
     return this.push.subscribe(me(), dto, userAgent);
   }
 
   @Delete('subscriptions')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Remove this browser\'s push subscription' })
+  @ApiOperation({ summary: "Remove this browser's push subscription" })
   unsubscribe(@Body() dto: PushUnsubscribeDto) {
     return this.push.unsubscribe(me(), dto.endpoint);
   }

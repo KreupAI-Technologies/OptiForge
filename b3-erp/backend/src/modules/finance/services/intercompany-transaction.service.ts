@@ -22,9 +22,7 @@ export class IntercompanyTransactionService {
     return row;
   }
 
-  async create(
-    dto: Partial<IntercompanyTransaction>,
-  ): Promise<IntercompanyTransaction> {
+  async create(dto: Partial<IntercompanyTransaction>): Promise<IntercompanyTransaction> {
     const row = this.repo.create(dto);
     return this.repo.save(row);
   }

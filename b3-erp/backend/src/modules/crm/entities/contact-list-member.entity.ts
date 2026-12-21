@@ -1,8 +1,17 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /** A contact (crm contact id) on a static contact list. Dynamic lists are computed from their criteria. */
 @Entity('crm_contact_list_members')
-@Index('IDX_crm_contact_list_members_list_contact', ['contactListId', 'contactId'], { unique: true })
+@Index('IDX_crm_contact_list_members_list_contact', ['contactListId', 'contactId'], {
+  unique: true,
+})
 export class ContactListMember {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'PK_crm_contact_list_members' })
   id: string;

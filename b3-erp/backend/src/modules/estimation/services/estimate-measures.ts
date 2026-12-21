@@ -116,7 +116,11 @@ export function summariseAccuracy(rows: AccuracyRow[]) {
     })),
     trend: [...groupBy(rows, (r) => r.estimateDate.slice(0, 7))]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, rs]) => ({ month, averageAccuracy: mean(rs.map((r) => r.accuracyScore)), count: rs.length })),
+      .map(([month, rs]) => ({
+        month,
+        averageAccuracy: mean(rs.map((r) => r.accuracyScore)),
+        count: rs.length,
+      })),
     rows,
   };
 }
@@ -165,10 +169,16 @@ export function estimatorPerformance(
       const lost = outs.filter((o) => o.status === 'Lost');
       const turnaround = es
         .filter((e) => e.approvedAt)
-        .map((e) => (new Date(e.approvedAt as Date).getTime() - new Date(e.createdAt).getTime()) / DAY)
+        .map(
+          (e) => (new Date(e.approvedAt as Date).getTime() - new Date(e.createdAt).getTime()) / DAY,
+        )
         .filter((d) => d >= 0);
-      const acc = es.map((e) => accuracy.get(e.id)).filter((a): a is number => typeof a === 'number');
-      const mar = es.map((e) => margins.get(e.id)).filter((m): m is number => typeof m === 'number');
+      const acc = es
+        .map((e) => accuracy.get(e.id))
+        .filter((a): a is number => typeof a === 'number');
+      const mar = es
+        .map((e) => margins.get(e.id))
+        .filter((m): m is number => typeof m === 'number');
       return {
         estimatorId: name,
         estimatorName: name,
@@ -177,12 +187,17 @@ export function estimatorPerformance(
         totalEstimates: es.length,
         wonEstimates: won.length,
         lostEstimates: lost.length,
-        winRate: won.length + lost.length ? round((won.length / (won.length + lost.length)) * 100) : 0,
+        winRate:
+          won.length + lost.length ? round((won.length / (won.length + lost.length)) * 100) : 0,
         totalEstimatedValue: round(es.reduce((s, e) => s + (Number(e.totalCost) || 0), 0)),
-        totalWonValue: round(won.reduce((s, o) => s + (Number(o.actualAmount) || Number(o.estimatedAmount) || 0), 0)),
+        totalWonValue: round(
+          won.reduce((s, o) => s + (Number(o.actualAmount) || Number(o.estimatedAmount) || 0), 0),
+        ),
         averageAccuracy: acc.length ? mean(acc) : null,
         averageMargin: mar.length ? mean(mar) : null,
-        averageTurnaroundDays: turnaround.length ? round(turnaround.reduce((s, d) => s + d, 0) / turnaround.length) : null,
+        averageTurnaroundDays: turnaround.length
+          ? round(turnaround.reduce((s, d) => s + d, 0) / turnaround.length)
+          : null,
       };
     })
     .sort((a, b) => b.winRate - a.winRate || b.totalEstimates - a.totalEstimates);

@@ -10,10 +10,7 @@ export class PriceListService {
     private priceListRepository: Repository<PriceList>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<PriceList>,
-  ): Promise<PriceList> {
+  async create(companyId: string, data: Partial<PriceList>): Promise<PriceList> {
     const priceList = this.priceListRepository.create({
       ...data,
       companyId,
@@ -52,11 +49,7 @@ export class PriceListService {
     return priceList;
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<PriceList>,
-  ): Promise<PriceList> {
+  async update(companyId: string, id: string, data: Partial<PriceList>): Promise<PriceList> {
     const priceList = await this.findOne(companyId, id);
     Object.assign(priceList, data);
     return this.priceListRepository.save(priceList);

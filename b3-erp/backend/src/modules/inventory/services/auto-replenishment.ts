@@ -16,7 +16,10 @@ export function nextRunAfter(schedule: ReplenishmentSchedule | string, from: Dat
 }
 
 /** An enabled configuration is due when it never ran or its next run has come. */
-export function isDue(config: { enabled: boolean; nextRun?: Date | string | null }, now: Date): boolean {
+export function isDue(
+  config: { enabled: boolean; nextRun?: Date | string | null },
+  now: Date,
+): boolean {
   if (!config.enabled) return false;
   if (!config.nextRun) return true;
   return new Date(config.nextRun).getTime() <= now.getTime() + 60_000;
@@ -24,7 +27,13 @@ export function isDue(config: { enabled: boolean; nextRun?: Date | string | null
 
 const glob = (pattern: string) =>
   new RegExp(
-    '^' + pattern.trim().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$',
+    '^' +
+      pattern
+        .trim()
+        .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*')
+        .replace(/\?/g, '.') +
+      '$',
     'i',
   );
 
@@ -39,7 +48,14 @@ export function matchesConfig(
   item: { itemCode: string; itemName: string; category?: string | null },
 ): boolean {
   const category = config.category?.trim();
-  if (category && category.toLowerCase() !== String(item.category ?? '').trim().toLowerCase()) return false;
+  if (
+    category &&
+    category.toLowerCase() !==
+      String(item.category ?? '')
+        .trim()
+        .toLowerCase()
+  )
+    return false;
   const patterns = String(config.itemPattern ?? '')
     .split(',')
     .map((p) => p.trim())
@@ -57,7 +73,10 @@ export function matchesConfig(
  * person: nobody may approve what they raised. A value cap above zero keeps
  * larger requisitions as drafts for a buyer to check first.
  */
-export function shouldSubmit(config: { autoApprove: boolean; maxOrderValue?: number | string | null }, totalCost: number): boolean {
+export function shouldSubmit(
+  config: { autoApprove: boolean; maxOrderValue?: number | string | null },
+  totalCost: number,
+): boolean {
   if (!config.autoApprove) return false;
   const cap = Number(config.maxOrderValue) || 0;
   return cap <= 0 || totalCost <= cap;

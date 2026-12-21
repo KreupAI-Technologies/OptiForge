@@ -14,7 +14,10 @@ export function channelMembers(c: { meta?: Record<string, any> | null }): string
 }
 
 /** Whether a user may read and post in a channel. */
-export function canUseChannel(c: { channelType?: string | null; meta?: Record<string, any> | null }, userId?: string | null): boolean {
+export function canUseChannel(
+  c: { channelType?: string | null; meta?: Record<string, any> | null },
+  userId?: string | null,
+): boolean {
   if (!PRIVATE_CHANNEL_TYPES.includes(String(c?.channelType ?? 'channel'))) return true;
   return !!userId && channelMembers(c).includes(userId);
 }
@@ -29,18 +32,14 @@ export function canUseChannel(c: { channelType?: string | null; meta?: Record<st
 export class CollaborationService {
   private readonly logger = new Logger(CollaborationService.name);
 
-  constructor(
-    @InjectDataSource() private readonly dataSource: DataSource,
-  ) {}
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
   private async safeQuery<T = any>(sql: string, params: any[]): Promise<T[]> {
     try {
       const rows = await this.dataSource.query(sql, params);
       return Array.isArray(rows) ? rows : [];
     } catch (err) {
-      this.logger.warn(
-        `collaboration read fell back to []: ${(err as Error).message}`,
-      );
+      this.logger.warn(`collaboration read fell back to []: ${(err as Error).message}`);
       return [];
     }
   }
@@ -76,7 +75,10 @@ export class CollaborationService {
   async findMessages(companyId?: string, channelId?: string): Promise<any[]> {
     const cid = companyOr(companyId, 'test');
     const me = TenantContext.current()?.userId;
-    const channels = await this.safeQuery<any>(`SELECT id, "channelType", meta FROM collab_channels WHERE "companyId" = $1`, [cid]);
+    const channels = await this.safeQuery<any>(
+      `SELECT id, "channelType", meta FROM collab_channels WHERE "companyId" = $1`,
+      [cid],
+    );
     const visible = new Set(channels.filter((c) => canUseChannel(c, me)).map((c) => String(c.id)));
     if (channelId) {
       if (!visible.has(String(channelId))) throw new NotFoundException('Channel not found');
@@ -118,13 +120,15 @@ export class CollaborationService {
       if (!actor?.userId) throw new BadRequestException('Sign in to start a conversation');
       memberIds = [...new Set([actor.userId, ...(input.memberIds ?? [])])];
       if (memberIds.length < 2) throw new BadRequestException('Add who the conversation is with');
-      if (channelType === 'direct' && memberIds.length !== 2) throw new BadRequestException('A direct conversation is between two people');
+      if (channelType === 'direct' && memberIds.length !== 2)
+        throw new BadRequestException('A direct conversation is between two people');
       // Members must be users of this company.
       const found: Array<{ id: string }> = await this.dataSource.query(
         `SELECT id FROM it_users WHERE id = ANY($1::uuid[]) AND "companyId" = $2`,
         [memberIds, cid],
       );
-      if (found.length !== memberIds.length) throw new BadRequestException('Some members are not users of this company');
+      if (found.length !== memberIds.length)
+        throw new BadRequestException('Some members are not users of this company');
     }
     return repo.save(
       repo.create({
@@ -133,7 +137,11 @@ export class CollaborationService {
         channelType,
         memberCount: memberIds.length || 1,
         unreadCount: 0,
-        meta: { createdBy: actor?.userId ?? null, createdByName: actor?.username ?? null, ...(memberIds.length ? { memberIds } : {}) },
+        meta: {
+          createdBy: actor?.userId ?? null,
+          createdByName: actor?.username ?? null,
+          ...(memberIds.length ? { memberIds } : {}),
+        },
       }),
     );
   }
@@ -155,7 +163,8 @@ export class CollaborationService {
       const channel = await em.findOne(CollabChannel, {
         where: { id: input.channelId, companyId: cid },
       });
-      if (!channel || !canUseChannel(channel, actor?.userId)) throw new NotFoundException('Channel not found');
+      if (!channel || !canUseChannel(channel, actor?.userId))
+        throw new NotFoundException('Channel not found');
       const now = new Date();
       const message = await em.save(
         em.create(CollabMessage, {

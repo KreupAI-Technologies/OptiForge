@@ -3,7 +3,11 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { Invoice, InvoiceLine, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceLine,
+  InvoiceType,
+} from '../../src/modules/finance/entities/invoice.entity';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { StockValuationService } from '../../src/modules/inventory/services/stock-valuation.service';
@@ -51,8 +55,29 @@ describePg('Sales returns', () => {
           companyId: A,
           items: {
             create: [
-              { lineNumber: 1, itemId: 'ITEM-HOOD', itemName: 'Range hood', itemCode: 'RH-1', quantity: 4, uom: 'Nos', unitPrice: 1000, discountPercent: 10, taxRate: 18, taxAmount: 648, lineTotal: 4248 },
-              { lineNumber: 2, itemName: 'Install kit', itemCode: 'KIT', quantity: 2, uom: 'Nos', unitPrice: 50, taxRate: 0, lineTotal: 100 },
+              {
+                lineNumber: 1,
+                itemId: 'ITEM-HOOD',
+                itemName: 'Range hood',
+                itemCode: 'RH-1',
+                quantity: 4,
+                uom: 'Nos',
+                unitPrice: 1000,
+                discountPercent: 10,
+                taxRate: 18,
+                taxAmount: 648,
+                lineTotal: 4248,
+              },
+              {
+                lineNumber: 2,
+                itemName: 'Install kit',
+                itemCode: 'KIT',
+                quantity: 2,
+                uom: 'Nos',
+                unitPrice: 50,
+                taxRate: 0,
+                lineTotal: 100,
+              },
             ],
           },
         } as any,
@@ -78,12 +103,25 @@ describePg('Sales returns', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
-    const invoices = new InvoiceService(ds.getRepository(Invoice), ds.getRepository(InvoiceLine), ds, {} as any);
-    const stock = new StockEntryService(prisma, new StockValuationService(prisma), {} as any, { logAction() {} } as any);
+    const invoices = new InvoiceService(
+      ds.getRepository(Invoice),
+      ds.getRepository(InvoiceLine),
+      ds,
+      {} as any,
+    );
+    const stock = new StockEntryService(
+      prisma,
+      new StockValuationService(prisma),
+      {} as any,
+      { logAction() {} } as any,
+    );
     orders = new OrderService(prisma, { emit: async () => undefined } as any, invoices, ds);
     returns = new SalesReturnService(prisma, orders, invoices, stock, ds);
   });
@@ -114,14 +152,27 @@ describePg('Sales returns', () => {
         ],
       }),
     );
-    expect(ret).toMatchObject({ status: 'pending', subtotal: 1850, totalRefundAmount: 1750, resolution: 'refund' });
+    expect(ret).toMatchObject({
+      status: 'pending',
+      subtotal: 1850,
+      totalRefundAmount: 1750,
+      resolution: 'refund',
+    });
 
     // More than is left to return is refused while this one is live.
     await expect(
-      clerk(() => returns.create({ orderId: order.id, returnReason: 'x', lines: [{ orderItemId: hood.id, quantity: 3 }] })),
+      clerk(() =>
+        returns.create({
+          orderId: order.id,
+          returnReason: 'x',
+          lines: [{ orderItemId: hood.id, quantity: 3 }],
+        }),
+      ),
     ).rejects.toThrow(/only 2 can still be returned/);
 
-    await expect(clerk(() => returns.receive(ret.id, { lines: [] }))).rejects.toThrow(/cannot receive/);
+    await expect(clerk(() => returns.receive(ret.id, { lines: [] }))).rejects.toThrow(
+      /cannot receive/,
+    );
     const approved = await manager(() => returns.approve(ret.id));
     expect(approved.raNumber).toMatch(/^RA-/);
     expect(approved.approvedBy).toBe('manager');
@@ -139,9 +190,13 @@ describePg('Sales returns', () => {
     );
     expect(received).toMatchObject({ status: 'received', subtotal: 1800, totalRefundAmount: 1700 });
 
-    await expect(clerk(() => returns.inspect(ret.id, { lines: [] }))).rejects.toThrow(/inspection result/);
+    await expect(clerk(() => returns.inspect(ret.id, { lines: [] }))).rejects.toThrow(
+      /inspection result/,
+    );
     await clerk(() =>
-      returns.inspect(ret.id, { lines: [{ id: hoodLine.id, inspectionResult: 'pass', disposition: 'restock' }] }),
+      returns.inspect(ret.id, {
+        lines: [{ id: hoodLine.id, inspectionResult: 'pass', disposition: 'restock' }],
+      }),
     );
     await expect(clerk(() => returns.complete(ret.id, {}))).rejects.toThrow(/warehouse/);
     const done = await clerk(() => returns.complete(ret.id, { warehouseId: 'WH-MAIN' }));
@@ -149,16 +204,22 @@ describePg('Sales returns', () => {
     expect(done.stockEntryNumber).toBeTruthy();
     expect(done.creditNoteNumber).toBeTruthy();
 
-    const bal = await clerk(() => prisma.stockBalance.findFirst({ where: { itemId: 'ITEM-HOOD', warehouseId: 'WH-MAIN' } }));
+    const bal = await clerk(() =>
+      prisma.stockBalance.findFirst({ where: { itemId: 'ITEM-HOOD', warehouseId: 'WH-MAIN' } }),
+    );
     expect(Number(bal?.availableQuantity)).toBe(2);
 
-    const note = await clerk(() => ds.getRepository(Invoice).findOneOrFail({ where: { id: done.creditNoteId! } }));
+    const note = await clerk(() =>
+      ds.getRepository(Invoice).findOneOrFail({ where: { id: done.creditNoteId! } }),
+    );
     expect(note.invoiceType).toBe(InvoiceType.CREDIT_NOTE);
     expect(note.partyId).toBe(CUSTOMER);
     // 2 x 900 + 18% tax - 100 restocking fee
     expect(Number(note.totalAmount)).toBeCloseTo(1800 + 324 - 100, 2);
 
-    await expect(clerk(() => returns.complete(ret.id, { warehouseId: 'WH-MAIN' }))).rejects.toThrow(/cannot complete/);
+    await expect(clerk(() => returns.complete(ret.id, { warehouseId: 'WH-MAIN' }))).rejects.toThrow(
+      /cannot complete/,
+    );
     // Only what came back counts against the order now.
     const after = await clerk(() => returns.returnable(order.id));
     expect(after.lines[0].returnableQuantity).toBe(2);
@@ -178,7 +239,11 @@ describePg('Sales returns', () => {
     await manager(() => returns.approve(ret.id));
     const line = ret.items[0];
     await clerk(() => returns.receive(ret.id, { lines: [{ id: line.id, receivedQuantity: 1 }] }));
-    await clerk(() => returns.inspect(ret.id, { lines: [{ id: line.id, inspectionResult: 'fail', disposition: 'scrap' }] }));
+    await clerk(() =>
+      returns.inspect(ret.id, {
+        lines: [{ id: line.id, inspectionResult: 'fail', disposition: 'scrap' }],
+      }),
+    );
     const done = await clerk(() => returns.complete(ret.id));
     expect(done.creditNoteNumber).toBeNull();
     expect(done.replacementOrderNumber).toBeTruthy();
@@ -191,12 +256,22 @@ describePg('Sales returns', () => {
   it('refuses returns on unshipped orders and rejects need a reason', async () => {
     const draft = await shippedOrder(OrderStatus.APPROVED);
     await expect(
-      clerk(() => returns.create({ orderId: draft.id, returnReason: 'x', lines: [{ orderItemId: draft.items[0].id, quantity: 1 }] })),
+      clerk(() =>
+        returns.create({
+          orderId: draft.id,
+          returnReason: 'x',
+          lines: [{ orderItemId: draft.items[0].id, quantity: 1 }],
+        }),
+      ),
     ).rejects.toThrow(/only shipped or delivered/);
 
     const order = await shippedOrder();
     const ret = await clerk(() =>
-      returns.create({ orderId: order.id, returnReason: 'Changed mind', lines: [{ orderItemId: order.items[0].id, quantity: 1 }] }),
+      returns.create({
+        orderId: order.id,
+        returnReason: 'Changed mind',
+        lines: [{ orderItemId: order.items[0].id, quantity: 1 }],
+      }),
     );
     await expect(manager(() => returns.reject(ret.id, ' '))).rejects.toThrow(/reason/);
     const rejected = await manager(() => returns.reject(ret.id, 'Outside return window'));

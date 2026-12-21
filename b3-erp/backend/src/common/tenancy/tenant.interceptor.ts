@@ -88,7 +88,11 @@ export class TenantInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const tenant = resolveTenant(user, req.headers?.[COMPANY_HEADER], req.cookies?.[COMPANY_COOKIE]);
+    const tenant = resolveTenant(
+      user,
+      req.headers?.[COMPANY_HEADER],
+      req.cookies?.[COMPANY_COOKIE],
+    );
 
     if (tenant.companyId) {
       // Only rewrite companyId where the client sent one: adding a field the

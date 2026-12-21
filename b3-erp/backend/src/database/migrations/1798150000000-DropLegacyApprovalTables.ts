@@ -27,13 +27,27 @@ export class DropLegacyApprovalTables1798150000000 implements MigrationInterface
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE TYPE public.approval_history_action_enum AS ENUM ('approved', 'rejected', 'pending')`);
-    await queryRunner.query(`CREATE TYPE public.approval_requests_priority_enum AS ENUM ('low', 'medium', 'high', 'urgent')`);
-    await queryRunner.query(`CREATE TYPE public.approval_requests_status_enum AS ENUM ('pending', 'approved', 'rejected', 'expired')`);
-    await queryRunner.query(`CREATE TYPE public.user_tasks_priority_enum AS ENUM ('low', 'medium', 'high', 'critical')`);
-    await queryRunner.query(`CREATE TYPE public.user_tasks_sla_status_enum AS ENUM ('on-track', 'warning', 'breached')`);
-    await queryRunner.query(`CREATE TYPE public.user_tasks_status_enum AS ENUM ('pending', 'in-progress', 'completed', 'escalated')`);
-    await queryRunner.query(`CREATE TYPE public.user_tasks_task_type_enum AS ENUM ('approval', 'action', 'review')`);
+    await queryRunner.query(
+      `CREATE TYPE public.approval_history_action_enum AS ENUM ('approved', 'rejected', 'pending')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.approval_requests_priority_enum AS ENUM ('low', 'medium', 'high', 'urgent')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.approval_requests_status_enum AS ENUM ('pending', 'approved', 'rejected', 'expired')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.user_tasks_priority_enum AS ENUM ('low', 'medium', 'high', 'critical')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.user_tasks_sla_status_enum AS ENUM ('on-track', 'warning', 'breached')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.user_tasks_status_enum AS ENUM ('pending', 'in-progress', 'completed', 'escalated')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.user_tasks_task_type_enum AS ENUM ('approval', 'action', 'review')`,
+    );
     await queryRunner.query(`CREATE TABLE public.approval_attachments (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     request_id uuid NOT NULL,
@@ -138,13 +152,27 @@ export class DropLegacyApprovalTables1798150000000 implements MigrationInterface
     ADD CONSTRAINT "PK_b8fe980b3031e07ca6a78de1129" PRIMARY KEY (id)`);
     await queryRunner.query(`ALTER TABLE ONLY public.user_tasks
     ADD CONSTRAINT "PK_dd5ebb5c408af74cba775bd2326" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_3a5bf6412e2f70aef46aa03dd0" ON public.approval_requests USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_3f95fe5635cf3ae1d7875f1179" ON public.approval_chains USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_597b7c1ec856f45882a2bbd78a" ON public.approval_levels USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_6f0545e1bbc5548e5b2fc9ee6f" ON public.approval_attachments USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_9c5142cac214a85c078a4e0113" ON public.approval_history USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_bb06386da4dd28f12ca59d7dbe" ON public.approval_comments USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_f7576278479782dc76ec24296a" ON public.user_tasks USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_3a5bf6412e2f70aef46aa03dd0" ON public.approval_requests USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_3f95fe5635cf3ae1d7875f1179" ON public.approval_chains USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_597b7c1ec856f45882a2bbd78a" ON public.approval_levels USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_6f0545e1bbc5548e5b2fc9ee6f" ON public.approval_attachments USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_9c5142cac214a85c078a4e0113" ON public.approval_history USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_bb06386da4dd28f12ca59d7dbe" ON public.approval_comments USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_f7576278479782dc76ec24296a" ON public.user_tasks USING btree ("companyId")`,
+    );
     await queryRunner.query(`ALTER TABLE ONLY public.approval_history
     ADD CONSTRAINT "FK_04cdad481c210cdbed5eb39948b" FOREIGN KEY (request_id) REFERENCES public.approval_requests(id) ON DELETE CASCADE`);
     await queryRunner.query(`ALTER TABLE ONLY public.approval_attachments

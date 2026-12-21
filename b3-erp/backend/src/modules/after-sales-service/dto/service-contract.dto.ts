@@ -13,7 +13,11 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { BILLING_FREQUENCIES, CONTRACT_COVERAGE, CONTRACT_TYPES } from '../entities/service-contract-record.entity';
+import {
+  BILLING_FREQUENCIES,
+  CONTRACT_COVERAGE,
+  CONTRACT_TYPES,
+} from '../entities/service-contract-record.entity';
 
 export class ContractTermsDto {
   @IsOptional()

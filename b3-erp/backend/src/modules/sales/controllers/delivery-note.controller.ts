@@ -13,7 +13,11 @@ export class DeliveryNoteController {
 
   /** status: one or several, comma separated (draft,issued,acknowledged,disputed,cancelled). */
   @Get()
-  findAll(@Query('status') status?: string, @Query('orderId') orderId?: string, @Query('search') search?: string) {
+  findAll(
+    @Query('status') status?: string,
+    @Query('orderId') orderId?: string,
+    @Query('search') search?: string,
+  ) {
     return this.service.findAll({ status, orderId, search });
   }
 

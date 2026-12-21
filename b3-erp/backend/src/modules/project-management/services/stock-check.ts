@@ -33,14 +33,23 @@ export function stockCheck(
   for (const h of held) free.set(h.itemId, (free.get(h.itemId) ?? 0) - h.quantity);
   const mine = new Map<string, number>();
   for (const h of held) {
-    if (h.projectId === projectId && h.bomDetailId) mine.set(h.bomDetailId, (mine.get(h.bomDetailId) ?? 0) + h.quantity);
+    if (h.projectId === projectId && h.bomDetailId)
+      mine.set(h.bomDetailId, (mine.get(h.bomDetailId) ?? 0) + h.quantity);
   }
   return lines.map((line) => {
     const required = Math.max(0, line.quantity);
     const left = Math.max(0, free.get(line.itemId) ?? 0);
     const reserved = mine.get(line.id) ?? 0;
     if (reserved > 0) {
-      return { bomDetailId: line.id, itemId: line.itemId, requiredQty: required, reservedQty: reserved, freeQty: left, shortfallQty: Math.max(0, required - reserved), status: 'Reserved' };
+      return {
+        bomDetailId: line.id,
+        itemId: line.itemId,
+        requiredQty: required,
+        reservedQty: reserved,
+        freeQty: left,
+        shortfallQty: Math.max(0, required - reserved),
+        status: 'Reserved',
+      };
     }
     const take = Math.min(left, required);
     free.set(line.itemId, left - take);
@@ -58,7 +67,9 @@ export function stockCheck(
 }
 
 /** Where a BOM stands in the project procurement flow. */
-export function bomStage(results: Pick<StockCheckResult, 'status'>[]): 'Pending' | 'Processing' | 'Completed' {
+export function bomStage(
+  results: Pick<StockCheckResult, 'status'>[],
+): 'Pending' | 'Processing' | 'Completed' {
   if (results.length === 0) return 'Pending';
   const reserved = results.filter((r) => r.status === 'Reserved').length;
   if (reserved === results.length) return 'Completed';

@@ -78,7 +78,8 @@ export const incidentDate = (i: KpiIncident) =>
 
 export const isNearMiss = (i: KpiIncident) => (i.type || '').toLowerCase().includes('near');
 export const isLostTime = (i: KpiIncident) => (Number(i.daysLost) || 0) > 0;
-export const isRecordable = (i: KpiIncident) => !isNearMiss(i) && (isLostTime(i) || i.medicalAttention === true);
+export const isRecordable = (i: KpiIncident) =>
+  !isNearMiss(i) && (isLostTime(i) || i.medicalAttention === true);
 
 const round = (n: number, places = 2) => Math.round(n * 10 ** places) / 10 ** places;
 
@@ -106,8 +107,12 @@ export function kpiValues(w: KpiWindowInput): Record<keyof typeof SAFETY_TARGETS
   const closed = w.incidents.filter((i) => (i.status || '').toLowerCase() === 'closed').length;
 
   const trainings = w.trainings.filter((t) => (t.recordType || 'training') === 'training');
-  const trainingDone = trainings.filter((t) => t.completedDate || (t.status || '').toLowerCase() === 'completed').length;
-  const scored = w.inspections.filter((i) => i.score !== null && i.score !== undefined && i.score !== '');
+  const trainingDone = trainings.filter(
+    (t) => t.completedDate || (t.status || '').toLowerCase() === 'completed',
+  ).length;
+  const scored = w.inspections.filter(
+    (i) => i.score !== null && i.score !== undefined && i.score !== '',
+  );
 
   return {
     trir: oshaRate(recordable, w.hours),
@@ -115,15 +120,26 @@ export function kpiValues(w: KpiWindowInput): Record<keyof typeof SAFETY_TARGETS
     dart: oshaRate(lostTime, w.hours),
     severity: oshaRate(lostDays, w.hours),
     nearMissRatio: actual > 0 ? round(nearMiss / actual, 1) : nearMiss > 0 ? nearMiss : null,
-    trainingCompletion: trainings.length ? Math.round((trainingDone / trainings.length) * 100) : null,
-    auditScore: scored.length ? Math.round(scored.reduce((s, i) => s + Number(i.score), 0) / scored.length) : null,
+    trainingCompletion: trainings.length
+      ? Math.round((trainingDone / trainings.length) * 100)
+      : null,
+    auditScore: scored.length
+      ? Math.round(scored.reduce((s, i) => s + Number(i.score), 0) / scored.length)
+      : null,
     incidentsClosed: w.incidents.length ? Math.round((closed / w.incidents.length) * 100) : null,
   };
 }
 
-export function kpiCard(key: keyof typeof SAFETY_TARGETS, value: number | null, previous: number | null): KpiCard {
+export function kpiCard(
+  key: keyof typeof SAFETY_TARGETS,
+  value: number | null,
+  previous: number | null,
+): KpiCard {
   const target = SAFETY_TARGETS[key];
-  const trend = value !== null && previous !== null && previous !== 0 ? round(((value - previous) / previous) * 100, 1) : null;
+  const trend =
+    value !== null && previous !== null && previous !== 0
+      ? round(((value - previous) / previous) * 100, 1)
+      : null;
   let status: KpiCard['status'] = 'No Data';
   if (value !== null) {
     const ok = LOWER_IS_BETTER.has(key) ? value <= target : value >= target;
@@ -140,7 +156,8 @@ export interface KpiReportInput {
   hoursByMonth: Map<string, number>;
 }
 
-export const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+export const monthKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
 /** Hours worked between from (inclusive) and to (exclusive), by whole months touched. */
 export function hoursBetween(hoursByMonth: Map<string, number>, from: Date, to: Date): number {
@@ -162,8 +179,12 @@ export function safetyKpiReport(input: KpiReportInput, months: number, now: Date
 
   const slice = (a: Date, b: Date): KpiWindowInput => ({
     incidents: input.incidents.filter((i) => within(incidentDate(i), a, b)),
-    trainings: input.trainings.filter((t) => within(toDate(t.completedDate) ?? toDate(t.scheduledDate), a, b)),
-    inspections: input.inspections.filter((i) => within(toDate(i.completedDate) ?? toDate(i.scheduledDate), a, b)),
+    trainings: input.trainings.filter((t) =>
+      within(toDate(t.completedDate) ?? toDate(t.scheduledDate), a, b),
+    ),
+    inspections: input.inspections.filter((i) =>
+      within(toDate(i.completedDate) ?? toDate(i.scheduledDate), a, b),
+    ),
     hours: hoursBetween(input.hoursByMonth, a, b),
   });
   const cur = slice(from, to);
@@ -172,7 +193,10 @@ export function safetyKpiReport(input: KpiReportInput, months: number, now: Date
   const prevV = kpiValues(prev);
 
   const kpiData = Object.fromEntries(
-    (Object.keys(SAFETY_TARGETS) as Array<keyof typeof SAFETY_TARGETS>).map((k) => [k, kpiCard(k, curV[k], prevV[k])]),
+    (Object.keys(SAFETY_TARGETS) as Array<keyof typeof SAFETY_TARGETS>).map((k) => [
+      k,
+      kpiCard(k, curV[k], prevV[k]),
+    ]),
   ) as Record<keyof typeof SAFETY_TARGETS, KpiCard>;
 
   const byDept = new Map<string, number[]>();
@@ -208,7 +232,10 @@ export async function attendanceHoursByMonth(
   const rows: Array<{ month: string; hours: string | number | null }> = await repo
     .createQueryBuilder('a')
     .select("to_char(a.date, 'YYYY-MM')", 'month')
-    .addSelect('COALESCE(SUM(COALESCE(a.workingHours, 0) + COALESCE(a.overtimeHours, 0)), 0)', 'hours')
+    .addSelect(
+      'COALESCE(SUM(COALESCE(a.workingHours, 0) + COALESCE(a.overtimeHours, 0)), 0)',
+      'hours',
+    )
     .where('a.companyId = :companyId', { companyId })
     .andWhere('a.date >= :from', { from })
     .groupBy("to_char(a.date, 'YYYY-MM')")

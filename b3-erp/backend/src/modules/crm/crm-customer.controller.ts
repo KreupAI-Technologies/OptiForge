@@ -50,7 +50,10 @@ export class CrmCustomerController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmCustomer)) data: Partial<CrmCustomer>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmCustomer)) data: Partial<CrmCustomer>,
+  ) {
     return this.service.update(id, data);
   }
 

@@ -20,16 +20,11 @@ export class PolicyViolationService {
     return entity;
   }
 
-  async create(
-    data: Partial<PolicyViolation> & { companyId: string },
-  ): Promise<PolicyViolation> {
+  async create(data: Partial<PolicyViolation> & { companyId: string }): Promise<PolicyViolation> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<PolicyViolation>,
-  ): Promise<PolicyViolation> {
+  async update(id: string, data: Partial<PolicyViolation>): Promise<PolicyViolation> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

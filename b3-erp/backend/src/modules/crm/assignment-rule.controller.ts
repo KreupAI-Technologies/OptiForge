@@ -35,7 +35,10 @@ export class AssignmentRuleController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(AssignmentRule)) data: Partial<AssignmentRule>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AssignmentRule)) data: Partial<AssignmentRule>,
+  ) {
     return this.service.update(id, data);
   }
 

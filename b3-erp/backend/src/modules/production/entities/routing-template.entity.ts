@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export type RoutingTemplateStatus = 'active' | 'inactive' | 'draft' | 'archived';
 
@@ -55,14 +63,16 @@ export class RoutingTemplate {
   effectiveTo: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  operations: {
-    sequence: number;
-    workCenter: string;
-    operation: string;
-    setupTime: number;
-    cycleTime: number;
-    laborCost: number;
-  }[] | null;
+  operations:
+    | {
+        sequence: number;
+        workCenter: string;
+        operation: string;
+        setupTime: number;
+        cycleTime: number;
+        laborCost: number;
+      }[]
+    | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

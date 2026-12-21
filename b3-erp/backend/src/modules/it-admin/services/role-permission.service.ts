@@ -44,10 +44,7 @@ export class RolePermissionService {
     return rolePermissions;
   }
 
-  async revokePermissions(
-    roleId: string,
-    permissionIds: string[],
-  ): Promise<void> {
+  async revokePermissions(roleId: string, permissionIds: string[]): Promise<void> {
     await this.repository.delete({
       roleId,
       permissionId: In(permissionIds),
@@ -68,10 +65,7 @@ export class RolePermissionService {
     });
   }
 
-  async hasPermission(
-    roleId: string,
-    permissionId: string,
-  ): Promise<boolean> {
+  async hasPermission(roleId: string, permissionId: string): Promise<boolean> {
     const rolePermission = await this.repository.findOne({
       where: { roleId, permissionId, isGranted: true },
     });

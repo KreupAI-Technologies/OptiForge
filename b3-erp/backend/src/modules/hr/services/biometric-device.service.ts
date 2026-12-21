@@ -10,10 +10,7 @@ export class BiometricDeviceService {
     private readonly repo: Repository<BiometricDevice>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    filters?: { status?: string },
-  ): Promise<BiometricDevice[]> {
+  async findAll(companyId: string, filters?: { status?: string }): Promise<BiometricDevice[]> {
     const where: Record<string, any> = { companyId };
     if (filters?.status) where.status = filters.status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -25,9 +22,7 @@ export class BiometricDeviceService {
     return entity;
   }
 
-  async create(
-    data: Partial<BiometricDevice> & { companyId: string },
-  ): Promise<BiometricDevice> {
+  async create(data: Partial<BiometricDevice> & { companyId: string }): Promise<BiometricDevice> {
     const entity = this.repo.create({ status: 'online', ...data });
     return this.repo.save(entity);
   }

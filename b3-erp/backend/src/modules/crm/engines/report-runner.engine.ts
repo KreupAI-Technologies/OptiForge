@@ -86,11 +86,16 @@ export function dateWindow(
   }
 }
 
-export function parseMetric(metric: string): { fn: 'count' | 'sum' | 'avg' | 'min' | 'max'; field?: string } {
+export function parseMetric(metric: string): {
+  fn: 'count' | 'sum' | 'avg' | 'min' | 'max';
+  field?: string;
+} {
   const [fn, field] = metric.split(':');
   if (fn === 'count') return { fn: 'count' };
   if ((fn === 'sum' || fn === 'avg' || fn === 'min' || fn === 'max') && field) return { fn, field };
-  throw new Error(`Unsupported metric "${metric}". Use count, sum:<field>, avg:<field>, min:<field> or max:<field>.`);
+  throw new Error(
+    `Unsupported metric "${metric}". Use count, sum:<field>, avg:<field>, min:<field> or max:<field>.`,
+  );
 }
 
 function toDate(v: unknown): Date | null {
@@ -119,7 +124,10 @@ export function runReport(
   records: Record<string, any>[],
   now = new Date(),
 ): ReportResult {
-  const metrics = (def.metrics?.length ? def.metrics : ['count']).map((m) => ({ key: m, ...parseMetric(m) }));
+  const metrics = (def.metrics?.length ? def.metrics : ['count']).map((m) => ({
+    key: m,
+    ...parseMetric(m),
+  }));
   const dimensions = def.dimensions ?? [];
   const { from, to } = dateWindow(def, now);
   const dateField = def.dateField || 'createdAt';
@@ -189,7 +197,10 @@ export function runReport(
 }
 
 /** Reads a saved report's definition (stored as JSON text) into a checked shape. */
-export function normalizeDefinition(raw: unknown, fallbackSource?: string | null): ReportDefinition {
+export function normalizeDefinition(
+  raw: unknown,
+  fallbackSource?: string | null,
+): ReportDefinition {
   let d: any = raw;
   if (typeof d === 'string') {
     try {
@@ -203,8 +214,11 @@ export function normalizeDefinition(raw: unknown, fallbackSource?: string | null
   if (!REPORT_DATA_SOURCES.includes(dataSource)) {
     throw new Error(`Unsupported data source "${dataSource}"`);
   }
-  const dateRange = (REPORT_DATE_RANGES as readonly string[]).includes(d.dateRange) ? d.dateRange : 'all_time';
-  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []);
+  const dateRange = (REPORT_DATE_RANGES as readonly string[]).includes(d.dateRange)
+    ? d.dateRange
+    : 'all_time';
+  const strings = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : [];
   const metrics = strings(d.metrics);
   metrics.forEach((m) => parseMetric(m));
   return {
@@ -213,8 +227,15 @@ export function normalizeDefinition(raw: unknown, fallbackSource?: string | null
     dimensions: strings(d.dimensions),
     filters: Array.isArray(d.filters)
       ? d.filters
-          .filter((f: any) => f && typeof f.field === 'string' && f.field && typeof f.operator === 'string')
-          .map((f: any) => ({ field: f.field, operator: f.operator, value: f.value == null ? '' : String(f.value) }))
+          .filter(
+            (f: any) =>
+              f && typeof f.field === 'string' && f.field && typeof f.operator === 'string',
+          )
+          .map((f: any) => ({
+            field: f.field,
+            operator: f.operator,
+            value: f.value == null ? '' : String(f.value),
+          }))
       : [],
     dateRange,
     dateField: typeof d.dateField === 'string' && d.dateField ? d.dateField : undefined,

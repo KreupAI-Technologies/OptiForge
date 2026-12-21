@@ -1,15 +1,5 @@
-import {
-  Controller,
-  Get,
-  Query,
-  Param,
-  HttpStatus,
-  HttpCode,
-} from '@nestjs/common';
-import {
-  AuditTrailService,
-  AuditTrailFilter,
-} from '../services/audit-trail.service';
+import { Controller, Get, Query, Param, HttpStatus, HttpCode } from '@nestjs/common';
+import { AuditTrailService, AuditTrailFilter } from '../services/audit-trail.service';
 import { AuditEntityType, AuditAction } from '../entities/audit-trail.entity';
 
 @Controller('procurement/audit-trail')
@@ -77,10 +67,6 @@ export class AuditTrailController {
     @Query('fromDate') fromDate: string,
     @Query('toDate') toDate: string,
   ) {
-    return this.auditTrailService.getAuditSummary(
-      companyId,
-      new Date(fromDate),
-      new Date(toDate),
-    );
+    return this.auditTrailService.getAuditSummary(companyId, new Date(fromDate), new Date(toDate));
   }
 }

@@ -4,7 +4,12 @@ import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
 import { moduleOfPath } from '../../../common/access/access-policy';
 import { LicenseService } from '../services/license.service';
-import { LICENSABLE_MODULES, licenceModuleOf, moduleAllowed, subscriptionState } from '../services/license';
+import {
+  LICENSABLE_MODULES,
+  licenceModuleOf,
+  moduleAllowed,
+  subscriptionState,
+} from '../services/license';
 
 function joinPaths(...parts: unknown[]): string {
   return parts
@@ -44,7 +49,8 @@ export class LicenseGuard implements CanActivate {
     );
     const module = moduleOfPath(path);
     if (!moduleAllowed(sub, module)) {
-      const name = LICENSABLE_MODULES.find((m) => m.code === licenceModuleOf(String(module)))?.name ?? module;
+      const name =
+        LICENSABLE_MODULES.find((m) => m.code === licenceModuleOf(String(module)))?.name ?? module;
       throw new ForbiddenException(`Your company's subscription does not include ${name}.`);
     }
     if (
@@ -53,7 +59,9 @@ export class LicenseGuard implements CanActivate {
       module !== 'AUTHENTICATED' &&
       subscriptionState(sub) === 'expired'
     ) {
-      throw new ForbiddenException(`Your company's subscription ended on ${sub.validUntil}; the system is read-only until it is renewed.`);
+      throw new ForbiddenException(
+        `Your company's subscription ended on ${sub.validUntil}; the system is read-only until it is renewed.`,
+      );
     }
     return true;
   }

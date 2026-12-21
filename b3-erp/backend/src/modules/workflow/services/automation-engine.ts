@@ -60,7 +60,9 @@ function cap(s: string): string {
 
 /** "purchase_order.sent" -> area "Purchase order", label "Purchase order sent". */
 export function eventOption(type: string): AutomationEventOption {
-  const parts = String(type).replace(/^workflow\./, '').split('.');
+  const parts = String(type)
+    .replace(/^workflow\./, '')
+    .split('.');
   const area = cap(parts[0].replace(/[_-]/g, ' '));
   const rest = parts.slice(1).join(' ').replace(/[_-]/g, ' ');
   return { type: String(type), area, label: `${area} ${rest}`.trim() };
@@ -70,7 +72,9 @@ export function eventOption(type: string): AutomationEventOption {
  * Events a rule can listen to: the ones business code raises today (a rule
  * on an event nobody emits would never fire).
  */
-export const AUTOMATION_EVENTS: AutomationEventOption[] = [...new Set(RAISED_EVENTS.map((e) => String(e.value)))]
+export const AUTOMATION_EVENTS: AutomationEventOption[] = [
+  ...new Set(RAISED_EVENTS.map((e) => String(e.value))),
+]
   .map(eventOption)
   .sort((a, b) => a.area.localeCompare(b.area) || a.label.localeCompare(b.label));
 
@@ -81,7 +85,11 @@ export function valueAt(payload: unknown, path: string): unknown {
   return path
     .split('.')
     .filter(Boolean)
-    .reduce<unknown>((v, k) => (v != null && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), payload);
+    .reduce<unknown>(
+      (v, k) =>
+        v != null && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined,
+      payload,
+    );
 }
 
 function asNumber(v: unknown): number | null {
@@ -141,19 +149,35 @@ const SKIP = new Set(['eventId', 'timestamp', 'tenantId', 'companyId', 'userId']
 export function payloadLines(payload: unknown): string[] {
   if (!payload || typeof payload !== 'object') return [];
   return Object.entries(payload as Record<string, unknown>)
-    .filter(([k, v]) => !SKIP.has(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object')
+    .filter(
+      ([k, v]) =>
+        !SKIP.has(k) && v !== null && v !== undefined && v !== '' && typeof v !== 'object',
+    )
     .slice(0, 8)
-    .map(([k, v]) => `${k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase())}: ${String(v).slice(0, 200)}`);
+    .map(
+      ([k, v]) =>
+        `${k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase())}: ${String(v).slice(0, 200)}`,
+    );
 }
 
 /** Title and body an action sends for this event. */
-export function actionText(action: AutomationAction, payload: unknown): { title: string; text: string } {
-  const lines = [render(action.message, payload).trim(), ...(action.includeDetails ? payloadLines(payload) : [])].filter(Boolean);
+export function actionText(
+  action: AutomationAction,
+  payload: unknown,
+): { title: string; text: string } {
+  const lines = [
+    render(action.message, payload).trim(),
+    ...(action.includeDetails ? payloadLines(payload) : []),
+  ].filter(Boolean);
   return { title: render(action.title, payload).trim(), text: lines.join('\n') };
 }
 
 /** Typed addresses split into emails and phone numbers; anything else is unusable. */
-export function splitAddresses(to: unknown): { emails: string[]; phones: string[]; invalid: string[] } {
+export function splitAddresses(to: unknown): {
+  emails: string[];
+  phones: string[];
+  invalid: string[];
+} {
   const out = { emails: [] as string[], phones: [] as string[], invalid: [] as string[] };
   for (const raw of Array.isArray(to) ? to : []) {
     const r = String(raw ?? '').trim();
@@ -190,22 +214,30 @@ export function ruleProblems(rule: RuleShape): string[] {
   else
     conditions.forEach((c: any, i) => {
       if (!c || !String(c.field ?? '').trim()) out.push(`Condition ${i + 1}: name the field`);
-      else if (!(CONDITION_OPERATORS as readonly string[]).includes(c.operator)) out.push(`Condition ${i + 1}: unknown comparison`);
+      else if (!(CONDITION_OPERATORS as readonly string[]).includes(c.operator))
+        out.push(`Condition ${i + 1}: unknown comparison`);
     });
   const actions = rule.actions;
   if (!Array.isArray(actions) || actions.length === 0) out.push('Add at least one action');
   else
     actions.forEach((a: any, i) => {
-      if (!a || !(AUTOMATION_ACTIONS as readonly string[]).includes(a.type)) out.push(`Action ${i + 1}: choose notification, email or SMS`);
-      const who = [a?.roles, a?.users, a?.to].flatMap((x) => (Array.isArray(x) ? x : [])).filter((x) => String(x ?? '').trim());
+      if (!a || !(AUTOMATION_ACTIONS as readonly string[]).includes(a.type))
+        out.push(`Action ${i + 1}: choose notification, email or SMS`);
+      const who = [a?.roles, a?.users, a?.to]
+        .flatMap((x) => (Array.isArray(x) ? x : []))
+        .filter((x) => String(x ?? '').trim());
       if (!who.length) out.push(`Action ${i + 1}: choose who receives it`);
       const bad = splitAddresses(a?.to).invalid;
       if (bad.length) out.push(`Action ${i + 1}: not an email or phone number: ${bad.join(', ')}`);
-      if (a?.type === 'notify' && splitAddresses(a?.to).emails.length + splitAddresses(a?.to).phones.length > 0) {
+      if (
+        a?.type === 'notify' &&
+        splitAddresses(a?.to).emails.length + splitAddresses(a?.to).phones.length > 0
+      ) {
         out.push(`Action ${i + 1}: in-app notifications go to users and roles, not addresses`);
       }
       if (!String(a?.title ?? '').trim()) out.push(`Action ${i + 1}: add a title or subject`);
-      if (!String(a?.message ?? '').trim() && !a?.includeDetails) out.push(`Action ${i + 1}: add a message`);
+      if (!String(a?.message ?? '').trim() && !a?.includeDetails)
+        out.push(`Action ${i + 1}: add a message`);
     });
   return out;
 }
@@ -220,7 +252,12 @@ export interface RunTally {
 export function ruleStats(t: RunTally): { successRate: number; avgExecutionTime: string | null } {
   return {
     successRate: t.total ? Math.round((t.completed / t.total) * 10000) / 100 : 0,
-    avgExecutionTime: t.avgMs == null ? null : t.avgMs < 1000 ? `${Math.round(t.avgMs)} ms` : `${(t.avgMs / 1000).toFixed(1)} s`,
+    avgExecutionTime:
+      t.avgMs == null
+        ? null
+        : t.avgMs < 1000
+          ? `${Math.round(t.avgMs)} ms`
+          : `${(t.avgMs / 1000).toFixed(1)} s`,
   };
 }
 
@@ -255,5 +292,9 @@ export function conditionsFromLegacy(conditions: unknown): AutomationCondition[]
       : Object.entries(c).map(([field, value]) => ({ field, operator: 'eq', value }));
   return list
     .filter((x) => x && typeof x.field === 'string')
-    .map((x) => ({ field: x.field, operator: OPERATOR_FROM_LEGACY[String(x.operator ?? 'eq')] ?? 'equals', value: String(x.value ?? '') }));
+    .map((x) => ({
+      field: x.field,
+      operator: OPERATOR_FROM_LEGACY[String(x.operator ?? 'eq')] ?? 'equals',
+      value: String(x.value ?? ''),
+    }));
 }

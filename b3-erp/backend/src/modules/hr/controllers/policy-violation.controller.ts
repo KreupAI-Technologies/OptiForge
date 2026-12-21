@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PolicyViolationService } from '../services/policy-violation.service';
 import { PolicyViolation } from '../entities/policy-violation.entity';
@@ -34,7 +25,8 @@ export class PolicyViolationController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(PolicyViolation)) body: Partial<PolicyViolation> & { companyId: string },
+    @Body(new EntityBodyPipe(PolicyViolation))
+    body: Partial<PolicyViolation> & { companyId: string },
   ): Promise<PolicyViolation> {
     return this.service.create({
       ...body,
@@ -45,7 +37,8 @@ export class PolicyViolationController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PolicyViolation, { deny: WORKFLOW_OWNED })) body: Partial<PolicyViolation>,
+    @Body(new EntityBodyPipe(PolicyViolation, { deny: WORKFLOW_OWNED }))
+    body: Partial<PolicyViolation>,
   ): Promise<PolicyViolation> {
     return this.service.update(id, body);
   }

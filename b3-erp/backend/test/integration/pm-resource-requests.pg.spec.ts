@@ -78,14 +78,25 @@ describePg('Project resource requests and conflicts', () => {
         requestedBy: 'someone-else',
       }),
     );
-    expect(r1).toMatchObject({ status: 'pending', requestedBy: 'lead', priority: 'high', companyId: A });
+    expect(r1).toMatchObject({
+      status: 'pending',
+      requestedBy: 'lead',
+      priority: 'high',
+      companyId: A,
+    });
 
-    await expect(as('lead', () => requests.approve(r1.id, { resourceName: 'Suresh' }))).rejects.toThrow(
-      /cannot approve a record that you raised/,
+    await expect(
+      as('lead', () => requests.approve(r1.id, { resourceName: 'Suresh' })),
+    ).rejects.toThrow(/cannot approve a record that you raised/);
+
+    const approved = await as('pm', () =>
+      requests.approve(r1.id, { resourceName: 'Suresh Patel' }),
     );
-
-    const approved = await as('pm', () => requests.approve(r1.id, { resourceName: 'Suresh Patel' }));
-    expect(approved).toMatchObject({ status: 'approved', approvedBy: 'pm', resourceName: 'Suresh Patel' });
+    expect(approved).toMatchObject({
+      status: 'approved',
+      approvedBy: 'pm',
+      resourceName: 'Suresh Patel',
+    });
     const alloc = await as('pm', () => allocations.findOne(approved.allocationId));
     expect(alloc).toMatchObject({
       resourceName: 'Suresh Patel',
@@ -98,11 +109,17 @@ describePg('Project resource requests and conflicts', () => {
       requestId: r1.id,
       companyId: A,
     });
-    await expect(as('pm', () => requests.reject(r1.id, 'late'))).rejects.toThrow(/Only a pending request/);
+    await expect(as('pm', () => requests.reject(r1.id, 'late'))).rejects.toThrow(
+      /Only a pending request/,
+    );
 
     const r2 = await as('lead', () => requests.create({ resourceType: 'Welder', priority: 'low' }));
     const rejected = await as('pm', () => requests.reject(r2.id, 'No budget'));
-    expect(rejected).toMatchObject({ status: 'rejected', rejectedBy: 'pm', rejectionReason: 'No budget' });
+    expect(rejected).toMatchObject({
+      status: 'rejected',
+      rejectedBy: 'pm',
+      rejectionReason: 'No budget',
+    });
     expect((await as('pm', () => requests.findAll({ status: 'pending' }))).length).toBe(0);
     // Another company sees none of it.
     expect(await as('x', () => requests.findAll(), B)).toEqual([]);
@@ -143,21 +160,36 @@ describePg('Project resource requests and conflicts', () => {
     expect(await as('pm', () => allocations.conflicts())).toHaveLength(0);
     expect(await as('pm', () => allocations.conflicts(true))).toHaveLength(1);
 
-    await expect(as('pm', () => allocations.update(other.id, { endDate: '2026-01-01' }))).rejects.toThrow(
-      /before startDate/,
-    );
+    await expect(
+      as('pm', () => allocations.update(other.id, { endDate: '2026-01-01' })),
+    ).rejects.toThrow(/before startDate/);
   });
 
   it('resolves a cumulative over-allocation by splitting against all the other bookings', async () => {
     const book = (projectName: string, startDate: string, endDate: string) =>
-      as('pm', () => allocations.create({ resourceName: 'Kavya Rao', projectName, startDate, endDate, allocation: 40 }));
+      as('pm', () =>
+        allocations.create({
+          resourceName: 'Kavya Rao',
+          projectName,
+          startDate,
+          endDate,
+          allocation: 40,
+        }),
+      );
     await book('Alpha', '2026-05-01', '2026-05-31');
     const second = await book('Beta', '2026-05-05', '2026-06-10');
     const third = await book('Gamma', '2026-05-10', '2026-05-20');
-    const kavya = async () => (await as('pm', () => allocations.conflicts())).filter((c) => c.resource === 'Kavya Rao');
+    const kavya = async () =>
+      (await as('pm', () => allocations.conflicts())).filter((c) => c.resource === 'Kavya Rao');
     const [c] = await kavya();
-    expect(c).toMatchObject({ totalAllocation: 120, overlapStart: '2026-05-10', overlapEnd: '2026-05-20' });
-    expect(c.allocations.map((x) => x.id).sort()).toEqual([second.id, third.id, c.allocations.find((x) => x.projectName === 'Alpha')!.id].sort());
+    expect(c).toMatchObject({
+      totalAllocation: 120,
+      overlapStart: '2026-05-10',
+      overlapEnd: '2026-05-20',
+    });
+    expect(c.allocations.map((x) => x.id).sort()).toEqual(
+      [second.id, third.id, c.allocations.find((x) => x.projectName === 'Alpha')!.id].sort(),
+    );
 
     // Splitting against only the first booking (100 - 40 = 60% on the second) makes it worse.
     await as('pm', () => allocations.update(second.id, { allocation: 60 }));

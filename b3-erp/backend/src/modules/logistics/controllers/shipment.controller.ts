@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShipmentService } from '../services/shipment.service';
-import {
-  CreateShipmentDto,
-  UpdateShipmentDto,
-  ShipmentResponseDto,
-} from '../dto';
+import { CreateShipmentDto, UpdateShipmentDto, ShipmentResponseDto } from '../dto';
 
 @ApiTags('Logistics - Shipment')
 @Controller('logistics/shipments')
@@ -36,9 +26,7 @@ export class ShipmentController {
     description: 'Shipment created successfully',
     type: ShipmentResponseDto,
   })
-  async create(
-    @Body() createDto: CreateShipmentDto,
-  ): Promise<ShipmentResponseDto> {
+  async create(@Body() createDto: CreateShipmentDto): Promise<ShipmentResponseDto> {
     return this.shipmentService.create(createDto);
   }
 
@@ -71,7 +59,9 @@ export class ShipmentController {
   }
 
   @Get('delivery-analytics')
-  @ApiOperation({ summary: 'Delivery performance: on-time, transit, distance, cost, lanes, 6-month trend' })
+  @ApiOperation({
+    summary: 'Delivery performance: on-time, transit, distance, cost, lanes, 6-month trend',
+  })
   async deliveryAnalytics(
     @Query('days') days?: string,
     @Query('state') state?: string,

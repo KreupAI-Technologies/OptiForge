@@ -44,7 +44,17 @@ describePg('Sales delivery notes', () => {
       const e = await stock.create({
         entryType: StockEntryType.MATERIAL_RECEIPT,
         toWarehouseId: WH,
-        lines: [{ itemId, itemCode: itemId, itemName: itemId, quantity, rate, uom: 'Nos', toLocationId: WH }],
+        lines: [
+          {
+            itemId,
+            itemCode: itemId,
+            itemName: itemId,
+            quantity,
+            rate,
+            uom: 'Nos',
+            toLocationId: WH,
+          },
+        ],
       } as any);
       await stock.submit(e.id);
       await stock.post(e.id);
@@ -59,11 +69,33 @@ describePg('Sales delivery notes', () => {
           customerName: 'Harbour Grill',
           status,
           companyId: A,
-          shippingAddress: { addressLine1: '1 Quay Rd', city: 'Kochi', state: 'Kerala', postalCode: '682001' },
+          shippingAddress: {
+            addressLine1: '1 Quay Rd',
+            city: 'Kochi',
+            state: 'Kerala',
+            postalCode: '682001',
+          },
           items: {
             create: [
-              { lineNumber: 1, itemId: 'ITEM-OVEN', itemCode: 'OV-1', itemName: 'Combi oven', quantity: 3, uom: 'Nos', unitPrice: 5000, lineTotal: 15000 },
-              { lineNumber: 2, itemName: 'Installation service', itemCode: 'SVC', quantity: 1, uom: 'Job', unitPrice: 800, lineTotal: 800 },
+              {
+                lineNumber: 1,
+                itemId: 'ITEM-OVEN',
+                itemCode: 'OV-1',
+                itemName: 'Combi oven',
+                quantity: 3,
+                uom: 'Nos',
+                unitPrice: 5000,
+                lineTotal: 15000,
+              },
+              {
+                lineNumber: 2,
+                itemName: 'Installation service',
+                itemCode: 'SVC',
+                quantity: 1,
+                uom: 'Job',
+                unitPrice: 800,
+                lineTotal: 800,
+              },
             ],
           },
         } as any,
@@ -88,11 +120,19 @@ describePg('Sales delivery notes', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
-    stock = new StockEntryService(prisma, new StockValuationService(prisma), {} as any, { logAction() {} } as any);
+    stock = new StockEntryService(
+      prisma,
+      new StockValuationService(prisma),
+      {} as any,
+      { logAction() {} } as any,
+    );
     orders = new OrderService(prisma, { emit: async () => undefined } as any, undefined, ds);
     notes = new DeliveryNoteService(prisma, orders, stock);
     await receive('ITEM-OVEN', 5, 3000);
@@ -113,22 +153,45 @@ describePg('Sales delivery notes', () => {
     expect((await as(() => notes.deliverableOrders())).map((o) => o.id)).toContain(so.id);
 
     const first = await as(() =>
-      notes.create({ orderId: so.id, warehouseId: WH, carrier: 'BlueDart', lines: [{ orderItemId: oven.id, quantity: 2 }] }),
+      notes.create({
+        orderId: so.id,
+        warehouseId: WH,
+        carrier: 'BlueDart',
+        lines: [{ orderItemId: oven.id, quantity: 2 }],
+      }),
     );
-    expect(first).toMatchObject({ status: 'draft', city: 'Kochi', orderNumber: so.orderNumber, totalDeliveredQty: 2 });
+    expect(first).toMatchObject({
+      status: 'draft',
+      city: 'Kochi',
+      orderNumber: so.orderNumber,
+      totalDeliveredQty: 2,
+    });
     expect(first.deliveryNoteNumber).toMatch(/^DN-\d{4}-00001$/);
 
     // The draft holds 2 of 3, so only 1 is left for another note.
     await expect(
-      as(() => notes.create({ orderId: so.id, warehouseId: WH, lines: [{ orderItemId: oven.id, quantity: 2 }] })),
+      as(() =>
+        notes.create({
+          orderId: so.id,
+          warehouseId: WH,
+          lines: [{ orderItemId: oven.id, quantity: 2 }],
+        }),
+      ),
     ).rejects.toThrow(/only 1/);
 
     const issued = await as(() => notes.issue(first.id));
     expect(issued).toMatchObject({ status: 'issued', issuedBy: 'store' });
     expect(issued.stockEntryNumber).toBeTruthy();
-    const bal = await as(() => prisma.stockBalance.findFirst({ where: { itemId: 'ITEM-OVEN', warehouseId: WH } }));
+    const bal = await as(() =>
+      prisma.stockBalance.findFirst({ where: { itemId: 'ITEM-OVEN', warehouseId: WH } }),
+    );
     expect(Number(bal?.availableQuantity)).toBe(3);
-    const entry = await as(() => prisma.stockEntry.findFirst({ where: { id: issued.stockEntryId! }, include: { lines: true } }));
+    const entry = await as(() =>
+      prisma.stockEntry.findFirst({
+        where: { id: issued.stockEntryId! },
+        include: { lines: true },
+      }),
+    );
     expect(entry?.isPosted).toBe(true);
     expect(Number(entry?.lines[0].rate)).toBe(3000);
     await expect(as(() => notes.issue(first.id))).rejects.toThrow(/Only a draft/);
@@ -149,7 +212,9 @@ describePg('Sales delivery notes', () => {
     await as(() => notes.issue(second.id));
     current = await orders.findOne(so.id);
     expect(current.status).toBe(OrderStatus.SHIPPED);
-    const items = await as(() => prisma.salesOrderItem.findMany({ where: { orderId: so.id }, orderBy: { lineNumber: 'asc' } }));
+    const items = await as(() =>
+      prisma.salesOrderItem.findMany({ where: { orderId: so.id }, orderBy: { lineNumber: 'asc' } }),
+    );
     expect(items.map((i) => [Number(i.deliveredQuantity), Number(i.pendingQuantity)])).toEqual([
       [3, 0],
       [1, 0],
@@ -168,12 +233,21 @@ describePg('Sales delivery notes', () => {
   it('short stock leaves the note in draft; drafts can be cancelled; draft orders refused', async () => {
     const so = await order(OrderStatus.APPROVED);
     const note = await as(() =>
-      notes.create({ orderId: so.id, warehouseId: 'WH-EMPTY', lines: [{ orderItemId: so.items[0].id, quantity: 1 }] }),
+      notes.create({
+        orderId: so.id,
+        warehouseId: 'WH-EMPTY',
+        lines: [{ orderItemId: so.items[0].id, quantity: 1 }],
+      }),
     );
     await expect(as(() => notes.issue(note.id))).rejects.toThrow(/Insufficient stock/);
     const after = await as(() => notes.findOne(note.id));
     expect(after.status).toBe('draft');
-    expect(Number((await as(() => prisma.salesOrderItem.findFirst({ where: { id: so.items[0].id } })))?.deliveredQuantity)).toBe(0);
+    expect(
+      Number(
+        (await as(() => prisma.salesOrderItem.findFirst({ where: { id: so.items[0].id } })))
+          ?.deliveredQuantity,
+      ),
+    ).toBe(0);
     expect(await as(() => prisma.stockEntry.count({ where: { referenceId: note.id } }))).toBe(0);
 
     expect((await as(() => notes.cancel(note.id))).status).toBe('cancelled');
@@ -181,7 +255,13 @@ describePg('Sales delivery notes', () => {
 
     const draft = await order(OrderStatus.DRAFT);
     await expect(
-      as(() => notes.create({ orderId: draft.id, warehouseId: WH, lines: [{ orderItemId: draft.items[0].id, quantity: 1 }] })),
+      as(() =>
+        notes.create({
+          orderId: draft.id,
+          warehouseId: WH,
+          lines: [{ orderItemId: draft.items[0].id, quantity: 1 }],
+        }),
+      ),
     ).rejects.toThrow(/cannot be delivered/);
   });
 });

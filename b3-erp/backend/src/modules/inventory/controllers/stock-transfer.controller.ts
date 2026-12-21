@@ -10,33 +10,20 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-  ApiBody,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody } from '@nestjs/swagger';
 import { StockTransferService } from '../services/stock-transfer.service';
-import {
-  CreateStockTransferDto,
-  UpdateStockTransferDto,
-  StockTransferResponseDto,
-} from '../dto';
+import { CreateStockTransferDto, UpdateStockTransferDto, StockTransferResponseDto } from '../dto';
 import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
 
 @ApiTags('Inventory - Stock Transfer')
 @Controller('inventory/stock-transfers')
 export class StockTransferController {
-  constructor(private readonly stockTransferService: StockTransferService) { }
+  constructor(private readonly stockTransferService: StockTransferService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new stock transfer' })
   @ApiResponse({ status: HttpStatus.CREATED, type: StockTransferResponseDto })
-  async create(
-    @Body() createDto: CreateStockTransferDto,
-  ): Promise<StockTransferResponseDto> {
+  async create(@Body() createDto: CreateStockTransferDto): Promise<StockTransferResponseDto> {
     return this.stockTransferService.create(createDto);
   }
 

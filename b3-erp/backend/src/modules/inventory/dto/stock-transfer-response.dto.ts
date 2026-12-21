@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  TransferType,
-  TransferStatus,
-} from '../entities/stock-transfer.entity';
+import { TransferType, TransferStatus } from '../entities/stock-transfer.entity';
 
 export class StockTransferResponseDto {
   @ApiProperty()

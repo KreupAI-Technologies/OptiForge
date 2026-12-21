@@ -1,7 +1,5 @@
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import {
-  Controller, Get, Post, Body, Param, Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TeamActivityService } from '../services/team-activity.service';
 import { TeamActivity, ActivityType, ResourceActivityType } from '../entities/team-activity.entity';
@@ -13,17 +11,20 @@ export class TeamActivityController {
 
   @Post()
   @ApiOperation({ summary: 'Log team activity' })
-  async logActivity(@Body() data: {
-    companyId: string;
-    userId: string;
-    userName: string;
-    activityType: ActivityType;
-    description: string;
-    resourceType?: ResourceActivityType;
-    resourceId?: string;
-    resourceName?: string;
-    metadata?: any;
-  }): Promise<TeamActivity> {
+  async logActivity(
+    @Body()
+    data: {
+      companyId: string;
+      userId: string;
+      userName: string;
+      activityType: ActivityType;
+      description: string;
+      resourceType?: ResourceActivityType;
+      resourceId?: string;
+      resourceName?: string;
+      metadata?: any;
+    },
+  ): Promise<TeamActivity> {
     // Activity is logged as the signed-in user in their company.
     const ctx = TenantContext.current();
     return this.teamActivityService.logActivity({
@@ -50,7 +51,14 @@ export class TeamActivityController {
     @Query('teamId') teamId?: string,
     @Query('limit') limit?: number,
   ): Promise<TeamActivity[]> {
-    return this.teamActivityService.findAll({ companyId, userId, activityType, resourceType, teamId, limit });
+    return this.teamActivityService.findAll({
+      companyId,
+      userId,
+      activityType,
+      resourceType,
+      teamId,
+      limit,
+    });
   }
 
   @Get('feed')
@@ -69,7 +77,13 @@ export class TeamActivityController {
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
   ): Promise<{ activities: TeamActivity[]; total: number }> {
-    return this.teamActivityService.getActivityFeed(companyId, { teamId, userId, resourceType, limit, offset });
+    return this.teamActivityService.getActivityFeed(companyId, {
+      teamId,
+      userId,
+      resourceType,
+      limit,
+      offset,
+    });
   }
 
   @Get('recent')
@@ -100,7 +114,11 @@ export class TeamActivityController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.teamActivityService.getActivitySummary(companyId, new Date(startDate), new Date(endDate));
+    return this.teamActivityService.getActivitySummary(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get(':id')

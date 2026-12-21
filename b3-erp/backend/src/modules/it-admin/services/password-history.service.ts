@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import {
-  PasswordHistory,
-  PasswordChangeReason,
-} from '../entities/password-history.entity';
+import { PasswordHistory, PasswordChangeReason } from '../entities/password-history.entity';
 
 @Injectable()
 export class PasswordHistoryService {
@@ -32,10 +29,7 @@ export class PasswordHistoryService {
     return await this.repository.save(history);
   }
 
-  async getUserHistory(
-    userId: string,
-    limit: number = 10,
-  ): Promise<PasswordHistory[]> {
+  async getUserHistory(userId: string, limit: number = 10): Promise<PasswordHistory[]> {
     return await this.repository.find({
       where: { userId },
       order: { createdAt: 'DESC' },

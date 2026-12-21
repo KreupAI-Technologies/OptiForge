@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 export type ShutterType = 'Glass' | 'Wood' | 'Steel';
 export type ShutterStatus = 'Pending' | 'In Production' | 'Ready' | 'Installed';

@@ -22,7 +22,9 @@ export class ReworkItemController {
 
   @Post()
   @ApiOperation({ summary: 'Create a rework item' })
-  async create(@Body(new EntityBodyPipe(ReworkItem)) data: Partial<ReworkItem>): Promise<ReworkItem> {
+  async create(
+    @Body(new EntityBodyPipe(ReworkItem)) data: Partial<ReworkItem>,
+  ): Promise<ReworkItem> {
     return this.service.create(data);
   }
 

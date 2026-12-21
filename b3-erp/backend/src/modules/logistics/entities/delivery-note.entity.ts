@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 import { Shipment } from './shipment.entity';
 
 export enum DeliveryNoteStatus {
@@ -11,7 +21,10 @@ export enum DeliveryNoteStatus {
   CANCELLED = 'Cancelled',
 }
 
-@Unique('UQ_logistics_delivery_notes_company_deliveryNoteNumber', ['companyId', 'deliveryNoteNumber'])
+@Unique('UQ_logistics_delivery_notes_company_deliveryNoteNumber', [
+  'companyId',
+  'deliveryNoteNumber',
+])
 @Entity('logistics_delivery_notes')
 export class DeliveryNote {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */

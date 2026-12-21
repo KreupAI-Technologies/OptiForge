@@ -29,10 +29,7 @@ export class SupportAssignmentRuleService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportAssignmentRule>,
-  ): Promise<SupportAssignmentRule> {
+  async update(id: string, data: Partial<SupportAssignmentRule>): Promise<SupportAssignmentRule> {
     const found = await this.findOne(id);
     Object.assign(found, data);
     return this.repo.save(found);

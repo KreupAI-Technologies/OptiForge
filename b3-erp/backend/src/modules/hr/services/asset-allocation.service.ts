@@ -23,16 +23,11 @@ export class AssetAllocationService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetAllocation> & { companyId: string },
-  ): Promise<AssetAllocation> {
+  async create(data: Partial<AssetAllocation> & { companyId: string }): Promise<AssetAllocation> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<AssetAllocation>,
-  ): Promise<AssetAllocation> {
+  async update(id: string, data: Partial<AssetAllocation>): Promise<AssetAllocation> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

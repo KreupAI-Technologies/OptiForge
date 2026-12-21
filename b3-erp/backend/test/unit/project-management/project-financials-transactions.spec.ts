@@ -13,7 +13,11 @@ describe('ProjectFinancialsService.getFinancialBreakdown transactions', () => {
       status: 'Posted',
     }));
     const projectRepo = repo([]);
-    projectRepo.findOne.mockResolvedValue({ id: 'p1', projectCode: 'PRJ-1', budgetAllocated: 1000 });
+    projectRepo.findOne.mockResolvedValue({
+      id: 'p1',
+      projectCode: 'PRJ-1',
+      budgetAllocated: 1000,
+    });
     return new ProjectFinancialsService(
       projectRepo as any,
       repo(invoices) as any,
@@ -28,7 +32,13 @@ describe('ProjectFinancialsService.getFinancialBreakdown transactions', () => {
 
   it('returns the latest five by default, newest first', async () => {
     const result = await build().getFinancialBreakdown('p1');
-    expect(result.recentTransactions.map((t) => t.id)).toEqual(['inv-7', 'inv-6', 'inv-5', 'inv-4', 'inv-3']);
+    expect(result.recentTransactions.map((t) => t.id)).toEqual([
+      'inv-7',
+      'inv-6',
+      'inv-5',
+      'inv-4',
+      'inv-3',
+    ]);
   });
 
   it('returns every transaction when allTransactions is set', async () => {

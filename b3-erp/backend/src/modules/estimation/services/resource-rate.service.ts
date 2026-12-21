@@ -27,10 +27,7 @@ export class ResourceRateService {
   ) {}
 
   // Resource Rates
-  async createResourceRate(
-    companyId: string,
-    data: Partial<ResourceRate>,
-  ): Promise<ResourceRate> {
+  async createResourceRate(companyId: string, data: Partial<ResourceRate>): Promise<ResourceRate> {
     const rate = this.resourceRateRepository.create({
       ...data,
       companyId,
@@ -65,10 +62,7 @@ export class ResourceRateService {
     return query.getMany();
   }
 
-  async findResourceRateById(
-    companyId: string,
-    id: string,
-  ): Promise<ResourceRate> {
+  async findResourceRateById(companyId: string, id: string): Promise<ResourceRate> {
     const rate = await this.resourceRateRepository.findOne({
       where: { id, companyId },
     });
@@ -145,10 +139,7 @@ export class ResourceRateService {
     });
   }
 
-  async findMaterialRateCardById(
-    companyId: string,
-    id: string,
-  ): Promise<MaterialRateCard> {
+  async findMaterialRateCardById(companyId: string, id: string): Promise<MaterialRateCard> {
     const card = await this.materialRateCardRepository.findOne({
       where: { id, companyId },
     });
@@ -197,10 +188,7 @@ export class ResourceRateService {
     return this.laborRateCardRepository.save(card);
   }
 
-  async findAllLaborRateCards(
-    companyId: string,
-    activeOnly?: boolean,
-  ): Promise<LaborRateCard[]> {
+  async findAllLaborRateCards(companyId: string, activeOnly?: boolean): Promise<LaborRateCard[]> {
     const query: { companyId: string; isActive?: boolean } = { companyId };
     if (activeOnly) {
       query.isActive = true;
@@ -211,10 +199,7 @@ export class ResourceRateService {
     });
   }
 
-  async findLaborRateCardById(
-    companyId: string,
-    id: string,
-  ): Promise<LaborRateCard> {
+  async findLaborRateCardById(companyId: string, id: string): Promise<LaborRateCard> {
     const card = await this.laborRateCardRepository.findOne({
       where: { id, companyId },
     });
@@ -280,23 +265,32 @@ export class ResourceRateService {
   /** Price changes of a rate row, from the audit trail (the row must belong to the company). */
   async resourceRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
     await this.findResourceRateById(companyId, id);
-    return loadRateHistory(this.resourceRateRepository.manager, this.resourceRateRepository.metadata.tableName, id);
+    return loadRateHistory(
+      this.resourceRateRepository.manager,
+      this.resourceRateRepository.metadata.tableName,
+      id,
+    );
   }
 
   async equipmentRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
     await this.findEquipmentRateById(companyId, id);
-    return loadRateHistory(this.equipmentRateRepository.manager, this.equipmentRateRepository.metadata.tableName, id);
+    return loadRateHistory(
+      this.equipmentRateRepository.manager,
+      this.equipmentRateRepository.metadata.tableName,
+      id,
+    );
   }
 
   async subcontractorRateHistory(companyId: string, id: string): Promise<RateHistoryEntry[]> {
     await this.findSubcontractorRateById(companyId, id);
-    return loadRateHistory(this.subcontractorRateRepository.manager, this.subcontractorRateRepository.metadata.tableName, id);
+    return loadRateHistory(
+      this.subcontractorRateRepository.manager,
+      this.subcontractorRateRepository.metadata.tableName,
+      id,
+    );
   }
 
-  async findEquipmentRateById(
-    companyId: string,
-    id: string,
-  ): Promise<EquipmentRate> {
+  async findEquipmentRateById(companyId: string, id: string): Promise<EquipmentRate> {
     const rate = await this.equipmentRateRepository.findOne({
       where: { id, companyId },
     });
@@ -341,11 +335,8 @@ export class ResourceRateService {
 
     const baseCost = Number(rate.dailyRate) * days;
     const fuelCost = (Number(rate.fuelCostPerHour) || 0) * totalHours;
-    const operatorCost = includeOperator
-      ? (Number(rate.operatorCostPerHour) || 0) * totalHours
-      : 0;
-    const maintenanceCost =
-      (Number(rate.maintenanceCostPerHour) || 0) * totalHours;
+    const operatorCost = includeOperator ? (Number(rate.operatorCostPerHour) || 0) * totalHours : 0;
+    const maintenanceCost = (Number(rate.maintenanceCostPerHour) || 0) * totalHours;
     const mobilization = Number(rate.mobilizationCost) || 0;
     const demobilization = Number(rate.demobilizationCost) || 0;
 
@@ -357,12 +348,7 @@ export class ResourceRateService {
       mobilization,
       demobilization,
       totalCost:
-        baseCost +
-        fuelCost +
-        operatorCost +
-        maintenanceCost +
-        mobilization +
-        demobilization,
+        baseCost + fuelCost + operatorCost + maintenanceCost + mobilization + demobilization,
     };
   }
 
@@ -400,10 +386,7 @@ export class ResourceRateService {
     return query.getMany();
   }
 
-  async findSubcontractorRateById(
-    companyId: string,
-    id: string,
-  ): Promise<SubcontractorRate> {
+  async findSubcontractorRateById(companyId: string, id: string): Promise<SubcontractorRate> {
     const rate = await this.subcontractorRateRepository.findOne({
       where: { id, companyId },
     });
@@ -436,7 +419,7 @@ export class ResourceRateService {
       .createQueryBuilder('rate')
       .where('rate.companyId = :companyId', { companyId })
       .andWhere('rate.isActive = :isActive', { isActive: true })
-      .andWhere("rate.services::jsonb @> CAST(:service AS jsonb)", {
+      .andWhere('rate.services::jsonb @> CAST(:service AS jsonb)', {
         service: JSON.stringify([{ serviceName }]),
       })
       .orderBy('rate.isPreferred', 'DESC')

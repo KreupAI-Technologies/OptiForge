@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   BOQTemplate,
   CostCategory,
@@ -22,9 +12,7 @@ import { EstimateTemplateService } from '../services/estimate-template.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/templates')
 export class EstimateTemplateController {
-  constructor(
-    private readonly estimateTemplateService: EstimateTemplateService,
-  ) {}
+  constructor(private readonly estimateTemplateService: EstimateTemplateService) {}
 
   // Estimate Templates
   @Post()
@@ -144,9 +132,7 @@ export class EstimateTemplateController {
   }
 
   @Get('cost-categories/tree')
-  getCostCategoryTree(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CostCategory[]> {
+  getCostCategoryTree(@Headers('x-company-id') companyId: string): Promise<CostCategory[]> {
     return this.estimateTemplateService.getCostCategoryTree(companyId);
   }
 
@@ -249,11 +235,7 @@ export class EstimateTemplateController {
     @Query('estimateId') estimateId: string,
     @Query('estimateType') estimateType: 'BOQ' | 'CostEstimate' | 'Pricing',
   ): Promise<EstimateVersion[]> {
-    return this.estimateTemplateService.findVersionsByEstimate(
-      companyId,
-      estimateId,
-      estimateType,
-    );
+    return this.estimateTemplateService.findVersionsByEstimate(companyId, estimateId, estimateType);
   }
 
   @Get('versions/:id')
@@ -270,10 +252,6 @@ export class EstimateTemplateController {
     @Param('versionId1') versionId1: string,
     @Param('versionId2') versionId2: string,
   ) {
-    return this.estimateTemplateService.compareVersions(
-      companyId,
-      versionId1,
-      versionId2,
-    );
+    return this.estimateTemplateService.compareVersions(companyId, versionId1, versionId2);
   }
 }

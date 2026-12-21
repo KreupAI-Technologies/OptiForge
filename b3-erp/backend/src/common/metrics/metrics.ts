@@ -72,7 +72,10 @@ export function takeHttpWindow(): HttpWindow {
     requests: windowCount,
     errors5xx: windowErrors,
     avgMs: windowCount ? Math.round((windowTotalMs / windowCount) * 10) / 10 : null,
-    p95Ms: sorted.length ? Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)] * 10) / 10 : null,
+    p95Ms: sorted.length
+      ? Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)] * 10) /
+        10
+      : null,
   };
   windowCount = 0;
   windowErrors = 0;
@@ -82,9 +85,16 @@ export function takeHttpWindow(): HttpWindow {
 }
 
 /** Busiest and slowest routes this process has served since it started. */
-export async function routeStats(limit = 15): Promise<Array<{ method: string; route: string; requests: number; errors5xx: number; avgMs: number }>> {
+export async function routeStats(
+  limit = 15,
+): Promise<
+  Array<{ method: string; route: string; requests: number; errors5xx: number; avgMs: number }>
+> {
   const metric = await duration.get();
-  const byRoute = new Map<string, { method: string; route: string; requests: number; errors5xx: number; seconds: number }>();
+  const byRoute = new Map<
+    string,
+    { method: string; route: string; requests: number; errors5xx: number; seconds: number }
+  >();
   for (const v of metric.values) {
     const name = String(v.metricName ?? '');
     if (!name.endsWith('_count') && !name.endsWith('_sum')) continue;
@@ -102,7 +112,13 @@ export async function routeStats(limit = 15): Promise<Array<{ method: string; ro
   }
   return [...byRoute.values()]
     .filter((r) => r.requests > 0)
-    .map((r) => ({ method: r.method, route: r.route, requests: r.requests, errors5xx: r.errors5xx, avgMs: Math.round((r.seconds / r.requests) * 10000) / 10 }))
+    .map((r) => ({
+      method: r.method,
+      route: r.route,
+      requests: r.requests,
+      errors5xx: r.errors5xx,
+      avgMs: Math.round((r.seconds / r.requests) * 10000) / 10,
+    }))
     .sort((a, b) => b.requests * b.avgMs - a.requests * a.avgMs)
     .slice(0, limit);
 }

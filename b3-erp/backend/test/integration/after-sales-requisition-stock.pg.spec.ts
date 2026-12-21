@@ -139,8 +139,18 @@ describePg('After-sales requisition issue through the stock ledger', () => {
       companyId: CO,
     } as any);
     const items = ds.getRepository(Item);
-    motorItem = await items.save({ itemCode: 'ITM-MTR', itemName: 'Fan motor 0.5kW', baseUOM: 'PCS', companyId: CO } as any);
-    sealItem = await items.save({ itemCode: 'ITM-SEAL', itemName: 'Door seal', baseUOM: 'PCS', companyId: CO } as any);
+    motorItem = await items.save({
+      itemCode: 'ITM-MTR',
+      itemName: 'Fan motor 0.5kW',
+      baseUOM: 'PCS',
+      companyId: CO,
+    } as any);
+    sealItem = await items.save({
+      itemCode: 'ITM-SEAL',
+      itemName: 'Door seal',
+      baseUOM: 'PCS',
+      companyId: CO,
+    } as any);
     const parts = ds.getRepository(SparePart);
     motor = await parts.save({ partNumber: 'MTR-1', name: 'Fan motor', price: 2500 } as any);
     seal = await parts.save({ partNumber: 'SEAL-2', name: 'Door seal', price: 400 } as any);
@@ -165,7 +175,12 @@ describePg('After-sales requisition issue through the stock ledger', () => {
       BadRequestException,
     );
     const linked = await as(() => stock.link(motor.id, { itemCode: 'ITM-MTR' }));
-    expect(linked).toMatchObject({ itemId: motorItem.id, itemCode: 'ITM-MTR', stockLevel: 9, stockSource: 'inventory' });
+    expect(linked).toMatchObject({
+      itemId: motorItem.id,
+      itemCode: 'ITM-MTR',
+      stockLevel: 9,
+      stockSource: 'inventory',
+    });
     await as(() => stock.link(seal.id, { itemId: sealItem.id }));
 
     const catalog = await as(async () =>
@@ -181,7 +196,13 @@ describePg('After-sales requisition issue through the stock ledger', () => {
   it('issues from the default main warehouse through a posted Material Issue, once', async () => {
     const req = await as(() =>
       requisitions.raise(
-        { items: [{ partId: motor.id, quantity: 2 }, { partId: seal.id, quantity: 1 }], serviceRequestId: 'SR-42' },
+        {
+          items: [
+            { partId: motor.id, quantity: 2 },
+            { partId: seal.id, quantity: 1 },
+          ],
+          serviceRequestId: 'SR-42',
+        },
         'tech.ravi',
       ),
     );
@@ -199,9 +220,15 @@ describePg('After-sales requisition issue through the stock ledger', () => {
       where: { referenceType: REQUISITION_STOCK_REFERENCE, referenceId: req.id },
       include: { lines: true },
     });
-    expect(entry).toMatchObject({ entryType: 'MATERIAL_ISSUE', isPosted: true, referenceNumber: req.requisitionNumber });
+    expect(entry).toMatchObject({
+      entryType: 'MATERIAL_ISSUE',
+      isPosted: true,
+      referenceNumber: req.requisitionNumber,
+    });
     // Ledger: Dr stock consumption / Cr inventory at the issue value (2 x 1800 + 300).
-    const outbox = await raw.ledgerPostingOutbox.findFirstOrThrow({ where: { sourceId: entry.id } });
+    const outbox = await raw.ledgerPostingOutbox.findFirstOrThrow({
+      where: { sourceId: entry.id },
+    });
     const lines = (outbox.document as any).lines;
     expect(lines).toEqual(
       expect.arrayContaining([
@@ -216,7 +243,12 @@ describePg('After-sales requisition issue through the stock ledger', () => {
       stockEntryNumber: entry.entryNumber,
       totalValue: 3900,
     });
-    expect(consumption.items[0]).toMatchObject({ partNumber: 'MTR-1', unitCost: 1800, stockBefore: 5, stockAfter: 3 });
+    expect(consumption.items[0]).toMatchObject({
+      partNumber: 'MTR-1',
+      unitCost: 1800,
+      stockBefore: 5,
+      stockAfter: 3,
+    });
 
     // Issuing again moves nothing and records no second consumption.
     const again = await as(() => requisitions.issue(req.id, 'store'));
@@ -227,9 +259,13 @@ describePg('After-sales requisition issue through the stock ledger', () => {
   });
 
   it('refuses short stock cleanly and issues from a named warehouse', async () => {
-    const req = await as(() => requisitions.raise({ items: [{ partId: motor.id, quantity: 4 }] }, 'tech.ravi'));
+    const req = await as(() =>
+      requisitions.raise({ items: [{ partId: motor.id, quantity: 4 }] }, 'tech.ravi'),
+    );
     await as(() => requisitions.approve(req.id));
-    await expect(as(() => requisitions.issue(req.id))).rejects.toThrow(/Not enough stock in warehouse WH-MAIN/);
+    await expect(as(() => requisitions.issue(req.id))).rejects.toThrow(
+      /Not enough stock in warehouse WH-MAIN/,
+    );
     const after = await movements.get('requisition', req.id);
     expect(after.status).toBe('approved');
     expect(after.issueToken).toBeUndefined();
@@ -244,7 +280,12 @@ describePg('After-sales requisition issue through the stock ledger', () => {
 
   it('rejects parts that are not linked to an inventory item', async () => {
     const req = await as(() =>
-      requisitions.raise({ items: [{ partId: motor.id, quantity: 1 }, { partId: loose.id, quantity: 1 }] }),
+      requisitions.raise({
+        items: [
+          { partId: motor.id, quantity: 1 },
+          { partId: loose.id, quantity: 1 },
+        ],
+      }),
     );
     await as(() => requisitions.approve(req.id));
     await expect(as(() => requisitions.issue(req.id))).rejects.toThrow(
@@ -270,7 +311,10 @@ describePg('After-sales requisition issue through the stock ledger', () => {
       requisitions.raise({ items: [{ partId: motor.id, quantity: 1 }], warehouseId: main.id }),
     );
     await as(() => requisitions.approve(named.id));
-    expect(await as(() => requisitions.issue(named.id))).toMatchObject({ status: 'delivered', warehouseCode: 'WH-MAIN' });
+    expect(await as(() => requisitions.issue(named.id))).toMatchObject({
+      status: 'delivered',
+      warehouseCode: 'WH-MAIN',
+    });
     expect(await balance(motorItem, main)).toBe(2);
   });
 });

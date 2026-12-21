@@ -25,14 +25,12 @@ export class DocumentRepositoryService {
       .createQueryBuilder('d')
       .where('d.companyId = :companyId', { companyId })
       .andWhere('d.archived = :archived', { archived: false });
-    if (filters?.category)
-      qb.andWhere('d.docCategory = :category', { category: filters.category });
+    if (filters?.category) qb.andWhere('d.docCategory = :category', { category: filters.category });
     if (filters?.documentType)
       qb.andWhere('d.documentType = :documentType', {
         documentType: filters.documentType,
       });
-    if (filters?.status)
-      qb.andWhere('d.status = :status', { status: filters.status });
+    if (filters?.status) qb.andWhere('d.status = :status', { status: filters.status });
     return qb.orderBy('d.createdAt', 'DESC').getMany();
   }
 
@@ -76,11 +74,12 @@ export class DocumentRepositoryService {
     return this.repo.save(entity);
   }
 
-  async upload(
-    data: Partial<HrDocument> & { companyId: string },
-  ): Promise<HrDocument> {
+  async upload(data: Partial<HrDocument> & { companyId: string }): Promise<HrDocument> {
     return this.repo.save(
-      this.repo.create({ ...withoutFileFields(data), companyId: companyOr(data.companyId, 'company-1') }),
+      this.repo.create({
+        ...withoutFileFields(data),
+        companyId: companyOr(data.companyId, 'company-1'),
+      }),
     );
   }
 
@@ -89,9 +88,7 @@ export class DocumentRepositoryService {
    * document recorded without a file. Files are stored through
    * POST hr/documents/upload, which links the row to the stored file.
    */
-  async download(
-    id: string,
-  ): Promise<{ available: boolean; fileUrl?: string; fileName?: string }> {
+  async download(id: string): Promise<{ available: boolean; fileUrl?: string; fileName?: string }> {
     const entity = await this.findOne(id);
     if (entity.fileUrl) {
       return {

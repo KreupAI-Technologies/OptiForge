@@ -15,13 +15,24 @@ import {
   revenueByParty,
   round2,
 } from './financial-analysis';
-import { FinancialStatementsService, NO_COST_CENTER, RangeQuery } from './financial-statements.service';
+import {
+  FinancialStatementsService,
+  NO_COST_CENTER,
+  RangeQuery,
+} from './financial-statements.service';
 
 const COUNTED = [EntryStatus.POSTED, EntryStatus.REVERSED];
 const NOT_REVENUE = [InvoiceStatus.DRAFT, InvoiceStatus.CANCELLED, InvoiceStatus.VOID];
-const BUDGETS_IN_FORCE = [BudgetStatus.APPROVED, BudgetStatus.ACTIVE, BudgetStatus.REVISED, BudgetStatus.CLOSED];
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+const BUDGETS_IN_FORCE = [
+  BudgetStatus.APPROVED,
+  BudgetStatus.ACTIVE,
+  BudgetStatus.REVISED,
+  BudgetStatus.CLOSED,
+];
+const addDays = (day: string, n: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const days = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
 /**
  * Finance analysis reports for the signed-in company: revenue by customer
@@ -117,10 +128,16 @@ export class FinancialAnalysisService {
 
   /** Income or expense per account per month, for the last `months` months to `endDate`. */
   async monthlyTrend(q: { type?: string; months?: string; endDate?: string }) {
-    const type = q.type === 'Income' ? AccountType.INCOME : q.type === undefined || q.type === 'Expense' ? AccountType.EXPENSE : null;
+    const type =
+      q.type === 'Income'
+        ? AccountType.INCOME
+        : q.type === undefined || q.type === 'Expense'
+          ? AccountType.EXPENSE
+          : null;
     if (!type) throw new BadRequestException('type must be Income or Expense');
     const count = q.months === undefined ? 12 : Number(q.months);
-    if (!Number.isInteger(count) || count < 1 || count > 36) throw new BadRequestException('months must be 1 to 36');
+    if (!Number.isInteger(count) || count < 1 || count > 36)
+      throw new BadRequestException('months must be 1 to 36');
     const to = this.statements.day(q.endDate, 'endDate') ?? new Date().toISOString().slice(0, 10);
     const months = monthKeys(to, count);
     const from = `${months[0]}-01`;
@@ -162,7 +179,9 @@ export class FinancialAnalysisService {
       .addSelect('a.accountType', 'type')
       .addSelect('COALESCE(SUM(g.debitAmount - g.creditAmount), 0)', 'net')
       .where('g.status IN (:...statuses)', { statuses: COUNTED })
-      .andWhere('a.accountType IN (:...types)', { types: [AccountType.INCOME, AccountType.EXPENSE] })
+      .andWhere('a.accountType IN (:...types)', {
+        types: [AccountType.INCOME, AccountType.EXPENSE],
+      })
       .andWhere('g.postingDate >= :from AND g.postingDate <= :to', { from, to })
       .groupBy('g.costCenter')
       .addGroupBy('a.accountType')
@@ -172,26 +191,46 @@ export class FinancialAnalysisService {
       income: r.type === AccountType.INCOME ? -Number(r.net) : 0,
       expense: r.type === AccountType.EXPENSE ? Number(r.net) : 0,
     }));
-    const masters = await this.dataSource.getRepository(CostCenter).find({ where: { isActive: true } });
+    const masters = await this.dataSource
+      .getRepository(CostCenter)
+      .find({ where: { isActive: true } });
 
     // Budget lines on expense accounts, by the line's cost centre or else the budget's.
-    const budgets = await this.dataSource.getRepository(Budget).find({ where: { status: In(BUDGETS_IN_FORCE) } });
-    const expenseIds = new Set((await this.statements.accounts()).filter((a) => a.type === AccountType.EXPENSE).map((a) => a.id));
+    const budgets = await this.dataSource
+      .getRepository(Budget)
+      .find({ where: { status: In(BUDGETS_IN_FORCE) } });
+    const expenseIds = new Set(
+      (await this.statements.accounts())
+        .filter((a) => a.type === AccountType.EXPENSE)
+        .map((a) => a.id),
+    );
     const planned = new Map<string, number>();
     if (budgets.length) {
-      const lines = await this.dataSource.getRepository(BudgetLine).find({ where: { budgetId: In(budgets.map((b) => b.id)) } });
+      const lines = await this.dataSource
+        .getRepository(BudgetLine)
+        .find({ where: { budgetId: In(budgets.map((b) => b.id)) } });
       const byId = new Map(budgets.map((b) => [b.id, b]));
       for (const l of lines) {
         const b = byId.get(l.budgetId)!;
         const code = l.costCenter || b.costCenter;
         if (!code || !expenseIds.has(l.accountId)) continue;
-        const part = prorate(Number(l.annualBudgetedAmount ?? 0), String(b.startDate).slice(0, 10), String(b.endDate).slice(0, 10), from, to);
+        const part = prorate(
+          Number(l.annualBudgetedAmount ?? 0),
+          String(b.startDate).slice(0, 10),
+          String(b.endDate).slice(0, 10),
+          from,
+          to,
+        );
         planned.set(code, round2((planned.get(code) ?? 0) + part));
       }
     }
     const rows = costCenterRows(
       actuals,
-      masters.map((m) => ({ code: m.costCenterCode, name: m.costCenterName, manager: m.managerName ?? null })),
+      masters.map((m) => ({
+        code: m.costCenterCode,
+        name: m.costCenterName,
+        manager: m.managerName ?? null,
+      })),
       planned,
       NO_COST_CENTER,
     );
@@ -213,15 +252,32 @@ export class FinancialAnalysisService {
   async taxSummary(q: RangeQuery) {
     const { from, to } = await this.statements.range(q);
     const coa = await this.dataSource.getRepository(ChartOfAccounts).find({
-      select: ['id', 'accountCode', 'accountName', 'accountType', 'isTaxAccount', 'taxType', 'allowPosting'],
+      select: [
+        'id',
+        'accountCode',
+        'accountName',
+        'accountType',
+        'isTaxAccount',
+        'taxType',
+        'allowPosting',
+      ],
     });
     const keyed = {
-      output: await this.statements.postingAccountIds([PostingKey.GST_OUTPUT_CGST, PostingKey.GST_OUTPUT_SGST, PostingKey.GST_OUTPUT_IGST]),
+      output: await this.statements.postingAccountIds([
+        PostingKey.GST_OUTPUT_CGST,
+        PostingKey.GST_OUTPUT_SGST,
+        PostingKey.GST_OUTPUT_IGST,
+      ]),
       input: await this.statements.postingAccountIds([PostingKey.GST_INPUT]),
       tdsPayable: await this.statements.postingAccountIds([PostingKey.TDS_PAYABLE]),
       tdsReceivable: await this.statements.postingAccountIds([PostingKey.TDS_RECEIVABLE]),
     };
-    const taxIds = new Set<string>([...keyed.output, ...keyed.input, ...keyed.tdsPayable, ...keyed.tdsReceivable]);
+    const taxIds = new Set<string>([
+      ...keyed.output,
+      ...keyed.input,
+      ...keyed.tdsPayable,
+      ...keyed.tdsReceivable,
+    ]);
     for (const a of coa) if (a.isTaxAccount && a.allowPosting !== false) taxIds.add(a.id);
     const ids = [...taxIds];
     const repo = this.dataSource.getRepository(GeneralLedger);
@@ -236,12 +292,27 @@ export class FinancialAnalysisService {
         .andWhere('g.accountId IN (:...ids)', { ids })
         .andWhere('g.postingDate <= :to', { to: range.to });
       if (range.from) qb.andWhere('g.postingDate >= :from', { from: range.from });
-      const rows = await qb.groupBy('g.accountId').getRawMany<{ accountId: string; debit: string; credit: string }>();
-      return new Map(rows.map((r) => [r.accountId, { debit: Number(r.debit), credit: Number(r.credit) }]));
+      const rows = await qb
+        .groupBy('g.accountId')
+        .getRawMany<{ accountId: string; debit: string; credit: string }>();
+      return new Map(
+        rows.map((r) => [r.accountId, { debit: Number(r.debit), credit: Number(r.credit) }]),
+      );
     };
-    const [before, during] = await Promise.all([sums({ to: addDays(from, -1) }), sums({ from, to })]);
+    const [before, during] = await Promise.all([
+      sums({ to: addDays(from, -1) }),
+      sums({ from, to }),
+    ]);
     const groupOf = (id: string, a: ChartOfAccounts) =>
-      keyed.output.has(id) ? 'GST output' : keyed.input.has(id) ? 'GST input' : keyed.tdsPayable.has(id) ? 'TDS payable' : keyed.tdsReceivable.has(id) ? 'TDS receivable' : a.taxType || 'Other tax';
+      keyed.output.has(id)
+        ? 'GST output'
+        : keyed.input.has(id)
+          ? 'GST input'
+          : keyed.tdsPayable.has(id)
+            ? 'TDS payable'
+            : keyed.tdsReceivable.has(id)
+              ? 'TDS receivable'
+              : a.taxType || 'Other tax';
     const accounts = coa
       .filter((a) => taxIds.has(a.id))
       .map((a) => {
@@ -262,10 +333,21 @@ export class FinancialAnalysisService {
           closing: round2(opening + sign * (p.debit - p.credit)),
         };
       })
-      .filter((r) => r.opening || r.debit || r.credit || keyed.output.has(r.accountId) || keyed.input.has(r.accountId))
+      .filter(
+        (r) =>
+          r.opening ||
+          r.debit ||
+          r.credit ||
+          keyed.output.has(r.accountId) ||
+          keyed.input.has(r.accountId),
+      )
       .sort((a, b) => a.accountCode.localeCompare(b.accountCode));
     const net = (set: Set<string>, creditSide: boolean) =>
-      round2(accounts.filter((r) => set.has(r.accountId)).reduce((s, r) => s + (creditSide ? r.credit - r.debit : r.debit - r.credit), 0));
+      round2(
+        accounts
+          .filter((r) => set.has(r.accountId))
+          .reduce((s, r) => s + (creditSide ? r.credit - r.debit : r.debit - r.credit), 0),
+      );
     const gstOutput = net(keyed.output, true);
     const gstInput = net(keyed.input, false);
     return {

@@ -23,7 +23,10 @@ export interface GradeResult {
 type Q = Record<string, unknown>;
 type A = Record<string, unknown>;
 
-const norm = (v: unknown) => String(v ?? '').trim().toLowerCase();
+const norm = (v: unknown) =>
+  String(v ?? '')
+    .trim()
+    .toLowerCase();
 const qid = (q: Q) => {
   const id = q.questionId ?? q.id;
   return id == null ? null : String(id);
@@ -47,7 +50,10 @@ function matches(key: unknown, given: unknown): boolean {
   return norm(key) === norm(given);
 }
 
-export function gradeAttempt(questions: Q[] | null | undefined, answers: A[] | null | undefined): GradeResult {
+export function gradeAttempt(
+  questions: Q[] | null | undefined,
+  answers: A[] | null | undefined,
+): GradeResult {
   const qs = Array.isArray(questions) ? questions : [];
   const as = Array.isArray(answers) ? answers : [];
   let obtained = 0;
@@ -57,7 +63,12 @@ export function gradeAttempt(questions: Q[] | null | undefined, answers: A[] | n
     const a = answerFor(q, index, as);
     const given = a?.answer;
     const answered = given != null && norm(given) !== '';
-    const base = { index, questionId: qid(q), answer: answered ? (Array.isArray(given) ? given.join(', ') : String(given)) : null, marks };
+    const base = {
+      index,
+      questionId: qid(q),
+      answer: answered ? (Array.isArray(given) ? given.join(', ') : String(given)) : null,
+      marks,
+    };
     if (!answered) return { ...base, isCorrect: false, marksObtained: 0 };
     if (q.correctAnswer == null || norm(q.correctAnswer) === '') {
       pendingReview = true;
@@ -96,6 +107,8 @@ export function keepAnswerKeys(stored: Q[] | null | undefined, incoming: Q[]): Q
   return incoming.map((q) => {
     const { hasAnswerKey: _drop, ...rest } = q;
     const id = qid(rest);
-    return rest.correctAnswer == null && id != null && keys.has(id) ? { ...rest, correctAnswer: keys.get(id) } : rest;
+    return rest.correctAnswer == null && id != null && keys.has(id)
+      ? { ...rest, correctAnswer: keys.get(id) }
+      : rest;
   });
 }

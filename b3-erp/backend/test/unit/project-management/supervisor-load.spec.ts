@@ -15,7 +15,9 @@ describe('supervisorLoad', () => {
   ];
 
   it('counts live supervised projects and marks the assigned one first', () => {
-    expect(supervisorLoad(people, rows, 'p1').map((r) => [r.id, r.activeProjects, r.assigned])).toEqual([
+    expect(
+      supervisorLoad(people, rows, 'p1').map((r) => [r.id, r.activeProjects, r.assigned]),
+    ).toEqual([
       ['u1', 1, true],
       ['u2', 0, false],
       ['u3', 1, false],

@@ -35,7 +35,10 @@ export function testSessionProviders() {
 }
 
 /** Signs an access token for `claims.sub` with a session id, and records the claims as that user's current identity. */
-export function signTestToken(jwt: JwtService, claims: Record<string, unknown> & { sub: string }): string {
+export function signTestToken(
+  jwt: JwtService,
+  claims: Record<string, unknown> & { sub: string },
+): string {
   identities.set(claims.sub, claims);
   return jwt.sign({ sid: 'test-session', ...claims });
 }

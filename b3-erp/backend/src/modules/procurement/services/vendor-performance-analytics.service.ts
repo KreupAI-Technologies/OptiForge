@@ -6,9 +6,26 @@ import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { Vendor } from '../entities/vendor.entity';
-import { Period, VendorPerformanceOverview, vendorPerformance } from './vendor-performance-insights';
+import {
+  Period,
+  VendorPerformanceOverview,
+  vendorPerformance,
+} from './vendor-performance-insights';
 
-const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_LABELS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 const PERIODS: Period[] = ['month', 'quarter', 'year'];
 
 /**
@@ -37,9 +54,18 @@ export class VendorPerformanceAnalyticsService {
     const [vendors, evaluations, orders, receipts, inspections] = await Promise.all([
       this.vendorRepo.find({ select: ['id', 'vendorName', 'tradeName', 'vendorCode', 'category'] }),
       this.evaluationRepo.find(),
-      this.poRepo.find({ select: ['id', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'] }),
+      this.poRepo.find({
+        select: ['id', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'],
+      }),
       this.grnRepo.find({
-        select: ['purchaseOrderId', 'vendorId', 'status', 'grnDate', 'totalAcceptedAmount', 'totalRejectedAmount'],
+        select: [
+          'purchaseOrderId',
+          'vendorId',
+          'status',
+          'grnDate',
+          'totalAcceptedAmount',
+          'totalRejectedAmount',
+        ],
       }),
       this.inspectionRepo.find(),
     ]);

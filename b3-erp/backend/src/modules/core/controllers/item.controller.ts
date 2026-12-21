@@ -11,13 +11,7 @@ import {
   HttpStatus,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { ItemService } from '../services/item.service';
 import { CreateItemDto } from '../dto/create-item.dto';
 import { UpdateItemDto } from '../dto/update-item.dto';
@@ -122,9 +116,7 @@ export class ItemController {
     type: ItemResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Item not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ItemResponseDto> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ItemResponseDto> {
     return this.itemService.findOne(id);
   }
 
@@ -167,9 +159,7 @@ export class ItemController {
     description: 'Items retrieved successfully',
     type: [ItemResponseDto],
   })
-  async getItemsByCategory(
-    @Param('category') category: string,
-  ): Promise<ItemResponseDto[]> {
+  async getItemsByCategory(@Param('category') category: string): Promise<ItemResponseDto[]> {
     return this.itemService.getItemsByCategory(category);
   }
 
@@ -181,9 +171,7 @@ export class ItemController {
     description: 'Items retrieved successfully',
     type: [ItemResponseDto],
   })
-  async getItemsByVendor(
-    @Param('vendorId') vendorId: string,
-  ): Promise<ItemResponseDto[]> {
+  async getItemsByVendor(@Param('vendorId') vendorId: string): Promise<ItemResponseDto[]> {
     return this.itemService.getItemsByVendor(vendorId);
   }
 
@@ -228,12 +216,8 @@ export class ItemController {
     description: 'Top selling items retrieved successfully',
     type: [ItemResponseDto],
   })
-  async getTopSellingItems(
-    @Query('limit') limit?: number,
-  ): Promise<ItemResponseDto[]> {
-    return this.itemService.getTopSellingItems(
-      limit ? Number(limit) : undefined,
-    );
+  async getTopSellingItems(@Query('limit') limit?: number): Promise<ItemResponseDto[]> {
+    return this.itemService.getTopSellingItems(limit ? Number(limit) : undefined);
   }
 
   @Get('search/name')
@@ -249,9 +233,6 @@ export class ItemController {
     @Query('q') searchTerm: string,
     @Query('limit') limit?: number,
   ): Promise<ItemResponseDto[]> {
-    return this.itemService.searchItemsByName(
-      searchTerm,
-      limit ? Number(limit) : undefined,
-    );
+    return this.itemService.searchItemsByName(searchTerm, limit ? Number(limit) : undefined);
   }
 }

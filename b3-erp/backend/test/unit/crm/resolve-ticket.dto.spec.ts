@@ -4,7 +4,10 @@ import { ResolveTicketDto } from '../../../src/modules/crm/dto/resolve-ticket.dt
 
 describe('ResolveTicketDto', () => {
   const errors = (body: unknown) =>
-    validate(plainToInstance(ResolveTicketDto, body as object), { whitelist: true, forbidNonWhitelisted: true });
+    validate(plainToInstance(ResolveTicketDto, body as object), {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
 
   it('accepts a resolution', async () => {
     expect(await errors({ resolution: 'Replaced the igniter' })).toHaveLength(0);

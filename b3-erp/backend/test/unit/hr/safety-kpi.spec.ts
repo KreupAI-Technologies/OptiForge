@@ -1,4 +1,10 @@
-import { hoursBetween, kpiCard, kpiValues, oshaRate, safetyKpiReport } from '../../../src/modules/hr/services/safety-kpi';
+import {
+  hoursBetween,
+  kpiCard,
+  kpiValues,
+  oshaRate,
+  safetyKpiReport,
+} from '../../../src/modules/hr/services/safety-kpi';
 
 describe('safety KPIs', () => {
   it('uses real hours for OSHA rates and refuses a rate without hours', () => {
@@ -32,12 +38,19 @@ describe('safety KPIs', () => {
   it('marks status against targets in the right direction and handles missing data', () => {
     expect(kpiCard('trir', 1.5, 2).status).toBe('On Track');
     expect(kpiCard('trir', 1.5, 2).trend).toBe(-25);
-    expect(kpiCard('auditScore', 80, null)).toMatchObject({ status: 'Improvement Needed', trend: null });
+    expect(kpiCard('auditScore', 80, null)).toMatchObject({
+      status: 'Improvement Needed',
+      trend: null,
+    });
     expect(kpiCard('ltir', null, 1)).toMatchObject({ status: 'No Data', value: null });
   });
 
   it('sums hours by month across a window', () => {
-    const m = new Map([['2026-11', 1000], ['2026-12', 500], ['2026-10', 7]]);
+    const m = new Map([
+      ['2026-11', 1000],
+      ['2026-12', 500],
+      ['2026-10', 7],
+    ]);
     expect(hoursBetween(m, new Date(2026, 10, 1), new Date(2027, 0, 1))).toBe(1500);
   });
 
@@ -52,7 +65,12 @@ describe('safety KPIs', () => {
         ],
         trainings: [],
         inspections: [{ department: 'Welding', completedDate: '2026-12-02', score: 90 }],
-        hoursByMonth: new Map([['2026-12', 100_000], ['2026-11', 100_000], ['2026-10', 100_000], ['2026-09', 100_000]]),
+        hoursByMonth: new Map([
+          ['2026-12', 100_000],
+          ['2026-11', 100_000],
+          ['2026-10', 100_000],
+          ['2026-09', 100_000],
+        ]),
       },
       2,
       now,

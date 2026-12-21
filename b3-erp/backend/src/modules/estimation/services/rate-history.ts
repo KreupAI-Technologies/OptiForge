@@ -24,7 +24,8 @@ const asNumber = (v: unknown): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-const shown = (v: unknown) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v ?? null);
+const shown = (v: unknown) =>
+  v !== null && typeof v === 'object' ? JSON.stringify(v) : (v ?? null);
 
 /** Turns audit events of one rate row into history entries, newest first. */
 export function rateHistoryEntries(events: AuditEvent[]): RateHistoryEntry[] {

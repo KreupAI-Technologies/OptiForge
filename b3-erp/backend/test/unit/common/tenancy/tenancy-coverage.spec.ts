@@ -42,7 +42,7 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/it-admin/services/company-export.service.ts':
     "per-company data export: lists tables with a company column, then reads only rows where it equals the caller's companyId ($1)",
   'modules/estimation/services/rate-history.ts':
-    'display names of the users in a rate row\'s audit events (row ownership checked by the caller)',
+    "display names of the users in a rate row's audit events (row ownership checked by the caller)",
   'common/jobs/jobs.service.ts':
     'job_outbox relay by queue name (system work) and per-queue counts for system admins',
   'common/numbering/next-sequential-number.ts':

@@ -59,18 +59,42 @@ describe('CrmMastersService campaigns', () => {
     const r = repo();
     const service = new CrmMastersService({} as any, r);
     const out = await service.createCampaign(
-      { name: 'Promo', budget: 10, assignedToName: 'Asha', objective: 'Leads', totalLeads: 50, actualCost: 4 },
+      {
+        name: 'Promo',
+        budget: 10,
+        assignedToName: 'Asha',
+        objective: 'Leads',
+        totalLeads: 50,
+        actualCost: 4,
+      },
       'co-1',
     );
     const saved = r.save.mock.calls[0][0];
-    expect(saved).toMatchObject({ companyId: 'co-1', name: 'Promo', owner: 'Asha', spent: 4, goals: { objective: 'Leads' }, metrics: { totalLeads: 50 } });
+    expect(saved).toMatchObject({
+      companyId: 'co-1',
+      name: 'Promo',
+      owner: 'Asha',
+      spent: 4,
+      goals: { objective: 'Leads' },
+      metrics: { totalLeads: 50 },
+    });
     expect(saved).not.toHaveProperty('assignedToName');
-    expect(out).toMatchObject({ assignedToName: 'Asha', objective: 'Leads', totalLeads: 50, actualCost: 4 });
+    expect(out).toMatchObject({
+      assignedToName: 'Asha',
+      objective: 'Leads',
+      totalLeads: 50,
+      actualCost: 4,
+    });
   });
 
   it('an update keeps the other goals and metrics', async () => {
     const r = repo();
-    r.findOne.mockResolvedValue({ id: 'c1', name: 'Promo', goals: { objective: 'Old', kpi: 'CTR' }, metrics: { totalLeads: 5, opens: 9 } });
+    r.findOne.mockResolvedValue({
+      id: 'c1',
+      name: 'Promo',
+      goals: { objective: 'Old', kpi: 'CTR' },
+      metrics: { totalLeads: 5, opens: 9 },
+    });
     const service = new CrmMastersService({} as any, r);
     await service.updateCampaign('c1', { objective: 'New', totalLeads: 7 });
     expect(r.save.mock.calls[0][0]).toMatchObject({

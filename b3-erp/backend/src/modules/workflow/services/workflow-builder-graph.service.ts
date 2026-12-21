@@ -44,10 +44,7 @@ export class WorkflowBuilderGraphService {
     return this.repo.save(graph);
   }
 
-  async update(
-    id: string,
-    dto: SaveWorkflowBuilderGraphDto,
-  ): Promise<WorkflowBuilderGraph> {
+  async update(id: string, dto: SaveWorkflowBuilderGraphDto): Promise<WorkflowBuilderGraph> {
     const graph = await this.findOne(id);
     if (dto.name !== undefined) graph.name = dto.name;
     if (dto.description !== undefined) graph.description = dto.description;

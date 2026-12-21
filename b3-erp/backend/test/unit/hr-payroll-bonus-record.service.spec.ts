@@ -55,16 +55,12 @@ describe('PayrollBonusRecordService', () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create({ amount: 5000 } as any);
-    expect(result).toEqual(
-      expect.objectContaining({ companyId: 'company-1', amount: 5000 }),
-    );
+    expect(result).toEqual(expect.objectContaining({ companyId: 'company-1', amount: 5000 }));
   });
 
   it('update throws NotFoundException when missing', async () => {
     repo.findOne.mockResolvedValue(null);
-    await expect(service.update('x', {} as any)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.update('x', {} as any)).rejects.toThrow(NotFoundException);
   });
 
   it('remove deletes the found entity', async () => {

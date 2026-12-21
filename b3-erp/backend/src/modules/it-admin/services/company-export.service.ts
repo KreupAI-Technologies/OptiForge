@@ -55,7 +55,11 @@ export class CompanyExportService {
     }
     const out: ExportTable[] = [];
     for (const [table, set] of byTable) {
-      const companyColumn = set.has('companyId') ? 'companyId' : set.has('company_id') ? 'company_id' : null;
+      const companyColumn = set.has('companyId')
+        ? 'companyId'
+        : set.has('company_id')
+          ? 'company_id'
+          : null;
       if (!companyColumn) continue;
       out.push({ table, companyColumn, hasId: set.has('id') });
     }
@@ -110,7 +114,10 @@ export class CompanyExportService {
   }
 
   /** Rows of one table owned by `companyId`, in pages. */
-  private async *rowsOf(t: ExportTable, companyId: string): AsyncGenerator<Record<string, unknown>> {
+  private async *rowsOf(
+    t: ExportTable,
+    companyId: string,
+  ): AsyncGenerator<Record<string, unknown>> {
     const col = ident(t.companyColumn);
     const from = ident(t.table);
     if (t.hasId) {
@@ -148,6 +155,8 @@ export class CompanyExportService {
         total++;
       }
     }
-    this.logger.log(`Company ${companyId} exported ${total} rows from ${tables.length} tables by ${TenantContext.current()?.userId ?? 'unknown'}`);
+    this.logger.log(
+      `Company ${companyId} exported ${total} rows from ${tables.length} tables by ${TenantContext.current()?.userId ?? 'unknown'}`,
+    );
   }
 }

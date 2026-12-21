@@ -33,10 +33,7 @@ export class CrmEmailCampaignService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CrmEmailCampaign>,
-  ): Promise<CrmEmailCampaign> {
+  async update(id: string, data: Partial<CrmEmailCampaign>): Promise<CrmEmailCampaign> {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);
@@ -76,12 +73,8 @@ export class CrmEmailCampaignService {
         revenue,
         roi: spent > 0 ? Math.round(((revenue - spent) / spent) * 100) : 0,
         conversions,
-        conversionRate:
-          delivered > 0
-            ? Math.round((conversions / delivered) * 1000) / 10
-            : 0,
-        clickRate:
-          delivered > 0 ? Math.round((clicked / delivered) * 1000) / 10 : 0,
+        conversionRate: delivered > 0 ? Math.round((conversions / delivered) * 1000) / 10 : 0,
+        clickRate: delivered > 0 ? Math.round((clicked / delivered) * 1000) / 10 : 0,
       };
     });
 
@@ -97,24 +90,15 @@ export class CrmEmailCampaignService {
         delivered,
         opened: num(e.opened),
         clicked: num(e.clicked),
-        openRate:
-          delivered > 0
-            ? Math.round((num(e.opened) / delivered) * 1000) / 10
-            : 0,
-        clickRate:
-          delivered > 0
-            ? Math.round((num(e.clicked) / delivered) * 1000) / 10
-            : 0,
+        openRate: delivered > 0 ? Math.round((num(e.opened) / delivered) * 1000) / 10 : 0,
+        clickRate: delivered > 0 ? Math.round((num(e.clicked) / delivered) * 1000) / 10 : 0,
       };
     });
 
     const totalBudget = campaignRows.reduce((s, r) => s + r.budget, 0);
     const totalSpent = campaignRows.reduce((s, r) => s + r.spent, 0);
     const totalRevenue = campaignRows.reduce((s, r) => s + r.revenue, 0);
-    const totalConversions = campaignRows.reduce(
-      (s, r) => s + r.conversions,
-      0,
-    );
+    const totalConversions = campaignRows.reduce((s, r) => s + r.conversions, 0);
 
     return {
       summary: {
@@ -125,9 +109,7 @@ export class CrmEmailCampaignService {
         totalRevenue,
         totalConversions,
         overallRoi:
-          totalSpent > 0
-            ? Math.round(((totalRevenue - totalSpent) / totalSpent) * 100)
-            : 0,
+          totalSpent > 0 ? Math.round(((totalRevenue - totalSpent) / totalSpent) * 100) : 0,
       },
       campaigns: campaignRows,
       emailCampaigns: emailRows,

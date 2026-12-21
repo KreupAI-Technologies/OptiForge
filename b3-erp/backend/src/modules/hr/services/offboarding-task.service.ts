@@ -18,9 +18,7 @@ export class OffboardingTaskService {
     department?: string;
     search?: string;
   }): Promise<OffboardingTask[]> {
-    const qb = this.repo
-      .createQueryBuilder('task')
-      .orderBy('task.createdAt', 'DESC');
+    const qb = this.repo.createQueryBuilder('task').orderBy('task.createdAt', 'DESC');
 
     qb.where('task.companyId = :companyId', {
       companyId: companyOr(filters?.companyId, 'company-1'),
@@ -53,9 +51,7 @@ export class OffboardingTaskService {
     return entity;
   }
 
-  async create(
-    data: Partial<OffboardingTask> & { companyId?: string },
-  ): Promise<OffboardingTask> {
+  async create(data: Partial<OffboardingTask> & { companyId?: string }): Promise<OffboardingTask> {
     const entity = this.repo.create({
       ...data,
       companyId: companyOr(data.companyId, 'company-1'),
@@ -63,10 +59,7 @@ export class OffboardingTaskService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<OffboardingTask>,
-  ): Promise<OffboardingTask> {
+  async update(id: string, data: Partial<OffboardingTask>): Promise<OffboardingTask> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

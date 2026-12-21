@@ -161,4 +161,4 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
     LogisticsManagementService,
   ],
 })
-export class LogisticsModule { }
+export class LogisticsModule {}

@@ -1,9 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  ItemType,
-  ItemStatus,
-  ValuationMethod,
-} from '../entities/item.entity';
+import { ItemType, ItemStatus, ValuationMethod } from '../entities/item.entity';
 
 export class ItemResponseDto {
   @ApiProperty()

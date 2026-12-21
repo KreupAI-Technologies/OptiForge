@@ -27,9 +27,7 @@ export class ReviewCycleService {
     return entity;
   }
 
-  async create(
-    data: Partial<ReviewCycle> & { companyId: string },
-  ): Promise<ReviewCycle> {
+  async create(data: Partial<ReviewCycle> & { companyId: string }): Promise<ReviewCycle> {
     const entity = this.repo.create(data);
     if (!entity.cycleCode) {
       entity.cycleCode = await nextDocumentNumber(this.repo, 'cycleCode', {

@@ -24,7 +24,10 @@ export class PmDocumentsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmDocumentEntity)) body: Partial<PmDocumentEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmDocumentEntity)) body: Partial<PmDocumentEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

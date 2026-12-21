@@ -56,14 +56,16 @@ describe('PayrollSalaryRevisionService', () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create({ category: 'increment-arrears', newSalary: 90000 } as any);
-    expect(result).toEqual(
-      expect.objectContaining({ companyId: 'company-1', newSalary: 90000 }),
-    );
+    expect(result).toEqual(expect.objectContaining({ companyId: 'company-1', newSalary: 90000 }));
   });
 
   it('create refuses a salary revision, which goes through propose', async () => {
-    await expect(service.create({ category: 'revision', revisedSalary: 90000 } as any)).rejects.toThrow(BadRequestException);
-    await expect(service.create({ revisedSalary: 90000 } as any)).rejects.toThrow(BadRequestException);
+    await expect(
+      service.create({ category: 'revision', revisedSalary: 90000 } as any),
+    ).rejects.toThrow(BadRequestException);
+    await expect(service.create({ revisedSalary: 90000 } as any)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });
 
@@ -148,8 +150,6 @@ describe('PayrollReportService', () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create({ reportName: 'PF' } as any);
-    expect(result).toEqual(
-      expect.objectContaining({ companyId: 'company-1', reportName: 'PF' }),
-    );
+    expect(result).toEqual(expect.objectContaining({ companyId: 'company-1', reportName: 'PF' }));
   });
 });

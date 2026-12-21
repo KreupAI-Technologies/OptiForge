@@ -21,9 +21,7 @@ export class RFQTemplateController {
 
   @Get()
   @ApiOperation({ summary: 'List RFQ/RFP templates' })
-  findAll(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<RFQTemplate[]> {
+  findAll(@Headers('x-company-id') companyId: string): Promise<RFQTemplate[]> {
     return this.templateService.findAll(companyId);
   }
 
@@ -39,10 +37,7 @@ export class RFQTemplateController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete an RFQ/RFP template' })
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.templateService.delete(companyId, id);
   }
 }

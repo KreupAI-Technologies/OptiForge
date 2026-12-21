@@ -51,7 +51,9 @@ export class SupportTicketsController {
       escalated: escalated === 'true',
       search,
     };
-    return page ? this.desk.listPage(filters, Number(page), Number(pageSize) || undefined) : this.desk.list(filters);
+    return page
+      ? this.desk.listPage(filters, Number(page), Number(pageSize) || undefined)
+      : this.desk.list(filters);
   }
 
   @Get('sla/dashboard')

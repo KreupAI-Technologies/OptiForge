@@ -13,18 +13,14 @@ import { companyOr } from '../../../common/tenancy/tenant-context';
 export class PortalDocumentService {
   private readonly logger = new Logger(PortalDocumentService.name);
 
-  constructor(
-    @InjectDataSource() private readonly dataSource: DataSource,
-  ) {}
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
   private async safeQuery<T = any>(sql: string, params: any[]): Promise<T[]> {
     try {
       const rows = await this.dataSource.query(sql, params);
       return Array.isArray(rows) ? rows : [];
     } catch (err) {
-      this.logger.warn(
-        `portal documents read fell back to []: ${(err as Error).message}`,
-      );
+      this.logger.warn(`portal documents read fell back to []: ${(err as Error).message}`);
       return [];
     }
   }

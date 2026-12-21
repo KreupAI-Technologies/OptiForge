@@ -15,7 +15,14 @@ import {
 } from 'class-validator';
 import { INTERVIEW_RECOMMENDATIONS, InterviewRecommendation } from './recruitment.entity';
 
-const EMPLOYMENT_TYPES = ['Full Time', 'Part Time', 'Contract', 'Intern', 'Consultant', 'Temporary'];
+const EMPLOYMENT_TYPES = [
+  'Full Time',
+  'Part Time',
+  'Contract',
+  'Intern',
+  'Consultant',
+  'Temporary',
+];
 
 export class CreateRequisitionDto {
   @IsString() @IsNotEmpty() @MaxLength(200) title!: string;
@@ -53,7 +60,8 @@ export class CreateCandidateDto {
   @IsString() @IsNotEmpty() @MaxLength(50) lastName!: string;
   @IsEmail() @MaxLength(100) email!: string;
   @IsOptional() @IsString() @MaxLength(20) phone?: string;
-  @IsOptional() @IsIn(['Direct', 'Referral', 'Job Portal', 'LinkedIn', 'Agency', 'Campus', 'Walk-in', 'Other'])
+  @IsOptional()
+  @IsIn(['Direct', 'Referral', 'Job Portal', 'LinkedIn', 'Agency', 'Campus', 'Walk-in', 'Other'])
   source?: string;
   @IsOptional() @IsString() @MaxLength(120) referredBy?: string;
   @IsOptional() @IsString() @MaxLength(120) currentCompany?: string;

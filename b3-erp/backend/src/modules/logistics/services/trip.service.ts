@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
 import { advisoryTransactionLock } from '../../../common/numbering';
@@ -12,11 +8,7 @@ import { Shipment, ShipmentStatus, Trip, TripStatus } from '../entities';
 const RESERVING_TRIPS = [TripStatus.SCHEDULED, TripStatus.IN_PROGRESS, TripStatus.DELAYED];
 /** A running trip; GPS tracking marks it Delayed when it passes its planned end. */
 const RUNNING_TRIPS = [TripStatus.IN_PROGRESS, TripStatus.DELAYED];
-import {
-  CreateTripDto,
-  UpdateTripDto,
-  TripResponseDto,
-} from '../dto';
+import { CreateTripDto, UpdateTripDto, TripResponseDto } from '../dto';
 
 @Injectable()
 export class TripService {
@@ -31,9 +23,7 @@ export class TripService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Trip with number ${createDto.tripNumber} already exists`,
-      );
+      throw new BadRequestException(`Trip with number ${createDto.tripNumber} already exists`);
     }
 
     const trip = this.tripRepository.create({
@@ -82,10 +72,7 @@ export class TripService {
     return this.mapToResponseDto(trip);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateTripDto,
-  ): Promise<TripResponseDto> {
+  async update(id: string, updateDto: UpdateTripDto): Promise<TripResponseDto> {
     const trip = await this.tripRepository.findOne({ where: { id } });
 
     if (!trip) {
@@ -128,7 +115,10 @@ export class TripService {
         throw new BadRequestException('Assign a vehicle and a driver before scheduling');
       }
       // Sorted, so two releases always take the locks in the same order.
-      for (const key of [`logistics_trips:vehicle:${trip.vehicleId}`, `logistics_trips:driver:${trip.driverId}`].sort()) {
+      for (const key of [
+        `logistics_trips:vehicle:${trip.vehicleId}`,
+        `logistics_trips:driver:${trip.driverId}`,
+      ].sort()) {
         await advisoryTransactionLock(m, key);
       }
       const busy = await trips.findOne({
@@ -224,11 +214,7 @@ export class TripService {
     return this.mapToResponseDto(updated);
   }
 
-  async updateLocation(
-    id: string,
-    latitude: number,
-    longitude: number,
-  ): Promise<TripResponseDto> {
+  async updateLocation(id: string, latitude: number, longitude: number): Promise<TripResponseDto> {
     const trip = await this.tripRepository.findOne({ where: { id } });
 
     if (!trip) {

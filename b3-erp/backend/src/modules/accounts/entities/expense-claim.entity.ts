@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 @Entity('expense_claims')
 export class ExpenseClaim {
@@ -7,57 +14,61 @@ export class ExpenseClaim {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    claimNumber: string;
+  @Column()
+  claimNumber: string;
 
-    @Column()
-    employeeId: string;
+  @Column()
+  employeeId: string;
 
-    @Column()
-    employeeName: string;
+  @Column()
+  employeeName: string;
 
-    @Column({ type: 'date' })
-    claimDate: Date;
+  @Column({ type: 'date' })
+  claimDate: Date;
 
-    @Column('decimal', { precision: 10, scale: 2 })
-    totalAmount: number;
+  @Column('decimal', { precision: 10, scale: 2 })
+  totalAmount: number;
 
-    @Column()
-    category: string;
+  @Column()
+  category: string;
 
-    @Column('text')
-    description: string;
+  @Column('text')
+  description: string;
 
-    @Column('simple-array', { nullable: true })
-    receipts: string[]; // File URLs
+  @Column('simple-array', { nullable: true })
+  receipts: string[]; // File URLs
 
-    @Column({ type: 'enum', enum: ['draft', 'pending', 'approved', 'rejected', 'paid'], default: 'draft' })
-    status: string;
+  @Column({
+    type: 'enum',
+    enum: ['draft', 'pending', 'approved', 'rejected', 'paid'],
+    default: 'draft',
+  })
+  status: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    approvedBy: string;
+  @Column({ type: 'varchar', nullable: true })
+  approvedBy: string;
 
-    @Column({ type: 'date', nullable: true })
-    approvedDate: Date;
+  @Column({ type: 'date', nullable: true })
+  approvedDate: Date;
 
-    @Column({ type: 'date', nullable: true })
-    paidDate: Date;
+  @Column({ type: 'date', nullable: true })
+  paidDate: Date;
 
-    @Column({ type: 'varchar', nullable: true })
-    paidBy: string;
+  @Column({ type: 'varchar', nullable: true })
+  paidBy: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    paymentReference: string;
+  @Column({ type: 'varchar', nullable: true })
+  paymentReference: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    rejectionReason: string;
+  @Column({ type: 'varchar', nullable: true })
+  rejectionReason: string;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

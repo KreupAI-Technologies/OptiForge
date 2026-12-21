@@ -22,12 +22,18 @@ export class SupplierCollaborationProjectController {
   }
 
   @Get(':id')
-  findOne(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<SupplierCollaborationProject> {
+  findOne(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<SupplierCollaborationProject> {
     return this.service.findOne(companyId, id);
   }
 
   @Post()
-  create(@Headers('x-company-id') companyId: string, @Body() dto: CreateCollabProjectDto): Promise<SupplierCollaborationProject> {
+  create(
+    @Headers('x-company-id') companyId: string,
+    @Body() dto: CreateCollabProjectDto,
+  ): Promise<SupplierCollaborationProject> {
     return this.service.create(companyId, dto);
   }
 

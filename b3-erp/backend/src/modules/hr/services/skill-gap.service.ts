@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SkillGap, SkillGapStatus, SkillGapPriority } from '../entities/skill-gap.entity';
-import {
-  CreateSkillGapDto,
-  UpdateSkillGapDto,
-  SkillGapResponseDto,
-} from '../dto';
+import { CreateSkillGapDto, UpdateSkillGapDto, SkillGapResponseDto } from '../dto';
 
 @Injectable()
 export class SkillGapService {
@@ -64,7 +56,9 @@ export class SkillGapService {
     }
 
     if (filters?.departmentId) {
-      queryBuilder.andWhere('skillGap.departmentId = :departmentId', { departmentId: filters.departmentId });
+      queryBuilder.andWhere('skillGap.departmentId = :departmentId', {
+        departmentId: filters.departmentId,
+      });
     }
 
     const gaps = await queryBuilder.getMany();

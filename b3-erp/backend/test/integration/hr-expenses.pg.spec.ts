@@ -57,7 +57,10 @@ describePg('HR expenses and travel', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
     claims = new ExpenseClaimService(
       ds.getRepository(ExpenseClaim),
       ds.getRepository(ExpenseCategory),
@@ -65,7 +68,10 @@ describePg('HR expenses and travel', () => {
       ds,
     );
     trips = new TravelRequestService(ds.getRepository(TravelRequest));
-    advances = new TravelAdvanceService(ds.getRepository(TravelAdvance), ds.getRepository(TravelRequest));
+    advances = new TravelAdvanceService(
+      ds.getRepository(TravelAdvance),
+      ds.getRepository(TravelRequest),
+    );
   });
 
   afterAll(async () => {
@@ -77,11 +83,22 @@ describePg('HR expenses and travel', () => {
   });
 
   it('runs a claim from draft through rejection, resubmission, approval and payment', async () => {
-    const c = await emp(() => claims.create({ companyId: A, status: 'draft', employeeName: 'Asha', category: 'Meals', amount: 1200, approver: 'emp' } as any));
+    const c = await emp(() =>
+      claims.create({
+        companyId: A,
+        status: 'draft',
+        employeeName: 'Asha',
+        category: 'Meals',
+        amount: 1200,
+        approver: 'emp',
+      } as any),
+    );
     expect(c.status).toBe('draft');
     expect(c.claimNumber).toMatch(/^EXP-\d{4}-00001$/);
     expect(c.approver).toBeFalsy();
-    await expect(emp(() => claims.create({ companyId: A, employeeName: 'Asha', amount: 0 }))).rejects.toThrow(/more than zero/);
+    await expect(
+      emp(() => claims.create({ companyId: A, employeeName: 'Asha', amount: 0 })),
+    ).rejects.toThrow(/more than zero/);
 
     await emp(() => claims.submit(c.id));
     await expect(emp(() => claims.update(c.id, { amount: 5 }))).rejects.toThrow(/can't be edited/);
@@ -92,11 +109,15 @@ describePg('HR expenses and travel', () => {
     const again = await emp(() => claims.submit(c.id));
     expect(again.rejectionReason).toBeNull();
 
-    await expect(mgr(() => claims.pay(c.id, { paymentMethod: 'bank_transfer', paymentReference: 'UTR1' }))).rejects.toThrow(/pending/);
+    await expect(
+      mgr(() => claims.pay(c.id, { paymentMethod: 'bank_transfer', paymentReference: 'UTR1' })),
+    ).rejects.toThrow(/pending/);
     const ok = await mgr(() => claims.approve(c.id));
     expect(ok.approver).toBe('mgr');
     await expect(mgr(() => claims.approve(c.id))).rejects.toThrow(/approved/);
-    const paid = await mgr(() => claims.pay(c.id, { paymentMethod: 'bank_transfer', paymentReference: 'UTR1' }));
+    const paid = await mgr(() =>
+      claims.pay(c.id, { paymentMethod: 'bank_transfer', paymentReference: 'UTR1' }),
+    );
     expect(paid.status).toBe('paid');
     expect(Number(paid.netPayable)).toBe(1100);
     await expect(emp(() => claims.remove(c.id))).rejects.toThrow(/draft/);
@@ -107,26 +128,51 @@ describePg('HR expenses and travel', () => {
 
   it('approves a trip, then advances against it and settles the balance', async () => {
     await expect(
-      emp(() => trips.create({ companyId: A, employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-08' })),
+      emp(() =>
+        trips.create({
+          companyId: A,
+          employeeName: 'Asha',
+          toLocation: 'Pune',
+          startDate: '2027-01-10',
+          endDate: '2027-01-08',
+        }),
+      ),
     ).rejects.toThrow(/before it starts/);
     const t = await emp(() =>
-      trips.create({ companyId: A, employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-12', estimatedCost: 20000 }),
+      trips.create({
+        companyId: A,
+        employeeName: 'Asha',
+        toLocation: 'Pune',
+        startDate: '2027-01-10',
+        endDate: '2027-01-12',
+        estimatedCost: 20000,
+      }),
     );
     expect(t.status).toBe('pending');
     expect(t.duration).toBe(3);
     expect(t.requestNumber).toMatch(/^TR-/);
 
-    await expect(emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 5000 }))).rejects.toThrow(/approved trip/);
+    await expect(
+      emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 5000 })),
+    ).rejects.toThrow(/approved trip/);
     await expect(emp(() => trips.approve(t.id))).rejects.toThrow();
     await mgr(() => trips.approve(t.id));
 
-    await expect(emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 25000 }))).rejects.toThrow(/estimated cost/);
-    const a = await emp(() => advances.create({ companyId: A, tripNumber: t.requestNumber, advanceAmount: 8000 }));
+    await expect(
+      emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 25000 })),
+    ).rejects.toThrow(/estimated cost/);
+    const a = await emp(() =>
+      advances.create({ companyId: A, tripNumber: t.requestNumber, advanceAmount: 8000 }),
+    );
     expect(a.travelRequestId).toBe(t.id);
     expect(a.destination).toBe('Pune');
-    await expect(emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 1000 }))).rejects.toThrow(/already has/);
+    await expect(
+      emp(() => advances.create({ companyId: A, travelRequestId: t.id, advanceAmount: 1000 })),
+    ).rejects.toThrow(/already has/);
 
-    await expect(mgr(() => advances.disburse(a.id, { paymentReference: 'UTR9' }))).rejects.toThrow(/pending/);
+    await expect(mgr(() => advances.disburse(a.id, { paymentReference: 'UTR9' }))).rejects.toThrow(
+      /pending/,
+    );
     await expect(emp(() => advances.approve(a.id))).rejects.toThrow();
     await mgr(() => advances.approve(a.id));
     await mgr(() => advances.disburse(a.id, { paymentReference: 'UTR9' }));
@@ -141,7 +187,13 @@ describePg('HR expenses and travel', () => {
     const sys = <T>(username: string, fn: () => Promise<T>) =>
       TenantContext.run({ companyId: A, userId: username, username, isSystemAdmin: true }, fn);
     await emp(() =>
-      ds.getRepository(ExpenseCategory).save({ companyId: A, name: 'Hotel', maxAmount: 8000, requiresReceipt: true, receiptThreshold: 1000 } as any),
+      ds.getRepository(ExpenseCategory).save({
+        companyId: A,
+        name: 'Hotel',
+        maxAmount: 8000,
+        requiresReceipt: true,
+        receiptThreshold: 1000,
+      } as any),
     );
     await emp(() =>
       ds.getRepository(ExpenseApprovalRule).save({
@@ -149,20 +201,51 @@ describePg('HR expenses and travel', () => {
         name: 'Big hotel bills',
         category: 'Hotel',
         minAmount: 5000,
-        levels: [{ level: 1, role: 'MANAGER' }, { level: 2, role: 'FINANCE' }],
+        levels: [
+          { level: 1, role: 'MANAGER' },
+          { level: 2, role: 'FINANCE' },
+        ],
       } as any),
     );
-    await expect(emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'hotel', amount: 9000, receiptAttached: true }))).rejects.toThrow(/capped at 8000/);
-    await expect(emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 2000 }))).rejects.toThrow(/need a receipt/);
-    const small = await emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 800 }));
+    await expect(
+      emp(() =>
+        claims.create({
+          companyId: A,
+          employeeName: 'Asha',
+          category: 'hotel',
+          amount: 9000,
+          receiptAttached: true,
+        }),
+      ),
+    ).rejects.toThrow(/capped at 8000/);
+    await expect(
+      emp(() =>
+        claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 2000 }),
+      ),
+    ).rejects.toThrow(/need a receipt/);
+    const small = await emp(() =>
+      claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 800 }),
+    );
     expect((await mgr(() => claims.approve(small.id))).status).toBe('approved');
 
-    const big = await emp(() => claims.create({ companyId: A, employeeName: 'Asha', category: 'Hotel', amount: 6000, receiptAttached: true }));
-    await expect(mgr(() => claims.approve(big.id))).rejects.toThrow(/needs a holder of the MANAGER role/);
+    const big = await emp(() =>
+      claims.create({
+        companyId: A,
+        employeeName: 'Asha',
+        category: 'Hotel',
+        amount: 6000,
+        receiptAttached: true,
+      }),
+    );
+    await expect(mgr(() => claims.approve(big.id))).rejects.toThrow(
+      /needs a holder of the MANAGER role/,
+    );
     const l1 = await sys('boss', () => claims.approve(big.id));
     expect(l1.status).toBe('pending');
     expect(l1.approvalLevel).toBe(1);
-    await expect(sys('boss', () => claims.approve(big.id))).rejects.toThrow(/already approved an earlier level/);
+    await expect(sys('boss', () => claims.approve(big.id))).rejects.toThrow(
+      /already approved an earlier level/,
+    );
     const l2 = await sys('cfo', () => claims.approve(big.id));
     expect(l2.status).toBe('approved');
     expect(l2.approvalTrail?.map((t) => t.by)).toEqual(['boss', 'cfo']);

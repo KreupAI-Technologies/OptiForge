@@ -5,9 +5,7 @@ import { ConfigService } from '@nestjs/config';
  * Cache configuration factory
  * Supports Redis for production and in-memory for development
  */
-export const cacheConfigFactory = (
-  configService: ConfigService,
-): CacheModuleOptions => {
+export const cacheConfigFactory = (configService: ConfigService): CacheModuleOptions => {
   const isProduction = configService.get('NODE_ENV') === 'production';
   const redisUrl = configService.get<string>('REDIS_URL');
 

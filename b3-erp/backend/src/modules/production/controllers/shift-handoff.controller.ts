@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShiftHandoffService } from '../services/shift-handoff.service';
@@ -14,7 +23,9 @@ export class ShiftHandoffController {
   @Post()
   @ApiOperation({ summary: 'Create shift handoff' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ShiftHandoff)) createDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
+  async create(
+    @Body(new EntityBodyPipe(ShiftHandoff)) createDto: Partial<ShiftHandoff>,
+  ): Promise<ShiftHandoff> {
     return this.shiftHandoffService.create(createDto);
   }
 
@@ -34,7 +45,14 @@ export class ShiftHandoffController {
     @Query('workstationId') workstationId?: string,
     @Query('productionLineId') productionLineId?: string,
   ): Promise<ShiftHandoff[]> {
-    return this.shiftHandoffService.findAll({ companyId, status, outgoingShiftType, incomingShiftType, workstationId, productionLineId });
+    return this.shiftHandoffService.findAll({
+      companyId,
+      status,
+      outgoingShiftType,
+      incomingShiftType,
+      workstationId,
+      productionLineId,
+    });
   }
 
   @Get('pending')
@@ -54,7 +72,11 @@ export class ShiftHandoffController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.shiftHandoffService.getHandoffSummary(companyId, new Date(startDate), new Date(endDate));
+    return this.shiftHandoffService.getHandoffSummary(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get(':id')
@@ -67,7 +89,10 @@ export class ShiftHandoffController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shift handoff' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShiftHandoff)) updateDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ShiftHandoff)) updateDto: Partial<ShiftHandoff>,
+  ): Promise<ShiftHandoff> {
     return this.shiftHandoffService.update(id, updateDto);
   }
 
@@ -100,7 +125,12 @@ export class ShiftHandoffController {
     @Param('id') id: string,
     @Body() data: { incomingUserId: string; incomingUserName: string; notes?: string },
   ): Promise<ShiftHandoff> {
-    return this.shiftHandoffService.acknowledgeHandoff(id, data.incomingUserId, data.incomingUserName, data.notes);
+    return this.shiftHandoffService.acknowledgeHandoff(
+      id,
+      data.incomingUserId,
+      data.incomingUserName,
+      data.notes,
+    );
   }
 
   @Put(':id/checklist/:itemId')
@@ -112,7 +142,13 @@ export class ShiftHandoffController {
     @Param('itemId') itemId: string,
     @Body() update: { isCompleted: boolean; notes?: string; completedBy?: string },
   ): Promise<ShiftHandoff> {
-    return this.shiftHandoffService.updateChecklistItem(id, itemId, update.isCompleted, update.notes, update.completedBy);
+    return this.shiftHandoffService.updateChecklistItem(
+      id,
+      itemId,
+      update.isCompleted,
+      update.notes,
+      update.completedBy,
+    );
   }
 
   @Post(':id/issue')

@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException, Optional } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+  Optional,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { announceEvent } from '../../../common/events/announce';
 import { WorkflowEventType } from '../../workflow/events/event-types';
@@ -8,7 +14,10 @@ import { nextSequentialNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { TransactionType } from '../entities/general-ledger.entity';
 import { Invoice, InvoiceLine, InvoiceStatus, InvoiceType } from '../entities/invoice.entity';
-import { PurchaseInvoice, PurchaseInvoiceStatus } from '../../procurement/entities/purchase-invoice.entity';
+import {
+  PurchaseInvoice,
+  PurchaseInvoiceStatus,
+} from '../../procurement/entities/purchase-invoice.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Payment } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
@@ -38,7 +47,8 @@ export function lineTax(line: {
   taxRate?: number | null;
   taxAmount?: number | null;
 }): number {
-  if (line.taxAmount !== undefined && line.taxAmount !== null) return round2(Number(line.taxAmount));
+  if (line.taxAmount !== undefined && line.taxAmount !== null)
+    return round2(Number(line.taxAmount));
   const rate = Number(line.taxRate || 0);
   if (!rate) return 0;
   const net = Number(line.quantity) * Number(line.unitPrice) - Number(line.discountAmount || 0);
@@ -61,20 +71,29 @@ export class InvoiceService {
 
   /** invoice.created / invoice.sent for order tracking and notification rules. */
   private announceInvoice(type: WorkflowEventType, inv: InvoiceResponseDto | Invoice): void {
-    const sales = String(inv.invoiceType ?? '').toLowerCase().includes('sales');
-    announceEvent(this.events, type, {
-      invoiceId: inv.id,
-      invoiceNumber: inv.invoiceNumber,
-      invoiceType: inv.invoiceType,
-      partyName: (inv as Invoice).partyName,
-      ...(sales ? { customerId: (inv as Invoice).partyId } : { vendorId: (inv as Invoice).partyId }),
-      orderId: sales ? (inv as Invoice).referenceId ?? undefined : undefined,
-      totalAmount: Number(inv.totalAmount) || 0,
-      taxAmount: Number(inv.taxAmount) || 0,
-      dueDate: inv.dueDate,
-      status: inv.status,
-      type: sales ? 'sales' : 'purchase',
-    }, (inv as Invoice).companyId);
+    const sales = String(inv.invoiceType ?? '')
+      .toLowerCase()
+      .includes('sales');
+    announceEvent(
+      this.events,
+      type,
+      {
+        invoiceId: inv.id,
+        invoiceNumber: inv.invoiceNumber,
+        invoiceType: inv.invoiceType,
+        partyName: (inv as Invoice).partyName,
+        ...(sales
+          ? { customerId: (inv as Invoice).partyId }
+          : { vendorId: (inv as Invoice).partyId }),
+        orderId: sales ? ((inv as Invoice).referenceId ?? undefined) : undefined,
+        totalAmount: Number(inv.totalAmount) || 0,
+        taxAmount: Number(inv.taxAmount) || 0,
+        dueDate: inv.dueDate,
+        status: inv.status,
+        type: sales ? 'sales' : 'purchase',
+      },
+      (inv as Invoice).companyId,
+    );
   }
 
   /** A supplier bill is booked once: same vendor + same bill number on a live invoice is refused. */
@@ -90,11 +109,15 @@ export class InvoiceService {
       .createQueryBuilder(Invoice, 'i')
       .where('i.partyId = :partyId', { partyId })
       .andWhere('UPPER(i.partyInvoiceNumber) = UPPER(:billNo)', { billNo })
-      .andWhere('i.status NOT IN (:...dead)', { dead: [InvoiceStatus.CANCELLED, InvoiceStatus.VOID] })
+      .andWhere('i.status NOT IN (:...dead)', {
+        dead: [InvoiceStatus.CANCELLED, InvoiceStatus.VOID],
+      })
       .andWhere(exceptId ? 'i.id <> :exceptId' : '1=1', { exceptId })
       .getOne();
     if (clash) {
-      throw new ConflictException(`Bill ${billNo} of this vendor is already booked as ${clash.invoiceNumber}`);
+      throw new ConflictException(
+        `Bill ${billNo} of this vendor is already booked as ${clash.invoiceNumber}`,
+      );
     }
   }
 
@@ -227,7 +250,14 @@ export class InvoiceService {
    * through procurement (3-way matched) count as purchase invoices too.
    */
   async openItems(invoiceType: InvoiceType): Promise<
-    Array<{ documentNumber: string; partyId: string; partyName: string; dueDate: unknown; invoiceDate: unknown; balanceAmount: unknown }>
+    Array<{
+      documentNumber: string;
+      partyId: string;
+      partyName: string;
+      dueDate: unknown;
+      invoiceDate: unknown;
+      balanceAmount: unknown;
+    }>
   > {
     const rows = await this.invoiceRepository
       .createQueryBuilder('invoice')
@@ -251,7 +281,11 @@ export class InvoiceService {
         .where('b.isPostedToAccounting = true')
         .andWhere('b.balanceAmount > 0')
         .andWhere('b.status IN (:...statuses)', {
-          statuses: [PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE],
+          statuses: [
+            PurchaseInvoiceStatus.POSTED,
+            PurchaseInvoiceStatus.PARTIALLY_PAID,
+            PurchaseInvoiceStatus.OVERDUE,
+          ],
         })
         .getMany();
       for (const b of bills) {

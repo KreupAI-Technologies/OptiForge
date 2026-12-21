@@ -46,9 +46,30 @@ const EXPOSURE_REFERENCE: Array<{
   icon: string;
   color: string;
 }> = [
-  { label: 'Ambient Noise', value: '72 dB', limit: '85 dB', status: 'Safe', icon: 'Volume2', color: 'text-blue-500' },
-  { label: 'Airborne Dust', value: '1.2 mg/m³', limit: '5.0 mg/m³', status: 'Safe', icon: 'Wind', color: 'text-teal-500' },
-  { label: 'Chemical Vapor', value: '0.04 ppm', limit: '0.10 ppm', status: 'Warning', icon: 'ShieldAlert', color: 'text-orange-500' },
+  {
+    label: 'Ambient Noise',
+    value: '72 dB',
+    limit: '85 dB',
+    status: 'Safe',
+    icon: 'Volume2',
+    color: 'text-blue-500',
+  },
+  {
+    label: 'Airborne Dust',
+    value: '1.2 mg/m³',
+    limit: '5.0 mg/m³',
+    status: 'Safe',
+    icon: 'Wind',
+    color: 'text-teal-500',
+  },
+  {
+    label: 'Chemical Vapor',
+    value: '0.04 ppm',
+    limit: '0.10 ppm',
+    status: 'Warning',
+    icon: 'ShieldAlert',
+    color: 'text-orange-500',
+  },
 ];
 
 @Injectable()
@@ -182,8 +203,7 @@ export class SafetyReportService {
     // future dueDate or scheduledDate, ordered by proximity.
     const now = new Date();
     const dayMs = 24 * 60 * 60 * 1000;
-    const priorityFor = (days: number) =>
-      days <= 30 ? 'High' : days <= 45 ? 'Medium' : 'Low';
+    const priorityFor = (days: number) => (days <= 30 ? 'High' : days <= 45 ? 'Medium' : 'Low');
     const upcomingDeadlines = inspections
       .map((ins) => {
         const meta = (ins.meta || {}) as Record<string, any>;

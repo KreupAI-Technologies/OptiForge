@@ -3,7 +3,9 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /** Approver identity comes from the login, not the body. */
 export class ApprovePurchaseInvoiceDto {
-  @ApiPropertyOptional({ description: 'Approval notes; required to approve an invoice that failed matching' })
+  @ApiPropertyOptional({
+    description: 'Approval notes; required to approve an invoice that failed matching',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(2000)

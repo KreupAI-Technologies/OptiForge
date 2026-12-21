@@ -36,7 +36,8 @@ export interface SelfUser {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : null);
+const iso = (d: Date | string | null | undefined) =>
+  d ? new Date(d).toISOString().slice(0, 10) : null;
 
 /**
  * Employee self-service: everything here is scoped to the employee record
@@ -55,8 +56,10 @@ export class EmployeeSelfServiceService {
     @InjectRepository(Attendance) private readonly attendance: Repository<Attendance>,
     @InjectRepository(HrDocument) private readonly documents: Repository<HrDocument>,
     @InjectRepository(Attachment) private readonly attachments: Repository<Attachment>,
-    @InjectRepository(CertificateRequest) private readonly certificates: Repository<CertificateRequest>,
-    @InjectRepository(TrainingEnrollment) private readonly enrollments: Repository<TrainingEnrollment>,
+    @InjectRepository(CertificateRequest)
+    private readonly certificates: Repository<CertificateRequest>,
+    @InjectRepository(TrainingEnrollment)
+    private readonly enrollments: Repository<TrainingEnrollment>,
     @InjectRepository(TrainingProgram) private readonly programs: Repository<TrainingProgram>,
     private readonly leave: LeaveApplicationService,
     private readonly training: TrainingWorkflowService,
@@ -74,9 +77,15 @@ export class EmployeeSelfServiceService {
       });
     }
     if (!emp && user.id) {
-      emp = await this.employees.findOne({ where: { userId: user.id }, relations: ['department', 'designation'] });
+      emp = await this.employees.findOne({
+        where: { userId: user.id },
+        relations: ['department', 'designation'],
+      });
     }
-    if (!emp) throw new NotFoundException('Your sign-in is not linked to an employee record. Ask HR to link it.');
+    if (!emp)
+      throw new NotFoundException(
+        'Your sign-in is not linked to an employee record. Ask HR to link it.',
+      );
     return emp;
   }
 
@@ -122,7 +131,8 @@ export class EmployeeSelfServiceService {
     const e = await this.me(user);
     const patch: Partial<Employee> = {};
     for (const [k, v] of Object.entries(dto)) {
-      if (v !== undefined) (patch as Record<string, unknown>)[k] = typeof v === 'string' ? v.trim() || null : v;
+      if (v !== undefined)
+        (patch as Record<string, unknown>)[k] = typeof v === 'string' ? v.trim() || null : v;
     }
     if (Object.keys(patch).length === 0) throw new BadRequestException('Nothing to change');
     await this.employees.update({ id: e.id }, patch);
@@ -135,7 +145,10 @@ export class EmployeeSelfServiceService {
     const e = await this.me(user);
     const year = new Date().getFullYear();
     const [types, balances, applications] = await Promise.all([
-      this.leaveTypes.find({ where: { status: LeaveTypeStatus.ACTIVE }, order: { displayOrder: 'ASC', name: 'ASC' } }),
+      this.leaveTypes.find({
+        where: { status: LeaveTypeStatus.ACTIVE },
+        order: { displayOrder: 'ASC', name: 'ASC' },
+      }),
       this.balances.find({ where: { employeeId: e.id, year } }),
       this.leave.findAll({ employeeId: e.id }),
     ]);
@@ -155,7 +168,11 @@ export class EmployeeSelfServiceService {
       balances: balances.map((b) => ({
         leaveTypeId: b.leaveTypeId,
         leaveType: typeName.get(b.leaveTypeId) ?? 'Leave',
-        allocated: Number(b.allocated) + Number(b.openingBalance ?? 0) + Number(b.carriedForward ?? 0) + Number(b.earned ?? 0),
+        allocated:
+          Number(b.allocated) +
+          Number(b.openingBalance ?? 0) +
+          Number(b.carriedForward ?? 0) +
+          Number(b.earned ?? 0),
         used: Number(b.used),
         pending: Number(b.pending),
         available: Number(b.available),
@@ -196,9 +213,13 @@ export class EmployeeSelfServiceService {
   private async leaveAttachments(employeeId: string, ids: string[]) {
     if (!ids.length) return [];
     const files = await this.attachments.find({ where: { id: In([...new Set(ids)]) } });
-    const own = files.filter((f) => f.entityType === MY_LEAVE_ATTACHMENT_TYPE && f.entityId === employeeId);
+    const own = files.filter(
+      (f) => f.entityType === MY_LEAVE_ATTACHMENT_TYPE && f.entityId === employeeId,
+    );
     if (own.length !== new Set(ids).size) {
-      throw new BadRequestException(`Upload supporting documents as ${MY_LEAVE_ATTACHMENT_TYPE} for your own record first`);
+      throw new BadRequestException(
+        `Upload supporting documents as ${MY_LEAVE_ATTACHMENT_TYPE} for your own record first`,
+      );
     }
     return own.map((f) => ({
       id: f.id,
@@ -274,7 +295,12 @@ export class EmployeeSelfServiceService {
         remarks: r.remarks ?? null,
       })),
       summary: {
-        present: count(AttendanceStatus.PRESENT, AttendanceStatus.LATE, AttendanceStatus.ON_DUTY, AttendanceStatus.WORK_FROM_HOME),
+        present: count(
+          AttendanceStatus.PRESENT,
+          AttendanceStatus.LATE,
+          AttendanceStatus.ON_DUTY,
+          AttendanceStatus.WORK_FROM_HOME,
+        ),
         halfDay: count(AttendanceStatus.HALF_DAY),
         absent: count(AttendanceStatus.ABSENT),
         onLeave: count(AttendanceStatus.ON_LEAVE),
@@ -288,7 +314,10 @@ export class EmployeeSelfServiceService {
 
   async getDocuments(user: SelfUser) {
     const e = await this.me(user);
-    const rows = await this.documents.find({ where: { employeeId: e.id, archived: false }, order: { createdAt: 'DESC' } });
+    const rows = await this.documents.find({
+      where: { employeeId: e.id, archived: false },
+      order: { createdAt: 'DESC' },
+    });
     return rows.map((d) => ({
       id: d.id,
       title: d.title || d.fileName || d.documentType || 'Document',
@@ -311,7 +340,9 @@ export class EmployeeSelfServiceService {
     const e = await this.me(user);
     const file = await this.attachments.findOne({ where: { id: dto.attachmentId } });
     if (!file || file.entityType !== MY_DOCUMENT_ATTACHMENT_TYPE || file.entityId !== e.id) {
-      throw new BadRequestException(`Upload the file as ${MY_DOCUMENT_ATTACHMENT_TYPE} for your own record first`);
+      throw new BadRequestException(
+        `Upload the file as ${MY_DOCUMENT_ATTACHMENT_TYPE} for your own record first`,
+      );
     }
     const doc = await this.documents.save(
       this.documents.create({

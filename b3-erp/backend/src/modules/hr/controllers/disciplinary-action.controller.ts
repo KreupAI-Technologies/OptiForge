@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { DisciplinaryActionService } from '../services/disciplinary-action.service';
 import { DisciplinaryAction } from '../entities/disciplinary-action.entity';
@@ -31,7 +22,8 @@ export class DisciplinaryActionController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(DisciplinaryAction)) body: Partial<DisciplinaryAction> & { companyId: string },
+    @Body(new EntityBodyPipe(DisciplinaryAction))
+    body: Partial<DisciplinaryAction> & { companyId: string },
   ): Promise<DisciplinaryAction> {
     return this.service.create({
       ...body,

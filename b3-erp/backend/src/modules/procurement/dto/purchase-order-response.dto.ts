@@ -118,7 +118,12 @@ export class PurchaseOrderResponseDto {
   balanceAmount?: number;
 
   @ApiPropertyOptional({ description: 'Budget the approved order is committed against' })
-  budgetCommitment?: { budgetId: string; budgetName: string; amount: number; committedAt: string } | null;
+  budgetCommitment?: {
+    budgetId: string;
+    budgetName: string;
+    amount: number;
+    committedAt: string;
+  } | null;
 
   @ApiPropertyOptional()
   sentAt?: string;

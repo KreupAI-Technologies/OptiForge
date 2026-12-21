@@ -12,6 +12,8 @@ export class SalesReportData1797460200000 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "sales_reports" DROP COLUMN "data", DROP COLUMN "toDate", DROP COLUMN "fromDate"`);
+    await queryRunner.query(
+      `ALTER TABLE "sales_reports" DROP COLUMN "data", DROP COLUMN "toDate", DROP COLUMN "fromDate"`,
+    );
   }
 }

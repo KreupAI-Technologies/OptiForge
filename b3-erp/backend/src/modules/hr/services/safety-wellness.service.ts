@@ -39,7 +39,11 @@ export class SafetyWellnessService {
     private readonly repo: Repository<SafetyWellness>,
   ) {}
 
-  async findAll(companyId: string, recordType?: string, status?: string): Promise<SafetyWellness[]> {
+  async findAll(
+    companyId: string,
+    recordType?: string,
+    status?: string,
+  ): Promise<SafetyWellness[]> {
     const where: Record<string, any> = { companyId };
     if (recordType) where.recordType = In(recordType.split(','));
     if (status) where.status = In(status.split(','));
@@ -60,18 +64,37 @@ export class SafetyWellnessService {
 
   private async code(prefix: string) {
     const year = new Date().getFullYear();
-    return nextDocumentNumber(this.repo, 'code', { format: (n) => `${prefix}-${year}-${String(n).padStart(4, '0')}` });
+    return nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `${prefix}-${year}-${String(n).padStart(4, '0')}`,
+    });
   }
 
   // --- Health checkups -----------------------------------------------------------
 
-  async scheduleCheckup(body: { employeeName: string; employeeId?: string; department?: string; category: string; scheduledDate: string; provider: string }): Promise<SafetyWellness> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the checkup for today or later');
+  async scheduleCheckup(body: {
+    employeeName: string;
+    employeeId?: string;
+    department?: string;
+    category: string;
+    scheduledDate: string;
+    provider: string;
+  }): Promise<SafetyWellness> {
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the checkup for today or later');
     const companyId = companyOr(undefined, 'company-1');
     const open = await this.repo.findOne({
-      where: { companyId, recordType: 'checkup', status: 'scheduled', employeeName: body.employeeName.trim(), category: body.category },
+      where: {
+        companyId,
+        recordType: 'checkup',
+        status: 'scheduled',
+        employeeName: body.employeeName.trim(),
+        category: body.category,
+      },
     });
-    if (open) throw new BadRequestException(`${body.employeeName} already has a ${body.category} checkup scheduled (${open.code})`);
+    if (open)
+      throw new BadRequestException(
+        `${body.employeeName} already has a ${body.category} checkup scheduled (${open.code})`,
+      );
     return this.repo.save(
       this.repo.create({
         companyId,
@@ -90,7 +113,10 @@ export class SafetyWellnessService {
     );
   }
 
-  async recordCheckup(id: string, body: { completedDate?: string; result: string; restrictions?: string; nextDueMonths: number }): Promise<SafetyWellness> {
+  async recordCheckup(
+    id: string,
+    body: { completedDate?: string; result: string; restrictions?: string; nextDueMonths: number },
+  ): Promise<SafetyWellness> {
     const c = await this.ofType(id, 'checkup');
     if (c.status !== 'scheduled') throw new BadRequestException(`Checkup is ${c.status}`);
     const done = body.completedDate ?? today();
@@ -101,7 +127,8 @@ export class SafetyWellnessService {
     c.status = 'completed';
     c.completedDate = done;
     c.result = body.result;
-    c.riskLevel = body.result === 'Fit' ? 'Low' : body.result === 'Fit with restrictions' ? 'Medium' : 'High';
+    c.riskLevel =
+      body.result === 'Fit' ? 'Low' : body.result === 'Fit with restrictions' ? 'Medium' : 'High';
     c.nextDue = addMonths(done, body.nextDueMonths);
     c.remarks = (body.restrictions?.trim() || null) as string;
     c.meta = { ...(c.meta ?? {}), recordedBy: actor() };
@@ -110,7 +137,8 @@ export class SafetyWellnessService {
 
   async cancel(id: string, reason: string): Promise<SafetyWellness> {
     const c = await this.findOne(id);
-    if (c.status !== 'scheduled') throw new BadRequestException('Only a scheduled record can be cancelled');
+    if (c.status !== 'scheduled')
+      throw new BadRequestException('Only a scheduled record can be cancelled');
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     c.status = 'cancelled';
     c.remarks = `Cancelled by ${actor()}: ${reason.trim()}`;
@@ -119,8 +147,17 @@ export class SafetyWellnessService {
 
   // --- Programmes ------------------------------------------------------------------
 
-  async createProgram(body: { title: string; category: string; scheduledDate: string; endDate: string; provider?: string; capacity?: number; description?: string }): Promise<SafetyWellness> {
-    if (body.endDate < body.scheduledDate) throw new BadRequestException('The programme ends before it starts');
+  async createProgram(body: {
+    title: string;
+    category: string;
+    scheduledDate: string;
+    endDate: string;
+    provider?: string;
+    capacity?: number;
+    description?: string;
+  }): Promise<SafetyWellness> {
+    if (body.endDate < body.scheduledDate)
+      throw new BadRequestException('The programme ends before it starts');
     return this.repo.save(
       this.repo.create({
         companyId: companyOr(undefined, 'company-1'),
@@ -148,7 +185,8 @@ export class SafetyWellnessService {
       if ((p.nextDue ?? '9') < today()) throw new BadRequestException('This programme has ended');
       const who = employeeName?.trim() || actor();
       const enrolled: Array<{ name: string; at: string; by: string }> = p.meta?.enrolled ?? [];
-      if (enrolled.some((e) => e.name.toLowerCase() === who.toLowerCase())) throw new BadRequestException(`${who} is already enrolled`);
+      if (enrolled.some((e) => e.name.toLowerCase() === who.toLowerCase()))
+        throw new BadRequestException(`${who} is already enrolled`);
       const cap = Number(p.meta?.capacity) || 0;
       if (cap && enrolled.length >= cap) throw new BadRequestException('The programme is full');
       const next = [...enrolled, { name: who, at: new Date().toISOString(), by: actor() }];
@@ -167,7 +205,8 @@ export class SafetyWellnessService {
       if (p.recordType !== 'program') throw new BadRequestException('Not a program record');
       const who = (employeeName?.trim() || actor()).toLowerCase();
       const enrolled: Array<{ name: string }> = p.meta?.enrolled ?? [];
-      if (!enrolled.some((e) => e.name.toLowerCase() === who)) throw new BadRequestException('Not enrolled');
+      if (!enrolled.some((e) => e.name.toLowerCase() === who))
+        throw new BadRequestException('Not enrolled');
       const next = enrolled.filter((e) => e.name.toLowerCase() !== who);
       p.meta = { ...(p.meta ?? {}), enrolled: next };
       p.participants = next.length;
@@ -221,7 +260,8 @@ export class SafetyWellnessService {
 
   async resolveExposure(id: string, action: string): Promise<SafetyWellness> {
     const e = await this.ofType(id, 'occupational');
-    if (e.status !== 'exceeded') throw new BadRequestException('Only an exceeded exposure needs a control action');
+    if (e.status !== 'exceeded')
+      throw new BadRequestException('Only an exceeded exposure needs a control action');
     if (!action?.trim()) throw new BadRequestException('Record the control action taken');
     e.status = 'resolved';
     e.meta = { ...(e.meta ?? {}), action: action.trim(), resolvedBy: actor(), resolvedAt: today() };
@@ -230,8 +270,15 @@ export class SafetyWellnessService {
 
   // --- Ergonomics -------------------------------------------------------------------
 
-  async scheduleErgo(body: { employeeName: string; department?: string; title: string; scheduledDate: string; provider: string }): Promise<SafetyWellness> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the assessment for today or later');
+  async scheduleErgo(body: {
+    employeeName: string;
+    department?: string;
+    title: string;
+    scheduledDate: string;
+    provider: string;
+  }): Promise<SafetyWellness> {
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the assessment for today or later');
     return this.repo.save(
       this.repo.create({
         companyId: companyOr(undefined, 'company-1'),
@@ -248,27 +295,44 @@ export class SafetyWellnessService {
     );
   }
 
-  async recordErgo(id: string, body: { score: number; recommendations: string[] }): Promise<SafetyWellness> {
+  async recordErgo(
+    id: string,
+    body: { score: number; recommendations: string[] },
+  ): Promise<SafetyWellness> {
     const a = await this.ofType(id, 'ergonomics');
     if (a.status !== 'scheduled') throw new BadRequestException(`Assessment is ${a.status}`);
     const recs = body.recommendations.map((r) => r.trim()).filter(Boolean);
     const level = ergoRisk(body.score);
-    if (level !== 'Low' && !recs.length) throw new BadRequestException(`A ${level} risk workstation needs at least one recommendation`);
+    if (level !== 'Low' && !recs.length)
+      throw new BadRequestException(
+        `A ${level} risk workstation needs at least one recommendation`,
+      );
     a.score = body.score;
     a.riskLevel = level;
     a.completedDate = today();
     a.status = recs.length ? 'action-required' : 'completed';
-    a.meta = { ...(a.meta ?? {}), assessedBy: actor(), recommendations: recs.map((text) => ({ text, done: false })) };
+    a.meta = {
+      ...(a.meta ?? {}),
+      assessedBy: actor(),
+      recommendations: recs.map((text) => ({ text, done: false })),
+    };
     return this.repo.save(a);
   }
 
   async completeRecommendation(id: string, index: number, note?: string): Promise<SafetyWellness> {
     const a = await this.ofType(id, 'ergonomics');
-    if (a.status !== 'action-required') throw new BadRequestException('No recommendations are open');
+    if (a.status !== 'action-required')
+      throw new BadRequestException('No recommendations are open');
     const recs = [...(a.meta?.recommendations ?? [])];
     if (!recs[index]) throw new NotFoundException('No such recommendation');
     if (recs[index].done) throw new BadRequestException('Already done');
-    recs[index] = { ...recs[index], done: true, doneBy: actor(), doneAt: today(), note: note?.trim() || null };
+    recs[index] = {
+      ...recs[index],
+      done: true,
+      doneBy: actor(),
+      doneAt: today(),
+      note: note?.trim() || null,
+    };
     a.meta = { ...(a.meta ?? {}), recommendations: recs };
     if (recs.every((r: any) => r.done)) a.status = 'completed';
     return this.repo.save(a);
@@ -276,7 +340,10 @@ export class SafetyWellnessService {
 
   async remove(id: string): Promise<void> {
     const entity = await this.findOne(id);
-    if (!['scheduled', 'cancelled'].includes(entity.status) && !(entity.recordType === 'program' && !entity.participants)) {
+    if (
+      !['scheduled', 'cancelled'].includes(entity.status) &&
+      !(entity.recordType === 'program' && !entity.participants)
+    ) {
       throw new BadRequestException('This record is kept for the occupational health file');
     }
     await this.repo.remove(entity);

@@ -71,7 +71,15 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
         entryType: StockEntryType.MATERIAL_RECEIPT,
         postingDate: new Date().toISOString().slice(0, 10),
         lines: [
-          { itemId, itemCode: itemId, itemName: itemId, quantity: qty, rate, uom: 'pcs', toLocationId: wh },
+          {
+            itemId,
+            itemCode: itemId,
+            itemName: itemId,
+            quantity: qty,
+            rate,
+            uom: 'pcs',
+            toLocationId: wh,
+          },
         ],
       } as any);
       await stock.submit(e.id);
@@ -83,7 +91,9 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
       `SELECT "availableQuantity", "valuationRate" FROM stock_balances WHERE "itemId" = $1 AND "warehouseId" = $2 AND "companyId" = $3`,
       [itemId, wh, A],
     );
-    return rows[0] ? { qty: Number(rows[0].availableQuantity), rate: Number(rows[0].valuationRate) } : null;
+    return rows[0]
+      ? { qty: Number(rows[0].availableQuantity), rate: Number(rows[0].valuationRate) }
+      : null;
   };
   const journalQueued = async (entryId: string) =>
     (await ds.query(`SELECT * FROM ledger_posting_outbox WHERE "sourceId" = $1`, [entryId]))[0];
@@ -106,7 +116,10 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Inv Co', $2)`, [A, 'TAX-INV']);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Inv Co', $2)`, [
+      A,
+      'TAX-INV',
+    ]);
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
@@ -158,8 +171,24 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
         warehouseId: WH,
         reason: 'Recount',
         lines: [
-          { lineNumber: 1, itemId: up, itemCode: up, itemName: up, systemQuantity: 10, physicalQuantity: 12, uom: 'pcs' },
-          { lineNumber: 2, itemId: down, itemCode: down, itemName: down, systemQuantity: 10, physicalQuantity: 7, uom: 'pcs' },
+          {
+            lineNumber: 1,
+            itemId: up,
+            itemCode: up,
+            itemName: up,
+            systemQuantity: 10,
+            physicalQuantity: 12,
+            uom: 'pcs',
+          },
+          {
+            lineNumber: 2,
+            itemId: down,
+            itemCode: down,
+            itemName: down,
+            systemQuantity: 10,
+            physicalQuantity: 7,
+            uom: 'pcs',
+          },
         ],
       }),
     );
@@ -167,9 +196,13 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
 
     // Not before approval.
     await expect(as(() => adjustments.post(adj.id))).rejects.toBeInstanceOf(BadRequestException);
-    await expect(approver(() => adjustments.approve(adj.id))).rejects.toBeInstanceOf(BadRequestException);
+    await expect(approver(() => adjustments.approve(adj.id))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     await as(() => adjustments.submit(adj.id));
-    await expect(as(() => adjustments.approve(adj.id))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(as(() => adjustments.approve(adj.id))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
     await approver(() => adjustments.approve(adj.id));
     const posted = await as(() => adjustments.post(adj.id));
 
@@ -193,7 +226,15 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
         adjustmentDate: new Date().toISOString().slice(0, 10),
         warehouseId: WH,
         lines: [
-          { lineNumber: 1, itemId: it1, itemCode: it1, itemName: it1, systemQuantity: 5, physicalQuantity: 0, uom: 'pcs' },
+          {
+            lineNumber: 1,
+            itemId: it1,
+            itemCode: it1,
+            itemName: it1,
+            systemQuantity: 5,
+            physicalQuantity: 0,
+            uom: 'pcs',
+          },
         ],
       }),
     );
@@ -226,7 +267,16 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
         fromWarehouseName: WH,
         toWarehouseId: WH2,
         toWarehouseName: WH2,
-        lines: [{ lineNumber: 1, itemId: it1, itemCode: it1, itemName: it1, requestedQuantity: 6, uom: 'pcs' }],
+        lines: [
+          {
+            lineNumber: 1,
+            itemId: it1,
+            itemCode: it1,
+            itemName: it1,
+            requestedQuantity: 6,
+            uom: 'pcs',
+          },
+        ],
       } as any),
     );
     await expect(as(() => transfers.dispatch(t.id))).rejects.toBeInstanceOf(BadRequestException);
@@ -259,7 +309,12 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
     await receive(it2, 4, 8);
     // The plan generator picks up every balance in the warehouse; count only ours.
     const plan = await as(() =>
-      counts.generatePlan({ title: 'Weekly', scheduledDate: new Date(), warehouseId: WH, warehouseName: WH }),
+      counts.generatePlan({
+        title: 'Weekly',
+        scheduledDate: new Date(),
+        warehouseId: WH,
+        warehouseName: WH,
+      }),
     );
     const full = await as(() => counts.findOne(plan.id));
     const ours = full.items.filter((i: any) => i.itemId === it1 || i.itemId === it2);
@@ -272,8 +327,9 @@ describePg('Inventory workflows (adjustment, transfer, cycle count)', () => {
 
     const done = await as(() => counts.findOne(plan.id));
     expect(done.status).toBe('reconciled');
-    const adjId = (await ds.query(`SELECT "adjustmentId" FROM cycle_count_plans WHERE id = $1`, [plan.id]))[0]
-      .adjustmentId;
+    const adjId = (
+      await ds.query(`SELECT "adjustmentId" FROM cycle_count_plans WHERE id = $1`, [plan.id])
+    )[0].adjustmentId;
     const adj = await as(() => adjustments.findOne(adjId));
     expect(adj.status).toBe(AdjustmentStatus.SUBMITTED);
     expect(adj.lines).toHaveLength(1);

@@ -1,10 +1,22 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { AlertRule } from '../entities/alert-rule.entity';
 import { SecurityAlert } from '../entities/security-alert.entity';
-import { DETECTORS, DetectorDef, RuleOverrides, detectorByKey, effectiveRule, ruleProblems } from './security-detectors';
+import {
+  DETECTORS,
+  DetectorDef,
+  RuleOverrides,
+  detectorByKey,
+  effectiveRule,
+  ruleProblems,
+} from './security-detectors';
 
 export interface AlertRuleView {
   key: string;
@@ -57,7 +69,13 @@ export class AlertRuleService {
       .andWhere('a.createdAt > :since', { since: new Date(Date.now() - 30 * 86_400_000) })
       .groupBy('a.type')
       .getRawMany<{ type: string; n: string; last: Date | string }>();
-    return DETECTORS.map((def) => this.view(def, rows.find((r) => r.detector === def.key), stats.find((s) => s.type === def.key)));
+    return DETECTORS.map((def) =>
+      this.view(
+        def,
+        rows.find((r) => r.detector === def.key),
+        stats.find((s) => s.type === def.key),
+      ),
+    );
   }
 
   async update(key: string, input: AlertRuleInput, userId?: string): Promise<AlertRuleView> {
@@ -67,9 +85,12 @@ export class AlertRuleService {
     const problems = ruleProblems(def, clean);
     if (problems.length) throw new BadRequestException(problems.join('; '));
     const companyId = this.companyId();
-    const row = (await this.repository.findOne({ where: { companyId, detector: key } })) ?? this.repository.create({ companyId, detector: key });
+    const row =
+      (await this.repository.findOne({ where: { companyId, detector: key } })) ??
+      this.repository.create({ companyId, detector: key });
     for (const [k, v] of Object.entries(clean)) (row as any)[k] = v;
-    if (clean.notifyEmails) row.notifyEmails = [...new Set(clean.notifyEmails.map((e) => e.trim().toLowerCase()))];
+    if (clean.notifyEmails)
+      row.notifyEmails = [...new Set(clean.notifyEmails.map((e) => e.trim().toLowerCase()))];
     row.updatedBy = userId ?? null;
     await this.repository.save(row);
     return (await this.list()).find((r) => r.key === key)!;
@@ -82,7 +103,11 @@ export class AlertRuleService {
     return (await this.list()).find((r) => r.key === key)!;
   }
 
-  private view(def: DetectorDef, row: AlertRule | undefined, stat?: { n: string; last: Date | string }): AlertRuleView {
+  private view(
+    def: DetectorDef,
+    row: AlertRule | undefined,
+    stat?: { n: string; last: Date | string },
+  ): AlertRuleView {
     const rule = effectiveRule(def, row);
     return {
       key: def.key,
@@ -110,10 +135,13 @@ function pick(input: AlertRuleInput): AlertRuleInput {
   const out: AlertRuleInput = {};
   if (typeof input.enabled === 'boolean') out.enabled = input.enabled;
   if (typeof input.severity === 'string') out.severity = input.severity.toLowerCase();
-  if (input.threshold !== undefined && input.threshold !== null) out.threshold = Number(input.threshold);
-  if (input.windowMinutes !== undefined && input.windowMinutes !== null) out.windowMinutes = Number(input.windowMinutes);
+  if (input.threshold !== undefined && input.threshold !== null)
+    out.threshold = Number(input.threshold);
+  if (input.windowMinutes !== undefined && input.windowMinutes !== null)
+    out.windowMinutes = Number(input.windowMinutes);
   if (typeof input.notifyAdmins === 'boolean') out.notifyAdmins = input.notifyAdmins;
   if (typeof input.notifyInApp === 'boolean') out.notifyInApp = input.notifyInApp;
-  if (Array.isArray(input.notifyEmails)) out.notifyEmails = input.notifyEmails.map((e) => String(e).trim()).filter(Boolean);
+  if (Array.isArray(input.notifyEmails))
+    out.notifyEmails = input.notifyEmails.map((e) => String(e).trim()).filter(Boolean);
   return out;
 }

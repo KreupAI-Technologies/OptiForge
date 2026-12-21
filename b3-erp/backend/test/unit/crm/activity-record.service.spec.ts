@@ -36,10 +36,24 @@ describe('ActivityRecordService', () => {
   it('timelineFor maps activity records to lead timeline entries', async () => {
     const at = new Date('2026-03-01T10:00:00Z');
     repo.find.mockResolvedValue([
-      { id: 'a1', type: 'call', subject: 'Intro call', description: null, assignedTo: 'Asha', durationMinutes: 15, outcome: 'positive', status: 'completed', completedAt: at, createdAt: at },
+      {
+        id: 'a1',
+        type: 'call',
+        subject: 'Intro call',
+        description: null,
+        assignedTo: 'Asha',
+        durationMinutes: 15,
+        outcome: 'positive',
+        status: 'completed',
+        completedAt: at,
+        createdAt: at,
+      },
     ]);
     const rows = await service.timelineFor('lead', 'l1');
-    expect(repo.find).toHaveBeenCalledWith({ where: { relatedType: 'lead', relatedId: 'l1' }, order: { createdAt: 'DESC' } });
+    expect(repo.find).toHaveBeenCalledWith({
+      where: { relatedType: 'lead', relatedId: 'l1' },
+      order: { createdAt: 'DESC' },
+    });
     expect(rows).toEqual([
       {
         id: 'a1',

@@ -5,7 +5,9 @@ import { PmResourceAllocationsService } from '../../../src/modules/project-manag
 describe('change-order bulk endpoint permissions', () => {
   const service = { bulk: jest.fn().mockResolvedValue({ done: [], failed: [] }) };
   const controller = new ChangeOrdersController(service as any);
-  const user = (permissions: string[]) => ({ user: { id: 'u1', isSystemAdmin: false, permissions } });
+  const user = (permissions: string[]) => ({
+    user: { id: 'u1', isSystemAdmin: false, permissions },
+  });
 
   beforeEach(() => service.bulk.mockClear());
 
@@ -18,13 +20,22 @@ describe('change-order bulk endpoint permissions', () => {
     await controller.bulk({ action: 'submit', ids: ['a'] }, creator);
     await controller.bulk({ action: 'approve', ids: ['a'] }, user(['PROJECT_APPROVE']));
     await controller.bulk({ action: 'delete', ids: ['a'] }, user(['PROJECT_*']));
-    await controller.bulk({ action: 'reject', ids: ['a'] }, { user: { id: 'admin', isSystemAdmin: true, permissions: [] } });
+    await controller.bulk(
+      { action: 'reject', ids: ['a'] },
+      { user: { id: 'admin', isSystemAdmin: true, permissions: [] } },
+    );
     expect(service.bulk).toHaveBeenCalledTimes(4);
   });
 });
 
 describe('resource over-allocation conflicts', () => {
-  const alloc = (id: string, pct: number, start: string, end: string, extra: Record<string, unknown> = {}) => ({
+  const alloc = (
+    id: string,
+    pct: number,
+    start: string,
+    end: string,
+    extra: Record<string, unknown> = {},
+  ) => ({
     id,
     resourceName: 'Asha',
     allocation: pct,
@@ -34,7 +45,8 @@ describe('resource over-allocation conflicts', () => {
     status: 'active',
     ...extra,
   });
-  const svc = (rows: any[]) => new PmResourceAllocationsService({ find: jest.fn().mockResolvedValue(rows) } as any);
+  const svc = (rows: any[]) =>
+    new PmResourceAllocationsService({ find: jest.fn().mockResolvedValue(rows) } as any);
 
   it('reports three overlapping 40% bookings as 120%', async () => {
     const out = await svc([
@@ -43,12 +55,19 @@ describe('resource over-allocation conflicts', () => {
       alloc('c', 40, '2026-01-15', '2026-02-10'),
     ]).conflicts();
     expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ totalAllocation: 120, overlapStart: '2026-01-15', overlapEnd: '2026-01-31' });
+    expect(out[0]).toMatchObject({
+      totalAllocation: 120,
+      overlapStart: '2026-01-15',
+      overlapEnd: '2026-01-31',
+    });
     expect(out[0].allocations.map((a) => a.id).sort()).toEqual(['a', 'b', 'c']);
   });
 
   it('keeps pairwise conflicts and skips fully acknowledged groups', async () => {
-    const pair = await svc([alloc('a', 60, '2026-01-01', '2026-01-31'), alloc('b', 60, '2026-01-01', '2026-01-31')]).conflicts();
+    const pair = await svc([
+      alloc('a', 60, '2026-01-01', '2026-01-31'),
+      alloc('b', 60, '2026-01-01', '2026-01-31'),
+    ]).conflicts();
     expect(pair).toHaveLength(1);
     expect(pair[0].totalAllocation).toBe(120);
 

@@ -55,10 +55,7 @@ export class CostCenterController {
   @ApiOperation({ summary: 'Update a cost center' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Not found' })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateCostCenterDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() dto: UpdateCostCenterDto): Promise<any> {
     return this.service.update(id, dto);
   }
 

@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { OEERecordService } from '../services/oee-record.service';
@@ -14,7 +23,9 @@ export class OEERecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new OEE record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(OEERecord)) createDto: Partial<OEERecord>): Promise<OEERecord> {
+  async create(
+    @Body(new EntityBodyPipe(OEERecord)) createDto: Partial<OEERecord>,
+  ): Promise<OEERecord> {
     return this.oeeRecordService.create(createDto);
   }
 
@@ -49,7 +60,10 @@ export class OEERecordController {
   @ApiOperation({ summary: 'Get OEE trend for equipment' })
   @ApiParam({ name: 'equipmentId' })
   @ApiQuery({ name: 'days', required: false })
-  async getTrend(@Param('equipmentId') equipmentId: string, @Query('days') days?: number): Promise<any> {
+  async getTrend(
+    @Param('equipmentId') equipmentId: string,
+    @Query('days') days?: number,
+  ): Promise<any> {
     return this.oeeRecordService.getEquipmentOEETrend(equipmentId, days);
   }
 
@@ -63,7 +77,10 @@ export class OEERecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update OEE record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(OEERecord)) updateDto: Partial<OEERecord>): Promise<OEERecord> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(OEERecord)) updateDto: Partial<OEERecord>,
+  ): Promise<OEERecord> {
     return this.oeeRecordService.update(id, updateDto);
   }
 

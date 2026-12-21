@@ -22,14 +22,25 @@ export function redactIntegration(row: CPQIntegration): CPQIntegration & { secre
 export function settingsProblem(data: Partial<CPQSettings>): string | null {
   const pct = (v: unknown) => v === null || v === undefined || (Number(v) >= 0 && Number(v) <= 100);
   if (!pct(data.maxDiscountPercentage)) return 'Maximum discount must be between 0 and 100%';
-  if (!pct(data.discountApprovalThreshold)) return 'Discount approval threshold must be between 0 and 100%';
-  if (data.defaultQuoteValidityDays !== undefined && !(Number(data.defaultQuoteValidityDays) >= 1)) {
+  if (!pct(data.discountApprovalThreshold))
+    return 'Discount approval threshold must be between 0 and 100%';
+  if (
+    data.defaultQuoteValidityDays !== undefined &&
+    !(Number(data.defaultQuoteValidityDays) >= 1)
+  ) {
     return 'Quotes must be valid for at least 1 day';
   }
-  if (data.defaultContractTermMonths !== undefined && !(Number(data.defaultContractTermMonths) >= 1)) {
+  if (
+    data.defaultContractTermMonths !== undefined &&
+    !(Number(data.defaultContractTermMonths) >= 1)
+  ) {
     return 'Contract term must be at least 1 month';
   }
-  if (data.autoApprovalThreshold !== undefined && data.autoApprovalThreshold !== null && Number(data.autoApprovalThreshold) < 0) {
+  if (
+    data.autoApprovalThreshold !== undefined &&
+    data.autoApprovalThreshold !== null &&
+    Number(data.autoApprovalThreshold) < 0
+  ) {
     return 'Auto-approval limit cannot be negative';
   }
   if (data.defaultCurrency !== undefined && !/^[A-Z]{3}$/.test(String(data.defaultCurrency))) {
@@ -68,10 +79,7 @@ export class CPQSettingsService {
     return settings;
   }
 
-  async updateSettings(
-    companyId: string,
-    data: Partial<CPQSettings>,
-  ): Promise<CPQSettings> {
+  async updateSettings(companyId: string, data: Partial<CPQSettings>): Promise<CPQSettings> {
     if ('numberingSchemes' in data) {
       data = { ...data, numberingSchemes: cleanSchemes(data.numberingSchemes) };
     }
@@ -127,10 +135,7 @@ export class CPQSettingsService {
     return query.getMany();
   }
 
-  async findIntegrationById(
-    companyId: string,
-    id: string,
-  ): Promise<CPQIntegration> {
+  async findIntegrationById(companyId: string, id: string): Promise<CPQIntegration> {
     const integration = await this.integrationRepository.findOne({
       where: { id, companyId },
     });
@@ -161,7 +166,8 @@ export class CPQSettingsService {
       const merged = { ...configuration } as Record<string, unknown>;
       const previous = (integration.configuration ?? {}) as Record<string, unknown>;
       INTEGRATION_SECRETS.forEach((k) => {
-        if (merged[k] === undefined || merged[k] === null || merged[k] === '') merged[k] = previous[k];
+        if (merged[k] === undefined || merged[k] === null || merged[k] === '')
+          merged[k] = previous[k];
       });
       integration.configuration = merged as CPQIntegration['configuration'];
     }
@@ -198,7 +204,10 @@ export class CPQSettingsService {
     id: string,
   ): Promise<{ success: boolean; message: string; httpStatus?: number }> {
     const integration = await this.findIntegrationById(companyId, id);
-    const result = await probeEndpoint(integration.configuration?.apiUrl, integration.configuration?.apiKey);
+    const result = await probeEndpoint(
+      integration.configuration?.apiUrl,
+      integration.configuration?.apiKey,
+    );
     await this.syncLogRepository.save(
       this.syncLogRepository.create({
         companyId,
@@ -212,5 +221,4 @@ export class CPQSettingsService {
     );
     return { success: result.success, message: result.message, httpStatus: result.httpStatus };
   }
-
 }

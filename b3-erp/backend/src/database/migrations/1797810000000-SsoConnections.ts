@@ -26,7 +26,9 @@ export class SsoConnections1797810000000 implements MigrationInterface {
     // The settings page used to keep a (never used) SSO config with its client
     // secret in plain text: drop it, the new connection starts empty.
     await queryRunner.query(`DELETE FROM "it_scoped_settings" WHERE "key" = 'it.sso.config'`);
-    await queryRunner.query(`UPDATE "it_system_configs" SET "value" = '{}' WHERE "key" = 'it.sso.config'`);
+    await queryRunner.query(
+      `UPDATE "it_system_configs" SET "value" = '{}' WHERE "key" = 'it.sso.config'`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

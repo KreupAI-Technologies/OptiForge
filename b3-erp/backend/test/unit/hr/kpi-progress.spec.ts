@@ -1,4 +1,9 @@
-import { kpiProgress, kpiStatus, kpiSummary, parseTarget } from '../../../src/modules/hr/performance/kpi-progress';
+import {
+  kpiProgress,
+  kpiStatus,
+  kpiSummary,
+  parseTarget,
+} from '../../../src/modules/hr/performance/kpi-progress';
 
 describe('kpi progress', () => {
   it('reads targets written with units', () => {
@@ -28,15 +33,62 @@ describe('kpi progress', () => {
 
   it('summarises with weights, capping over-achievement at 100', () => {
     const s = kpiSummary([
-      { employeeId: 'a', employeeName: 'Asha', department: 'Sales', period: 'Q1', weightage: 3, progress: 150, status: 'completed' },
-      { employeeId: 'a', employeeName: 'Asha', department: 'Sales', period: 'Q2', weightage: 1, progress: 40, status: 'at-risk' },
-      { employeeId: 'b', employeeName: 'Ravi', department: null, period: 'Q1', weightage: null, progress: null, status: 'not-started' },
-      { employeeId: 'c', employeeName: 'Mo', department: 'Ops', period: 'Q1', weightage: 2, progress: 90, status: 'on-track' },
+      {
+        employeeId: 'a',
+        employeeName: 'Asha',
+        department: 'Sales',
+        period: 'Q1',
+        weightage: 3,
+        progress: 150,
+        status: 'completed',
+      },
+      {
+        employeeId: 'a',
+        employeeName: 'Asha',
+        department: 'Sales',
+        period: 'Q2',
+        weightage: 1,
+        progress: 40,
+        status: 'at-risk',
+      },
+      {
+        employeeId: 'b',
+        employeeName: 'Ravi',
+        department: null,
+        period: 'Q1',
+        weightage: null,
+        progress: null,
+        status: 'not-started',
+      },
+      {
+        employeeId: 'c',
+        employeeName: 'Mo',
+        department: 'Ops',
+        period: 'Q1',
+        weightage: 2,
+        progress: 90,
+        status: 'on-track',
+      },
     ]);
-    expect(s).toMatchObject({ total: 4, measured: 3, completed: 1, onTrack: 1, atRisk: 1, notStarted: 1, missed: 0 });
+    expect(s).toMatchObject({
+      total: 4,
+      measured: 3,
+      completed: 1,
+      onTrack: 1,
+      atRisk: 1,
+      notStarted: 1,
+      missed: 0,
+    });
     expect(s.avgProgress).toBe(Math.round(((100 * 3 + 40 + 90 * 2) / 6) * 10) / 10);
-    expect(s.topPerformers.map((p) => [p.employeeName, p.score])).toEqual([['Mo', 90], ['Asha', 85]]);
-    expect(s.departments.map((d) => [d.name, d.score, d.atRisk])).toEqual([['Ops', 90, 0], ['Sales', 85, 1], ['Unassigned', null, 0]]);
+    expect(s.topPerformers.map((p) => [p.employeeName, p.score])).toEqual([
+      ['Mo', 90],
+      ['Asha', 85],
+    ]);
+    expect(s.departments.map((d) => [d.name, d.score, d.atRisk])).toEqual([
+      ['Ops', 90, 0],
+      ['Sales', 85, 1],
+      ['Unassigned', null, 0],
+    ]);
     expect(s.periods.map((p) => p.period)).toEqual(['Q1', 'Q2']);
   });
 });

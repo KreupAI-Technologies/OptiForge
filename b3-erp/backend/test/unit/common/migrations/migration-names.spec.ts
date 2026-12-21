@@ -37,7 +37,8 @@ describe('migration names', () => {
       }
       const src = fs.readFileSync(path.join(DIR, f), 'utf8');
       const cls = /export class (\w+) implements MigrationInterface/.exec(src)?.[1];
-      if (!cls || !cls.endsWith(m[1])) bad.push(`${f}: class ${cls ?? '(none)'} does not end with ${m[1]}`);
+      if (!cls || !cls.endsWith(m[1]))
+        bad.push(`${f}: class ${cls ?? '(none)'} does not end with ${m[1]}`);
     }
     expect(bad).toEqual([]);
   });

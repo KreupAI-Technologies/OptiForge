@@ -12,7 +12,12 @@ export interface OutcomeInput {
   lessonsLearned?: string[];
 }
 
-export const OUTCOMES = [WinLossStatus.WON, WinLossStatus.LOST, WinLossStatus.NO_BID, WinLossStatus.WITHDRAWN];
+export const OUTCOMES = [
+  WinLossStatus.WON,
+  WinLossStatus.LOST,
+  WinLossStatus.NO_BID,
+  WinLossStatus.WITHDRAWN,
+];
 
 /** Estimates whose outcome can be recorded: approved ones, and ones already decided (to correct). */
 export const OUTCOME_FROM = [CostEstimateStatus.APPROVED, CostEstimateStatus.CONVERTED];
@@ -29,7 +34,8 @@ export function outcomeProblem(input: Partial<OutcomeInput> | undefined): string
     ['competitor price', input.competitorPrice],
     ['order value', input.actualAmount],
   ] as const) {
-    if (v !== undefined && v !== null && !(Number(v) >= 0)) return `The ${label} must be a positive amount`;
+    if (v !== undefined && v !== null && !(Number(v) >= 0))
+      return `The ${label} must be a positive amount`;
   }
   if (input.decisionDate && Number.isNaN(new Date(input.decisionDate).getTime())) {
     return 'Give the decision date as YYYY-MM-DD';

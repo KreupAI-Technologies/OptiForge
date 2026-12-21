@@ -41,8 +41,12 @@ describe('RunOncePerSchedule', () => {
   afterEach(() => new ScheduledJobLock(fakeRuns() as any).onModuleDestroy());
 
   it('rounds a firing to its minute', () => {
-    expect(scheduleSlot(new Date('2026-12-19T10:00:00.400Z')).toISOString()).toBe('2026-12-19T10:00:00.000Z');
-    expect(scheduleSlot(new Date('2026-12-19T09:59:58.000Z')).toISOString()).toBe('2026-12-19T10:00:00.000Z');
+    expect(scheduleSlot(new Date('2026-12-19T10:00:00.400Z')).toISOString()).toBe(
+      '2026-12-19T10:00:00.000Z',
+    );
+    expect(scheduleSlot(new Date('2026-12-19T09:59:58.000Z')).toISOString()).toBe(
+      '2026-12-19T10:00:00.000Z',
+    );
   });
 
   it('runs a firing once when two replicas fire it', async () => {
@@ -114,7 +118,10 @@ describe('every @Cron runs once per firing across replicas', () => {
       if (e.isDirectory()) return walk(p);
       return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [p] : [];
     });
-  const sources = walk(SRC).map((f) => ({ f: path.relative(SRC, f), src: fs.readFileSync(f, 'utf8') }));
+  const sources = walk(SRC).map((f) => ({
+    f: path.relative(SRC, f),
+    src: fs.readFileSync(f, 'utf8'),
+  }));
 
   it('each @Cron method also has @RunOncePerSchedule', () => {
     const missing: string[] = [];
@@ -127,14 +134,17 @@ describe('every @Cron runs once per firing across replicas', () => {
         while (a > 0 && /^\s*@/.test(lines[a - 1])) a--;
         let b = i;
         while (b + 1 < lines.length && /^\s*@/.test(lines[b + 1])) b++;
-        if (!lines.slice(a, b + 1).some((l) => /@RunOncePerSchedule\(/.test(l))) missing.push(`${f}:${i + 1}`);
+        if (!lines.slice(a, b + 1).some((l) => /@RunOncePerSchedule\(/.test(l)))
+          missing.push(`${f}:${i + 1}`);
       });
     }
     expect(missing).toEqual([]);
   });
 
   it('job names are unique', () => {
-    const names = sources.flatMap(({ src }) => [...src.matchAll(/@RunOncePerSchedule\('([^']+)'\)/g)].map((m) => m[1]));
+    const names = sources.flatMap(({ src }) =>
+      [...src.matchAll(/@RunOncePerSchedule\('([^']+)'\)/g)].map((m) => m[1]),
+    );
     expect(names.length).toBeGreaterThan(0);
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   });

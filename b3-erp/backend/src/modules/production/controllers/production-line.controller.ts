@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionLineService } from '../services/production-line.service';
@@ -14,7 +23,9 @@ export class ProductionLineController {
   @Post()
   @ApiOperation({ summary: 'Create a new production line' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ProductionLine)) createDto: Partial<ProductionLine>): Promise<ProductionLine> {
+  async create(
+    @Body(new EntityBodyPipe(ProductionLine)) createDto: Partial<ProductionLine>,
+  ): Promise<ProductionLine> {
     return this.productionLineService.create(createDto);
   }
 
@@ -35,7 +46,10 @@ export class ProductionLineController {
   @Put(':id')
   @ApiOperation({ summary: 'Update production line' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductionLine)) updateDto: Partial<ProductionLine>): Promise<ProductionLine> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProductionLine)) updateDto: Partial<ProductionLine>,
+  ): Promise<ProductionLine> {
     return this.productionLineService.update(id, updateDto);
   }
 

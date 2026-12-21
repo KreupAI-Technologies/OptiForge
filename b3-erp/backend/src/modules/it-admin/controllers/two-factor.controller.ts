@@ -14,13 +14,18 @@ export class TwoFactorController {
   constructor(private readonly service: TwoFactorService) {}
 
   @Get()
-  @ApiOperation({ summary: "Who must use two-factor, who has it set up, recovery codes left (this company's users)" })
+  @ApiOperation({
+    summary:
+      "Who must use two-factor, who has it set up, recovery codes left (this company's users)",
+  })
   overview() {
     return this.service.overview();
   }
 
   @Put('policy')
-  @ApiOperation({ summary: 'Require two-factor for every user of this company (password policy "MFA required")' })
+  @ApiOperation({
+    summary: 'Require two-factor for every user of this company (password policy "MFA required")',
+  })
   setPolicy(@Body() dto: TwoFactorPolicyDto) {
     return this.service.setEveryoneRequired(dto.everyoneRequired);
   }

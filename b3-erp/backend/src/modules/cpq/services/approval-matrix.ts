@@ -60,7 +60,11 @@ export function ruleProblem(rule: Partial<MatrixRule>): string | null {
     return 'Condition operator must be greater than, less than, equals or between';
   }
   if (c.operator === 'between') {
-    if (!Array.isArray(c.value) || c.value.length !== 2 || c.value.some((v) => Number.isNaN(num(v)))) {
+    if (
+      !Array.isArray(c.value) ||
+      c.value.length !== 2 ||
+      c.value.some((v) => Number.isNaN(num(v)))
+    ) {
       return '"Between" needs a lower and an upper number';
     }
     if (num(c.value[0]) > num(c.value[1])) return 'The lower bound is above the upper bound';
@@ -83,7 +87,10 @@ export function ruleProblem(rule: Partial<MatrixRule>): string | null {
   return null;
 }
 
-export function ruleMatches(condition: MatrixCondition | null | undefined, figures: QuoteFigures): boolean {
+export function ruleMatches(
+  condition: MatrixCondition | null | undefined,
+  figures: QuoteFigures,
+): boolean {
   if (!condition) return false;
   const actual =
     condition.type === 'deal_value'
@@ -132,11 +139,16 @@ export function requiredSignoffs(rules: MatrixRule[], figures: QuoteFigures): Re
 }
 
 /** What is still missing after these sign-offs (one person counts once overall). */
-export function outstandingSignoffs(required: RequiredSignoff[], signoffs: Signoff[]): RequiredSignoff[] {
+export function outstandingSignoffs(
+  required: RequiredSignoff[],
+  signoffs: Signoff[],
+): RequiredSignoff[] {
   return required
     .map((r) => {
       const people = new Set(
-        signoffs.filter((s) => s.role.trim().toUpperCase() === r.role.trim().toUpperCase()).map((s) => s.by),
+        signoffs
+          .filter((s) => s.role.trim().toUpperCase() === r.role.trim().toUpperCase())
+          .map((s) => s.by),
       );
       return { ...r, count: r.count - people.size };
     })
@@ -146,7 +158,8 @@ export function outstandingSignoffs(required: RequiredSignoff[], signoffs: Signo
 /** Highest priority among the matching rules. */
 export function matrixPriority(rules: MatrixRule[]): (typeof PRIORITIES)[number] | null {
   let best = -1;
-  for (const r of rules) best = Math.max(best, PRIORITIES.indexOf((r.priority ?? 'medium') as never));
+  for (const r of rules)
+    best = Math.max(best, PRIORITIES.indexOf((r.priority ?? 'medium') as never));
   return best < 0 ? null : PRIORITIES[best];
 }
 

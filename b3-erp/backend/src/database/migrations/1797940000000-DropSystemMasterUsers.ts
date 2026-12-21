@@ -29,8 +29,12 @@ export class DropSystemMasterUsers1797940000000 implements MigrationInterface {
           "updatedAt" timestamp(3) without time zone NOT NULL,
           CONSTRAINT sys_roles_pkey PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE UNIQUE INDEX "sys_roles_roleCode_companyId_key" ON sys_roles USING btree ("roleCode", "companyId")`);
-    await queryRunner.query(`ALTER TABLE sys_roles ADD CONSTRAINT "sys_roles_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES core_companies(id) ON UPDATE CASCADE ON DELETE RESTRICT`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "sys_roles_roleCode_companyId_key" ON sys_roles USING btree ("roleCode", "companyId")`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE sys_roles ADD CONSTRAINT "sys_roles_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES core_companies(id) ON UPDATE CASCADE ON DELETE RESTRICT`,
+    );
     await queryRunner.query(`CREATE TABLE sys_users (
           id text NOT NULL,
           username text NOT NULL,
@@ -52,11 +56,21 @@ export class DropSystemMasterUsers1797940000000 implements MigrationInterface {
           "updatedAt" timestamp(3) without time zone NOT NULL,
           CONSTRAINT sys_users_pkey PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE UNIQUE INDEX "sys_users_employeeId_key" ON sys_users USING btree ("employeeId")`);
-    await queryRunner.query(`CREATE UNIQUE INDEX sys_users_username_key ON sys_users USING btree (username)`);
-    await queryRunner.query(`ALTER TABLE sys_users ADD CONSTRAINT "sys_users_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES core_companies(id) ON UPDATE CASCADE ON DELETE RESTRICT`);
-    await queryRunner.query(`ALTER TABLE sys_users ADD CONSTRAINT "sys_users_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES hr_employees(id) ON UPDATE CASCADE ON DELETE SET NULL`);
-    await queryRunner.query(`ALTER TABLE sys_users ADD CONSTRAINT "sys_users_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES sys_roles(id) ON UPDATE CASCADE ON DELETE SET NULL`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "sys_users_employeeId_key" ON sys_users USING btree ("employeeId")`,
+    );
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX sys_users_username_key ON sys_users USING btree (username)`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE sys_users ADD CONSTRAINT "sys_users_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES core_companies(id) ON UPDATE CASCADE ON DELETE RESTRICT`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE sys_users ADD CONSTRAINT "sys_users_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES hr_employees(id) ON UPDATE CASCADE ON DELETE SET NULL`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE sys_users ADD CONSTRAINT "sys_users_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES sys_roles(id) ON UPDATE CASCADE ON DELETE SET NULL`,
+    );
     await queryRunner.query(`CREATE TABLE sys_permissions (
           id text NOT NULL,
           module text NOT NULL,
@@ -70,6 +84,8 @@ export class DropSystemMasterUsers1797940000000 implements MigrationInterface {
           "updatedAt" timestamp(3) without time zone NOT NULL,
           CONSTRAINT sys_permissions_pkey PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`ALTER TABLE sys_permissions ADD CONSTRAINT "sys_permissions_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES sys_roles(id) ON UPDATE CASCADE ON DELETE RESTRICT`);
+    await queryRunner.query(
+      `ALTER TABLE sys_permissions ADD CONSTRAINT "sys_permissions_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES sys_roles(id) ON UPDATE CASCADE ON DELETE RESTRICT`,
+    );
   }
 }

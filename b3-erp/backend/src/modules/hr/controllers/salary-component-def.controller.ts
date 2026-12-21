@@ -10,12 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { SalaryComponentDefService } from '../services/salary-component-def.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SalaryComponentDef } from '../entities/salary-component-def.entity';

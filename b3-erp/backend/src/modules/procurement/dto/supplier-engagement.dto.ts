@@ -14,7 +14,16 @@ import {
   Min,
 } from 'class-validator';
 
-export const ENGAGEMENT_TYPES = ['qbr', 'meeting', 'review', 'audit', 'training', 'development', 'survey', 'event'] as const;
+export const ENGAGEMENT_TYPES = [
+  'qbr',
+  'meeting',
+  'review',
+  'audit',
+  'training',
+  'development',
+  'survey',
+  'event',
+] as const;
 /** Types whose completion must record a 0-100 score. */
 export const SCORED_ENGAGEMENTS = ['review', 'survey'];
 

@@ -17,7 +17,11 @@ export class ReworkItemService {
       (await nextDocumentNumber(this.repo, 'reworkCode', {
         format: (next) => `RW-${new Date().getFullYear()}-${next.toString().padStart(4, '0')}`,
       }));
-    const entity = this.repo.create({ ...data, reworkCode, status: data.status ?? ReworkStatus.PENDING });
+    const entity = this.repo.create({
+      ...data,
+      reworkCode,
+      status: data.status ?? ReworkStatus.PENDING,
+    });
     return this.repo.save(entity);
   }
 
@@ -57,7 +61,8 @@ export class ReworkItemService {
   async update(id: string, data: Partial<ReworkItem>): Promise<ReworkItem> {
     const entity = await this.findOne(id);
     // Each trip into rework (the first, or after a failed re-inspection) is one iteration.
-    const reworkStarts = data.status === ReworkStatus.IN_REWORK && entity.status !== ReworkStatus.IN_REWORK;
+    const reworkStarts =
+      data.status === ReworkStatus.IN_REWORK && entity.status !== ReworkStatus.IN_REWORK;
     Object.assign(entity, data);
     if (reworkStarts) entity.iterations = (entity.iterations || 0) + 1;
     return this.repo.save(entity);

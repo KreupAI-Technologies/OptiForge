@@ -10,10 +10,7 @@ export class SavingsInitiativeService {
     private savingsRepository: Repository<SavingsInitiative>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<SavingsInitiative>,
-  ): Promise<SavingsInitiative> {
+  async create(companyId: string, data: Partial<SavingsInitiative>): Promise<SavingsInitiative> {
     const entity = this.savingsRepository.create({ ...data, companyId });
     return this.savingsRepository.save(entity);
   }

@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type DigitalTwinType = 'machine' | 'production_line' | 'work_center' | 'factory';
 export type TwinStatus = 'connected' | 'disconnected' | 'syncing' | 'error';
@@ -58,25 +60,29 @@ export class DigitalTwin {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  sensors: {
-    sensorId: string;
-    sensorType: string;
-    name: string;
-    unit: string;
-    currentValue: number;
-    minThreshold: number;
-    maxThreshold: number;
-    isActive: boolean;
-  }[] | null;
+  sensors:
+    | {
+        sensorId: string;
+        sensorType: string;
+        name: string;
+        unit: string;
+        currentValue: number;
+        minThreshold: number;
+        maxThreshold: number;
+        isActive: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  actuators: {
-    actuatorId: string;
-    actuatorType: string;
-    name: string;
-    currentState: string;
-    isControllable: boolean;
-  }[] | null;
+  actuators:
+    | {
+        actuatorId: string;
+        actuatorType: string;
+        name: string;
+        currentState: string;
+        isControllable: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   model3D: {
@@ -100,14 +106,16 @@ export class DigitalTwin {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  predictiveInsights: {
-    type: string;
-    prediction: string;
-    probability: number;
-    recommendedAction: string;
-    estimatedImpact: string;
-    generatedAt: string;
-  }[] | null;
+  predictiveInsights:
+    | {
+        type: string;
+        prediction: string;
+        probability: number;
+        recommendedAction: string;
+        estimatedImpact: string;
+        generatedAt: string;
+      }[]
+    | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;

@@ -35,7 +35,10 @@ export class SocialIntegrationController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SocialIntegration)) data: Partial<SocialIntegration>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SocialIntegration)) data: Partial<SocialIntegration>,
+  ) {
     return this.integrationService.update(id, data);
   }
 

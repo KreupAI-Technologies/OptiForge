@@ -30,11 +30,13 @@ import { Payment, PaymentStatus } from '../entities/payment.entity';
 import { LedgerPostingService } from '../posting/ledger-posting.service';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
-const day = (d: Date | string | null | undefined) => (d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 10) : '');
+const day = (d: Date | string | null | undefined) =>
+  d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 10) : '';
 const daysApart = (a: string, b: string) => Math.abs(+new Date(a) - +new Date(b)) / 86_400_000;
 
 /** Money into the account is positive, on both sides. */
-const statementAmount = (s: BankStatement) => round2(Number(s.creditAmount) - Number(s.debitAmount));
+const statementAmount = (s: BankStatement) =>
+  round2(Number(s.creditAmount) - Number(s.debitAmount));
 const ledgerAmount = (g: GeneralLedger) => round2(Number(g.debitAmount) - Number(g.creditAmount));
 
 export interface ReconciliationSummary {
@@ -112,7 +114,13 @@ export class BankReconciliationService {
         [d, round2(dr), round2(cr), ref.trim(), text.trim().toLowerCase()].join('|');
       const seen = new Set(
         existing.map((s) =>
-          key(day(s.transactionDate), Number(s.debitAmount), Number(s.creditAmount), s.referenceNumber ?? '', s.description ?? ''),
+          key(
+            day(s.transactionDate),
+            Number(s.debitAmount),
+            Number(s.creditAmount),
+            s.referenceNumber ?? '',
+            s.description ?? '',
+          ),
         ),
       );
       let imported = 0;
@@ -125,7 +133,13 @@ export class BankReconciliationService {
             `Statement line "${l.description}" on ${l.transactionDate} needs either a debit or a credit amount`,
           );
         }
-        const k = key(day(l.transactionDate), debit, credit, l.referenceNumber ?? '', l.description);
+        const k = key(
+          day(l.transactionDate),
+          debit,
+          credit,
+          l.referenceNumber ?? '',
+          l.description,
+        );
         if (seen.has(k)) {
           skipped++;
           continue;
@@ -152,7 +166,10 @@ export class BankReconciliationService {
     });
   }
 
-  listStatementLines(bankAccountId: string, filters: { from?: string; to?: string; unmatched?: boolean } = {}) {
+  listStatementLines(
+    bankAccountId: string,
+    filters: { from?: string; to?: string; unmatched?: boolean } = {},
+  ) {
     const where: any = { bankAccountId };
     if (filters.from && filters.to) where.transactionDate = Between(filters.from, filters.to);
     if (filters.unmatched) where.isMatched = false;
@@ -228,7 +245,11 @@ export class BankReconciliationService {
           openingBalancePerBank: round2(dto.openingBalancePerBank),
           closingBalancePerBank: round2(dto.closingBalancePerBank),
           openingBalancePerBooks: await this.ledgerBalance(manager, bank.glAccountId, dayBefore),
-          closingBalancePerBooks: await this.ledgerBalance(manager, bank.glAccountId, dto.statementEndDate),
+          closingBalancePerBooks: await this.ledgerBalance(
+            manager,
+            bank.glAccountId,
+            dto.statementEndDate,
+          ),
           status: ReconciliationStatus.IN_PROGRESS,
           notes: dto.notes,
           createdBy: this.actor(),
@@ -240,7 +261,11 @@ export class BankReconciliationService {
     return this.workspace(id);
   }
 
-  private async ledgerBalance(manager: EntityManager, glAccountId: string, upTo: string): Promise<number> {
+  private async ledgerBalance(
+    manager: EntityManager,
+    glAccountId: string,
+    upTo: string,
+  ): Promise<number> {
     const raw = await manager
       .getRepository(GeneralLedger)
       .createQueryBuilder('gl')
@@ -252,7 +277,11 @@ export class BankReconciliationService {
     return round2(Number(raw?.balance ?? 0));
   }
 
-  private async getRec(manager: EntityManager, id: string, lock = false): Promise<BankReconciliation> {
+  private async getRec(
+    manager: EntityManager,
+    id: string,
+    lock = false,
+  ): Promise<BankReconciliation> {
     const rec = await manager.findOne(BankReconciliation, {
       where: { id },
       ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
@@ -263,7 +292,9 @@ export class BankReconciliationService {
 
   private assertInProgress(rec: BankReconciliation) {
     if (rec.status !== ReconciliationStatus.IN_PROGRESS) {
-      throw new BadRequestException(`Reconciliation ${rec.reconciliationNumber} is ${rec.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Reconciliation ${rec.reconciliationNumber} is ${rec.status.toLowerCase()}`,
+      );
     }
   }
 
@@ -283,9 +314,12 @@ export class BankReconciliationService {
         where: { bankAccountId: bank.id, transactionDate: LessThanOrEqual(end as any) },
         order: { transactionDate: 'ASC', createdAt: 'ASC' },
       })
-    ).filter((s) => (day(s.transactionDate) >= start && (!s.isMatched || matchedStatementIds.has(s.id))) ||
-      // Earlier lines still unmatched carry forward into this reconciliation.
-      (!s.isMatched && day(s.transactionDate) < start));
+    ).filter(
+      (s) =>
+        (day(s.transactionDate) >= start && (!s.isMatched || matchedStatementIds.has(s.id))) ||
+        // Earlier lines still unmatched carry forward into this reconciliation.
+        (!s.isMatched && day(s.transactionDate) < start),
+    );
 
     const ledgerLines = bank.glAccountId
       ? (
@@ -410,8 +444,11 @@ export class BankReconciliationService {
               ),
             )
           : [];
-        const near = sameAmount.filter((g) => daysApart(day(g.postingDate), day(s.transactionDate)) <= 3);
-        const pick = byRef.length === 1 ? byRef[0] : byRef.length === 0 && near.length === 1 ? near[0] : null;
+        const near = sameAmount.filter(
+          (g) => daysApart(day(g.postingDate), day(s.transactionDate)) <= 3,
+        );
+        const pick =
+          byRef.length === 1 ? byRef[0] : byRef.length === 0 && near.length === 1 ? near[0] : null;
         if (!pick) continue;
         await this.saveMatch(manager, rec, [s], [pick], 'Automatic', byRef.length === 1 ? 100 : 80);
         openLedger.splice(openLedger.indexOf(pick), 1);
@@ -436,17 +473,25 @@ export class BankReconciliationService {
         lock: { mode: 'pessimistic_write' },
       });
       const ledgers = await manager.find(GeneralLedger, {
-        where: { id: In(dto.generalLedgerIds), accountId: bank.glAccountId, status: EntryStatus.POSTED },
+        where: {
+          id: In(dto.generalLedgerIds),
+          accountId: bank.glAccountId,
+          status: EntryStatus.POSTED,
+        },
         lock: { mode: 'pessimistic_write' },
       });
       if (statements.length !== new Set(dto.statementLineIds).size) {
         throw new BadRequestException('A statement line is not on this bank account');
       }
       if (ledgers.length !== new Set(dto.generalLedgerIds).size) {
-        throw new BadRequestException("A ledger line is not a posted line on this bank's ledger account");
+        throw new BadRequestException(
+          "A ledger line is not a posted line on this bank's ledger account",
+        );
       }
-      if (statements.some((s) => s.isMatched)) throw new BadRequestException('A statement line is already matched');
-      if (ledgers.some((g) => g.isReconciled)) throw new BadRequestException('A ledger line is already reconciled');
+      if (statements.some((s) => s.isMatched))
+        throw new BadRequestException('A statement line is already matched');
+      if (ledgers.some((g) => g.isReconciled))
+        throw new BadRequestException('A ledger line is already reconciled');
       if (statements.some((s) => day(s.transactionDate) > day(rec.statementEndDate))) {
         throw new BadRequestException('A statement line is after the statement end date');
       }
@@ -499,16 +544,13 @@ export class BankReconciliationService {
         } as Partial<ReconciliationMatch>),
       );
     }
-    await manager.update(
-      BankStatement,
-      { id: In(statements.map((s) => s.id)) },
-      {
-        isMatched: true,
-        reconciliationId: rec.id,
-        status: matchType === 'Automatic' ? TransactionStatus.MATCHED : TransactionStatus.MANUALLY_MATCHED,
-        matchedPaymentId: pairs.find((p) => p.g.referenceType === 'Payment')?.g.referenceId ?? null,
-      } as any,
-    );
+    await manager.update(BankStatement, { id: In(statements.map((s) => s.id)) }, {
+      isMatched: true,
+      reconciliationId: rec.id,
+      status:
+        matchType === 'Automatic' ? TransactionStatus.MATCHED : TransactionStatus.MANUALLY_MATCHED,
+      matchedPaymentId: pairs.find((p) => p.g.referenceType === 'Payment')?.g.referenceId ?? null,
+    } as any);
     await manager.update(
       GeneralLedger,
       { id: In(ledgers.map((g) => g.id)) },
@@ -520,7 +562,9 @@ export class BankReconciliationService {
     await this.dataSource.transaction(async (manager) => {
       const rec = await this.getRec(manager, id, true);
       this.assertInProgress(rec);
-      const rows = await manager.find(ReconciliationMatch, { where: { reconciliationId: id, matchGroup } });
+      const rows = await manager.find(ReconciliationMatch, {
+        where: { reconciliationId: id, matchGroup },
+      });
       if (rows.length === 0) throw new NotFoundException('Match not found');
       await this.release(manager, rows);
     });
@@ -531,18 +575,19 @@ export class BankReconciliationService {
     const statementIds = [...new Set(rows.map((r) => r.bankStatementId).filter(Boolean))];
     const ledgerIds = [...new Set(rows.map((r) => r.generalLedgerId).filter(Boolean))];
     if (statementIds.length) {
-      await manager.update(
-        BankStatement,
-        { id: In(statementIds) },
-        { isMatched: false, reconciliationId: null, status: TransactionStatus.UNMATCHED, matchedPaymentId: null } as any,
-      );
+      await manager.update(BankStatement, { id: In(statementIds) }, {
+        isMatched: false,
+        reconciliationId: null,
+        status: TransactionStatus.UNMATCHED,
+        matchedPaymentId: null,
+      } as any);
     }
     if (ledgerIds.length) {
-      await manager.update(
-        GeneralLedger,
-        { id: In(ledgerIds) },
-        { isReconciled: false, reconciledDate: null, reconciledBy: null } as any,
-      );
+      await manager.update(GeneralLedger, { id: In(ledgerIds) }, {
+        isReconciled: false,
+        reconciledDate: null,
+        reconciledBy: null,
+      } as any);
     }
     await manager.delete(ReconciliationMatch, { id: In(rows.map((r) => r.id)) });
   }
@@ -585,8 +630,18 @@ export class BankReconciliationService {
             ? TransactionType.RECEIPT
             : TransactionType.PAYMENT,
         lines: [
-          { accountId: bank.glAccountId, debit: amount > 0 ? amount : 0, credit: amount < 0 ? -amount : 0, description: text },
-          { accountId: counter.id, debit: amount < 0 ? -amount : 0, credit: amount > 0 ? amount : 0, description: text },
+          {
+            accountId: bank.glAccountId,
+            debit: amount > 0 ? amount : 0,
+            credit: amount < 0 ? -amount : 0,
+            description: text,
+          },
+          {
+            accountId: counter.id,
+            debit: amount < 0 ? -amount : 0,
+            credit: amount > 0 ? amount : 0,
+            description: text,
+          },
         ],
         postedBy: this.actor(),
       });
@@ -594,7 +649,15 @@ export class BankReconciliationService {
         where: { journalEntryId: journal.id, accountId: bank.glAccountId },
       });
       if (!bankLine) throw new BadRequestException('The adjusting entry has no bank line');
-      await this.saveMatch(manager, rec, [line], [bankLine], 'Adjustment', null, `Adjusting entry ${journal.journalNumber}`);
+      await this.saveMatch(
+        manager,
+        rec,
+        [line],
+        [bankLine],
+        'Adjustment',
+        null,
+        `Adjusting entry ${journal.journalNumber}`,
+      );
     });
     return this.workspace(id);
   }
@@ -606,7 +669,11 @@ export class BankReconciliationService {
       this.assertInProgress(rec);
       const bank = await this.bankAccount(manager, rec.bankAccountId);
       const { statementLines, ledgerLines, matches } = await this.items(manager, rec, bank);
-      const bookBalance = await this.ledgerBalance(manager, bank.glAccountId, day(rec.statementEndDate));
+      const bookBalance = await this.ledgerBalance(
+        manager,
+        bank.glAccountId,
+        day(rec.statementEndDate),
+      );
       const s = this.summarize(rec, statementLines, ledgerLines, bookBalance);
       if (s.statementLines === 0) {
         throw new BadRequestException('Import the bank statement for this period first');
@@ -647,7 +714,9 @@ export class BankReconciliationService {
         },
       );
       // Payments whose bank line cleared are reconciled.
-      const paymentIds = [...new Set(matches.map((m) => m.paymentId).filter((p): p is string => !!p))];
+      const paymentIds = [
+        ...new Set(matches.map((m) => m.paymentId).filter((p): p is string => !!p)),
+      ];
       if (paymentIds.length) {
         const payments = await manager.find(Payment, { where: { id: In(paymentIds) } });
         for (const p of payments) {
@@ -674,7 +743,9 @@ export class BankReconciliationService {
     await this.dataSource.transaction(async (manager) => {
       const rec = await this.getRec(manager, id, true);
       if (rec.status !== ReconciliationStatus.COMPLETED) {
-        throw new BadRequestException(`Only a completed reconciliation can be approved (this one is ${rec.status})`);
+        throw new BadRequestException(
+          `Only a completed reconciliation can be approved (this one is ${rec.status})`,
+        );
       }
       assertNotOwnRecord({ createdBy: rec.createdBy, preparedBy: rec.reconciledBy });
       const actor = this.actor();
@@ -709,19 +780,28 @@ export class BankReconciliationService {
     await this.dataSource.transaction(async (manager) => {
       const rec = await this.getRec(manager, id, true);
       if (rec.status !== ReconciliationStatus.COMPLETED) {
-        throw new BadRequestException('Only a completed, unapproved reconciliation can be reopened');
+        throw new BadRequestException(
+          'Only a completed, unapproved reconciliation can be reopened',
+        );
       }
       const later = await manager.findOne(BankReconciliation, {
-        where: { bankAccountId: rec.bankAccountId, statementStartDate: Between(day(rec.statementEndDate), '9999-12-31') as any },
+        where: {
+          bankAccountId: rec.bankAccountId,
+          statementStartDate: Between(day(rec.statementEndDate), '9999-12-31') as any,
+        },
       });
       if (later) {
-        throw new BadRequestException(`A later reconciliation (${later.reconciliationNumber}) exists`);
+        throw new BadRequestException(
+          `A later reconciliation (${later.reconciliationNumber}) exists`,
+        );
       }
-      await manager.update(
-        BankReconciliation,
-        { id },
-        { status: ReconciliationStatus.IN_PROGRESS, isBalanced: false, reconciledBy: null, reconciledAt: null, updatedBy: this.actor() } as any,
-      );
+      await manager.update(BankReconciliation, { id }, {
+        status: ReconciliationStatus.IN_PROGRESS,
+        isBalanced: false,
+        reconciledBy: null,
+        reconciledAt: null,
+        updatedBy: this.actor(),
+      } as any);
     });
     return this.workspace(id);
   }
@@ -733,7 +813,9 @@ export class BankReconciliationService {
       this.assertInProgress(rec);
       const rows = await manager.find(ReconciliationMatch, { where: { reconciliationId: id } });
       if (rows.length) await this.release(manager, rows);
-      await manager.update(BankStatement, { reconciliationId: id }, { reconciliationId: null } as any);
+      await manager.update(BankStatement, { reconciliationId: id }, {
+        reconciliationId: null,
+      } as any);
       await manager.delete(BankReconciliation, { id });
     });
   }

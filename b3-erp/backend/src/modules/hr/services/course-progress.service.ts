@@ -23,8 +23,7 @@ export class CourseProgressService {
 
   async findOne(id: string): Promise<CourseProgress> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Course progress ${id} not found`);
+    if (!entity) throw new NotFoundException(`Course progress ${id} not found`);
     return entity;
   }
 
@@ -56,9 +55,7 @@ export class CourseProgressService {
     data: { isCompleted: boolean; progressPercentage: number; timeSpentMinutes: number },
   ): Promise<CourseProgress> {
     const entity = await this.findOne(id);
-    const lessons = Array.isArray(entity.lessonProgress)
-      ? entity.lessonProgress
-      : [];
+    const lessons = Array.isArray(entity.lessonProgress) ? entity.lessonProgress : [];
     const idx = lessons.findIndex((l) => l?.lessonId === lessonId);
     const lessonEntry = {
       lessonId,
@@ -76,8 +73,7 @@ export class CourseProgressService {
       0,
     );
     if (entity.totalLessons > 0) {
-      entity.progressPct =
-        (entity.completedLessons / entity.totalLessons) * 100;
+      entity.progressPct = (entity.completedLessons / entity.totalLessons) * 100;
     }
     if (entity.progressPct >= 100) entity.status = 'completed';
     else if (entity.completedLessons > 0) entity.status = 'in_progress';

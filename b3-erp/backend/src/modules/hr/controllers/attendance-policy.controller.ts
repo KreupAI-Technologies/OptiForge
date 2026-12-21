@@ -10,12 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { AttendancePolicyService } from '../services/attendance-policy.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { AttendancePolicy } from '../entities/attendance-policy.entity';

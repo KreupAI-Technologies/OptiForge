@@ -1,11 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  CashFlowTransaction,
-  CashFlowType,
-  TransactionSource,
-} from '../entities/cash-flow.entity';
+import { CashFlowTransaction, CashFlowType, TransactionSource } from '../entities/cash-flow.entity';
 
 /**
  * Cash management analytics — aggregates the existing cash_flow_transactions
@@ -74,9 +70,11 @@ export class CashAnalyticsService {
     for (const t of rows.filter((r) => r.source === TransactionSource.FORECAST)) {
       const d = new Date(t.transactionDate);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const entry =
-        forecastMap.get(key) ??
-        { period: key, expectedReceipts: 0, expectedPayments: 0 };
+      const entry = forecastMap.get(key) ?? {
+        period: key,
+        expectedReceipts: 0,
+        expectedPayments: 0,
+      };
       const amt = Number(t.amount) || 0;
       if (t.flowType === CashFlowType.INFLOW) entry.expectedReceipts += amt;
       else entry.expectedPayments += amt;

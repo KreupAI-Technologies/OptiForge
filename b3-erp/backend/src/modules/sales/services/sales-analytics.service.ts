@@ -36,7 +36,13 @@ export interface SalesAnalyticsDashboard {
     units: number;
     avgPrice: number;
   }[];
-  regionalData: { region: string; revenue: number; growth: number; orders: number; color: string }[];
+  regionalData: {
+    region: string;
+    revenue: number;
+    growth: number;
+    orders: number;
+    color: string;
+  }[];
 }
 
 export interface ProductAnalyticsRow {
@@ -83,11 +89,22 @@ export interface ForecastRow {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+const COLORS = [
+  '#3b82f6',
+  '#10b981',
+  '#f59e0b',
+  '#8b5cf6',
+  '#ef4444',
+  '#06b6d4',
+  '#ec4899',
+  '#84cc16',
+];
 const DAY = 86_400_000;
 const r0 = (v: number) => Math.round(v);
-const pct = (now: number, before: number) => (before > 0 ? Math.round(((now - before) / before) * 1000) / 10 : 0);
-const monthKey = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+const pct = (now: number, before: number) =>
+  before > 0 ? Math.round(((now - before) / before) * 1000) / 10 : 0;
+const monthKey = (d: Date) =>
+  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 const monthLabel = (key: string) => `${MONTHS[Number(key.slice(5)) - 1]} ${key.slice(2, 4)}`;
 const sum = (os: BookedOrder[]) => os.reduce((s, o) => s + o.net, 0);
 
@@ -126,7 +143,10 @@ export class SalesAnalyticsService {
     const lastYearStart = new Date(Date.UTC(now.getUTCFullYear() - 1, 0, 1));
     const lastYearSameDay = new Date(now.getTime() - 365 * DAY);
     const twelveMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
-    const all = await bookedOrders(this.prisma, lastYearStart < twelveMonthsAgo ? lastYearStart : twelveMonthsAgo);
+    const all = await bookedOrders(
+      this.prisma,
+      lastYearStart < twelveMonthsAgo ? lastYearStart : twelveMonthsAgo,
+    );
     const ytd = all.filter((o) => o.orderDate >= yearStart);
     const prior = all.filter((o) => o.orderDate >= lastYearStart && o.orderDate <= lastYearSameDay);
 
@@ -159,7 +179,10 @@ export class SalesAnalyticsService {
     const categories = await this.categoryByCode();
     const catNow = new Map<string, { revenue: number; orders: Set<string> }>();
     const catBefore = new Map<string, number>();
-    const products = new Map<string, { name: string; code: string; revenue: number; units: number }>();
+    const products = new Map<
+      string,
+      { name: string; code: string; revenue: number; units: number }
+    >();
     for (const o of [...ytd, ...prior]) {
       const current = o.orderDate >= yearStart;
       for (const l of o.lines) {
@@ -170,7 +193,12 @@ export class SalesAnalyticsService {
           c.orders.add(o.id);
           catNow.set(cat, c);
           const key = l.itemCode || l.itemName;
-          const p = products.get(key) ?? { name: l.itemName || key, code: l.itemCode, revenue: 0, units: 0 };
+          const p = products.get(key) ?? {
+            name: l.itemName || key,
+            code: l.itemCode,
+            revenue: 0,
+            units: 0,
+          };
           p.revenue += l.net;
           p.units += l.quantity;
           products.set(key, p);
@@ -251,16 +279,32 @@ export class SalesAnalyticsService {
     const now = Date.now();
     const orders = await bookedOrders(this.prisma, new Date(now - 365 * DAY));
     const categories = await this.categoryByCode();
-    const map = new Map<string, {
-      code: string; name: string; revenue: number; units: number;
-      recent: number; before: number; regions: Map<string, number>;
-    }>();
+    const map = new Map<
+      string,
+      {
+        code: string;
+        name: string;
+        revenue: number;
+        units: number;
+        recent: number;
+        before: number;
+        regions: Map<string, number>;
+      }
+    >();
     for (const o of orders) {
       const age = now - o.orderDate.getTime();
       for (const l of o.lines) {
         const key = l.itemCode || l.itemName;
         if (!key) continue;
-        const p = map.get(key) ?? { code: l.itemCode || key, name: l.itemName || key, revenue: 0, units: 0, recent: 0, before: 0, regions: new Map() };
+        const p = map.get(key) ?? {
+          code: l.itemCode || key,
+          name: l.itemName || key,
+          revenue: 0,
+          units: 0,
+          recent: 0,
+          before: 0,
+          regions: new Map(),
+        };
         p.revenue += l.net;
         p.units += l.quantity;
         if (age <= 90 * DAY) p.recent += l.net;
@@ -272,7 +316,10 @@ export class SalesAnalyticsService {
     const codes = [...map.values()].map((p) => p.code).filter(Boolean);
     const stock = new Map<string, Item>();
     if (codes.length) {
-      for (const it of await this.items.createQueryBuilder('i').where('i."itemCode" IN (:...codes)', { codes }).getMany()) {
+      for (const it of await this.items
+        .createQueryBuilder('i')
+        .where('i."itemCode" IN (:...codes)', { codes })
+        .getMany()) {
         stock.set(it.itemCode, it);
       }
     }
@@ -308,14 +355,32 @@ export class SalesAnalyticsService {
   async getCustomers(): Promise<CustomerAnalyticsRow[]> {
     const now = Date.now();
     const orders = await bookedOrders(this.prisma, new Date(now - 365 * DAY));
-    const map = new Map<string, {
-      id: string; name: string; revenue: number; orders: number; last: number;
-      recent: number; before: number; region: string;
-    }>();
+    const map = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        revenue: number;
+        orders: number;
+        last: number;
+        recent: number;
+        before: number;
+        region: string;
+      }
+    >();
     for (const o of orders) {
       const key = o.customerId || o.customerName;
       if (!key) continue;
-      const c = map.get(key) ?? { id: o.customerId, name: o.customerName || key, revenue: 0, orders: 0, last: 0, recent: 0, before: 0, region: '' };
+      const c = map.get(key) ?? {
+        id: o.customerId,
+        name: o.customerName || key,
+        revenue: 0,
+        orders: 0,
+        last: 0,
+        recent: 0,
+        before: 0,
+        region: '',
+      };
       const t = o.orderDate.getTime();
       c.revenue += o.net;
       c.orders += 1;
@@ -330,7 +395,10 @@ export class SalesAnalyticsService {
     const ids = [...map.values()].map((c) => c.id).filter(Boolean);
     const masters = new Map<string, Customer>();
     if (ids.length) {
-      for (const c of await this.customers.createQueryBuilder('c').where('c.id::text IN (:...ids)', { ids }).getMany()) {
+      for (const c of await this.customers
+        .createQueryBuilder('c')
+        .where('c.id::text IN (:...ids)', { ids })
+        .getMany()) {
         masters.set(c.id, c);
       }
     }
@@ -409,15 +477,20 @@ export class SalesAnalyticsService {
       .createQueryBuilder('q')
       .where('q."quotationDate" BETWEEN :from AND :to', { from, to })
       .getMany();
-    const won = qs.filter((q) => q.status === QuotationStatus.ACCEPTED || q.status === QuotationStatus.CONVERTED).length;
-    const lost = qs.filter((q) => q.status === QuotationStatus.REJECTED || q.status === QuotationStatus.EXPIRED).length;
+    const won = qs.filter(
+      (q) => q.status === QuotationStatus.ACCEPTED || q.status === QuotationStatus.CONVERTED,
+    ).length;
+    const lost = qs.filter(
+      (q) => q.status === QuotationStatus.REJECTED || q.status === QuotationStatus.EXPIRED,
+    ).length;
     return won + lost ? Math.round((won / (won + lost)) * 1000) / 10 : 0;
   }
 
   private async categoryByCode(): Promise<Map<string, string>> {
     const map = new Map<string, string>();
     for (const p of await this.priceList.find()) {
-      if (p.productCode && p.category && !map.has(p.productCode)) map.set(p.productCode, p.category);
+      if (p.productCode && p.category && !map.has(p.productCode))
+        map.set(p.productCode, p.category);
     }
     return map;
   }

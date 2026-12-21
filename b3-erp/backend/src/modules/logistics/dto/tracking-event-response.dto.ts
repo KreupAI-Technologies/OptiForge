@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  TrackingEventType,
-  EventSeverity,
-} from '../entities/tracking-event.entity';
+import { TrackingEventType, EventSeverity } from '../entities/tracking-event.entity';
 
 export class TrackingEventResponseDto {
   @ApiProperty()

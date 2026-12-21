@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WarrantyTypeEntity, WarrantyTypeStatus, WarrantyCoverageType } from '../entities/warranty-type.entity';
+import {
+  WarrantyTypeEntity,
+  WarrantyTypeStatus,
+  WarrantyCoverageType,
+} from '../entities/warranty-type.entity';
 import { CompanySeeder } from '../../../common/seeding';
 
 @CompanySeeder('reference', 10)
@@ -79,7 +83,14 @@ export class WarrantyTypeSeederService {
         description: 'All-inclusive comprehensive warranty with full coverage',
         durationMonths: 36,
         coverageType: WarrantyCoverageType.ALL,
-        includedServices: ['repair', 'replacement', 'labor', 'preventive_maintenance', 'calibration', 'training'],
+        includedServices: [
+          'repair',
+          'replacement',
+          'labor',
+          'preventive_maintenance',
+          'calibration',
+          'training',
+        ],
         excludedItems: ['misuse_damage', 'natural_disaster'],
         deductiblePercentage: 0,
         icon: 'ShieldCheck',
@@ -97,7 +108,13 @@ export class WarrantyTypeSeederService {
         durationMonths: 6,
         coverageType: WarrantyCoverageType.PARTS,
         includedServices: ['replacement_parts'],
-        excludedItems: ['labor', 'consumables', 'wear_parts', 'misuse_damage', 'electrical_components'],
+        excludedItems: [
+          'labor',
+          'consumables',
+          'wear_parts',
+          'misuse_damage',
+          'electrical_components',
+        ],
         deductiblePercentage: 10,
         icon: 'ShieldAlert',
         color: '#6B7280',

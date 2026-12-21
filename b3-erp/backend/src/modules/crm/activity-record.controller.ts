@@ -30,7 +30,15 @@ export class ActivityRecordController {
     @Query('contactId') contactId?: string,
     @Query('customerId') customerId?: string,
   ) {
-    return this.service.findAll({ companyId, type, status, relatedType, relatedId, contactId, customerId });
+    return this.service.findAll({
+      companyId,
+      type,
+      status,
+      relatedType,
+      relatedId,
+      contactId,
+      customerId,
+    });
   }
 
   @Get(':id')
@@ -65,7 +73,10 @@ export class ActivityRecordController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ActivityRecord)) data: Partial<ActivityRecord>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ActivityRecord)) data: Partial<ActivityRecord>,
+  ) {
     return this.service.update(id, data);
   }
 

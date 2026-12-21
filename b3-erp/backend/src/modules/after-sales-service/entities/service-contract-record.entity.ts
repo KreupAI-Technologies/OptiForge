@@ -1,5 +1,13 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { AfterSalesEvent } from './warranty-record.entity';
 
 /**
@@ -9,13 +17,34 @@ import { AfterSalesEvent } from './warranty-record.entity';
  *   active (past its end date) is shown as expired; renew creates the next
  *   period as a draft, and activating it marks this one renewed.
  */
-export const CONTRACT_TYPES = ['amc', 'cmc', 'pay_per_visit', 'parts_and_labor', 'extended_warranty'] as const;
-export const CONTRACT_COVERAGE = ['comprehensive', 'labor_only', 'parts_only', 'preventive_only'] as const;
-export const BILLING_FREQUENCIES = ['upfront', 'monthly', 'quarterly', 'half_yearly', 'annual'] as const;
+export const CONTRACT_TYPES = [
+  'amc',
+  'cmc',
+  'pay_per_visit',
+  'parts_and_labor',
+  'extended_warranty',
+] as const;
+export const CONTRACT_COVERAGE = [
+  'comprehensive',
+  'labor_only',
+  'parts_only',
+  'preventive_only',
+] as const;
+export const BILLING_FREQUENCIES = [
+  'upfront',
+  'monthly',
+  'quarterly',
+  'half_yearly',
+  'annual',
+] as const;
 export type ContractStatus = 'draft' | 'active' | 'suspended' | 'terminated' | 'renewed';
 
-@Index('service_contracts_contractCode_companyId_key', ['contractCode', 'companyId'], { unique: true })
-@Index('service_contracts_contractNumber_companyId_key', ['contractNumber', 'companyId'], { unique: true })
+@Index('service_contracts_contractCode_companyId_key', ['contractCode', 'companyId'], {
+  unique: true,
+})
+@Index('service_contracts_contractNumber_companyId_key', ['contractNumber', 'companyId'], {
+  unique: true,
+})
 @Index('IDX_service_contracts_customer', ['companyId', 'customerId'])
 @Entity('service_contracts')
 export class ServiceContractRecord {

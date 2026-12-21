@@ -19,23 +19,51 @@ export const RAISED_EVENTS: Array<{ value: WorkflowEventType; source: string }> 
   { value: WorkflowEventType.STOCK_LOW, source: 'eventBus.emitStockLow(' },
   { value: WorkflowEventType.STOCK_OUT, source: 'eventBus.emitStockOut(' },
   { value: WorkflowEventType.RESERVATION_SHORTAGE, source: 'eventBus.emitReservationShortage(' },
-  { value: WorkflowEventType.PURCHASE_ORDER_CREATED, source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_CREATED' },
-  { value: WorkflowEventType.PURCHASE_ORDER_SENT, source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_SENT' },
+  {
+    value: WorkflowEventType.PURCHASE_ORDER_CREATED,
+    source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_CREATED',
+  },
+  {
+    value: WorkflowEventType.PURCHASE_ORDER_SENT,
+    source: 'this.announcePO(WorkflowEventType.PURCHASE_ORDER_SENT',
+  },
   { value: WorkflowEventType.GOODS_RECEIVED, source: 'eventBus.emitGoodsReceived(' },
   { value: WorkflowEventType.INSPECTION_PASSED, source: 'eventBus.emitInspectionPassed(' },
   { value: WorkflowEventType.INSPECTION_FAILED, source: 'eventBus.emitInspectionFailed(' },
-  { value: WorkflowEventType.INVOICE_CREATED, source: 'this.announceInvoice(WorkflowEventType.INVOICE_CREATED' },
-  { value: WorkflowEventType.INVOICE_SENT, source: 'this.announceInvoice(WorkflowEventType.INVOICE_SENT' },
-  { value: WorkflowEventType.PAYMENT_RECEIVED, source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_RECEIVED' },
-  { value: WorkflowEventType.PAYMENT_OVERDUE, source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_OVERDUE' },
-  { value: WorkflowEventType.SHIPMENT_DISPATCHED, source: 'this.announce(WorkflowEventType.SHIPMENT_DISPATCHED' },
-  { value: WorkflowEventType.SHIPMENT_DELIVERED, source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED' },
-  { value: WorkflowEventType.PROJECT_CREATED, source: 'this.announce(WorkflowEventType.PROJECT_CREATED' },
+  {
+    value: WorkflowEventType.INVOICE_CREATED,
+    source: 'this.announceInvoice(WorkflowEventType.INVOICE_CREATED',
+  },
+  {
+    value: WorkflowEventType.INVOICE_SENT,
+    source: 'this.announceInvoice(WorkflowEventType.INVOICE_SENT',
+  },
+  {
+    value: WorkflowEventType.PAYMENT_RECEIVED,
+    source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_RECEIVED',
+  },
+  {
+    value: WorkflowEventType.PAYMENT_OVERDUE,
+    source: 'announceEvent(this.events, WorkflowEventType.PAYMENT_OVERDUE',
+  },
+  {
+    value: WorkflowEventType.SHIPMENT_DISPATCHED,
+    source: 'this.announce(WorkflowEventType.SHIPMENT_DISPATCHED',
+  },
+  {
+    value: WorkflowEventType.SHIPMENT_DELIVERED,
+    source: 'this.announce(WorkflowEventType.SHIPMENT_DELIVERED',
+  },
+  {
+    value: WorkflowEventType.PROJECT_CREATED,
+    source: 'this.announce(WorkflowEventType.PROJECT_CREATED',
+  },
   { value: WorkflowEventType.PROJECT_STATUS_CHANGED, source: 'this.statusChanged(' },
 ];
 
 export function raisedEventTypes(): Array<{ value: string; group: string }> {
-  return RAISED_EVENTS.map(({ value }) => ({ value, group: value.replace(/^workflow\./, '').split(/[._]/)[0] })).sort((a, b) =>
-    a.value.localeCompare(b.value),
-  );
+  return RAISED_EVENTS.map(({ value }) => ({
+    value,
+    group: value.replace(/^workflow\./, '').split(/[._]/)[0],
+  })).sort((a, b) => a.value.localeCompare(b.value));
 }

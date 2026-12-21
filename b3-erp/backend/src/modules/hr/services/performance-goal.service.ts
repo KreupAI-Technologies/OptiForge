@@ -14,12 +14,12 @@ export class PerformanceGoalService {
     private readonly repo: Repository<PerformanceGoal>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    recordType?: string,
-  ): Promise<PerformanceGoal[]> {
+  async findAll(companyId: string, recordType?: string): Promise<PerformanceGoal[]> {
     if (isPrivate(recordType)) throw new ForbiddenException(PRIVATE_MSG);
-    const where: Record<string, any> = { companyId, recordType: recordType || Not(In(PRIVATE_PERFORMANCE_RECORDS)) };
+    const where: Record<string, any> = {
+      companyId,
+      recordType: recordType || Not(In(PRIVATE_PERFORMANCE_RECORDS)),
+    };
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 
@@ -38,10 +38,7 @@ export class PerformanceGoalService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<PerformanceGoal>,
-  ): Promise<PerformanceGoal> {
+  async update(id: string, data: Partial<PerformanceGoal>): Promise<PerformanceGoal> {
     const entity = await this.findOne(id);
     if (isPrivate(data.recordType)) throw new ForbiddenException(PRIVATE_MSG);
     Object.assign(entity, data);

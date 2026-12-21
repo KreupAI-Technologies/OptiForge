@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ChartOfAccountsService } from '../services/chart-of-accounts.service';
 import {
   CreateChartOfAccountsDto,
@@ -28,9 +22,7 @@ import { actorOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Finance - Chart of Accounts')
 @Controller('finance/chart-of-accounts')
 export class ChartOfAccountsController {
-  constructor(
-    private readonly chartOfAccountsService: ChartOfAccountsService,
-  ) {}
+  constructor(private readonly chartOfAccountsService: ChartOfAccountsService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new account' })
@@ -40,9 +32,7 @@ export class ChartOfAccountsController {
     type: ChartOfAccountsResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async create(
-    @Body() createDto: CreateChartOfAccountsDto,
-  ): Promise<ChartOfAccountsResponseDto> {
+  async create(@Body() createDto: CreateChartOfAccountsDto): Promise<ChartOfAccountsResponseDto> {
     return this.chartOfAccountsService.create(createDto);
   }
 

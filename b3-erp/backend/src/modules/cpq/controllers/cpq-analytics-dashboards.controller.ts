@@ -10,55 +10,35 @@ import { CPQAnalyticsDashboardsService } from '../services/cpq-analytics-dashboa
  */
 @Controller('cpq/analytics/dashboards')
 export class CPQAnalyticsDashboardsController {
-  constructor(
-    private readonly service: CPQAnalyticsDashboardsService,
-  ) {}
+  constructor(private readonly service: CPQAnalyticsDashboardsService) {}
 
   @Get('win-rate')
-  getWinRate(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getWinRate(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getWinRateDashboard(companyId, range);
   }
 
   @Get('quotes')
-  getQuotes(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getQuotes(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getQuotesDashboard(companyId, range);
   }
 
   @Get('discounts')
-  getDiscounts(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getDiscounts(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getDiscountsDashboard(companyId, range);
   }
 
   @Get('sales-cycle')
-  getSalesCycle(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getSalesCycle(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getSalesCycleDashboard(companyId, range);
   }
 
   @Get('pricing')
-  getPricing(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getPricing(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getPricingDashboard(companyId, range);
   }
 
   @Get('products')
-  getProducts(
-    @Headers('x-company-id') companyId: string,
-    @Query('range') range?: string,
-  ) {
+  getProducts(@Headers('x-company-id') companyId: string, @Query('range') range?: string) {
     return this.service.getProductsDashboard(companyId, range);
   }
 }

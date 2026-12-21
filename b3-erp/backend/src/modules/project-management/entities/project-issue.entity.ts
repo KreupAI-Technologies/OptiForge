@@ -106,11 +106,23 @@ export class ProjectIssueEntity {
 
   /** Linked tasks, change orders, other issues. */
   @Column({ type: 'jsonb', nullable: true })
-  links: Array<{ itemType: string; itemId: string; relationshipType: string; at: string; by: string }>;
+  links: Array<{
+    itemType: string;
+    itemId: string;
+    relationshipType: string;
+    at: string;
+    by: string;
+  }>;
 
   /** Comments and every change, newest last. */
   @Column({ type: 'jsonb', nullable: true })
-  activity: Array<{ at: string; by: string; kind: 'comment' | 'change'; text: string; isPrivate?: boolean }>;
+  activity: Array<{
+    at: string;
+    by: string;
+    kind: 'comment' | 'change';
+    text: string;
+    isPrivate?: boolean;
+  }>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -102,7 +102,9 @@ export class InstallationsTable1797470300000 implements MigrationInterface {
   public async down(q: QueryRunner): Promise<void> {
     await q.query(`DROP INDEX IF EXISTS "IDX_installations_company_date"`);
     await q.query(`ALTER TABLE "installations" ALTER COLUMN "updatedAt" DROP DEFAULT`);
-    await q.query(`ALTER TABLE "installations" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP`);
+    await q.query(
+      `ALTER TABLE "installations" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
     await q.query(`ALTER TABLE "installations"
       DROP COLUMN IF EXISTS "siteSurvey",
       DROP COLUMN IF EXISTS "leadTechnicianId",

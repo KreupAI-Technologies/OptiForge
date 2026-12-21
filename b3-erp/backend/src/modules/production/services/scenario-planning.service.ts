@@ -1,11 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/scenario-planning.entity';
+import {
+  ScenarioPlanning,
+  DisruptionType,
+  ScenarioStatus,
+} from '../entities/scenario-planning.entity';
 import { assessScenario } from './scenario-impact-model';
 
 @Injectable()
@@ -32,7 +32,9 @@ export class ScenarioPlanningService {
       query.andWhere('scenario.companyId = :companyId', { companyId: filters.companyId });
     }
     if (filters?.disruptionType) {
-      query.andWhere('scenario.disruptionType = :disruptionType', { disruptionType: filters.disruptionType });
+      query.andWhere('scenario.disruptionType = :disruptionType', {
+        disruptionType: filters.disruptionType,
+      });
     }
     if (filters?.status) {
       query.andWhere('scenario.status = :status', { status: filters.status });
@@ -77,7 +79,8 @@ export class ScenarioPlanningService {
     record.impactAnalysis = result.impactAnalysis;
     record.severity = result.severity;
     record.estimatedFinancialImpact = result.estimatedFinancialImpact as number;
-    if (result.estimatedRecoveryDays != null) record.estimatedRecoveryDays = result.estimatedRecoveryDays;
+    if (result.estimatedRecoveryDays != null)
+      record.estimatedRecoveryDays = result.estimatedRecoveryDays;
     record.lastReviewDate = new Date();
     record.status = 'analyzed';
     return this.scenarioPlanningRepository.save(record);
@@ -117,7 +120,8 @@ export class ScenarioPlanningService {
     record.impactAnalysis = result.impactAnalysis;
     record.severity = result.severity;
     record.estimatedFinancialImpact = result.estimatedFinancialImpact as number;
-    if (result.estimatedRecoveryDays != null) record.estimatedRecoveryDays = result.estimatedRecoveryDays;
+    if (result.estimatedRecoveryDays != null)
+      record.estimatedRecoveryDays = result.estimatedRecoveryDays;
     await this.scenarioPlanningRepository.save(record);
 
     return {
@@ -134,17 +138,21 @@ export class ScenarioPlanningService {
     const scenarios = await this.findAll({ companyId });
 
     const byStatus: Record<ScenarioStatus, number> = {
-      draft: 0, analyzed: 0, approved: 0, archived: 0,
+      draft: 0,
+      analyzed: 0,
+      approved: 0,
+      archived: 0,
     };
     const byType: Record<string, number> = {};
 
-    scenarios.forEach(s => {
+    scenarios.forEach((s) => {
       byStatus[s.status]++;
       byType[s.disruptionType] = (byType[s.disruptionType] || 0) + 1;
     });
 
-    const totalMitigations = scenarios.reduce((sum, s) =>
-      sum + (s.mitigationStrategies?.length || 0), 0
+    const totalMitigations = scenarios.reduce(
+      (sum, s) => sum + (s.mitigationStrategies?.length || 0),
+      0,
     );
 
     return {
@@ -152,9 +160,11 @@ export class ScenarioPlanningService {
       byStatus,
       byType,
       totalMitigations,
-      avgRecoveryDays: scenarios.filter(s => s.estimatedRecoveryDays).length > 0
-        ? scenarios.reduce((sum, s) => sum + (s.estimatedRecoveryDays || 0), 0) / scenarios.filter(s => s.estimatedRecoveryDays).length
-        : 0,
+      avgRecoveryDays:
+        scenarios.filter((s) => s.estimatedRecoveryDays).length > 0
+          ? scenarios.reduce((sum, s) => sum + (s.estimatedRecoveryDays || 0), 0) /
+            scenarios.filter((s) => s.estimatedRecoveryDays).length
+          : 0,
     };
   }
 }

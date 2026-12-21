@@ -24,7 +24,9 @@ export class SalesHandoverListener {
         createdBy: payload?.createdBy ?? payload?.userId,
       });
       if (created) {
-        this.logger.log(`Sales order ${payload.orderNumber}: ${workOrders.length} draft work order(s) created`);
+        this.logger.log(
+          `Sales order ${payload.orderNumber}: ${workOrders.length} draft work order(s) created`,
+        );
       }
     } catch (error) {
       this.logger.error(

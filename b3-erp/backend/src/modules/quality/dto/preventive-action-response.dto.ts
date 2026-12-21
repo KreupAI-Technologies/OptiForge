@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PreventiveActionStatus, PreventiveActionPriority, PreventiveActionType } from '../entities/preventive-action.entity';
+import {
+  PreventiveActionStatus,
+  PreventiveActionPriority,
+  PreventiveActionType,
+} from '../entities/preventive-action.entity';
 
 export class PreventiveActionResponseDto {
   @ApiProperty()

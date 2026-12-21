@@ -44,9 +44,7 @@ export class PaymentReminderProcessor {
     if (!recipient) {
       reminder.status = 'no_recipient';
       await this.repo.save(reminder);
-      this.logger.warn(
-        `Reminder ${reminderId} has no recipient_email; marked 'no_recipient'`,
-      );
+      this.logger.warn(`Reminder ${reminderId} has no recipient_email; marked 'no_recipient'`);
       return;
     }
 
@@ -84,7 +82,9 @@ export class PaymentReminderProcessor {
   }
 
   private buildHtml(reminder: PaymentReminder): string {
-    const body = escapeHtmlLines(reminder.message || 'This is a payment reminder from the ERP system.');
+    const body = escapeHtmlLines(
+      reminder.message || 'This is a payment reminder from the ERP system.',
+    );
     return `
 <!DOCTYPE html>
 <html>

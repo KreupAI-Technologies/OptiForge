@@ -9,14 +9,30 @@ export class ProjectFieldChecks1797590000000 implements MigrationInterface {
   name = 'ProjectFieldChecks1797590000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "discrepancy_logs" ADD COLUMN IF NOT EXISTS "title" character varying(200)`);
-    await queryRunner.query(`ALTER TABLE "discrepancy_logs" ADD COLUMN IF NOT EXISTS "reportedBy" character varying`);
-    await queryRunner.query(`ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingQty" numeric(12,2)`);
-    await queryRunner.query(`ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckNotes" text`);
-    await queryRunner.query(`ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckedAt" TIMESTAMP`);
-    await queryRunner.query(`ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckedBy" character varying`);
-    await queryRunner.query(`ALTER TABLE "pm_site_surveys" ADD COLUMN IF NOT EXISTS "visit_time" character varying`);
-    await queryRunner.query(`ALTER TABLE "pm_site_surveys" ADD COLUMN IF NOT EXISTS "contact_name" character varying`);
+    await queryRunner.query(
+      `ALTER TABLE "discrepancy_logs" ADD COLUMN IF NOT EXISTS "title" character varying(200)`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "discrepancy_logs" ADD COLUMN IF NOT EXISTS "reportedBy" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingQty" numeric(12,2)`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckNotes" text`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckedAt" TIMESTAMP`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "boq_items" ADD COLUMN IF NOT EXISTS "drawingCheckedBy" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "pm_site_surveys" ADD COLUMN IF NOT EXISTS "visit_time" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "pm_site_surveys" ADD COLUMN IF NOT EXISTS "contact_name" character varying`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

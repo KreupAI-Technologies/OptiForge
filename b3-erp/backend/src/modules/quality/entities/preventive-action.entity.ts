@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum PreventiveActionStatus {
   DRAFT = 'Draft',
@@ -55,10 +63,18 @@ export class PreventiveAction {
   @Column({ type: 'enum', enum: PreventiveActionStatus, default: PreventiveActionStatus.DRAFT })
   status: PreventiveActionStatus;
 
-  @Column({ type: 'enum', enum: PreventiveActionPriority, default: PreventiveActionPriority.MEDIUM })
+  @Column({
+    type: 'enum',
+    enum: PreventiveActionPriority,
+    default: PreventiveActionPriority.MEDIUM,
+  })
   priority: PreventiveActionPriority;
 
-  @Column({ type: 'enum', enum: PreventiveActionType, default: PreventiveActionType.PROCESS_IMPROVEMENT })
+  @Column({
+    type: 'enum',
+    enum: PreventiveActionType,
+    default: PreventiveActionType.PROCESS_IMPROVEMENT,
+  })
   actionType: PreventiveActionType;
 
   // Source reference

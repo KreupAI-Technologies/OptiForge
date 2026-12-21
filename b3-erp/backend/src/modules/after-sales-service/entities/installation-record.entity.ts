@@ -1,5 +1,13 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { AfterSalesEvent } from './warranty-record.entity';
 
 /**
@@ -24,7 +32,15 @@ export const INSTALLATION_STATUSES = [
 export type InstallationState = (typeof INSTALLATION_STATUSES)[number];
 
 /** Site readiness items checked during the survey. */
-export const SITE_CHECKS = ['electrical', 'water', 'gas', 'drainage', 'ventilation', 'space', 'access'] as const;
+export const SITE_CHECKS = [
+  'electrical',
+  'water',
+  'gas',
+  'drainage',
+  'ventilation',
+  'space',
+  'access',
+] as const;
 export type SiteCheck = (typeof SITE_CHECKS)[number];
 
 /** Installation steps; completion percentage is the share done. */
@@ -56,8 +72,12 @@ export interface SiteSurvey {
   ready: boolean;
 }
 
-@Index('installations_installationCode_companyId_key', ['installationCode', 'companyId'], { unique: true })
-@Index('installations_installationNumber_companyId_key', ['installationNumber', 'companyId'], { unique: true })
+@Index('installations_installationCode_companyId_key', ['installationCode', 'companyId'], {
+  unique: true,
+})
+@Index('installations_installationNumber_companyId_key', ['installationNumber', 'companyId'], {
+  unique: true,
+})
 @Index('IDX_installations_company_date', ['companyId', 'scheduledDate'])
 @Entity('installations')
 export class InstallationRecord {

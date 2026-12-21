@@ -23,7 +23,9 @@ export class ServerTelemetry1797830000000 implements MigrationInterface {
         "latest" jsonb,
         CONSTRAINT "PK_it_server_instances" PRIMARY KEY ("id")
       )`);
-    await queryRunner.query(`CREATE UNIQUE INDEX "UQ_it_server_instances_instance" ON "it_server_instances" ("instanceId")`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "UQ_it_server_instances_instance" ON "it_server_instances" ("instanceId")`,
+    );
     await queryRunner.query(`
       CREATE TABLE "it_server_samples" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
@@ -44,7 +46,9 @@ export class ServerTelemetry1797830000000 implements MigrationInterface {
         "p95Ms" double precision,
         CONSTRAINT "PK_it_server_samples" PRIMARY KEY ("id")
       )`);
-    await queryRunner.query(`CREATE INDEX "IDX_it_server_samples_at" ON "it_server_samples" ("at")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_it_server_samples_at" ON "it_server_samples" ("at")`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

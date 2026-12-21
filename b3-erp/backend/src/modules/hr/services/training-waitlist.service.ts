@@ -23,21 +23,15 @@ export class TrainingWaitlistService {
 
   async findOne(id: string): Promise<TrainingWaitlist> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Training waitlist entry ${id} not found`);
+    if (!entity) throw new NotFoundException(`Training waitlist entry ${id} not found`);
     return entity;
   }
 
-  async create(
-    data: Partial<TrainingWaitlist> & { companyId: string },
-  ): Promise<TrainingWaitlist> {
+  async create(data: Partial<TrainingWaitlist> & { companyId: string }): Promise<TrainingWaitlist> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<TrainingWaitlist>,
-  ): Promise<TrainingWaitlist> {
+  async update(id: string, data: Partial<TrainingWaitlist>): Promise<TrainingWaitlist> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

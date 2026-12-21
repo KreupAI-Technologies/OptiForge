@@ -72,7 +72,10 @@ export class PurchaseInvoiceController {
   }
 
   @Post(':id/submit')
-  @ApiOperation({ summary: 'Submit a draft or rejected invoice for approval; matches it to its order and receipts' })
+  @ApiOperation({
+    summary:
+      'Submit a draft or rejected invoice for approval; matches it to its order and receipts',
+  })
   async submit(@Param('id') id: string): Promise<any> {
     return this.invoiceService.submit(id);
   }
@@ -87,7 +90,9 @@ export class PurchaseInvoiceController {
   }
 
   @Post(':id/reject')
-  @ApiOperation({ summary: 'Reject purchase invoice with a reason; it can be corrected and resubmitted' })
+  @ApiOperation({
+    summary: 'Reject purchase invoice with a reason; it can be corrected and resubmitted',
+  })
   async reject(
     @Param('id') id: string,
     @Body() dto: RejectPurchaseInvoiceDto,

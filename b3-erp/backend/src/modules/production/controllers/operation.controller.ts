@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { OperationService } from '../services/operation.service';
@@ -43,7 +52,10 @@ export class OperationController {
   @ApiOperation({ summary: 'Update operation' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: OperationResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateOperationDto): Promise<OperationResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateOperationDto,
+  ): Promise<OperationResponseDto> {
     return this.operationService.update(id, updateDto);
   }
 

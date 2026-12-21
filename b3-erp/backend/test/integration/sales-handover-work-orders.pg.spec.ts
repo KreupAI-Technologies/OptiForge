@@ -8,7 +8,10 @@ import { ProjectAttachment } from '../../src/modules/project/entities/project-at
 import { ProjectService } from '../../src/modules/project-management/project.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { BOM, BOMStatus } from '../../src/modules/production/entities/bom.entity';
-import { WorkOrder, WorkOrderStatus } from '../../src/modules/production/entities/work-order.entity';
+import {
+  WorkOrder,
+  WorkOrderStatus,
+} from '../../src/modules/production/entities/work-order.entity';
 import { WorkOrderItem } from '../../src/modules/production/entities/work-order-item.entity';
 import { SalesHandoverListener } from '../../src/modules/production/listeners/sales-handover.listener';
 import { WorkOrderService } from '../../src/modules/production/services/work-order.service';
@@ -67,13 +70,24 @@ describePg('Sales handover creates production work orders', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c.slice(-2)}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c.slice(-2)}`,
+        c,
+      ]);
     }
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
-    const quietBus = { emitWorkOrderCreated: () => undefined, emitWorkOrderReleased: () => undefined } as any;
-    workOrders = new WorkOrderService(ds.getRepository(WorkOrder), ds.getRepository(WorkOrderItem), quietBus);
+    const quietBus = {
+      emitWorkOrderCreated: () => undefined,
+      emitWorkOrderReleased: () => undefined,
+    } as any;
+    workOrders = new WorkOrderService(
+      ds.getRepository(WorkOrder),
+      ds.getRepository(WorkOrderItem),
+      quietBus,
+    );
     const listener = new SalesHandoverListener(workOrders);
     const bus = {
       emit: async (type: string, payload: any) => {
@@ -87,7 +101,12 @@ describePg('Sales handover creates production work orders', () => {
       },
     } as any;
     orders = new OrderService(prisma, bus, undefined, ds);
-    const projects = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any, { projectPrefix: async () => 'PRJ' } as any);
+    const projects = new ProjectService(
+      ds.getRepository(Project),
+      ds.getRepository(ProjectAttachment),
+      {} as any,
+      { projectPrefix: async () => 'PRJ' } as any,
+    );
     handovers = new HandoverService(
       ds.getRepository(Handover),
       ds.getRepository(HandoverPackageDocument),
@@ -120,9 +139,34 @@ describePg('Sales handover creates production work orders', () => {
           requestedDeliveryDate: new Date('2027-02-15'),
           items: {
             create: [
-              { lineNumber: 1, itemId: 'ITEM-RANGE', itemCode: 'RNG-6B', itemName: 'Six burner range', quantity: 2, uom: 'Nos', unitPrice: 150000, lineTotal: 300000, requestedDate: new Date('2027-02-01') },
-              { lineNumber: 2, itemId: 'ITEM-HOOD', itemCode: 'HOOD-3M', itemName: 'Exhaust hood 3m', quantity: 1, unitPrice: 100000, lineTotal: 100000 },
-              { lineNumber: 3, itemCode: 'FREIGHT', itemName: 'Freight', quantity: 0, unitPrice: 0, lineTotal: 0 },
+              {
+                lineNumber: 1,
+                itemId: 'ITEM-RANGE',
+                itemCode: 'RNG-6B',
+                itemName: 'Six burner range',
+                quantity: 2,
+                uom: 'Nos',
+                unitPrice: 150000,
+                lineTotal: 300000,
+                requestedDate: new Date('2027-02-01'),
+              },
+              {
+                lineNumber: 2,
+                itemId: 'ITEM-HOOD',
+                itemCode: 'HOOD-3M',
+                itemName: 'Exhaust hood 3m',
+                quantity: 1,
+                unitPrice: 100000,
+                lineTotal: 100000,
+              },
+              {
+                lineNumber: 3,
+                itemCode: 'FREIGHT',
+                itemName: 'Freight',
+                quantity: 0,
+                unitPrice: 0,
+                lineTotal: 0,
+              },
             ],
           },
         } as any,
@@ -133,21 +177,54 @@ describePg('Sales handover creates production work orders', () => {
       await sales(() => handovers.provideDocument(ho.id, d.id, { content: `${d.name} attached` }));
     }
     await sales(() => handovers.submit(ho.id));
-    const accepted = await pm(() => handovers.accept(ho.id, { startDate: '2027-01-04', endDate: '2027-03-31' }));
+    const accepted = await pm(() =>
+      handovers.accept(ho.id, { startDate: '2027-01-04', endDate: '2027-03-31' }),
+    );
     return { order, accepted };
   };
 
   it('creates one draft work order per line on the active BOM, linked to the order and project', async () => {
     await sales(() =>
       ds.getRepository(BOM).save([
-        { bomCode: 'BOM-RNG-1', bomName: 'Range v1', itemId: 'ITEM-RANGE', itemCode: 'RNG-6B', itemName: 'Six burner range', status: BOMStatus.ACTIVE, version: 1, isActive: true } as any,
-        { bomCode: 'BOM-RNG-2', bomName: 'Range v2', itemId: 'ITEM-RANGE', itemCode: 'RNG-6B', itemName: 'Six burner range', status: BOMStatus.ACTIVE, version: 2, isActive: true } as any,
-        { bomCode: 'BOM-RNG-3', bomName: 'Range draft', itemId: 'ITEM-RANGE', itemCode: 'RNG-6B', itemName: 'Six burner range', status: BOMStatus.DRAFT, version: 3, isActive: true } as any,
+        {
+          bomCode: 'BOM-RNG-1',
+          bomName: 'Range v1',
+          itemId: 'ITEM-RANGE',
+          itemCode: 'RNG-6B',
+          itemName: 'Six burner range',
+          status: BOMStatus.ACTIVE,
+          version: 1,
+          isActive: true,
+        } as any,
+        {
+          bomCode: 'BOM-RNG-2',
+          bomName: 'Range v2',
+          itemId: 'ITEM-RANGE',
+          itemCode: 'RNG-6B',
+          itemName: 'Six burner range',
+          status: BOMStatus.ACTIVE,
+          version: 2,
+          isActive: true,
+        } as any,
+        {
+          bomCode: 'BOM-RNG-3',
+          bomName: 'Range draft',
+          itemId: 'ITEM-RANGE',
+          itemCode: 'RNG-6B',
+          itemName: 'Six burner range',
+          status: BOMStatus.DRAFT,
+          version: 3,
+          isActive: true,
+        } as any,
       ]),
     );
     const { order, accepted } = await acceptedHandover();
 
-    const rows = await pm(() => ds.getRepository(WorkOrder).find({ where: { salesOrderId: order.id }, order: { itemCode: 'ASC' } }));
+    const rows = await pm(() =>
+      ds
+        .getRepository(WorkOrder)
+        .find({ where: { salesOrderId: order.id }, order: { itemCode: 'ASC' } }),
+    );
     expect(rows).toHaveLength(2); // the zero-quantity freight line is skipped
     const [hood, range] = rows;
     expect(range).toMatchObject({
@@ -177,7 +254,9 @@ describePg('Sales handover creates production work orders', () => {
     expect(again.workOrders.map((w) => w.id).sort()).toEqual(rows.map((w) => w.id).sort());
 
     // Another company sees none of them.
-    expect(await as(B, 'other', () => ds.getRepository(WorkOrder).countBy({ salesOrderId: order.id }))).toBe(0);
+    expect(
+      await as(B, 'other', () => ds.getRepository(WorkOrder).countBy({ salesOrderId: order.id })),
+    ).toBe(0);
   });
 
   it('a production failure does not undo the handover, and the retry creates the work orders', async () => {
@@ -196,7 +275,14 @@ describePg('Sales handover creates production work orders', () => {
   it('only an accepted handover has work orders', async () => {
     const order = await sales(() =>
       prisma.salesOrder.create({
-        data: { orderNumber: `SO-W-${++n}`, customerId: '1', customerName: 'X', status: OrderStatus.APPROVED, companyId: A, totalAmount: 1 } as any,
+        data: {
+          orderNumber: `SO-W-${++n}`,
+          customerId: '1',
+          customerName: 'X',
+          status: OrderStatus.APPROVED,
+          companyId: A,
+          totalAmount: 1,
+        } as any,
       }),
     );
     const ho = await sales(() => handovers.create({ orderId: order.id }));
@@ -213,7 +299,9 @@ describePg('Sales handover creates production work orders', () => {
       return (WorkOrderService.prototype as any).insertWorkOrder.apply(workOrders, args);
     });
     try {
-      await expect(pm(() => handovers.workOrdersFor(accepted.id))).rejects.toThrow(/second line failed/);
+      await expect(pm(() => handovers.workOrdersFor(accepted.id))).rejects.toThrow(
+        /second line failed/,
+      );
     } finally {
       insert.mockRestore();
     }
@@ -227,10 +315,17 @@ describePg('Sales handover creates production work orders', () => {
   it('concurrent generation for the same sales order creates each line once', async () => {
     failNext = true;
     const { order, accepted } = await acceptedHandover();
-    const results = await Promise.all([1, 2, 3].map(() => pm(() => handovers.workOrdersFor(accepted.id))));
+    const results = await Promise.all(
+      [1, 2, 3].map(() => pm(() => handovers.workOrdersFor(accepted.id))),
+    );
     expect(results.filter((r) => r.created)).toHaveLength(1);
     expect(await pm(() => ds.getRepository(WorkOrder).countBy({ salesOrderId: order.id }))).toBe(2);
-    const ids = results.map((r) => r.workOrders.map((w) => w.id).sort().join());
+    const ids = results.map((r) =>
+      r.workOrders
+        .map((w) => w.id)
+        .sort()
+        .join(),
+    );
     expect(new Set(ids).size).toBe(1);
   });
 });

@@ -49,13 +49,13 @@ export class PasswordPolicyService {
    */
   async rulesFor(companyId: string | null | undefined): Promise<PasswordPolicy | null> {
     if (!companyId) return null;
-    return this.repository.findOne({ where: { companyId }, order: { createdAt: 'ASC', id: 'ASC' } });
+    return this.repository.findOne({
+      where: { companyId },
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
   }
 
-  async upsert(
-    data: Partial<PasswordPolicy>,
-    companyId?: string,
-  ): Promise<PasswordPolicy> {
+  async upsert(data: Partial<PasswordPolicy>, companyId?: string): Promise<PasswordPolicy> {
     const existing = await this.get(companyId);
     Object.assign(existing, data, {
       companyId: companyId ?? existing.companyId,
@@ -66,9 +66,7 @@ export class PasswordPolicyService {
   // Read-only aggregation for the security/password "User Password Status" tab.
   // Derives status/expiry purely from existing user fields + the active policy;
   // no new tables and no password material is exposed.
-  async getUserPasswordStatuses(
-    companyId?: string,
-  ): Promise<UserPasswordStatus[]> {
+  async getUserPasswordStatuses(companyId?: string): Promise<UserPasswordStatus[]> {
     const policy = await this.get(companyId);
     const expiryDays = policy.expiryDays ?? 0;
     const lockoutThreshold = policy.lockoutThreshold ?? 0;
@@ -81,17 +79,13 @@ export class PasswordPolicyService {
 
     return users.map((u): UserPasswordStatus => {
       const changed = u.passwordChangedAt ? new Date(u.passwordChangedAt) : null;
-      const daysOld = changed
-        ? Math.floor((now - changed.getTime()) / DAY)
-        : null;
-      const expiresIn =
-        expiryDays > 0 && daysOld !== null ? expiryDays - daysOld : null;
+      const daysOld = changed ? Math.floor((now - changed.getTime()) / DAY) : null;
+      const expiresIn = expiryDays > 0 && daysOld !== null ? expiryDays - daysOld : null;
 
       const locked =
         u.status === 'Locked' ||
         (!!u.lockedUntil && new Date(u.lockedUntil).getTime() > now) ||
-        (lockoutThreshold > 0 &&
-          (u.failedLoginAttempts ?? 0) >= lockoutThreshold);
+        (lockoutThreshold > 0 && (u.failedLoginAttempts ?? 0) >= lockoutThreshold);
 
       let status: string;
       if (locked) {

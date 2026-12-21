@@ -9,11 +9,7 @@ import {
   IsArray,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  ConfigCategory,
-  ConfigDataType,
-  ConfigStatus,
-} from '../entities/system-config.entity';
+import { ConfigCategory, ConfigDataType, ConfigStatus } from '../entities/system-config.entity';
 
 export class CreateSystemConfigDto {
   @ApiProperty({ description: 'Config key (unique)', example: 'password.min_length' })

@@ -3,12 +3,17 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type WorkstationStatus = 'active' | 'idle' | 'maintenance' | 'offline';
 export type WorkstationType = 'assembly' | 'machining' | 'inspection' | 'packaging' | 'testing';
 
-@Unique('UQ_production_operator_workstations_company_workstationCode', ['companyId', 'workstationCode'])
+@Unique('UQ_production_operator_workstations_company_workstationCode', [
+  'companyId',
+  'workstationCode',
+])
 @Entity('production_operator_workstations')
 export class OperatorWorkstation {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +22,7 @@ export class OperatorWorkstation {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'workstation_code'})
+  @Column({ name: 'workstation_code' })
   workstationCode: string;
 
   @Column({ name: 'workstation_name' })
@@ -62,20 +67,24 @@ export class OperatorWorkstation {
   currentOperationId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  equipmentAssigned: {
-    equipmentId: string;
-    equipmentName: string;
-    equipmentType: string;
-    status: string;
-  }[] | null;
+  equipmentAssigned:
+    | {
+        equipmentId: string;
+        equipmentName: string;
+        equipmentType: string;
+        status: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  toolsRequired: {
-    toolId: string;
-    toolName: string;
-    quantity: number;
-    available: boolean;
-  }[] | null;
+  toolsRequired:
+    | {
+        toolId: string;
+        toolName: string;
+        quantity: number;
+        available: boolean;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   performanceMetrics: {
@@ -97,29 +106,35 @@ export class OperatorWorkstation {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  safetyChecklist: {
-    item: string;
-    checked: boolean;
-    lastChecked: string;
-    checkedBy: string;
-  }[] | null;
+  safetyChecklist:
+    | {
+        item: string;
+        checked: boolean;
+        lastChecked: string;
+        checkedBy: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  workInstructions: {
-    documentId: string;
-    documentName: string;
-    version: string;
-    url: string;
-  }[] | null;
+  workInstructions:
+    | {
+        documentId: string;
+        documentName: string;
+        version: string;
+        url: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  alerts: {
-    alertType: string;
-    message: string;
-    severity: string;
-    timestamp: string;
-    acknowledged: boolean;
-  }[] | null;
+  alerts:
+    | {
+        alertType: string;
+        message: string;
+        severity: string;
+        timestamp: string;
+        acknowledged: boolean;
+      }[]
+    | null;
 
   @Column({ name: 'last_activity_at', type: 'timestamp', nullable: true })
   lastActivityAt: Date | null;

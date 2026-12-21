@@ -23,14 +23,11 @@ export class TrainingFeedbackService {
 
   async findOne(id: string): Promise<TrainingFeedback> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Training feedback ${id} not found`);
+    if (!entity) throw new NotFoundException(`Training feedback ${id} not found`);
     return entity;
   }
 
-  async create(
-    data: Partial<TrainingFeedback> & { companyId: string },
-  ): Promise<TrainingFeedback> {
+  async create(data: Partial<TrainingFeedback> & { companyId: string }): Promise<TrainingFeedback> {
     return this.repo.save(this.repo.create(data));
   }
 

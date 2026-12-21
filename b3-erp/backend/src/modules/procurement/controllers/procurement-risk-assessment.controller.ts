@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { ProcurementRiskAssessment } from '../entities/procurement-risk-assessment.entity';
 import { ProcurementRiskAssessmentService } from '../services/procurement-risk-assessment.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/risk-assessments')
 export class ProcurementRiskAssessmentController {
-  constructor(
-    private readonly service: ProcurementRiskAssessmentService,
-  ) {}
+  constructor(private readonly service: ProcurementRiskAssessmentService) {}
 
   @Post()
   create(
@@ -61,10 +49,7 @@ export class ProcurementRiskAssessmentController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.delete(companyId, id);
   }
 }

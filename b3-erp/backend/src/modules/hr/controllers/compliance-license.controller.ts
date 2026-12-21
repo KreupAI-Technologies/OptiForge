@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ComplianceLicenseService } from '../services/compliance-license.service';
 import { ComplianceLicense } from '../entities/compliance-license.entity';
@@ -28,10 +19,7 @@ export class ComplianceLicenseController {
   }
 
   @Get('summary')
-  summary(
-    @Query('companyId') companyId: string,
-    @Query('recordType') recordType?: string,
-  ) {
+  summary(@Query('companyId') companyId: string, @Query('recordType') recordType?: string) {
     return this.service.summary(companyOr(companyId, 'company-1'), recordType);
   }
 
@@ -42,7 +30,8 @@ export class ComplianceLicenseController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(ComplianceLicense)) body: Partial<ComplianceLicense> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceLicense))
+    body: Partial<ComplianceLicense> & { companyId: string },
   ): Promise<ComplianceLicense> {
     return this.service.create({
       ...body,

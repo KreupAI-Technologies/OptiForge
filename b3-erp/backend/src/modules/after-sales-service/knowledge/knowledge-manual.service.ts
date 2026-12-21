@@ -110,7 +110,9 @@ export class KnowledgeManualService {
    * Counts a download and returns the stored file to fetch
    * (GET /attachments/:attachmentId/download).
    */
-  async download(id: string): Promise<{ attachmentId: string; fileName: string | null; downloads: number }> {
+  async download(
+    id: string,
+  ): Promise<{ attachmentId: string; fileName: string | null; downloads: number }> {
     const manual = await this.findOne(id);
     if (!manual.attachmentId) {
       throw new BadRequestException('No file has been uploaded for this manual');

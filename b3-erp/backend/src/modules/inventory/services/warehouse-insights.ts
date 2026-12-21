@@ -68,7 +68,15 @@ export function warehouseInsights(input: {
     inLocation.set(b.locationId, slot);
   }
 
-  type Zone = { zone: string; locations: number; aisles: Set<string>; capacity: number; utilized: number; items: Set<string>; occupied: number };
+  type Zone = {
+    zone: string;
+    locations: number;
+    aisles: Set<string>;
+    capacity: number;
+    utilized: number;
+    items: Set<string>;
+    occupied: number;
+  };
   const zones = new Map<string, Zone>();
   const aisles = new Set<string>();
   const racks = new Set<string>();
@@ -76,7 +84,15 @@ export function warehouseInsights(input: {
   let unsized = 0;
   for (const l of locations) {
     const key = l.zone?.trim() || 'Unzoned';
-    const z = zones.get(key) ?? { zone: key, locations: 0, aisles: new Set(), capacity: 0, utilized: 0, items: new Set(), occupied: 0 };
+    const z = zones.get(key) ?? {
+      zone: key,
+      locations: 0,
+      aisles: new Set(),
+      capacity: 0,
+      utilized: 0,
+      items: new Set(),
+      occupied: 0,
+    };
     z.locations += 1;
     if (l.aisle) {
       z.aisles.add(l.aisle);
@@ -141,9 +157,32 @@ export function warehouseInsights(input: {
   const last30 = moves.filter((m) => new Date(m.at).getTime() >= since30);
 
   // Activity: one row per entry, newest first.
-  const byEntry = new Map<string, { at: string; entryId: string; entryNumber: string; entryType: string; inQty: number; outQty: number; lines: number; postedBy: string | null; transfer: boolean }>();
+  const byEntry = new Map<
+    string,
+    {
+      at: string;
+      entryId: string;
+      entryNumber: string;
+      entryType: string;
+      inQty: number;
+      outQty: number;
+      lines: number;
+      postedBy: string | null;
+      transfer: boolean;
+    }
+  >();
   for (const m of moves) {
-    const e = byEntry.get(m.entryId) ?? { at: m.at, entryId: m.entryId, entryNumber: m.entryNumber, entryType: m.entryType, inQty: 0, outQty: 0, lines: 0, postedBy: m.postedBy, transfer: m.transfer };
+    const e = byEntry.get(m.entryId) ?? {
+      at: m.at,
+      entryId: m.entryId,
+      entryNumber: m.entryNumber,
+      entryType: m.entryType,
+      inQty: 0,
+      outQty: 0,
+      lines: 0,
+      postedBy: m.postedBy,
+      transfer: m.transfer,
+    };
     if (m.direction === 'in') e.inQty += m.quantity;
     else e.outQty += m.quantity;
     e.lines += 1;
@@ -152,13 +191,22 @@ export function warehouseInsights(input: {
   const activity = [...byEntry.values()].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20);
 
   // --- what needs attention ---------------------------------------------
-  const attention: { severity: 'critical' | 'warning' | 'info'; title: string; detail: string }[] = [];
+  const attention: { severity: 'critical' | 'warning' | 'info'; title: string; detail: string }[] =
+    [];
   for (const z of zoneRows) {
     if (z.capacity <= 0) continue;
     if (z.utilizationPercentage >= UTILISATION_CRITICAL) {
-      attention.push({ severity: 'critical', title: `Zone ${z.zone} is ${z.utilizationPercentage}% full`, detail: `${z.utilized} of ${z.capacity} units of location capacity in use.` });
+      attention.push({
+        severity: 'critical',
+        title: `Zone ${z.zone} is ${z.utilizationPercentage}% full`,
+        detail: `${z.utilized} of ${z.capacity} units of location capacity in use.`,
+      });
     } else if (z.utilizationPercentage >= UTILISATION_HIGH) {
-      attention.push({ severity: 'warning', title: `Zone ${z.zone} is ${z.utilizationPercentage}% full`, detail: `${z.utilized} of ${z.capacity} units of location capacity in use.` });
+      attention.push({
+        severity: 'warning',
+        title: `Zone ${z.zone} is ${z.utilizationPercentage}% full`,
+        detail: `${z.utilized} of ${z.capacity} units of location capacity in use.`,
+      });
     }
   }
   const lowItems = balances.filter((b) => b.belowReorderLevel && num(b.totalQuantity) >= 0);
@@ -166,18 +214,34 @@ export function warehouseInsights(input: {
     attention.push({
       severity: 'warning',
       title: `${lowItems.length} item${lowItems.length === 1 ? '' : 's'} below reorder level`,
-      detail: lowItems.slice(0, 5).map((b) => b.itemCode || b.itemName || b.itemId).join(', '),
+      detail: lowItems
+        .slice(0, 5)
+        .map((b) => b.itemCode || b.itemName || b.itemId)
+        .join(', '),
     });
   }
   if (locations.length && unsized) {
-    attention.push({ severity: 'info', title: `${unsized} location${unsized === 1 ? ' has' : 's have'} no capacity set`, detail: 'Utilisation leaves them out until a maximum capacity is recorded.' });
+    attention.push({
+      severity: 'info',
+      title: `${unsized} location${unsized === 1 ? ' has' : 's have'} no capacity set`,
+      detail: 'Utilisation leaves them out until a maximum capacity is recorded.',
+    });
   }
   const inBins = [...inLocation.values()].reduce((s, l) => s + l.qty, 0);
   if (locations.length && totalQty - inBins > 0) {
-    attention.push({ severity: 'info', title: `${r2(totalQty - inBins)} units on hand are not in a bin`, detail: 'Stock waiting for putaway, or received without a bin, is left out of zone utilisation.' });
+    attention.push({
+      severity: 'info',
+      title: `${r2(totalQty - inBins)} units on hand are not in a bin`,
+      detail:
+        'Stock waiting for putaway, or received without a bin, is left out of zone utilisation.',
+    });
   }
   if (!locations.length) {
-    attention.push({ severity: 'info', title: 'No storage locations defined', detail: 'Add zones and bins to track where stock sits.' });
+    attention.push({
+      severity: 'info',
+      title: 'No storage locations defined',
+      detail: 'Add zones and bins to track where stock sits.',
+    });
   }
 
   const locationCapacity = zoneRows.reduce((s, z) => s + z.capacity, 0);
@@ -185,20 +249,37 @@ export function warehouseInsights(input: {
   const storageCapacity = num(input.storageCapacity);
 
   return {
-    layout: { zones: zoneRows.length, aisles: aisles.size, racks: racks.size, bins, locations: locations.length, occupiedLocations: zoneRows.reduce((s, z) => s + z.occupiedLocations, 0) },
+    layout: {
+      zones: zoneRows.length,
+      aisles: aisles.size,
+      racks: racks.size,
+      bins,
+      locations: locations.length,
+      occupiedLocations: zoneRows.reduce((s, z) => s + z.occupiedLocations, 0),
+    },
     capacity: {
       storageCapacity,
       locationCapacity: r2(locationCapacity),
       quantityInBins: r2(binQuantity),
       quantityOnHand: r2(totalQty),
       // Prefer bin-level occupancy; fall back to on-hand stock against the warehouse capacity.
-      utilizationPercentage: locationCapacity > 0 ? pct(binQuantity, locationCapacity) : pct(totalQty, storageCapacity),
+      utilizationPercentage:
+        locationCapacity > 0 ? pct(binQuantity, locationCapacity) : pct(totalQty, storageCapacity),
     },
     zones: zoneRows,
-    stock: { items: new Set(balances.filter((b) => num(b.totalQuantity) !== 0).map((b) => b.itemId)).size, quantity: r2(totalQty), value: r2(totalValue), byCategory: stockByCategory },
+    stock: {
+      items: new Set(balances.filter((b) => num(b.totalQuantity) !== 0).map((b) => b.itemId)).size,
+      quantity: r2(totalQty),
+      value: r2(totalValue),
+      byCategory: stockByCategory,
+    },
     movement: {
-      receiptsLast30: r2(last30.filter((m) => m.direction === 'in').reduce((s, m) => s + m.quantity, 0)),
-      issuesLast30: r2(last30.filter((m) => m.direction === 'out').reduce((s, m) => s + m.quantity, 0)),
+      receiptsLast30: r2(
+        last30.filter((m) => m.direction === 'in').reduce((s, m) => s + m.quantity, 0),
+      ),
+      issuesLast30: r2(
+        last30.filter((m) => m.direction === 'out').reduce((s, m) => s + m.quantity, 0),
+      ),
       entriesLast30: new Set(last30.map((m) => m.entryId)).size,
       consumedLast365: flow.consumedLast365,
       averageStock: flow.averageStock,

@@ -22,6 +22,13 @@ export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d
 export const daysBetween = (a: Date, b: Date) =>
   Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 86_400_000);
 
-export function pushEvent(row: { timeline: AfterSalesEvent[] }, action: string, note?: string | null) {
-  row.timeline = [...(row.timeline ?? []), { at: new Date().toISOString(), by: actor(), action, note: note ?? null }];
+export function pushEvent(
+  row: { timeline: AfterSalesEvent[] },
+  action: string,
+  note?: string | null,
+) {
+  row.timeline = [
+    ...(row.timeline ?? []),
+    { at: new Date().toISOString(), by: actor(), action, note: note ?? null },
+  ];
 }

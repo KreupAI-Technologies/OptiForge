@@ -1,4 +1,8 @@
-import { controlScore, ControlFacts, evaluateControls } from '../../../src/modules/it-admin/services/compliance-controls';
+import {
+  controlScore,
+  ControlFacts,
+  evaluateControls,
+} from '../../../src/modules/it-admin/services/compliance-controls';
 
 const good: ControlFacts = {
   production: true,
@@ -31,12 +35,28 @@ describe('compliance controls', () => {
   });
 
   it('accepts 8 characters only with three classes, and flags missing lockout and history', () => {
-    expect(state({ ...good, passwordPolicy: { minLength: 8, classes: 3, lockoutThreshold: 5, historyCount: 3 } }, 'password_policy').state).toBe('pass');
-    const weak = state({ ...good, passwordPolicy: { minLength: 8, classes: 1, lockoutThreshold: 0, historyCount: 0 } }, 'password_policy');
+    expect(
+      state(
+        {
+          ...good,
+          passwordPolicy: { minLength: 8, classes: 3, lockoutThreshold: 5, historyCount: 3 },
+        },
+        'password_policy',
+      ).state,
+    ).toBe('pass');
+    const weak = state(
+      {
+        ...good,
+        passwordPolicy: { minLength: 8, classes: 1, lockoutThreshold: 0, historyCount: 0 },
+      },
+      'password_policy',
+    );
     expect(weak.state).toBe('attention');
     expect(weak.evidence).toContain('minimum length is 8');
     expect(weak.evidence).toContain('never locked');
-    expect(state({ ...good, passwordPolicy: null }, 'password_policy').evidence).toContain('no password policy');
+    expect(state({ ...good, passwordPolicy: null }, 'password_policy').evidence).toContain(
+      'no password policy',
+    );
   });
 
   it('transport checks do not apply outside production but fail in it', () => {
@@ -47,7 +67,14 @@ describe('compliance controls', () => {
   });
 
   it('scores only applicable controls', () => {
-    const r = evaluateControls({ ...good, production: false, dbTls: false, secureCookies: false, openSeriousAlerts: 2, session: { idleTimeoutMinutes: 0, sessionTimeoutMinutes: 0 } });
+    const r = evaluateControls({
+      ...good,
+      production: false,
+      dbTls: false,
+      secureCookies: false,
+      openSeriousAlerts: 2,
+      session: { idleTimeoutMinutes: 0, sessionTimeoutMinutes: 0 },
+    });
     // 11 controls, 2 not applicable, 2 not passing -> 7 of 9
     expect(controlScore(r)).toBe(Math.round((7 / 9) * 100));
     expect(controlScore([])).toBeNull();

@@ -10,20 +10,14 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PayrollService } from '../services/payroll.service';
+import { CreatePayrollDto, UpdatePayrollDto, PayrollResponseDto } from '../dto';
 import {
-  CreatePayrollDto,
-  UpdatePayrollDto,
-  PayrollResponseDto,
-} from '../dto';
-import { MarkPayrollPaidDto, PayrollReasonDto, PayrollRemarksDto } from '../dto/payroll-actions.dto';
+  MarkPayrollPaidDto,
+  PayrollReasonDto,
+  PayrollRemarksDto,
+} from '../dto/payroll-actions.dto';
 
 @ApiTags('HR - Payroll')
 @Controller('hr/payrolls')
@@ -37,9 +31,7 @@ export class PayrollController {
     description: 'Payroll created successfully',
     type: PayrollResponseDto,
   })
-  async create(
-    @Body() createDto: CreatePayrollDto,
-  ): Promise<PayrollResponseDto> {
+  async create(@Body() createDto: CreatePayrollDto): Promise<PayrollResponseDto> {
     return this.payrollService.create(createDto);
   }
 

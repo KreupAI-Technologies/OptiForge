@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
 import { PricingService } from '../services/pricing.service';
 
@@ -47,18 +37,12 @@ export class PricingController {
   }
 
   @Get(':id')
-  findOne(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<Pricing> {
+  findOne(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<Pricing> {
     return this.pricingService.findOne(companyId, id);
   }
 
   @Get(':id/margin-analysis')
-  getMarginAnalysis(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  getMarginAnalysis(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.pricingService.getMarginAnalysis(companyId, id);
   }
 
@@ -85,12 +69,7 @@ export class PricingController {
     @Param('id') id: string,
     @Body() data: { approvedBy: string; notes?: string },
   ): Promise<Pricing> {
-    return this.pricingService.approve(
-      companyId,
-      id,
-      actorOr(data.approvedBy),
-      data.notes,
-    );
+    return this.pricingService.approve(companyId, id, actorOr(data.approvedBy), data.notes);
   }
 
   @Post(':id/reject')
@@ -116,12 +95,7 @@ export class PricingController {
     @Param('id') id: string,
     @Body() data: { accepted: boolean; feedback?: string },
   ): Promise<Pricing> {
-    return this.pricingService.recordCustomerResponse(
-      companyId,
-      id,
-      data.accepted,
-      data.feedback,
-    );
+    return this.pricingService.recordCustomerResponse(companyId, id, data.accepted, data.feedback);
   }
 
   @Post(':id/apply-markup-rules')
@@ -133,10 +107,7 @@ export class PricingController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.pricingService.delete(companyId, id);
   }
 
@@ -150,16 +121,12 @@ export class PricingController {
   }
 
   @Get('markup-rules/all')
-  findAllMarkupRules(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<MarkupRule[]> {
+  findAllMarkupRules(@Headers('x-company-id') companyId: string): Promise<MarkupRule[]> {
     return this.pricingService.findAllMarkupRules(companyId);
   }
 
   @Get('markup-rules/active')
-  findActiveMarkupRules(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<MarkupRule[]> {
+  findActiveMarkupRules(@Headers('x-company-id') companyId: string): Promise<MarkupRule[]> {
     return this.pricingService.findActiveMarkupRules(companyId);
   }
 

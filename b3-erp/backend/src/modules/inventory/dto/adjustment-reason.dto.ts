@@ -10,10 +10,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import {
-  AdjustmentReasonStatus,
-  AdjustmentReasonType,
-} from '../entities/adjustment-reason.entity';
+import { AdjustmentReasonStatus, AdjustmentReasonType } from '../entities/adjustment-reason.entity';
 
 export class CreateAdjustmentReasonDto {
   @ApiProperty()

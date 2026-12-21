@@ -10,7 +10,11 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { CustomerSegmentService } from './services/customer-segment.service';
-import { CreateCustomerSegmentDto, SegmentCriteriaDto, UpdateCustomerSegmentDto } from './dto/customer-segment.dto';
+import {
+  CreateCustomerSegmentDto,
+  SegmentCriteriaDto,
+  UpdateCustomerSegmentDto,
+} from './dto/customer-segment.dto';
 import { SEGMENT_FIELDS, SEGMENT_OPERATORS } from './engines/segment-criteria';
 
 @Controller('crm/customer-segments')
@@ -25,7 +29,10 @@ export class CustomerSegmentController {
   /** Fields and operators a segment rule can use. */
   @Get('fields')
   fields() {
-    return { fields: Object.entries(SEGMENT_FIELDS).map(([value, f]) => ({ value, ...f })), operators: SEGMENT_OPERATORS };
+    return {
+      fields: Object.entries(SEGMENT_FIELDS).map(([value, f]) => ({ value, ...f })),
+      operators: SEGMENT_OPERATORS,
+    };
   }
 
   @Post('preview')

@@ -36,7 +36,12 @@ export interface MrpDemandOrder {
 export type MrpSupplyType = 'purchase' | 'production' | 'transfer' | 'customer_provided';
 
 export function mrpSupplyType(bomSupplyType?: string | null): MrpSupplyType {
-  switch (String(bomSupplyType ?? '').trim().toLowerCase().replace(/[\s_-]+/g, ' ')) {
+  switch (
+    String(bomSupplyType ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, ' ')
+  ) {
     case 'manufacture':
     case 'production':
       return 'production';
@@ -74,7 +79,12 @@ export interface MrpComponentRequirement {
   plannedOrderQuantity: number;
   supplyType: MrpSupplyType;
   unitCost: number;
-  pegging: Array<{ parentItemId: string; parentItemCode: string; quantity: number; workOrderId: string }>;
+  pegging: Array<{
+    parentItemId: string;
+    parentItemCode: string;
+    quantity: number;
+    workOrderId: string;
+  }>;
 }
 
 /** A firmed or released planned order: supply arriving on its due date. */
@@ -188,7 +198,9 @@ export function computeMaterialRequirements(
       const qty = Math.max(0, Number(r.quantity) || 0);
       if (qty <= 0) continue;
       const due = r.dueDate ? new Date(r.dueDate).getTime() : Number.NEGATIVE_INFINITY;
-      const pool = r.orderType ? (pools.get(mrpSupplyType(r.orderType)) ?? { receipts: [] }) : shared;
+      const pool = r.orderType
+        ? (pools.get(mrpSupplyType(r.orderType)) ?? { receipts: [] })
+        : shared;
       if (r.orderType) pools.set(mrpSupplyType(r.orderType), pool);
       pool.receipts.push({ qty, due });
     }
@@ -253,7 +265,10 @@ export function computeMaterialRequirements(
 }
 
 /** Shortage severity from days left before the material is needed. */
-export function shortageSeverity(requiredDate: Date, now: Date = new Date()): 'critical' | 'high' | 'medium' | 'low' {
+export function shortageSeverity(
+  requiredDate: Date,
+  now: Date = new Date(),
+): 'critical' | 'high' | 'medium' | 'low' {
   const days = Math.ceil((requiredDate.getTime() - now.getTime()) / 86400000);
   if (days <= 3) return 'critical';
   if (days <= 7) return 'high';

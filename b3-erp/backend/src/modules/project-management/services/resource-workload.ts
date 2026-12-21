@@ -42,7 +42,8 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 /** Local calendar day as yyyy-mm-dd (date columns arrive as strings or local-midnight Dates). */
 const dayKey = (d: Date | string | null | undefined): string | null => {
   if (!d) return null;
-  if (typeof d === 'string') return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : dayKey(new Date(d));
+  if (typeof d === 'string')
+    return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : dayKey(new Date(d));
   if (Number.isNaN(d.getTime())) return null;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -130,21 +131,31 @@ export function resourceWorkload(input: {
     high: people.filter((p) => p.band === 'high').length,
     optimal: people.filter((p) => p.band === 'optimal').length,
     under: people.filter((p) => p.band === 'under').length,
-    averageAllocation: people.length ? r2(people.reduce((s, p) => s + p.allocation, 0) / people.length) : 0,
+    averageAllocation: people.length
+      ? r2(people.reduce((s, p) => s + p.allocation, 0) / people.length)
+      : 0,
   };
 
   // Month by month across the window: demand in full-time equivalents against
   // the pool (everyone who has an assignment), with double-booked and spare time.
   const [fy, fm] = from.split('-').map(Number);
   const [ty, tm] = to.split('-').map(Number);
-  const months: { month: string; requiredFte: number; poolFte: number; overbookedFte: number; spareFte: number; peopleBooked: number }[] = [];
+  const months: {
+    month: string;
+    requiredFte: number;
+    poolFte: number;
+    overbookedFte: number;
+    spareFte: number;
+    peopleBooked: number;
+  }[] = [];
   const deptMonths = new Map<string, number[]>();
   for (let y = fy, m = fm; y < ty || (y === ty && m <= tm); m === 12 ? (y++, (m = 1)) : m++) {
     const ms = `${y}-${String(m).padStart(2, '0')}-01`;
     const me = `${y}-${String(m).padStart(2, '0')}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
     const perPerson = new Map<string, number>();
     for (const a of live) {
-      if (overlaps(a, ms, me)) perPerson.set(a.userId, (perPerson.get(a.userId) ?? 0) + num(a.allocationPercentage));
+      if (overlaps(a, ms, me))
+        perPerson.set(a.userId, (perPerson.get(a.userId) ?? 0) + num(a.allocationPercentage));
     }
     let required = 0;
     let over = 0;
@@ -174,7 +185,9 @@ export function resourceWorkload(input: {
       const filled = months.map((_, i) => r2(series[i] ?? 0));
       return {
         department,
-        people: userIds.filter((id) => (personOf.get(id)?.department || 'Unassigned') === department).length,
+        people: userIds.filter(
+          (id) => (personOf.get(id)?.department || 'Unassigned') === department,
+        ).length,
         firstMonthFte: filled[0] ?? 0,
         peakFte: filled.length ? Math.max(...filled) : 0,
         lastMonthFte: filled[filled.length - 1] ?? 0,

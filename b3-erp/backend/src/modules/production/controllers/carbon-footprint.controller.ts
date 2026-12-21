@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CarbonFootprintService } from '../services/carbon-footprint.service';
-import { CarbonFootprint, EmissionScope, EmissionSource } from '../entities/carbon-footprint.entity';
+import {
+  CarbonFootprint,
+  EmissionScope,
+  EmissionSource,
+} from '../entities/carbon-footprint.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
@@ -15,7 +28,9 @@ export class CarbonFootprintController {
   @Post()
   @ApiOperation({ summary: 'Create carbon footprint record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(CarbonFootprint)) createDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
+  async create(
+    @Body(new EntityBodyPipe(CarbonFootprint)) createDto: Partial<CarbonFootprint>,
+  ): Promise<CarbonFootprint> {
     return this.carbonFootprintService.create(createDto);
   }
 
@@ -42,7 +57,11 @@ export class CarbonFootprintController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.carbonFootprintService.getEmissionsSummary(companyId, new Date(startDate), new Date(endDate));
+    return this.carbonFootprintService.getEmissionsSummary(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get(':id')
@@ -55,7 +74,10 @@ export class CarbonFootprintController {
   @Put(':id')
   @ApiOperation({ summary: 'Update carbon footprint record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CarbonFootprint)) updateDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CarbonFootprint)) updateDto: Partial<CarbonFootprint>,
+  ): Promise<CarbonFootprint> {
     return this.carbonFootprintService.update(id, updateDto);
   }
 
@@ -70,7 +92,10 @@ export class CarbonFootprintController {
   @Post(':id/verify')
   @ApiOperation({ summary: 'Verify carbon footprint record' })
   @ApiParam({ name: 'id' })
-  async verify(@Param('id') id: string, @SessionActor('verifiedBy') verifiedBy: string): Promise<CarbonFootprint> {
+  async verify(
+    @Param('id') id: string,
+    @SessionActor('verifiedBy') verifiedBy: string,
+  ): Promise<CarbonFootprint> {
     return this.carbonFootprintService.verify(id, verifiedBy);
   }
 }

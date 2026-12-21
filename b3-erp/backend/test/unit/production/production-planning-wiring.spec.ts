@@ -23,13 +23,23 @@ describe('GAP-23 production planning wiring', () => {
       const reqs = computeMaterialRequirements(
         [
           {
-            workOrderId: 'wo1', workOrderNumber: 'WO-1', itemId: 'fg', itemCode: 'FG',
-            remainingQuantity: 10, requiredDate: day(10), bomQuantity: 2,
+            workOrderId: 'wo1',
+            workOrderNumber: 'WO-1',
+            itemId: 'fg',
+            itemCode: 'FG',
+            remainingQuantity: 10,
+            requiredDate: day(10),
+            bomQuantity: 2,
             lines: [line('a', 4), line('b', 1)],
           },
           {
-            workOrderId: 'wo2', workOrderNumber: 'WO-2', itemId: 'fg', itemCode: 'FG',
-            remainingQuantity: 4, requiredDate: day(5), bomQuantity: 1,
+            workOrderId: 'wo2',
+            workOrderNumber: 'WO-2',
+            itemId: 'fg',
+            itemCode: 'FG',
+            remainingQuantity: 4,
+            requiredDate: day(5),
+            bomQuantity: 1,
             lines: [line('a', 1)],
           },
         ],
@@ -49,10 +59,18 @@ describe('GAP-23 production planning wiring', () => {
 
     it('nets scheduled receipts and keeps the BOM line supply type', () => {
       const [a] = computeMaterialRequirements(
-        [{
-          workOrderId: 'w', workOrderNumber: 'W', itemId: 'fg', itemCode: 'FG', remainingQuantity: 10, requiredDate: day(1), bomQuantity: 1,
-          lines: [{ ...line('a', 10), supplyType: 'Manufacture' }],
-        }],
+        [
+          {
+            workOrderId: 'w',
+            workOrderNumber: 'W',
+            itemId: 'fg',
+            itemCode: 'FG',
+            remainingQuantity: 10,
+            requiredDate: day(1),
+            bomQuantity: 1,
+            lines: [{ ...line('a', 10), supplyType: 'Manufacture' }],
+          },
+        ],
         new Map([['a', 30]]),
         { scheduledReceipts: new Map([['a', 50]]) },
       );
@@ -65,7 +83,14 @@ describe('GAP-23 production planning wiring', () => {
     });
 
     const wo = (n: string, qty: number, date: Date, lines: any[]) => ({
-      workOrderId: n, workOrderNumber: n, itemId: 'fg', itemCode: 'FG', remainingQuantity: qty, requiredDate: date, bomQuantity: 1, lines,
+      workOrderId: n,
+      workOrderNumber: n,
+      itemId: 'fg',
+      itemCode: 'FG',
+      remainingQuantity: qty,
+      requiredDate: date,
+      bomQuantity: 1,
+      lines,
     });
 
     it('nets only receipts due by the demand date and reports late supply as reschedule-in', () => {
@@ -74,10 +99,13 @@ describe('GAP-23 production planning wiring', () => {
         new Map([['a', 2]]),
         {
           scheduledReceipts: new Map([
-            ['a', [
-              { quantity: 5, dueDate: day(3), orderType: 'purchase' },
-              { quantity: 30, dueDate: day(15), orderType: 'purchase' },
-            ]],
+            [
+              'a',
+              [
+                { quantity: 5, dueDate: day(3), orderType: 'purchase' },
+                { quantity: 30, dueDate: day(15), orderType: 'purchase' },
+              ],
+            ],
           ]),
         },
       );
@@ -92,11 +120,11 @@ describe('GAP-23 production planning wiring', () => {
     });
 
     it('leaves a shortage and an order for supply due after the horizon of need', () => {
-      const [a] = computeMaterialRequirements(
-        [wo('WO-1', 10, day(2), [line('a', 1)])],
-        new Map(),
-        { scheduledReceipts: new Map([['a', [{ quantity: 4, dueDate: day(40), orderType: 'purchase' }]]]) },
-      );
+      const [a] = computeMaterialRequirements([wo('WO-1', 10, day(2), [line('a', 1)])], new Map(), {
+        scheduledReceipts: new Map([
+          ['a', [{ quantity: 4, dueDate: day(40), orderType: 'purchase' }]],
+        ]),
+      });
       expect(a.shortageQuantity).toBe(10);
       expect(a.lateReceipts).toBe(4);
       expect(a.plannedOrderQuantity).toBe(6);
@@ -111,7 +139,11 @@ describe('GAP-23 production planning wiring', () => {
             wo('WO-2', 6, day(4), [{ ...line('a', 1), supplyType: second }]),
           ],
           new Map(),
-          { scheduledReceipts: new Map([['a', [{ quantity: 100, dueDate: day(1), orderType: 'production' }]]]) },
+          {
+            scheduledReceipts: new Map([
+              ['a', [{ quantity: 100, dueDate: day(1), orderType: 'production' }]],
+            ]),
+          },
         );
         const purchase = reqs.find((r) => r.supplyType === 'purchase')!;
         const customer = reqs.find((r) => r.supplyType === 'customer_provided')!;
@@ -129,7 +161,11 @@ describe('GAP-23 production planning wiring', () => {
           wo('WO-2', 5, day(11), [{ ...line('a', 1), supplyType: 'Customer Provided' }]),
         ],
         new Map([['a', 5]]),
-        { scheduledReceipts: new Map([['a', [{ quantity: 5, dueDate: day(1), orderType: 'purchase' }]]]) },
+        {
+          scheduledReceipts: new Map([
+            ['a', [{ quantity: 5, dueDate: day(1), orderType: 'purchase' }]],
+          ]),
+        },
       );
       const purchase = reqs.find((r) => r.supplyType === 'purchase')!;
       const customer = reqs.find((r) => r.supplyType === 'customer_provided')!;
@@ -143,7 +179,18 @@ describe('GAP-23 production planning wiring', () => {
 
     it('skips orders with nothing left to produce', () => {
       const reqs = computeMaterialRequirements(
-        [{ workOrderId: 'w', workOrderNumber: 'W', itemId: 'fg', itemCode: 'FG', remainingQuantity: 0, requiredDate: day(1), bomQuantity: 1, lines: [line('a', 1)] }],
+        [
+          {
+            workOrderId: 'w',
+            workOrderNumber: 'W',
+            itemId: 'fg',
+            itemCode: 'FG',
+            remainingQuantity: 0,
+            requiredDate: day(1),
+            bomQuantity: 1,
+            lines: [line('a', 1)],
+          },
+        ],
         new Map(),
       );
       expect(reqs).toEqual([]);
@@ -162,8 +209,20 @@ describe('GAP-23 production planning wiring', () => {
     it('orders each resource by shortest processing time and improves average completion', () => {
       const start = new Date('2026-01-01T00:00:00Z');
       const items = [
-        { id: 'long', resourceId: 'r1', duration: 5, startTime: '2026-01-01T00:00:00Z', endTime: '2026-01-01T05:00:00Z' },
-        { id: 'short', resourceId: 'r1', duration: 1, startTime: '2026-01-01T05:00:00Z', endTime: '2026-01-01T06:00:00Z' },
+        {
+          id: 'long',
+          resourceId: 'r1',
+          duration: 5,
+          startTime: '2026-01-01T00:00:00Z',
+          endTime: '2026-01-01T05:00:00Z',
+        },
+        {
+          id: 'short',
+          resourceId: 'r1',
+          duration: 1,
+          startTime: '2026-01-01T05:00:00Z',
+          endTime: '2026-01-01T06:00:00Z',
+        },
       ];
       const out = resequence(items, start, 'spt');
       expect(out.items.map((i) => i.id)).toEqual(['short', 'long']);
@@ -182,7 +241,13 @@ describe('GAP-23 production planning wiring', () => {
     };
 
     it('issues an available tool to a work order', async () => {
-      const svc = make({ id: '1', assetCode: 'D-1', status: 'Available', lifeUsed: 0, maxLife: 100 });
+      const svc = make({
+        id: '1',
+        assetCode: 'D-1',
+        status: 'Available',
+        lifeUsed: 0,
+        maxLife: 100,
+      });
       const out = await svc.issue('1', { workOrder: 'WO-1' });
       expect(out.status).toBe('Issued');
       expect(out.currentWorkOrder).toBe('WO-1');
@@ -190,11 +255,20 @@ describe('GAP-23 production planning wiring', () => {
 
     it('refuses to issue a tool that is not available', async () => {
       const svc = make({ id: '1', assetCode: 'D-1', status: 'Issued' });
-      await expect(svc.issue('1', { workOrder: 'WO-1' })).rejects.toBeInstanceOf(BadRequestException);
+      await expect(svc.issue('1', { workOrder: 'WO-1' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
 
     it('adds cycles on return and retires a tool at end of life', async () => {
-      const svc = make({ id: '1', assetCode: 'D-1', status: 'Issued', lifeUsed: 90, maxLife: 100, currentWorkOrder: 'WO-1' });
+      const svc = make({
+        id: '1',
+        assetCode: 'D-1',
+        status: 'Issued',
+        lifeUsed: 90,
+        maxLife: 100,
+        currentWorkOrder: 'WO-1',
+      });
       const out = await svc.returnTool('1', { cyclesUsed: 10 });
       expect(out.lifeUsed).toBe(100);
       expect(out.status).toBe('Retired');

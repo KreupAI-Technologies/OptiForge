@@ -37,8 +37,13 @@ export class PerformanceImprovementPlanService {
   async create(
     data: Partial<PerformanceImprovementPlan> & { companyId: string },
   ): Promise<PerformanceImprovementPlan> {
-    if (data.startDate && data.endDate && data.endDate < data.startDate) throw new BadRequestException('The plan ends before it starts');
-    const entity = this.repo.create({ progress: 0, ...data, status: data.status === 'draft' ? 'draft' : 'active' });
+    if (data.startDate && data.endDate && data.endDate < data.startDate)
+      throw new BadRequestException('The plan ends before it starts');
+    const entity = this.repo.create({
+      progress: 0,
+      ...data,
+      status: data.status === 'draft' ? 'draft' : 'active',
+    });
     return this.repo.save(entity);
   }
 
@@ -63,7 +68,9 @@ export class PerformanceImprovementPlanService {
     const entity = await this.findOne(id);
     const allowed = PIP_TRANSITIONS[entity.status] ?? [];
     if (!allowed.includes(status)) {
-      throw new BadRequestException(`A ${entity.status} plan cannot become ${status}${allowed.length ? ` (allowed: ${allowed.join(', ')})` : ''}`);
+      throw new BadRequestException(
+        `A ${entity.status} plan cannot become ${status}${allowed.length ? ` (allowed: ${allowed.join(', ')})` : ''}`,
+      );
     }
     if (['passed', 'failed', 'terminated', 'extended'].includes(status) && !reviewNotes?.trim()) {
       throw new BadRequestException('Record the review notes behind this outcome');

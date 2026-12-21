@@ -23,17 +23,12 @@ export class ShiftAssignmentService {
     return entity;
   }
 
-  async create(
-    data: Partial<ShiftAssignment> & { companyId: string },
-  ): Promise<ShiftAssignment> {
+  async create(data: Partial<ShiftAssignment> & { companyId: string }): Promise<ShiftAssignment> {
     const entity = this.repo.create(data);
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<ShiftAssignment>,
-  ): Promise<ShiftAssignment> {
+  async update(id: string, data: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

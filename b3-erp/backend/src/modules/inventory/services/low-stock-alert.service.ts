@@ -16,7 +16,10 @@ export class LowStockAlertService {
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
-  async send(recipients: string[], warehouseId?: string): Promise<{ items: number; sent: string[]; failed: string[] }> {
+  async send(
+    recipients: string[],
+    warehouseId?: string,
+  ): Promise<{ items: number; sent: string[]; failed: string[] }> {
     const to = [...new Set(recipients.map((r) => r.trim().toLowerCase()).filter(Boolean))];
     if (!to.length) throw new BadRequestException('Add at least one recipient');
     const analysis = await this.stockBalances.getReorderAnalysis(warehouseId);
@@ -32,9 +35,15 @@ export class LowStockAlertService {
     const sent: string[] = [];
     const failed: string[] = [];
     for (const address of to) {
-      (await this.email.sendMail(address, mail.subject, mail.html, mail.text) ? sent : failed).push(address);
+      ((await this.email.sendMail(address, mail.subject, mail.html, mail.text))
+        ? sent
+        : failed
+      ).push(address);
     }
-    if (!sent.length) throw new ServiceUnavailableException('The mail server refused the message; nothing was sent');
+    if (!sent.length)
+      throw new ServiceUnavailableException(
+        'The mail server refused the message; nothing was sent',
+      );
     return { items: rows.length, sent, failed };
   }
 }

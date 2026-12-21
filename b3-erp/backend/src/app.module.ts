@@ -100,7 +100,12 @@ import { JobsModule } from './common/jobs/jobs.module';
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-            subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber, ActorStampSubscriber],
+            subscribers: [
+              TenantSubscriber,
+              AuditSubscriber,
+              SegregationOfDutiesSubscriber,
+              ActorStampSubscriber,
+            ],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
           };
@@ -117,7 +122,12 @@ import { JobsModule } from './common/jobs/jobs.module';
           migrationsTableName: MIGRATIONS_TABLE,
           migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-          subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber, ActorStampSubscriber],
+          subscribers: [
+            TenantSubscriber,
+            AuditSubscriber,
+            SegregationOfDutiesSubscriber,
+            ActorStampSubscriber,
+          ],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),
         };

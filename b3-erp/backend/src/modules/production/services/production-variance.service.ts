@@ -1,10 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  ProductionVariance,
-  VarianceCategory,
-} from '../entities/production-variance.entity';
+import { ProductionVariance, VarianceCategory } from '../entities/production-variance.entity';
 
 @Injectable()
 export class ProductionVarianceService {

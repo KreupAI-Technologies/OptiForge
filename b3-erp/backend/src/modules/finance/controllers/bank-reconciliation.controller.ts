@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   MatchDto,
@@ -47,7 +58,9 @@ export class BankReconciliationController {
   }
 
   @Post(':id/adjustments')
-  @ApiOperation({ summary: 'Post an unmatched statement line (charges, interest) to the books and match it' })
+  @ApiOperation({
+    summary: 'Post an unmatched statement line (charges, interest) to the books and match it',
+  })
   adjust(@Param('id', ParseUUIDPipe) id: string, @Body() dto: StatementAdjustmentDto) {
     return this.service.postAdjustment(id, dto);
   }

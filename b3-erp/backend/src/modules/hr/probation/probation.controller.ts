@@ -29,7 +29,10 @@ export class ProbationController {
   }
 
   @Post('employees/:employeeId/reviews')
-  scheduleReview(@Param('employeeId', ParseUUIDPipe) employeeId: string, @Body() body: ScheduleReviewDto) {
+  scheduleReview(
+    @Param('employeeId', ParseUUIDPipe) employeeId: string,
+    @Body() body: ScheduleReviewDto,
+  ) {
     return this.service.scheduleReview(employeeId, body);
   }
 

@@ -17,7 +17,9 @@ export class WorkOrderExecutionService {
     const wo = await this.dataSource.getRepository(WorkOrder).findOne({ where: { id } });
     if (!wo) throw new NotFoundException(`Work order ${id} not found`);
     const [routing, entries, downtime, inspections, ncrs] = await Promise.all([
-      wo.routingId ? this.dataSource.getRepository(Routing).findOne({ where: { id: wo.routingId } }) : Promise.resolve(null),
+      wo.routingId
+        ? this.dataSource.getRepository(Routing).findOne({ where: { id: wo.routingId } })
+        : Promise.resolve(null),
       this.dataSource.getRepository(ProductionEntry).find({ where: { workOrderId: id } }),
       this.dataSource.getRepository(DowntimeRecord).find({ where: { workOrderId: id } }),
       this.dataSource.getRepository(Inspection).find({ where: { workOrderId: id } }),
@@ -25,8 +27,17 @@ export class WorkOrderExecutionService {
     ]);
     return {
       workOrderId: id,
-      routing: routing ? { id: routing.id, code: routing.routingCode, name: routing.routingName } : null,
-      ...buildExecution(wo as any, (routing?.operations ?? []) as any, entries as any, downtime as any, inspections as any, ncrs as any),
+      routing: routing
+        ? { id: routing.id, code: routing.routingCode, name: routing.routingName }
+        : null,
+      ...buildExecution(
+        wo as any,
+        (routing?.operations ?? []) as any,
+        entries as any,
+        downtime as any,
+        inspections as any,
+        ncrs as any,
+      ),
     };
   }
 }

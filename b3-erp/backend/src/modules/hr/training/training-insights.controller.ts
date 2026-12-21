@@ -1,7 +1,25 @@
-import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsIn, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { DataSource } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -12,9 +30,23 @@ import { TrainingFeedback } from '../entities/training-feedback.entity';
 import { TrainingProgram } from '../entities/training-program.entity';
 import { Employee } from '../entities/employee.entity';
 import { PerformanceReview } from '../entities/performance-review.entity';
-import { costRange, ICost, IEnrollment, trainingCostAnalytics, trainingImpact } from './training-insights';
+import {
+  costRange,
+  ICost,
+  IEnrollment,
+  trainingCostAnalytics,
+  trainingImpact,
+} from './training-insights';
 
-export const TRAINING_COST_TYPES = ['program', 'venue', 'trainer', 'material', 'travel', 'certification', 'other'] as const;
+export const TRAINING_COST_TYPES = [
+  'program',
+  'venue',
+  'trainer',
+  'material',
+  'travel',
+  'certification',
+  'other',
+] as const;
 
 export class CreateTrainingCostDto {
   @IsIn(TRAINING_COST_TYPES as unknown as string[])
@@ -98,31 +130,42 @@ export class TrainingInsightsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Recorded training costs, newest first (optionally from/to YYYY-MM-DD)' })
+  @ApiOperation({
+    summary: 'Recorded training costs, newest first (optionally from/to YYYY-MM-DD)',
+  })
   async list(@Query('from') from?: string, @Query('to') to?: string) {
     const where: Record<string, unknown> = {};
     if (from || to) {
       const range: Record<string, Date> = {};
       if (from) range.gte = new Date(from);
       if (to) range.lte = new Date(`${to}T23:59:59.999Z`);
-      if (Object.values(range).some((d) => Number.isNaN(d.getTime()))) throw new BadRequestException('from/to must be YYYY-MM-DD');
+      if (Object.values(range).some((d) => Number.isNaN(d.getTime())))
+        throw new BadRequestException('from/to must be YYYY-MM-DD');
       where.costDate = range;
     }
     return this.prisma.trainingCost.findMany({ where, orderBy: { costDate: 'desc' }, take: 500 });
   }
 
   @Get('analytics')
-  @ApiOperation({ summary: 'Spend, cost per employee/hour, vendor and type breakdown, budgets near limit (range=ytd|last-quarter|last-year)' })
+  @ApiOperation({
+    summary:
+      'Spend, cost per employee/hour, vendor and type breakdown, budgets near limit (range=ytd|last-quarter|last-year)',
+  })
   async analytics(@Query('range') range = 'ytd') {
-    if (!['ytd', 'last-quarter', 'last-year'].includes(range)) throw new BadRequestException('range must be ytd, last-quarter or last-year');
+    if (!['ytd', 'last-quarter', 'last-year'].includes(range))
+      throw new BadRequestException('range must be ytd, last-quarter or last-year');
     const r = costRange(range, new Date());
-    const budgets = await this.dataSource.getRepository(TrainingBudget).find({ where: { isActive: true } });
+    const budgets = await this.dataSource
+      .getRepository(TrainingBudget)
+      .find({ where: { isActive: true } });
     const out = trainingCostAnalytics(
       await this.costs(),
       await this.enrollments(),
       budgets.map((b) => ({
         id: b.id,
-        name: [b.departmentName || b.employeeName || b.budgetCode, b.fiscalYear].filter(Boolean).join(' · '),
+        name: [b.departmentName || b.employeeName || b.budgetCode, b.fiscalYear]
+          .filter(Boolean)
+          .join(' · '),
         allocated: Number(b.allocatedAmount ?? 0),
         utilized: Number(b.utilizedAmount ?? 0),
       })),
@@ -133,19 +176,29 @@ export class TrainingInsightsController {
   }
 
   @Get('impact')
-  @ApiOperation({ summary: 'Training impact over the last 12 months: completion, feedback, retention and reviews of trained vs untrained employees' })
+  @ApiOperation({
+    summary:
+      'Training impact over the last 12 months: completion, feedback, retention and reviews of trained vs untrained employees',
+  })
   async impact(@Query('department') department?: string) {
     const today = new Date();
-    const from = new Date(Date.UTC(today.getUTCFullYear() - 1, today.getUTCMonth(), today.getUTCDate() + 1));
+    const from = new Date(
+      Date.UTC(today.getUTCFullYear() - 1, today.getUTCMonth(), today.getUTCDate() + 1),
+    );
     const window = { from: day(from)!, to: day(today)! };
-    const employees = await this.dataSource.getRepository(Employee).find({ relations: { department: true } });
+    const employees = await this.dataSource
+      .getRepository(Employee)
+      .find({ relations: { department: true } });
     const deptOf = new Map(employees.map((e) => [e.id, e.department?.name ?? null]));
     const reviews = await this.dataSource.getRepository(PerformanceReview).find();
     const feedback = await this.dataSource.getRepository(TrainingFeedback).find();
     return trainingImpact(
       {
         costs: await this.costs(),
-        enrollments: (await this.enrollments()).map((e) => ({ ...e, department: e.department || (e.employeeId ? deptOf.get(e.employeeId) ?? null : null) })),
+        enrollments: (await this.enrollments()).map((e) => ({
+          ...e,
+          department: e.department || (e.employeeId ? (deptOf.get(e.employeeId) ?? null) : null),
+        })),
         employees: employees.map((e) => ({
           id: e.id,
           department: e.department?.name ?? null,
@@ -162,7 +215,7 @@ export class TrainingInsightsController {
         feedback: feedback.map((f) => ({
           rating: f.rating ?? null,
           wouldRecommend: f.wouldRecommend ?? null,
-          department: f.employeeId ? deptOf.get(f.employeeId) ?? null : null,
+          department: f.employeeId ? (deptOf.get(f.employeeId) ?? null) : null,
         })),
       },
       window,
@@ -171,19 +224,25 @@ export class TrainingInsightsController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Record a training cost; a budget, if given, has its used amount raised' })
+  @ApiOperation({
+    summary: 'Record a training cost; a budget, if given, has its used amount raised',
+  })
   async create(@Body() dto: CreateTrainingCostDto) {
     const companyId = TenantContext.companyId();
     if (!companyId) throw new BadRequestException('Pick a company first');
     const costDate = new Date(dto.costDate);
     let budget: TrainingBudget | null = null;
     if (dto.budgetId) {
-      budget = await this.dataSource.getRepository(TrainingBudget).findOne({ where: { id: dto.budgetId } });
+      budget = await this.dataSource
+        .getRepository(TrainingBudget)
+        .findOne({ where: { id: dto.budgetId } });
       if (!budget) throw new BadRequestException('Unknown training budget');
     }
     let programName: string | null = null;
     if (dto.programId) {
-      const program = await this.dataSource.getRepository(TrainingProgram).findOne({ where: { id: dto.programId } });
+      const program = await this.dataSource
+        .getRepository(TrainingProgram)
+        .findOne({ where: { id: dto.programId } });
       if (!program) throw new BadRequestException('Unknown training program');
       programName = program.title ?? program.code ?? null;
     }
@@ -220,11 +279,14 @@ export class TrainingInsightsController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete a recorded cost that is not paid; its budget is given the amount back' })
+  @ApiOperation({
+    summary: 'Delete a recorded cost that is not paid; its budget is given the amount back',
+  })
   async remove(@Param('id') id: string) {
     const cost = await this.prisma.trainingCost.findFirst({ where: { id } });
     if (!cost) throw new NotFoundException('Training cost not found');
-    if (cost.paymentStatus === 'paid' || cost.status === 'paid') throw new BadRequestException('A paid cost cannot be deleted');
+    if (cost.paymentStatus === 'paid' || cost.status === 'paid')
+      throw new BadRequestException('A paid cost cannot be deleted');
     await this.prisma.trainingCost.delete({ where: { id } });
     if (cost.budgetId) await this.adjustBudget(cost.budgetId, -Number(cost.totalAmount));
     return { success: true };

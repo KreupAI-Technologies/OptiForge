@@ -11,10 +11,7 @@ export class ReportSavedItemService {
   ) {}
 
   /** List saved reports for a company, optionally filtered by category. */
-  async list(
-    companyId: string,
-    category?: string,
-  ): Promise<ReportSavedItem[]> {
+  async list(companyId: string, category?: string): Promise<ReportSavedItem[]> {
     return this.repo.find({
       where: {
         companyId,

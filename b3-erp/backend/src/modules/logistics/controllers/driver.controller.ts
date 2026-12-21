@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DriverService } from '../services/driver.service';
-import {
-  CreateDriverDto,
-  UpdateDriverDto,
-  DriverResponseDto,
-} from '../dto';
+import { CreateDriverDto, UpdateDriverDto, DriverResponseDto } from '../dto';
 
 @ApiTags('Logistics - Driver')
 @Controller('logistics/drivers')
@@ -35,9 +25,7 @@ export class DriverController {
     status: HttpStatus.CREATED,
     type: DriverResponseDto,
   })
-  async create(
-    @Body() createDto: CreateDriverDto,
-  ): Promise<DriverResponseDto> {
+  async create(@Body() createDto: CreateDriverDto): Promise<DriverResponseDto> {
     return this.driverService.create(createDto);
   }
 

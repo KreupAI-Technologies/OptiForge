@@ -51,10 +51,7 @@ export class CampaignTemplateService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CampaignTemplate>,
-  ): Promise<CampaignTemplate> {
+  async update(id: string, data: Partial<CampaignTemplate>): Promise<CampaignTemplate> {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);

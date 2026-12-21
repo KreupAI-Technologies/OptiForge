@@ -1,20 +1,5 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-  Query,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { ReportSavedItemService } from './services/report-saved-item.service';
 import { ReportSavedItem } from './entities/report-saved-item.entity';
 
@@ -33,10 +18,7 @@ export class ReportSavedItemController {
   @ApiOperation({ summary: 'List saved/custom reports for a company' })
   @ApiQuery({ name: 'companyId', required: true })
   @ApiQuery({ name: 'category', required: false })
-  list(
-    @Query('companyId') companyId: string,
-    @Query('category') category?: string,
-  ) {
+  list(@Query('companyId') companyId: string, @Query('category') category?: string) {
     return this.service.list(companyId, category);
   }
 
@@ -59,7 +41,8 @@ export class ReportSavedItemController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ReportSavedItem)) body: Partial<ReportSavedItem> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportSavedItem))
+    body: Partial<ReportSavedItem> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

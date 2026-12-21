@@ -1,4 +1,11 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, Optional, forwardRef } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+  forwardRef,
+} from '@nestjs/common';
 import { TenantContext } from '../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../common/approvals/segregation-of-duties';
 import { OrderService } from './services/order.service';
@@ -191,9 +198,12 @@ export class RFPService {
     comments?: string,
   ): Promise<RFP> {
     if (status === RFPStatus.APPROVED || status === RFPStatus.REJECTED) {
-      throw new BadRequestException(`Use the ${status === RFPStatus.APPROVED ? 'approve' : 'reject'} action to decide an RFP`);
+      throw new BadRequestException(
+        `Use the ${status === RFPStatus.APPROVED ? 'approve' : 'reject'} action to decide an RFP`,
+      );
     }
-    if (!Object.values(RFPStatus).includes(status)) throw new BadRequestException(`Unknown RFP status ${status}`);
+    if (!Object.values(RFPStatus).includes(status))
+      throw new BadRequestException(`Unknown RFP status ${status}`);
     const rfp = await this.findOne(id);
     const updatedRFP: RFP = {
       ...rfp,
@@ -268,7 +278,9 @@ export class RFPService {
   private async decidable(id: string): Promise<RFP> {
     const rfp = await this.findOne(id);
     if (!DECIDABLE_RFP_STATUSES.includes(rfp.status)) {
-      throw new BadRequestException(`RFP ${rfp.rfpNumber} is ${rfp.status.replace(/_/g, ' ')}; only a submitted RFP can be approved or rejected`);
+      throw new BadRequestException(
+        `RFP ${rfp.rfpNumber} is ${rfp.status.replace(/_/g, ' ')}; only a submitted RFP can be approved or rejected`,
+      );
     }
     assertNotOwnRecord(rfp as unknown as Record<string, unknown>);
     return rfp;
@@ -455,7 +467,12 @@ export class RFPService {
 
   async submitBid(
     id: string,
-    input: { prices: Record<string, number>; validityDays?: number; submittedDate?: string; notes?: string },
+    input: {
+      prices: Record<string, number>;
+      validityDays?: number;
+      submittedDate?: string;
+      notes?: string;
+    },
   ): Promise<RFP> {
     const rfp = await this.findOne(id);
     if (rfp.status !== RFPStatus.APPROVED) {
@@ -467,7 +484,11 @@ export class RFPService {
     const prices: Record<string, number> = {};
     for (const item of rfp.items) {
       const price = Number(input.prices?.[item.id]);
-      if (!(price >= 0) || input.prices?.[item.id] === undefined || input.prices?.[item.id] === null) {
+      if (
+        !(price >= 0) ||
+        input.prices?.[item.id] === undefined ||
+        input.prices?.[item.id] === null
+      ) {
         throw new BadRequestException(`Give the bid price for ${item.itemName}`);
       }
       prices[item.id] = price;
@@ -501,7 +522,9 @@ export class RFPService {
     const rfp = await this.findOne(id);
     this.assertBid(rfp, [BidStatus.SUBMITTED, BidStatus.SHORTLISTED], 'mark as won');
     if (rfp.relatedOrderId) {
-      throw new BadRequestException(`RFP ${rfp.rfpNumber} already has order ${rfp.relatedOrderNumber ?? rfp.relatedOrderId}`);
+      throw new BadRequestException(
+        `RFP ${rfp.rfpNumber} already has order ${rfp.relatedOrderNumber ?? rfp.relatedOrderId}`,
+      );
     }
     // Claim the win first (version-checked), then raise the order.
     const won = await this.saveBid(rfp, {
@@ -512,15 +535,24 @@ export class RFPService {
     });
     let order;
     try {
-      order = await this.orders.createFromRFP(won, won.bidPrices ?? {}, { poNumber: won.customerPoNumber });
+      order = await this.orders.createFromRFP(won, won.bidPrices ?? {}, {
+        poNumber: won.customerPoNumber,
+      });
     } catch (err) {
-      await this.saveBid(won, { bidStatus: rfp.bidStatus, decisionDate: undefined, awardedValue: undefined });
+      await this.saveBid(won, {
+        bidStatus: rfp.bidStatus,
+        decisionDate: undefined,
+        awardedValue: undefined,
+      });
       throw err;
     }
     return this.saveBid(won, { relatedOrderId: order.id, relatedOrderNumber: order.orderNumber });
   }
 
-  async markLost(id: string, input: { reason: string; competitor?: string; decisionDate?: string }): Promise<RFP> {
+  async markLost(
+    id: string,
+    input: { reason: string; competitor?: string; decisionDate?: string },
+  ): Promise<RFP> {
     if (!input.reason?.trim()) throw new BadRequestException('Give the reason the bid was lost');
     const rfp = await this.findOne(id);
     this.assertBid(rfp, [BidStatus.SUBMITTED, BidStatus.SHORTLISTED], 'mark as lost');
@@ -536,7 +568,11 @@ export class RFPService {
     if (!reason?.trim()) throw new BadRequestException('Give the reason for not bidding');
     const rfp = await this.findOne(id);
     this.assertBid(rfp, [undefined, BidStatus.PREPARING], 'decline');
-    return this.saveBid(rfp, { bidStatus: BidStatus.NO_BID, lostReason: reason.trim(), decisionDate: new Date().toISOString() });
+    return this.saveBid(rfp, {
+      bidStatus: BidStatus.NO_BID,
+      lostReason: reason.trim(),
+      decisionDate: new Date().toISOString(),
+    });
   }
 
   private assertBid(rfp: RFP, from: Array<BidStatus | undefined>, action: string) {
@@ -558,7 +594,6 @@ export class RFPService {
     if (Number.isNaN(d.getTime())) throw new BadRequestException('Give dates as YYYY-MM-DD');
     return d.toISOString();
   }
-
 
   private async generateRFPNumber(): Promise<string> {
     const date = new Date();

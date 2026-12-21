@@ -42,7 +42,8 @@ export class AdjustmentReasonSeederService {
       {
         code: 'THEFT',
         name: 'Theft/Pilferage',
-        description: 'Stock loss due to theft or pilferage. Requires investigation and documentation',
+        description:
+          'Stock loss due to theft or pilferage. Requires investigation and documentation',
         reasonType: AdjustmentReasonType.NEGATIVE,
         status: AdjustmentReasonStatus.ACTIVE,
         requiresApproval: true,
@@ -68,7 +69,8 @@ export class AdjustmentReasonSeederService {
       {
         code: 'COUNT_ADJ',
         name: 'Physical Count Adjustment',
-        description: 'Adjustment based on physical inventory count variance. Can be positive or negative',
+        description:
+          'Adjustment based on physical inventory count variance. Can be positive or negative',
         reasonType: AdjustmentReasonType.BOTH,
         status: AdjustmentReasonStatus.ACTIVE,
         requiresApproval: true,

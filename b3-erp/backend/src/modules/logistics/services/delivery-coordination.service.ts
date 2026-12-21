@@ -40,17 +40,12 @@ export class DeliveryCoordinationService {
   async findOne(id: string): Promise<DeliveryCoordination> {
     const entity = await this.repo.findOne({ where: { id } });
     if (!entity) {
-      throw new NotFoundException(
-        `Delivery coordination with ID ${id} not found`,
-      );
+      throw new NotFoundException(`Delivery coordination with ID ${id} not found`);
     }
     return entity;
   }
 
-  async update(
-    id: string,
-    data: Partial<DeliveryCoordination>,
-  ): Promise<DeliveryCoordination> {
+  async update(id: string, data: Partial<DeliveryCoordination>): Promise<DeliveryCoordination> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

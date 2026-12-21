@@ -17,11 +17,7 @@ export class RFQBidService {
     });
   }
 
-  async create(
-    companyId: string,
-    rfqId: string,
-    data: Partial<RFQBid>,
-  ): Promise<RFQBid> {
+  async create(companyId: string, rfqId: string, data: Partial<RFQBid>): Promise<RFQBid> {
     const bid = this.bidRepository.create({
       ...data,
       companyId,
@@ -63,11 +59,7 @@ export class RFQBidService {
     return this.setStatus(companyId, bidId, 'rejected', notes);
   }
 
-  async award(
-    companyId: string,
-    bidId: string,
-    notes?: string,
-  ): Promise<RFQBid> {
+  async award(companyId: string, bidId: string, notes?: string): Promise<RFQBid> {
     const bid = await this.setStatus(companyId, bidId, 'awarded', notes);
     // Reject other bids on the same RFQ that are not already rejected.
     await this.bidRepository

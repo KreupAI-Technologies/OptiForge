@@ -72,11 +72,13 @@ export class SafetyDrillService {
     planId?: string;
     description?: string;
   }): Promise<SafetyDrill> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the drill for today or later');
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the drill for today or later');
     let plan: SafetyDrill | null = null;
     if (body.planId) {
       plan = await this.ofType(body.planId, 'plan');
-      if (plan.status === 'retired') throw new BadRequestException('That emergency plan is retired');
+      if (plan.status === 'retired')
+        throw new BadRequestException('That emergency plan is retired');
     }
     const year = new Date().getFullYear();
     const code = await nextDocumentNumber(this.repo, 'code', {
@@ -121,26 +123,38 @@ export class SafetyDrillService {
     const d = await this.ofType(id, 'drill');
     if (d.status !== 'scheduled') throw new BadRequestException(`Drill is ${d.status}`);
     const conducted = body.conductedDate ?? today();
-    if (conducted > today()) throw new BadRequestException('A drill cannot be recorded before it happens');
+    if (conducted > today())
+      throw new BadRequestException('A drill cannot be recorded before it happens');
     if (d.scheduledDate && conducted < d.scheduledDate) {
       throw new BadRequestException('The conducted date is before the scheduled date');
     }
     const observations: DrillObservation[] = (body.observations ?? [])
       .filter((o) => o.text?.trim())
-      .map((o) => ({ text: o.text.trim(), priority: o.priority, owner: o.owner?.trim() || d.coordinator, done: false }));
+      .map((o) => ({
+        text: o.text.trim(),
+        priority: o.priority,
+        owner: o.owner?.trim() || d.coordinator,
+        done: false,
+      }));
     d.status = 'completed';
     d.conductedDate = conducted;
     d.participants = body.participants;
     d.duration = `${body.evacuationMinutes} min`;
     d.effectiveness = body.rating;
     if (body.remarks?.trim()) d.remarks = body.remarks.trim();
-    d.meta = { ...(d.meta ?? {}), evacuationMinutes: body.evacuationMinutes, observations, completedBy: actor() };
+    d.meta = {
+      ...(d.meta ?? {}),
+      evacuationMinutes: body.evacuationMinutes,
+      observations,
+      completedBy: actor(),
+    };
     return this.repo.save(d);
   }
 
   async cancelDrill(id: string, reason: string): Promise<SafetyDrill> {
     const d = await this.ofType(id, 'drill');
-    if (d.status !== 'scheduled') throw new BadRequestException('Only a scheduled drill can be cancelled');
+    if (d.status !== 'scheduled')
+      throw new BadRequestException('Only a scheduled drill can be cancelled');
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     d.status = 'cancelled';
     d.remarks = `Cancelled by ${actor()}: ${reason.trim()}`;
@@ -153,7 +167,13 @@ export class SafetyDrillService {
     const o = obs[index];
     if (!o) throw new NotFoundException('No such observation');
     if (o.done) throw new BadRequestException('That observation is already closed');
-    obs[index] = { ...o, done: true, doneAt: new Date().toISOString(), doneBy: actor(), note: note?.trim() || null };
+    obs[index] = {
+      ...o,
+      done: true,
+      doneAt: new Date().toISOString(),
+      doneBy: actor(),
+      note: note?.trim() || null,
+    };
     d.meta = { ...(d.meta ?? {}), observations: obs };
     return this.repo.save(d);
   }
@@ -173,7 +193,9 @@ export class SafetyDrillService {
     const steps = body.steps.map((s) => s.trim()).filter(Boolean);
     if (!coordinators.length) throw new BadRequestException('Name at least one coordinator');
     if (!steps.length) throw new BadRequestException('Add the response steps');
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `EP-${String(n).padStart(3, '0')}` });
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `EP-${String(n).padStart(3, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId: companyOr(undefined, 'company-1'),
@@ -199,18 +221,34 @@ export class SafetyDrillService {
 
   async updatePlan(
     id: string,
-    body: { name: string; scenario: string; priority: string; coordinators: string[]; steps: string[]; reviewEveryMonths?: number; assemblyPoint?: string },
+    body: {
+      name: string;
+      scenario: string;
+      priority: string;
+      coordinators: string[];
+      steps: string[];
+      reviewEveryMonths?: number;
+      assemblyPoint?: string;
+    },
   ): Promise<SafetyDrill> {
     const p = await this.ofType(id, 'plan');
-    if (p.status !== 'draft') throw new BadRequestException('An approved plan changes through a review');
+    if (p.status !== 'draft')
+      throw new BadRequestException('An approved plan changes through a review');
     const coordinators = body.coordinators.map((c) => c.trim()).filter(Boolean);
     const steps = body.steps.map((s) => s.trim()).filter(Boolean);
-    if (!coordinators.length || !steps.length) throw new BadRequestException('A plan needs coordinators and steps');
+    if (!coordinators.length || !steps.length)
+      throw new BadRequestException('A plan needs coordinators and steps');
     p.name = body.name.trim();
     p.drillType = body.scenario;
     p.coordinator = coordinators[0];
     p.location = body.assemblyPoint?.trim() || (null as unknown as string);
-    p.meta = { ...(p.meta ?? {}), priority: body.priority, coordinators, steps, reviewEveryMonths: body.reviewEveryMonths ?? p.meta?.reviewEveryMonths ?? 12 };
+    p.meta = {
+      ...(p.meta ?? {}),
+      priority: body.priority,
+      coordinators,
+      steps,
+      reviewEveryMonths: body.reviewEveryMonths ?? p.meta?.reviewEveryMonths ?? 12,
+    };
     return this.repo.save(p);
   }
 
@@ -237,18 +275,29 @@ export class SafetyDrillService {
     const on = today();
     p.conductedDate = on;
     p.scheduledDate = addMonths(on, Number(p.meta?.reviewEveryMonths) || 12);
-    p.meta = { ...(p.meta ?? {}), reviews: [...(p.meta?.reviews ?? []), { at: new Date().toISOString(), by: actor(), note: note.trim() }] };
+    p.meta = {
+      ...(p.meta ?? {}),
+      reviews: [
+        ...(p.meta?.reviews ?? []),
+        { at: new Date().toISOString(), by: actor(), note: note.trim() },
+      ],
+    };
     return this.repo.save(p);
   }
 
   /** The signed-in employee confirms they have read and been trained on the plan. */
   async acknowledgePlan(id: string): Promise<SafetyDrill> {
     const p = await this.ofType(id, 'plan');
-    if (p.status !== 'active') throw new BadRequestException('Only an active plan can be acknowledged');
+    if (p.status !== 'active')
+      throw new BadRequestException('Only an active plan can be acknowledged');
     const who = actor();
     const acks: Array<{ by: string; at: string }> = p.meta?.acknowledgements ?? [];
-    if (acks.some((a) => a.by === who)) throw new BadRequestException('You have already acknowledged this plan');
-    p.meta = { ...(p.meta ?? {}), acknowledgements: [...acks, { by: who, at: new Date().toISOString() }] };
+    if (acks.some((a) => a.by === who))
+      throw new BadRequestException('You have already acknowledged this plan');
+    p.meta = {
+      ...(p.meta ?? {}),
+      acknowledgements: [...acks, { by: who, at: new Date().toISOString() }],
+    };
     return this.repo.save(p);
   }
 
@@ -286,22 +335,40 @@ export class SafetyDrillService {
   }
 
   async addContact(body: Parameters<SafetyDrillService['contactFields']>[0]): Promise<SafetyDrill> {
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `EC-${String(n).padStart(4, '0')}` });
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `EC-${String(n).padStart(4, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId: companyOr(undefined, 'company-1'),
         recordType: 'contact',
         code,
         ...this.contactFields(body),
-        meta: { kind: body.kind, ext: body.ext?.trim() || null, altPhone: body.altPhone?.trim() || null, available24x7: !!body.available24x7, updatedBy: actor() },
+        meta: {
+          kind: body.kind,
+          ext: body.ext?.trim() || null,
+          altPhone: body.altPhone?.trim() || null,
+          available24x7: !!body.available24x7,
+          updatedBy: actor(),
+        },
       }),
     );
   }
 
-  async updateContact(id: string, body: Parameters<SafetyDrillService['contactFields']>[0]): Promise<SafetyDrill> {
+  async updateContact(
+    id: string,
+    body: Parameters<SafetyDrillService['contactFields']>[0],
+  ): Promise<SafetyDrill> {
     const c = await this.ofType(id, 'contact');
     Object.assign(c, this.contactFields(body));
-    c.meta = { ...(c.meta ?? {}), kind: body.kind, ext: body.ext?.trim() || null, altPhone: body.altPhone?.trim() || null, available24x7: !!body.available24x7, updatedBy: actor() };
+    c.meta = {
+      ...(c.meta ?? {}),
+      kind: body.kind,
+      ext: body.ext?.trim() || null,
+      altPhone: body.altPhone?.trim() || null,
+      available24x7: !!body.available24x7,
+      updatedBy: actor(),
+    };
     return this.repo.save(c);
   }
 

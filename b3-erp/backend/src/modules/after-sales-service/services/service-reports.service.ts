@@ -41,28 +41,44 @@ export const SERVICE_REPORT_TEMPLATES: TemplateInfo[] = [
   {
     key: 'sla',
     name: 'SLA Performance Analysis',
-    description: 'Response and resolution SLA compliance for every service request raised in the period',
+    description:
+      'Response and resolution SLA compliance for every service request raised in the period',
     category: 'Operations',
-    dataPoints: ['Response SLA %', 'Resolution SLA %', 'Avg response time', 'Avg resolution time', 'SLA breaches'],
+    dataPoints: [
+      'Response SLA %',
+      'Resolution SLA %',
+      'Avg response time',
+      'Avg resolution time',
+      'SLA breaches',
+    ],
   },
   {
     key: 'revenue',
     name: 'Revenue & Financial Performance',
-    description: 'Service invoices raised in the period with totals by invoice type and payment status',
+    description:
+      'Service invoices raised in the period with totals by invoice type and payment status',
     category: 'Finance',
     dataPoints: ['Total invoiced', 'Revenue by type', 'Collected', 'Outstanding'],
   },
   {
     key: 'engineers',
     name: 'Engineer Performance Scorecard',
-    description: 'Jobs completed, first-time fixes, resolution time, ratings and SLA compliance per engineer',
+    description:
+      'Jobs completed, first-time fixes, resolution time, ratings and SLA compliance per engineer',
     category: 'HR & Operations',
-    dataPoints: ['Jobs completed', 'First-time fix', 'Avg resolution time', 'Customer rating', 'SLA compliance %'],
+    dataPoints: [
+      'Jobs completed',
+      'First-time fix',
+      'Avg resolution time',
+      'Customer rating',
+      'SLA compliance %',
+    ],
   },
   {
     key: 'contracts',
     name: 'Contract Renewal Pipeline',
-    description: 'Service contracts ending in the period or the 90 days after it, with renewal status and value',
+    description:
+      'Service contracts ending in the period or the 90 days after it, with renewal status and value',
     category: 'Sales & CRM',
     dataPoints: ['Expiring contracts', 'Renewal status', 'Contract value', 'Auto-renewal'],
   },
@@ -76,7 +92,8 @@ export const SERVICE_REPORT_TEMPLATES: TemplateInfo[] = [
   {
     key: 'trends',
     name: 'Service Trends & Insights',
-    description: 'Service request volume by request type and issue category, with resolution figures',
+    description:
+      'Service request volume by request type and issue category, with resolution figures',
     category: 'Operations',
     dataPoints: ['Request volume', 'Issue categories', 'Open vs resolved', 'Avg resolution time'],
   },
@@ -107,10 +124,12 @@ const n = (v: unknown) => {
   const x = Number(v);
   return Number.isFinite(x) ? x : 0;
 };
-const day = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : '');
+const day = (d: Date | string | null | undefined) =>
+  d ? new Date(d).toISOString().slice(0, 10) : '';
 const hours = (a: Date | string | null | undefined, b: Date | string | null | undefined) =>
   a && b ? Math.round(((new Date(b).getTime() - new Date(a).getTime()) / 3600000) * 10) / 10 : null;
-const pct = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '—');
+const pct = (part: number, whole: number) =>
+  whole ? `${((part / whole) * 100).toFixed(1)}%` : '—';
 const money = (v: number) => Math.round(v * 100) / 100;
 
 /** Next run after `from` for a frequency; null for on-demand reports. */
@@ -133,7 +152,10 @@ export function nextRunAfter(frequency: ReportFrequency, from: Date): Date | nul
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  return s.replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string,
+  );
 }
 
 /**
@@ -147,12 +169,16 @@ export class ServiceReportsService {
 
   constructor(
     @InjectRepository(ReportSchedule) private readonly schedules: Repository<ReportSchedule>,
-    @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
-    @InjectRepository(ServiceInvoiceRecord) private readonly invoices: Repository<ServiceInvoiceRecord>,
-    @InjectRepository(ServiceContractRecord) private readonly contracts: Repository<ServiceContractRecord>,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly requests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ServiceInvoiceRecord)
+    private readonly invoices: Repository<ServiceInvoiceRecord>,
+    @InjectRepository(ServiceContractRecord)
+    private readonly contracts: Repository<ServiceContractRecord>,
     @InjectRepository(ServiceFeedback) private readonly feedback: Repository<ServiceFeedback>,
     @InjectRepository(WarrantyClaimRecord) private readonly claims: Repository<WarrantyClaimRecord>,
-    @InjectRepository(InstallationRecord) private readonly installations: Repository<InstallationRecord>,
+    @InjectRepository(InstallationRecord)
+    private readonly installations: Repository<InstallationRecord>,
     private readonly analytics: ServiceAnalyticsService,
     private readonly email: EmailService,
   ) {}
@@ -186,7 +212,10 @@ export class ServiceReportsService {
 
     switch (t.key) {
       case 'sla': {
-        const rows = await this.requests.find({ where: { requestDate: range, isActive: true }, order: { requestDate: 'ASC' } });
+        const rows = await this.requests.find({
+          where: { requestDate: range, isActive: true },
+          order: { requestDate: 'ASC' },
+        });
         const resolved = rows.filter((r) => r.status === 'resolved' || r.status === 'closed');
         return {
           ...base,
@@ -216,7 +245,10 @@ export class ServiceReportsService {
             'Requests raised': rows.length,
             'Response SLA met': pct(rows.filter((r) => !r.responseBreached).length, rows.length),
             'Resolved / closed': resolved.length,
-            'Resolution SLA met': pct(resolved.filter((r) => !r.slaBreached).length, resolved.length),
+            'Resolution SLA met': pct(
+              resolved.filter((r) => !r.slaBreached).length,
+              resolved.length,
+            ),
           },
         };
       }
@@ -227,7 +259,9 @@ export class ServiceReportsService {
           order: { invoiceDate: 'ASC' },
         });
         const byType = new Map<string, number>();
-        rows.forEach((r) => byType.set(r.invoiceType, (byType.get(r.invoiceType) ?? 0) + n(r.grandTotal)));
+        rows.forEach((r) =>
+          byType.set(r.invoiceType, (byType.get(r.invoiceType) ?? 0) + n(r.grandTotal)),
+        );
         const total = rows.reduce((s, r) => s + n(r.grandTotal), 0);
         const paid = rows.reduce((s, r) => s + n(r.amountPaid), 0);
         return {
@@ -257,7 +291,9 @@ export class ServiceReportsService {
             'Total invoiced': money(total),
             Collected: money(paid),
             Outstanding: money(total - paid),
-            ...Object.fromEntries([...byType.entries()].map(([k, v]) => [`Revenue: ${k}`, money(v)])),
+            ...Object.fromEntries(
+              [...byType.entries()].map(([k, v]) => [`Revenue: ${k}`, money(v)]),
+            ),
           },
         };
       }
@@ -327,7 +363,11 @@ export class ServiceReportsService {
             Renewed: rows.filter((c) => renewal(c) === 'Renewed').length,
             Expiring: rows.filter((c) => renewal(c) === 'Expiring').length,
             'Not renewed': rows.filter((c) => renewal(c) === 'Not renewed').length,
-            'Pipeline value': money(rows.filter((c) => renewal(c) === 'Expiring').reduce((s, c) => s + n(c.totalAmount), 0)),
+            'Pipeline value': money(
+              rows
+                .filter((c) => renewal(c) === 'Expiring')
+                .reduce((s, c) => s + n(c.totalAmount), 0),
+            ),
           },
         };
       }
@@ -380,7 +420,9 @@ export class ServiceReportsService {
             'NPS responses': nps.length,
             NPS: nps.length ? Math.round(((promoters - detractors) / nps.length) * 100) : '—',
             Ratings: ratings.length,
-            CSAT: ratings.length ? (ratings.reduce((s, r) => s + r.score, 0) / ratings.length).toFixed(2) : '—',
+            CSAT: ratings.length
+              ? (ratings.reduce((s, r) => s + r.score, 0) / ratings.length).toFixed(2)
+              : '—',
           },
         };
       }
@@ -403,9 +445,12 @@ export class ServiceReportsService {
               type,
               category,
               count: list.length,
-              open: list.length - resolved.length - list.filter((r) => r.status === 'cancelled').length,
+              open:
+                list.length - resolved.length - list.filter((r) => r.status === 'cancelled').length,
               resolved: resolved.length,
-              avgResolutionHours: res.length ? Math.round((res.reduce((a, b) => a + b, 0) / res.length) * 10) / 10 : null,
+              avgResolutionHours: res.length
+                ? Math.round((res.reduce((a, b) => a + b, 0) / res.length) * 10) / 10
+                : null,
             };
           })
           .sort((a, b) => b.count - a.count);
@@ -434,7 +479,15 @@ export class ServiceReportsService {
           order: { dueDate: 'ASC' },
         });
         const bucket = (days: number) =>
-          days <= 0 ? 'Not due' : days <= 30 ? '1-30' : days <= 60 ? '31-60' : days <= 90 ? '61-90' : '90+';
+          days <= 0
+            ? 'Not due'
+            : days <= 30
+              ? '1-30'
+              : days <= 60
+                ? '31-60'
+                : days <= 90
+                  ? '61-90'
+                  : '90+';
         const out = rows
           .filter((r) => n(r.balanceDue ?? r.grandTotal) > 0)
           .map((r) => {
@@ -450,7 +503,8 @@ export class ServiceReportsService {
               balance: money(n(r.balanceDue ?? r.grandTotal)),
             };
           });
-        const sumBucket = (b: string) => money(out.filter((r) => r.bucket === b).reduce((s, r) => s + r.balance, 0));
+        const sumBucket = (b: string) =>
+          money(out.filter((r) => r.bucket === b).reduce((s, r) => s + r.balance, 0));
         return {
           ...base,
           subtitle: `As of ${day(to)}`,
@@ -477,8 +531,13 @@ export class ServiceReportsService {
       }
 
       case 'warranty': {
-        const rows = await this.claims.find({ where: { claimDate: range, isActive: true }, order: { claimDate: 'ASC' } });
-        const decided = rows.filter((r) => r.status === 'approved' || r.status === 'rejected' || r.status === 'closed');
+        const rows = await this.claims.find({
+          where: { claimDate: range, isActive: true },
+          order: { claimDate: 'ASC' },
+        });
+        const decided = rows.filter(
+          (r) => r.status === 'approved' || r.status === 'rejected' || r.status === 'closed',
+        );
         return {
           ...base,
           columns: [
@@ -505,7 +564,13 @@ export class ServiceReportsService {
           })),
           summary: {
             Claims: rows.length,
-            'Approval rate': pct(rows.filter((r) => r.status === 'approved' || (r.status === 'closed' && n(r.approvedAmount) > 0)).length, decided.length),
+            'Approval rate': pct(
+              rows.filter(
+                (r) =>
+                  r.status === 'approved' || (r.status === 'closed' && n(r.approvedAmount) > 0),
+              ).length,
+              decided.length,
+            ),
             'Claim value': money(rows.reduce((s, r) => s + n(r.totalClaimValue), 0)),
             'Approved value': money(rows.reduce((s, r) => s + n(r.approvedAmount), 0)),
           },
@@ -519,8 +584,12 @@ export class ServiceReportsService {
         });
         const done = rows.filter((r) => r.status === 'completed' || r.status === 'handed_over');
         const onTime = (r: InstallationRecord) =>
-          !!r.actualEndDate && !!r.scheduledDate && new Date(r.actualEndDate).getTime() <= new Date(r.scheduledDate).getTime() + DAY;
-        const durations = done.map((r) => hours(r.actualStartDate, r.actualEndDate)).filter((h): h is number => h !== null);
+          !!r.actualEndDate &&
+          !!r.scheduledDate &&
+          new Date(r.actualEndDate).getTime() <= new Date(r.scheduledDate).getTime() + DAY;
+        const durations = done
+          .map((r) => hours(r.actualStartDate, r.actualEndDate))
+          .filter((h): h is number => h !== null);
         const rated = done.filter((r) => r.customerRating !== null);
         return {
           ...base,
@@ -607,7 +676,8 @@ export class ServiceReportsService {
     });
     if (frequencyChanged || (dto.isActive && !s.nextRunAt)) {
       s.nextRunAt = nextRunAfter(s.frequency, s.lastGeneratedAt ?? new Date());
-      if (s.nextRunAt && s.nextRunAt < new Date()) s.nextRunAt = nextRunAfter(s.frequency, new Date());
+      if (s.nextRunAt && s.nextRunAt < new Date())
+        s.nextRunAt = nextRunAfter(s.frequency, new Date());
     }
     return this.schedules.save(s);
   }
@@ -660,12 +730,20 @@ export class ServiceReportsService {
     try {
       const def = await this.build(s.template, from, to);
       for (const recipient of s.recipients ?? []) {
-        if (await this.email.sendMail(recipient, `After-sales report: ${s.name}`, this.html(s, def), renderCsv(def).toString('utf8'))) {
+        if (
+          await this.email.sendMail(
+            recipient,
+            `After-sales report: ${s.name}`,
+            this.html(s, def),
+            renderCsv(def).toString('utf8'),
+          )
+        ) {
           sent += 1;
         }
       }
       s.lastRowCount = def.rows.length;
-      s.lastError = s.recipients?.length && sent === 0 ? 'The report email could not be sent' : null;
+      s.lastError =
+        s.recipients?.length && sent === 0 ? 'The report email could not be sent' : null;
     } catch (err) {
       s.lastError = err instanceof Error ? err.message : String(err);
       throw err;
@@ -679,15 +757,26 @@ export class ServiceReportsService {
 
   private html(s: ReportSchedule, def: ReportDefinition): string {
     const cell = (v: unknown) => escapeHtml(v === null || v === undefined ? '' : String(v));
-    const head = def.columns.map((c) => `<th style="text-align:left;padding:4px;border-bottom:1px solid #ccc">${cell(c.header)}</th>`).join('');
+    const head = def.columns
+      .map(
+        (c) =>
+          `<th style="text-align:left;padding:4px;border-bottom:1px solid #ccc">${cell(c.header)}</th>`,
+      )
+      .join('');
     const body = def.rows
       .slice(0, 200)
-      .map((r) => `<tr>${def.columns.map((c) => `<td style="padding:4px">${cell(r[c.key])}</td>`).join('')}</tr>`)
+      .map(
+        (r) =>
+          `<tr>${def.columns.map((c) => `<td style="padding:4px">${cell(r[c.key])}</td>`).join('')}</tr>`,
+      )
       .join('');
     const summary = Object.entries(def.summary ?? {})
       .map(([k, v]) => `<li><strong>${cell(k)}:</strong> ${cell(v)}</li>`)
       .join('');
-    const more = def.rows.length > 200 ? `<p>Showing 200 of ${def.rows.length} rows. Download the full report from the reports centre.</p>` : '';
+    const more =
+      def.rows.length > 200
+        ? `<p>Showing 200 of ${def.rows.length} rows. Download the full report from the reports centre.</p>`
+        : '';
     return `<h2>${cell(s.name)}</h2><p>${cell(def.title)} — ${cell(def.subtitle ?? '')}</p><ul>${summary}</ul>
 <table style="border-collapse:collapse;font-size:12px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${more}`;
   }
@@ -699,7 +788,11 @@ export class ServiceReportsService {
     let due: ReportSchedule[];
     try {
       due = await this.schedules.find({
-        where: { isActive: true, frequency: Not('on_demand'), nextRunAt: LessThanOrEqual(new Date()) },
+        where: {
+          isActive: true,
+          frequency: Not('on_demand'),
+          nextRunAt: LessThanOrEqual(new Date()),
+        },
         take: 100,
       });
     } catch (err) {
@@ -710,16 +803,22 @@ export class ServiceReportsService {
       // A report with no company would read every company's records: never run it unattended.
       if (!s.companyId) continue;
       await TenantContext.run(
-        { companyId: s.companyId, userId: 'system', username: 'report-scheduler', isSystemAdmin: false },
+        {
+          companyId: s.companyId,
+          userId: 'system',
+          username: 'report-scheduler',
+          isSystemAdmin: false,
+        },
         async () => {
           try {
             await this.run(s.id);
           } catch (err) {
-            this.logger.error(`After-sales report ${s.id} (${s.name}) failed: ${(err as Error)?.message}`);
+            this.logger.error(
+              `After-sales report ${s.id} (${s.name}) failed: ${(err as Error)?.message}`,
+            );
           }
         },
       );
     }
   }
 }
-

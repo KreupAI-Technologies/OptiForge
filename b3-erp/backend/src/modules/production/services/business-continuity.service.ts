@@ -1,10 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { BusinessContinuity, BCPHealthStatus, ProcessCategory, RecoveryPriority } from '../entities/business-continuity.entity';
+import {
+  BusinessContinuity,
+  BCPHealthStatus,
+  ProcessCategory,
+  RecoveryPriority,
+} from '../entities/business-continuity.entity';
 
 @Injectable()
 export class BusinessContinuityService {
@@ -34,7 +36,9 @@ export class BusinessContinuityService {
       query.andWhere('bcp.category = :category', { category: filters.category });
     }
     if (filters?.currentStatus) {
-      query.andWhere('bcp.currentStatus = :currentStatus', { currentStatus: filters.currentStatus });
+      query.andWhere('bcp.currentStatus = :currentStatus', {
+        currentStatus: filters.currentStatus,
+      });
     }
     if (filters?.priority) {
       query.andWhere('bcp.priority = :priority', { priority: filters.priority });
@@ -75,11 +79,16 @@ export class BusinessContinuityService {
 
   private calculateHealthScore(status: BCPHealthStatus): number {
     switch (status) {
-      case 'healthy': return 100;
-      case 'warning': return 70;
-      case 'critical': return 40;
-      case 'down': return 0;
-      default: return 50;
+      case 'healthy':
+        return 100;
+      case 'warning':
+        return 70;
+      case 'critical':
+        return 40;
+      case 'down':
+        return 0;
+      default:
+        return 50;
     }
   }
 
@@ -106,26 +115,32 @@ export class BusinessContinuityService {
     const records = await this.findAll({ companyId, isActive: true });
 
     const byStatus: Record<BCPHealthStatus, number> = {
-      healthy: 0, warning: 0, critical: 0, down: 0,
+      healthy: 0,
+      warning: 0,
+      critical: 0,
+      down: 0,
     };
     const byCategory: Record<string, number> = {};
     const byPriority: Record<RecoveryPriority, number> = {
-      critical: 0, high: 0, medium: 0, low: 0,
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
     };
 
-    records.forEach(r => {
+    records.forEach((r) => {
       byStatus[r.currentStatus]++;
       byCategory[r.category] = (byCategory[r.category] || 0) + 1;
       byPriority[r.priority]++;
     });
 
-    const avgHealthScore = records.length > 0
-      ? records.reduce((sum, r) => sum + Number(r.healthScore), 0) / records.length
-      : 0;
+    const avgHealthScore =
+      records.length > 0
+        ? records.reduce((sum, r) => sum + Number(r.healthScore), 0) / records.length
+        : 0;
 
-    const avgRTO = records.length > 0
-      ? records.reduce((sum, r) => sum + Number(r.rto), 0) / records.length
-      : 0;
+    const avgRTO =
+      records.length > 0 ? records.reduce((sum, r) => sum + Number(r.rto), 0) / records.length : 0;
 
     const totalDrills = records.reduce((sum, r) => sum + (r.drillHistory?.length || 0), 0);
 
@@ -137,13 +152,15 @@ export class BusinessContinuityService {
       averageHealthScore: avgHealthScore,
       averageRTO: avgRTO,
       totalDrillsYTD: totalDrills,
-      criticalProcesses: records.filter(r => r.priority === 'critical').map(r => ({
-        id: r.id,
-        name: r.processName,
-        status: r.currentStatus,
-        healthScore: r.healthScore,
-        rto: r.rto,
-      })),
+      criticalProcesses: records
+        .filter((r) => r.priority === 'critical')
+        .map((r) => ({
+          id: r.id,
+          name: r.processName,
+          status: r.currentStatus,
+          healthScore: r.healthScore,
+          rto: r.rto,
+        })),
     };
   }
 
@@ -153,8 +170,8 @@ export class BusinessContinuityService {
     cutoffDate.setDate(cutoffDate.getDate() + daysAhead);
 
     return records
-      .filter(r => r.nextDrillDate && new Date(r.nextDrillDate) <= cutoffDate)
-      .map(r => ({
+      .filter((r) => r.nextDrillDate && new Date(r.nextDrillDate) <= cutoffDate)
+      .map((r) => ({
         processId: r.id,
         processName: r.processName,
         category: r.category,

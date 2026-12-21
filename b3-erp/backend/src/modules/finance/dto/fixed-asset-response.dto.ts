@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  AssetStatus,
-  DepreciationMethod,
-} from '../entities/fixed-asset.entity';
+import { AssetStatus, DepreciationMethod } from '../entities/fixed-asset.entity';
 
 export class FixedAssetResponseDto {
   @ApiProperty()

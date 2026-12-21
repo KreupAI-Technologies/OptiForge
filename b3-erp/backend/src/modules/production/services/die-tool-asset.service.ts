@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DieToolAsset } from '../entities/die-tool-asset.entity';
@@ -55,7 +51,9 @@ export class DieToolAssetService {
   async issue(id: string, body: { workOrder?: string; location?: string }): Promise<DieToolAsset> {
     const entity = await this.findOne(id);
     if (entity.status !== 'Available') {
-      throw new BadRequestException(`${entity.assetCode} is not available (status: ${entity.status})`);
+      throw new BadRequestException(
+        `${entity.assetCode} is not available (status: ${entity.status})`,
+      );
     }
     if (!body?.workOrder && !body?.location) {
       throw new BadRequestException('A work order or location is required to issue a tool');
@@ -86,7 +84,8 @@ export class DieToolAssetService {
     entity.currentWorkOrder = null;
     if (body?.location) entity.location = body.location;
     if (entity.maxLife > 0 && entity.lifeUsed >= entity.maxLife) entity.status = 'Retired';
-    else if (body?.condition && body.condition.toLowerCase() !== 'good') entity.status = 'Maintenance';
+    else if (body?.condition && body.condition.toLowerCase() !== 'good')
+      entity.status = 'Maintenance';
     else entity.status = 'Available';
     return this.repo.save(entity);
   }

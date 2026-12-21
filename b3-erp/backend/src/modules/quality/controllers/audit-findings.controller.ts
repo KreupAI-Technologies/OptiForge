@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AuditFindingsService } from '../services/audit-findings.service';
 import { CreateAuditFindingsDto, UpdateAuditFindingsDto, AuditFindingsResponseDto } from '../dto';
@@ -34,7 +45,10 @@ export class AuditFindingsController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update audit finding' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateAuditFindingsDto): Promise<AuditFindingsResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateAuditFindingsDto,
+  ): Promise<AuditFindingsResponseDto> {
     return this.findingsService.update(id, updateDto);
   }
 
@@ -47,7 +61,10 @@ export class AuditFindingsController {
 
   @Post(':id/acknowledge')
   @ApiOperation({ summary: 'Acknowledge audit finding' })
-  async acknowledge(@Param('id') id: string, @SessionActor('acknowledgedBy') acknowledgedBy: string): Promise<AuditFindingsResponseDto> {
+  async acknowledge(
+    @Param('id') id: string,
+    @SessionActor('acknowledgedBy') acknowledgedBy: string,
+  ): Promise<AuditFindingsResponseDto> {
     return this.findingsService.acknowledge(id, acknowledgedBy);
   }
 
@@ -63,7 +80,10 @@ export class AuditFindingsController {
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close audit finding' })
-  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<AuditFindingsResponseDto> {
+  async close(
+    @Param('id') id: string,
+    @SessionActor('closedBy') closedBy: string,
+  ): Promise<AuditFindingsResponseDto> {
     return this.findingsService.close(id, closedBy);
   }
 }

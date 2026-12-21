@@ -10,20 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-  ApiBody,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody } from '@nestjs/swagger';
 import { JournalEntryService } from '../services/journal-entry.service';
-import {
-  CreateJournalEntryDto,
-  UpdateJournalEntryDto,
-  JournalEntryResponseDto,
-} from '../dto';
+import { CreateJournalEntryDto, UpdateJournalEntryDto, JournalEntryResponseDto } from '../dto';
 import { actorOr } from '../../../common/tenancy/tenant-context';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
@@ -40,9 +29,7 @@ export class JournalEntryController {
     type: JournalEntryResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input or unbalanced entry' })
-  async create(
-    @Body() createDto: CreateJournalEntryDto,
-  ): Promise<JournalEntryResponseDto> {
+  async create(@Body() createDto: CreateJournalEntryDto): Promise<JournalEntryResponseDto> {
     return this.journalEntryService.create(createDto);
   }
 
@@ -118,7 +105,10 @@ export class JournalEntryController {
     type: JournalEntryResponseDto,
   })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Journal entry not found' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Cannot update posted entry or invalid input' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Cannot update posted entry or invalid input',
+  })
   async update(
     @Param('id') id: string,
     @Body() updateDto: UpdateJournalEntryDto,
@@ -148,7 +138,10 @@ export class JournalEntryController {
     description: 'Journal entry submitted successfully',
     type: JournalEntryResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not in draft status or not balanced' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Entry not in draft status or not balanced',
+  })
   async submit(@Param('id') id: string): Promise<JournalEntryResponseDto> {
     return this.journalEntryService.submit(id);
   }
@@ -169,7 +162,10 @@ export class JournalEntryController {
     description: 'Journal entry approved successfully',
     type: JournalEntryResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not in pending approval status' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Entry not in pending approval status',
+  })
   async approve(
     @Param('id') id: string,
     @SessionActor('approvedBy') approvedBy: string,
@@ -218,7 +214,10 @@ export class JournalEntryController {
     description: 'Journal entry posted successfully',
     type: JournalEntryResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not approved or already posted' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Entry not approved or already posted',
+  })
   async post(
     @Param('id') id: string,
     @SessionActor('postedBy') postedBy: string,
@@ -244,7 +243,10 @@ export class JournalEntryController {
     status: HttpStatus.OK,
     description: 'Journal entry reversed successfully',
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Entry not posted or already reversed' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Entry not posted or already reversed',
+  })
   async reverse(
     @Param('id') id: string,
     @Body() body: { reversedBy: string; reversalDate: string; reason?: string },
@@ -260,9 +262,7 @@ export class JournalEntryController {
     description: 'New journal entry generated from recurring template',
     type: JournalEntryResponseDto,
   })
-  async generateRecurring(
-    @Param('id') id: string,
-  ): Promise<JournalEntryResponseDto> {
+  async generateRecurring(@Param('id') id: string): Promise<JournalEntryResponseDto> {
     return this.journalEntryService.generateRecurring(id);
   }
 }

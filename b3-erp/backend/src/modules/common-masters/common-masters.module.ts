@@ -4,6 +4,6 @@ import { CommonMastersController } from './common-masters.controller';
 
 @Module({
   providers: [CommonMastersService],
-  controllers: [CommonMastersController]
+  controllers: [CommonMastersController],
 })
 export class CommonMastersModule {}

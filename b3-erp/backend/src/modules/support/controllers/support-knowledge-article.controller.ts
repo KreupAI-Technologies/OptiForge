@@ -55,7 +55,9 @@ export class SupportKnowledgeArticleController {
 
   @Post('categories')
   createCategory(
-    @Body(new PrismaBodyPipe('KnowledgeCategory', { deny: ['articleCount', 'viewCount', 'isActive'] }))
+    @Body(
+      new PrismaBodyPipe('KnowledgeCategory', { deny: ['articleCount', 'viewCount', 'isActive'] }),
+    )
     body: Record<string, any>,
   ) {
     if (!body.name || !body.code) throw new BadRequestException('code and name are required');
@@ -65,7 +67,11 @@ export class SupportKnowledgeArticleController {
   @Put('categories/:id')
   updateCategory(
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('KnowledgeCategory', { deny: ['articleCount', 'viewCount', 'isActive', 'companyId'] }))
+    @Body(
+      new PrismaBodyPipe('KnowledgeCategory', {
+        deny: ['articleCount', 'viewCount', 'isActive', 'companyId'],
+      }),
+    )
     body: Record<string, any>,
   ) {
     return this.kb.updateCategory(id, body);
@@ -104,7 +110,11 @@ export class SupportKnowledgeArticleController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit = 10,
   ) {
     if (!query.trim()) return [];
-    return this.kb.searchArticles(scope(companyId), query.trim(), Math.min(Math.max(1, limit), 100));
+    return this.kb.searchArticles(
+      scope(companyId),
+      query.trim(),
+      Math.min(Math.max(1, limit), 100),
+    );
   }
 
   @Get('articles/popular')
@@ -122,7 +132,8 @@ export class SupportKnowledgeArticleController {
 
   @Post('articles')
   createArticle(
-    @Body(new PrismaBodyPipe('CrmKnowledgeArticle', { deny: ARTICLE_DENY })) body: Record<string, any>,
+    @Body(new PrismaBodyPipe('CrmKnowledgeArticle', { deny: ARTICLE_DENY }))
+    body: Record<string, any>,
   ) {
     if (!body.title?.trim()) throw new BadRequestException('title is required');
     return this.kb.createArticle({

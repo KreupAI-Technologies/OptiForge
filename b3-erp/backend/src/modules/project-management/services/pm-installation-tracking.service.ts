@@ -12,7 +12,10 @@ export class PmInstallationTrackingService {
     private readonly repo: Repository<PmInstallationActivityEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmInstallationActivityEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmInstallationActivityEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -30,11 +33,18 @@ export class PmInstallationTrackingService {
       prefix: `INST-${new Date().getFullYear()}-`,
       width: 5,
     });
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, activityNumber });
+    const row = this.repo.create({
+      companyId: companyOr(undefined, 'default'),
+      ...data,
+      activityNumber,
+    });
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmInstallationActivityEntity>): Promise<PmInstallationActivityEntity> {
+  async update(
+    id: string,
+    data: Partial<PmInstallationActivityEntity>,
+  ): Promise<PmInstallationActivityEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, activityNumber: _n, ...rest } = data as any;
     Object.assign(row, rest);

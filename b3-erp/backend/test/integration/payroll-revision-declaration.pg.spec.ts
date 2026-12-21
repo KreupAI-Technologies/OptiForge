@@ -4,7 +4,10 @@ import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/ten
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { GeneralLedger } from '../../src/modules/finance/entities/general-ledger.entity';
-import { JournalEntry, JournalEntryLine } from '../../src/modules/finance/entities/journal-entry.entity';
+import {
+  JournalEntry,
+  JournalEntryLine,
+} from '../../src/modules/finance/entities/journal-entry.entity';
 import { LedgerPostingService } from '../../src/modules/finance/posting/ledger-posting.service';
 import { PostingAccount } from '../../src/modules/finance/posting/posting-account.entity';
 import { PostingAccountsService } from '../../src/modules/finance/posting/posting-accounts.service';
@@ -16,7 +19,10 @@ import { PayrollSalaryRevision } from '../../src/modules/hr/entities/payroll-sal
 import { PayrollTaxRecord } from '../../src/modules/hr/entities/payroll-tax-record.entity';
 import { computeSlip, PayrollService } from '../../src/modules/hr/services/payroll.service';
 import { PayrollSalaryRevisionService } from '../../src/modules/hr/services/payroll-salary-revision.service';
-import { financialYearOf, PayrollTaxDeclarationService } from '../../src/modules/hr/services/payroll-tax-declaration.service';
+import {
+  financialYearOf,
+  PayrollTaxDeclarationService,
+} from '../../src/modules/hr/services/payroll-tax-declaration.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { PayrollTaxRecordService } from '../../src/modules/hr/services/payroll-tax-record.service';
 
@@ -81,16 +87,28 @@ describePg('Salary revisions and tax declarations', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [A, 'Company A', A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+      A,
+      'Company A',
+      A,
+    ]);
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
-    const journals = new JournalEntryService(ds.getRepository(JournalEntry), ds.getRepository(JournalEntryLine), ds.getRepository(GeneralLedger), ds);
+    const journals = new JournalEntryService(
+      ds.getRepository(JournalEntry),
+      ds.getRepository(JournalEntryLine),
+      ds.getRepository(GeneralLedger),
+      ds,
+    );
     payrolls = new PayrollService(
       ds.getRepository(Payroll),
       ds.getRepository(SalarySlip),
       ds.getRepository(Employee),
       ds,
-      new LedgerPostingService(new PostingAccountsService(ds.getRepository(PostingAccount)), journals),
+      new LedgerPostingService(
+        new PostingAccountsService(ds.getRepository(PostingAccount)),
+        journals,
+      ),
       prisma,
     );
     revisions = new PayrollSalaryRevisionService(ds.getRepository(PayrollSalaryRevision));
@@ -119,28 +137,58 @@ describePg('Salary revisions and tax declarations', () => {
 
   it('propose -> approve (someone else) -> implement writes the employee salary', async () => {
     const e = await employee('R1', 50000, 25000);
-    await expect(as('hr', () => revisions.create({ category: 'revision' } as any))).rejects.toThrow(/Propose/);
+    await expect(as('hr', () => revisions.create({ category: 'revision' } as any))).rejects.toThrow(
+      /Propose/,
+    );
     const r = await as('hr', () =>
-      revisions.propose({ employeeId: e.id, revisionType: 'annual', effectiveDate: today, incrementPercent: 10, reason: 'Annual cycle' }),
+      revisions.propose({
+        employeeId: e.id,
+        revisionType: 'annual',
+        effectiveDate: today,
+        incrementPercent: 10,
+        reason: 'Annual cycle',
+      }),
     );
     expect(r).toMatchObject({ status: 'proposed', employeeCode: 'R1' });
     expect(Number(r.revisedSalary)).toBe(55000);
     expect(Number((r.details as any).revisedBasic)).toBe(27500);
     await expect(
-      as('hr', () => revisions.propose({ employeeId: e.id, revisionType: 'annual', effectiveDate: today, incrementPercent: 5, reason: 'x' })),
+      as('hr', () =>
+        revisions.propose({
+          employeeId: e.id,
+          revisionType: 'annual',
+          effectiveDate: today,
+          incrementPercent: 5,
+          reason: 'x',
+        }),
+      ),
     ).rejects.toThrow(/open revision/);
     const r2 = await employee('R2', 40000, 20000);
     await expect(
-      as('hr', () => revisions.propose({ employeeId: r2.id, revisionType: 'annual', effectiveDate: today, incrementPercent: -5, reason: 'x' })),
+      as('hr', () =>
+        revisions.propose({
+          employeeId: r2.id,
+          revisionType: 'annual',
+          effectiveDate: today,
+          incrementPercent: -5,
+          reason: 'x',
+        }),
+      ),
     ).rejects.toThrow(/Only a correction/);
     await expect(as('hr', () => revisions.implement(r.id))).rejects.toThrow(/approved/);
     await expect(as('hr', () => revisions.approve(r.id))).rejects.toThrow(/proposed a revision/);
     await as('head', () => revisions.approve(r.id));
-    await expect(as('hr', () => revisions.update(r.id, { status: 'implemented' } as any))).rejects.toThrow(/propose, approve/);
-    // Another category cannot be turned into a revision through the generic update.
-    const other = await as('hr', () => revisions.create({ category: 'increment-arrears', employeeId: r.employeeId } as any));
     await expect(
-      as('hr', () => revisions.update(other.id, { category: 'revision', status: 'approved' } as any)),
+      as('hr', () => revisions.update(r.id, { status: 'implemented' } as any)),
+    ).rejects.toThrow(/propose, approve/);
+    // Another category cannot be turned into a revision through the generic update.
+    const other = await as('hr', () =>
+      revisions.create({ category: 'increment-arrears', employeeId: r.employeeId } as any),
+    );
+    await expect(
+      as('hr', () =>
+        revisions.update(other.id, { category: 'revision', status: 'approved' } as any),
+      ),
     ).rejects.toThrow(/propose, approve/);
     const done = await as('hr', () => revisions.implement(r.id));
     expect(done.status).toBe('implemented');
@@ -149,11 +197,18 @@ describePg('Salary revisions and tax declarations', () => {
     expect(Number(after.grossSalary)).toBe(55000);
     expect(Number(after.basicSalary)).toBe(27500);
     expect(Number(after.ctc)).toBe(660000);
-    await expect(as('hr', () => revisions.cancel(r.id, 'x'))).rejects.toThrow(/cannot be cancelled/);
+    await expect(as('hr', () => revisions.cancel(r.id, 'x'))).rejects.toThrow(
+      /cannot be cancelled/,
+    );
     await expect(as('hr', () => revisions.remove(r.id))).rejects.toThrow(/salary history/);
 
     const bulk = await as('hr', () =>
-      revisions.proposeBulk({ employeeIds: [e.id, 'missing'], incrementPercent: 5, effectiveDate: today, reason: 'Mid-year' }),
+      revisions.proposeBulk({
+        employeeIds: [e.id, 'missing'],
+        incrementPercent: 5,
+        effectiveDate: today,
+        reason: 'Mid-year',
+      }),
     );
     expect(bulk.created).toHaveLength(1);
     expect(bulk.skipped).toHaveLength(1);
@@ -165,33 +220,79 @@ describePg('Salary revisions and tax declarations', () => {
     const year = new Date().getFullYear();
     const fy = financialYearOf(year, month);
     await expect(
-      as('emp', () => declarations.save({ employeeId: e.id, financialYear: fy, regime: 'old', declared: { HRA: 120000 } })),
+      as('emp', () =>
+        declarations.save({
+          employeeId: e.id,
+          financialYear: fy,
+          regime: 'old',
+          declared: { HRA: 120000 },
+        }),
+      ),
     ).rejects.toThrow(/rent paid/);
     const d = await as('emp', () =>
-      declarations.save({ employeeId: e.id, financialYear: fy, regime: 'old', declared: { '80C': 200000, '80D': 25000 } }),
+      declarations.save({
+        employeeId: e.id,
+        financialYear: fy,
+        regime: 'old',
+        declared: { '80C': 200000, '80D': 25000 },
+      }),
     );
     expect(Number(d.amount)).toBe(175000); // 80C capped at 1.5 lakh
-    await as('emp', () => declarations.addProof(d.id, { section: '80C', reference: 'PPF passbook', amount: 150000 }));
-    await as('emp', () => declarations.addProof(d.id, { section: '80D', reference: 'Mediclaim receipt', amount: 20000 }));
+    await as('emp', () =>
+      declarations.addProof(d.id, { section: '80C', reference: 'PPF passbook', amount: 150000 }),
+    );
+    await as('emp', () =>
+      declarations.addProof(d.id, {
+        section: '80D',
+        reference: 'Mediclaim receipt',
+        amount: 20000,
+      }),
+    );
     await as('emp', () => declarations.submit(d.id));
-    await expect(as('emp', () => declarations.verify(d.id, { verified: { '80C': 150000 } }))).rejects.toThrow(/your own/);
-    await expect(as('hr', () => declarations.verify(d.id, { verified: { '80D': 25000 } }))).rejects.toThrow(/proofs show/);
-    const v = await as('hr', () => declarations.verify(d.id, { verified: { '80C': 150000, '80D': 20000 } }));
+    await expect(
+      as('emp', () => declarations.verify(d.id, { verified: { '80C': 150000 } })),
+    ).rejects.toThrow(/your own/);
+    await expect(
+      as('hr', () => declarations.verify(d.id, { verified: { '80D': 25000 } })),
+    ).rejects.toThrow(/proofs show/);
+    const v = await as('hr', () =>
+      declarations.verify(d.id, { verified: { '80C': 150000, '80D': 20000 } }),
+    );
     expect(Number(v.amount)).toBe(170000);
     await expect(as('hr', () => declarations.approve(d.id))).rejects.toThrow(/cannot also approve/);
     await as('payroll-head', () => declarations.approve(d.id));
     await expect(
-      as('emp', () => declarations.save({ employeeId: e.id, financialYear: fy, regime: 'old', declared: { '80C': 1 } })),
+      as('emp', () =>
+        declarations.save({
+          employeeId: e.id,
+          financialYear: fy,
+          regime: 'old',
+          declared: { '80C': 1 },
+        }),
+      ),
     ).rejects.toThrow(/no longer be edited/);
     // The generic tax-record endpoints cannot write declarations.
     const records = new PayrollTaxRecordService(ds.getRepository(PayrollTaxRecord), {} as any);
     await expect(
-      as('hr', () => records.create({ category: 'declarations', status: 'approved', employeeId: e.id, financialYear: fy } as any)),
+      as('hr', () =>
+        records.create({
+          category: 'declarations',
+          status: 'approved',
+          employeeId: e.id,
+          financialYear: fy,
+        } as any),
+      ),
     ).rejects.toThrow(/declaration workflow/);
-    await expect(as('hr', () => records.update(d.id, { amount: 999999 } as any))).rejects.toThrow(/declaration workflow/);
-    const form16 = await as('hr', () => records.create({ category: 'form16', employeeId: e.id, financialYear: fy } as any));
+    await expect(as('hr', () => records.update(d.id, { amount: 999999 } as any))).rejects.toThrow(
+      /declaration workflow/,
+    );
+    const form16 = await as('hr', () =>
+      records.create({ category: 'form16', employeeId: e.id, financialYear: fy } as any),
+    );
     await expect(
-      as('hr', () => records.update(form16.id, { category: 'declarations', status: 'approved' } as any)),
+      as('hr', () =>
+        records.update(form16.id, { category: 'declarations', status: 'approved' } as any),
+      ),
     ).rejects.toThrow(/declaration workflow/);
 
     const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -209,7 +310,10 @@ describePg('Salary revisions and tax declarations', () => {
     await as('hr', () => payrolls.processPayroll(run.id));
     const slips = await as('hr', () => payrolls.slips(run.id));
     const slip = slips.find((s) => s.employeeCode === 'T1')!;
-    expect(Number(slip.tds)).toBeCloseTo(computeSlip(150000, 75000, 1, 0, { deductions: 170000 }).tds, 2);
+    expect(Number(slip.tds)).toBeCloseTo(
+      computeSlip(150000, 75000, 1, 0, { deductions: 170000 }).tds,
+      2,
+    );
     expect(Number(slip.tds)).not.toBeCloseTo(computeSlip(150000, 75000).tds, 0);
   });
 });

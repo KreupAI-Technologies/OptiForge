@@ -16,7 +16,8 @@ export class SalesAnalyticsController {
   @Get('dashboard')
   getDashboard(@Query('range') range?: string) {
     const r = (range || 'month') as SalesRange;
-    if (!RANGES.includes(r)) throw new BadRequestException(`range must be one of ${RANGES.join(', ')}`);
+    if (!RANGES.includes(r))
+      throw new BadRequestException(`range must be one of ${RANGES.join(', ')}`);
     return this.analyticsService.getDashboard(r);
   }
 }

@@ -18,17 +18,24 @@ export class AuditPlanService {
     return this.mapToResponseDto(saved);
   }
 
-  async findAll(filters?: { status?: AuditStatus; auditType?: string }): Promise<AuditPlanResponseDto[]> {
+  async findAll(filters?: {
+    status?: AuditStatus;
+    auditType?: string;
+  }): Promise<AuditPlanResponseDto[]> {
     const query = this.auditPlanRepository.createQueryBuilder('ap');
     if (filters?.status) query.andWhere('ap.status = :status', { status: filters.status });
-    if (filters?.auditType) query.andWhere('ap.auditType = :auditType', { auditType: filters.auditType });
+    if (filters?.auditType)
+      query.andWhere('ap.auditType = :auditType', { auditType: filters.auditType });
     query.orderBy('ap.createdAt', 'DESC');
     const results = await query.getMany();
     return results.map((r) => this.mapToResponseDto(r));
   }
 
   async findOne(id: string): Promise<AuditPlanResponseDto> {
-    const audit = await this.auditPlanRepository.findOne({ where: { id }, relations: ['findings'] });
+    const audit = await this.auditPlanRepository.findOne({
+      where: { id },
+      relations: ['findings'],
+    });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
     return this.mapToResponseDto(audit);
   }
@@ -84,7 +91,17 @@ export class AuditPlanService {
   async close(id: string, closedBy: string): Promise<AuditPlanResponseDto> {
     const audit = await this.auditPlanRepository.findOne({ where: { id } });
     if (!audit) throw new NotFoundException(`Audit Plan with ID ${id} not found`);
-    assertStatusFor(audit.status, [AuditStatus.COMPLETED, AuditStatus.REPORT_SUBMITTED, AuditStatus.UNDER_REVIEW, AuditStatus.APPROVED], 'close', 'audit');
+    assertStatusFor(
+      audit.status,
+      [
+        AuditStatus.COMPLETED,
+        AuditStatus.REPORT_SUBMITTED,
+        AuditStatus.UNDER_REVIEW,
+        AuditStatus.APPROVED,
+      ],
+      'close',
+      'audit',
+    );
     audit.status = AuditStatus.CLOSED;
     audit.closedBy = closedBy;
     audit.closedAt = new Date();

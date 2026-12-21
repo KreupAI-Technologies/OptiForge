@@ -1,4 +1,15 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum PeriodType {
   MONTH = 'Month',
@@ -24,7 +35,7 @@ export class FinancialYear {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   yearCode: string; // e.g., "FY2024-25"
 
   @Column({ length: 100 })
@@ -91,7 +102,7 @@ export class FinancialPeriod {
   @JoinColumn({ name: 'financialYearId' })
   financialYear: FinancialYear;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   periodCode: string; // e.g., "FY2024-P01", "FY2024-Q1"
 
   @Column({ length: 100 })

@@ -19,12 +19,19 @@ export class CommissioningController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(CommissioningActivityEntity)) body: Partial<CommissioningActivityEntity>) {
+  create(
+    @Body(new EntityBodyPipe(CommissioningActivityEntity))
+    body: Partial<CommissioningActivityEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CommissioningActivityEntity)) body: Partial<CommissioningActivityEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CommissioningActivityEntity))
+    body: Partial<CommissioningActivityEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

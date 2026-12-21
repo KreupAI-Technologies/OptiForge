@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GreenSupplier, SupplierTier, AssessmentStatus } from '../entities/green-supplier.entity';
@@ -34,7 +31,9 @@ export class GreenSupplierService {
       query.andWhere('supplier.tier = :tier', { tier: filters.tier });
     }
     if (filters?.assessmentStatus) {
-      query.andWhere('supplier.assessmentStatus = :assessmentStatus', { assessmentStatus: filters.assessmentStatus });
+      query.andWhere('supplier.assessmentStatus = :assessmentStatus', {
+        assessmentStatus: filters.assessmentStatus,
+      });
     }
     if (filters?.isPreferred !== undefined) {
       query.andWhere('supplier.isPreferred = :isPreferred', { isPreferred: filters.isPreferred });
@@ -95,31 +94,36 @@ export class GreenSupplierService {
     const suppliers = await this.findAll({ companyId, isActive: true });
 
     const byTier: Record<SupplierTier, number> = {
-      platinum: 0, gold: 0, silver: 0, bronze: 0, standard: 0,
+      platinum: 0,
+      gold: 0,
+      silver: 0,
+      bronze: 0,
+      standard: 0,
     };
 
-    suppliers.forEach(s => {
+    suppliers.forEach((s) => {
       byTier[s.tier]++;
     });
 
-    const avgScore = suppliers.length > 0
-      ? suppliers.reduce((sum, s) => sum + Number(s.sustainabilityScore), 0) / suppliers.length
-      : 0;
+    const avgScore =
+      suppliers.length > 0
+        ? suppliers.reduce((sum, s) => sum + Number(s.sustainabilityScore), 0) / suppliers.length
+        : 0;
 
     const certificationCounts: Record<string, number> = {};
-    suppliers.forEach(s => {
-      (s.certifications || []).forEach(c => {
+    suppliers.forEach((s) => {
+      (s.certifications || []).forEach((c) => {
         certificationCounts[c.type] = (certificationCounts[c.type] || 0) + 1;
       });
     });
 
     return {
       totalSuppliers: suppliers.length,
-      preferredSuppliers: suppliers.filter(s => s.isPreferred).length,
+      preferredSuppliers: suppliers.filter((s) => s.isPreferred).length,
       averageScore: avgScore,
       byTier,
       certificationCounts,
-      pendingAssessments: suppliers.filter(s => s.assessmentStatus === 'pending').length,
+      pendingAssessments: suppliers.filter((s) => s.assessmentStatus === 'pending').length,
     };
   }
 
@@ -129,8 +133,8 @@ export class GreenSupplierService {
     cutoffDate.setDate(cutoffDate.getDate() + daysAhead);
 
     const expiring: any[] = [];
-    suppliers.forEach(s => {
-      (s.certifications || []).forEach(c => {
+    suppliers.forEach((s) => {
+      (s.certifications || []).forEach((c) => {
         if (new Date(c.expiryDate) <= cutoffDate) {
           expiring.push({
             supplierId: s.id,
@@ -142,8 +146,8 @@ export class GreenSupplierService {
       });
     });
 
-    return expiring.sort((a, b) =>
-      new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime()
+    return expiring.sort(
+      (a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime(),
     );
   }
 }

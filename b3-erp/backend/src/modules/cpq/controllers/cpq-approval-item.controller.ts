@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { CPQApprovalItemService } from '../services/cpq-approval-item.service';
 
@@ -16,9 +6,7 @@ import { ApprovalCommentDto, ApprovalDecisionDto } from '../dto/quote-workflow.d
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/approval-items')
 export class CPQApprovalItemController {
-  constructor(
-    private readonly cpqApprovalItemService: CPQApprovalItemService,
-  ) {}
+  constructor(private readonly cpqApprovalItemService: CPQApprovalItemService) {}
 
   @Get()
   findAll(
@@ -73,10 +61,7 @@ export class CPQApprovalItemController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.cpqApprovalItemService.remove(companyId, id);
   }
 }

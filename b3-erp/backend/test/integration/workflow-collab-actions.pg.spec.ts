@@ -61,27 +61,39 @@ describePg('Workflow and collaboration actions', () => {
       status: 'pending',
     });
 
-    await expect(as('alice', () => svc.decide(A, item.id, 'approve'))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(as('alice', () => svc.decide(A, item.id, 'approve'))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
     const step1 = await as('bob', () => svc.decide(A, item.id, 'approve'));
     expect(step1.status).toBe('pending');
     expect(step1.currentStep).toBe(2);
 
-    await expect(as('carol', () => svc.decide(A, item.id, 'reject'))).rejects.toBeInstanceOf(BadRequestException);
+    await expect(as('carol', () => svc.decide(A, item.id, 'reject'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     const done = await as('carol', () => svc.decide(A, item.id, 'approve', 'ok'));
     expect(done.status).toBe('approved');
     expect((done.payload.history as any[]).map((h) => h.by)).toEqual(['bob', 'carol']);
 
-    await expect(as('dave', () => svc.decide(A, item.id, 'reject', 'late'))).rejects.toBeInstanceOf(BadRequestException);
-    await expect(as('bob', () => svc.decide(B, item.id, 'approve'))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(as('dave', () => svc.decide(A, item.id, 'reject', 'late'))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(as('bob', () => svc.decide(B, item.id, 'approve'))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('creates channels and stores messages with the authenticated sender', async () => {
     const svc = new CollaborationService(ds);
     const channel = await as('alice', () => svc.createChannel(undefined, { name: 'Shop floor' }));
     expect(channel.companyId).toBe(A);
-    await expect(as('bob', () => svc.createChannel(undefined, { name: 'shop FLOOR' }))).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      as('bob', () => svc.createChannel(undefined, { name: 'shop FLOOR' })),
+    ).rejects.toBeInstanceOf(BadRequestException);
 
-    const msg = await as('bob', () => svc.sendMessage(undefined, { channelId: channel.id, content: '  Line 2 down  ' }));
+    const msg = await as('bob', () =>
+      svc.sendMessage(undefined, { channelId: channel.id, content: '  Line 2 down  ' }),
+    );
     expect(msg.senderId).toBe('id-bob');
     expect(msg.senderName).toBe('bob');
     expect(msg.content).toBe('Line 2 down');
@@ -96,6 +108,8 @@ describePg('Workflow and collaboration actions', () => {
     await expect(
       as('eve', () => svc.sendMessage(undefined, { channelId: channel.id, content: 'hi' }), B),
     ).rejects.toBeInstanceOf(NotFoundException);
-    await expect(as('eve', () => svc.findMessages(undefined, channel.id), B)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      as('eve', () => svc.findMessages(undefined, channel.id), B),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

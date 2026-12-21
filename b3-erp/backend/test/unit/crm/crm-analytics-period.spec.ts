@@ -1,4 +1,10 @@
-import { idsToResolve, inPeriod, periodDays, periodStart, sourceBreakdown } from '../../../src/modules/crm/engines/crm-analytics-period';
+import {
+  idsToResolve,
+  inPeriod,
+  periodDays,
+  periodStart,
+  sourceBreakdown,
+} from '../../../src/modules/crm/engines/crm-analytics-period';
 
 describe('CRM analytics period helpers', () => {
   it('maps the screen periods and numbers to days; anything else is all time', () => {

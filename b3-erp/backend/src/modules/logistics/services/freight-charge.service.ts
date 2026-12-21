@@ -1,40 +1,31 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { FreightCharge, TransportCompany } from '../entities';
-import {
-  CreateFreightChargeDto,
-  UpdateFreightChargeDto,
-  FreightChargeResponseDto,
-} from '../dto';
+import { CreateFreightChargeDto, UpdateFreightChargeDto, FreightChargeResponseDto } from '../dto';
 
 @Injectable()
 export class FreightChargeService {
   constructor(
     @InjectRepository(FreightCharge)
     private readonly freightChargeRepository: Repository<FreightCharge>,
-  ) { }
+  ) {}
 
   /** The carrier's name, kept on the charge so audits and lists can show it. */
   private async carrierName(transportCompanyId?: string | null): Promise<string | undefined> {
     if (!transportCompanyId) return undefined;
-    const carrier = await this.freightChargeRepository.manager.findOne(TransportCompany, { where: { id: transportCompanyId } });
+    const carrier = await this.freightChargeRepository.manager.findOne(TransportCompany, {
+      where: { id: transportCompanyId },
+    });
     if (!carrier) throw new BadRequestException(`Unknown carrier ${transportCompanyId}`);
     return carrier.companyName;
   }
 
-  async create(
-    createDto: CreateFreightChargeDto,
-  ): Promise<FreightChargeResponseDto> {
+  async create(createDto: CreateFreightChargeDto): Promise<FreightChargeResponseDto> {
     // Calculate amounts
-    const amountAfterDiscount =
-      createDto.baseAmount - (createDto.discountAmount || 0);
+    const amountAfterDiscount = createDto.baseAmount - (createDto.discountAmount || 0);
     const taxAmount = amountAfterDiscount * ((createDto.taxPercentage || 0) / 100);
     const totalAmount = amountAfterDiscount + taxAmount;
 
@@ -88,10 +79,7 @@ export class FreightChargeService {
     return this.mapToResponseDto(freightCharge);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateFreightChargeDto,
-  ): Promise<FreightChargeResponseDto> {
+  async update(id: string, updateDto: UpdateFreightChargeDto): Promise<FreightChargeResponseDto> {
     const freightCharge = await this.freightChargeRepository.findOne({
       where: { id },
     });
@@ -102,12 +90,13 @@ export class FreightChargeService {
 
     Object.assign(freightCharge, updateDto);
     if (updateDto.transportCompanyId !== undefined) {
-      freightCharge.transportCompanyName = (await this.carrierName(updateDto.transportCompanyId)) as string;
+      freightCharge.transportCompanyName = (await this.carrierName(
+        updateDto.transportCompanyId,
+      )) as string;
     }
 
     // Recalculate amounts
-    const amountAfterDiscount =
-      freightCharge.baseAmount - (freightCharge.discountAmount || 0);
+    const amountAfterDiscount = freightCharge.baseAmount - (freightCharge.discountAmount || 0);
     const taxAmount = amountAfterDiscount * ((freightCharge.taxPercentage || 0) / 100);
     freightCharge.amountAfterDiscount = amountAfterDiscount;
     freightCharge.taxAmount = taxAmount;
@@ -175,7 +164,9 @@ export class FreightChargeService {
       throw new NotFoundException(`Freight Charge with ID ${id} not found`);
     }
     if (charge.isApproved) {
-      throw new BadRequestException('This charge is already approved; its bill can no longer change');
+      throw new BadRequestException(
+        'This charge is already approved; its bill can no longer change',
+      );
     }
     charge.invoiceNumber = bill.invoiceNumber.trim();
     charge.invoiceDate = bill.invoiceDate ? new Date(bill.invoiceDate) : new Date();
@@ -200,9 +191,7 @@ export class FreightChargeService {
     return this.mapToResponseDto(await this.freightChargeRepository.save(charge));
   }
 
-  private mapToResponseDto(
-    freightCharge: FreightCharge,
-  ): FreightChargeResponseDto {
+  private mapToResponseDto(freightCharge: FreightCharge): FreightChargeResponseDto {
     return {
       ...freightCharge,
     } as FreightChargeResponseDto;
@@ -210,7 +199,10 @@ export class FreightChargeService {
 }
 
 /** Billed minus expected, 0 until the carrier's bill is recorded. */
-export function freightVariance(expected: number | string | null | undefined, billed: number | string | null | undefined): number {
+export function freightVariance(
+  expected: number | string | null | undefined,
+  billed: number | string | null | undefined,
+): number {
   const b = Number(billed) || 0;
   if (b <= 0) return 0;
   return Math.round((b - (Number(expected) || 0)) * 100) / 100;

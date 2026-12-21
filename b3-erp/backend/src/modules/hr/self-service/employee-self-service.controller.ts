@@ -96,7 +96,11 @@ export class EmployeeSelfServiceController {
   }
 
   @Post('training/:programId/enrol')
-  enrol(@Req() req: any, @Param('programId', ParseUUIDPipe) programId: string, @Body() body: MyEnrolDto) {
+  enrol(
+    @Req() req: any,
+    @Param('programId', ParseUUIDPipe) programId: string,
+    @Body() body: MyEnrolDto,
+  ) {
     return this.service.enrol(req.user ?? {}, programId, body?.scheduleId);
   }
 

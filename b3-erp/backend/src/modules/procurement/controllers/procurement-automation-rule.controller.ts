@@ -57,8 +57,7 @@ export class ProcurementAutomationRuleController {
   ): Promise<ProcurementAutomationRule[]> {
     return this.service.findAll(companyId, {
       trigger,
-      isActive:
-        isActive === undefined ? undefined : isActive === 'true',
+      isActive: isActive === undefined ? undefined : isActive === 'true',
     });
   }
 
@@ -88,10 +87,7 @@ export class ProcurementAutomationRuleController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.delete(companyId, id);
   }
 }

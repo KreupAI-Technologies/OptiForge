@@ -56,13 +56,21 @@ export function categorySpend(
 ): CategorySpendRow[] {
   const cut1 = now.getTime() - 365 * DAY;
   const cut2 = now.getTime() - 730 * DAY;
-  const rows = new Map<string, { current: number; previous: number; before: Set<string>; now: Set<string> }>();
+  const rows = new Map<
+    string,
+    { current: number; previous: number; before: Set<string>; now: Set<string> }
+  >();
   for (const o of orders) {
     if (NOT_SPEND.has(String(o.status ?? '').toLowerCase()) || !o.poDate) continue;
     const t = new Date(o.poDate).getTime();
     if (!Number.isFinite(t) || t < cut2 || t > now.getTime()) continue;
     const cat = categoryOf(o.vendorId);
-    const r = rows.get(cat) ?? { current: 0, previous: 0, before: new Set<string>(), now: new Set<string>() };
+    const r = rows.get(cat) ?? {
+      current: 0,
+      previous: 0,
+      before: new Set<string>(),
+      now: new Set<string>(),
+    };
     const vendor = o.vendorId ?? '';
     if (t >= cut1) {
       r.current += num(o.totalAmount);
@@ -76,7 +84,9 @@ export function categorySpend(
   const budgetOf = new Map<string, number>();
   for (const b of budgets) {
     if (String(b.budgetType ?? '').toLowerCase() !== 'category') continue;
-    const key = String(b.name ?? '').trim().toLowerCase();
+    const key = String(b.name ?? '')
+      .trim()
+      .toLowerCase();
     budgetOf.set(key, (budgetOf.get(key) ?? 0) + num(b.budget));
   }
   return Array.from(rows.entries())
@@ -89,7 +99,11 @@ export function categorySpend(
         previous: Math.round(r.previous),
         budget: budget === undefined ? null : Math.round(budget),
         variance,
-        trend: (variance === null || Math.abs(variance) < 2 ? 'stable' : variance > 0 ? 'up' : 'down') as CategorySpendRow['trend'],
+        trend: (variance === null || Math.abs(variance) < 2
+          ? 'stable'
+          : variance > 0
+            ? 'up'
+            : 'down') as CategorySpendRow['trend'],
         suppliersBefore: r.before.size,
         suppliersNow: r.now.size,
       };
@@ -155,7 +169,12 @@ export function quarterlySavings(initiatives: InitiativeRow[], now: Date, quarte
   for (let i = quarters - 1; i >= 0; i--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), (q0 - i) * 3, 1));
     const q = Math.floor(d.getUTCMonth() / 3);
-    out.push({ quarter: `Q${q + 1} ${d.getUTCFullYear()}`, key: `${d.getUTCFullYear()}-${q}`, target: 0, actual: 0 });
+    out.push({
+      quarter: `Q${q + 1} ${d.getUTCFullYear()}`,
+      key: `${d.getUTCFullYear()}-${q}`,
+      target: 0,
+      actual: 0,
+    });
   }
   for (const i of initiatives) {
     if (String(i.status ?? '').toLowerCase() === 'cancelled') continue;
@@ -168,7 +187,11 @@ export function quarterlySavings(initiatives: InitiativeRow[], now: Date, quarte
     b.target += num(i.targetSavings);
     b.actual += num(i.actualSavings);
   }
-  return out.map(({ key: _k, ...r }) => ({ ...r, target: Math.round(r.target), actual: Math.round(r.actual) }));
+  return out.map(({ key: _k, ...r }) => ({
+    ...r,
+    target: Math.round(r.target),
+    actual: Math.round(r.actual),
+  }));
 }
 
 export interface OpportunityRow {
@@ -184,7 +207,10 @@ export function opportunityPipeline(opps: OpportunityRow[]) {
     return {
       stage,
       count: rows.length,
-      value: rows.reduce((n, o) => n + (stage === 'realized' ? num(o.realizedSavings) : num(o.potentialSavings)), 0),
+      value: rows.reduce(
+        (n, o) => n + (stage === 'realized' ? num(o.realizedSavings) : num(o.potentialSavings)),
+        0,
+      ),
     };
   });
 }
@@ -199,7 +225,8 @@ export function latestScores(evaluations: EvaluationScore[]): Map<string, number
   const latest = new Map<string, EvaluationScore>();
   for (const e of evaluations) {
     const cur = latest.get(e.vendorId);
-    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0)) latest.set(e.vendorId, e);
+    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0))
+      latest.set(e.vendorId, e);
   }
   return new Map(Array.from(latest.entries()).map(([k, e]) => [k, num(e.overallScore)]));
 }
@@ -229,14 +256,29 @@ export function categoryRisk(
     .map((c) => {
       const evaluated = (vendorsByCategory.get(c.category) ?? []).filter((v) => scores.has(v));
       const probability = evaluated.length
-        ? Math.max(0, Math.min(100, Math.round(100 - evaluated.reduce((n, v) => n + scores.get(v)!, 0) / evaluated.length)))
+        ? Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(
+                100 - evaluated.reduce((n, v) => n + scores.get(v)!, 0) / evaluated.length,
+              ),
+            ),
+          )
         : null;
       const impact = total ? Math.round((c.current / total) * 100) : 0;
       const hiI = impact >= 20;
       const hiP = probability !== null && probability >= 50;
       const quadrant: CategoryRisk['quadrant'] =
         probability === null ? 'unassessed' : hiI && hiP ? 'high' : hiI || hiP ? 'medium' : 'low';
-      return { category: c.category, value: c.current, impact, probability, evaluatedVendors: evaluated.length, quadrant };
+      return {
+        category: c.category,
+        value: c.current,
+        impact,
+        probability,
+        evaluatedVendors: evaluated.length,
+        quadrant,
+      };
     });
 }
 

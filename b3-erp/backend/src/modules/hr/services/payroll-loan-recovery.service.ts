@@ -31,10 +31,9 @@ export class PayrollLoanRecoveryService {
       qb.andWhere('row.method = :method', { method: filters.method });
     }
     if (filters?.search) {
-      qb.andWhere(
-        '(LOWER(row.employeeName) LIKE :search OR LOWER(row.loanId) LIKE :search)',
-        { search: `%${filters.search.toLowerCase()}%` },
-      );
+      qb.andWhere('(LOWER(row.employeeName) LIKE :search OR LOWER(row.loanId) LIKE :search)', {
+        search: `%${filters.search.toLowerCase()}%`,
+      });
     }
     return qb.getMany();
   }
@@ -55,10 +54,7 @@ export class PayrollLoanRecoveryService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<PayrollLoanRecovery>,
-  ): Promise<PayrollLoanRecovery> {
+  async update(id: string, data: Partial<PayrollLoanRecovery>): Promise<PayrollLoanRecovery> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

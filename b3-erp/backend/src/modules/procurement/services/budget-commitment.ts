@@ -45,9 +45,7 @@ export async function findDepartmentBudget(
   if (!rows.length) return null;
   const year = String(today.getFullYear());
   return (
-    rows.find((r) => (r.fiscalYear || '').includes(year)) ??
-    rows.find((r) => !r.fiscalYear) ??
-    null
+    rows.find((r) => (r.fiscalYear || '').includes(year)) ?? rows.find((r) => !r.fiscalYear) ?? null
   );
 }
 
@@ -73,7 +71,12 @@ export async function commitBudget(
   budget.committed = round2(num(budget.committed) + amount);
   recompute(budget);
   await m.getRepository(ProcurementBudget).save(budget);
-  return { budgetId: budget.id, budgetName: budget.name, amount: round2(amount), committedAt: new Date().toISOString() };
+  return {
+    budgetId: budget.id,
+    budgetName: budget.name,
+    amount: round2(amount),
+    committedAt: new Date().toISOString(),
+  };
 }
 
 /**
@@ -94,7 +97,9 @@ export async function releaseBudget(
     .getOne();
   if (!budget) return;
   budget.committed = round2(Math.max(num(budget.committed) - num(commitment.amount), 0));
-  budget.spent = round2(num(budget.spent) + Math.min(Math.max(spentAmount, 0), num(commitment.amount)));
+  budget.spent = round2(
+    num(budget.spent) + Math.min(Math.max(spentAmount, 0), num(commitment.amount)),
+  );
   recompute(budget);
   await repo.save(budget);
 }

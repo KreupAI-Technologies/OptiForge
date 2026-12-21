@@ -1,7 +1,22 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { NonConformanceService } from '../services/non-conformance.service';
-import { CreateNonConformanceDto, UpdateNonConformanceDto, NonConformanceResponseDto } from '../dto';
+import {
+  CreateNonConformanceDto,
+  UpdateNonConformanceDto,
+  NonConformanceResponseDto,
+} from '../dto';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Quality - Non-Conformance')
@@ -30,7 +45,10 @@ export class NonConformanceController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update NCR' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateNonConformanceDto): Promise<NonConformanceResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateNonConformanceDto,
+  ): Promise<NonConformanceResponseDto> {
     return this.ncrService.update(id, updateDto);
   }
 
@@ -43,25 +61,37 @@ export class NonConformanceController {
 
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit NCR' })
-  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<NonConformanceResponseDto> {
+  async submit(
+    @Param('id') id: string,
+    @SessionActor('submittedBy') submittedBy: string,
+  ): Promise<NonConformanceResponseDto> {
     return this.ncrService.submit(id, submittedBy);
   }
 
   @Post(':id/investigate')
   @ApiOperation({ summary: 'Start NCR investigation' })
-  async investigate(@Param('id') id: string, @SessionActor('investigatedBy') investigatedBy: string): Promise<NonConformanceResponseDto> {
+  async investigate(
+    @Param('id') id: string,
+    @SessionActor('investigatedBy') investigatedBy: string,
+  ): Promise<NonConformanceResponseDto> {
     return this.ncrService.investigate(id, investigatedBy);
   }
 
   @Post(':id/approve-capa')
   @ApiOperation({ summary: 'Approve CAPA for NCR' })
-  async approveCAPA(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<NonConformanceResponseDto> {
+  async approveCAPA(
+    @Param('id') id: string,
+    @SessionActor('approvedBy') approvedBy: string,
+  ): Promise<NonConformanceResponseDto> {
     return this.ncrService.approveCAPA(id, approvedBy);
   }
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close NCR' })
-  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<NonConformanceResponseDto> {
+  async close(
+    @Param('id') id: string,
+    @SessionActor('closedBy') closedBy: string,
+  ): Promise<NonConformanceResponseDto> {
     return this.ncrService.close(id, closedBy);
   }
 }

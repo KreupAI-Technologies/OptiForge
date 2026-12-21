@@ -37,8 +37,17 @@ export class SpecialPriceService {
   async update(id: string, data: Partial<SpecialPrice>): Promise<SpecialPrice> {
     const row = await this.findOne(id);
     const { approvedBy: _a, status, ...rest } = data;
-    const repriced = (['specialPrice', 'standardPrice', 'minOrderQty', 'validFrom', 'validTo', 'productCode', 'customerName'] as const)
-      .some((k) => rest[k] !== undefined && String(rest[k]) !== String(row[k] ?? ''));
+    const repriced = (
+      [
+        'specialPrice',
+        'standardPrice',
+        'minOrderQty',
+        'validFrom',
+        'validTo',
+        'productCode',
+        'customerName',
+      ] as const
+    ).some((k) => rest[k] !== undefined && String(rest[k]) !== String(row[k] ?? ''));
     Object.assign(row, rest);
     if (status === 'revoked') row.status = 'revoked';
     else if (repriced) {
@@ -52,7 +61,9 @@ export class SpecialPriceService {
   async approve(id: string): Promise<SpecialPrice> {
     const row = await this.findOne(id);
     if (row.status !== 'pending_approval') {
-      throw new BadRequestException(`This special price is ${row.status.replace(/_/g, ' ')}, not awaiting approval`);
+      throw new BadRequestException(
+        `This special price is ${row.status.replace(/_/g, ' ')}, not awaiting approval`,
+      );
     }
     row.status = 'active';
     row.approvedBy = TenantContext.current()?.username ?? 'system';
@@ -63,7 +74,8 @@ export class SpecialPriceService {
     const std = Number(row.standardPrice) || 0;
     const sp = Number(row.specialPrice) || 0;
     if (!(sp > 0)) throw new BadRequestException('Give the special price');
-    if (std > 0 && sp > std) throw new BadRequestException('The special price is above the standard price');
+    if (std > 0 && sp > std)
+      throw new BadRequestException('The special price is above the standard price');
     if (row.validFrom && row.validTo && new Date(row.validTo) < new Date(row.validFrom)) {
       throw new BadRequestException('The validity must end on or after it starts');
     }

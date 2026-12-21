@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { StockLocationService } from '../services/stock-location.service';
-import {
-  CreateStockLocationDto,
-  UpdateStockLocationDto,
-  StockLocationResponseDto,
-} from '../dto';
+import { CreateStockLocationDto, UpdateStockLocationDto, StockLocationResponseDto } from '../dto';
 
 @ApiTags('Inventory - Stock Location')
 @Controller('inventory/stock-locations')
@@ -35,9 +25,7 @@ export class StockLocationController {
     status: HttpStatus.CREATED,
     type: StockLocationResponseDto,
   })
-  async create(
-    @Body() createDto: CreateStockLocationDto,
-  ): Promise<StockLocationResponseDto> {
+  async create(@Body() createDto: CreateStockLocationDto): Promise<StockLocationResponseDto> {
     return this.stockLocationService.create(createDto);
   }
 
@@ -72,10 +60,7 @@ export class StockLocationController {
     @Query('warehouseId') warehouseId: string,
     @Query('itemId') itemId?: string,
   ): Promise<StockLocationResponseDto[]> {
-    return this.stockLocationService.findAvailableForPutaway(
-      warehouseId,
-      itemId,
-    );
+    return this.stockLocationService.findAvailableForPutaway(warehouseId, itemId);
   }
 
   @Get(':id')

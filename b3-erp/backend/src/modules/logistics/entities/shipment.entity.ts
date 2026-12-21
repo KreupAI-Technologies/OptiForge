@@ -1,4 +1,15 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Unique, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+  Unique,
+  Index,
+} from 'typeorm';
 import { ShipmentItem } from './shipment-item.entity';
 import { DeliveryNote } from './delivery-note.entity';
 import { Trip } from './trip.entity';

@@ -6,9 +6,25 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type ActivityType = 'task_completed' | 'document_uploaded' | 'comment_added' | 'status_changed' | 'approval_given' | 'milestone_reached' | 'issue_reported' | 'handoff_started' | 'login' | 'logout';
+export type ActivityType =
+  | 'task_completed'
+  | 'document_uploaded'
+  | 'comment_added'
+  | 'status_changed'
+  | 'approval_given'
+  | 'milestone_reached'
+  | 'issue_reported'
+  | 'handoff_started'
+  | 'login'
+  | 'logout';
 export type UserStatus = 'online' | 'away' | 'busy' | 'offline';
-export type ResourceActivityType = 'work_order' | 'project' | 'document' | 'inspection' | 'maintenance' | 'quality_check';
+export type ResourceActivityType =
+  | 'work_order'
+  | 'project'
+  | 'document'
+  | 'inspection'
+  | 'maintenance'
+  | 'quality_check';
 
 @Entity('team_activities')
 export class TeamActivity {

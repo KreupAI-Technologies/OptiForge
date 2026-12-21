@@ -21,21 +21,32 @@ describe('GlobalExceptionFilter', () => {
   it('keeps the status and message of an HttpException', () => {
     const { status, body } = run(new NotFoundException('Item 9 not found'));
     expect(status).toBe(HttpStatus.NOT_FOUND);
-    expect(body).toMatchObject({ statusCode: 404, message: 'Item 9 not found', path: '/api/v1/x', method: 'POST' });
+    expect(body).toMatchObject({
+      statusCode: 404,
+      message: 'Item 9 not found',
+      path: '/api/v1/x',
+      method: 'POST',
+    });
     expect(body.correlationId).toEqual(expect.any(String));
   });
 
   it('passes through validation messages and reuses the caller correlation id', () => {
-    const { body } = run(new BadRequestException(['qty must be positive']), { 'x-correlation-id': 'abc' });
+    const { body } = run(new BadRequestException(['qty must be positive']), {
+      'x-correlation-id': 'abc',
+    });
     expect(body.message).toEqual(['qty must be positive']);
     expect(body.correlationId).toBe('abc');
     expect(body.statusCode).toBe(400);
   });
 
   it('handles an HttpException with a string body', () => {
-    const { status, body } = run(new (class extends BadRequestException {
-      getResponse() { return 'plain'; }
-    })());
+    const { status, body } = run(
+      new (class extends BadRequestException {
+        getResponse() {
+          return 'plain';
+        }
+      })(),
+    );
     expect(status).toBe(400);
     expect(body.message).toBe('plain');
   });

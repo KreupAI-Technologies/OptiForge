@@ -12,13 +12,32 @@ type When = Date | string | null | undefined;
 export interface DashboardInput {
   today: Date;
   monthLabels: string[];
-  contracts: { status: string; startDate: When; endDate: When; totalAmount: Money; createdAt: When }[];
+  contracts: {
+    status: string;
+    startDate: When;
+    endDate: When;
+    totalAmount: Money;
+    createdAt: When;
+  }[];
   warranties: { status: string; warrantyEndDate: When; extendedWarrantyEnd?: When }[];
   claims: { status: string; claimDate: When }[];
-  requests: { status: string; priority: string; createdAt: When; completedAt: When; slaStatus: string }[];
+  requests: {
+    status: string;
+    priority: string;
+    createdAt: When;
+    completedAt: When;
+    slaStatus: string;
+  }[];
   installations: { status: string; scheduledDate: When }[];
   jobs: { status: string; scheduledDate: When; actualEndTime: When }[];
-  invoices: { status: string; invoiceDate: When; dueDate: When; grandTotal: Money; amountPaid: Money; balanceDue: Money }[];
+  invoices: {
+    status: string;
+    invoiceDate: When;
+    dueDate: When;
+    grandTotal: Money;
+    amountPaid: Money;
+    balanceDue: Money;
+  }[];
 }
 
 const OPEN_REQUEST = ['open', 'acknowledged', 'in_progress', 'on_hold'];
@@ -35,21 +54,25 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Percentage change, or null when the earlier figure is zero. */
-const change = (now: number, before: number) => (before ? r1(((now - before) / before) * 100) : null);
+const change = (now: number, before: number) =>
+  before ? r1(((now - before) / before) * 100) : null;
 
 /** Calendar day (local) of a date column, comparable with today's local day. */
 const dayOf = (v: When) => {
   if (!v) return null;
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return Number.isNaN(d.getTime())
+    ? null
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 export function afterSalesDashboard(input: DashboardInput) {
   const { today } = input;
   const todayKey = dayOf(today)!;
   const in30 = dayOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30))!;
-  const monthStart = (back: number) => new Date(today.getFullYear(), today.getMonth() - back, 1).getTime();
+  const monthStart = (back: number) =>
+    new Date(today.getFullYear(), today.getMonth() - back, 1).getTime();
   const thisMonth = monthStart(0);
   const lastMonth = monthStart(1);
   const inMonth = (v: When, start: number, end: number) => {
@@ -98,7 +121,11 @@ export function afterSalesDashboard(input: DashboardInput) {
 
   const fieldService = {
     active: input.jobs.filter((j) => ACTIVE_JOB.includes(j.status)).length,
-    completedThisMonth: input.jobs.filter((j) => j.status === 'completed' && inMonth(j.actualEndTime ?? j.scheduledDate, thisMonth, nextMonth)).length,
+    completedThisMonth: input.jobs.filter(
+      (j) =>
+        j.status === 'completed' &&
+        inMonth(j.actualEndTime ?? j.scheduledDate, thisMonth, nextMonth),
+    ).length,
   };
 
   const billed = input.invoices.filter((i) => BILLED.includes(i.status));
@@ -119,28 +146,50 @@ export function afterSalesDashboard(input: DashboardInput) {
     const e = monthStart(back - 1);
     return {
       month: input.monthLabels[new Date(s).getMonth()],
-      amount: r2(billed.filter((i) => inMonth(i.invoiceDate, s, e)).reduce((x, i) => x + num(i.grandTotal), 0)),
+      amount: r2(
+        billed
+          .filter((i) => inMonth(i.invoiceDate, s, e))
+          .reduce((x, i) => x + num(i.grandTotal), 0),
+      ),
     };
   });
 
   // SLA compliance of requests completed in a month.
   const compliance = (start: number, end: number) => {
     const done = input.requests.filter((r) => inMonth(r.completedAt, start, end));
-    return done.length ? r1((done.filter((r) => r.slaStatus === 'met').length / done.length) * 100) : null;
+    return done.length
+      ? r1((done.filter((r) => r.slaStatus === 'met').length / done.length) * 100)
+      : null;
   };
   const slaThis = compliance(thisMonth, nextMonth);
   const slaLast = compliance(lastMonth, thisMonth);
-  const count = <T>(rows: T[], at: (r: T) => When, s: number, e: number) => rows.filter((r) => inMonth(at(r), s, e)).length;
+  const count = <T>(rows: T[], at: (r: T) => When, s: number, e: number) =>
+    rows.filter((r) => inMonth(at(r), s, e)).length;
   const revThis = revenueByMonth[5].amount;
   const revLast = revenueByMonth[4].amount;
 
   const trends = {
-    contracts: change(count(input.contracts, (c) => c.createdAt, thisMonth, nextMonth), count(input.contracts, (c) => c.createdAt, lastMonth, thisMonth)),
-    tickets: change(count(input.requests, (r) => r.createdAt, thisMonth, nextMonth), count(input.requests, (r) => r.createdAt, lastMonth, thisMonth)),
+    contracts: change(
+      count(input.contracts, (c) => c.createdAt, thisMonth, nextMonth),
+      count(input.contracts, (c) => c.createdAt, lastMonth, thisMonth),
+    ),
+    tickets: change(
+      count(input.requests, (r) => r.createdAt, thisMonth, nextMonth),
+      count(input.requests, (r) => r.createdAt, lastMonth, thisMonth),
+    ),
     revenue: change(revThis, revLast),
     /** Percentage points, this month's completed requests vs last month's. */
     slaPoints: slaThis != null && slaLast != null ? r1(slaThis - slaLast) : null,
   };
 
-  return { contracts, warranties, tickets, installations, fieldService, billing, revenueByMonth, trends };
+  return {
+    contracts,
+    warranties,
+    tickets,
+    installations,
+    fieldService,
+    billing,
+    revenueByMonth,
+    trends,
+  };
 }

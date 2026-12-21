@@ -9,13 +9,20 @@ describe('storage local fallback', () => {
   });
 
   it('STORAGE_LOCAL_FALLBACK overrides', () => {
-    expect(localFallbackAllowed({ NODE_ENV: 'production', STORAGE_LOCAL_FALLBACK: 'true' })).toBe(true);
-    expect(localFallbackAllowed({ NODE_ENV: 'development', STORAGE_LOCAL_FALLBACK: 'FALSE' })).toBe(false);
+    expect(localFallbackAllowed({ NODE_ENV: 'production', STORAGE_LOCAL_FALLBACK: 'true' })).toBe(
+      true,
+    );
+    expect(localFallbackAllowed({ NODE_ENV: 'development', STORAGE_LOCAL_FALLBACK: 'FALSE' })).toBe(
+      false,
+    );
   });
 
   it('the startup check warns when production has no object storage', () => {
-    const warn = (env: Record<string, string>) => checkSecrets({ NODE_ENV: 'production', ...env }).warnings.join();
+    const warn = (env: Record<string, string>) =>
+      checkSecrets({ NODE_ENV: 'production', ...env }).warnings.join();
     expect(warn({})).toMatch(/S3_\* is not set/);
-    expect(warn({ S3_BUCKET: 'b', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })).not.toMatch(/S3_/);
+    expect(warn({ S3_BUCKET: 'b', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })).not.toMatch(
+      /S3_/,
+    );
   });
 });

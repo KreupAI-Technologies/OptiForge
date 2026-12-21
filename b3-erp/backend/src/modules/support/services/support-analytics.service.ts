@@ -57,7 +57,8 @@ const median = (xs: number[]) => {
 /** Start of the bucket a date falls in (UTC). */
 export function bucketOf(d: Date, groupBy: GroupBy): string {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  if (groupBy === 'month') return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}`;
+  if (groupBy === 'month')
+    return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}`;
   if (groupBy === 'week') {
     const day = (x.getUTCDay() + 6) % 7; // Monday = 0
     x.setUTCDate(x.getUTCDate() - day);
@@ -80,8 +81,20 @@ export function bucketsBetween(from: Date, to: Date, groupBy: GroupBy): string[]
   return out;
 }
 
-const FRT_BANDS: Array<[string, number]> = [['< 15 min', 15], ['15-60 min', 60], ['1-4 h', 240], ['4-24 h', 1440], ['> 24 h', Infinity]];
-const RES_BANDS: Array<[string, number]> = [['< 1 h', 60], ['1-4 h', 240], ['4-24 h', 1440], ['1-3 days', 4320], ['> 3 days', Infinity]];
+const FRT_BANDS: Array<[string, number]> = [
+  ['< 15 min', 15],
+  ['15-60 min', 60],
+  ['1-4 h', 240],
+  ['4-24 h', 1440],
+  ['> 24 h', Infinity],
+];
+const RES_BANDS: Array<[string, number]> = [
+  ['< 1 h', 60],
+  ['1-4 h', 240],
+  ['4-24 h', 1440],
+  ['1-3 days', 4320],
+  ['> 3 days', Infinity],
+];
 const band = (bands: Array<[string, number]>, values: number[]) =>
   bands.map(([label, max], i) => {
     const min = i ? bands[i - 1][1] : -Infinity;
@@ -117,7 +130,10 @@ export function computeAnalytics(
       resolutionRate: pct(resolved.length, ts.length),
       avgFirstResponseMinutes: round(avg(frts)),
       medianFirstResponseMinutes: round(median(frts)),
-      firstResponseSla: pct(responded.filter((t) => !t.firstResponseBreached).length, responded.length),
+      firstResponseSla: pct(
+        responded.filter((t) => !t.firstResponseBreached).length,
+        responded.length,
+      ),
       avgResolutionMinutes: round(avg(ress)),
       medianResolutionMinutes: round(median(ress)),
       resolutionSla: pct(resolved.filter((t) => !t.resolutionBreached).length, resolved.length),
@@ -138,7 +154,12 @@ export function computeAnalytics(
   };
   const breakdown = (key: (t: TicketFacts) => string, label: (k: string) => string) =>
     Array.from(groupBy(key).entries())
-      .map(([k, ts]) => ({ key: k, label: label(k), share: pct(ts.length, tickets.length) ?? 0, ...metrics(ts) }))
+      .map(([k, ts]) => ({
+        key: k,
+        label: label(k),
+        share: pct(ts.length, tickets.length) ?? 0,
+        ...metrics(ts),
+      }))
       .sort((a, b) => b.total - a.total);
 
   const byPeriod = groupBy((t) => bucketOf(t.createdAt, range.groupBy));
@@ -152,10 +173,22 @@ export function computeAnalytics(
     range: { from: range.from.toISOString(), to: range.to.toISOString(), groupBy: range.groupBy },
     summary: metrics(tickets),
     trend,
-    byCategory: breakdown((t) => t.categoryId ?? '', (k) => (k ? names.categories.get(k) ?? 'Unknown category' : 'Uncategorised')),
-    byPriority: breakdown((t) => t.priority, (k) => k),
-    byChannel: breakdown((t) => t.channel || 'web', (k) => k),
-    byAgent: breakdown((t) => t.assignedAgentId ?? '', (k) => (k ? names.agents.get(k) ?? 'Unknown agent' : 'Unassigned')),
+    byCategory: breakdown(
+      (t) => t.categoryId ?? '',
+      (k) => (k ? (names.categories.get(k) ?? 'Unknown category') : 'Uncategorised'),
+    ),
+    byPriority: breakdown(
+      (t) => t.priority,
+      (k) => k,
+    ),
+    byChannel: breakdown(
+      (t) => t.channel || 'web',
+      (k) => k,
+    ),
+    byAgent: breakdown(
+      (t) => t.assignedAgentId ?? '',
+      (k) => (k ? (names.agents.get(k) ?? 'Unknown agent') : 'Unassigned'),
+    ),
     firstResponseBands: band(FRT_BANDS, nums(tickets.map(frt))),
     resolutionBands: band(RES_BANDS, nums(tickets.map(res))),
     csatDistribution: [5, 4, 3, 2, 1].map((score) => {
@@ -172,25 +205,41 @@ export function computeAnalytics(
         customerName: t.customerName,
         score: t.csatScore,
         feedback: t.csatFeedback,
-        agent: t.assignedAgentId ? names.agents.get(t.assignedAgentId) ?? null : null,
+        agent: t.assignedAgentId ? (names.agents.get(t.assignedAgentId) ?? null) : null,
         submittedAt: t.csatSubmittedAt?.toISOString() ?? null,
       })),
   };
 }
 
-export const REPORT_DATASETS = ['summary', 'trend', 'by_category', 'by_priority', 'by_channel', 'by_agent', 'csat_feedback'] as const;
+export const REPORT_DATASETS = [
+  'summary',
+  'trend',
+  'by_category',
+  'by_priority',
+  'by_channel',
+  'by_agent',
+  'csat_feedback',
+] as const;
 export type ReportDataset = (typeof REPORT_DATASETS)[number];
 
 /** The dataset a template produces: meta.dataset, else one that fits its category. */
-export function datasetFor(t: { category?: string | null; meta?: Record<string, unknown> | null }): ReportDataset {
+export function datasetFor(t: {
+  category?: string | null;
+  meta?: Record<string, unknown> | null;
+}): ReportDataset {
   const chosen = t.meta?.dataset as ReportDataset | undefined;
   if (chosen && (REPORT_DATASETS as readonly string[]).includes(chosen)) return chosen;
   switch (t.category) {
-    case 'Performance': return 'by_agent';
-    case 'Compliance': return 'by_priority';
-    case 'Customer': return 'csat_feedback';
-    case 'Executive': return 'trend';
-    default: return 'by_category';
+    case 'Performance':
+      return 'by_agent';
+    case 'Compliance':
+      return 'by_priority';
+    case 'Customer':
+      return 'csat_feedback';
+    case 'Executive':
+      return 'trend';
+    default:
+      return 'by_category';
   }
 }
 
@@ -204,7 +253,11 @@ export interface ReportTable {
 }
 
 /** Turns computed analytics into the rows of a report. */
-export function reportTable(a: ReturnType<typeof computeAnalytics>, dataset: ReportDataset, title: string): ReportTable {
+export function reportTable(
+  a: ReturnType<typeof computeAnalytics>,
+  dataset: ReportDataset,
+  title: string,
+): ReportTable {
   const metricCols = [
     { key: 'total', header: 'Tickets' },
     { key: 'open', header: 'Open' },
@@ -221,13 +274,23 @@ export function reportTable(a: ReturnType<typeof computeAnalytics>, dataset: Rep
   if (dataset === 'summary') {
     return {
       ...base,
-      columns: [{ key: 'metric', header: 'Metric' }, { key: 'value', header: 'Value' }],
-      rows: Object.entries(a.summary).map(([metric, value]) => ({ metric, value: value as number | null })),
+      columns: [
+        { key: 'metric', header: 'Metric' },
+        { key: 'value', header: 'Value' },
+      ],
+      rows: Object.entries(a.summary).map(([metric, value]) => ({
+        metric,
+        value: value as number | null,
+      })),
     };
   }
   if (dataset === 'trend') {
     const cols = [{ key: 'period', header: 'Period' }, ...metricCols];
-    return { ...base, columns: cols, rows: a.trend.map((p) => pick(p as unknown as Record<string, unknown>, cols)) };
+    return {
+      ...base,
+      columns: cols,
+      rows: a.trend.map((p) => pick(p as unknown as Record<string, unknown>, cols)),
+    };
   }
   if (dataset === 'csat_feedback') {
     const cols = [
@@ -238,11 +301,28 @@ export function reportTable(a: ReturnType<typeof computeAnalytics>, dataset: Rep
       { key: 'agent', header: 'Agent' },
       { key: 'submittedAt', header: 'Submitted' },
     ];
-    return { ...base, columns: cols, rows: a.recentFeedback.map((f) => pick(f as unknown as Record<string, unknown>, cols)) };
+    return {
+      ...base,
+      columns: cols,
+      rows: a.recentFeedback.map((f) => pick(f as unknown as Record<string, unknown>, cols)),
+    };
   }
-  const source = { by_category: a.byCategory, by_priority: a.byPriority, by_channel: a.byChannel, by_agent: a.byAgent }[dataset];
-  const cols = [{ key: 'label', header: dataset.replace('by_', '').replace(/^./, (c) => c.toUpperCase()) }, { key: 'share', header: 'Share %' }, ...metricCols];
-  return { ...base, columns: cols, rows: source.map((r) => pick(r as unknown as Record<string, unknown>, cols)) };
+  const source = {
+    by_category: a.byCategory,
+    by_priority: a.byPriority,
+    by_channel: a.byChannel,
+    by_agent: a.byAgent,
+  }[dataset];
+  const cols = [
+    { key: 'label', header: dataset.replace('by_', '').replace(/^./, (c) => c.toUpperCase()) },
+    { key: 'share', header: 'Share %' },
+    ...metricCols,
+  ];
+  return {
+    ...base,
+    columns: cols,
+    rows: source.map((r) => pick(r as unknown as Record<string, unknown>, cols)),
+  };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -258,9 +338,11 @@ const csvCell = (v: unknown) => {
 export class SupportAnalyticsService {
   constructor(
     private readonly prisma: PrismaService,
-    @InjectRepository(SupportTicketCategory) private readonly categories: Repository<SupportTicketCategory>,
+    @InjectRepository(SupportTicketCategory)
+    private readonly categories: Repository<SupportTicketCategory>,
     @InjectRepository(SupportAgent) private readonly agents: Repository<SupportAgent>,
-    @InjectRepository(SupportReportTemplate) private readonly templates: Repository<SupportReportTemplate>,
+    @InjectRepository(SupportReportTemplate)
+    private readonly templates: Repository<SupportReportTemplate>,
   ) {}
 
   private async template(id: string) {
@@ -291,7 +373,11 @@ export class SupportAnalyticsService {
       dataset = datasetFor(t);
       name = title || t.name;
     }
-    return reportTable(await this.analytics({ from: from.toISOString(), to: to.toISOString() }), dataset, name);
+    return reportTable(
+      await this.analytics({ from: from.toISOString(), to: to.toISOString() }),
+      dataset,
+      name,
+    );
   }
 
   /** Runs a template: the report as CSV, and the template's last-generated date. */
@@ -300,18 +386,30 @@ export class SupportAnalyticsService {
     const table = reportTable(await this.analytics(q), datasetFor(t), t.name);
     t.lastGenerated = new Date().toISOString().slice(0, 16).replace('T', ' ');
     await this.templates.save(t);
-    return [table.columns.map((c) => c.header), ...table.rows.map((r) => table.columns.map((c) => r[c.key]))]
-      .map((r) => r.map(csvCell).join(','))
-      .join('\r\n') + '\r\n';
+    return (
+      [
+        table.columns.map((c) => c.header),
+        ...table.rows.map((r) => table.columns.map((c) => r[c.key])),
+      ]
+        .map((r) => r.map(csvCell).join(','))
+        .join('\r\n') + '\r\n'
+    );
   }
 
   private range(q: AnalyticsQuery) {
     const to = q.to ? new Date(q.to) : new Date();
     const from = q.from ? new Date(q.from) : new Date(to.getTime() - 30 * 86_400_000);
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) throw new BadRequestException('Invalid date range');
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
+      throw new BadRequestException('Invalid date range');
     if (from > to) throw new BadRequestException('The start of the range is after its end');
     if (q.to && /^\d{4}-\d{2}-\d{2}$/.test(q.to)) to.setUTCHours(23, 59, 59, 999);
-    const groupBy: GroupBy = q.groupBy ?? ((to.getTime() - from.getTime()) / 86_400_000 > 120 ? 'month' : (to.getTime() - from.getTime()) / 86_400_000 > 31 ? 'week' : 'day');
+    const groupBy: GroupBy =
+      q.groupBy ??
+      ((to.getTime() - from.getTime()) / 86_400_000 > 120
+        ? 'month'
+        : (to.getTime() - from.getTime()) / 86_400_000 > 31
+          ? 'week'
+          : 'day');
     return { from, to, groupBy };
   }
 
@@ -321,7 +419,11 @@ export class SupportAnalyticsService {
     if (q.channel) where.channel = { in: q.channel.split(',') };
     if (q.categoryId) where.categoryId = q.categoryId;
     if (q.agentId) where.assignedAgentId = q.agentId;
-    return (await this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'asc' }, take: 20_000 })) as unknown as TicketFacts[];
+    return (await this.prisma.supportTicket.findMany({
+      where,
+      orderBy: { createdAt: 'asc' },
+      take: 20_000,
+    })) as unknown as TicketFacts[];
   }
 
   private async names() {
@@ -343,8 +445,25 @@ export class SupportAnalyticsService {
     const range = this.range(q);
     const [tickets, names] = await Promise.all([this.tickets(q, range), this.names()]);
     const header = [
-      'Ticket', 'Subject', 'Customer', 'Status', 'Priority', 'Channel', 'Category', 'Agent', 'Created', 'First response',
-      'First response (min)', 'First response SLA met', 'Resolved', 'Resolution (min)', 'Resolution SLA met', 'Closed', 'CSAT', 'CSAT feedback', 'Reopened',
+      'Ticket',
+      'Subject',
+      'Customer',
+      'Status',
+      'Priority',
+      'Channel',
+      'Category',
+      'Agent',
+      'Created',
+      'First response',
+      'First response (min)',
+      'First response SLA met',
+      'Resolved',
+      'Resolution (min)',
+      'Resolution SLA met',
+      'Closed',
+      'CSAT',
+      'CSAT feedback',
+      'Reopened',
     ];
     const rows = tickets.map((t) => [
       t.ticketNumber,
@@ -353,8 +472,8 @@ export class SupportAnalyticsService {
       t.status,
       t.priority,
       t.channel,
-      t.categoryId ? names.categories.get(t.categoryId) ?? '' : '',
-      t.assignedAgentId ? names.agents.get(t.assignedAgentId) ?? '' : '',
+      t.categoryId ? (names.categories.get(t.categoryId) ?? '') : '',
+      t.assignedAgentId ? (names.agents.get(t.assignedAgentId) ?? '') : '',
       t.createdAt,
       t.firstResponseAt,
       t.firstResponseAt ? Math.round(mins(t.createdAt, t.firstResponseAt)) : '',

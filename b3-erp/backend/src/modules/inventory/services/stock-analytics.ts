@@ -27,9 +27,18 @@ const round2 = (x: number) => Math.round(x * 100) / 100;
 
 /** ABC classes by stock value: A = items making up the first 80% of value, B the next 15%, C the rest. */
 export function abcAnalysis(rows: BalanceRow[], cutA = 80, cutB = 95) {
-  const byItem = new Map<string, { itemId: string; itemCode: string; itemName: string; value: number; quantity: number }>();
+  const byItem = new Map<
+    string,
+    { itemId: string; itemCode: string; itemName: string; value: number; quantity: number }
+  >();
   for (const r of rows) {
-    const it = byItem.get(r.itemId) ?? { itemId: r.itemId, itemCode: r.itemCode, itemName: r.itemName, value: 0, quantity: 0 };
+    const it = byItem.get(r.itemId) ?? {
+      itemId: r.itemId,
+      itemCode: r.itemCode,
+      itemName: r.itemName,
+      value: 0,
+      quantity: 0,
+    };
     it.value += n(r.stockValue);
     it.quantity += n(r.totalQuantity ?? r.availableQuantity);
     byItem.set(r.itemId, it);
@@ -47,9 +56,19 @@ export function abcAnalysis(rows: BalanceRow[], cutA = 80, cutB = 95) {
   const summary = (cls: string) => {
     const list = classified.filter((i) => i.class === cls);
     const value = list.reduce((s, i) => s + i.value, 0);
-    return { count: list.length, value: round2(value), percentage: total > 0 ? round2((value / total) * 100) : 0 };
+    return {
+      count: list.length,
+      value: round2(value),
+      percentage: total > 0 ? round2((value / total) * 100) : 0,
+    };
   };
-  return { totalValue: round2(total), aClass: summary('A'), bClass: summary('B'), cClass: summary('C'), items: classified };
+  return {
+    totalValue: round2(total),
+    aClass: summary('A'),
+    bClass: summary('B'),
+    cClass: summary('C'),
+    items: classified,
+  };
 }
 
 const BUCKETS: [string, number][] = [
@@ -67,7 +86,9 @@ export function agingBuckets(rows: BalanceRow[], today = new Date()) {
     const qty = n(r.totalQuantity ?? r.availableQuantity);
     if (qty <= 0) continue;
     const last = r.lastIssueDate ?? r.lastReceiptDate ?? r.firstReceiptDate ?? r.createdAt;
-    const days = last ? Math.max(0, Math.floor((today.getTime() - new Date(last).getTime()) / 86_400_000)) : 0;
+    const days = last
+      ? Math.max(0, Math.floor((today.getTime() - new Date(last).getTime()) / 86_400_000))
+      : 0;
     const idx = BUCKETS.findIndex(([, max]) => days <= max);
     out[idx].count++;
     out[idx].quantity += qty;
@@ -77,7 +98,10 @@ export function agingBuckets(rows: BalanceRow[], today = new Date()) {
 }
 
 export function valuationByCategory(rows: BalanceRow[]) {
-  const map = new Map<string, { category: string; itemCount: number; quantity: number; value: number }>();
+  const map = new Map<
+    string,
+    { category: string; itemCount: number; quantity: number; value: number }
+  >();
   const seen = new Set<string>();
   for (const r of rows) {
     const category = r.itemCategory?.trim() || 'Uncategorised';

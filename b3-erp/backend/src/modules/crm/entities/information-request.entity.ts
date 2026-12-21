@@ -1,4 +1,11 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /**
  * A customer's or lead's request for information (product details, pricing,
@@ -41,7 +48,9 @@ export interface InformationRequestEvent {
   note?: string;
 }
 
-@Index('UQ_crm_information_requests_company_number', ['companyId', 'requestNumber'], { unique: true })
+@Index('UQ_crm_information_requests_company_number', ['companyId', 'requestNumber'], {
+  unique: true,
+})
 @Entity('crm_information_requests')
 export class InformationRequest {
   @PrimaryGeneratedColumn('uuid')

@@ -42,7 +42,10 @@ describe('authenticateSocket', () => {
     );
     expect(authenticateSocket({ auth: { token: expired } }, SECRET)).toBeNull();
     expect(
-      authenticateSocket({ auth: { token: sign({ sub: 'u', companyId: A, type: 'refresh' }) } }, SECRET),
+      authenticateSocket(
+        { auth: { token: sign({ sub: 'u', companyId: A, type: 'refresh' }) } },
+        SECRET,
+      ),
     ).toBeNull();
   });
 });
@@ -145,9 +148,11 @@ describe('socket gateways ratchet', () => {
   it('every gateway authenticates its sockets', () => {
     const src = path.resolve(__dirname, '../../../../src');
     const walk = (dir: string): string[] =>
-      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-        e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
-      );
+      fs
+        .readdirSync(dir, { withFileTypes: true })
+        .flatMap((e) =>
+          e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
+        );
     const gateways = walk(src).filter(
       (f) => f.endsWith('.ts') && fs.readFileSync(f, 'utf8').includes('@WebSocketGateway('),
     );

@@ -1,9 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
-import { assertChangeStep, assertProblemStep } from '../../../src/modules/support/services/itil-lifecycle.service';
+import {
+  assertChangeStep,
+  assertProblemStep,
+} from '../../../src/modules/support/services/itil-lifecycle.service';
 
 describe('ITIL change lifecycle', () => {
-  const ok = (status: string, step: string) => expect(() => assertChangeStep(status, step)).not.toThrow();
-  const no = (status: string, step: string) => expect(() => assertChangeStep(status, step)).toThrow(BadRequestException);
+  const ok = (status: string, step: string) =>
+    expect(() => assertChangeStep(status, step)).not.toThrow();
+  const no = (status: string, step: string) =>
+    expect(() => assertChangeStep(status, step)).toThrow(BadRequestException);
 
   it('goes draft → submitted → scheduled → implementing → review → closed', () => {
     ok('draft', 'submit');

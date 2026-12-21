@@ -38,7 +38,8 @@ export class SecurityAlertingService {
   private readonly logger = new Logger(SecurityAlertingService.name);
 
   constructor(
-    @InjectRepository(SecuritySignalRecord) private readonly signals: Repository<SecuritySignalRecord>,
+    @InjectRepository(SecuritySignalRecord)
+    private readonly signals: Repository<SecuritySignalRecord>,
     @InjectRepository(SecurityAlert) private readonly alerts: Repository<SecurityAlert>,
     @InjectRepository(AlertRule) private readonly rules: Repository<AlertRule>,
     @InjectRepository(User) private readonly users: Repository<User>,
@@ -68,15 +69,22 @@ export class SecurityAlertingService {
       ip: signal.ip ? String(signal.ip).slice(0, 100) : null,
     });
     if (Math.random() < 0.02) {
-      await this.signals.delete({ createdAt: LessThan(new Date(Date.now() - SIGNAL_RETENTION_HOURS * 3_600_000)) });
+      await this.signals.delete({
+        createdAt: LessThan(new Date(Date.now() - SIGNAL_RETENTION_HOURS * 3_600_000)),
+      });
     }
 
     const defs = detectorsFor(signal);
     if (!defs.length) return [];
-    const rows = await this.rules.find({ where: { companyId: signal.companyId, detector: In(defs.map((d) => d.key)) } });
+    const rows = await this.rules.find({
+      where: { companyId: signal.companyId, detector: In(defs.map((d) => d.key)) },
+    });
     const touched: SecurityAlert[] = [];
     for (const def of defs) {
-      const rule = effectiveRule(def, rows.find((r) => r.detector === def.key));
+      const rule = effectiveRule(
+        def,
+        rows.find((r) => r.detector === def.key),
+      );
       if (!rule.enabled) continue;
       const count = await this.measure(def, rule, signal);
       if (count === false) continue;
@@ -86,7 +94,11 @@ export class SecurityAlertingService {
   }
 
   /** false = the rule is not met; otherwise the count the alert quotes (null when not counted). */
-  private async measure(def: DetectorDef, rule: EffectiveRule, s: SecuritySignal & { companyId: string }): Promise<number | null | false> {
+  private async measure(
+    def: DetectorDef,
+    rule: EffectiveRule,
+    s: SecuritySignal & { companyId: string },
+  ): Promise<number | null | false> {
     if (def.key === 'new_network_signin') {
       if (!s.ip || !s.userId) return false;
       const since = new Date(Date.now() - 90 * 86_400_000);
@@ -113,12 +125,19 @@ export class SecurityAlertingService {
       .andWhere('s.createdAt > :since', { since })
       .andWhere(field === 'ip' ? 's.ip = :value' : 's.userId = :value', { value });
     const count = def.counted.distinct
-      ? Number((await qb.select('COUNT(DISTINCT s.userId)', 'n').getRawOne<{ n: string }>())?.n ?? 0)
+      ? Number(
+          (await qb.select('COUNT(DISTINCT s.userId)', 'n').getRawOne<{ n: string }>())?.n ?? 0,
+        )
       : await qb.getCount();
     return count >= (rule.threshold ?? def.counted.threshold) ? count : false;
   }
 
-  private async raise(def: DetectorDef, rule: EffectiveRule, s: SecuritySignal & { companyId: string }, count: number | null): Promise<SecurityAlert> {
+  private async raise(
+    def: DetectorDef,
+    rule: EffectiveRule,
+    s: SecuritySignal & { companyId: string },
+    count: number | null,
+  ): Promise<SecurityAlert> {
     const subject = subjectOf(def, s);
     const { title, description } = alertText(def, s, count, rule);
     const now = new Date();
@@ -152,8 +171,8 @@ export class SecurityAlertingService {
         timestamp: now.toISOString(),
         source: def.name,
         ipAddress: s.ip ?? undefined,
-        userId: aboutUser ? s.userId ?? undefined : undefined,
-        userName: aboutUser ? s.username ?? undefined : undefined,
+        userId: aboutUser ? (s.userId ?? undefined) : undefined,
+        userName: aboutUser ? (s.username ?? undefined) : undefined,
         status: 'new',
         subject,
         occurrences: 1,
@@ -161,16 +180,25 @@ export class SecurityAlertingService {
         details: { ...(s.detail ?? {}), count },
       }),
     );
-    await this.notify(alert, rule).catch((err) => this.logger.warn(`Alert ${alert.id}: notification failed: ${(err as Error).message}`));
+    await this.notify(alert, rule).catch((err) =>
+      this.logger.warn(`Alert ${alert.id}: notification failed: ${(err as Error).message}`),
+    );
     return alert;
   }
 
   /** Company administrators (ADMIN role) and the rule's extra addresses. */
-  async notify(alert: SecurityAlert, rule: EffectiveRule): Promise<{ inApp: number; emails: number }> {
+  async notify(
+    alert: SecurityAlert,
+    rule: EffectiveRule,
+  ): Promise<{ inApp: number; emails: number }> {
     let admins: User[] = [];
     if (rule.notifyAdmins) {
       const ids = await findUsersInRoles(this.dataSource, ['ADMIN'], alert.companyId);
-      admins = ids.length ? await this.users.find({ where: { id: In(ids), status: UserStatus.ACTIVE, isSystemAdmin: Not(true) } }) : [];
+      admins = ids.length
+        ? await this.users.find({
+            where: { id: In(ids), status: UserStatus.ACTIVE, isSystemAdmin: Not(true) },
+          })
+        : [];
     }
     const subject = `[${alert.severity.toUpperCase()}] Security alert: ${alert.title}`;
     let inApp = 0;
@@ -190,12 +218,21 @@ export class SecurityAlertingService {
         inApp++;
       }
     }
-    const addresses = [...new Set([...admins.map((u) => u.email), ...rule.notifyEmails].filter(Boolean).map((e) => e.toLowerCase()))];
+    const addresses = [
+      ...new Set(
+        [...admins.map((u) => u.email), ...rule.notifyEmails]
+          .filter(Boolean)
+          .map((e) => e.toLowerCase()),
+      ),
+    ];
     let emails = 0;
     if (this.mail) {
       const text = `${alert.description}\n\nRule: ${alert.source}\nSeverity: ${alert.severity}\nTime: ${alert.timestamp}\n\nReview it under IT Admin > Security > Alerts.`;
       for (const to of addresses) {
-        const result = await this.mail.send({ to, subject, text, html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>` }, 'security-alert');
+        const result = await this.mail.send(
+          { to, subject, text, html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>` },
+          'security-alert',
+        );
         if (result.status === 'sent') emails++;
       }
     }
@@ -212,5 +249,8 @@ export class SecurityAlertingService {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 }

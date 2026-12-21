@@ -59,10 +59,18 @@ export function spendEntries(input: {
 }): SpendEntry[] {
   const fuelledTrips = new Set(input.fuel.map((f) => f.tripId).filter(Boolean));
   const out: SpendEntry[] = [];
-  for (const i of input.invoices) out.push({ date: i.date, category: 'Freight (carriers)', amount: i.amount, vendor: i.vendor });
-  for (const f of input.fuel) if (f.date) out.push({ date: f.date, category: 'Fuel', amount: f.amount });
+  for (const i of input.invoices)
+    out.push({ date: i.date, category: 'Freight (carriers)', amount: i.amount, vendor: i.vendor });
+  for (const f of input.fuel)
+    if (f.date) out.push({ date: f.date, category: 'Fuel', amount: f.amount });
   for (const m of input.maintenance) {
-    if (m.date) out.push({ date: m.date, category: 'Maintenance', amount: m.amount, vendor: m.vendor ?? null });
+    if (m.date)
+      out.push({
+        date: m.date,
+        category: 'Maintenance',
+        amount: m.amount,
+        vendor: m.vendor ?? null,
+      });
   }
   for (const t of input.trips) {
     if (!t.date) continue;
@@ -139,7 +147,9 @@ export function buildSpendAnalytics(input: {
     .map(([vendor, list]) => {
       const spend = round2(list.reduce((s, i) => s + i.amount, 0));
       const settled = list.filter((i) => i.paidDate);
-      const onTime = settled.filter((i) => !i.dueDate || (i.paidDate as string) <= i.dueDate).length;
+      const onTime = settled.filter(
+        (i) => !i.dueDate || (i.paidDate as string) <= i.dueDate,
+      ).length;
       return {
         vendor,
         invoices: list.length,
@@ -154,7 +164,12 @@ export function buildSpendAnalytics(input: {
   const trips = input.trips.filter((t) => t.date && inRange(t.date, input.from, input.to));
   const distance = trips.reduce((s, t) => s + t.distance, 0);
   return {
-    period: { from: input.from, to: input.to, previousFrom: input.prevFrom, previousTo: input.prevTo },
+    period: {
+      from: input.from,
+      to: input.to,
+      previousFrom: input.prevFrom,
+      previousTo: input.prevTo,
+    },
     total,
     previousTotal,
     change: change(total, previousTotal),
@@ -163,7 +178,10 @@ export function buildSpendAnalytics(input: {
     trips: trips.length,
     distanceKm: round2(distance),
     // Per km only from what the fleet itself spends on the road (carrier freight has no km).
-    costPerKm: distance > 0 ? round2(sum(cur.filter((e) => e.category !== 'Freight (carriers)')) / distance) : null,
+    costPerKm:
+      distance > 0
+        ? round2(sum(cur.filter((e) => e.category !== 'Freight (carriers)')) / distance)
+        : null,
     categories,
     monthly,
     vendors,

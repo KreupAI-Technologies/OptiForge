@@ -49,10 +49,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 @Injectable()
 export class SupportAssetLifecycleService {
   constructor(
-    @InjectRepository(SupportHardwareAsset) private readonly hardware: Repository<SupportHardwareAsset>,
-    @InjectRepository(SupportSoftwareAsset) private readonly software: Repository<SupportSoftwareAsset>,
-    @InjectRepository(SupportAssetMaintenance) private readonly maintenance: Repository<SupportAssetMaintenance>,
-    @InjectRepository(SupportAssetMovement) private readonly movements: Repository<SupportAssetMovement>,
+    @InjectRepository(SupportHardwareAsset)
+    private readonly hardware: Repository<SupportHardwareAsset>,
+    @InjectRepository(SupportSoftwareAsset)
+    private readonly software: Repository<SupportSoftwareAsset>,
+    @InjectRepository(SupportAssetMaintenance)
+    private readonly maintenance: Repository<SupportAssetMaintenance>,
+    @InjectRepository(SupportAssetMovement)
+    private readonly movements: Repository<SupportAssetMovement>,
   ) {}
 
   private async asset(id: string): Promise<SupportHardwareAsset> {
@@ -76,7 +80,10 @@ export class SupportAssetLifecycleService {
     return m;
   }
 
-  async scheduleMaintenance(dto: ScheduleMaintenanceDto, companyId: string): Promise<SupportAssetMaintenance> {
+  async scheduleMaintenance(
+    dto: ScheduleMaintenanceDto,
+    companyId: string,
+  ): Promise<SupportAssetMaintenance> {
     const asset = await this.asset(dto.assetId);
     if (['Retired', 'Disposed'].includes(asset.status)) {
       throw new BadRequestException(`Asset ${asset.assetTag} is ${asset.status.toLowerCase()}`);
@@ -103,7 +110,9 @@ export class SupportAssetLifecycleService {
   async updateMaintenance(id: string, dto: UpdateMaintenanceDto): Promise<SupportAssetMaintenance> {
     const m = await this.getMaintenance(id);
     if (!OPEN_MAINTENANCE.includes(m.status)) {
-      throw new BadRequestException(`Maintenance ${m.maintenanceNumber} is ${m.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Maintenance ${m.maintenanceNumber} is ${m.status.toLowerCase()}`,
+      );
     }
     Object.assign(m, dto);
     const saved = await this.maintenance.save(m);
@@ -114,21 +123,29 @@ export class SupportAssetLifecycleService {
   async startMaintenance(id: string): Promise<SupportAssetMaintenance> {
     const m = await this.getMaintenance(id);
     if (m.status !== 'Scheduled') {
-      throw new BadRequestException(`Only scheduled work can start (this is ${m.status.toLowerCase()})`);
+      throw new BadRequestException(
+        `Only scheduled work can start (this is ${m.status.toLowerCase()})`,
+      );
     }
     const asset = await this.asset(m.assetId);
     m.status = 'In Progress';
     m.startedAt = new Date();
-    m.assetPreviousStatus = asset.status === 'Under Maintenance' ? m.assetPreviousStatus : asset.status;
+    m.assetPreviousStatus =
+      asset.status === 'Under Maintenance' ? m.assetPreviousStatus : asset.status;
     asset.status = 'Under Maintenance';
     await this.hardware.save(asset);
     return this.maintenance.save(m);
   }
 
-  async completeMaintenance(id: string, dto: CompleteMaintenanceDto): Promise<SupportAssetMaintenance> {
+  async completeMaintenance(
+    id: string,
+    dto: CompleteMaintenanceDto,
+  ): Promise<SupportAssetMaintenance> {
     const m = await this.getMaintenance(id);
     if (!OPEN_MAINTENANCE.includes(m.status)) {
-      throw new BadRequestException(`Maintenance ${m.maintenanceNumber} is already ${m.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Maintenance ${m.maintenanceNumber} is already ${m.status.toLowerCase()}`,
+      );
     }
     const asset = await this.asset(m.assetId);
     const now = new Date();
@@ -137,7 +154,8 @@ export class SupportAssetLifecycleService {
     m.completedAt = now;
     m.actualCost = dto.actualCost ?? m.actualCost ?? m.estimatedCost;
     m.downtimeMinutes =
-      dto.downtimeMinutes ?? Math.max(0, Math.round((now.getTime() - m.startedAt.getTime()) / 60000));
+      dto.downtimeMinutes ??
+      Math.max(0, Math.round((now.getTime() - m.startedAt.getTime()) / 60000));
     if (dto.notes) m.notes = m.notes ? `${m.notes}\n${dto.notes}` : dto.notes;
     const saved = await this.maintenance.save(m);
 
@@ -176,7 +194,9 @@ export class SupportAssetLifecycleService {
   async cancelMaintenance(id: string, reason?: string): Promise<SupportAssetMaintenance> {
     const m = await this.getMaintenance(id);
     if (!OPEN_MAINTENANCE.includes(m.status)) {
-      throw new BadRequestException(`Maintenance ${m.maintenanceNumber} is already ${m.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Maintenance ${m.maintenanceNumber} is already ${m.status.toLowerCase()}`,
+      );
     }
     const asset = await this.asset(m.assetId);
     if (m.status === 'In Progress' && asset.status === 'Under Maintenance') {
@@ -219,9 +239,13 @@ export class SupportAssetLifecycleService {
 
   async createMovement(dto: CreateMovementDto, companyId: string): Promise<SupportAssetMovement> {
     const asset = await this.asset(dto.assetId);
-    if (asset.status === 'Disposed') throw new BadRequestException(`Asset ${asset.assetTag} is disposed`);
-    const open = await this.movements.count({ where: { assetId: asset.id, status: In(OPEN_MOVEMENT) } });
-    if (open) throw new BadRequestException(`Asset ${asset.assetTag} already has a movement in progress`);
+    if (asset.status === 'Disposed')
+      throw new BadRequestException(`Asset ${asset.assetTag} is disposed`);
+    const open = await this.movements.count({
+      where: { assetId: asset.id, status: In(OPEN_MOVEMENT) },
+    });
+    if (open)
+      throw new BadRequestException(`Asset ${asset.assetTag} already has a movement in progress`);
     const movementNumber = await nextDocumentNumber(this.movements, 'movementNumber', {
       companyId,
       format: (n) => `MOV-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`,
@@ -250,7 +274,8 @@ export class SupportAssetLifecycleService {
 
   async startMovement(id: string): Promise<SupportAssetMovement> {
     const m = await this.getMovement(id);
-    if (m.status !== 'Pending') throw new BadRequestException(`Movement ${m.movementNumber} is ${m.status.toLowerCase()}`);
+    if (m.status !== 'Pending')
+      throw new BadRequestException(`Movement ${m.movementNumber} is ${m.status.toLowerCase()}`);
     m.status = 'In Transit';
     m.startedAt = new Date();
     return this.movements.save(m);
@@ -259,7 +284,9 @@ export class SupportAssetLifecycleService {
   async completeMovement(id: string): Promise<SupportAssetMovement> {
     const m = await this.getMovement(id);
     if (!OPEN_MOVEMENT.includes(m.status)) {
-      throw new BadRequestException(`Movement ${m.movementNumber} is already ${m.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Movement ${m.movementNumber} is already ${m.status.toLowerCase()}`,
+      );
     }
     const asset = await this.asset(m.assetId);
     const to = m.toPlace ?? {};
@@ -296,7 +323,9 @@ export class SupportAssetLifecycleService {
   async cancelMovement(id: string, reason?: string): Promise<SupportAssetMovement> {
     const m = await this.getMovement(id);
     if (!OPEN_MOVEMENT.includes(m.status)) {
-      throw new BadRequestException(`Movement ${m.movementNumber} is already ${m.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Movement ${m.movementNumber} is already ${m.status.toLowerCase()}`,
+      );
     }
     m.status = 'Cancelled';
     m.cancelledAt = new Date();
@@ -308,10 +337,17 @@ export class SupportAssetLifecycleService {
 
   async retireHardware(id: string, dto: RetireAssetDto): Promise<SupportHardwareAsset> {
     const asset = await this.asset(id);
-    if (['Retired', 'Disposed'].includes(asset.status) && asset.status === (dto.status ?? 'Retired')) {
-      throw new BadRequestException(`Asset ${asset.assetTag} is already ${asset.status.toLowerCase()}`);
+    if (
+      ['Retired', 'Disposed'].includes(asset.status) &&
+      asset.status === (dto.status ?? 'Retired')
+    ) {
+      throw new BadRequestException(
+        `Asset ${asset.assetTag} is already ${asset.status.toLowerCase()}`,
+      );
     }
-    const open = await this.maintenance.find({ where: { assetId: id, status: In(OPEN_MAINTENANCE) } });
+    const open = await this.maintenance.find({
+      where: { assetId: id, status: In(OPEN_MAINTENANCE) },
+    });
     for (const m of open) {
       m.status = 'Cancelled';
       m.notes = `${m.notes ? `${m.notes}\n` : ''}Cancelled: asset retired`;
@@ -327,7 +363,10 @@ export class SupportAssetLifecycleService {
 
     asset.status = dto.status ?? 'Retired';
     asset.assignedTo = null;
-    asset.maintenance = { ...(asset.maintenance ?? { lastService: '', serviceCount: 0 }), nextService: '' };
+    asset.maintenance = {
+      ...(asset.maintenance ?? { lastService: '', serviceCount: 0 }),
+      nextService: '',
+    };
     asset.lifecycle = {
       ...(asset.lifecycle ?? { age: '', expectedLife: '', remainingLife: '', depreciation: 0 }),
       remainingLife: '0 years',
@@ -346,12 +385,20 @@ export class SupportAssetLifecycleService {
   }
 
   async setLicenses(id: string, dto: SetLicensesDto): Promise<SupportSoftwareAsset> {
-    if (dto.used > dto.total) throw new BadRequestException('Licences in use cannot exceed the total');
+    if (dto.used > dto.total)
+      throw new BadRequestException('Licences in use cannot exceed the total');
     const s = await this.softwareAsset(id);
     s.licenses = { total: dto.total, used: dto.used, available: dto.total - dto.used };
-    if (s.cost) s.cost = { ...s.cost, totalAnnual: Math.round((s.cost.perLicense ?? 0) * dto.total * 100) / 100 };
+    if (s.cost)
+      s.cost = {
+        ...s.cost,
+        totalAnnual: Math.round((s.cost.perLicense ?? 0) * dto.total * 100) / 100,
+      };
     if (s.compliance) {
-      s.compliance = { ...s.compliance, status: dto.used > dto.total ? 'Non-Compliant' : s.compliance.status };
+      s.compliance = {
+        ...s.compliance,
+        status: dto.used > dto.total ? 'Non-Compliant' : s.compliance.status,
+      };
     }
     return this.software.save(s);
   }
@@ -365,7 +412,12 @@ export class SupportAssetLifecycleService {
     d.setUTCMonth(d.getUTCMonth() + dto.months);
     const renewalDate = d.toISOString().slice(0, 10);
     s.contract = {
-      ...(s.contract ?? { vendor: s.vendor ?? '', contactPerson: '', contactEmail: '', startDate: '' }),
+      ...(s.contract ?? {
+        vendor: s.vendor ?? '',
+        contactPerson: '',
+        contactEmail: '',
+        startDate: '',
+      }),
       startDate: base,
       renewalDate,
     };

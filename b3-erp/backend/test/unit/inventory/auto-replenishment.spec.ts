@@ -70,27 +70,65 @@ describe('AutoReplenishmentService run', () => {
         suggestion('d', 'FG-D', 50),
       ]),
       raiseRequisition: jest.fn(async (id: string) => {
-        if (id === 'c') return { prId: 'pc', prNumber: 'PR-C', created: false, quantity: 5, totalCost: 25 };
-        return { prId: `p${id}`, prNumber: `PR-${id}`, created: true, quantity: 10, totalCost: id === 'b' ? 9000 : 100 };
+        if (id === 'c')
+          return { prId: 'pc', prNumber: 'PR-C', created: false, quantity: 5, totalCost: 25 };
+        return {
+          prId: `p${id}`,
+          prNumber: `PR-${id}`,
+          created: true,
+          quantity: 10,
+          totalCost: id === 'b' ? 9000 : 100,
+        };
       }),
     };
     const submit = jest.fn(async () => ({}));
-    const configs: any = { findOne: jest.fn(async () => config), update: jest.fn(async () => ({})) };
+    const configs: any = {
+      findOne: jest.fn(async () => config),
+      update: jest.fn(async () => ({})),
+    };
     const runs: any = { create: jest.fn((x) => x), save: jest.fn(async (x) => x) };
     const moduleRef: any = { get: jest.fn(() => ({ submit })) };
-    return { svc: new AutoReplenishmentService(configs, runs, reorder, moduleRef), configs, submit, reorder };
+    return {
+      svc: new AutoReplenishmentService(configs, runs, reorder, moduleRef),
+      configs,
+      submit,
+      reorder,
+    };
   }
 
   it('raises, submits within the cap, skips items already on order and logs the run', async () => {
-    const config = { id: 'cfg', companyId: 'co1', configName: 'Raw', itemPattern: 'RM-*', schedule: 'daily', autoApprove: true, maxOrderValue: 5000, totalRequests: 3, enabled: true };
+    const config = {
+      id: 'cfg',
+      companyId: 'co1',
+      configName: 'Raw',
+      itemPattern: 'RM-*',
+      schedule: 'daily',
+      autoApprove: true,
+      maxOrderValue: 5000,
+      totalRequests: 3,
+      enabled: true,
+    };
     const { svc, configs, submit, reorder } = setup(config);
     const run = await svc.runNow('cfg');
     expect(reorder.raiseRequisition).toHaveBeenCalledTimes(3);
     expect(submit).toHaveBeenCalledWith('pa');
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(run).toMatchObject({ trigger: 'manual', raised: 2, submitted: 1, skipped: 1, failed: 0, companyId: 'co1' });
-    expect(run.lines.find((l: any) => l.itemCode === 'RM-B')).toMatchObject({ action: 'raised', reason: expect.stringContaining('left as draft') });
-    expect(run.lines.find((l: any) => l.itemCode === 'RM-C')).toMatchObject({ action: 'skipped', prNumber: 'PR-C' });
+    expect(run).toMatchObject({
+      trigger: 'manual',
+      raised: 2,
+      submitted: 1,
+      skipped: 1,
+      failed: 0,
+      companyId: 'co1',
+    });
+    expect(run.lines.find((l: any) => l.itemCode === 'RM-B')).toMatchObject({
+      action: 'raised',
+      reason: expect.stringContaining('left as draft'),
+    });
+    expect(run.lines.find((l: any) => l.itemCode === 'RM-C')).toMatchObject({
+      action: 'skipped',
+      prNumber: 'PR-C',
+    });
     const patch = configs.update.mock.calls[0][1];
     expect(patch.totalRequests).toBe(5);
     expect(patch.nextRun).toBeInstanceOf(Date);

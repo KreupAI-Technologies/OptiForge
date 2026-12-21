@@ -1,4 +1,15 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  ManyToOne,
+  JoinColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum AssetStatus {
   ACTIVE = 'Active',
@@ -213,7 +224,10 @@ export class FixedAsset {
 }
 
 @Entity('asset_depreciation')
-@Index('UQ_asset_depreciation_asset_period_run', ['assetId', 'periodId'], { unique: true, where: `"kind" = 'run'` })
+@Index('UQ_asset_depreciation_asset_period_run', ['assetId', 'periodId'], {
+  unique: true,
+  where: `"kind" = 'run'`,
+})
 export class AssetDepreciation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
   @Index()
@@ -295,7 +309,7 @@ export class AssetMaintenance {
   @JoinColumn({ name: 'assetId' })
   asset: FixedAsset;
 
-  @Column({ length: 50})
+  @Column({ length: 50 })
   maintenanceNumber: string;
 
   @Column({ type: 'date' })

@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 /**
  * Persistent backing for the inventory replenishment pages:
@@ -19,60 +27,60 @@ export class AutoReplenishmentConfig {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({ length: 255 })
-    configName: string;
+  @Column({ length: 255 })
+  configName: string;
 
-    @Column({ type: 'text', nullable: true })
-    description: string;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
-    @Column({ length: 100, nullable: true })
-    category: string;
+  @Column({ length: 100, nullable: true })
+  category: string;
 
-    @Column({ length: 255, nullable: true })
-    itemPattern: string;
+  @Column({ length: 255, nullable: true })
+  itemPattern: string;
 
-    @Column({ default: true })
-    enabled: boolean;
+  @Column({ default: true })
+  enabled: boolean;
 
-    @Column({ type: 'varchar', length: 20, default: 'daily' })
-    schedule: ReplenishmentSchedule;
+  @Column({ type: 'varchar', length: 20, default: 'daily' })
+  schedule: ReplenishmentSchedule;
 
-    @Column({ default: false })
-    autoApprove: boolean;
+  @Column({ default: false })
+  autoApprove: boolean;
 
-    @Column({ type: 'numeric', precision: 15, scale: 2, default: 0 })
-    maxOrderValue: number;
+  @Column({ type: 'numeric', precision: 15, scale: 2, default: 0 })
+  maxOrderValue: number;
 
-    @Column({ type: 'json', nullable: true })
-    notifyUsers: string[];
+  @Column({ type: 'json', nullable: true })
+  notifyUsers: string[];
 
-    @Column({ type: 'timestamp', nullable: true })
-    lastRun: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  lastRun: Date;
 
-    @Column({ type: 'timestamp', nullable: true })
-    nextRun: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  nextRun: Date;
 
-    @Column({ type: 'integer', default: 0 })
-    totalRequests: number;
+  @Column({ type: 'integer', default: 0 })
+  totalRequests: number;
 
-    @Column({ type: 'numeric', precision: 5, scale: 2, default: 0 })
-    successRate: number;
+  @Column({ type: 'numeric', precision: 5, scale: 2, default: 0 })
+  successRate: number;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }
 
 export type ReorderRuleMethod =
-    | 'reorder-point'
-    | 'min-max'
-    | 'consumption-based'
-    | 'economic-order-qty';
+  | 'reorder-point'
+  | 'min-max'
+  | 'consumption-based'
+  | 'economic-order-qty';
 
 export type ReorderRulePriority = 'critical' | 'high' | 'medium' | 'low';
 
@@ -83,45 +91,45 @@ export class ReorderRule {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({ length: 255 })
-    ruleName: string;
+  @Column({ length: 255 })
+  ruleName: string;
 
-    @Column({ type: 'text', nullable: true })
-    description: string;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
-    @Column({ length: 100, nullable: true })
-    category: string;
+  @Column({ length: 100, nullable: true })
+  category: string;
 
-    @Column({ length: 255, nullable: true })
-    itemFilter: string;
+  @Column({ length: 255, nullable: true })
+  itemFilter: string;
 
-    @Column({ type: 'varchar', length: 40, default: 'reorder-point' })
-    method: ReorderRuleMethod;
+  @Column({ type: 'varchar', length: 40, default: 'reorder-point' })
+  method: ReorderRuleMethod;
 
-    @Column({ default: false })
-    autoApprove: boolean;
+  @Column({ default: false })
+  autoApprove: boolean;
 
-    @Column({ type: 'varchar', length: 20, default: 'medium' })
-    priority: ReorderRulePriority;
+  @Column({ type: 'varchar', length: 20, default: 'medium' })
+  priority: ReorderRulePriority;
 
-    @Column({ length: 255, nullable: true })
-    supplier: string;
+  @Column({ length: 255, nullable: true })
+  supplier: string;
 
-    @Column({ type: 'integer', default: 0 })
-    leadTimeDays: number;
+  @Column({ type: 'integer', default: 0 })
+  leadTimeDays: number;
 
-    @Column({ type: 'integer', default: 0 })
-    safetyStockDays: number;
+  @Column({ type: 'integer', default: 0 })
+  safetyStockDays: number;
 
-    @Column({ default: true })
-    isActive: boolean;
+  @Column({ default: true })
+  isActive: boolean;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

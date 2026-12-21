@@ -57,11 +57,7 @@ export class AttachmentsService {
     const ext = extname(file.originalname || '') || '';
     const objectKey = join(UPLOAD_DIR, `${randomUUID()}${ext}`);
     const mimeType = file.mimetype || 'application/octet-stream';
-    const { storageKey } = await this.storage.put(
-      objectKey,
-      this.toBuffer(file),
-      mimeType,
-    );
+    const { storageKey } = await this.storage.put(objectKey, this.toBuffer(file), mimeType);
 
     const row = this.repo.create({
       entityType,
@@ -209,8 +205,7 @@ export class AttachmentsService {
         const anyV = v as any;
         if (anyV.text) return String(anyV.text);
         if (anyV.result !== undefined) return String(anyV.result);
-        if (anyV.richText)
-          return anyV.richText.map((r: any) => r.text).join('');
+        if (anyV.richText) return anyV.richText.map((r: any) => r.text).join('');
         if (anyV instanceof Date) return anyV.toISOString();
       }
       return String(v);

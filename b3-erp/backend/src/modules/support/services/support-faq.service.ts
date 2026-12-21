@@ -32,9 +32,7 @@ export class SupportFaqService {
     return faq;
   }
 
-  async create(
-    data: Partial<SupportFaq> & { companyId: string },
-  ): Promise<SupportFaq> {
+  async create(data: Partial<SupportFaq> & { companyId: string }): Promise<SupportFaq> {
     if (!data.faqId) {
       data.faqId = await nextDocumentNumber(this.repo, 'faqId', {
         companyId: data.companyId,

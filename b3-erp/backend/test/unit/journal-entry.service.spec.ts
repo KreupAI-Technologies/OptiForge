@@ -33,7 +33,13 @@ describe('JournalEntryService', () => {
   let dataSource: { transaction: jest.Mock; getRepository: jest.Mock };
 
   const line = (n: number, accountId: string, debit: number, credit: number) =>
-    ({ lineNumber: n, accountId, description: `line ${n}`, debitAmount: debit, creditAmount: credit }) as any;
+    ({
+      lineNumber: n,
+      accountId,
+      description: `line ${n}`,
+      debitAmount: debit,
+      creditAmount: credit,
+    }) as any;
 
   const entry = (overrides: Partial<JournalEntry> = {}): JournalEntry =>
     ({
@@ -66,7 +72,8 @@ describe('JournalEntryService', () => {
       // Lines are re-read inside the transaction: hand back the entry's own.
       find: jest.fn(async (e: any, opts: any) =>
         e === JournalEntryLine
-          ? ((await jeRepo.findOne({ where: { id: opts?.where?.journalEntryId } } as any)) as any)?.lines ?? []
+          ? (((await jeRepo.findOne({ where: { id: opts?.where?.journalEntryId } } as any)) as any)
+              ?.lines ?? [])
           : [],
       ),
       // Locked numbering (nextSequentialNumber): advisory lock, then MAX(tail).
@@ -91,7 +98,10 @@ describe('JournalEntryService', () => {
       providers: [
         JournalEntryService,
         { provide: getRepositoryToken(JournalEntry), useValue: jeRepo },
-        { provide: getRepositoryToken(JournalEntryLine), useValue: createMockRepository<JournalEntryLine>() },
+        {
+          provide: getRepositoryToken(JournalEntryLine),
+          useValue: createMockRepository<JournalEntryLine>(),
+        },
         { provide: getRepositoryToken(GeneralLedger), useValue: glRepo },
         { provide: DataSource, useValue: dataSource },
       ],
@@ -192,9 +202,9 @@ describe('JournalEntryService', () => {
 
     it('refuses unbalanced replacement lines', async () => {
       jeRepo.findOne.mockResolvedValue(entry());
-      await expect(
-        service.update('je-1', { lines: [line(1, 'a', 50, 0)] } as any),
-      ).rejects.toThrow('Journal entry is not balanced');
+      await expect(service.update('je-1', { lines: [line(1, 'a', 50, 0)] } as any)).rejects.toThrow(
+        'Journal entry is not balanced',
+      );
       expect(manager.delete).not.toHaveBeenCalled();
     });
 
@@ -286,9 +296,15 @@ describe('JournalEntryService', () => {
 
       await service.post('je-1', 'accountant');
 
-      const glRows = manager.create.mock.calls.filter(([e]) => e === GeneralLedger).map(([, d]) => d);
+      const glRows = manager.create.mock.calls
+        .filter(([e]) => e === GeneralLedger)
+        .map(([, d]) => d);
       expect(glRows).toHaveLength(2);
-      expect(glRows[0]).toMatchObject({ accountId: 'rent-expense', debitAmount: 100, netAmount: 100 });
+      expect(glRows[0]).toMatchObject({
+        accountId: 'rent-expense',
+        debitAmount: 100,
+        netAmount: 100,
+      });
       expect(glRows[1]).toMatchObject({ accountId: 'cash', creditAmount: 100, netAmount: -100 });
       expect(je.status).toBe(JournalStatus.POSTED);
       expect(je.postedBy).toBe('accountant');
@@ -297,9 +313,13 @@ describe('JournalEntryService', () => {
 
     it('refuses to post twice or to post an unapproved entry', async () => {
       jeRepo.findOne.mockResolvedValueOnce(entry({ status: JournalStatus.POSTED }));
-      await expect(service.post('je-1', 'a')).rejects.toThrow('Cannot post a journal entry in status Posted');
+      await expect(service.post('je-1', 'a')).rejects.toThrow(
+        'Cannot post a journal entry in status Posted',
+      );
       jeRepo.findOne.mockResolvedValueOnce(entry({ status: JournalStatus.DRAFT }));
-      await expect(service.post('je-1', 'a')).rejects.toThrow('Cannot post a journal entry in status Draft');
+      await expect(service.post('je-1', 'a')).rejects.toThrow(
+        'Cannot post a journal entry in status Draft',
+      );
       jeRepo.findOne.mockResolvedValueOnce(null);
       await expect(service.post('je-1', 'a')).rejects.toThrow(NotFoundException);
     });
@@ -312,7 +332,11 @@ describe('JournalEntryService', () => {
         where.id === 'je-1' ? original : entry({ id: where.id, status: JournalStatus.APPROVED }),
       );
 
-      await service.reverse('je-1', { reversedBy: 'controller', reversalDate: '2026-02-01', reason: 'dup' });
+      await service.reverse('je-1', {
+        reversedBy: 'controller',
+        reversalDate: '2026-02-01',
+        reason: 'dup',
+      });
 
       const reversalLines = manager.create.mock.calls
         .filter(([e, d]) => e === JournalEntryLine && d.description?.startsWith('Reversal:'))
@@ -328,17 +352,19 @@ describe('JournalEntryService', () => {
 
     it('only reverses posted, not-yet-reversed entries', async () => {
       jeRepo.findOne.mockResolvedValueOnce(entry());
-      await expect(service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' })).rejects.toThrow(
-        'Can only reverse posted',
+      await expect(
+        service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' }),
+      ).rejects.toThrow('Can only reverse posted');
+      jeRepo.findOne.mockResolvedValueOnce(
+        entry({ status: JournalStatus.POSTED, isReversed: true }),
       );
-      jeRepo.findOne.mockResolvedValueOnce(entry({ status: JournalStatus.POSTED, isReversed: true }));
-      await expect(service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' })).rejects.toThrow(
-        'already reversed',
-      );
+      await expect(
+        service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' }),
+      ).rejects.toThrow('already reversed');
       jeRepo.findOne.mockResolvedValueOnce(null);
-      await expect(service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' })).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.reverse('je-1', { reversedBy: 'a', reversalDate: '2026-02-01' }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -348,7 +374,10 @@ describe('JournalEntryService', () => {
       await service.generateRecurring('je-1');
       expect(manager.create).toHaveBeenCalledWith(
         JournalEntry,
-        expect.objectContaining({ description: 'Rent (Auto-generated)', status: JournalStatus.DRAFT }),
+        expect.objectContaining({
+          description: 'Rent (Auto-generated)',
+          status: JournalStatus.DRAFT,
+        }),
       );
     });
 

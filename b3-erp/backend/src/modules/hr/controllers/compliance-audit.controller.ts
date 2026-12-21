@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ComplianceAuditService } from '../services/compliance-audit.service';
 import { ComplianceAudit } from '../entities/compliance-audit.entity';
@@ -39,7 +30,8 @@ export class ComplianceAuditController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(ComplianceAudit)) body: Partial<ComplianceAudit> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceAudit))
+    body: Partial<ComplianceAudit> & { companyId: string },
   ): Promise<ComplianceAudit> {
     return this.service.create({
       ...body,
@@ -50,7 +42,8 @@ export class ComplianceAuditController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ComplianceAudit, { deny: WORKFLOW_OWNED })) body: Partial<ComplianceAudit>,
+    @Body(new EntityBodyPipe(ComplianceAudit, { deny: WORKFLOW_OWNED }))
+    body: Partial<ComplianceAudit>,
   ): Promise<ComplianceAudit> {
     return this.service.update(id, body);
   }

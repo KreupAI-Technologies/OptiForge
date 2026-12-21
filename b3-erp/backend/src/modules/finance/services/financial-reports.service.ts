@@ -13,7 +13,7 @@ export class FinancialReportsService {
   constructor(
     @InjectRepository(Invoice)
     private readonly invoiceRepository: Repository<Invoice>,
-  ) { }
+  ) {}
 
   async getReceivablesAging(params: {
     asOfDate?: string;
@@ -155,11 +155,7 @@ export class FinancialReportsService {
       },
     );
 
-    const overdue =
-      summary.days30to60 +
-      summary.days60to90 +
-      summary.days90to120 +
-      summary.over120;
+    const overdue = summary.days30to60 + summary.days60to90 + summary.days90to120 + summary.over120;
 
     return {
       reportType,

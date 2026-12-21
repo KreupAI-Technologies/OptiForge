@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportKnownErrorService } from '../services/support-known-error.service';
 import { SupportKnownError } from '../entities/support-known-error.entity';
@@ -31,7 +22,8 @@ export class SupportKnownErrorController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportKnownError)) body: Partial<SupportKnownError> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportKnownError))
+    body: Partial<SupportKnownError> & { companyId: string },
   ): Promise<SupportKnownError> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

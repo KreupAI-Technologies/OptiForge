@@ -32,7 +32,9 @@ export class ProjectSettingsService {
     return row?.defaultProjectPrefix || DEFAULT_PROJECT_PREFIX;
   }
 
-  async update(data: { defaultProjectPrefix?: unknown }): Promise<{ defaultProjectPrefix: string }> {
+  async update(data: {
+    defaultProjectPrefix?: unknown;
+  }): Promise<{ defaultProjectPrefix: string }> {
     const companyId = this.company();
     const { prefix, problem } = normalisePrefix(data?.defaultProjectPrefix);
     if (problem) throw new BadRequestException(problem);

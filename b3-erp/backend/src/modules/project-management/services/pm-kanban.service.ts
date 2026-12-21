@@ -11,7 +11,10 @@ export class PmKanbanService {
     private readonly repo: Repository<PmKanbanCardEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), column?: string): Promise<PmKanbanCardEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    column?: string,
+  ): Promise<PmKanbanCardEntity[]> {
     const where: any = { companyId };
     if (column) where.column = column;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });

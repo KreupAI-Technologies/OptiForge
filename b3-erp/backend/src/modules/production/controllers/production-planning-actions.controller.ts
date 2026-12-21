@@ -12,9 +12,7 @@ import { ProductionPlan } from '../entities/production-plan.entity';
 @ApiTags('Production - Planning Actions')
 @Controller('production')
 export class ProductionPlanningActionsController {
-  constructor(
-    private readonly service: ProductionPlanningActionsService,
-  ) {}
+  constructor(private readonly service: ProductionPlanningActionsService) {}
 
   @Post('mrp/bulk-requisitions')
   @ApiOperation({

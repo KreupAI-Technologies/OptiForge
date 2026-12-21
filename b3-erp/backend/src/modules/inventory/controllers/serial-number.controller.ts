@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SerialNumberService } from '../services/serial-number.service';
-import {
-  CreateSerialNumberDto,
-  UpdateSerialNumberDto,
-  SerialNumberResponseDto,
-} from '../dto';
+import { CreateSerialNumberDto, UpdateSerialNumberDto, SerialNumberResponseDto } from '../dto';
 
 @ApiTags('Inventory - Serial Number')
 @Controller('inventory/serial-numbers')
@@ -32,9 +22,7 @@ export class SerialNumberController {
   @Post()
   @ApiOperation({ summary: 'Create a new serial number' })
   @ApiResponse({ status: HttpStatus.CREATED, type: SerialNumberResponseDto })
-  async create(
-    @Body() createDto: CreateSerialNumberDto,
-  ): Promise<SerialNumberResponseDto> {
+  async create(@Body() createDto: CreateSerialNumberDto): Promise<SerialNumberResponseDto> {
     return this.serialNumberService.create(createDto);
   }
 

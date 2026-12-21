@@ -61,7 +61,9 @@ export class AfterSalesKnowledgeAuthoring1797530000000 implements MigrationInter
     await q.query(`ALTER TABLE "as_troubleshooting_guides"
       DROP COLUMN "unhelpful", DROP COLUMN "requiresService", DROP COLUMN "timeEstimateMinutes",
       DROP COLUMN "relatedProducts", DROP COLUMN "causes", DROP COLUMN "symptoms"`);
-    await q.query(`ALTER TABLE "as_knowledge_manuals" DROP COLUMN "fileName", DROP COLUMN "attachmentId"`);
+    await q.query(
+      `ALTER TABLE "as_knowledge_manuals" DROP COLUMN "fileName", DROP COLUMN "attachmentId"`,
+    );
     await q.query(`ALTER TABLE "as_knowledge_faqs" DROP COLUMN "author"`);
     await q.query(`ALTER TABLE "after_sales_knowledge_base"
       DROP COLUMN "publishedAt", DROP COLUMN "unhelpful", DROP COLUMN "helpful",

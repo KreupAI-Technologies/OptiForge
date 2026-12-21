@@ -1,4 +1,11 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /** A lead automation rule: trigger → conditions → actions. */
 @Entity('crm_workflow_rules')
@@ -29,7 +36,13 @@ export class CrmWorkflowRule {
   trigger: { type: string; config?: Record<string, any> };
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  conditions: Array<{ id?: string; field: string; operator: string; value?: string; logicOperator?: 'AND' | 'OR' }>;
+  conditions: Array<{
+    id?: string;
+    field: string;
+    operator: string;
+    value?: string;
+    logicOperator?: 'AND' | 'OR';
+  }>;
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
   actions: Array<{ id?: string; type: string; config?: Record<string, any>; delay?: number }>;

@@ -24,7 +24,10 @@ import { ElearningCourseController } from './controllers/elearning-course.contro
 import { SkillAssessmentController } from './controllers/skill-assessment.controller';
 import { PerDiemRateController } from './controllers/per-diem-rate.controller';
 import { ExpenseBudgetController } from './controllers/expense-budget.controller';
-import { ExpenseCategoryController, ExpenseApprovalRuleController } from './controllers/expense-settings.controller';
+import {
+  ExpenseCategoryController,
+  ExpenseApprovalRuleController,
+} from './controllers/expense-settings.controller';
 import { PolicyAcknowledgmentController } from './controllers/policy-acknowledgment.controller';
 import { TimesheetController } from './controllers/timesheet.controller';
 import { HrTeamService } from './services/hr-team.service';

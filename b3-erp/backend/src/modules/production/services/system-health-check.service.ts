@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SystemHealthCheck, HealthCheckStatus } from '../entities/system-health-check.entity';
@@ -30,7 +27,9 @@ export class SystemHealthCheckService {
     }
 
     if (filters?.overallStatus) {
-      query.andWhere('check.overallStatus = :overallStatus', { overallStatus: filters.overallStatus });
+      query.andWhere('check.overallStatus = :overallStatus', {
+        overallStatus: filters.overallStatus,
+      });
     }
 
     query.orderBy('check.checkTimestamp', 'DESC');
@@ -57,13 +56,42 @@ export class SystemHealthCheckService {
 
     // Mock health check results
     const componentStatuses = [
-      { componentId: 'db-1', componentName: 'Primary Database', componentType: 'database' as const, status: 'healthy' as const, healthScore: 98, responseTime: 15, lastError: null, metrics: { connections: 45, queryTime: 12 } },
-      { componentId: 'api-1', componentName: 'Production API', componentType: 'api' as const, status: 'healthy' as const, healthScore: 95, responseTime: 25, lastError: null, metrics: { requestsPerMin: 1200, errorRate: 0.1 } },
-      { componentId: 'mes-1', componentName: 'MES Integration', componentType: 'integration' as const, status: 'healthy' as const, healthScore: 92, responseTime: 45, lastError: null, metrics: { syncRate: 99, pendingItems: 5 } },
+      {
+        componentId: 'db-1',
+        componentName: 'Primary Database',
+        componentType: 'database' as const,
+        status: 'healthy' as const,
+        healthScore: 98,
+        responseTime: 15,
+        lastError: null,
+        metrics: { connections: 45, queryTime: 12 },
+      },
+      {
+        componentId: 'api-1',
+        componentName: 'Production API',
+        componentType: 'api' as const,
+        status: 'healthy' as const,
+        healthScore: 95,
+        responseTime: 25,
+        lastError: null,
+        metrics: { requestsPerMin: 1200, errorRate: 0.1 },
+      },
+      {
+        componentId: 'mes-1',
+        componentName: 'MES Integration',
+        componentType: 'integration' as const,
+        status: 'healthy' as const,
+        healthScore: 92,
+        responseTime: 45,
+        lastError: null,
+        metrics: { syncRate: 99, pendingItems: 5 },
+      },
     ];
 
-    const overallHealthScore = componentStatuses.reduce((sum, c) => sum + c.healthScore, 0) / componentStatuses.length;
-    const overallStatus: HealthCheckStatus = overallHealthScore >= 90 ? 'healthy' : overallHealthScore >= 70 ? 'degraded' : 'unhealthy';
+    const overallHealthScore =
+      componentStatuses.reduce((sum, c) => sum + c.healthScore, 0) / componentStatuses.length;
+    const overallStatus: HealthCheckStatus =
+      overallHealthScore >= 90 ? 'healthy' : overallHealthScore >= 70 ? 'degraded' : 'unhealthy';
 
     const checkNumber = await nextDocumentNumber(this.systemHealthCheckRepository, 'checkNumber', {
       companyId,
@@ -83,8 +111,20 @@ export class SystemHealthCheckService {
         replicationStatus: 'synchronized',
       },
       apiHealth: [
-        { endpoint: '/api/production', status: 'healthy', responseTime: 25, errorRate: 0.1, requestsPerMinute: 500 },
-        { endpoint: '/api/quality', status: 'healthy', responseTime: 30, errorRate: 0.2, requestsPerMinute: 200 },
+        {
+          endpoint: '/api/production',
+          status: 'healthy',
+          responseTime: 25,
+          errorRate: 0.1,
+          requestsPerMinute: 500,
+        },
+        {
+          endpoint: '/api/quality',
+          status: 'healthy',
+          responseTime: 30,
+          errorRate: 0.2,
+          requestsPerMinute: 200,
+        },
       ],
       resourceUsage: {
         cpu: { usage: 35, cores: 8 },
@@ -115,10 +155,11 @@ export class SystemHealthCheckService {
     return {
       periodDays: days,
       checkCount: checks.length,
-      avgHealthScore: checks.length > 0
-        ? checks.reduce((sum, c) => sum + c.overallHealthScore, 0) / checks.length
-        : 0,
-      dataPoints: checks.map(c => ({
+      avgHealthScore:
+        checks.length > 0
+          ? checks.reduce((sum, c) => sum + c.overallHealthScore, 0) / checks.length
+          : 0,
+      dataPoints: checks.map((c) => ({
         timestamp: c.checkTimestamp,
         healthScore: c.overallHealthScore,
         status: c.overallStatus,

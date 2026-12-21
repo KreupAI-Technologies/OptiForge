@@ -11,7 +11,10 @@ export class PmDispatchCatalogService {
     private readonly repo: Repository<PmDispatchCatalogEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmDispatchCatalogEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmDispatchCatalogEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,7 +31,10 @@ export class PmDispatchCatalogService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmDispatchCatalogEntity>): Promise<PmDispatchCatalogEntity> {
+  async update(
+    id: string,
+    data: Partial<PmDispatchCatalogEntity>,
+  ): Promise<PmDispatchCatalogEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

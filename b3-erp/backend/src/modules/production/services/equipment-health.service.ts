@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EquipmentHealth, HealthStatus } from '../entities/equipment-health.entity';
@@ -72,7 +69,7 @@ export class EquipmentHealthService {
 
     // Get latest record for each equipment
     const latestByEquipment = new Map<string, EquipmentHealth>();
-    records.forEach(r => {
+    records.forEach((r) => {
       const existing = latestByEquipment.get(r.equipmentId);
       if (!existing || new Date(r.assessmentDate) > new Date(existing.assessmentDate)) {
         latestByEquipment.set(r.equipmentId, r);
@@ -89,17 +86,18 @@ export class EquipmentHealthService {
       critical: 0,
     };
 
-    latestRecords.forEach(r => {
+    latestRecords.forEach((r) => {
       statusCounts[r.healthStatus]++;
     });
 
-    const avgHealthScore = latestRecords.length > 0
-      ? latestRecords.reduce((sum, r) => sum + r.healthScore, 0) / latestRecords.length
-      : 0;
+    const avgHealthScore =
+      latestRecords.length > 0
+        ? latestRecords.reduce((sum, r) => sum + r.healthScore, 0) / latestRecords.length
+        : 0;
 
     const criticalAlerts = latestRecords
-      .filter(r => r.healthStatus === 'critical' || r.healthStatus === 'poor')
-      .map(r => ({
+      .filter((r) => r.healthStatus === 'critical' || r.healthStatus === 'poor')
+      .map((r) => ({
         equipmentId: r.equipmentId,
         equipmentName: r.equipmentName,
         healthScore: r.healthScore,
@@ -119,9 +117,9 @@ export class EquipmentHealthService {
 
     const alerts: any[] = [];
 
-    records.forEach(r => {
+    records.forEach((r) => {
       if (r.predictedFailures) {
-        r.predictedFailures.forEach(failure => {
+        r.predictedFailures.forEach((failure) => {
           if (failure.probability > 0.5) {
             alerts.push({
               equipmentId: r.equipmentId,

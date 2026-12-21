@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { CrmSalesTeamMemberService } from './services/crm-sales-team-member.service';
 import { CrmSalesTeamMember } from './entities/crm-sales-team-member.entity';
 import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
@@ -30,7 +41,10 @@ export class CrmSalesTeamMemberController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmSalesTeamMember)) data: Partial<CrmSalesTeamMember>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmSalesTeamMember)) data: Partial<CrmSalesTeamMember>,
+  ) {
     return this.service.update(id, data);
   }
 

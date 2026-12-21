@@ -34,7 +34,11 @@ export class SafetyTrainingService {
     private readonly repo: Repository<SafetyTraining>,
   ) {}
 
-  async findAll(companyId: string, recordType?: string, status?: string): Promise<SafetyTraining[]> {
+  async findAll(
+    companyId: string,
+    recordType?: string,
+    status?: string,
+  ): Promise<SafetyTraining[]> {
     const where: Record<string, any> = { companyId };
     if (recordType) where.recordType = In(recordType.split(','));
     if (status) where.status = In(status.split(','));
@@ -59,8 +63,16 @@ export class SafetyTrainingService {
 
   // --- Policies ---------------------------------------------------------------
 
-  async createPolicy(body: { title: string; category: string; owner: string; description?: string; reviewEveryMonths?: number }): Promise<SafetyTraining> {
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `SP-${String(n).padStart(3, '0')}` });
+  async createPolicy(body: {
+    title: string;
+    category: string;
+    owner: string;
+    description?: string;
+    reviewEveryMonths?: number;
+  }): Promise<SafetyTraining> {
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `SP-${String(n).padStart(3, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId: this.company(),
@@ -72,14 +84,29 @@ export class SafetyTrainingService {
         description: body.description?.trim() || null,
         version: '1.0',
         status: 'draft',
-        meta: { reviewEveryMonths: body.reviewEveryMonths ?? 12, createdBy: actor(), acknowledgements: [], history: [] },
+        meta: {
+          reviewEveryMonths: body.reviewEveryMonths ?? 12,
+          createdBy: actor(),
+          acknowledgements: [],
+          history: [],
+        },
       } as Partial<SafetyTraining>),
     );
   }
 
-  async updatePolicy(id: string, body: { title: string; category: string; owner: string; description?: string; reviewEveryMonths?: number }): Promise<SafetyTraining> {
+  async updatePolicy(
+    id: string,
+    body: {
+      title: string;
+      category: string;
+      owner: string;
+      description?: string;
+      reviewEveryMonths?: number;
+    },
+  ): Promise<SafetyTraining> {
     const p = await this.ofType(id, 'policy');
-    if (p.status !== 'draft') throw new BadRequestException('Only a draft policy is edited; start a new version first');
+    if (p.status !== 'draft')
+      throw new BadRequestException('Only a draft policy is edited; start a new version first');
     p.title = body.title.trim();
     p.category = body.category;
     p.owner = body.owner.trim();
@@ -97,28 +124,48 @@ export class SafetyTrainingService {
   async publishPolicy(id: string): Promise<SafetyTraining> {
     const p = await this.ofType(id, 'policy');
     if (p.status !== 'draft') throw new BadRequestException(`Policy is ${p.status}`);
-    const authors = [p.meta?.revisedBy ?? p.meta?.createdBy, ...(p.meta?.editors ?? [])].filter(Boolean);
-    if (authors.includes(actor()) && noSelf()) throw new BadRequestException('Whoever wrote or edited this version cannot publish it');
+    const authors = [p.meta?.revisedBy ?? p.meta?.createdBy, ...(p.meta?.editors ?? [])].filter(
+      Boolean,
+    );
+    if (authors.includes(actor()) && noSelf())
+      throw new BadRequestException('Whoever wrote or edited this version cannot publish it');
     const on = today();
     p.status = 'active';
     p.effectiveDate = on;
     p.reviewDate = addMonths(on, Number(p.meta?.reviewEveryMonths) || 12);
-    p.meta = { ...(p.meta ?? {}), publishedBy: actor(), publishedAt: new Date().toISOString(), acknowledgements: [] };
+    p.meta = {
+      ...(p.meta ?? {}),
+      publishedBy: actor(),
+      publishedAt: new Date().toISOString(),
+      acknowledgements: [],
+    };
     return this.repo.save(p);
   }
 
   /** Start the next version of an active policy; acknowledgements restart when it is published. */
   async revisePolicy(id: string, changeNote: string): Promise<SafetyTraining> {
     const p = await this.ofType(id, 'policy');
-    if (p.status !== 'active') throw new BadRequestException('Only an active policy gets a new version');
+    if (p.status !== 'active')
+      throw new BadRequestException('Only an active policy gets a new version');
     if (!changeNote?.trim()) throw new BadRequestException('Say what changes');
     const history = [
       ...(p.meta?.history ?? []),
-      { version: p.version, effectiveDate: p.effectiveDate, publishedBy: p.meta?.publishedBy, acknowledged: (p.meta?.acknowledgements ?? []).length },
+      {
+        version: p.version,
+        effectiveDate: p.effectiveDate,
+        publishedBy: p.meta?.publishedBy,
+        acknowledged: (p.meta?.acknowledgements ?? []).length,
+      },
     ];
     p.version = bumpMajor(p.version);
     p.status = 'draft';
-    p.meta = { ...(p.meta ?? {}), history, revisedBy: actor(), editors: [], changeNote: changeNote.trim() };
+    p.meta = {
+      ...(p.meta ?? {}),
+      history,
+      revisedBy: actor(),
+      editors: [],
+      changeNote: changeNote.trim(),
+    };
     return this.repo.save(p);
   }
 
@@ -129,18 +176,24 @@ export class SafetyTrainingService {
       const p = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!p) throw new NotFoundException(`Safety record ${id} not found`);
       if (p.recordType !== 'policy') throw new BadRequestException('Not a policy');
-      if (p.status !== 'active') throw new BadRequestException('Only an active policy can be acknowledged');
+      if (p.status !== 'active')
+        throw new BadRequestException('Only an active policy can be acknowledged');
       const who = actor();
       const acks: Array<{ by: string; at: string }> = p.meta?.acknowledgements ?? [];
-      if (acks.some((a) => a.by === who)) throw new BadRequestException(`You have already acknowledged v${p.version}`);
-      p.meta = { ...(p.meta ?? {}), acknowledgements: [...acks, { by: who, at: new Date().toISOString() }] };
+      if (acks.some((a) => a.by === who))
+        throw new BadRequestException(`You have already acknowledged v${p.version}`);
+      p.meta = {
+        ...(p.meta ?? {}),
+        acknowledgements: [...acks, { by: who, at: new Date().toISOString() }],
+      };
       return repo.save(p);
     });
   }
 
   async retire(id: string, reason: string): Promise<SafetyTraining> {
     const p = await this.findOne(id);
-    if (!['policy', 'procedure'].includes(p.recordType)) throw new BadRequestException('Only policies and procedures are retired');
+    if (!['policy', 'procedure'].includes(p.recordType))
+      throw new BadRequestException('Only policies and procedures are retired');
     if (p.status === 'retired') throw new BadRequestException('Already retired');
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     p.status = 'retired';
@@ -160,9 +213,12 @@ export class SafetyTrainingService {
     validityMonths?: number;
     duration?: string;
   }): Promise<SafetyTraining> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the training for today or later');
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the training for today or later');
     const year = new Date().getFullYear();
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `STR-${year}-${String(n).padStart(4, '0')}` });
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `STR-${year}-${String(n).padStart(4, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId: this.company(),
@@ -182,22 +238,33 @@ export class SafetyTrainingService {
     );
   }
 
-  async completeTraining(id: string, body: { completedDate?: string; passed: boolean; score?: number; certificateNo?: string }): Promise<SafetyTraining> {
+  async completeTraining(
+    id: string,
+    body: { completedDate?: string; passed: boolean; score?: number; certificateNo?: string },
+  ): Promise<SafetyTraining> {
     const t = await this.ofType(id, 'training');
     if (t.status !== 'scheduled') throw new BadRequestException(`Training is ${t.status}`);
     const done = body.completedDate ?? today();
-    if (done > today()) throw new BadRequestException('The completion date cannot be in the future');
+    if (done > today())
+      throw new BadRequestException('The completion date cannot be in the future');
     t.completedDate = done;
     t.status = body.passed ? 'completed' : 'failed';
     t.compliancePercent = body.score ?? (null as unknown as number);
-    t.reviewDate = body.passed ? addMonths(done, Number(t.meta?.validityMonths) || 12) : (null as unknown as string);
-    t.meta = { ...(t.meta ?? {}), recordedBy: actor(), certificateNo: body.certificateNo?.trim() || null };
+    t.reviewDate = body.passed
+      ? addMonths(done, Number(t.meta?.validityMonths) || 12)
+      : (null as unknown as string);
+    t.meta = {
+      ...(t.meta ?? {}),
+      recordedBy: actor(),
+      certificateNo: body.certificateNo?.trim() || null,
+    };
     return this.repo.save(t);
   }
 
   async cancelTraining(id: string, reason: string): Promise<SafetyTraining> {
     const t = await this.ofType(id, 'training');
-    if (t.status !== 'scheduled') throw new BadRequestException('Only a scheduled training can be cancelled');
+    if (t.status !== 'scheduled')
+      throw new BadRequestException('Only a scheduled training can be cancelled');
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     t.status = 'cancelled';
     t.remarks = `Cancelled by ${actor()}: ${reason.trim()}`;
@@ -206,17 +273,35 @@ export class SafetyTrainingService {
 
   // --- Committee ----------------------------------------------------------------
 
-  async addMember(body: { memberName: string; role: string; department?: string; termEnds: string }): Promise<SafetyTraining> {
+  async addMember(body: {
+    memberName: string;
+    role: string;
+    department?: string;
+    termEnds: string;
+  }): Promise<SafetyTraining> {
     if (body.termEnds < today()) throw new BadRequestException('The term must end in the future');
     const companyId = this.company();
-    const active = await this.repo.find({ where: { companyId, recordType: 'committee', status: 'active' } });
-    if (active.some((m) => (m.memberName ?? '').toLowerCase() === body.memberName.trim().toLowerCase())) {
+    const active = await this.repo.find({
+      where: { companyId, recordType: 'committee', status: 'active' },
+    });
+    if (
+      active.some(
+        (m) => (m.memberName ?? '').toLowerCase() === body.memberName.trim().toLowerCase(),
+      )
+    ) {
       throw new BadRequestException(`${body.memberName} is already on the committee`);
     }
-    if (['Chairperson', 'Secretary'].includes(body.role) && active.some((m) => m.role === body.role)) {
-      throw new BadRequestException(`The committee already has a ${body.role}; end their term first`);
+    if (
+      ['Chairperson', 'Secretary'].includes(body.role) &&
+      active.some((m) => m.role === body.role)
+    ) {
+      throw new BadRequestException(
+        `The committee already has a ${body.role}; end their term first`,
+      );
     }
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `SCM-${String(n).padStart(3, '0')}` });
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `SCM-${String(n).padStart(3, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId,
@@ -243,9 +328,18 @@ export class SafetyTrainingService {
     return this.repo.save(m);
   }
 
-  async scheduleMeeting(body: { title: string; scheduledDate: string; time?: string; room?: string; agenda?: string }): Promise<SafetyTraining> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the meeting for today or later');
-    const code = await nextDocumentNumber(this.repo, 'code', { format: (n) => `SCMT-${String(n).padStart(4, '0')}` });
+  async scheduleMeeting(body: {
+    title: string;
+    scheduledDate: string;
+    time?: string;
+    room?: string;
+    agenda?: string;
+  }): Promise<SafetyTraining> {
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the meeting for today or later');
+    const code = await nextDocumentNumber(this.repo, 'code', {
+      format: (n) => `SCMT-${String(n).padStart(4, '0')}`,
+    });
     return this.repo.save(
       this.repo.create({
         companyId: this.company(),
@@ -263,13 +357,19 @@ export class SafetyTrainingService {
   /** Minutes close the meeting; each agreed action becomes an open action item. */
   async recordMinutes(
     id: string,
-    body: { minutes: string; attendees: string[]; actions?: Array<{ title: string; owner: string; due: string; priority: string }> },
+    body: {
+      minutes: string;
+      attendees: string[];
+      actions?: Array<{ title: string; owner: string; due: string; priority: string }>;
+    },
   ): Promise<{ meeting: SafetyTraining; actions: SafetyTraining[] }> {
     const mt = await this.ofType(id, 'committee-meeting');
     if (mt.status !== 'scheduled') throw new BadRequestException(`Meeting is ${mt.status}`);
-    if ((mt.scheduledDate ?? '') > today()) throw new BadRequestException('Minutes are recorded once the meeting has happened');
+    if ((mt.scheduledDate ?? '') > today())
+      throw new BadRequestException('Minutes are recorded once the meeting has happened');
     const attendees = body.attendees.map((a) => a.trim()).filter(Boolean);
-    if (attendees.length < 2) throw new BadRequestException('A meeting needs at least two attendees');
+    if (attendees.length < 2)
+      throw new BadRequestException('A meeting needs at least two attendees');
     return this.repo.manager.transaction(async (m) => {
       const repo = m.getRepository(SafetyTraining);
       const actions: SafetyTraining[] = [];
@@ -292,7 +392,13 @@ export class SafetyTrainingService {
       mt.status = 'completed';
       mt.completedDate = mt.scheduledDate;
       mt.participants = attendees.length;
-      mt.meta = { ...(mt.meta ?? {}), minutes: body.minutes.trim(), attendees, minutedBy: actor(), actionCount: actions.length };
+      mt.meta = {
+        ...(mt.meta ?? {}),
+        minutes: body.minutes.trim(),
+        attendees,
+        minutedBy: actor(),
+        actionCount: actions.length,
+      };
       return { meeting: await repo.save(mt), actions };
     });
   }
@@ -310,14 +416,17 @@ export class SafetyTrainingService {
 
   async create(data: Partial<SafetyTraining> & { companyId: string }): Promise<SafetyTraining> {
     if ((data.recordType ?? 'procedure') !== 'procedure') {
-      throw new BadRequestException('Use the policy, training or committee actions for this record');
+      throw new BadRequestException(
+        'Use the policy, training or committee actions for this record',
+      );
     }
     return this.repo.save(this.repo.create({ ...data, recordType: 'procedure' }));
   }
 
   async update(id: string, data: Partial<SafetyTraining>): Promise<SafetyTraining> {
     const entity = await this.findOne(id);
-    if (entity.recordType !== 'procedure') throw new BadRequestException('Use the workflow actions for this record');
+    if (entity.recordType !== 'procedure')
+      throw new BadRequestException('Use the workflow actions for this record');
     const { recordType, companyId, code, ...rest } = data as any;
     Object.assign(entity, rest);
     return this.repo.save(entity);
@@ -333,7 +442,9 @@ export class SafetyTrainingService {
       (entity.recordType === 'committee' && entity.status === 'ended');
     if (locked) throw new BadRequestException('This record is kept for the safety file');
     if (entity.recordType === 'policy' && (entity.meta?.history ?? []).length) {
-      throw new BadRequestException('Earlier versions of this policy were published; retire it instead');
+      throw new BadRequestException(
+        'Earlier versions of this policy were published; retire it instead',
+      );
     }
     await this.repo.remove(entity);
   }

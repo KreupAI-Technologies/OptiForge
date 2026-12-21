@@ -9,7 +9,13 @@ import { NotificationService } from '../../notifications/services/notification.s
 import { EmailService } from '../../notifications/services/email.service';
 import { SmsService } from '../../notifications/services/sms.service';
 import { findUsersInRoles } from './role-members';
-import { AutomationAction, actionText, conditionsHold, ruleStats, splitAddresses } from './automation-engine';
+import {
+  AutomationAction,
+  actionText,
+  conditionsHold,
+  ruleStats,
+  splitAddresses,
+} from './automation-engine';
 import { runAsCompany } from '../../../common/tenancy/tenant-context';
 
 interface WorkflowEvent {
@@ -70,7 +76,11 @@ export class AutomationRunnerService {
   }
 
   async history(companyId: string, ruleId: string, limit = 50): Promise<AutomationRun[]> {
-    return this.runs.find({ where: { companyId, ruleId }, order: { createdAt: 'DESC' }, take: Math.min(Math.max(limit, 1), 200) });
+    return this.runs.find({
+      where: { companyId, ruleId },
+      order: { createdAt: 'DESC' },
+      take: Math.min(Math.max(limit, 1), 200),
+    });
   }
 
   private async execute(
@@ -83,7 +93,9 @@ export class AutomationRunnerService {
     const report: DeliveryReport = { delivered: [], failed: [] };
     let status = 'completed';
     try {
-      const actions = (Array.isArray(rule.actions) ? rule.actions : []) as unknown as AutomationAction[];
+      const actions = (Array.isArray(rule.actions)
+        ? rule.actions
+        : []) as unknown as AutomationAction[];
       for (const action of actions) await this.deliver(rule, action, payload, eventType, report);
       if (!report.delivered.length) status = report.failed.length ? 'failed' : 'no_recipients';
     } catch (e) {
@@ -124,7 +136,8 @@ export class AutomationRunnerService {
             type: 'rule',
             title,
             message: text,
-            priority: rule.priority === 'critical' ? 'urgent' : rule.priority === 'high' ? 'high' : 'info',
+            priority:
+              rule.priority === 'critical' ? 'urgent' : rule.priority === 'high' ? 'high' : 'info',
             metadata: { ruleId: rule.id, eventType },
           });
           report.delivered.push(u.username || u.email);
@@ -133,16 +146,28 @@ export class AutomationRunnerService {
         }
       }
     } else if (action.type === 'email') {
-      const to = [...new Set([...addresses.emails, ...users.map((u) => u.email).filter(Boolean).map((e) => e.toLowerCase())])];
+      const to = [
+        ...new Set([
+          ...addresses.emails,
+          ...users
+            .map((u) => u.email)
+            .filter(Boolean)
+            .map((e) => e.toLowerCase()),
+        ]),
+      ];
       const html = `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`;
       for (const addr of to) {
         if (await this.email.sendMail(addr, title, html, text)) report.delivered.push(addr);
         else report.failed.push({ to: addr, reason: 'Mail server refused the message' });
       }
-      for (const u of users.filter((x) => !x.email)) report.failed.push({ to: u.username, reason: 'User has no email address' });
-      for (const p of addresses.phones) report.failed.push({ to: p, reason: 'Email action: phone numbers are not used' });
+      for (const u of users.filter((x) => !x.email))
+        report.failed.push({ to: u.username, reason: 'User has no email address' });
+      for (const p of addresses.phones)
+        report.failed.push({ to: p, reason: 'Email action: phone numbers are not used' });
     } else {
-      const to = [...new Set([...addresses.phones, ...users.map((u) => u.phoneNumber).filter(Boolean)])];
+      const to = [
+        ...new Set([...addresses.phones, ...users.map((u) => u.phoneNumber).filter(Boolean)]),
+      ];
       for (const phone of to) {
         try {
           await this.sms.send(phone, `${title}\n${text}`.slice(0, 600));
@@ -151,8 +176,10 @@ export class AutomationRunnerService {
           report.failed.push({ to: phone, reason: (e as Error).message });
         }
       }
-      for (const u of users.filter((x) => !x.phoneNumber)) report.failed.push({ to: u.username, reason: 'User has no phone number' });
-      for (const m of addresses.emails) report.failed.push({ to: m, reason: 'SMS action: email addresses are not used' });
+      for (const u of users.filter((x) => !x.phoneNumber))
+        report.failed.push({ to: u.username, reason: 'User has no phone number' });
+      for (const m of addresses.emails)
+        report.failed.push({ to: m, reason: 'SMS action: email addresses are not used' });
     }
   }
 
@@ -160,7 +187,11 @@ export class AutomationRunnerService {
    * Active company users for an action: holders of its roles, plus its users
    * by id or username; a "user" that matches nobody is tried as a role code.
    */
-  private async recipients(companyId: string, action: AutomationAction, report: DeliveryReport): Promise<User[]> {
+  private async recipients(
+    companyId: string,
+    action: AutomationAction,
+    report: DeliveryReport,
+  ): Promise<User[]> {
     const refs = [...new Set((action.users ?? []).map((r) => String(r).trim()).filter(Boolean))];
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const ids = refs.filter((r) => uuid.test(r));
@@ -178,10 +209,18 @@ export class AutomationRunnerService {
     for (const role of [...new Set(roleRefs.map((r) => String(r).trim()).filter(Boolean))]) {
       const holders = await findUsersInRoles(this.dataSource, [role], companyId);
       if (holders.length) holderIds.push(...holders);
-      else report.failed.push({ to: role, reason: refs.includes(role) ? 'No such user or role in this company' : 'Nobody holds this role' });
+      else
+        report.failed.push({
+          to: role,
+          reason: refs.includes(role)
+            ? 'No such user or role in this company'
+            : 'Nobody holds this role',
+        });
     }
     const extra = holderIds.length
-      ? await this.users.find({ where: { id: In([...new Set(holderIds)]), companyId, status: UserStatus.ACTIVE } })
+      ? await this.users.find({
+          where: { id: In([...new Set(holderIds)]), companyId, status: UserStatus.ACTIVE },
+        })
       : [];
     const all = new Map<string, User>();
     [...direct, ...extra].forEach((u) => all.set(u.id, u));
@@ -197,10 +236,19 @@ export class AutomationRunnerService {
       .where('r.companyId = :c AND r.ruleId = :id', { c: rule.companyId, id: rule.id })
       .getRawOne<{ total: string; completed: string; avgMs: string | null }>();
     const total = Number(raw?.total ?? 0);
-    const stats = ruleStats({ total, completed: Number(raw?.completed ?? 0), avgMs: raw?.avgMs == null ? null : Number(raw.avgMs) });
+    const stats = ruleStats({
+      total,
+      completed: Number(raw?.completed ?? 0),
+      avgMs: raw?.avgMs == null ? null : Number(raw.avgMs),
+    });
     await this.rules.update(
       { id: rule.id, companyId: rule.companyId },
-      { executionCount: total, successRate: stats.successRate, avgExecutionTime: stats.avgExecutionTime as string, lastRun: at.toISOString() },
+      {
+        executionCount: total,
+        successRate: stats.successRate,
+        avgExecutionTime: stats.avgExecutionTime as string,
+        lastRun: at.toISOString(),
+      },
     );
   }
 }
@@ -213,5 +261,8 @@ export function describe(report: DeliveryReport): string {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 }

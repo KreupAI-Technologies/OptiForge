@@ -12,75 +12,124 @@ export const WBS_TEMPLATES: Record<string, { name: string; nodes: TemplateNode[]
   'commercial-kitchen': {
     name: 'Commercial Kitchen Installation',
     nodes: [
-      { name: 'Project Initiation', type: 'Phase', children: [
-        { name: 'Site Survey', type: 'Activity', hours: 24 },
-        { name: 'Requirements Analysis', type: 'Activity', hours: 32 },
-        { name: 'Project Planning', type: 'Activity', hours: 24 },
-      ] },
-      { name: 'Design & Engineering', type: 'Phase', children: [
-        { name: 'Layout Design', type: 'Activity', hours: 60 },
-        { name: 'MEP Drawings', type: 'Activity', hours: 48 },
-        { name: 'Client Design Approval', type: 'Milestone', hours: 8 },
-      ] },
-      { name: 'Procurement & Fabrication', type: 'Phase', children: [
-        { name: 'Equipment Procurement', type: 'Activity', hours: 40 },
-        { name: 'Custom Fabrication', type: 'Activity', hours: 160 },
-        { name: 'Quality Inspection', type: 'Activity', hours: 24 },
-      ] },
-      { name: 'Installation', type: 'Phase', children: [
-        { name: 'Site Preparation', type: 'Activity', hours: 40 },
-        { name: 'Equipment Installation', type: 'Activity', hours: 120 },
-        { name: 'Gas, Water & Electrical Hook-up', type: 'Activity', hours: 60 },
-      ] },
-      { name: 'Commissioning & Handover', type: 'Phase', children: [
-        { name: 'Testing & Commissioning', type: 'Activity', hours: 40 },
-        { name: 'Staff Training', type: 'Activity', hours: 16 },
-        { name: 'Documentation Handover', type: 'Deliverable', hours: 16 },
-      ] },
+      {
+        name: 'Project Initiation',
+        type: 'Phase',
+        children: [
+          { name: 'Site Survey', type: 'Activity', hours: 24 },
+          { name: 'Requirements Analysis', type: 'Activity', hours: 32 },
+          { name: 'Project Planning', type: 'Activity', hours: 24 },
+        ],
+      },
+      {
+        name: 'Design & Engineering',
+        type: 'Phase',
+        children: [
+          { name: 'Layout Design', type: 'Activity', hours: 60 },
+          { name: 'MEP Drawings', type: 'Activity', hours: 48 },
+          { name: 'Client Design Approval', type: 'Milestone', hours: 8 },
+        ],
+      },
+      {
+        name: 'Procurement & Fabrication',
+        type: 'Phase',
+        children: [
+          { name: 'Equipment Procurement', type: 'Activity', hours: 40 },
+          { name: 'Custom Fabrication', type: 'Activity', hours: 160 },
+          { name: 'Quality Inspection', type: 'Activity', hours: 24 },
+        ],
+      },
+      {
+        name: 'Installation',
+        type: 'Phase',
+        children: [
+          { name: 'Site Preparation', type: 'Activity', hours: 40 },
+          { name: 'Equipment Installation', type: 'Activity', hours: 120 },
+          { name: 'Gas, Water & Electrical Hook-up', type: 'Activity', hours: 60 },
+        ],
+      },
+      {
+        name: 'Commissioning & Handover',
+        type: 'Phase',
+        children: [
+          { name: 'Testing & Commissioning', type: 'Activity', hours: 40 },
+          { name: 'Staff Training', type: 'Activity', hours: 16 },
+          { name: 'Documentation Handover', type: 'Deliverable', hours: 16 },
+        ],
+      },
     ],
   },
   'cold-room': {
     name: 'Cold Room Setup',
     nodes: [
-      { name: 'Design', type: 'Phase', children: [
-        { name: 'Heat Load Calculation', type: 'Activity', hours: 16 },
-        { name: 'Panel Layout', type: 'Activity', hours: 24 },
-      ] },
-      { name: 'Supply', type: 'Phase', children: [
-        { name: 'PUF Panels', type: 'Activity', hours: 40 },
-        { name: 'Refrigeration Unit', type: 'Activity', hours: 24 },
-      ] },
-      { name: 'Installation', type: 'Phase', children: [
-        { name: 'Panel Erection', type: 'Activity', hours: 60 },
-        { name: 'Refrigeration Piping', type: 'Activity', hours: 40 },
-        { name: 'Electrical & Controls', type: 'Activity', hours: 24 },
-      ] },
-      { name: 'Commissioning', type: 'Phase', children: [
-        { name: 'Pull-down Test', type: 'Activity', hours: 16 },
-        { name: 'Handover', type: 'Milestone', hours: 8 },
-      ] },
+      {
+        name: 'Design',
+        type: 'Phase',
+        children: [
+          { name: 'Heat Load Calculation', type: 'Activity', hours: 16 },
+          { name: 'Panel Layout', type: 'Activity', hours: 24 },
+        ],
+      },
+      {
+        name: 'Supply',
+        type: 'Phase',
+        children: [
+          { name: 'PUF Panels', type: 'Activity', hours: 40 },
+          { name: 'Refrigeration Unit', type: 'Activity', hours: 24 },
+        ],
+      },
+      {
+        name: 'Installation',
+        type: 'Phase',
+        children: [
+          { name: 'Panel Erection', type: 'Activity', hours: 60 },
+          { name: 'Refrigeration Piping', type: 'Activity', hours: 40 },
+          { name: 'Electrical & Controls', type: 'Activity', hours: 24 },
+        ],
+      },
+      {
+        name: 'Commissioning',
+        type: 'Phase',
+        children: [
+          { name: 'Pull-down Test', type: 'Activity', hours: 16 },
+          { name: 'Handover', type: 'Milestone', hours: 8 },
+        ],
+      },
     ],
   },
   switchgear: {
     name: 'Switchgear Manufacturing',
     nodes: [
-      { name: 'Engineering', type: 'Phase', children: [
-        { name: 'Single Line Diagram', type: 'Activity', hours: 24 },
-        { name: 'GA Drawings', type: 'Activity', hours: 32 },
-      ] },
-      { name: 'Manufacturing', type: 'Phase', children: [
-        { name: 'Sheet Metal Fabrication', type: 'Activity', hours: 80 },
-        { name: 'Busbar & Wiring', type: 'Activity', hours: 60 },
-      ] },
-      { name: 'Testing', type: 'Phase', children: [
-        { name: 'Routine Tests', type: 'Activity', hours: 24 },
-        { name: 'Factory Acceptance Test', type: 'Milestone', hours: 8 },
-      ] },
+      {
+        name: 'Engineering',
+        type: 'Phase',
+        children: [
+          { name: 'Single Line Diagram', type: 'Activity', hours: 24 },
+          { name: 'GA Drawings', type: 'Activity', hours: 32 },
+        ],
+      },
+      {
+        name: 'Manufacturing',
+        type: 'Phase',
+        children: [
+          { name: 'Sheet Metal Fabrication', type: 'Activity', hours: 80 },
+          { name: 'Busbar & Wiring', type: 'Activity', hours: 60 },
+        ],
+      },
+      {
+        name: 'Testing',
+        type: 'Phase',
+        children: [
+          { name: 'Routine Tests', type: 'Activity', hours: 24 },
+          { name: 'Factory Acceptance Test', type: 'Milestone', hours: 8 },
+        ],
+      },
     ],
   },
 };
 
-const statusFor = (progress: number) => (progress >= 100 ? 'Completed' : progress > 0 ? 'In Progress' : 'Not Started');
+const statusFor = (progress: number) =>
+  progress >= 100 ? 'Completed' : progress > 0 ? 'In Progress' : 'Not Started';
 
 /**
  * Work breakdown structure: a tree of phases, activities and tasks per
@@ -113,14 +162,25 @@ export class PmWbsService {
   }
 
   templates() {
-    const count = (ns: TemplateNode[]): number => ns.reduce((n, x) => n + 1 + count(x.children ?? []), 0);
-    return Object.entries(WBS_TEMPLATES).map(([id, t]) => ({ id, name: t.name, packages: count(t.nodes) }));
+    const count = (ns: TemplateNode[]): number =>
+      ns.reduce((n, x) => n + 1 + count(x.children ?? []), 0);
+    return Object.entries(WBS_TEMPLATES).map(([id, t]) => ({
+      id,
+      name: t.name,
+      packages: count(t.nodes),
+    }));
   }
 
   /** Next child code under a parent: "1.2" -> "1.2.3"; top level "1.0" style "N". */
-  private async nextCode(em: EntityManager, parent: PmWbsNodeEntity | null, projectId?: string | null) {
+  private async nextCode(
+    em: EntityManager,
+    parent: PmWbsNodeEntity | null,
+    projectId?: string | null,
+  ) {
     const siblings = await em.find(PmWbsNodeEntity, {
-      where: parent ? { parentId: parent.id } : { parentId: IsNull(), ...(projectId ? { projectId } : {}) },
+      where: parent
+        ? { parentId: parent.id }
+        : { parentId: IsNull(), ...(projectId ? { projectId } : {}) },
     });
     // Continue after the highest suffix in use rather than counting siblings:
     // after deleting or moving out "1.2", "1.1" and "1.3" remain and a count
@@ -128,19 +188,25 @@ export class PmWbsService {
     const prefix = parent ? `${parent.code ?? ''}.`.replace(/^\./, '') : '';
     const codeOf = (n: number) => `${prefix}${n}`;
     const used = new Set(siblings.map((x) => x.code));
-    let n = siblings.reduce((max, x) => {
-      const code = x.code ?? '';
-      if (!code.startsWith(prefix)) return max;
-      const tail = code.slice(prefix.length);
-      return /^\d+$/.test(tail) ? Math.max(max, Number(tail)) : max;
-    }, 0) + 1;
+    let n =
+      siblings.reduce((max, x) => {
+        const code = x.code ?? '';
+        if (!code.startsWith(prefix)) return max;
+        const tail = code.slice(prefix.length);
+        return /^\d+$/.test(tail) ? Math.max(max, Number(tail)) : max;
+      }, 0) + 1;
     while (used.has(codeOf(n))) n++;
     return codeOf(n);
   }
 
-  async create(data: PmWbsNodeDto, em: EntityManager = this.repo.manager): Promise<PmWbsNodeEntity> {
+  async create(
+    data: PmWbsNodeDto,
+    em: EntityManager = this.repo.manager,
+  ): Promise<PmWbsNodeEntity> {
     if (!data.name?.trim()) throw new BadRequestException('name is required');
-    const parent = data.parentId ? await em.findOne(PmWbsNodeEntity, { where: { id: data.parentId } }) : null;
+    const parent = data.parentId
+      ? await em.findOne(PmWbsNodeEntity, { where: { id: data.parentId } })
+      : null;
     if (data.parentId && !parent) throw new BadRequestException('Parent WBS node not found');
     const projectId = data.projectId ?? parent?.projectId;
     const row = em.create(PmWbsNodeEntity, {
@@ -166,7 +232,8 @@ export class PmWbsService {
       Object.assign(row, await this.findOne(id));
     }
     Object.assign(row, rest);
-    if (rest.progress !== undefined && rest.status === undefined) row.status = statusFor(rest.progress);
+    if (rest.progress !== undefined && rest.status === undefined)
+      row.status = statusFor(rest.progress);
     const saved = await this.repo.save(row);
     if (saved.parentId && (rest.progress !== undefined || rest.estimatedHours !== undefined)) {
       await this.rollUp(this.repo.manager, saved.parentId);
@@ -186,7 +253,9 @@ export class PmWbsService {
     const out: PmWbsNodeEntity[] = [];
     let frontier = [id];
     while (frontier.length) {
-      const kids = await em.find(PmWbsNodeEntity, { where: frontier.map((p) => ({ parentId: p })) });
+      const kids = await em.find(PmWbsNodeEntity, {
+        where: frontier.map((p) => ({ parentId: p })),
+      });
       out.push(...kids);
       frontier = kids.map((k) => k.id);
     }
@@ -229,13 +298,21 @@ export class PmWbsService {
   }
 
   /** Break a node down into child tasks. */
-  async decompose(id: string, subtasks: Array<{ name: string; hours?: number }>): Promise<PmWbsNodeEntity[]> {
+  async decompose(
+    id: string,
+    subtasks: Array<{ name: string; hours?: number }>,
+  ): Promise<PmWbsNodeEntity[]> {
     const items = subtasks.filter((s) => s.name?.trim());
     if (!items.length) throw new BadRequestException('Give at least one subtask name');
     return this.repo.manager.transaction(async (em) => {
       const out: PmWbsNodeEntity[] = [];
       for (const s of items) {
-        out.push(await this.create({ name: s.name.trim(), type: 'Task', parentId: id, estimatedHours: s.hours ?? 0 }, em));
+        out.push(
+          await this.create(
+            { name: s.name.trim(), type: 'Task', parentId: id, estimatedHours: s.hours ?? 0 },
+            em,
+          ),
+        );
       }
       return out;
     });
@@ -302,7 +379,10 @@ export class PmWbsService {
 
   async assign(id: string, resources: string[]): Promise<PmWbsNodeEntity> {
     const row = await this.findOne(id);
-    row.assignedTo = resources.map((r) => r.trim()).filter(Boolean).join(', ');
+    row.assignedTo = resources
+      .map((r) => r.trim())
+      .filter(Boolean)
+      .join(', ');
     return this.repo.save(row);
   }
 

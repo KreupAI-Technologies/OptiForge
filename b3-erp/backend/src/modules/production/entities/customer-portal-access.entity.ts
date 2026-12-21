@@ -8,7 +8,14 @@ import {
 
 export type PortalAccessLevel = 'view_only' | 'comment' | 'approve' | 'full';
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'revision_requested';
-export type ProjectPhase = 'design' | 'procurement' | 'production' | 'quality' | 'shipping' | 'installation' | 'completed';
+export type ProjectPhase =
+  | 'design'
+  | 'procurement'
+  | 'production'
+  | 'quality'
+  | 'shipping'
+  | 'installation'
+  | 'completed';
 
 @Entity('customer_portal_accesses')
 export class CustomerPortalAccess {

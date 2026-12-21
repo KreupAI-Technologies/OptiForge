@@ -9,7 +9,10 @@ import { Role } from '../entities/role.entity';
 import { User } from '../entities/user.entity';
 
 /** A role that administers the company: ADMIN-type codes, '*' or an ADMIN_* permission beyond view. */
-export function isAdminRole(r: { code?: string; rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }> }): boolean {
+export function isAdminRole(r: {
+  code?: string;
+  rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }>;
+}): boolean {
   const code = (r.code ?? '').toUpperCase();
   if (code === 'ADMIN' || code === 'SUPER_ADMIN' || PLATFORM_ROLE_CODES.includes(code)) return true;
   return (r.rolePermissions ?? []).some((rp) => {
@@ -34,11 +37,16 @@ export interface RoleGrantor {
  */
 export function roleGrantRefusal(
   caller: RoleGrantor | undefined,
-  roles: Array<{ code: string; name?: string; rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }> }>,
+  roles: Array<{
+    code: string;
+    name?: string;
+    rolePermissions?: Array<{ isGranted?: boolean; permission?: { code: string } | null }>;
+  }>,
 ): string | null {
   if (caller?.isSystemAdmin) return null;
   for (const r of roles) {
-    if (PLATFORM_ROLE_CODES.includes(r.code)) return `Only a system administrator can grant or remove ${r.name || r.code}`;
+    if (PLATFORM_ROLE_CODES.includes(r.code))
+      return `Only a system administrator can grant or remove ${r.name || r.code}`;
     const missing = (r.rolePermissions ?? [])
       .filter((rp) => rp.isGranted !== false && rp.permission?.code)
       .map((rp) => rp.permission!.code)
@@ -63,11 +71,20 @@ export class UserRoleService {
    * the caller can see (their company), never a system admin unless the
    * caller is one, and the roles must pass roleGrantRefusal.
    */
-  async assertMayChangeRoles(caller: RoleGrantor | undefined, userId: string, roleIds: string[]): Promise<void> {
+  async assertMayChangeRoles(
+    caller: RoleGrantor | undefined,
+    userId: string,
+    roleIds: string[],
+  ): Promise<void> {
     if (caller?.isSystemAdmin) return;
-    const user = await this.repository.manager.getRepository(User).findOne({ where: { id: userId } });
+    const user = await this.repository.manager
+      .getRepository(User)
+      .findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
-    if (user.isSystemAdmin) throw new ForbiddenException('Only a system administrator can change the roles of a system administrator');
+    if (user.isSystemAdmin)
+      throw new ForbiddenException(
+        'Only a system administrator can change the roles of a system administrator',
+      );
     const ids = [...new Set(roleIds ?? [])];
     const roles = ids.length
       ? await this.repository.manager.getRepository(Role).find({
@@ -88,9 +105,12 @@ export class UserRoleService {
    */
   async assertMayManageUser(caller: RoleGrantor | undefined, userId: string): Promise<void> {
     if (caller?.isSystemAdmin) return;
-    const user = await this.repository.manager.getRepository(User).findOne({ where: { id: userId } });
+    const user = await this.repository.manager
+      .getRepository(User)
+      .findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
-    if (user.isSystemAdmin) throw new ForbiddenException('Only a system administrator can manage a system administrator');
+    if (user.isSystemAdmin)
+      throw new ForbiddenException('Only a system administrator can manage a system administrator');
     const held = await this.repository.find({
       where: { userId, status: UserRoleStatus.ACTIVE },
       relations: ['role', 'role.rolePermissions', 'role.rolePermissions.permission'],
@@ -141,7 +161,11 @@ export class UserRoleService {
   }
 
   /** Raises a security signal when a newly granted role carries administration rights. */
-  private async signalAdminGrant(userId: string, roleIds: string[], grantedBy?: string): Promise<void> {
+  private async signalAdminGrant(
+    userId: string,
+    roleIds: string[],
+    grantedBy?: string,
+  ): Promise<void> {
     if (!this.events) return;
     try {
       const roles = await this.repository.manager.find(Role, {
@@ -150,13 +174,20 @@ export class UserRoleService {
       });
       const admin = roles.filter((r) => isAdminRole(r));
       if (!admin.length) return;
-      const user = await this.repository.manager.findOne(User, { where: { id: userId }, select: ['id', 'username', 'companyId'] });
+      const user = await this.repository.manager.findOne(User, {
+        where: { id: userId },
+        select: ['id', 'username', 'companyId'],
+      });
       emitSecuritySignal(this.events, {
         kind: 'role_granted',
         companyId: user?.companyId,
         userId,
         username: user?.username,
-        detail: { admin: true, roles: admin.map((r) => r.name || r.code), grantedBy: grantedBy ?? null },
+        detail: {
+          admin: true,
+          roles: admin.map((r) => r.name || r.code),
+          grantedBy: grantedBy ?? null,
+        },
       });
     } catch {
       // Alerting never blocks the role change itself.

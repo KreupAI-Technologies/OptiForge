@@ -4,7 +4,13 @@ import { Repository } from 'typeorm';
 import { SupportReportSchedule } from '../entities/support-report-schedule.entity';
 import { SupportReportTemplate } from '../entities/support-report-template.entity';
 import { REPORT_DATASETS } from './support-analytics.service';
-import { EMAIL_RE, nextRunAfter, SCHEDULE_FREQUENCIES, TIME_RE, WEEKDAYS } from './support-report-sender.service';
+import {
+  EMAIL_RE,
+  nextRunAfter,
+  SCHEDULE_FREQUENCIES,
+  TIME_RE,
+  WEEKDAYS,
+} from './support-report-sender.service';
 
 const FORMATS = ['pdf', 'excel', 'csv'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,15 +41,20 @@ export class SupportReportScheduleService {
   ): Promise<Partial<SupportReportSchedule>> {
     const out: Partial<SupportReportSchedule> = { ...data };
     for (const f of SCHEDULE_SERVER_FIELDS) delete (out as Record<string, unknown>)[f];
-    if (out.frequency !== undefined && !(SCHEDULE_FREQUENCIES as readonly string[]).includes(out.frequency)) {
+    if (
+      out.frequency !== undefined &&
+      !(SCHEDULE_FREQUENCIES as readonly string[]).includes(out.frequency)
+    ) {
       throw new BadRequestException(`Frequency must be one of ${SCHEDULE_FREQUENCIES.join(', ')}`);
     }
     if (out.format !== undefined) {
       const f = String(out.format).toLowerCase();
       out.format = f === 'xlsx' ? 'excel' : f;
-      if (!FORMATS.includes(out.format)) throw new BadRequestException('Format must be pdf, excel or csv');
+      if (!FORMATS.includes(out.format))
+        throw new BadRequestException('Format must be pdf, excel or csv');
     }
-    if (out.time !== undefined && !TIME_RE.test(out.time)) throw new BadRequestException('Time must be HH:mm (UTC)');
+    if (out.time !== undefined && !TIME_RE.test(out.time))
+      throw new BadRequestException('Time must be HH:mm (UTC)');
     if (out.dayOfWeek !== undefined && out.dayOfWeek !== null && out.dayOfWeek !== '') {
       out.dayOfWeek = String(out.dayOfWeek).toLowerCase();
       if (!(WEEKDAYS as readonly string[]).includes(out.dayOfWeek)) {
@@ -51,7 +62,8 @@ export class SupportReportScheduleService {
       }
     }
     if (out.recipients !== undefined) {
-      if (!Array.isArray(out.recipients)) throw new BadRequestException('Recipients must be a list of email addresses');
+      if (!Array.isArray(out.recipients))
+        throw new BadRequestException('Recipients must be a list of email addresses');
       out.recipients = out.recipients.map((r) => String(r).trim()).filter(Boolean);
       const bad = out.recipients.find((r) => !EMAIL_RE.test(r));
       if (bad) throw new BadRequestException(`"${bad}" is not an email address`);
@@ -63,8 +75,13 @@ export class SupportReportScheduleService {
         if (!(await this.templates.findOne({ where: { id: t } }))) {
           throw new BadRequestException('The report template was not found');
         }
-      } else if (!(REPORT_DATASETS as readonly string[]).includes(t) && t !== existing?.reportType) {
-        throw new BadRequestException(`Report must be a report template or one of ${REPORT_DATASETS.join(', ')}`);
+      } else if (
+        !(REPORT_DATASETS as readonly string[]).includes(t) &&
+        t !== existing?.reportType
+      ) {
+        throw new BadRequestException(
+          `Report must be a report template or one of ${REPORT_DATASETS.join(', ')}`,
+        );
       }
       out.reportType = t;
     }
@@ -73,12 +90,21 @@ export class SupportReportScheduleService {
     const active = merged.isActive ?? true;
     const timingChanged =
       !existing ||
-      (['frequency', 'dayOfWeek', 'time'] as const).some((k) => out[k] !== undefined && out[k] !== existing[k]) ||
+      (['frequency', 'dayOfWeek', 'time'] as const).some(
+        (k) => out[k] !== undefined && out[k] !== existing[k],
+      ) ||
       (out.isActive === true && !existing.isActive);
     const nextRunAt = !active
       ? null
       : timingChanged || !existing?.nextRunAt
-        ? nextRunAfter({ frequency: merged.frequency ?? 'weekly', dayOfWeek: merged.dayOfWeek, time: merged.time ?? '09:00' }, new Date())
+        ? nextRunAfter(
+            {
+              frequency: merged.frequency ?? 'weekly',
+              dayOfWeek: merged.dayOfWeek,
+              time: merged.time ?? '09:00',
+            },
+            new Date(),
+          )
         : existing.nextRunAt;
     return { ...out, nextRunAt: nextRunAt as Date };
   }

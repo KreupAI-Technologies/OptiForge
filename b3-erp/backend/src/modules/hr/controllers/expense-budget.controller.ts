@@ -24,7 +24,9 @@ export class ExpenseBudgetController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(ExpenseBudget)) body: Partial<ExpenseBudget> & { companyId: string }): Promise<ExpenseBudget> {
+  create(
+    @Body(new EntityBodyPipe(ExpenseBudget)) body: Partial<ExpenseBudget> & { companyId: string },
+  ): Promise<ExpenseBudget> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),
@@ -32,7 +34,10 @@ export class ExpenseBudgetController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ExpenseBudget)) body: Partial<ExpenseBudget>): Promise<ExpenseBudget> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ExpenseBudget)) body: Partial<ExpenseBudget>,
+  ): Promise<ExpenseBudget> {
     return this.service.update(id, body);
   }
 

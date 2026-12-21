@@ -10,12 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { PayrollCalendarEventService } from '../services/payroll-calendar-event.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { PayrollCalendarEvent } from '../entities/payroll-calendar-event.entity';

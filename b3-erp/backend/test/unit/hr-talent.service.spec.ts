@@ -135,7 +135,9 @@ describe('PerformanceGoalService', () => {
 
   it('refuses private feedback record types', async () => {
     await expect(service.findAll('c1', 'feedback-given')).rejects.toThrow(ForbiddenException);
-    await expect(service.create({ companyId: 'c1', recordType: 'feedback-request' })).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.create({ companyId: 'c1', recordType: 'feedback-request' }),
+    ).rejects.toThrow(ForbiddenException);
     repo.findOne.mockResolvedValue({ id: 'x', recordType: 'peer-feedback' } as any);
     await expect(service.findOne('x')).rejects.toThrow(NotFoundException);
   });

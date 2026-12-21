@@ -7,7 +7,15 @@ import { releaseReservations } from './payroll-deductions.sql';
 import { whereColumnsEqual } from '../../../common/query/safe-columns';
 
 /** Query keys the list may filter on (never interpolate arbitrary keys into SQL). */
-const FILTERABLE = new Set(['payrollId', 'employeeId', 'employeeCode', 'month', 'year', 'status', 'department']);
+const FILTERABLE = new Set([
+  'payrollId',
+  'employeeId',
+  'employeeCode',
+  'month',
+  'year',
+  'status',
+  'department',
+]);
 
 @Injectable()
 export class SalarySlipService {
@@ -28,7 +36,9 @@ export class SalarySlipService {
     lock = false,
   ): Promise<void> {
     if (slipStatus === SalarySlipStatus.PAID || slipStatus === SalarySlipStatus.CANCELLED) {
-      throw new BadRequestException(`A ${String(slipStatus).toLowerCase()} salary slip cannot be changed`);
+      throw new BadRequestException(
+        `A ${String(slipStatus).toLowerCase()} salary slip cannot be changed`,
+      );
     }
     if (!payrollId) return;
     const payroll = await manager.findOne(Payroll, {
@@ -51,13 +61,16 @@ export class SalarySlipService {
 
   async findAll(filters?: any): Promise<any[]> {
     const query = this.repository.createQueryBuilder('entity');
-    
+
     whereColumnsEqual(
       query,
       Object.fromEntries(Object.entries(filters ?? {}).filter(([key]) => FILTERABLE.has(key))),
     );
-    
-    query.orderBy('entity.year', 'DESC').addOrderBy('entity.month', 'DESC').addOrderBy('entity.employeeName', 'ASC');
+
+    query
+      .orderBy('entity.year', 'DESC')
+      .addOrderBy('entity.month', 'DESC')
+      .addOrderBy('entity.employeeName', 'ASC');
     return await query.getMany();
   }
 

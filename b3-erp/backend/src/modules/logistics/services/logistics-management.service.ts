@@ -2,7 +2,11 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../../prisma/prisma.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { nextDocumentNumberPrisma } from '../../../common/numbering/document-sequence';
-import { assertStatusChange, maintenanceCosts, maintenanceStatus } from './vehicle-maintenance-rules';
+import {
+  assertStatusChange,
+  maintenanceCosts,
+  maintenanceStatus,
+} from './vehicle-maintenance-rules';
 
 @Injectable()
 export class LogisticsManagementService {
@@ -12,11 +16,14 @@ export class LogisticsManagementService {
   // MASTER DATA - TRANSPORTERS
   // ============================================
 
-  async getTransporters(companyId: string, filters?: {
-    transporterType?: string;
-    status?: string;
-    search?: string;
-  }) {
+  async getTransporters(
+    companyId: string,
+    filters?: {
+      transporterType?: string;
+      status?: string;
+      search?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.transporterType) where.transporterType = filters.transporterType;
     if (filters?.status) where.status = filters.status;
@@ -54,17 +61,22 @@ export class LogisticsManagementService {
   // MASTER DATA - ROUTES
   // ============================================
 
-  async getLogisticsRoutes(companyId: string, filters?: {
-    routeType?: string;
-    status?: string;
-    originCity?: string;
-    destinationCity?: string;
-  }) {
+  async getLogisticsRoutes(
+    companyId: string,
+    filters?: {
+      routeType?: string;
+      status?: string;
+      originCity?: string;
+      destinationCity?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.routeType) where.routeType = filters.routeType;
     if (filters?.status) where.status = filters.status;
-    if (filters?.originCity) where.originCity = { contains: filters.originCity, mode: 'insensitive' };
-    if (filters?.destinationCity) where.destinationCity = { contains: filters.destinationCity, mode: 'insensitive' };
+    if (filters?.originCity)
+      where.originCity = { contains: filters.originCity, mode: 'insensitive' };
+    if (filters?.destinationCity)
+      where.destinationCity = { contains: filters.destinationCity, mode: 'insensitive' };
 
     return this.prisma.logisticsRoute.findMany({
       where,
@@ -93,10 +105,13 @@ export class LogisticsManagementService {
   // MASTER DATA - PACKAGING TYPES
   // ============================================
 
-  async getPackagingTypes(companyId: string, filters?: {
-    category?: string;
-    materialType?: string;
-  }) {
+  async getPackagingTypes(
+    companyId: string,
+    filters?: {
+      category?: string;
+      materialType?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.category) where.category = filters.category;
     if (filters?.materialType) where.materialType = filters.materialType;
@@ -144,11 +159,14 @@ export class LogisticsManagementService {
   // MASTER DATA - PORTS/TERMINALS
   // ============================================
 
-  async getPorts(companyId: string, filters?: {
-    portType?: string;
-    country?: string;
-    status?: string;
-  }) {
+  async getPorts(
+    companyId: string,
+    filters?: {
+      portType?: string;
+      country?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.portType) where.portType = filters.portType;
     if (filters?.country) where.country = filters.country;
@@ -175,11 +193,14 @@ export class LogisticsManagementService {
   // FLEET MANAGEMENT - VEHICLES
   // ============================================
 
-  async getVehiclesFleet(companyId: string, filters?: {
-    vehicleType?: string;
-    status?: string;
-    ownershipType?: string;
-  }) {
+  async getVehiclesFleet(
+    companyId: string,
+    filters?: {
+      vehicleType?: string;
+      status?: string;
+      ownershipType?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.vehicleType) where.vehicleType = filters.vehicleType;
     if (filters?.status) where.status = filters.status;
@@ -230,11 +251,14 @@ export class LogisticsManagementService {
   // FLEET MANAGEMENT - VEHICLE MAINTENANCE
   // ============================================
 
-  async getVehicleMaintenanceRecords(companyId: string, filters?: {
-    vehicleId?: string;
-    maintenanceType?: string;
-    status?: string;
-  }) {
+  async getVehicleMaintenanceRecords(
+    companyId: string,
+    filters?: {
+      vehicleId?: string;
+      maintenanceType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.vehicleId) where.vehicleId = filters.vehicleId;
     if (filters?.maintenanceType) where.maintenanceType = filters.maintenanceType;
@@ -255,14 +279,20 @@ export class LogisticsManagementService {
    */
   async createVehicleMaintenance(data: any) {
     const vehicle = await this.companyVehicle(data?.vehicleId);
-    if (!vehicle) throw new BadRequestException('Choose one of the company\'s vehicles.');
-    if (!String(data?.description ?? '').trim()) throw new BadRequestException('Describe the work.');
+    if (!vehicle) throw new BadRequestException("Choose one of the company's vehicles.");
+    if (!String(data?.description ?? '').trim())
+      throw new BadRequestException('Describe the work.');
     const companyId = TenantContext.companyId() ?? data.companyId ?? vehicle.companyId;
     const status = maintenanceStatus(data.status);
-    const maintenanceCode = await nextDocumentNumberPrisma(this.prisma, 'VehicleMaintenance', 'maintenanceCode', {
-      companyId,
-      format: (n) => `VM-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
-    });
+    const maintenanceCode = await nextDocumentNumberPrisma(
+      this.prisma,
+      'VehicleMaintenance',
+      'maintenanceCode',
+      {
+        companyId,
+        format: (n) => `VM-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+      },
+    );
     return this.prisma.vehicleMaintenance.create({
       data: {
         ...data,
@@ -284,7 +314,7 @@ export class LogisticsManagementService {
     if (!current) throw new NotFoundException('Maintenance job not found.');
     if (data?.vehicleId && data.vehicleId !== current.vehicleId) {
       const vehicle = await this.companyVehicle(data.vehicleId);
-      if (!vehicle) throw new BadRequestException('Choose one of the company\'s vehicles.');
+      if (!vehicle) throw new BadRequestException("Choose one of the company's vehicles.");
     }
     const status = maintenanceStatus(data?.status, current.status as any);
     assertStatusChange(current.status, status);
@@ -322,12 +352,15 @@ export class LogisticsManagementService {
   // FLEET MANAGEMENT - FUEL RECORDS
   // ============================================
 
-  async getFuelRecords(companyId: string, filters?: {
-    vehicleId?: string;
-    fuelType?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getFuelRecords(
+    companyId: string,
+    filters?: {
+      vehicleId?: string;
+      fuelType?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.vehicleId) where.vehicleId = filters.vehicleId;
     if (filters?.fuelType) where.fuelType = filters.fuelType;
@@ -354,11 +387,14 @@ export class LogisticsManagementService {
   // DRIVER MANAGEMENT
   // ============================================
 
-  async getDrivers(companyId: string, filters?: {
-    status?: string;
-    driverType?: string;
-    search?: string;
-  }) {
+  async getDrivers(
+    companyId: string,
+    filters?: {
+      status?: string;
+      driverType?: string;
+      search?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.status) where.status = filters.status;
     if (filters?.driverType) where.driverType = filters.driverType;
@@ -409,11 +445,14 @@ export class LogisticsManagementService {
   // DRIVER ASSIGNMENTS
   // ============================================
 
-  async getDriverAssignments(companyId: string, filters?: {
-    driverId?: string;
-    vehicleId?: string;
-    status?: string;
-  }) {
+  async getDriverAssignments(
+    companyId: string,
+    filters?: {
+      driverId?: string;
+      vehicleId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.driverId) where.driverId = filters.driverId;
     if (filters?.vehicleId) where.vehicleId = filters.vehicleId;
@@ -443,11 +482,14 @@ export class LogisticsManagementService {
   // DRIVER COMPLIANCE
   // ============================================
 
-  async getDriverComplianceRecords(companyId: string, filters?: {
-    driverId?: string;
-    complianceType?: string;
-    status?: string;
-  }) {
+  async getDriverComplianceRecords(
+    companyId: string,
+    filters?: {
+      driverId?: string;
+      complianceType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.driverId) where.driverId = filters.driverId;
     if (filters?.complianceType) where.complianceType = filters.complianceType;
@@ -477,11 +519,14 @@ export class LogisticsManagementService {
   // CARRIER MANAGEMENT
   // ============================================
 
-  async getCarriers(companyId: string, filters?: {
-    carrierType?: string;
-    status?: string;
-    search?: string;
-  }) {
+  async getCarriers(
+    companyId: string,
+    filters?: {
+      carrierType?: string;
+      status?: string;
+      search?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.carrierType) where.carrierType = filters.carrierType;
     if (filters?.status) where.status = filters.status;
@@ -544,11 +589,14 @@ export class LogisticsManagementService {
   // CARRIER RATES
   // ============================================
 
-  async getCarrierRates(companyId: string, filters?: {
-    carrierId?: string;
-    rateType?: string;
-    status?: string;
-  }) {
+  async getCarrierRates(
+    companyId: string,
+    filters?: {
+      carrierId?: string;
+      rateType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.carrierId) where.carrierId = filters.carrierId;
     if (filters?.rateType) where.rateType = filters.rateType;
@@ -578,10 +626,13 @@ export class LogisticsManagementService {
   // CARRIER CONTRACTS
   // ============================================
 
-  async getCarrierContracts(companyId: string, filters?: {
-    carrierId?: string;
-    status?: string;
-  }) {
+  async getCarrierContracts(
+    companyId: string,
+    filters?: {
+      carrierId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.carrierId) where.carrierId = filters.carrierId;
     if (filters?.status) where.status = filters.status;
@@ -610,9 +661,12 @@ export class LogisticsManagementService {
   // CARRIER PERFORMANCE
   // ============================================
 
-  async getCarrierPerformanceRecords(companyId: string, filters?: {
-    carrierId?: string;
-  }) {
+  async getCarrierPerformanceRecords(
+    companyId: string,
+    filters?: {
+      carrierId?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.carrierId) where.carrierId = filters.carrierId;
 
@@ -633,14 +687,17 @@ export class LogisticsManagementService {
   // LOGISTICS SHIPMENTS
   // ============================================
 
-  async getLogisticsShipments(companyId: string, filters?: {
-    shipmentType?: string;
-    shipmentMode?: string;
-    status?: string;
-    carrierId?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getLogisticsShipments(
+    companyId: string,
+    filters?: {
+      shipmentType?: string;
+      shipmentMode?: string;
+      status?: string;
+      carrierId?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.shipmentType) where.shipmentType = filters.shipmentType;
     if (filters?.shipmentMode) where.shipmentMode = filters.shipmentMode;
@@ -724,12 +781,15 @@ export class LogisticsManagementService {
   // DELIVERY EXCEPTIONS
   // ============================================
 
-  async getDeliveryExceptions(companyId: string, filters?: {
-    shipmentId?: string;
-    exceptionType?: string;
-    severity?: string;
-    status?: string;
-  }) {
+  async getDeliveryExceptions(
+    companyId: string,
+    filters?: {
+      shipmentId?: string;
+      exceptionType?: string;
+      severity?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.shipmentId) where.shipmentId = filters.shipmentId;
     if (filters?.exceptionType) where.exceptionType = filters.exceptionType;
@@ -760,14 +820,17 @@ export class LogisticsManagementService {
   // TRIP PLANNING
   // ============================================
 
-  async getTripPlans(companyId: string, filters?: {
-    tripType?: string;
-    status?: string;
-    vehicleId?: string;
-    driverId?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getTripPlans(
+    companyId: string,
+    filters?: {
+      tripType?: string;
+      status?: string;
+      vehicleId?: string;
+      driverId?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.tripType) where.tripType = filters.tripType;
     if (filters?.status) where.status = filters.status;
@@ -806,10 +869,13 @@ export class LogisticsManagementService {
   // LOAD PLANNING
   // ============================================
 
-  async getLoadPlans(companyId: string, filters?: {
-    loadType?: string;
-    status?: string;
-  }) {
+  async getLoadPlans(
+    companyId: string,
+    filters?: {
+      loadType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.loadType) where.loadType = filters.loadType;
     if (filters?.status) where.status = filters.status;
@@ -835,11 +901,14 @@ export class LogisticsManagementService {
   // DISPATCH BOARD
   // ============================================
 
-  async getDispatchBoard(companyId: string, filters?: {
-    status?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getDispatchBoard(
+    companyId: string,
+    filters?: {
+      status?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.status) where.status = filters.status;
     if (filters?.startDate || filters?.endDate) {
@@ -869,13 +938,16 @@ export class LogisticsManagementService {
   // DOCK SCHEDULING
   // ============================================
 
-  async getDockSchedules(companyId: string, filters?: {
-    warehouseId?: string;
-    dockType?: string;
-    status?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getDockSchedules(
+    companyId: string,
+    filters?: {
+      warehouseId?: string;
+      dockType?: string;
+      status?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.warehouseId) where.warehouseId = filters.warehouseId;
     if (filters?.dockType) where.dockType = filters.dockType;
@@ -907,10 +979,13 @@ export class LogisticsManagementService {
   // YARD MANAGEMENT
   // ============================================
 
-  async getYardManagementRecords(companyId: string, filters?: {
-    warehouseId?: string;
-    status?: string;
-  }) {
+  async getYardManagementRecords(
+    companyId: string,
+    filters?: {
+      warehouseId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.warehouseId) where.warehouseId = filters.warehouseId;
     if (filters?.status) where.status = filters.status;
@@ -936,11 +1011,14 @@ export class LogisticsManagementService {
   // FREIGHT QUOTES
   // ============================================
 
-  async getFreightQuotes(companyId: string, filters?: {
-    quoteStatus?: string;
-    transportMode?: string;
-    carrierId?: string;
-  }) {
+  async getFreightQuotes(
+    companyId: string,
+    filters?: {
+      quoteStatus?: string;
+      transportMode?: string;
+      carrierId?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.quoteStatus) where.quoteStatus = filters.quoteStatus;
     if (filters?.transportMode) where.transportMode = filters.transportMode;
@@ -973,11 +1051,14 @@ export class LogisticsManagementService {
   // FREIGHT BOOKINGS
   // ============================================
 
-  async getFreightBookings(companyId: string, filters?: {
-    bookingStatus?: string;
-    transportMode?: string;
-    carrierId?: string;
-  }) {
+  async getFreightBookings(
+    companyId: string,
+    filters?: {
+      bookingStatus?: string;
+      transportMode?: string;
+      carrierId?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.bookingStatus) where.bookingStatus = filters.bookingStatus;
     if (filters?.transportMode) where.transportMode = filters.transportMode;
@@ -1004,11 +1085,14 @@ export class LogisticsManagementService {
   // FREIGHT INVOICES
   // ============================================
 
-  async getFreightInvoices(companyId: string, filters?: {
-    invoiceStatus?: string;
-    carrierId?: string;
-    invoiceType?: string;
-  }) {
+  async getFreightInvoices(
+    companyId: string,
+    filters?: {
+      invoiceStatus?: string;
+      carrierId?: string;
+      invoiceType?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.invoiceStatus) where.invoiceStatus = filters.invoiceStatus;
     if (filters?.carrierId) where.carrierId = filters.carrierId;
@@ -1035,10 +1119,13 @@ export class LogisticsManagementService {
   // FREIGHT AUDIT
   // ============================================
 
-  async getFreightAudits(companyId: string, filters?: {
-    auditStatus?: string;
-    invoiceId?: string;
-  }) {
+  async getFreightAudits(
+    companyId: string,
+    filters?: {
+      auditStatus?: string;
+      invoiceId?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.auditStatus) where.auditStatus = filters.auditStatus;
     if (filters?.invoiceId) where.invoiceId = filters.invoiceId;
@@ -1064,12 +1151,15 @@ export class LogisticsManagementService {
   // GATE PASS
   // ============================================
 
-  async getGatePasses(companyId: string, filters?: {
-    gatePassType?: string;
-    status?: string;
-    startDate?: Date;
-    endDate?: Date;
-  }) {
+  async getGatePasses(
+    companyId: string,
+    filters?: {
+      gatePassType?: string;
+      status?: string;
+      startDate?: Date;
+      endDate?: Date;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.gatePassType) where.gatePassType = filters.gatePassType;
     if (filters?.status) where.status = filters.status;
@@ -1160,13 +1250,28 @@ export class LogisticsManagementService {
       pendingGatePasses,
     ] = await Promise.all([
       this.prisma.logisticsShipment.count({ where: { companyId, isActive: true } }),
-      this.prisma.logisticsShipment.count({ where: { companyId, isActive: true, status: 'created' } }),
-      this.prisma.logisticsShipment.count({ where: { companyId, isActive: true, status: 'in_transit' } }),
-      this.prisma.logisticsShipment.count({ where: { companyId, isActive: true, status: 'delivered', actualDeliveryDate: { gte: startOfMonth } } }),
-      this.prisma.vehicle.count({ where: { companyId, isActive: true, currentStatus: 'available' } }),
+      this.prisma.logisticsShipment.count({
+        where: { companyId, isActive: true, status: 'created' },
+      }),
+      this.prisma.logisticsShipment.count({
+        where: { companyId, isActive: true, status: 'in_transit' },
+      }),
+      this.prisma.logisticsShipment.count({
+        where: {
+          companyId,
+          isActive: true,
+          status: 'delivered',
+          actualDeliveryDate: { gte: startOfMonth },
+        },
+      }),
+      this.prisma.vehicle.count({
+        where: { companyId, isActive: true, currentStatus: 'available' },
+      }),
       this.prisma.driver.count({ where: { companyId, isActive: true, status: 'available' } }),
       this.prisma.carrier.count({ where: { companyId, isActive: true, status: 'active' } }),
-      this.prisma.logisticsDeliveryException.count({ where: { companyId, isActive: true, status: 'open' } }),
+      this.prisma.logisticsDeliveryException.count({
+        where: { companyId, isActive: true, status: 'open' },
+      }),
       this.prisma.gatePass.count({ where: { companyId, isActive: true, status: 'pending' } }),
     ]);
 
@@ -1208,8 +1313,8 @@ export class LogisticsManagementService {
     });
 
     const totalDeliveries = shipments.length;
-    const onTimeDeliveries = shipments.filter(s => !s.hasException).length;
-    const delayedDeliveries = shipments.filter(s => s.hasException).length;
+    const onTimeDeliveries = shipments.filter((s) => !s.hasException).length;
+    const delayedDeliveries = shipments.filter((s) => s.hasException).length;
     const onTimePercentage = totalDeliveries > 0 ? (onTimeDeliveries / totalDeliveries) * 100 : 0;
 
     return {

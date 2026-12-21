@@ -55,7 +55,9 @@ export class ExpenseCategoryController {
 
   @Post()
   @ApiOperation({ summary: 'Add an expense category' })
-  async create(@Body(new EntityBodyPipe(ExpenseCategory)) body: Partial<ExpenseCategory>): Promise<ExpenseCategory> {
+  async create(
+    @Body(new EntityBodyPipe(ExpenseCategory)) body: Partial<ExpenseCategory>,
+  ): Promise<ExpenseCategory> {
     const data = strip(body);
     this.check(data, true);
     await this.assertNameFree(data.name!);
@@ -71,7 +73,10 @@ export class ExpenseCategoryController {
     const row = await this.get(id);
     const data = strip(body);
     this.check(data, false);
-    if (data.name !== undefined && data.name.trim().toLowerCase() !== row.name.trim().toLowerCase()) {
+    if (
+      data.name !== undefined &&
+      data.name.trim().toLowerCase() !== row.name.trim().toLowerCase()
+    ) {
       const used = await this.usage(row.name);
       if (used) {
         throw new ConflictException(
@@ -89,7 +94,8 @@ export class ExpenseCategoryController {
   async remove(@Param('id', ParseUUIDPipe) id: string): Promise<{ success: boolean }> {
     const row = await this.get(id);
     const used = await this.usage(row.name);
-    if (used) throw new ConflictException(`${used} claim(s) use ${row.name}; deactivate it instead`);
+    if (used)
+      throw new ConflictException(`${used} claim(s) use ${row.name}; deactivate it instead`);
     await this.categories.remove(row);
     return { success: true };
   }
@@ -112,14 +118,17 @@ export class ExpenseCategoryController {
       .createQueryBuilder('c')
       .where('LOWER(TRIM(c.name)) = :name', { name: name.trim().toLowerCase() })
       .getOne();
-    if (clash && clash.id !== exceptId) throw new ConflictException(`A category named ${clash.name} already exists`);
+    if (clash && clash.id !== exceptId)
+      throw new ConflictException(`A category named ${clash.name} already exists`);
   }
 
   private check(body: Partial<ExpenseCategory>, creating: boolean) {
-    if ((creating || body.name !== undefined) && !body.name?.trim()) throw new BadRequestException('name is required');
+    if ((creating || body.name !== undefined) && !body.name?.trim())
+      throw new BadRequestException('name is required');
     for (const f of ['maxAmount', 'receiptThreshold', 'submissionWindowDays'] as const) {
       const v = body[f];
-      if (v !== undefined && v !== null && !(Number(v) >= 0)) throw new BadRequestException(`${f} must be zero or more`);
+      if (v !== undefined && v !== null && !(Number(v) >= 0))
+        throw new BadRequestException(`${f} must be zero or more`);
     }
   }
 }
@@ -128,7 +137,9 @@ export class ExpenseCategoryController {
 @ApiTags('HR - Expense Settings')
 @Controller('hr/expense-approval-rules')
 export class ExpenseApprovalRuleController {
-  constructor(@InjectRepository(ExpenseApprovalRule) private readonly rules: Repository<ExpenseApprovalRule>) {}
+  constructor(
+    @InjectRepository(ExpenseApprovalRule) private readonly rules: Repository<ExpenseApprovalRule>,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Approval rules' })
@@ -138,7 +149,9 @@ export class ExpenseApprovalRuleController {
 
   @Post()
   @ApiOperation({ summary: 'Add an approval rule' })
-  create(@Body(new EntityBodyPipe(ExpenseApprovalRule)) body: Partial<ExpenseApprovalRule>): Promise<ExpenseApprovalRule> {
+  create(
+    @Body(new EntityBodyPipe(ExpenseApprovalRule)) body: Partial<ExpenseApprovalRule>,
+  ): Promise<ExpenseApprovalRule> {
     const data = this.clean(strip(body));
     return this.rules.save(this.rules.create(data));
   }

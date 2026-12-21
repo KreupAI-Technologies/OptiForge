@@ -161,9 +161,7 @@ export class VendorService {
     // Check if vendor code already exists
     const existingVendor = await this.findByCode(createVendorDto.vendorCode);
     if (existingVendor) {
-      throw new ConflictException(
-        `Vendor with code ${createVendorDto.vendorCode} already exists`,
-      );
+      throw new ConflictException(`Vendor with code ${createVendorDto.vendorCode} already exists`);
     }
 
     // Validate email if provided
@@ -172,9 +170,7 @@ export class VendorService {
         where: { email: createVendorDto.email },
       });
       if (emailExists) {
-        throw new ConflictException(
-          `Vendor with email ${createVendorDto.email} already exists`,
-        );
+        throw new ConflictException(`Vendor with email ${createVendorDto.email} already exists`);
       }
     }
 
@@ -186,10 +182,7 @@ export class VendorService {
     const vendor = await this.findOne(id);
 
     // Check if vendor code is being changed and if it already exists
-    if (
-      updateVendorDto.vendorCode &&
-      updateVendorDto.vendorCode !== vendor.vendorCode
-    ) {
+    if (updateVendorDto.vendorCode && updateVendorDto.vendorCode !== vendor.vendorCode) {
       const existingVendor = await this.findByCode(updateVendorDto.vendorCode);
       if (existingVendor) {
         throw new ConflictException(
@@ -204,9 +197,7 @@ export class VendorService {
         where: { email: updateVendorDto.email },
       });
       if (emailExists) {
-        throw new ConflictException(
-          `Vendor with email ${updateVendorDto.email} already exists`,
-        );
+        throw new ConflictException(`Vendor with email ${updateVendorDto.email} already exists`);
       }
     }
 
@@ -241,11 +232,7 @@ export class VendorService {
     return this.vendorRepository.save(vendor);
   }
 
-  async updatePayables(
-    id: string,
-    amount: number,
-    type: 'add' | 'subtract',
-  ): Promise<Vendor> {
+  async updatePayables(id: string, amount: number, type: 'add' | 'subtract'): Promise<Vendor> {
     const vendor = await this.findOne(id);
 
     if (type === 'add') {

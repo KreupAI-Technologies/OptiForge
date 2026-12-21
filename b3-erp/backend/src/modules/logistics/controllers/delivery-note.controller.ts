@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DeliveryNoteService } from '../services/delivery-note.service';
-import {
-  CreateDeliveryNoteDto,
-  UpdateDeliveryNoteDto,
-  DeliveryNoteResponseDto,
-} from '../dto';
+import { CreateDeliveryNoteDto, UpdateDeliveryNoteDto, DeliveryNoteResponseDto } from '../dto';
 
 @ApiTags('Logistics - Delivery Note')
 @Controller('logistics/delivery-notes')
@@ -35,9 +25,7 @@ export class DeliveryNoteController {
     status: HttpStatus.CREATED,
     type: DeliveryNoteResponseDto,
   })
-  async create(
-    @Body() createDto: CreateDeliveryNoteDto,
-  ): Promise<DeliveryNoteResponseDto> {
+  async create(@Body() createDto: CreateDeliveryNoteDto): Promise<DeliveryNoteResponseDto> {
     return this.deliveryNoteService.create(createDto);
   }
 

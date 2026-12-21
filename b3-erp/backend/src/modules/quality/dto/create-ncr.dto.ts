@@ -2,40 +2,40 @@ import { IsString, IsEnum, IsOptional, IsDateString, IsArray, IsUUID } from 'cla
 import { NCRSeverity, NCRStatus } from '../entities/ncr.entity';
 
 export class CreateNCRDto {
-    @IsString()
-    title: string;
+  @IsString()
+  title: string;
 
-    @IsString()
-    source: string;
+  @IsString()
+  source: string;
 
-    @IsEnum(NCRSeverity)
-    severity: NCRSeverity;
+  @IsEnum(NCRSeverity)
+  severity: NCRSeverity;
 
-    @IsString()
-    description: string;
+  @IsString()
+  description: string;
 
-    @IsString()
-    reportedBy: string;
+  @IsString()
+  reportedBy: string;
 
-    @IsDateString()
-    @IsOptional()
-    reportedDate?: string;
+  @IsDateString()
+  @IsOptional()
+  reportedDate?: string;
 
-    @IsString()
-    @IsOptional()
-    assignedTo?: string;
+  @IsString()
+  @IsOptional()
+  assignedTo?: string;
 
-    /** Raised for this quality inspection; an inspection has at most one NCR. */
-    @IsUUID()
-    @IsOptional()
-    inspectionId?: string;
+  /** Raised for this quality inspection; an inspection has at most one NCR. */
+  @IsUUID()
+  @IsOptional()
+  inspectionId?: string;
 
-    @IsArray()
-    @IsOptional()
-    attachments?: {
-        fileName: string;
-        fileUrl: string;
-        uploadedBy: string;
-        uploadedAt: Date;
-    }[];
+  @IsArray()
+  @IsOptional()
+  attachments?: {
+    fileName: string;
+    fileUrl: string;
+    uploadedBy: string;
+    uploadedAt: Date;
+  }[];
 }

@@ -88,7 +88,8 @@ export class CreateUserDto {
   location?: string;
 
   @ApiPropertyOptional({
-    description: 'Company the user belongs to. Ignored for non-admin callers, whose own company is used.',
+    description:
+      'Company the user belongs to. Ignored for non-admin callers, whose own company is used.',
   })
   @IsUUID()
   @IsOptional()

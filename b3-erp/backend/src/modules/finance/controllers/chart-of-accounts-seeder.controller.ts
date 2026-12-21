@@ -1,18 +1,9 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Post, Get, Query, HttpCode, HttpStatus } from '@nestjs/common';
 import { ChartOfAccountsSeederService } from '../services/chart-of-accounts-seeder.service';
 
 @Controller('finance/chart-of-accounts/seed')
 export class ChartOfAccountsSeederController {
-  constructor(
-    private readonly seederService: ChartOfAccountsSeederService,
-  ) {}
+  constructor(private readonly seederService: ChartOfAccountsSeederService) {}
 
   /**
    * POST /finance/chart-of-accounts/seed
@@ -22,9 +13,7 @@ export class ChartOfAccountsSeederController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async seedAccounts(
-    @Query('overwrite') overwrite?: string,
-  ): Promise<{
+  async seedAccounts(@Query('overwrite') overwrite?: string): Promise<{
     success: boolean;
     message: string;
     data: {

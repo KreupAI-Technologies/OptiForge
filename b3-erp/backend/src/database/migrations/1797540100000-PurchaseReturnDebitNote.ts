@@ -30,13 +30,21 @@ export class PurchaseReturnDebitNote1797540100000 implements MigrationInterface 
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "debitNoteNumber"`);
+    await queryRunner.query(
+      `ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "debitNoteNumber"`,
+    );
     await queryRunner.query(`ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "debitNoteId"`);
     await queryRunner.query(
       `ALTER TABLE "purchase_invoices" DROP CONSTRAINT IF EXISTS "UQ_purchase_invoices_company_purchaseReturnId"`,
     );
-    await queryRunner.query(`ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "againstInvoiceId"`);
-    await queryRunner.query(`ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "purchaseReturnId"`);
-    await queryRunner.query(`ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "debitNoteAmount"`);
+    await queryRunner.query(
+      `ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "againstInvoiceId"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "purchaseReturnId"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "purchase_invoices" DROP COLUMN IF EXISTS "debitNoteAmount"`,
+    );
   }
 }

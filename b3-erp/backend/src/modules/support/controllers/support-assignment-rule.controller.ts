@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportAssignmentRuleService } from '../services/support-assignment-rule.service';
 import { SupportAssignmentRule } from '../entities/support-assignment-rule.entity';
@@ -20,9 +11,7 @@ export class SupportAssignmentRuleController {
   constructor(private readonly service: SupportAssignmentRuleService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId: string,
-  ): Promise<SupportAssignmentRule[]> {
+  findAll(@Query('companyId') companyId: string): Promise<SupportAssignmentRule[]> {
     return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
@@ -33,7 +22,8 @@ export class SupportAssignmentRuleController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportAssignmentRule)) body: Partial<SupportAssignmentRule> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAssignmentRule))
+    body: Partial<SupportAssignmentRule> & { companyId: string },
   ): Promise<SupportAssignmentRule> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

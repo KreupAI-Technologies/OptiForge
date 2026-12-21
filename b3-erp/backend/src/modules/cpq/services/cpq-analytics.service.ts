@@ -100,8 +100,7 @@ export class CPQAnalyticsService {
         avgDealSize: quotes.length > 0 ? totalPipelineValue / quotes.length : 0,
       },
       performanceMetrics: {
-        winRate:
-          completedDeals > 0 ? (statusCounts.won / completedDeals) * 100 : 0,
+        winRate: completedDeals > 0 ? (statusCounts.won / completedDeals) * 100 : 0,
         avgDiscountPercentage:
           quotes.length > 0
             ? quotes.reduce((sum, q) => sum + (Number(q.discountPercentage) || 0), 0) /

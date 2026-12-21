@@ -8,7 +8,10 @@ export class IntegrationStatusController {
   constructor(private readonly service: IntegrationStatusService) {}
 
   @Get('status')
-  @ApiOperation({ summary: 'Live status of email, SSO, webhooks, MES links, file storage, SMS and browser push for this company' })
+  @ApiOperation({
+    summary:
+      'Live status of email, SSO, webhooks, MES links, file storage, SMS and browser push for this company',
+  })
   status() {
     return this.service.status();
   }

@@ -18,14 +18,30 @@ describe('SLATrackingService escalation rules', () => {
   });
 
   it('lets an active escalation rule set who a level goes to and when it fires', async () => {
-    const rules = [{ id: 'r2', level: 2, escalateTo: 'Ops manager', trigger: { type: 'SLA Threshold', threshold: '60%' }, active: true }];
+    const rules = [
+      {
+        id: 'r2',
+        level: 2,
+        escalateTo: 'Ops manager',
+        trigger: { type: 'SLA Threshold', threshold: '60%' },
+        active: true,
+      },
+    ];
     const svc = new SLATrackingService(repo([]) as any, repo(rules) as any);
     const step = (await svc.resolve('high')).steps.find((s) => s.level === 2)!;
     expect(step).toEqual({ level: 2, atPercent: 0.6, escalateTo: 'Ops manager', ruleId: 'r2' });
   });
 
   it('keeps the SLA threshold when the rule gives none', async () => {
-    const rules = [{ id: 'r1', level: 1, escalateTo: 'Shift lead', trigger: { type: 'SLA Threshold', threshold: '' }, active: true }];
+    const rules = [
+      {
+        id: 'r1',
+        level: 1,
+        escalateTo: 'Shift lead',
+        trigger: { type: 'SLA Threshold', threshold: '' },
+        active: true,
+      },
+    ];
     const svc = new SLATrackingService(repo([]) as any, repo(rules) as any);
     const step = (await svc.resolve('high')).steps.find((s) => s.level === 1)!;
     expect(step.atPercent).toBe(0.5);

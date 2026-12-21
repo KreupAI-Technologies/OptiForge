@@ -23,16 +23,11 @@ export class AssetTransferService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetTransfer> & { companyId: string },
-  ): Promise<AssetTransfer> {
+  async create(data: Partial<AssetTransfer> & { companyId: string }): Promise<AssetTransfer> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<AssetTransfer>,
-  ): Promise<AssetTransfer> {
+  async update(id: string, data: Partial<AssetTransfer>): Promise<AssetTransfer> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

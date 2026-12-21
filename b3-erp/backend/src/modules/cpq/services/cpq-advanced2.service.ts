@@ -1,10 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  CPQGuidedSellingQuestion,
-  CPQMarginGuardrail,
-} from '../entities/cpq-advanced2.entity';
+import { CPQGuidedSellingQuestion, CPQMarginGuardrail } from '../entities/cpq-advanced2.entity';
 
 @Injectable()
 export class CPQGuidedSellingQuestionService {
@@ -28,17 +25,12 @@ export class CPQGuidedSellingQuestionService {
     });
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<CPQGuidedSellingQuestion> {
+  async findOne(companyId: string, id: string): Promise<CPQGuidedSellingQuestion> {
     const entity = await this.guidedSellingRepository.findOne({
       where: { id, companyId },
     });
     if (!entity) {
-      throw new NotFoundException(
-        `Guided-selling question with ID ${id} not found`,
-      );
+      throw new NotFoundException(`Guided-selling question with ID ${id} not found`);
     }
     return entity;
   }
@@ -51,10 +43,7 @@ export class CPQMarginGuardrailService {
     private marginGuardrailRepository: Repository<CPQMarginGuardrail>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<CPQMarginGuardrail>,
-  ): Promise<CPQMarginGuardrail> {
+  async create(companyId: string, data: Partial<CPQMarginGuardrail>): Promise<CPQMarginGuardrail> {
     const entity = this.marginGuardrailRepository.create({ ...data, companyId });
     return this.marginGuardrailRepository.save(entity);
   }
@@ -65,8 +54,13 @@ export class CPQMarginGuardrailService {
     data: Partial<CPQMarginGuardrail>,
   ): Promise<CPQMarginGuardrail> {
     const entity = await this.findOne(companyId, id);
-    const { id: _i, companyId: _c, createdAt: _a, updatedAt: _u, ...rest } =
-      data as Partial<CPQMarginGuardrail> & Record<string, unknown>;
+    const {
+      id: _i,
+      companyId: _c,
+      createdAt: _a,
+      updatedAt: _u,
+      ...rest
+    } = data as Partial<CPQMarginGuardrail> & Record<string, unknown>;
     Object.assign(entity, rest);
     return this.marginGuardrailRepository.save(entity);
   }

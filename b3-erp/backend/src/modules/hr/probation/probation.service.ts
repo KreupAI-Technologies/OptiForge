@@ -1,7 +1,16 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { assertNotOwnRecord, selfApprovalAllowed } from '../../../common/approvals/segregation-of-duties';
+import {
+  assertNotOwnRecord,
+  selfApprovalAllowed,
+} from '../../../common/approvals/segregation-of-duties';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
 import { ProbationReview } from '../entities/probation-review.entity';
@@ -61,9 +70,13 @@ export class ProbationService {
   }
 
   private async probationer(employeeId: string): Promise<Employee> {
-    const e = await this.employees.findOne({ where: { id: employeeId }, relations: ['department', 'designation'] });
+    const e = await this.employees.findOne({
+      where: { id: employeeId },
+      relations: ['department', 'designation'],
+    });
     if (!e) throw new NotFoundException('Employee not found');
-    if (e.status !== EmployeeStatus.ON_PROBATION) throw new BadRequestException(`${employeeName(e)} is not on probation (status ${e.status})`);
+    if (e.status !== EmployeeStatus.ON_PROBATION)
+      throw new BadRequestException(`${employeeName(e)} is not on probation (status ${e.status})`);
     return e;
   }
 
@@ -91,14 +104,20 @@ export class ProbationService {
   }
 
   private async allRecords(): Promise<ProbationReview[]> {
-    return this.records.find({ where: { recordType: In(RECORD_TYPES) }, order: { createdAt: 'ASC' } });
+    return this.records.find({
+      where: { recordType: In(RECORD_TYPES) },
+      order: { createdAt: 'ASC' },
+    });
   }
 
   // ------------------------------------------------------------- tracking
 
   async probationers() {
     const [staff, records] = await Promise.all([
-      this.employees.find({ where: { status: EmployeeStatus.ON_PROBATION }, relations: ['department', 'designation'] }),
+      this.employees.find({
+        where: { status: EmployeeStatus.ON_PROBATION },
+        relations: ['department', 'designation'],
+      }),
       this.allRecords(),
     ]);
     const t = today();
@@ -110,7 +129,10 @@ export class ProbationService {
   // -------------------------------------------------------------- reviews
 
   async reviews() {
-    const rows = await this.records.find({ where: { recordType: 'review' }, order: { createdAt: 'ASC' } });
+    const rows = await this.records.find({
+      where: { recordType: 'review' },
+      order: { createdAt: 'ASC' },
+    });
     const t = today();
     const byEmployee = new Map<string, ProbationReview[]>();
     for (const r of rows) {
@@ -122,7 +144,12 @@ export class ProbationService {
       .map((r) => {
         const siblings = (byEmployee.get(String(r.data?.employeeId ?? '')) ?? [])
           .filter((s) => reviewStatus(s as ProbationRecord, t) !== 'cancelled')
-          .sort((a, b) => String(a.data?.scheduledDate ?? '').localeCompare(String(b.data?.scheduledDate ?? '')) || rank(a) - rank(b));
+          .sort(
+            (a, b) =>
+              String(a.data?.scheduledDate ?? '').localeCompare(
+                String(b.data?.scheduledDate ?? ''),
+              ) || rank(a) - rank(b),
+          );
         return {
           ...(r.data ?? {}),
           id: r.id,
@@ -131,16 +158,24 @@ export class ProbationService {
           totalReviews: siblings.length,
         };
       })
-      .sort((a: any, b: any) => String(a.scheduledDate ?? '').localeCompare(String(b.scheduledDate ?? '')));
+      .sort((a: any, b: any) =>
+        String(a.scheduledDate ?? '').localeCompare(String(b.scheduledDate ?? '')),
+      );
   }
 
   async scheduleReview(employeeId: string, dto: ScheduleReviewDto): Promise<ProbationReview> {
     const e = await this.probationer(employeeId);
     const existing = await this.records.find({ where: { recordType: 'review' } });
     const clash = existing.find(
-      (r) => r.data?.employeeId === e.id && r.data?.reviewType === dto.reviewType && reviewStatus(r as ProbationRecord, today()) !== 'cancelled',
+      (r) =>
+        r.data?.employeeId === e.id &&
+        r.data?.reviewType === dto.reviewType &&
+        reviewStatus(r as ProbationRecord, today()) !== 'cancelled',
     );
-    if (clash) throw new ConflictException(`A ${dto.reviewType.replace('_', '-')} review is already scheduled for ${employeeName(e)}`);
+    if (clash)
+      throw new ConflictException(
+        `A ${dto.reviewType.replace('_', '-')} review is already scheduled for ${employeeName(e)}`,
+      );
     return this.records.save(
       this.records.create({
         companyId: this.companyId(),
@@ -167,13 +202,20 @@ export class ProbationService {
     const existing = await this.records.find({ where: { recordType: 'review' } });
     const have = new Set(
       existing
-        .filter((r) => r.data?.employeeId === e.id && reviewStatus(r as ProbationRecord, today()) !== 'cancelled')
+        .filter(
+          (r) =>
+            r.data?.employeeId === e.id &&
+            reviewStatus(r as ProbationRecord, today()) !== 'cancelled',
+        )
         .map((r) => r.data?.reviewType),
     );
     let created = 0;
     for (const step of standardSchedule(joining, end)) {
       if (have.has(step.reviewType)) continue;
-      await this.scheduleReview(e.id, { reviewType: step.reviewType, scheduledDate: step.scheduledDate });
+      await this.scheduleReview(e.id, {
+        reviewType: step.reviewType,
+        scheduledDate: step.scheduledDate,
+      });
       created += 1;
     }
     return { created };
@@ -186,7 +228,16 @@ export class ProbationService {
     const date = isoDay(dto.scheduledDate)!;
     if (date < today()) throw new BadRequestException('Reschedule to today or a later date');
     const data = { ...(r.data ?? {}) };
-    data.history = [...(Array.isArray(data.history) ? data.history : []), { at: new Date().toISOString(), by: actorName(), from: data.scheduledDate, to: date, reason: dto.reason }];
+    data.history = [
+      ...(Array.isArray(data.history) ? data.history : []),
+      {
+        at: new Date().toISOString(),
+        by: actorName(),
+        from: data.scheduledDate,
+        to: date,
+        reason: dto.reason,
+      },
+    ];
     data.scheduledDate = date;
     data.status = 'rescheduled';
     r.data = data;
@@ -225,15 +276,24 @@ export class ProbationService {
   // ------------------------------------------------------------- feedback
 
   async feedback() {
-    const rows = await this.records.find({ where: { recordType: 'feedback' }, order: { createdAt: 'DESC' } });
+    const rows = await this.records.find({
+      where: { recordType: 'feedback' },
+      order: { createdAt: 'DESC' },
+    });
     return rows.map((r) => {
       const c = r.data?.categories ?? null;
-      const vals = c ? Object.values(c).map(Number).filter((n) => Number.isFinite(n)) : [];
+      const vals = c
+        ? Object.values(c)
+            .map(Number)
+            .filter((n) => Number.isFinite(n))
+        : [];
       return {
         ...(r.data ?? {}),
         id: r.id,
         status: r.status ?? 'requested',
-        overallRating: vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0,
+        overallRating: vals.length
+          ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10
+          : 0,
         requestedDate: isoDay(r.createdAt),
       };
     });
@@ -262,8 +322,10 @@ export class ProbationService {
 
   async submitFeedback(id: string, dto: SubmitFeedbackDto): Promise<ProbationReview> {
     const r = await this.record(id, 'feedback');
-    if (r.status !== 'requested') throw new BadRequestException(`The feedback is already ${r.status}`);
-    if (r.data?.feedbackType !== 'self') await this.assertNotSubject(String(r.data?.employeeId), 'give manager or peer feedback');
+    if (r.status !== 'requested')
+      throw new BadRequestException(`The feedback is already ${r.status}`);
+    if (r.data?.feedbackType !== 'self')
+      await this.assertNotSubject(String(r.data?.employeeId), 'give manager or peer feedback');
     const res = await this.records
       .createQueryBuilder()
       .update(ProbationReview)
@@ -302,8 +364,8 @@ export class ProbationService {
         status: r.status ?? 'pending',
         name: r.data?.employeeName,
         // Live figures while the employee is still on probation.
-        reviewScore: t ? t.performanceScore : r.data?.reviewScore ?? 0,
-        reviewsCompleted: t ? t.reviewsCompleted : r.data?.reviewsCompleted ?? 0,
+        reviewScore: t ? t.performanceScore : (r.data?.reviewScore ?? 0),
+        reviewsCompleted: t ? t.reviewsCompleted : (r.data?.reviewsCompleted ?? 0),
         probationEndDate: t ? t.probationEndDate : r.data?.probationEndDate,
         requestedDate: isoDay(r.createdAt),
       };
@@ -312,11 +374,22 @@ export class ProbationService {
 
   async recommend(employeeId: string, dto: RecommendDto): Promise<ProbationReview> {
     const e = await this.probationer(employeeId);
-    if (dto.recommendation === 'extend' && !dto.extendMonths) throw new BadRequestException('Say how many months to extend by');
+    if (dto.recommendation === 'extend' && !dto.extendMonths)
+      throw new BadRequestException('Say how many months to extend by');
     await this.assertNotSubject(e.id, 'recommend a probation outcome');
-    const pending = await this.records.find({ where: { recordType: 'confirmation', status: 'pending' } });
-    if (pending.some((p) => p.data?.employeeId === e.id)) throw new ConflictException(`${employeeName(e)} already has a recommendation waiting for a decision`);
-    const t = trackingRow(e, (await this.allRecords()) as ProbationRecord[], today(), this.defaultMonths());
+    const pending = await this.records.find({
+      where: { recordType: 'confirmation', status: 'pending' },
+    });
+    if (pending.some((p) => p.data?.employeeId === e.id))
+      throw new ConflictException(
+        `${employeeName(e)} already has a recommendation waiting for a decision`,
+      );
+    const t = trackingRow(
+      e,
+      (await this.allRecords()) as ProbationRecord[],
+      today(),
+      this.defaultMonths(),
+    );
     const ctx = TenantContext.current();
     return this.records.save(
       this.records.create({
@@ -344,7 +417,8 @@ export class ProbationService {
 
   async approveConfirmation(id: string, dto: ApproveConfirmationDto) {
     const r = await this.record(id, 'confirmation');
-    if (r.status !== 'pending') throw new BadRequestException(`The recommendation is already ${r.status}`);
+    if (r.status !== 'pending')
+      throw new BadRequestException(`The recommendation is already ${r.status}`);
     assertNotOwnRecord({ requestedBy: r.data?.requestedBy, requestedById: r.data?.requestedById });
     await this.assertNotSubject(String(r.data?.employeeId), 'decide a probation outcome');
     const effective = isoDay(dto.effectiveDate) ?? today();
@@ -365,11 +439,13 @@ export class ProbationService {
         } as Record<string, unknown>)
         .where('id = :id AND status = :pending', { id, pending: 'pending' })
         .execute();
-      if (!res.affected) throw new ConflictException('The recommendation was decided by someone else');
+      if (!res.affected)
+        throw new ConflictException('The recommendation was decided by someone else');
       const employees = m.getRepository(Employee);
       const e = await employees.findOne({ where: { id: r.data?.employeeId } });
       if (!e) throw new NotFoundException('Employee not found');
-      if (e.status !== EmployeeStatus.ON_PROBATION) throw new BadRequestException(`${employeeName(e)} is no longer on probation`);
+      if (e.status !== EmployeeStatus.ON_PROBATION)
+        throw new BadRequestException(`${employeeName(e)} is no longer on probation`);
       let outcome: string;
       if (r.data?.recommendation === 'confirm') {
         e.status = EmployeeStatus.ACTIVE;
@@ -391,18 +467,26 @@ export class ProbationService {
 
   async rejectConfirmation(id: string, dto: RejectConfirmationDto): Promise<ProbationReview> {
     const r = await this.record(id, 'confirmation');
-    if (r.status !== 'pending') throw new BadRequestException(`The recommendation is already ${r.status}`);
+    if (r.status !== 'pending')
+      throw new BadRequestException(`The recommendation is already ${r.status}`);
     assertNotOwnRecord({ requestedBy: r.data?.requestedBy, requestedById: r.data?.requestedById });
     const res = await this.records
       .createQueryBuilder()
       .update(ProbationReview)
       .set({
         status: 'rejected',
-        data: { ...(r.data ?? {}), status: 'rejected', decidedBy: actorName(), decidedAt: new Date().toISOString(), decisionNote: dto.reason.trim() },
+        data: {
+          ...(r.data ?? {}),
+          status: 'rejected',
+          decidedBy: actorName(),
+          decidedAt: new Date().toISOString(),
+          decisionNote: dto.reason.trim(),
+        },
       } as Record<string, unknown>)
       .where('id = :id AND status = :pending', { id, pending: 'pending' })
       .execute();
-    if (!res.affected) throw new ConflictException('The recommendation was decided by someone else');
+    if (!res.affected)
+      throw new ConflictException('The recommendation was decided by someone else');
     return this.record(id, 'confirmation');
   }
 }

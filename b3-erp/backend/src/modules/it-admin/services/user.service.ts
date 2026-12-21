@@ -21,11 +21,20 @@ import { PasswordHistoryService } from './password-history.service';
 import { UserRoleService } from './user-role.service';
 import { UserSessionService } from './user-session.service';
 import { PasswordPolicyService } from './password-policy.service';
-import { passwordExpired, passwordProblemMessage, passwordProblems, PasswordRules } from './password-rules';
+import {
+  passwordExpired,
+  passwordProblemMessage,
+  passwordProblems,
+  PasswordRules,
+} from './password-rules';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 /** Statuses that end the user's open sessions when an edit sets them. */
-const BLOCKED_STATUSES: ReadonlySet<string> = new Set([UserStatus.INACTIVE, UserStatus.SUSPENDED, UserStatus.LOCKED]);
+const BLOCKED_STATUSES: ReadonlySet<string> = new Set([
+  UserStatus.INACTIVE,
+  UserStatus.SUSPENDED,
+  UserStatus.LOCKED,
+]);
 
 @Injectable()
 export class UserService {
@@ -69,9 +78,14 @@ export class UserService {
   ): Promise<{ maxAttempts: number; lockoutMinutes: number }> {
     const rules = await this.rules(user.companyId);
     return {
-      maxAttempts: Number(rules?.lockoutThreshold) > 0 ? Number(rules!.lockoutThreshold) : defaults.maxAttempts,
+      maxAttempts:
+        Number(rules?.lockoutThreshold) > 0
+          ? Number(rules!.lockoutThreshold)
+          : defaults.maxAttempts,
       lockoutMinutes:
-        Number(rules?.lockoutDurationMinutes) > 0 ? Number(rules!.lockoutDurationMinutes) : defaults.lockoutMinutes,
+        Number(rules?.lockoutDurationMinutes) > 0
+          ? Number(rules!.lockoutDurationMinutes)
+          : defaults.lockoutMinutes,
     };
   }
 
@@ -79,7 +93,9 @@ export class UserService {
    * After a good password: when it is older than the company's policy
    * allows, the user must change it before using the app.
    */
-  async flagExpiredPassword(user: Pick<User, 'id' | 'companyId' | 'passwordChangedAt' | 'mustChangePassword'>): Promise<boolean> {
+  async flagExpiredPassword(
+    user: Pick<User, 'id' | 'companyId' | 'passwordChangedAt' | 'mustChangePassword'>,
+  ): Promise<boolean> {
     if (user.mustChangePassword) return false;
     const rules = await this.rules(user.companyId);
     if (!rules || !passwordExpired(rules, user.passwordChangedAt)) return false;
@@ -127,7 +143,11 @@ export class UserService {
     const savedUser = await this.repository.save(user);
 
     // Save password history
-    await this.passwordHistoryService.createHistory(savedUser.id, passwordHash, PasswordChangeReason.FIRST_LOGIN);
+    await this.passwordHistoryService.createHistory(
+      savedUser.id,
+      passwordHash,
+      PasswordChangeReason.FIRST_LOGIN,
+    );
 
     // Assign roles if provided
     if (createDto.roleIds && createDto.roleIds.length > 0) {
@@ -276,7 +296,12 @@ export class UserService {
 
     const oldValues = { ...user };
     if ((updateDto as { status?: string }).status !== undefined) {
-      await this.licences?.assertSeatForStatusChange(user.companyId, user.status, (updateDto as { status?: string }).status, user.isSystemAdmin);
+      await this.licences?.assertSeatForStatusChange(
+        user.companyId,
+        user.status,
+        (updateDto as { status?: string }).status,
+        user.isSystemAdmin,
+      );
     }
     Object.assign(user, updateDto, { updatedBy });
 
@@ -286,7 +311,11 @@ export class UserService {
 
     const updated = await this.repository.save(user);
     if (oldValues.status !== updated.status && BLOCKED_STATUSES.has(updated.status)) {
-      await this.sessions.endAllForUser(id, `Account ${String(updated.status).toLowerCase()}`, updatedBy ?? 'system');
+      await this.sessions.endAllForUser(
+        id,
+        `Account ${String(updated.status).toLowerCase()}`,
+        updatedBy ?? 'system',
+      );
     }
 
     // Log audit
@@ -344,13 +373,21 @@ export class UserService {
       throw new BadRequestException('New password cannot be the same as current password');
     }
 
-    const rules = await this.assertPasswordAllowed(user.companyId, changePasswordDto.newPassword, user.username);
+    const rules = await this.assertPasswordAllowed(
+      user.companyId,
+      changePasswordDto.newPassword,
+      user.username,
+    );
 
     // Check password history (the policy's count, else the last 5)
     const historyCount = rules ? Number(rules.historyCount) || 0 : 5;
     const canUse =
       historyCount <= 0 ||
-      (await this.passwordHistoryService.canUsePassword(id, changePasswordDto.newPassword, historyCount));
+      (await this.passwordHistoryService.canUsePassword(
+        id,
+        changePasswordDto.newPassword,
+        historyCount,
+      ));
 
     if (!canUse) {
       throw new BadRequestException(
@@ -368,7 +405,11 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.USER_INITIATED);
+    await this.passwordHistoryService.createHistory(
+      id,
+      passwordHash,
+      PasswordChangeReason.USER_INITIATED,
+    );
     await this.sessions.endAllForUser(id, 'Password changed', user.username, keepSid);
 
     // Log audit
@@ -412,7 +453,12 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.ADMIN_RESET, resetBy);
+    await this.passwordHistoryService.createHistory(
+      id,
+      passwordHash,
+      PasswordChangeReason.ADMIN_RESET,
+      resetBy,
+    );
     await this.sessions.endAllForUser(id, 'Password reset by an administrator', resetBy ?? 'admin');
 
     // Log audit
@@ -432,7 +478,12 @@ export class UserService {
 
   async activate(id: string, activatedBy?: string): Promise<User> {
     const user = await this.findOne(id);
-    await this.licences?.assertSeatForStatusChange(user.companyId, user.status, UserStatus.ACTIVE, user.isSystemAdmin);
+    await this.licences?.assertSeatForStatusChange(
+      user.companyId,
+      user.status,
+      UserStatus.ACTIVE,
+      user.isSystemAdmin,
+    );
 
     user.status = UserStatus.ACTIVE;
     user.activatedAt = new Date();
@@ -464,7 +515,11 @@ export class UserService {
     user.deactivationReason = reason;
 
     const updated = await this.repository.save(user);
-    await this.sessions.endAllForUser(id, `Account deactivated: ${reason}`, deactivatedBy ?? 'system');
+    await this.sessions.endAllForUser(
+      id,
+      `Account deactivated: ${reason}`,
+      deactivatedBy ?? 'system',
+    );
 
     // Log audit
     await this.auditLogService.log({
@@ -506,7 +561,12 @@ export class UserService {
 
   async unlock(id: string, unlockedBy?: string): Promise<User> {
     const user = await this.findOne(id);
-    await this.licences?.assertSeatForStatusChange(user.companyId, user.status, UserStatus.ACTIVE, user.isSystemAdmin);
+    await this.licences?.assertSeatForStatusChange(
+      user.companyId,
+      user.status,
+      UserStatus.ACTIVE,
+      user.isSystemAdmin,
+    );
 
     user.status = UserStatus.ACTIVE;
     user.failedLoginAttempts = 0;

@@ -48,11 +48,7 @@ export class CostEstimateController {
     if (!data?.estimate || typeof data.estimate !== 'object') {
       throw new BadRequestException('Send the estimate as { estimate: {...}, items?: [...] }');
     }
-    return this.costEstimateService.create(
-      companyId,
-      data.estimate,
-      data.items,
-    );
+    return this.costEstimateService.create(companyId, data.estimate, data.items);
   }
 
   @Get()
@@ -110,10 +106,7 @@ export class CostEstimateController {
   }
 
   @Get(':id/versions')
-  findVersions(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  findVersions(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.costEstimateService.findVersions(companyId, id);
   }
 
@@ -123,10 +116,7 @@ export class CostEstimateController {
   }
 
   @Get(':id/cost-breakdown')
-  getCostBreakdown(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  getCostBreakdown(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.costEstimateService.getCostBreakdown(companyId, id);
   }
 
@@ -153,11 +143,7 @@ export class CostEstimateController {
     @Param('id') id: string,
     @SessionActor('submittedBy') submittedBy: string,
   ): Promise<CostEstimate> {
-    return this.costEstimateService.submitForApproval(
-      companyId,
-      id,
-      submittedBy,
-    );
+    return this.costEstimateService.submitForApproval(companyId, id, submittedBy);
   }
 
   @Post(':id/approve')
@@ -166,12 +152,7 @@ export class CostEstimateController {
     @Param('id') id: string,
     @Body() data: { approvedBy: string; notes?: string },
   ): Promise<CostEstimate> {
-    return this.costEstimateService.approve(
-      companyId,
-      id,
-      actorOr(data.approvedBy),
-      data.notes,
-    );
+    return this.costEstimateService.approve(companyId, id, actorOr(data.approvedBy), data.notes);
   }
 
   @Post(':id/reject')
@@ -180,12 +161,7 @@ export class CostEstimateController {
     @Param('id') id: string,
     @Body() data: { rejectedBy: string; notes?: string },
   ): Promise<CostEstimate> {
-    return this.costEstimateService.reject(
-      companyId,
-      id,
-      actorOr(data.rejectedBy),
-      data.notes,
-    );
+    return this.costEstimateService.reject(companyId, id, actorOr(data.rejectedBy), data.notes);
   }
 
   @Post(':id/create-version')
@@ -198,10 +174,7 @@ export class CostEstimateController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.costEstimateService.delete(companyId, id);
   }
 }

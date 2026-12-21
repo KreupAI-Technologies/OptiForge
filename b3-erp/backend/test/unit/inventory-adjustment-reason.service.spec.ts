@@ -48,14 +48,12 @@ describe('AdjustmentReasonService', () => {
       expect(qb.andWhere).toHaveBeenCalledWith('reason.status = :status', {
         status: 'Active',
       });
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        'reason.reasonType = :reasonType',
-        { reasonType: 'Damage' },
-      );
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        expect.stringContaining('LIKE :search'),
-        { search: '%broken%' },
-      );
+      expect(qb.andWhere).toHaveBeenCalledWith('reason.reasonType = :reasonType', {
+        reasonType: 'Damage',
+      });
+      expect(qb.andWhere).toHaveBeenCalledWith(expect.stringContaining('LIKE :search'), {
+        search: '%broken%',
+      });
       expect(result).toHaveLength(2);
     });
 

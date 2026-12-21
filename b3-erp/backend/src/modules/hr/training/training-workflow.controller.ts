@@ -1,6 +1,12 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { AttendanceDto, CompleteDto, DecisionDto, EnrolDto, RejectDto } from './training-workflow.dto';
+import {
+  AttendanceDto,
+  CompleteDto,
+  DecisionDto,
+  EnrolDto,
+  RejectDto,
+} from './training-workflow.dto';
 import { TrainingWorkflowService } from './training-workflow.service';
 
 @ApiTags('HR - Training Workflow')

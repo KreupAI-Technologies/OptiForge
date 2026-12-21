@@ -33,7 +33,17 @@ export interface IdTokenClaims {
 }
 
 const FETCH_TIMEOUT_MS = 10_000;
-const ALLOWED_ALGS: jwt.Algorithm[] = ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512'];
+const ALLOWED_ALGS: jwt.Algorithm[] = [
+  'RS256',
+  'RS384',
+  'RS512',
+  'PS256',
+  'PS384',
+  'PS512',
+  'ES256',
+  'ES384',
+  'ES512',
+];
 
 export class OidcError extends Error {}
 
@@ -56,7 +66,8 @@ export async function checkProviderUrl(raw: string): Promise<URL> {
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && privateHostsAllowed())) {
     throw new OidcError('Identity provider URLs must use https');
   }
-  if (url.username || url.password) throw new OidcError('Identity provider URLs cannot carry credentials');
+  if (url.username || url.password)
+    throw new OidcError('Identity provider URLs cannot carry credentials');
   try {
     await resolveOutboundHost(url.hostname);
   } catch (err) {
@@ -67,7 +78,11 @@ export async function checkProviderUrl(raw: string): Promise<URL> {
 
 async function providerFetch(raw: string, init?: RequestInit): Promise<any> {
   const url = await checkProviderUrl(raw);
-  const res = await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const res = await fetch(url, {
+    ...init,
+    redirect: 'error',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
   const text = await res.text();
   let body: any;
   try {
@@ -111,7 +126,14 @@ export function randomToken(): string {
 
 export function authorizationUrl(
   doc: OidcDiscovery,
-  p: { clientId: string; redirectUri: string; state: string; nonce: string; challenge: string; loginHint?: string },
+  p: {
+    clientId: string;
+    redirectUri: string;
+    state: string;
+    nonce: string;
+    challenge: string;
+    loginHint?: string;
+  },
 ): string {
   const url = new URL(doc.authorization_endpoint);
   url.searchParams.set('response_type', 'code');
@@ -129,7 +151,13 @@ export function authorizationUrl(
 /** Trades the authorization code for tokens and returns the ID token. */
 export async function exchangeCode(
   doc: OidcDiscovery,
-  p: { code: string; redirectUri: string; clientId: string; clientSecret: string; verifier: string },
+  p: {
+    code: string;
+    redirectUri: string;
+    clientId: string;
+    clientSecret: string;
+    verifier: string;
+  },
 ): Promise<string> {
   const form = new URLSearchParams({
     grant_type: 'authorization_code',
@@ -137,7 +165,10 @@ export async function exchangeCode(
     redirect_uri: p.redirectUri,
     code_verifier: p.verifier,
   });
-  const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' };
+  const headers: Record<string, string> = {
+    'content-type': 'application/x-www-form-urlencoded',
+    accept: 'application/json',
+  };
   const methods = doc.token_endpoint_auth_methods_supported;
   if (!methods || methods.includes('client_secret_basic')) {
     const enc = (s: string) => encodeURIComponent(s);
@@ -146,7 +177,11 @@ export async function exchangeCode(
     form.set('client_id', p.clientId);
     form.set('client_secret', p.clientSecret);
   }
-  const body = await providerFetch(doc.token_endpoint, { method: 'POST', headers, body: form.toString() });
+  const body = await providerFetch(doc.token_endpoint, {
+    method: 'POST',
+    headers,
+    body: form.toString(),
+  });
   if (typeof body?.id_token !== 'string') throw new OidcError('The provider returned no ID token');
   return body.id_token;
 }
@@ -157,9 +192,11 @@ export async function verifyIdToken(
   p: { doc: OidcDiscovery; clientId: string; nonce: string; jwks?: { keys: any[] } },
 ): Promise<IdTokenClaims> {
   const decoded = jwt.decode(idToken, { complete: true });
-  if (!decoded || typeof decoded.payload !== 'object') throw new OidcError('The ID token is malformed');
+  if (!decoded || typeof decoded.payload !== 'object')
+    throw new OidcError('The ID token is malformed');
   const { kid, alg } = decoded.header;
-  if (!ALLOWED_ALGS.includes(alg as jwt.Algorithm)) throw new OidcError(`ID token algorithm ${alg} is not accepted`);
+  if (!ALLOWED_ALGS.includes(alg as jwt.Algorithm))
+    throw new OidcError(`ID token algorithm ${alg} is not accepted`);
   const jwks = p.jwks ?? (await providerFetch(p.doc.jwks_uri));
   const keys: any[] = Array.isArray(jwks?.keys) ? jwks.keys : [];
   const jwk = keys.find((k) => (kid ? k.kid === kid : true) && (!k.use || k.use === 'sig'));
@@ -178,7 +215,8 @@ export async function verifyIdToken(
   if (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== p.clientId) {
     throw new OidcError('The ID token was issued to another application');
   }
-  if (claims.nonce !== p.nonce) throw new OidcError('The sign-in response does not belong to this sign-in attempt');
+  if (claims.nonce !== p.nonce)
+    throw new OidcError('The sign-in response does not belong to this sign-in attempt');
   return claims;
 }
 
@@ -190,6 +228,8 @@ export async function verifyIdToken(
 export function emailFromClaims(claims: IdTokenClaims): string | null {
   if (claims.email_verified === false || claims.email_verified === 'false') return null;
   const candidates = [claims.email, claims.preferred_username, claims.upn];
-  const email = candidates.find((c) => typeof c === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+  const email = candidates.find(
+    (c) => typeof c === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c),
+  );
   return email ? String(email).toLowerCase() : null;
 }

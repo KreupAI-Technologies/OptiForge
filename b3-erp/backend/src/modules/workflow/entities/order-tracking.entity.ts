@@ -1,4 +1,12 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum OrderTrackingStatus {
   ORDER_PLACED = 'order_placed',
@@ -80,10 +88,10 @@ export class OrderTracking {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'order_id'})
+  @Column({ name: 'order_id' })
   orderId: string;
 
-  @Column({ name: 'order_number'})
+  @Column({ name: 'order_number' })
   orderNumber: string;
 
   @Column({ name: 'customer_id' })

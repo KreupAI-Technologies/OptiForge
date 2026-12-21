@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   Quote,
   QuoteItem,
@@ -130,7 +120,6 @@ export class QuoteController {
     return this.quoteService.compareQuotes(companyId, body.quoteIds);
   }
 
-
   // Quotes
   @Post()
   create(
@@ -159,10 +148,7 @@ export class QuoteController {
   }
 
   @Get(':id')
-  findOne(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<Quote> {
+  findOne(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<Quote> {
     return this.quoteService.findOne(companyId, id);
   }
 
@@ -190,10 +176,7 @@ export class QuoteController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.quoteService.delete(companyId, id);
   }
 
@@ -207,10 +190,7 @@ export class QuoteController {
   }
 
   @Get(':id/approval-status')
-  approvalStatus(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ) {
+  approvalStatus(@Headers('x-company-id') companyId: string, @Param('id') id: string) {
     return this.quoteService.approvalStatus(companyId, id);
   }
 
@@ -246,12 +226,7 @@ export class QuoteController {
     @Param('id') id: string,
     @Body() body: QuoteCustomerResponseDto,
   ): Promise<Quote> {
-    return this.quoteService.recordCustomerResponse(
-      companyId,
-      id,
-      body.accepted,
-      body.feedback,
-    );
+    return this.quoteService.recordCustomerResponse(companyId, id, body.accepted, body.feedback);
   }
 
   @Post(':id/cancel')
@@ -273,10 +248,7 @@ export class QuoteController {
   }
 
   @Post(':id/duplicate')
-  duplicate(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<Quote> {
+  duplicate(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<Quote> {
     return this.quoteService.duplicate(companyId, id);
   }
 
@@ -297,6 +269,4 @@ export class QuoteController {
   ): Promise<QuoteVersion[]> {
     return this.quoteService.findVersions(companyId, quoteId);
   }
-
-
 }

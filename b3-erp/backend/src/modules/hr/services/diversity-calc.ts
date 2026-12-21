@@ -13,7 +13,10 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const pct = (n: number, d: number) => (d > 0 ? round1((n / d) * 100) : 0);
 
 /** Change of a share (percentage points) against a year ago. */
-export function trendOf(now: number, then: number | null): { trend: 'up' | 'down' | 'stable'; trendValue: number } {
+export function trendOf(
+  now: number,
+  then: number | null,
+): { trend: 'up' | 'down' | 'stable'; trendValue: number } {
   if (then == null) return { trend: 'stable', trendValue: 0 };
   const d = round1(now - then);
   return { trend: d > 0 ? 'up' : d < 0 ? 'down' : 'stable', trendValue: Math.abs(d) };
@@ -54,7 +57,11 @@ export interface CalcMovement {
 }
 
 /** Approved or implemented promotions effective since `since`, split by sex (rates = share of promotions). */
-export function promotionStats(movements: CalcMovement[], sexByCode: Map<string, Sex>, since: Date) {
+export function promotionStats(
+  movements: CalcMovement[],
+  sexByCode: Map<string, Sex>,
+  since: Date,
+) {
   const from = since.toISOString().slice(0, 10);
   const promoted = movements.filter(
     (m) =>
@@ -85,7 +92,12 @@ export interface CalcEnrollment {
 const DIVERSITY_TOPIC = /diversity|inclusion|posh|harass|gender|equal opportunit/i;
 
 /** Completed training hours by sex, and how many active employees completed a diversity/POSH course. */
-export function trainingStats(enrollments: CalcEnrollment[], sexById: Map<string, Sex>, activeMale: number, activeFemale: number) {
+export function trainingStats(
+  enrollments: CalcEnrollment[],
+  sexById: Map<string, Sex>,
+  activeMale: number,
+  activeFemale: number,
+) {
   const done = enrollments.filter((e) => e.status === 'completed');
   let maleHours = 0;
   let femaleHours = 0;
@@ -131,4 +143,5 @@ export function hiringStats(employees: CalcEmployee[], year: number) {
   };
 }
 
-export const POSH_TOPIC = /posh|sexual harass|harassment|internal committee|icc\b|respectful workplace|bystander/i;
+export const POSH_TOPIC =
+  /posh|sexual harass|harassment|internal committee|icc\b|respectful workplace|bystander/i;

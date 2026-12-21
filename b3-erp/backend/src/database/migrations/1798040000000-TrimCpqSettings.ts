@@ -23,7 +23,12 @@ const UNUSED_COLUMNS: Array<[string, string]> = [
   ['expirationReminderDays', 'integer NOT NULL DEFAULT 7'],
 ];
 
-const TABLES = ["cpq_user_permissions", "cpq_approval_workflows", "cpq_approval_requests", "cpq_notification_settings"];
+const TABLES = [
+  'cpq_user_permissions',
+  'cpq_approval_workflows',
+  'cpq_approval_requests',
+  'cpq_notification_settings',
+];
 
 export class TrimCpqSettings1798040000000 implements MigrationInterface {
   name = 'TrimCpqSettings1798040000000';
@@ -38,14 +43,24 @@ export class TrimCpqSettings1798040000000 implements MigrationInterface {
     await queryRunner.query(`DROP TYPE IF EXISTS "cpq_approval_requests_entitytype_enum"`);
     await queryRunner.query(`DROP TYPE IF EXISTS "cpq_approval_requests_status_enum"`);
     await queryRunner.query(`DROP TYPE IF EXISTS "cpq_approval_workflows_workflowtype_enum"`);
-    await queryRunner.query(`DROP TYPE IF EXISTS "cpq_notification_settings_notificationtype_enum"`);
+    await queryRunner.query(
+      `DROP TYPE IF EXISTS "cpq_notification_settings_notificationtype_enum"`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE TYPE "cpq_approval_requests_entitytype_enum" AS ENUM('quote', 'discount', 'proposal', 'contract')`);
-    await queryRunner.query(`CREATE TYPE "cpq_approval_requests_status_enum" AS ENUM('pending', 'approved', 'rejected', 'cancelled', 'escalated')`);
-    await queryRunner.query(`CREATE TYPE "cpq_approval_workflows_workflowtype_enum" AS ENUM('quote', 'discount', 'proposal', 'contract')`);
-    await queryRunner.query(`CREATE TYPE "cpq_notification_settings_notificationtype_enum" AS ENUM('quote_created', 'quote_approved', 'quote_rejected', 'quote_expiring', 'approval_required', 'discount_approved', 'proposal_viewed', 'contract_signed', 'contract_expiring')`);
+    await queryRunner.query(
+      `CREATE TYPE "cpq_approval_requests_entitytype_enum" AS ENUM('quote', 'discount', 'proposal', 'contract')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE "cpq_approval_requests_status_enum" AS ENUM('pending', 'approved', 'rejected', 'cancelled', 'escalated')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE "cpq_approval_workflows_workflowtype_enum" AS ENUM('quote', 'discount', 'proposal', 'contract')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE "cpq_notification_settings_notificationtype_enum" AS ENUM('quote_created', 'quote_approved', 'quote_rejected', 'quote_expiring', 'approval_required', 'discount_approved', 'proposal_viewed', 'contract_signed', 'contract_expiring')`,
+    );
     await queryRunner.query(`CREATE TABLE cpq_approval_requests (
     id uuid DEFAULT uuid_generate_v4() NOT NULL,
     "companyId" character varying NOT NULL,

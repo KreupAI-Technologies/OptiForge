@@ -1,13 +1,17 @@
-import { assertStatusFor, editableStatus, EditableStatusMoves } from '../../../common/approvals/edit-status';
-import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+  assertStatusFor,
+  editableStatus,
+  EditableStatusMoves,
+} from '../../../common/approvals/edit-status';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RootCauseAnalysis, RCAStatus, RCAMethodology } from '../entities/root-cause-analysis.entity';
+import {
+  RootCauseAnalysis,
+  RCAStatus,
+  RCAMethodology,
+} from '../entities/root-cause-analysis.entity';
 
 /** Status moves an edit may make; complete and verify have their own actions. */
 const RCA_EDIT_MOVES: EditableStatusMoves<RCAStatus> = {
@@ -32,7 +36,13 @@ export class RootCauseAnalysisService {
     }
 
     // A new analysis starts open; complete and verify have their own actions.
-    const { status: _s, verificationStatus: _v, verificationDate: _d, verifiedBy: _b, ...rest } = createDto;
+    const {
+      status: _s,
+      verificationStatus: _v,
+      verificationDate: _d,
+      verifiedBy: _b,
+      ...rest
+    } = createDto;
     const rca = this.rcaRepository.create({ ...rest, status: 'open' });
     return this.rcaRepository.save(rca);
   }
@@ -74,7 +84,13 @@ export class RootCauseAnalysisService {
       throw new BadRequestException(`A ${rca.status} root cause analysis cannot be edited`);
     }
     // Completion and verification are their own actions.
-    const { status, verificationStatus: _v, verificationDate: _d, verifiedBy: _b, ...rest } = updateDto;
+    const {
+      status,
+      verificationStatus: _v,
+      verificationDate: _d,
+      verifiedBy: _b,
+      ...rest
+    } = updateDto;
     const next = editableStatus(rca.status, status, RCA_EDIT_MOVES, 'root cause analysis');
     Object.assign(rca, rest);
     if (next) rca.status = next;

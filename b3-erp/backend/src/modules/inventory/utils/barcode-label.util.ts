@@ -84,9 +84,7 @@ function drawBars(
   }
 }
 
-export function renderBarcodeLabelsPdf(
-  labels: BarcodeLabel[],
-): Promise<Buffer> {
+export function renderBarcodeLabelsPdf(labels: BarcodeLabel[]): Promise<Buffer> {
   return new Promise<Buffer>((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 36 });
     const chunks: Buffer[] = [];
@@ -96,10 +94,8 @@ export function renderBarcodeLabelsPdf(
 
     const left = doc.page.margins.left;
     const top = doc.page.margins.top;
-    const usableWidth =
-      doc.page.width - doc.page.margins.left - doc.page.margins.right;
-    const usableHeight =
-      doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
+    const usableWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    const usableHeight = doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
 
     const cols = 2;
     const gutter = 12;

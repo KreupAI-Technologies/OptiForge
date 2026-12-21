@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { QCParameterService } from '../services/qc-parameter.service';
 import { CreateQCParameterDto, UpdateQCParameterDto, QCParameterResponseDto } from '../dto';
@@ -29,7 +40,10 @@ export class QCParameterController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update QC parameter' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateQCParameterDto): Promise<QCParameterResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateQCParameterDto,
+  ): Promise<QCParameterResponseDto> {
     return this.qcParameterService.update(id, updateDto);
   }
 

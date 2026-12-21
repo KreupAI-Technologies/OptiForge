@@ -132,7 +132,9 @@ export class HandoverService {
         customer: order.customerName,
         salesPerson: order.salesPersonName || undefined,
         projectManager: input.projectManager?.trim() || undefined,
-        clientRequestDate: (input.clientRequestDate || order.requestedDeliveryDate || undefined) as any,
+        clientRequestDate: (input.clientRequestDate ||
+          order.requestedDeliveryDate ||
+          undefined) as any,
         contractValue: Number(order.totalAmount) || 0,
         notes: input.notes?.trim() || undefined,
         status: 'Pending',
@@ -159,17 +161,25 @@ export class HandoverService {
   /** Edits the header while sales still owns the handover. */
   async update(
     id: string,
-    data: { projectName?: string; projectManager?: string; clientRequestDate?: string; notes?: string },
+    data: {
+      projectName?: string;
+      projectManager?: string;
+      clientRequestDate?: string;
+      notes?: string;
+    },
   ): Promise<Handover> {
     const row = await this.findOne(id);
     this.assertEditable(row);
     const patch: Partial<Handover> = {};
     if (data.projectName !== undefined) {
-      if (!data.projectName.trim()) throw new BadRequestException('The project name cannot be empty');
+      if (!data.projectName.trim())
+        throw new BadRequestException('The project name cannot be empty');
       patch.projectName = data.projectName.trim();
     }
-    if (data.projectManager !== undefined) patch.projectManager = data.projectManager.trim() || (null as any);
-    if (data.clientRequestDate !== undefined) patch.clientRequestDate = (data.clientRequestDate || null) as any;
+    if (data.projectManager !== undefined)
+      patch.projectManager = data.projectManager.trim() || (null as any);
+    if (data.clientRequestDate !== undefined)
+      patch.clientRequestDate = (data.clientRequestDate || null) as any;
     if (data.notes !== undefined) patch.notes = data.notes.trim() || (null as any);
     await this.repo.update({ id }, patch);
     return this.findOne(id);
@@ -189,14 +199,23 @@ export class HandoverService {
 
   async documents(id: string): Promise<HandoverPackageDocument[]> {
     await this.findOne(id);
-    return this.docs.find({ where: { handoverId: id }, order: { sortOrder: 'ASC', createdAt: 'ASC' } });
+    return this.docs.find({
+      where: { handoverId: id },
+      order: { sortOrder: 'ASC', createdAt: 'ASC' },
+    });
   }
 
-  async addDocument(id: string, input: { name: string; type?: string; required?: boolean }): Promise<HandoverPackageDocument> {
+  async addDocument(
+    id: string,
+    input: { name: string; type?: string; required?: boolean },
+  ): Promise<HandoverPackageDocument> {
     const row = await this.findOne(id);
     this.assertEditable(row);
     if (!input?.name?.trim()) throw new BadRequestException('Name the document');
-    const last = await this.docs.findOne({ where: { handoverId: id }, order: { sortOrder: 'DESC' } });
+    const last = await this.docs.findOne({
+      where: { handoverId: id },
+      order: { sortOrder: 'DESC' },
+    });
     const doc = await this.docs.save(
       this.docs.create({
         handoverId: id,
@@ -275,11 +294,13 @@ export class HandoverService {
   async submit(id: string): Promise<Handover> {
     const row = await this.findOne(id);
     if (!['Pending', 'Rejected'].includes(row.status)) {
-      throw new BadRequestException(`This handover is ${row.status}; only a pending or rejected one can be submitted`);
+      throw new BadRequestException(
+        `This handover is ${row.status}; only a pending or rejected one can be submitted`,
+      );
     }
-    const missing = (await this.docs.find({ where: { handoverId: id, required: true, status: 'Missing' } })).map(
-      (d) => d.name,
-    );
+    const missing = (
+      await this.docs.find({ where: { handoverId: id, required: true, status: 'Missing' } })
+    ).map((d) => d.name);
     if (missing.length) {
       throw new BadRequestException(`Attach the required documents first: ${missing.join(', ')}`);
     }
@@ -288,7 +309,9 @@ export class HandoverService {
       if (order.status === OrderStatus.APPROVED) {
         await this.orders.createHandoverPackage(order.id, actor());
       } else if (order.status !== OrderStatus.HANDOVER_PENDING) {
-        throw new BadRequestException(`Order ${order.orderNumber} is ${order.status}; it can no longer be handed over`);
+        throw new BadRequestException(
+          `Order ${order.orderNumber} is ${order.status}; it can no longer be handed over`,
+        );
       }
     }
     await this.transition(id, ['Pending', 'Rejected'], 'Submitted', {
@@ -302,10 +325,13 @@ export class HandoverService {
   }
 
   async reject(id: string, reason: string): Promise<Handover> {
-    if (!reason?.trim()) throw new BadRequestException('Say what the package is missing or what must change');
+    if (!reason?.trim())
+      throw new BadRequestException('Say what the package is missing or what must change');
     const row = await this.findOne(id);
     if (row.status !== 'Submitted') {
-      throw new BadRequestException(`Only a submitted handover can be rejected (this one is ${row.status})`);
+      throw new BadRequestException(
+        `Only a submitted handover can be rejected (this one is ${row.status})`,
+      );
     }
     await this.transition(id, ['Submitted'], 'Rejected', {
       rejectedAt: new Date(),
@@ -315,7 +341,10 @@ export class HandoverService {
     if (row.orderId) {
       const order = await this.orders.findOne(row.orderId);
       if (order.status === OrderStatus.HANDOVER_PENDING) {
-        await this.orders.update(order.id, { status: OrderStatus.APPROVED, updatedBy: actor() } as any);
+        await this.orders.update(order.id, {
+          status: OrderStatus.APPROVED,
+          updatedBy: actor(),
+        } as any);
       }
     }
     return this.findOne(id);
@@ -328,7 +357,9 @@ export class HandoverService {
   async accept(id: string, input: AcceptHandoverInput): Promise<Handover> {
     const row = await this.findOne(id);
     if (row.status !== 'Submitted') {
-      throw new BadRequestException(`Only a submitted handover can be accepted (this one is ${row.status})`);
+      throw new BadRequestException(
+        `Only a submitted handover can be accepted (this one is ${row.status})`,
+      );
     }
     assertNotOwnRecord({ submittedBy: row.submittedBy, createdBy: row.createdBy });
     if (!input?.startDate || !input?.endDate) {
@@ -364,18 +395,31 @@ export class HandoverService {
       });
       await this.projects.updateHandoverStatus(project.id, ProjectHandoverStatus.APPROVED);
       await this.repo.update({ id }, { projectId: project.id, projectNumber: project.projectCode });
-      await this.docs.update({ handoverId: id }, { projectId: project.id, projectNumber: project.projectCode });
+      await this.docs.update(
+        { handoverId: id },
+        { projectId: project.id, projectNumber: project.projectCode },
+      );
       if (order && order.status === OrderStatus.HANDOVER_PENDING) {
-        await this.orders.handoverToProduction(order.id, actor(), input.remarks?.trim() || undefined, {
-          projectId: project.id,
-          projectCode: project.projectCode,
-        });
+        await this.orders.handoverToProduction(
+          order.id,
+          actor(),
+          input.remarks?.trim() || undefined,
+          {
+            projectId: project.id,
+            projectCode: project.projectCode,
+          },
+        );
       }
     } catch (e) {
       // Give the handover back to the project team rather than leave it accepted with no project.
       await this.repo.update(
         { id, status: 'Accepted' },
-        { status: 'Submitted', approvedAt: null as any, approvedBy: null as any, handoverDate: null as any },
+        {
+          status: 'Submitted',
+          approvedAt: null as any,
+          approvedBy: null as any,
+          handoverDate: null as any,
+        },
       );
       throw e;
     }
@@ -390,7 +434,9 @@ export class HandoverService {
   async workOrdersFor(id: string) {
     const row = await this.findOne(id);
     if (row.status !== 'Accepted') {
-      throw new BadRequestException(`This handover is ${row.status}; work orders come from an accepted handover`);
+      throw new BadRequestException(
+        `This handover is ${row.status}; work orders come from an accepted handover`,
+      );
     }
     if (!row.orderId) throw new BadRequestException('This handover has no sales order');
     if (!this.workOrders) throw new BadRequestException('The production module is not available');
@@ -413,12 +459,16 @@ export class HandoverService {
   private siteOf(order?: SalesOrder): string | undefined {
     const a = order?.shippingAddress as any;
     if (!a) return undefined;
-    return [a.city, a.state].filter((v) => typeof v === 'string' && v.trim()).join(', ') || undefined;
+    return (
+      [a.city, a.state].filter((v) => typeof v === 'string' && v.trim()).join(', ') || undefined
+    );
   }
 
   private assertEditable(row: Handover) {
     if (!['Pending', 'Rejected'].includes(row.status)) {
-      throw new BadRequestException(`This handover is ${row.status}; the package can only change before it is submitted`);
+      throw new BadRequestException(
+        `This handover is ${row.status}; the package can only change before it is submitted`,
+      );
     }
   }
 
@@ -436,7 +486,9 @@ export class HandoverService {
   ): Promise<void> {
     const r = await this.repo.update({ id, status: In(from) }, { ...patch, status: to });
     if (!r.affected) {
-      throw new ConflictException('Someone else changed this handover just now; reload and try again');
+      throw new ConflictException(
+        'Someone else changed this handover just now; reload and try again',
+      );
     }
   }
 
@@ -450,7 +502,9 @@ export class HandoverService {
       {
         documentsAttached: attached.length,
         requiredDocuments: required.length,
-        completionPercentage: required.length ? Math.round((requiredDone / required.length) * 100) : 100,
+        completionPercentage: required.length
+          ? Math.round((requiredDone / required.length) * 100)
+          : 100,
       },
     );
     return this.findOne(id);

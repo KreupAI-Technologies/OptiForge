@@ -11,7 +11,10 @@ export class CommissioningService {
     private readonly repo: Repository<CommissioningActivityEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<CommissioningActivityEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<CommissioningActivityEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -37,7 +40,10 @@ export class CommissioningService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<CommissioningActivityEntity>): Promise<CommissioningActivityEntity> {
+  async update(
+    id: string,
+    data: Partial<CommissioningActivityEntity>,
+  ): Promise<CommissioningActivityEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);
@@ -46,6 +52,7 @@ export class CommissioningService {
 
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
-    if (result.affected === 0) throw new NotFoundException(`Commissioning activity ${id} not found`);
+    if (result.affected === 0)
+      throw new NotFoundException(`Commissioning activity ${id} not found`);
   }
 }

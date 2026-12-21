@@ -25,7 +25,8 @@ export class QCTemplateSeederService {
       {
         templateCode: 'TMPL-INCOMING',
         templateName: 'Incoming Inspection',
-        description: 'Standard inspection template for incoming raw materials and components from suppliers. Includes dimensional, visual, and material verification checks.',
+        description:
+          'Standard inspection template for incoming raw materials and components from suppliers. Includes dimensional, visual, and material verification checks.',
         templateType: QCTemplateType.INCOMING,
         status: QCTemplateStatus.ACTIVE,
         version: 1,
@@ -40,7 +41,8 @@ export class QCTemplateSeederService {
         autoCreateNCR: true,
         autoNotify: true,
         referenceStandard: 'ISO 2859-1',
-        inspectionInstructions: 'Perform inspection upon receipt of materials. Verify against purchase order specifications. Document any deviations.',
+        inspectionInstructions:
+          'Perform inspection upon receipt of materials. Verify against purchase order specifications. Document any deviations.',
         checklistItems: [
           { sequence: 1, item: 'Verify delivery documentation', required: true },
           { sequence: 2, item: 'Check packaging condition', required: true },
@@ -54,7 +56,8 @@ export class QCTemplateSeederService {
       {
         templateCode: 'TMPL-INPROCESS',
         templateName: 'In-Process Inspection',
-        description: 'Quality checks performed during manufacturing operations to ensure process conformance and early defect detection.',
+        description:
+          'Quality checks performed during manufacturing operations to ensure process conformance and early defect detection.',
         templateType: QCTemplateType.IN_PROCESS,
         status: QCTemplateStatus.ACTIVE,
         version: 1,
@@ -70,7 +73,8 @@ export class QCTemplateSeederService {
         autoCreateNCR: true,
         autoNotify: true,
         referenceStandard: 'ISO 9001',
-        inspectionInstructions: 'Perform inspection at designated process checkpoints. Record all measurements. Stop production if critical defects are found.',
+        inspectionInstructions:
+          'Perform inspection at designated process checkpoints. Record all measurements. Stop production if critical defects are found.',
         checklistItems: [
           { sequence: 1, item: 'Verify machine settings', required: true },
           { sequence: 2, item: 'Check tool condition', required: true },
@@ -83,7 +87,8 @@ export class QCTemplateSeederService {
       {
         templateCode: 'TMPL-FINAL',
         templateName: 'Final Inspection',
-        description: 'Comprehensive quality inspection performed on finished goods before shipment to ensure full compliance with specifications.',
+        description:
+          'Comprehensive quality inspection performed on finished goods before shipment to ensure full compliance with specifications.',
         templateType: QCTemplateType.FINAL,
         status: QCTemplateStatus.ACTIVE,
         version: 1,
@@ -98,7 +103,8 @@ export class QCTemplateSeederService {
         autoCreateNCR: true,
         autoNotify: true,
         referenceStandard: 'ISO 2859-1',
-        inspectionInstructions: 'Complete all inspection parameters before release. Ensure all documentation is complete. Verify packaging and labeling.',
+        inspectionInstructions:
+          'Complete all inspection parameters before release. Ensure all documentation is complete. Verify packaging and labeling.',
         checklistItems: [
           { sequence: 1, item: 'Complete dimensional inspection', required: true },
           { sequence: 2, item: 'Perform functional tests', required: true },
@@ -112,7 +118,8 @@ export class QCTemplateSeederService {
       {
         templateCode: 'TMPL-PAINT',
         templateName: 'Paint Inspection',
-        description: 'Specialized inspection template for painted surfaces including color matching, adhesion, and coating thickness verification.',
+        description:
+          'Specialized inspection template for painted surfaces including color matching, adhesion, and coating thickness verification.',
         templateType: QCTemplateType.CUSTOM,
         status: QCTemplateStatus.ACTIVE,
         version: 1,
@@ -127,7 +134,8 @@ export class QCTemplateSeederService {
         autoCreateNCR: true,
         autoNotify: true,
         referenceStandard: 'ASTM D3359',
-        inspectionInstructions: 'Inspect paint finish under proper lighting conditions. Use calibrated instruments for thickness measurement. Compare color against approved samples.',
+        inspectionInstructions:
+          'Inspect paint finish under proper lighting conditions. Use calibrated instruments for thickness measurement. Compare color against approved samples.',
         checklistItems: [
           { sequence: 1, item: 'Check surface preparation', required: true },
           { sequence: 2, item: 'Verify paint batch/lot number', required: true },
@@ -141,7 +149,8 @@ export class QCTemplateSeederService {
       {
         templateCode: 'TMPL-WELD',
         templateName: 'Weld Inspection',
-        description: 'Quality inspection template for welded joints and assemblies including visual inspection and dimensional verification.',
+        description:
+          'Quality inspection template for welded joints and assemblies including visual inspection and dimensional verification.',
         templateType: QCTemplateType.CUSTOM,
         status: QCTemplateStatus.ACTIVE,
         version: 1,
@@ -156,7 +165,8 @@ export class QCTemplateSeederService {
         autoCreateNCR: true,
         autoNotify: true,
         referenceStandard: 'AWS D1.1',
-        inspectionInstructions: 'Inspect each weld for visual defects. Verify weld size and profile. Document any discontinuities. Critical welds require 100% inspection.',
+        inspectionInstructions:
+          'Inspect each weld for visual defects. Verify weld size and profile. Document any discontinuities. Critical welds require 100% inspection.',
         checklistItems: [
           { sequence: 1, item: 'Verify welder certification', required: true },
           { sequence: 2, item: 'Check WPS compliance', required: true },

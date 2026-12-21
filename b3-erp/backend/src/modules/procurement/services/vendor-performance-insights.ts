@@ -12,7 +12,13 @@
 
 export type Period = 'month' | 'quarter' | 'year';
 const DAY = 86_400_000;
-const COMMITTED = new Set(['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed']);
+const COMMITTED = new Set([
+  'Approved',
+  'In Progress',
+  'Partially Received',
+  'Fully Received',
+  'Closed',
+]);
 const NOT_RECEIVED = new Set(['Draft', 'Cancelled']);
 /** Score change between two evaluations that counts as improving / declining. */
 export const TREND_THRESHOLD = 3;
@@ -94,7 +100,12 @@ export interface PerfInspection {
 type DeliveryBucket = 'early' | 'onTime' | 'late1to3' | 'lateOver3';
 
 export function receiptStats(receipts: PerfReceipt[], poById: Map<string, PerfOrder>) {
-  const buckets: Record<DeliveryBucket, number> = { early: 0, onTime: 0, late1to3: 0, lateOver3: 0 };
+  const buckets: Record<DeliveryBucket, number> = {
+    early: 0,
+    onTime: 0,
+    late1to3: 0,
+    lateOver3: 0,
+  };
   const leadTimes: number[] = [];
   let accepted = 0;
   let rejected = 0;
@@ -104,7 +115,8 @@ export function receiptStats(receipts: PerfReceipt[], poById: Map<string, PerfOr
     rejected += num(r.totalRejectedAmount);
     const po = r.purchaseOrderId ? poById.get(r.purchaseOrderId) : undefined;
     const got = dayStart(r.grnDate);
-    if (po && Number.isFinite(dayStart(po.poDate)) && Number.isFinite(got)) leadTimes.push(Math.round((got - dayStart(po.poDate)) / DAY));
+    if (po && Number.isFinite(dayStart(po.poDate)) && Number.isFinite(got))
+      leadTimes.push(Math.round((got - dayStart(po.poDate)) / DAY));
     const due = po ? dayStart(po.deliveryDate) : NaN;
     if (!Number.isFinite(due) || !Number.isFinite(got)) continue;
     timed++;
@@ -165,14 +177,21 @@ export function vendorPerformance(input: {
     const v = vendorById.get(id);
     return v?.category || evals.find((e) => e.vendorId === id)?.vendorCategory || 'Uncategorised';
   };
-  const wanted = (id: string) => !input.category || input.category === 'all' || categoryOf(id) === input.category;
+  const wanted = (id: string) =>
+    !input.category || input.category === 'all' || categoryOf(id) === input.category;
 
   const committed = input.orders.filter((o) => COMMITTED.has(String(o.status)));
   const received = input.receipts.filter((r) => !NOT_RECEIVED.has(String(r.status)));
   const slice = (from: Date, to: Date) => ({
-    orders: committed.filter((o) => o.vendorId && wanted(o.vendorId) && inRange(o.poDate, from, to)),
-    receipts: received.filter((r) => r.vendorId && wanted(r.vendorId) && inRange(r.grnDate, from, to)),
-    inspections: input.inspections.filter((i) => i.supplierId && wanted(i.supplierId) && inRange(i.updatedAt, from, to)),
+    orders: committed.filter(
+      (o) => o.vendorId && wanted(o.vendorId) && inRange(o.poDate, from, to),
+    ),
+    receipts: received.filter(
+      (r) => r.vendorId && wanted(r.vendorId) && inRange(r.grnDate, from, to),
+    ),
+    inspections: input.inspections.filter(
+      (i) => i.supplierId && wanted(i.supplierId) && inRange(i.updatedAt, from, to),
+    ),
   });
   const cur = slice(range.from, range.to);
   const prev = slice(range.prevFrom, range.prevTo);
@@ -191,7 +210,10 @@ export function vendorPerformance(input: {
       const score = e ? num(e.overallScore) : null;
       const diff = e && before ? num(e.overallScore) - num(before.overallScore) : null;
       const orders = cur.orders.filter((o) => o.vendorId === id);
-      const rs = receiptStats(cur.receipts.filter((r) => r.vendorId === id), poById);
+      const rs = receiptStats(
+        cur.receipts.filter((r) => r.vendorId === id),
+        poById,
+      );
       const ins = inspectionStats(cur.inspections.filter((i) => i.supplierId === id));
       const v = vendorById.get(id);
       return {
@@ -199,7 +221,9 @@ export function vendorPerformance(input: {
         vendorName: v?.name || e?.vendorName || id,
         vendorCode: v?.code || e?.vendorCode || '',
         category: categoryOf(id),
-        evaluatedAt: e?.evaluationDate ? new Date(e.evaluationDate).toISOString().slice(0, 10) : null,
+        evaluatedAt: e?.evaluationDate
+          ? new Date(e.evaluationDate).toISOString().slice(0, 10)
+          : null,
         overallScore: score,
         qualityScore: e ? num(e.qualityScore) : null,
         deliveryScore: e ? num(e.deliveryScore) : null,
@@ -215,7 +239,14 @@ export function vendorPerformance(input: {
         inspections: ins.inspections,
         defectRate: ins.defectRate,
         riskLevel: riskFromScore(score),
-        trend: diff === null ? null : diff >= TREND_THRESHOLD ? 'improving' : diff <= -TREND_THRESHOLD ? 'declining' : 'stable',
+        trend:
+          diff === null
+            ? null
+            : diff >= TREND_THRESHOLD
+              ? 'improving'
+              : diff <= -TREND_THRESHOLD
+                ? 'declining'
+                : 'stable',
       };
     })
     .sort((a, b) => (b.overallScore ?? -1) - (a.overallScore ?? -1) || b.totalSpend - a.totalSpend);
@@ -231,7 +262,8 @@ export function vendorPerformance(input: {
   const curReceipts = receiptStats(cur.receipts, poById);
   const prevReceipts = receiptStats(prev.receipts, poById);
   const spend = (os: PerfOrder[]) => os.reduce((s, o) => s + num(o.totalAmount), 0);
-  const delta = (a: number | null, b: number | null) => (a === null || b === null ? null : r1(a - b));
+  const delta = (a: number | null, b: number | null) =>
+    a === null || b === null ? null : r1(a - b);
   const evaluated = vendors.filter((v) => v.overallScore !== null);
 
   const stats = {
@@ -270,7 +302,8 @@ export function vendorPerformance(input: {
   });
 
   const cats = new Map<string, number[]>();
-  for (const v of evaluated) cats.set(v.category, [...(cats.get(v.category) ?? []), v.overallScore!]);
+  for (const v of evaluated)
+    cats.set(v.category, [...(cats.get(v.category) ?? []), v.overallScore!]);
   const categoryPerformance = Array.from(cats.entries())
     .map(([category, scores]) => ({ category, score: avg(scores)!, vendors: scores.length }))
     .sort((a, b) => b.score - a.score);
@@ -284,17 +317,28 @@ export function vendorPerformance(input: {
   ];
 
   const bySupplier = new Map<string, PerfInspection[]>();
-  for (const i of cur.inspections) bySupplier.set(i.supplierId!, [...(bySupplier.get(i.supplierId!) ?? []), i]);
+  for (const i of cur.inspections)
+    bySupplier.set(i.supplierId!, [...(bySupplier.get(i.supplierId!) ?? []), i]);
   const inspectionResults = Array.from(bySupplier.entries())
     .map(([id, rows]) => {
       const s = inspectionStats(rows);
-      return { supplier: vendorById.get(id)?.name || rows[0].supplier || id, passed: s.passed, failed: s.failed, defectRate: s.defectRate };
+      return {
+        supplier: vendorById.get(id)?.name || rows[0].supplier || id,
+        passed: s.passed,
+        failed: s.failed,
+        defectRate: s.defectRate,
+      };
     })
     .filter((r) => r.passed + r.failed > 0)
     .sort((x, y) => y.passed + y.failed - (x.passed + x.failed))
     .slice(0, 10);
 
-  const categories = Array.from(new Set([...input.vendors.map((v) => v.category).filter(Boolean), ...evals.map((e) => e.vendorCategory).filter(Boolean)] as string[])).sort();
+  const categories = Array.from(
+    new Set([
+      ...input.vendors.map((v) => v.category).filter(Boolean),
+      ...evals.map((e) => e.vendorCategory).filter(Boolean),
+    ] as string[]),
+  ).sort();
 
   return {
     period: { name: period, from: range.from.toISOString(), to: range.to.toISOString() },

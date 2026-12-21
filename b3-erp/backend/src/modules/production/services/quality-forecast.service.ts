@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { QualityForecast, ForecastType, ForecastStatus } from '../entities/quality-forecast.entity';
@@ -40,7 +36,9 @@ export class QualityForecastService {
     }
 
     if (filters?.forecastType) {
-      query.andWhere('forecast.forecastType = :forecastType', { forecastType: filters.forecastType });
+      query.andWhere('forecast.forecastType = :forecastType', {
+        forecastType: filters.forecastType,
+      });
     }
 
     if (filters?.status) {
@@ -111,7 +109,9 @@ export class QualityForecastService {
       };
     }
 
-    const avgAccuracy = forecast.validationResults.reduce((sum, r) => sum + r.accuracy, 0) / forecast.validationResults.length;
+    const avgAccuracy =
+      forecast.validationResults.reduce((sum, r) => sum + r.accuracy, 0) /
+      forecast.validationResults.length;
 
     return {
       forecastId: forecast.id,

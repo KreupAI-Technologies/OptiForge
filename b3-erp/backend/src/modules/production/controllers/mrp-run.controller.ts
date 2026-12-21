@@ -1,6 +1,4 @@
-import {
-  Controller, Get, Post, Body, Param, Query, HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { MRPRunService } from '../services/mrp-run.service';
 import { MRPRun } from '../entities/mrp-run.entity';

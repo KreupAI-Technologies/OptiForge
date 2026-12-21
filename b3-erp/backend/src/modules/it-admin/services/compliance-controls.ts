@@ -54,7 +54,9 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
     evidence: f.mfaRequiredForAdmins
       ? 'The server requires a second factor for administrator roles.'
       : 'MFA_REQUIRED_FOR_ADMINS is false on this server, so administrators can sign in with a password only.',
-    fix: f.mfaRequiredForAdmins ? null : 'Remove MFA_REQUIRED_FOR_ADMINS=false from the server settings.',
+    fix: f.mfaRequiredForAdmins
+      ? null
+      : 'Remove MFA_REQUIRED_FOR_ADMINS=false from the server settings.',
     fixHref: null,
   });
 
@@ -69,7 +71,10 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
       f.admins.total === 0
         ? 'No user of this company holds an administrator role.'
         : `${f.admins.withMfa} of ${f.admins.total} administrators have two-factor set up.`,
-    fix: missing > 0 ? 'Ask the administrators without it to set up two-factor from their profile.' : null,
+    fix:
+      missing > 0
+        ? 'Ask the administrators without it to set up two-factor from their profile.'
+        : null,
     fixHref: missing > 0 ? '/it-admin/security/2fa' : null,
   });
 
@@ -90,7 +95,8 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
   const weak: string[] = [];
   if (!p) weak.push('no password policy is saved');
   else {
-    if (p.minLength < 12 && !(p.minLength >= 8 && p.classes >= 3)) weak.push(`minimum length is ${p.minLength}`);
+    if (p.minLength < 12 && !(p.minLength >= 8 && p.classes >= 3))
+      weak.push(`minimum length is ${p.minLength}`);
     if (p.lockoutThreshold <= 0) weak.push('accounts are never locked after failed attempts');
     if (p.historyCount <= 0) weak.push('old passwords can be reused');
   }
@@ -103,7 +109,9 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
     evidence: weak.length
       ? `Weak points: ${weak.join('; ')}.`
       : `Minimum ${p!.minLength} characters, ${p!.classes} character classes, lockout after ${p!.lockoutThreshold} failures, last ${p!.historyCount} passwords blocked.`,
-    fix: weak.length ? 'Use at least 12 characters (or 8 with three character classes), a lockout threshold and password history.' : null,
+    fix: weak.length
+      ? 'Use at least 12 characters (or 8 with three character classes), a lockout threshold and password history.'
+      : null,
     fixHref: weak.length ? '/it-admin/security/password' : null,
   });
 
@@ -118,7 +126,10 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
       idle > 0
         ? `Sessions end after ${idle} minutes without activity.`
         : 'No idle timeout is set: a session stays open until the sign-in expires.',
-    fix: idle > 0 && idle <= MAX_IDLE_MINUTES ? null : `Set an idle timeout of ${MAX_IDLE_MINUTES} minutes or less.`,
+    fix:
+      idle > 0 && idle <= MAX_IDLE_MINUTES
+        ? null
+        : `Set an idle timeout of ${MAX_IDLE_MINUTES} minutes or less.`,
     fixHref: idle > 0 && idle <= MAX_IDLE_MINUTES ? null : '/it-admin/security/sessions',
   });
 
@@ -145,7 +156,9 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
     evidence: f.auditTrailProtected
       ? 'The database refuses updates, deletes and truncation of audit events.'
       : 'The append-only triggers on audit_events are missing.',
-    fix: f.auditTrailProtected ? null : 'Run the database migrations again; they install the audit triggers.',
+    fix: f.auditTrailProtected
+      ? null
+      : 'Run the database migrations again; they install the audit triggers.',
     fixHref: null,
   });
 
@@ -174,7 +187,10 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
       : f.production
         ? 'The server connects to the database without TLS.'
         : 'Not a production deployment; TLS to the database is off.',
-    fix: !f.dbTls && f.production ? 'Set DB_SSL=true and give the provider CA (DB_SSL_CA_FILE).' : null,
+    fix:
+      !f.dbTls && f.production
+        ? 'Set DB_SSL=true and give the provider CA (DB_SSL_CA_FILE).'
+        : null,
     fixHref: null,
   });
 
@@ -189,7 +205,10 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
       : f.production
         ? 'Sign-in cookies are not marked Secure.'
         : 'Not a production deployment; cookies are sent over plain HTTP.',
-    fix: !f.secureCookies && f.production ? 'Serve the app over HTTPS and remove AUTH_COOKIE_SECURE=false.' : null,
+    fix:
+      !f.secureCookies && f.production
+        ? 'Serve the app over HTTPS and remove AUTH_COOKIE_SECURE=false.'
+        : null,
     fixHref: null,
   });
 
@@ -214,5 +233,7 @@ export function evaluateControls(f: ControlFacts): ControlResult[] {
 export function controlScore(results: ControlResult[]): number | null {
   const applicable = results.filter((r) => r.state !== 'not_applicable');
   if (!applicable.length) return null;
-  return Math.round((applicable.filter((r) => r.state === 'pass').length / applicable.length) * 100);
+  return Math.round(
+    (applicable.filter((r) => r.state === 'pass').length / applicable.length) * 100,
+  );
 }

@@ -30,7 +30,11 @@ export interface WorkflowRuleLike {
 export type LeadEvent = 'record_created' | 'record_updated' | 'manual';
 
 /** Does the rule's trigger fire for this event? (field_changed needs the changed fields.) */
-export function triggerFires(rule: WorkflowRuleLike, event: LeadEvent, changedFields: string[] = []): boolean {
+export function triggerFires(
+  rule: WorkflowRuleLike,
+  event: LeadEvent,
+  changedFields: string[] = [],
+): boolean {
   const type = rule.trigger?.type;
   if (event === 'manual') return true;
   if (type === 'record_created') return event === 'record_created';
@@ -49,10 +53,25 @@ export function triggerFires(rule: WorkflowRuleLike, event: LeadEvent, changedFi
 export function evaluateConditions(
   record: Record<string, any>,
   conditions: WorkflowConditionLike[],
-): { passed: boolean; results: Array<{ field: string; operator: string; value?: string; actual: unknown; passed: boolean }> } {
+): {
+  passed: boolean;
+  results: Array<{
+    field: string;
+    operator: string;
+    value?: string;
+    actual: unknown;
+    passed: boolean;
+  }>;
+} {
   const results = (conditions ?? []).map((c) => {
     const actual = readField(record, c.field);
-    return { field: c.field, operator: c.operator, value: c.value, actual, passed: testCondition(actual, c.operator, c.value) };
+    return {
+      field: c.field,
+      operator: c.operator,
+      value: c.value,
+      actual,
+      passed: testCondition(actual, c.operator, c.value),
+    };
   });
   if (results.length === 0) return { passed: true, results };
   let passed = results[0].passed;

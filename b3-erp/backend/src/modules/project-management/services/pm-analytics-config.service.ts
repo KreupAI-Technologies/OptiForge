@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThanOrEqual, Repository } from 'typeorm';
@@ -9,8 +15,12 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { SaveAnalyticsConfigDto, ShareAnalyticsDto } from '../dto/pm-analytics-config.dto';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
-const esc = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const esc = (v: unknown) =>
+  String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;');
 
 export function nextRun(frequency: string | null | undefined, from = new Date()): Date {
   const d = new Date(from);
@@ -57,10 +67,11 @@ export class PmAnalyticsConfigService {
       name: input.name.trim(),
       config: input.config ?? row.config ?? null,
       recipients: input.recipients ?? row.recipients ?? null,
-      frequency: input.kind === 'schedule' ? input.frequency ?? 'weekly' : null,
+      frequency: input.kind === 'schedule' ? (input.frequency ?? 'weekly') : null,
       isActive: input.isActive ?? row.isActive ?? true,
     });
-    if (row.kind === 'schedule' && (!row.nextRunAt || input.frequency)) row.nextRunAt = nextRun(row.frequency);
+    if (row.kind === 'schedule' && (!row.nextRunAt || input.frequency))
+      row.nextRunAt = nextRun(row.frequency);
     return this.repo.save(row);
   }
 
@@ -88,14 +99,19 @@ export class PmAnalyticsConfigService {
       ...rows.map(([k, v]) => `${k},${v ?? 0}`),
       '',
       'Project type,Projects,Budget,Cost',
-      ...types.map((t) => `"${String(t.type).replace(/"/g, '""')}",${t.count},${t.revenue},${t.cost}`),
+      ...types.map(
+        (t) => `"${String(t.type).replace(/"/g, '""')}",${t.count},${t.revenue},${t.cost}`,
+      ),
     ].join('\n');
     const html =
       `<h3>${esc(title)}</h3>${message ? `<p>${esc(message).replace(/\n/g, '<br/>')}</p>` : ''}` +
       `<table border="1" cellpadding="4" cellspacing="0">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v ?? 0)}</td></tr>`).join('')}</table>` +
       (types.length
         ? `<p>By project type</p><table border="1" cellpadding="4" cellspacing="0"><tr><th>Type</th><th>Projects</th><th>Budget</th><th>Cost</th></tr>${types
-            .map((t) => `<tr><td>${esc(t.type)}</td><td>${t.count}</td><td>${t.revenue}</td><td>${t.cost}</td></tr>`)
+            .map(
+              (t) =>
+                `<tr><td>${esc(t.type)}</td><td>${t.count}</td><td>${t.revenue}</td><td>${t.cost}</td></tr>`,
+            )
             .join('')}</table>`
         : '');
     return { html, csv };
@@ -137,7 +153,10 @@ export class PmAnalyticsConfigService {
   async runDue(): Promise<void> {
     let due: PmAnalyticsConfigEntity[] = [];
     try {
-      due = await this.repo.find({ where: { kind: 'schedule', isActive: true, nextRunAt: LessThanOrEqual(new Date()) }, take: 100 });
+      due = await this.repo.find({
+        where: { kind: 'schedule', isActive: true, nextRunAt: LessThanOrEqual(new Date()) },
+        take: 100,
+      });
     } catch (e) {
       this.logger.error(`Analytics schedule scan failed: ${(e as Error).message}`);
       return;
@@ -145,7 +164,12 @@ export class PmAnalyticsConfigService {
     for (const row of due) {
       try {
         await TenantContext.run(
-          { companyId: row.companyId, userId: row.createdBy ?? 'system', username: row.createdBy ?? 'system', isSystemAdmin: false },
+          {
+            companyId: row.companyId,
+            userId: row.createdBy ?? 'system',
+            username: row.createdBy ?? 'system',
+            isSystemAdmin: false,
+          },
           () => this.runSchedule(row),
         );
       } catch (e) {

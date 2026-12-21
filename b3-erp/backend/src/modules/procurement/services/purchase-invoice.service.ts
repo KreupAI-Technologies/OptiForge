@@ -118,7 +118,9 @@ export class PurchaseInvoiceService {
       }
       const qty = n(l.invoicedQuantity ?? l.quantity);
       if (qty <= 0) {
-        throw new BadRequestException(`Line ${idx + 1}: the billed quantity must be greater than zero`);
+        throw new BadRequestException(
+          `Line ${idx + 1}: the billed quantity must be greater than zero`,
+        );
       }
       const price = n(l.unitPrice);
       const discPct = n(l.discountPercentage);
@@ -126,7 +128,8 @@ export class PurchaseInvoiceService {
       const discountAmount = r4((gross * discPct) / 100);
       const lineTotal = r4(gross - discountAmount);
       const taxRate = l.taxRate ?? (po ? n(po.taxRate) : 0);
-      const taxAmount = l.taxAmount !== undefined ? r4(n(l.taxAmount)) : r4((lineTotal * taxRate) / 100);
+      const taxAmount =
+        l.taxAmount !== undefined ? r4(n(l.taxAmount)) : r4((lineTotal * taxRate) / 100);
       return {
         lineNumber: idx + 1,
         poItemId: po?.id ?? l.poItemId,
@@ -231,7 +234,9 @@ export class PurchaseInvoiceService {
       throw new NotFoundException(`Purchase Invoice with ID ${id} not found`);
     }
     if (invoice.status !== PurchaseInvoiceStatus.DRAFT) {
-      throw new BadRequestException('Only a draft invoice can be deleted; reject or cancel it instead');
+      throw new BadRequestException(
+        'Only a draft invoice can be deleted; reject or cancel it instead',
+      );
     }
     await this.invoiceRepository.delete(id);
   }
@@ -241,7 +246,9 @@ export class PurchaseInvoiceService {
     return this.dataSource.transaction(async (manager) => {
       const invoice = await this.lockInvoice(manager, id);
       if (!EDITABLE.includes(invoice.status)) {
-        throw new BadRequestException(`A ${invoice.status.toLowerCase()} invoice cannot be submitted`);
+        throw new BadRequestException(
+          `A ${invoice.status.toLowerCase()} invoice cannot be submitted`,
+        );
       }
       return this.applyMatch(manager, invoice);
     });
@@ -256,13 +263,18 @@ export class PurchaseInvoiceService {
     return this.dataSource.transaction(async (manager) => {
       const invoice = await this.lockInvoice(manager, id);
       if (!EDITABLE.includes(invoice.status) && !AWAITING_APPROVAL.includes(invoice.status)) {
-        throw new BadRequestException(`A ${invoice.status.toLowerCase()} invoice is not matched again`);
+        throw new BadRequestException(
+          `A ${invoice.status.toLowerCase()} invoice is not matched again`,
+        );
       }
       return this.applyMatch(manager, invoice);
     });
   }
 
-  async approve(id: string, dto: ApprovePurchaseInvoiceDto = {}): Promise<PurchaseInvoiceResponseDto> {
+  async approve(
+    id: string,
+    dto: ApprovePurchaseInvoiceDto = {},
+  ): Promise<PurchaseInvoiceResponseDto> {
     const actor = this.actor();
     await this.dataSource.transaction(async (manager) => {
       const invoice = await this.lockInvoice(manager, id);
@@ -299,7 +311,9 @@ export class PurchaseInvoiceService {
     await this.dataSource.transaction(async (manager) => {
       const invoice = await this.lockInvoice(manager, id);
       if (!AWAITING_APPROVAL.includes(invoice.status)) {
-        throw new BadRequestException(`A ${invoice.status.toLowerCase()} invoice cannot be rejected`);
+        throw new BadRequestException(
+          `A ${invoice.status.toLowerCase()} invoice cannot be rejected`,
+        );
       }
       invoice.status = PurchaseInvoiceStatus.REJECTED;
       invoice.isApproved = false;
@@ -341,7 +355,13 @@ export class PurchaseInvoiceService {
       const saved = await manager.save(invoice);
       return {
         invoice: this.mapToResponse(saved),
-        matchingDetails: { matched: true, isMatched: true, matchingStatus: saved.matchingStatus, details: [], exceptions: [] },
+        matchingDetails: {
+          matched: true,
+          isMatched: true,
+          matchingStatus: saved.matchingStatus,
+          details: [],
+          exceptions: [],
+        },
       };
     }
     const result = await this.match(manager, invoice);
@@ -366,7 +386,12 @@ export class PurchaseInvoiceService {
   async match(
     manager: EntityManager,
     invoice: PurchaseInvoice,
-  ): Promise<{ status: MatchingStatus; matched: boolean; details: MatchDetail[]; exceptions: MatchException[] }> {
+  ): Promise<{
+    status: MatchingStatus;
+    matched: boolean;
+    details: MatchDetail[];
+    exceptions: MatchException[];
+  }> {
     const tol = matchTolerances();
     if (!invoice.purchaseOrderId) {
       return {
@@ -394,7 +419,9 @@ export class PurchaseInvoiceService {
     });
     const inspected = receipts.filter((g) => INSPECTED.includes(g.status));
     const grnItems = receipts.length
-      ? await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: In(receipts.map((g) => g.id)) } })
+      ? await manager.find(GoodsReceiptItem, {
+          where: { goodsReceiptId: In(receipts.map((g) => g.id)) },
+        })
       : [];
     const inspectedIds = new Set(inspected.map((g) => g.id));
 
@@ -428,7 +455,8 @@ export class PurchaseInvoiceService {
         qtyProblem = true;
         exceptions.push({
           type: 'NOT_ON_ORDER',
-          description: `${it.itemCode || it.itemName}: not on purchase order ${invoice.purchaseOrderNumber ?? ''}`.trim(),
+          description:
+            `${it.itemCode || it.itemName}: not on purchase order ${invoice.purchaseOrderNumber ?? ''}`.trim(),
           variance: invQty,
           threshold: 0,
           isWithinTolerance: false,
@@ -455,7 +483,8 @@ export class PurchaseInvoiceService {
         continue;
       }
       const received = grnItems.filter(
-        (g) => g.purchaseOrderItemId === po.id || (!g.purchaseOrderItemId && g.itemId === po.itemId),
+        (g) =>
+          g.purchaseOrderItemId === po.id || (!g.purchaseOrderItemId && g.itemId === po.itemId),
       );
       const goods = received.length > 0;
       threeWay = threeWay || goods;
@@ -513,7 +542,9 @@ export class PurchaseInvoiceService {
         priceVariance: r4(invPrice - poPrice),
         amountVariance: r4(invQty * invPrice - Math.min(invQty, Math.max(available, 0)) * poPrice),
         status: qtyOk && priceOk ? 'Matched' : !qtyOk ? 'Quantity mismatch' : 'Price mismatch',
-        remarks: goods ? '3-way: order, accepted receipt, invoice' : '2-way: order and invoice (no receipt)',
+        remarks: goods
+          ? '3-way: order, accepted receipt, invoice'
+          : '2-way: order and invoice (no receipt)',
       });
     }
     const status = qtyProblem
@@ -561,7 +592,9 @@ export class PurchaseInvoiceService {
         lines: await this.postingLines(manager, invoice),
         postedBy: actor,
       });
-      const owed = Math.round((n(invoice.totalAmount) - n(invoice.tdsAmount) - n(invoice.paidAmount)) * 100) / 100;
+      const owed =
+        Math.round((n(invoice.totalAmount) - n(invoice.tdsAmount) - n(invoice.paidAmount)) * 100) /
+        100;
       let balanceAmount = owed;
       if (invoice.invoiceType === InvoiceType.DEBIT_NOTE) {
         // A debit note is owed by the supplier: applied to the invoice it is
@@ -660,21 +693,27 @@ export class PurchaseInvoiceService {
     const goods: PostingLine[] = invoice.purchaseReturnId
       ? // A debit note for returned goods: they leave at cost through
         // PURCHASE_RETURNS (the stock entry credits inventory against it).
-        [{ key: PostingKey.PURCHASE_RETURNS, debit: taxable, description: 'Goods returned to the supplier' }]
-      : receipts.length
-      ? [
+        [
           {
-            key: PostingKey.GRNI,
-            debit: received / rate,
-            description: 'Clear goods received not invoiced',
-          },
-          {
-            key: PostingKey.PURCHASE_PRICE_VARIANCE,
-            debit: taxable - received / rate,
-            description: 'Purchase price variance',
+            key: PostingKey.PURCHASE_RETURNS,
+            debit: taxable,
+            description: 'Goods returned to the supplier',
           },
         ]
-      : [{ key: PostingKey.PURCHASE_EXPENSE, debit: taxable, description: 'Purchases' }];
+      : receipts.length
+        ? [
+            {
+              key: PostingKey.GRNI,
+              debit: received / rate,
+              description: 'Clear goods received not invoiced',
+            },
+            {
+              key: PostingKey.PURCHASE_PRICE_VARIANCE,
+              debit: taxable - received / rate,
+              description: 'Purchase price variance',
+            },
+          ]
+        : [{ key: PostingKey.PURCHASE_EXPENSE, debit: taxable, description: 'Purchases' }];
     const lines: PostingLine[] = [
       ...goods,
       { key: PostingKey.GST_INPUT, debit: tax, description: 'GST input credit' },

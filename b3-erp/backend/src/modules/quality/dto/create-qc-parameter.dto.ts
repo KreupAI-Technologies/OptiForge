@@ -10,7 +10,11 @@ import {
   IsDateString,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ParameterType, ParameterDataType, ParameterCriticality } from '../entities/qc-parameter.entity';
+import {
+  ParameterType,
+  ParameterDataType,
+  ParameterCriticality,
+} from '../entities/qc-parameter.entity';
 
 export class CreateQCParameterDto {
   @ApiProperty({ description: 'QC Template ID' })

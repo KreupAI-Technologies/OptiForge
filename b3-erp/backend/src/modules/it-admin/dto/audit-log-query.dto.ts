@@ -1,11 +1,4 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsDateString,
-  IsNumber,
-  Min,
-} from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsDateString, IsNumber, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { AuditAction, AuditSeverity } from '../entities/audit-log.entity';

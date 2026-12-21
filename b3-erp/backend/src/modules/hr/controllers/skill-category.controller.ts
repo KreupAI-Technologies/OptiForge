@@ -10,18 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { SkillCategoryService } from '../services/skill-category.service';
-import {
-  CreateSkillCategoryDto,
-  UpdateSkillCategoryDto,
-  SkillCategoryResponseDto,
-} from '../dto';
+import { CreateSkillCategoryDto, UpdateSkillCategoryDto, SkillCategoryResponseDto } from '../dto';
 
 @ApiTags('HR - Skill Categories')
 @Controller('hr/skill-categories')

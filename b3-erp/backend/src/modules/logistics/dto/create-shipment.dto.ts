@@ -15,11 +15,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  ShipmentType,
-  ShipmentMode,
-  ShipmentPriority,
-} from '../entities/shipment.entity';
+import { ShipmentType, ShipmentMode, ShipmentPriority } from '../entities/shipment.entity';
 
 export class CreateShipmentItemDto {
   @ApiProperty()

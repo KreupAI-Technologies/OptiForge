@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
 import { selfApprovalAllowed } from '../../../common/approvals/segregation-of-duties';
@@ -30,10 +35,7 @@ export class SuccessionPlanService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async findAll(
-    companyId: string,
-    recordType?: string,
-  ): Promise<SuccessionPlan[]> {
+  async findAll(companyId: string, recordType?: string): Promise<SuccessionPlan[]> {
     const where: Record<string, any> = { companyId };
     if (recordType) where.recordType = recordType;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -52,10 +54,7 @@ export class SuccessionPlanService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<SuccessionPlan>,
-  ): Promise<SuccessionPlan> {
+  async update(id: string, data: Partial<SuccessionPlan>): Promise<SuccessionPlan> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);
@@ -97,7 +96,8 @@ export class SuccessionPlanService {
    */
   async patchPlan(id: string, patch: Record<string, any>) {
     const entity = await this.findOne(id);
-    if (!isPosition(entity)) throw new BadRequestException('Only succession plans can be edited here');
+    if (!isPosition(entity))
+      throw new BadRequestException('Only succession plans can be edited here');
     let clean: Record<string, any>;
     try {
       clean = sanitizePlanPatch(patch);
@@ -116,7 +116,9 @@ export class SuccessionPlanService {
   async talent(companyId: string) {
     const rows = await this.rows(companyId);
     const assessments = rows.filter((r) => r.recordType === 'talent');
-    const ids = Array.from(new Set(assessments.map((a) => String(a.data?.employeeId ?? '')).filter(Boolean)));
+    const ids = Array.from(
+      new Set(assessments.map((a) => String(a.data?.employeeId ?? '')).filter(Boolean)),
+    );
     if (!ids.length) return [];
     const [staff, reviews] = await Promise.all([
       this.employees.find({ where: { id: In(ids) }, relations: ['department', 'designation'] }),
@@ -131,10 +133,13 @@ export class SuccessionPlanService {
     if (!e) throw new NotFoundException('Employee not found');
     if (!selfApprovalAllowed()) {
       const me = await sessionEmployee(this.dataSource);
-      if (me && me.id === e.id) throw new ForbiddenException('You cannot assess your own potential');
+      if (me && me.id === e.id)
+        throw new ForbiddenException('You cannot assess your own potential');
     }
     const clean = (xs?: string[]) => (xs ?? []).map((x) => x.trim()).filter(Boolean);
-    const existing = (await this.repo.find({ where: { companyId, recordType: 'talent' } })).find((r) => r.data?.employeeId === e.id);
+    const existing = (await this.repo.find({ where: { companyId, recordType: 'talent' } })).find(
+      (r) => r.data?.employeeId === e.id,
+    );
     const data = {
       employeeId: e.id,
       employeeCode: e.employeeCode,
@@ -150,7 +155,14 @@ export class SuccessionPlanService {
     const entity = existing ?? this.repo.create({ companyId, recordType: 'talent' });
     entity.title = name;
     entity.status = 'assessed';
-    entity.data = { ...(existing?.data ?? {}), ...data, history: [...(Array.isArray(existing?.data?.history) ? existing!.data.history : []), { at: data.assessedAt, by: data.assessedBy, potential: dto.potential }] };
+    entity.data = {
+      ...(existing?.data ?? {}),
+      ...data,
+      history: [
+        ...(Array.isArray(existing?.data?.history) ? existing!.data.history : []),
+        { at: data.assessedAt, by: data.assessedBy, potential: dto.potential },
+      ],
+    };
     await this.repo.save(entity);
     return (await this.talent(companyId)).find((t) => t.employeeId === e.id);
   }

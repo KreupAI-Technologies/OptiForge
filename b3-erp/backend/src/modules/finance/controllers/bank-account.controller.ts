@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateBankAccountDto, ImportStatementDto, UpdateBankAccountDto } from '../dto';
 import { BankAccountService } from '../services/bank-account.service';
@@ -47,7 +59,11 @@ export class BankAccountController {
     @Query('to') to?: string,
     @Query('unmatched') unmatched?: string,
   ) {
-    return this.reconciliation.listStatementLines(id, { from, to, unmatched: unmatched === 'true' });
+    return this.reconciliation.listStatementLines(id, {
+      from,
+      to,
+      unmatched: unmatched === 'true',
+    });
   }
 
   @Post(':id/statement-lines')

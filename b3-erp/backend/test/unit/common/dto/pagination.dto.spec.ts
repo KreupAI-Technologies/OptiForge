@@ -117,9 +117,7 @@ describe('paginated() envelope', () => {
     const env = paginated([{ id: 1 }, { id: 2 }], 5, dto, 'http://api.example.test/items');
 
     expect(Object.keys(env).sort()).toEqual(['pagination', 'results']);
-    expect(Object.keys(env.pagination).sort()).toEqual(
-      ['limit', 'next', 'page', 'prev', 'total'],
-    );
+    expect(Object.keys(env.pagination).sort()).toEqual(['limit', 'next', 'page', 'prev', 'total']);
     expect(env.pagination.total).toBe(5);
     expect(env.pagination.page).toBe(1);
     expect(env.pagination.limit).toBe(2);

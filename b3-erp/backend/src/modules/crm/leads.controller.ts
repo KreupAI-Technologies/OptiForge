@@ -20,7 +20,7 @@ export class LeadsController {
   constructor(
     private readonly leadsService: LeadsService,
     private readonly activities: ActivityRecordService,
-  ) { }
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

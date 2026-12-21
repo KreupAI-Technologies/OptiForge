@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductivityMetric, MetricType } from '../entities/productivity-metric.entity';
@@ -60,7 +57,11 @@ export class ProductivityMetricService {
     await this.productivityMetricRepository.remove(metric);
   }
 
-  async getProductivityTrend(workCenterId: string, metricType: MetricType, days: number = 30): Promise<any> {
+  async getProductivityTrend(
+    workCenterId: string,
+    metricType: MetricType,
+    days: number = 30,
+  ): Promise<any> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
@@ -72,15 +73,16 @@ export class ProductivityMetricService {
       .orderBy('metric.metricDate', 'ASC')
       .getMany();
 
-    const avgEfficiency = metrics.length > 0
-      ? metrics.reduce((sum, m) => sum + m.efficiencyPercentage, 0) / metrics.length
-      : 0;
+    const avgEfficiency =
+      metrics.length > 0
+        ? metrics.reduce((sum, m) => sum + m.efficiencyPercentage, 0) / metrics.length
+        : 0;
 
     return {
       workCenterId,
       metricType,
       periodDays: days,
-      dataPoints: metrics.map(m => ({
+      dataPoints: metrics.map((m) => ({
         date: m.metricDate,
         efficiency: m.efficiencyPercentage,
         actualOutput: m.actualOutput,
@@ -95,7 +97,7 @@ export class ProductivityMetricService {
 
     const summary: Record<string, { count: number; avgEfficiency: number }> = {};
 
-    metrics.forEach(m => {
+    metrics.forEach((m) => {
       if (!summary[m.metricType]) {
         summary[m.metricType] = { count: 0, avgEfficiency: 0 };
       }
@@ -103,7 +105,7 @@ export class ProductivityMetricService {
       summary[m.metricType].avgEfficiency += m.efficiencyPercentage;
     });
 
-    Object.keys(summary).forEach(key => {
+    Object.keys(summary).forEach((key) => {
       if (summary[key].count > 0) {
         summary[key].avgEfficiency /= summary[key].count;
       }

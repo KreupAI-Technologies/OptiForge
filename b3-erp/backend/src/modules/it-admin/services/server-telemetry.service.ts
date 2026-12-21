@@ -86,7 +86,8 @@ export class ServerTelemetryService implements OnApplicationBootstrap, OnModuleD
     this.lastCpu = process.cpuUsage();
     this.lastAt = now;
     const cores = Math.max(1, cpus().length);
-    const cpuPct = Math.round((((cpu.user + cpu.system) / 1000 / elapsedMs) * 100 * 10) / cores) / 10;
+    const cpuPct =
+      Math.round((((cpu.user + cpu.system) / 1000 / elapsedMs) * 100 * 10) / cores) / 10;
     const mem = process.memoryUsage();
     let diskPct: number | null = null;
     try {

@@ -8,9 +8,7 @@ import { CompanySeeder, seedCompanyId } from '../../../common/seeding';
 export class WarehouseSeederService {
   private readonly logger = new Logger(WarehouseSeederService.name);
 
-  constructor(
-    private readonly prisma: PrismaService,
-  ) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async seedCompany(): Promise<void> {
     await this.seedWarehouses();

@@ -49,8 +49,15 @@ describePg('HR asset custody', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
-    svc = new AssetCustodyService(ds.getRepository(AssetItem), ds.getRepository(AssetAllocation), ds);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
+    svc = new AssetCustodyService(
+      ds.getRepository(AssetItem),
+      ds.getRepository(AssetAllocation),
+      ds,
+    );
   });
 
   afterAll(async () => {
@@ -64,26 +71,58 @@ describePg('HR asset custody', () => {
   it('allocates, returns, repairs and retires one laptop', async () => {
     const laptop = await as(() =>
       ds.getRepository(AssetItem).save(
-        ds.getRepository(AssetItem).create({ companyId: A, assetClass: 'laptop', assetTag: 'LT-001', brand: 'Dell', model: 'Latitude', status: 'available', condition: 'good' }),
+        ds.getRepository(AssetItem).create({
+          companyId: A,
+          assetClass: 'laptop',
+          assetTag: 'LT-001',
+          brand: 'Dell',
+          model: 'Latitude',
+          status: 'available',
+          condition: 'good',
+        }),
       ),
     );
 
-    const out = await as(() => svc.allocate(laptop.id, { employeeName: 'Ravi Shah', employeeCode: 'E1', department: 'Design' }));
+    const out = await as(() =>
+      svc.allocate(laptop.id, {
+        employeeName: 'Ravi Shah',
+        employeeCode: 'E1',
+        department: 'Design',
+      }),
+    );
     expect(out.status).toBe('allocated');
     expect(out.assignedTo).toBe('Ravi Shah');
-    await expect(as(() => svc.allocate(laptop.id, { employeeName: 'Someone else' }))).rejects.toThrow(/only an available/);
+    await expect(
+      as(() => svc.allocate(laptop.id, { employeeName: 'Someone else' })),
+    ).rejects.toThrow(/only an available/);
     // An allocated asset must come back before it can be retired.
     await expect(as(() => svc.retire(laptop.id, 'old'))).rejects.toThrow(/return it/);
 
-    await expect(as(() => svc.return(laptop.id, { condition: 'damaged' }))).rejects.toThrow(/Describe/);
-    const back = await as(() => svc.return(laptop.id, { condition: 'damaged', remarks: 'Cracked screen', damageCharges: 4500 }));
+    await expect(as(() => svc.return(laptop.id, { condition: 'damaged' }))).rejects.toThrow(
+      /Describe/,
+    );
+    const back = await as(() =>
+      svc.return(laptop.id, {
+        condition: 'damaged',
+        remarks: 'Cracked screen',
+        damageCharges: 4500,
+      }),
+    );
     expect(back.item.status).toBe('maintenance');
     expect(back.item.assignedTo).toBeNull();
     expect(back.returnId).toMatch(/^RET-/);
-    const ret = await as(() => ds.getRepository(AssetReturn).findOneByOrFail({ returnId: back.returnId }));
-    expect([ret.returnedBy, ret.status, Number(ret.damageCharges)]).toEqual(['Ravi Shah', 'damaged', 4500]);
+    const ret = await as(() =>
+      ds.getRepository(AssetReturn).findOneByOrFail({ returnId: back.returnId }),
+    );
+    expect([ret.returnedBy, ret.status, Number(ret.damageCharges)]).toEqual([
+      'Ravi Shah',
+      'damaged',
+      4500,
+    ]);
 
-    await expect(as(() => svc.allocate(laptop.id, { employeeName: 'Ravi Shah' }))).rejects.toThrow(/only an available/);
+    await expect(as(() => svc.allocate(laptop.id, { employeeName: 'Ravi Shah' }))).rejects.toThrow(
+      /only an available/,
+    );
     const fixed = await as(() => svc.repaired(laptop.id));
     expect([fixed.status, fixed.condition]).toEqual(['available', 'good']);
 
@@ -99,6 +138,8 @@ describePg('HR asset custody', () => {
     await expect(as(() => svc.retire(laptop.id, ' '))).rejects.toThrow(/why/);
     expect((await as(() => svc.retire(laptop.id, 'End of life'))).status).toBe('retired');
 
-    await expect(as(() => svc.allocate(laptop.id, { employeeName: 'x' }), B)).rejects.toThrow(/not found/);
+    await expect(as(() => svc.allocate(laptop.id, { employeeName: 'x' }), B)).rejects.toThrow(
+      /not found/,
+    );
   });
 });

@@ -1,7 +1,12 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PayrollTaxDeclarationService } from '../services/payroll-tax-declaration.service';
-import { ProofDto, RevisionReasonDto, SaveDeclarationDto, VerifyDeclarationDto } from '../dto/payroll-revision.dto';
+import {
+  ProofDto,
+  RevisionReasonDto,
+  SaveDeclarationDto,
+  VerifyDeclarationDto,
+} from '../dto/payroll-revision.dto';
 
 @ApiTags('HR - Payroll Tax Declarations')
 @Controller('hr/tax-declarations')

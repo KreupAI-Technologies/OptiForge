@@ -135,7 +135,7 @@ export class ProcurementInventoryWorkflowService {
       });
 
       // Notify quality team if any items need inspection
-      const itemsNeedingInspection = payload.items.filter(i => i.inspectionRequired);
+      const itemsNeedingInspection = payload.items.filter((i) => i.inspectionRequired);
       if (itemsNeedingInspection.length > 0) {
         await this.notificationService.notifyTeam('quality', {
           title: 'Inspection Required',

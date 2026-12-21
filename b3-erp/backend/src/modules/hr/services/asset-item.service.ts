@@ -23,9 +23,7 @@ export class AssetItemService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetItem> & { companyId: string },
-  ): Promise<AssetItem> {
+  async create(data: Partial<AssetItem> & { companyId: string }): Promise<AssetItem> {
     const entity = this.repo.create(data);
     if (!entity.assetTag) {
       entity.assetTag = await nextDocumentNumber(this.repo, 'assetTag', {

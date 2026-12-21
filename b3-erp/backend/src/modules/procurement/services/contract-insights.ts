@@ -77,15 +77,20 @@ export function contractInsights(contracts: ContractRow[], pos: PoRow[], today =
     const utilization = value > 0 ? round1((ordered / value) * 100) : null;
     const noticeDays = c.renewalNoticeDays ?? 30;
     const noticeOpens = Number.isFinite(end) ? end - noticeDays * DAY : NaN;
-    const termLeft = Number.isFinite(start) && Number.isFinite(end) && end > start ? (end - now) / (end - start) : null;
+    const termLeft =
+      Number.isFinite(start) && Number.isFinite(end) && end > start
+        ? (end - now) / (end - start)
+        : null;
 
     const failed: string[] = [];
     if (LIVE.has(c.status)) {
       if (Number.isFinite(end) && end + DAY - 1 < now) failed.push('pastEnd');
       if (!c.approvedAt) failed.push('unapproved');
       if (value > 0 && ordered > value) failed.push('overConsumed');
-      if (!c.autoRenewal && Number.isFinite(noticeOpens) && noticeOpens <= now && end >= now) failed.push('noticeOpen');
-      if (utilization !== null && utilization < 25 && termLeft !== null && termLeft < 0.25) failed.push('lowUse');
+      if (!c.autoRenewal && Number.isFinite(noticeOpens) && noticeOpens <= now && end >= now)
+        failed.push('noticeOpen');
+      if (utilization !== null && utilization < 25 && termLeft !== null && termLeft < 0.25)
+        failed.push('lowUse');
       if (!c.paymentTerms?.trim()) failed.push('noPaymentTerms');
       if (!c.department?.trim()) failed.push('noDepartment');
     }
@@ -103,8 +108,16 @@ export function contractInsights(contracts: ContractRow[], pos: PoRow[], today =
       noticeOpensOn: day(noticeOpens),
       daysToEnd: Number.isFinite(end) ? Math.ceil((end - now) / DAY) : null,
       live: LIVE.has(c.status),
-      compliance: LIVE.has(c.status) ? Math.round(((CHECKS.length - issues.length) / CHECKS.length) * 100) : null,
-      risk: !LIVE.has(c.status) ? null : worst === 'critical' || worst === 'high' ? 'high' : worst === 'medium' ? 'medium' : 'low',
+      compliance: LIVE.has(c.status)
+        ? Math.round(((CHECKS.length - issues.length) / CHECKS.length) * 100)
+        : null,
+      risk: !LIVE.has(c.status)
+        ? null
+        : worst === 'critical' || worst === 'high'
+          ? 'high'
+          : worst === 'medium'
+            ? 'medium'
+            : 'low',
       issues: issues.map((i) => ({ key: i.key, label: i.label, severity: i.severity })),
     };
   });
@@ -140,7 +153,12 @@ export function contractInsights(contracts: ContractRow[], pos: PoRow[], today =
 
   // Renewal pipeline: live contracts ending within 90 days or whose notice period is open.
   const renewals = perContract
-    .filter((p) => p.live && p.daysToEnd !== null && (p.daysToEnd <= 90 || (p.noticeOpensOn !== null && time(p.noticeOpensOn) <= now)))
+    .filter(
+      (p) =>
+        p.live &&
+        p.daysToEnd !== null &&
+        (p.daysToEnd <= 90 || (p.noticeOpensOn !== null && time(p.noticeOpensOn) <= now)),
+    )
     .map((p) => {
       const c = byId.get(p.id)!;
       return {
@@ -176,19 +194,26 @@ export function contractInsights(contracts: ContractRow[], pos: PoRow[], today =
     const h = c.lifecycleHistory ?? [];
     const created = time(c.createdAt) || time(h.find((e) => e.action === 'created')?.at);
     const approved = time(h.find((e) => e.action === 'approved')?.at) || time(c.approvedAt);
-    if (Number.isFinite(created) && Number.isFinite(approved) && approved >= created) approvalDays.push((approved - created) / DAY);
+    if (Number.isFinite(created) && Number.isFinite(approved) && approved >= created)
+      approvalDays.push((approved - created) / DAY);
     if (h.some((e) => e.action === 'renewed')) renewed++;
-    if (['expired', 'terminated'].includes(c.status) || h.some((e) => e.action === 'renewed')) ended++;
+    if (['expired', 'terminated'].includes(c.status) || h.some((e) => e.action === 'renewed'))
+      ended++;
   }
   const utilizations = live.map((p) => p.utilization).filter((u): u is number => u !== null);
-  const avg = (xs: number[]) => (xs.length ? round1(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+  const avg = (xs: number[]) =>
+    xs.length ? round1(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
 
   return {
     summary: {
       live: live.length,
-      liveValue: contracts.filter((c) => LIVE.has(c.status)).reduce((s, c) => s + num(c.totalValue), 0),
+      liveValue: contracts
+        .filter((c) => LIVE.has(c.status))
+        .reduce((s, c) => s + num(c.totalValue), 0),
       orderedUnderContract: Math.round(live.reduce((s, p) => s + p.orderedValue, 0) * 100) / 100,
-      endingIn30Days: live.filter((p) => p.daysToEnd !== null && p.daysToEnd >= 0 && p.daysToEnd <= 30).length,
+      endingIn30Days: live.filter(
+        (p) => p.daysToEnd !== null && p.daysToEnd >= 0 && p.daysToEnd <= 30,
+      ).length,
       averageCompliance: avg(live.map((p) => p.compliance ?? 0)),
       highRisk: live.filter((p) => p.risk === 'high').length,
       mediumRisk: live.filter((p) => p.risk === 'medium').length,

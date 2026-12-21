@@ -63,7 +63,9 @@ describe('PurchaseReturnService.vendorReceived', () => {
       status: PurchaseReturnStatus.DISPATCHED,
       dispatchDate: '2026-12-10',
     });
-    await expect(service.vendorReceived('r1', { receivedDate: '2026-12-09' })).rejects.toThrow(/before they were dispatched/);
+    await expect(service.vendorReceived('r1', { receivedDate: '2026-12-09' })).rejects.toThrow(
+      /before they were dispatched/,
+    );
     expect(repo.save).not.toHaveBeenCalled();
   });
 

@@ -32,7 +32,9 @@ function fakeAttachments(fail = false) {
       stored.push(a);
       return { attachment: a, fileUrl: `/api/v1/attachments/${a.id}/download` };
     }),
-    list: jest.fn(async (t: string, id: string) => stored.filter((a) => a.entityType === t && a.entityId === id)),
+    list: jest.fn(async (t: string, id: string) =>
+      stored.filter((a) => a.entityType === t && a.entityId === id),
+    ),
     remove: jest.fn(async (id: string) => {
       const i = stored.findIndex((a) => a.id === id);
       if (i >= 0) stored.splice(i, 1);
@@ -40,21 +42,43 @@ function fakeAttachments(fail = false) {
   };
 }
 
-const file = { originalname: 'passport.pdf', size: 2048, buffer: Buffer.from('x'), mimetype: 'application/pdf' };
+const file = {
+  originalname: 'passport.pdf',
+  size: 2048,
+  buffer: Buffer.from('x'),
+  mimetype: 'application/pdf',
+};
 const asUser = <T>(fn: () => Promise<T>) =>
-  TenantContext.run({ companyId: 'c1', userId: 'u1', username: 'hr.clerk', isSystemAdmin: false }, fn);
+  TenantContext.run(
+    { companyId: 'c1', userId: 'u1', username: 'hr.clerk', isSystemAdmin: false },
+    fn,
+  );
 
 describe('HR document files', () => {
   it('drops client-supplied file fields from JSON bodies', () => {
-    expect(withoutFileFields({ title: 'A', fileUrl: 'https://evil.example', fileName: 'x', fileSize: '1' } as any)).toEqual({ title: 'A' });
+    expect(
+      withoutFileFields({
+        title: 'A',
+        fileUrl: 'https://evil.example',
+        fileName: 'x',
+        fileSize: '1',
+      } as any),
+    ).toEqual({ title: 'A' });
   });
 
   it('create and update ignore a client fileUrl', async () => {
     const repo = fakeRepo();
     const svc = new HrDocumentService(repo as any, fakeAttachments() as any);
-    const doc = await svc.create({ companyId: 'c1', title: 'A', fileUrl: 'https://evil.example' } as any);
+    const doc = await svc.create({
+      companyId: 'c1',
+      title: 'A',
+      fileUrl: 'https://evil.example',
+    } as any);
     expect(doc.fileUrl).toBeUndefined();
-    const updated = await svc.update(doc.id, { fileUrl: 'https://evil.example', title: 'B' } as any);
+    const updated = await svc.update(doc.id, {
+      fileUrl: 'https://evil.example',
+      title: 'B',
+    } as any);
     expect(updated.fileUrl).toBeUndefined();
     expect(updated.title).toBe('B');
   });
@@ -64,9 +88,17 @@ describe('HR document files', () => {
     const att = fakeAttachments();
     const svc = new HrDocumentService(repo as any, att as any);
     const doc = await asUser(() =>
-      svc.createWithFile(file as any, { companyId: 'c1', title: 'Passport', uploadedBy: 'someone-else', fileUrl: 'x' } as any),
+      svc.createWithFile(
+        file as any,
+        { companyId: 'c1', title: 'Passport', uploadedBy: 'someone-else', fileUrl: 'x' } as any,
+      ),
     );
-    expect(att.storeForRecord).toHaveBeenCalledWith(file, HR_DOCUMENT_ATTACHMENT_TYPE, doc.id, 'hr.clerk');
+    expect(att.storeForRecord).toHaveBeenCalledWith(
+      file,
+      HR_DOCUMENT_ATTACHMENT_TYPE,
+      doc.id,
+      'hr.clerk',
+    );
     expect(doc.fileUrl).toBe('/api/v1/attachments/att-1/download');
     expect(doc.fileName).toBe('passport.pdf');
     expect(doc.fileSize).toBe('2.0 KB');
@@ -76,7 +108,9 @@ describe('HR document files', () => {
   it('removes the row again when the file cannot be stored', async () => {
     const repo = fakeRepo();
     const svc = new HrDocumentService(repo as any, fakeAttachments(true) as any);
-    await expect(asUser(() => svc.createWithFile(undefined, { companyId: 'c1' } as any))).rejects.toThrow('File is required');
+    await expect(
+      asUser(() => svc.createWithFile(undefined, { companyId: 'c1' } as any)),
+    ).rejects.toThrow('File is required');
     expect(repo.rows.size).toBe(0);
   });
 
@@ -85,7 +119,9 @@ describe('HR document files', () => {
     const att = fakeAttachments();
     const svc = new HrDocumentService(repo as any, att as any);
     const doc = await asUser(() => svc.createWithFile(file as any, { companyId: 'c1' } as any));
-    const replaced = await asUser(() => svc.replaceFile(doc.id, { ...file, originalname: 'new.pdf' } as any));
+    const replaced = await asUser(() =>
+      svc.replaceFile(doc.id, { ...file, originalname: 'new.pdf' } as any),
+    );
     expect(replaced.fileUrl).toBe('/api/v1/attachments/att-2/download');
     expect(att.stored.map((a) => a.id)).toEqual(['att-2']);
     await svc.remove(doc.id);

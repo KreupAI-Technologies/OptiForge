@@ -24,7 +24,10 @@ export class PmScopeController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmScopeItemEntity)) body: Partial<PmScopeItemEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmScopeItemEntity)) body: Partial<PmScopeItemEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

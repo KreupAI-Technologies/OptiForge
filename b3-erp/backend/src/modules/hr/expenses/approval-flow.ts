@@ -46,9 +46,15 @@ export async function transition<T extends { id: string; status: string }>(
   if (!row) throw new NotFoundException(`${what} not found`);
   if (approval) assertNotOwnRecord(row as any);
   if (!from.includes(row.status)) {
-    throw new BadRequestException(`The ${what.toLowerCase()} is ${row.status}; this needs it to be ${from.join(' or ')}`);
+    throw new BadRequestException(
+      `The ${what.toLowerCase()} is ${row.status}; this needs it to be ${from.join(' or ')}`,
+    );
   }
-  const res = await repo.update({ id, status: In(from) } as unknown as FindOptionsWhere<T>, patch as any);
-  if (!res.affected) throw new ConflictException(`The ${what.toLowerCase()} changed in the meantime`);
+  const res = await repo.update(
+    { id, status: In(from) } as unknown as FindOptionsWhere<T>,
+    patch as any,
+  );
+  if (!res.affected)
+    throw new ConflictException(`The ${what.toLowerCase()} changed in the meantime`);
   return (await repo.findOne({ where: { id } as FindOptionsWhere<T> }))!;
 }

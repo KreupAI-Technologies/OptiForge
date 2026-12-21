@@ -133,11 +133,15 @@ export class UnmatchDto {
 }
 
 export class StatementAdjustmentDto {
-  @ApiProperty({ description: 'Unmatched statement line to record in the books (bank charges, interest)' })
+  @ApiProperty({
+    description: 'Unmatched statement line to record in the books (bank charges, interest)',
+  })
   @IsUUID()
   statementLineId: string;
 
-  @ApiProperty({ description: 'Ledger account for the other side, e.g. bank charges or interest income' })
+  @ApiProperty({
+    description: 'Ledger account for the other side, e.g. bank charges or interest income',
+  })
   @IsUUID()
   accountId: string;
 

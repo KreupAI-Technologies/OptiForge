@@ -259,11 +259,6 @@ import { CrmWorkflowRuleController } from './crm-workflow-rule.controller';
     InformationRequestService,
     Customer360Service,
   ],
-  exports: [
-    InteractionsService,
-    LeadsService,
-    SalesTerritoryService,
-    CrmMastersService,
-  ],
+  exports: [InteractionsService, LeadsService, SalesTerritoryService, CrmMastersService],
 })
-export class CrmModule { }
+export class CrmModule {}

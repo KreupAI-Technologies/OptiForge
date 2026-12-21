@@ -46,7 +46,13 @@ const actor = () => TenantContext.current()?.username ?? 'system';
 export interface CreateDeliveryNoteInput {
   orderId: string;
   warehouseId: string;
-  lines: Array<{ orderItemId: string; quantity: number; batchNumber?: string; serialNumbers?: string[]; remarks?: string }>;
+  lines: Array<{
+    orderItemId: string;
+    quantity: number;
+    batchNumber?: string;
+    serialNumbers?: string[];
+    remarks?: string;
+  }>;
   deliveryDate?: string;
   carrier?: string;
   trackingNumber?: string;
@@ -62,7 +68,9 @@ function addressOf(a: unknown) {
   const s = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).trim() : '');
   return {
     deliveryAddress:
-      (typeof a === 'string' ? a : [s('addressLine1'), s('addressLine2')].filter(Boolean).join(', ')) || '—',
+      (typeof a === 'string'
+        ? a
+        : [s('addressLine1'), s('addressLine2')].filter(Boolean).join(', ')) || '—',
     city: s('city') || null,
     state: s('state') || null,
     postalCode: s('postalCode') || null,
@@ -75,7 +83,9 @@ export class DeliveryNoteService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly orders: OrderService,
-    @Optional() @Inject(forwardRef(() => StockEntryService)) private readonly stock?: StockEntryService,
+    @Optional()
+    @Inject(forwardRef(() => StockEntryService))
+    private readonly stock?: StockEntryService,
   ) {}
 
   async findAll(filters: { status?: string; orderId?: string; search?: string } = {}) {
@@ -115,7 +125,11 @@ export class DeliveryNoteService {
     });
     const pending = await this.draftQuantities(orders.map((o) => o.id));
     return orders
-      .filter((o) => o.items.some((i) => Number(i.quantity) - Number(i.deliveredQuantity) - (pending.get(i.id) ?? 0) > EPS))
+      .filter((o) =>
+        o.items.some(
+          (i) => Number(i.quantity) - Number(i.deliveredQuantity) - (pending.get(i.id) ?? 0) > EPS,
+        ),
+      )
       .map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,
@@ -150,21 +164,28 @@ export class DeliveryNoteService {
         orderedQuantity: Number(i.quantity),
         deliveredQuantity: Number(i.deliveredQuantity),
         inDraftNotes: drafts.get(i.id) ?? 0,
-        remainingQuantity: Math.max(0, Number(i.quantity) - Number(i.deliveredQuantity) - (drafts.get(i.id) ?? 0)),
+        remainingQuantity: Math.max(
+          0,
+          Number(i.quantity) - Number(i.deliveredQuantity) - (drafts.get(i.id) ?? 0),
+        ),
       })),
     };
   }
 
   async create(input: CreateDeliveryNoteInput) {
     if (!input?.orderId) throw new BadRequestException('Choose the order to deliver');
-    if (!input.warehouseId?.trim()) throw new BadRequestException('Choose the warehouse the goods leave from');
+    if (!input.warehouseId?.trim())
+      throw new BadRequestException('Choose the warehouse the goods leave from');
     const info = await this.deliverable(input.orderId);
     if (!info.deliverable) {
-      throw new BadRequestException(`Order ${info.orderNumber} is ${info.status}; it cannot be delivered`);
+      throw new BadRequestException(
+        `Order ${info.orderNumber} is ${info.status}; it cannot be delivered`,
+      );
     }
     const byId = new Map(info.lines.map((l) => [l.orderItemId, l]));
     const lines = (input.lines ?? []).filter((l) => Number(l.quantity) > 0);
-    if (!lines.length) throw new BadRequestException('Enter a quantity to deliver on at least one line');
+    if (!lines.length)
+      throw new BadRequestException('Enter a quantity to deliver on at least one line');
     for (const l of lines) {
       const line = byId.get(l.orderItemId);
       if (!line) throw new BadRequestException('A line does not belong to this order');
@@ -176,10 +197,15 @@ export class DeliveryNoteService {
     }
     const order = await this.prisma.salesOrder.findFirst({ where: { id: input.orderId } });
     const companyId = TenantContext.companyId() ?? (order as any)?.companyId;
-    const deliveryNoteNumber = await nextDocumentNumberPrisma(this.prisma, 'DeliveryNote', 'deliveryNoteNumber', {
-      companyId: companyId ?? undefined,
-      format: (n) => `DN-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
-    });
+    const deliveryNoteNumber = await nextDocumentNumberPrisma(
+      this.prisma,
+      'DeliveryNote',
+      'deliveryNoteNumber',
+      {
+        companyId: companyId ?? undefined,
+        format: (n) => `DN-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+      },
+    );
     const items = lines.map((l, n) => {
       const line = byId.get(l.orderItemId)!;
       return {
@@ -232,19 +258,27 @@ export class DeliveryNoteService {
   async issue(id: string) {
     const note = await this.findOne(id);
     if (note.status !== 'draft') {
-      throw new BadRequestException(`Only a draft delivery note can be issued (this one is ${note.status})`);
+      throw new BadRequestException(
+        `Only a draft delivery note can be issued (this one is ${note.status})`,
+      );
     }
     const info = note.orderId ? await this.deliverable(note.orderId) : null;
     if (info && !info.deliverable) {
-      throw new BadRequestException(`Order ${info.orderNumber} is ${info.status}; it cannot be delivered`);
+      throw new BadRequestException(
+        `Order ${info.orderNumber} is ${info.status}; it cannot be delivered`,
+      );
     }
     if (info) {
       // Other drafts count against what is left; this one must still fit.
-      const left = new Map(info.lines.map((l) => [l.orderItemId, l.orderedQuantity - l.deliveredQuantity]));
+      const left = new Map(
+        info.lines.map((l) => [l.orderItemId, l.orderedQuantity - l.deliveredQuantity]),
+      );
       for (const i of note.items) {
         const max = left.get(i.orderItemId ?? '') ?? Infinity;
         if (Number(i.deliveredQuantity) - max > EPS) {
-          throw new BadRequestException(`${i.productName}: only ${Math.max(0, max)} is left to deliver`);
+          throw new BadRequestException(
+            `${i.productName}: only ${Math.max(0, max)} is left to deliver`,
+          );
         }
       }
     }
@@ -252,7 +286,8 @@ export class DeliveryNoteService {
       where: { id, status: 'draft' },
       data: { status: 'issued', issuedAt: new Date(), issuedBy: actor() } as any,
     });
-    if (!claimed.count) throw new ConflictException('Someone else changed this delivery note just now; reload it');
+    if (!claimed.count)
+      throw new ConflictException('Someone else changed this delivery note just now; reload it');
 
     let stockEntry: { id: string; entryNumber: string } | null = null;
     try {
@@ -260,7 +295,8 @@ export class DeliveryNoteService {
       if (stocked.length) {
         if (!this.stock) throw new BadRequestException('Inventory is not available to issue stock');
         const warehouseId = (note as any).warehouseId as string;
-        if (!warehouseId) throw new BadRequestException('Choose the warehouse the goods leave from');
+        if (!warehouseId)
+          throw new BadRequestException('Choose the warehouse the goods leave from');
         const entry = await this.stock.create({
           entryType: StockEntryType.SALES_ISSUE,
           postingDate: new Date().toISOString().slice(0, 10),
@@ -287,7 +323,9 @@ export class DeliveryNoteService {
     } catch (e) {
       if (stockEntry) {
         // Leave nothing half done: the unposted entry is removed with the claim.
-        await this.prisma.stockEntry.deleteMany({ where: { id: stockEntry.id, isPosted: false } }).catch(() => undefined);
+        await this.prisma.stockEntry
+          .deleteMany({ where: { id: stockEntry.id, isPosted: false } })
+          .catch(() => undefined);
       }
       await this.prisma.deliveryNote.updateMany({
         where: { id, status: 'issued' },
@@ -305,7 +343,10 @@ export class DeliveryNoteService {
     }
     await this.prisma.deliveryNote.update({
       where: { id },
-      data: { stockEntryId: stockEntry?.id ?? null, stockEntryNumber: stockEntry?.entryNumber ?? null } as any,
+      data: {
+        stockEntryId: stockEntry?.id ?? null,
+        stockEntryNumber: stockEntry?.entryNumber ?? null,
+      } as any,
     });
     if (note.orderId) {
       await this.syncPending(note.orderId);
@@ -313,7 +354,10 @@ export class DeliveryNoteService {
         await this.orders.syncFromEvent(note.orderId, 'ship');
         await this.prisma.salesOrder.updateMany({
           where: { id: note.orderId, carrier: null },
-          data: { carrier: (note as any).carrier ?? null, trackingNumber: (note as any).trackingNumber ?? null },
+          data: {
+            carrier: (note as any).carrier ?? null,
+            trackingNumber: (note as any).trackingNumber ?? null,
+          },
         });
       }
     }
@@ -321,7 +365,10 @@ export class DeliveryNoteService {
   }
 
   /** The customer signed for the goods. */
-  async acknowledge(id: string, input: { receivedBy: string; receivedDate?: string; signatureUrl?: string }) {
+  async acknowledge(
+    id: string,
+    input: { receivedBy: string; receivedDate?: string; signatureUrl?: string },
+  ) {
     if (!input?.receivedBy?.trim()) throw new BadRequestException('Who received the goods?');
     const r = await this.prisma.deliveryNote.updateMany({
       where: { id, status: { in: ['issued', 'disputed'] } },
@@ -334,7 +381,9 @@ export class DeliveryNoteService {
     });
     if (!r.count) {
       const note = await this.findOne(id);
-      throw new BadRequestException(`Only an issued delivery note can be acknowledged (this one is ${note.status})`);
+      throw new BadRequestException(
+        `Only an issued delivery note can be acknowledged (this one is ${note.status})`,
+      );
     }
     const note = await this.findOne(id);
     if (note.orderId && (await this.fullyDelivered(note.orderId))) {
@@ -351,16 +400,23 @@ export class DeliveryNoteService {
     });
     if (!r.count) {
       const note = await this.findOne(id);
-      throw new BadRequestException(`Only an issued delivery note can be disputed (this one is ${note.status})`);
+      throw new BadRequestException(
+        `Only an issued delivery note can be disputed (this one is ${note.status})`,
+      );
     }
     return this.findOne(id);
   }
 
   async cancel(id: string) {
-    const r = await this.prisma.deliveryNote.updateMany({ where: { id, status: 'draft' }, data: { status: 'cancelled' } });
+    const r = await this.prisma.deliveryNote.updateMany({
+      where: { id, status: 'draft' },
+      data: { status: 'cancelled' },
+    });
     if (!r.count) {
       const note = await this.findOne(id);
-      throw new BadRequestException(`Only a draft delivery note can be cancelled (this one is ${note.status})`);
+      throw new BadRequestException(
+        `Only a draft delivery note can be cancelled (this one is ${note.status})`,
+      );
     }
     return this.findOne(id);
   }
@@ -376,7 +432,8 @@ export class DeliveryNoteService {
     });
     for (const d of drafts) {
       for (const i of d.items) {
-        if (i.orderItemId) out.set(i.orderItemId, (out.get(i.orderItemId) ?? 0) + Number(i.deliveredQuantity));
+        if (i.orderItemId)
+          out.set(i.orderItemId, (out.get(i.orderItemId) ?? 0) + Number(i.deliveredQuantity));
       }
     }
     return out;
@@ -394,12 +451,17 @@ export class DeliveryNoteService {
 
   private async fullyIssued(orderId: string): Promise<boolean> {
     const items = await this.prisma.salesOrderItem.findMany({ where: { orderId } });
-    return items.length > 0 && items.every((i) => Number(i.deliveredQuantity) + EPS >= Number(i.quantity));
+    return (
+      items.length > 0 &&
+      items.every((i) => Number(i.deliveredQuantity) + EPS >= Number(i.quantity))
+    );
   }
 
   private async fullyDelivered(orderId: string): Promise<boolean> {
     if (!(await this.fullyIssued(orderId))) return false;
-    const open = await this.prisma.deliveryNote.count({ where: { orderId, status: { in: ['issued', 'disputed'] } } });
+    const open = await this.prisma.deliveryNote.count({
+      where: { orderId, status: { in: ['issued', 'disputed'] } },
+    });
     return open === 0;
   }
 }

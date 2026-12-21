@@ -26,7 +26,10 @@ export class PmProjectCategoriesService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmProjectCategoryEntity>): Promise<PmProjectCategoryEntity> {
+  async update(
+    id: string,
+    data: Partial<PmProjectCategoryEntity>,
+  ): Promise<PmProjectCategoryEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

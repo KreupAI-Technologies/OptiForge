@@ -1,16 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DeliveryNote, DeliveryNoteStatus } from '../entities';
-import {
-  CreateDeliveryNoteDto,
-  UpdateDeliveryNoteDto,
-  DeliveryNoteResponseDto,
-} from '../dto';
+import { CreateDeliveryNoteDto, UpdateDeliveryNoteDto, DeliveryNoteResponseDto } from '../dto';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
@@ -20,9 +12,7 @@ export class DeliveryNoteService {
     private readonly deliveryNoteRepository: Repository<DeliveryNote>,
   ) {}
 
-  async create(
-    createDto: CreateDeliveryNoteDto,
-  ): Promise<DeliveryNoteResponseDto> {
+  async create(createDto: CreateDeliveryNoteDto): Promise<DeliveryNoteResponseDto> {
     const existing = await this.deliveryNoteRepository.findOne({
       where: { deliveryNoteNumber: createDto.deliveryNoteNumber },
     });
@@ -72,10 +62,7 @@ export class DeliveryNoteService {
     return this.mapToResponseDto(deliveryNote);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateDeliveryNoteDto,
-  ): Promise<DeliveryNoteResponseDto> {
+  async update(id: string, updateDto: UpdateDeliveryNoteDto): Promise<DeliveryNoteResponseDto> {
     const deliveryNote = await this.deliveryNoteRepository.findOne({
       where: { id },
     });
@@ -127,7 +114,11 @@ export class DeliveryNoteService {
 
     assertStatusFor(
       deliveryNote.status,
-      [DeliveryNoteStatus.SUBMITTED, DeliveryNoteStatus.IN_TRANSIT, DeliveryNoteStatus.PARTIALLY_DELIVERED],
+      [
+        DeliveryNoteStatus.SUBMITTED,
+        DeliveryNoteStatus.IN_TRANSIT,
+        DeliveryNoteStatus.PARTIALLY_DELIVERED,
+      ],
       'mark delivered',
       'delivery note',
     );
@@ -137,9 +128,7 @@ export class DeliveryNoteService {
     return this.mapToResponseDto(updated);
   }
 
-  private mapToResponseDto(
-    deliveryNote: DeliveryNote,
-  ): DeliveryNoteResponseDto {
+  private mapToResponseDto(deliveryNote: DeliveryNote): DeliveryNoteResponseDto {
     return {
       ...deliveryNote,
     } as DeliveryNoteResponseDto;

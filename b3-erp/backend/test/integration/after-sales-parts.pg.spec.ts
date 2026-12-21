@@ -148,9 +148,9 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
     // Approval and stock-issue fields are the workflow's, not the edit form's.
     expect(updated.approvedBy).toBeUndefined();
     expect(updated.stockEntryId).toBeUndefined();
-    await expect(
-      parts.update('requisition', latest.id, { status: 'delivered' }),
-    ).rejects.toThrow(/approve, reject or issue/);
+    await expect(parts.update('requisition', latest.id, { status: 'delivered' })).rejects.toThrow(
+      /approve, reject or issue/,
+    );
     await expect(parts.update('requisition', 'SPR-000000-99999', {})).rejects.toBeInstanceOf(
       NotFoundException,
     );

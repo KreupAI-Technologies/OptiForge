@@ -4,7 +4,11 @@ import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/ten
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { ServiceRequestRecord } from '../../src/modules/after-sales-service/entities/service-request-record.entity';
-import { Invoice, InvoiceStatus, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceStatus,
+  InvoiceType,
+} from '../../src/modules/finance/entities/invoice.entity';
 import { ActivityRecord } from '../../src/modules/crm/entities/activity-record.entity';
 import { CrmCustomer } from '../../src/modules/crm/entities/crm-customer.entity';
 import { InformationRequest } from '../../src/modules/crm/entities/information-request.entity';
@@ -58,7 +62,10 @@ describePg('CRM Customer 360 and information requests', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
@@ -89,17 +96,31 @@ describePg('CRM Customer 360 and information requests', () => {
 
   const customer = (companyId: string, code: string, name: string) =>
     as(companyId, 'rep', () =>
-      prisma.customer.create({ data: { customerCode: code, customerName: name, companyId } as any }),
+      prisma.customer.create({
+        data: { customerCode: code, customerName: name, companyId } as any,
+      }),
     );
 
   it('runs an information request through its workflow and logs the answer', async () => {
     const cust = await customer(A, 'C-IR', 'Harbour Grill');
-    await expect(rep(() => requests.create({ subject: 'Spec sheet' }))).rejects.toThrow(/customer or the lead/);
+    await expect(rep(() => requests.create({ subject: 'Spec sheet' }))).rejects.toThrow(
+      /customer or the lead/,
+    );
 
     const ir = await rep(() =>
-      requests.create({ subject: 'Burner spec sheet', customerId: cust.id, priority: 'high', contactName: 'Anu' }),
+      requests.create({
+        subject: 'Burner spec sheet',
+        customerId: cust.id,
+        priority: 'high',
+        contactName: 'Anu',
+      }),
     );
-    expect(ir).toMatchObject({ status: 'new', customerName: 'Harbour Grill', createdBy: 'rep', isOverdue: false });
+    expect(ir).toMatchObject({
+      status: 'new',
+      customerName: 'Harbour Grill',
+      createdBy: 'rep',
+      isOverdue: false,
+    });
     expect(ir.requestNumber).toMatch(/^IR-\d{4}-0001$/);
     expect(ir.dueDate).toBeTruthy();
 
@@ -107,12 +128,18 @@ describePg('CRM Customer 360 and information requests', () => {
     const started = await rep(() => requests.start(ir.id));
     expect(started).toMatchObject({ status: 'in_progress', assignedTo: 'rep' });
     await expect(rep(() => requests.awaitCustomer(ir.id, ' '))).rejects.toThrow(/clarify/);
-    expect((await rep(() => requests.awaitCustomer(ir.id, 'Which model?'))).status).toBe('awaiting_customer');
-    const answered = await rep(() => requests.respond(ir.id, 'Spec sheet for model KB-200 attached'));
+    expect((await rep(() => requests.awaitCustomer(ir.id, 'Which model?'))).status).toBe(
+      'awaiting_customer',
+    );
+    const answered = await rep(() =>
+      requests.respond(ir.id, 'Spec sheet for model KB-200 attached'),
+    );
     expect(answered).toMatchObject({ status: 'responded', respondedBy: 'rep' });
     await expect(rep(() => requests.remove(ir.id))).rejects.toThrow(/Only new requests/);
 
-    const logged = await rep(() => prisma.crmInteraction.findMany({ where: { customerId: cust.id } }));
+    const logged = await rep(() =>
+      prisma.crmInteraction.findMany({ where: { customerId: cust.id } }),
+    );
     expect(logged).toHaveLength(1);
     expect(logged[0].subject).toContain(ir.requestNumber);
 
@@ -145,22 +172,68 @@ describePg('CRM Customer 360 and information requests', () => {
     const cust = await customer(A, 'C-360', 'Spice Route Hotels');
     await rep(async () => {
       await prisma.crmContact.create({
-        data: { firstName: 'Meera', lastName: 'Nair', customerId: cust.id, companyId: A, email: 'meera@x.in' } as any,
+        data: {
+          firstName: 'Meera',
+          lastName: 'Nair',
+          customerId: cust.id,
+          companyId: A,
+          email: 'meera@x.in',
+        } as any,
       });
       await prisma.crmOpportunity.create({
-        data: { opportunityNumber: 'OPP-1', name: 'Kitchen fit-out', customerId: cust.id, stage: 'proposal', probability: 50, amount: 400000, companyId: A } as any,
+        data: {
+          opportunityNumber: 'OPP-1',
+          name: 'Kitchen fit-out',
+          customerId: cust.id,
+          stage: 'proposal',
+          probability: 50,
+          amount: 400000,
+          companyId: A,
+        } as any,
       });
       await prisma.salesOrder.create({
-        data: { orderNumber: 'SO-360-1', customerId: cust.id, customerName: cust.customerName, status: 'approved', totalAmount: 250000, companyId: A } as any,
+        data: {
+          orderNumber: 'SO-360-1',
+          customerId: cust.id,
+          customerName: cust.customerName,
+          status: 'approved',
+          totalAmount: 250000,
+          companyId: A,
+        } as any,
       });
       await prisma.salesOrder.create({
-        data: { orderNumber: 'SO-360-2', customerId: cust.id, customerName: cust.customerName, status: 'cancelled', totalAmount: 99999, companyId: A } as any,
+        data: {
+          orderNumber: 'SO-360-2',
+          customerId: cust.id,
+          customerName: cust.customerName,
+          status: 'cancelled',
+          totalAmount: 99999,
+          companyId: A,
+        } as any,
       });
       await prisma.supportTicket.create({
-        data: { ticketCode: 'T-1', ticketNumber: 'TKT-1', channel: 'email', customerId: cust.id, customerName: cust.customerName, subject: 'Burner not igniting', description: 'x', priority: 'high', ticketType: 'incident', status: 'open', companyId: A } as any,
+        data: {
+          ticketCode: 'T-1',
+          ticketNumber: 'TKT-1',
+          channel: 'email',
+          customerId: cust.id,
+          customerName: cust.customerName,
+          subject: 'Burner not igniting',
+          description: 'x',
+          priority: 'high',
+          ticketType: 'incident',
+          status: 'open',
+          companyId: A,
+        } as any,
       });
       await prisma.crmInteraction.create({
-        data: { type: 'call', subject: 'Intro call', customerId: cust.id, companyId: A, tags: [] } as any,
+        data: {
+          type: 'call',
+          subject: 'Intro call',
+          customerId: cust.id,
+          companyId: A,
+          tags: [],
+        } as any,
       });
       await ds.getRepository(Invoice).save(
         ds.getRepository(Invoice).create({
@@ -192,11 +265,28 @@ describePg('CRM Customer 360 and information requests', () => {
       await requests.create({ subject: 'Warranty terms', customerId: cust.id });
       await ds.getRepository(ActivityRecord).save([
         // On an opportunity of the customer, linked through customerId.
-        ds.getRepository(ActivityRecord).create({ type: 'meeting', subject: 'Site survey', relatedType: 'opportunity', relatedId: 'x', customerId: cust.id, assignedTo: 'rep' }),
+        ds.getRepository(ActivityRecord).create({
+          type: 'meeting',
+          subject: 'Site survey',
+          relatedType: 'opportunity',
+          relatedId: 'x',
+          customerId: cust.id,
+          assignedTo: 'rep',
+        }),
         // Logged on the customer itself.
-        ds.getRepository(ActivityRecord).create({ type: 'call', subject: 'Follow-up call', relatedType: 'customer', relatedId: cust.id }),
+        ds.getRepository(ActivityRecord).create({
+          type: 'call',
+          subject: 'Follow-up call',
+          relatedType: 'customer',
+          relatedId: cust.id,
+        }),
         // Another customer's: not on this timeline.
-        ds.getRepository(ActivityRecord).create({ type: 'call', subject: 'Unrelated', relatedType: 'customer', relatedId: 'someone-else' }),
+        ds.getRepository(ActivityRecord).create({
+          type: 'call',
+          subject: 'Unrelated',
+          relatedType: 'customer',
+          relatedId: 'someone-else',
+        }),
       ]);
     });
 
@@ -222,8 +312,22 @@ describePg('CRM Customer 360 and information requests', () => {
     expect(view.invoices[0]).toMatchObject({ number: 'INV-360-1', overdue: true });
     expect(view.serviceRequests.map((r) => r.number)).toEqual(['SR-2026-T1']);
     const kinds = new Set(view.timeline.map((t) => t.kind));
-    expect(view.timeline.filter((t) => t.kind === 'activity').map((t) => t.title).sort()).toEqual(['Follow-up call', 'Site survey']);
-    for (const k of ['activity', 'interaction', 'opportunity', 'order', 'invoice', 'ticket', 'service_request', 'information_request']) {
+    expect(
+      view.timeline
+        .filter((t) => t.kind === 'activity')
+        .map((t) => t.title)
+        .sort(),
+    ).toEqual(['Follow-up call', 'Site survey']);
+    for (const k of [
+      'activity',
+      'interaction',
+      'opportunity',
+      'order',
+      'invoice',
+      'ticket',
+      'service_request',
+      'information_request',
+    ]) {
       expect(kinds).toContain(k);
     }
 

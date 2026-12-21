@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ResourceAllocationService } from '../services/resource-allocation.service';
@@ -14,7 +23,9 @@ export class ResourceAllocationController {
   @Post()
   @ApiOperation({ summary: 'Create a new resource allocation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ResourceAllocation)) createDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
+  async create(
+    @Body(new EntityBodyPipe(ResourceAllocation)) createDto: Partial<ResourceAllocation>,
+  ): Promise<ResourceAllocation> {
     return this.resourceAllocationService.create(createDto);
   }
 
@@ -41,7 +52,10 @@ export class ResourceAllocationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update resource allocation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ResourceAllocation)) updateDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ResourceAllocation)) updateDto: Partial<ResourceAllocation>,
+  ): Promise<ResourceAllocation> {
     return this.resourceAllocationService.update(id, updateDto);
   }
 
@@ -63,7 +77,11 @@ export class ResourceAllocationController {
     @Query('startTime') startTime: string,
     @Query('endTime') endTime: string,
   ): Promise<any[]> {
-    return this.resourceAllocationService.checkConflicts(resourceId, new Date(startTime), new Date(endTime));
+    return this.resourceAllocationService.checkConflicts(
+      resourceId,
+      new Date(startTime),
+      new Date(endTime),
+    );
   }
 
   @Get('utilization/:resourceId')
@@ -76,6 +94,10 @@ export class ResourceAllocationController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.resourceAllocationService.getUtilization(resourceId, new Date(startDate), new Date(endDate));
+    return this.resourceAllocationService.getUtilization(
+      resourceId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 }

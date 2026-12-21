@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PerformanceReviewService } from '../services/performance-review.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { PerformanceReview } from '../entities/performance-review.entity';
@@ -24,10 +18,27 @@ import { PerformanceReview } from '../entities/performance-review.entity';
 /** Stage, ratings and sign-offs move only through /hr/performance/reviews/* (PerformanceWorkflowService). */
 const WORKFLOW_OWNED = {
   deny: [
-    'status', 'selfRating', 'selfComments', 'managerRating', 'managerComments', 'hrRating', 'hrComments', 'finalRating',
-    'overallRating', 'calibratedRating', 'calibrationNotes', 'isSelfAssessmentCompleted', 'selfAssessmentDate',
-    'isManagerReviewCompleted', 'managerReviewDate', 'isHrReviewCompleted', 'hrReviewDate', 'isEmployeeAcknowledged',
-    'employeeAcknowledgementDate', 'completedDate', 'reviewCycleId',
+    'status',
+    'selfRating',
+    'selfComments',
+    'managerRating',
+    'managerComments',
+    'hrRating',
+    'hrComments',
+    'finalRating',
+    'overallRating',
+    'calibratedRating',
+    'calibrationNotes',
+    'isSelfAssessmentCompleted',
+    'selfAssessmentDate',
+    'isManagerReviewCompleted',
+    'managerReviewDate',
+    'isHrReviewCompleted',
+    'hrReviewDate',
+    'isEmployeeAcknowledged',
+    'employeeAcknowledgementDate',
+    'completedDate',
+    'reviewCycleId',
   ],
 };
 
@@ -42,7 +53,9 @@ export class PerformanceReviewController {
     status: HttpStatus.CREATED,
     description: 'PerformanceReview created successfully',
   })
-  async create(@Body(new EntityBodyPipe(PerformanceReview, WORKFLOW_OWNED)) createDto: any): Promise<any> {
+  async create(
+    @Body(new EntityBodyPipe(PerformanceReview, WORKFLOW_OWNED)) createDto: any,
+  ): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -52,9 +65,7 @@ export class PerformanceReviewController {
     status: HttpStatus.OK,
     description: 'List of performance-reviews',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

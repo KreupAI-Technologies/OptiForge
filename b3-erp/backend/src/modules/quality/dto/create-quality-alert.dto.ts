@@ -1,11 +1,4 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsNotEmpty,
-  IsDateString,
-  MaxLength,
-} from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsNotEmpty, IsDateString, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AlertType, AlertSeverity } from '../entities/quality-alert.entity';
 

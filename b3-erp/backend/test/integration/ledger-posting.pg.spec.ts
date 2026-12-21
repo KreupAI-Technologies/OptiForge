@@ -35,7 +35,10 @@ import { JournalEntryService } from '../../src/modules/finance/services/journal-
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
 import { FinanceDashboardService } from '../../src/modules/finance/services/finance-dashboard.service';
 import { PartyStatementService } from '../../src/modules/finance/services/party-statement.service';
-import { GoodsReceipt, GRNStatus } from '../../src/modules/procurement/entities/goods-receipt.entity';
+import {
+  GoodsReceipt,
+  GRNStatus,
+} from '../../src/modules/procurement/entities/goods-receipt.entity';
 import { PurchaseOrder } from '../../src/modules/procurement/entities/purchase-order.entity';
 import { PurchaseOrderItem } from '../../src/modules/procurement/entities/purchase-order-item.entity';
 import { GoodsReceiptItem } from '../../src/modules/procurement/entities/goods-receipt-item.entity';
@@ -927,7 +930,12 @@ describePg('Ledger posting on a real PostgreSQL', () => {
           exchangeRate: 1,
           status: PaymentStatus.APPROVED,
           invoiceAllocations: [
-            { invoiceId: inv.id, invoiceNumber: inv.invoiceNumber, invoiceAmount: 1000, allocatedAmount: 600 },
+            {
+              invoiceId: inv.id,
+              invoiceNumber: inv.invoiceNumber,
+              invoiceAmount: 1000,
+              allocatedAmount: 600,
+            },
           ],
         } as Partial<Payment>),
       );
@@ -960,9 +968,9 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       // June is still open after it ended.
       const july = await as(B, () => dash.stats({ from: `${year}-07-01`, to: `${year}-07-15` }));
       expect(july.alerts.find((a) => a.id === 'periods-open')?.message).toContain(`June ${year}`);
-      await expect(as(B, () => dash.stats({ from: `${year}-07-15`, to: `${year}-07-01` }))).rejects.toThrow(
-        'from <= to',
-      );
+      await expect(
+        as(B, () => dash.stats({ from: `${year}-07-15`, to: `${year}-07-01` })),
+      ).rejects.toThrow('from <= to');
     });
   });
 
@@ -975,12 +983,30 @@ describePg('Ledger posting on a real PostgreSQL', () => {
 
     beforeAll(async () => {
       po = await as(A, () =>
-        ds.getRepository(PurchaseOrder).save({ poNumber: 'PO-M-1', vendorName: 'Steel Co' } as Partial<PurchaseOrder>),
+        ds
+          .getRepository(PurchaseOrder)
+          .save({ poNumber: 'PO-M-1', vendorName: 'Steel Co' } as Partial<PurchaseOrder>),
       );
       [line, service] = await as(A, () =>
         ds.getRepository(PurchaseOrderItem).save([
-          { purchaseOrderId: po.id, lineNumber: 1, itemId: 'i-ss', itemCode: 'SS304', orderedQuantity: 10, unitPrice: 50, netUnitPrice: 50 },
-          { purchaseOrderId: po.id, lineNumber: 2, itemId: 'i-svc', itemCode: 'INSTALL', orderedQuantity: 1, unitPrice: 1000, netUnitPrice: 1000 },
+          {
+            purchaseOrderId: po.id,
+            lineNumber: 1,
+            itemId: 'i-ss',
+            itemCode: 'SS304',
+            orderedQuantity: 10,
+            unitPrice: 50,
+            netUnitPrice: 50,
+          },
+          {
+            purchaseOrderId: po.id,
+            lineNumber: 2,
+            itemId: 'i-svc',
+            itemCode: 'INSTALL',
+            orderedQuantity: 1,
+            unitPrice: 1000,
+            netUnitPrice: 1000,
+          },
         ] as Partial<PurchaseOrderItem>[]),
       );
       const grn = await as(A, () =>
@@ -1005,7 +1031,10 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       );
     });
 
-    const bill = (items: Array<{ code: string; id: string; qty: number; price: number }>, withPo = true) =>
+    const bill = (
+      items: Array<{ code: string; id: string; qty: number; price: number }>,
+      withPo = true,
+    ) =>
       by('clerk', () =>
         supplierInvoices.create({
           vendorInvoiceNumber: `S-${Math.random().toString(36).slice(2, 7)}`,
@@ -1033,46 +1062,93 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         { code: 'SS304', id: 'i-ss', qty: 8, price: 51 }, // 2% over the order price: within tolerance
         { code: 'INSTALL', id: 'i-svc', qty: 1, price: 1000 },
       ]);
-      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow('Submit the invoice');
+      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow(
+        'Submit the invoice',
+      );
       const r = await by('clerk', () => supplierInvoices.submit(inv.id));
-      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.MATCHED, matchingStatus: MatchingStatus.THREE_WAY_MATCHED });
-      expect(r.invoice.matchingDetails.map((d: any) => [d.itemCode, d.grnQuantity, d.status])).toEqual([
+      expect(r.invoice).toMatchObject({
+        status: PurchaseInvoiceStatus.MATCHED,
+        matchingStatus: MatchingStatus.THREE_WAY_MATCHED,
+      });
+      expect(
+        r.invoice.matchingDetails.map((d: any) => [d.itemCode, d.grnQuantity, d.status]),
+      ).toEqual([
         ['SS304', 8, 'Matched'],
         ['INSTALL', 0, 'Matched'],
       ]);
       const ok = await by('boss', () => supplierInvoices.approve(inv.id, {}));
-      expect(ok).toMatchObject({ status: PurchaseInvoiceStatus.APPROVED, isApproved: true, approvedBy: 'boss', createdBy: 'clerk' });
-      await expect(by('boss', () => supplierInvoices.remove(inv.id))).rejects.toThrow('Only a draft');
-      await expect(by('clerk', () => supplierInvoices.update(inv.id, {} as any))).rejects.toThrow('cannot be edited');
+      expect(ok).toMatchObject({
+        status: PurchaseInvoiceStatus.APPROVED,
+        isApproved: true,
+        approvedBy: 'boss',
+        createdBy: 'clerk',
+      });
+      await expect(by('boss', () => supplierInvoices.remove(inv.id))).rejects.toThrow(
+        'Only a draft',
+      );
+      await expect(by('clerk', () => supplierInvoices.update(inv.id, {} as any))).rejects.toThrow(
+        'cannot be edited',
+      );
     });
 
     it('stops billing beyond what was accepted less already invoiced, or above the price tolerance', async () => {
       const inv = await bill([{ code: 'SS304', id: 'i-ss', qty: 3, price: 55 }]);
       const r = await by('clerk', () => supplierInvoices.submit(inv.id));
-      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.MISMATCH, matchingStatus: MatchingStatus.TOLERANCE_EXCEEDED });
+      expect(r.invoice).toMatchObject({
+        status: PurchaseInvoiceStatus.MISMATCH,
+        matchingStatus: MatchingStatus.TOLERANCE_EXCEEDED,
+      });
       expect(r.invoice.matchingExceptions.map((e: any) => e.type)).toEqual(['QUANTITY', 'PRICE']);
       expect(r.invoice.matchingExceptions[0].description).toContain('already invoiced 8');
-      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow('give a reason');
-      await expect(by('boss', () => supplierInvoices.reject(inv.id, ' '))).rejects.toThrow('reason');
-      const rej = await by('boss', () => supplierInvoices.reject(inv.id, 'Nothing left to bill on PO-M-1'));
-      expect(rej).toMatchObject({ status: PurchaseInvoiceStatus.REJECTED, rejectionReason: 'Nothing left to bill on PO-M-1' });
+      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow(
+        'give a reason',
+      );
+      await expect(by('boss', () => supplierInvoices.reject(inv.id, ' '))).rejects.toThrow(
+        'reason',
+      );
+      const rej = await by('boss', () =>
+        supplierInvoices.reject(inv.id, 'Nothing left to bill on PO-M-1'),
+      );
+      expect(rej).toMatchObject({
+        status: PurchaseInvoiceStatus.REJECTED,
+        rejectionReason: 'Nothing left to bill on PO-M-1',
+      });
       // Corrected and resubmitted, it can still be approved with a documented override.
       const fixed = await by('clerk', () =>
         supplierInvoices.update(inv.id, {
-          items: [{ lineNumber: 1, itemId: 'i-ss', itemCode: 'SS304', invoicedQuantity: 1, unitPrice: 50, netUnitPrice: 50, lineTotal: 50, taxAmount: 0 }],
+          items: [
+            {
+              lineNumber: 1,
+              itemId: 'i-ss',
+              itemCode: 'SS304',
+              invoicedQuantity: 1,
+              unitPrice: 50,
+              netUnitPrice: 50,
+              lineTotal: 50,
+              taxAmount: 0,
+            },
+          ],
         } as any),
       );
       expect([fixed.status, Number(fixed.totalAmount)]).toEqual([PurchaseInvoiceStatus.DRAFT, 50]);
       const again = await by('clerk', () => supplierInvoices.submit(inv.id));
       expect(again.invoice.matchingStatus).toBe(MatchingStatus.QUANTITY_MISMATCH);
-      const over = await by('boss', () => supplierInvoices.approve(inv.id, { notes: 'Two more sheets arrive tomorrow' }));
-      expect(over).toMatchObject({ status: PurchaseInvoiceStatus.APPROVED, approvalNotes: 'Two more sheets arrive tomorrow' });
+      const over = await by('boss', () =>
+        supplierInvoices.approve(inv.id, { notes: 'Two more sheets arrive tomorrow' }),
+      );
+      expect(over).toMatchObject({
+        status: PurchaseInvoiceStatus.APPROVED,
+        approvalNotes: 'Two more sheets arrive tomorrow',
+      });
     });
 
     it('sends an invoice without an order to verification, and flags lines that are not on the order', async () => {
       const free = await bill([{ code: 'MISC', id: 'i-misc', qty: 1, price: 300 }], false);
       const r = await by('clerk', () => supplierInvoices.submit(free.id));
-      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.UNDER_VERIFICATION, matchingStatus: MatchingStatus.NOT_MATCHED });
+      expect(r.invoice).toMatchObject({
+        status: PurchaseInvoiceStatus.UNDER_VERIFICATION,
+        matchingStatus: MatchingStatus.NOT_MATCHED,
+      });
       const stray = await bill([{ code: 'PAINT', id: 'i-paint', qty: 1, price: 10 }]);
       const s2 = await by('clerk', () => supplierInvoices.submit(stray.id));
       expect(s2.invoice.matchingExceptions[0]).toMatchObject({ type: 'NOT_ON_ORDER' });
@@ -1096,18 +1172,47 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         supplierInvoices.create({
           ...header,
           // `quantity` is the older alias; the total sent by the client is ignored.
-          items: [{ poItemId: service.id, quantity: 1, unitPrice: 1000, discountPercentage: 10, taxRate: 18, totalAmount: 1 }],
+          items: [
+            {
+              poItemId: service.id,
+              quantity: 1,
+              unitPrice: 1000,
+              discountPercentage: 10,
+              taxRate: 18,
+              totalAmount: 1,
+            },
+          ],
         }),
       );
-      expect([Number(inv.subtotal), Number(inv.totalTaxAmount), Number(inv.totalAmount), Number(inv.balanceAmount)]).toEqual([
-        900, 162, 1062, 1062,
-      ]);
-      expect(inv.items?.[0]).toMatchObject({ itemCode: 'INSTALL', itemId: 'i-svc', invoicedQuantity: 1, netUnitPrice: 900, lineTotal: 900, totalAmount: 1062 });
+      expect([
+        Number(inv.subtotal),
+        Number(inv.totalTaxAmount),
+        Number(inv.totalAmount),
+        Number(inv.balanceAmount),
+      ]).toEqual([900, 162, 1062, 1062]);
+      expect(inv.items?.[0]).toMatchObject({
+        itemCode: 'INSTALL',
+        itemId: 'i-svc',
+        invoicedQuantity: 1,
+        netUnitPrice: 900,
+        lineTotal: 900,
+        totalAmount: 1062,
+      });
       await expect(
-        by('clerk', () => supplierInvoices.create({ ...header, items: [{ poItemId: line.id + 'x', quantity: 1, unitPrice: 1 }] })),
+        by('clerk', () =>
+          supplierInvoices.create({
+            ...header,
+            items: [{ poItemId: line.id + 'x', quantity: 1, unitPrice: 1 }],
+          }),
+        ),
       ).rejects.toThrow('not a line of the purchase order');
       await expect(
-        by('clerk', () => supplierInvoices.create({ ...header, items: [{ poItemId: line.id, quantity: 0, unitPrice: 1 }] })),
+        by('clerk', () =>
+          supplierInvoices.create({
+            ...header,
+            items: [{ poItemId: line.id, quantity: 0, unitPrice: 1 }],
+          }),
+        ),
       ).rejects.toThrow('greater than zero');
       await by('clerk', () => supplierInvoices.remove(inv.id));
     });
@@ -1128,21 +1233,41 @@ describePg('Ledger posting on a real PostgreSQL', () => {
             exchangeRate: 1,
             status: PaymentStatus.APPROVED,
             invoiceAllocations: [
-              { invoiceId: inv.id, invoiceNumber: inv.internalInvoiceNumber, invoiceAmount: 1000, allocatedAmount: 400 },
+              {
+                invoiceId: inv.id,
+                invoiceNumber: inv.internalInvoiceNumber,
+                invoiceAmount: 1000,
+                allocatedAmount: 400,
+              },
             ],
           } as Partial<Payment>),
         );
       const early = await pay();
-      await expect(as(A, () => payments.postToGL(early.id))).rejects.toThrow('must be posted before it is settled');
+      await expect(as(A, () => payments.postToGL(early.id))).rejects.toThrow(
+        'must be posted before it is settled',
+      );
       await as(A, () => supplierInvoices.postToAccounting(inv.id));
       await as(A, () => payments.postToGL(early.id));
-      const state = () => as(A, () => ds.getRepository(PurchaseInvoice).findOneByOrFail({ id: inv.id }));
+      const state = () =>
+        as(A, () => ds.getRepository(PurchaseInvoice).findOneByOrFail({ id: inv.id }));
       let b = await state();
-      expect([b.status, Number(b.paidAmount), Number(b.balanceAmount)]).toEqual([PurchaseInvoiceStatus.PARTIALLY_PAID, 400, 600]);
+      expect([b.status, Number(b.paidAmount), Number(b.balanceAmount)]).toEqual([
+        PurchaseInvoiceStatus.PARTIALLY_PAID,
+        400,
+        600,
+      ]);
       const items = await as(A, () => payments.openItems('v1', 'Vendor'));
-      expect(items.find((i) => i.id === inv.id)).toMatchObject({ source: 'Supplier Invoice', balanceAmount: 600, paidAmount: 400 });
-      expect((await as(B, () => payments.openItems('v1', 'Vendor'))).find((i) => i.id === inv.id)).toBeUndefined();
-      const ageing = await as(A, () => invoices.getAgingReport(InvoiceType.PURCHASE_INVOICE, `${year}-12-31`));
+      expect(items.find((i) => i.id === inv.id)).toMatchObject({
+        source: 'Supplier Invoice',
+        balanceAmount: 600,
+        paidAmount: 400,
+      });
+      expect(
+        (await as(B, () => payments.openItems('v1', 'Vendor'))).find((i) => i.id === inv.id),
+      ).toBeUndefined();
+      const ageing = await as(A, () =>
+        invoices.getAgingReport(InvoiceType.PURCHASE_INVOICE, `${year}-12-31`),
+      );
       expect(ageing.byParty.find((p) => p.partyId === 'v1')?.total).toBeGreaterThanOrEqual(600);
       await as(A, () => payments.markBounced(early.id, 'Stopped'));
       b = await state();

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { BOQ, BOQItem, BOQStatus } from '../entities/boq.entity';
 import { BOQService } from '../services/boq.service';
 
@@ -17,9 +8,7 @@ export class BOQController {
   constructor(private readonly boqService: BOQService) {}
 
   @Post()
-  create(
-    @Body() data: { boq: Partial<BOQ>; items?: Partial<BOQItem>[] },
-  ): Promise<BOQ> {
+  create(@Body() data: { boq: Partial<BOQ>; items?: Partial<BOQItem>[] }): Promise<BOQ> {
     return this.boqService.create(data.boq, data.items);
   }
 
@@ -72,23 +61,20 @@ export class BOQController {
   }
 
   @Get('compare/:boqId1/:boqId2')
-  compareBOQs(
-    @Param('boqId1') boqId1: string,
-    @Param('boqId2') boqId2: string,
-  ) {
+  compareBOQs(@Param('boqId1') boqId1: string, @Param('boqId2') boqId2: string) {
     return this.boqService.compareBOQs(boqId1, boqId2);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(BOQ, { deny: ['status'] })) data: Partial<BOQ>): Promise<BOQ> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(BOQ, { deny: ['status'] })) data: Partial<BOQ>,
+  ): Promise<BOQ> {
     return this.boqService.update(id, data);
   }
 
   @Patch(':id/items')
-  updateItems(
-    @Param('id') id: string,
-    @Body() items: Partial<BOQItem>[],
-  ): Promise<BOQItem[]> {
+  updateItems(@Param('id') id: string, @Body() items: Partial<BOQItem>[]): Promise<BOQItem[]> {
     return this.boqService.updateItems(id, items);
   }
 

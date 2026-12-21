@@ -35,8 +35,7 @@ export class TrainingAssessmentService {
 
   async findOne(id: string): Promise<TrainingAssessment> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Training assessment ${id} not found`);
+    if (!entity) throw new NotFoundException(`Training assessment ${id} not found`);
     return entity;
   }
 
@@ -46,10 +45,7 @@ export class TrainingAssessmentService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<TrainingAssessment>,
-  ): Promise<TrainingAssessment> {
+  async update(id: string, data: Partial<TrainingAssessment>): Promise<TrainingAssessment> {
     const entity = await this.findOne(id);
     const patch = Array.isArray(data.questions)
       ? { ...data, questions: keepAnswerKeys(entity.questions, data.questions) }
@@ -107,15 +103,16 @@ export class TrainingAssessmentService {
     const employee = await this.employees.findOne({
       where: UUID.test(ref) ? [{ id: ref }, { employeeCode: ref }] : { employeeCode: ref },
     });
-    if (!employee) throw new BadRequestException('Your sign-in is not linked to an employee record');
-    const name = employee.fullName || [employee.firstName, employee.lastName].filter(Boolean).join(' ');
+    if (!employee)
+      throw new BadRequestException('Your sign-in is not linked to an employee record');
+    const name =
+      employee.fullName || [employee.firstName, employee.lastName].filter(Boolean).join(' ');
     return { id: employee.id, name: name || employee.employeeCode };
   }
 
   async findAttempt(id: string): Promise<TrainingAssessmentAttempt> {
     const entity = await this.attemptRepo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Assessment attempt ${id} not found`);
+    if (!entity) throw new NotFoundException(`Assessment attempt ${id} not found`);
     return entity;
   }
 

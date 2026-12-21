@@ -4,11 +4,22 @@
  * latest vendor evaluation, portal messages (answered = respondedAt set),
  * purchase invoices, portal quotes and documents.
  */
-import { dayStart, receiptStats, type PerfOrder, type PerfReceipt } from './vendor-performance-insights';
+import {
+  dayStart,
+  receiptStats,
+  type PerfOrder,
+  type PerfReceipt,
+} from './vendor-performance-insights';
 
 const DAY = 86_400_000;
 const NOT_PLACED = new Set(['Draft', 'Cancelled', 'Rejected']);
-const COMMITTED = new Set(['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed']);
+const COMMITTED = new Set([
+  'Approved',
+  'In Progress',
+  'Partially Received',
+  'Fully Received',
+  'Closed',
+]);
 const DONE_PO = new Set(['Fully Received', 'Closed', 'Cancelled', 'Rejected', 'Draft']);
 const NOT_RECEIVED = new Set(['Draft', 'Cancelled']);
 const SETTLED_INVOICE = new Set(['Paid', 'Cancelled', 'Rejected']);
@@ -95,13 +106,23 @@ export function supplierPortalPerformance(input: {
   const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1).getTime();
   const yearStart = new Date(today.getFullYear(), 0, 1).getTime();
   const lastYearStart = new Date(today.getFullYear() - 1, 0, 1).getTime();
-  const lastYearSameDay = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()).getTime() + DAY;
-  const count = (from: number, to: number) => placed.filter((o) => between(o.poDate, from, to)).length;
+  const lastYearSameDay =
+    new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()).getTime() + DAY;
+  const count = (from: number, to: number) =>
+    placed.filter((o) => between(o.poDate, from, to)).length;
   const spend = (from: number, to: number) =>
-    committed.filter((o) => between(o.poDate, from, to)).reduce((s, o) => s + num(o.totalAmount), 0);
+    committed
+      .filter((o) => between(o.poDate, from, to))
+      .reduce((s, o) => s + num(o.totalAmount), 0);
 
-  const recent = receiptStats(receipts.filter((r) => between(r.grnDate, todayT - 89 * DAY, after)), poById);
-  const prior = receiptStats(receipts.filter((r) => between(r.grnDate, todayT - 179 * DAY, todayT - 89 * DAY)), poById);
+  const recent = receiptStats(
+    receipts.filter((r) => between(r.grnDate, todayT - 89 * DAY, after)),
+    poById,
+  );
+  const prior = receiptStats(
+    receipts.filter((r) => between(r.grnDate, todayT - 179 * DAY, todayT - 89 * DAY)),
+    poById,
+  );
 
   const evals = input.evaluations
     .filter((e) => e.status !== 'Rejected' && Number.isFinite(dayStart(e.evaluationDate)))
@@ -110,7 +131,9 @@ export function supplierPortalPerformance(input: {
 
   const msgs = input.messages.filter((m) => between(m.createdAt, todayT - 89 * DAY, after));
   const answered = msgs.filter((m) => m.respondedAt);
-  const hours = answered.map((m) => (new Date(m.respondedAt!).getTime() - new Date(m.createdAt!).getTime()) / 3_600_000);
+  const hours = answered.map(
+    (m) => (new Date(m.respondedAt!).getTime() - new Date(m.createdAt!).getTime()) / 3_600_000,
+  );
 
   const kpis = {
     ordersThisWeek: count(weekStart, after),
@@ -121,7 +144,10 @@ export function supplierPortalPerformance(input: {
     revenuePriorYtd: spend(lastYearStart, lastYearSameDay),
     revenueGrowth: pctChange(spend(yearStart, after), spend(lastYearStart, lastYearSameDay)),
     onTimeRate: recent.onTimeRate,
-    onTimeChange: recent.onTimeRate !== null && prior.onTimeRate !== null ? r1(recent.onTimeRate - prior.onTimeRate) : null,
+    onTimeChange:
+      recent.onTimeRate !== null && prior.onTimeRate !== null
+        ? r1(recent.onTimeRate - prior.onTimeRate)
+        : null,
     timedReceipts: recent.timed,
     acceptanceRate: recent.acceptanceRate,
     evaluationScore: latest ? num(latest.overallScore) : null,
@@ -135,7 +161,10 @@ export function supplierPortalPerformance(input: {
   const monthly = Array.from({ length: 6 }, (_, i) => {
     const from = new Date(today.getFullYear(), today.getMonth() - (5 - i), 1).getTime();
     const to = new Date(today.getFullYear(), today.getMonth() - (4 - i), 1).getTime();
-    const s = receiptStats(receipts.filter((r) => between(r.grnDate, from, to)), poById);
+    const s = receiptStats(
+      receipts.filter((r) => between(r.grnDate, from, to)),
+      poById,
+    );
     return {
       month: input.monthLabels[new Date(from).getMonth()],
       receipts: s.receipts,
@@ -144,42 +173,109 @@ export function supplierPortalPerformance(input: {
     };
   });
 
-  type Activity = { kind: 'receipt' | 'invoice' | 'quote' | 'evaluation' | 'message'; date: string; text: string };
+  type Activity = {
+    kind: 'receipt' | 'invoice' | 'quote' | 'evaluation' | 'message';
+    date: string;
+    text: string;
+  };
   const activity: Activity[] = [];
   for (const r of receipts) {
     const po = r.purchaseOrderId ? poById.get(r.purchaseOrderId) : undefined;
     const due = po ? dayStart(po.deliveryDate) : NaN;
     const late = Number.isFinite(due) ? Math.round((dayStart(r.grnDate) - due) / DAY) : null;
     const when = late === null ? '' : late <= 0 ? ' on time' : ` ${late} day(s) late`;
-    activity.push({ kind: 'receipt', date: iso(r.grnDate) ?? '', text: `${r.grnNumber ?? 'Receipt'} received for ${r.purchaseOrderNumber ?? po?.poNumber ?? 'PO'}${when}` });
+    activity.push({
+      kind: 'receipt',
+      date: iso(r.grnDate) ?? '',
+      text: `${r.grnNumber ?? 'Receipt'} received for ${r.purchaseOrderNumber ?? po?.poNumber ?? 'PO'}${when}`,
+    });
   }
   for (const i of input.invoices) {
     const no = i.vendorInvoiceNumber || i.internalInvoiceNumber || 'Invoice';
-    activity.push({ kind: 'invoice', date: iso(i.status === 'Paid' ? i.updatedAt : i.invoiceDate) ?? '', text: `${no} ${String(i.status ?? '').toLowerCase()}` });
+    activity.push({
+      kind: 'invoice',
+      date: iso(i.status === 'Paid' ? i.updatedAt : i.invoiceDate) ?? '',
+      text: `${no} ${String(i.status ?? '').toLowerCase()}`,
+    });
   }
-  for (const q of input.quotes) activity.push({ kind: 'quote', date: iso(q.createdAt) ?? '', text: `Quote ${q.reference ? `${q.reference} ` : ''}for ${q.itemName ?? 'item'} (${q.status ?? 'submitted'})` });
-  for (const e of evals) activity.push({ kind: 'evaluation', date: iso(e.evaluationDate) ?? '', text: `Evaluation scored ${num(e.overallScore)}` });
-  for (const m of input.messages) if (m.respondedAt) activity.push({ kind: 'message', date: iso(m.respondedAt) ?? '', text: `Message answered: ${m.subject ?? ''}` });
+  for (const q of input.quotes)
+    activity.push({
+      kind: 'quote',
+      date: iso(q.createdAt) ?? '',
+      text: `Quote ${q.reference ? `${q.reference} ` : ''}for ${q.itemName ?? 'item'} (${q.status ?? 'submitted'})`,
+    });
+  for (const e of evals)
+    activity.push({
+      kind: 'evaluation',
+      date: iso(e.evaluationDate) ?? '',
+      text: `Evaluation scored ${num(e.overallScore)}`,
+    });
+  for (const m of input.messages)
+    if (m.respondedAt)
+      activity.push({
+        kind: 'message',
+        date: iso(m.respondedAt) ?? '',
+        text: `Message answered: ${m.subject ?? ''}`,
+      });
   activity.sort((a, b) => b.date.localeCompare(a.date));
 
-  const overdue = input.orders.filter((o) => !DONE_PO.has(String(o.status)) && dayStart(o.deliveryDate) < todayT);
-  const expiring = input.documents.filter((d) => Number.isFinite(dayStart(d.expiryDate)) && dayStart(d.expiryDate) < todayT + 30 * DAY);
-  const openInvoices = input.invoices.filter((i) => !SETTLED_INVOICE.has(String(i.status)) && i.status !== 'Draft');
+  const overdue = input.orders.filter(
+    (o) => !DONE_PO.has(String(o.status)) && dayStart(o.deliveryDate) < todayT,
+  );
+  const expiring = input.documents.filter(
+    (d) => Number.isFinite(dayStart(d.expiryDate)) && dayStart(d.expiryDate) < todayT + 30 * DAY,
+  );
+  const openInvoices = input.invoices.filter(
+    (i) => !SETTLED_INVOICE.has(String(i.status)) && i.status !== 'Draft',
+  );
   const pastDue = openInvoices.filter((i) => dayStart(i.dueDate) < todayT);
-  const unanswered = input.messages.filter((m) => !m.respondedAt && String(m.status ?? '').toLowerCase() !== 'closed');
+  const unanswered = input.messages.filter(
+    (m) => !m.respondedAt && String(m.status ?? '').toLowerCase() !== 'closed',
+  );
 
-  type Step = { kind: 'overdue-po' | 'document' | 'invoice' | 'message'; text: string; tab: 'orders' | 'profile' | 'invoices' | 'support' };
+  type Step = {
+    kind: 'overdue-po' | 'document' | 'invoice' | 'message';
+    text: string;
+    tab: 'orders' | 'profile' | 'invoices' | 'support';
+  };
   const nextSteps: Step[] = [];
   if (overdue.length)
-    nextSteps.push({ kind: 'overdue-po', tab: 'orders', text: `${overdue.length} purchase order(s) past their delivery date: ${overdue.slice(0, 3).map((o) => o.poNumber ?? o.id).join(', ')}` });
+    nextSteps.push({
+      kind: 'overdue-po',
+      tab: 'orders',
+      text: `${overdue.length} purchase order(s) past their delivery date: ${overdue
+        .slice(0, 3)
+        .map((o) => o.poNumber ?? o.id)
+        .join(', ')}`,
+    });
   for (const d of expiring.slice(0, 3)) {
     const expired = dayStart(d.expiryDate) < todayT;
-    nextSteps.push({ kind: 'document', tab: 'profile', text: `${d.documentType ?? d.fileName ?? 'Document'} ${expired ? 'expired' : 'expires'} ${iso(d.expiryDate)}` });
+    nextSteps.push({
+      kind: 'document',
+      tab: 'profile',
+      text: `${d.documentType ?? d.fileName ?? 'Document'} ${expired ? 'expired' : 'expires'} ${iso(d.expiryDate)}`,
+    });
   }
-  if (pastDue.length) nextSteps.push({ kind: 'invoice', tab: 'invoices', text: `${pastDue.length} invoice(s) past their due date and not paid` });
-  if (unanswered.length) nextSteps.push({ kind: 'message', tab: 'support', text: `${unanswered.length} message(s) waiting for a response` });
+  if (pastDue.length)
+    nextSteps.push({
+      kind: 'invoice',
+      tab: 'invoices',
+      text: `${pastDue.length} invoice(s) past their due date and not paid`,
+    });
+  if (unanswered.length)
+    nextSteps.push({
+      kind: 'message',
+      tab: 'support',
+      text: `${unanswered.length} message(s) waiting for a response`,
+    });
 
-  return { kpis, monthly, activity: activity.filter((a) => a.date).slice(0, 8), nextSteps, openInvoices: openInvoices.length };
+  return {
+    kpis,
+    monthly,
+    activity: activity.filter((a) => a.date).slice(0, 8),
+    nextSteps,
+    openInvoices: openInvoices.length,
+  };
 }
 
 export type SupplierPortalPerformance = ReturnType<typeof supplierPortalPerformance>;

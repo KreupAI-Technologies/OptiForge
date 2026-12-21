@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { SourcingStrategyService } from '../services/sourcing-strategy.service';
 
@@ -16,9 +6,7 @@ import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('procurement/sourcing-strategies')
 export class SourcingStrategyController {
-  constructor(
-    private readonly sourcingStrategyService: SourcingStrategyService,
-  ) {}
+  constructor(private readonly sourcingStrategyService: SourcingStrategyService) {}
 
   @Post()
   create(
@@ -60,10 +48,7 @@ export class SourcingStrategyController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.sourcingStrategyService.delete(companyOr(companyId, 'default'), id);
   }
 }

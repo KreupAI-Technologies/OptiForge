@@ -68,7 +68,8 @@ export class RecruitmentService {
   constructor(
     @InjectRepository(JobRequisition) private readonly requisitions: Repository<JobRequisition>,
     @InjectRepository(JobCandidate) private readonly candidates: Repository<JobCandidate>,
-    @InjectRepository(CandidateInterview) private readonly interviews: Repository<CandidateInterview>,
+    @InjectRepository(CandidateInterview)
+    private readonly interviews: Repository<CandidateInterview>,
     @InjectRepository(JobOffer) private readonly offers: Repository<JobOffer>,
     @InjectDataSource() private readonly ds: DataSource,
     @Optional() private readonly joiners?: JoinerService,
@@ -87,7 +88,10 @@ export class RecruitmentService {
     patch: Partial<T>,
     what: string,
   ): Promise<void> {
-    const res = await repo.update({ id, [field]: In(from) } as unknown as FindOptionsWhere<T>, patch as any);
+    const res = await repo.update(
+      { id, [field]: In(from) } as unknown as FindOptionsWhere<T>,
+      patch as any,
+    );
     if (!res.affected) {
       const now = await repo.findOne({ where: { id } as FindOptionsWhere<T> });
       if (!now) throw new NotFoundException(`${what} not found`);
@@ -100,7 +104,10 @@ export class RecruitmentService {
   // ----------------------------------------------------------- requisitions
 
   listRequisitions(status?: string) {
-    const statuses = status?.split(',').map((s) => s.trim()).filter(Boolean);
+    const statuses = status
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     return this.requisitions.find({
       where: statuses?.length ? { status: In(statuses) as any } : {},
       order: { createdAt: 'DESC' },
@@ -116,12 +123,16 @@ export class RecruitmentService {
   private async resolveNames(dto: Partial<CreateRequisitionDto>) {
     const out: Partial<JobRequisition> = {};
     if (dto.departmentId) {
-      const d = await this.ds.getRepository(Department).findOne({ where: { id: dto.departmentId } });
+      const d = await this.ds
+        .getRepository(Department)
+        .findOne({ where: { id: dto.departmentId } });
       if (!d) throw new BadRequestException('Department not found');
       out.departmentName = (d as any).name ?? dto.departmentName ?? null;
     }
     if (dto.designationId) {
-      const d = await this.ds.getRepository(Designation).findOne({ where: { id: dto.designationId } });
+      const d = await this.ds
+        .getRepository(Designation)
+        .findOne({ where: { id: dto.designationId } });
       if (!d) throw new BadRequestException('Designation not found');
       out.designationName = (d as any).title ?? (d as any).name ?? dto.designationName ?? null;
     }
@@ -169,7 +180,9 @@ export class RecruitmentService {
   async deleteRequisition(id: string) {
     const r = await this.getRequisition(id);
     if (!['Draft', 'Rejected'].includes(r.status)) {
-      throw new BadRequestException('Only a draft or rejected requisition can be deleted; cancel it instead');
+      throw new BadRequestException(
+        'Only a draft or rejected requisition can be deleted; cancel it instead',
+      );
     }
     if (await this.candidates.count({ where: { requisitionId: id } })) {
       throw new BadRequestException('The requisition has candidates; cancel it instead');
@@ -179,42 +192,77 @@ export class RecruitmentService {
   }
 
   async submitRequisition(id: string) {
-    await this.move(this.requisitions, id, 'status', ['Draft', 'Rejected'], {
-      status: 'Pending Approval',
-      submittedAt: new Date(),
-      rejectionReason: null,
-    }, 'Requisition');
+    await this.move(
+      this.requisitions,
+      id,
+      'status',
+      ['Draft', 'Rejected'],
+      {
+        status: 'Pending Approval',
+        submittedAt: new Date(),
+        rejectionReason: null,
+      },
+      'Requisition',
+    );
     return this.getRequisition(id);
   }
 
   async approveRequisition(id: string) {
     const r = await this.getRequisition(id);
     assertNotOwnRecord(r as any);
-    await this.move(this.requisitions, id, 'status', ['Pending Approval'], {
-      status: 'Open',
-      approvedBy: actor(),
-      approvedAt: new Date(),
-    }, 'Requisition');
+    await this.move(
+      this.requisitions,
+      id,
+      'status',
+      ['Pending Approval'],
+      {
+        status: 'Open',
+        approvedBy: actor(),
+        approvedAt: new Date(),
+      },
+      'Requisition',
+    );
     return this.getRequisition(id);
   }
 
   async rejectRequisition(id: string, reason: string) {
     const r = await this.getRequisition(id);
     assertNotOwnRecord(r as any);
-    await this.move(this.requisitions, id, 'status', ['Pending Approval'], {
-      status: 'Rejected',
-      rejectionReason: reason.trim(),
-    }, 'Requisition');
+    await this.move(
+      this.requisitions,
+      id,
+      'status',
+      ['Pending Approval'],
+      {
+        status: 'Rejected',
+        rejectionReason: reason.trim(),
+      },
+      'Requisition',
+    );
     return this.getRequisition(id);
   }
 
   async holdRequisition(id: string) {
-    await this.move(this.requisitions, id, 'status', ['Open'], { status: 'On Hold' }, 'Requisition');
+    await this.move(
+      this.requisitions,
+      id,
+      'status',
+      ['Open'],
+      { status: 'On Hold' },
+      'Requisition',
+    );
     return this.getRequisition(id);
   }
 
   async reopenRequisition(id: string) {
-    await this.move(this.requisitions, id, 'status', ['On Hold'], { status: 'Open' }, 'Requisition');
+    await this.move(
+      this.requisitions,
+      id,
+      'status',
+      ['On Hold'],
+      { status: 'Open' },
+      'Requisition',
+    );
     return this.getRequisition(id);
   }
 
@@ -226,7 +274,8 @@ export class RecruitmentService {
         { id, status: In(['Draft', 'Pending Approval', 'Rejected', 'Open', 'On Hold']) },
         { status: 'Cancelled', closeReason: reason.trim(), closedAt: new Date() },
       );
-      if (!res.affected) throw new ConflictException('Only an unfilled, live requisition can be cancelled');
+      if (!res.affected)
+        throw new ConflictException('Only an unfilled, live requisition can be cancelled');
       await m.update(
         JobCandidate,
         { requisitionId: id, stage: In(['Applied', 'Screening', 'Interview']) },
@@ -246,7 +295,10 @@ export class RecruitmentService {
   async listCandidates(filters: { requisitionId?: string; stage?: string; search?: string }) {
     const qb = this.candidates.createQueryBuilder('c').orderBy('c.createdAt', 'DESC');
     if (filters.requisitionId) qb.andWhere('c.requisitionId = :r', { r: filters.requisitionId });
-    const stages = filters.stage?.split(',').map((s) => s.trim()).filter(Boolean);
+    const stages = filters.stage
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (stages?.length) qb.andWhere('c.stage IN (:...stages)', { stages });
     if (filters.search) {
       qb.andWhere(
@@ -275,7 +327,10 @@ export class RecruitmentService {
     const c = await this.getCandidate(id);
     const [requisition, interviews, offers] = await Promise.all([
       this.requisitions.findOne({ where: { id: c.requisitionId } }),
-      this.interviews.find({ where: { candidateId: id }, order: { round: 'ASC', scheduledAt: 'ASC' } }),
+      this.interviews.find({
+        where: { candidateId: id },
+        order: { round: 'ASC', scheduledAt: 'ASC' },
+      }),
       this.offers.find({ where: { candidateId: id }, order: { createdAt: 'DESC' } }),
     ]);
     return { ...c, requisition, interviews, offers: offers.map((o) => this.withExpiry(o)) };
@@ -284,7 +339,9 @@ export class RecruitmentService {
   async addCandidate(dto: CreateCandidateDto) {
     const r = await this.getRequisition(dto.requisitionId);
     if (r.status !== 'Open') {
-      throw new BadRequestException(`Candidates can only be added to an open requisition (${r.requisitionNumber} is ${r.status})`);
+      throw new BadRequestException(
+        `Candidates can only be added to an open requisition (${r.requisitionNumber} is ${r.status})`,
+      );
     }
     const email = dto.email.trim().toLowerCase();
     const dup = await this.candidates.findOne({ where: { requisitionId: r.id, email } });
@@ -306,9 +363,12 @@ export class RecruitmentService {
 
   async updateCandidate(id: string, dto: UpdateCandidateDto) {
     const c = await this.getCandidate(id);
-    if (!OPEN_STAGES.includes(c.stage)) throw new BadRequestException(`A ${c.stage} candidate can't be edited`);
+    if (!OPEN_STAGES.includes(c.stage))
+      throw new BadRequestException(`A ${c.stage} candidate can't be edited`);
     if (dto.requisitionId && dto.requisitionId !== c.requisitionId) {
-      throw new BadRequestException('Add the candidate to the other requisition instead of moving them');
+      throw new BadRequestException(
+        'Add the candidate to the other requisition instead of moving them',
+      );
     }
     if (dto.email) dto.email = dto.email.trim().toLowerCase();
     Object.assign(c, dto);
@@ -319,10 +379,17 @@ export class RecruitmentService {
   async moveCandidate(id: string, stage: 'Screening' | 'Interview', notes?: string) {
     const from: CandidateStage[] = stage === 'Screening' ? ['Applied'] : ['Applied', 'Screening'];
     const c = await this.getCandidate(id);
-    await this.move(this.candidates, id, 'stage', from, {
-      stage,
-      ...(notes ? { notes: [c.notes, notes].filter(Boolean).join('\n') } : {}),
-    }, 'Candidate');
+    await this.move(
+      this.candidates,
+      id,
+      'stage',
+      from,
+      {
+        stage,
+        ...(notes ? { notes: [c.notes, notes].filter(Boolean).join('\n') } : {}),
+      },
+      'Candidate',
+    );
     return this.getCandidate(id);
   }
 
@@ -333,7 +400,8 @@ export class RecruitmentService {
         { id, stage: In(OPEN_STAGES) },
         { stage: 'Rejected', rejectionReason: reason.trim() },
       );
-      if (!res.affected) throw new ConflictException('Only a candidate still in the pipeline can be rejected');
+      if (!res.affected)
+        throw new ConflictException('Only a candidate still in the pipeline can be rejected');
       await this.closeOpenItems(m, id, 'Withdrawn', reason);
     });
     return this.getCandidate(id);
@@ -346,14 +414,24 @@ export class RecruitmentService {
         { id, stage: In(OPEN_STAGES) },
         { stage: 'Withdrawn', rejectionReason: reason?.trim() || 'Withdrawn by candidate' },
       );
-      if (!res.affected) throw new ConflictException('Only a candidate still in the pipeline can withdraw');
+      if (!res.affected)
+        throw new ConflictException('Only a candidate still in the pipeline can withdraw');
       await this.closeOpenItems(m, id, 'Withdrawn', reason);
     });
     return this.getCandidate(id);
   }
 
-  private async closeOpenItems(m: EntityManager, candidateId: string, offerStatus: OfferStatus, reason?: string) {
-    await m.update(CandidateInterview, { candidateId, status: 'Scheduled' }, { status: 'Cancelled' });
+  private async closeOpenItems(
+    m: EntityManager,
+    candidateId: string,
+    offerStatus: OfferStatus,
+    reason?: string,
+  ) {
+    await m.update(
+      CandidateInterview,
+      { candidateId, status: 'Scheduled' },
+      { status: 'Cancelled' },
+    );
     await m.update(
       JobOffer,
       { candidateId, status: In(['Draft', 'Sent']) },
@@ -366,9 +444,13 @@ export class RecruitmentService {
   listInterviews(filters: { candidateId?: string; status?: string; upcoming?: boolean }) {
     const qb = this.interviews.createQueryBuilder('i').orderBy('i.scheduledAt', 'ASC');
     if (filters.candidateId) qb.andWhere('i.candidateId = :c', { c: filters.candidateId });
-    const statuses = filters.status?.split(',').map((s) => s.trim()).filter(Boolean);
+    const statuses = filters.status
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (statuses?.length) qb.andWhere('i.status IN (:...st)', { st: statuses });
-    if (filters.upcoming) qb.andWhere('i.scheduledAt >= :now', { now: new Date(Date.now() - 86_400_000) });
+    if (filters.upcoming)
+      qb.andWhere('i.scheduledAt >= :now', { now: new Date(Date.now() - 86_400_000) });
     return qb.getMany().then(async (rows) => {
       const ids = [...new Set(rows.map((i) => i.candidateId))];
       const cands = ids.length ? await this.candidates.find({ where: { id: In(ids) } }) : [];
@@ -410,18 +492,29 @@ export class RecruitmentService {
         }),
       );
       if (c.stage !== 'Interview') {
-        await m.update(JobCandidate, { id: candidateId, stage: In(['Applied', 'Screening']) }, { stage: 'Interview' });
+        await m.update(
+          JobCandidate,
+          { id: candidateId, stage: In(['Applied', 'Screening']) },
+          { stage: 'Interview' },
+        );
       }
       return saved;
     });
   }
 
   async rescheduleInterview(id: string, dto: RescheduleInterviewDto) {
-    await this.move(this.interviews, id, 'status', ['Scheduled'], {
-      scheduledAt: new Date(dto.scheduledAt),
-      ...(dto.interviewer ? { interviewer: dto.interviewer } : {}),
-      ...(dto.location !== undefined ? { location: dto.location } : {}),
-    }, 'Interview');
+    await this.move(
+      this.interviews,
+      id,
+      'status',
+      ['Scheduled'],
+      {
+        scheduledAt: new Date(dto.scheduledAt),
+        ...(dto.interviewer ? { interviewer: dto.interviewer } : {}),
+        ...(dto.location !== undefined ? { location: dto.location } : {}),
+      },
+      'Interview',
+    );
     return this.getInterview(id);
   }
 
@@ -430,13 +523,20 @@ export class RecruitmentService {
     if (new Date(i.scheduledAt).getTime() > Date.now() + 60 * 60 * 1000) {
       throw new BadRequestException('Feedback can be recorded once the interview has taken place');
     }
-    await this.move(this.interviews, id, 'status', ['Scheduled'], {
-      status: 'Completed',
-      rating: dto.rating,
-      recommendation: dto.recommendation,
-      feedback: dto.feedback.trim(),
-      completedAt: new Date(),
-    }, 'Interview');
+    await this.move(
+      this.interviews,
+      id,
+      'status',
+      ['Scheduled'],
+      {
+        status: 'Completed',
+        rating: dto.rating,
+        recommendation: dto.recommendation,
+        feedback: dto.feedback.trim(),
+        completedAt: new Date(),
+      },
+      'Interview',
+    );
     return this.getInterview(id);
   }
 
@@ -458,7 +558,10 @@ export class RecruitmentService {
     const ids = [...new Set(rows.map((o) => o.candidateId))];
     const cands = ids.length ? await this.candidates.find({ where: { id: In(ids) } }) : [];
     const byId = new Map(cands.map((c) => [c.id, c]));
-    const wanted = status?.split(',').map((s) => s.trim()).filter(Boolean);
+    const wanted = status
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     return rows
       .map((o) => {
         const c = byId.get(o.candidateId);
@@ -485,22 +588,32 @@ export class RecruitmentService {
   async createOffer(candidateId: string, dto: CreateOfferDto) {
     const c = await this.getCandidate(candidateId);
     if (c.stage !== 'Interview') {
-      throw new BadRequestException(`An offer needs a candidate at the interview stage (this one is ${c.stage})`);
+      throw new BadRequestException(
+        `An offer needs a candidate at the interview stage (this one is ${c.stage})`,
+      );
     }
     const done = await this.interviews.find({ where: { candidateId, status: 'Completed' } });
     if (!done.some((i) => i.recommendation && POSITIVE.includes(i.recommendation))) {
-      throw new BadRequestException('An offer needs at least one completed interview recommending hire');
+      throw new BadRequestException(
+        'An offer needs at least one completed interview recommending hire',
+      );
     }
     if (await this.interviews.count({ where: { candidateId, status: 'Scheduled' } })) {
       throw new BadRequestException('Complete or cancel the scheduled interviews first');
     }
-    if (await this.offers.count({ where: { candidateId, status: In(['Draft', 'Sent', 'Accepted']) } })) {
+    if (
+      await this.offers.count({ where: { candidateId, status: In(['Draft', 'Sent', 'Accepted']) } })
+    ) {
       throw new ConflictException('The candidate already has a live offer');
     }
     this.checkOfferDates(dto.joiningDate, dto.expiryDate);
     const r = await this.getRequisition(c.requisitionId);
-    if (r.status !== 'Open') throw new BadRequestException(`Requisition ${r.requisitionNumber} is ${r.status}`);
-    const offerNumber = await nextDocumentNumber(this.offers, 'offerNumber', { prefix: `OFR-${year()}-`, width: 4 });
+    if (r.status !== 'Open')
+      throw new BadRequestException(`Requisition ${r.requisitionNumber} is ${r.status}`);
+    const offerNumber = await nextDocumentNumber(this.offers, 'offerNumber', {
+      prefix: `OFR-${year()}-`,
+      width: 4,
+    });
     return this.ds.transaction(async (m) => {
       const saved = await m.save(
         m.create(JobOffer, {
@@ -517,14 +630,19 @@ export class RecruitmentService {
           createdBy: actor(),
         }),
       );
-      const moved = await m.update(JobCandidate, { id: candidateId, stage: 'Interview' }, { stage: 'Offer' });
+      const moved = await m.update(
+        JobCandidate,
+        { id: candidateId, stage: 'Interview' },
+        { stage: 'Offer' },
+      );
       if (!moved.affected) throw new ConflictException('The candidate moved on in the meantime');
       return saved;
     });
   }
 
   private checkOfferDates(joiningDate?: string, expiryDate?: string) {
-    if (expiryDate && expiryDate < today()) throw new BadRequestException('The offer expiry date is in the past');
+    if (expiryDate && expiryDate < today())
+      throw new BadRequestException('The offer expiry date is in the past');
     if (joiningDate && expiryDate && joiningDate < expiryDate) {
       throw new BadRequestException('The joining date must be on or after the offer expiry date');
     }
@@ -537,7 +655,8 @@ export class RecruitmentService {
     // Only the edited terms, and only while the stored row is still a draft:
     // a concurrent send / withdraw must not be undone by this edit.
     const res = await this.offers.update({ id, status: 'Draft' }, { ...dto } as any);
-    if (!res.affected) throw new ConflictException('The offer was sent or withdrawn in the meantime; reload it');
+    if (!res.affected)
+      throw new ConflictException('The offer was sent or withdrawn in the meantime; reload it');
     return this.getOffer(id);
   }
 
@@ -545,8 +664,16 @@ export class RecruitmentService {
   async sendOffer(id: string) {
     const o = await this.getOffer(id);
     assertNotOwnRecord(o as any);
-    if (String(o.expiryDate) < today()) throw new BadRequestException('The offer has expired; change the expiry date first');
-    await this.move(this.offers, id, 'status', ['Draft'], { status: 'Sent', sentAt: new Date(), sentBy: actor() }, 'Offer');
+    if (String(o.expiryDate) < today())
+      throw new BadRequestException('The offer has expired; change the expiry date first');
+    await this.move(
+      this.offers,
+      id,
+      'status',
+      ['Draft'],
+      { status: 'Sent', sentAt: new Date(), sentBy: actor() },
+      'Offer',
+    );
     return this.getOffer(id);
   }
 
@@ -555,7 +682,14 @@ export class RecruitmentService {
     if (o.status === 'Sent' && String(o.expiryDate) < today()) {
       throw new BadRequestException('The offer has expired');
     }
-    await this.move(this.offers, id, 'status', ['Sent'], { status: 'Accepted', respondedAt: new Date() }, 'Offer');
+    await this.move(
+      this.offers,
+      id,
+      'status',
+      ['Sent'],
+      { status: 'Accepted', respondedAt: new Date() },
+      'Offer',
+    );
     return this.getOffer(id);
   }
 
@@ -602,7 +736,10 @@ export class RecruitmentService {
    */
   async hire(candidateId: string, dto: HireCandidateDto) {
     const c = await this.getCandidate(candidateId);
-    if (c.stage !== 'Offer') throw new BadRequestException(`Only a candidate with an accepted offer can be hired (stage ${c.stage})`);
+    if (c.stage !== 'Offer')
+      throw new BadRequestException(
+        `Only a candidate with an accepted offer can be hired (stage ${c.stage})`,
+      );
     const offer = await this.offers.findOne({ where: { candidateId, status: 'Accepted' } });
     if (!offer) throw new BadRequestException('The candidate has not accepted an offer');
     const tooLong = [
@@ -617,11 +754,15 @@ export class RecruitmentService {
       );
     }
     const employees = this.ds.getRepository(Employee);
-    if (dto.employeeCode && (await employees.findOne({ where: { employeeCode: dto.employeeCode } }))) {
+    if (
+      dto.employeeCode &&
+      (await employees.findOne({ where: { employeeCode: dto.employeeCode } }))
+    ) {
       throw new ConflictException(`Employee code ${dto.employeeCode} is already in use`);
     }
     const employeeCode =
-      dto.employeeCode?.trim() || (await nextDocumentNumber(employees, 'employeeCode', { prefix: 'EMP', width: 4 }));
+      dto.employeeCode?.trim() ||
+      (await nextDocumentNumber(employees, 'employeeCode', { prefix: 'EMP', width: 4 }));
     const joiningDate = dto.joiningDate || offer.joiningDate;
     const probation = offer.probationMonths ?? 0;
     const probationEnd = new Date(`${joiningDate}T00:00:00Z`);
@@ -637,13 +778,15 @@ export class RecruitmentService {
         .where('id = :id', { id: c.requisitionId })
         .andWhere('"filled" < "openings"')
         .execute();
-      if (!seat.affected) throw new ConflictException('Every opening on this requisition is already filled');
+      if (!seat.affected)
+        throw new ConflictException('Every opening on this requisition is already filled');
       const res = await m.update(
         JobCandidate,
         { id: candidateId, stage: 'Offer' },
         { stage: 'Hired', hiredAt: new Date(), employeeCode },
       );
-      if (!res.affected) throw new ConflictException('The candidate was hired or moved on in the meantime');
+      if (!res.affected)
+        throw new ConflictException('The candidate was hired or moved on in the meantime');
       const employee = await m.save(
         m.create(Employee, {
           employeeCode,
@@ -664,7 +807,12 @@ export class RecruitmentService {
           workLocation: offer.workLocation,
           ctc: offer.annualCtc as any,
           status: probation ? EmployeeStatus.ON_PROBATION : EmployeeStatus.ACTIVE,
-          skills: c.skills ? c.skills.split(',').map((s) => s.trim()).filter(Boolean) : null,
+          skills: c.skills
+            ? c.skills
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
+            : null,
         } as Partial<Employee>),
       );
       await m.update(JobCandidate, { id: candidateId }, { employeeId: employee.id });
@@ -672,14 +820,27 @@ export class RecruitmentService {
       if (r.filled >= r.openings && r.status === 'Open') {
         await m.update(JobRequisition, { id: r.id }, { status: 'Filled', closedAt: new Date() });
       }
-      return { candidateId, employeeId: employee.id, employeeCode, requisitionStatus: r.filled >= r.openings ? 'Filled' : r.status };
+      return {
+        candidateId,
+        employeeId: employee.id,
+        employeeCode,
+        requisitionStatus: r.filled >= r.openings ? 'Filled' : r.status,
+      };
     });
     // The new employee starts onboarding with the offer step done.
     let onboardingId: string | undefined;
     try {
-      onboardingId = (await this.joiners?.start({ employeeId: hired.employeeId, expectedJoiningDate: joiningDate, offerAccepted: true }))?.id;
+      onboardingId = (
+        await this.joiners?.start({
+          employeeId: hired.employeeId,
+          expectedJoiningDate: joiningDate,
+          offerAccepted: true,
+        })
+      )?.id;
     } catch (err) {
-      this.logger.warn(`Hired ${employeeCode} but could not start onboarding: ${(err as Error).message}`);
+      this.logger.warn(
+        `Hired ${employeeCode} but could not start onboarding: ${(err as Error).message}`,
+      );
     }
     return { ...hired, onboardingId };
   }

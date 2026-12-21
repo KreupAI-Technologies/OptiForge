@@ -11,13 +11,13 @@ import { SmsService } from './services/sms.service';
 import { WebPushService } from './services/web-push.service';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([PushSubscriptionEntity]),
-        EventEmitterModule.forRoot(),
-        ItAdminModule,
-    ],
-    controllers: [NotificationsController, PushController],
-    providers: [NotificationService, EmailService, WebPushService, SmsService],
-    exports: [NotificationService, EmailService, WebPushService, SmsService],
+  imports: [
+    TypeOrmModule.forFeature([PushSubscriptionEntity]),
+    EventEmitterModule.forRoot(),
+    ItAdminModule,
+  ],
+  controllers: [NotificationsController, PushController],
+  providers: [NotificationService, EmailService, WebPushService, SmsService],
+  exports: [NotificationService, EmailService, WebPushService, SmsService],
 })
-export class NotificationsModule { }
+export class NotificationsModule {}

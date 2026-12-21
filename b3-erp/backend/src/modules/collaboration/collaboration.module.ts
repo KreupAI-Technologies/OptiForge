@@ -14,14 +14,7 @@ import { CollabMessagesController } from './controllers/collab-messages.controll
 import { CollaborationService } from './services/collaboration.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      CollabFolder,
-      CollabFile,
-      CollabChannel,
-      CollabMessage,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([CollabFolder, CollabFile, CollabChannel, CollabMessage])],
   controllers: [
     CollabFilesController,
     CollabFoldersController,

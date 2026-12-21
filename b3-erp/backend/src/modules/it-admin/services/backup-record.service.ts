@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BackupRecord } from '../entities/backup-record.entity';
@@ -45,5 +42,4 @@ export class BackupRecordService {
     const item = await this.findOne(id);
     await this.repository.remove(item);
   }
-
 }

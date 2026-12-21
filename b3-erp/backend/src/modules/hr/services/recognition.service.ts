@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -30,9 +35,15 @@ export function recognitionView(r: Recognition, actor: Actor) {
 }
 
 /** Private recognitions are shown only to their sender and recipient. */
-export function canSee(r: Pick<Recognition, 'visibility' | 'fromEmployeeId' | 'toEmployeeId'>, actor: Actor): boolean {
+export function canSee(
+  r: Pick<Recognition, 'visibility' | 'fromEmployeeId' | 'toEmployeeId'>,
+  actor: Actor,
+): boolean {
   if (r.visibility !== 'private') return true;
-  return !!actor.employeeId && (r.fromEmployeeId === actor.employeeId || r.toEmployeeId === actor.employeeId);
+  return (
+    !!actor.employeeId &&
+    (r.fromEmployeeId === actor.employeeId || r.toEmployeeId === actor.employeeId)
+  );
 }
 
 /**
@@ -55,7 +66,11 @@ export class RecognitionService {
   async actor(): Promise<Actor> {
     const ctx = TenantContext.current();
     const e = ctx?.employeeId ? await sessionEmployee(this.dataSource) : null;
-    return { userId: ctx?.userId ?? null, employeeId: e?.id ?? null, name: e ? nameOf(e as Employee) : ctx?.username ?? 'system' };
+    return {
+      userId: ctx?.userId ?? null,
+      employeeId: e?.id ?? null,
+      name: e ? nameOf(e as Employee) : (ctx?.username ?? 'system'),
+    };
   }
 
   async findAll(companyId: string, filters?: { toEmployeeId?: string; fromEmployeeId?: string }) {
@@ -69,7 +84,8 @@ export class RecognitionService {
 
   private async visible(id: string, actor: Actor): Promise<Recognition> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity || !canSee(entity, actor)) throw new NotFoundException(`Recognition ${id} not found`);
+    if (!entity || !canSee(entity, actor))
+      throw new NotFoundException(`Recognition ${id} not found`);
     return entity;
   }
 
@@ -80,7 +96,8 @@ export class RecognitionService {
 
   async create(companyId: string, dto: CreateRecognitionDto) {
     const actor = await this.actor();
-    if (actor.employeeId && actor.employeeId === dto.toEmployeeId) throw new BadRequestException('You cannot recognise yourself');
+    if (actor.employeeId && actor.employeeId === dto.toEmployeeId)
+      throw new BadRequestException('You cannot recognise yourself');
     const to = await this.employees.findOne({ where: { id: dto.toEmployeeId } });
     if (!to) throw new NotFoundException('Employee not found');
     const saved = await this.repo.save(
@@ -106,7 +123,8 @@ export class RecognitionService {
   async remove(id: string): Promise<void> {
     const actor = await this.actor();
     const entity = await this.visible(id, actor);
-    if (!actor.employeeId || entity.fromEmployeeId !== actor.employeeId) throw new ForbiddenException('Only the sender can remove a recognition');
+    if (!actor.employeeId || entity.fromEmployeeId !== actor.employeeId)
+      throw new ForbiddenException('Only the sender can remove a recognition');
     await this.commentRepo.delete({ recognitionId: id });
     await this.repo.remove(entity);
   }
@@ -118,7 +136,8 @@ export class RecognitionService {
     const saved = await this.dataSource.transaction(async (m) => {
       const repo = m.getRepository(Recognition);
       const entity = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
-      if (!entity || !canSee(entity, actor)) throw new NotFoundException(`Recognition ${id} not found`);
+      if (!entity || !canSee(entity, actor))
+        throw new NotFoundException(`Recognition ${id} not found`);
       const likers = new Set(Array.isArray(entity.likedBy) ? entity.likedBy : []);
       if (likers.has(actor.userId!)) likers.delete(actor.userId!);
       else likers.add(actor.userId!);
@@ -138,7 +157,12 @@ export class RecognitionService {
     const actor = await this.actor();
     await this.visible(recognitionId, actor);
     return this.commentRepo.save(
-      this.commentRepo.create({ recognitionId, authorId: actor.employeeId ?? actor.userId ?? undefined, authorName: actor.name, body: dto.body.trim() }),
+      this.commentRepo.create({
+        recognitionId,
+        authorId: actor.employeeId ?? actor.userId ?? undefined,
+        authorName: actor.name,
+        body: dto.body.trim(),
+      }),
     );
   }
 }

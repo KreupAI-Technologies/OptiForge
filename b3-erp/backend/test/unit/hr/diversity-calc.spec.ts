@@ -26,10 +26,18 @@ describe('diversity calc', () => {
   });
 
   it('counts approved promotions in the window by sex', () => {
-    const sex = new Map([['E1', 'female' as const], ['E2', 'male' as const]]);
+    const sex = new Map([
+      ['E1', 'female' as const],
+      ['E2', 'male' as const],
+    ]);
     const r = promotionStats(
       [
-        { employeeCode: 'E1', type: 'promotion', status: 'implemented', effectiveDate: '2026-06-01' },
+        {
+          employeeCode: 'E1',
+          type: 'promotion',
+          status: 'implemented',
+          effectiveDate: '2026-06-01',
+        },
         { employeeCode: 'E2', type: 'both', status: 'approved', effectiveDate: '2026-07-01' },
         { employeeCode: 'E2', type: 'promotion', status: 'pending', effectiveDate: '2026-07-01' },
         { employeeCode: 'E2', type: 'transfer', status: 'approved', effectiveDate: '2026-07-01' },
@@ -38,11 +46,20 @@ describe('diversity calc', () => {
       sex,
       new Date('2025-12-19'),
     );
-    expect(r).toEqual({ totalPromotions: 2, malePromoted: 1, femalePromoted: 1, malePromotionRate: 50, femalePromotionRate: 50 });
+    expect(r).toEqual({
+      totalPromotions: 2,
+      malePromoted: 1,
+      femalePromoted: 1,
+      malePromotionRate: 50,
+      femalePromotionRate: 50,
+    });
   });
 
   it('sums completed training hours and diversity completions', () => {
-    const sex = new Map([['f', 'female' as const], ['m', 'male' as const]]);
+    const sex = new Map([
+      ['f', 'female' as const],
+      ['m', 'male' as const],
+    ]);
     const r = trainingStats(
       [
         { employeeId: 'f', status: 'completed', duration: 8, programTitle: 'POSH Awareness' },
@@ -54,7 +71,13 @@ describe('diversity calc', () => {
       1,
       1,
     );
-    expect(r).toMatchObject({ totalTrainingHours: 12, femaleTrainingHours: 8, maleTrainingHours: 4, diversityTrainingCompleted: 1, diversityTrainingTarget: 2 });
+    expect(r).toMatchObject({
+      totalTrainingHours: 12,
+      femaleTrainingHours: 8,
+      maleTrainingHours: 4,
+      diversityTrainingCompleted: 1,
+      diversityTrainingTarget: 2,
+    });
   });
 
   it('counts the year’s hires', () => {
@@ -67,6 +90,13 @@ describe('diversity calc', () => {
       ],
       2026,
     );
-    expect(r).toMatchObject({ year: 2026, totalHired2025: 3, maleHired: 1, femaleHired: 1, diverseHires: 2, diverseHiresPercentage: 66.7 });
+    expect(r).toMatchObject({
+      year: 2026,
+      totalHired2025: 3,
+      maleHired: 1,
+      femaleHired: 1,
+      diverseHires: 2,
+      diverseHiresPercentage: 66.7,
+    });
   });
 });

@@ -66,5 +66,8 @@ export function companyOr(value: string | null | undefined, fallback: string): s
  * A cron has no request, so without this its queries see every company.
  */
 export function runAsCompany<T>(companyId: string, actor: string, fn: () => T): T {
-  return TenantContext.run({ companyId, userId: 'system', username: actor, isSystemAdmin: false }, fn);
+  return TenantContext.run(
+    { companyId, userId: 'system', username: actor, isSystemAdmin: false },
+    fn,
+  );
 }

@@ -11,7 +11,10 @@ export class PmBoqLineTemplatesService {
     private readonly repo: Repository<PmBoqLineTemplateEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmBoqLineTemplateEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmBoqLineTemplateEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,7 +31,10 @@ export class PmBoqLineTemplatesService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmBoqLineTemplateEntity>): Promise<PmBoqLineTemplateEntity> {
+  async update(
+    id: string,
+    data: Partial<PmBoqLineTemplateEntity>,
+  ): Promise<PmBoqLineTemplateEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

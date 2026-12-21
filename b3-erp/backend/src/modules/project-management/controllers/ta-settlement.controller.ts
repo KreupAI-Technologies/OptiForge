@@ -12,7 +12,9 @@ export class TASettlementController {
   }
 
   @Post('claims')
-  createClaim(@Body() body: { projectId: string; amount: number; description: string; date?: string }) {
+  createClaim(
+    @Body() body: { projectId: string; amount: number; description: string; date?: string },
+  ) {
     return this.taService.createClaim(body);
   }
 
