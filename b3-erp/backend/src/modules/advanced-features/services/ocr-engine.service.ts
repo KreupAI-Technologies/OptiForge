@@ -64,7 +64,10 @@ export class OcrEngineService implements OnModuleDestroy {
   private async image(bytes: Buffer): Promise<{ text: string; confidence: number }> {
     const worker = await this.getWorker();
     const { data } = await worker.recognize(bytes);
-    return { text: data.text ?? '', confidence: Math.max(0, Math.min(1, (data.confidence ?? 0) / 100)) };
+    return {
+      text: data.text ?? '',
+      confidence: Math.max(0, Math.min(1, (data.confidence ?? 0) / 100)),
+    };
   }
 
   private async pdf(bytes: Buffer): Promise<OcrResult> {
@@ -93,7 +96,9 @@ export class OcrEngineService implements OnModuleDestroy {
       confSum += r.confidence;
     }
     if (totalPages > pages) {
-      this.logger.warn(`Scanned PDF has ${totalPages} pages; OCR'd the first ${pages} (OCR_MAX_PDF_PAGES)`);
+      this.logger.warn(
+        `Scanned PDF has ${totalPages} pages; OCR'd the first ${pages} (OCR_MAX_PDF_PAGES)`,
+      );
     }
     return {
       text: texts.join('\n\f\n'),
@@ -110,7 +115,11 @@ export class OcrEngineService implements OnModuleDestroy {
         const { createWorker } = require('tesseract.js');
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { langPath } = require('@tesseract.js-data/eng');
-        return createWorker('eng', 1, { langPath, gzip: true, cacheMethod: 'none' }) as Promise<TesseractWorker>;
+        return createWorker('eng', 1, {
+          langPath,
+          gzip: true,
+          cacheMethod: 'none',
+        }) as Promise<TesseractWorker>;
       })();
       this.worker.catch(() => {
         this.worker = null;

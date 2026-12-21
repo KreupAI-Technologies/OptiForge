@@ -5,7 +5,9 @@ export class NcrInspectionLink1797760000000 implements MigrationInterface {
   name = 'NcrInspectionLink1797760000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "ncrs" ADD COLUMN IF NOT EXISTS "inspectionId" character varying(36)`);
+    await queryRunner.query(
+      `ALTER TABLE "ncrs" ADD COLUMN IF NOT EXISTS "inspectionId" character varying(36)`,
+    );
     await queryRunner.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS "UQ_ncrs_company_inspection" ON "ncrs" ("companyId", "inspectionId") WHERE "inspectionId" IS NOT NULL`,
     );

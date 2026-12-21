@@ -62,10 +62,7 @@ export class SourcingIntegrationController {
 
   @Post('rules/:id/activate')
   @HttpCode(HttpStatus.OK)
-  async activateRule(
-    @Param('id') id: string,
-    @SessionActor('approvedBy') approvedBy: string,
-  ) {
+  async activateRule(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string) {
     return this.sourcingService.activateRule(id, approvedBy);
   }
 
@@ -91,12 +88,7 @@ export class SourcingIntegrationController {
   @Post('validate')
   @HttpCode(HttpStatus.OK)
   async validateSourcingDecision(
-    @Body() dto: {
-      companyId: string;
-      amount: number;
-      vendorCount: number;
-      ruleId?: string;
-    },
+    @Body() dto: { companyId: string; amount: number; vendorCount: number; ruleId?: string },
   ) {
     return this.sourcingService.validateSourcingDecision(
       dto.companyId,

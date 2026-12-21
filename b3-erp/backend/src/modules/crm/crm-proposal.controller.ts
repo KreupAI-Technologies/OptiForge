@@ -47,7 +47,10 @@ export class CrmProposalController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmProposal)) data: Partial<CrmProposal>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmProposal)) data: Partial<CrmProposal>,
+  ) {
     return this.service.update(id, data);
   }
 

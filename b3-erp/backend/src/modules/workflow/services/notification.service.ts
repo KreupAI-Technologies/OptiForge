@@ -11,10 +11,7 @@ import { NotificationPreference } from '../entities/notification-preference.enti
 import { User } from '../../it-admin/entities/user.entity';
 import { SmsService, normalisePhone } from '../../notifications/services/sms.service';
 import { WebPushService } from '../../notifications/services/web-push.service';
-import {
-  WorkflowEventType,
-  NotificationEventPayload,
-} from '../events/event-types';
+import { WorkflowEventType, NotificationEventPayload } from '../events/event-types';
 
 export interface TeamNotification {
   title: string;
@@ -43,7 +40,7 @@ export class NotificationService {
     private readonly sms: SmsService,
     private readonly webPush: WebPushService,
     @Optional() private readonly dataSource?: DataSource,
-  ) { }
+  ) {}
 
   /** The company's users in a team (by RBAC role); administrators when nobody holds those roles. */
   async teamMembers(teamName: string): Promise<string[]> {
@@ -60,7 +57,9 @@ export class NotificationService {
     const members = await this.teamMembers(teamName);
 
     if (members.length === 0) {
-      this.logger.warn(`Nobody holds the ${teamName} roles (${teamRoles(teamName).join(', ')}) or ADMIN: "${notification.title}" not delivered`);
+      this.logger.warn(
+        `Nobody holds the ${teamName} roles (${teamRoles(teamName).join(', ')}) or ADMIN: "${notification.title}" not delivered`,
+      );
       return;
     }
 
@@ -85,7 +84,7 @@ export class NotificationService {
     });
 
     // Default to enabled if no preference set
-    const inAppEnabled = preferences.find(p => p.channel === 'in_app')?.enabled ?? true;
+    const inAppEnabled = preferences.find((p) => p.channel === 'in_app')?.enabled ?? true;
 
     if (inAppEnabled) {
       this.logger.log(`Notifying user ${notification.userId}: ${notification.title}`);
@@ -135,7 +134,7 @@ export class NotificationService {
 
     for (const channel of channels) {
       // Check if channel is enabled for user
-      const pref = preferences.find(p => p.channel === channel);
+      const pref = preferences.find((p) => p.channel === channel);
       if (pref && !pref.enabled) continue;
 
       const template = await this.templateRepository.findOne({
@@ -163,7 +162,9 @@ export class NotificationService {
           if (!this.sms.isConfigured()) {
             this.logger.warn(`SMS is not set up; ${templateCode} SMS skipped`);
           } else if (!phone) {
-            this.logger.warn(`User ${userId} has no international phone number; ${templateCode} SMS skipped`);
+            this.logger.warn(
+              `User ${userId} has no international phone number; ${templateCode} SMS skipped`,
+            );
           } else {
             await this.sendSMS([phone], body, data);
           }
@@ -329,7 +330,8 @@ export class NotificationService {
     affectedTeams: string[],
     data?: Record<string, any>,
   ): Promise<void> {
-    const priority = alertType === 'critical' ? 'urgent' : alertType === 'error' ? 'high' : 'normal';
+    const priority =
+      alertType === 'critical' ? 'urgent' : alertType === 'error' ? 'high' : 'normal';
 
     for (const team of affectedTeams) {
       await this.notifyTeam(team, {
@@ -414,11 +416,7 @@ export class NotificationService {
     });
   }
 
-  async notifySLABreached(
-    userId: string,
-    approvalId: string,
-    workflowName: string,
-  ) {
+  async notifySLABreached(userId: string, approvalId: string, workflowName: string) {
     return this.notifyUser({
       userId,
       title: 'SLA Deadline Breached',
@@ -443,4 +441,3 @@ export class NotificationService {
     });
   }
 }
-

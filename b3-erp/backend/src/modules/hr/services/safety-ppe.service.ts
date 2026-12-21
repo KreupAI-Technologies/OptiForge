@@ -51,10 +51,14 @@ export class SafetyPpeService {
   }
 
   private async locked(m: EntityManager, id: string, recordType: string): Promise<SafetyPpe> {
-    const row = await m.getRepository(SafetyPpe).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+    const row = await m
+      .getRepository(SafetyPpe)
+      .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
     if (!row) throw new NotFoundException(`PPE record ${id} not found`);
     if (row.recordType !== recordType) {
-      throw new BadRequestException(recordType === 'stock' ? 'Not a stock item' : 'Not an issued item');
+      throw new BadRequestException(
+        recordType === 'stock' ? 'Not a stock item' : 'Not an issued item',
+      );
     }
     return row;
   }
@@ -73,9 +77,17 @@ export class SafetyPpeService {
     const companyId = companyOr(undefined, 'company-1');
     const name = body.itemName.trim();
     const dup = await this.repo.findOne({
-      where: { companyId, recordType: 'stock', itemName: name, size: body.size?.trim() || undefined } as any,
+      where: {
+        companyId,
+        recordType: 'stock',
+        itemName: name,
+        size: body.size?.trim() || undefined,
+      } as any,
     });
-    if (dup) throw new BadRequestException(`${name}${body.size ? ` (${body.size})` : ''} is already in the store as ${dup.itemCode}`);
+    if (dup)
+      throw new BadRequestException(
+        `${name}${body.size ? ` (${body.size})` : ''} is already in the store as ${dup.itemCode}`,
+      );
     const itemCode = await nextDocumentNumber(this.repo, 'itemCode', {
       format: (n) => `PPE-${String(n).padStart(4, '0')}`,
     });
@@ -97,7 +109,9 @@ export class SafetyPpeService {
           leadTimeDays: body.leadTimeDays ?? null,
           replaceEveryDays: body.replaceEveryDays ?? null,
           unitCost: body.unitCost ?? null,
-          movements: opening ? [{ at: new Date().toISOString(), by: actor(), kind: 'opening', quantity: opening }] : [],
+          movements: opening
+            ? [{ at: new Date().toISOString(), by: actor(), kind: 'opening', quantity: opening }]
+            : [],
         },
       } as Partial<SafetyPpe>),
     );
@@ -105,7 +119,16 @@ export class SafetyPpeService {
 
   async updateItem(
     id: string,
-    body: Partial<{ itemName: string; category: string; size: string; reorderLevel: number; supplier: string; leadTimeDays: number; replaceEveryDays: number; unitCost: number }>,
+    body: Partial<{
+      itemName: string;
+      category: string;
+      size: string;
+      reorderLevel: number;
+      supplier: string;
+      leadTimeDays: number;
+      replaceEveryDays: number;
+      unitCost: number;
+    }>,
   ): Promise<SafetyPpe> {
     const item = await this.findOne(id);
     if (item.recordType !== 'stock') throw new BadRequestException('Not a stock item');
@@ -122,7 +145,10 @@ export class SafetyPpeService {
   }
 
   /** Goods received into the PPE store. */
-  async receive(id: string, body: { quantity: number; reference?: string; supplier?: string }): Promise<SafetyPpe> {
+  async receive(
+    id: string,
+    body: { quantity: number; reference?: string; supplier?: string },
+  ): Promise<SafetyPpe> {
     if (!(body.quantity > 0)) throw new BadRequestException('Receive at least one');
     return this.repo.manager.transaction(async (m) => {
       const item = await this.locked(m, id, 'stock');
@@ -135,7 +161,13 @@ export class SafetyPpeService {
         lastReceivedAt: today(),
         movements: [
           ...((item.meta ?? {}).movements ?? []),
-          { at: new Date().toISOString(), by: actor(), kind: 'received', quantity: body.quantity, reference: body.reference?.trim() || null },
+          {
+            at: new Date().toISOString(),
+            by: actor(),
+            kind: 'received',
+            quantity: body.quantity,
+            reference: body.reference?.trim() || null,
+          },
         ],
       };
       return m.getRepository(SafetyPpe).save(item);
@@ -167,7 +199,8 @@ export class SafetyPpeService {
       const issuedDate = today();
       const every = Number((item.meta ?? {}).replaceEveryDays) || 0;
       const replaceBy = body.replaceBy ?? (every ? addDays(issuedDate, every) : null);
-      if (replaceBy && replaceBy < issuedDate) throw new BadRequestException('The replace-by date cannot be before today');
+      if (replaceBy && replaceBy < issuedDate)
+        throw new BadRequestException('The replace-by date cannot be before today');
       item.inStock = (item.inStock ?? 0) - qty;
       item.status = stockStatus(item.inStock, item.reorderLevel ?? 0);
       const year = new Date().getFullYear();
@@ -178,7 +211,13 @@ export class SafetyPpeService {
         ...(item.meta ?? {}),
         movements: [
           ...((item.meta ?? {}).movements ?? []),
-          { at: new Date().toISOString(), by: actor(), kind: 'issued', quantity: -qty, reference: code },
+          {
+            at: new Date().toISOString(),
+            by: actor(),
+            kind: 'issued',
+            quantity: -qty,
+            reference: code,
+          },
         ],
       };
       await repo.save(item);
@@ -200,7 +239,12 @@ export class SafetyPpeService {
           condition: 'New',
           status: 'issued',
           remarks: body.remarks?.trim() || null,
-          meta: { stockId: item.id, stockCode: item.itemCode, issuedBy: actor(), replaces: replaces ?? null },
+          meta: {
+            stockId: item.id,
+            stockCode: item.itemCode,
+            issuedBy: actor(),
+            replaces: replaces ?? null,
+          },
         } as Partial<SafetyPpe>),
       );
     };
@@ -216,7 +260,8 @@ export class SafetyPpeService {
   ): Promise<SafetyPpe> {
     const repo = m.getRepository(SafetyPpe);
     const issue = await this.locked(m, id, 'issue');
-    if (issue.status !== 'issued') throw new BadRequestException(`This PPE is already ${issue.status}`);
+    if (issue.status !== 'issued')
+      throw new BadRequestException(`This PPE is already ${issue.status}`);
     const restock = status !== 'lost' && !!condition && REUSABLE.includes(condition);
     const stockId = (issue.meta ?? {}).stockId;
     if (restock && stockId) {
@@ -227,7 +272,13 @@ export class SafetyPpeService {
         ...(item.meta ?? {}),
         movements: [
           ...((item.meta ?? {}).movements ?? []),
-          { at: new Date().toISOString(), by: actor(), kind: 'returned', quantity: issue.quantity ?? 1, reference: issue.itemCode },
+          {
+            at: new Date().toISOString(),
+            by: actor(),
+            kind: 'returned',
+            quantity: issue.quantity ?? 1,
+            reference: issue.itemCode,
+          },
         ],
       };
       await repo.save(item);
@@ -247,7 +298,9 @@ export class SafetyPpeService {
 
   /** The employee hands the PPE back; reusable items go back into stock. */
   async returnIssue(id: string, condition: string, note?: string): Promise<SafetyPpe> {
-    return this.repo.manager.transaction((m) => this.closeIssue(m, id, 'returned', condition, note));
+    return this.repo.manager.transaction((m) =>
+      this.closeIssue(m, id, 'returned', condition, note),
+    );
   }
 
   /** Lost PPE is written off; it does not come back into stock. */
@@ -257,12 +310,19 @@ export class SafetyPpeService {
   }
 
   /** Swap worn or damaged PPE for a new one from stock, in one step. */
-  async replace(id: string, condition: string, reason: string): Promise<{ returned: SafetyPpe; issued: SafetyPpe }> {
+  async replace(
+    id: string,
+    condition: string,
+    reason: string,
+  ): Promise<{ returned: SafetyPpe; issued: SafetyPpe }> {
     if (!reason?.trim()) throw new BadRequestException('Give the reason for replacement');
     return this.repo.manager.transaction(async (m) => {
       const old = await this.closeIssue(m, id, 'replaced', condition, reason);
       const stockId = (old.meta ?? {}).stockId;
-      if (!stockId) throw new BadRequestException('The original stock item is not known; issue a new one instead');
+      if (!stockId)
+        throw new BadRequestException(
+          'The original stock item is not known; issue a new one instead',
+        );
       const issued = await this.issue(
         {
           stockId,
@@ -285,11 +345,15 @@ export class SafetyPpeService {
     // cannot be overwritten by this check's stale 'issued' status.
     return this.repo.manager.transaction(async (m) => {
       const issue = await this.locked(m, id, 'issue');
-      if (issue.status !== 'issued') throw new BadRequestException(`This PPE is already ${issue.status}`);
+      if (issue.status !== 'issued')
+        throw new BadRequestException(`This PPE is already ${issue.status}`);
       issue.condition = condition;
       issue.meta = {
         ...(issue.meta ?? {}),
-        checks: [...((issue.meta ?? {}).checks ?? []), { at: new Date().toISOString(), by: actor(), condition, note: note?.trim() || null }],
+        checks: [
+          ...((issue.meta ?? {}).checks ?? []),
+          { at: new Date().toISOString(), by: actor(), condition, note: note?.trim() || null },
+        ],
       };
       return m.getRepository(SafetyPpe).save(issue);
     });
@@ -297,11 +361,23 @@ export class SafetyPpeService {
 
   async remove(id: string): Promise<void> {
     const entity = await this.findOne(id);
-    if (entity.recordType === 'issue') throw new BadRequestException('Issued PPE is kept for the record; return it or report it lost');
+    if (entity.recordType === 'issue')
+      throw new BadRequestException(
+        'Issued PPE is kept for the record; return it or report it lost',
+      );
     if (entity.recordType === 'stock') {
-      const issued = await this.repo.count({ where: { recordType: 'issue', status: 'issued', companyId: entity.companyId, itemName: entity.itemName } });
-      if (issued) throw new BadRequestException(`${issued} ${entity.itemName} are still with employees`);
-      if ((entity.inStock ?? 0) > 0) throw new BadRequestException('Only an item with no stock on hand can be removed');
+      const issued = await this.repo.count({
+        where: {
+          recordType: 'issue',
+          status: 'issued',
+          companyId: entity.companyId,
+          itemName: entity.itemName,
+        },
+      });
+      if (issued)
+        throw new BadRequestException(`${issued} ${entity.itemName} are still with employees`);
+      if ((entity.inStock ?? 0) > 0)
+        throw new BadRequestException('Only an item with no stock on hand can be removed');
     }
     await this.repo.remove(entity);
   }

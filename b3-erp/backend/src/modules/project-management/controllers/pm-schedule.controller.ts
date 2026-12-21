@@ -48,7 +48,10 @@ export class PmScheduleController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmScheduleTaskEntity)) body: Partial<PmScheduleTaskEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmScheduleTaskEntity)) body: Partial<PmScheduleTaskEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { LeaveApplicationService } from '../services/leave-application.service';
 import {
   CreateLeaveApplicationDto,
@@ -37,9 +31,7 @@ export class LeaveApplicationController {
     description: 'Leave application created successfully',
     type: LeaveApplicationResponseDto,
   })
-  async create(
-    @Body() createDto: CreateLeaveApplicationDto,
-  ): Promise<LeaveApplicationResponseDto> {
+  async create(@Body() createDto: CreateLeaveApplicationDto): Promise<LeaveApplicationResponseDto> {
     return this.service.create(createDto);
   }
 

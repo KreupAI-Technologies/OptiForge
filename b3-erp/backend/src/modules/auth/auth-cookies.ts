@@ -76,14 +76,18 @@ export function authCookieProblems(
 
   const rawSameSite = (env.AUTH_COOKIE_SAMESITE ?? '').trim().toLowerCase();
   if (rawSameSite && !(SAME_SITE as string[]).includes(rawSameSite)) {
-    errors.push(`AUTH_COOKIE_SAMESITE must be lax, strict or none (got "${env.AUTH_COOKIE_SAMESITE}")`);
+    errors.push(
+      `AUTH_COOKIE_SAMESITE must be lax, strict or none (got "${env.AUTH_COOKIE_SAMESITE}")`,
+    );
   }
   const rawSecure = (env.AUTH_COOKIE_SECURE ?? '').trim().toLowerCase();
   if (rawSecure && rawSecure !== 'true' && rawSecure !== 'false') {
     errors.push('AUTH_COOKIE_SECURE must be true or false');
   }
   if (s.sameSite === 'none' && !s.secure) {
-    errors.push('AUTH_COOKIE_SAMESITE=none needs AUTH_COOKIE_SECURE=true; browsers drop the cookie otherwise');
+    errors.push(
+      'AUTH_COOKIE_SAMESITE=none needs AUTH_COOKIE_SECURE=true; browsers drop the cookie otherwise',
+    );
   }
   if (env.NODE_ENV === 'production' && !s.secure) {
     (production ? errors : warnings).push(

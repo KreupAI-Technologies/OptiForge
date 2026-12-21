@@ -22,8 +22,7 @@ export class CertificationTrackingService {
 
   async findOne(id: string): Promise<CertificationTracking> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Certification ${id} not found`);
+    if (!entity) throw new NotFoundException(`Certification ${id} not found`);
     return entity;
   }
 
@@ -33,10 +32,7 @@ export class CertificationTrackingService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CertificationTracking>,
-  ): Promise<CertificationTracking> {
+  async update(id: string, data: Partial<CertificationTracking>): Promise<CertificationTracking> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);
@@ -50,9 +46,7 @@ export class CertificationTrackingService {
     const entity = await this.findOne(id);
     entity.expiryDate = data.newExpiryDate;
     entity.status = 'active';
-    const history = Array.isArray(entity.renewalHistory)
-      ? entity.renewalHistory
-      : [];
+    const history = Array.isArray(entity.renewalHistory) ? entity.renewalHistory : [];
     history.push({
       renewalDate: new Date().toISOString().split('T')[0],
       newExpiryDate: data.newExpiryDate,
@@ -64,10 +58,7 @@ export class CertificationTrackingService {
   }
 
   /** Attach an uploaded certificate file URL (FE uploadCertificate). */
-  async uploadCertificate(
-    id: string,
-    fileUrl: string,
-  ): Promise<CertificationTracking> {
+  async uploadCertificate(id: string, fileUrl: string): Promise<CertificationTracking> {
     const entity = await this.findOne(id);
     entity.fileUrl = fileUrl;
     return this.repo.save(entity);

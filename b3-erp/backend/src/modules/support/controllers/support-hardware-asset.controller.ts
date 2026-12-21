@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportHardwareAssetService } from '../services/support-hardware-asset.service';
 import { SupportHardwareAsset } from '../entities/support-hardware-asset.entity';
@@ -20,9 +11,7 @@ export class SupportHardwareAssetController {
   constructor(private readonly service: SupportHardwareAssetService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId: string,
-  ): Promise<SupportHardwareAsset[]> {
+  findAll(@Query('companyId') companyId: string): Promise<SupportHardwareAsset[]> {
     return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
@@ -33,7 +22,8 @@ export class SupportHardwareAssetController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportHardwareAsset)) body: Partial<SupportHardwareAsset> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportHardwareAsset))
+    body: Partial<SupportHardwareAsset> & { companyId: string },
   ): Promise<SupportHardwareAsset> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

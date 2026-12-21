@@ -25,10 +25,16 @@ describe('SupplyChainRiskService.approveReorder', () => {
     const { svc, risk, repo, planning } = setup();
     const res = await svc.approveReorder('r1', 'steel', { quantity: 12 });
     expect(res).toMatchObject({ created: true, requisitionNumber: 'PR-202612-00001' });
-    expect(repo.findOne).toHaveBeenCalledWith(expect.objectContaining({ lock: { mode: 'pessimistic_write' } }));
+    expect(repo.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ lock: { mode: 'pessimistic_write' } }),
+    );
     expect(planning.createBulkRequisitions).toHaveBeenCalledTimes(1);
     expect(risk.mitigationActions).toEqual([
-      expect.objectContaining({ reorderItemId: 'steel', effectiveness: 'requisitioned', requisitionId: 'pr1' }),
+      expect.objectContaining({
+        reorderItemId: 'steel',
+        effectiveness: 'requisitioned',
+        requisitionId: 'pr1',
+      }),
     ]);
 
     // Approving again (double click, second user) raises nothing new.
@@ -39,7 +45,9 @@ describe('SupplyChainRiskService.approveReorder', () => {
 
   it('refuses a dismissed suggestion and a bad quantity', async () => {
     const { svc, risk } = setup();
-    await expect(svc.approveReorder('r1', 'steel', { quantity: 0 })).rejects.toThrow(BadRequestException);
+    await expect(svc.approveReorder('r1', 'steel', { quantity: 0 })).rejects.toThrow(
+      BadRequestException,
+    );
     risk.mitigationActions.push({ reorderItemId: 'steel', effectiveness: 'dismissed' });
     await expect(svc.approveReorder('r1', 'steel', { quantity: 5 })).rejects.toThrow(/dismissed/);
   });
@@ -51,9 +59,15 @@ describe('SupplyChainRiskService.approveReorder', () => {
 
     // Dismissing an already-approved item cannot overwrite the approval.
     await expect(
-      svc.addMitigationAction('r1', { action: 'Dismissed', reorderItemId: 'steel', effectiveness: 'dismissed' }),
+      svc.addMitigationAction('r1', {
+        action: 'Dismissed',
+        reorderItemId: 'steel',
+        effectiveness: 'dismissed',
+      }),
     ).rejects.toThrow(/already raised as PR-202612-00001/);
-    expect(repo.findOne).toHaveBeenCalledWith(expect.objectContaining({ lock: { mode: 'pessimistic_write' } }));
+    expect(repo.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ lock: { mode: 'pessimistic_write' } }),
+    );
 
     await svc.addMitigationAction('r1', { action: 'Call supplier', status: 'pending' });
     expect(risk.mitigationActions).toHaveLength(2);
@@ -63,7 +77,9 @@ describe('SupplyChainRiskService.approveReorder', () => {
 
     // An edit of the whole list keeps the requisition marker.
     await svc.update('r1', { mitigationActions: [] } as any);
-    expect(risk.mitigationActions).toEqual([expect.objectContaining({ reorderItemId: 'steel', requisitionId: 'pr1' })]);
+    expect(risk.mitigationActions).toEqual([
+      expect.objectContaining({ reorderItemId: 'steel', requisitionId: 'pr1' }),
+    ]);
     expect(repo.findOne).toHaveBeenCalledTimes(4);
     for (const call of repo.findOne.mock.calls as any[]) {
       expect(call[0]).toMatchObject({ lock: { mode: 'pessimistic_write' } });

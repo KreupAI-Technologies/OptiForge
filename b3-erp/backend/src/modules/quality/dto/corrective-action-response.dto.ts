@@ -1,5 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CorrectiveActionStatus, CorrectiveActionPriority } from '../entities/corrective-action.entity';
+import {
+  CorrectiveActionStatus,
+  CorrectiveActionPriority,
+} from '../entities/corrective-action.entity';
 
 export class CorrectiveActionResponseDto {
   @ApiProperty()

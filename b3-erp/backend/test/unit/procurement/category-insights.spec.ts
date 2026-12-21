@@ -22,7 +22,15 @@ describe('category overview', () => {
 
   it('measures spend with assigned suppliers this year, in base currency', () => {
     const o = categoryOverview(cats, orders, initiatives, now, LABELS);
-    expect(o.categories[0]).toMatchObject({ id: 'c1', spentYtd: 500, orders: 2, utilization: 50, actualSavings: 30, initiatives: 1, activeInitiatives: 1 });
+    expect(o.categories[0]).toMatchObject({
+      id: 'c1',
+      spentYtd: 500,
+      orders: 2,
+      utilization: 50,
+      actualSavings: 30,
+      initiatives: 1,
+      activeInitiatives: 1,
+    });
     expect(o.categories[0].quarters).toEqual([300, 0, 0, 200]);
     expect(o.categories[0].monthly.at(-1)).toEqual({ month: 'Dec', spend: 200 });
     expect(o.categories[1]).toMatchObject({ spentYtd: 0, utilization: null, actualSavings: 0 });

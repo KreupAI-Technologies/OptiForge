@@ -42,7 +42,10 @@ export class CampaignTemplateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CampaignTemplate)) data: Partial<CampaignTemplate>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CampaignTemplate)) data: Partial<CampaignTemplate>,
+  ) {
     return this.service.update(id, data);
   }
 

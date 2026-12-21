@@ -24,7 +24,10 @@ export class SiteIssuesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SiteIssueEntity)) body: Partial<SiteIssueEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SiteIssueEntity)) body: Partial<SiteIssueEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

@@ -22,7 +22,9 @@ export async function findUsersInRoles(
     .innerJoin('ur.role', 'r')
     .innerJoin('ur.user', 'u')
     .select('DISTINCT ur.userId', 'userId')
-    .where(`(UPPER(r.code) IN (:...wanted) OR UPPER(REPLACE(r.name, ' ', '_')) IN (:...wanted))`, { wanted })
+    .where(`(UPPER(r.code) IN (:...wanted) OR UPPER(REPLACE(r.name, ' ', '_')) IN (:...wanted))`, {
+      wanted,
+    })
     .andWhere('r.status = :active', { active: RoleStatus.ACTIVE })
     .andWhere('ur.status = :urActive', { urActive: UserRoleStatus.ACTIVE })
     .andWhere('ur.revokedAt IS NULL')

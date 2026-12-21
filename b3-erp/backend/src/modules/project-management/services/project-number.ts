@@ -4,7 +4,9 @@ export const PROJECT_PREFIX_PATTERN = /^[A-Z0-9]{1,10}$/;
 
 /** Upper-cased prefix, or a reason it can't be used. */
 export function normalisePrefix(value: unknown): { prefix?: string; problem?: string } {
-  const prefix = String(value ?? '').trim().toUpperCase();
+  const prefix = String(value ?? '')
+    .trim()
+    .toUpperCase();
   if (!PROJECT_PREFIX_PATTERN.test(prefix)) {
     return { problem: 'The prefix must be 1 to 10 letters or digits (no dashes or spaces)' };
   }

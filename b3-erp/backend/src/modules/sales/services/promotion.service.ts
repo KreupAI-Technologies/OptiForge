@@ -21,7 +21,9 @@ export class PromotionService {
     @InjectRepository(Promotion)
     private readonly repo: Repository<Promotion>,
     @Optional() private readonly prisma?: PrismaService,
-    @Optional() @InjectRepository(PriceListItem) private readonly priceList?: Repository<PriceListItem>,
+    @Optional()
+    @InjectRepository(PriceListItem)
+    private readonly priceList?: Repository<PriceListItem>,
   ) {}
 
   /**
@@ -39,14 +41,22 @@ export class PromotionService {
       }
     }
     const orders = this.prisma && from <= to ? await bookedOrders(this.prisma, from, to) : [];
-    const products = new Map<string, { code: string; name: string; units: number; revenue: number }>();
+    const products = new Map<
+      string,
+      { code: string; name: string; units: number; revenue: number }
+    >();
     let count = 0;
     for (const o of orders) {
       const lines = o.lines.filter((l) => !codes.size || codes.has(l.itemCode));
       if (!lines.length) continue;
       count += 1;
       for (const l of lines) {
-        const r = products.get(l.itemCode) ?? { code: l.itemCode, name: l.itemName, units: 0, revenue: 0 };
+        const r = products.get(l.itemCode) ?? {
+          code: l.itemCode,
+          name: l.itemName,
+          units: 0,
+          revenue: 0,
+        };
         r.units += l.quantity;
         r.revenue += l.net;
         products.set(l.itemCode, r);

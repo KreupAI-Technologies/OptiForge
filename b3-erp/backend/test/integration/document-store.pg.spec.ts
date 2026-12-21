@@ -31,7 +31,9 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
   });
 
   it('keeps records across collection instances (i.e. across restarts)', async () => {
-    await store.collection<any>('probe-invoices').insert({ id: 'INV-1', customerName: 'Acme', invoiceDate: new Date() });
+    await store
+      .collection<any>('probe-invoices')
+      .insert({ id: 'INV-1', customerName: 'Acme', invoiceDate: new Date() });
     const afterRestart = store.collection<any>('probe-invoices');
     const found: any = await afterRestart.get('INV-1');
     expect(found?.customerName).toBe('Acme');
@@ -45,7 +47,9 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
   });
 
   it('refuses a write from a stale read', async () => {
-    const invoice = await store.collection<any>('probe-stale').insert({ id: 'INV-2', paidAmount: 0 });
+    const invoice = await store
+      .collection<any>('probe-stale')
+      .insert({ id: 'INV-2', paidAmount: 0 });
     const collection = store.collection<any>('probe-stale');
     const a = await collection.get(invoice.id);
     const b = await collection.get(invoice.id);

@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import {
-  SerialNumber,
-  SerialNumberStatus,
-} from '../entities/serial-number.entity';
+import { SerialNumber, SerialNumberStatus } from '../entities/serial-number.entity';
 
 /** One parsed row of a bulk barcode import (already parsed on the client). */
 export interface BarcodeImportRow {

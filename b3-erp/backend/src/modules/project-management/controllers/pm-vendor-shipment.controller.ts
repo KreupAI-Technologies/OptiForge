@@ -14,7 +14,9 @@ export class PmVendorShipmentController {
   }
 
   @Post()
-  async create(@Body(new EntityBodyPipe(PmVendorShipmentEntity)) body: Partial<PmVendorShipmentEntity>) {
+  async create(
+    @Body(new EntityBodyPipe(PmVendorShipmentEntity)) body: Partial<PmVendorShipmentEntity>,
+  ) {
     const data = await this.service.create(body);
     return { success: true, data };
   }
@@ -22,7 +24,8 @@ export class PmVendorShipmentController {
   @Patch(':id')
   async updateTracking(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PmVendorShipmentEntity)) body: Partial<PmVendorShipmentEntity> & { location?: string; event?: string },
+    @Body(new EntityBodyPipe(PmVendorShipmentEntity))
+    body: Partial<PmVendorShipmentEntity> & { location?: string; event?: string },
   ) {
     const data = await this.service.updateTracking(id, body);
     return { success: true, data };

@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OEERecord } from '../entities/oee-record.entity';
@@ -45,7 +42,9 @@ export class OEERecordService {
     }
 
     if (filters?.productionLineId) {
-      query.andWhere('record.productionLineId = :productionLineId', { productionLineId: filters.productionLineId });
+      query.andWhere('record.productionLineId = :productionLineId', {
+        productionLineId: filters.productionLineId,
+      });
     }
 
     if (filters?.startDate) {
@@ -94,14 +93,13 @@ export class OEERecordService {
       .orderBy('record.recordDate', 'ASC')
       .getMany();
 
-    const avgOEE = records.length > 0
-      ? records.reduce((sum, r) => sum + r.oee, 0) / records.length
-      : 0;
+    const avgOEE =
+      records.length > 0 ? records.reduce((sum, r) => sum + r.oee, 0) / records.length : 0;
 
     return {
       equipmentId,
       periodDays: days,
-      records: records.map(r => ({
+      records: records.map((r) => ({
         date: r.recordDate,
         oee: r.oee,
         availability: r.availability,
@@ -109,7 +107,7 @@ export class OEERecordService {
         quality: r.quality,
       })),
       averageOEE: avgOEE,
-      trend: records.length > 1 ? (records[records.length - 1].oee - records[0].oee) : 0,
+      trend: records.length > 1 ? records[records.length - 1].oee - records[0].oee : 0,
     };
   }
 

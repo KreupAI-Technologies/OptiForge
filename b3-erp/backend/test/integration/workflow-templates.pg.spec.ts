@@ -50,7 +50,10 @@ describePg('Workflow approval templates in workflow_config_templates', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     for (const co of [A, B]) {
       await as(co, () => svc().seedCompany());
       await as(co, () => svc().seedCompany()); // idempotent
@@ -81,9 +84,13 @@ describePg('Workflow approval templates in workflow_config_templates', () => {
       category: 'procurement',
     });
     expect(pr.steps).toHaveLength(3);
-    expect((await as(A, () => svc().getTemplatesByCategory('hr'))).map((t) => t.name)).toEqual(['Leave Request Approval']);
+    expect((await as(A, () => svc().getTemplatesByCategory('hr'))).map((t) => t.name)).toEqual([
+      'Leave Request Approval',
+    ]);
     // The dashboard's config-template list reads the same rows.
-    const config = await as(A, () => new WorkflowConfigTemplateService(ds.getRepository(WorkflowConfigTemplate)).findAll(A));
+    const config = await as(A, () =>
+      new WorkflowConfigTemplateService(ds.getRepository(WorkflowConfigTemplate)).findAll(A),
+    );
     expect(config.find((c) => c.name === 'Purchase Requisition Approval')?.steps).toBe(3);
   });
 
@@ -98,19 +105,35 @@ describePg('Workflow approval templates in workflow_config_templates', () => {
         slaSettings: { warningDays: 2, criticalDays: 4, maxDays: 5 },
         steps: [
           { stepNumber: 1, name: 'Plant Head', approverRole: 'PLANT_HEAD', slaHours: 24 },
-          { stepNumber: 2, name: 'CFO', approverRole: 'CFO', condition: 'amount >= 500000 && currency == "INR"' },
+          {
+            stepNumber: 2,
+            name: 'CFO',
+            approverRole: 'CFO',
+            condition: 'amount >= 500000 && currency == "INR"',
+          },
         ],
       }),
     );
-    expect(created).toMatchObject({ type: 'parallel', code: 'WF_CAPEX', status: 'active', isActive: true });
+    expect(created).toMatchObject({
+      type: 'parallel',
+      code: 'WF_CAPEX',
+      status: 'active',
+      isActive: true,
+    });
 
     const reread = await as(A, () => svc().getTemplateById(created.id));
     expect(reread).toMatchObject({ name: 'Capex Approval', slaSettings: { maxDays: 5 } });
     expect(reread.steps).toHaveLength(2);
 
-    await expect(as(B, () => svc().getTemplateById(created.id))).rejects.toBeInstanceOf(NotFoundException);
-    await expect(as(B, () => svc().updateTemplate(created.id, { name: 'x' }))).rejects.toBeInstanceOf(NotFoundException);
-    expect((await as(B, () => svc().getAllTemplates())).map((t) => t.name)).not.toContain('Capex Approval');
+    await expect(as(B, () => svc().getTemplateById(created.id))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    await expect(
+      as(B, () => svc().updateTemplate(created.id, { name: 'x' })),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect((await as(B, () => svc().getAllTemplates())).map((t) => t.name)).not.toContain(
+      'Capex Approval',
+    );
 
     const row = await ds.getRepository(WorkflowConfigTemplate).findOneByOrFail({ id: created.id });
     expect(row.companyId).toBe(A);
@@ -118,20 +141,32 @@ describePg('Workflow approval templates in workflow_config_templates', () => {
 
   it('updates in place and archives on delete', async () => {
     const t = await as(A, () => svc().createTemplate({ name: 'Scrap Approval', steps: [] }));
-    const updated = await as(A, () => svc().updateTemplate(t.id, { description: 'Scrap write-off', id: 'other', companyId: B }));
+    const updated = await as(A, () =>
+      svc().updateTemplate(t.id, { description: 'Scrap write-off', id: 'other', companyId: B }),
+    );
     expect(updated).toMatchObject({ id: t.id, description: 'Scrap write-off' });
-    expect((await ds.getRepository(WorkflowConfigTemplate).findOneByOrFail({ id: t.id })).companyId).toBe(A);
+    expect(
+      (await ds.getRepository(WorkflowConfigTemplate).findOneByOrFail({ id: t.id })).companyId,
+    ).toBe(A);
 
     await as(A, () => svc().deleteTemplate(t.id));
     expect((await as(A, () => svc().getAllTemplates())).map((x) => x.id)).not.toContain(t.id);
-    expect(await as(A, () => svc().getTemplateById(t.id))).toMatchObject({ status: 'archived', isActive: false });
+    expect(await as(A, () => svc().getTemplateById(t.id))).toMatchObject({
+      status: 'archived',
+      isActive: false,
+    });
   });
 
   it('instantiates only the steps whose conditions hold, without executing them as code', async () => {
     const pr = await as(A, () => svc().instantiateTemplate('pr-approval', { amount: 50000 }));
     expect(pr.steps.map((s) => s.stepNumber)).toEqual([1, 2]);
-    const spare = await as(A, () => svc().instantiateTemplate('emergency-spare-approval', { urgency: 'critical' }));
-    expect(spare.steps.map((s) => s.approverRole)).toEqual(['INVENTORY_MANAGER', 'PROCUREMENT_HEAD']);
+    const spare = await as(A, () =>
+      svc().instantiateTemplate('emergency-spare-approval', { urgency: 'critical' }),
+    );
+    expect(spare.steps.map((s) => s.approverRole)).toEqual([
+      'INVENTORY_MANAGER',
+      'PROCUREMENT_HEAD',
+    ]);
 
     (globalThis as any).__pwned = false;
     const evil = await as(A, () =>

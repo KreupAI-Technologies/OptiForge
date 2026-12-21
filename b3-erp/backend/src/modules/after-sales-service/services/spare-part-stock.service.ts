@@ -3,7 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Item } from '../../core/entities/item.entity';
-import { Warehouse, WarehouseStatus, WarehouseType } from '../../inventory/entities/warehouse.entity';
+import {
+  Warehouse,
+  WarehouseStatus,
+  WarehouseType,
+} from '../../inventory/entities/warehouse.entity';
 import { SparePart } from '../entities/spare-part.entity';
 
 /** A catalog part as the pages see it: stock comes from the inventory ledger. */
@@ -69,7 +73,9 @@ export class SparePartStockService {
       });
       if (!found) throw new BadRequestException(`Item ${key} is not in the item master`);
       if (found.maintainStock === false) {
-        throw new BadRequestException(`Item ${found.itemCode} does not maintain stock and cannot be issued`);
+        throw new BadRequestException(
+          `Item ${found.itemCode} does not maintain stock and cannot be issued`,
+        );
       }
       part.itemId = found.id;
       part.itemCode = found.itemCode;

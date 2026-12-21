@@ -56,7 +56,9 @@ export function versionRows(
   itemCounts: Map<string, number> = new Map(),
 ): QuoteVersionRow[] {
   const byId = new Map(quotes.map((q) => [q.id, q]));
-  const hasChild = new Set(quotes.filter((q) => q.parentQuoteId && byId.has(q.parentQuoteId)).map((q) => q.parentQuoteId!));
+  const hasChild = new Set(
+    quotes.filter((q) => q.parentQuoteId && byId.has(q.parentQuoteId)).map((q) => q.parentQuoteId!),
+  );
   const root = (q: VersionQuote): VersionQuote => {
     const seen = new Set<string>();
     let cur = q;
@@ -87,10 +89,17 @@ export function versionRows(
       customerName: q.customerName ?? null,
       value,
       changes: parent ? [note || `Revised from ${parent.quoteNumber}`] : ['First version'],
-      changeType: value > before ? 'price-increase' : value < before ? 'price-decrease' : 'terms-updated',
+      changeType:
+        value > before ? 'price-increase' : value < before ? 'price-decrease' : 'terms-updated',
       createdBy: q.createdBy ?? null,
       createdDate: new Date(q.createdAt).toISOString(),
-      status: hasChild.has(q.id) ? 'superseded' : status === 'draft' ? 'draft' : status === 'sent' ? 'sent' : 'current',
+      status: hasChild.has(q.id)
+        ? 'superseded'
+        : status === 'draft'
+          ? 'draft'
+          : status === 'sent'
+            ? 'sent'
+            : 'current',
       quoteStatus: q.status,
       discountPercentage: Number(q.discountPercentage) || 0,
       currency: q.currency || 'INR',
@@ -100,5 +109,9 @@ export function versionRows(
       itemCount: itemCounts.get(q.id) ?? 0,
     });
   }
-  return rows.sort((a, b) => a.quoteNumber.localeCompare(b.quoteNumber) || a.version.localeCompare(b.version, undefined, { numeric: true }));
+  return rows.sort(
+    (a, b) =>
+      a.quoteNumber.localeCompare(b.quoteNumber) ||
+      a.version.localeCompare(b.version, undefined, { numeric: true }),
+  );
 }

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CardTransactionService } from '../services/card-transaction.service';
 import { CardTransaction } from '../entities/card-transaction.entity';
@@ -37,7 +28,8 @@ export class CardTransactionController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(CardTransaction)) body: Partial<CardTransaction> & { companyId: string },
+    @Body(new EntityBodyPipe(CardTransaction))
+    body: Partial<CardTransaction> & { companyId: string },
   ): Promise<CardTransaction> {
     return this.service.create({
       ...body,
@@ -48,7 +40,8 @@ export class CardTransactionController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(CardTransaction, { deny: WORKFLOW_OWNED })) body: Partial<CardTransaction>,
+    @Body(new EntityBodyPipe(CardTransaction, { deny: WORKFLOW_OWNED }))
+    body: Partial<CardTransaction>,
   ): Promise<CardTransaction> {
     return this.service.update(id, body);
   }

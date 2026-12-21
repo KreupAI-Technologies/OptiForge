@@ -2,63 +2,63 @@ import { IsString, IsEnum, IsOptional, IsNumber, IsDateString } from 'class-vali
 import { ProjectStatus, ProjectPriority } from '../../project/entities/project.entity';
 
 export class CreateProjectDto {
-    @IsString()
-    projectName: string;
+  @IsString()
+  projectName: string;
 
-    @IsString()
-    projectType: string;
+  @IsString()
+  projectType: string;
 
-    @IsString()
-    customer: string;
+  @IsString()
+  customer: string;
 
-    @IsString()
-    location: string;
+  @IsString()
+  location: string;
 
-    @IsString()
-    @IsOptional()
-    salesOrderNumber?: string;
+  @IsString()
+  @IsOptional()
+  salesOrderNumber?: string;
 
-    @IsString()
-    @IsOptional()
-    projectManager?: string;
+  @IsString()
+  @IsOptional()
+  projectManager?: string;
 
-    @IsDateString()
-    startDate: string;
+  @IsDateString()
+  startDate: string;
 
-    @IsDateString()
-    endDate: string;
+  @IsDateString()
+  endDate: string;
 
-    @IsEnum(ProjectStatus)
-    @IsOptional()
-    status?: ProjectStatus;
+  @IsEnum(ProjectStatus)
+  @IsOptional()
+  status?: ProjectStatus;
 
-    @IsNumber()
-    @IsOptional()
-    budget?: number;
+  @IsNumber()
+  @IsOptional()
+  budget?: number;
 
-    @IsEnum(ProjectPriority)
-    @IsOptional()
-    priority?: ProjectPriority;
+  @IsEnum(ProjectPriority)
+  @IsOptional()
+  priority?: ProjectPriority;
 
-    @IsDateString()
-    @IsOptional()
-    awardDate?: string;
+  @IsDateString()
+  @IsOptional()
+  awardDate?: string;
 
-    @IsString()
-    @IsOptional()
-    clientContactPerson?: string;
+  @IsString()
+  @IsOptional()
+  clientContactPerson?: string;
 
-    @IsString()
-    @IsOptional()
-    clientContactEmail?: string;
+  @IsString()
+  @IsOptional()
+  clientContactEmail?: string;
 
-    /** Agreed contract value; kept in the project's metadata. */
-    @IsNumber()
-    @IsOptional()
-    contractValue?: number;
+  /** Agreed contract value; kept in the project's metadata. */
+  @IsNumber()
+  @IsOptional()
+  contractValue?: number;
 
-    /** Owning department name; kept in the project's metadata. */
-    @IsString()
-    @IsOptional()
-    department?: string;
+  /** Owning department name; kept in the project's metadata. */
+  @IsString()
+  @IsOptional()
+  department?: string;
 }

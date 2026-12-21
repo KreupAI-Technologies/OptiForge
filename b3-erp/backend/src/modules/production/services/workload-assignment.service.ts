@@ -1,11 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WorkloadAssignment, WorkloadAssignmentStatus, BalanceStatus } from '../entities/workload-assignment.entity';
+import {
+  WorkloadAssignment,
+  WorkloadAssignmentStatus,
+  BalanceStatus,
+} from '../entities/workload-assignment.entity';
 
 @Injectable()
 export class WorkloadAssignmentService {
@@ -53,7 +53,9 @@ export class WorkloadAssignmentService {
     }
 
     if (filters?.assignmentDate) {
-      query.andWhere('assignment.assignmentDate = :assignmentDate', { assignmentDate: filters.assignmentDate });
+      query.andWhere('assignment.assignmentDate = :assignmentDate', {
+        assignmentDate: filters.assignmentDate,
+      });
     }
 
     query.orderBy('assignment.assignmentDate', 'DESC');
@@ -101,15 +103,23 @@ export class WorkloadAssignmentService {
     return this.workloadAssignmentRepository.save(assignment);
   }
 
-  async updateTaskStatus(id: string, taskId: string, status: string, actualHours?: number): Promise<WorkloadAssignment> {
+  async updateTaskStatus(
+    id: string,
+    taskId: string,
+    status: string,
+    actualHours?: number,
+  ): Promise<WorkloadAssignment> {
     const assignment = await this.findOne(id);
     if (assignment.assignedTasks) {
-      const taskIndex = assignment.assignedTasks.findIndex(t => t.taskId === taskId);
+      const taskIndex = assignment.assignedTasks.findIndex((t) => t.taskId === taskId);
       if (taskIndex !== -1) {
         assignment.assignedTasks[taskIndex].status = status;
         if (actualHours !== undefined) {
           assignment.assignedTasks[taskIndex].actualHours = actualHours;
-          assignment.totalActualHours = assignment.assignedTasks.reduce((sum, t) => sum + (t.actualHours || 0), 0);
+          assignment.totalActualHours = assignment.assignedTasks.reduce(
+            (sum, t) => sum + (t.actualHours || 0),
+            0,
+          );
         }
       }
     }
@@ -120,14 +130,15 @@ export class WorkloadAssignmentService {
     const assignments = await this.findAll({ companyId, assignmentDate: date });
 
     const balanceCounts = {
-      balanced: assignments.filter(a => a.balanceStatus === 'balanced').length,
-      overloaded: assignments.filter(a => a.balanceStatus === 'overloaded').length,
-      underutilized: assignments.filter(a => a.balanceStatus === 'underutilized').length,
+      balanced: assignments.filter((a) => a.balanceStatus === 'balanced').length,
+      overloaded: assignments.filter((a) => a.balanceStatus === 'overloaded').length,
+      underutilized: assignments.filter((a) => a.balanceStatus === 'underutilized').length,
     };
 
-    const avgUtilization = assignments.length > 0
-      ? assignments.reduce((sum, a) => sum + a.utilizationRate, 0) / assignments.length
-      : 0;
+    const avgUtilization =
+      assignments.length > 0
+        ? assignments.reduce((sum, a) => sum + a.utilizationRate, 0) / assignments.length
+        : 0;
 
     return {
       date,
@@ -135,8 +146,12 @@ export class WorkloadAssignmentService {
       balanceDistribution: balanceCounts,
       averageUtilization: avgUtilization,
       overloadedEmployees: assignments
-        .filter(a => a.balanceStatus === 'overloaded')
-        .map(a => ({ employeeId: a.employeeId, employeeName: a.employeeName, utilization: a.utilizationRate })),
+        .filter((a) => a.balanceStatus === 'overloaded')
+        .map((a) => ({
+          employeeId: a.employeeId,
+          employeeName: a.employeeName,
+          utilization: a.utilizationRate,
+        })),
     };
   }
 
@@ -145,14 +160,15 @@ export class WorkloadAssignmentService {
 
     // Mock optimization suggestions
     const suggestions = assignments
-      .filter(a => a.balanceStatus !== 'balanced')
-      .map(a => ({
+      .filter((a) => a.balanceStatus !== 'balanced')
+      .map((a) => ({
         employeeId: a.employeeId,
         employeeName: a.employeeName,
         currentUtilization: a.utilizationRate,
-        suggestion: a.balanceStatus === 'overloaded'
-          ? 'Transfer some tasks to underutilized employees'
-          : 'Assign additional tasks to increase utilization',
+        suggestion:
+          a.balanceStatus === 'overloaded'
+            ? 'Transfer some tasks to underutilized employees'
+            : 'Assign additional tasks to increase utilization',
       }));
 
     return {

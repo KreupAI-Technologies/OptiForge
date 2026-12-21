@@ -19,12 +19,17 @@ export class PmProjectCategoriesController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmProjectCategoryEntity)) body: Partial<PmProjectCategoryEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmProjectCategoryEntity)) body: Partial<PmProjectCategoryEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmProjectCategoryEntity)) body: Partial<PmProjectCategoryEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmProjectCategoryEntity)) body: Partial<PmProjectCategoryEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

@@ -14,9 +14,12 @@ const num = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
-const avg = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const round = (v: number | null, dp = 1): number | null => (v === null ? null : Number(v.toFixed(dp)));
-const pct = (part: number, whole: number): number | null => (whole ? round((part / whole) * 100, 1) : null);
+const avg = (xs: number[]): number | null =>
+  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+const round = (v: number | null, dp = 1): number | null =>
+  v === null ? null : Number(v.toFixed(dp));
+const pct = (part: number, whole: number): number | null =>
+  whole ? round((part / whole) * 100, 1) : null;
 const minutesBetween = (a: Date | null, b: Date | null): number | null =>
   a && b && b.getTime() >= a.getTime() ? (b.getTime() - a.getTime()) / 60000 : null;
 
@@ -45,9 +48,12 @@ function technicianState(t: Technician): 'active' | 'inactive' | 'on-leave' {
 export class ServiceAnalyticsService {
   constructor(
     @InjectRepository(Technician) private readonly technicians: Repository<Technician>,
-    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
-    @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
-    @InjectRepository(ServiceContractRecord) private readonly contracts: Repository<ServiceContractRecord>,
+    @InjectRepository(FieldServiceJobRecord)
+    private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly requests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ServiceContractRecord)
+    private readonly contracts: Repository<ServiceContractRecord>,
     @InjectRepository(ServiceFeedback) private readonly feedback: Repository<ServiceFeedback>,
   ) {}
 
@@ -58,7 +64,15 @@ export class ServiceAnalyticsService {
       this.technicians.find({ order: { technicianName: 'ASC' } }),
       this.jobs.find({
         where: { isActive: true, ...range },
-        select: ['id', 'technicianId', 'status', 'firstTimeFix', 'actualStartTime', 'actualEndTime', 'customerRating'],
+        select: [
+          'id',
+          'technicianId',
+          'status',
+          'firstTimeFix',
+          'actualStartTime',
+          'actualEndTime',
+          'customerRating',
+        ],
       }),
       this.requests.find({
         where: { status: In(['resolved', 'closed']), ...range },
@@ -68,18 +82,21 @@ export class ServiceAnalyticsService {
     return techs.map((t) => {
       const mine = jobs.filter((j) => j.technicianId === t.id && j.status !== 'cancelled');
       const done = mine.filter((j) => j.status === 'completed');
-      const ratings = done.map((j) => j.customerRating).filter((r): r is number => r !== null && r !== undefined);
+      const ratings = done
+        .map((j) => j.customerRating)
+        .filter((r): r is number => r !== null && r !== undefined);
       const durations = done
         .map((j) => minutesBetween(j.actualStartTime, j.actualEndTime))
         .filter((m): m is number => m !== null);
       const srs = requests.filter((r) => r.assignedTechnicianId === t.id);
-      const rating = avg(ratings.map(Number)) ?? (t.averageRating !== null ? num(t.averageRating) : null);
+      const rating =
+        avg(ratings.map(Number)) ?? (t.averageRating !== null ? num(t.averageRating) : null);
       return {
         id: t.id,
         code: t.technicianCode,
         name: t.technicianName,
         employeeId: t.employeeId ?? t.technicianCode,
-        region: t.baseLocation ?? (t.serviceAreas?.[0] ?? ''),
+        region: t.baseLocation ?? t.serviceAreas?.[0] ?? '',
         experience: t.experienceYears ?? 0,
         rating: round(rating, 2) ?? 0,
         totalServices: done.length,
@@ -127,7 +144,9 @@ export class ServiceAnalyticsService {
         ftfStatus: j.firstTimeFix === true,
         resolutionTime: Math.round(minutesBetween(j.actualStartTime, j.actualEndTime) ?? 0),
         serviceCategory: j.jobType,
-        partsUsed: (j.partsUsed ?? []).map((p) => (p.quantity > 1 ? `${p.description} x${p.quantity}` : p.description)),
+        partsUsed: (j.partsUsed ?? []).map((p) =>
+          p.quantity > 1 ? `${p.description} x${p.quantity}` : p.description,
+        ),
       };
     });
   }
@@ -144,15 +163,25 @@ export class ServiceAnalyticsService {
     const from = monthStart(months - 1, now);
     const buckets = Array.from({ length: months }, (_, i) => {
       const d = monthStart(months - 1 - i, now);
-      return { key: monthKey(d), month: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` };
+      return {
+        key: monthKey(d),
+        month: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`,
+      };
     });
 
     const [requests, jobs, contracts, feedback, engineers] = await Promise.all([
       this.requests.find({
         where: { requestDate: MoreThanOrEqual(from), isActive: true },
         select: [
-          'id', 'requestDate', 'status', 'responseBreached', 'slaBreached', 'acknowledgedAt',
-          'completedAt', 'closedAt', 'customerRating',
+          'id',
+          'requestDate',
+          'status',
+          'responseBreached',
+          'slaBreached',
+          'acknowledgedAt',
+          'completedAt',
+          'closedAt',
+          'customerRating',
         ],
       }),
       this.jobs.find({
@@ -161,7 +190,15 @@ export class ServiceAnalyticsService {
       }),
       this.contracts.find({
         where: { isActive: true },
-        select: ['id', 'status', 'startDate', 'endDate', 'totalAmount', 'renewedFromId', 'renewedToId'],
+        select: [
+          'id',
+          'status',
+          'startDate',
+          'endDate',
+          'totalAmount',
+          'renewedFromId',
+          'renewedToId',
+        ],
       }),
       this.feedback.find({
         where: { feedbackType: In(['nps', 'rating']), createdAt: MoreThanOrEqual(from) },
@@ -196,13 +233,22 @@ export class ServiceAnalyticsService {
       {
         status: 'Expiring Soon',
         rows: contracts.filter(
-          (c) => c.status === 'active' && !c.renewedToId && new Date(c.endDate) >= now && new Date(c.endDate) <= soon,
+          (c) =>
+            c.status === 'active' &&
+            !c.renewedToId &&
+            new Date(c.endDate) >= now &&
+            new Date(c.endDate) <= soon,
         ),
       },
-      { status: 'Renewal In Progress', rows: contracts.filter((c) => c.status === 'draft' && !!c.renewedFromId) },
+      {
+        status: 'Renewal In Progress',
+        rows: contracts.filter((c) => c.status === 'draft' && !!c.renewedFromId),
+      },
       {
         status: 'Renewed',
-        rows: contracts.filter((c) => (c.status === 'renewed' || !!c.renewedToId) && new Date(c.endDate) >= from),
+        rows: contracts.filter(
+          (c) => (c.status === 'renewed' || !!c.renewedToId) && new Date(c.endDate) >= from,
+        ),
       },
       {
         status: 'Not Renewed',
@@ -239,16 +285,23 @@ export class ServiceAnalyticsService {
       .sort((a, b) => b.count - a.count);
 
     const satisfaction = buckets.map(({ key, month }) => {
-      const nps = feedback.filter((f) => f.feedbackType === 'nps' && monthKey(new Date(f.createdAt)) === key);
+      const nps = feedback.filter(
+        (f) => f.feedbackType === 'nps' && monthKey(new Date(f.createdAt)) === key,
+      );
       const ratingScores = [
         ...feedback
           .filter((f) => f.feedbackType === 'rating' && monthKey(new Date(f.createdAt)) === key)
           .map((f) => num(f.score)),
         ...requests
-          .filter((r) => r.customerRating !== null && r.closedAt && monthKey(new Date(r.closedAt)) === key)
+          .filter(
+            (r) =>
+              r.customerRating !== null && r.closedAt && monthKey(new Date(r.closedAt)) === key,
+          )
           .map((r) => num(r.customerRating)),
       ];
-      const closed = requests.filter((r) => r.closedAt && monthKey(new Date(r.closedAt)) === key).length;
+      const closed = requests.filter(
+        (r) => r.closedAt && monthKey(new Date(r.closedAt)) === key,
+      ).length;
       const promoters = nps.filter((f) => num(f.score) >= 9).length;
       const detractors = nps.filter((f) => num(f.score) <= 6).length;
       return {

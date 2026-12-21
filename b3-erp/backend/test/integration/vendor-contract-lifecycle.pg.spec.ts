@@ -3,7 +3,10 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { ContractStatus, VendorContract } from '../../src/modules/procurement/entities/vendor-contract.entity';
+import {
+  ContractStatus,
+  VendorContract,
+} from '../../src/modules/procurement/entities/vendor-contract.entity';
 import { ContractService } from '../../src/modules/procurement/services/contract.service';
 import { PurchaseOrder } from '../../src/modules/procurement/entities/purchase-order.entity';
 
@@ -56,10 +59,18 @@ describePg('Vendor contract lifecycle', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, id, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        id,
+        id,
+      ]);
     }
     const bus = { emit: async (type: string) => void events.push(type) };
-    contracts = new ContractService(bus as any, ds.getRepository(VendorContract), ds.getRepository(PurchaseOrder));
+    contracts = new ContractService(
+      bus as any,
+      ds.getRepository(VendorContract),
+      ds.getRepository(PurchaseOrder),
+    );
   });
 
   afterAll(async () => {
@@ -86,18 +97,32 @@ describePg('Vendor contract lifecycle', () => {
 
   it('runs draft -> approve -> amend -> renew -> terminate', async () => {
     const c = await draft();
-    expect(c).toMatchObject({ status: ContractStatus.DRAFT, createdBy: 'buyer', department: 'Production' });
+    expect(c).toMatchObject({
+      status: ContractStatus.DRAFT,
+      createdBy: 'buyer',
+      department: 'Production',
+    });
     expect(c.contractNumber).toMatch(/^CTR-/);
 
     await expect(
-      buyer(() => contracts.create({ title: 'x', vendorId: 'V1', vendorName: 'A', startDate: isoDay(5), endDate: isoDay(1) })),
+      buyer(() =>
+        contracts.create({
+          title: 'x',
+          vendorId: 'V1',
+          vendorName: 'A',
+          startDate: isoDay(5),
+          endDate: isoDay(1),
+        }),
+      ),
     ).rejects.toThrow(/end date must be after/);
 
     const edited = await buyer(() => contracts.update(c.id, { title: 'Annual steel supply 2027' }));
     expect(edited.title).toBe('Annual steel supply 2027');
 
     await buyer(() => contracts.submitForApproval(c.id));
-    await expect(buyer(() => contracts.update(c.id, { title: 'no' }))).rejects.toThrow(/Only a draft/);
+    await expect(buyer(() => contracts.update(c.id, { title: 'no' }))).rejects.toThrow(
+      /Only a draft/,
+    );
     // The drafter cannot approve their own contract.
     await expect(buyer(() => contracts.approve(c.id))).rejects.toThrow(/cannot approve/);
 
@@ -109,23 +134,51 @@ describePg('Vendor contract lifecycle', () => {
     await expect(buyer(() => contracts.delete(c.id))).rejects.toThrow(/Only a draft/);
 
     const amended = await buyer(() =>
-      contracts.amend(c.id, { amendmentType: 'value', description: 'Added 316 grade', newValue: 125000 }),
+      contracts.amend(c.id, {
+        amendmentType: 'value',
+        description: 'Added 316 grade',
+        newValue: 125000,
+      }),
     );
     expect(Number(amended.totalValue)).toBe(125000);
 
-    await expect(buyer(() => contracts.renew(c.id, { newEndDate: isoDay(100) }))).rejects.toThrow(/after the current end date/);
-    const renewed = await buyer(() => contracts.renew(c.id, { newEndDate: isoDay(730), newValue: 250000 }));
+    await expect(buyer(() => contracts.renew(c.id, { newEndDate: isoDay(100) }))).rejects.toThrow(
+      /after the current end date/,
+    );
+    const renewed = await buyer(() =>
+      contracts.renew(c.id, { newEndDate: isoDay(730), newValue: 250000 }),
+    );
     expect(renewed.status).toBe(ContractStatus.ACTIVE);
     expect(renewed.endDate.toISOString().slice(0, 10)).toBe(isoDay(730));
 
     const ended = await buyer(() =>
-      contracts.terminate(c.id, { reason: 'Vendor quality failures', terminationType: 'breach', penaltyAmount: 5000 }),
+      contracts.terminate(c.id, {
+        reason: 'Vendor quality failures',
+        terminationType: 'breach',
+        penaltyAmount: 5000,
+      }),
     );
-    expect(ended).toMatchObject({ status: ContractStatus.TERMINATED, terminationReason: 'Vendor quality failures' });
-    await expect(buyer(() => contracts.renew(c.id, { newEndDate: isoDay(900) }))).rejects.toThrow(/active or expired/);
+    expect(ended).toMatchObject({
+      status: ContractStatus.TERMINATED,
+      terminationReason: 'Vendor quality failures',
+    });
+    await expect(buyer(() => contracts.renew(c.id, { newEndDate: isoDay(900) }))).rejects.toThrow(
+      /active or expired/,
+    );
 
-    const history = (await buyer(() => contracts.findOne(c.id))).lifecycleHistory!.map((e) => e.action);
-    expect(history).toEqual(['created', 'submitted', 'rejected', 'submitted', 'approved', 'amended', 'renewed', 'terminated']);
+    const history = (await buyer(() => contracts.findOne(c.id))).lifecycleHistory!.map(
+      (e) => e.action,
+    );
+    expect(history).toEqual([
+      'created',
+      'submitted',
+      'rejected',
+      'submitted',
+      'approved',
+      'amended',
+      'renewed',
+      'terminated',
+    ]);
     expect(events.length).toBeGreaterThanOrEqual(6); // created, submitted x2, approved, renewed, terminated
   });
 
@@ -134,7 +187,10 @@ describePg('Vendor contract lifecycle', () => {
     await buyer(() => contracts.submitForApproval(c.id));
     await manager(() => contracts.approve(c.id));
     // Its end date passes.
-    await ds.query(`UPDATE vendor_contracts SET "endDate" = now() - interval '2 days' WHERE id = $1`, [c.id]);
+    await ds.query(
+      `UPDATE vendor_contracts SET "endDate" = now() - interval '2 days' WHERE id = $1`,
+      [c.id],
+    );
 
     // Another company's list does not touch it.
     await as('other', () => contracts.findAll(), B);
@@ -145,13 +201,18 @@ describePg('Vendor contract lifecycle', () => {
     const expired = await buyer(() => contracts.findOne(c.id));
     expect(expired.status).toBe(ContractStatus.EXPIRED);
     expect(expired.lifecycleHistory!.at(-1)!.action).toBe('expired');
-    await expect(buyer(() => contracts.amend(c.id, { amendmentType: 'terms', description: 'x' }))).rejects.toThrow(/active/);
+    await expect(
+      buyer(() => contracts.amend(c.id, { amendmentType: 'terms', description: 'x' })),
+    ).rejects.toThrow(/active/);
 
     const renewed = await buyer(() => contracts.renew(c.id, { newEndDate: isoDay(200) }));
     expect(renewed.status).toBe(ContractStatus.ACTIVE);
 
     // A list read expires due contracts of the caller's company too.
-    await ds.query(`UPDATE vendor_contracts SET "endDate" = now() - interval '1 day' WHERE id = $1`, [c.id]);
+    await ds.query(
+      `UPDATE vendor_contracts SET "endDate" = now() - interval '1 day' WHERE id = $1`,
+      [c.id],
+    );
     const list = await buyer(() => contracts.findAll({ status: ContractStatus.EXPIRED }));
     expect(list.map((x) => x.id)).toContain(c.id);
     await expect(as('other', () => contracts.findOne(c.id), B)).rejects.toThrow(/not found/);

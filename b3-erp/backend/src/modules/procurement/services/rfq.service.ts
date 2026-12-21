@@ -237,7 +237,12 @@ export class RFQService {
     const quotes = rfqs.length
       ? await this.quotationRepository.find({ where: { rfqId: In(rfqs.map((r) => r.id)) } })
       : [];
-    const data = rfqs.map((r) => this.toView(r, quotes.filter((q) => q.rfqId === r.id)));
+    const data = rfqs.map((r) =>
+      this.toView(
+        r,
+        quotes.filter((q) => q.rfqId === r.id),
+      ),
+    );
     return { data, total: data.length };
   }
 
@@ -285,7 +290,9 @@ export class RFQService {
     rfq.customFields = {
       ...extras,
       ...(dto.currency !== undefined && { currency: dto.currency }),
-      ...(dto.requiredDeliveryDate !== undefined && { requiredDeliveryDate: dto.requiredDeliveryDate }),
+      ...(dto.requiredDeliveryDate !== undefined && {
+        requiredDeliveryDate: dto.requiredDeliveryDate,
+      }),
       ...(dto.projectId !== undefined && { projectId: dto.projectId }),
     };
     rfq.updatedBy = actor().name;
@@ -365,7 +372,9 @@ export class RFQService {
   async recordQuote(id: string, dto: RecordRFQQuoteDto): Promise<RFQView> {
     const rfq = await this.load(id);
     if (!OPEN_FOR_QUOTES.includes(rfq.status)) {
-      throw new BadRequestException(`RFQ is ${rfq.status}; quotes can be recorded only after it is sent`);
+      throw new BadRequestException(
+        `RFQ is ${rfq.status}; quotes can be recorded only after it is sent`,
+      );
     }
     const vendor = (rfq.vendors ?? []).find((v) => v.vendorId === dto.vendorId);
     if (!vendor) throw new BadRequestException('Vendor was not invited to this RFQ');
@@ -484,7 +493,9 @@ export class RFQService {
 
   async compareQuotations(id: string) {
     const rfq = await this.load(id);
-    const quotes = (await this.quotesOf(rfq.id)).filter((q) => q.status !== QuotationStatus.REJECTED);
+    const quotes = (await this.quotesOf(rfq.id)).filter(
+      (q) => q.status !== QuotationStatus.REJECTED,
+    );
     if (!quotes.length) throw new BadRequestException('No quotes available for comparison');
 
     const items = (rfq.items ?? []).map((line) => {
@@ -505,7 +516,9 @@ export class RFQService {
         .filter((v): v is NonNullable<typeof v> => v !== null);
       const prices = vendorQuotes.map((v) => v.unitPrice);
       const lowest = prices.length ? Math.min(...prices) : 0;
-      const fastest = vendorQuotes.length ? Math.min(...vendorQuotes.map((v) => v.leadTimeDays)) : 0;
+      const fastest = vendorQuotes.length
+        ? Math.min(...vendorQuotes.map((v) => v.leadTimeDays))
+        : 0;
       vendorQuotes.forEach((v) => {
         v.isLowest = v.unitPrice === lowest;
         v.isFastest = v.leadTimeDays === fastest;
@@ -529,7 +542,8 @@ export class RFQService {
     const vendorSummary = quotes.map((q) => {
       const leads = (q.items ?? []).map((i) => num(i.deliveryDays));
       // Score: the evaluator's score when given, else price competitiveness.
-      const priceScore = num(q.totalAmount) > 0 ? round2((lowestTotal / num(q.totalAmount)) * 100) : 0;
+      const priceScore =
+        num(q.totalAmount) > 0 ? round2((lowestTotal / num(q.totalAmount)) * 100) : 0;
       const overallScore =
         q.evaluationScore != null ? num(q.evaluationScore) : anyEvaluated ? 0 : priceScore;
       return {
@@ -543,7 +557,8 @@ export class RFQService {
       };
     });
     const best = vendorSummary.reduce((a, b) =>
-      b.overallScore > a.overallScore || (b.overallScore === a.overallScore && b.totalAmount < a.totalAmount)
+      b.overallScore > a.overallScore ||
+      (b.overallScore === a.overallScore && b.totalAmount < a.totalAmount)
         ? b
         : a,
     );
@@ -565,13 +580,20 @@ export class RFQService {
       throw new BadRequestException(`RFQ is ${rfq.status} and cannot be awarded`);
     }
     const quotes = await this.quotesOf(rfq.id);
-    const winner = quotes.find((q) => q.vendorId === dto.vendorId && q.status !== QuotationStatus.REJECTED);
+    const winner = quotes.find(
+      (q) => q.vendorId === dto.vendorId && q.status !== QuotationStatus.REJECTED,
+    );
     if (!winner) throw new BadRequestException('Quote not found for selected vendor');
 
     const now = new Date();
     for (const q of quotes) {
       if (q.id === winner.id) {
-        Object.assign(q, { status: QuotationStatus.AWARDED, isAwarded: true, awardedDate: now, awardRemarks: dto.justification });
+        Object.assign(q, {
+          status: QuotationStatus.AWARDED,
+          isAwarded: true,
+          awardedDate: now,
+          awardRemarks: dto.justification,
+        });
       } else {
         Object.assign(q, {
           status: QuotationStatus.REJECTED,
@@ -601,7 +623,8 @@ export class RFQService {
     if (rfq.status !== RFQStatus.AWARDED) {
       throw new BadRequestException('RFQ must be awarded before converting to PO');
     }
-    if (rfq.awardedPOId) throw new ConflictException(`RFQ already converted to ${rfq.awardedPONumber}`);
+    if (rfq.awardedPOId)
+      throw new ConflictException(`RFQ already converted to ${rfq.awardedPONumber}`);
     const quote = (await this.quotesOf(rfq.id)).find((q) => q.isAwarded);
     if (!quote) throw new BadRequestException('Awarded quote not found');
 
@@ -834,9 +857,10 @@ export class RFQService {
       awardedByName: extras.awardedBy,
       convertedToPOId: rfq.awardedPOId ?? undefined,
       convertedToPONumber: awardedPONumber ?? undefined,
-      notes: [rfq.notes, extras.cancelReason ? `Cancellation reason: ${extras.cancelReason}` : '']
-        .filter(Boolean)
-        .join('\n') || undefined,
+      notes:
+        [rfq.notes, extras.cancelReason ? `Cancellation reason: ${extras.cancelReason}` : '']
+          .filter(Boolean)
+          .join('\n') || undefined,
       terms: rfq.termsAndConditions ?? undefined,
       createdAt: iso(rfq.createdAt) ?? '',
       updatedAt: iso(rfq.updatedAt) ?? '',

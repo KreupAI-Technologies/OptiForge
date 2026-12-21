@@ -36,7 +36,18 @@ describe('support analytics', () => {
     expect(normalizeTicketStatus(' In Progress ')).toBe('in_progress');
     expect(normalizeTicketStatus('in-progress')).toBe('in_progress');
     expect(normalizeTicketStatus('ON_HOLD')).toBe('on_hold');
-    for (const s of ['open', 'Open', 'new', 'NEW', 'assigned', 'in_progress', 'In Progress', 'pending', 'on_hold', 'reopened']) {
+    for (const s of [
+      'open',
+      'Open',
+      'new',
+      'NEW',
+      'assigned',
+      'in_progress',
+      'In Progress',
+      'pending',
+      'on_hold',
+      'reopened',
+    ]) {
       expect(isOpenTicketStatus(s)).toBe(true);
     }
     for (const s of ['resolved', 'Closed', 'cancelled', '', null, undefined]) {
@@ -55,7 +66,11 @@ describe('support analytics', () => {
     ];
     const a = computeAnalytics(
       tickets,
-      { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2026-03-03T23:59:59Z'), groupBy: 'day' },
+      {
+        from: new Date('2026-03-01T00:00:00Z'),
+        to: new Date('2026-03-03T23:59:59Z'),
+        groupBy: 'day',
+      },
       { categories: new Map(), agents: new Map() },
     );
     expect(a.summary.open).toBe(4);
@@ -71,18 +86,40 @@ describe('support analytics', () => {
   it('buckets by week starting Monday and by month', () => {
     expect(bucketOf(new Date('2026-03-04T10:00:00Z'), 'week')).toBe('2026-03-02');
     expect(bucketOf(new Date('2026-03-04T10:00:00Z'), 'month')).toBe('2026-03');
-    expect(bucketsBetween(new Date('2026-03-01T00:00:00Z'), new Date('2026-03-03T00:00:00Z'), 'day')).toEqual(['2026-03-01', '2026-03-02', '2026-03-03']);
+    expect(
+      bucketsBetween(new Date('2026-03-01T00:00:00Z'), new Date('2026-03-03T00:00:00Z'), 'day'),
+    ).toEqual(['2026-03-01', '2026-03-02', '2026-03-03']);
   });
 
   it('computes response, resolution, SLA and CSAT from tickets', () => {
     const tickets = [
-      t({ status: 'resolved', firstResponseAt: new Date('2026-03-02T08:10:00Z'), resolvedAt: new Date('2026-03-02T10:00:00Z'), csatScore: 5, csatFeedback: 'great', csatSubmittedAt: new Date('2026-03-03T00:00:00Z'), assignedAgentId: 'a1' }),
-      t({ status: 'closed', firstResponseAt: new Date('2026-03-02T09:00:00Z'), firstResponseBreached: true, resolvedAt: new Date('2026-03-03T08:00:00Z'), resolutionBreached: true, csatScore: 2, assignedAgentId: 'a1' }),
+      t({
+        status: 'resolved',
+        firstResponseAt: new Date('2026-03-02T08:10:00Z'),
+        resolvedAt: new Date('2026-03-02T10:00:00Z'),
+        csatScore: 5,
+        csatFeedback: 'great',
+        csatSubmittedAt: new Date('2026-03-03T00:00:00Z'),
+        assignedAgentId: 'a1',
+      }),
+      t({
+        status: 'closed',
+        firstResponseAt: new Date('2026-03-02T09:00:00Z'),
+        firstResponseBreached: true,
+        resolvedAt: new Date('2026-03-03T08:00:00Z'),
+        resolutionBreached: true,
+        csatScore: 2,
+        assignedAgentId: 'a1',
+      }),
       t({ status: 'new', priority: 'low', channel: 'chat' }),
     ];
     const r = computeAnalytics(
       tickets,
-      { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2026-03-03T23:59:59Z'), groupBy: 'day' },
+      {
+        from: new Date('2026-03-01T00:00:00Z'),
+        to: new Date('2026-03-03T23:59:59Z'),
+        groupBy: 'day',
+      },
       { categories: new Map(), agents: new Map([['a1', 'Asha']]) },
     );
     expect(r.summary.total).toBe(3);
@@ -102,7 +139,9 @@ describe('support analytics', () => {
 });
 
 describe('support report templates', () => {
-  const { datasetFor, reportTable } = jest.requireActual('../../../src/modules/support/services/support-analytics.service');
+  const { datasetFor, reportTable } = jest.requireActual(
+    '../../../src/modules/support/services/support-analytics.service',
+  );
   it('picks the dataset from meta, else the category', () => {
     expect(datasetFor({ category: 'Performance' })).toBe('by_agent');
     expect(datasetFor({ category: 'Customer', meta: { dataset: 'trend' } })).toBe('trend');
@@ -112,7 +151,11 @@ describe('support report templates', () => {
   it('builds rows from the analytics', () => {
     const a = computeAnalytics(
       [t({ priority: 'high' }), t({ priority: 'low' })],
-      { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2026-03-03T00:00:00Z'), groupBy: 'day' },
+      {
+        from: new Date('2026-03-01T00:00:00Z'),
+        to: new Date('2026-03-03T00:00:00Z'),
+        groupBy: 'day',
+      },
       { categories: new Map(), agents: new Map() },
     );
     const table = reportTable(a, 'by_priority', 'SLA');

@@ -23,8 +23,7 @@ const actor = () => {
   const c = TenantContext.current();
   return c?.userId ?? c?.username ?? 'system';
 };
-const escapeHtml = (v: string) =>
-  v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 @Injectable()
 export class PmDocumentApprovalsService {
@@ -42,13 +41,16 @@ export class PmDocumentApprovalsService {
    * Send a document for approval. The request remembers who raised it so that
    * person cannot also approve it; the linked document moves to Under Review.
    */
-  async request(dto: RequestDocumentApprovalDto): Promise<PmDocumentApprovalEntity & { emailSent: boolean }> {
+  async request(
+    dto: RequestDocumentApprovalDto,
+  ): Promise<PmDocumentApprovalEntity & { emailSent: boolean }> {
     let doc: PmDocumentEntity | null = null;
     if (dto.documentId) {
       doc = await this.documents.findOne({ where: { id: dto.documentId } });
       if (!doc) throw new NotFoundException(`Document ${dto.documentId} not found`);
       const open = await this.repo.findOne({ where: { documentId: doc.id, status: 'Pending' } });
-      if (open) throw new ConflictException('This document already has a pending approval request.');
+      if (open)
+        throw new ConflictException('This document already has a pending approval request.');
     }
     if (!doc && !dto.documentName) {
       throw new BadRequestException('Choose a document or give its name.');
@@ -77,7 +79,11 @@ export class PmDocumentApprovalsService {
     }
     // Tell the caller whether the approver was actually e-mailed, so a failed
     // delivery can be retried with a reminder instead of looking successful.
-    const emailSent = await this.mail(saved, `Approval requested: ${saved.documentName}`, 'has been sent to you for approval');
+    const emailSent = await this.mail(
+      saved,
+      `Approval requested: ${saved.documentName}`,
+      'has been sent to you for approval',
+    );
     return Object.assign(saved, { emailSent });
   }
 
@@ -131,7 +137,11 @@ export class PmDocumentApprovalsService {
     if (row.status !== 'Pending') {
       throw new ConflictException(`Request is already ${row.status}.`);
     }
-    const sent = await this.mail(row, `Reminder: approval pending for ${row.documentName}`, 'is still waiting for your approval');
+    const sent = await this.mail(
+      row,
+      `Reminder: approval pending for ${row.documentName}`,
+      'is still waiting for your approval',
+    );
     // Someone may have decided the request while the mail was in flight: touch
     // only the reminder fields (atomic increment) instead of saving the
     // snapshot read before sending, which would put the status back to Pending.
@@ -145,7 +155,11 @@ export class PmDocumentApprovalsService {
     return Object.assign(saved, { emailSent: sent });
   }
 
-  private async mail(row: PmDocumentApprovalEntity, subject: string, what: string): Promise<boolean> {
+  private async mail(
+    row: PmDocumentApprovalEntity,
+    subject: string,
+    what: string,
+  ): Promise<boolean> {
     if (!this.email || !row.clientEmail) return false;
     const name = escapeHtml(row.documentName ?? 'A document');
     const due = row.dueDate ? ` Please respond by ${escapeHtml(row.dueDate)}.` : '';
@@ -161,7 +175,10 @@ export class PmDocumentApprovalsService {
     }
   }
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmDocumentApprovalEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmDocumentApprovalEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -183,7 +200,10 @@ export class PmDocumentApprovalsService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmDocumentApprovalEntity>): Promise<PmDocumentApprovalEntity> {
+  async update(
+    id: string,
+    data: Partial<PmDocumentApprovalEntity>,
+  ): Promise<PmDocumentApprovalEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

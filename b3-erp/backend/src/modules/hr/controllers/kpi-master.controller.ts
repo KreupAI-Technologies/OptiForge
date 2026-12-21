@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { KpiMasterService } from '../services/kpi-master.service';
 import { KpiMaster } from '../entities/kpi-master.entity';
@@ -43,10 +34,7 @@ export class KpiMasterController {
   }
 
   @Put(':id')
-  update(
-    @Param('id') id: string,
-    @Body() body: UpdateKpiMasterDto,
-  ): Promise<KpiMaster> {
+  update(@Param('id') id: string, @Body() body: UpdateKpiMasterDto): Promise<KpiMaster> {
     return this.service.update(id, body);
   }
 

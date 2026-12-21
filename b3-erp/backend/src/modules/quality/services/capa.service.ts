@@ -9,7 +9,11 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Statuses after which a CAPA is no longer open work. */
-export const CAPA_FINAL_STATUSES: CAPAStatus[] = [CAPAStatus.CLOSED, CAPAStatus.REJECTED, CAPAStatus.CANCELLED];
+export const CAPA_FINAL_STATUSES: CAPAStatus[] = [
+  CAPAStatus.CLOSED,
+  CAPAStatus.REJECTED,
+  CAPAStatus.CANCELLED,
+];
 
 export interface CAPAStatistics {
   total: number;
@@ -57,10 +61,15 @@ export class CAPAService {
     return this.mapToResponseDto(saved);
   }
 
-  async findAll(filters?: { status?: CAPAStatus; ownerName?: string; ncrId?: string }): Promise<CAPAResponseDto[]> {
+  async findAll(filters?: {
+    status?: CAPAStatus;
+    ownerName?: string;
+    ncrId?: string;
+  }): Promise<CAPAResponseDto[]> {
     const query = this.capaRepository.createQueryBuilder('capa');
     if (filters?.status) query.andWhere('capa.status = :status', { status: filters.status });
-    if (filters?.ownerName) query.andWhere('capa.ownerName = :ownerName', { ownerName: filters.ownerName });
+    if (filters?.ownerName)
+      query.andWhere('capa.ownerName = :ownerName', { ownerName: filters.ownerName });
     if (filters?.ncrId) query.andWhere('capa.ncrId = :ncrId', { ncrId: filters.ncrId });
     query.orderBy('capa.createdAt', 'DESC');
     const results = await query.getMany();
@@ -150,7 +159,11 @@ export class CAPAService {
   /** Actions are done: hand the CAPA to quality for verification. */
   async submitForVerification(id: string, submittedBy?: string): Promise<CAPAResponseDto> {
     const capa = await this.load(id);
-    this.expect(capa, [CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTED], 'submitted for verification');
+    this.expect(
+      capa,
+      [CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTED],
+      'submitted for verification',
+    );
     if (!capa.isImplemented) {
       capa.isImplemented = true;
       capa.implementedBy = actor(submittedBy);
@@ -162,7 +175,12 @@ export class CAPAService {
     return this.save(capa);
   }
 
-  async verify(id: string, verifiedBy?: string, isEffective = true, results?: string): Promise<CAPAResponseDto> {
+  async verify(
+    id: string,
+    verifiedBy?: string,
+    isEffective = true,
+    results?: string,
+  ): Promise<CAPAResponseDto> {
     const capa = await this.load(id);
     this.expect(capa, [CAPAStatus.IMPLEMENTED, CAPAStatus.PENDING_VERIFICATION], 'verified');
     capa.verifiedBy = actor(verifiedBy);
@@ -212,7 +230,10 @@ export class CAPAService {
       if (open && c.targetDate && isoDay(c.targetDate) < today) overdue++;
       if (c.status === CAPAStatus.CLOSED && c.closedAt) {
         const from = c.initiatedAt ?? c.createdAt;
-        completedDays += Math.max(0, (new Date(c.closedAt).getTime() - new Date(from).getTime()) / 86_400_000);
+        completedDays += Math.max(
+          0,
+          (new Date(c.closedAt).getTime() - new Date(from).getTime()) / 86_400_000,
+        );
         completed++;
       }
       if (c.verifiedAt) {

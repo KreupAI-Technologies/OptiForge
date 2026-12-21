@@ -32,7 +32,10 @@ const DB = 'pm_e_dispatch_yard_pod_it';
 const A = '00000000-0000-4000-8000-0000000000a1';
 const B = '00000000-0000-4000-8000-0000000000b2';
 const as = <T>(companyId: string, fn: () => Promise<T>) =>
-  TenantContext.run({ companyId, userId: 'planner', username: 'planner', isSystemAdmin: false }, fn);
+  TenantContext.run(
+    { companyId, userId: 'planner', username: 'planner', isSystemAdmin: false },
+    fn,
+  );
 const inA = <T>(fn: () => Promise<T>) => as(A, fn);
 
 describePg('Logistics dispatch, yard and proof of delivery', () => {
@@ -66,7 +69,11 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id.slice(-2)}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id.slice(-2)}`,
+        id,
+      ]);
     }
     // Trips reference vehicles and drivers; those masters carry many columns irrelevant here.
     for (const t of ['logistics_drivers', 'logistics_vehicles']) {
@@ -90,9 +97,19 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
   });
 
   const vehicle = (code: string) =>
-    ds.query(`INSERT INTO logistics_vehicles (id, "vehicleCode", "companyId") VALUES (gen_random_uuid(), $1, $2) RETURNING id`, [code, A]).then((r) => r[0].id as string);
+    ds
+      .query(
+        `INSERT INTO logistics_vehicles (id, "vehicleCode", "companyId") VALUES (gen_random_uuid(), $1, $2) RETURNING id`,
+        [code, A],
+      )
+      .then((r) => r[0].id as string);
   const driver = (code: string) =>
-    ds.query(`INSERT INTO logistics_drivers (id, "driverCode", "companyId") VALUES (gen_random_uuid(), $1, $2) RETURNING id`, [code, A]).then((r) => r[0].id as string);
+    ds
+      .query(
+        `INSERT INTO logistics_drivers (id, "driverCode", "companyId") VALUES (gen_random_uuid(), $1, $2) RETURNING id`,
+        [code, A],
+      )
+      .then((r) => r[0].id as string);
   const trip = (n: string, vehicleId: string, driverId: string) =>
     inA(() =>
       trips.create({
@@ -111,7 +128,12 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
     );
 
   it('schedules a planned trip once, and refuses a vehicle or driver already booked', async () => {
-    const [v1, v2, d1, d2] = [await vehicle('V1'), await vehicle('V2'), await driver('D1'), await driver('D2')];
+    const [v1, v2, d1, d2] = [
+      await vehicle('V1'),
+      await vehicle('V2'),
+      await driver('D1'),
+      await driver('D2'),
+    ];
     const t1 = await trip('T-1', v1, d1);
     expect(t1.status).toBe(TripStatus.PLANNED);
     await expect(inA(() => trips.startTrip(t1.id))).rejects.toThrow(/Only scheduled/);
@@ -119,9 +141,13 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
     await expect(inA(() => trips.scheduleTrip(t1.id))).rejects.toThrow(/cannot be scheduled/);
 
     const sameVehicle = await trip('T-2', v1, d2);
-    await expect(inA(() => trips.scheduleTrip(sameVehicle.id))).rejects.toThrow(/vehicle is already on trip T-1/);
+    await expect(inA(() => trips.scheduleTrip(sameVehicle.id))).rejects.toThrow(
+      /vehicle is already on trip T-1/,
+    );
     const sameDriver = await trip('T-3', v2, d1);
-    await expect(inA(() => trips.scheduleTrip(sameDriver.id))).rejects.toThrow(/driver is already on trip T-1/);
+    await expect(inA(() => trips.scheduleTrip(sameDriver.id))).rejects.toThrow(
+      /driver is already on trip T-1/,
+    );
 
     expect((await inA(() => trips.startTrip(t1.id))).status).toBe(TripStatus.IN_PROGRESS);
     expect((await inA(() => trips.completeTrip(t1.id))).status).toBe(TripStatus.COMPLETED);
@@ -147,19 +173,26 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
       } as any),
     );
     await inA(() => trips.startTrip(t.id));
-    expect((await inA(() => ds.getRepository(Shipment).findOneByOrFail({ id: linked.id }))).status).toBe(ShipmentStatus.DISPATCHED);
+    expect(
+      (await inA(() => ds.getRepository(Shipment).findOneByOrFail({ id: linked.id }))).status,
+    ).toBe(ShipmentStatus.DISPATCHED);
 
     // GPS tracking marks an overdue running trip Delayed.
     await inA(() => ds.getRepository(Trip).update(t.id, { status: TripStatus.DELAYED }));
     const other = await trip('T-10', v, d2);
-    await expect(inA(() => trips.scheduleTrip(other.id))).rejects.toThrow(/vehicle is already on trip T-9 \(Delayed\)/);
+    await expect(inA(() => trips.scheduleTrip(other.id))).rejects.toThrow(
+      /vehicle is already on trip T-9 \(Delayed\)/,
+    );
     expect((await inA(() => trips.completeTrip(t.id))).status).toBe(TripStatus.COMPLETED);
 
     // Two releases sharing a vehicle: only one wins.
     const [d3, d4] = [await driver('D11'), await driver('D12')];
     const a = await trip('T-11', v, d3);
     const b = await trip('T-12', v, d4);
-    const results = await Promise.allSettled([inA(() => trips.scheduleTrip(a.id)), inA(() => trips.scheduleTrip(b.id))]);
+    const results = await Promise.allSettled([
+      inA(() => trips.scheduleTrip(a.id)),
+      inA(() => trips.scheduleTrip(b.id)),
+    ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   });
 
@@ -202,9 +235,17 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
       } as any),
     );
     const pod = (lines: any[]) =>
-      inA(() => gps.recordPod(shipment.id, { receivedByName: 'Mani', signatureAttachmentId: sig.id, lines }));
+      inA(() =>
+        gps.recordPod(shipment.id, {
+          receivedByName: 'Mani',
+          signatureAttachmentId: sig.id,
+          lines,
+        }),
+      );
 
-    await expect(pod([{ shipmentItemId: cabinets.id, deliveredQuantity: 10 }])).rejects.toThrow(/Count every line: PNL/);
+    await expect(pod([{ shipmentItemId: cabinets.id, deliveredQuantity: 10 }])).rejects.toThrow(
+      /Count every line: PNL/,
+    );
     await expect(
       pod([
         { shipmentItemId: cabinets.id, deliveredQuantity: 10, damagedQuantity: 1 },
@@ -220,13 +261,25 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
 
     const done = await pod([
       { shipmentItemId: cabinets.id, deliveredQuantity: 10 },
-      { shipmentItemId: panels.id, deliveredQuantity: 3, damagedQuantity: 1, notes: 'corner dented' },
+      {
+        shipmentItemId: panels.id,
+        deliveredQuantity: 3,
+        damagedQuantity: 1,
+        notes: 'corner dented',
+      },
     ]);
     expect(done.status).toBe(ShipmentStatus.PARTIALLY_DELIVERED);
-    const items = await inA(() => ds.getRepository(ShipmentItem).find({ where: { shipmentId: shipment.id } }));
-    expect(items.find((i) => i.itemCode === 'PNL')).toMatchObject({ deliveredQuantity: '3.000', damagedQuantity: '1.000' });
+    const items = await inA(() =>
+      ds.getRepository(ShipmentItem).find({ where: { shipmentId: shipment.id } }),
+    );
+    expect(items.find((i) => i.itemCode === 'PNL')).toMatchObject({
+      deliveredQuantity: '3.000',
+      damagedQuantity: '1.000',
+    });
     const exc = await inA(() =>
-      ds.getRepository(TrackingEvent).findOneByOrFail({ shipmentId: shipment.id, exceptionType: EXCEPTION_SHORT_DELIVERY }),
+      ds
+        .getRepository(TrackingEvent)
+        .findOneByOrFail({ shipmentId: shipment.id, exceptionType: EXCEPTION_SHORT_DELIVERY }),
     );
     expect(exc.exceptionStatus).toBe('Open');
     expect(exc.description).toMatch(/PNL 3\/5 nos, 1 damaged, 1 missing, corner dented/);

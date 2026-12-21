@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { ProjectPlanEntity } from '../entities/project-plan.entity';
 import { ProjectPlansService } from '../services/project-plans.service';
 
@@ -58,10 +48,7 @@ export class ProjectPlansController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.projectPlansService.delete(companyOr(companyId, 'default'), id);
   }
 }

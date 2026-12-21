@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { CabinetMarkingService } from '../services/cabinet-marking.service';
 import { CabinetMarkingTask } from '../entities/cabinet-marking-task.entity';
 

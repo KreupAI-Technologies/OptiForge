@@ -39,12 +39,7 @@ export class CategoryService {
   ): Promise<{ data: Category[]; total: number; page: number; limit: number }> {
     const { search, categoryType, isActive, parentCategoryId, level } = filters;
 
-    const {
-      page = 1,
-      limit = 10,
-      sortBy = 'sortOrder',
-      sortOrder = 'ASC',
-    } = pagination;
+    const { page = 1, limit = 10, sortBy = 'sortOrder', sortOrder = 'ASC' } = pagination;
 
     const queryBuilder = this.categoryRepository.createQueryBuilder('category');
 
@@ -73,10 +68,9 @@ export class CategoryService {
       if (parentCategoryId === null || parentCategoryId === '') {
         queryBuilder.andWhere('category.parentCategoryId IS NULL');
       } else {
-        queryBuilder.andWhere(
-          'category.parentCategoryId = :parentCategoryId',
-          { parentCategoryId },
-        );
+        queryBuilder.andWhere('category.parentCategoryId = :parentCategoryId', {
+          parentCategoryId,
+        });
       }
     }
 
@@ -129,10 +123,7 @@ export class CategoryService {
     return category;
   }
 
-  async findByCode(
-    categoryCode: string,
-    categoryType: string,
-  ): Promise<Category | null> {
+  async findByCode(categoryCode: string, categoryType: string): Promise<Category | null> {
     return this.categoryRepository.findOne({
       where: { categoryCode, categoryType: categoryType as any },
     });
@@ -165,9 +156,7 @@ export class CategoryService {
 
       // Ensure parent category is of the same type
       if (parentCategory.categoryType !== createCategoryDto.categoryType) {
-        throw new BadRequestException(
-          'Parent category must be of the same type',
-        );
+        throw new BadRequestException('Parent category must be of the same type');
       }
 
       level = parentCategory.level + 1;
@@ -181,10 +170,7 @@ export class CategoryService {
     return this.categoryRepository.save(category);
   }
 
-  async update(
-    id: string,
-    updateCategoryDto: UpdateCategoryDto,
-  ): Promise<Category> {
+  async update(id: string, updateCategoryDto: UpdateCategoryDto): Promise<Category> {
     const category = await this.findOne(id);
 
     // Check if category code is being changed and if it already exists
@@ -192,12 +178,8 @@ export class CategoryService {
       updateCategoryDto.categoryCode &&
       updateCategoryDto.categoryCode !== category.categoryCode
     ) {
-      const categoryType =
-        updateCategoryDto.categoryType || category.categoryType;
-      const existingCategory = await this.findByCode(
-        updateCategoryDto.categoryCode,
-        categoryType,
-      );
+      const categoryType = updateCategoryDto.categoryType || category.categoryType;
+      const existingCategory = await this.findByCode(updateCategoryDto.categoryCode, categoryType);
       if (existingCategory) {
         throw new ConflictException(
           `Category with code ${updateCategoryDto.categoryCode} and type ${categoryType} already exists`,
@@ -226,23 +208,15 @@ export class CategoryService {
         }
 
         // Ensure parent category is of the same type
-        const categoryType =
-          updateCategoryDto.categoryType || category.categoryType;
+        const categoryType = updateCategoryDto.categoryType || category.categoryType;
         if (parentCategory.categoryType !== categoryType) {
-          throw new BadRequestException(
-            'Parent category must be of the same type',
-          );
+          throw new BadRequestException('Parent category must be of the same type');
         }
 
         // Check if the new parent is not a descendant of this category
-        const isDescendant = await this.isDescendant(
-          updateCategoryDto.parentCategoryId,
-          id,
-        );
+        const isDescendant = await this.isDescendant(updateCategoryDto.parentCategoryId, id);
         if (isDescendant) {
-          throw new BadRequestException(
-            'Cannot set a descendant category as parent',
-          );
+          throw new BadRequestException('Cannot set a descendant category as parent');
         }
 
         category.level = parentCategory.level + 1;
@@ -290,9 +264,7 @@ export class CategoryService {
     const rootCategories = await queryBuilder.getMany();
 
     // Load children recursively
-    await Promise.all(
-      rootCategories.map((category) => this.loadChildren(category)),
-    );
+    await Promise.all(rootCategories.map((category) => this.loadChildren(category)));
 
     return rootCategories;
   }
@@ -339,9 +311,7 @@ export class CategoryService {
     });
 
     if (category.children && category.children.length > 0) {
-      await Promise.all(
-        category.children.map((child) => this.loadChildren(child)),
-      );
+      await Promise.all(category.children.map((child) => this.loadChildren(child)));
     }
   }
 
@@ -363,10 +333,7 @@ export class CategoryService {
     return path.join(' > ');
   }
 
-  private async isDescendant(
-    ancestorId: string,
-    descendantId: string,
-  ): Promise<boolean> {
+  private async isDescendant(ancestorId: string, descendantId: string): Promise<boolean> {
     const ancestor = await this.categoryRepository.findOne({
       where: { id: ancestorId },
     });
@@ -378,10 +345,7 @@ export class CategoryService {
     return this.isDescendant(ancestor.parentCategoryId, descendantId);
   }
 
-  private async updateChildrenLevels(
-    parentId: string,
-    parentLevel: number,
-  ): Promise<void> {
+  private async updateChildrenLevels(parentId: string, parentLevel: number): Promise<void> {
     const children = await this.categoryRepository.find({
       where: { parentCategoryId: parentId },
     });

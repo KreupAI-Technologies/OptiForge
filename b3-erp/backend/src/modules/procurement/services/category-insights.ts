@@ -6,7 +6,13 @@
  * `actualSavings` columns are not used: nothing keeps them up to date.
  */
 
-const COMMITTED = new Set(['approved', 'in progress', 'partially received', 'fully received', 'closed']);
+const COMMITTED = new Set([
+  'approved',
+  'in progress',
+  'partially received',
+  'fully received',
+  'closed',
+]);
 
 const num = (v: unknown) => {
   const n = Number(v);
@@ -45,13 +51,20 @@ export function categoryOverview(
   const months: Array<{ key: string; label: string }> = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date(Date.UTC(year, now.getUTCMonth() - i, 1));
-    months.push({ key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`, label: monthLabels[d.getUTCMonth()] });
+    months.push({
+      key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`,
+      label: monthLabels[d.getUTCMonth()],
+    });
   }
   const committed = orders
     .filter((o) => o.vendorId && o.poDate && COMMITTED.has(String(o.status ?? '').toLowerCase()))
     .map((o) => {
       const d = new Date(o.poDate as string);
-      return { vendorId: o.vendorId as string, d, amount: num(o.totalAmount) * (num(o.exchangeRate) || 1) };
+      return {
+        vendorId: o.vendorId as string,
+        d,
+        amount: num(o.totalAmount) * (num(o.exchangeRate) || 1),
+      };
     })
     .filter((o) => Number.isFinite(o.d.getTime()));
 
@@ -63,10 +76,18 @@ export function categoryOverview(
     for (const o of ytd) quarters[Math.floor(o.d.getUTCMonth() / 3)] += o.amount;
     const monthly = months.map((m) => ({
       month: m.label,
-      spend: Math.round(mine.filter((o) => `${o.d.getUTCFullYear()}-${o.d.getUTCMonth()}` === m.key).reduce((n, o) => n + o.amount, 0)),
+      spend: Math.round(
+        mine
+          .filter((o) => `${o.d.getUTCFullYear()}-${o.d.getUTCMonth()}` === m.key)
+          .reduce((n, o) => n + o.amount, 0),
+      ),
     }));
     const own = initiatives.filter(
-      (i) => String(i.category ?? '').trim().toLowerCase() === c.name.trim().toLowerCase() && String(i.status ?? '').toLowerCase() !== 'cancelled',
+      (i) =>
+        String(i.category ?? '')
+          .trim()
+          .toLowerCase() === c.name.trim().toLowerCase() &&
+        String(i.status ?? '').toLowerCase() !== 'cancelled',
     );
     const spentYtd = Math.round(ytd.reduce((n, o) => n + o.amount, 0));
     const budget = num(c.budget);
@@ -77,7 +98,8 @@ export function categoryOverview(
       utilization: budget ? Math.round((spentYtd / budget) * 1000) / 10 : null,
       actualSavings: Math.round(own.reduce((n, i) => n + num(i.actualSavings), 0)),
       initiatives: own.length,
-      activeInitiatives: own.filter((i) => String(i.status ?? '').toLowerCase() === 'active').length,
+      activeInitiatives: own.filter((i) => String(i.status ?? '').toLowerCase() === 'active')
+        .length,
       monthly,
       quarters: quarters.map(Math.round),
     };

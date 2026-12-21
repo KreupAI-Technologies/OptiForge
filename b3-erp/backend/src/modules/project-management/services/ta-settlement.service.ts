@@ -67,7 +67,12 @@ export class TASettlementService {
   }
 
   /** A claim by the signed-in engineer, submitted for approval. */
-  async createClaim(input: { projectId: string; amount: number; description: string; date?: string }): Promise<ProjectTravelClaim> {
+  async createClaim(input: {
+    projectId: string;
+    amount: number;
+    description: string;
+    date?: string;
+  }): Promise<ProjectTravelClaim> {
     const project = await this.project(input.projectId);
     const me = TenantContext.current();
     const claim = await this.claims().create({

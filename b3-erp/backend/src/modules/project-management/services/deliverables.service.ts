@@ -11,7 +11,10 @@ export class DeliverablesService {
     private readonly repo: Repository<DeliverableEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<DeliverableEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<DeliverableEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -25,7 +28,11 @@ export class DeliverablesService {
 
   async create(data: Partial<DeliverableEntity>): Promise<DeliverableEntity> {
     const dependencies = Array.isArray(data.dependencies) ? data.dependencies : [];
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, dependencies });
+    const row = this.repo.create({
+      companyId: companyOr(undefined, 'default'),
+      ...data,
+      dependencies,
+    });
     return this.repo.save(row);
   }
 

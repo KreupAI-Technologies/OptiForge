@@ -1,11 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { PlannedOrder, PlannedOrderStatus, PlannedOrderType } from '../entities/planned-order.entity';
+import {
+  PlannedOrder,
+  PlannedOrderStatus,
+  PlannedOrderType,
+} from '../entities/planned-order.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PurchaseRequisitionService } from '../../procurement/services/purchase-requisition.service';
 import { PRPriority, PRType } from '../../procurement/entities/purchase-requisition.entity';
@@ -20,7 +20,8 @@ export interface ReleasedDocument {
 const day = (d: Date | string | null | undefined): string | undefined =>
   d ? new Date(d).toISOString().slice(0, 10) : undefined;
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 @Injectable()
 export class PlannedOrderService {
@@ -113,20 +114,30 @@ export class PlannedOrderService {
       { status: 'released' },
     );
     if (!claim.affected) {
-      throw new BadRequestException(`Planned order ${order.orderNumber} is ${order.status}; only planned or firmed orders can be released`);
+      throw new BadRequestException(
+        `Planned order ${order.orderNumber} is ${order.status}; only planned or firmed orders can be released`,
+      );
     }
     try {
-      const document = order.orderType === 'purchase' ? await this.raiseRequisition(order) : await this.raiseWorkOrder(order);
+      const document =
+        order.orderType === 'purchase'
+          ? await this.raiseRequisition(order)
+          : await this.raiseWorkOrder(order);
       await this.plannedOrderRepository.update({ id }, { releasedOrderId: document.id });
       return { plannedOrder: await this.findOne(id), document };
     } catch (err) {
-      await this.plannedOrderRepository.update({ id, status: 'released' }, { status: order.status });
+      await this.plannedOrderRepository.update(
+        { id, status: 'released' },
+        { status: order.status },
+      );
       throw err;
     }
   }
 
   private priorityOf(order: PlannedOrder): PRPriority {
-    const daysLeft = order.dueDate ? (new Date(order.dueDate).getTime() - Date.now()) / 86_400_000 : Infinity;
+    const daysLeft = order.dueDate
+      ? (new Date(order.dueDate).getTime() - Date.now()) / 86_400_000
+      : Infinity;
     if (order.priority <= 1 || daysLeft < (order.leadTimeDays ?? 0)) return PRPriority.URGENT;
     if (order.priority <= 3) return PRPriority.HIGH;
     return PRPriority.MEDIUM;
@@ -188,7 +199,9 @@ export class PlannedOrderService {
   async firm(id: string): Promise<PlannedOrder> {
     const order = await this.findOne(id);
     if (order.status !== 'planned') {
-      throw new BadRequestException(`Planned order ${order.orderNumber} is ${order.status}; only a planned order can be firmed`);
+      throw new BadRequestException(
+        `Planned order ${order.orderNumber} is ${order.status}; only a planned order can be firmed`,
+      );
     }
     order.status = 'firmed';
     order.firmedBy = actor();

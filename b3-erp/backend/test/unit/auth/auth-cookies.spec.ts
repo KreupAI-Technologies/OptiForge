@@ -22,7 +22,9 @@ describe('auth cookie settings', () => {
         AUTH_COOKIE_DOMAIN: '.Acme.com',
       }),
     ).toEqual({ secure: true, sameSite: 'strict', domain: 'acme.com' });
-    expect(authCookieSettings({ NODE_ENV: 'production', AUTH_COOKIE_SECURE: 'false' }).secure).toBe(false);
+    expect(authCookieSettings({ NODE_ENV: 'production', AUTH_COOKIE_SECURE: 'false' }).secure).toBe(
+      false,
+    );
   });
 
   it('set and clear options carry the same attributes, so logout really clears', () => {
@@ -41,16 +43,24 @@ describe('auth cookie settings', () => {
 
     it('accepts the defaults and a parent domain of the frontend', () => {
       expect(authCookieProblems(prod, true)).toEqual({ errors: [], warnings: [] });
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'acme.com' }, true).errors).toEqual([]);
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'app.acme.com' }, true).errors).toEqual([]);
+      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'acme.com' }, true).errors).toEqual(
+        [],
+      );
+      expect(
+        authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'app.acme.com' }, true).errors,
+      ).toEqual([]);
     });
 
     it('refuses a domain the frontend is not under, or a bare TLD', () => {
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'other.com' }, true).errors[0]).toMatch(
-        /does not contain/,
+      expect(
+        authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'other.com' }, true).errors[0],
+      ).toMatch(/does not contain/);
+      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'com' }, true).errors).toHaveLength(
+        1,
       );
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'com' }, true).errors).toHaveLength(1);
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'a b.com' }, true).errors).toHaveLength(1);
+      expect(
+        authCookieProblems({ ...prod, AUTH_COOKIE_DOMAIN: 'a b.com' }, true).errors,
+      ).toHaveLength(1);
     });
 
     it('refuses SameSite=None without Secure and warns about third-party cookies', () => {
@@ -63,11 +73,19 @@ describe('auth cookie settings', () => {
     });
 
     it('refuses typos and plain-HTTP cookies in production', () => {
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SAMESITE: 'lose' }, true).errors).toHaveLength(1);
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'yes' }, true).errors).toHaveLength(1);
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'false' }, true).errors[0]).toMatch(/plain HTTP/);
+      expect(
+        authCookieProblems({ ...prod, AUTH_COOKIE_SAMESITE: 'lose' }, true).errors,
+      ).toHaveLength(1);
+      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'yes' }, true).errors).toHaveLength(
+        1,
+      );
+      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'false' }, true).errors[0]).toMatch(
+        /plain HTTP/,
+      );
       // The demo only warns.
-      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'false' }, false).errors).toEqual([]);
+      expect(authCookieProblems({ ...prod, AUTH_COOKIE_SECURE: 'false' }, false).errors).toEqual(
+        [],
+      );
     });
 
     it('is part of the startup check', () => {

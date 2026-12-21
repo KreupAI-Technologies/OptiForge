@@ -46,10 +46,7 @@ export class ProcurementRiskAssessmentService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementRiskAssessment> {
+  async findOne(companyId: string, id: string): Promise<ProcurementRiskAssessment> {
     const entity = await this.repository.findOne({ where: { id, companyId } });
     if (!entity) {
       throw new NotFoundException(`Risk Assessment with ID ${id} not found`);

@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 @Entity('petty_cash')
 export class PettyCash {
@@ -7,39 +14,39 @@ export class PettyCash {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    custodian: string; // Employee ID
+  @Column()
+  custodian: string; // Employee ID
 
-    @Column('decimal', { precision: 10, scale: 2 })
-    amount: number;
+  @Column('decimal', { precision: 10, scale: 2 })
+  amount: number;
 
-    @Column({ type: 'date' })
-    date: Date;
+  @Column({ type: 'date' })
+  date: Date;
 
-    @Column()
-    purpose: string;
+  @Column()
+  purpose: string;
 
-    @Column()
-    category: string;
+  @Column()
+  category: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    receiptNumber: string;
+  @Column({ type: 'varchar', nullable: true })
+  receiptNumber: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    approvedBy: string;
+  @Column({ type: 'varchar', nullable: true })
+  approvedBy: string;
 
-    @Column({ type: 'enum', enum: ['pending', 'approved', 'rejected'], default: 'pending' })
-    status: string;
+  @Column({ type: 'enum', enum: ['pending', 'approved', 'rejected'], default: 'pending' })
+  status: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    remarks: string;
+  @Column({ type: 'varchar', nullable: true })
+  remarks: string;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

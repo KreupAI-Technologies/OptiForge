@@ -62,8 +62,22 @@ describe('SecretBox', () => {
 describe('JwtStrategy', () => {
   const sessions = { isActive: jest.fn(async (sid: string) => sid === 'open') };
   const current: Record<string, any> = {
-    u: { permissions: ['SALES_VIEW'], isSystemAdmin: false, companyId: 'c1', employeeId: null, mustChangePassword: false, status: 'Active' },
-    blocked: { permissions: ['*'], isSystemAdmin: true, companyId: null, employeeId: null, mustChangePassword: false, status: 'Suspended' },
+    u: {
+      permissions: ['SALES_VIEW'],
+      isSystemAdmin: false,
+      companyId: 'c1',
+      employeeId: null,
+      mustChangePassword: false,
+      status: 'Active',
+    },
+    blocked: {
+      permissions: ['*'],
+      isSystemAdmin: true,
+      companyId: null,
+      employeeId: null,
+      mustChangePassword: false,
+      status: 'Suspended',
+    },
   };
   const auth = {
     currentIdentity: jest.fn(async (id: string) => current[id] ?? null),
@@ -72,9 +86,15 @@ describe('JwtStrategy', () => {
   const REQ = { ip: '203.0.113.5' };
   const strategy = new JwtStrategy({ get: () => 'secret' } as any, sessions as any, auth as any);
   it('refuses refresh and MFA-step tokens as access tokens', async () => {
-    await expect(strategy.validate(REQ, { sub: 'u', type: 'refresh', sid: 'open' })).rejects.toThrow();
-    await expect(strategy.validate(REQ, { sub: 'u', type: 'mfa-login', sid: 'open' })).rejects.toThrow();
-    await expect(strategy.validate(REQ, { sub: 'u', username: 'x', sid: 'open' })).resolves.toMatchObject({
+    await expect(
+      strategy.validate(REQ, { sub: 'u', type: 'refresh', sid: 'open' }),
+    ).rejects.toThrow();
+    await expect(
+      strategy.validate(REQ, { sub: 'u', type: 'mfa-login', sid: 'open' }),
+    ).rejects.toThrow();
+    await expect(
+      strategy.validate(REQ, { sub: 'u', username: 'x', sid: 'open' }),
+    ).resolves.toMatchObject({
       id: 'u',
       username: 'x',
       sid: 'open',
@@ -83,14 +103,33 @@ describe('JwtStrategy', () => {
 
   it('uses the roles and company the user has now, not the ones in the token', async () => {
     await expect(
-      strategy.validate(REQ, { sub: 'u', username: 'x', sid: 'open', permissions: ['*'], isSystemAdmin: true, companyId: 'other' }),
-    ).resolves.toMatchObject({ permissions: ['SALES_VIEW'], isSystemAdmin: false, companyId: 'c1' });
-    await expect(strategy.validate(REQ, { sub: 'blocked', username: 'b', sid: 'open' })).rejects.toThrow(/session has ended/);
-    await expect(strategy.validate(REQ, { sub: 'deleted', username: 'd', sid: 'open' })).rejects.toThrow(/session has ended/);
+      strategy.validate(REQ, {
+        sub: 'u',
+        username: 'x',
+        sid: 'open',
+        permissions: ['*'],
+        isSystemAdmin: true,
+        companyId: 'other',
+      }),
+    ).resolves.toMatchObject({
+      permissions: ['SALES_VIEW'],
+      isSystemAdmin: false,
+      companyId: 'c1',
+    });
+    await expect(
+      strategy.validate(REQ, { sub: 'blocked', username: 'b', sid: 'open' }),
+    ).rejects.toThrow(/session has ended/);
+    await expect(
+      strategy.validate(REQ, { sub: 'deleted', username: 'd', sid: 'open' }),
+    ).rejects.toThrow(/session has ended/);
   });
 
   it('refuses a token whose session has ended, or that names none', async () => {
-    await expect(strategy.validate(REQ, { sub: 'u', username: 'x', sid: 'ended' })).rejects.toThrow(/session has ended/);
-    await expect(strategy.validate(REQ, { sub: 'u', username: 'x' })).rejects.toThrow(/session has ended/);
+    await expect(strategy.validate(REQ, { sub: 'u', username: 'x', sid: 'ended' })).rejects.toThrow(
+      /session has ended/,
+    );
+    await expect(strategy.validate(REQ, { sub: 'u', username: 'x' })).rejects.toThrow(
+      /session has ended/,
+    );
   });
 });

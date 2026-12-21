@@ -38,7 +38,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([items, 5]),
@@ -59,7 +63,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([activeItems, 3]),
@@ -69,10 +77,9 @@ describe('ItemService', () => {
       const result = await service.findAll({ status: ItemStatus.ACTIVE });
 
       expect(result.data).toHaveLength(3);
-      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-        'item.status = :status',
-        { status: ItemStatus.ACTIVE },
-      );
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('item.status = :status', {
+        status: ItemStatus.ACTIVE,
+      });
     });
 
     it('should filter items by search term', async () => {
@@ -81,7 +88,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([items, 1]),
@@ -100,7 +111,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([rawMaterials, 2]),
@@ -129,9 +144,7 @@ describe('ItemService', () => {
     it('should throw NotFoundException if item not found', async () => {
       mockRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.findOne('non-existent-id')).rejects.toThrow(NotFoundException);
     });
 
     it('should calculate stock status for returned item', async () => {
@@ -187,9 +200,7 @@ describe('ItemService', () => {
 
       mockRepository.findOne.mockResolvedValue(existingItem as any);
 
-      await expect(service.create(createDto as any)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.create(createDto as any)).rejects.toThrow(ConflictException);
     });
 
     it('should throw ConflictException if barcode already exists', async () => {
@@ -199,9 +210,7 @@ describe('ItemService', () => {
         .mockResolvedValueOnce(null) // itemCode check
         .mockResolvedValueOnce(ItemFactory.create() as any); // barcode check
 
-      await expect(service.create(createDto as any)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.create(createDto as any)).rejects.toThrow(ConflictException);
     });
   });
 
@@ -211,9 +220,7 @@ describe('ItemService', () => {
       const updateDto = { itemName: 'Updated Item Name' };
       const updatedItem = { ...item, ...updateDto };
 
-      mockRepository.findOne
-        .mockResolvedValueOnce(item as any)
-        .mockResolvedValueOnce(null);
+      mockRepository.findOne.mockResolvedValueOnce(item as any).mockResolvedValueOnce(null);
       mockRepository.save.mockResolvedValue(updatedItem as any);
 
       const result = await service.update(item.id, updateDto as any);
@@ -230,9 +237,7 @@ describe('ItemService', () => {
         .mockResolvedValueOnce(item as any)
         .mockResolvedValueOnce(existingItem as any);
 
-      await expect(service.update(item.id, updateDto as any)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.update(item.id, updateDto as any)).rejects.toThrow(ConflictException);
     });
   });
 
@@ -293,9 +298,7 @@ describe('ItemService', () => {
       const item = ItemFactory.createService();
       mockRepository.findOne.mockResolvedValue(item as any);
 
-      await expect(service.updateStock(item.id, 10, 'add')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(service.updateStock(item.id, 10, 'add')).rejects.toThrow(BadRequestException);
     });
 
     it('should set stock to exact value', async () => {
@@ -313,16 +316,17 @@ describe('ItemService', () => {
 
   describe('getItemsNeedingReorder', () => {
     it('should return items needing reorder', async () => {
-      const lowStockItems = [
-        ItemFactory.createLowStock(),
-        ItemFactory.createOutOfStock(),
-      ];
+      const lowStockItems = [ItemFactory.createLowStock(), ItemFactory.createOutOfStock()];
       const mockQueryBuilder = {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         getMany: jest.fn().mockResolvedValue(lowStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -342,7 +346,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         getMany: jest.fn().mockResolvedValue(lowStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -361,7 +369,11 @@ describe('ItemService', () => {
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         getMany: jest.fn().mockResolvedValue(outOfStockItems),
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
@@ -396,7 +408,11 @@ describe('ItemService', () => {
         orWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
         alias: 'item',
-        expressionMap: { mainAlias: { metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) } } },
+        expressionMap: {
+          mainAlias: {
+            metadata: { findColumnWithPropertyPath: (p: string) => ({ propertyPath: p }) },
+          },
+        },
         take: jest.fn().mockReturnThis(),
         getMany: jest.fn().mockResolvedValue(items),
       };

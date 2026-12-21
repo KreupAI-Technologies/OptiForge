@@ -129,9 +129,10 @@ export class PricingService {
       // (customerId may be a customer name: special prices are keyed by name.)
       const quantity = Number(line.quantity);
       const base: PricedLine = { productCode: code, quantity, priced: false };
-      const core = code && this.items
-        ? await this.items.findOne({ where: { itemCode: code } }).catch(() => null)
-        : null;
+      const core =
+        code && this.items
+          ? await this.items.findOne({ where: { itemCode: code } }).catch(() => null)
+          : null;
       if (core) {
         Object.assign(base, {
           itemId: core.id,
@@ -154,7 +155,8 @@ export class PricingService {
           unit: item.unit,
           listPrice: list,
           netPrice: calc.finalPrice,
-          discountPercent: list > 0 ? Math.round(((list - calc.finalPrice) / list) * 10000) / 100 : 0,
+          discountPercent:
+            list > 0 ? Math.round(((list - calc.finalPrice) / list) * 10000) / 100 : 0,
           breakdown: calc.breakdown,
         });
       } catch (err) {

@@ -18,9 +18,13 @@ export class AuditFindingsService {
     return this.mapToResponseDto(saved);
   }
 
-  async findAll(filters?: { auditPlanId?: string; status?: FindingStatus }): Promise<AuditFindingsResponseDto[]> {
+  async findAll(filters?: {
+    auditPlanId?: string;
+    status?: FindingStatus;
+  }): Promise<AuditFindingsResponseDto[]> {
     const query = this.findingsRepository.createQueryBuilder('af');
-    if (filters?.auditPlanId) query.andWhere('af.auditPlanId = :auditPlanId', { auditPlanId: filters.auditPlanId });
+    if (filters?.auditPlanId)
+      query.andWhere('af.auditPlanId = :auditPlanId', { auditPlanId: filters.auditPlanId });
     if (filters?.status) query.andWhere('af.status = :status', { status: filters.status });
     query.orderBy('af.createdAt', 'DESC');
     const results = await query.getMany();
@@ -58,10 +62,24 @@ export class AuditFindingsService {
     return this.mapToResponseDto(updated);
   }
 
-  async verify(id: string, verifiedBy: string, isEffective: boolean): Promise<AuditFindingsResponseDto> {
+  async verify(
+    id: string,
+    verifiedBy: string,
+    isEffective: boolean,
+  ): Promise<AuditFindingsResponseDto> {
     const finding = await this.findingsRepository.findOne({ where: { id } });
     if (!finding) throw new NotFoundException(`Audit Finding with ID ${id} not found`);
-    assertStatusFor(finding.status, [FindingStatus.ACKNOWLEDGED, FindingStatus.CAPA_INITIATED, FindingStatus.IN_PROGRESS, FindingStatus.PENDING_VERIFICATION], 'verify', 'audit finding');
+    assertStatusFor(
+      finding.status,
+      [
+        FindingStatus.ACKNOWLEDGED,
+        FindingStatus.CAPA_INITIATED,
+        FindingStatus.IN_PROGRESS,
+        FindingStatus.PENDING_VERIFICATION,
+      ],
+      'verify',
+      'audit finding',
+    );
     finding.status = FindingStatus.VERIFIED;
     finding.verifiedBy = verifiedBy;
     finding.verificationDate = new Date();

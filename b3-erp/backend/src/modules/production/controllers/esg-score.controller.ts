@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ESGScoreService } from '../services/esg-score.service';
@@ -18,7 +27,9 @@ export class ESGScoreController {
   @Post()
   @ApiOperation({ summary: 'Create ESG score record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) createDto: Partial<ESGScore>): Promise<ESGScore> {
+  async create(
+    @Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) createDto: Partial<ESGScore>,
+  ): Promise<ESGScore> {
     return this.esgScoreService.create(createDto);
   }
 
@@ -51,7 +62,10 @@ export class ESGScoreController {
     @Query('periods') periods?: number,
   ): Promise<any> {
     const n = Number(periods);
-    return this.esgScoreService.getScoreTrend(companyId, Number.isInteger(n) && n > 0 ? Math.min(n, 40) : 4);
+    return this.esgScoreService.getScoreTrend(
+      companyId,
+      Number.isInteger(n) && n > 0 ? Math.min(n, 40) : 4,
+    );
   }
 
   @Get(':id')
@@ -71,7 +85,10 @@ export class ESGScoreController {
   @Put(':id')
   @ApiOperation({ summary: 'Update ESG score' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) updateDto: Partial<ESGScore>): Promise<ESGScore> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ESGScore, ESGSCORE_BODY)) updateDto: Partial<ESGScore>,
+  ): Promise<ESGScore> {
     return this.esgScoreService.update(id, updateDto);
   }
 
@@ -86,7 +103,10 @@ export class ESGScoreController {
   @Post(':id/publish')
   @ApiOperation({ summary: 'Publish ESG score' })
   @ApiParam({ name: 'id' })
-  async publish(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<ESGScore> {
+  async publish(
+    @Param('id') id: string,
+    @SessionActor('approvedBy') approvedBy: string,
+  ): Promise<ESGScore> {
     return this.esgScoreService.publish(id, approvedBy);
   }
 }

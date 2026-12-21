@@ -8,28 +8,28 @@ export class QualityGateItem {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    qualityGateId: string;
+  @Column()
+  qualityGateId: string;
 
-    @Column({ type: 'text' })
-    itemDescription: string;
+  @Column({ type: 'text' })
+  itemDescription: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    passed: boolean;
+  @Column({ type: 'varchar', nullable: true })
+  passed: boolean;
 
-    @Column({ type: 'text', nullable: true })
-    comments: string;
+  @Column({ type: 'text', nullable: true })
+  comments: string;
 
-    @Column({ type: 'simple-array', nullable: true })
-    photos: string[]; // Array of S3 URLs
+  @Column({ type: 'simple-array', nullable: true })
+  photos: string[]; // Array of S3 URLs
 
-    @Column({ type: 'jsonb', nullable: true })
-    metadata: Record<string, any>;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: Record<string, any>;
 
-    @ManyToOne(() => QualityGate, (gate) => gate.items, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'qualityGateId' })
-    qualityGate: QualityGate;
+  @ManyToOne(() => QualityGate, (gate) => gate.items, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'qualityGateId' })
+  qualityGate: QualityGate;
 }

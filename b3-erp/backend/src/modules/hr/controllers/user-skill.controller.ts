@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UserSkillService } from '../services/user-skill.service';
-import {
-  CreateUserSkillDto,
-  UpdateUserSkillDto,
-  UserSkillResponseDto,
-} from '../dto';
+import { CreateUserSkillDto, UpdateUserSkillDto, UserSkillResponseDto } from '../dto';
 
 @ApiTags('HR - User Skills')
 @Controller('hr/user-skills')
@@ -84,9 +74,7 @@ export class UserSkillController {
     description: 'List of employee skills',
     type: [UserSkillResponseDto],
   })
-  async findByEmployeeId(
-    @Param('employeeId') employeeId: string,
-  ): Promise<UserSkillResponseDto[]> {
+  async findByEmployeeId(@Param('employeeId') employeeId: string): Promise<UserSkillResponseDto[]> {
     return this.service.findByEmployeeId(employeeId);
   }
 
@@ -130,12 +118,7 @@ export class UserSkillController {
     @Param('id') id: string,
     @Body() body: { verifiedById: string; verifiedByName: string; notes?: string },
   ): Promise<UserSkillResponseDto> {
-    return this.service.verifySkill(
-      id,
-      body.verifiedById,
-      body.verifiedByName,
-      body.notes,
-    );
+    return this.service.verifySkill(id, body.verifiedById, body.verifiedByName, body.notes);
   }
 
   @Delete(':id')

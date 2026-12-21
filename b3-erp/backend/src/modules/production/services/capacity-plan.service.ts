@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CapacityPlan, CapacityPlanStatus } from '../entities/capacity-plan.entity';
@@ -74,9 +70,8 @@ export class CapacityPlanService {
 
   async calculateUtilization(id: string): Promise<any> {
     const plan = await this.findOne(id);
-    const utilization = plan.availableCapacity > 0
-      ? (plan.requiredCapacity / plan.availableCapacity) * 100
-      : 0;
+    const utilization =
+      plan.availableCapacity > 0 ? (plan.requiredCapacity / plan.availableCapacity) * 100 : 0;
 
     plan.utilizationPercentage = utilization;
     await this.capacityPlanRepository.save(plan);
@@ -145,13 +140,10 @@ export class CapacityPlanService {
     };
 
     plan.overtimePlans = [...(plan.overtimePlans ?? []), allocation];
-    plan.totalOvertimeHours =
-      Number(plan.totalOvertimeHours || 0) + allocation.overtimeHours;
+    plan.totalOvertimeHours = Number(plan.totalOvertimeHours || 0) + allocation.overtimeHours;
 
     // Overtime adds to available capacity for planning purposes.
-    plan.availableCapacity = Number(
-      (available + allocation.overtimeHours).toFixed(2),
-    );
+    plan.availableCapacity = Number((available + allocation.overtimeHours).toFixed(2));
     plan.utilizationPercentage =
       plan.availableCapacity > 0
         ? Number(((required / plan.availableCapacity) * 100).toFixed(2))

@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type AssetStatus = 'in_use' | 'idle' | 'maintenance' | 'transit' | 'storage' | 'retired';
 export type AssetType = 'machine' | 'tool' | 'fixture' | 'vehicle' | 'container' | 'equipment';
@@ -17,7 +19,7 @@ export class AssetTracker {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'asset_code'})
+  @Column({ name: 'asset_code' })
   assetCode: string;
 
   @Column({ name: 'asset_name' })
@@ -57,21 +59,25 @@ export class AssetTracker {
   currentWorkOrder: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  locationHistory: {
-    location: string;
-    timestamp: string;
-    movedBy: string;
-    reason: string;
-  }[] | null;
+  locationHistory:
+    | {
+        location: string;
+        timestamp: string;
+        movedBy: string;
+        reason: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  usageHistory: {
-    workOrderId: string;
-    operatorId: string;
-    startTime: string;
-    endTime: string;
-    duration: number;
-  }[] | null;
+  usageHistory:
+    | {
+        workOrderId: string;
+        operatorId: string;
+        startTime: string;
+        endTime: string;
+        duration: number;
+      }[]
+    | null;
 
   @Column({ name: 'total_usage_hours', type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalUsageHours: number;
@@ -115,12 +121,14 @@ export class AssetTracker {
   warrantyExpiry: Date | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  documents: {
-    type: string;
-    name: string;
-    url: string;
-    uploadedAt: string;
-  }[] | null;
+  documents:
+    | {
+        type: string;
+        name: string;
+        url: string;
+        uploadedAt: string;
+      }[]
+    | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;

@@ -13,7 +13,11 @@ export class DropNotificationSettings1797890000000 implements MigrationInterface
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE TABLE "it_notification_settings" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "companyId" character varying, "category" character varying(100) NOT NULL DEFAULT 'general', "name" character varying(200) NOT NULL, "description" text, "channels" jsonb, "priority" character varying(50) NOT NULL DEFAULT 'medium', "roles" text, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_80d413bba6d4f28a57643470e81" PRIMARY KEY ("id"))`);
-    await queryRunner.query(`CREATE INDEX "IDX_b0338dd26c1faa1bd798dfc9c5" ON "it_notification_settings" ("companyId")`);
+    await queryRunner.query(
+      `CREATE TABLE "it_notification_settings" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "companyId" character varying, "category" character varying(100) NOT NULL DEFAULT 'general', "name" character varying(200) NOT NULL, "description" text, "channels" jsonb, "priority" character varying(50) NOT NULL DEFAULT 'medium', "roles" text, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_80d413bba6d4f28a57643470e81" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_b0338dd26c1faa1bd798dfc9c5" ON "it_notification_settings" ("companyId")`,
+    );
   }
 }

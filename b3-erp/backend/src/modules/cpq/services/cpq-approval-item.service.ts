@@ -66,10 +66,7 @@ export class CPQApprovalItemService {
     return item;
   }
 
-  async create(
-    companyId: string,
-    data: Partial<CPQApprovalItem>,
-  ): Promise<CPQApprovalItem> {
+  async create(companyId: string, data: Partial<CPQApprovalItem>): Promise<CPQApprovalItem> {
     if (!companyId) {
       throw new BadRequestException('x-company-id header is required');
     }
@@ -121,36 +118,56 @@ export class CPQApprovalItemService {
       throw new BadRequestException(`This request is already ${item.status}`);
     }
     const payload = (item.payload ?? {}) as Record<string, unknown>;
-    const comments = Array.isArray(payload.comments) ? (payload.comments as CPQApprovalComment[]) : [];
+    const comments = Array.isArray(payload.comments)
+      ? (payload.comments as CPQApprovalComment[])
+      : [];
     const who = TenantContext.current()?.username ?? 'system';
     const nextPayload = {
       ...payload,
       decidedBy: who,
       decidedAt: new Date().toISOString(),
       comments: comment?.trim()
-        ? [...comments, { id: randomUUID(), author: who, text: `${status}: ${comment.trim()}`, createdAt: new Date().toISOString() }]
+        ? [
+            ...comments,
+            {
+              id: randomUUID(),
+              author: who,
+              text: `${status}: ${comment.trim()}`,
+              createdAt: new Date().toISOString(),
+            },
+          ]
         : comments,
     };
-    const claimed = await this.approvalItemRepository.update(
-      { id, companyId, status: In(from) },
-      { status, payload: nextPayload } as never,
-    );
+    const claimed = await this.approvalItemRepository.update({ id, companyId, status: In(from) }, {
+      status,
+      payload: nextPayload,
+    } as never);
     if (!claimed.affected) throw new ConflictException('This request changed meanwhile; reload');
     if (status !== 'escalated') {
       try {
-        const stillWaiting = await this.applyToRecord(companyId, item, status === 'approved', comment);
+        const stillWaiting = await this.applyToRecord(
+          companyId,
+          item,
+          status === 'approved',
+          comment,
+        );
         if (stillWaiting) {
           // A sign-off under the approval matrix that leaves other approvers
           // to go: the request stays open for them.
           const { decidedBy: _d, decidedAt: _a, ...open } = nextPayload as Record<string, unknown>;
-          const signedBy = Array.isArray(payload.signedOffBy) ? (payload.signedOffBy as string[]) : [];
-          await this.approvalItemRepository.update(
-            { id, companyId },
-            { status: item.status, payload: { ...open, signedOffBy: [...signedBy, who] } } as never,
-          );
+          const signedBy = Array.isArray(payload.signedOffBy)
+            ? (payload.signedOffBy as string[])
+            : [];
+          await this.approvalItemRepository.update({ id, companyId }, {
+            status: item.status,
+            payload: { ...open, signedOffBy: [...signedBy, who] },
+          } as never);
         }
       } catch (err) {
-        await this.approvalItemRepository.update({ id, companyId }, { status: item.status, payload: item.payload } as never);
+        await this.approvalItemRepository.update({ id, companyId }, {
+          status: item.status,
+          payload: item.payload,
+        } as never);
         throw err;
       }
     }
@@ -163,7 +180,9 @@ export class CPQApprovalItemService {
     approve: boolean,
     comment?: string,
   ): Promise<boolean> {
-    const recordId = (item.payload as Record<string, unknown> | null)?.recordId as string | undefined;
+    const recordId = (item.payload as Record<string, unknown> | null)?.recordId as
+      | string
+      | undefined;
     if (!recordId) return false;
     const note = comment?.trim() ?? '';
     switch (item.category) {
@@ -174,7 +193,10 @@ export class CPQApprovalItemService {
           await this.quotes.reject(companyId, recordId, note);
           return false;
         }
-        return (await this.quotes.approve(companyId, recordId, note || undefined)).status === QuoteStatus.PENDING_APPROVAL;
+        return (
+          (await this.quotes.approve(companyId, recordId, note || undefined)).status ===
+          QuoteStatus.PENDING_APPROVAL
+        );
       case 'proposal':
         if (!this.proposalsContracts) return false;
         await (approve

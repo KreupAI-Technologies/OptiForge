@@ -32,6 +32,8 @@ export class DropComplianceRequirements1797910000000 implements MigrationInterfa
       )`);
     await queryRunner.query(`ALTER TABLE ONLY it_compliance_requirements
           ADD CONSTRAINT "PK_675d03a395af7aa0dd752f51c88" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_7bc154a86ad14fc3975b36e793" ON it_compliance_requirements USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_7bc154a86ad14fc3975b36e793" ON it_compliance_requirements USING btree ("companyId")`,
+    );
   }
 }

@@ -90,19 +90,24 @@ export class CleanupTaskService {
       task.recordCount = Number(r?.n ?? 0);
       task.estimatedSpace = formatBytes(Number(r?.bytes ?? 0));
     } else {
-      const ids = new Set((await this.duplicates(c, companyId)).flatMap((g) => g.records.map((x) => x.id)));
+      const ids = new Set(
+        (await this.duplicates(c, companyId)).flatMap((g) => g.records.map((x) => x.id)),
+      );
       task.recordCount = ids.size;
       task.estimatedSpace = null as unknown as string;
     }
     return task;
   }
 
-  async findAll(filters?: { category?: string }): Promise<Array<CleanupTask & { action: 'purge' | 'review' }>> {
+  async findAll(filters?: {
+    category?: string;
+  }): Promise<Array<CleanupTask & { action: 'purge' | 'review' }>> {
     const companyId = this.company();
     const rows = await this.sync(companyId);
     const out: Array<CleanupTask & { action: 'purge' | 'review' }> = [];
     for (const row of rows) {
-      if (filters?.category && filters.category !== 'all' && row.category !== filters.category) continue;
+      if (filters?.category && filters.category !== 'all' && row.category !== filters.category)
+        continue;
       const measured = await this.measure(row, companyId);
       out.push(Object.assign(measured, { action: this.check(row).kind }));
     }
@@ -129,22 +134,32 @@ export class CleanupTaskService {
   async report(id: string): Promise<{ task: CleanupTask; groups: DuplicateGroup[] }> {
     const item = await this.findOne(id);
     const c = this.check(item);
-    if (c.kind !== 'review') throw new BadRequestException(`${item.name} deletes rows; it has no review list`);
+    if (c.kind !== 'review')
+      throw new BadRequestException(`${item.name} deletes rows; it has no review list`);
     return { task: item, groups: await this.duplicates(c, this.company()) };
   }
 
   /** Deletes the rows a purge task matches, now, and records the run in history. */
-  async run(id: string): Promise<{ task: CleanupTask; ranAt: string; recordsAffected: number; estimatedSpace: string }> {
+  async run(id: string): Promise<{
+    task: CleanupTask;
+    ranAt: string;
+    recordsAffected: number;
+    estimatedSpace: string;
+  }> {
     const companyId = this.company();
     const item = await this.findOne(id);
     const c = this.check(item);
-    if (c.kind !== 'purge') throw new BadRequestException(`${item.name} only lists records to review; nothing is deleted`);
+    if (c.kind !== 'purge')
+      throw new BadRequestException(
+        `${item.name} only lists records to review; nothing is deleted`,
+      );
     if (!item.enabled) throw new BadRequestException(`${item.name} is disabled`);
     const startedAt = new Date();
     const [before] = await this.db.query(countSql(c), [companyId]);
     const result = await this.db.query(deleteSql(c), [companyId]);
     // pg driver through TypeORM returns [rows, affectedCount] for DELETE.
-    const affected = Array.isArray(result) && typeof result[1] === 'number' ? result[1] : Number(before?.n ?? 0);
+    const affected =
+      Array.isArray(result) && typeof result[1] === 'number' ? result[1] : Number(before?.n ?? 0);
     const freed = formatBytes(Number(before?.bytes ?? 0));
     item.lastRunAt = new Date();
     item.recordsAffected = affected;
@@ -163,6 +178,11 @@ export class CleanupTaskService {
     );
     this.logger.log(`Company ${companyId}: cleanup "${item.name}" deleted ${affected} rows`);
     const task = await this.measure(item, companyId);
-    return { task, ranAt: item.lastRunAt.toISOString(), recordsAffected: affected, estimatedSpace: freed };
+    return {
+      task,
+      ranAt: item.lastRunAt.toISOString(),
+      recordsAffected: affected,
+      estimatedSpace: freed,
+    };
   }
 }

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -24,18 +20,14 @@ export class ChartOfAccountsService {
     private readonly chartOfAccountsRepository: Repository<ChartOfAccounts>,
   ) {}
 
-  async create(
-    createDto: CreateChartOfAccountsDto,
-  ): Promise<ChartOfAccountsResponseDto> {
+  async create(createDto: CreateChartOfAccountsDto): Promise<ChartOfAccountsResponseDto> {
     // Check if account code already exists
     const existing = await this.chartOfAccountsRepository.findOne({
       where: { accountCode: createDto.accountCode },
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Account code ${createDto.accountCode} already exists`,
-      );
+      throw new BadRequestException(`Account code ${createDto.accountCode} already exists`);
     }
 
     // Validate parent account if provided
@@ -105,9 +97,7 @@ export class ChartOfAccountsService {
     const existing = await this.chartOfAccountsRepository.find({
       select: ['id', 'accountCode'],
     });
-    const codeToId = new Map<string, string>(
-      existing.map((a) => [a.accountCode, a.id]),
-    );
+    const codeToId = new Map<string, string>(existing.map((a) => [a.accountCode, a.id]));
 
     const typeMap: Record<string, AccountType> = {
       asset: AccountType.ASSET,
@@ -165,9 +155,7 @@ export class ChartOfAccountsService {
         const parentCode = String(
           r.parentCode ?? r.parent_code ?? r.parentAccountCode ?? '',
         ).trim();
-        const parentAccountId = parentCode
-          ? codeToId.get(parentCode)
-          : undefined;
+        const parentAccountId = parentCode ? codeToId.get(parentCode) : undefined;
         if (parentCode && !parentAccountId) {
           throw new Error(`Parent code "${parentCode}" not found`);
         }
@@ -187,8 +175,7 @@ export class ChartOfAccountsService {
           normalBalance: normalBalanceByType[accountType],
           description: r.description ? String(r.description) : undefined,
           parentAccountId,
-          openingBalance:
-            r.openingBalance ?? r.opening_balance ?? undefined,
+          openingBalance: r.openingBalance ?? r.opening_balance ?? undefined,
         };
 
         const createdAccount = await this.create(dto);
@@ -253,10 +240,7 @@ export class ChartOfAccountsService {
       order: { accountCode: 'ASC' },
     });
 
-    const buildTree = (
-      parentId: string | null,
-      level: number = 0,
-    ): any[] => {
+    const buildTree = (parentId: string | null, level: number = 0): any[] => {
       return accounts
         .filter((account) => account.parentAccountId === parentId)
         .map((account) => ({
@@ -290,10 +274,7 @@ export class ChartOfAccountsService {
     return this.mapToResponseDto(account);
   }
 
-  async getAccountBalance(
-    id: string,
-    asOfDate?: string,
-  ): Promise<any> {
+  async getAccountBalance(id: string, asOfDate?: string): Promise<any> {
     const account = await this.findOne(id);
 
     // In production, this would calculate balance from general ledger
@@ -359,17 +340,12 @@ export class ChartOfAccountsService {
       });
 
       if (existing) {
-        throw new BadRequestException(
-          `Account code ${updateDto.accountCode} already exists`,
-        );
+        throw new BadRequestException(`Account code ${updateDto.accountCode} already exists`);
       }
     }
 
     // Validate parent account if being changed
-    if (
-      updateDto.parentAccountId &&
-      updateDto.parentAccountId !== account.parentAccountId
-    ) {
+    if (updateDto.parentAccountId && updateDto.parentAccountId !== account.parentAccountId) {
       if (updateDto.parentAccountId === id) {
         throw new BadRequestException('Account cannot be its own parent');
       }
@@ -407,16 +383,12 @@ export class ChartOfAccountsService {
 
     // Check if has children
     if (account.children && account.children.length > 0) {
-      throw new BadRequestException(
-        'Cannot delete account with child accounts',
-      );
+      throw new BadRequestException('Cannot delete account with child accounts');
     }
 
     // Check if has transactions (debitTotal or creditTotal > 0)
     if (account.debitTotal > 0 || account.creditTotal > 0) {
-      throw new BadRequestException(
-        'Cannot delete account with transactions',
-      );
+      throw new BadRequestException('Cannot delete account with transactions');
     }
 
     await this.chartOfAccountsRepository.remove(account);
@@ -443,9 +415,7 @@ export class ChartOfAccountsService {
     };
   }
 
-  private mapToResponseDto(
-    account: ChartOfAccounts,
-  ): ChartOfAccountsResponseDto {
+  private mapToResponseDto(account: ChartOfAccounts): ChartOfAccountsResponseDto {
     return {
       id: account.id,
       accountCode: account.accountCode,

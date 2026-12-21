@@ -14,7 +14,9 @@ describe('editableStatus', () => {
     expect(editableStatus(st('Submitted'), st('Draft'), moves)).toBe('Draft');
   });
   it('refuses approving or posting by edit', () => {
-    expect(() => editableStatus(st('Draft'), st('Active'), moves, 'BOM')).toThrow(BadRequestException);
+    expect(() => editableStatus(st('Draft'), st('Active'), moves, 'BOM')).toThrow(
+      BadRequestException,
+    );
     expect(() => editableStatus(st('Submitted'), st('Active'), moves)).toThrow(/approve/);
   });
 });

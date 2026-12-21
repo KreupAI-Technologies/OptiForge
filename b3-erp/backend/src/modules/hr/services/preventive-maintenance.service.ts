@@ -11,18 +11,24 @@ export class PreventiveMaintenanceService {
   ) {}
 
   async findAll(companyId: string, filter?: string): Promise<PreventiveMaintenance[]> {
-    const where: FindOptionsWhere<PreventiveMaintenance> = { companyId } as FindOptionsWhere<PreventiveMaintenance>;
+    const where: FindOptionsWhere<PreventiveMaintenance> = {
+      companyId,
+    } as FindOptionsWhere<PreventiveMaintenance>;
     if (filter) (where as Record<string, string>).assetCategory = filter;
     return this.repo.find({ where, order: { nextMaintenanceDate: 'DESC' } as any });
   }
 
   async findOne(id: string): Promise<PreventiveMaintenance> {
-    const entity = await this.repo.findOne({ where: { id } as FindOptionsWhere<PreventiveMaintenance> });
+    const entity = await this.repo.findOne({
+      where: { id } as FindOptionsWhere<PreventiveMaintenance>,
+    });
     if (!entity) throw new NotFoundException(`Preventive maintenance ${id} not found`);
     return entity;
   }
 
-  async create(data: Partial<PreventiveMaintenance> & { companyId: string }): Promise<PreventiveMaintenance> {
+  async create(
+    data: Partial<PreventiveMaintenance> & { companyId: string },
+  ): Promise<PreventiveMaintenance> {
     return this.repo.save(this.repo.create(data as PreventiveMaintenance));
   }
 

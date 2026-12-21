@@ -109,8 +109,7 @@ export function paginated<T>(
 ): PaginatedResponse<T> {
   const limit = page.limit;
   const currentPage = page.page;
-  const hasNext =
-    total !== null && currentPage * limit < total;
+  const hasNext = total !== null && currentPage * limit < total;
   const hasPrev = currentPage > 1;
 
   const buildLink = (targetPage: number): string | null => {

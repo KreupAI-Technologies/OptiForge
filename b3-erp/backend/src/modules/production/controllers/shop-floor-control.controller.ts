@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShopFloorControlService } from '../services/shop-floor-control.service';
-import { CreateShopFloorControlDto, UpdateShopFloorControlDto, ShopFloorControlResponseDto } from '../dto';
+import {
+  CreateShopFloorControlDto,
+  UpdateShopFloorControlDto,
+  ShopFloorControlResponseDto,
+} from '../dto';
 
 @ApiTags('Production - Shop Floor Control')
 @Controller('production/shop-floor-control')
@@ -41,7 +54,10 @@ export class ShopFloorControlController {
   @ApiOperation({ summary: 'Update shop floor entry' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: ShopFloorControlResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateShopFloorControlDto): Promise<ShopFloorControlResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateShopFloorControlDto,
+  ): Promise<ShopFloorControlResponseDto> {
     return this.shopFloorControlService.update(id, updateDto);
   }
 
@@ -83,7 +99,10 @@ export class ShopFloorControlController {
   @Post(':id/report-downtime')
   @ApiOperation({ summary: 'Report downtime' })
   @ApiParam({ name: 'id' })
-  async reportDowntime(@Param('id') id: string, @Body() downtimeData: any): Promise<ShopFloorControlResponseDto> {
+  async reportDowntime(
+    @Param('id') id: string,
+    @Body() downtimeData: any,
+  ): Promise<ShopFloorControlResponseDto> {
     return this.shopFloorControlService.reportDowntime(id, downtimeData);
   }
 }

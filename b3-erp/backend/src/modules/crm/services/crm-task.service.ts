@@ -32,7 +32,11 @@ export class CrmTaskService {
     private readonly repo: Repository<CrmTask>,
   ) {}
 
-  async findAll(filters?: { companyId?: string; status?: string; assignedToId?: string }): Promise<any[]> {
+  async findAll(filters?: {
+    companyId?: string;
+    status?: string;
+    assignedToId?: string;
+  }): Promise<any[]> {
     const where: any = {};
     if (filters?.companyId) where.companyId = filters.companyId;
     if (filters?.status) where.status = filters.status;

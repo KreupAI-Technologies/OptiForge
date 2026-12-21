@@ -69,9 +69,7 @@ export class TaxMasterService {
   async create(dto: CreateTaxMasterDto): Promise<any> {
     const entity = this.repo.create({
       ...dto,
-      effectiveFrom: dto.effectiveFrom
-        ? new Date(dto.effectiveFrom)
-        : new Date(),
+      effectiveFrom: dto.effectiveFrom ? new Date(dto.effectiveFrom) : new Date(),
       effectiveTo: dto.effectiveTo ? new Date(dto.effectiveTo) : undefined,
       isActive: dto.isActive ?? true,
     });
@@ -84,9 +82,7 @@ export class TaxMasterService {
     if (!t) throw new NotFoundException(`Tax ${id} not found`);
     Object.assign(t, {
       ...dto,
-      effectiveFrom: dto.effectiveFrom
-        ? new Date(dto.effectiveFrom)
-        : t.effectiveFrom,
+      effectiveFrom: dto.effectiveFrom ? new Date(dto.effectiveFrom) : t.effectiveFrom,
       effectiveTo: dto.effectiveTo ? new Date(dto.effectiveTo) : t.effectiveTo,
     });
     const saved = await this.repo.save(t);

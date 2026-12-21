@@ -1,6 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { SparePartStockService } from '../../../src/modules/after-sales-service/services/spare-part-stock.service';
-import { WarehouseStatus, WarehouseType } from '../../../src/modules/inventory/entities/warehouse.entity';
+import {
+  WarehouseStatus,
+  WarehouseType,
+} from '../../../src/modules/inventory/entities/warehouse.entity';
 
 /** Spare-part stock comes from inventory balances; issues need a warehouse (GAP-23). */
 describe('SparePartStockService', () => {
@@ -16,15 +19,20 @@ describe('SparePartStockService', () => {
       stockBalance: {
         findMany: jest.fn(async ({ where }: any) =>
           (opts.balances ?? []).filter(
-            (b) => where.itemId.in.includes(b.itemId) && (!where.warehouseId || where.warehouseId === b.warehouseId),
+            (b) =>
+              where.itemId.in.includes(b.itemId) &&
+              (!where.warehouseId || where.warehouseId === b.warehouseId),
           ),
         ),
       },
     };
     const warehouses = {
       find: jest.fn(async () => opts.warehouses ?? []),
-      findOne: jest.fn(async ({ where }: any) =>
-        (opts.warehouses ?? []).find((w) => where.some((c: any) => (c.id && c.id === w.id) || c.warehouseCode === w.warehouseCode)) ?? null,
+      findOne: jest.fn(
+        async ({ where }: any) =>
+          (opts.warehouses ?? []).find((w) =>
+            where.some((c: any) => (c.id && c.id === w.id) || c.warehouseCode === w.warehouseCode),
+          ) ?? null,
       ),
     };
     return new SparePartStockService(prisma as any, {} as any, {} as any, warehouses as any);
@@ -49,9 +57,17 @@ describe('SparePartStockService', () => {
   });
 
   it('defaults to the single main warehouse, else the single active one, else asks', async () => {
-    expect((await make({ warehouses: [wh('MAIN'), wh('VAN', WarehouseType.BRANCH)] }).resolveWarehouse()).warehouseCode).toBe('MAIN');
-    expect((await make({ warehouses: [wh('VAN', WarehouseType.BRANCH)] }).resolveWarehouse()).warehouseCode).toBe('VAN');
-    await expect(make({ warehouses: [wh('A'), wh('B')] }).resolveWarehouse()).rejects.toThrow(/Choose the warehouse/);
+    expect(
+      (await make({ warehouses: [wh('MAIN'), wh('VAN', WarehouseType.BRANCH)] }).resolveWarehouse())
+        .warehouseCode,
+    ).toBe('MAIN');
+    expect(
+      (await make({ warehouses: [wh('VAN', WarehouseType.BRANCH)] }).resolveWarehouse())
+        .warehouseCode,
+    ).toBe('VAN');
+    await expect(make({ warehouses: [wh('A'), wh('B')] }).resolveWarehouse()).rejects.toThrow(
+      /Choose the warehouse/,
+    );
     await expect(make().resolveWarehouse()).rejects.toThrow(/no active warehouse/);
   });
 

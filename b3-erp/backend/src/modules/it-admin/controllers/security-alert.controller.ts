@@ -19,7 +19,12 @@ export class SecurityAlertController {
     @Query('type') type?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.findAll({ severity, status, type, limit: limit ? Number(limit) : undefined });
+    return this.service.findAll({
+      severity,
+      status,
+      type,
+      limit: limit ? Number(limit) : undefined,
+    });
   }
 
   @Get('summary')
@@ -35,7 +40,9 @@ export class SecurityAlertController {
   }
 
   @Post(':id/status')
-  @ApiOperation({ summary: 'Investigate, resolve or dismiss an alert (resolve/dismiss need a note)' })
+  @ApiOperation({
+    summary: 'Investigate, resolve or dismiss an alert (resolve/dismiss need a note)',
+  })
   async setStatus(@Param('id') id: string, @Body() body: AlertStatusInput, @Req() req: any) {
     return this.service.setStatus(id, body, req.user ?? {});
   }

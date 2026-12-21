@@ -10,10 +10,7 @@ export class ProjectPlansService {
     private planRepository: Repository<ProjectPlanEntity>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<ProjectPlanEntity>,
-  ): Promise<ProjectPlanEntity> {
+  async create(companyId: string, data: Partial<ProjectPlanEntity>): Promise<ProjectPlanEntity> {
     const entity = this.planRepository.create({ ...data, companyId });
     return this.planRepository.save(entity);
   }

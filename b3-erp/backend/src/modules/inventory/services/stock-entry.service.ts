@@ -15,7 +15,13 @@ import {
 } from '../entities/stock-entry.entity';
 import { LEDGER_OUTBOX_EVENT } from '../../finance/posting/ledger-outbox.entity';
 import { stockPostingDocument } from '../../finance/posting/stock-posting-rules';
-import { entryImpact, LedgerEntryInput, ledgerMoves, movementSummary, stockLedger } from './stock-ledger';
+import {
+  entryImpact,
+  LedgerEntryInput,
+  ledgerMoves,
+  movementSummary,
+  stockLedger,
+} from './stock-ledger';
 
 /** Sources that post their own ledger journal for the stock they bring in. */
 export const LEDGER_POSTED_BY_SOURCE = ['Goods Receipt'];
@@ -88,8 +94,10 @@ export class StockEntryService {
             ...(lineDto.fromLocationId || lineDto.toLocationId
               ? { fromLocationId: lineDto.fromLocationId, toLocationId: lineDto.toLocationId }
               : {
-                  fromLocationId: movementDirection !== 'IN' ? createDto.fromWarehouseId || undefined : undefined,
-                  toLocationId: movementDirection !== 'OUT' ? createDto.toWarehouseId || undefined : undefined,
+                  fromLocationId:
+                    movementDirection !== 'IN' ? createDto.fromWarehouseId || undefined : undefined,
+                  toLocationId:
+                    movementDirection !== 'OUT' ? createDto.toWarehouseId || undefined : undefined,
                 }),
           })),
         },
@@ -142,50 +150,79 @@ export class StockEntryService {
 
   private async postedForLedger(itemIds?: string[]): Promise<LedgerEntryInput[]> {
     const entries = await this.prisma.stockEntry.findMany({
-      where: { isPosted: true, ...(itemIds ? { lines: { some: { itemId: { in: itemIds } } } } : {}) },
+      where: {
+        isPosted: true,
+        ...(itemIds ? { lines: { some: { itemId: { in: itemIds } } } } : {}),
+      },
       include: { lines: true },
     });
-    const warehouses = await this.prisma.warehouse.findMany({ select: { id: true, warehouseName: true } });
+    const warehouses = await this.prisma.warehouse.findMany({
+      select: { id: true, warehouseName: true },
+    });
     const nameOf = new Map(warehouses.map((w) => [w.id, w.warehouseName]));
     return entries.map((e) => ({
       ...e,
       entryType: this.toDisplay(StockEntryType, e.entryType),
-      fromWarehouseName: e.fromWarehouseName || (e.fromWarehouseId ? nameOf.get(e.fromWarehouseId) : null) || null,
-      toWarehouseName: e.toWarehouseName || (e.toWarehouseId ? nameOf.get(e.toWarehouseId) : null) || null,
+      fromWarehouseName:
+        e.fromWarehouseName || (e.fromWarehouseId ? nameOf.get(e.fromWarehouseId) : null) || null,
+      toWarehouseName:
+        e.toWarehouseName || (e.toWarehouseId ? nameOf.get(e.toWarehouseId) : null) || null,
     })) as unknown as LedgerEntryInput[];
   }
 
   /** Ledger moves of posted entries, optionally for one item or warehouse. */
   async ledgerMovesFor(filter: { itemId?: string; warehouseId?: string } = {}) {
-    return ledgerMoves(await this.postedForLedger(filter.itemId ? [filter.itemId] : undefined), filter);
+    return ledgerMoves(
+      await this.postedForLedger(filter.itemId ? [filter.itemId] : undefined),
+      filter,
+    );
   }
 
   /** Receipts, issues and transfers per warehouse in a date range (default: this month). */
-  async getMovementSummary(filters: { startDate?: string; endDate?: string; warehouseId?: string } = {}) {
+  async getMovementSummary(
+    filters: { startDate?: string; endDate?: string; warehouseId?: string } = {},
+  ) {
     const now = new Date();
-    const from = filters.startDate ? new Date(filters.startDate) : new Date(now.getFullYear(), now.getMonth(), 1);
-    const to = filters.endDate ? new Date(new Date(filters.endDate).getTime() + 86_400_000) : new Date(now.getTime() + 86_400_000);
+    const from = filters.startDate
+      ? new Date(filters.startDate)
+      : new Date(now.getFullYear(), now.getMonth(), 1);
+    const to = filters.endDate
+      ? new Date(new Date(filters.endDate).getTime() + 86_400_000)
+      : new Date(now.getTime() + 86_400_000);
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
       throw new BadRequestException('Invalid date range');
     }
-    const moves = ledgerMoves(await this.postedForLedger(), { warehouseId: filters.warehouseId || undefined });
-    return { from: from.toISOString(), to: to.toISOString(), ...movementSummary(moves, { from, to }) };
+    const moves = ledgerMoves(await this.postedForLedger(), {
+      warehouseId: filters.warehouseId || undefined,
+    });
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      ...movementSummary(moves, { from, to }),
+    };
   }
 
   /** Ledger quantity before and after a posted entry, per item and warehouse. */
   async getImpact(id: string) {
-    const entry = await this.prisma.stockEntry.findUnique({ where: { id }, include: { lines: true } });
+    const entry = await this.prisma.stockEntry.findUnique({
+      where: { id },
+      include: { lines: true },
+    });
     if (!entry) {
       throw new NotFoundException(`Stock entry with ID ${id} not found`);
     }
     if (!entry.isPosted) return [];
     const itemIds = [...new Set(entry.lines.map((l) => l.itemId))];
-    const moves = ledgerMoves(await this.postedForLedger(itemIds)).filter((m) => itemIds.includes(m.itemId));
+    const moves = ledgerMoves(await this.postedForLedger(itemIds)).filter((m) =>
+      itemIds.includes(m.itemId),
+    );
     return entryImpact(moves, id);
   }
 
   /** Stock ledger from posted entries; see stock-ledger.ts. */
-  async getStockLedger(filters: { itemId?: string; warehouseId?: string; startDate?: string; endDate?: string } = {}) {
+  async getStockLedger(
+    filters: { itemId?: string; warehouseId?: string; startDate?: string; endDate?: string } = {},
+  ) {
     for (const d of [filters.startDate, filters.endDate]) {
       if (d && Number.isNaN(new Date(d).getTime())) {
         throw new BadRequestException(`Invalid date: ${d}`);
@@ -200,7 +237,10 @@ export class StockEntryService {
       include: { lines: true },
     });
     return stockLedger(
-      entries.map((e) => ({ ...e, entryType: this.toDisplay(StockEntryType, e.entryType) })) as unknown as LedgerEntryInput[],
+      entries.map((e) => ({
+        ...e,
+        entryType: this.toDisplay(StockEntryType, e.entryType),
+      })) as unknown as LedgerEntryInput[],
       filters,
     );
   }
@@ -512,7 +552,8 @@ export class StockEntryService {
         // The value moved, at the rates posted (a draft's total only knows
         // the rates typed in; issues are valued here).
         totalValue:
-          Math.round((Math.max(valueIn, valueOut) + (Number(entry.additionalCosts) || 0)) * 100) / 100,
+          Math.round((Math.max(valueIn, valueOut) + (Number(entry.additionalCosts) || 0)) * 100) /
+          100,
       },
       include: { lines: true },
     });

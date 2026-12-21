@@ -1,19 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  SerialNumber,
-  SerialNumberStatus,
-} from '../entities/serial-number.entity';
-import {
-  CreateSerialNumberDto,
-  UpdateSerialNumberDto,
-  SerialNumberResponseDto,
-} from '../dto';
+import { SerialNumber, SerialNumberStatus } from '../entities/serial-number.entity';
+import { CreateSerialNumberDto, UpdateSerialNumberDto, SerialNumberResponseDto } from '../dto';
 
 @Injectable()
 export class SerialNumberService {
@@ -22,17 +11,13 @@ export class SerialNumberService {
     private readonly serialNumberRepository: Repository<SerialNumber>,
   ) {}
 
-  async create(
-    createDto: CreateSerialNumberDto,
-  ): Promise<SerialNumberResponseDto> {
+  async create(createDto: CreateSerialNumberDto): Promise<SerialNumberResponseDto> {
     const existing = await this.serialNumberRepository.findOne({
       where: { serialNumber: createDto.serialNumber },
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Serial number ${createDto.serialNumber} already exists`,
-      );
+      throw new BadRequestException(`Serial number ${createDto.serialNumber} already exists`);
     }
 
     const serialNumber = this.serialNumberRepository.create({
@@ -68,17 +53,12 @@ export class SerialNumberService {
     return serialNumbers.map((s) => this.mapToResponseDto(s));
   }
 
-  async findAvailable(
-    itemId: string,
-    warehouseId?: string,
-  ): Promise<SerialNumberResponseDto[]> {
+  async findAvailable(itemId: string, warehouseId?: string): Promise<SerialNumberResponseDto[]> {
     const query = this.serialNumberRepository.createQueryBuilder('serial');
 
-    query
-      .where('serial.itemId = :itemId', { itemId })
-      .andWhere('serial.status IN (:...statuses)', {
-        statuses: [SerialNumberStatus.AVAILABLE, SerialNumberStatus.IN_STORE],
-      });
+    query.where('serial.itemId = :itemId', { itemId }).andWhere('serial.status IN (:...statuses)', {
+      statuses: [SerialNumberStatus.AVAILABLE, SerialNumberStatus.IN_STORE],
+    });
 
     if (warehouseId) {
       query.andWhere('serial.warehouseId = :warehouseId', { warehouseId });
@@ -107,18 +87,13 @@ export class SerialNumberService {
     });
 
     if (!serial) {
-      throw new NotFoundException(
-        `Serial number ${serialNumber} not found`,
-      );
+      throw new NotFoundException(`Serial number ${serialNumber} not found`);
     }
 
     return this.mapToResponseDto(serial);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateSerialNumberDto,
-  ): Promise<SerialNumberResponseDto> {
+  async update(id: string, updateDto: UpdateSerialNumberDto): Promise<SerialNumberResponseDto> {
     const serialNumber = await this.serialNumberRepository.findOne({
       where: { id },
     });

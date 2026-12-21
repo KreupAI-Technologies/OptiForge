@@ -49,7 +49,13 @@ export const ageBucket = (d: number): string =>
 
 export function movementType(direction: unknown): string {
   const d = String(direction ?? '');
-  return d === 'In' ? 'Receipt' : d === 'Out' ? 'Issue' : d === 'Internal' ? 'Transfer' : d || 'Other';
+  return d === 'In'
+    ? 'Receipt'
+    : d === 'Out'
+      ? 'Issue'
+      : d === 'Internal'
+        ? 'Transfer'
+        : d || 'Other';
 }
 
 async function stockItems(q: CompanyQuery): Promise<Payload> {
@@ -138,7 +144,8 @@ async function valuationCategories(q: CompanyQuery): Promise<Payload> {
         value: num(r.value),
         share: pct(num(r.value), total),
         issued12m: out.get(String(r.category)) ?? 0,
-        turnover: num(r.value) > 0 ? round((out.get(String(r.category)) ?? 0) / num(r.value), 2) : null,
+        turnover:
+          num(r.value) > 0 ? round((out.get(String(r.category)) ?? 0) / num(r.value), 2) : null,
       }))
       .sort((a, b) => b.value - a.value),
   };
@@ -349,7 +356,8 @@ async function productOutput(q: CompanyQuery): Promise<Payload> {
         rejected: num(r.rejected) + num(r.scrap),
         uom: r.uom,
         yield: inspected > 0 ? pct(num(r.accepted), inspected) : null,
-        leadDays: r.lead_days === null || r.lead_days === undefined ? null : round(num(r.lead_days)),
+        leadDays:
+          r.lead_days === null || r.lead_days === undefined ? null : round(num(r.lead_days)),
       };
     }),
   };
@@ -551,11 +559,20 @@ async function payslipRows(q: CompanyQuery): Promise<Payload> {
   };
 }
 
-export function reviewGroups(rating: number | null, status: string, dueDate: string, horizon: string): string[] {
+export function reviewGroups(
+  rating: number | null,
+  status: string,
+  dueDate: string,
+  horizon: string,
+): string[] {
   const groups: string[] = [];
   if (rating !== null && rating >= 4) groups.push('High');
   if (rating !== null && rating < 2.5) groups.push('Low');
-  if (!['completed', 'closed', 'acknowledged'].includes(status.toLowerCase()) && dueDate && dueDate <= horizon) {
+  if (
+    !['completed', 'closed', 'acknowledged'].includes(status.toLowerCase()) &&
+    dueDate &&
+    dueDate <= horizon
+  ) {
     groups.push('Due');
   }
   return groups;
@@ -583,7 +600,10 @@ async function reviewRows(q: CompanyQuery): Promise<Payload> {
         name: r.name,
         department: r.dept,
         designation: r.designation || '',
-        period: [day(r.reviewPeriodFrom), day(r.reviewPeriodTo)].filter(Boolean).join(' to ') || r.cycle || '',
+        period:
+          [day(r.reviewPeriodFrom), day(r.reviewPeriodTo)].filter(Boolean).join(' to ') ||
+          r.cycle ||
+          '',
         reviewer: r.reviewerName || '',
         rating,
         reviewDate: day(r.reviewDate) || due,
@@ -639,7 +659,11 @@ async function opportunityRows(q: CompanyQuery): Promise<Payload> {
   return {
     rows: rows.map((r) => {
       const stage = String(r.stage ?? '');
-      const state = CLOSED_WON.includes(stage) ? 'Won' : CLOSED_LOST.includes(stage) ? 'Lost' : 'Open';
+      const state = CLOSED_WON.includes(stage)
+        ? 'Won'
+        : CLOSED_LOST.includes(stage)
+          ? 'Lost'
+          : 'Open';
       return {
         id: r.id,
         number: r.opportunityNumber,
@@ -800,7 +824,8 @@ async function projectRows(q: CompanyQuery): Promise<Payload> {
     rows: rows.map((p) => {
       const s = p.s ? new Date(String(p.s)).getTime() : 0;
       const e = p.e ? new Date(String(p.e)).getTime() : 0;
-      const schedule = s && e && e > s ? round(Math.min(100, Math.max(0, ((now - s) / (e - s)) * 100)), 0) : 0;
+      const schedule =
+        s && e && e > s ? round(Math.min(100, Math.max(0, ((now - s) / (e - s)) * 100)), 0) : 0;
       const row = {
         status: String(p.status ?? 'unknown'),
         budget: num(p.budget),
@@ -970,7 +995,11 @@ async function warrantyClaimRows(q: CompanyQuery): Promise<Payload> {
     rows: rows.map((r) => {
       const status = String(r.status ?? '');
       const s = status.toLowerCase();
-      const outcome = CLAIM_APPROVED.includes(s) ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending';
+      const outcome = CLAIM_APPROVED.includes(s)
+        ? 'Approved'
+        : s === 'rejected'
+          ? 'Rejected'
+          : 'Pending';
       return {
         id: r.id,
         number: r.number,
@@ -1040,7 +1069,8 @@ async function vehicleRows(q: CompanyQuery): Promise<Payload> {
     rows: rows.map((v) => {
       const status = String(v.status ?? '');
       const due = day(v.next_service);
-      const maintenance = status.toLowerCase().includes('maint') || (due !== '' && due <= String(v.today));
+      const maintenance =
+        status.toLowerCase().includes('maint') || (due !== '' && due <= String(v.today));
       return {
         id: v.id,
         vehicle: v.vehicle,
@@ -1123,7 +1153,11 @@ export function reconciliationProof(
   ledger: ReconLedgerLine[],
   statement: ReconStatementLine[],
 ) {
-  const sum = (xs: number[]) => round(xs.reduce((a, b) => a + b, 0), 2);
+  const sum = (xs: number[]) =>
+    round(
+      xs.reduce((a, b) => a + b, 0),
+      2,
+    );
   const openLedger = ledger.filter((g) => !g.reconciled);
   const openStatement = statement.filter((s) => !s.matched);
   const depositsInTransit = sum(openLedger.map((g) => Math.max(g.amount, 0)));
@@ -1142,7 +1176,8 @@ export function reconciliationProof(
     unrecordedDebits,
     adjustedBookBalance,
     adjustedBankBalance,
-    difference: adjustedBankBalance === null ? null : round(adjustedBankBalance - adjustedBookBalance, 2),
+    difference:
+      adjustedBankBalance === null ? null : round(adjustedBankBalance - adjustedBookBalance, 2),
     reconciledCount:
       statement.filter((x) => x.matched).length + ledger.filter((x) => x.reconciled).length,
     unmatchedCount: openStatement.length + openLedger.length,
@@ -1191,7 +1226,9 @@ export async function bankReconciliation(q: CompanyQuery): Promise<Payload> {
     return {
       id: b.id,
       name: b.accountName,
-      bank: [b.bankName, b.accountNumber ? `••${String(b.accountNumber).slice(-4)}` : ''].filter(Boolean).join(' '),
+      bank: [b.bankName, b.accountNumber ? `••${String(b.accountNumber).slice(-4)}` : '']
+        .filter(Boolean)
+        .join(' '),
       linkedToLedger: Boolean(b.glAccountId),
       lastReconciled: day(b.lastReconciledDate),
       lastStatus: b.last_status ?? null,
@@ -1242,18 +1279,62 @@ export interface DetailRowReport {
 
 export const DETAIL_ROW_REPORTS: Record<string, DetailRowReport> = {
   'inventory.stock.items': { title: 'Stock by Item', category: 'inventory', build: stockItems },
-  'inventory.stock.locations': { title: 'Stock by Location', category: 'inventory', build: stockLocations },
-  'inventory.valuation.categories': { title: 'Valuation by Category', category: 'inventory', build: valuationCategories },
+  'inventory.stock.locations': {
+    title: 'Stock by Location',
+    category: 'inventory',
+    build: stockLocations,
+  },
+  'inventory.valuation.categories': {
+    title: 'Valuation by Category',
+    category: 'inventory',
+    build: valuationCategories,
+  },
   'inventory.aging.items': { title: 'Stock Aging Items', category: 'inventory', build: agingItems },
-  'inventory.movement.entries': { title: 'Stock Movements', category: 'inventory', build: movements },
-  'inventory.movement.transfers': { title: 'Stock Transfers', category: 'inventory', build: transfers },
-  'production.work-orders.list': { title: 'Work Orders', category: 'production', build: workOrderRows },
-  'production.material-consumption.materials': { title: 'Material Consumption', category: 'production', build: materialsConsumed },
-  'production.material-consumption.work-orders': { title: 'Material Cost by Work Order', category: 'production', build: workOrderMaterialCost },
-  'production.performance.products': { title: 'Output by Product', category: 'production', build: productOutput },
-  'production.performance.work-centers': { title: 'OEE by Work Center', category: 'production', build: workCenterOee },
-  'procurement.po.list': { title: 'Purchase Orders', category: 'procurement', build: purchaseOrderRows },
-  'procurement.spend.categories': { title: 'Spend by Category', category: 'procurement', build: spendCategories },
+  'inventory.movement.entries': {
+    title: 'Stock Movements',
+    category: 'inventory',
+    build: movements,
+  },
+  'inventory.movement.transfers': {
+    title: 'Stock Transfers',
+    category: 'inventory',
+    build: transfers,
+  },
+  'production.work-orders.list': {
+    title: 'Work Orders',
+    category: 'production',
+    build: workOrderRows,
+  },
+  'production.material-consumption.materials': {
+    title: 'Material Consumption',
+    category: 'production',
+    build: materialsConsumed,
+  },
+  'production.material-consumption.work-orders': {
+    title: 'Material Cost by Work Order',
+    category: 'production',
+    build: workOrderMaterialCost,
+  },
+  'production.performance.products': {
+    title: 'Output by Product',
+    category: 'production',
+    build: productOutput,
+  },
+  'production.performance.work-centers': {
+    title: 'OEE by Work Center',
+    category: 'production',
+    build: workCenterOee,
+  },
+  'procurement.po.list': {
+    title: 'Purchase Orders',
+    category: 'procurement',
+    build: purchaseOrderRows,
+  },
+  'procurement.spend.categories': {
+    title: 'Spend by Category',
+    category: 'procurement',
+    build: spendCategories,
+  },
   'hr.attendance.records': { title: 'Attendance Records', category: 'hr', build: attendanceRows },
   'hr.payroll.payslips': { title: 'Payslips', category: 'hr', build: payslipRows },
   'hr.performance.reviews': { title: 'Performance Reviews', category: 'hr', build: reviewRows },
@@ -1261,17 +1342,61 @@ export const DETAIL_ROW_REPORTS: Record<string, DetailRowReport> = {
   'crm.pipeline.opportunities': { title: 'Opportunities', category: 'crm', build: opportunityRows },
   'crm.customers.list': { title: 'Customers', category: 'crm', build: customerRows },
   'sales.performance.lines': { title: 'Order Lines', category: 'sales', build: salesLineRows },
-  'sales.performance.salespeople': { title: 'Sales by Salesperson', category: 'sales', build: salespersonRows },
+  'sales.performance.salespeople': {
+    title: 'Sales by Salesperson',
+    category: 'sales',
+    build: salespersonRows,
+  },
   'quality.ncr-capa.ncrs': { title: 'Nonconformance Reports', category: 'quality', build: ncrRows },
-  'project-management.performance.projects': { title: 'Projects', category: 'project-management', build: projectRows },
-  'project-management.resources.people': { title: 'Resources', category: 'project-management', build: resourceRows },
-  'accounts.expense-claims.list': { title: 'Expense Claims', category: 'accounts', build: expenseClaimRows },
-  'accounts.petty-cash.transactions': { title: 'Petty Cash Transactions', category: 'accounts', build: pettyCashRows },
-  'after-sales.service-calls.list': { title: 'Service Calls', category: 'after-sales', build: serviceCallRows },
-  'after-sales.warranty.claims': { title: 'Warranty Claims', category: 'after-sales', build: warrantyClaimRows },
-  'after-sales.satisfaction.responses': { title: 'Feedback Responses', category: 'after-sales', build: feedbackRows },
+  'project-management.performance.projects': {
+    title: 'Projects',
+    category: 'project-management',
+    build: projectRows,
+  },
+  'project-management.resources.people': {
+    title: 'Resources',
+    category: 'project-management',
+    build: resourceRows,
+  },
+  'accounts.expense-claims.list': {
+    title: 'Expense Claims',
+    category: 'accounts',
+    build: expenseClaimRows,
+  },
+  'accounts.petty-cash.transactions': {
+    title: 'Petty Cash Transactions',
+    category: 'accounts',
+    build: pettyCashRows,
+  },
+  'after-sales.service-calls.list': {
+    title: 'Service Calls',
+    category: 'after-sales',
+    build: serviceCallRows,
+  },
+  'after-sales.warranty.claims': {
+    title: 'Warranty Claims',
+    category: 'after-sales',
+    build: warrantyClaimRows,
+  },
+  'after-sales.satisfaction.responses': {
+    title: 'Feedback Responses',
+    category: 'after-sales',
+    build: feedbackRows,
+  },
   'logistics.fleet.vehicles': { title: 'Vehicles', category: 'logistics', build: vehicleRows },
-  'logistics.shipping.shipments': { title: 'Shipments', category: 'logistics', build: shipmentRows },
-  'accounts.reconciliation': { title: 'Bank Reconciliation', category: 'accounts', build: bankReconciliation },
-  'accounts.reconciliation.status': { title: 'Reconciliation Items', category: 'accounts', build: reconciliationRows },
+  'logistics.shipping.shipments': {
+    title: 'Shipments',
+    category: 'logistics',
+    build: shipmentRows,
+  },
+  'accounts.reconciliation': {
+    title: 'Bank Reconciliation',
+    category: 'accounts',
+    build: bankReconciliation,
+  },
+  'accounts.reconciliation.status': {
+    title: 'Reconciliation Items',
+    category: 'accounts',
+    build: reconciliationRows,
+  },
 };

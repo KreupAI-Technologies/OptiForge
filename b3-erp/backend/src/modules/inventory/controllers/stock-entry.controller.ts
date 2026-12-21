@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { StockEntryService } from '../services/stock-entry.service';
-import {
-  CreateStockEntryDto,
-  UpdateStockEntryDto,
-  StockEntryResponseDto,
-} from '../dto';
+import { CreateStockEntryDto, UpdateStockEntryDto, StockEntryResponseDto } from '../dto';
 
 @ApiTags('Inventory - Stock Entry')
 @Controller('inventory/stock-entries')
@@ -32,9 +22,7 @@ export class StockEntryController {
   @Post()
   @ApiOperation({ summary: 'Create a new stock entry' })
   @ApiResponse({ status: HttpStatus.CREATED, type: StockEntryResponseDto })
-  async create(
-    @Body() createDto: CreateStockEntryDto,
-  ): Promise<StockEntryResponseDto> {
+  async create(@Body() createDto: CreateStockEntryDto): Promise<StockEntryResponseDto> {
     return this.stockEntryService.create(createDto);
   }
 

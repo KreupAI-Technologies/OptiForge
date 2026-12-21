@@ -55,10 +55,7 @@ export class JobCostSheetController {
   @ApiOperation({ summary: 'Update a job cost sheet' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Not found' })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateJobCostSheetDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() dto: UpdateJobCostSheetDto): Promise<any> {
     return this.service.update(id, dto);
   }
 

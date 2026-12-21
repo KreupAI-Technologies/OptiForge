@@ -42,12 +42,7 @@ export class UomService {
   }> {
     const { search, uomType, isActive } = filters;
 
-    const {
-      page = 1,
-      limit = 10,
-      sortBy = 'createdAt',
-      sortOrder = 'DESC',
-    } = pagination;
+    const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'DESC' } = pagination;
 
     const queryBuilder = this.uomRepository.createQueryBuilder('uom');
 
@@ -120,26 +115,17 @@ export class UomService {
         where: { id: createUomDto.baseUOMId },
       });
       if (!baseUom) {
-        throw new BadRequestException(
-          `Base UOM with ID ${createUomDto.baseUOMId} not found`,
-        );
+        throw new BadRequestException(`Base UOM with ID ${createUomDto.baseUOMId} not found`);
       }
 
       // Ensure base UOM is of the same type
       if (baseUom.uomType !== createUomDto.uomType) {
-        throw new BadRequestException(
-          'Base UOM must be of the same type as the UOM being created',
-        );
+        throw new BadRequestException('Base UOM must be of the same type as the UOM being created');
       }
 
       // Validate conversion factor
-      if (
-        createUomDto.conversionFactor === undefined ||
-        createUomDto.conversionFactor <= 0
-      ) {
-        throw new BadRequestException(
-          'Conversion factor must be greater than 0',
-        );
+      if (createUomDto.conversionFactor === undefined || createUomDto.conversionFactor <= 0) {
+        throw new BadRequestException('Conversion factor must be greater than 0');
       }
     }
 
@@ -166,17 +152,13 @@ export class UomService {
         where: { id: updateUomDto.baseUOMId },
       });
       if (!baseUom) {
-        throw new BadRequestException(
-          `Base UOM with ID ${updateUomDto.baseUOMId} not found`,
-        );
+        throw new BadRequestException(`Base UOM with ID ${updateUomDto.baseUOMId} not found`);
       }
 
       // Ensure base UOM is of the same type
       const uomType = updateUomDto.uomType || uom.uomType;
       if (baseUom.uomType !== uomType) {
-        throw new BadRequestException(
-          'Base UOM must be of the same type as the current UOM',
-        );
+        throw new BadRequestException('Base UOM must be of the same type as the current UOM');
       }
     }
 
@@ -231,11 +213,7 @@ export class UomService {
     });
   }
 
-  async convertQuantity(
-    quantity: number,
-    fromUomId: string,
-    toUomId: string,
-  ): Promise<number> {
+  async convertQuantity(quantity: number, fromUomId: string, toUomId: string): Promise<number> {
     if (fromUomId === toUomId) {
       return quantity;
     }
@@ -245,9 +223,7 @@ export class UomService {
 
     // Check if both UOMs are of the same type
     if (fromUom.uomType !== toUom.uomType) {
-      throw new BadRequestException(
-        'Cannot convert between UOMs of different types',
-      );
+      throw new BadRequestException('Cannot convert between UOMs of different types');
     }
 
     // Convert to base UOM first

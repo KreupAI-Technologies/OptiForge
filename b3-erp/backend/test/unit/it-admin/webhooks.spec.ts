@@ -1,14 +1,25 @@
 import * as http from 'http';
 import { AddressInfo } from 'net';
-import { signWebhook, verifyWebhookSignature, maskSecret, newWebhookSecret } from '../../../src/modules/it-admin/services/webhook-signing';
-import { postWebhook, webhookUrlProblem } from '../../../src/modules/it-admin/services/webhook-sender';
+import {
+  signWebhook,
+  verifyWebhookSignature,
+  maskSecret,
+  newWebhookSecret,
+} from '../../../src/modules/it-admin/services/webhook-signing';
+import {
+  postWebhook,
+  webhookUrlProblem,
+} from '../../../src/modules/it-admin/services/webhook-sender';
 import {
   subscribes,
   webhookBody,
   webhookRetryDelayMs,
   WebhookDeliveryService,
 } from '../../../src/modules/it-admin/services/webhook-delivery.service';
-import { normaliseEvents, WebhookEndpointService } from '../../../src/modules/it-admin/services/webhook-endpoint.service';
+import {
+  normaliseEvents,
+  WebhookEndpointService,
+} from '../../../src/modules/it-admin/services/webhook-endpoint.service';
 
 describe('webhook signing', () => {
   it('signs t.body with HMAC-SHA256 and verifies within the tolerance', () => {
@@ -19,7 +30,9 @@ describe('webhook signing', () => {
     expect(verifyWebhookSignature(secret, '{"a":1}', header, 300, at)).toBe(true);
     expect(verifyWebhookSignature(secret, '{"a":2}', header, 300, at)).toBe(false);
     expect(verifyWebhookSignature('other', '{"a":1}', header, 300, at)).toBe(false);
-    expect(verifyWebhookSignature(secret, '{"a":1}', header, 300, new Date(at.getTime() + 600_000))).toBe(false);
+    expect(
+      verifyWebhookSignature(secret, '{"a":1}', header, 300, new Date(at.getTime() + 600_000)),
+    ).toBe(false);
   });
 
   it('masks secrets', () => {
@@ -43,17 +56,26 @@ describe('webhook endpoints', () => {
   });
 
   it('accepts only events business code raises', () => {
-    expect(normaliseEvents('purchase_order.created, invoice.created')).toEqual(['purchase_order.created', 'invoice.created']);
+    expect(normaliseEvents('purchase_order.created, invoice.created')).toEqual([
+      'purchase_order.created',
+      'invoice.created',
+    ]);
     expect(normaliseEvents(['*'])).toEqual(['*']);
     expect(() => normaliseEvents('user.login')).toThrow('Unknown events: user.login');
     expect(() => normaliseEvents('')).toThrow('at least one');
   });
 
   it('subscription matches the type or *, only when active', () => {
-    expect(subscribes({ events: ['invoice.created'], status: 'active' }, 'invoice.created')).toBe(true);
+    expect(subscribes({ events: ['invoice.created'], status: 'active' }, 'invoice.created')).toBe(
+      true,
+    );
     expect(subscribes({ events: ['*'], status: 'active' }, 'stock.low')).toBe(true);
-    expect(subscribes({ events: ['invoice.created'], status: 'inactive' }, 'invoice.created')).toBe(false);
-    expect(subscribes({ events: ['invoice.sent'], status: 'active' }, 'invoice.created')).toBe(false);
+    expect(subscribes({ events: ['invoice.created'], status: 'inactive' }, 'invoice.created')).toBe(
+      false,
+    );
+    expect(subscribes({ events: ['invoice.sent'], status: 'active' }, 'invoice.created')).toBe(
+      false,
+    );
   });
 
   it('retry delays grow and are capped', () => {
@@ -75,7 +97,13 @@ describe('webhook endpoints', () => {
       findOne: async ({ where: { id } }: any) => rows.find((r) => r.id === id) ?? null,
     };
     const svc = new WebhookEndpointService(repo as any);
-    const created = await svc.create({ name: 'ERP', url: 'https://h.example.com', events: ['invoice.created'], secret: 'mine', successCount: 99 } as any);
+    const created = await svc.create({
+      name: 'ERP',
+      url: 'https://h.example.com',
+      events: ['invoice.created'],
+      secret: 'mine',
+      successCount: 99,
+    } as any);
     expect(created.secret).toMatch(/^whsec_[0-9a-f]{48}$/);
     expect(created.successCount).toBe(0);
     const [listed] = await svc.findAll();
@@ -135,7 +163,14 @@ describe('postWebhook', () => {
 
   it('a test delivery is signed with the endpoint secret', async () => {
     process.env.OUTBOUND_ALLOW_PRIVATE_HOSTS = 'true';
-    const endpoint = { id: 'e1', companyId: 'c1', url: url(), secret: 'whsec_test', status: 'active', events: ['*'] };
+    const endpoint = {
+      id: 'e1',
+      companyId: 'c1',
+      url: url(),
+      secret: 'whsec_test',
+      status: 'active',
+      events: ['*'],
+    };
     const saved: any[] = [];
     const deliveries = {
       create: (d: any) => ({ ...d }),
@@ -148,14 +183,24 @@ describe('postWebhook', () => {
       update: async (_id: string, patch: any) => Object.assign(saved[0], patch),
       findOneOrFail: async () => saved[0],
     };
-    const svc = new WebhookDeliveryService({} as any, { findOne: async () => endpoint } as any, deliveries as any);
+    const svc = new WebhookDeliveryService(
+      {} as any,
+      { findOne: async () => endpoint } as any,
+      deliveries as any,
+    );
     const row = await svc.test('e1');
     expect(row.status).toBe('delivered');
     const r = received[0];
-    expect(verifyWebhookSignature('whsec_test', r.body, String(r.headers['x-optiforge-signature']))).toBe(true);
-    expect(JSON.parse(r.body)).toMatchObject({ id: 'd1', type: 'webhook.test', data: { message: 'Test delivery from OptiForge' } });
-    expect(webhookBody({ id: 'a', eventType: 't', payload: { k: 1 }, createdAt: new Date(0) })).toBe(
-      '{"id":"a","type":"t","createdAt":"1970-01-01T00:00:00.000Z","data":{"k":1}}',
-    );
+    expect(
+      verifyWebhookSignature('whsec_test', r.body, String(r.headers['x-optiforge-signature'])),
+    ).toBe(true);
+    expect(JSON.parse(r.body)).toMatchObject({
+      id: 'd1',
+      type: 'webhook.test',
+      data: { message: 'Test delivery from OptiForge' },
+    });
+    expect(
+      webhookBody({ id: 'a', eventType: 't', payload: { k: 1 }, createdAt: new Date(0) }),
+    ).toBe('{"id":"a","type":"t","createdAt":"1970-01-01T00:00:00.000Z","data":{"k":1}}');
   });
 });

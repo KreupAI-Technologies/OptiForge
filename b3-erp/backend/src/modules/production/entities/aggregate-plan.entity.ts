@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type AggregatePlanStatus = 'draft' | 'active' | 'approved' | 'archived';
 export type PlanningStrategy = 'chase' | 'level' | 'hybrid';
@@ -17,7 +19,7 @@ export class AggregatePlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number'})
+  @Column({ name: 'plan_number' })
   planNumber: string;
 
   @Column()
@@ -39,16 +41,18 @@ export class AggregatePlan {
   endDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  periodData: {
-    period: string;
-    demand: number;
-    production: number;
-    inventory: number;
-    backlog: number;
-    workforce: number;
-    overtime: number;
-    subcontracting: number;
-  }[] | null;
+  periodData:
+    | {
+        period: string;
+        demand: number;
+        production: number;
+        inventory: number;
+        backlog: number;
+        workforce: number;
+        overtime: number;
+        subcontracting: number;
+      }[]
+    | null;
 
   @Column({ name: 'total_demand', type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalDemand: number;
@@ -84,12 +88,14 @@ export class AggregatePlan {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  scenarios: {
-    name: string;
-    totalCost: number;
-    description: string;
-    isSelected: boolean;
-  }[] | null;
+  scenarios:
+    | {
+        name: string;
+        totalCost: number;
+        description: string;
+        isSelected: boolean;
+      }[]
+    | null;
 
   @Column({ name: 'created_by' })
   createdBy: string;

@@ -25,8 +25,8 @@ describe('UserTaskController access', () => {
   it('takes decisions as the signed-in user only', async () => {
     await ctl.performTaskAction(me, { taskId: 't', userId: 'u1', action: 'approve' });
     expect(svc.updateTaskStatus).toHaveBeenCalledWith('t', 'u1', 'approve', undefined);
-    await expect(ctl.performTaskAction(me, { taskId: 't', userId: 'u2', action: 'approve' })).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      ctl.performTaskAction(me, { taskId: 't', userId: 'u2', action: 'approve' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

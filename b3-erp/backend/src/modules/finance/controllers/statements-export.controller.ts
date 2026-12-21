@@ -41,7 +41,11 @@ export class StatementsExportController {
     @Query('periodId') periodId?: string,
   ) {
     const pl = await this.statements.profitLoss({ startDate, endDate, periodId });
-    return this.send(res, pathFormat ?? format, profitLossDocument(pl, await this.statements.companyName()));
+    return this.send(
+      res,
+      pathFormat ?? format,
+      profitLossDocument(pl, await this.statements.companyName()),
+    );
   }
 
   @Get(['balance-sheet/export', 'balance-sheet/export/:format'])
@@ -57,7 +61,11 @@ export class StatementsExportController {
     @Query('endDate') endDate?: string,
   ) {
     const bs = await this.statements.balanceSheet({ asOfDate: asOfDate || endDate });
-    return this.send(res, pathFormat ?? format, balanceSheetDocument(bs, await this.statements.companyName()));
+    return this.send(
+      res,
+      pathFormat ?? format,
+      balanceSheetDocument(bs, await this.statements.companyName()),
+    );
   }
 
   @Get(['trial-balance/export', 'trial-balance/export/:format'])
@@ -75,7 +83,11 @@ export class StatementsExportController {
     @Query('periodId') periodId?: string,
   ) {
     const tb = await this.statements.trialBalance({ startDate, asOfDate: endDate, periodId });
-    return this.send(res, pathFormat ?? format, trialBalanceDocument(tb, await this.statements.companyName()));
+    return this.send(
+      res,
+      pathFormat ?? format,
+      trialBalanceDocument(tb, await this.statements.companyName()),
+    );
   }
 
   @Get(['cash-flow/export', 'cash-flow/export/:format'])
@@ -93,7 +105,11 @@ export class StatementsExportController {
     @Query('periodId') periodId?: string,
   ) {
     const cf = await this.statements.cashFlow({ startDate, endDate, periodId });
-    return this.send(res, pathFormat ?? format, cashFlowDocument(cf, await this.statements.companyName()));
+    return this.send(
+      res,
+      pathFormat ?? format,
+      cashFlowDocument(cf, await this.statements.companyName()),
+    );
   }
 
   private async send(res: Response, rawFormat: string | undefined, def: ReportDefinition) {

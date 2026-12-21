@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import {
@@ -34,15 +30,11 @@ export class CPQConfigRuleItemService {
     requireCompany(companyId);
     const where: FindOptionsWhere<CPQConfigRuleItem> = { companyId };
     if (filters?.type) where.type = filters.type as CPQConfigRuleItem['type'];
-    if (filters?.status)
-      where.status = filters.status as CPQConfigRuleItem['status'];
+    if (filters?.status) where.status = filters.status as CPQConfigRuleItem['status'];
     return this.repo.find({ where, order: { priority: 'ASC', createdAt: 'DESC' } });
   }
 
-  async create(
-    companyId: string,
-    data: Partial<CPQConfigRuleItem>,
-  ): Promise<CPQConfigRuleItem> {
+  async create(companyId: string, data: Partial<CPQConfigRuleItem>): Promise<CPQConfigRuleItem> {
     requireCompany(companyId);
     return this.repo.save(this.repo.create({ ...data, companyId }));
   }
@@ -118,10 +110,7 @@ export class CPQCrossSellRuleService {
     });
   }
 
-  async create(
-    companyId: string,
-    data: Partial<CPQCrossSellRule>,
-  ): Promise<CPQCrossSellRule> {
+  async create(companyId: string, data: Partial<CPQCrossSellRule>): Promise<CPQCrossSellRule> {
     requireCompany(companyId);
     return this.repo.save(this.repo.create({ ...data, companyId }));
   }
@@ -147,18 +136,14 @@ export class CPQRecommendationService {
     requireCompany(companyId);
     const where: FindOptionsWhere<CPQRecommendation> = { companyId };
     if (filters?.customerId) where.customerId = filters.customerId;
-    if (filters?.priority)
-      where.priority = filters.priority as CPQRecommendation['priority'];
+    if (filters?.priority) where.priority = filters.priority as CPQRecommendation['priority'];
     return this.repo.find({
       where,
       order: { confidenceScore: 'DESC', createdAt: 'DESC' },
     });
   }
 
-  async create(
-    companyId: string,
-    data: Partial<CPQRecommendation>,
-  ): Promise<CPQRecommendation> {
+  async create(companyId: string, data: Partial<CPQRecommendation>): Promise<CPQRecommendation> {
     requireCompany(companyId);
     return this.repo.save(this.repo.create({ ...data, companyId }));
   }
@@ -177,21 +162,14 @@ export class CPQCodeListItemService {
     private readonly repo: Repository<CPQCodeListItem>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    filters?: { listType?: string },
-  ): Promise<CPQCodeListItem[]> {
+  async findAll(companyId: string, filters?: { listType?: string }): Promise<CPQCodeListItem[]> {
     requireCompany(companyId);
     const where: FindOptionsWhere<CPQCodeListItem> = { companyId };
-    if (filters?.listType)
-      where.listType = filters.listType as CPQCodeListItem['listType'];
+    if (filters?.listType) where.listType = filters.listType as CPQCodeListItem['listType'];
     return this.repo.find({ where, order: { name: 'ASC' } });
   }
 
-  async create(
-    companyId: string,
-    data: Partial<CPQCodeListItem>,
-  ): Promise<CPQCodeListItem> {
+  async create(companyId: string, data: Partial<CPQCodeListItem>): Promise<CPQCodeListItem> {
     requireCompany(companyId);
     return this.repo.save(this.repo.create({ ...data, companyId }));
   }
@@ -228,8 +206,7 @@ export class CPQIntegrationSyncLogService {
     requireCompany(companyId);
     const where: FindOptionsWhere<CPQIntegrationSyncLog> = { companyId };
     if (filters?.system) where.system = filters.system;
-    if (filters?.status)
-      where.status = filters.status as CPQIntegrationSyncLog['status'];
+    if (filters?.status) where.status = filters.status as CPQIntegrationSyncLog['status'];
     return this.repo.find({
       where,
       order: { createdAt: 'DESC' },

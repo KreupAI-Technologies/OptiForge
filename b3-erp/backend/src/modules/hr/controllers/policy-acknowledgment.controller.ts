@@ -25,7 +25,8 @@ export class PolicyAcknowledgmentController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(PolicyAcknowledgment)) body: Partial<PolicyAcknowledgment> & { companyId: string },
+    @Body(new EntityBodyPipe(PolicyAcknowledgment))
+    body: Partial<PolicyAcknowledgment> & { companyId: string },
   ): Promise<PolicyAcknowledgment> {
     return this.service.create({
       ...body,

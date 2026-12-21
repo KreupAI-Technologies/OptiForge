@@ -25,13 +25,15 @@ export class VendorScorecardService {
       this.scorecardRepository.find(),
     ]);
     const days = Number(process.env.VENDOR_REVIEW_INTERVAL_DAYS);
-    return scorecardOverview(evaluations, stored, new Date(), Number.isFinite(days) && days > 0 ? days : 120);
+    return scorecardOverview(
+      evaluations,
+      stored,
+      new Date(),
+      Number.isFinite(days) && days > 0 ? days : 120,
+    );
   }
 
-  async create(
-    companyId: string,
-    data: Partial<VendorScorecard>,
-  ): Promise<VendorScorecard> {
+  async create(companyId: string, data: Partial<VendorScorecard>): Promise<VendorScorecard> {
     const entity = this.scorecardRepository.create({ ...data, companyId });
     return this.scorecardRepository.save(entity);
   }

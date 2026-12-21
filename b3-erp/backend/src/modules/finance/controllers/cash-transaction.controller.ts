@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CashTransactionService } from '../services/cash-transaction.service';
 import { CashTransaction } from '../entities/cash-transaction.entity';
@@ -31,7 +23,9 @@ export class CashTransactionController {
 
   @Post()
   @ApiOperation({ summary: 'Create cash transaction' })
-  create(@Body(new EntityBodyPipe(CashTransaction)) dto: Partial<CashTransaction>): Promise<CashTransaction> {
+  create(
+    @Body(new EntityBodyPipe(CashTransaction)) dto: Partial<CashTransaction>,
+  ): Promise<CashTransaction> {
     return this.service.create(dto);
   }
 

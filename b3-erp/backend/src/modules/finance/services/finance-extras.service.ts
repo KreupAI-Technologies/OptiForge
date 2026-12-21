@@ -43,14 +43,21 @@ export class FinanceExtrasService {
     private readonly reportTemplateRepo: Repository<FinanceReportTemplate>,
   ) {}
 
-  private async list<T extends ObjectLiteral>(repo: Repository<T>, companyId?: string): Promise<T[]> {
+  private async list<T extends ObjectLiteral>(
+    repo: Repository<T>,
+    companyId?: string,
+  ): Promise<T[]> {
     return repo.find({
       where: { companyId: companyId || DEFAULT_COMPANY } as any,
       order: { createdAt: 'DESC' } as any,
     });
   }
 
-  private async one<T extends ObjectLiteral>(repo: Repository<T>, id: string, label: string): Promise<T> {
+  private async one<T extends ObjectLiteral>(
+    repo: Repository<T>,
+    id: string,
+    label: string,
+  ): Promise<T> {
     const row = await repo.findOne({ where: { id } as any });
     if (!row) throw new NotFoundException(`${label} ${id} not found`);
     return row;
@@ -61,51 +68,110 @@ export class FinanceExtrasService {
     return repo.save(row as any) as any;
   }
 
-  private async update<T extends ObjectLiteral>(repo: Repository<T>, id: string, data: any, label: string): Promise<T> {
+  private async update<T extends ObjectLiteral>(
+    repo: Repository<T>,
+    id: string,
+    data: any,
+    label: string,
+  ): Promise<T> {
     const row = await this.one(repo, id, label);
     Object.assign(row as any, stripMeta(data));
     return repo.save(row as any) as any;
   }
 
-  private async remove<T extends ObjectLiteral>(repo: Repository<T>, id: string, label: string): Promise<void> {
+  private async remove<T extends ObjectLiteral>(
+    repo: Repository<T>,
+    id: string,
+    label: string,
+  ): Promise<void> {
     const res = await repo.delete(id);
     if (!res.affected) throw new NotFoundException(`${label} ${id} not found`);
   }
 
   // Exchange rates
-  listExchangeRates(c?: string) { return this.list(this.exchangeRateRepo, c); }
-  getExchangeRate(id: string) { return this.one(this.exchangeRateRepo, id, 'Exchange rate'); }
-  createExchangeRate(d: any) { return this.create(this.exchangeRateRepo, d); }
-  updateExchangeRate(id: string, d: any) { return this.update(this.exchangeRateRepo, id, d, 'Exchange rate'); }
-  deleteExchangeRate(id: string) { return this.remove(this.exchangeRateRepo, id, 'Exchange rate'); }
+  listExchangeRates(c?: string) {
+    return this.list(this.exchangeRateRepo, c);
+  }
+  getExchangeRate(id: string) {
+    return this.one(this.exchangeRateRepo, id, 'Exchange rate');
+  }
+  createExchangeRate(d: any) {
+    return this.create(this.exchangeRateRepo, d);
+  }
+  updateExchangeRate(id: string, d: any) {
+    return this.update(this.exchangeRateRepo, id, d, 'Exchange rate');
+  }
+  deleteExchangeRate(id: string) {
+    return this.remove(this.exchangeRateRepo, id, 'Exchange rate');
+  }
 
   // Recurring transactions
-  listRecurring(c?: string) { return this.list(this.recurringRepo, c); }
-  getRecurring(id: string) { return this.one(this.recurringRepo, id, 'Recurring transaction'); }
-  createRecurring(d: any) { return this.create(this.recurringRepo, d); }
-  updateRecurring(id: string, d: any) { return this.update(this.recurringRepo, id, d, 'Recurring transaction'); }
-  deleteRecurring(id: string) { return this.remove(this.recurringRepo, id, 'Recurring transaction'); }
+  listRecurring(c?: string) {
+    return this.list(this.recurringRepo, c);
+  }
+  getRecurring(id: string) {
+    return this.one(this.recurringRepo, id, 'Recurring transaction');
+  }
+  createRecurring(d: any) {
+    return this.create(this.recurringRepo, d);
+  }
+  updateRecurring(id: string, d: any) {
+    return this.update(this.recurringRepo, id, d, 'Recurring transaction');
+  }
+  deleteRecurring(id: string) {
+    return this.remove(this.recurringRepo, id, 'Recurring transaction');
+  }
 
   // Approval workflows
-  listWorkflows(c?: string) { return this.list(this.workflowRepo, c); }
-  getWorkflow(id: string) { return this.one(this.workflowRepo, id, 'Workflow'); }
-  createWorkflow(d: any) { return this.create(this.workflowRepo, d); }
-  updateWorkflow(id: string, d: any) { return this.update(this.workflowRepo, id, d, 'Workflow'); }
-  deleteWorkflow(id: string) { return this.remove(this.workflowRepo, id, 'Workflow'); }
+  listWorkflows(c?: string) {
+    return this.list(this.workflowRepo, c);
+  }
+  getWorkflow(id: string) {
+    return this.one(this.workflowRepo, id, 'Workflow');
+  }
+  createWorkflow(d: any) {
+    return this.create(this.workflowRepo, d);
+  }
+  updateWorkflow(id: string, d: any) {
+    return this.update(this.workflowRepo, id, d, 'Workflow');
+  }
+  deleteWorkflow(id: string) {
+    return this.remove(this.workflowRepo, id, 'Workflow');
+  }
 
   // Alerts
-  listAlerts(c?: string) { return this.list(this.alertRepo, c); }
-  getAlert(id: string) { return this.one(this.alertRepo, id, 'Alert'); }
-  createAlert(d: any) { return this.create(this.alertRepo, d); }
-  updateAlert(id: string, d: any) { return this.update(this.alertRepo, id, d, 'Alert'); }
-  deleteAlert(id: string) { return this.remove(this.alertRepo, id, 'Alert'); }
+  listAlerts(c?: string) {
+    return this.list(this.alertRepo, c);
+  }
+  getAlert(id: string) {
+    return this.one(this.alertRepo, id, 'Alert');
+  }
+  createAlert(d: any) {
+    return this.create(this.alertRepo, d);
+  }
+  updateAlert(id: string, d: any) {
+    return this.update(this.alertRepo, id, d, 'Alert');
+  }
+  deleteAlert(id: string) {
+    return this.remove(this.alertRepo, id, 'Alert');
+  }
 
   // Documents
-  listDocuments(c?: string) { return this.list(this.documentRepo, c); }
-  getDocument(id: string) { return this.one(this.documentRepo, id, 'Document'); }
-  createDocument(d: any) { return this.create(this.documentRepo, d); }
-  updateDocument(id: string, d: any) { return this.update(this.documentRepo, id, d, 'Document'); }
-  deleteDocument(id: string) { return this.remove(this.documentRepo, id, 'Document'); }
+  listDocuments(c?: string) {
+    return this.list(this.documentRepo, c);
+  }
+  getDocument(id: string) {
+    return this.one(this.documentRepo, id, 'Document');
+  }
+  createDocument(d: any) {
+    return this.create(this.documentRepo, d);
+  }
+  updateDocument(id: string, d: any) {
+    return this.update(this.documentRepo, id, d, 'Document');
+  }
+  deleteDocument(id: string) {
+    return this.remove(this.documentRepo, id, 'Document');
+  }
 
   // Audit trail (read + append only)
   async listAudit(companyId?: string): Promise<FinanceAuditTrail[]> {
@@ -121,9 +187,15 @@ export class FinanceExtrasService {
   }
 
   // Credit limits
-  listCreditLimits(c?: string) { return this.list(this.creditRepo, c); }
-  getCreditLimit(id: string) { return this.one(this.creditRepo, id, 'Credit limit'); }
-  createCreditLimit(d: any) { return this.create(this.creditRepo, d); }
+  listCreditLimits(c?: string) {
+    return this.list(this.creditRepo, c);
+  }
+  getCreditLimit(id: string) {
+    return this.one(this.creditRepo, id, 'Credit limit');
+  }
+  createCreditLimit(d: any) {
+    return this.create(this.creditRepo, d);
+  }
   /**
    * The limit, hold and exposure are controlled: limits change through an
    * approved request, holds through hold/release (finance/credit-control),
@@ -133,19 +205,41 @@ export class FinanceExtrasService {
     const { creditLimit, creditUsed, onHold, status, ...rest } = d || {};
     return this.update(this.creditRepo, id, rest, 'Credit limit');
   }
-  deleteCreditLimit(id: string) { return this.remove(this.creditRepo, id, 'Credit limit'); }
+  deleteCreditLimit(id: string) {
+    return this.remove(this.creditRepo, id, 'Credit limit');
+  }
 
   // Investments
-  listInvestments(c?: string) { return this.list(this.investmentRepo, c); }
-  getInvestment(id: string) { return this.one(this.investmentRepo, id, 'Investment'); }
-  createInvestment(d: any) { return this.create(this.investmentRepo, d); }
-  updateInvestment(id: string, d: any) { return this.update(this.investmentRepo, id, d, 'Investment'); }
-  deleteInvestment(id: string) { return this.remove(this.investmentRepo, id, 'Investment'); }
+  listInvestments(c?: string) {
+    return this.list(this.investmentRepo, c);
+  }
+  getInvestment(id: string) {
+    return this.one(this.investmentRepo, id, 'Investment');
+  }
+  createInvestment(d: any) {
+    return this.create(this.investmentRepo, d);
+  }
+  updateInvestment(id: string, d: any) {
+    return this.update(this.investmentRepo, id, d, 'Investment');
+  }
+  deleteInvestment(id: string) {
+    return this.remove(this.investmentRepo, id, 'Investment');
+  }
 
   // Report templates
-  listReportTemplates(c?: string) { return this.list(this.reportTemplateRepo, c); }
-  getReportTemplate(id: string) { return this.one(this.reportTemplateRepo, id, 'Report template'); }
-  createReportTemplate(d: any) { return this.create(this.reportTemplateRepo, d); }
-  updateReportTemplate(id: string, d: any) { return this.update(this.reportTemplateRepo, id, d, 'Report template'); }
-  deleteReportTemplate(id: string) { return this.remove(this.reportTemplateRepo, id, 'Report template'); }
+  listReportTemplates(c?: string) {
+    return this.list(this.reportTemplateRepo, c);
+  }
+  getReportTemplate(id: string) {
+    return this.one(this.reportTemplateRepo, id, 'Report template');
+  }
+  createReportTemplate(d: any) {
+    return this.create(this.reportTemplateRepo, d);
+  }
+  updateReportTemplate(id: string, d: any) {
+    return this.update(this.reportTemplateRepo, id, d, 'Report template');
+  }
+  deleteReportTemplate(id: string) {
+    return this.remove(this.reportTemplateRepo, id, 'Report template');
+  }
 }

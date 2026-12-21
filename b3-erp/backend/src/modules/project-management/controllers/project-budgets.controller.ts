@@ -4,35 +4,35 @@ import { CreateProjectBudgetDto, UpdateProjectBudgetDto } from '../dto/project-b
 
 @Controller('project-budgets')
 export class ProjectBudgetsController {
-    constructor(private readonly budgetsService: ProjectBudgetsService) { }
+  constructor(private readonly budgetsService: ProjectBudgetsService) {}
 
-    @Post()
-    create(@Body() createBudgetDto: CreateProjectBudgetDto) {
-        return this.budgetsService.create(createBudgetDto);
-    }
+  @Post()
+  create(@Body() createBudgetDto: CreateProjectBudgetDto) {
+    return this.budgetsService.create(createBudgetDto);
+  }
 
-    @Get()
-    findAll(@Query('projectId') projectId: string) {
-        return this.budgetsService.findAll(projectId);
-    }
+  @Get()
+  findAll(@Query('projectId') projectId: string) {
+    return this.budgetsService.findAll(projectId);
+  }
 
-    @Get('trend')
-    getTrend(@Query('projectId') projectId: string) {
-        return this.budgetsService.getSpendingTrend(projectId);
-    }
+  @Get('trend')
+  getTrend(@Query('projectId') projectId: string) {
+    return this.budgetsService.getSpendingTrend(projectId);
+  }
 
-    @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.budgetsService.findOne(id);
-    }
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.budgetsService.findOne(id);
+  }
 
-    @Patch(':id')
-    update(@Param('id') id: string, @Body() updateBudgetDto: UpdateProjectBudgetDto) {
-        return this.budgetsService.update(id, updateBudgetDto);
-    }
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateBudgetDto: UpdateProjectBudgetDto) {
+    return this.budgetsService.update(id, updateBudgetDto);
+  }
 
-    @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.budgetsService.remove(id);
-    }
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.budgetsService.remove(id);
+  }
 }

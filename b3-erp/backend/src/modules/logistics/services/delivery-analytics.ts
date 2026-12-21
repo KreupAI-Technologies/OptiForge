@@ -157,7 +157,12 @@ export interface DeliveryFilter {
 
 function matches(s: DeliveryShipment, f: DeliveryFilter): boolean {
   const eq = (a?: string | null, b?: string) => !b || (a ?? '').toLowerCase() === b.toLowerCase();
-  return !EXCLUDED.has(s.status) && (s.shipmentType ?? 'Outbound') !== 'Inbound' && eq(s.destinationState, f.state) && eq(s.shipmentMode, f.mode);
+  return (
+    !EXCLUDED.has(s.status) &&
+    (s.shipmentType ?? 'Outbound') !== 'Inbound' &&
+    eq(s.destinationState, f.state) &&
+    eq(s.shipmentMode, f.mode)
+  );
 }
 
 export function deliveryAnalytics(
@@ -201,8 +206,12 @@ export function deliveryAnalytics(
     });
   }
 
-  const states = [...new Set(all.map((s) => s.destinationState?.trim()).filter((v): v is string => !!v))].sort();
-  const modes = [...new Set(all.map((s) => s.shipmentMode?.trim()).filter((v): v is string => !!v))].sort();
+  const states = [
+    ...new Set(all.map((s) => s.destinationState?.trim()).filter((v): v is string => !!v)),
+  ].sort();
+  const modes = [
+    ...new Set(all.map((s) => s.shipmentMode?.trim()).filter((v): v is string => !!v)),
+  ].sort();
 
   return {
     periodDays: days,

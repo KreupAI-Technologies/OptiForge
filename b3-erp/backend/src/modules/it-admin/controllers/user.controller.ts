@@ -17,13 +17,7 @@ import {
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../../common/guards/permissions.guard';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UserRoleService } from '../services/user-role.service';
 import { UserService } from '../services/user.service';
 import { CreateUserDto } from '../dto/create-user.dto';
@@ -39,7 +33,7 @@ export class UserController {
   constructor(
     private readonly userService: UserService,
     private readonly userRoles: UserRoleService,
-  ) { }
+  ) {}
 
   @Post()
   @Permissions('USER_CREATE')
@@ -140,7 +134,11 @@ export class UserController {
       throw new ForbiddenException('You can only change your own password');
     }
     // Changing your own password keeps this session and ends the others.
-    return this.userService.changePassword(id, changePasswordDto, req.user?.id === id ? req.user?.sid : null);
+    return this.userService.changePassword(
+      id,
+      changePasswordDto,
+      req.user?.id === id ? req.user?.sid : null,
+    );
   }
 
   @Patch(':id/reset-password')
@@ -228,6 +226,8 @@ export class UserController {
 /** Only a system admin may create or promote another system admin. */
 function assertNoAdminEscalation(dto: { isSystemAdmin?: boolean }, caller: any): void {
   if (dto?.isSystemAdmin && !caller?.isSystemAdmin) {
-    throw new ForbiddenException('Only a system administrator can grant system administrator rights');
+    throw new ForbiddenException(
+      'Only a system administrator can grant system administrator rights',
+    );
   }
 }

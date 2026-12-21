@@ -59,7 +59,11 @@ export class SafetyInspectionService {
     private readonly repo: Repository<SafetyInspection>,
   ) {}
 
-  async findAll(companyId: string, recordType?: string, status?: string): Promise<SafetyInspection[]> {
+  async findAll(
+    companyId: string,
+    recordType?: string,
+    status?: string,
+  ): Promise<SafetyInspection[]> {
     const where: Record<string, any> = { companyId };
     if (recordType) where.recordType = In(recordType.split(','));
     if (status) where.status = In(status.split(','));
@@ -83,7 +87,8 @@ export class SafetyInspectionService {
     priority?: string;
     description?: string;
   }): Promise<SafetyInspection> {
-    if (body.scheduledDate < today()) throw new BadRequestException('Schedule the inspection for today or later');
+    if (body.scheduledDate < today())
+      throw new BadRequestException('Schedule the inspection for today or later');
     const year = new Date().getFullYear();
     const code = await nextDocumentNumber(this.repo, 'code', {
       format: (n) => `INS-${year}-${String(n).padStart(4, '0')}`,
@@ -104,14 +109,22 @@ export class SafetyInspectionService {
   /** Record the result: score out of 100 and the findings raised. */
   async complete(
     id: string,
-    body: { score: number; completedDate?: string; remarks?: string; findings?: InspectionFindingInput[] },
+    body: {
+      score: number;
+      completedDate?: string;
+      remarks?: string;
+      findings?: InspectionFindingInput[];
+    },
   ): Promise<{ inspection: SafetyInspection; findings: SafetyInspection[] }> {
     const ins = await this.findOne(id);
-    if (!['inspection', 'schedule'].includes(ins.recordType)) throw new BadRequestException('Not an inspection');
+    if (!['inspection', 'schedule'].includes(ins.recordType))
+      throw new BadRequestException('Not an inspection');
     if (ins.status !== 'scheduled') throw new BadRequestException(`Inspection is ${ins.status}`);
-    if (!(body.score >= 0 && body.score <= 100)) throw new BadRequestException('Score must be 0 to 100');
+    if (!(body.score >= 0 && body.score <= 100))
+      throw new BadRequestException('Score must be 0 to 100');
     const completedDate = body.completedDate ?? today();
-    if (completedDate > today()) throw new BadRequestException('The completion date cannot be in the future');
+    if (completedDate > today())
+      throw new BadRequestException('The completion date cannot be in the future');
     return this.repo.manager.transaction(async (m) => {
       const repo = m.getRepository(SafetyInspection);
       const findings: SafetyInspection[] = [];
@@ -148,7 +161,8 @@ export class SafetyInspectionService {
 
   async cancel(id: string, reason: string): Promise<SafetyInspection> {
     const ins = await this.findOne(id);
-    if (ins.status !== 'scheduled') throw new BadRequestException('Only a scheduled inspection can be cancelled');
+    if (ins.status !== 'scheduled')
+      throw new BadRequestException('Only a scheduled inspection can be cancelled');
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     ins.status = 'cancelled';
     ins.remarks = `Cancelled by ${actor()}: ${reason.trim()}`;
@@ -162,7 +176,12 @@ export class SafetyInspectionService {
     if (f.status !== 'open') throw new BadRequestException(`Finding is ${f.status}`);
     if (!correction?.trim()) throw new BadRequestException('Describe the correction made');
     f.status = 'resolved';
-    f.meta = { ...(f.meta ?? {}), correction: correction.trim(), resolvedBy: actor(), resolvedAt: new Date().toISOString() };
+    f.meta = {
+      ...(f.meta ?? {}),
+      correction: correction.trim(),
+      resolvedBy: actor(),
+      resolvedAt: new Date().toISOString(),
+    };
     return this.repo.save(f);
   }
 
@@ -170,12 +189,14 @@ export class SafetyInspectionService {
   async verifyFinding(id: string, accepted: boolean, note?: string): Promise<SafetyInspection> {
     const f = await this.findOne(id);
     if (f.recordType !== 'finding') throw new BadRequestException('Not a finding');
-    if (f.status !== 'resolved') throw new BadRequestException('Only a resolved finding can be verified');
+    if (f.status !== 'resolved')
+      throw new BadRequestException('Only a resolved finding can be verified');
     const resolver = (f.meta ?? {}).resolvedBy;
     if (resolver && resolver === actor() && process.env.ALLOW_SELF_APPROVAL !== 'true') {
       throw new BadRequestException('Whoever resolved a finding cannot verify it');
     }
-    if (!accepted && !note?.trim()) throw new BadRequestException('Say why the correction is not accepted');
+    if (!accepted && !note?.trim())
+      throw new BadRequestException('Say why the correction is not accepted');
     f.status = accepted ? 'closed' : 'open';
     f.meta = {
       ...(f.meta ?? {}),
@@ -197,7 +218,17 @@ export class SafetyInspectionService {
 
   async update(id: string, data: Partial<SafetyInspection>): Promise<SafetyInspection> {
     const entity = await this.findOne(id);
-    const { status, recordType, code, companyId, findingsCount, score, completedDate, meta, ...rest } = data as any;
+    const {
+      status,
+      recordType,
+      code,
+      companyId,
+      findingsCount,
+      score,
+      completedDate,
+      meta,
+      ...rest
+    } = data as any;
     Object.assign(entity, rest);
     if (meta !== undefined) {
       // Editable meta keys may change; the workflow audit keys keep their stored values.

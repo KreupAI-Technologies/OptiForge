@@ -89,7 +89,11 @@ describePg('Live report datasets', () => {
       deliveredOrders: 1,
       onTimeDelivery: 100,
     });
-    const rows = (await live.build(A, 'sales.orders.status'))!.payload.rows as Array<{ id: string; number: string; status: string }>;
+    const rows = (await live.build(A, 'sales.orders.status'))!.payload.rows as Array<{
+      id: string;
+      number: string;
+      status: string;
+    }>;
     expect(rows.map((r) => r.number).sort()).toEqual(['SO-A1', 'SO-A2', 'SO-A3']);
     expect(rows.find((r) => r.number === 'SO-A3')!.status).toBe('Shipped');
     // Rows link to the order detail, which looks orders up by database id.
@@ -101,7 +105,10 @@ describePg('Live report datasets', () => {
     const r = (await live.build(A, 'quality.ncr-capa'))!.payload;
     expect(r.openNCRs).toBe(1);
     expect(r.closedNCRs).toBe(1);
-    expect((r.ncrs as Array<{ number: string; age: number }>)[0]).toMatchObject({ number: 'NCR-1', age: 3 });
+    expect((r.ncrs as Array<{ number: string; age: number }>)[0]).toMatchObject({
+      number: 'NCR-1',
+      age: 3,
+    });
     const [{ id }] = await ds.query(`SELECT id FROM ncrs WHERE "ncrNumber" = 'NCR-1'`);
     expect((r.ncrs as Array<{ id: string }>)[0].id).toBe(id);
   });
@@ -134,7 +141,10 @@ describePg('Live report datasets', () => {
     const r = (await live.build(A, 'production.performance'))!.payload;
     expect(r).toMatchObject({ availability: 90, performance: 90, quality: 95 });
     expect(Number(r.oee)).toBeCloseTo(77, 0);
-    expect((await live.build(B, 'production.performance'))!.payload).toMatchObject({ oee: 0, availability: 0 });
+    expect((await live.build(B, 'production.performance'))!.payload).toMatchObject({
+      oee: 0,
+      availability: 0,
+    });
   });
 
   it('lead analysis breaks leads down by source and status', async () => {

@@ -131,21 +131,25 @@ describe('ChartOfAccountsService', () => {
 
     it('rejects setting an account as its own parent', async () => {
       repo.findOne.mockResolvedValue(baseAccount());
-      await expect(
-        service.update('acc-1', { parentAccountId: 'acc-1' } as any),
-      ).rejects.toThrow('Account cannot be its own parent');
+      await expect(service.update('acc-1', { parentAccountId: 'acc-1' } as any)).rejects.toThrow(
+        'Account cannot be its own parent',
+      );
     });
   });
 
   describe('remove', () => {
     it('blocks deleting an account that has transactions', async () => {
       repo.findOne.mockResolvedValue(baseAccount({ debitTotal: 100 }));
-      await expect(service.remove('acc-1')).rejects.toThrow('Cannot delete account with transactions');
+      await expect(service.remove('acc-1')).rejects.toThrow(
+        'Cannot delete account with transactions',
+      );
     });
 
     it('blocks deleting an account with children', async () => {
       repo.findOne.mockResolvedValue(baseAccount({ children: [baseAccount({ id: 'k' })] as any }));
-      await expect(service.remove('acc-1')).rejects.toThrow('Cannot delete account with child accounts');
+      await expect(service.remove('acc-1')).rejects.toThrow(
+        'Cannot delete account with child accounts',
+      );
     });
 
     it('removes a clean account', async () => {

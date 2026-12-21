@@ -14,12 +14,20 @@ export class PurchaseReturnVendorReceipt1797550000000 implements MigrationInterf
     await queryRunner.query(
       `ALTER TABLE "purchase_returns" ADD COLUMN IF NOT EXISTS "vendorAcknowledgedBy" character varying(100)`,
     );
-    await queryRunner.query(`ALTER TABLE "purchase_returns" ADD COLUMN IF NOT EXISTS "vendorAcknowledgedAt" TIMESTAMP`);
+    await queryRunner.query(
+      `ALTER TABLE "purchase_returns" ADD COLUMN IF NOT EXISTS "vendorAcknowledgedAt" TIMESTAMP`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgedAt"`);
-    await queryRunner.query(`ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgedBy"`);
-    await queryRunner.query(`ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgmentReference"`);
+    await queryRunner.query(
+      `ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgedAt"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgedBy"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "purchase_returns" DROP COLUMN IF EXISTS "vendorAcknowledgmentReference"`,
+    );
   }
 }

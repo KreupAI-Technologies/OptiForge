@@ -27,7 +27,11 @@ function fakeRepo() {
     find: async ({ where }: any) => rows.filter((row) => match(row, where)).map((r) => ({ ...r })),
     update: async (where: any, patch: any) => {
       let affected = 0;
-      for (const r of rows) if (match(r, where)) { Object.assign(r, patch); affected++; }
+      for (const r of rows)
+        if (match(r, where)) {
+          Object.assign(r, patch);
+          affected++;
+        }
       return { affected };
     },
   };
@@ -44,12 +48,22 @@ describe('sign-in sessions', () => {
     process.env.SESSION_CHECK_CACHE_MS = '0';
     repo = fakeRepo();
     svc = new UserSessionService(repo as any);
-    await svc.start('u1', { sid: 's1', jti: 'j1' }, later(), { ip: '10.0.0.1', userAgent: 'Mozilla/5.0 (iPhone) Safari/604.1' });
+    await svc.start('u1', { sid: 's1', jti: 'j1' }, later(), {
+      ip: '10.0.0.1',
+      userAgent: 'Mozilla/5.0 (iPhone) Safari/604.1',
+    });
   });
   afterAll(() => delete process.env.SESSION_CHECK_CACHE_MS);
 
   it('records the session with only a hash of the refresh token id', async () => {
-    expect(repo.rows[0]).toMatchObject({ userId: 'u1', sessionToken: 's1', refreshToken: hashToken('j1'), status: SessionStatus.ACTIVE, device: 'Mobile', os: 'iOS' });
+    expect(repo.rows[0]).toMatchObject({
+      userId: 'u1',
+      sessionToken: 's1',
+      refreshToken: hashToken('j1'),
+      status: SessionStatus.ACTIVE,
+      device: 'Mobile',
+      os: 'iOS',
+    });
     await expect(svc.isActive('s1', 'u1')).resolves.toBe(true);
     await expect(svc.isActive('s1', 'someone-else')).resolves.toBe(false);
   });
@@ -64,7 +78,9 @@ describe('sign-in sessions', () => {
 
   it('ends the session when an old refresh token is replayed', async () => {
     await svc.rotate('s1', 'u1', 'j1');
-    await expect(svc.rotate('s1', 'u1', 'never-issued')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(svc.rotate('s1', 'u1', 'never-issued')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
     expect(repo.rows[0].status).toBe(SessionStatus.TERMINATED);
     await expect(svc.isActive('s1', 'u1')).resolves.toBe(false);
   });
@@ -86,7 +102,9 @@ describe('sign-in sessions', () => {
   });
 
   it('describes common user agents', () => {
-    expect(describeUserAgent('Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/120 Safari/537')).toEqual({ device: 'Desktop', browser: 'Chrome', os: 'Windows' });
+    expect(
+      describeUserAgent('Mozilla/5.0 (Windows NT 10.0) AppleWebKit Chrome/120 Safari/537'),
+    ).toEqual({ device: 'Desktop', browser: 'Chrome', os: 'Windows' });
   });
 });
 
@@ -102,18 +120,28 @@ describe('company session rules', () => {
   afterAll(() => delete process.env.SESSION_CHECK_CACHE_MS);
 
   it('caps a new session at the session timeout and keeps at most maxSessions', async () => {
-    const { repo, svc } = setup({ maxSessions: 2, sessionTimeoutMinutes: 60, idleTimeoutMinutes: 0 });
+    const { repo, svc } = setup({
+      maxSessions: 2,
+      sessionTimeoutMinutes: 60,
+      idleTimeoutMinutes: 0,
+    });
     const farAway = new Date(Date.now() + 7 * 86_400_000);
     let n = 0;
     repo.create = (x: any) => ({ createdAt: new Date(Date.now() + ++n), ...x });
     const find = repo.find;
     repo.find = async (q: any) =>
-      (await find(q)).sort((a: any, b: any) => (q.order?.createdAt === 'DESC' ? b.createdAt - a.createdAt : 0));
+      (await find(q)).sort((a: any, b: any) =>
+        q.order?.createdAt === 'DESC' ? b.createdAt - a.createdAt : 0,
+      );
     for (const i of [1, 2, 3]) {
       await svc.start('u1', { sid: `s${i}`, jti: `j${i}` }, farAway, { companyId: company });
     }
     expect(repo.rows[0].expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 60_000);
-    expect(repo.rows.map((r: any) => r.status)).toEqual([SessionStatus.TERMINATED, SessionStatus.ACTIVE, SessionStatus.ACTIVE]);
+    expect(repo.rows.map((r: any) => r.status)).toEqual([
+      SessionStatus.TERMINATED,
+      SessionStatus.ACTIVE,
+      SessionStatus.ACTIVE,
+    ]);
     expect(repo.rows[0].terminationReason).toMatch(/at most 2 session/);
   });
 
@@ -124,7 +152,10 @@ describe('company session rules', () => {
     await expect(svc.isActive('s1', 'u1')).resolves.toBe(true);
     repo.rows[0].lastActivityAt = new Date(Date.now() - 31 * 60_000);
     await expect(svc.isActive('s1', 'u1')).resolves.toBe(false);
-    expect(repo.rows[0]).toMatchObject({ status: SessionStatus.EXPIRED, terminationReason: 'No activity for 30 minutes' });
+    expect(repo.rows[0]).toMatchObject({
+      status: SessionStatus.EXPIRED,
+      terminationReason: 'No activity for 30 minutes',
+    });
     await expect(svc.rotate('s1', 'u1', 'j1')).rejects.toBeInstanceOf(UnauthorizedException);
   });
 

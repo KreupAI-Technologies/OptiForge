@@ -1,11 +1,22 @@
-import { fingerprintOf, normaliseMessage, partsOf, topFrame } from '../../../src/modules/it-admin/services/error-grouping';
-import { captureError, setErrorSink, CapturedError } from '../../../src/common/errors/error-capture';
+import {
+  fingerprintOf,
+  normaliseMessage,
+  partsOf,
+  topFrame,
+} from '../../../src/modules/it-admin/services/error-grouping';
+import {
+  captureError,
+  setErrorSink,
+  CapturedError,
+} from '../../../src/common/errors/error-capture';
 
 describe('error grouping', () => {
   it('takes ids, numbers and quoted values out of messages', () => {
-    expect(normaliseMessage('Order 1234 for "ACME Ltd" not found (id 6f1c2a9e-1b2c-4d5e-8f90-1234567890ab)')).toBe(
-      'Order <n> for <str> not found (id <id>)',
-    );
+    expect(
+      normaliseMessage(
+        'Order 1234 for "ACME Ltd" not found (id 6f1c2a9e-1b2c-4d5e-8f90-1234567890ab)',
+      ),
+    ).toBe('Order <n> for <str> not found (id <id>)');
   });
 
   it('finds the first frame in our own code', () => {
@@ -19,9 +30,21 @@ describe('error grouping', () => {
   });
 
   it('same error on the same route groups together; another route does not', () => {
-    const a = fingerprintOf('http', '/api/v1/orders/:id', partsOf(new TypeError('Cannot read id of 42')));
-    const b = fingerprintOf('http', '/api/v1/orders/:id', partsOf(new TypeError('Cannot read id of 77')));
-    const c = fingerprintOf('http', '/api/v1/items/:id', partsOf(new TypeError('Cannot read id of 77')));
+    const a = fingerprintOf(
+      'http',
+      '/api/v1/orders/:id',
+      partsOf(new TypeError('Cannot read id of 42')),
+    );
+    const b = fingerprintOf(
+      'http',
+      '/api/v1/orders/:id',
+      partsOf(new TypeError('Cannot read id of 77')),
+    );
+    const c = fingerprintOf(
+      'http',
+      '/api/v1/items/:id',
+      partsOf(new TypeError('Cannot read id of 77')),
+    );
     expect(a).toBe(b);
     expect(a).not.toBe(c);
   });

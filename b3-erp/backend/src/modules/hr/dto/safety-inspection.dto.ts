@@ -16,12 +16,24 @@ import {
 
 export class ScheduleInspectionDto {
   @IsString() @IsNotEmpty() @MaxLength(200) title: string;
-  @IsIn(['Internal', 'Regulatory', 'Compliance', 'Fire', 'Electrical', 'Machine guarding', 'Housekeeping', 'Other']) auditType: string;
+  @IsIn([
+    'Internal',
+    'Regulatory',
+    'Compliance',
+    'Fire',
+    'Electrical',
+    'Machine guarding',
+    'Housekeeping',
+    'Other',
+  ])
+  auditType: string;
   @IsString() @IsNotEmpty() @MaxLength(200) area: string;
   @IsOptional() @IsString() @MaxLength(100) department?: string;
   @IsString() @IsNotEmpty() @MaxLength(200) auditor: string;
   @IsDateString() scheduledDate: string;
-  @IsOptional() @IsIn(['One-off', 'Weekly', 'Monthly', 'Quarterly', 'Half-yearly', 'Yearly']) frequency?: string;
+  @IsOptional()
+  @IsIn(['One-off', 'Weekly', 'Monthly', 'Quarterly', 'Half-yearly', 'Yearly'])
+  frequency?: string;
   @IsOptional() @IsIn(['Low', 'Medium', 'High', 'Critical']) priority?: string;
   @IsOptional() @IsString() @MaxLength(2000) description?: string;
 }
@@ -38,7 +50,11 @@ export class CompleteInspectionDto {
   @Type(() => Number) @IsNumber() @Min(0) @Max(100) score: number;
   @IsOptional() @IsDateString() completedDate?: string;
   @IsOptional() @IsString() @MaxLength(2000) remarks?: string;
-  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => FindingInputDto) findings?: FindingInputDto[];
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FindingInputDto)
+  findings?: FindingInputDto[];
 }
 
 export class CancelInspectionDto {

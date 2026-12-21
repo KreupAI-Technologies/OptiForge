@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SkillMatrix, ProficiencyLevel, SkillCategory } from '../entities/skill-matrix.entity';
@@ -76,7 +73,7 @@ export class SkillMatrixService {
   async updateSkill(id: string, skillId: string, updates: any): Promise<SkillMatrix> {
     const matrix = await this.findOne(id);
     if (matrix.skills) {
-      const skillIndex = matrix.skills.findIndex(s => s.skillId === skillId);
+      const skillIndex = matrix.skills.findIndex((s) => s.skillId === skillId);
       if (skillIndex !== -1) {
         matrix.skills[skillIndex] = { ...matrix.skills[skillIndex], ...updates };
       }
@@ -105,10 +102,13 @@ export class SkillMatrixService {
   async getSkillGapAnalysis(companyId: string): Promise<any> {
     const matrices = await this.findAll({ companyId });
 
-    const skillCounts: Record<string, { total: number; byLevel: Record<ProficiencyLevel, number> }> = {};
+    const skillCounts: Record<
+      string,
+      { total: number; byLevel: Record<ProficiencyLevel, number> }
+    > = {};
 
-    matrices.forEach(m => {
-      m.skills?.forEach(s => {
+    matrices.forEach((m) => {
+      m.skills?.forEach((s) => {
         if (!skillCounts[s.skillName]) {
           skillCounts[s.skillName] = {
             total: 0,
@@ -121,8 +121,8 @@ export class SkillMatrixService {
     });
 
     const trainingNeeds = matrices
-      .flatMap(m => m.trainingNeeds || [])
-      .filter(t => t.priority === 'high');
+      .flatMap((m) => m.trainingNeeds || [])
+      .filter((t) => t.priority === 'high');
 
     return {
       totalEmployees: matrices.length,
@@ -131,7 +131,11 @@ export class SkillMatrixService {
     };
   }
 
-  async findEmployeesWithSkill(companyId: string, skillId: string, minLevel?: ProficiencyLevel): Promise<SkillMatrix[]> {
+  async findEmployeesWithSkill(
+    companyId: string,
+    skillId: string,
+    minLevel?: ProficiencyLevel,
+  ): Promise<SkillMatrix[]> {
     const matrices = await this.findAll({ companyId });
 
     const levelOrder: Record<ProficiencyLevel, number> = {
@@ -142,8 +146,8 @@ export class SkillMatrixService {
       expert: 5,
     };
 
-    return matrices.filter(m => {
-      const skill = m.skills?.find(s => s.skillId === skillId);
+    return matrices.filter((m) => {
+      const skill = m.skills?.find((s) => s.skillId === skillId);
       if (!skill) return false;
       if (!minLevel) return true;
       return levelOrder[skill.proficiency] >= levelOrder[minLevel];

@@ -11,7 +11,10 @@ export class CustomerAcceptanceService {
     private readonly repo: Repository<CustomerAcceptanceEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), overallStatus?: string): Promise<CustomerAcceptanceEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    overallStatus?: string,
+  ): Promise<CustomerAcceptanceEntity[]> {
     const where: any = { companyId };
     if (overallStatus) where.overallStatus = overallStatus;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -25,7 +28,9 @@ export class CustomerAcceptanceService {
 
   async create(data: Partial<CustomerAcceptanceEntity>): Promise<CustomerAcceptanceEntity> {
     const deliverables = Array.isArray(data.deliverables) ? data.deliverables : [];
-    const acceptanceCriteria = Array.isArray(data.acceptanceCriteria) ? data.acceptanceCriteria : [];
+    const acceptanceCriteria = Array.isArray(data.acceptanceCriteria)
+      ? data.acceptanceCriteria
+      : [];
     const documentation = Array.isArray(data.documentation) ? data.documentation : [];
     const defectsList = Array.isArray(data.defectsList) ? data.defectsList : [];
     const row = this.repo.create({
@@ -39,7 +44,10 @@ export class CustomerAcceptanceService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<CustomerAcceptanceEntity>): Promise<CustomerAcceptanceEntity> {
+  async update(
+    id: string,
+    data: Partial<CustomerAcceptanceEntity>,
+  ): Promise<CustomerAcceptanceEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

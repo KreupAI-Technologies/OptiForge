@@ -11,7 +11,13 @@ import { BOMItem } from '../../production/entities/bom-item.entity';
 import { Item } from '../../core/entities/item.entity';
 import { EventBusService } from './event-bus.service';
 import { NotificationService } from './notification.service';
-import { finishedGoodsRate, goodQuantity, IssueLine, linesFromBom, pendingIssues } from './work-order-stock';
+import {
+  finishedGoodsRate,
+  goodQuantity,
+  IssueLine,
+  linesFromBom,
+  pendingIssues,
+} from './work-order-stock';
 
 /** stock_entries.referenceType for movements made for a work order. */
 export const WORK_ORDER_REF = 'Work Order';
@@ -47,18 +53,28 @@ export class WorkOrderStockService {
     private readonly notifications: NotificationService,
   ) {}
 
-  private async load(workOrderId: string): Promise<{ wo: WorkOrder; items: WorkOrderItem[] } | null> {
-    const wo = await this.dataSource.getRepository(WorkOrder).findOne({ where: { id: workOrderId } });
+  private async load(
+    workOrderId: string,
+  ): Promise<{ wo: WorkOrder; items: WorkOrderItem[] } | null> {
+    const wo = await this.dataSource
+      .getRepository(WorkOrder)
+      .findOne({ where: { id: workOrderId } });
     if (!wo) return null;
     const repo = this.dataSource.getRepository(WorkOrderItem);
     let items = await repo.find({ where: { workOrderId }, order: { sequenceNumber: 'ASC' } });
     if (!items.length && wo.bomId) {
       // Component lines are copied from the BOM the first time stock moves.
       const bom = await this.dataSource.getRepository(BOM).findOne({ where: { id: wo.bomId } });
-      const bomLines = bom ? await this.dataSource.getRepository(BOMItem).find({ where: { bomId: bom.id } }) : [];
+      const bomLines = bom
+        ? await this.dataSource.getRepository(BOMItem).find({ where: { bomId: bom.id } })
+        : [];
       const lines = linesFromBom(bom?.quantity ?? 1, bomLines as any, wo.plannedQuantity);
       if (lines.length) {
-        await repo.save(lines.map((l) => repo.create({ ...l, workOrderId, itemType: WorkOrderItemType.REQUIRED })));
+        await repo.save(
+          lines.map((l) =>
+            repo.create({ ...l, workOrderId, itemType: WorkOrderItemType.REQUIRED }),
+          ),
+        );
         items = await repo.find({ where: { workOrderId }, order: { sequenceNumber: 'ASC' } });
       }
     }
@@ -85,7 +101,13 @@ export class WorkOrderStockService {
   }
 
   /** Holds the components' free stock for the order; what could not be held is reported as a shortage. */
-  async reserve(workOrderId: string, userId: string): Promise<{ reserved: Reservation[]; shortages: Array<{ itemId: string; itemCode: string; shortage: number }> }> {
+  async reserve(
+    workOrderId: string,
+    userId: string,
+  ): Promise<{
+    reserved: Reservation[];
+    shortages: Array<{ itemId: string; itemCode: string; shortage: number }>;
+  }> {
     const loaded = await this.load(workOrderId);
     if (!loaded) return { reserved: [], shortages: [] };
     const { wo, items } = loaded;
@@ -96,10 +118,17 @@ export class WorkOrderStockService {
     const reserved: Reservation[] = [];
     const shortages: Array<{ itemId: string; itemCode: string; shortage: number }> = [];
     for (const line of issue) {
-      const r = await this.balances.reserveStock(line.itemId, line.warehouseId, line.quantity, userId);
+      const r = await this.balances.reserveStock(
+        line.itemId,
+        line.warehouseId,
+        line.quantity,
+        userId,
+      );
       const held = Math.max(line.quantity - r.shortage, 0);
-      if (held > 0) reserved.push({ itemId: line.itemId, warehouseId: line.warehouseId, quantity: held });
-      if (!r.success) shortages.push({ itemId: line.itemId, itemCode: line.itemCode, shortage: r.shortage });
+      if (held > 0)
+        reserved.push({ itemId: line.itemId, warehouseId: line.warehouseId, quantity: held });
+      if (!r.success)
+        shortages.push({ itemId: line.itemId, itemCode: line.itemCode, shortage: r.shortage });
     }
     await this.saveReservations(wo, reserved);
 
@@ -127,7 +156,9 @@ export class WorkOrderStockService {
     const left: Reservation[] = [];
     for (const r of this.reservations(wo)) {
       const used = issued
-        ? issued.filter((l) => l.itemId === r.itemId && l.warehouseId === r.warehouseId).reduce((s, l) => s + l.quantity, 0)
+        ? issued
+            .filter((l) => l.itemId === r.itemId && l.warehouseId === r.warehouseId)
+            .reduce((s, l) => s + l.quantity, 0)
         : r.quantity;
       const release = Math.min(r.quantity, used);
       if (release > 0) await this.balances.releaseStock(r.itemId, r.warehouseId, release);
@@ -137,7 +168,10 @@ export class WorkOrderStockService {
   }
 
   /** Issues what each component line still needs, one Production Issue per warehouse. */
-  async issue(workOrderId: string, userId: string): Promise<{ posted: string[]; failed: string[] }> {
+  async issue(
+    workOrderId: string,
+    userId: string,
+  ): Promise<{ posted: string[]; failed: string[] }> {
     const loaded = await this.load(workOrderId);
     if (!loaded) return { posted: [], failed: [] };
     const { wo, items } = loaded;
@@ -146,11 +180,16 @@ export class WorkOrderStockService {
     const failed: string[] = [];
     if (noWarehouse.length) {
       failed.push(...noWarehouse);
-      await this.alert(wo, 'Materials not issued', `Work Order ${wo.workOrderNumber}: no warehouse for ${noWarehouse.join(', ')}. Set the source warehouse and issue them manually.`);
+      await this.alert(
+        wo,
+        'Materials not issued',
+        `Work Order ${wo.workOrderNumber}: no warehouse for ${noWarehouse.join(', ')}. Set the source warehouse and issue them manually.`,
+      );
     }
 
     const byWarehouse = new Map<string, IssueLine[]>();
-    for (const l of issue) byWarehouse.set(l.warehouseId, [...(byWarehouse.get(l.warehouseId) ?? []), l]);
+    for (const l of issue)
+      byWarehouse.set(l.warehouseId, [...(byWarehouse.get(l.warehouseId) ?? []), l]);
     for (const [warehouseId, lines] of byWarehouse) {
       // Held stock is not free to issue: release this order's holds first.
       await this.release(wo, lines);
@@ -197,19 +236,31 @@ export class WorkOrderStockService {
       } catch (e) {
         if (entryId) await this.stockEntries.cancel(entryId).catch(() => undefined);
         failed.push(...lines.map((l) => l.itemCode));
-        await this.alert(wo, 'Materials not issued', `Work Order ${wo.workOrderNumber}: components could not be issued (${errorText(e)}). Issue them manually once stock is there.`);
+        await this.alert(
+          wo,
+          'Materials not issued',
+          `Work Order ${wo.workOrderNumber}: components could not be issued (${errorText(e)}). Issue them manually once stock is there.`,
+        );
       }
     }
     return { posted, failed };
   }
 
   /** Receives the good output into the finished-goods warehouse, once per order. */
-  async receive(workOrderId: string, userId: string): Promise<{ entryNumber?: string; skipped?: string }> {
+  async receive(
+    workOrderId: string,
+    userId: string,
+  ): Promise<{ entryNumber?: string; skipped?: string }> {
     const loaded = await this.load(workOrderId);
     if (!loaded) return { skipped: 'work order not found' };
     const { wo } = loaded;
     const done = await this.prisma.stockEntry.findFirst({
-      where: { referenceType: WORK_ORDER_REF, referenceId: wo.id, entryType: 'PRODUCTION_RECEIPT' as any, status: { not: 'CANCELLED' as any } },
+      where: {
+        referenceType: WORK_ORDER_REF,
+        referenceId: wo.id,
+        entryType: 'PRODUCTION_RECEIPT' as any,
+        status: { not: 'CANCELLED' as any },
+      },
     });
     if (done) return { skipped: `already received in ${done.entryNumber}` };
     // Holds left over (components never issued) go back to free stock.
@@ -217,19 +268,38 @@ export class WorkOrderStockService {
     const quantity = goodQuantity(wo);
     if (quantity <= 0) return { skipped: 'no good quantity' };
     if (!wo.targetWarehouseId) {
-      await this.alert(wo, 'Finished goods not received', `Work Order ${wo.workOrderNumber} is complete but has no finished-goods warehouse. Receive ${quantity} ${wo.uom} of ${wo.itemCode} manually.`);
+      await this.alert(
+        wo,
+        'Finished goods not received',
+        `Work Order ${wo.workOrderNumber} is complete but has no finished-goods warehouse. Receive ${quantity} ${wo.uom} of ${wo.itemCode} manually.`,
+      );
       return { skipped: 'no finished-goods warehouse' };
     }
     const issues = await this.prisma.stockEntry.findMany({
-      where: { referenceType: WORK_ORDER_REF, referenceId: wo.id, entryType: 'PRODUCTION_ISSUE' as any, isPosted: true },
+      where: {
+        referenceType: WORK_ORDER_REF,
+        referenceId: wo.id,
+        entryType: 'PRODUCTION_ISSUE' as any,
+        isPosted: true,
+      },
       // Line amounts carry the rate the stock left at; the header total is the draft's.
       select: { lines: { select: { amount: true } } },
     });
-    const issuedValue = issues.reduce((s, e) => s + e.lines.reduce((t, l) => t + Number(l.amount || 0), 0), 0);
+    const issuedValue = issues.reduce(
+      (s, e) => s + e.lines.reduce((t, l) => t + Number(l.amount || 0), 0),
+      0,
+    );
     const item = UUID.test(wo.itemId ?? '')
-      ? await this.dataSource.getRepository(Item).findOne({ where: { id: wo.itemId } }).catch(() => null)
+      ? await this.dataSource
+          .getRepository(Item)
+          .findOne({ where: { id: wo.itemId } })
+          .catch(() => null)
       : null;
-    const { rate, basis } = finishedGoodsRate(issuedValue, quantity, Number(item?.standardCost) || 0);
+    const { rate, basis } = finishedGoodsRate(
+      issuedValue,
+      quantity,
+      Number(item?.standardCost) || 0,
+    );
 
     let entryId: string | undefined;
     try {
@@ -260,7 +330,11 @@ export class WorkOrderStockService {
       return { entryNumber: entry.entryNumber };
     } catch (e) {
       if (entryId) await this.stockEntries.cancel(entryId).catch(() => undefined);
-      await this.alert(wo, 'Finished goods not received', `Work Order ${wo.workOrderNumber}: the receipt failed (${errorText(e)}). Receive ${quantity} ${wo.uom} of ${wo.itemCode} manually.`);
+      await this.alert(
+        wo,
+        'Finished goods not received',
+        `Work Order ${wo.workOrderNumber}: the receipt failed (${errorText(e)}). Receive ${quantity} ${wo.uom} of ${wo.itemCode} manually.`,
+      );
       return { skipped: errorText(e) };
     }
   }

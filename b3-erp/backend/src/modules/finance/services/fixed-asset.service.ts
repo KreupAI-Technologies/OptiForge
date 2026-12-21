@@ -62,7 +62,11 @@ export class FixedAssetService {
   }
 
   /** The open monthly period with this id, or the one containing `date`. */
-  private async monthPeriod(manager: EntityManager, periodId: string | undefined, date: string): Promise<FinancialPeriod> {
+  private async monthPeriod(
+    manager: EntityManager,
+    periodId: string | undefined,
+    date: string,
+  ): Promise<FinancialPeriod> {
     const p = periodId
       ? await manager.findOne(FinancialPeriod, { where: { id: periodId } })
       : await manager.findOne(FinancialPeriod, {
@@ -72,14 +76,22 @@ export class FixedAssetService {
             endDate: MoreThanOrEqual(date as any),
           },
         });
-    if (!p) throw new BadRequestException(periodId ? 'Unknown financial period' : `No monthly financial period covers ${date}`);
-    if (p.periodType !== PeriodType.MONTH) throw new BadRequestException('Depreciation runs per month: choose a monthly period');
-    if (p.status !== PeriodStatus.OPEN) throw new BadRequestException(`${p.periodName} is ${String(p.status).toLowerCase()}`);
+    if (!p)
+      throw new BadRequestException(
+        periodId ? 'Unknown financial period' : `No monthly financial period covers ${date}`,
+      );
+    if (p.periodType !== PeriodType.MONTH)
+      throw new BadRequestException('Depreciation runs per month: choose a monthly period');
+    if (p.status !== PeriodStatus.OPEN)
+      throw new BadRequestException(`${p.periodName} is ${String(p.status).toLowerCase()}`);
     return p;
   }
 
   /** Credit side: the category's accumulated-depreciation account if the chart has it, else the posting key. */
-  private async accumulatedAccount(manager: EntityManager, a: FixedAsset): Promise<{ accountId?: string; key?: PostingKey }> {
+  private async accumulatedAccount(
+    manager: EntityManager,
+    a: FixedAsset,
+  ): Promise<{ accountId?: string; key?: PostingKey }> {
     const code = accumulatedDepreciationCode(a.assetCategory);
     if (code) {
       const acc = await manager.findOne(ChartOfAccounts, { where: { accountCode: code } });
@@ -107,7 +119,9 @@ export class FixedAssetService {
         periodId: period.id,
         kind,
         depreciationNumber:
-          kind === 'run' ? `DEP-${period.periodCode}-${a.assetCode}`.slice(0, 50) : `DEPADJ-${a.assetCode}-${Date.now()}`.slice(0, 50),
+          kind === 'run'
+            ? `DEP-${period.periodCode}-${a.assetCode}`.slice(0, 50)
+            : `DEPADJ-${a.assetCode}-${Date.now()}`.slice(0, 50),
         depreciationDate: date as any,
         depreciationAmount: amount,
         openingBookValue: opening,
@@ -126,17 +140,29 @@ export class FixedAssetService {
       description: `${kind === 'run' ? 'Depreciation' : 'Depreciation adjustment'} ${a.assetCode} ${a.assetName} (${period.periodName})`,
       transactionType: TransactionType.DEPRECIATION,
       lines: [
-        { key: PostingKey.DEPRECIATION_EXPENSE, debit: amount, description: `${a.assetCode} depreciation` },
+        {
+          key: PostingKey.DEPRECIATION_EXPENSE,
+          debit: amount,
+          description: `${a.assetCode} depreciation`,
+        },
         { ...credit, credit: amount, description: `${a.assetCode} accumulated depreciation` },
       ],
       postedBy: this.actor(),
     });
-    await manager.update(AssetDepreciation, { id: row.id }, { journalEntryId: je.id, isPosted: true, postedBy: this.actor(), postedAt: new Date() });
-    await manager.update(FixedAsset, { id: a.id }, {
-      accumulatedDepreciation: accumulated,
-      netBookValue: r2(cost - accumulated),
-      ...(kind === 'run' ? { lastDepreciationDate: date as any } : {}),
-    });
+    await manager.update(
+      AssetDepreciation,
+      { id: row.id },
+      { journalEntryId: je.id, isPosted: true, postedBy: this.actor(), postedAt: new Date() },
+    );
+    await manager.update(
+      FixedAsset,
+      { id: a.id },
+      {
+        accumulatedDepreciation: accumulated,
+        netBookValue: r2(cost - accumulated),
+        ...(kind === 'run' ? { lastDepreciationDate: date as any } : {}),
+      },
+    );
     return row;
   }
 
@@ -170,11 +196,7 @@ export class FixedAssetService {
     };
   }
 
-  async findAll(filters?: {
-    status?: string;
-    category?: string;
-    search?: string;
-  }): Promise<any[]> {
+  async findAll(filters?: { status?: string; category?: string; search?: string }): Promise<any[]> {
     const qb = this.repo.createQueryBuilder('a');
     if (filters?.status && filters.status !== 'all') {
       qb.andWhere('a.status = :status', { status: filters.status });
@@ -203,9 +225,7 @@ export class FixedAssetService {
     const accum = Number(dto.accumulatedDepreciation) || 0;
     const entity = this.repo.create({
       ...dto,
-      acquisitionDate: dto.acquisitionDate
-        ? new Date(dto.acquisitionDate)
-        : new Date(),
+      acquisitionDate: dto.acquisitionDate ? new Date(dto.acquisitionDate) : new Date(),
       depreciationStartDate: dto.depreciationStartDate
         ? new Date(dto.depreciationStartDate)
         : new Date(),
@@ -215,14 +235,9 @@ export class FixedAssetService {
       nextDepreciationDate: dto.nextDepreciationDate
         ? new Date(dto.nextDepreciationDate)
         : undefined,
-      warrantyEndDate: dto.warrantyEndDate
-        ? new Date(dto.warrantyEndDate)
-        : undefined,
-      insuranceExpiryDate: dto.insuranceExpiryDate
-        ? new Date(dto.insuranceExpiryDate)
-        : undefined,
-      depreciationMethod:
-        dto.depreciationMethod ?? DepreciationMethod.STRAIGHT_LINE,
+      warrantyEndDate: dto.warrantyEndDate ? new Date(dto.warrantyEndDate) : undefined,
+      insuranceExpiryDate: dto.insuranceExpiryDate ? new Date(dto.insuranceExpiryDate) : undefined,
+      depreciationMethod: dto.depreciationMethod ?? DepreciationMethod.STRAIGHT_LINE,
       status: dto.status ?? AssetStatus.ACTIVE,
       usefulLifeMonths: (dto.usefulLifeYears || 1) * 12,
       accumulatedDepreciation: accum,
@@ -237,32 +252,26 @@ export class FixedAssetService {
     if (!a) throw new NotFoundException(`Fixed asset ${id} not found`);
     Object.assign(a, {
       ...dto,
-      acquisitionDate: dto.acquisitionDate
-        ? new Date(dto.acquisitionDate)
-        : a.acquisitionDate,
+      acquisitionDate: dto.acquisitionDate ? new Date(dto.acquisitionDate) : a.acquisitionDate,
       lastDepreciationDate: dto.lastDepreciationDate
         ? new Date(dto.lastDepreciationDate)
         : a.lastDepreciationDate,
       nextDepreciationDate: dto.nextDepreciationDate
         ? new Date(dto.nextDepreciationDate)
         : a.nextDepreciationDate,
-      warrantyEndDate: dto.warrantyEndDate
-        ? new Date(dto.warrantyEndDate)
-        : a.warrantyEndDate,
+      warrantyEndDate: dto.warrantyEndDate ? new Date(dto.warrantyEndDate) : a.warrantyEndDate,
       insuranceExpiryDate: dto.insuranceExpiryDate
         ? new Date(dto.insuranceExpiryDate)
         : a.insuranceExpiryDate,
     });
-    a.netBookValue =
-      Number(a.acquisitionCost) - Number(a.accumulatedDepreciation);
+    a.netBookValue = Number(a.acquisitionCost) - Number(a.accumulatedDepreciation);
     const saved = await this.repo.save(a);
     return this.decorate(saved);
   }
 
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
-    if (!result.affected)
-      throw new NotFoundException(`Fixed asset ${id} not found`);
+    if (!result.affected) throw new NotFoundException(`Fixed asset ${id} not found`);
   }
 
   // Aggregated dashboard/summary for the assets landing page.
@@ -286,9 +295,13 @@ export class FixedAssetService {
       totalNbv += nbv;
       totalDep += dep;
       const key = a.assetCategory || 'Uncategorised';
-      const entry =
-        byCategoryMap.get(key) ??
-        { category: key, count: 0, cost: 0, nbv: 0, depreciation: 0 };
+      const entry = byCategoryMap.get(key) ?? {
+        category: key,
+        count: 0,
+        cost: 0,
+        nbv: 0,
+        depreciation: 0,
+      };
       entry.count += 1;
       entry.cost += cost;
       entry.nbv += nbv;
@@ -331,15 +344,24 @@ export class FixedAssetService {
     let skipped = 0;
     let total = 0;
     for (const listed of assets) {
-      const start = listed.depreciationStartDate ? day(listed.depreciationStartDate) : listed.acquisitionDate ? day(listed.acquisitionDate) : null;
+      const start = listed.depreciationStartDate
+        ? day(listed.depreciationStartDate)
+        : listed.acquisitionDate
+          ? day(listed.acquisitionDate)
+          : null;
       if (!start || start > end) {
         skipped += 1;
         continue;
       }
       const outcome = await this.dataSource.transaction(async (m) => {
-        const a = await m.findOne(FixedAsset, { where: { id: listed.id }, lock: { mode: 'pessimistic_write' } });
+        const a = await m.findOne(FixedAsset, {
+          where: { id: listed.id },
+          lock: { mode: 'pessimistic_write' },
+        });
         if (!a || a.status !== AssetStatus.ACTIVE) return 'skipped' as const;
-        const done = await m.findOne(AssetDepreciation, { where: { assetId: a.id, periodId: period.id, kind: 'run' } });
+        const done = await m.findOne(AssetDepreciation, {
+          where: { assetId: a.id, periodId: period.id, kind: 'run' },
+        });
         if (done) return 'done' as const;
         const amount = monthlyCharge(a);
         if (!(amount > 0)) return 'skipped' as const;
@@ -369,20 +391,33 @@ export class FixedAssetService {
    * posted to the ledger in the open monthly period containing today. Can't
    * take the book value below salvage.
    */
-  async manualDepreciationEntry(assetIdOrCode: string, amount: number, note?: string): Promise<any> {
+  async manualDepreciationEntry(
+    assetIdOrCode: string,
+    amount: number,
+    note?: string,
+  ): Promise<any> {
     if (!assetIdOrCode || !(amount > 0)) {
       throw new BadRequestException('A valid asset and positive amount are required');
     }
     const found =
-      (/^[0-9a-f-]{36}$/i.test(assetIdOrCode) ? await this.repo.findOne({ where: { id: assetIdOrCode } }) : null) ||
-      (await this.repo.findOne({ where: { assetCode: assetIdOrCode } }));
+      (/^[0-9a-f-]{36}$/i.test(assetIdOrCode)
+        ? await this.repo.findOne({ where: { id: assetIdOrCode } })
+        : null) || (await this.repo.findOne({ where: { assetCode: assetIdOrCode } }));
     if (!found) {
       throw new NotFoundException(`Fixed asset ${assetIdOrCode} not found`);
     }
     await this.dataSource.transaction(async (m) => {
-      const a = await m.findOneOrFail(FixedAsset, { where: { id: found.id }, lock: { mode: 'pessimistic_write' } });
-      const left = r2((Number(a.acquisitionCost) || 0) - (Number(a.salvageValue) || 0) - (Number(a.accumulatedDepreciation) || 0));
-      if (amount > left) throw new BadRequestException(`Only ${left} is left to depreciate on ${a.assetCode}`);
+      const a = await m.findOneOrFail(FixedAsset, {
+        where: { id: found.id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const left = r2(
+        (Number(a.acquisitionCost) || 0) -
+          (Number(a.salvageValue) || 0) -
+          (Number(a.accumulatedDepreciation) || 0),
+      );
+      if (amount > left)
+        throw new BadRequestException(`Only ${left} is left to depreciate on ${a.assetCode}`);
       const period = await this.monthPeriod(m, undefined, day(new Date()));
       await this.book(m, a, period, r2(amount), 'adjustment', note);
     });

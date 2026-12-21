@@ -57,10 +57,7 @@ export class TaxMasterController {
   @ApiOperation({ summary: 'Update a tax master' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Not found' })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateTaxMasterDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() dto: UpdateTaxMasterDto): Promise<any> {
     return this.service.update(id, dto);
   }
 

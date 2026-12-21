@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type WorkflowStatus = 'draft' | 'active' | 'paused' | 'disabled' | 'error';
 export type WorkflowType = 'production' | 'quality' | 'maintenance' | 'inventory' | 'reporting';
@@ -18,7 +20,7 @@ export class AutomationWorkflow {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'workflow_code'})
+  @Column({ name: 'workflow_code' })
   workflowCode: string;
 
   @Column({ name: 'workflow_name' })
@@ -46,33 +48,39 @@ export class AutomationWorkflow {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  steps: {
-    stepNumber: number;
-    stepName: string;
-    stepType: string;
-    action: string;
-    parameters: Record<string, any>;
-    onSuccess: string;
-    onFailure: string;
-    timeout: number;
-    retries: number;
-  }[] | null;
+  steps:
+    | {
+        stepNumber: number;
+        stepName: string;
+        stepType: string;
+        action: string;
+        parameters: Record<string, any>;
+        onSuccess: string;
+        onFailure: string;
+        timeout: number;
+        retries: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  conditions: {
-    conditionName: string;
-    expression: string;
-    trueAction: string;
-    falseAction: string;
-  }[] | null;
+  conditions:
+    | {
+        conditionName: string;
+        expression: string;
+        trueAction: string;
+        falseAction: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  notifications: {
-    eventType: string;
-    recipients: string[];
-    channel: string;
-    template: string;
-  }[] | null;
+  notifications:
+    | {
+        eventType: string;
+        recipients: string[];
+        channel: string;
+        template: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   errorHandling: {
@@ -101,14 +109,16 @@ export class AutomationWorkflow {
   nextScheduledRun: Date | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  executionHistory: {
-    executionId: string;
-    startTime: string;
-    endTime: string;
-    status: string;
-    stepsCompleted: number;
-    error: string | null;
-  }[] | null;
+  executionHistory:
+    | {
+        executionId: string;
+        startTime: string;
+        endTime: string;
+        status: string;
+        stepsCompleted: number;
+        error: string | null;
+      }[]
+    | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;

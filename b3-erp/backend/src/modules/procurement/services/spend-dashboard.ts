@@ -72,23 +72,34 @@ export function spendDashboard(
   const orders = new Set(current.map((r) => r.poNumber));
   const suppliers = new Set(current.map((r) => r.vendorId).filter(Boolean));
   const prevSuppliers = new Set(previous.map((r) => r.vendorId).filter(Boolean));
-  const nonContract = current.filter((r) => !r.isContractCompliant).reduce((n, r) => n + r.amount, 0);
+  const nonContract = current
+    .filter((r) => !r.isContractCompliant)
+    .reduce((n, r) => n + r.amount, 0);
 
   // Budget: department budgets for the fiscal years the window touches.
   const years = new Set([range.start.slice(0, 4), range.end.slice(0, 4)]);
-  const inYear = (b: BudgetRow) => !b.fiscalYear || Array.from(years).some((y) => String(b.fiscalYear).includes(y));
-  const dept = budgets.filter((b) => String(b.budgetType ?? 'department') === 'department' && inYear(b));
+  const inYear = (b: BudgetRow) =>
+    !b.fiscalYear || Array.from(years).some((y) => String(b.fiscalYear).includes(y));
+  const dept = budgets.filter(
+    (b) => String(b.budgetType ?? 'department') === 'department' && inYear(b),
+  );
   const budgetTotal = dept.reduce((n, b) => n + num(b.budget), 0);
   const consumed = dept.reduce((n, b) => n + num(b.spent) + num(b.committed), 0);
   const catBudget = new Map<string, number>();
   for (const b of budgets) {
     if (String(b.budgetType ?? '').toLowerCase() !== 'category' || !inYear(b)) continue;
-    const k = String(b.name ?? '').trim().toLowerCase();
+    const k = String(b.name ?? '')
+      .trim()
+      .toLowerCase();
     catBudget.set(k, (catBudget.get(k) ?? 0) + num(b.budget));
   }
 
   // Categories.
-  const prevByCat = sumBy(previous, (r) => r.categoryName, (r) => r.amount);
+  const prevByCat = sumBy(
+    previous,
+    (r) => r.categoryName,
+    (r) => r.amount,
+  );
   const catRows = new Map<string, { spend: number; suppliers: Set<string>; lines: number }>();
   for (const r of current) {
     const c = catRows.get(r.categoryName) ?? { spend: 0, suppliers: new Set<string>(), lines: 0 };
@@ -120,7 +131,8 @@ export function spendDashboard(
   const monthly = months.map((m) => {
     const rows = current.filter((r) => r.transactionDate.slice(0, 7) === m);
     const byCat: Record<string, number> = {};
-    for (const c of topCats) byCat[c] = round(rows.filter((r) => r.categoryName === c).reduce((n, r) => n + r.amount, 0));
+    for (const c of topCats)
+      byCat[c] = round(rows.filter((r) => r.categoryName === c).reduce((n, r) => n + r.amount, 0));
     return {
       month: m,
       spend: round(rows.reduce((n, r) => n + r.amount, 0)),
@@ -146,10 +158,22 @@ export function spendDashboard(
   });
 
   // Suppliers.
-  const prevByVendor = sumBy(previous, (r) => r.vendorId, (r) => r.amount);
-  const vendorRows = new Map<string, { name: string; spend: number; orders: Set<string>; cats: Map<string, number> }>();
+  const prevByVendor = sumBy(
+    previous,
+    (r) => r.vendorId,
+    (r) => r.amount,
+  );
+  const vendorRows = new Map<
+    string,
+    { name: string; spend: number; orders: Set<string>; cats: Map<string, number> }
+  >();
   for (const r of current) {
-    const v = vendorRows.get(r.vendorId) ?? { name: r.vendorName || r.vendorId, spend: 0, orders: new Set<string>(), cats: new Map() };
+    const v = vendorRows.get(r.vendorId) ?? {
+      name: r.vendorName || r.vendorId,
+      spend: 0,
+      orders: new Set<string>(),
+      cats: new Map(),
+    };
     v.spend += r.amount;
     v.orders.add(r.poNumber);
     v.cats.set(r.categoryName, (v.cats.get(r.categoryName) ?? 0) + r.amount);
@@ -165,8 +189,16 @@ export function spendDashboard(
     orders: v.orders.size,
     change: change(prevByVendor.get(vendorId) ?? 0, v.spend),
   }));
-  const topShare = (n: number) => pct(ranked.slice(0, n).reduce((s, [, v]) => s + v.spend, 0), total);
-  const concentration = [5, 10, 20].map((n) => ({ top: n, share: topShare(n), suppliers: Math.min(n, ranked.length) }));
+  const topShare = (n: number) =>
+    pct(
+      ranked.slice(0, n).reduce((s, [, v]) => s + v.spend, 0),
+      total,
+    );
+  const concentration = [5, 10, 20].map((n) => ({
+    top: n,
+    share: topShare(n),
+    suppliers: Math.min(n, ranked.length),
+  }));
 
   // Payment terms and departments.
   const termRows = new Map<string, { spend: number; suppliers: Set<string> }>();
@@ -178,15 +210,31 @@ export function spendDashboard(
     termRows.set(k, t);
   }
   const paymentTerms = Array.from(termRows.entries())
-    .map(([terms, t]) => ({ terms, spend: round(t.spend), share: pct(t.spend, total), suppliers: t.suppliers.size }))
+    .map(([terms, t]) => ({
+      terms,
+      spend: round(t.spend),
+      share: pct(t.spend, total),
+      suppliers: t.suppliers.size,
+    }))
     .sort((a, b) => b.spend - a.spend);
-  const departments = Array.from(sumBy(current, (r) => r.department?.trim() || 'Not set', (r) => r.amount).entries())
+  const departments = Array.from(
+    sumBy(
+      current,
+      (r) => r.department?.trim() || 'Not set',
+      (r) => r.amount,
+    ).entries(),
+  )
     .map(([department, spend]) => ({ department, spend: round(spend), share: pct(spend, total) }))
     .sort((a, b) => b.spend - a.spend);
 
   // Spend cube: category x supplier x department.
   const cube = Array.from(
-    sumBy(current, (r) => `${r.categoryName}\u0000${r.vendorName || r.vendorId}\u0000${r.department?.trim() || 'Not set'}`, (r) => r.amount).entries(),
+    sumBy(
+      current,
+      (r) =>
+        `${r.categoryName}\u0000${r.vendorName || r.vendorId}\u0000${r.department?.trim() || 'Not set'}`,
+      (r) => r.amount,
+    ).entries(),
   )
     .map(([k, spend]) => {
       const [category, supplier, department] = k.split('\u0000');

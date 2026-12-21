@@ -1,4 +1,8 @@
-import { gradeAttempt, keepAnswerKeys, withoutAnswerKeys } from '../../../../src/modules/hr/services/assessment-grading';
+import {
+  gradeAttempt,
+  keepAnswerKeys,
+  withoutAnswerKeys,
+} from '../../../../src/modules/hr/services/assessment-grading';
 
 describe('gradeAttempt', () => {
   const questions = [
@@ -40,7 +44,13 @@ describe('gradeAttempt', () => {
 
 describe('answer keys', () => {
   it('are not sent to the browser', () => {
-    const view = withoutAnswerKeys({ id: 'a', questions: [{ id: 'q1', q: 'x', correctAnswer: 'Argon' }, { id: 'q2', q: 'y' }] });
+    const view = withoutAnswerKeys({
+      id: 'a',
+      questions: [
+        { id: 'q1', q: 'x', correctAnswer: 'Argon' },
+        { id: 'q2', q: 'y' },
+      ],
+    });
     expect(view.questions).toEqual([
       { id: 'q1', q: 'x', hasAnswerKey: true },
       { id: 'q2', q: 'y', hasAnswerKey: false },
@@ -50,7 +60,10 @@ describe('answer keys', () => {
   it('survive an edit that sends questions back without them', () => {
     const merged = keepAnswerKeys(
       [{ id: 'q1', correctAnswer: 'Argon' }],
-      [{ id: 'q1', q: 'Gas?', hasAnswerKey: true }, { id: 'q2', q: 'New', correctAnswer: 'b' }],
+      [
+        { id: 'q1', q: 'Gas?', hasAnswerKey: true },
+        { id: 'q2', q: 'New', correctAnswer: 'b' },
+      ],
     );
     expect(merged).toEqual([
       { id: 'q1', q: 'Gas?', correctAnswer: 'Argon' },

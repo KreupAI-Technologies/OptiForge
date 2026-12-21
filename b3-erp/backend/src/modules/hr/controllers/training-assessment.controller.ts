@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { TrainingAssessmentService } from '../services/training-assessment.service';
 import { TrainingAssessment } from '../entities/training-assessment.entity';
@@ -40,7 +31,8 @@ export class TrainingAssessmentController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(TrainingAssessment)) body: Partial<TrainingAssessment> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingAssessment))
+    body: Partial<TrainingAssessment> & { companyId: string },
   ): Promise<TrainingAssessment> {
     return this.service
       .create({ ...body, companyId: companyOr(body.companyId, 'company-1') })

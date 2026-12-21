@@ -26,16 +26,11 @@ export class TrainingScheduleService {
     return entity;
   }
 
-  async create(
-    data: Partial<TrainingSchedule> & { companyId: string },
-  ): Promise<TrainingSchedule> {
+  async create(data: Partial<TrainingSchedule> & { companyId: string }): Promise<TrainingSchedule> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<TrainingSchedule>,
-  ): Promise<TrainingSchedule> {
+  async update(id: string, data: Partial<TrainingSchedule>): Promise<TrainingSchedule> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

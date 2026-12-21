@@ -25,7 +25,8 @@ export class ComplianceCertificateController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(ComplianceCertificate)) body: Partial<ComplianceCertificate> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceCertificate))
+    body: Partial<ComplianceCertificate> & { companyId: string },
   ): Promise<ComplianceCertificate> {
     return this.service.create({
       ...body,

@@ -9,9 +9,14 @@ export class FinanceDashboardController {
 
   @Get('dashboard-stats')
   @ApiOperation({
-    summary: 'Finance dashboard from the posted ledger: P&L, balance sheet ratios, cash, AR/AP ageing, trends, alerts',
+    summary:
+      'Finance dashboard from the posted ledger: P&L, balance sheet ratios, cash, AR/AP ageing, trends, alerts',
   })
-  @ApiQuery({ name: 'from', required: false, description: 'YYYY-MM-DD, default first of the month of `to`' })
+  @ApiQuery({
+    name: 'from',
+    required: false,
+    description: 'YYYY-MM-DD, default first of the month of `to`',
+  })
   @ApiQuery({ name: 'to', required: false, description: 'YYYY-MM-DD, default today' })
   stats(@Query('from') from?: string, @Query('to') to?: string) {
     return this.dashboard.stats({ from, to });

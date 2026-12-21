@@ -12,7 +12,14 @@ import { TrainingWorkflowService } from './training-workflow.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([TrainingProgram, TrainingSchedule, TrainingEnrollment, TrainingAttendance, TrainingWaitlist, CertificationTracking]),
+    TypeOrmModule.forFeature([
+      TrainingProgram,
+      TrainingSchedule,
+      TrainingEnrollment,
+      TrainingAttendance,
+      TrainingWaitlist,
+      CertificationTracking,
+    ]),
   ],
   controllers: [TrainingWorkflowController, TrainingInsightsController],
   providers: [TrainingWorkflowService],

@@ -120,7 +120,8 @@ export class TransportCompanySeederService {
           hasWarehouse: companyData.companyType === TransportCompanyType.FREIGHT_FORWARDER,
           // Default rates (to be updated)
           currency: 'INR',
-          paymentTerms: companyData.companyType === TransportCompanyType.OWN_FLEET ? 'N/A' : 'Net 30',
+          paymentTerms:
+            companyData.companyType === TransportCompanyType.OWN_FLEET ? 'N/A' : 'Net 30',
           creditDays: companyData.companyType === TransportCompanyType.OWN_FLEET ? 0 : 30,
           // Initial metrics
           performanceRating: 4.0,

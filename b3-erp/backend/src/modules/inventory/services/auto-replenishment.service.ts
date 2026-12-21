@@ -11,7 +11,13 @@ import {
   AutoReplenishmentTrigger,
 } from '../entities/auto-replenishment-run.entity';
 import { ReorderManagementService } from './reorder-management.service';
-import { isDue, matchesConfig, nextRunAfter, shouldSubmit, successRate } from './auto-replenishment';
+import {
+  isDue,
+  matchesConfig,
+  nextRunAfter,
+  shouldSubmit,
+  successRate,
+} from './auto-replenishment';
 import { runAsCompany, TenantContext } from '../../../common/tenancy';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 import { WorkflowEventType } from '../../workflow/events/event-types';
@@ -61,7 +67,9 @@ export class AutoReplenishmentService {
 
   /** The signed-in company's configurations that are due. */
   async runDue(now: Date): Promise<AutoReplenishmentRun[]> {
-    const due = (await this.configs.find({ where: { enabled: true } })).filter((c) => isDue(c, now));
+    const due = (await this.configs.find({ where: { enabled: true } })).filter((c) =>
+      isDue(c, now),
+    );
     const out: AutoReplenishmentRun[] = [];
     for (const config of due) out.push(await this.run(config, 'schedule', now));
     return out;
@@ -78,14 +86,17 @@ export class AutoReplenishmentService {
         for (const config of live) await this.run(config, 'low-stock', new Date(), payload.itemId);
       });
     } catch (e) {
-      this.logger.error(`Low-stock replenishment failed for item ${payload.itemId}: ${errorText(e)}`);
+      this.logger.error(
+        `Low-stock replenishment failed for item ${payload.itemId}: ${errorText(e)}`,
+      );
     }
   }
 
   /** "Run now" from the screen. */
   async runNow(configId: string): Promise<AutoReplenishmentRun> {
     const config = await this.configs.findOne({ where: { id: configId } });
-    if (!config) throw new NotFoundException(`Auto-replenishment configuration ${configId} not found`);
+    if (!config)
+      throw new NotFoundException(`Auto-replenishment configuration ${configId} not found`);
     return this.run(config, 'manual', new Date());
   }
 
@@ -107,13 +118,24 @@ export class AutoReplenishmentService {
       (s) => (!onlyItemId || s.itemId === onlyItemId) && matchesConfig(config, s),
     );
     const lines: AutoReplenishmentRunLine[] = [];
-    const requester = { id: 'system', username: `Auto replenishment: ${config.configName}`.slice(0, 100) };
+    const requester = {
+      id: 'system',
+      username: `Auto replenishment: ${config.configName}`.slice(0, 100),
+    };
     for (const s of suggestions) {
       const base = { itemId: s.itemId, itemCode: s.itemCode, itemName: s.itemName, uom: s.uom };
       try {
         const pr = await this.reorder.raiseRequisition(s.itemId, { requester });
         if (!pr.created) {
-          lines.push({ ...base, quantity: pr.quantity, totalCost: pr.totalCost, action: 'skipped', prId: pr.prId, prNumber: pr.prNumber, reason: `Already on ${pr.prNumber}` });
+          lines.push({
+            ...base,
+            quantity: pr.quantity,
+            totalCost: pr.totalCost,
+            action: 'skipped',
+            prId: pr.prId,
+            prNumber: pr.prNumber,
+            reason: `Already on ${pr.prNumber}`,
+          });
           continue;
         }
         let action: AutoReplenishmentRunLine['action'] = 'raised';
@@ -128,9 +150,23 @@ export class AutoReplenishmentService {
         } else if (config.autoApprove) {
           reason = `${reason}; left as draft: value above ${Number(config.maxOrderValue)}`;
         }
-        lines.push({ ...base, quantity: pr.quantity, totalCost: pr.totalCost, action, prId: pr.prId, prNumber: pr.prNumber, reason });
+        lines.push({
+          ...base,
+          quantity: pr.quantity,
+          totalCost: pr.totalCost,
+          action,
+          prId: pr.prId,
+          prNumber: pr.prNumber,
+          reason,
+        });
       } catch (e) {
-        lines.push({ ...base, quantity: s.suggestedQuantity, totalCost: s.totalCost, action: 'failed', reason: errorText(e) });
+        lines.push({
+          ...base,
+          quantity: s.suggestedQuantity,
+          totalCost: s.totalCost,
+          action: 'failed',
+          reason: errorText(e),
+        });
       }
     }
     const counts = {
@@ -141,7 +177,15 @@ export class AutoReplenishmentService {
     };
     const companyId = config.companyId ?? TenantContext.current()?.companyId ?? '';
     const saved = await this.runs.save(
-      this.runs.create({ companyId, configId: config.id, configName: config.configName, trigger, ranAt: now, lines, ...counts }),
+      this.runs.create({
+        companyId,
+        configId: config.id,
+        configName: config.configName,
+        trigger,
+        ranAt: now,
+        lines,
+        ...counts,
+      }),
     );
     // Event runs for one item don't move the schedule.
     const patch: Partial<AutoReplenishmentConfig> = {

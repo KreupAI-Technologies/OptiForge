@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 
 /** E.164: + and 7 to 15 digits. */
 export const E164 = /^\+[1-9]\d{6,14}$/;
@@ -48,21 +53,33 @@ export class SmsService {
     if (!text) throw new BadRequestException('The message is empty');
 
     const form = new URLSearchParams({ To: phone, Body: text.slice(0, 1600) });
-    if (this.config.messagingServiceSid) form.set('MessagingServiceSid', this.config.messagingServiceSid);
+    if (this.config.messagingServiceSid)
+      form.set('MessagingServiceSid', this.config.messagingServiceSid);
     else form.set('From', this.config.from!);
-    const auth = Buffer.from(`${this.config.accountSid}:${this.config.authToken}`).toString('base64');
+    const auth = Buffer.from(`${this.config.accountSid}:${this.config.authToken}`).toString(
+      'base64',
+    );
     const res = await fetch(
       `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(this.config.accountSid)}/Messages.json`,
       {
         method: 'POST',
-        headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
         body: form.toString(),
         signal: AbortSignal.timeout(15_000),
       },
     );
-    const json = (await res.json().catch(() => ({}))) as { sid?: string; message?: string; code?: number };
+    const json = (await res.json().catch(() => ({}))) as {
+      sid?: string;
+      message?: string;
+      code?: number;
+    };
     if (!res.ok || !json.sid) {
-      this.logger.warn(`Twilio refused an SMS (${res.status}${json.code ? ` code ${json.code}` : ''})`);
+      this.logger.warn(
+        `Twilio refused an SMS (${res.status}${json.code ? ` code ${json.code}` : ''})`,
+      );
       throw new Error(`SMS not sent: ${json.message ?? `HTTP ${res.status}`}`);
     }
     return { id: json.sid };

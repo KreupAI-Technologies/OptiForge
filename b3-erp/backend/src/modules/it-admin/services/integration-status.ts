@@ -56,7 +56,7 @@ export function emailConnector(f: EmailFacts): ConnectorStatus {
     scope: 'company' as const,
     configureHref: '/it-admin/system/email',
   };
-  const server = f.useOwnServer ? f.host ?? '(no host)' : `Platform server (${f.platformFrom})`;
+  const server = f.useOwnServer ? (f.host ?? '(no host)') : `Platform server (${f.platformFrom})`;
   const facts: ConnectorFact[] = [
     { label: 'Server', value: server },
     { label: 'Sent this month', value: String(f.sentThisMonth) },
@@ -64,7 +64,13 @@ export function emailConnector(f: EmailFacts): ConnectorStatus {
   ];
   const lastActivityAt = iso(f.lastSentAt);
   if (!f.sendingEnabled) {
-    return { ...base, state: 'off', problem: 'Email sending is switched off for this company.', facts, lastActivityAt };
+    return {
+      ...base,
+      state: 'off',
+      problem: 'Email sending is switched off for this company.',
+      facts,
+      lastActivityAt,
+    };
   }
   const ready = f.useOwnServer ? Boolean(f.host) : f.platformConfigured;
   if (!ready) {
@@ -119,13 +125,21 @@ export function ssoConnector(f: SsoFacts): ConnectorStatus {
     { label: 'Password sign-in', value: f.requireSso ? 'refused for these domains' : 'allowed' },
   ];
   if (!f.enabled) {
-    return { ...base, state: 'off', problem: 'Saved but switched off.', facts, lastActivityAt: iso(f.lastLoginAt) };
+    return {
+      ...base,
+      state: 'off',
+      problem: 'Saved but switched off.',
+      facts,
+      lastActivityAt: iso(f.lastLoginAt),
+    };
   }
   if (!f.issuer || !f.domains.length) {
     return {
       ...base,
       state: 'attention',
-      problem: !f.issuer ? 'Switched on without an issuer.' : 'Switched on without any email domain, so nobody is routed to it.',
+      problem: !f.issuer
+        ? 'Switched on without an issuer.'
+        : 'Switched on without any email domain, so nobody is routed to it.',
       facts,
       lastActivityAt: iso(f.lastLoginAt),
     };
@@ -158,12 +172,20 @@ export function webhookConnector(f: WebhookFacts): ConnectorStatus {
     { label: 'Waiting to send', value: String(f.pending) },
   ];
   const lastActivityAt = iso(f.lastDeliveredAt);
-  if (!f.endpoints) return { ...base, state: 'not_set_up', problem: null, facts: [], lastActivityAt: null };
+  if (!f.endpoints)
+    return { ...base, state: 'not_set_up', problem: null, facts: [], lastActivityAt: null };
   if (!f.activeEndpoints) {
-    return { ...base, state: 'off', problem: 'Every endpoint is switched off.', facts, lastActivityAt };
+    return {
+      ...base,
+      state: 'off',
+      problem: 'Every endpoint is switched off.',
+      facts,
+      lastActivityAt,
+    };
   }
   const failedSinceLastDelivery =
-    f.lastFailure && (!f.lastDeliveredAt || f.lastFailure.at.getTime() > f.lastDeliveredAt.getTime());
+    f.lastFailure &&
+    (!f.lastDeliveredAt || f.lastFailure.at.getTime() > f.lastDeliveredAt.getTime());
   if (failedSinceLastDelivery) {
     return {
       ...base,
@@ -192,9 +214,12 @@ export function mesConnector(links: MesLink[]): ConnectorStatus {
     scope: 'company' as const,
     configureHref: '/production/automation?view=mes-integration',
   };
-  if (!links.length) return { ...base, state: 'not_set_up', problem: null, facts: [], lastActivityAt: null };
+  if (!links.length)
+    return { ...base, state: 'not_set_up', problem: null, facts: [], lastActivityAt: null };
   const active = links.filter((l) => l.isActive && l.status === 'active');
-  const broken = links.filter((l) => l.isActive && (l.status === 'error' || /fail|error/i.test(l.lastSyncStatus ?? '')));
+  const broken = links.filter(
+    (l) => l.isActive && (l.status === 'error' || /fail|error/i.test(l.lastSyncStatus ?? '')),
+  );
   const last = links
     .map((l) => l.lastSyncAt)
     .filter((d): d is Date => !!d)
@@ -207,13 +232,22 @@ export function mesConnector(links: MesLink[]): ConnectorStatus {
     return {
       ...base,
       state: 'attention',
-      problem: `${broken.map((l) => l.name).slice(0, 3).join(', ')} reported an error.`,
+      problem: `${broken
+        .map((l) => l.name)
+        .slice(0, 3)
+        .join(', ')} reported an error.`,
       facts,
       lastActivityAt: iso(last),
     };
   }
   if (!active.length) {
-    return { ...base, state: 'off', problem: 'No link is active.', facts, lastActivityAt: iso(last) };
+    return {
+      ...base,
+      state: 'off',
+      problem: 'No link is active.',
+      facts,
+      lastActivityAt: iso(last),
+    };
   }
   return { ...base, state: 'connected', problem: null, facts, lastActivityAt: iso(last) };
 }
@@ -229,7 +263,8 @@ export function storageConnector(env: NodeJS.ProcessEnv, production: boolean): C
     configureHref: null,
     envVars: ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_REGION', 'S3_ENDPOINT'],
   };
-  const s3 = has(env, 'S3_BUCKET') && has(env, 'S3_ACCESS_KEY_ID') && has(env, 'S3_SECRET_ACCESS_KEY');
+  const s3 =
+    has(env, 'S3_BUCKET') && has(env, 'S3_ACCESS_KEY_ID') && has(env, 'S3_SECRET_ACCESS_KEY');
   if (s3) {
     const facts: ConnectorFact[] = [
       { label: 'Store', value: has(env, 'S3_ENDPOINT') ? 'S3-compatible' : 'Amazon S3' },
@@ -243,7 +278,8 @@ export function storageConnector(env: NodeJS.ProcessEnv, production: boolean): C
     ? {
         ...base,
         state: 'attention',
-        problem: 'Files are on the server disk, which is lost when the server is replaced. Set up S3.',
+        problem:
+          'Files are on the server disk, which is lost when the server is replaced. Set up S3.',
         facts,
         lastActivityAt: null,
       }
@@ -257,14 +293,24 @@ export function smsConnector(env: NodeJS.ProcessEnv): ConnectorStatus {
     purpose: 'Sends text-message alerts',
     scope: 'server' as const,
     configureHref: null,
-    envVars: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER', 'TWILIO_MESSAGING_SERVICE_SID'],
+    envVars: [
+      'TWILIO_ACCOUNT_SID',
+      'TWILIO_AUTH_TOKEN',
+      'TWILIO_FROM_NUMBER',
+      'TWILIO_MESSAGING_SERVICE_SID',
+    ],
   };
   const sid = has(env, 'TWILIO_ACCOUNT_SID');
   const token = has(env, 'TWILIO_AUTH_TOKEN');
   const sender = has(env, 'TWILIO_FROM_NUMBER') || has(env, 'TWILIO_MESSAGING_SERVICE_SID');
   if (sid && token && sender) {
     const facts = [
-      { label: 'Sender', value: has(env, 'TWILIO_FROM_NUMBER') ? env.TWILIO_FROM_NUMBER!.trim() : 'Messaging service' },
+      {
+        label: 'Sender',
+        value: has(env, 'TWILIO_FROM_NUMBER')
+          ? env.TWILIO_FROM_NUMBER!.trim()
+          : 'Messaging service',
+      },
     ];
     return { ...base, state: 'connected', problem: null, facts, lastActivityAt: null };
   }
@@ -272,7 +318,8 @@ export function smsConnector(env: NodeJS.ProcessEnv): ConnectorStatus {
     return {
       ...base,
       state: 'attention',
-      problem: 'Partly set up: it needs the account SID, auth token and a from number or messaging service.',
+      problem:
+        'Partly set up: it needs the account SID, auth token and a from number or messaging service.',
       facts: [],
       lastActivityAt: null,
     };
@@ -289,7 +336,9 @@ export function pushConnector(env: NodeJS.ProcessEnv, subscriptions: number): Co
     configureHref: null,
     envVars: ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'],
   };
-  const keys = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'].filter((k) => has(env, k));
+  const keys = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'].filter((k) =>
+    has(env, k),
+  );
   if (keys.length === 3) {
     const facts = [{ label: 'Subscribed browsers (company)', value: String(subscriptions) }];
     return { ...base, state: 'connected', problem: null, facts, lastActivityAt: null };

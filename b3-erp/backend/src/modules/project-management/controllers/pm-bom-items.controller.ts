@@ -30,12 +30,19 @@ export class PmBomItemsController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmBomItemEntity, { deny: ['locked', 'lockedBy'] })) body: Partial<PmBomItemEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmBomItemEntity, { deny: ['locked', 'lockedBy'] }))
+    body: Partial<PmBomItemEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmBomItemEntity, { deny: ['locked', 'lockedBy'] })) body: Partial<PmBomItemEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmBomItemEntity, { deny: ['locked', 'lockedBy'] }))
+    body: Partial<PmBomItemEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

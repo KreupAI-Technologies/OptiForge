@@ -39,7 +39,9 @@ describe('lead conversion', () => {
 
   it('converts a lead once and never a lost one', () => {
     expect(conversionBlocker(lead())).toBeNull();
-    expect(conversionBlocker(lead({ customFields: { convertedOpportunityId: 'O1' } }))).toMatch(/already/);
+    expect(conversionBlocker(lead({ customFields: { convertedOpportunityId: 'O1' } }))).toMatch(
+      /already/,
+    );
     expect(conversionBlocker(lead({ status: LeadStatus.LOST }))).toMatch(/lost/);
   });
 

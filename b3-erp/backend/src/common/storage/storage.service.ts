@@ -1,12 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { isProductionDeployment } from '../config/secrets-check';
-import {
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-  readFileSync,
-  unlinkSync,
-} from 'fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync } from 'fs';
 import { resolve } from 'path';
 import {
   S3Client,
@@ -44,7 +38,9 @@ const LOCAL_PREFIX = 'local:';
  * deploy, a file written to one instance's disk is lost or unreadable from
  * the others. STORAGE_LOCAL_FALLBACK=true|false overrides.
  */
-export function localFallbackAllowed(env: Record<string, string | undefined> = process.env): boolean {
+export function localFallbackAllowed(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
   const raw = (env.STORAGE_LOCAL_FALLBACK ?? '').trim().toLowerCase();
   if (raw === 'true') return true;
   if (raw === 'false') return false;
@@ -81,18 +77,14 @@ export class StorageService {
     const accessKeyId = process.env.S3_ACCESS_KEY_ID;
     const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
 
-    this.isS3Enabled = Boolean(
-      this.bucket && accessKeyId && secretAccessKey,
-    );
+    this.isS3Enabled = Boolean(this.bucket && accessKeyId && secretAccessKey);
 
     if (this.isS3Enabled) {
       this.s3 = new S3Client({
         region: this.region,
         // Custom endpoint enables Cloudflare R2 / MinIO / other S3-compatible
         // stores; path-style addressing is required for most of them.
-        ...(this.endpoint
-          ? { endpoint: this.endpoint, forcePathStyle: true }
-          : {}),
+        ...(this.endpoint ? { endpoint: this.endpoint, forcePathStyle: true } : {}),
         credentials: {
           accessKeyId: accessKeyId as string,
           secretAccessKey: secretAccessKey as string,
@@ -104,9 +96,7 @@ export class StorageService {
           ').',
       );
     } else {
-      this.logger.log(
-        'S3 not configured — using local-disk storage under "uploads/".',
-      );
+      this.logger.log('S3 not configured — using local-disk storage under "uploads/".');
     }
     this.ensureLocalDir();
   }
@@ -146,11 +136,7 @@ export class StorageService {
    * @param body      file contents
    * @param mimeType  optional content-type recorded on the S3 object
    */
-  async put(
-    key: string,
-    body: Buffer,
-    mimeType?: string,
-  ): Promise<PutResult> {
+  async put(key: string, body: Buffer, mimeType?: string): Promise<PutResult> {
     if (this.isS3Enabled && this.s3) {
       try {
         await this.s3.send(
@@ -182,9 +168,7 @@ export class StorageService {
   async get(storageKey: string): Promise<Buffer> {
     const { provider, key } = this.parseKey(storageKey);
     if (provider === 's3' && this.s3) {
-      const out = await this.s3.send(
-        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
-      );
+      const out = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
       return this.streamToBuffer(out.Body);
     }
     return readFileSync(resolve(process.cwd(), key));
@@ -194,9 +178,7 @@ export class StorageService {
   async delete(storageKey: string): Promise<void> {
     const { provider, key } = this.parseKey(storageKey);
     if (provider === 's3' && this.s3) {
-      await this.s3.send(
-        new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
-      );
+      await this.s3.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
       return;
     }
     const abs = resolve(process.cwd(), key);
@@ -207,17 +189,12 @@ export class StorageService {
    * Presigned GET URL for S3-backed objects; `null` for local files (which are
    * streamed by the caller instead). Default expiry is 15 minutes.
    */
-  async getDownloadUrl(
-    storageKey: string,
-    expiresInSeconds = 900,
-  ): Promise<string | null> {
+  async getDownloadUrl(storageKey: string, expiresInSeconds = 900): Promise<string | null> {
     const { provider, key } = this.parseKey(storageKey);
     if (provider === 's3' && this.s3) {
-      return getSignedUrl(
-        this.s3,
-        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
-        { expiresIn: expiresInSeconds },
-      );
+      return getSignedUrl(this.s3, new GetObjectCommand({ Bucket: this.bucket, Key: key }), {
+        expiresIn: expiresInSeconds,
+      });
     }
     return null;
   }

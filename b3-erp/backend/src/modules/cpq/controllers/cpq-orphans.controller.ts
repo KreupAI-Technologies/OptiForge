@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   CPQCodeListItem,
   CPQCompatibilityEntry,
@@ -58,10 +48,7 @@ export class CPQConfigRuleItemController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.remove(companyId, id);
   }
 }
@@ -71,9 +58,7 @@ export class CPQCompatibilityEntryController {
   constructor(private readonly service: CPQCompatibilityEntryService) {}
 
   @Get()
-  findAll(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQCompatibilityEntry[]> {
+  findAll(@Headers('x-company-id') companyId: string): Promise<CPQCompatibilityEntry[]> {
     return this.service.findAll(companyId);
   }
 
@@ -95,10 +80,7 @@ export class CPQCompatibilityEntryController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.remove(companyId, id);
   }
 }
@@ -108,9 +90,7 @@ export class CPQCrossSellRuleController {
   constructor(private readonly service: CPQCrossSellRuleService) {}
 
   @Get()
-  findAll(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQCrossSellRule[]> {
+  findAll(@Headers('x-company-id') companyId: string): Promise<CPQCrossSellRule[]> {
     return this.service.findAll(companyId);
   }
 
@@ -123,10 +103,7 @@ export class CPQCrossSellRuleController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.remove(companyId, id);
   }
 }
@@ -153,10 +130,7 @@ export class CPQRecommendationController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.remove(companyId, id);
   }
 }
@@ -191,10 +165,7 @@ export class CPQCodeListItemController {
   }
 
   @Delete(':id')
-  remove(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  remove(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.remove(companyId, id);
   }
 }

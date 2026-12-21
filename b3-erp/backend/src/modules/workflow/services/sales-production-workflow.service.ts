@@ -19,7 +19,7 @@ export class SalesProductionWorkflowService {
     private readonly eventBus: EventBusService,
     private readonly notificationService: NotificationService,
     @InjectQueue('workflow') private readonly workflowQueue: Queue,
-  ) { }
+  ) {}
 
   /**
    * An approved RFP is our response cleared internally; it still has to be
@@ -163,5 +163,4 @@ export class SalesProductionWorkflowService {
       throw error;
     }
   }
-
 }

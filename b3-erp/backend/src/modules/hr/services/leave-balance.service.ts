@@ -18,9 +18,9 @@ export class LeaveBalanceService {
 
   async findAll(filters?: any): Promise<any[]> {
     const query = this.repository.createQueryBuilder('entity');
-    
+
     whereColumnsEqual(query, filters);
-    
+
     return await query.getMany();
   }
 

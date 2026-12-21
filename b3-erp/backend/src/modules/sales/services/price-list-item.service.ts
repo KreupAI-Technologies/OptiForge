@@ -41,7 +41,8 @@ export class PriceListItemService {
     const old = Number(row.currentPrice) || 0;
     Object.assign(row, rest);
     if (data.currentPrice !== undefined && Number(data.currentPrice) !== old) {
-      if (!(Number(data.currentPrice) > 0)) throw new BadRequestException('The price must be above zero');
+      if (!(Number(data.currentPrice) > 0))
+        throw new BadRequestException('The price must be above zero');
       this.recordChange(row, old, Number(data.currentPrice));
     }
     return this.repo.save(row);
@@ -51,7 +52,11 @@ export class PriceListItemService {
    * Moves the current price of every active item (of one category, or all) by
    * a percentage, effective from a date, rounding to whole rupees.
    */
-  async bulkUpdate(input: { percent: number; category?: string; effectiveFrom?: string }): Promise<{ updated: number }> {
+  async bulkUpdate(input: {
+    percent: number;
+    category?: string;
+    effectiveFrom?: string;
+  }): Promise<{ updated: number }> {
     const percent = Number(input.percent);
     if (!Number.isFinite(percent) || percent === 0 || percent <= -100 || percent > 500) {
       throw new BadRequestException('Give a non-zero change between -99% and 500%');

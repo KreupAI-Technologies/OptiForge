@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type MRPRunStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type MRPRunType = 'regenerative' | 'net_change' | 'selective';
@@ -17,7 +19,7 @@ export class MRPRun {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'run_number'})
+  @Column({ name: 'run_number' })
   runNumber: string;
 
   @Column()
@@ -85,12 +87,14 @@ export class MRPRun {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  errors: {
-    itemId: string;
-    errorCode: string;
-    message: string;
-    timestamp: string;
-  }[] | null;
+  errors:
+    | {
+        itemId: string;
+        errorCode: string;
+        message: string;
+        timestamp: string;
+      }[]
+    | null;
 
   @Column({ name: 'created_by' })
   createdBy: string;

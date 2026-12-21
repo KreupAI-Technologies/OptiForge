@@ -10,10 +10,7 @@ export class ComplianceReturnService {
     private readonly repo: Repository<ComplianceReturn>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    returnType?: string,
-  ): Promise<ComplianceReturn[]> {
+  async findAll(companyId: string, returnType?: string): Promise<ComplianceReturn[]> {
     const where: FindOptionsWhere<ComplianceReturn> = { companyId };
     if (returnType) where.returnType = returnType;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -35,16 +32,11 @@ export class ComplianceReturnService {
     return entity;
   }
 
-  async create(
-    data: Partial<ComplianceReturn> & { companyId: string },
-  ): Promise<ComplianceReturn> {
+  async create(data: Partial<ComplianceReturn> & { companyId: string }): Promise<ComplianceReturn> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<ComplianceReturn>,
-  ): Promise<ComplianceReturn> {
+  async update(id: string, data: Partial<ComplianceReturn>): Promise<ComplianceReturn> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RoutingTemplateService } from '../services/routing-template.service';
@@ -14,7 +23,9 @@ export class RoutingTemplateController {
   @Post()
   @ApiOperation({ summary: 'Create a new routing template' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(RoutingTemplate)) createDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
+  async create(
+    @Body(new EntityBodyPipe(RoutingTemplate)) createDto: Partial<RoutingTemplate>,
+  ): Promise<RoutingTemplate> {
     return this.service.create(createDto);
   }
 
@@ -35,7 +46,10 @@ export class RoutingTemplateController {
   @Put(':id')
   @ApiOperation({ summary: 'Update routing template' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(RoutingTemplate)) updateDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(RoutingTemplate)) updateDto: Partial<RoutingTemplate>,
+  ): Promise<RoutingTemplate> {
     return this.service.update(id, updateDto);
   }
 

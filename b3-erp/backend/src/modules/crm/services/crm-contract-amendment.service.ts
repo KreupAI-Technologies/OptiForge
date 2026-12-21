@@ -21,16 +21,11 @@ export class CrmContractAmendmentService {
     return row;
   }
 
-  async create(
-    data: Partial<CrmContractAmendment>,
-  ): Promise<CrmContractAmendment> {
+  async create(data: Partial<CrmContractAmendment>): Promise<CrmContractAmendment> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CrmContractAmendment>,
-  ): Promise<CrmContractAmendment> {
+  async update(id: string, data: Partial<CrmContractAmendment>): Promise<CrmContractAmendment> {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);

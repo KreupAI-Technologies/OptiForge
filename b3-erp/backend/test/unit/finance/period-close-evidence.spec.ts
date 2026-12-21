@@ -1,4 +1,7 @@
-import { CloseFacts, closeEvidence } from '../../../src/modules/finance/services/period-close-evidence';
+import {
+  CloseFacts,
+  closeEvidence,
+} from '../../../src/modules/finance/services/period-close-evidence';
 
 const facts = (o: Partial<CloseFacts> = {}): CloseFacts => ({
   period: { start: '2026-11-01', end: '2026-11-30', isCurrent: true },
@@ -25,7 +28,11 @@ describe('period close evidence', () => {
     const e = closeEvidence(
       facts({
         ledgerInventory: 800,
-        accruals: { posted: 0, postedAmount: 0, open: [{ journalNumber: 'JE-9', status: 'Draft' }] },
+        accruals: {
+          posted: 0,
+          postedAmount: 0,
+          open: [{ journalNumber: 'JE-9', status: 'Draft' }],
+        },
         openJournals: [{ journalNumber: 'JE-9', status: 'Draft' }],
         banks: [
           { name: 'HDFC', reconciledThrough: '2026-10-31' },
@@ -38,13 +45,20 @@ describe('period close evidence', () => {
     expect(e.inventory_valuation.warnings[0]).toMatch(/differ by 200/);
     expect(e.accruals_provisions.blocking[0]).toMatch(/JE-9 \(Draft\)/);
     expect(e.accruals_provisions.warnings[0]).toMatch(/No accrual journal/);
-    expect(e.bank_reconciliation.blocking[0]).toBe('Reconcile HDFC (last to 2026-10-31), SBI (never) through 2026-11-30');
+    expect(e.bank_reconciliation.blocking[0]).toBe(
+      'Reconcile HDFC (last to 2026-10-31), SBI (never) through 2026-11-30',
+    );
     expect(e.depreciation.blocking[0]).toMatch(/FA-1 Lathe/);
     expect(e.management_review.blocking).toHaveLength(2);
   });
 
   it('only warns about stock vs ledger timing for a past period', () => {
-    const e = closeEvidence(facts({ period: { start: '2026-01-01', end: '2026-01-31', isCurrent: false }, ledgerInventory: 1 }));
+    const e = closeEvidence(
+      facts({
+        period: { start: '2026-01-01', end: '2026-01-31', isCurrent: false },
+        ledgerInventory: 1,
+      }),
+    );
     expect(e.inventory_valuation.warnings[0]).toMatch(/today's/);
   });
 });

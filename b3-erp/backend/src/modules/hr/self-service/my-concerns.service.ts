@@ -67,7 +67,10 @@ export class MyConcernsService {
   async list(user: SelfUser) {
     const me = await this.self.me(user);
     const [g, p] = await Promise.all([
-      this.grievances.find({ where: { employeeId: me.id, caseType: 'grievance' }, order: { createdAt: 'DESC' } }),
+      this.grievances.find({
+        where: { employeeId: me.id, caseType: 'grievance' },
+        order: { createdAt: 'DESC' },
+      }),
       this.posh.find({ where: { complainantEmployeeId: me.id }, order: { createdAt: 'DESC' } }),
     ]);
     return { grievances: g.map(myGrievanceView), poshComplaints: p.map(myPoshView) };
@@ -78,7 +81,10 @@ export class MyConcernsService {
     const companyId = this.companyId();
     const name = me.fullName?.trim() || [me.firstName, me.lastName].filter(Boolean).join(' ');
     const filed = today();
-    const caseNumber = await nextDocumentNumber(this.grievances, 'caseNumber', { prefix: `GRV-${new Date().getFullYear()}-`, width: 5 });
+    const caseNumber = await nextDocumentNumber(this.grievances, 'caseNumber', {
+      prefix: `GRV-${new Date().getFullYear()}-`,
+      width: 5,
+    });
     const saved = await this.grievances.save(
       this.grievances.create({
         companyId,
@@ -105,8 +111,12 @@ export class MyConcernsService {
   async filePoshComplaint(user: SelfUser, dto: MyPoshComplaintDto) {
     const me = await this.self.me(user);
     const companyId = this.companyId();
-    if (dto.incidentDate && dto.incidentDate.slice(0, 10) > today()) throw new BadRequestException('The incident date is in the future');
-    const complaintCode = await nextDocumentNumber(this.posh, 'complaintCode', { prefix: `POSH-${new Date().getFullYear()}-`, width: 4 });
+    if (dto.incidentDate && dto.incidentDate.slice(0, 10) > today())
+      throw new BadRequestException('The incident date is in the future');
+    const complaintCode = await nextDocumentNumber(this.posh, 'complaintCode', {
+      prefix: `POSH-${new Date().getFullYear()}-`,
+      width: 4,
+    });
     const saved = await this.posh.save(
       this.posh.create({
         companyId,
@@ -114,7 +124,8 @@ export class MyConcernsService {
         subject: dto.subject.trim(),
         description: dto.description.trim(),
         isAnonymous: false,
-        complainantName: me.fullName?.trim() || [me.firstName, me.lastName].filter(Boolean).join(' '),
+        complainantName:
+          me.fullName?.trim() || [me.firstName, me.lastName].filter(Boolean).join(' '),
         complainantEmployeeId: me.id,
         complainantDepartment: me.department?.name ?? (null as any),
         respondentName: dto.respondentName?.trim() || (null as any),

@@ -73,7 +73,9 @@ export class RejectPurchaseOrderDto {
 }
 
 export class SendPurchaseOrderDto {
-  @ApiPropertyOptional({ description: 'Who it was sent to (email or contact); defaults to the vendor' })
+  @ApiPropertyOptional({
+    description: 'Who it was sent to (email or contact); defaults to the vendor',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(255)

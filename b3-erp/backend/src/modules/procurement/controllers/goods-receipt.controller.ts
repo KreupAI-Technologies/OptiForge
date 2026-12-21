@@ -78,13 +78,21 @@ export class GoodsReceiptController {
 
   @Post(':id/quality-check')
   @ApiOperation({ summary: 'Perform quality check on goods receipt' })
-  async qualityCheck(@Param('id') id: string, @Body() dto: GRNQualityCheckDto): Promise<GoodsReceiptResponseDto> {
+  async qualityCheck(
+    @Param('id') id: string,
+    @Body() dto: GRNQualityCheckDto,
+  ): Promise<GoodsReceiptResponseDto> {
     return this.grnService.qualityCheck(id, dto);
   }
 
   @Post(':id/return')
-  @ApiOperation({ summary: 'Return the rejected goods to the vendor (creates a draft purchase return)' })
-  async returnRejected(@Param('id') id: string, @Body() dto: ReturnRejectedGoodsDto): Promise<GoodsReceiptResponseDto> {
+  @ApiOperation({
+    summary: 'Return the rejected goods to the vendor (creates a draft purchase return)',
+  })
+  async returnRejected(
+    @Param('id') id: string,
+    @Body() dto: ReturnRejectedGoodsDto,
+  ): Promise<GoodsReceiptResponseDto> {
     await this.returnService.createFromGoodsReceipt(id, dto);
     return this.grnService.findOne(id);
   }
@@ -97,7 +105,10 @@ export class GoodsReceiptController {
 
   @Post(':id/match-invoice')
   @ApiOperation({ summary: 'Match a goods receipt to a purchase invoice' })
-  async matchInvoice(@Param('id') id: string, @Body() matchData: any): Promise<GoodsReceiptResponseDto> {
+  async matchInvoice(
+    @Param('id') id: string,
+    @Body() matchData: any,
+  ): Promise<GoodsReceiptResponseDto> {
     return this.grnService.matchInvoice(id, matchData);
   }
 }

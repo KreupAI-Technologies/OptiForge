@@ -24,11 +24,28 @@ describe('support asset lifecycle', () => {
   });
 
   it('starting maintenance puts the asset under maintenance and completing restores it', async () => {
-    const asset = { id: 'a1', assetTag: 'HW-1', status: 'In Use', maintenance: { lastService: '', nextService: '', serviceCount: 2 } };
-    const job = { id: 'm1', assetId: 'a1', status: 'Scheduled', frequency: 'One-time', dueDate: '2026-01-01', estimatedCost: 50 };
+    const asset = {
+      id: 'a1',
+      assetTag: 'HW-1',
+      status: 'In Use',
+      maintenance: { lastService: '', nextService: '', serviceCount: 2 },
+    };
+    const job = {
+      id: 'm1',
+      assetId: 'a1',
+      status: 'Scheduled',
+      frequency: 'One-time',
+      dueDate: '2026-01-01',
+      estimatedCost: 50,
+    };
     const hw = repo([asset]);
     const mt = repo([job]);
-    const svc = new SupportAssetLifecycleService(hw as any, repo([]) as any, mt as any, repo([]) as any);
+    const svc = new SupportAssetLifecycleService(
+      hw as any,
+      repo([]) as any,
+      mt as any,
+      repo([]) as any,
+    );
 
     await svc.startMaintenance('m1');
     expect(asset.status).toBe('Under Maintenance');
@@ -41,8 +58,15 @@ describe('support asset lifecycle', () => {
   });
 
   it('refuses more licences in use than owned', async () => {
-    const svc = new SupportAssetLifecycleService(repo([]) as any, repo([{ id: 's1' }]) as any, repo([]) as any, repo([]) as any);
-    await expect(svc.setLicenses('s1', { total: 5, used: 6 })).rejects.toBeInstanceOf(BadRequestException);
+    const svc = new SupportAssetLifecycleService(
+      repo([]) as any,
+      repo([{ id: 's1' }]) as any,
+      repo([]) as any,
+      repo([]) as any,
+    );
+    await expect(svc.setLicenses('s1', { total: 5, used: 6 })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     const s = await svc.setLicenses('s1', { total: 10, used: 6 });
     expect(s.licenses).toEqual({ total: 10, used: 6, available: 4 });
   });

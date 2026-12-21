@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { HolidayService } from '../services/holiday.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { Holiday } from '../entities/holiday.entity';
@@ -42,9 +36,7 @@ export class HolidayController {
     status: HttpStatus.OK,
     description: 'List of holidays',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

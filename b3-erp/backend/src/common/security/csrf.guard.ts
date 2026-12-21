@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
 
@@ -20,53 +26,53 @@ import { Request } from 'express';
  */
 @Injectable()
 export class CsrfGuard implements CanActivate {
-    private readonly logger = new Logger(CsrfGuard.name);
-    private readonly allowedOrigins: string[];
+  private readonly logger = new Logger(CsrfGuard.name);
+  private readonly allowedOrigins: string[];
 
-    constructor(private readonly configService: ConfigService) {
-        const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
-        const extra = (this.configService.get<string>('CSRF_ALLOWED_ORIGINS') || '')
-            .split(',')
-            .map((o) => o.trim())
-            .filter(Boolean);
-        const isProd = this.configService.get<string>('NODE_ENV') === 'production';
-        this.allowedOrigins = Array.from(
-            new Set([frontendUrl, ...extra, ...(isProd ? [] : ['http://localhost:3000'])]),
-        );
+  constructor(private readonly configService: ConfigService) {
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const extra = (this.configService.get<string>('CSRF_ALLOWED_ORIGINS') || '')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean);
+    const isProd = this.configService.get<string>('NODE_ENV') === 'production';
+    this.allowedOrigins = Array.from(
+      new Set([frontendUrl, ...extra, ...(isProd ? [] : ['http://localhost:3000'])]),
+    );
+  }
+
+  canActivate(context: ExecutionContext): boolean {
+    const req = context.switchToHttp().getRequest<Request>();
+    const method = (req.method || 'GET').toUpperCase();
+
+    // Safe, non-mutating methods can never perform a CSRF-relevant action.
+    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+      return true;
     }
 
-    canActivate(context: ExecutionContext): boolean {
-        const req = context.switchToHttp().getRequest<Request>();
-        const method = (req.method || 'GET').toUpperCase();
+    const origin = req.headers.origin || this.originFromReferer(req.headers.referer);
 
-        // Safe, non-mutating methods can never perform a CSRF-relevant action.
-        if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
-            return true;
-        }
-
-        const origin = req.headers.origin || this.originFromReferer(req.headers.referer);
-
-        // No browser origin → not a browser-driven request (e.g. curl, service
-        // integration). Such clients aren't subject to CSRF; allow them.
-        if (!origin) {
-            return true;
-        }
-
-        if (this.allowedOrigins.includes(origin)) {
-            return true;
-        }
-
-        this.logger.warn(`Blocked cross-origin ${method} from "${origin}" (CSRF guard)`);
-        throw new ForbiddenException('Cross-origin request blocked');
+    // No browser origin → not a browser-driven request (e.g. curl, service
+    // integration). Such clients aren't subject to CSRF; allow them.
+    if (!origin) {
+      return true;
     }
 
-    private originFromReferer(referer?: string): string | undefined {
-        if (!referer) return undefined;
-        try {
-            const u = new URL(referer);
-            return `${u.protocol}//${u.host}`;
-        } catch {
-            return undefined;
-        }
+    if (this.allowedOrigins.includes(origin)) {
+      return true;
     }
+
+    this.logger.warn(`Blocked cross-origin ${method} from "${origin}" (CSRF guard)`);
+    throw new ForbiddenException('Cross-origin request blocked');
+  }
+
+  private originFromReferer(referer?: string): string | undefined {
+    if (!referer) return undefined;
+    try {
+      const u = new URL(referer);
+      return `${u.protocol}//${u.host}`;
+    } catch {
+      return undefined;
+    }
+  }
 }

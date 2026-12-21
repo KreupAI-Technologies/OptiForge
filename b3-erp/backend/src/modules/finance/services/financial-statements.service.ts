@@ -29,8 +29,10 @@ const MAX_LEDGER_LINES = 5000;
 export const NO_COST_CENTER = '(none)';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const addDays = (day: string, n: number) => iso(new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000));
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+const addDays = (day: string, n: number) =>
+  iso(new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000));
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
 export interface RangeQuery {
   startDate?: string;
@@ -67,7 +69,9 @@ export class FinancialStatementsService {
       totalRevenue: pl.sections.revenue.total,
       totalCOGS: pl.sections.costOfGoodsSold.total,
       totalExpenses: round2(
-        pl.sections.operatingExpenses.total + pl.sections.financialExpenses.total + pl.sections.otherExpenses.total -
+        pl.sections.operatingExpenses.total +
+          pl.sections.financialExpenses.total +
+          pl.sections.otherExpenses.total -
           pl.sections.otherIncome.total,
       ),
       netProfitLoss: pl.netProfit.current,
@@ -189,7 +193,8 @@ export class FinancialStatementsService {
       .take(MAX_LEDGER_LINES + 1);
     if (q.accountId) qb.andWhere('g.accountId = :accountId', { accountId: q.accountId });
     if (q.costCenter) {
-      if (q.costCenter === NO_COST_CENTER) qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
+      if (q.costCenter === NO_COST_CENTER)
+        qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
       else qb.andWhere('g.costCenter = :costCenter', { costCenter: q.costCenter });
     }
     const rows = await qb.getMany();
@@ -200,7 +205,9 @@ export class FinancialStatementsService {
     const entries = rows.map((g) => {
       const debit = Number(g.debitAmount);
       const credit = Number(g.creditAmount);
-      const balance = round2((running.get(g.accountId) ?? opening.get(g.accountId) ?? 0) + debit - credit);
+      const balance = round2(
+        (running.get(g.accountId) ?? opening.get(g.accountId) ?? 0) + debit - credit,
+      );
       running.set(g.accountId, balance);
       const a = byId.get(g.accountId);
       return {
@@ -266,7 +273,9 @@ export class FinancialStatementsService {
     const { from, to } = await this.range({
       ...q,
       endDate: asOf,
-      startDate: q.startDate ?? (q.periodId ? undefined : await this.fiscalYearStart(asOf ?? iso(new Date()))),
+      startDate:
+        q.startDate ??
+        (q.periodId ? undefined : await this.fiscalYearStart(asOf ?? iso(new Date()))),
     });
     const accounts = await this.accounts();
     const empty: NetByAccount = new Map();
@@ -280,7 +289,8 @@ export class FinancialStatementsService {
     ]);
     const bs = buildBalanceSheet(accounts, closing, empty);
     const pl = buildProfitLoss(accounts, activity, empty);
-    const sum = (ids: Iterable<string>) => [...ids].reduce((s, id) => s + (closing.get(id) ?? 0), 0);
+    const sum = (ids: Iterable<string>) =>
+      [...ids].reduce((s, id) => s + (closing.get(id) ?? 0), 0);
     const ratios = computeRatios({
       currentAssets: bs.sections.currentAssets.total,
       currentLiabilities: bs.sections.currentLiabilities.total,
@@ -318,9 +328,13 @@ export class FinancialStatementsService {
   /** Budget lines against what the ledger shows on the same accounts over the budget's dates. */
   async budgetVariance(q: { budgetId?: string; periodId?: string }) {
     if (!q.budgetId) throw new BadRequestException('budgetId is required');
-    const budget = await this.dataSource.getRepository(Budget).findOne({ where: { id: q.budgetId } });
+    const budget = await this.dataSource
+      .getRepository(Budget)
+      .findOne({ where: { id: q.budgetId } });
     if (!budget) throw new NotFoundException('Budget not found');
-    const lines = await this.dataSource.getRepository(BudgetLine).find({ where: { budgetId: budget.id } });
+    const lines = await this.dataSource
+      .getRepository(BudgetLine)
+      .find({ where: { budgetId: budget.id } });
     let from = String(budget.startDate).slice(0, 10);
     let to = String(budget.endDate).slice(0, 10);
     let periodName: string | null = null;
@@ -336,7 +350,9 @@ export class FinancialStatementsService {
     const rows = lines.map((l) => {
       const a = byId.get(l.accountId);
       const planned = q.periodId
-        ? Number((l.periodWiseBudget ?? []).find((p) => p.periodId === q.periodId)?.budgetedAmount ?? 0)
+        ? Number(
+            (l.periodWiseBudget ?? []).find((p) => p.periodId === q.periodId)?.budgetedAmount ?? 0,
+          )
         : Number(l.annualBudgetedAmount ?? 0);
       const spent = a ? round2(normalAmount(a, actual.get(a.id) ?? 0)) : 0;
       // For income lines more than budget is good; for the rest, less is.
@@ -358,7 +374,12 @@ export class FinancialStatementsService {
     const spent = round2(rows.reduce((s, r) => s + r.actual, 0));
     return {
       reportType: 'Budget Variance',
-      budget: { id: budget.id, code: budget.budgetCode, name: budget.budgetName, status: budget.status },
+      budget: {
+        id: budget.id,
+        code: budget.budgetCode,
+        name: budget.budgetName,
+        status: budget.status,
+      },
       periodStart: from,
       periodEnd: to,
       periodName,
@@ -487,7 +508,9 @@ export class FinancialStatementsService {
     });
     const code = new Map(rows.map((r) => [r.id, r.accountCode]));
     const out = new Map<string, string>();
-    for (const r of rows) if (r.parentAccountId && code.has(r.parentAccountId)) out.set(r.id, code.get(r.parentAccountId)!);
+    for (const r of rows)
+      if (r.parentAccountId && code.has(r.parentAccountId))
+        out.set(r.id, code.get(r.parentAccountId)!);
     return out;
   }
 
@@ -500,7 +523,9 @@ export class FinancialStatementsService {
         ids.add(mapped.accountId);
         continue;
       }
-      const acct = await manager.findOne(ChartOfAccounts, { where: { accountCode: DEFAULT_POSTING_ACCOUNT_CODES[key] } });
+      const acct = await manager.findOne(ChartOfAccounts, {
+        where: { accountCode: DEFAULT_POSTING_ACCOUNT_CODES[key] },
+      });
       if (acct) ids.add(acct.id);
     }
     return ids;
@@ -509,17 +534,28 @@ export class FinancialStatementsService {
   /** Bank and cash ledger accounts: the BANK posting account, every bank account's GL account, and current assets named cash or bank. */
   private async cashAccountIds(accounts: LedgerAccount[]): Promise<Set<string>> {
     const ids = await this.postingAccountIds([PostingKey.BANK]);
-    const banks = await this.dataSource.getRepository(BankAccount).find({ select: ['id', 'glAccountId'] });
+    const banks = await this.dataSource
+      .getRepository(BankAccount)
+      .find({ select: ['id', 'glAccountId'] });
     for (const b of banks) if (b.glAccountId) ids.add(b.glAccountId);
     for (const a of accounts) {
-      if (a.type === AccountType.ASSET && a.subType === 'Current Asset' && /\b(cash|bank)\b/i.test(a.name)) ids.add(a.id);
+      if (
+        a.type === AccountType.ASSET &&
+        a.subType === 'Current Asset' &&
+        /\b(cash|bank)\b/i.test(a.name)
+      )
+        ids.add(a.id);
     }
     const known = new Set(accounts.map((a) => a.id));
     return new Set([...ids].filter((id) => known.has(id)));
   }
 
   /** Net debit per account for postings in the range (no `from` = since the beginning). */
-  private async netByAccount(range: { from?: string; to: string; costCenter?: string }): Promise<NetByAccount> {
+  private async netByAccount(range: {
+    from?: string;
+    to: string;
+    costCenter?: string;
+  }): Promise<NetByAccount> {
     const qb = this.dataSource
       .getRepository(GeneralLedger)
       .createQueryBuilder('g')
@@ -529,14 +565,18 @@ export class FinancialStatementsService {
       .andWhere('g.postingDate <= :to', { to: range.to });
     if (range.from) qb.andWhere('g.postingDate >= :from', { from: range.from });
     if (range.costCenter) {
-      if (range.costCenter === NO_COST_CENTER) qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
+      if (range.costCenter === NO_COST_CENTER)
+        qb.andWhere("(g.costCenter IS NULL OR g.costCenter = '')");
       else qb.andWhere('g.costCenter = :costCenter', { costCenter: range.costCenter });
     }
     const rows = await qb.groupBy('g.accountId').getRawMany<{ accountId: string; net: string }>();
     return new Map(rows.map((r) => [r.accountId, Number(r.net)]));
   }
 
-  private async movement(from: string, to: string): Promise<Map<string, { debit: number; credit: number }>> {
+  private async movement(
+    from: string,
+    to: string,
+  ): Promise<Map<string, { debit: number; credit: number }>> {
     const rows = await this.dataSource
       .getRepository(GeneralLedger)
       .createQueryBuilder('g')
@@ -547,7 +587,9 @@ export class FinancialStatementsService {
       .andWhere('g.postingDate >= :from AND g.postingDate <= :to', { from, to })
       .groupBy('g.accountId')
       .getRawMany<{ accountId: string; debit: string; credit: string }>();
-    return new Map(rows.map((r) => [r.accountId, { debit: Number(r.debit), credit: Number(r.credit) }]));
+    return new Map(
+      rows.map((r) => [r.accountId, { debit: Number(r.debit), credit: Number(r.credit) }]),
+    );
   }
 
   /** Every line of the journals that touched a cash account in the range. */
@@ -563,7 +605,10 @@ export class FinancialStatementsService {
       .getRawMany<{ journalEntryId: string }>();
     if (!touched.length) return [];
     const lines = await repo.find({
-      where: { journalEntryId: In(touched.map((t) => t.journalEntryId)) as any, status: In(COUNTED) as any },
+      where: {
+        journalEntryId: In(touched.map((t) => t.journalEntryId)) as any,
+        status: In(COUNTED) as any,
+      },
       select: ['journalEntryId', 'accountId', 'debitAmount', 'creditAmount', 'postingDate'],
     });
     return lines

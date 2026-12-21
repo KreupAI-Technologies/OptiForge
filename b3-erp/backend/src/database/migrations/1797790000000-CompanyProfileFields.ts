@@ -5,8 +5,12 @@ export class CompanyProfileFields1797790000000 implements MigrationInterface {
   name = 'CompanyProfileFields1797790000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "core_companies" ADD COLUMN IF NOT EXISTS "legalName" character varying(255)`);
-    await queryRunner.query(`ALTER TABLE "core_companies" ADD COLUMN IF NOT EXISTS "website" character varying(255)`);
+    await queryRunner.query(
+      `ALTER TABLE "core_companies" ADD COLUMN IF NOT EXISTS "legalName" character varying(255)`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "core_companies" ADD COLUMN IF NOT EXISTS "website" character varying(255)`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

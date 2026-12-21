@@ -1,4 +1,15 @@
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class FileReturnDto {
   @IsDateString()
@@ -51,7 +62,14 @@ export class CompleteRenewalDto {
 }
 
 export class ViolationActionDto {
-  @IsIn(['verbal_warning', 'written_warning', 'final_warning', 'suspension', 'termination', 'counselling'])
+  @IsIn([
+    'verbal_warning',
+    'written_warning',
+    'final_warning',
+    'suspension',
+    'termination',
+    'counselling',
+  ])
   actionType!: string;
 
   @IsString()

@@ -2,13 +2,21 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IpWhitelistEntry } from '../entities/ip-whitelist-entry.entity';
-import { allowEntryProblem, ipAllowed, isRange, normaliseIp } from '../../../common/security/ip-allowlist';
+import {
+  allowEntryProblem,
+  ipAllowed,
+  isRange,
+  normaliseIp,
+} from '../../../common/security/ip-allowlist';
 import { actorOr, TenantContext } from '../../../common/tenancy/tenant-context';
 
 const CACHE_MS = 30_000;
 
 /** An entry counts while it is Active and not past its expiry date. */
-export function entryIsLive(e: Pick<IpWhitelistEntry, 'status' | 'expiresAt'>, now = new Date()): boolean {
+export function entryIsLive(
+  e: Pick<IpWhitelistEntry, 'status' | 'expiresAt'>,
+  now = new Date(),
+): boolean {
   if (String(e.status ?? 'Active').toLowerCase() !== 'active') return false;
   if (!e.expiresAt) return true;
   const until = new Date(e.expiresAt);
@@ -33,7 +41,11 @@ export class IpWhitelistService {
     private readonly repository: Repository<IpWhitelistEntry>,
   ) {}
 
-  async findAll(filters?: { companyId?: string; category?: string; status?: string }): Promise<IpWhitelistEntry[]> {
+  async findAll(filters?: {
+    companyId?: string;
+    category?: string;
+    status?: string;
+  }): Promise<IpWhitelistEntry[]> {
     const where: Record<string, any> = {};
     if (filters?.companyId) where.companyId = filters.companyId;
     if (filters?.category && filters.category !== 'all') where.category = filters.category;
@@ -47,7 +59,10 @@ export class IpWhitelistService {
     return entry;
   }
 
-  async create(data: Partial<IpWhitelistEntry>, callerIp?: string | null): Promise<IpWhitelistEntry> {
+  async create(
+    data: Partial<IpWhitelistEntry>,
+    callerIp?: string | null,
+  ): Promise<IpWhitelistEntry> {
     const entry = this.repository.create(this.clean(data));
     entry.status = entry.status || 'Active';
     entry.addedBy = actorOr(data.addedBy);
@@ -60,9 +75,19 @@ export class IpWhitelistService {
     return saved;
   }
 
-  async update(id: string, data: Partial<IpWhitelistEntry>, callerIp?: string | null): Promise<IpWhitelistEntry> {
+  async update(
+    id: string,
+    data: Partial<IpWhitelistEntry>,
+    callerIp?: string | null,
+  ): Promise<IpWhitelistEntry> {
     const entry = await this.findOne(id);
-    const { addedBy: _a, addedDate: _d, accessCount: _c, lastAccess: _l, ...rest } = this.clean(data);
+    const {
+      addedBy: _a,
+      addedDate: _d,
+      accessCount: _c,
+      lastAccess: _l,
+      ...rest
+    } = this.clean(data);
     const next = Object.assign(this.repository.create({ ...entry }), rest);
     await this.assertKeepsCaller(entry.companyId, [next], [id], callerIp);
     Object.assign(entry, rest);
@@ -82,7 +107,10 @@ export class IpWhitelistService {
    * Whether a user of `companyId` may connect from `ip`. Records the access
    * on the matching entry (at most once a minute per entry).
    */
-  async check(companyId: string | null | undefined, ip: string | null | undefined): Promise<{ allowed: boolean; enforced: boolean }> {
+  async check(
+    companyId: string | null | undefined,
+    ip: string | null | undefined,
+  ): Promise<{ allowed: boolean; enforced: boolean }> {
     if (!companyId) return { allowed: true, enforced: false };
     const live = await this.liveEntries(companyId);
     if (!live.length) return { allowed: true, enforced: false };
@@ -114,7 +142,9 @@ export class IpWhitelistService {
       .set({ lastAccess: new Date().toISOString(), accessCount: () => '"accessCount" + 1' })
       .where('id = :id', { id: entry.id })
       .execute()
-      .catch((err) => this.logger.warn(`Could not record access for ${entry.id}: ${err?.message ?? err}`));
+      .catch((err) =>
+        this.logger.warn(`Could not record access for ${entry.id}: ${err?.message ?? err}`),
+      );
   }
 
   /** Validates the address and derives the type from it. */
@@ -145,10 +175,17 @@ export class IpWhitelistService {
     callerIp: string | null | undefined,
   ): Promise<void> {
     if (!companyId || !callerIp || TenantContext.current()?.isSystemAdmin) return;
-    const current = (await this.repository.find({ where: { companyId } })).filter((e) => !replacedIds.includes(e.id));
+    const current = (await this.repository.find({ where: { companyId } })).filter(
+      (e) => !replacedIds.includes(e.id),
+    );
     const after = [...current, ...(changed as IpWhitelistEntry[])].filter((e) => entryIsLive(e));
     if (!after.length) return;
-    if (!ipAllowed(after.map((e) => e.ipAddress), callerIp)) {
+    if (
+      !ipAllowed(
+        after.map((e) => e.ipAddress),
+        callerIp,
+      )
+    ) {
       throw new BadRequestException(
         `This change would block your own address ${normaliseIp(callerIp)}. Add an entry that covers it first.`,
       );

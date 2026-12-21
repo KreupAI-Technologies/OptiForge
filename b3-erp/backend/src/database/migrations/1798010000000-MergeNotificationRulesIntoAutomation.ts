@@ -13,23 +13,49 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  */
 
 const OPS: Record<string, string> = {
-  eq: 'equals', '=': 'equals', neq: 'not_equals', '!=': 'not_equals', gt: 'greater_than', '>': 'greater_than',
-  gte: 'at_least', '>=': 'at_least', lt: 'less_than', '<': 'less_than', lte: 'at_most', '<=': 'at_most',
-  contains: 'contains', exists: 'is_set',
+  eq: 'equals',
+  '=': 'equals',
+  neq: 'not_equals',
+  '!=': 'not_equals',
+  gt: 'greater_than',
+  '>': 'greater_than',
+  gte: 'at_least',
+  '>=': 'at_least',
+  lt: 'less_than',
+  '<': 'less_than',
+  lte: 'at_most',
+  '<=': 'at_most',
+  contains: 'contains',
+  exists: 'is_set',
 };
 
 function conditions(c: any): Array<{ field: string; operator: string; value: string }> {
   if (!c || typeof c !== 'object') return [];
-  const list: any[] = Array.isArray(c.all) ? c.all : typeof c.field === 'string' ? [c] : Object.entries(c).map(([field, value]) => ({ field, operator: 'eq', value }));
+  const list: any[] = Array.isArray(c.all)
+    ? c.all
+    : typeof c.field === 'string'
+      ? [c]
+      : Object.entries(c).map(([field, value]) => ({ field, operator: 'eq', value }));
   return list
     .filter((x) => x && typeof x.field === 'string')
-    .map((x) => ({ field: x.field, operator: OPS[String(x.operator ?? 'eq')] ?? 'equals', value: String(x.value ?? '') }));
+    .map((x) => ({
+      field: x.field,
+      operator: OPS[String(x.operator ?? 'eq')] ?? 'equals',
+      value: String(x.value ?? ''),
+    }));
 }
 
 function action(channel: string, recipients: unknown, name: string, description: string | null) {
-  const c = String(channel ?? '').toLowerCase().replace(/[_\s]/g, '-');
-  const type = c === 'sms' ? 'sms' : ['in-app', 'inapp', 'app', 'push'].includes(c) ? 'notify' : 'email';
-  const list = Array.isArray(recipients) ? recipients : typeof recipients === 'string' ? recipients.split(/[,;\n]/) : [];
+  const c = String(channel ?? '')
+    .toLowerCase()
+    .replace(/[_\s]/g, '-');
+  const type =
+    c === 'sms' ? 'sms' : ['in-app', 'inapp', 'app', 'push'].includes(c) ? 'notify' : 'email';
+  const list = Array.isArray(recipients)
+    ? recipients
+    : typeof recipients === 'string'
+      ? recipients.split(/[,;\n]/)
+      : [];
   const to: string[] = [];
   const users: string[] = [];
   for (const raw of list) {
@@ -39,7 +65,15 @@ function action(channel: string, recipients: unknown, name: string, description:
       if (type !== 'notify') to.push(r);
     } else users.push(r);
   }
-  return { type, roles: [], users: [...new Set(users)], to: [...new Set(to)], title: name, message: description ?? '', includeDetails: true };
+  return {
+    type,
+    roles: [],
+    users: [...new Set(users)],
+    to: [...new Set(to)],
+    title: name,
+    message: description ?? '',
+    includeDetails: true,
+  };
 }
 
 export class MergeNotificationRulesIntoAutomation1798010000000 implements MigrationInterface {
@@ -91,6 +125,8 @@ export class MergeNotificationRulesIntoAutomation1798010000000 implements Migrat
           fire_count integer DEFAULT 0 NOT NULL,
           CONSTRAINT "PK_00304b08eae751cfe61795e4a8e" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_5e762adce4d59dd9fdc7b65897" ON it_notification_rules USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_5e762adce4d59dd9fdc7b65897" ON it_notification_rules USING btree ("companyId")`,
+    );
   }
 }

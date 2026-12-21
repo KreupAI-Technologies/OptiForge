@@ -22,8 +22,13 @@ export function topFrame(stack: string | undefined): string | null {
   for (const line of stack.split('\n').slice(1)) {
     const l = line.trim();
     if (!l.startsWith('at ')) continue;
-    if (l.includes('node_modules') || l.includes('node:internal') || l.includes('(internal/')) continue;
-    return l.replace(/:\d+:\d+\)?$/, '').replace(/^at /, '').replace(/\s*\(.*[\\/](src|dist)[\\/]/, ' (').slice(0, 300);
+    if (l.includes('node_modules') || l.includes('node:internal') || l.includes('(internal/'))
+      continue;
+    return l
+      .replace(/:\d+:\d+\)?$/, '')
+      .replace(/^at /, '')
+      .replace(/\s*\(.*[\\/](src|dist)[\\/]/, ' (')
+      .slice(0, 300);
   }
   return null;
 }
@@ -35,7 +40,8 @@ export interface ErrorParts {
 }
 
 export function partsOf(error: unknown): ErrorParts {
-  if (error instanceof Error) return { name: error.name || 'Error', message: error.message || '', stack: error.stack };
+  if (error instanceof Error)
+    return { name: error.name || 'Error', message: error.message || '', stack: error.stack };
   if (typeof error === 'string') return { name: 'Error', message: error };
   try {
     return { name: 'NonError', message: JSON.stringify(error)?.slice(0, 1000) ?? String(error) };
@@ -44,8 +50,18 @@ export function partsOf(error: unknown): ErrorParts {
   }
 }
 
-export function fingerprintOf(source: string, route: string | undefined, parts: ErrorParts): string {
-  const key = [source, route ?? '', parts.name, normaliseMessage(parts.message), topFrame(parts.stack) ?? ''].join('|');
+export function fingerprintOf(
+  source: string,
+  route: string | undefined,
+  parts: ErrorParts,
+): string {
+  const key = [
+    source,
+    route ?? '',
+    parts.name,
+    normaliseMessage(parts.message),
+    topFrame(parts.stack) ?? '',
+  ].join('|');
   return createHash('sha1').update(key).digest('hex');
 }
 

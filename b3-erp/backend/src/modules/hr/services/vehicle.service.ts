@@ -24,9 +24,7 @@ export class VehicleService {
     return entity;
   }
 
-  async create(
-    data: Partial<Vehicle> & { companyId: string },
-  ): Promise<Vehicle> {
+  async create(data: Partial<Vehicle> & { companyId: string }): Promise<Vehicle> {
     const entity = this.repo.create(data);
     if (!entity.vehicleNumber) {
       entity.vehicleNumber = await nextDocumentNumber(this.repo, 'vehicleNumber', {

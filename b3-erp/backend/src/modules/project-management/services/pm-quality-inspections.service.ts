@@ -47,7 +47,8 @@ export class PmQualityInspectionsService {
   ): Promise<{ inspection: PmQualityInspectionEntity; issue: SiteIssueEntity }> {
     if (!this.issues) throw new BadRequestException('Issue tracking is not available');
     const row = await this.findOne(id);
-    if (!row.projectId) throw new BadRequestException('The inspection has no project to raise the action on.');
+    if (!row.projectId)
+      throw new BadRequestException('The inspection has no project to raise the action on.');
     const issueNumber = await nextDocumentNumber(this.issues, 'issueNumber', {
       prefix: `SI-${new Date().getFullYear()}-`,
       width: 4,
@@ -71,7 +72,9 @@ export class PmQualityInspectionsService {
       } as Partial<SiteIssueEntity>),
     );
     row.defects = (row.defects ?? 0) + 1;
-    row.remarks = [row.remarks, `CA ${issue.issueNumber}: ${dto.description}`].filter(Boolean).join('\n');
+    row.remarks = [row.remarks, `CA ${issue.issueNumber}: ${dto.description}`]
+      .filter(Boolean)
+      .join('\n');
     return { inspection: await this.repo.save(row), issue };
   }
 
@@ -111,7 +114,10 @@ export class PmQualityInspectionsService {
     return this.repo.save(row);
   }
 
-  async update(id: string, data: Partial<PmQualityInspectionEntity>): Promise<PmQualityInspectionEntity> {
+  async update(
+    id: string,
+    data: Partial<PmQualityInspectionEntity>,
+  ): Promise<PmQualityInspectionEntity> {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);

@@ -79,7 +79,9 @@ export class KnowledgeFaqService {
     const faq = await this.findOne(id);
     const status = published ? 'active' : 'inactive';
     if (faq.status === status) {
-      throw new BadRequestException(published ? 'FAQ is already published' : 'FAQ is not published');
+      throw new BadRequestException(
+        published ? 'FAQ is already published' : 'FAQ is not published',
+      );
     }
     faq.status = status;
     return this.faqRepository.save(faq);

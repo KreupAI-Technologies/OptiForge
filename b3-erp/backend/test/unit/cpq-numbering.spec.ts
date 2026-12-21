@@ -11,7 +11,15 @@ describe('CPQ numbering schemes', () => {
   });
 
   it('builds year, month and width from a saved scheme', () => {
-    const schemes = cleanSchemes({ contract: { prefix: 'ct', separator: '/', yearFormat: 'YY', includeMonth: true, sequenceLength: 4 } });
+    const schemes = cleanSchemes({
+      contract: {
+        prefix: 'ct',
+        separator: '/',
+        yearFormat: 'YY',
+        includeMonth: true,
+        sequenceLength: 4,
+      },
+    });
     const format = numberFormat(schemes, 'contract', 'IGNORED', now);
     expect(format(89)).toBe('CT/26/10/0089');
     // The year and month sit in the series prefix, so each month restarts.
@@ -19,9 +27,31 @@ describe('CPQ numbering schemes', () => {
   });
 
   it('rejects schemes the counter cannot follow', () => {
-    expect(() => cleanSchemes({ quote: { prefix: 'Q T', separator: '-', yearFormat: 'YYYY', sequenceLength: 5 } })).toThrow(BadRequestException);
-    expect(() => cleanSchemes({ quote: { prefix: 'QT', separator: '#', yearFormat: 'YYYY', sequenceLength: 5 } })).toThrow(/separator/);
-    expect(() => cleanSchemes({ quote: { prefix: 'QT', separator: '-', yearFormat: 'YYYY', sequenceLength: 12 } })).toThrow(/3 to 8/);
-    expect(() => cleanSchemes({ quote: { prefix: 'QT', separator: '-', yearFormat: '', includeMonth: true, sequenceLength: 5 } })).toThrow(/month/);
+    expect(() =>
+      cleanSchemes({
+        quote: { prefix: 'Q T', separator: '-', yearFormat: 'YYYY', sequenceLength: 5 },
+      }),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      cleanSchemes({
+        quote: { prefix: 'QT', separator: '#', yearFormat: 'YYYY', sequenceLength: 5 },
+      }),
+    ).toThrow(/separator/);
+    expect(() =>
+      cleanSchemes({
+        quote: { prefix: 'QT', separator: '-', yearFormat: 'YYYY', sequenceLength: 12 },
+      }),
+    ).toThrow(/3 to 8/);
+    expect(() =>
+      cleanSchemes({
+        quote: {
+          prefix: 'QT',
+          separator: '-',
+          yearFormat: '',
+          includeMonth: true,
+          sequenceLength: 5,
+        },
+      }),
+    ).toThrow(/month/);
   });
 });

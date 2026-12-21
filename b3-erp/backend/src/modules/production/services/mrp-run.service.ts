@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, IsNull, Not, Repository } from 'typeorm';
 import { MRPRun, MRPRunStatus } from '../entities/mrp-run.entity';
@@ -41,7 +37,8 @@ const OPEN_WORK_ORDER_STATUSES = [
 ];
 
 const addDays = (d: Date, days: number) => new Date(d.getTime() + days * 86400000);
-const dateOnly = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+const dateOnly = (d: Date) =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
 function actor(): string {
   const ctx = TenantContext.current();
@@ -69,7 +66,8 @@ export class MRPRunService {
         throw new BadRequestException(`MRP Run ${createDto.runNumber} already exists`);
       }
     }
-    const horizon = Number(createDto.planningHorizonDays) > 0 ? Number(createDto.planningHorizonDays) : 90;
+    const horizon =
+      Number(createDto.planningHorizonDays) > 0 ? Number(createDto.planningHorizonDays) : 90;
     const start = createDto.startDate ? new Date(createDto.startDate) : dateOnly(new Date());
     const runNumber =
       createDto.runNumber ||
@@ -91,10 +89,7 @@ export class MRPRunService {
     return this.mrpRunRepository.save(run);
   }
 
-  async findAll(filters?: {
-    companyId?: string;
-    status?: MRPRunStatus;
-  }): Promise<MRPRun[]> {
+  async findAll(filters?: { companyId?: string; status?: MRPRunStatus }): Promise<MRPRun[]> {
     const query = this.mrpRunRepository.createQueryBuilder('run');
 
     if (filters?.companyId) {
@@ -139,7 +134,9 @@ export class MRPRunService {
 
     try {
       const result = await this.dataSource.transaction(async (manager) => {
-        const end = run.endDate ? new Date(run.endDate) : addDays(new Date(), run.planningHorizonDays || 90);
+        const end = run.endDate
+          ? new Date(run.endDate)
+          : addDays(new Date(), run.planningHorizonDays || 90);
         const workOrders = (
           await manager.getRepository(WorkOrder).find({
             where: { status: In(OPEN_WORK_ORDER_STATUSES), bomId: Not(IsNull()) },
@@ -147,7 +144,9 @@ export class MRPRunService {
         ).filter((wo) => !wo.plannedStartDate || new Date(wo.plannedStartDate) <= end);
 
         const bomIds = Array.from(new Set(workOrders.map((wo) => wo.bomId).filter(Boolean)));
-        const boms = bomIds.length ? await manager.getRepository(BOM).find({ where: { id: In(bomIds) } }) : [];
+        const boms = bomIds.length
+          ? await manager.getRepository(BOM).find({ where: { id: In(bomIds) } })
+          : [];
         const bomItems = bomIds.length
           ? await manager.getRepository(BOMItem).find({ where: { bomId: In(bomIds) } })
           : [];
@@ -176,14 +175,21 @@ export class MRPRunService {
           };
         });
 
-        const componentIds = Array.from(new Set(demand.flatMap((d) => d.lines.map((l) => l.itemId))));
+        const componentIds = Array.from(
+          new Set(demand.flatMap((d) => d.lines.map((l) => l.itemId))),
+        );
         const balances = componentIds.length
           ? await manager.getRepository(StockBalance).find({ where: { itemId: In(componentIds) } })
           : [];
         const freeStock = new Map<string, number>();
         for (const b of balances) {
-          const free = Number(b.freeQuantity ?? Number(b.availableQuantity) - Number(b.reservedQuantity || 0));
-          freeStock.set(b.itemId, (freeStock.get(b.itemId) ?? 0) + (Number.isFinite(free) ? free : 0));
+          const free = Number(
+            b.freeQuantity ?? Number(b.availableQuantity) - Number(b.reservedQuantity || 0),
+          );
+          freeStock.set(
+            b.itemId,
+            (freeStock.get(b.itemId) ?? 0) + (Number.isFinite(free) ? free : 0),
+          );
         }
 
         // Planned orders that earlier runs' users firmed or released are kept
@@ -216,8 +222,12 @@ export class MRPRunService {
 
         // Replace the unfirmed output of earlier runs.
         await manager.getRepository(MaterialRequirement).delete({ mrpRunId: Not(IsNull()) });
-        await manager.getRepository(PlannedOrder).delete({ mrpRunId: Not(IsNull()), status: 'planned' });
-        await manager.getRepository(ShortageRecord).delete({ mrpRunId: Not(IsNull()), status: 'open' });
+        await manager
+          .getRepository(PlannedOrder)
+          .delete({ mrpRunId: Not(IsNull()), status: 'planned' });
+        await manager
+          .getRepository(ShortageRecord)
+          .delete({ mrpRunId: Not(IsNull()), status: 'open' });
 
         const who = run.createdBy || actor();
         let plannedOrders = 0;
@@ -233,14 +243,22 @@ export class MRPRunService {
               requirementType: 'dependent',
               requirementSource: 'work_order',
               supplyType: req.supplyType,
-              sourceDocumentNumber: req.pegging.map((p) => p.workOrderId).join(', ').slice(0, 250) || null,
+              sourceDocumentNumber:
+                req.pegging
+                  .map((p) => p.workOrderId)
+                  .join(', ')
+                  .slice(0, 250) || null,
               requiredDate: req.requiredDate,
               grossRequirement: req.grossRequirement,
               scheduledReceipts: req.scheduledReceipts,
               projectedAvailable: req.onHand + req.scheduledReceipts - req.grossRequirement,
               netRequirement: req.netRequirement,
-              plannedOrderReceipt: PLANNED_ORDER_TYPE[req.supplyType] ? req.plannedOrderQuantity : 0,
-              plannedOrderRelease: PLANNED_ORDER_TYPE[req.supplyType] ? req.plannedOrderQuantity : 0,
+              plannedOrderReceipt: PLANNED_ORDER_TYPE[req.supplyType]
+                ? req.plannedOrderQuantity
+                : 0,
+              plannedOrderRelease: PLANNED_ORDER_TYPE[req.supplyType]
+                ? req.plannedOrderQuantity
+                : 0,
               uom: req.uom || 'PCS',
               onHandQuantity: req.onHand,
               safetyStock: req.safetyStock,
@@ -276,7 +294,9 @@ export class MRPRunService {
                   quantity: p.quantity,
                   dueDate: req.requiredDate.toISOString().slice(0, 10),
                 })),
-                estimatedCost: req.unitCost ? Math.round(req.unitCost * req.plannedOrderQuantity * 100) / 100 : null,
+                estimatedCost: req.unitCost
+                  ? Math.round(req.unitCost * req.plannedOrderQuantity * 100) / 100
+                  : null,
                 priority: shortageSeverity(dueDate) === 'critical' ? 9 : 5,
                 createdBy: who,
               }),
@@ -286,9 +306,14 @@ export class MRPRunService {
 
           if (req.shortageQuantity > 0) {
             const shortDate = req.shortageDate ?? req.requiredDate;
-            const shortageNumber = await nextDocumentNumber(manager, ShortageRecord, 'shortageNumber', {
-              format: (n) => `SHT-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
-            });
+            const shortageNumber = await nextDocumentNumber(
+              manager,
+              ShortageRecord,
+              'shortageNumber',
+              {
+                format: (n) => `SHT-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+              },
+            );
             await manager.getRepository(ShortageRecord).save(
               manager.getRepository(ShortageRecord).create({
                 shortageNumber,
@@ -320,7 +345,13 @@ export class MRPRunService {
             shortages++;
           }
         }
-        return { workOrders: workOrders.length, requirements: requirements.length, plannedOrders, shortages, reschedules };
+        return {
+          workOrders: workOrders.length,
+          requirements: requirements.length,
+          plannedOrders,
+          shortages,
+          reschedules,
+        };
       });
 
       run.itemsProcessed = result.requirements;

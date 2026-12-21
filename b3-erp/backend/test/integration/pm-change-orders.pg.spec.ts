@@ -57,7 +57,11 @@ describePg('Project change orders', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id}`,
+        id,
+      ]);
     }
     service = new ChangeOrdersService(
       ds.getRepository(ChangeOrderEntity),
@@ -111,23 +115,40 @@ describePg('Project change orders', () => {
     expect(Number(edited.revisedBudget)).toBe(1200000);
 
     await pm(() => service.submit(co.id));
-    await expect(pm(() => service.approve(co.id))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(pm(() => service.approve(co.id))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
     await expect(boss(() => service.reject(co.id, ' '))).rejects.toThrow(/why/);
     const rejected = await boss(() => service.reject(co.id, 'Price too high'));
-    expect(rejected).toMatchObject({ status: 'Rejected', rejectedBy: 'boss', rejectionReason: 'Price too high' });
+    expect(rejected).toMatchObject({
+      status: 'Rejected',
+      rejectedBy: 'boss',
+      rejectionReason: 'Price too high',
+    });
     await pm(() => service.update(co.id, { impactOnCost: 120000 }));
     await pm(() => service.submit(co.id));
 
     const approved = await boss(() => service.approve(co.id, 'OK within contingency'));
-    expect(approved).toMatchObject({ status: 'Approved', approvedBy: 'boss', appliedToProject: true });
+    expect(approved).toMatchObject({
+      status: 'Approved',
+      approvedBy: 'boss',
+      appliedToProject: true,
+    });
     const p = await pm(() => ds.getRepository(Project).findOneByOrFail({ id: project.id }));
     expect(Number(p.budgetAllocated)).toBe(1120000);
-    expect(String(p.endDate).slice(0, 10) === '2027-01-10' || new Date(p.endDate).toISOString().startsWith('2027-01-10')).toBe(true);
+    expect(
+      String(p.endDate).slice(0, 10) === '2027-01-10' ||
+        new Date(p.endDate).toISOString().startsWith('2027-01-10'),
+    ).toBe(true);
 
-    await expect(pm(() => service.update(co.id, { title: 'x' }))).rejects.toThrow(/can no longer be edited/);
+    await expect(pm(() => service.update(co.id, { title: 'x' }))).rejects.toThrow(
+      /can no longer be edited/,
+    );
     await expect(pm(() => service.remove(co.id))).rejects.toThrow(/Only a draft/);
 
-    const half = await pm(() => service.implementation(co.id, { progress: 50, notes: 'Hood ordered' }));
+    const half = await pm(() =>
+      service.implementation(co.id, { progress: 50, notes: 'Hood ordered' }),
+    );
     expect(half).toMatchObject({ status: 'In Progress', implementationProgress: 50 });
     const done = await pm(() => service.implementation(co.id, { progress: 100 }));
     expect(done.status).toBe('Completed');
@@ -148,30 +169,55 @@ describePg('Project change orders', () => {
   it('applies concurrent approvals on one project cumulatively and lets only one decision win', async () => {
     const p2 = await pm(() =>
       ds.getRepository(Project).save(
-        ds.getRepository(Project).create({ name: 'Race kitchen', projectCode: 'PRJ-2026-0099', budgetAllocated: 1000, endDate: '2026-06-30' as any }),
+        ds.getRepository(Project).create({
+          name: 'Race kitchen',
+          projectCode: 'PRJ-2026-0099',
+          budgetAllocated: 1000,
+          endDate: '2026-06-30' as any,
+        }),
       ),
     );
     const cos = [];
     for (let i = 0; i < 4; i++) {
-      cos.push(await pm(() => service.create({ projectId: p2.id, title: `Extra ${i}`, impactOnCost: 100, impactOnSchedule: 1, submit: true })));
+      cos.push(
+        await pm(() =>
+          service.create({
+            projectId: p2.id,
+            title: `Extra ${i}`,
+            impactOnCost: 100,
+            impactOnSchedule: 1,
+            submit: true,
+          }),
+        ),
+      );
     }
     await Promise.all(cos.map((co) => boss(() => service.approve(co.id))));
     const p = await pm(() => ds.getRepository(Project).findOneByOrFail({ id: p2.id }));
     expect(Number(p.budgetAllocated)).toBe(1400);
 
-    const racing = await pm(() => service.create({ projectId: p2.id, title: 'Either way', impactOnCost: 50, submit: true }));
+    const racing = await pm(() =>
+      service.create({ projectId: p2.id, title: 'Either way', impactOnCost: 50, submit: true }),
+    );
     const results = await Promise.allSettled([
       boss(() => service.approve(racing.id)),
       boss(() => service.reject(racing.id, 'No')),
     ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const final = await pm(() => service.findOne(racing.id));
-    const budget = Number((await pm(() => ds.getRepository(Project).findOneByOrFail({ id: p2.id }))).budgetAllocated);
-    expect(final.status === 'Approved' ? budget === 1450 && final.appliedToProject : budget === 1400 && final.status === 'Rejected').toBe(true);
+    const budget = Number(
+      (await pm(() => ds.getRepository(Project).findOneByOrFail({ id: p2.id }))).budgetAllocated,
+    );
+    expect(
+      final.status === 'Approved'
+        ? budget === 1450 && final.appliedToProject
+        : budget === 1400 && final.status === 'Rejected',
+    ).toBe(true);
   });
 
   it('bulk actions, notifications, attachment counts and tenant isolation', async () => {
-    const a = await pm(() => service.create({ projectId: project.id, title: 'Drain move', submit: true }));
+    const a = await pm(() =>
+      service.create({ projectId: project.id, title: 'Drain move', submit: true }),
+    );
     const b = await pm(() => service.create({ projectId: project.id, title: 'Draft only' }));
     expect(a.status).toBe('Submitted');
 
@@ -191,7 +237,10 @@ describePg('Project change orders', () => {
     expect((await pm(() => service.findOne(b.id))).attachments).toBe(1);
 
     const sent = await pm(() =>
-      service.notify(b.id, { recipients: ['client@example.com', 'bad@example.com'], subject: 'Change' }),
+      service.notify(b.id, {
+        recipients: ['client@example.com', 'bad@example.com'],
+        subject: 'Change',
+      }),
     );
     expect(sent).toEqual({ sent: ['client@example.com'], failed: ['bad@example.com'] });
 
@@ -199,6 +248,8 @@ describePg('Project change orders', () => {
     await expect(pm(() => service.findOne(b.id))).rejects.toThrow(/not found/);
 
     expect(await as('other', () => service.findAll(), B)).toEqual([]);
-    await expect(as('other', () => service.create({ projectId: project.id, title: 'x' }), B)).rejects.toThrow(/not found/);
+    await expect(
+      as('other', () => service.create({ projectId: project.id, title: 'x' }), B),
+    ).rejects.toThrow(/not found/);
   });
 });

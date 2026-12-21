@@ -4,7 +4,10 @@ const now = new Date('2026-12-20T12:00:00Z');
 const role = (code: string, perms: string[], extra: Record<string, unknown> = {}) => ({
   code,
   status: 'Active',
-  rolePermissions: perms.map((p) => ({ isGranted: true, permission: { code: p, status: 'Active' } })),
+  rolePermissions: perms.map((p) => ({
+    isGranted: true,
+    permission: { code: p, status: 'Active' },
+  })),
   ...extra,
 });
 
@@ -35,7 +38,11 @@ describe('effectiveGrants', () => {
             rolePermissions: [
               { isGranted: true, permission: { code: 'A', status: 'Active' } },
               { isGranted: false, permission: { code: 'B', status: 'Active' } },
-              { isGranted: true, expiresAt: '2026-12-19', permission: { code: 'C', status: 'Active' } },
+              {
+                isGranted: true,
+                expiresAt: '2026-12-19',
+                permission: { code: 'C', status: 'Active' },
+              },
               { isGranted: true, permission: { code: 'D', status: 'Inactive' } },
             ],
           },

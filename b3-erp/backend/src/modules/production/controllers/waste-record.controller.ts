@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WasteRecordService } from '../services/waste-record.service';
@@ -14,7 +23,9 @@ export class WasteRecordController {
   @Post()
   @ApiOperation({ summary: 'Create waste record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(WasteRecord)) createDto: Partial<WasteRecord>): Promise<WasteRecord> {
+  async create(
+    @Body(new EntityBodyPipe(WasteRecord)) createDto: Partial<WasteRecord>,
+  ): Promise<WasteRecord> {
     return this.wasteRecordService.create(createDto);
   }
 
@@ -41,7 +52,11 @@ export class WasteRecordController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.wasteRecordService.getWasteSummary(companyId, new Date(startDate), new Date(endDate));
+    return this.wasteRecordService.getWasteSummary(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get('scrap-analysis')
@@ -54,7 +69,11 @@ export class WasteRecordController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.wasteRecordService.getScrapAnalysis(companyId, new Date(startDate), new Date(endDate));
+    return this.wasteRecordService.getScrapAnalysis(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get(':id')
@@ -67,7 +86,10 @@ export class WasteRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update waste record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WasteRecord)) updateDto: Partial<WasteRecord>): Promise<WasteRecord> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(WasteRecord)) updateDto: Partial<WasteRecord>,
+  ): Promise<WasteRecord> {
     return this.wasteRecordService.update(id, updateDto);
   }
 

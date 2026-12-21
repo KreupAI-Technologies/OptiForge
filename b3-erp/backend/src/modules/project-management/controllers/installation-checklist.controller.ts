@@ -13,30 +13,30 @@ import { InstallationChecklistType } from '../entities/installation-checklist-it
  */
 @Controller('api/installation/checklists')
 export class InstallationChecklistController {
-    constructor(private readonly service: InstallationChecklistService) {}
+  constructor(private readonly service: InstallationChecklistService) {}
 
-    @Get()
-    getChecklist(
-        @Query('projectId') projectId: string,
-        @Query('type') type: InstallationChecklistType,
-        @Headers('x-company-id') companyId?: string,
-    ) {
-        return this.service.getChecklist(projectId, type, companyId);
-    }
+  @Get()
+  getChecklist(
+    @Query('projectId') projectId: string,
+    @Query('type') type: InstallationChecklistType,
+    @Headers('x-company-id') companyId?: string,
+  ) {
+    return this.service.getChecklist(projectId, type, companyId);
+  }
 
-    @Patch('items/:id')
-    updateItem(
-        @Param('id') id: string,
-        @Body() data: { status?: string; deviation?: number | null; notes?: string | null },
-    ) {
-        return this.service.updateItem(id, data);
-    }
+  @Patch('items/:id')
+  updateItem(
+    @Param('id') id: string,
+    @Body() data: { status?: string; deviation?: number | null; notes?: string | null },
+  ) {
+    return this.service.updateItem(id, data);
+  }
 
-    @Post('complete')
-    complete(
-        @Body() data: { projectId: string; type: InstallationChecklistType },
-        @Headers('x-company-id') companyId?: string,
-    ) {
-        return this.service.complete(data.projectId, data.type, companyId);
-    }
+  @Post('complete')
+  complete(
+    @Body() data: { projectId: string; type: InstallationChecklistType },
+    @Headers('x-company-id') companyId?: string,
+  ) {
+    return this.service.complete(data.projectId, data.type, companyId);
+  }
 }

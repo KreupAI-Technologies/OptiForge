@@ -1,4 +1,10 @@
-import { holdsSeat, licenceModuleOf, moduleAllowed, subscriptionProblems, subscriptionState } from '../../../src/modules/it-admin/services/license';
+import {
+  holdsSeat,
+  licenceModuleOf,
+  moduleAllowed,
+  subscriptionProblems,
+  subscriptionState,
+} from '../../../src/modules/it-admin/services/license';
 import { LicenseService } from '../../../src/modules/it-admin/services/license.service';
 import { moduleOfPath } from '../../../src/common/access/access-policy';
 
@@ -46,18 +52,33 @@ describe('licence rules', () => {
     expect(subscriptionProblems({ modules: ['SALES', 'NOPE'] })).toEqual(['Unknown modules: NOPE']);
     expect(subscriptionProblems({ validUntil: '31/01/2027' })).toHaveLength(1);
     expect(subscriptionProblems({ graceDays: 120 })).toHaveLength(1);
-    expect(subscriptionProblems({ seatLimit: 25, modules: ['SALES'], validUntil: '2027-01-31', graceDays: 14 })).toEqual([]);
+    expect(
+      subscriptionProblems({
+        seatLimit: 25,
+        modules: ['SALES'],
+        validUntil: '2027-01-31',
+        graceDays: 14,
+      }),
+    ).toEqual([]);
   });
 
   it('refuses a new seat holder only when seats are full and the move takes a seat', async () => {
     const subs = { findOne: jest.fn().mockResolvedValue({ companyId: 'c1', seatLimit: 2 }) };
     const users = { count: jest.fn().mockResolvedValue(2) };
     const svc = new LicenseService(subs as any, users as any);
-    await expect(svc.assertSeatForStatusChange('c1', null, 'Active')).rejects.toThrow(/All 2 user seats/);
+    await expect(svc.assertSeatForStatusChange('c1', null, 'Active')).rejects.toThrow(
+      /All 2 user seats/,
+    );
     await expect(svc.assertSeatForStatusChange('c1', 'Locked', 'Active')).resolves.toBeUndefined();
-    await expect(svc.assertSeatForStatusChange('c1', 'Active', 'Inactive')).resolves.toBeUndefined();
-    await expect(svc.assertSeatForStatusChange('c1', null, 'Active', true)).resolves.toBeUndefined();
+    await expect(
+      svc.assertSeatForStatusChange('c1', 'Active', 'Inactive'),
+    ).resolves.toBeUndefined();
+    await expect(
+      svc.assertSeatForStatusChange('c1', null, 'Active', true),
+    ).resolves.toBeUndefined();
     users.count.mockResolvedValue(1);
-    await expect(svc.assertSeatForStatusChange('c1', 'Inactive', 'Active')).resolves.toBeUndefined();
+    await expect(
+      svc.assertSeatForStatusChange('c1', 'Inactive', 'Active'),
+    ).resolves.toBeUndefined();
   });
 });

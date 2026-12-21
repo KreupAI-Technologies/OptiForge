@@ -40,7 +40,9 @@ describe('PurchaseInvoiceService: purchase return debit note', () => {
         return null;
       }),
       find: jest.fn(async () => []),
-      update: jest.fn(async (_e: any, where: any, data: any) => updates.push({ id: where.id, data })),
+      update: jest.fn(async (_e: any, where: any, data: any) =>
+        updates.push({ id: where.id, data }),
+      ),
     };
     const ledger = { post: jest.fn(async () => ({ id: 'je-1', journalNumber: 'JE-1' })) };
     const repo = { findOne: jest.fn(async () => n) };

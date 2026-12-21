@@ -5,7 +5,15 @@ import { AutomationRule } from '../entities/automation-rule.entity';
 import { ruleProblems } from './automation-engine';
 
 /** Fields the runner maintains; a form can't set them. */
-const RUN_FIELDS = ['executionCount', 'successRate', 'avgExecutionTime', 'lastRun', 'nextRun', 'companyId', 'id'] as const;
+const RUN_FIELDS = [
+  'executionCount',
+  'successRate',
+  'avgExecutionTime',
+  'lastRun',
+  'nextRun',
+  'companyId',
+  'id',
+] as const;
 
 function editable(data: Partial<AutomationRule>): Partial<AutomationRule> {
   const out = { ...data } as Record<string, unknown>;
@@ -25,11 +33,12 @@ export class AutomationRuleService {
     private readonly automationRuleRepository: Repository<AutomationRule>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<AutomationRule>,
-  ): Promise<AutomationRule> {
-    const rule = this.automationRuleRepository.create({ status: 'active', ...editable(data), companyId });
+  async create(companyId: string, data: Partial<AutomationRule>): Promise<AutomationRule> {
+    const rule = this.automationRuleRepository.create({
+      status: 'active',
+      ...editable(data),
+      companyId,
+    });
     check(rule);
     return this.automationRuleRepository.save(rule);
   }

@@ -31,8 +31,18 @@ export class VendorShipmentSeederService {
           expectedDelivery: '2025-02-14',
           lastLocation: 'Hub, Mumbai',
           trackingHistory: [
-            { timestamp: '2025-02-10T08:00:00.000Z', status: 'Dispatched', location: 'Vendor Warehouse', event: 'Picked up from vendor' },
-            { timestamp: '2025-02-12T14:30:00.000Z', status: 'In Transit', location: 'Hub, Mumbai', event: 'Arrived at transit hub' },
+            {
+              timestamp: '2025-02-10T08:00:00.000Z',
+              status: 'Dispatched',
+              location: 'Vendor Warehouse',
+              event: 'Picked up from vendor',
+            },
+            {
+              timestamp: '2025-02-12T14:30:00.000Z',
+              status: 'In Transit',
+              location: 'Hub, Mumbai',
+              event: 'Arrived at transit hub',
+            },
           ],
           createdBy: 'seeder',
         },
@@ -47,7 +57,12 @@ export class VendorShipmentSeederService {
           expectedDelivery: '2025-02-15',
           lastLocation: 'Vendor Warehouse',
           trackingHistory: [
-            { timestamp: '2025-02-11T09:15:00.000Z', status: 'Dispatched', location: 'Vendor Warehouse', event: 'Shipment dispatched' },
+            {
+              timestamp: '2025-02-11T09:15:00.000Z',
+              status: 'Dispatched',
+              location: 'Vendor Warehouse',
+              event: 'Shipment dispatched',
+            },
           ],
           createdBy: 'seeder',
         },
@@ -75,9 +90,24 @@ export class VendorShipmentSeederService {
           expectedDelivery: '2025-02-08',
           lastLocation: 'Site, Bengaluru',
           trackingHistory: [
-            { timestamp: '2025-02-05T07:45:00.000Z', status: 'Dispatched', location: 'Vendor Warehouse', event: 'Shipment dispatched' },
-            { timestamp: '2025-02-07T11:20:00.000Z', status: 'In Transit', location: 'Hub, Bengaluru', event: 'Arrived at transit hub' },
-            { timestamp: '2025-02-08T16:05:00.000Z', status: 'Delivered', location: 'Site, Bengaluru', event: 'Delivered at site' },
+            {
+              timestamp: '2025-02-05T07:45:00.000Z',
+              status: 'Dispatched',
+              location: 'Vendor Warehouse',
+              event: 'Shipment dispatched',
+            },
+            {
+              timestamp: '2025-02-07T11:20:00.000Z',
+              status: 'In Transit',
+              location: 'Hub, Bengaluru',
+              event: 'Arrived at transit hub',
+            },
+            {
+              timestamp: '2025-02-08T16:05:00.000Z',
+              status: 'Delivered',
+              location: 'Site, Bengaluru',
+              event: 'Delivered at site',
+            },
           ],
           createdBy: 'seeder',
         },

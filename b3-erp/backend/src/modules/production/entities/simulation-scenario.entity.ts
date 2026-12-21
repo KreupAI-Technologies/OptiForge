@@ -3,12 +3,17 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type SimulationStatus = 'draft' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type SimulationType = 'what_if' | 'capacity' | 'scheduling' | 'resource' | 'demand';
 
-@Unique('UQ_production_simulation_scenarios_company_scenarioNumber', ['companyId', 'scenarioNumber'])
+@Unique('UQ_production_simulation_scenarios_company_scenarioNumber', [
+  'companyId',
+  'scenarioNumber',
+])
 @Entity('production_simulation_scenarios')
 export class SimulationScenario {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +22,7 @@ export class SimulationScenario {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'scenario_number'})
+  @Column({ name: 'scenario_number' })
   scenarioNumber: string;
 
   @Column()
@@ -95,33 +100,39 @@ export class SimulationScenario {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  comparisonWithBaseline: {
-    metric: string;
-    baseline: number;
-    simulated: number;
-    change: number;
-    changePercent: number;
-    impact: string;
-  }[] | null;
+  comparisonWithBaseline:
+    | {
+        metric: string;
+        baseline: number;
+        simulated: number;
+        change: number;
+        changePercent: number;
+        impact: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  recommendations: {
-    priority: number;
-    area: string;
-    recommendation: string;
-    expectedBenefit: string;
-    implementationCost: number;
-    roi: number;
-  }[] | null;
+  recommendations:
+    | {
+        priority: number;
+        area: string;
+        recommendation: string;
+        expectedBenefit: string;
+        implementationCost: number;
+        roi: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  sensitivityAnalysis: {
-    parameter: string;
-    lowValue: number;
-    baseValue: number;
-    highValue: number;
-    impactOnKPI: { kpi: string; lowImpact: number; highImpact: number }[];
-  }[] | null;
+  sensitivityAnalysis:
+    | {
+        parameter: string;
+        lowValue: number;
+        baseValue: number;
+        highValue: number;
+        impactOnKPI: { kpi: string; lowImpact: number; highImpact: number }[];
+      }[]
+    | null;
 
   @Column({ type: 'varchar', length: 3, default: 'USD' })
   currency: string;

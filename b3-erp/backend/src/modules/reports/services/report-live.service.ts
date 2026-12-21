@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { DETAIL_ROW_REPORTS, SHIPMENT_COLUMNS, WORK_ORDER_MATERIAL_SQL } from './report-detail-rows';
+import {
+  DETAIL_ROW_REPORTS,
+  SHIPMENT_COLUMNS,
+  WORK_ORDER_MATERIAL_SQL,
+} from './report-detail-rows';
 
 type Row = Record<string, unknown>;
 type Payload = Record<string, unknown>;
@@ -45,55 +49,179 @@ export class ReportLiveService {
     string,
     { title: string; category: string; build: (c: string) => Promise<Payload> }
   > = {
-    'sales.orders': { title: 'Order Fulfillment', category: 'sales', build: (c) => this.salesOrders(c) },
-    'sales.orders.status': { title: 'Orders by Status', category: 'sales', build: (c) => this.salesOrderRows(c) },
-    'sales.quotations': { title: 'Quotation Analysis', category: 'sales', build: (c) => this.quotations(c) },
-    'sales.quotations.status': { title: 'Quotations by Status', category: 'sales', build: (c) => this.quotationRows(c) },
-    'sales.performance': { title: 'Sales Performance', category: 'sales', build: (c) => this.salesPerformance(c) },
+    'sales.orders': {
+      title: 'Order Fulfillment',
+      category: 'sales',
+      build: (c) => this.salesOrders(c),
+    },
+    'sales.orders.status': {
+      title: 'Orders by Status',
+      category: 'sales',
+      build: (c) => this.salesOrderRows(c),
+    },
+    'sales.quotations': {
+      title: 'Quotation Analysis',
+      category: 'sales',
+      build: (c) => this.quotations(c),
+    },
+    'sales.quotations.status': {
+      title: 'Quotations by Status',
+      category: 'sales',
+      build: (c) => this.quotationRows(c),
+    },
+    'sales.performance': {
+      title: 'Sales Performance',
+      category: 'sales',
+      build: (c) => this.salesPerformance(c),
+    },
     'sales.today': { title: "Today's Sales", category: 'sales', build: (c) => this.salesToday(c) },
     'crm.leads': { title: 'Lead Analysis', category: 'crm', build: (c) => this.leads(c) },
     'crm.pipeline': { title: 'Sales Pipeline', category: 'crm', build: (c) => this.pipeline(c) },
     'crm.customers': { title: 'Customer Growth', category: 'crm', build: (c) => this.customers(c) },
     'finance.ar-aging': { title: 'AR Aging', category: 'finance', build: (c) => this.arAging(c) },
-    'finance.ar-aging.bucket': { title: 'AR Aging Invoices', category: 'finance', build: (c) => this.arRows(c) },
+    'finance.ar-aging.bucket': {
+      title: 'AR Aging Invoices',
+      category: 'finance',
+      build: (c) => this.arRows(c),
+    },
     'finance.ap-aging': { title: 'AP Aging', category: 'finance', build: (c) => this.apAging(c) },
-    'finance.ap-aging.bucket': { title: 'AP Aging Bills', category: 'finance', build: (c) => this.apRows(c) },
-    'accounts.expense-claims': { title: 'Expense Claims', category: 'accounts', build: (c) => this.expenseClaims(c) },
-    'accounts.petty-cash': { title: 'Petty Cash', category: 'accounts', build: (c) => this.pettyCash(c) },
-    'inventory.stock': { title: 'Stock Availability', category: 'inventory', build: (c) => this.stock(c) },
-    'inventory.current-stock': { title: 'Current Stock', category: 'inventory', build: (c) => this.currentStock(c) },
-    'inventory.valuation': { title: 'Inventory Valuation', category: 'inventory', build: (c) => this.valuation(c) },
-    'inventory.movement': { title: 'Stock Movement', category: 'inventory', build: (c) => this.movement(c) },
+    'finance.ap-aging.bucket': {
+      title: 'AP Aging Bills',
+      category: 'finance',
+      build: (c) => this.apRows(c),
+    },
+    'accounts.expense-claims': {
+      title: 'Expense Claims',
+      category: 'accounts',
+      build: (c) => this.expenseClaims(c),
+    },
+    'accounts.petty-cash': {
+      title: 'Petty Cash',
+      category: 'accounts',
+      build: (c) => this.pettyCash(c),
+    },
+    'inventory.stock': {
+      title: 'Stock Availability',
+      category: 'inventory',
+      build: (c) => this.stock(c),
+    },
+    'inventory.current-stock': {
+      title: 'Current Stock',
+      category: 'inventory',
+      build: (c) => this.currentStock(c),
+    },
+    'inventory.valuation': {
+      title: 'Inventory Valuation',
+      category: 'inventory',
+      build: (c) => this.valuation(c),
+    },
+    'inventory.movement': {
+      title: 'Stock Movement',
+      category: 'inventory',
+      build: (c) => this.movement(c),
+    },
     'inventory.aging': { title: 'Stock Aging', category: 'inventory', build: (c) => this.aging(c) },
-    'production.work-orders': { title: 'Work Orders', category: 'production', build: (c) => this.workOrders(c) },
-    'production.active-wo': { title: 'Active Work Orders', category: 'production', build: (c) => this.activeWorkOrders(c) },
-    'production.performance': { title: 'Production Performance', category: 'production', build: (c) => this.productionPerformance(c) },
-    'production.material-consumption': { title: 'Material Consumption', category: 'production', build: (c) => this.materialConsumption(c) },
-    'procurement.po': { title: 'Purchase Orders', category: 'procurement', build: (c) => this.purchaseOrders(c) },
-    'procurement.spend-analysis': { title: 'Spend Analysis', category: 'procurement', build: (c) => this.spend(c) },
-    'procurement.vendor-performance': { title: 'Vendor Performance', category: 'procurement', build: (c) => this.vendorPerformance(c) },
-    'quality.inspections': { title: 'Inspection Results', category: 'quality', build: (c) => this.inspections(c) },
-    'quality.inspections.type': { title: 'Inspections', category: 'quality', build: (c) => this.inspectionRows(c) },
+    'production.work-orders': {
+      title: 'Work Orders',
+      category: 'production',
+      build: (c) => this.workOrders(c),
+    },
+    'production.active-wo': {
+      title: 'Active Work Orders',
+      category: 'production',
+      build: (c) => this.activeWorkOrders(c),
+    },
+    'production.performance': {
+      title: 'Production Performance',
+      category: 'production',
+      build: (c) => this.productionPerformance(c),
+    },
+    'production.material-consumption': {
+      title: 'Material Consumption',
+      category: 'production',
+      build: (c) => this.materialConsumption(c),
+    },
+    'procurement.po': {
+      title: 'Purchase Orders',
+      category: 'procurement',
+      build: (c) => this.purchaseOrders(c),
+    },
+    'procurement.spend-analysis': {
+      title: 'Spend Analysis',
+      category: 'procurement',
+      build: (c) => this.spend(c),
+    },
+    'procurement.vendor-performance': {
+      title: 'Vendor Performance',
+      category: 'procurement',
+      build: (c) => this.vendorPerformance(c),
+    },
+    'quality.inspections': {
+      title: 'Inspection Results',
+      category: 'quality',
+      build: (c) => this.inspections(c),
+    },
+    'quality.inspections.type': {
+      title: 'Inspections',
+      category: 'quality',
+      build: (c) => this.inspectionRows(c),
+    },
     'quality.ncr-capa': { title: 'NCR & CAPA', category: 'quality', build: (c) => this.ncrCapa(c) },
-    'quality.dashboard': { title: 'Quality Dashboard', category: 'quality', build: (c) => this.qualityDashboard(c) },
+    'quality.dashboard': {
+      title: 'Quality Dashboard',
+      category: 'quality',
+      build: (c) => this.qualityDashboard(c),
+    },
     'hr.headcount': { title: 'Headcount', category: 'hr', build: (c) => this.headcount(c) },
     'hr.attendance': { title: 'Attendance', category: 'hr', build: (c) => this.attendance(c) },
     'hr.leave': { title: 'Leave', category: 'hr', build: (c) => this.leave(c) },
     'hr.payroll': { title: 'Payroll', category: 'hr', build: (c) => this.payroll(c) },
     'hr.performance': { title: 'Performance', category: 'hr', build: (c) => this.performance(c) },
-    'logistics.shipping': { title: 'Shipping', category: 'logistics', build: (c) => this.shipping(c) },
+    'logistics.shipping': {
+      title: 'Shipping',
+      category: 'logistics',
+      build: (c) => this.shipping(c),
+    },
     'logistics.fleet': { title: 'Fleet', category: 'logistics', build: (c) => this.fleet(c) },
-    'after-sales.service-calls': { title: 'Service Calls', category: 'after-sales', build: (c) => this.serviceCalls(c) },
-    'after-sales.warranty': { title: 'Warranty Claims', category: 'after-sales', build: (c) => this.warranty(c) },
-    'after-sales.satisfaction': { title: 'Customer Satisfaction', category: 'after-sales', build: (c) => this.satisfaction(c) },
-    'project-management.performance': { title: 'Project Performance', category: 'project-management', build: (c) => this.projects(c) },
-    'analytics.overview': { title: 'Analytics Overview', category: 'analytics', build: (c) => this.analyticsOverview(c) },
-    'project-management.resources': { title: 'Resource Allocation', category: 'project-management', build: (c) => this.resources(c) },
+    'after-sales.service-calls': {
+      title: 'Service Calls',
+      category: 'after-sales',
+      build: (c) => this.serviceCalls(c),
+    },
+    'after-sales.warranty': {
+      title: 'Warranty Claims',
+      category: 'after-sales',
+      build: (c) => this.warranty(c),
+    },
+    'after-sales.satisfaction': {
+      title: 'Customer Satisfaction',
+      category: 'after-sales',
+      build: (c) => this.satisfaction(c),
+    },
+    'project-management.performance': {
+      title: 'Project Performance',
+      category: 'project-management',
+      build: (c) => this.projects(c),
+    },
+    'analytics.overview': {
+      title: 'Analytics Overview',
+      category: 'analytics',
+      build: (c) => this.analyticsOverview(c),
+    },
+    'project-management.resources': {
+      title: 'Resource Allocation',
+      category: 'project-management',
+      build: (c) => this.resources(c),
+    },
     // Drill-down row lists (see report-detail-rows.ts).
     ...Object.fromEntries(
       Object.entries(DETAIL_ROW_REPORTS).map(([key, def]) => [
         key,
-        { title: def.title, category: def.category, build: (c: string) => def.build((sql) => this.rows(sql, c)) },
+        {
+          title: def.title,
+          category: def.category,
+          build: (c: string) => def.build((sql) => this.rows(sql, c)),
+        },
       ]),
     ),
   };
@@ -213,8 +341,16 @@ export class ReportLiveService {
         production: num(m.production),
         inventory: num(m.inventory),
       })),
-      categoryData: categories.map((x, i) => ({ name: x.name, value: num(x.value), color: palette[i % palette.length] })),
-      regionalData: regions.map((r) => ({ region: r.region, sales: num(r.sales), growth: change(num(r.sales), num(r.prev)) })),
+      categoryData: categories.map((x, i) => ({
+        name: x.name,
+        value: num(x.value),
+        color: palette[i % palette.length],
+      })),
+      regionalData: regions.map((r) => ({
+        region: r.region,
+        sales: num(r.sales),
+        growth: change(num(r.sales), num(r.prev)),
+      })),
       performanceData: [
         { category: 'On-time delivery', current: ful, target: 95, previous: fulPrev },
         { category: 'Production efficiency', current: eff, target: 90, previous: effPrev },
@@ -299,7 +435,11 @@ export class ReportLiveService {
       c,
     );
     const label = (s: string) =>
-      ['accepted', 'converted'].includes(s) ? 'Accepted' : ['rejected', 'expired'].includes(s) ? 'Rejected' : 'Pending';
+      ['accepted', 'converted'].includes(s)
+        ? 'Accepted'
+        : ['rejected', 'expired'].includes(s)
+          ? 'Rejected'
+          : 'Pending';
     return {
       rows: rows.map((r) => ({
         id: r.id,
@@ -339,8 +479,18 @@ export class ReportLiveService {
       totalRevenue: num(t.revenue),
       totalOrders: orders,
       avgOrderValue: orders ? round(num(t.revenue) / orders, 0) : 0,
-      topProducts: products.map((p) => ({ id: String(p.id), name: p.name, revenue: num(p.revenue), units: num(p.units) })),
-      topSalespeople: people.map((p) => ({ id: String(p.id), name: p.name, revenue: num(p.revenue), orders: num(p.orders) })),
+      topProducts: products.map((p) => ({
+        id: String(p.id),
+        name: p.name,
+        revenue: num(p.revenue),
+        units: num(p.units),
+      })),
+      topSalespeople: people.map((p) => ({
+        id: String(p.id),
+        name: p.name,
+        revenue: num(p.revenue),
+        orders: num(p.orders),
+      })),
     };
   }
 
@@ -413,10 +563,17 @@ export class ReportLiveService {
         share: pct(num(x.total), total),
         avgIdleDays: x.idle_days == null ? null : round(num(x.idle_days)),
       }))
-      .sort((a, b) => (order.indexOf(a.status) + 99) % 99 - (order.indexOf(b.status) + 99) % 99);
+      .sort(
+        (a, b) => ((order.indexOf(a.status) + 99) % 99) - ((order.indexOf(b.status) + 99) % 99),
+      );
     const closedSources = bySource.filter((x) => x.won > 0);
-    const bestSource = closedSources.sort((a, b) => b.conversionRate - a.conversionRate || b.count - a.count)[0] ?? null;
-    const slowest = byStatus.filter((x) => x.avgIdleDays !== null).sort((a, b) => (b.avgIdleDays ?? 0) - (a.avgIdleDays ?? 0))[0] ?? null;
+    const bestSource =
+      closedSources.sort((a, b) => b.conversionRate - a.conversionRate || b.count - a.count)[0] ??
+      null;
+    const slowest =
+      byStatus
+        .filter((x) => x.avgIdleDays !== null)
+        .sort((a, b) => (b.avgIdleDays ?? 0) - (a.avgIdleDays ?? 0))[0] ?? null;
     return {
       totalLeads: total,
       newLeads: num(r.new_month),
@@ -426,8 +583,16 @@ export class ReportLiveService {
       costPerLead: total ? round(num(camp.cost) / total, 0) : 0,
       bySource,
       byStatus,
-      bestSource: bestSource ? { source: bestSource.source, conversionRate: bestSource.conversionRate, won: bestSource.won } : null,
-      slowestStatus: slowest ? { status: slowest.status, avgIdleDays: slowest.avgIdleDays, count: slowest.count } : null,
+      bestSource: bestSource
+        ? {
+            source: bestSource.source,
+            conversionRate: bestSource.conversionRate,
+            won: bestSource.won,
+          }
+        : null,
+      slowestStatus: slowest
+        ? { status: slowest.status, avgIdleDays: slowest.avgIdleDays, count: slowest.count }
+        : null,
     };
   }
 
@@ -513,12 +678,14 @@ export class ReportLiveService {
     const total = inv.reduce((s, i) => s + i.amount, 0);
     const overdue = inv.filter((i) => i.age > 0).reduce((s, i) => s + i.amount, 0);
     const sales90 = num(
-      (await this.one(
-        `SELECT COALESCE(sum("totalAmount"),0) v FROM sales_invoices
+      (
+        await this.one(
+          `SELECT COALESCE(sum("totalAmount"),0) v FROM sales_invoices
          WHERE "companyId" = $1 AND "invoiceDate" >= now() - interval '90 days'
            AND lower(status) NOT IN ('void','voided','cancelled','draft')`,
-        c,
-      )).v,
+          c,
+        )
+      ).v,
     );
     const byCustomer = new Map<string, { current: number; overdue: number; days: number }>();
     for (const i of inv) {
@@ -623,7 +790,10 @@ export class ReportLiveService {
     const processed = claims.filter((r) => r.approvedDate && r.claimDate);
     const avgDays = processed.length
       ? processed.reduce(
-          (s, r) => s + (new Date(String(r.approvedDate)).getTime() - new Date(String(r.claimDate)).getTime()) / 864e5,
+          (s, r) =>
+            s +
+            (new Date(String(r.approvedDate)).getTime() - new Date(String(r.claimDate)).getTime()) /
+              864e5,
           0,
         ) / processed.length
       : 0;
@@ -640,12 +810,17 @@ export class ReportLiveService {
       totalAmount: claims.reduce((s, r) => s + num(r.totalAmount), 0),
       pendingClaims: claims.filter((r) => ['pending', 'draft'].includes(String(r.status))).length,
       avgProcessingTime: round(avgDays),
-      byStatus: [...group((r) => String(r.status)).entries()].map(([status, e]) => ({ status, ...e })),
-      byCategory: [...group((r) => String(r.category ?? 'Other')).entries()].map(([category, e]) => ({
-        id: category,
-        category,
+      byStatus: [...group((r) => String(r.status)).entries()].map(([status, e]) => ({
+        status,
         ...e,
       })),
+      byCategory: [...group((r) => String(r.category ?? 'Other')).entries()].map(
+        ([category, e]) => ({
+          id: category,
+          category,
+          ...e,
+        }),
+      ),
       topClaimants: [...byEmp.entries()]
         .map(([id, e]) => ({ id, name: e.name, dept: '', claims: e.claims, amount: e.amount }))
         .sort((a, b) => b.amount - a.amount)
@@ -711,7 +886,12 @@ export class ReportLiveService {
        FROM items`,
       c,
     );
-    return { totalItems: num(r.items), lowStock: num(r.low), outOfStock: num(r.out_of_stock), totalValue: num(r.value) };
+    return {
+      totalItems: num(r.items),
+      lowStock: num(r.low),
+      outOfStock: num(r.out_of_stock),
+      totalValue: num(r.value),
+    };
   }
 
   private async currentStock(c: string): Promise<Payload> {
@@ -728,7 +908,12 @@ export class ReportLiveService {
         quantity: num(r.availableQuantity),
         reorderLevel: num(r.reorderLevel),
         location: r.warehouseName,
-        status: num(r.availableQuantity) <= 0 ? 'Out of Stock' : r.belowReorderLevel ? 'Low Stock' : 'In Stock',
+        status:
+          num(r.availableQuantity) <= 0
+            ? 'Out of Stock'
+            : r.belowReorderLevel
+              ? 'Low Stock'
+              : 'In Stock',
       })),
     };
   }
@@ -743,7 +928,12 @@ export class ReportLiveService {
        WHERE b."companyId" = $1`,
       c,
     );
-    return { totalValue: num(r.total), rawMaterials: num(r.raw), wip: num(r.wip), finishedGoods: num(r.fg) };
+    return {
+      totalValue: num(r.total),
+      rawMaterials: num(r.raw),
+      wip: num(r.wip),
+      finishedGoods: num(r.fg),
+    };
   }
 
   private async movement(c: string): Promise<Payload> {
@@ -755,7 +945,12 @@ export class ReportLiveService {
        FROM stock_entries WHERE "companyId" = $1 AND "postingDate" >= CURRENT_DATE - 30`,
       c,
     );
-    return { totalMovements: num(r.total), transfers: num(r.transfers), receipts: num(r.receipts), issues: num(r.issues) };
+    return {
+      totalMovements: num(r.total),
+      transfers: num(r.transfers),
+      receipts: num(r.receipts),
+      issues: num(r.issues),
+    };
   }
 
   private async aging(c: string): Promise<Payload> {
@@ -766,21 +961,34 @@ export class ReportLiveService {
        FROM stock_balances WHERE "companyId" = $1 AND COALESCE("availableQuantity",0) > 0`,
       c,
     );
-    const bucket = (d: number) => (d <= 30 ? '0-30 Days' : d <= 90 ? '31-90 Days' : d <= 180 ? '91-180 Days' : '180+ Days');
+    const bucket = (d: number) =>
+      d <= 30 ? '0-30 Days' : d <= 90 ? '31-90 Days' : d <= 180 ? '91-180 Days' : '180+ Days';
     const order = ['0-30 Days', '31-90 Days', '91-180 Days', '180+ Days'];
     const slow = rows.filter((r) => r.isSlowMoving || r.isNonMoving || num(r.age) > 90);
     return {
       totalValue: rows.reduce((s, r) => s + num(r.stockValue), 0),
       slowMoving: slow.reduce((s, r) => s + num(r.stockValue), 0),
-      obsolete: rows.filter((r) => r.isObsolete || num(r.age) > 365).reduce((s, r) => s + num(r.stockValue), 0),
+      obsolete: rows
+        .filter((r) => r.isObsolete || num(r.age) > 365)
+        .reduce((s, r) => s + num(r.stockValue), 0),
       agingBuckets: order.map((b) => {
         const inB = rows.filter((r) => bucket(num(r.age)) === b);
-        return { bucket: b, value: inB.reduce((s, r) => s + num(r.stockValue), 0), count: inB.length };
+        return {
+          bucket: b,
+          value: inB.reduce((s, r) => s + num(r.stockValue), 0),
+          count: inB.length,
+        };
       }),
       slowMovingItems: slow
         .sort((a, b) => num(b.stockValue) - num(a.stockValue))
         .slice(0, 20)
-        .map((r) => ({ id: r.itemId, item: r.itemName, qty: num(r.availableQuantity), value: num(r.stockValue), age: num(r.age) })),
+        .map((r) => ({
+          id: r.itemId,
+          item: r.itemName,
+          qty: num(r.availableQuantity),
+          value: num(r.stockValue),
+          age: num(r.age),
+        })),
     };
   }
 
@@ -848,7 +1056,8 @@ export class ReportLiveService {
     const score = (r: Row) => {
       const availability = ratio(num(r.operating), num(r.planned));
       const performance = ratio(num(r.net), num(r.operating));
-      const quality = num(r.total) > 0 ? ratio(num(r.good), num(r.total)) : ratio(num(r.productive), num(r.net));
+      const quality =
+        num(r.total) > 0 ? ratio(num(r.good), num(r.total)) : ratio(num(r.productive), num(r.net));
       return { availability, performance, quality };
     };
     const keys = ['planned', 'operating', 'net', 'productive', 'total', 'good'] as const;
@@ -865,7 +1074,11 @@ export class ReportLiveService {
       topWorkCenters: wc
         .map((r) => {
           const x = score(r);
-          return { id: String(r.id), name: r.name, oee: round(x.availability * x.performance * x.quality * 100) };
+          return {
+            id: String(r.id),
+            name: r.name,
+            oee: round(x.availability * x.performance * x.quality * 100),
+          };
         })
         .sort((a, b) => b.oee - a.oee)
         .slice(0, 10),
@@ -910,7 +1123,12 @@ export class ReportLiveService {
        FROM purchase_orders WHERE "companyId" = $1 AND status::text NOT IN ('Cancelled','Rejected')`,
       c,
     );
-    return { totalPO: num(r.total), issued: num(r.issued), received: num(r.received), overdue: num(r.overdue) };
+    return {
+      totalPO: num(r.total),
+      issued: num(r.issued),
+      received: num(r.received),
+      overdue: num(r.overdue),
+    };
   }
 
   private async spend(c: string): Promise<Payload> {
@@ -943,7 +1161,8 @@ export class ReportLiveService {
        ORDER BY "vendorId", "evaluationDate" DESC NULLS LAST`,
       c,
     );
-    const avg = (f: (r: Row) => number) => (rows.length ? round(rows.reduce((s, r) => s + f(r), 0) / rows.length) : 0);
+    const avg = (f: (r: Row) => number) =>
+      rows.length ? round(rows.reduce((s, r) => s + f(r), 0) / rows.length) : 0;
     return {
       avgRating: avg((r) => num(r.overallScore) / 20),
       onTimeDelivery: avg((r) => num(r.onTimeDeliveryPercentage)),
@@ -1035,11 +1254,24 @@ export class ReportLiveService {
       ncrs: ncrs
         .filter((n) => n.status !== 'closed')
         .slice(0, 20)
-        .map((n) => ({ id: String(n.id), number: n.ncrNumber, issue: n.title, severity: n.severity, status: n.status, age: num(n.age) })),
+        .map((n) => ({
+          id: String(n.id),
+          number: n.ncrNumber,
+          issue: n.title,
+          severity: n.severity,
+          status: n.status,
+          age: num(n.age),
+        })),
       capas: capas
         .filter((x) => !closedCapa(String(x.status)))
         .slice(0, 20)
-        .map((x) => ({ id: String(x.id), number: x.capaNumber, issue: x.title, progress: num(x.progressPercentage), status: x.status })),
+        .map((x) => ({
+          id: String(x.id),
+          number: x.capaNumber,
+          issue: x.title,
+          progress: num(x.progressPercentage),
+          status: x.status,
+        })),
     };
   }
 
@@ -1067,7 +1299,12 @@ export class ReportLiveService {
        GROUP BY 1, 2 ORDER BY 2`,
       c,
     );
-    const byType = (insp.byType as Payload[]).map((t) => ({ type: t.type, count: t.total, passed: t.passed, failed: t.failed }));
+    const byType = (insp.byType as Payload[]).map((t) => ({
+      type: t.type,
+      count: t.total,
+      passed: t.passed,
+      failed: t.failed,
+    }));
     return {
       totalInspections: insp.totalInspections,
       passRate: insp.passRate,
@@ -1116,7 +1353,11 @@ export class ReportLiveService {
       newHires: num(r.hires),
       terminations: num(r.exits),
       turnoverRate: pct(num(r.exits), active + num(r.exits)),
-      byDepartment: depts.map((d) => ({ dept: d.dept, count: num(d.count), change: num(d.change) })),
+      byDepartment: depts.map((d) => ({
+        dept: d.dept,
+        count: num(d.count),
+        change: num(d.change),
+      })),
       byType: types.map((t) => ({ type: t.type, count: num(t.count) })),
       demographics: {
         avgAge: round(num(r.age)),
@@ -1217,7 +1458,11 @@ export class ReportLiveService {
       approvalRate: pct(num(r.approved), num(r.approved) + num(r.rejected)),
       avgLeaveDays: round(num(r.avg_days)),
       byType: byType.map((t) => ({ type: t.type, count: num(t.count), days: num(t.days) })),
-      byDepartment: byDept.map((d) => ({ dept: d.dept, requests: num(d.requests), days: num(d.days) })),
+      byDepartment: byDept.map((d) => ({
+        dept: d.dept,
+        requests: num(d.requests),
+        days: num(d.days),
+      })),
     };
   }
 
@@ -1366,7 +1611,9 @@ export class ReportLiveService {
     }));
     return {
       totalVehicles: list.length,
-      avgUtilization: list.length ? round(list.reduce((s, v) => s + v.utilization, 0) / list.length) : 0,
+      avgUtilization: list.length
+        ? round(list.reduce((s, v) => s + v.utilization, 0) / list.length)
+        : 0,
       totalMileage: list.reduce((s, v) => s + v.mileage, 0),
       maintenanceCost: vehicles.reduce((s, v) => s + num(v.maint), 0),
       vehicles: list,
@@ -1402,7 +1649,11 @@ export class ReportLiveService {
       openCalls: num(r.open),
       avgResolutionTime: round(num(r.hours)),
       firstTimeFix: pct(num(r.ftf), num(r.resolved)),
-      byPriority: byPriority.map((p) => ({ priority: p.priority, count: num(p.count), avgTime: round(num(p.hours)) })),
+      byPriority: byPriority.map((p) => ({
+        priority: p.priority,
+        count: num(p.count),
+        avgTime: round(num(p.hours)),
+      })),
       byStatus: byStatus.map((s) => ({ status: s.status, count: num(s.count) })),
     };
   }
@@ -1499,9 +1750,15 @@ export class ReportLiveService {
         status: p.status,
       };
     });
-    const active = list.filter((p) => !['completed', 'closed', 'cancelled'].includes(String(p.status).toLowerCase()));
+    const active = list.filter(
+      (p) => !['completed', 'closed', 'cancelled'].includes(String(p.status).toLowerCase()),
+    );
     const byStatus = new Map<string, number>();
-    for (const p of list) byStatus.set(String(p.status ?? 'unknown'), (byStatus.get(String(p.status ?? 'unknown')) ?? 0) + 1);
+    for (const p of list)
+      byStatus.set(
+        String(p.status ?? 'unknown'),
+        (byStatus.get(String(p.status ?? 'unknown')) ?? 0) + 1,
+      );
     return {
       totalProjects: list.length,
       activeProjects: active.length,

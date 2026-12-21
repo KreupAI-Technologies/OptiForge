@@ -69,7 +69,10 @@ export class SafetyIncidentController {
   }
 
   @Post(':id/investigate')
-  investigate(@Param('id') id: string, @Body() body: StartInvestigationDto): Promise<SafetyIncident> {
+  investigate(
+    @Param('id') id: string,
+    @Body() body: StartInvestigationDto,
+  ): Promise<SafetyIncident> {
     return this.service.startInvestigation(id, body.investigator);
   }
 

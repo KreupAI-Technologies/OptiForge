@@ -24,10 +24,7 @@ export class SupportSlaSettingService {
     return row;
   }
 
-  async upsert(
-    companyId: string,
-    data: Partial<SupportSlaSetting>,
-  ): Promise<SupportSlaSetting> {
+  async upsert(companyId: string, data: Partial<SupportSlaSetting>): Promise<SupportSlaSetting> {
     let row = await this.repo.findOne({ where: { companyId } });
     if (!row) {
       row = this.repo.create({ companyId });

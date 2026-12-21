@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PaymentService } from '../services/payment.service';
-import {
-  CreatePaymentDto,
-  UpdatePaymentDto,
-  PaymentResponseDto,
-} from '../dto';
+import { CreatePaymentDto, UpdatePaymentDto, PaymentResponseDto } from '../dto';
 
 @ApiTags('Finance - Payment')
 @Controller('finance/payments')
@@ -37,9 +27,7 @@ export class PaymentController {
     type: PaymentResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async create(
-    @Body() createDto: CreatePaymentDto,
-  ): Promise<PaymentResponseDto> {
+  async create(@Body() createDto: CreatePaymentDto): Promise<PaymentResponseDto> {
     return this.paymentService.create(createDto);
   }
 
@@ -94,14 +82,17 @@ export class PaymentController {
 
   @Get('open-items')
   @ApiOperation({
-    summary: 'Posted documents a party still owes or is owed: finance invoices and, for vendors, procurement supplier invoices',
+    summary:
+      'Posted documents a party still owes or is owed: finance invoices and, for vendors, procurement supplier invoices',
   })
   async openItems(@Query('partyId') partyId: string, @Query('side') side?: string) {
     return this.paymentService.openItems(partyId, side === 'Vendor' ? 'Vendor' : 'Customer');
   }
 
   @Get('bank-accounts')
-  @ApiOperation({ summary: 'Active bank accounts a payment can go through (each posts to its ledger account)' })
+  @ApiOperation({
+    summary: 'Active bank accounts a payment can go through (each posts to its ledger account)',
+  })
   async bankAccounts() {
     return this.paymentService.bankAccounts();
   }
@@ -182,7 +173,10 @@ export class PaymentController {
     description: 'Payment posted successfully',
     type: PaymentResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Payment not approved or already posted' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Payment not approved or already posted',
+  })
   async post(@Param('id') id: string): Promise<PaymentResponseDto> {
     return this.paymentService.postToGL(id);
   }

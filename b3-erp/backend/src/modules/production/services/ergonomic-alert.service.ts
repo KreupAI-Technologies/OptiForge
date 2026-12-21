@@ -1,10 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ErgonomicAlert, AlertSeverity, AlertStatus, AlertCategory } from '../entities/ergonomic-alert.entity';
+import {
+  ErgonomicAlert,
+  AlertSeverity,
+  AlertStatus,
+  AlertCategory,
+} from '../entities/ergonomic-alert.entity';
 
 @Injectable()
 export class ErgonomicAlertService {
@@ -104,25 +106,27 @@ export class ErgonomicAlertService {
   async getAlertDashboard(companyId: string): Promise<any> {
     const alerts = await this.findAll({ companyId });
 
-    const activeAlerts = alerts.filter(a => a.status === 'active');
+    const activeAlerts = alerts.filter((a) => a.status === 'active');
     const bySeverity = {
-      critical: alerts.filter(a => a.severity === 'critical').length,
-      high: alerts.filter(a => a.severity === 'high').length,
-      medium: alerts.filter(a => a.severity === 'medium').length,
-      low: alerts.filter(a => a.severity === 'low').length,
-      info: alerts.filter(a => a.severity === 'info').length,
+      critical: alerts.filter((a) => a.severity === 'critical').length,
+      high: alerts.filter((a) => a.severity === 'high').length,
+      medium: alerts.filter((a) => a.severity === 'medium').length,
+      low: alerts.filter((a) => a.severity === 'low').length,
+      info: alerts.filter((a) => a.severity === 'info').length,
     };
 
     const byCategory = {
-      posture: alerts.filter(a => a.category === 'posture').length,
-      repetition: alerts.filter(a => a.category === 'repetition').length,
-      force: alerts.filter(a => a.category === 'force').length,
-      environment: alerts.filter(a => a.category === 'environment').length,
-      fatigue: alerts.filter(a => a.category === 'fatigue').length,
-      safety: alerts.filter(a => a.category === 'safety').length,
+      posture: alerts.filter((a) => a.category === 'posture').length,
+      repetition: alerts.filter((a) => a.category === 'repetition').length,
+      force: alerts.filter((a) => a.category === 'force').length,
+      environment: alerts.filter((a) => a.category === 'environment').length,
+      fatigue: alerts.filter((a) => a.category === 'fatigue').length,
+      safety: alerts.filter((a) => a.category === 'safety').length,
     };
 
-    const pendingFollowUps = alerts.filter(a => a.followUpRequired && a.followUpDate && new Date(a.followUpDate) <= new Date());
+    const pendingFollowUps = alerts.filter(
+      (a) => a.followUpRequired && a.followUpDate && new Date(a.followUpDate) <= new Date(),
+    );
 
     return {
       totalAlerts: alerts.length,
@@ -140,11 +144,14 @@ export class ErgonomicAlertService {
     return {
       employeeId,
       totalAlerts: alerts.length,
-      resolvedAlerts: alerts.filter(a => a.status === 'resolved').length,
-      alertsByCategory: alerts.reduce((acc, a) => {
-        acc[a.category] = (acc[a.category] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>),
+      resolvedAlerts: alerts.filter((a) => a.status === 'resolved').length,
+      alertsByCategory: alerts.reduce(
+        (acc, a) => {
+          acc[a.category] = (acc[a.category] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      ),
       recentAlerts: alerts.slice(0, 5),
     };
   }

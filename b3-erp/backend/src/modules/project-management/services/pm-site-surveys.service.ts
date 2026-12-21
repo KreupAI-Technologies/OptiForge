@@ -33,7 +33,11 @@ export class PmSiteSurveysService {
     const companyId = companyOr(undefined, 'default');
     const row = this.repo.create({ companyId, ...data });
     if (!row.surveyNumber) {
-      row.surveyNumber = await nextDocumentNumber(this.repo, 'surveyNumber', { prefix: 'SV-', width: 5, companyId });
+      row.surveyNumber = await nextDocumentNumber(this.repo, 'surveyNumber', {
+        prefix: 'SV-',
+        width: 5,
+        companyId,
+      });
     }
     return this.repo.save(row);
   }

@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum OperationType {
   MACHINING = 'Machining',
@@ -74,7 +82,11 @@ export class Operation {
   }[];
 
   // Time standards
-  @Column({ type: 'enum', enum: TimeCalculationMethod, default: TimeCalculationMethod.STANDARD_TIME })
+  @Column({
+    type: 'enum',
+    enum: TimeCalculationMethod,
+    default: TimeCalculationMethod.STANDARD_TIME,
+  })
   timeCalculationMethod: TimeCalculationMethod;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })

@@ -42,12 +42,16 @@ export class TravelAdvanceService {
         ? await this.trips.findOne({ where: { requestNumber: a.tripNumber } })
         : null;
     if (!trip) throw new BadRequestException('Choose the travel request this advance is for');
-    if (trip.status !== 'approved') throw new BadRequestException(`Travel request ${trip.requestNumber} is ${trip.status}; an advance needs an approved trip`);
+    if (trip.status !== 'approved')
+      throw new BadRequestException(
+        `Travel request ${trip.requestNumber} is ${trip.status}; an advance needs an approved trip`,
+      );
     return trip;
   }
 
   private async check(a: Partial<TravelAdvance>, selfId?: string) {
-    if (!(Number(a.advanceAmount) > 0)) throw new BadRequestException('The advance amount must be more than zero');
+    if (!(Number(a.advanceAmount) > 0))
+      throw new BadRequestException('The advance amount must be more than zero');
     const trip = await this.trip(a);
     const cap = Number(trip.estimatedCost ?? 0);
     if (cap > 0 && Number(a.advanceAmount) > cap) {
@@ -72,7 +76,11 @@ export class TravelAdvanceService {
     const body = stripWorkflow(data);
     await this.check(body);
     const advanceNumber =
-      body.advanceNumber || (await nextDocumentNumber(this.repo, 'advanceNumber', { prefix: `TA-${new Date().getFullYear()}-`, width: 5 }));
+      body.advanceNumber ||
+      (await nextDocumentNumber(this.repo, 'advanceNumber', {
+        prefix: `TA-${new Date().getFullYear()}-`,
+        width: 5,
+      }));
     return this.repo.save(
       this.repo.create({
         ...body,
@@ -93,7 +101,8 @@ export class TravelAdvanceService {
     const { balanceAmount: _b, expensesSubmitted: _e, ...rest } = stripWorkflow(data);
     Object.assign(entity, rest);
     await this.check(entity, entity.id);
-    if (entity.status === 'rejected') Object.assign(entity, { status: 'pending', rejectionReason: null, requestedDate: today() });
+    if (entity.status === 'rejected')
+      Object.assign(entity, { status: 'pending', rejectionReason: null, requestedDate: today() });
     return this.repo.save(entity);
   }
 
@@ -106,28 +115,48 @@ export class TravelAdvanceService {
   }
 
   async approve(id: string) {
-    return transition(this.repo, id, ['pending'], { status: 'approved', approver: actor(), approvedDate: today() }, 'Advance', true);
+    return transition(
+      this.repo,
+      id,
+      ['pending'],
+      { status: 'approved', approver: actor(), approvedDate: today() },
+      'Advance',
+      true,
+    );
   }
 
   async reject(id: string, reason: string) {
     if (!reason?.trim()) throw new BadRequestException('Say why the advance is rejected');
-    return transition(this.repo, id, ['pending'], { status: 'rejected', approver: actor(), rejectionReason: reason.trim() }, 'Advance', true);
+    return transition(
+      this.repo,
+      id,
+      ['pending'],
+      { status: 'rejected', approver: actor(), rejectionReason: reason.trim() },
+      'Advance',
+      true,
+    );
   }
 
   async disburse(id: string, input: { paymentReference: string; disbursedDate?: string }) {
-    if (!input?.paymentReference?.trim()) throw new BadRequestException('Enter the payment reference');
+    if (!input?.paymentReference?.trim())
+      throw new BadRequestException('Enter the payment reference');
     return transition(
       this.repo,
       id,
       ['approved'],
-      { status: 'disbursed', disbursedDate: input.disbursedDate || today(), paymentReference: input.paymentReference.trim() },
+      {
+        status: 'disbursed',
+        disbursedDate: input.disbursedDate || today(),
+        paymentReference: input.paymentReference.trim(),
+      },
       'Advance',
     );
   }
 
   async settle(id: string, input: { expensesSubmitted: number }) {
     const spent = Number(input?.expensesSubmitted);
-    if (!Number.isFinite(spent) || spent < 0) throw new BadRequestException('Enter the expenses claimed against the advance');
+    if (!Number.isFinite(spent) || spent < 0)
+      throw new BadRequestException('Enter the expenses claimed against the advance');
     const a = await this.findOne(id);
     return transition(
       this.repo,

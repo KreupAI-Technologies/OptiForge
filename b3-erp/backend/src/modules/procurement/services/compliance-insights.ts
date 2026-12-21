@@ -38,15 +38,27 @@ export interface EvaluationRow {
 }
 
 const has = (v?: string | null) => !!v && v.trim() !== '';
-const day = (v: Date | string | null | undefined) => (v ? new Date(v).toISOString().slice(0, 10) : '');
+const day = (v: Date | string | null | undefined) =>
+  v ? new Date(v).toISOString().slice(0, 10) : '';
 
-const CHECKS: Array<{ id: string; name: string; category: string; ok: (v: VendorRow) => boolean }> = [
-  { id: 'gstin', name: 'GSTIN on file', category: 'Tax', ok: (v) => has(v.gstNumber) },
-  { id: 'pan', name: 'PAN on file', category: 'Tax', ok: (v) => has(v.panNumber) },
-  { id: 'bank', name: 'Bank account and IFSC on file', category: 'Payments', ok: (v) => has(v.bankAccountNumber) && has(v.ifscCode) },
-  { id: 'approved', name: 'Vendor approved', category: 'Onboarding', ok: (v) => !!v.isApproved },
-  { id: 'iso9001', name: 'ISO 9001 certified', category: 'Quality', ok: (v) => !!v.isISO9001Certified },
-];
+const CHECKS: Array<{ id: string; name: string; category: string; ok: (v: VendorRow) => boolean }> =
+  [
+    { id: 'gstin', name: 'GSTIN on file', category: 'Tax', ok: (v) => has(v.gstNumber) },
+    { id: 'pan', name: 'PAN on file', category: 'Tax', ok: (v) => has(v.panNumber) },
+    {
+      id: 'bank',
+      name: 'Bank account and IFSC on file',
+      category: 'Payments',
+      ok: (v) => has(v.bankAccountNumber) && has(v.ifscCode),
+    },
+    { id: 'approved', name: 'Vendor approved', category: 'Onboarding', ok: (v) => !!v.isApproved },
+    {
+      id: 'iso9001',
+      name: 'ISO 9001 certified',
+      category: 'Quality',
+      ok: (v) => !!v.isISO9001Certified,
+    },
+  ];
 
 export function vendorRequirements(vendors: VendorRow[]) {
   return CHECKS.map((c) => {
@@ -58,8 +70,18 @@ export function vendorRequirements(vendors: VendorRow[]) {
       category: c.category,
       met,
       total,
-      missing: vendors.filter((v) => !c.ok(v)).map((v) => v.name).slice(0, 50),
-      status: total === 0 ? 'pending' : met === total ? 'compliant' : met === 0 ? 'non-compliant' : 'at-risk',
+      missing: vendors
+        .filter((v) => !c.ok(v))
+        .map((v) => v.name)
+        .slice(0, 50),
+      status:
+        total === 0
+          ? 'pending'
+          : met === total
+            ? 'compliant'
+            : met === 0
+              ? 'non-compliant'
+              : 'at-risk',
     };
   });
 }
@@ -80,7 +102,13 @@ export function recordSummary(records: RecordRow[], today: Date) {
     overdue: overdue.length,
     dueIn30: in30.length,
     nextDue: next
-      ? { requirement: next.requirement, dueDate: day(next.dueDate), daysLeft: Math.ceil((new Date(day(next.dueDate)).getTime() - new Date(t).getTime()) / DAY) }
+      ? {
+          requirement: next.requirement,
+          dueDate: day(next.dueDate),
+          daysLeft: Math.ceil(
+            (new Date(day(next.dueDate)).getTime() - new Date(t).getTime()) / DAY,
+          ),
+        }
       : null,
   };
 }
@@ -122,7 +150,8 @@ export function violations(
   const latest = new Map<string, EvaluationRow>();
   for (const e of evaluations) {
     const cur = latest.get(e.vendorId);
-    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0)) latest.set(e.vendorId, e);
+    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0))
+      latest.set(e.vendorId, e);
   }
   for (const e of latest.values()) {
     const n = Number(e.regulatoryViolations) || 0;
@@ -132,7 +161,8 @@ export function violations(
       date: day(e.evaluationDate),
       category: 'Regulatory',
       severity: n >= 3 ? 'Critical' : 'High',
-      description: `${e.vendorName || vendorName(e.vendorId)}: ${n} regulatory violation${n === 1 ? '' : 's'} in evaluation ${e.evaluationNumber ?? ''}`.trim(),
+      description:
+        `${e.vendorName || vendorName(e.vendorId)}: ${n} regulatory violation${n === 1 ? '' : 's'} in evaluation ${e.evaluationNumber ?? ''}`.trim(),
       status: 'Open',
       dueDate: '',
     });

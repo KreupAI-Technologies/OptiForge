@@ -1,9 +1,17 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
-import { VendorEvaluation, EvaluationStatus, VendorPerformanceGrade } from '../entities/vendor-evaluation.entity';
+import {
+  VendorEvaluation,
+  EvaluationStatus,
+  VendorPerformanceGrade,
+} from '../entities/vendor-evaluation.entity';
 import { Vendor } from '../entities/vendor.entity';
-import { CreateVendorEvaluationDto, UpdateVendorEvaluationDto, VendorEvaluationResponseDto } from '../dto';
+import {
+  CreateVendorEvaluationDto,
+  UpdateVendorEvaluationDto,
+  VendorEvaluationResponseDto,
+} from '../dto';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../entities/goods-receipt-item.entity';
@@ -30,7 +38,7 @@ export class VendorEvaluationService {
     private readonly grnRepository: Repository<GoodsReceipt>,
     @InjectRepository(GoodsReceiptItem)
     private readonly grnItemRepository: Repository<GoodsReceiptItem>,
-  ) { }
+  ) {}
 
   async create(createDto: CreateVendorEvaluationDto): Promise<VendorEvaluationResponseDto> {
     const evaluationNumber = await this.generateEvaluationNumber();
@@ -93,7 +101,7 @@ export class VendorEvaluationService {
 
     query.orderBy('eval.createdAt', 'DESC');
     const evaluations = await query.getMany();
-    return evaluations.map(e => this.mapToResponse(e));
+    return evaluations.map((e) => this.mapToResponse(e));
   }
 
   async findOne(id: string): Promise<VendorEvaluationResponseDto> {
@@ -104,7 +112,10 @@ export class VendorEvaluationService {
     return this.mapToResponse(evaluation);
   }
 
-  async update(id: string, updateDto: UpdateVendorEvaluationDto): Promise<VendorEvaluationResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateVendorEvaluationDto,
+  ): Promise<VendorEvaluationResponseDto> {
     const evaluation = await this.evaluationRepository.findOne({ where: { id } });
     if (!evaluation) {
       throw new NotFoundException(`Vendor Evaluation with ID ${id} not found`);
@@ -173,7 +184,7 @@ export class VendorEvaluationService {
       };
     }
 
-    const poIds = pos.map(po => po.id);
+    const poIds = pos.map((po) => po.id);
 
     // 2. Fetch all completed GRNs for these POs
     const grns = await this.grnRepository.find({
@@ -187,8 +198,8 @@ export class VendorEvaluationService {
     let onTimeCount = 0;
     let validGrnCount = 0;
 
-    grns.forEach(grn => {
-      const po = pos.find(p => p.id === grn.purchaseOrderId);
+    grns.forEach((grn) => {
+      const po = pos.find((p) => p.id === grn.purchaseOrderId);
       if (po && po.deliveryDate) {
         validGrnCount++;
         const receivedDate = new Date(grn.receiptDateTime);
@@ -199,12 +210,10 @@ export class VendorEvaluationService {
       }
     });
 
-    const onTimeDeliveryPercentage = validGrnCount > 0
-      ? (onTimeCount / validGrnCount) * 100
-      : 0;
+    const onTimeDeliveryPercentage = validGrnCount > 0 ? (onTimeCount / validGrnCount) * 100 : 0;
 
     // 4. Calculate Quality Rate
-    const grnIds = grns.map(grn => grn.id);
+    const grnIds = grns.map((grn) => grn.id);
     let totalReceived = 0;
     let totalAccepted = 0;
 
@@ -213,15 +222,13 @@ export class VendorEvaluationService {
         where: { goodsReceiptId: In(grnIds) },
       });
 
-      items.forEach(item => {
+      items.forEach((item) => {
         totalReceived += Number(item.receivedQuantity || 0);
         totalAccepted += Number(item.acceptedQuantity || 0);
       });
     }
 
-    const qualityPassRate = totalReceived > 0
-      ? (totalAccepted / totalReceived) * 100
-      : 0;
+    const qualityPassRate = totalReceived > 0 ? (totalAccepted / totalReceived) * 100 : 0;
 
     return {
       onTimeDeliveryPercentage: Math.round(onTimeDeliveryPercentage * 100) / 100,
@@ -242,7 +249,8 @@ export class VendorEvaluationService {
     }
 
     const latestEvaluation = evaluations[0];
-    const averageScore = evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length;
+    const averageScore =
+      evaluations.reduce((sum, e) => sum + e.overallScore, 0) / evaluations.length;
 
     return {
       vendorId,
@@ -251,7 +259,7 @@ export class VendorEvaluationService {
       latestEvaluation: this.mapToResponse(latestEvaluation),
       averageScore,
       trend: this.calculateTrend(evaluations),
-      performanceHistory: evaluations.map(e => ({
+      performanceHistory: evaluations.map((e) => ({
         evaluationDate: e.evaluationDate,
         overallScore: e.overallScore,
         performanceGrade: e.performanceGrade,
@@ -262,13 +270,13 @@ export class VendorEvaluationService {
   private calculateOverallScore(scores: any): number {
     // Weighted average with default weightages
     const w = EVALUATION_WEIGHTS;
-    const weighted = (
-      scores.qualityScore * w.quality +
-      scores.deliveryScore * w.delivery +
-      scores.priceScore * w.price +
-      scores.responsivenessScore * w.responsiveness +
-      scores.complianceScore * w.compliance
-    ) / 100;
+    const weighted =
+      (scores.qualityScore * w.quality +
+        scores.deliveryScore * w.delivery +
+        scores.priceScore * w.price +
+        scores.responsivenessScore * w.responsiveness +
+        scores.complianceScore * w.compliance) /
+      100;
     return Math.round(weighted * 100) / 100;
   }
 

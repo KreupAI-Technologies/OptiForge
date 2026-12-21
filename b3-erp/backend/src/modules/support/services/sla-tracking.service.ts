@@ -37,10 +37,50 @@ export interface BusinessDay {
 }
 
 export const DEFAULT_SLA_CONFIGS: SlaConfig[] = [
-  { priority: 'P0', responseTime: 15, responseUnit: 'minutes', resolutionTime: 4, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: false },
-  { priority: 'P1', responseTime: 1, responseUnit: 'hours', resolutionTime: 8, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: false },
-  { priority: 'P2', responseTime: 4, responseUnit: 'hours', resolutionTime: 24, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: true },
-  { priority: 'P3', responseTime: 24, responseUnit: 'hours', resolutionTime: 5, resolutionUnit: 'days', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: true },
+  {
+    priority: 'P0',
+    responseTime: 15,
+    responseUnit: 'minutes',
+    resolutionTime: 4,
+    resolutionUnit: 'hours',
+    escalationLevel1: 50,
+    escalationLevel2: 75,
+    escalationLevel3: 90,
+    businessHoursOnly: false,
+  },
+  {
+    priority: 'P1',
+    responseTime: 1,
+    responseUnit: 'hours',
+    resolutionTime: 8,
+    resolutionUnit: 'hours',
+    escalationLevel1: 50,
+    escalationLevel2: 75,
+    escalationLevel3: 90,
+    businessHoursOnly: false,
+  },
+  {
+    priority: 'P2',
+    responseTime: 4,
+    responseUnit: 'hours',
+    resolutionTime: 24,
+    resolutionUnit: 'hours',
+    escalationLevel1: 50,
+    escalationLevel2: 75,
+    escalationLevel3: 90,
+    businessHoursOnly: true,
+  },
+  {
+    priority: 'P3',
+    responseTime: 24,
+    responseUnit: 'hours',
+    resolutionTime: 5,
+    resolutionUnit: 'days',
+    escalationLevel1: 50,
+    escalationLevel2: 75,
+    escalationLevel3: 90,
+    businessHoursOnly: true,
+  },
 ];
 
 export const DEFAULT_BUSINESS_HOURS: BusinessDay[] = [
@@ -65,9 +105,12 @@ export const PRIORITY_CODE: Record<string, SlaPriorityCode> = {
   low: 'P3',
 };
 
-const toMinutes = (n: number, unit: string) => n * (unit === 'days' ? 1440 : unit === 'hours' ? 60 : 1);
+const toMinutes = (n: number, unit: string) =>
+  n * (unit === 'days' ? 1440 : unit === 'hours' ? 60 : 1);
 const hm = (s: string) => {
-  const [h, m] = String(s || '00:00').split(':').map(Number);
+  const [h, m] = String(s || '00:00')
+    .split(':')
+    .map(Number);
   return (h || 0) * 60 + (m || 0);
 };
 
@@ -82,7 +125,11 @@ export interface ResolvedSla {
 }
 
 /** start + minutes, counting only the enabled business hours when asked. */
-export function addBusinessMinutes(start: Date, minutes: number, hours: BusinessDay[] | null): Date {
+export function addBusinessMinutes(
+  start: Date,
+  minutes: number,
+  hours: BusinessDay[] | null,
+): Date {
   if (!hours) return new Date(start.getTime() + minutes * 60_000);
   const byDay = DAYS.map((d) => hours.find((h) => h.day === d));
   if (!byDay.some((d) => d?.enabled)) return new Date(start.getTime() + minutes * 60_000);
@@ -145,18 +192,23 @@ type EscalationRule = { level: number; escalateTo: string; active?: boolean };
 export class SLATrackingService {
   constructor(
     @InjectRepository(SupportSlaSetting) private readonly settings: Repository<SupportSlaSetting>,
-    @InjectRepository(SupportEscalationRule) private readonly escalationRules?: Repository<SupportEscalationRule>,
+    @InjectRepository(SupportEscalationRule)
+    private readonly escalationRules?: Repository<SupportEscalationRule>,
   ) {}
 
   /** Active escalation rules, lowest level first. */
   private async activeEscalationRules(): Promise<SupportEscalationRule[]> {
     if (!this.escalationRules) return [];
-    return this.escalationRules.find({ where: { active: true }, order: { level: 'ASC', createdAt: 'ASC' } });
+    return this.escalationRules.find({
+      where: { active: true },
+      order: { level: 'ASC', createdAt: 'ASC' },
+    });
   }
 
   /** Count a firing of an escalation rule. */
   async recordRuleExecution(ruleId: string) {
-    if (this.escalationRules) await this.escalationRules.increment({ id: ruleId }, 'executionCount', 1);
+    if (this.escalationRules)
+      await this.escalationRules.increment({ id: ruleId }, 'executionCount', 1);
   }
 
   /** The company's SLA settings, falling back to the defaults. */
@@ -175,14 +227,21 @@ export class SLATrackingService {
   }
 
   async resolve(priority: string): Promise<ResolvedSla> {
-    const [{ configs, hours, rules }, tableRules] = await Promise.all([this.settingsFor(), this.activeEscalationRules()]);
+    const [{ configs, hours, rules }, tableRules] = await Promise.all([
+      this.settingsFor(),
+      this.activeEscalationRules(),
+    ]);
     const code = PRIORITY_CODE[priority] ?? 'P2';
-    const c = configs.find((x) => x.priority === code) ?? DEFAULT_SLA_CONFIGS.find((x) => x.priority === code)!;
+    const c =
+      configs.find((x) => x.priority === code) ??
+      DEFAULT_SLA_CONFIGS.find((x) => x.priority === code)!;
     // Settings rules are kept even when switched off (an inactive level does not escalate);
     // an active rule from the escalation-rules table takes precedence for its level.
     const rule = (level: number) => rules.find((r) => Number(r.level) === level);
-    const ruleFor = (level: number) => tableRules.find((r) => Number(r.level) === level && r.escalateTo);
-    const to = (level: number) => ruleFor(level)?.escalateTo ?? (rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1]);
+    const ruleFor = (level: number) =>
+      tableRules.find((r) => Number(r.level) === level && r.escalateTo);
+    const to = (level: number) =>
+      ruleFor(level)?.escalateTo ?? (rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1]);
     const pct = (level: number, fallback: number) => {
       const t = parseFloat(String(ruleFor(level)?.trigger?.threshold ?? ''));
       return Number.isFinite(t) && t > 0 && t <= 100 ? t : Number(fallback);
@@ -193,7 +252,12 @@ export class SLATrackingService {
       resolutionMinutes: toMinutes(c.resolutionTime, c.resolutionUnit),
       businessHoursOnly: !!c.businessHoursOnly,
       steps: [c.escalationLevel1, c.escalationLevel2, c.escalationLevel3]
-        .map((p, i) => ({ level: i + 1, atPercent: pct(i + 1, p) / 100, escalateTo: to(i + 1), ruleId: ruleFor(i + 1)?.id }))
+        .map((p, i) => ({
+          level: i + 1,
+          atPercent: pct(i + 1, p) / 100,
+          escalateTo: to(i + 1),
+          ruleId: ruleFor(i + 1)?.id,
+        }))
         .filter((s) => s.atPercent > 0 && (!!s.ruleId || rule(s.level)?.active !== false)),
       businessHours: hours,
     };
@@ -209,13 +273,20 @@ export class SLATrackingService {
 
   /** Where a ticket stands against its resolution target. */
   state(
-    t: { status: string; createdAt: Date; resolutionDue: Date | null; resolvedAt: Date | null; resolutionBreached: boolean },
+    t: {
+      status: string;
+      createdAt: Date;
+      resolutionDue: Date | null;
+      resolvedAt: Date | null;
+      resolutionBreached: boolean;
+    },
     now = new Date(),
   ): TicketSlaState {
     if (t.status === 'cancelled') return 'paused';
     if (!t.resolutionDue) return 'on_track';
     const due = new Date(t.resolutionDue).getTime();
-    if (t.resolvedAt) return new Date(t.resolvedAt).getTime() <= due && !t.resolutionBreached ? 'met' : 'breached';
+    if (t.resolvedAt)
+      return new Date(t.resolvedAt).getTime() <= due && !t.resolutionBreached ? 'met' : 'breached';
     if (t.resolutionBreached || now.getTime() > due) return 'breached';
     const start = new Date(t.createdAt).getTime();
     return (now.getTime() - start) / Math.max(1, due - start) >= 0.75 ? 'at_risk' : 'on_track';
@@ -234,7 +305,15 @@ export class SLATrackingService {
     if (!t.resolutionDue) return 0;
     const hours = sla?.businessHoursOnly ? sla.businessHours : null;
     const due = new Date(t.resolutionDue);
-    if (now >= due) return Math.max(1, businessMinutesBetween(t.createdAt, now, hours) / Math.max(1, businessMinutesBetween(t.createdAt, due, hours)));
-    return businessMinutesBetween(t.createdAt, now, hours) / Math.max(1, businessMinutesBetween(t.createdAt, due, hours));
+    if (now >= due)
+      return Math.max(
+        1,
+        businessMinutesBetween(t.createdAt, now, hours) /
+          Math.max(1, businessMinutesBetween(t.createdAt, due, hours)),
+      );
+    return (
+      businessMinutesBetween(t.createdAt, now, hours) /
+      Math.max(1, businessMinutesBetween(t.createdAt, due, hours))
+    );
   }
 }

@@ -37,7 +37,10 @@ export class CreateCampaignDto {
   @IsOptional() @IsNumber() @Min(0) actualCost?: number;
 
   @IsOptional() @IsObject() targetAudience?: Record<string, unknown>;
-  @IsOptional() @IsArray() @ArrayMaxSize(50) @IsObject({ each: true }) stages?: Record<string, unknown>[];
+  @IsOptional() @IsArray() @ArrayMaxSize(50) @IsObject({ each: true }) stages?: Record<
+    string,
+    unknown
+  >[];
   @IsOptional() @IsObject() metrics?: Record<string, unknown>;
   @IsOptional() @IsObject() goals?: Record<string, unknown>;
 

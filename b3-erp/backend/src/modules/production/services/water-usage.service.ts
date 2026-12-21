@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WaterUsage, WaterSource, WaterUseType } from '../entities/water-usage.entity';
@@ -80,7 +77,7 @@ export class WaterUsageService {
     const bySource: Record<string, number> = {};
     const byUseType: Record<string, number> = {};
 
-    records.forEach(r => {
+    records.forEach((r) => {
       bySource[r.waterSource] = (bySource[r.waterSource] || 0) + Number(r.consumptionAmount);
       byUseType[r.useType] = (byUseType[r.useType] || 0) + Number(r.consumptionAmount);
     });
@@ -100,9 +97,9 @@ export class WaterUsageService {
     const records = await this.findAll({ companyId });
 
     const activeLeaks = records
-      .filter(r => r.leakDetection && r.leakDetection.length > 0)
-      .flatMap(r => r.leakDetection || [])
-      .filter(l => l.detected && l.status !== 'resolved');
+      .filter((r) => r.leakDetection && r.leakDetection.length > 0)
+      .flatMap((r) => r.leakDetection || [])
+      .filter((l) => l.detected && l.status !== 'resolved');
 
     const totalEstimatedLoss = activeLeaks.reduce((sum, l) => sum + (l.estimatedLoss || 0), 0);
 
@@ -110,10 +107,10 @@ export class WaterUsageService {
       activeLeakCount: activeLeaks.length,
       totalEstimatedLoss,
       leaksByStatus: {
-        identified: activeLeaks.filter(l => l.status === 'identified').length,
-        inRepair: activeLeaks.filter(l => l.status === 'in_repair').length,
+        identified: activeLeaks.filter((l) => l.status === 'identified').length,
+        inRepair: activeLeaks.filter((l) => l.status === 'in_repair').length,
       },
-      leakLocations: activeLeaks.map(l => l.location),
+      leakLocations: activeLeaks.map((l) => l.location),
     };
   }
 }

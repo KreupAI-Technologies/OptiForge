@@ -39,7 +39,15 @@ export class FieldServiceController {
     @Query('to') to?: string,
     @Query('search') search?: string,
   ) {
-    return this.service.findAllJobs({ status, technicianId, customerId, serviceRequestId, from, to, search });
+    return this.service.findAllJobs({
+      status,
+      technicianId,
+      customerId,
+      serviceRequestId,
+      from,
+      to,
+      search,
+    });
   }
 
   @Get('jobs/statistics')

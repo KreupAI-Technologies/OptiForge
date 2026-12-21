@@ -1,4 +1,11 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, Index, OneToMany } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  Index,
+  OneToMany,
+} from 'typeorm';
 import { ApprovalStep } from './approval-step.entity';
 
 @Entity('workflow_approvals')
@@ -10,44 +17,44 @@ export class WorkflowApproval {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    @Index()
-    projectId: string;
+  @Column()
+  @Index()
+  projectId: string;
 
-    @Column()
-    approvalType: string; // 'document', 'boq', 'qc', 'payment', 'design', 'client_drawing', etc.
+  @Column()
+  approvalType: string; // 'document', 'boq', 'qc', 'payment', 'design', 'client_drawing', etc.
 
-    @Column({ type: 'varchar', nullable: true })
-    referenceId: string; // ID of document/qc report/etc.
+  @Column({ type: 'varchar', nullable: true })
+  referenceId: string; // ID of document/qc report/etc.
 
-    @Column({ default: 'sequential' })
-    workflowType: 'sequential' | 'parallel' | 'conditional';
+  @Column({ default: 'sequential' })
+  workflowType: 'sequential' | 'parallel' | 'conditional';
 
-    @Column({ type: 'int', default: 1 })
-    currentStep: number;
+  @Column({ type: 'int', default: 1 })
+  currentStep: number;
 
-    @Column({ default: 'pending' })
-    @Index()
-    status: 'pending' | 'in_review' | 'approved' | 'rejected' | 'cancelled';
+  @Column({ default: 'pending' })
+  @Index()
+  status: 'pending' | 'in_review' | 'approved' | 'rejected' | 'cancelled';
 
-    @Column({ type: 'varchar', nullable: true })
-    createdBy: string;
+  @Column({ type: 'varchar', nullable: true })
+  createdBy: string;
 
-    @Column({ type: 'timestamp', nullable: true })
-    completedAt: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  completedAt: Date;
 
-    @Column({ type: 'text', nullable: true })
-    description: string;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
-    @Column({ type: 'jsonb', nullable: true })
-    metadata: Record<string, any>;
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: Record<string, any>;
 
-    @OneToMany(() => ApprovalStep, (step) => step.approval, { eager: true })
-    steps: ApprovalStep[];
+  @OneToMany(() => ApprovalStep, (step) => step.approval, { eager: true })
+  steps: ApprovalStep[];
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 }

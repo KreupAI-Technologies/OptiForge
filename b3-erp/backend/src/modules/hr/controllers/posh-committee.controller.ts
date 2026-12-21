@@ -35,7 +35,9 @@ export class PoshCommitteeController {
 
   @Post()
   @ApiOperation({ summary: 'Add a committee member' })
-  create(@Body(new EntityBodyPipe(PoshCommitteeMember)) body: Partial<PoshCommitteeMember>): Promise<PoshCommitteeMember> {
+  create(
+    @Body(new EntityBodyPipe(PoshCommitteeMember)) body: Partial<PoshCommitteeMember>,
+  ): Promise<PoshCommitteeMember> {
     this.check(body, true);
     return this.members.save(this.members.create(body));
   }

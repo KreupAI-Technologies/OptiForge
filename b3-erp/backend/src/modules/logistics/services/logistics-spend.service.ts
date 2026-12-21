@@ -5,7 +5,12 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Trip, TripStatus } from '../entities/trip.entity';
 import { FuelRecord } from '../entities/fuel-record.entity';
 import { Shipment } from '../entities/shipment.entity';
-import { buildSpendAnalytics, spendEntries, type FreightInvoiceCost, type TripCost } from './logistics-spend';
+import {
+  buildSpendAnalytics,
+  spendEntries,
+  type FreightInvoiceCost,
+  type TripCost,
+} from './logistics-spend';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -63,11 +68,19 @@ export class LogisticsSpendService {
       select: { actualDate: true, completedAt: true, totalCost: true, serviceCenterName: true },
     });
     const maintenance = maintenanceRows
-      .map((m) => ({ date: day(m.actualDate ?? m.completedAt), amount: n(m.totalCost), vendor: m.serviceCenterName }))
+      .map((m) => ({
+        date: day(m.actualDate ?? m.completedAt),
+        amount: n(m.totalCost),
+        vendor: m.serviceCenterName,
+      }))
       .filter((m) => m.date && m.date >= prevFrom && m.date <= to);
 
     const invoiceRows = await this.prisma.freightInvoice.findMany({
-      where: { isActive: true, status: { notIn: ['draft', 'cancelled'] }, invoiceDate: { gte: lo, lte: hi } },
+      where: {
+        isActive: true,
+        status: { notIn: ['draft', 'cancelled'] },
+        invoiceDate: { gte: lo, lte: hi },
+      },
       select: {
         invoiceDate: true,
         partyName: true,

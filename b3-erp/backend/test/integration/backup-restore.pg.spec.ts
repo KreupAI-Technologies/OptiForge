@@ -86,11 +86,18 @@ describePg('backup and restore', () => {
     expect(Number(count(urlFor(DST)))).toBeGreaterThan(300);
     expect(count(urlFor(DST))).toBe(count(urlFor(SRC)));
 
-    const dst = new DataSource({ type: 'postgres', url: urlFor(DST), migrationsTableName: MIGRATIONS_TABLE, migrations: [MIGRATIONS_GLOB] });
+    const dst = new DataSource({
+      type: 'postgres',
+      url: urlFor(DST),
+      migrationsTableName: MIGRATIONS_TABLE,
+      migrations: [MIGRATIONS_GLOB],
+    });
     await dst.initialize();
     try {
       expect(await dst.showMigrations()).toBe(false); // nothing pending after restore
-      const [row] = await dst.query(`SELECT format FROM support_report_templates WHERE name = 'Weekly'`);
+      const [row] = await dst.query(
+        `SELECT format FROM support_report_templates WHERE name = 'Weekly'`,
+      );
       expect(row.format).toEqual(['PDF', 'CSV']);
     } finally {
       await dst.destroy();

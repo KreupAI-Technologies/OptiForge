@@ -1,14 +1,36 @@
-import { abcAnalysis, agingBuckets, belowReorder, valuationByCategory } from '../../../src/modules/inventory/services/stock-analytics';
+import {
+  abcAnalysis,
+  agingBuckets,
+  belowReorder,
+  valuationByCategory,
+} from '../../../src/modules/inventory/services/stock-analytics';
 
 const row = (itemId: string, value: number, extra: Record<string, unknown> = {}) => ({
-  itemId, itemCode: itemId.toUpperCase(), itemName: `Item ${itemId}`, availableQuantity: 10, totalQuantity: 10, stockValue: value, ...extra,
+  itemId,
+  itemCode: itemId.toUpperCase(),
+  itemName: `Item ${itemId}`,
+  availableQuantity: 10,
+  totalQuantity: 10,
+  stockValue: value,
+  ...extra,
 });
 
 describe('stock analytics', () => {
   it('classifies items by cumulative value (80/15/5)', () => {
-    const r = abcAnalysis([row('a', 700), row('b', 150), row('c', 100), row('d', 50), row('a', 100)]);
+    const r = abcAnalysis([
+      row('a', 700),
+      row('b', 150),
+      row('c', 100),
+      row('d', 50),
+      row('a', 100),
+    ]);
     expect(r.totalValue).toBe(1100);
-    expect(r.items.map((i) => [i.itemId, i.class])).toEqual([['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'C']]);
+    expect(r.items.map((i) => [i.itemId, i.class])).toEqual([
+      ['a', 'A'],
+      ['b', 'B'],
+      ['c', 'C'],
+      ['d', 'C'],
+    ]);
     expect(r.aClass).toEqual({ count: 1, value: 800, percentage: 72.73 });
     expect(r.cClass.count).toBe(2);
   });
@@ -29,10 +51,21 @@ describe('stock analytics', () => {
   });
 
   it('groups value by category and lists items at or under reorder level', () => {
-    expect(valuationByCategory([row('a', 10, { itemCategory: 'Steel' }), row('b', 5, { itemCategory: null })])).toEqual([
+    expect(
+      valuationByCategory([
+        row('a', 10, { itemCategory: 'Steel' }),
+        row('b', 5, { itemCategory: null }),
+      ]),
+    ).toEqual([
       { category: 'Steel', itemCount: 1, quantity: 10, value: 10 },
       { category: 'Uncategorised', itemCount: 1, quantity: 10, value: 5 },
     ]);
-    expect(belowReorder([row('a', 1, { reorderLevel: 10 }), row('b', 1, { reorderLevel: 5 }), row('c', 1)]).map((r) => r.itemId)).toEqual(['a']);
+    expect(
+      belowReorder([
+        row('a', 1, { reorderLevel: 10 }),
+        row('b', 1, { reorderLevel: 5 }),
+        row('c', 1),
+      ]).map((r) => r.itemId),
+    ).toEqual(['a']);
   });
 });

@@ -12,13 +12,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BonusService } from '../services/bonus.service';
 import {
   CreateBonusTypeDto,
@@ -151,10 +145,11 @@ export class BonusController {
   @ApiOperation({ summary: 'Approve bonus calculation' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: BonusCalculationResponseDto })
-  async approveCalculation(
-    @Param('id') id: string,
-  ) {
-    return this.bonusService.approveBonusCalculation(id, TenantContext.current()?.username ?? 'system');
+  async approveCalculation(@Param('id') id: string) {
+    return this.bonusService.approveBonusCalculation(
+      id,
+      TenantContext.current()?.username ?? 'system',
+    );
   }
 
   @Post('calculations/:id/mark-paid')

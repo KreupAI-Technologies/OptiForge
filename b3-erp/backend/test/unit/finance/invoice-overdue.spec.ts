@@ -4,7 +4,11 @@ import {
   daysOverdue,
   overduePayload,
 } from '../../../src/modules/finance/services/invoice-overdue.service';
-import { Invoice, InvoiceStatus, InvoiceType } from '../../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceStatus,
+  InvoiceType,
+} from '../../../src/modules/finance/entities/invoice.entity';
 
 const inv = (over: Partial<Invoice> = {}): Invoice =>
   ({
@@ -32,7 +36,13 @@ describe('invoice overdue sweep', () => {
 
   it('describes the customer or vendor side of the invoice', () => {
     const s = overduePayload(inv(), '2026-12-20');
-    expect(s).toMatchObject({ customerId: 'c1', orderId: 'o1', balanceAmount: 4000, daysOverdue: 10, type: 'sales' });
+    expect(s).toMatchObject({
+      customerId: 'c1',
+      orderId: 'o1',
+      balanceAmount: 4000,
+      daysOverdue: 10,
+      type: 'sales',
+    });
     const p = overduePayload(inv({ invoiceType: InvoiceType.PURCHASE_INVOICE }), '2026-12-20');
     expect(p).toMatchObject({ vendorId: 'c1', type: 'purchase' });
     expect(p.customerId).toBeUndefined();

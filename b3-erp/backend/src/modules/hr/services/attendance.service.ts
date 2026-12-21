@@ -34,7 +34,7 @@ export class AttendanceService {
   constructor(
     @InjectRepository(Attendance)
     private readonly repository: Repository<Attendance>,
-  ) { }
+  ) {}
 
   async create(createDto: any): Promise<any> {
     const entity = this.repository.create(createDto) as unknown as Attendance;
@@ -77,7 +77,10 @@ export class AttendanceService {
       }
 
       if (attendance.checkInTime && attendance.checkOutTime) {
-        attendance.workingHours = this.calculateWorkingHours(attendance.checkInTime, attendance.checkOutTime);
+        attendance.workingHours = this.calculateWorkingHours(
+          attendance.checkInTime,
+          attendance.checkOutTime,
+        );
       }
 
       results.push(await this.repository.save(attendance));
@@ -88,7 +91,7 @@ export class AttendanceService {
   private calculateWorkingHours(checkIn: string, checkOut: string): number {
     const [inH, inM] = checkIn.split(':').map(Number);
     const [outH, outM] = checkOut.split(':').map(Number);
-    const totalMinutes = (outH * 60 + outM) - (inH * 60 + inM);
+    const totalMinutes = outH * 60 + outM - (inH * 60 + inM);
     return Math.max(0, Number((totalMinutes / 60).toFixed(2)));
   }
 
@@ -100,9 +103,11 @@ export class AttendanceService {
       .leftJoinAndSelect('e.department', 'd')
       .orderBy('a.date', 'DESC')
       .addOrderBy('a.checkInTime', 'ASC');
-    if (filters.employeeId) q.andWhere('a.employeeId = :employeeId', { employeeId: filters.employeeId });
+    if (filters.employeeId)
+      q.andWhere('a.employeeId = :employeeId', { employeeId: filters.employeeId });
     if (filters.status) {
-      if (!STATUSES.has(filters.status)) throw new BadRequestException(`Unknown status ${filters.status}`);
+      if (!STATUSES.has(filters.status))
+        throw new BadRequestException(`Unknown status ${filters.status}`);
       q.andWhere('a.status = :status', { status: filters.status });
     }
     const day = (key: 'date' | 'startDate' | 'endDate') => {
@@ -135,12 +140,17 @@ export class AttendanceService {
     if (!(month >= 1 && month <= 12) || !(year >= 2000 && year <= 2100)) {
       throw new BadRequestException('month must be 1-12 and year a four-digit year');
     }
-    const employee = await this.repository.manager.getRepository(Employee).findOne({ where: { id: employeeId } });
+    const employee = await this.repository.manager
+      .getRepository(Employee)
+      .findOne({ where: { id: employeeId } });
     if (!employee) throw new NotFoundException(`Employee ${employeeId} not found`);
     const from = `${year}-${String(month).padStart(2, '0')}-01`;
     const to = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
-    const rows = await this.repository.find({ where: { employeeId, date: Between(from, to) as any } });
-    const name = employee.fullName || [employee.firstName, employee.lastName].filter(Boolean).join(' ');
+    const rows = await this.repository.find({
+      where: { employeeId, date: Between(from, to) as any },
+    });
+    const name =
+      employee.fullName || [employee.firstName, employee.lastName].filter(Boolean).join(' ');
     return { employeeId, employeeName: name, month, year, ...monthSummary(rows) };
   }
 
@@ -149,12 +159,15 @@ export class AttendanceService {
    * unique key), updating a row that already exists. All or nothing.
    */
   async bulkMark(rows: BulkAttendanceRow[], enteredBy?: string): Promise<Attendance[]> {
-    if (!Array.isArray(rows) || rows.length === 0) throw new BadRequestException('No attendance rows');
+    if (!Array.isArray(rows) || rows.length === 0)
+      throw new BadRequestException('No attendance rows');
     if (rows.length > 1000) throw new BadRequestException('At most 1000 rows at once');
     rows.forEach((r, i) => {
       if (!r?.employeeId) throw new BadRequestException(`Row ${i + 1}: employee is required`);
-      if (!DATE.test(String(r.date))) throw new BadRequestException(`Row ${i + 1}: date must be YYYY-MM-DD`);
-      if (!STATUSES.has(r.status)) throw new BadRequestException(`Row ${i + 1}: unknown status ${r.status}`);
+      if (!DATE.test(String(r.date)))
+        throw new BadRequestException(`Row ${i + 1}: date must be YYYY-MM-DD`);
+      if (!STATUSES.has(r.status))
+        throw new BadRequestException(`Row ${i + 1}: unknown status ${r.status}`);
       for (const t of [r.checkInTime, r.checkOutTime]) {
         if (t && !TIME.test(t)) throw new BadRequestException(`Row ${i + 1}: times must be HH:MM`);
       }
@@ -163,8 +176,9 @@ export class AttendanceService {
       const repo = m.getRepository(Attendance);
       const saved: Attendance[] = [];
       for (const r of rows) {
-        const row = (await repo.findOne({ where: { employeeId: r.employeeId, date: r.date as any } }))
-          ?? repo.create({ employeeId: r.employeeId, date: r.date as any });
+        const row =
+          (await repo.findOne({ where: { employeeId: r.employeeId, date: r.date as any } })) ??
+          repo.create({ employeeId: r.employeeId, date: r.date as any });
         Object.assign(row, {
           status: r.status as AttendanceStatus,
           checkInTime: r.checkInTime || null,
@@ -175,7 +189,9 @@ export class AttendanceService {
           enteredBy: enteredBy ?? row.enteredBy ?? null,
         });
         row.workingHours =
-          row.checkInTime && row.checkOutTime ? this.calculateWorkingHours(row.checkInTime, row.checkOutTime) : 0;
+          row.checkInTime && row.checkOutTime
+            ? this.calculateWorkingHours(row.checkInTime, row.checkOutTime)
+            : 0;
         saved.push(await repo.save(row));
       }
       return saved;
@@ -195,7 +211,9 @@ export class AttendanceService {
     Object.assign(entity, updateDto);
     if (updateDto?.checkInTime !== undefined || updateDto?.checkOutTime !== undefined) {
       entity.workingHours =
-        entity.checkInTime && entity.checkOutTime ? this.calculateWorkingHours(entity.checkInTime, entity.checkOutTime) : 0;
+        entity.checkInTime && entity.checkOutTime
+          ? this.calculateWorkingHours(entity.checkInTime, entity.checkOutTime)
+          : 0;
     }
     return await this.repository.save(entity);
   }

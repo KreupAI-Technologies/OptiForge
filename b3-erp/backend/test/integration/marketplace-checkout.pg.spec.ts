@@ -42,20 +42,42 @@ describePg('MarketplaceService on a real PostgreSQL', () => {
     );
     const repo = ds.getRepository(SupplierPortalCatalogItem);
     bolt = await repo.save({
-      companyId: C, supplierId: 'V1', supplierName: 'Fasteners Ltd', sku: 'BOLT-M8',
-      name: 'Hex bolt M8', category: 'Fasteners', uom: 'PCS', unitPrice: 2.5, leadTimeDays: 10,
+      companyId: C,
+      supplierId: 'V1',
+      supplierName: 'Fasteners Ltd',
+      sku: 'BOLT-M8',
+      name: 'Hex bolt M8',
+      category: 'Fasteners',
+      uom: 'PCS',
+      unitPrice: 2.5,
+      leadTimeDays: 10,
     } as any);
     nut = await repo.save({
-      companyId: C, supplierId: 'V2', supplierName: 'Nuts Inc', sku: 'NUT-M8',
-      name: 'Hex nut M8', category: 'Fasteners', uom: 'PCS', unitPrice: 0.4,
+      companyId: C,
+      supplierId: 'V2',
+      supplierName: 'Nuts Inc',
+      sku: 'NUT-M8',
+      name: 'Hex nut M8',
+      category: 'Fasteners',
+      uom: 'PCS',
+      unitPrice: 0.4,
     } as any);
     old = await repo.save({
-      companyId: C, supplierId: 'V1', supplierName: 'Fasteners Ltd', sku: 'OLD',
-      name: 'Discontinued washer', status: 'discontinued', unitPrice: 1,
+      companyId: C,
+      supplierId: 'V1',
+      supplierName: 'Fasteners Ltd',
+      sku: 'OLD',
+      name: 'Discontinued washer',
+      status: 'discontinued',
+      unitPrice: 1,
     } as any);
     foreign = await repo.save({
-      companyId: 'company-b', supplierId: 'V9', supplierName: 'Other', sku: 'X',
-      name: 'Hex bolt other company', unitPrice: 1,
+      companyId: 'company-b',
+      supplierId: 'V9',
+      supplierName: 'Other',
+      sku: 'X',
+      name: 'Hex bolt other company',
+      unitPrice: 1,
     } as any);
   });
 
@@ -63,7 +85,7 @@ describePg('MarketplaceService on a real PostgreSQL', () => {
     await ds?.destroy();
   });
 
-  it('lists only the company\'s active catalogue items, with search', async () => {
+  it("lists only the company's active catalogue items, with search", async () => {
     const all = await service.listCatalog(C);
     expect(all.map((c) => c.sku).sort()).toEqual(['BOLT-M8', 'NUT-M8']);
     const found = await service.listCatalog(C, { search: 'bolt' });
@@ -93,7 +115,12 @@ describePg('MarketplaceService on a real PostgreSQL', () => {
     expect(Number(pr.totalAmount)).toBe(320);
     const saved = await ds.getRepository(PurchaseRequisition).findOneByOrFail({ id: pr.id });
     expect(saved.items).toHaveLength(2);
-    expect(saved.items[0]).toMatchObject({ itemCode: 'BOLT-M8', quantity: 120, estimatedUnitPrice: 2.5, estimatedTotal: 300 });
+    expect(saved.items[0]).toMatchObject({
+      itemCode: 'BOLT-M8',
+      quantity: 120,
+      estimatedUnitPrice: 2.5,
+      estimatedTotal: 300,
+    });
     // lead time 10 days drives the required-by date
     expect(String(saved.requiredByDate).slice(0, 10)).toBe('2026-12-26');
     expect(saved.purpose).toContain('Fasteners Ltd');

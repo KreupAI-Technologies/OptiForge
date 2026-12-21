@@ -1,7 +1,22 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CorrectiveActionService } from '../services/corrective-action.service';
-import { CreateCorrectiveActionDto, UpdateCorrectiveActionDto, CorrectiveActionResponseDto } from '../dto';
+import {
+  CreateCorrectiveActionDto,
+  UpdateCorrectiveActionDto,
+  CorrectiveActionResponseDto,
+} from '../dto';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Quality - Corrective Action')
@@ -30,7 +45,10 @@ export class CorrectiveActionController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update corrective action' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateCorrectiveActionDto): Promise<CorrectiveActionResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateCorrectiveActionDto,
+  ): Promise<CorrectiveActionResponseDto> {
     return this.caService.update(id, updateDto);
   }
 
@@ -43,19 +61,28 @@ export class CorrectiveActionController {
 
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit corrective action' })
-  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<CorrectiveActionResponseDto> {
+  async submit(
+    @Param('id') id: string,
+    @SessionActor('submittedBy') submittedBy: string,
+  ): Promise<CorrectiveActionResponseDto> {
     return this.caService.submit(id, submittedBy);
   }
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve corrective action' })
-  async approve(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<CorrectiveActionResponseDto> {
+  async approve(
+    @Param('id') id: string,
+    @SessionActor('approvedBy') approvedBy: string,
+  ): Promise<CorrectiveActionResponseDto> {
     return this.caService.approve(id, approvedBy);
   }
 
   @Post(':id/implement')
   @ApiOperation({ summary: 'Implement corrective action' })
-  async implement(@Param('id') id: string, @SessionActor('implementedBy') implementedBy: string): Promise<CorrectiveActionResponseDto> {
+  async implement(
+    @Param('id') id: string,
+    @SessionActor('implementedBy') implementedBy: string,
+  ): Promise<CorrectiveActionResponseDto> {
     return this.caService.implement(id, implementedBy);
   }
 
@@ -71,7 +98,10 @@ export class CorrectiveActionController {
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close corrective action' })
-  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<CorrectiveActionResponseDto> {
+  async close(
+    @Param('id') id: string,
+    @SessionActor('closedBy') closedBy: string,
+  ): Promise<CorrectiveActionResponseDto> {
     return this.caService.close(id, closedBy);
   }
 }

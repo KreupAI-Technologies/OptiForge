@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { MasterScheduleService } from '../services/master-schedule.service';
@@ -14,7 +23,9 @@ export class MasterScheduleController {
   @Post()
   @ApiOperation({ summary: 'Create a new master schedule' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(MasterSchedule)) createDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
+  async create(
+    @Body(new EntityBodyPipe(MasterSchedule)) createDto: Partial<MasterSchedule>,
+  ): Promise<MasterSchedule> {
     return this.masterScheduleService.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class MasterScheduleController {
   @Put(':id')
   @ApiOperation({ summary: 'Update master schedule' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MasterSchedule)) updateDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(MasterSchedule)) updateDto: Partial<MasterSchedule>,
+  ): Promise<MasterSchedule> {
     return this.masterScheduleService.update(id, updateDto);
   }
 

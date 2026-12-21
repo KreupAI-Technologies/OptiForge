@@ -1,11 +1,32 @@
-import { bucketMinutes, errorRatePct, formatUptime, isOnline, statusOf, toSeries, worstOf, THRESHOLDS } from '../../../src/modules/it-admin/services/system-health';
+import {
+  bucketMinutes,
+  errorRatePct,
+  formatUptime,
+  isOnline,
+  statusOf,
+  toSeries,
+  worstOf,
+  THRESHOLDS,
+} from '../../../src/modules/it-admin/services/system-health';
 import { takeHttpWindow, recordHttpRequest } from '../../../src/common/metrics/metrics';
 import { telemetryIntervalMs } from '../../../src/modules/it-admin/services/server-telemetry.service';
 
-const row = (at: string, over: Partial<Record<string, number | null>> = {}) => ({
-  at, intervalSeconds: 60, cpuPct: 10, memPct: 50, diskPct: 40, eventLoopLagMs: 20, dbLatencyMs: 1, heapUsedMb: 200,
-  requests: 0, errors5xx: 0, avgMs: null, p95Ms: null, ...over,
-}) as any;
+const row = (at: string, over: Partial<Record<string, number | null>> = {}) =>
+  ({
+    at,
+    intervalSeconds: 60,
+    cpuPct: 10,
+    memPct: 50,
+    diskPct: 40,
+    eventLoopLagMs: 20,
+    dbLatencyMs: 1,
+    heapUsedMb: 200,
+    requests: 0,
+    errors5xx: 0,
+    avgMs: null,
+    p95Ms: null,
+    ...over,
+  }) as any;
 
 describe('system health rules', () => {
   it('maps values to statuses and picks the worst', () => {
@@ -26,13 +47,33 @@ describe('system health rules', () => {
 
   it('buckets samples: resources averaged, requests summed per minute, latency weighted', () => {
     const rows = [
-      row('2026-12-20T10:00:10Z', { cpuPct: 40, requests: 100, errors5xx: 1, avgMs: 10, p95Ms: 50 }),
-      row('2026-12-20T10:00:20Z', { cpuPct: 60, requests: 300, errors5xx: 3, avgMs: 30, p95Ms: 90 }),
+      row('2026-12-20T10:00:10Z', {
+        cpuPct: 40,
+        requests: 100,
+        errors5xx: 1,
+        avgMs: 10,
+        p95Ms: 50,
+      }),
+      row('2026-12-20T10:00:20Z', {
+        cpuPct: 60,
+        requests: 300,
+        errors5xx: 3,
+        avgMs: 30,
+        p95Ms: 90,
+      }),
       row('2026-12-20T10:07:00Z', { cpuPct: 20 }),
     ];
     const s = toSeries(rows, 5);
     expect(s).toHaveLength(2);
-    expect(s[0]).toMatchObject({ at: '2026-12-20T10:00:00.000Z', cpuPct: 50, requestsPerMin: 80, errors5xx: 4, errorRatePct: 1, avgMs: 25, p95Ms: 90 });
+    expect(s[0]).toMatchObject({
+      at: '2026-12-20T10:00:00.000Z',
+      cpuPct: 50,
+      requestsPerMin: 80,
+      errors5xx: 4,
+      errorRatePct: 1,
+      avgMs: 25,
+      p95Ms: 90,
+    });
     expect(s[1]).toMatchObject({ cpuPct: 20, requestsPerMin: 0, errorRatePct: null, avgMs: null });
   });
 

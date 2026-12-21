@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export enum FuelRecordStatus {
   VERIFIED = 'verified',
@@ -17,7 +24,7 @@ export class FuelRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true,  length: 50 })
+  @Column({ nullable: true, length: 50 })
   fuelId: string;
 
   @Column({ nullable: true, length: 50 })

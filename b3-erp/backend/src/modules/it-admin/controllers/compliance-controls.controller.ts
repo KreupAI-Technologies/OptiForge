@@ -8,7 +8,10 @@ export class ComplianceControlsController {
   constructor(private readonly service: ComplianceControlsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Security controls checked live for this company, with evidence and the clauses they support' })
+  @ApiOperation({
+    summary:
+      'Security controls checked live for this company, with evidence and the clauses they support',
+  })
   evaluate() {
     return this.service.evaluate();
   }

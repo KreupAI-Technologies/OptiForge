@@ -9,14 +9,10 @@ import {
   Param,
   Query,
   HttpCode,
-  HttpStatus, BadRequestException } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+  HttpStatus,
+  BadRequestException,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { LoanService } from '../services/loan.service';
 import {
   CreateLoanTypeDto,
@@ -151,7 +147,11 @@ export class LoanController {
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: EmployeeLoanResponseDto })
   async approveLoan(@Param('id') id: string, @Body() dto: ApproveLoanDto) {
-    return this.loanService.approveLoan(id, TenantContext.current()?.username ?? 'system', dto.approvedAmount);
+    return this.loanService.approveLoan(
+      id,
+      TenantContext.current()?.username ?? 'system',
+      dto.approvedAmount,
+    );
   }
 
   @Post(':id/reject')
@@ -200,6 +200,4 @@ export class LoanController {
   async getLoanSummary(@Query('companyId') companyId: string) {
     return this.loanService.getLoanSummary(companyId);
   }
-
-
 }

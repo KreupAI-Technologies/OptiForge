@@ -1,4 +1,13 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   AcknowledgeDto,
@@ -111,7 +120,8 @@ export class PerformanceWorkflowController {
   @Permissions('HR_VIEW')
   goals(@Query('scope') scope?: string) {
     const allowed: GoalScope[] = ['mine', 'team', 'department', 'all'];
-    if (scope && !allowed.includes(scope as GoalScope)) throw new BadRequestException(`scope must be one of ${allowed.join(', ')}`);
+    if (scope && !allowed.includes(scope as GoalScope))
+      throw new BadRequestException(`scope must be one of ${allowed.join(', ')}`);
     return this.service.goalList((scope as GoalScope) || 'all');
   }
 

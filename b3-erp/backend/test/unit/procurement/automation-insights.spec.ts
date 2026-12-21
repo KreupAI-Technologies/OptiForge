@@ -1,4 +1,7 @@
-import { cycleTimes, runTrend } from '../../../src/modules/procurement/services/automation-insights';
+import {
+  cycleTimes,
+  runTrend,
+} from '../../../src/modules/procurement/services/automation-insights';
 
 const now = new Date('2026-12-19T00:00:00Z');
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
@@ -37,14 +40,27 @@ describe('cycleTimes', () => {
           { purchaseOrderId: 'a', grnDate: daysAgo(5) },
           { purchaseOrderId: 'b', grnDate: daysAgo(120) },
         ],
-        invoices: [{ purchaseOrderId: 'a', invoiceDate: daysAgo(6) }, { purchaseOrderId: 'b', invoiceDate: daysAgo(125) }],
+        invoices: [
+          { purchaseOrderId: 'a', invoiceDate: daysAgo(6) },
+          { purchaseOrderId: 'b', invoiceDate: daysAgo(125) },
+        ],
       },
       now,
     );
     const [approval, receipt, invoicing] = out;
-    expect(approval).toMatchObject({ currentDays: 2, currentSamples: 1, previousDays: 10, previousSamples: 1 });
+    expect(approval).toMatchObject({
+      currentDays: 2,
+      currentSamples: 1,
+      previousDays: 10,
+      previousSamples: 1,
+    });
     expect(receipt).toMatchObject({ currentDays: 10, previousDays: 20 });
     // b's invoice predates its receipt: ignored.
-    expect(invoicing).toMatchObject({ currentDays: 2, currentSamples: 1, previousDays: null, previousSamples: 0 });
+    expect(invoicing).toMatchObject({
+      currentDays: 2,
+      currentSamples: 1,
+      previousDays: null,
+      previousSamples: 0,
+    });
   });
 });

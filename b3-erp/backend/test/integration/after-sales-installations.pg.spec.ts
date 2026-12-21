@@ -66,7 +66,10 @@ describePg('After-sales installations', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     const svc = new ServiceRequestsService(
       ds.getRepository(ServiceRequestRecord),
       ds.getRepository(ServiceRequestEvent),
@@ -79,7 +82,10 @@ describePg('After-sales installations', () => {
       ds.getRepository(CrmCustomer),
       ds.getRepository(ServiceRequestRecord),
     );
-    const cs = new ServiceContractsService(ds.getRepository(ServiceContractRecord), ds.getRepository(CrmCustomer));
+    const cs = new ServiceContractsService(
+      ds.getRepository(ServiceContractRecord),
+      ds.getRepository(CrmCustomer),
+    );
     fs = new FieldServiceService(
       ds.getRepository(FieldServiceJobRecord),
       ds.getRepository(Technician),
@@ -96,9 +102,13 @@ describePg('After-sales installations', () => {
       ws,
     );
     const c = await desk(() =>
-      ds.getRepository(CrmCustomer).save(
-        ds.getRepository(CrmCustomer).create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
-      ),
+      ds
+        .getRepository(CrmCustomer)
+        .save(
+          ds
+            .getRepository(CrmCustomer)
+            .create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
+        ),
     );
     customerId = c.id;
   });
@@ -125,42 +135,88 @@ describePg('After-sales installations', () => {
         ],
       }),
     );
-    expect(job).toMatchObject({ status: 'pending', totalItems: 2, customerName: 'Harbour Grill', createdBy: 'planner' });
+    expect(job).toMatchObject({
+      status: 'pending',
+      totalItems: 2,
+      customerName: 'Harbour Grill',
+      createdBy: 'planner',
+    });
     expect(job.installationNumber).toMatch(/^INS-\d{4}-00001$/);
 
-    const slot = { scheduledDate: day(1), scheduledTimeSlot: '10:00-12:00', leadTechnicianId: tech.id };
-    await expect(desk(() => inst.schedule(job.id, slot))).rejects.toThrow('Complete the site survey first');
+    const slot = {
+      scheduledDate: day(1),
+      scheduledTimeSlot: '10:00-12:00',
+      leadTechnicianId: tech.id,
+    };
+    await expect(desk(() => inst.schedule(job.id, slot))).rejects.toThrow(
+      'Complete the site survey first',
+    );
     await desk(() => inst.siteSurvey(job.id, { checks: { electrical: true, water: false } }));
     await expect(desk(() => inst.schedule(job.id, slot))).rejects.toThrow('not ready');
-    await expect(desk(() => inst.schedule(job.id, { ...slot, overrideReadiness: true }))).rejects.toThrow('reason');
+    await expect(
+      desk(() => inst.schedule(job.id, { ...slot, overrideReadiness: true })),
+    ).rejects.toThrow('reason');
     await desk(() => inst.siteSurvey(job.id, { checks: { electrical: true, water: true } }));
     const sched = await desk(() => inst.schedule(job.id, slot));
     expect(sched).toMatchObject({ status: 'scheduled', leadTechnician: 'Ravi', siteReady: true });
 
     // The same lead cannot take a second installation in that slot.
     const other = await desk(() =>
-      inst.create({ customerName: 'Walk-in', installationAddress: 'Fort Kochi', equipmentItems: [{ productName: 'Fryer', quantity: 1 }] }),
+      inst.create({
+        customerName: 'Walk-in',
+        installationAddress: 'Fort Kochi',
+        equipmentItems: [{ productName: 'Fryer', quantity: 1 }],
+      }),
     );
     await desk(() => inst.siteSurvey(other.id, { checks: { electrical: true } }));
     await expect(desk(() => inst.schedule(other.id, slot))).rejects.toThrow('already leads');
-    await expect(desk(() => inst.schedule(other.id, { ...slot, scheduledDate: day(-1) }))).rejects.toThrow('today');
+    await expect(
+      desk(() => inst.schedule(other.id, { ...slot, scheduledDate: day(-1) })),
+    ).rejects.toThrow('today');
 
-    await expect(desk(() => inst.complete(job.id, { installationReport: 'All done' }))).rejects.toThrow('cannot be completed');
+    await expect(
+      desk(() => inst.complete(job.id, { installationReport: 'All done' })),
+    ).rejects.toThrow('cannot be completed');
     await desk(() => inst.start(job.id));
-    const prog = await desk(() => inst.progress(job.id, { stepsDone: ['unpacking', 'positioning', 'functional_test'] }));
+    const prog = await desk(() =>
+      inst.progress(job.id, { stepsDone: ['unpacking', 'positioning', 'functional_test'] }),
+    );
     expect(prog.completionPercentage).toBe(43);
     await expect(
-      desk(() => inst.complete(job.id, { installationReport: 'All done', serials: [{ index: 0, serialNumber: 'CO-9' }] })),
+      desk(() =>
+        inst.complete(job.id, {
+          installationReport: 'All done',
+          serials: [{ index: 0, serialNumber: 'CO-9' }],
+        }),
+      ),
     ).rejects.toThrow('functional and safety tests');
-    await desk(() => inst.progress(job.id, { stepsDone: ['unpacking', 'functional_test', 'safety_test', 'customer_training'] }));
-    await expect(desk(() => inst.complete(job.id, { installationReport: 'All done' }))).rejects.toThrow('serial number for Combi oven');
-    const done = await desk(() =>
-      inst.complete(job.id, { installationReport: 'All done', serials: [{ index: 0, serialNumber: 'CO-9' }] }),
+    await desk(() =>
+      inst.progress(job.id, {
+        stepsDone: ['unpacking', 'functional_test', 'safety_test', 'customer_training'],
+      }),
     );
-    expect(done).toMatchObject({ status: 'completed', completionPercentage: 100, testingDone: true });
+    await expect(
+      desk(() => inst.complete(job.id, { installationReport: 'All done' })),
+    ).rejects.toThrow('serial number for Combi oven');
+    const done = await desk(() =>
+      inst.complete(job.id, {
+        installationReport: 'All done',
+        serials: [{ index: 0, serialNumber: 'CO-9' }],
+      }),
+    );
+    expect(done).toMatchObject({
+      status: 'completed',
+      completionPercentage: 100,
+      testingDone: true,
+    });
 
     const handed = await desk(() =>
-      inst.handover(job.id, { signedOffBy: 'Chef Anil', trainingProvided: true, customerRating: 5, registerWarranties: true }),
+      inst.handover(job.id, {
+        signedOffBy: 'Chef Anil',
+        trainingProvided: true,
+        customerRating: 5,
+        registerWarranties: true,
+      }),
     );
     expect(handed.status).toBe('handed_over');
     expect(handed.equipmentItems.every((i) => !!i.warrantyId)).toBe(true);
@@ -176,54 +232,76 @@ describePg('After-sales installations', () => {
 
   it('cancels only before work starts and deletes only pending or cancelled jobs', async () => {
     const job = await desk(() =>
-      inst.create({ customerName: 'Cafe Blue', installationAddress: 'Ernakulam', equipmentItems: [{ productName: 'Range', quantity: 2 }] }),
+      inst.create({
+        customerName: 'Cafe Blue',
+        installationAddress: 'Ernakulam',
+        equipmentItems: [{ productName: 'Range', quantity: 2 }],
+      }),
     );
     const cancelled = await desk(() => inst.cancel(job.id, { reason: 'Customer postponed' }));
-    expect(cancelled).toMatchObject({ status: 'cancelled', cancellationReason: 'Customer postponed' });
-    await expect(desk(() => inst.update(job.id, { remarks: 'x' }))).rejects.toThrow('cannot be edited');
+    expect(cancelled).toMatchObject({
+      status: 'cancelled',
+      cancellationReason: 'Customer postponed',
+    });
+    await expect(desk(() => inst.update(job.id, { remarks: 'x' }))).rejects.toThrow(
+      'cannot be edited',
+    );
     await desk(() => inst.remove(job.id));
     await expect(desk(() => inst.findOne(job.id))).rejects.toThrow('not found');
   });
 
   it('moves stored installation documents into the table', async () => {
-    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.installations', 'INSTALL-000009', $1, $2)`, [
-      A,
-      JSON.stringify({
-        installationNumber: 'INS-2025-00009',
-        customerName: 'Harbour Grill',
-        installationAddress: 'MG Road',
-        equipmentModel: 'Tandoor',
-        equipmentQuantity: 2,
-        scheduledDate: '2025-03-01T00:00:00.000Z',
-        status: 'site_survey_completed',
-        teamLeaderName: 'Ravi',
-      }),
-    ]);
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.installations', 'INSTALL-000009', $1, $2)`,
+      [
+        A,
+        JSON.stringify({
+          installationNumber: 'INS-2025-00009',
+          customerName: 'Harbour Grill',
+          installationAddress: 'MG Road',
+          equipmentModel: 'Tandoor',
+          equipmentQuantity: 2,
+          scheduledDate: '2025-03-01T00:00:00.000Z',
+          status: 'site_survey_completed',
+          teamLeaderName: 'Ravi',
+        }),
+      ],
+    );
     // Started and completed through the old service: its own field names for the times.
-    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.installations', 'INSTALL-000010', $1, $2)`, [
-      A,
-      JSON.stringify({
-        installationNumber: 'INS-2025-00010',
-        customerName: 'Harbour Grill',
-        installationAddress: 'MG Road',
-        equipmentModel: 'Chiller',
-        status: 'completed',
-        actualStartDate: '2025-03-02T09:00:00.000Z',
-        actualCompletionDate: '2025-03-03T17:30:00.000Z',
-      }),
-    ]);
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.installations', 'INSTALL-000010', $1, $2)`,
+      [
+        A,
+        JSON.stringify({
+          installationNumber: 'INS-2025-00010',
+          customerName: 'Harbour Grill',
+          installationAddress: 'MG Road',
+          equipmentModel: 'Chiller',
+          status: 'completed',
+          actualStartDate: '2025-03-02T09:00:00.000Z',
+          actualCompletionDate: '2025-03-03T17:30:00.000Z',
+        }),
+      ],
+    );
     const qr = ds.createQueryRunner();
     await new InstallationsTable1797470300000().up(qr);
     await qr.release();
     const [row] = await desk(() => inst.findAll({ search: 'INS-2025-00009' }));
-    expect(row).toMatchObject({ status: 'scheduled', totalItems: 2, leadTechnician: 'Ravi', overdue: true });
+    expect(row).toMatchObject({
+      status: 'scheduled',
+      totalItems: 2,
+      leadTechnician: 'Ravi',
+      overdue: true,
+    });
     expect(row.equipmentItems[0]).toMatchObject({ productName: 'Tandoor', quantity: 2 });
     const [done] = await desk(() => inst.findAll({ search: 'INS-2025-00010' }));
     expect(done.status).toBe('completed');
     expect(done.actualStartDate).not.toBeNull();
     expect(done.actualEndDate).not.toBeNull();
     // The source documents stay as an archive.
-    const left = await ds.query(`SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.installations'`);
+    const left = await ds.query(
+      `SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.installations'`,
+    );
     expect(left[0].n).toBe(2);
   });
 });

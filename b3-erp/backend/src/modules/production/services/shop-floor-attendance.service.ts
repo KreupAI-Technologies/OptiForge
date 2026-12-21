@@ -24,7 +24,9 @@ export class ShopFloorAttendanceService {
   // End a shift (clock-out) with the production summary from the terminal.
   // If an existing open record id is provided it is closed; otherwise a new
   // closed attendance record is created from the summary payload.
-  async endShift(dto: Partial<ShopFloorAttendance> & { id?: string }): Promise<ShopFloorAttendance> {
+  async endShift(
+    dto: Partial<ShopFloorAttendance> & { id?: string },
+  ): Promise<ShopFloorAttendance> {
     let entity: ShopFloorAttendance | null = null;
     if (dto.id) {
       entity = await this.repo.findOne({ where: { id: dto.id } });

@@ -12,7 +12,10 @@ export class PmScheduleService {
     private readonly repo: Repository<PmScheduleTaskEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmScheduleTaskEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmScheduleTaskEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -68,7 +71,12 @@ export class PmScheduleService {
     const baselinedAt = new Date();
     const by = TenantContext.current()?.username ?? 'system';
     for (const r of rows) {
-      Object.assign(r, { baselineStart: r.startDate, baselineEnd: r.endDate, baselinedAt, baselinedBy: by });
+      Object.assign(r, {
+        baselineStart: r.startDate,
+        baselineEnd: r.endDate,
+        baselinedAt,
+        baselinedBy: by,
+      });
     }
     await this.repo.save(rows);
     return { tasks: rows.length, baselinedAt };
@@ -112,7 +120,13 @@ export class PmScheduleService {
       status: string;
       startDate: string | null;
       endDate: string | null;
-      tasks: Array<{ id: string; name: string; status: string; progress: number; assignee: string | null }>;
+      tasks: Array<{
+        id: string;
+        name: string;
+        status: string;
+        progress: number;
+        assignee: string | null;
+      }>;
     }>
   > {
     const rows = await this.repo.find({
@@ -134,7 +148,13 @@ export class PmScheduleService {
       status: string;
       startDate: string | null;
       endDate: string | null;
-      tasks: Array<{ id: string; name: string; status: string; progress: number; assignee: string | null }>;
+      tasks: Array<{
+        id: string;
+        name: string;
+        status: string;
+        progress: number;
+        assignee: string | null;
+      }>;
     }> = [];
 
     for (const [phase, tasks] of byPhase.entries()) {
@@ -146,13 +166,23 @@ export class PmScheduleService {
 
       let status: string;
       if (progress >= 100) status = 'completed';
-      else if (tasks.some((t) => String(t.status).toLowerCase().includes('block'))) status = 'blocked';
-      else if (progress > 0 || tasks.some((t) => String(t.status).toLowerCase().includes('progress')))
+      else if (tasks.some((t) => String(t.status).toLowerCase().includes('block')))
+        status = 'blocked';
+      else if (
+        progress > 0 ||
+        tasks.some((t) => String(t.status).toLowerCase().includes('progress'))
+      )
         status = 'in-progress';
       else status = 'pending';
 
-      const startDates = tasks.map((t) => t.startDate).filter(Boolean).sort();
-      const endDates = tasks.map((t) => t.endDate).filter(Boolean).sort();
+      const startDates = tasks
+        .map((t) => t.startDate)
+        .filter(Boolean)
+        .sort();
+      const endDates = tasks
+        .map((t) => t.endDate)
+        .filter(Boolean)
+        .sort();
 
       result.push({
         phase,

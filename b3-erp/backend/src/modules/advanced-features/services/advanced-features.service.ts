@@ -29,9 +29,7 @@ export class AdvancedFeaturesService {
       });
       return { data: rows, total: rows.length };
     } catch (err) {
-      this.logger.warn(
-        `listInsights failed, returning empty (${(err as Error)?.message ?? err})`,
-      );
+      this.logger.warn(`listInsights failed, returning empty (${(err as Error)?.message ?? err})`);
       return { data: [], total: 0 };
     }
   }
@@ -66,9 +64,7 @@ export class AdvancedFeaturesService {
         avgConfidence: Number((confSum / rows.length).toFixed(3)),
       };
     } catch (err) {
-      this.logger.warn(
-        `insightStats failed, returning empty (${(err as Error)?.message ?? err})`,
-      );
+      this.logger.warn(`insightStats failed, returning empty (${(err as Error)?.message ?? err})`);
       return empty;
     }
   }
@@ -111,13 +107,10 @@ export class AdvancedFeaturesService {
         processing: byStatus['processing'] ?? 0,
         queued: byStatus['queued'] ?? 0,
         failed: byStatus['failed'] ?? 0,
-        avgConfidence:
-          confCount > 0 ? Number((confSum / confCount).toFixed(3)) : 0,
+        avgConfidence: confCount > 0 ? Number((confSum / confCount).toFixed(3)) : 0,
       };
     } catch (err) {
-      this.logger.warn(
-        `ocrStats failed, returning empty (${(err as Error)?.message ?? err})`,
-      );
+      this.logger.warn(`ocrStats failed, returning empty (${(err as Error)?.message ?? err})`);
       return empty;
     }
   }

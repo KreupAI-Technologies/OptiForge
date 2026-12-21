@@ -1,24 +1,10 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { EstimationBomImportSession } from '../entities/bom-import-session.entity';
-import {
-  BomImportInput,
-  BomImportSessionService,
-} from '../services/bom-import-session.service';
+import { BomImportInput, BomImportSessionService } from '../services/bom-import-session.service';
 
 @Controller('estimation/bom-import')
 export class BomImportSessionController {
-  constructor(
-    private readonly bomImportSessionService: BomImportSessionService,
-  ) {}
+  constructor(private readonly bomImportSessionService: BomImportSessionService) {}
 
   @Post()
   create(
@@ -45,10 +31,7 @@ export class BomImportSessionController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.bomImportSessionService.delete(companyId, id);
   }
 }

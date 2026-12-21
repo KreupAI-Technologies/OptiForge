@@ -150,8 +150,9 @@ export class VehicleTypeSeederService {
           hasGpsTracking: true,
           // Features based on vehicle type
           hasRefrigeration: false,
-          hasTailLift: vehicleTypeData.vehicleType === VehicleType.CONTAINER ||
-                       vehicleTypeData.vehicleType === VehicleType.TRAILER,
+          hasTailLift:
+            vehicleTypeData.vehicleType === VehicleType.CONTAINER ||
+            vehicleTypeData.vehicleType === VehicleType.TRAILER,
           hasSecuritySystem: vehicleTypeData.loadCapacity >= 7000,
           // Financial (reference values)
           currency: 'INR',
@@ -176,7 +177,11 @@ export class VehicleTypeSeederService {
     this.logger.log('Vehicle type reference seeding completed.');
   }
 
-  private getDefaultDimensions(vehicleType: VehicleType): { length?: number; width?: number; height?: number } {
+  private getDefaultDimensions(vehicleType: VehicleType): {
+    length?: number;
+    width?: number;
+    height?: number;
+  } {
     switch (vehicleType) {
       case VehicleType.MOTORCYCLE:
         return { length: 2.0, width: 0.8, height: 1.2 };

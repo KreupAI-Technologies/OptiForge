@@ -22,11 +22,17 @@ export class PerformanceAnalyticsController {
   constructor(private readonly dataSource: DataSource) {}
 
   @Get()
-  @ApiOperation({ summary: 'Review KPIs, monthly trend, rating distribution, department comparison (YoY) and competencies' })
+  @ApiOperation({
+    summary:
+      'Review KPIs, monthly trend, rating distribution, department comparison (YoY) and competencies',
+  })
   async get(@Query('year') year?: string, @Query('department') department?: string) {
     const y = year ? Number(year) : new Date().getFullYear();
-    if (!Number.isInteger(y) || y < 2000 || y > 2100) throw new BadRequestException('year must be like 2026');
-    const reviews = await this.dataSource.getRepository(PerformanceReview).find({ relations: { employee: { department: true } } });
+    if (!Number.isInteger(y) || y < 2000 || y > 2100)
+      throw new BadRequestException('year must be like 2026');
+    const reviews = await this.dataSource
+      .getRepository(PerformanceReview)
+      .find({ relations: { employee: { department: true } } });
     const pips = await this.dataSource.getRepository(PerformanceImprovementPlan).find();
     const pipEmployees = pips.length
       ? await this.dataSource.getRepository(Employee).find({

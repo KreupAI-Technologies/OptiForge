@@ -15,6 +15,8 @@ export class MaterialRequirementSupplyType1797480500000 implements MigrationInte
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "production_material_requirements" DROP COLUMN IF EXISTS "supply_type"`);
+    await queryRunner.query(
+      `ALTER TABLE "production_material_requirements" DROP COLUMN IF EXISTS "supply_type"`,
+    );
   }
 }

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, IsNull } from 'typeorm';
 import {
@@ -10,11 +6,7 @@ import {
   StockTransferLine,
   TransferStatus,
 } from '../entities/stock-transfer.entity';
-import {
-  CreateStockTransferDto,
-  UpdateStockTransferDto,
-  StockTransferResponseDto,
-} from '../dto';
+import { CreateStockTransferDto, UpdateStockTransferDto, StockTransferResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { StockEntryType } from '../entities/stock-entry.entity';
@@ -41,61 +33,60 @@ export class StockTransferService {
     private readonly stockTransferLineRepository: Repository<StockTransferLine>,
     private readonly dataSource: DataSource,
     private readonly stockEntryService: StockEntryService,
-  ) { }
+  ) {}
 
-  async create(
-    createDto: CreateStockTransferDto,
-  ): Promise<StockTransferResponseDto> {
-    return this.dataSource.transaction(async (manager) => {
-      const transferNumber = await this.generateTransferNumber();
+  async create(createDto: CreateStockTransferDto): Promise<StockTransferResponseDto> {
+    return this.dataSource
+      .transaction(async (manager) => {
+        const transferNumber = await this.generateTransferNumber();
 
-      // Lines are saved below; passing them here too would save them twice
-      // (the relation cascades).
-      const { lines: _lines, ...header } = createDto;
-      if (createDto.fromWarehouseId === createDto.toWarehouseId) {
-        throw new BadRequestException('Source and destination warehouses must differ');
-      }
-      // Warehouse names are stored on the transfer (not-null columns); the
-      // client sends only ids.
-      const names = new Map(
-        (
-          await manager.find(Warehouse, {
-            where: [{ id: createDto.fromWarehouseId }, { id: createDto.toWarehouseId }],
-            select: ['id', 'warehouseName', 'warehouseCode'],
-          })
-        ).map((w) => [w.id, w.warehouseName || w.warehouseCode]),
-      );
-      for (const id of [createDto.fromWarehouseId, createDto.toWarehouseId]) {
-        if (!names.has(id)) throw new BadRequestException(`Unknown warehouse ${id}`);
-      }
-      const transfer = manager.create(StockTransfer, {
-        ...header,
-        fromWarehouseName: names.get(createDto.fromWarehouseId),
-        toWarehouseName: names.get(createDto.toWarehouseId),
-        transferNumber,
-        status: TransferStatus.DRAFT,
-        totalValue: 0,
-      });
+        // Lines are saved below; passing them here too would save them twice
+        // (the relation cascades).
+        const { lines: _lines, ...header } = createDto;
+        if (createDto.fromWarehouseId === createDto.toWarehouseId) {
+          throw new BadRequestException('Source and destination warehouses must differ');
+        }
+        // Warehouse names are stored on the transfer (not-null columns); the
+        // client sends only ids.
+        const names = new Map(
+          (
+            await manager.find(Warehouse, {
+              where: [{ id: createDto.fromWarehouseId }, { id: createDto.toWarehouseId }],
+              select: ['id', 'warehouseName', 'warehouseCode'],
+            })
+          ).map((w) => [w.id, w.warehouseName || w.warehouseCode]),
+        );
+        for (const id of [createDto.fromWarehouseId, createDto.toWarehouseId]) {
+          if (!names.has(id)) throw new BadRequestException(`Unknown warehouse ${id}`);
+        }
+        const transfer = manager.create(StockTransfer, {
+          ...header,
+          fromWarehouseName: names.get(createDto.fromWarehouseId),
+          toWarehouseName: names.get(createDto.toWarehouseId),
+          transferNumber,
+          status: TransferStatus.DRAFT,
+          totalValue: 0,
+        });
 
-      const saved = await manager.save(StockTransfer, transfer);
+        const saved = await manager.save(StockTransfer, transfer);
 
-      const lines = createDto.lines.map((lineDto) =>
-        manager.create(StockTransferLine, {
-          ...lineDto,
-          stockTransferId: saved.id,
-          dispatchedQuantity: 0,
-          receivedQuantity: 0,
-        }),
-      );
+        const lines = createDto.lines.map((lineDto) =>
+          manager.create(StockTransferLine, {
+            ...lineDto,
+            stockTransferId: saved.id,
+            dispatchedQuantity: 0,
+            receivedQuantity: 0,
+          }),
+        );
 
-      await manager.save(StockTransferLine, lines);
-      return saved.id;
-    }).then((id) => this.findOne(id));
+        await manager.save(StockTransferLine, lines);
+        return saved.id;
+      })
+      .then((id) => this.findOne(id));
   }
 
   async findAll(filters?: any): Promise<StockTransferResponseDto[]> {
-    const query =
-      this.stockTransferRepository.createQueryBuilder('stockTransfer');
+    const query = this.stockTransferRepository.createQueryBuilder('stockTransfer');
 
     if (filters?.status) {
       query.andWhere('stockTransfer.status = :status', {
@@ -136,10 +127,7 @@ export class StockTransferService {
     return this.mapToResponseDto(transfer);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateStockTransferDto,
-  ): Promise<StockTransferResponseDto> {
+  async update(id: string, updateDto: UpdateStockTransferDto): Promise<StockTransferResponseDto> {
     const transfer = await this.stockTransferRepository.findOne({
       where: { id },
     });
@@ -186,7 +174,12 @@ export class StockTransferService {
     }
 
     // Resubmitting a dispatched transfer would let it be dispatched again.
-    assertStatusFor(transfer.status, [TransferStatus.DRAFT, TransferStatus.REJECTED], 'submit', 'stock transfer');
+    assertStatusFor(
+      transfer.status,
+      [TransferStatus.DRAFT, TransferStatus.REJECTED],
+      'submit',
+      'stock transfer',
+    );
     transfer.status = TransferStatus.SUBMITTED;
     await this.stockTransferRepository.save(transfer);
     return this.findOne(id);
@@ -201,13 +194,8 @@ export class StockTransferService {
       throw new NotFoundException(`Stock transfer with ID ${id} not found`);
     }
 
-    if (
-      transfer.status !== TransferStatus.SUBMITTED &&
-      transfer.status !== TransferStatus.DRAFT
-    ) {
-      throw new BadRequestException(
-        'Only submitted transfers can be approved',
-      );
+    if (transfer.status !== TransferStatus.SUBMITTED && transfer.status !== TransferStatus.DRAFT) {
+      throw new BadRequestException('Only submitted transfers can be approved');
     }
 
     transfer.status = TransferStatus.APPROVED;
@@ -216,10 +204,7 @@ export class StockTransferService {
     return this.findOne(id);
   }
 
-  async reject(
-    id: string,
-    rejectionReason?: string,
-  ): Promise<StockTransferResponseDto> {
+  async reject(id: string, rejectionReason?: string): Promise<StockTransferResponseDto> {
     const transfer = await this.stockTransferRepository.findOne({
       where: { id },
     });
@@ -233,9 +218,7 @@ export class StockTransferService {
       transfer.status === TransferStatus.IN_TRANSIT ||
       transfer.status === TransferStatus.CANCELLED
     ) {
-      throw new BadRequestException(
-        `Cannot reject a transfer in status ${transfer.status}`,
-      );
+      throw new BadRequestException(`Cannot reject a transfer in status ${transfer.status}`);
     }
 
     transfer.status = TransferStatus.REJECTED;
@@ -298,19 +281,27 @@ export class StockTransferService {
           const rate = rateOf.get(line.itemId) ?? 0;
           const qty = Number(line.requestedQuantity);
           total += rate * qty;
-          await manager.update(StockTransferLine, { id: line.id }, {
-            dispatchedQuantity: qty,
-            rate,
-            amount: round2(rate * qty),
-          });
+          await manager.update(
+            StockTransferLine,
+            { id: line.id },
+            {
+              dispatchedQuantity: qty,
+              rate,
+              amount: round2(rate * qty),
+            },
+          );
         }
-        await manager.update(StockTransfer, { id }, {
-          dispatchedAt: new Date(),
-          dispatchedBy: TenantContext.current()?.userId,
-          dispatchedByName: TenantContext.current()?.username,
-          dispatchStockEntryId: entry.id,
-          totalValue: round2(total),
-        });
+        await manager.update(
+          StockTransfer,
+          { id },
+          {
+            dispatchedAt: new Date(),
+            dispatchedBy: TenantContext.current()?.userId,
+            dispatchedByName: TenantContext.current()?.username,
+            dispatchStockEntryId: entry.id,
+            totalValue: round2(total),
+          },
+        );
       });
     } catch (err) {
       await this.stockTransferRepository.update(
@@ -328,7 +319,10 @@ export class StockTransferService {
    * destination warehouse; damaged and missing quantity is written off from
    * transit (a Scrap entry) and recorded on the line as damage / shortage.
    */
-  async receive(id: string, receiveData?: ReceiveStockTransferDto): Promise<StockTransferResponseDto> {
+  async receive(
+    id: string,
+    receiveData?: ReceiveStockTransferDto,
+  ): Promise<StockTransferResponseDto> {
     const claimed = await this.stockTransferRepository.update(
       { id, status: TransferStatus.IN_TRANSIT },
       { status: TransferStatus.RECEIVED },
@@ -369,7 +363,9 @@ export class StockTransferService {
         fromLocationId: TRANSIT_WAREHOUSE_ID,
         ...(to ? { toLocationId: to } : {}),
       });
-      const receiptLines = plan.filter((p) => p.received > 0).map((p) => mk(p.received, p.line, transfer.toWarehouseId));
+      const receiptLines = plan
+        .filter((p) => p.received > 0)
+        .map((p) => mk(p.received, p.line, transfer.toWarehouseId));
       const lossLines = plan
         .filter((p) => p.damaged + p.shortage > 0)
         .map((p) => mk(p.damaged + p.shortage, p.line));
@@ -399,12 +395,16 @@ export class StockTransferService {
       }
       await this.dataSource.transaction(async (manager) => {
         for (const p of plan) {
-          await manager.update(StockTransferLine, { id: p.line.id }, {
-            receivedQuantity: p.received,
-            acceptedQuantity: p.received,
-            damageQuantity: p.damaged,
-            shortageQuantity: p.shortage,
-          });
+          await manager.update(
+            StockTransferLine,
+            { id: p.line.id },
+            {
+              receivedQuantity: p.received,
+              acceptedQuantity: p.received,
+              damageQuantity: p.damaged,
+              shortageQuantity: p.shortage,
+            },
+          );
         }
         await manager.update(StockTransfer, { id }, {
           receivedAt: new Date(),

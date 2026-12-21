@@ -7,7 +7,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SystemConfig, ConfigDataType, ConfigCategory, ConfigStatus } from '../entities/system-config.entity';
+import {
+  SystemConfig,
+  ConfigDataType,
+  ConfigCategory,
+  ConfigStatus,
+} from '../entities/system-config.entity';
 import { CreateSystemConfigDto } from '../dto/create-system-config.dto';
 import { UpdateSystemConfigDto } from '../dto/update-system-config.dto';
 import { AuditLogService } from './audit-log.service';
@@ -17,7 +22,11 @@ import { AuditLogService } from './audit-log.service';
  * (seeding can be off, or the database predates them): setValue creates them
  * on first save instead of failing.
  */
-export const PAGE_MANAGED_CONFIGS: Array<Pick<SystemConfig, 'key' | 'name' | 'description' | 'category' | 'dataType' | 'module'> & { defaultValue: string }> = [
+export const PAGE_MANAGED_CONFIGS: Array<
+  Pick<SystemConfig, 'key' | 'name' | 'description' | 'category' | 'dataType' | 'module'> & {
+    defaultValue: string;
+  }
+> = [
   {
     key: 'company.logo',
     name: 'Company Logo',
@@ -38,12 +47,36 @@ export const PAGE_MANAGED_CONFIGS: Array<Pick<SystemConfig, 'key' | 'name' | 'de
   },
   ...(
     [
-      ['it.session.settings', 'Session Settings', 'Session timeout and concurrency, as set on IT Admin > Security > Sessions'],
-      ['it.branding', 'Branding', 'Colours and logos, as set on IT Admin > Customization > Branding'],
-      ['it.sso.config', 'Single Sign-On', 'SSO provider settings, as set on IT Admin > Security > SSO'],
-      ['preferences.appearance', 'Appearance', 'Theme and layout preferences (Settings > Appearance)'],
-      ['preferences.localization', 'Localization', 'Language, number and date preferences (Settings > Localization)'],
-      ['preferences.notifications', 'Notification Preferences', 'Notification preferences (Settings > Notifications)'],
+      [
+        'it.session.settings',
+        'Session Settings',
+        'Session timeout and concurrency, as set on IT Admin > Security > Sessions',
+      ],
+      [
+        'it.branding',
+        'Branding',
+        'Colours and logos, as set on IT Admin > Customization > Branding',
+      ],
+      [
+        'it.sso.config',
+        'Single Sign-On',
+        'SSO provider settings, as set on IT Admin > Security > SSO',
+      ],
+      [
+        'preferences.appearance',
+        'Appearance',
+        'Theme and layout preferences (Settings > Appearance)',
+      ],
+      [
+        'preferences.localization',
+        'Localization',
+        'Language, number and date preferences (Settings > Localization)',
+      ],
+      [
+        'preferences.notifications',
+        'Notification Preferences',
+        'Notification preferences (Settings > Notifications)',
+      ],
     ] as const
   ).map(([key, name, description]) => ({
     key,
@@ -62,21 +95,16 @@ export class SystemConfigService {
     @InjectRepository(SystemConfig)
     private readonly repository: Repository<SystemConfig>,
     private readonly auditLogService: AuditLogService,
-  ) { }
+  ) {}
 
-  async create(
-    createDto: CreateSystemConfigDto,
-    createdBy?: string,
-  ): Promise<SystemConfig> {
+  async create(createDto: CreateSystemConfigDto, createdBy?: string): Promise<SystemConfig> {
     // Check if key already exists
     const existing = await this.repository.findOne({
       where: { key: createDto.key },
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Config with key ${createDto.key} already exists`,
-      );
+      throw new ConflictException(`Config with key ${createDto.key} already exists`);
     }
 
     const config = this.repository.create({
@@ -172,11 +200,7 @@ export class SystemConfigService {
     }
   }
 
-  async setValue(
-    key: string,
-    value: any,
-    updatedBy?: string,
-  ): Promise<SystemConfig> {
+  async setValue(key: string, value: any, updatedBy?: string): Promise<SystemConfig> {
     const known = PAGE_MANAGED_CONFIGS.find((c) => c.key === key);
     const config =
       (known && (await this.repository.findOne({ where: { key } }))) ||

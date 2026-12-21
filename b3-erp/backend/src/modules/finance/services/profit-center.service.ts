@@ -37,7 +37,9 @@ export class ProfitCenterService {
   constructor(private readonly dataSource: DataSource) {}
 
   async performance(from?: string, to?: string): Promise<ProfitCenterPerformance[]> {
-    const centers = await this.dataSource.getRepository(CostCenter).find({ order: { costCenterCode: 'ASC' } });
+    const centers = await this.dataSource
+      .getRepository(CostCenter)
+      .find({ order: { costCenterCode: 'ASC' } });
     const profitCenters = centers.filter((c) => c.isProfitCenter);
     if (profitCenters.length === 0) return [];
 
@@ -52,14 +54,21 @@ export class ProfitCenterService {
       .addSelect('COUNT(*)', 'lines')
       .where('gl.status = :posted', { posted: EntryStatus.POSTED })
       .andWhere('gl.costCenter IS NOT NULL')
-      .andWhere('a.accountType IN (:...types)', { types: [AccountType.INCOME, AccountType.EXPENSE] })
+      .andWhere('a.accountType IN (:...types)', {
+        types: [AccountType.INCOME, AccountType.EXPENSE],
+      })
       .groupBy('gl.costCenter')
       .addGroupBy('a.accountType')
       .addGroupBy('a.accountSubType');
     if (from) qb.andWhere('gl.postingDate >= :from', { from });
     if (to) qb.andWhere('gl.postingDate <= :to', { to });
-    const rows: Array<{ costCenter: string; accountType: string; accountSubType: string; net: string; lines: string }> =
-      await qb.getRawMany();
+    const rows: Array<{
+      costCenter: string;
+      accountType: string;
+      accountSubType: string;
+      net: string;
+      lines: string;
+    }> = await qb.getRawMany();
 
     return profitCenters.map((pc) => {
       const members = [pc, ...centers.filter((c) => c.parentCostCenterId === pc.id)];

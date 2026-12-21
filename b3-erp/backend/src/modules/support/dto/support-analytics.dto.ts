@@ -1,26 +1,35 @@
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class SupportAnalyticsQueryDto {
-  @IsOptional() @IsDateString()
+  @IsOptional()
+  @IsDateString()
   from?: string;
 
-  @IsOptional() @IsDateString()
+  @IsOptional()
+  @IsDateString()
   to?: string;
 
-  @IsOptional() @IsIn(['day', 'week', 'month'])
+  @IsOptional()
+  @IsIn(['day', 'week', 'month'])
   groupBy?: 'day' | 'week' | 'month';
 
   /** Comma separated. */
-  @IsOptional() @IsString() @MaxLength(100)
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
   priority?: string;
 
   /** Comma separated. */
-  @IsOptional() @IsString() @MaxLength(200)
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
   channel?: string;
 
-  @IsOptional() @IsUUID()
+  @IsOptional()
+  @IsUUID()
   categoryId?: string;
 
-  @IsOptional() @IsUUID()
+  @IsOptional()
+  @IsUUID()
   agentId?: string;
 }

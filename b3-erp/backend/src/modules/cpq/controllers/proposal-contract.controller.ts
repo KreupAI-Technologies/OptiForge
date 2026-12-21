@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   ContentLibraryItem,
   Contract,
@@ -33,9 +23,7 @@ import {
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq')
 export class ProposalContractController {
-  constructor(
-    private readonly proposalContractService: ProposalContractService,
-  ) {}
+  constructor(private readonly proposalContractService: ProposalContractService) {}
 
   // Proposals
   @Post('proposals')
@@ -196,11 +184,7 @@ export class ProposalContractController {
     @Param('id') templateId: string,
     @Body(new EntityBodyPipe(Proposal)) data: Partial<Proposal>,
   ): Promise<Proposal> {
-    return this.proposalContractService.createProposalFromTemplate(
-      companyId,
-      templateId,
-      data,
-    );
+    return this.proposalContractService.createProposalFromTemplate(companyId, templateId, data);
   }
 
   // Content Library
@@ -232,11 +216,7 @@ export class ProposalContractController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(ContentLibraryItem)) data: Partial<ContentLibraryItem>,
   ): Promise<ContentLibraryItem> {
-    return this.proposalContractService.updateContentLibraryItem(
-      companyId,
-      id,
-      data,
-    );
+    return this.proposalContractService.updateContentLibraryItem(companyId, id, data);
   }
 
   @Post('content-library/:id/use')
@@ -287,10 +267,7 @@ export class ProposalContractController {
     @Headers('x-company-id') companyId: string,
     @Query('days') days: string,
   ): Promise<Contract[]> {
-    return this.proposalContractService.getExpiringContracts(
-      companyId,
-      parseInt(days, 10) || 30,
-    );
+    return this.proposalContractService.getExpiringContracts(companyId, parseInt(days, 10) || 30);
   }
 
   @Get('contracts/:id')
@@ -447,11 +424,7 @@ export class ProposalContractController {
     @Param('id') templateId: string,
     @Body(new EntityBodyPipe(Contract)) data: Partial<Contract>,
   ): Promise<Contract> {
-    return this.proposalContractService.createContractFromTemplate(
-      companyId,
-      templateId,
-      data,
-    );
+    return this.proposalContractService.createContractFromTemplate(companyId, templateId, data);
   }
 
   // Contract Clauses Library
@@ -487,10 +460,7 @@ export class ProposalContractController {
   }
 
   @Delete('clauses/:id')
-  deleteClause(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  deleteClause(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.proposalContractService.deleteClause(companyId, id);
   }
 }

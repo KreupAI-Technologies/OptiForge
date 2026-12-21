@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ShiftService } from '../services/shift.service';
@@ -22,7 +31,9 @@ export class ShiftController {
   @ApiOperation({ summary: 'Get all shifts' })
   @ApiQuery({ name: 'isActive', required: false })
   async findAll(@Query('isActive') isActive?: string): Promise<Shift[]> {
-    return this.shiftService.findAll({ isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined });
+    return this.shiftService.findAll({
+      isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined,
+    });
   }
 
   @Get('current')
@@ -42,7 +53,10 @@ export class ShiftController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shift' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(Shift)) updateDto: Partial<Shift>): Promise<Shift> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(Shift)) updateDto: Partial<Shift>,
+  ): Promise<Shift> {
     return this.shiftService.update(id, updateDto);
   }
 

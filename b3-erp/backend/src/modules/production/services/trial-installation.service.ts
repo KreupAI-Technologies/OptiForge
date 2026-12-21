@@ -15,7 +15,10 @@ export class TrialInstallationService {
     return this.repo.save(entity);
   }
 
-  async findAll(filters?: { status?: string; installationType?: string }): Promise<TrialInstallation[]> {
+  async findAll(filters?: {
+    status?: string;
+    installationType?: string;
+  }): Promise<TrialInstallation[]> {
     const query = this.repo.createQueryBuilder('t');
     if (filters?.status) {
       query.andWhere('t.status = :status', { status: filters.status });

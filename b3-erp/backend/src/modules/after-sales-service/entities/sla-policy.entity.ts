@@ -1,5 +1,13 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  BeforeInsert,
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 export interface SlaEscalationStep {
   /** Escalation level reached (1, 2, 3 ...). */

@@ -30,18 +30,26 @@ export class CrmProposalService {
 
   async create(data: Partial<CrmProposal>): Promise<CrmProposal> {
     const today = new Date().toISOString().slice(0, 10);
-    return this.repo.save(this.repo.create({
-      ...data,
-      proposalNumber: data.proposalNumber?.trim() || (await this.nextNumber()),
-      createdDate: data.createdDate || today,
-      lastActivity: data.lastActivity || today,
-    }));
+    return this.repo.save(
+      this.repo.create({
+        ...data,
+        proposalNumber: data.proposalNumber?.trim() || (await this.nextNumber()),
+        createdDate: data.createdDate || today,
+        lastActivity: data.lastActivity || today,
+      }),
+    );
   }
 
   /** A new draft copy with its own number; submission dates are not copied. */
   async duplicate(id: string): Promise<CrmProposal> {
     const src = await this.findOne(id);
-    const { id: _id, createdAt: _c, updatedAt: _u, proposalNumber: _n, ...rest } = src as CrmProposal & { updatedAt?: Date };
+    const {
+      id: _id,
+      createdAt: _c,
+      updatedAt: _u,
+      proposalNumber: _n,
+      ...rest
+    } = src as CrmProposal & { updatedAt?: Date };
     return this.create({
       ...rest,
       title: `${src.title} (copy)`,

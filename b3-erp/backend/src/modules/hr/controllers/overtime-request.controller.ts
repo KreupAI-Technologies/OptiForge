@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { OvertimeRequestService } from '../services/overtime-request.service';
 import { OvertimeRequest } from '../entities/overtime-request.entity';
@@ -34,7 +25,8 @@ export class OvertimeRequestController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(OvertimeRequest)) body: Partial<OvertimeRequest> & { companyId: string },
+    @Body(new EntityBodyPipe(OvertimeRequest))
+    body: Partial<OvertimeRequest> & { companyId: string },
   ): Promise<OvertimeRequest> {
     return this.service.create({
       ...body,

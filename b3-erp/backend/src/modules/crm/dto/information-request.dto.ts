@@ -1,4 +1,12 @@
-import { IsDateString, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import {
   INFORMATION_REQUEST_PRIORITIES,
   INFORMATION_REQUEST_TYPES,

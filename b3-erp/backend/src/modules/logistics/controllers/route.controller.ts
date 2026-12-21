@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RouteService } from '../services/route.service';
-import {
-  CreateRouteDto,
-  UpdateRouteDto,
-  RouteResponseDto,
-} from '../dto';
+import { CreateRouteDto, UpdateRouteDto, RouteResponseDto } from '../dto';
 
 @ApiTags('Logistics - Route')
 @Controller('logistics/routes')
@@ -35,9 +25,7 @@ export class RouteController {
     status: HttpStatus.CREATED,
     type: RouteResponseDto,
   })
-  async create(
-    @Body() createDto: CreateRouteDto,
-  ): Promise<RouteResponseDto> {
+  async create(@Body() createDto: CreateRouteDto): Promise<RouteResponseDto> {
     return this.routeService.create(createDto);
   }
 

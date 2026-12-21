@@ -2,7 +2,11 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ShopFloorControl, ShopFloorStatus } from '../entities/shop-floor-control.entity';
-import { CreateShopFloorControlDto, UpdateShopFloorControlDto, ShopFloorControlResponseDto } from '../dto';
+import {
+  CreateShopFloorControlDto,
+  UpdateShopFloorControlDto,
+  ShopFloorControlResponseDto,
+} from '../dto';
 
 @Injectable()
 export class ShopFloorControlService {
@@ -61,7 +65,10 @@ export class ShopFloorControlService {
     return this.mapToResponseDto(entry);
   }
 
-  async update(id: string, updateDto: UpdateShopFloorControlDto): Promise<ShopFloorControlResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateShopFloorControlDto,
+  ): Promise<ShopFloorControlResponseDto> {
     const entry = await this.shopFloorRepository.findOne({ where: { id } });
 
     if (!entry) {
@@ -95,7 +102,9 @@ export class ShopFloorControlService {
       throw new BadRequestException(`${entry.entryNumber} is already running`);
     }
     if (entry.status === ShopFloorStatus.COMPLETED || entry.status === ShopFloorStatus.CANCELLED) {
-      throw new BadRequestException(`${entry.entryNumber} is ${entry.status.toLowerCase()} and cannot be started`);
+      throw new BadRequestException(
+        `${entry.entryNumber} is ${entry.status.toLowerCase()} and cannot be started`,
+      );
     }
 
     const resuming = entry.status === ShopFloorStatus.PAUSED;
@@ -116,7 +125,9 @@ export class ShopFloorControlService {
       throw new NotFoundException(`Shop Floor Control entry with ID ${id} not found`);
     }
     if (entry.status !== ShopFloorStatus.IN_PROGRESS) {
-      throw new BadRequestException(`Only a running entry can be paused; ${entry.entryNumber} is ${entry.status}`);
+      throw new BadRequestException(
+        `Only a running entry can be paused; ${entry.entryNumber} is ${entry.status}`,
+      );
     }
 
     entry.status = ShopFloorStatus.PAUSED;
@@ -136,9 +147,14 @@ export class ShopFloorControlService {
       throw new NotFoundException(`Shop Floor Control entry with ID ${id} not found`);
     }
     if (entry.status === ShopFloorStatus.COMPLETED || entry.status === ShopFloorStatus.CANCELLED) {
-      throw new BadRequestException(`${entry.entryNumber} is already ${entry.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `${entry.entryNumber} is already ${entry.status.toLowerCase()}`,
+      );
     }
-    const qty = completedQty === undefined || completedQty === null ? Number(entry.completedQuantity) : Number(completedQty);
+    const qty =
+      completedQty === undefined || completedQty === null
+        ? Number(entry.completedQuantity)
+        : Number(completedQty);
     if (!Number.isFinite(qty) || qty < 0) {
       throw new BadRequestException('completedQuantity must be a non-negative number');
     }
@@ -155,19 +171,25 @@ export class ShopFloorControlService {
 
     // Calculate efficiency
     if (Number(entry.standardTimeMinutes) > 0 && entry.durationMinutes > 0) {
-      entry.efficiencyPercentage = Math.min(999.99, Math.round((Number(entry.standardTimeMinutes) / entry.durationMinutes) * 10000) / 100);
+      entry.efficiencyPercentage = Math.min(
+        999.99,
+        Math.round((Number(entry.standardTimeMinutes) / entry.durationMinutes) * 10000) / 100,
+      );
     }
 
     const updatedEntry = await this.shopFloorRepository.save(entry);
     return this.mapToResponseDto(updatedEntry);
   }
 
-  async reportDowntime(id: string, downtimeData: {
-    category: string;
-    minutes: number;
-    reason: string;
-    remarks?: string;
-  }): Promise<ShopFloorControlResponseDto> {
+  async reportDowntime(
+    id: string,
+    downtimeData: {
+      category: string;
+      minutes: number;
+      reason: string;
+      remarks?: string;
+    },
+  ): Promise<ShopFloorControlResponseDto> {
     const entry = await this.shopFloorRepository.findOne({ where: { id } });
 
     if (!entry) {

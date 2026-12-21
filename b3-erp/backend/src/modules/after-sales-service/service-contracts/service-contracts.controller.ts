@@ -20,7 +20,11 @@ export class ServiceContractsController {
 
   /** state: draft, active, expiring, expired, suspended, terminated, renewed (comma separated). */
   @Get()
-  findAll(@Query('state') state?: string, @Query('customerId') customerId?: string, @Query('search') search?: string) {
+  findAll(
+    @Query('state') state?: string,
+    @Query('customerId') customerId?: string,
+    @Query('search') search?: string,
+  ) {
     return this.service.findAll({ state, customerId, search });
   }
 

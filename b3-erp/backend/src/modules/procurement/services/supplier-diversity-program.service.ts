@@ -43,10 +43,7 @@ export class SupplierDiversityProgramService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<SupplierDiversityProgram> {
+  async findOne(companyId: string, id: string): Promise<SupplierDiversityProgram> {
     const entity = await this.repository.findOne({ where: { id, companyId } });
     if (!entity) {
       throw new NotFoundException(`Diversity Program with ID ${id} not found`);

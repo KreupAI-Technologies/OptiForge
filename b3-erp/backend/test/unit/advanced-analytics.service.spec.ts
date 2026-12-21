@@ -35,9 +35,33 @@ describe('AdvancedAnalyticsService', () => {
 
   it('aggregates GL, treasury and cash forecast from finance entities', async () => {
     coaRepo.find.mockResolvedValue([
-      { id: 'a1', accountCode: '1000', accountName: 'HDFC Bank', accountType: 'Asset', currency: 'INR', currentBalance: 5000, openingBalance: 1000 },
-      { id: 'a2', accountCode: '1010', accountName: 'Petty Cash', accountType: 'Asset', currency: 'INR', currentBalance: 500, openingBalance: 0 },
-      { id: 'a3', accountCode: '4000', accountName: 'Sales', accountType: 'Income', currency: 'USD', currentBalance: 2000, openingBalance: 0 },
+      {
+        id: 'a1',
+        accountCode: '1000',
+        accountName: 'HDFC Bank',
+        accountType: 'Asset',
+        currency: 'INR',
+        currentBalance: 5000,
+        openingBalance: 1000,
+      },
+      {
+        id: 'a2',
+        accountCode: '1010',
+        accountName: 'Petty Cash',
+        accountType: 'Asset',
+        currency: 'INR',
+        currentBalance: 500,
+        openingBalance: 0,
+      },
+      {
+        id: 'a3',
+        accountCode: '4000',
+        accountName: 'Sales',
+        accountType: 'Income',
+        currency: 'USD',
+        currentBalance: 2000,
+        openingBalance: 0,
+      },
     ] as any);
     journalRepo.find.mockResolvedValue([
       { id: 'j1', totalDebit: 1000, totalCredit: 1000, status: 'Posted' },

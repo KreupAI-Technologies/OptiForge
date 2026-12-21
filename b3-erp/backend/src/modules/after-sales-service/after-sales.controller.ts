@@ -13,7 +13,9 @@ export class AfterSalesController {
   /** The catalog, with each linked part's on-hand quantity from the inventory balances. */
   @Get('spare-parts')
   async getSpareParts(@Query('category') category?: string, @Query('search') search?: string) {
-    return this.partStock.withStock(await this.afterSalesService.findAllParts({ category, search }));
+    return this.partStock.withStock(
+      await this.afterSalesService.findAllParts({ category, search }),
+    );
   }
 
   /** Links a spare part to the inventory item it is stocked and issued as (or unlinks it). */

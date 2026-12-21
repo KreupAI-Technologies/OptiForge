@@ -3,11 +3,19 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type AlertSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 export type AlertStatus = 'active' | 'acknowledged' | 'resolved' | 'dismissed';
-export type AlertCategory = 'posture' | 'repetition' | 'force' | 'environment' | 'fatigue' | 'safety';
+export type AlertCategory =
+  | 'posture'
+  | 'repetition'
+  | 'force'
+  | 'environment'
+  | 'fatigue'
+  | 'safety';
 
 @Unique('UQ_production_ergonomic_alerts_company_alertNumber', ['companyId', 'alertNumber'])
 @Entity('production_ergonomic_alerts')
@@ -18,7 +26,7 @@ export class ErgonomicAlert {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'alert_number'})
+  @Column({ name: 'alert_number' })
   alertNumber: string;
 
   @Column()
@@ -64,12 +72,14 @@ export class ErgonomicAlert {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  riskFactors: {
-    factor: string;
-    level: string;
-    contribution: number;
-    recommendation: string;
-  }[] | null;
+  riskFactors:
+    | {
+        factor: string;
+        level: string;
+        contribution: number;
+        recommendation: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   environmentalFactors: {
@@ -90,20 +100,24 @@ export class ErgonomicAlert {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  recommendedActions: {
-    priority: number;
-    action: string;
-    timeframe: string;
-    responsible: string;
-  }[] | null;
+  recommendedActions:
+    | {
+        priority: number;
+        action: string;
+        timeframe: string;
+        responsible: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  previousIncidents: {
-    incidentId: string;
-    date: string;
-    category: string;
-    resolution: string;
-  }[] | null;
+  previousIncidents:
+    | {
+        incidentId: string;
+        date: string;
+        category: string;
+        resolution: string;
+      }[]
+    | null;
 
   @Column({ name: 'acknowledged_by', type: 'varchar', nullable: true })
   acknowledgedBy: string | null;

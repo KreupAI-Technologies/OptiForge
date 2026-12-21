@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ScenarioPlanningService } from '../services/scenario-planning.service';
-import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/scenario-planning.entity';
+import {
+  ScenarioPlanning,
+  DisruptionType,
+  ScenarioStatus,
+} from '../entities/scenario-planning.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
@@ -18,7 +31,10 @@ export class ScenarioPlanningController {
   @Post()
   @ApiOperation({ summary: 'Create scenario' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY)) createDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async create(
+    @Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY))
+    createDto: Partial<ScenarioPlanning>,
+  ): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.create(createDto);
   }
 
@@ -52,7 +68,11 @@ export class ScenarioPlanningController {
   @Put(':id')
   @ApiOperation({ summary: 'Update scenario' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY)) updateDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ScenarioPlanning, SCENARIOPLANNING_BODY))
+    updateDto: Partial<ScenarioPlanning>,
+  ): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.update(id, updateDto);
   }
 
@@ -74,7 +94,10 @@ export class ScenarioPlanningController {
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve scenario' })
   @ApiParam({ name: 'id' })
-  async approve(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<ScenarioPlanning> {
+  async approve(
+    @Param('id') id: string,
+    @SessionActor('approvedBy') approvedBy: string,
+  ): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.approve(id, approvedBy);
   }
 
@@ -88,14 +111,20 @@ export class ScenarioPlanningController {
   @Post(':id/mitigation')
   @ApiOperation({ summary: 'Add mitigation strategy' })
   @ApiParam({ name: 'id' })
-  async addMitigationStrategy(@Param('id') id: string, @Body() strategy: any): Promise<ScenarioPlanning> {
+  async addMitigationStrategy(
+    @Param('id') id: string,
+    @Body() strategy: any,
+  ): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.addMitigationStrategy(id, strategy);
   }
 
   @Post(':id/impact-analysis')
   @ApiOperation({ summary: 'Run impact analysis' })
   @ApiParam({ name: 'id' })
-  async runImpactAnalysis(@Param('id') id: string, @Body('parameters') parameters: any[]): Promise<any> {
+  async runImpactAnalysis(
+    @Param('id') id: string,
+    @Body('parameters') parameters: any[],
+  ): Promise<any> {
     return this.scenarioPlanningService.runImpactAnalysis(id, parameters);
   }
 }

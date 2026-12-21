@@ -28,7 +28,10 @@ export class PmSiteSurveysController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmSiteSurveyEntity)) body: Partial<PmSiteSurveyEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmSiteSurveyEntity)) body: Partial<PmSiteSurveyEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

@@ -13,7 +13,9 @@ describe('CPQ quote rules from settings', () => {
     const rules = { maxDiscountPercentage: '20.00' };
     expect(discountProblem(rules, 20, [{ discountPercentage: 5 }])).toBeNull();
     expect(discountProblem(rules, 25)).toMatch(/25% is above the 20% maximum/);
-    expect(discountProblem(rules, 0, [{ discountPercentage: 30, name: 'Oven' }])).toMatch(/30% on Oven/);
+    expect(discountProblem(rules, 0, [{ discountPercentage: 30, name: 'Oven' }])).toMatch(
+      /30% on Oven/,
+    );
     expect(discountProblem(null, 90)).toBeNull();
   });
 

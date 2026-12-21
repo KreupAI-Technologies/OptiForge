@@ -43,7 +43,16 @@ export class AssetReportService {
       if (!a.assignedTo && !a.employeeCode) continue;
       const key = a.employeeCode || a.assignedTo || 'unknown';
       if (!map.has(key)) {
-        map.set(key, { employeeName: a.assignedTo ?? '', employeeCode: a.employeeCode ?? '', department: a.department ?? '', designation: '', furniture: [] as string[], totalAssets: 0, totalValue: 0, location: a.location ?? '' });
+        map.set(key, {
+          employeeName: a.assignedTo ?? '',
+          employeeCode: a.employeeCode ?? '',
+          department: a.department ?? '',
+          designation: '',
+          furniture: [] as string[],
+          totalAssets: 0,
+          totalValue: 0,
+          location: a.location ?? '',
+        });
       }
       const rec = map.get(key);
       const cls = (a.assetClass || a.category || '').toLowerCase();
@@ -66,7 +75,16 @@ export class AssetReportService {
     for (const a of rows) {
       const dep = a.department || 'Unassigned';
       if (!map.has(dep)) {
-        map.set(dep, { department: dep, employees: new Set<string>(), laptops: 0, desktops: 0, mobiles: 0, monitors: 0, furniture: 0, totalValue: 0 });
+        map.set(dep, {
+          department: dep,
+          employees: new Set<string>(),
+          laptops: 0,
+          desktops: 0,
+          mobiles: 0,
+          monitors: 0,
+          furniture: 0,
+          totalValue: 0,
+        });
       }
       const rec = map.get(dep);
       if (a.employeeCode || a.assignedTo) rec.employees.add(a.employeeCode || a.assignedTo);
@@ -81,7 +99,17 @@ export class AssetReportService {
     return Array.from(map.values()).map((r) => {
       const employees = r.employees.size;
       const totalAssets = r.laptops + r.desktops + r.mobiles + r.monitors + r.furniture;
-      return { department: r.department, employees, laptops: r.laptops, desktops: r.desktops, mobiles: r.mobiles, monitors: r.monitors, furniture: r.furniture, totalValue: r.totalValue, assetsPerEmployee: employees ? Math.round((totalAssets / employees) * 100) / 100 : 0 };
+      return {
+        department: r.department,
+        employees,
+        laptops: r.laptops,
+        desktops: r.desktops,
+        mobiles: r.mobiles,
+        monitors: r.monitors,
+        furniture: r.furniture,
+        totalValue: r.totalValue,
+        assetsPerEmployee: employees ? Math.round((totalAssets / employees) * 100) / 100 : 0,
+      };
     });
   }
 
@@ -95,7 +123,14 @@ export class AssetReportService {
     }
     return Array.from(map.values()).map((r) => {
       const totalCost = r.purchaseCost + r.maintenanceCost;
-      return { category: r.category, purchaseCost: r.purchaseCost, maintenanceCost: r.maintenanceCost, totalCost, monthlyAvg: Math.round((totalCost / 12) * 100) / 100, trend: 'up' as const };
+      return {
+        category: r.category,
+        purchaseCost: r.purchaseCost,
+        maintenanceCost: r.maintenanceCost,
+        totalCost,
+        monthlyAvg: Math.round((totalCost / 12) * 100) / 100,
+        trend: 'up' as const,
+      };
     });
   }
 
@@ -106,20 +141,31 @@ export class AssetReportService {
         const total = this.num(i.totalQuantity);
         const allocated = this.num(i.allocated);
         const available = this.num(i.available);
-        return { category: i.category ?? i.assetName ?? '', total, allocated, available, maintenance: Math.max(0, total - allocated - available), utilization: total ? Math.round((allocated / total) * 100) : 0 };
+        return {
+          category: i.category ?? i.assetName ?? '',
+          total,
+          allocated,
+          available,
+          maintenance: Math.max(0, total - allocated - available),
+          utilization: total ? Math.round((allocated / total) * 100) : 0,
+        };
       });
     }
     const rows = await this.items.find({ where: { companyId } });
     const map = new Map<string, any>();
     for (const a of rows) {
       const cat = a.category || a.assetClass || 'Other';
-      if (!map.has(cat)) map.set(cat, { category: cat, total: 0, allocated: 0, available: 0, maintenance: 0 });
+      if (!map.has(cat))
+        map.set(cat, { category: cat, total: 0, allocated: 0, available: 0, maintenance: 0 });
       const rec = map.get(cat);
       rec.total += 1;
       if (a.status === 'maintenance') rec.maintenance += 1;
       else if (a.assignedTo || a.status === 'allocated') rec.allocated += 1;
       else rec.available += 1;
     }
-    return Array.from(map.values()).map((r) => ({ ...r, utilization: r.total ? Math.round((r.allocated / r.total) * 100) : 0 }));
+    return Array.from(map.values()).map((r) => ({
+      ...r,
+      utilization: r.total ? Math.round((r.allocated / r.total) * 100) : 0,
+    }));
   }
 }

@@ -1,19 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
-import {
-  ReportColumn,
-  ReportDefinition,
-} from '../../../common/utils/report-render.util';
+import { ReportColumn, ReportDefinition } from '../../../common/utils/report-render.util';
 import { CostEstimate } from '../entities/cost-estimate.entity';
 import { WinLossRecord } from '../entities/estimate-analytics.entity';
 import { EstimateAnalyticsService } from './estimate-analytics.service';
 
 /** Supported built-in estimation report types. */
-export type EstimationReportType =
-  | 'estimates'
-  | 'win-loss'
-  | 'accuracy';
+export type EstimationReportType = 'estimates' | 'win-loss' | 'accuracy';
 
 export interface CustomEstimationReportRequest {
   reportName: string;
@@ -41,10 +35,7 @@ export class EstimationReportService {
     private readonly analytics: EstimateAnalyticsService,
   ) {}
 
-  private dateWindow(
-    fromDate?: string,
-    toDate?: string,
-  ): { from: Date; to: Date } {
+  private dateWindow(fromDate?: string, toDate?: string): { from: Date; to: Date } {
     const to = toDate ? new Date(toDate) : new Date();
     const from = fromDate
       ? new Date(fromDate)
@@ -170,9 +161,7 @@ export class EstimationReportService {
 
     return {
       title: 'Win / Loss Report',
-      subtitle: `${from.toISOString().split('T')[0]} → ${
-        to.toISOString().split('T')[0]
-      }`,
+      subtitle: `${from.toISOString().split('T')[0]} → ${to.toISOString().split('T')[0]}`,
       columns,
       rows,
       companyLabel: companyId,
@@ -181,8 +170,7 @@ export class EstimationReportService {
         Total: rows.length,
         Won: won,
         Lost: lost,
-        'Win Rate %':
-          won + lost > 0 ? ((won / (won + lost)) * 100).toFixed(1) : '0.0',
+        'Win Rate %': won + lost > 0 ? ((won / (won + lost)) * 100).toFixed(1) : '0.0',
       },
     };
   }
@@ -194,7 +182,9 @@ export class EstimationReportService {
   ): Promise<ReportDefinition> {
     const { from, to } = this.dateWindow(fromDate, toDate);
     // Converted estimates whose projects are completed, against actual project cost.
-    const records = (await this.analytics.getAccuracyAnalysis(companyId, from.toISOString(), to.toISOString())).rows
+    const records = (
+      await this.analytics.getAccuracyAnalysis(companyId, from.toISOString(), to.toISOString())
+    ).rows
       .slice()
       .sort((a, b) => b.estimateDate.localeCompare(a.estimateDate));
 
@@ -229,15 +219,11 @@ export class EstimationReportService {
     }));
 
     const avgAccuracy =
-      rows.length > 0
-        ? rows.reduce((s, r) => s + r.accuracyScore, 0) / rows.length
-        : 0;
+      rows.length > 0 ? rows.reduce((s, r) => s + r.accuracyScore, 0) / rows.length : 0;
 
     return {
       title: 'Estimate Accuracy Report',
-      subtitle: `${from.toISOString().split('T')[0]} → ${
-        to.toISOString().split('T')[0]
-      }`,
+      subtitle: `${from.toISOString().split('T')[0]} → ${to.toISOString().split('T')[0]}`,
       columns,
       rows,
       companyLabel: companyId,
@@ -275,10 +261,7 @@ export class EstimationReportService {
     });
 
     // Metric id -> column definition + row accessor.
-    const metricMap: Record<
-      string,
-      { col: ReportColumn; get: (e: CostEstimate) => unknown }
-    > = {
+    const metricMap: Record<string, { col: ReportColumn; get: (e: CostEstimate) => unknown }> = {
       'total-estimates': {
         col: { key: 'estimateNumber', header: 'Estimate #', width: 2 },
         get: (e) => e.estimateNumber,
@@ -340,16 +323,11 @@ export class EstimationReportService {
       return row;
     });
 
-    const totalValue = estimates.reduce(
-      (s, e) => s + (Number(e.totalCost) || 0),
-      0,
-    );
+    const totalValue = estimates.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
 
     return {
       title: req.reportName,
-      subtitle:
-        req.description ||
-        `Custom estimation report · ${req.metrics.length} metric(s)`,
+      subtitle: req.description || `Custom estimation report · ${req.metrics.length} metric(s)`,
       columns,
       rows,
       companyLabel: companyId,
@@ -358,19 +336,14 @@ export class EstimationReportService {
         'Estimates Included': rows.length,
         'Total Estimated Value': totalValue.toFixed(2),
         Metrics: req.metrics.join(', '),
-        ...(req.groupBy && req.groupBy.length
-          ? { 'Grouped By': req.groupBy.join(', ') }
-          : {}),
+        ...(req.groupBy && req.groupBy.length ? { 'Grouped By': req.groupBy.join(', ') } : {}),
       },
     };
   }
 
-  private resolveDateRange(
-    req: CustomEstimationReportRequest,
-  ): { from?: Date; to?: Date } {
+  private resolveDateRange(req: CustomEstimationReportRequest): { from?: Date; to?: Date } {
     const now = new Date();
-    const daysAgo = (n: number) =>
-      new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+    const daysAgo = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
 
     switch (req.dateRange) {
       case 'last-7-days':

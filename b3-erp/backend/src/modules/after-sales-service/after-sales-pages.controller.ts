@@ -31,7 +31,11 @@ import {
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
 import { MovementKind, PartsMovementService } from './services/parts-movement.service';
 import { PartsRequisitionService } from './services/parts-requisition.service';
-import { IssueRequisitionDto, RaiseRequisitionDto, RequisitionDecisionDto } from './dto/parts-requisition.dto';
+import {
+  IssueRequisitionDto,
+  RaiseRequisitionDto,
+  RequisitionDecisionDto,
+} from './dto/parts-requisition.dto';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
 import { ServiceReportsService } from './services/service-reports.service';
 import { CreateReportScheduleDto, UpdateReportScheduleDto } from './dto/report-schedule.dto';
@@ -174,12 +178,20 @@ export class AfterSalesPartsController {
   }
 
   @Post('requisitions/:id/approve')
-  approve(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: RequisitionDecisionDto,
+    @Req() req: any,
+  ) {
     return this.requisitions_.approve(id, req.user?.username ?? req.user?.id, body.note);
   }
 
   @Post('requisitions/:id/reject')
-  reject(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
+  reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: RequisitionDecisionDto,
+    @Req() req: any,
+  ) {
     return this.requisitions_.reject(id, req.user?.username ?? req.user?.id, body.note);
   }
 
@@ -188,8 +200,17 @@ export class AfterSalesPartsController {
    * entry in the requisition's warehouse); records the consumption against the job.
    */
   @Post('requisitions/:id/issue')
-  issue(@Param('id', ParseUUIDPipe) id: string, @Body() body: IssueRequisitionDto, @Req() req: any) {
-    return this.requisitions_.issue(id, req.user?.username ?? req.user?.id, body.note, body.warehouseId);
+  issue(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: IssueRequisitionDto,
+    @Req() req: any,
+  ) {
+    return this.requisitions_.issue(
+      id,
+      req.user?.username ?? req.user?.id,
+      body.note,
+      body.warehouseId,
+    );
   }
 
   @Get('consumption')
@@ -267,7 +288,11 @@ export class AfterSalesAnalyticsController {
 
   /** Preview a template's dataset for a period. */
   @Get('reports/data')
-  async reportData(@Query('template') template: string, @Query('from') from?: string, @Query('to') to?: string) {
+  async reportData(
+    @Query('template') template: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
     const p = this.reports_.period(from, to);
     return this.reports_.build(template, p.from, p.to);
   }
@@ -323,7 +348,10 @@ export class AfterSalesAnalyticsController {
   }
 
   @Get('reports/:id/download')
-  async downloadReport(@Param('id', ParseUUIDPipe) id: string, @Res({ passthrough: true }) res: Response) {
+  async downloadReport(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const out = await this.reports_.download(id);
     return this.file(res, out.schedule.name, out.format, out.buffer);
   }
@@ -387,7 +415,11 @@ export class AfterSalesTroubleshootingController {
 
   @Post(':id/vote')
   @Permissions('SERVICE_VIEW')
-  async vote(@Param('id', ParseUUIDPipe) id: string, @Body() body: KnowledgeVoteDto, @Req() req: any) {
+  async vote(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: KnowledgeVoteDto,
+    @Req() req: any,
+  ) {
     const result = await this.votes.vote('guide', id, req.user, body.helpful);
     const guide = await this.troubleshooting.refreshSuccessRate(id);
     return { ...result, successRate: Number(guide.successRate) };

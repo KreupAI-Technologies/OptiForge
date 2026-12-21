@@ -1,4 +1,12 @@
-import { Check, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /**
  * Recruitment: a job requisition (an approved opening) collects candidates,
@@ -55,7 +63,9 @@ const money = {
   },
 };
 
-@Index('UQ_hr_job_requisitions_company_number', ['companyId', 'requisitionNumber'], { unique: true })
+@Index('UQ_hr_job_requisitions_company_number', ['companyId', 'requisitionNumber'], {
+  unique: true,
+})
 @Check('CHK_hr_job_requisitions_filled', '"filled" >= 0 AND "openings" >= 1')
 @Entity('hr_job_requisitions')
 export class JobRequisition {
@@ -190,7 +200,13 @@ export class JobCandidate {
   @Column({ type: 'varchar', nullable: true })
   currentDesignation: string | null;
 
-  @Column({ type: 'numeric', precision: 5, scale: 1, nullable: true, transformer: money.transformer })
+  @Column({
+    type: 'numeric',
+    precision: 5,
+    scale: 1,
+    nullable: true,
+    transformer: money.transformer,
+  })
   experienceYears: number | null;
 
   @Column(money)

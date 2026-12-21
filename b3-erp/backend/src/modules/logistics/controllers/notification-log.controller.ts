@@ -1,9 +1,14 @@
-import { BadRequestException, Controller, Get, ParseUUIDPipe, Post, Body, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import {
-  NotificationLogService,
-  NotifyRequest,
-} from '../services/notification-log.service';
+  BadRequestException,
+  Controller,
+  Get,
+  ParseUUIDPipe,
+  Post,
+  Body,
+  Query,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { NotificationLogService, NotifyRequest } from '../services/notification-log.service';
 import { NotificationLog } from '../entities/notification-log.entity';
 
 @ApiTags('Logistics - Notifications')
@@ -21,7 +26,10 @@ export class NotificationLogController {
   }
 
   @Get('recipients')
-  @ApiOperation({ summary: "Who can be told about a project's delivery (carriers, drivers, installers, site contact)" })
+  @ApiOperation({
+    summary:
+      "Who can be told about a project's delivery (carriers, drivers, installers, site contact)",
+  })
   @ApiQuery({ name: 'projectId', required: true })
   @ApiQuery({ name: 'audience', required: true, enum: ['transporter', 'site'] })
   @ApiQuery({ name: 'woNumber', required: false })

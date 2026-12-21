@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, In, LessThanOrEqual, Repository } from 'typeorm';
@@ -95,7 +90,10 @@ export class PeriodCloseService {
     const period = await this.periodRepo.findOne({ where: { id: financialPeriodId } });
     if (!period) throw new NotFoundException(`Financial period ${financialPeriodId} not found`);
     await this.ensureSeeded(financialPeriodId);
-    const steps = await this.stepRepo.find({ where: { financialPeriodId }, order: { sortOrder: 'ASC' } });
+    const steps = await this.stepRepo.find({
+      where: { financialPeriodId },
+      order: { sortOrder: 'ASC' },
+    });
     const facts = await this.facts(period, steps);
     return { financialPeriodId, period: facts.period, steps: closeEvidence(facts) };
   }
@@ -115,7 +113,9 @@ export class PeriodCloseService {
       this.logger.warn(`Stock valuation unavailable: ${(err as Error).message}`);
     }
 
-    const inventoryAccount = (await this.postingAccounts.list()).find((a) => a.postingKey === PostingKey.INVENTORY)?.accountId ?? null;
+    const inventoryAccount =
+      (await this.postingAccounts.list()).find((a) => a.postingKey === PostingKey.INVENTORY)
+        ?.accountId ?? null;
     let ledgerInventory: number | null = null;
     if (inventoryAccount) {
       const row = await m
@@ -139,7 +139,11 @@ export class PeriodCloseService {
       ? await m.find(BankReconciliation, {
           where: {
             bankAccountId: In(banks.map((b) => b.id)),
-            status: In([ReconciliationStatus.COMPLETED, ReconciliationStatus.REVIEWED, ReconciliationStatus.APPROVED]),
+            status: In([
+              ReconciliationStatus.COMPLETED,
+              ReconciliationStatus.REVIEWED,
+              ReconciliationStatus.APPROVED,
+            ]),
             isBalanced: true,
           },
         })
@@ -147,14 +151,19 @@ export class PeriodCloseService {
     const through = new Map<string, string>();
     for (const r of recs) {
       const d = day(r.statementEndDate);
-      if (d && (!through.has(r.bankAccountId) || d > through.get(r.bankAccountId)!)) through.set(r.bankAccountId, d);
+      if (d && (!through.has(r.bankAccountId) || d > through.get(r.bankAccountId)!))
+        through.set(r.bankAccountId, d);
     }
 
     const assets = await m.find(FixedAsset, {
       where: { status: AssetStatus.ACTIVE, depreciationStartDate: LessThanOrEqual(end as any) },
     });
     const depreciating = assets.filter(
-      (a) => Number(a.acquisitionCost ?? 0) - Number(a.salvageValue ?? 0) - Number(a.accumulatedDepreciation ?? 0) > 0.01,
+      (a) =>
+        Number(a.acquisitionCost ?? 0) -
+          Number(a.salvageValue ?? 0) -
+          Number(a.accumulatedDepreciation ?? 0) >
+        0.01,
     );
     const missing = depreciating.filter((a) => {
       const last = day(a.lastDepreciationDate);
@@ -170,11 +179,21 @@ export class PeriodCloseService {
       accruals: {
         posted: posted.length,
         postedAmount: posted.reduce((t, j) => t + Number(j.totalDebit ?? 0), 0),
-        open: accruals.filter((j) => OPEN_JOURNAL.includes(j.status)).map((j) => ({ journalNumber: j.journalNumber, status: j.status })),
+        open: accruals
+          .filter((j) => OPEN_JOURNAL.includes(j.status))
+          .map((j) => ({ journalNumber: j.journalNumber, status: j.status })),
       },
-      openJournals: journals.filter((j) => OPEN_JOURNAL.includes(j.status)).map((j) => ({ journalNumber: j.journalNumber, status: j.status })),
-      banks: banks.map((b) => ({ name: `${b.bankName ?? ''} ${b.accountName ?? b.accountNumber ?? ''}`.trim(), reconciledThrough: through.get(b.id) ?? null })),
-      depreciation: { active: depreciating.length, missing: missing.map((a) => ({ assetCode: a.assetCode, assetName: a.assetName })) },
+      openJournals: journals
+        .filter((j) => OPEN_JOURNAL.includes(j.status))
+        .map((j) => ({ journalNumber: j.journalNumber, status: j.status })),
+      banks: banks.map((b) => ({
+        name: `${b.bankName ?? ''} ${b.accountName ?? b.accountNumber ?? ''}`.trim(),
+        reconciledThrough: through.get(b.id) ?? null,
+      })),
+      depreciation: {
+        active: depreciating.length,
+        missing: missing.map((a) => ({ assetCode: a.assetCode, assetName: a.assetName })),
+      },
       pnl: {
         revenue: Number(pnl.totalRevenue ?? 0),
         cogs: Number(pnl.totalCOGS ?? 0),
@@ -207,9 +226,7 @@ export class PeriodCloseService {
       where: { id: financialPeriodId },
     });
     if (!period) {
-      throw new NotFoundException(
-        `Financial period ${financialPeriodId} not found`,
-      );
+      throw new NotFoundException(`Financial period ${financialPeriodId} not found`);
     }
 
     await this.ensureSeeded(financialPeriodId);
@@ -243,7 +260,9 @@ export class PeriodCloseService {
     const period = await this.periodRepo.findOne({ where: { id: financialPeriodId } });
     if (!period) throw new NotFoundException(`Financial period ${financialPeriodId} not found`);
     if (period.status !== PeriodStatus.OPEN) {
-      throw new BadRequestException(`${period.periodName} is ${String(period.status).toLowerCase()}; its checklist can't change`);
+      throw new BadRequestException(
+        `${period.periodName} is ${String(period.status).toLowerCase()}; its checklist can't change`,
+      );
     }
     await this.ensureSeeded(financialPeriodId);
 
@@ -261,21 +280,28 @@ export class PeriodCloseService {
       const evidence = closeEvidence(await this.facts(period, steps))[stepKey as CloseStepKey];
       const blocking = evidence?.blocking ?? [];
       const note = (body.notes ?? '').trim();
-      const hardStop = stepKey === 'management_review' ? blocking.filter((b) => b.startsWith('Complete the other steps')) : [];
+      const hardStop =
+        stepKey === 'management_review'
+          ? blocking.filter((b) => b.startsWith('Complete the other steps'))
+          : [];
       if (hardStop.length) throw new BadRequestException(hardStop.join('; '));
       if (blocking.length && !note) {
-        throw new BadRequestException(`${blocking.join('; ')}. Add a note explaining why to complete it anyway.`);
+        throw new BadRequestException(
+          `${blocking.join('; ')}. Add a note explaining why to complete it anyway.`,
+        );
       }
     }
     // Who completed a step comes from the session, never the request.
-    body = { ...body, completedBy: body.status === 'completed' ? TenantContext.current()?.username ?? 'system' : undefined };
+    body = {
+      ...body,
+      completedBy:
+        body.status === 'completed' ? (TenantContext.current()?.username ?? 'system') : undefined,
+    };
 
     if (body.status !== undefined) {
       const allowed = ['not-started', 'pending', 'in-progress', 'completed'];
       if (!allowed.includes(body.status)) {
-        throw new BadRequestException(
-          `status must be one of: ${allowed.join(', ')}`,
-        );
+        throw new BadRequestException(`status must be one of: ${allowed.join(', ')}`);
       }
       step.status = body.status;
       if (body.status === 'completed') {

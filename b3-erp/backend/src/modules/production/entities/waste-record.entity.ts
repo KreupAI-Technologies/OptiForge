@@ -6,8 +6,22 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type WasteType = 'hazardous' | 'non_hazardous' | 'recyclable' | 'organic' | 'electronic' | 'construction' | 'other';
-export type DisposalMethod = 'recycled' | 'landfill' | 'incinerated' | 'composted' | 'reused' | 'treated' | 'other';
+export type WasteType =
+  | 'hazardous'
+  | 'non_hazardous'
+  | 'recyclable'
+  | 'organic'
+  | 'electronic'
+  | 'construction'
+  | 'other';
+export type DisposalMethod =
+  | 'recycled'
+  | 'landfill'
+  | 'incinerated'
+  | 'composted'
+  | 'reused'
+  | 'treated'
+  | 'other';
 
 @Entity('waste_records')
 export class WasteRecord {

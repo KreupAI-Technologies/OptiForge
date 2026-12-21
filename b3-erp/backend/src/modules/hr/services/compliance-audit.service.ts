@@ -32,16 +32,11 @@ export class ComplianceAuditService {
     return entity;
   }
 
-  async create(
-    data: Partial<ComplianceAudit> & { companyId: string },
-  ): Promise<ComplianceAudit> {
+  async create(data: Partial<ComplianceAudit> & { companyId: string }): Promise<ComplianceAudit> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<ComplianceAudit>,
-  ): Promise<ComplianceAudit> {
+  async update(id: string, data: Partial<ComplianceAudit>): Promise<ComplianceAudit> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

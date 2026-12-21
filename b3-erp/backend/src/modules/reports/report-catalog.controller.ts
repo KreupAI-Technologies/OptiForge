@@ -1,20 +1,5 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-  Query,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { ReportCatalogService } from './services/report-catalog.service';
 import { ReportCatalogItem } from './entities/report-catalog-item.entity';
 
@@ -33,10 +18,7 @@ export class ReportCatalogController {
   @ApiOperation({ summary: 'List report catalog items for a company/module' })
   @ApiQuery({ name: 'companyId', required: true })
   @ApiQuery({ name: 'module', required: false })
-  list(
-    @Query('companyId') companyId: string,
-    @Query('module') module?: string,
-  ) {
+  list(@Query('companyId') companyId: string, @Query('module') module?: string) {
     return this.service.list(companyId, module);
   }
 
@@ -59,7 +41,8 @@ export class ReportCatalogController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ReportCatalogItem)) body: Partial<ReportCatalogItem> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportCatalogItem))
+    body: Partial<ReportCatalogItem> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

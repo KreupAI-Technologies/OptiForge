@@ -40,24 +40,26 @@ export class JobSequence {
   sequenceDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  jobs: {
-    jobId: string;
-    workOrderId: string;
-    workOrderNumber: string;
-    itemCode: string;
-    itemName: string;
-    operationId: string;
-    sequenceNumber: number;
-    priority: number;
-    processingTime: number;
-    setupTime: number;
-    dueDate: string;
-    slack: number;
-    criticalRatio: number;
-    status: string;
-    startTime: string;
-    endTime: string;
-  }[] | null;
+  jobs:
+    | {
+        jobId: string;
+        workOrderId: string;
+        workOrderNumber: string;
+        itemCode: string;
+        itemName: string;
+        operationId: string;
+        sequenceNumber: number;
+        priority: number;
+        processingTime: number;
+        setupTime: number;
+        dueDate: string;
+        slack: number;
+        criticalRatio: number;
+        status: string;
+        startTime: string;
+        endTime: string;
+      }[]
+    | null;
 
   @Column({ name: 'total_jobs', type: 'int', default: 0 })
   totalJobs: number;

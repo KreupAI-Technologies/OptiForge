@@ -12,7 +12,11 @@ export interface SessionPolicy {
 }
 
 export const SESSION_SETTINGS_KEY = 'it.session.settings';
-export const NO_SESSION_LIMITS: SessionPolicy = { maxSessions: 0, sessionTimeoutMinutes: 0, idleTimeoutMinutes: 0 };
+export const NO_SESSION_LIMITS: SessionPolicy = {
+  maxSessions: 0,
+  sessionTimeoutMinutes: 0,
+  idleTimeoutMinutes: 0,
+};
 
 const LIMITS = {
   maxSessions: [0, 50],
@@ -45,12 +49,20 @@ export function parseSessionPolicy(value: unknown): SessionPolicy {
 /** Problems with a policy a company admin is saving. */
 export function sessionPolicyProblems(p: SessionPolicy): string[] {
   const problems: string[] = [];
-  for (const [key, [min, max]] of Object.entries(LIMITS) as [keyof SessionPolicy, readonly [number, number]][]) {
+  for (const [key, [min, max]] of Object.entries(LIMITS) as [
+    keyof SessionPolicy,
+    readonly [number, number],
+  ][]) {
     const value = p[key];
     if (value === 0 && key !== 'maxSessions') continue;
-    if (value < min || value > max) problems.push(`${key} must be 0 (no limit) or between ${min} and ${max}`);
+    if (value < min || value > max)
+      problems.push(`${key} must be 0 (no limit) or between ${min} and ${max}`);
   }
-  if (p.idleTimeoutMinutes && p.sessionTimeoutMinutes && p.idleTimeoutMinutes > p.sessionTimeoutMinutes) {
+  if (
+    p.idleTimeoutMinutes &&
+    p.sessionTimeoutMinutes &&
+    p.idleTimeoutMinutes > p.sessionTimeoutMinutes
+  ) {
     problems.push('The idle timeout cannot be longer than the session timeout');
   }
   return problems;

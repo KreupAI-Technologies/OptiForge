@@ -51,7 +51,10 @@ export class DesignVerificationController {
   }
 
   @Patch('surveys/:id')
-  updateSurvey(@Param('id') id: string, @Body(new EntityBodyPipe(SiteSurvey, { deny: ['status', 'projectId'] })) data: any) {
+  updateSurvey(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SiteSurvey, { deny: ['status', 'projectId'] })) data: any,
+  ) {
     return this.service.updateSurvey(id, data);
   }
 

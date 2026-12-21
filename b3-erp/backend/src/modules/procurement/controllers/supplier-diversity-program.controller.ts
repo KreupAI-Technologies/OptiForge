@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { SupplierDiversityProgram } from '../entities/supplier-diversity-program.entity';
 import { SupplierDiversityProgramService } from '../services/supplier-diversity-program.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/diversity-programs')
 export class SupplierDiversityProgramController {
-  constructor(
-    private readonly service: SupplierDiversityProgramService,
-  ) {}
+  constructor(private readonly service: SupplierDiversityProgramService) {}
 
   @Post()
   create(
@@ -55,10 +43,7 @@ export class SupplierDiversityProgramController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.delete(companyId, id);
   }
 }

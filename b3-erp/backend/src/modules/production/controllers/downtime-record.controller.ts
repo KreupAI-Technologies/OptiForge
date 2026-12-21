@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DowntimeRecordService } from '../services/downtime-record.service';
@@ -15,7 +24,9 @@ export class DowntimeRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new downtime record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(DowntimeRecord)) createDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
+  async create(
+    @Body(new EntityBodyPipe(DowntimeRecord)) createDto: Partial<DowntimeRecord>,
+  ): Promise<DowntimeRecord> {
     return this.downtimeRecordService.create(createDto);
   }
 
@@ -43,7 +54,11 @@ export class DowntimeRecordController {
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
   ): Promise<any> {
-    return this.downtimeRecordService.getAnalytics(companyId, new Date(startDate), new Date(endDate));
+    return this.downtimeRecordService.getAnalytics(
+      companyId,
+      new Date(startDate),
+      new Date(endDate),
+    );
   }
 
   @Get(':id')
@@ -56,7 +71,10 @@ export class DowntimeRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update downtime record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DowntimeRecord)) updateDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(DowntimeRecord)) updateDto: Partial<DowntimeRecord>,
+  ): Promise<DowntimeRecord> {
     return this.downtimeRecordService.update(id, updateDto);
   }
 
@@ -71,7 +89,10 @@ export class DowntimeRecordController {
   @Post(':id/end')
   @ApiOperation({ summary: 'End downtime' })
   @ApiParam({ name: 'id' })
-  async endDowntime(@Param('id') id: string, @SessionActor('endedBy') endedBy: string): Promise<DowntimeRecord> {
+  async endDowntime(
+    @Param('id') id: string,
+    @SessionActor('endedBy') endedBy: string,
+  ): Promise<DowntimeRecord> {
     return this.downtimeRecordService.endDowntime(id, endedBy);
   }
 }

@@ -13,15 +13,23 @@ export class QualityAlertService {
   ) {}
 
   async create(createDto: CreateQualityAlertDto): Promise<QualityAlertResponseDto> {
-    const alert = this.alertRepository.create({ ...createDto, status: AlertStatus.NEW, alertTime: new Date() });
+    const alert = this.alertRepository.create({
+      ...createDto,
+      status: AlertStatus.NEW,
+      alertTime: new Date(),
+    });
     const saved = await this.alertRepository.save(alert);
     return this.mapToResponseDto(saved);
   }
 
-  async findAll(filters?: { status?: AlertStatus; severity?: string }): Promise<QualityAlertResponseDto[]> {
+  async findAll(filters?: {
+    status?: AlertStatus;
+    severity?: string;
+  }): Promise<QualityAlertResponseDto[]> {
     const query = this.alertRepository.createQueryBuilder('qa');
     if (filters?.status) query.andWhere('qa.status = :status', { status: filters.status });
-    if (filters?.severity) query.andWhere('qa.severity = :severity', { severity: filters.severity });
+    if (filters?.severity)
+      query.andWhere('qa.severity = :severity', { severity: filters.severity });
     query.orderBy('qa.createdAt', 'DESC');
     const results = await query.getMany();
     return results.map((r) => this.mapToResponseDto(r));
@@ -58,10 +66,24 @@ export class QualityAlertService {
     return this.mapToResponseDto(updated);
   }
 
-  async resolve(id: string, resolvedBy: string, resolution: string): Promise<QualityAlertResponseDto> {
+  async resolve(
+    id: string,
+    resolvedBy: string,
+    resolution: string,
+  ): Promise<QualityAlertResponseDto> {
     const alert = await this.alertRepository.findOne({ where: { id } });
     if (!alert) throw new NotFoundException(`Quality Alert with ID ${id} not found`);
-    assertStatusFor(alert.status, [AlertStatus.ACKNOWLEDGED, AlertStatus.INVESTIGATING, AlertStatus.ACTION_REQUIRED, AlertStatus.IN_PROGRESS], 'resolve', 'quality alert');
+    assertStatusFor(
+      alert.status,
+      [
+        AlertStatus.ACKNOWLEDGED,
+        AlertStatus.INVESTIGATING,
+        AlertStatus.ACTION_REQUIRED,
+        AlertStatus.IN_PROGRESS,
+      ],
+      'resolve',
+      'quality alert',
+    );
     alert.status = AlertStatus.RESOLVED;
     alert.resolvedBy = resolvedBy;
     alert.resolvedAt = new Date();

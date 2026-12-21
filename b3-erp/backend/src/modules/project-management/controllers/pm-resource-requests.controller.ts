@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Put,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Put, Param, Delete, Query } from '@nestjs/common';
 import { PmResourceRequestsService } from '../services/pm-resource-requests.service';
 import {
   CreatePmResourceRequestDto,
@@ -27,10 +17,7 @@ export class PmResourceRequestsController {
   }
 
   @Get()
-  findAll(
-    @Query('projectId') projectId?: string,
-    @Query('status') status?: string,
-  ) {
+  findAll(@Query('projectId') projectId?: string, @Query('status') status?: string) {
     return this.service.findAll({ projectId, status });
   }
 

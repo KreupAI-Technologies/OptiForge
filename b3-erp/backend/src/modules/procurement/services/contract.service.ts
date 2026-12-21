@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { v4 as uuidv4 } from 'uuid';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -88,7 +93,7 @@ export class ContractService {
     private readonly contractRepository: Repository<VendorContract>,
     @InjectRepository(PurchaseOrder)
     private readonly poRepository: Repository<PurchaseOrder>,
-  ) { }
+  ) {}
 
   /**
    * Register checks, spend under contract (committed POs with the vendor in
@@ -99,7 +104,15 @@ export class ContractService {
     const [contracts, pos] = await Promise.all([
       this.contractRepository.find(),
       this.poRepository.find({
-        where: { status: In(['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed'] as any) },
+        where: {
+          status: In([
+            'Approved',
+            'In Progress',
+            'Partially Received',
+            'Fully Received',
+            'Closed',
+          ] as any),
+        },
         select: ['vendorId', 'poDate', 'totalAmount'],
       }),
     ]);
@@ -143,7 +156,9 @@ export class ContractService {
       query.andWhere('contract.vendorId = :vendorId', { vendorId: filters.vendorId });
     }
     if (filters.contractType) {
-      query.andWhere('contract.contractType = :contractType', { contractType: filters.contractType });
+      query.andWhere('contract.contractType = :contractType', {
+        contractType: filters.contractType,
+      });
     }
     if (filters.expiringWithinDays) {
       const cutoffDate = new Date();
@@ -167,7 +182,9 @@ export class ContractService {
   async update(id: string, dto: UpdateVendorContractDto): Promise<VendorContract> {
     const contract = await this.findOne(id);
     if (contract.status !== ContractStatus.DRAFT) {
-      throw new BadRequestException('Only a draft contract can be edited; amend an active one instead');
+      throw new BadRequestException(
+        'Only a draft contract can be edited; amend an active one instead',
+      );
     }
     const { startDate, endDate, ...rest } = dto;
     this.assertDates(startDate ?? contract.startDate, endDate ?? contract.endDate);
@@ -221,7 +238,9 @@ export class ContractService {
       throw new ForbiddenException('The person who drafted a contract cannot approve it');
     }
     if (new Date(contract.endDate) < startOfToday()) {
-      throw new BadRequestException('The contract end date has already passed; edit the dates first');
+      throw new BadRequestException(
+        'The contract end date has already passed; edit the dates first',
+      );
     }
     contract.status = ContractStatus.ACTIVE;
     contract.approvedBy = by;
@@ -384,11 +403,12 @@ export class ContractService {
 
   async checkContractAvailability(
     itemId: string,
-    vendorId?: string
+    vendorId?: string,
   ): Promise<VendorContract | null> {
     const now = new Date();
 
-    const query = this.contractRepository.createQueryBuilder('contract')
+    const query = this.contractRepository
+      .createQueryBuilder('contract')
       .where('contract.status = :status', { status: ContractStatus.ACTIVE })
       .andWhere('contract.startDate <= :now', { now })
       .andWhere('contract.endDate >= :now', { now });
@@ -400,15 +420,15 @@ export class ContractService {
     const contracts = await query.getMany();
 
     // Filter by item existence in JSON column
-    const activeContracts = contracts.filter(c =>
-      c.items && c.items.some(i => i.itemId === itemId)
+    const activeContracts = contracts.filter(
+      (c) => c.items && c.items.some((i) => i.itemId === itemId),
     );
 
     if (activeContracts.length === 0) return null;
 
     return activeContracts.reduce((best, current) => {
-      const currentItem = current.items.find(i => i.itemId === itemId);
-      const bestItem = best.items.find(i => i.itemId === itemId);
+      const currentItem = current.items.find((i) => i.itemId === itemId);
+      const bestItem = best.items.find((i) => i.itemId === itemId);
       return (currentItem?.unitPrice || Infinity) < (bestItem?.unitPrice || Infinity)
         ? current
         : best;
@@ -417,7 +437,7 @@ export class ContractService {
 
   async getContractPrice(contractId: string, itemId: string): Promise<ContractItem | null> {
     const contract = await this.findOne(contractId);
-    return contract.items?.find(i => i.itemId === itemId) || null;
+    return contract.items?.find((i) => i.itemId === itemId) || null;
   }
 
   async addPriceRevision(
@@ -425,11 +445,11 @@ export class ContractService {
     itemId: string,
     newPrice: number,
     reason: string,
-    revisedBy: string
+    revisedBy: string,
   ): Promise<VendorContract> {
     const contract = await this.findOne(contractId);
     const items = [...(contract.items || [])];
-    const itemIndex = items.findIndex(i => i.itemId === itemId);
+    const itemIndex = items.findIndex((i) => i.itemId === itemId);
 
     if (itemIndex === -1) {
       throw new NotFoundException(`Item ${itemId} not found in contract`);
@@ -469,7 +489,7 @@ export class ContractService {
   async updateUtilization(
     contractId: string,
     orderedAmount: number,
-    deliveredAmount: number
+    deliveredAmount: number,
   ): Promise<VendorContract> {
     const contract = await this.findOne(contractId);
 
@@ -494,13 +514,13 @@ export class ContractService {
       where: {
         status: ContractStatus.ACTIVE,
         endDate: LessThanOrEqual(cutoffDate),
-      }
+      },
     });
 
     // Emit alerts for expiring contracts
     for (const contract of expiring) {
       const daysUntilExpiry = Math.ceil(
-        (new Date(contract.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+        (new Date(contract.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
       );
 
       await this.eventBusService.emit<any>(WorkflowEventType.CONTRACT_EXPIRING_SOON, {
@@ -533,16 +553,15 @@ export class ContractService {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() + 30);
 
-    contracts.forEach(c => {
+    contracts.forEach((c) => {
       byStatus[c.status] = (byStatus[c.status] || 0) + 1;
       byType[c.contractType] = (byType[c.contractType] || 0) + 1;
       totalValue += Number(c.totalValue || 0);
       totalUtilization += Number(c.utilizationPercentage);
     });
 
-    const expiringSoon = contracts.filter(c =>
-      c.status === ContractStatus.ACTIVE &&
-      new Date(c.endDate) <= cutoffDate
+    const expiringSoon = contracts.filter(
+      (c) => c.status === ContractStatus.ACTIVE && new Date(c.endDate) <= cutoffDate,
     ).length;
 
     return {
@@ -550,9 +569,7 @@ export class ContractService {
       byStatus,
       byType,
       totalValue,
-      averageUtilization: contracts.length > 0
-        ? totalUtilization / contracts.length
-        : 0,
+      averageUtilization: contracts.length > 0 ? totalUtilization / contracts.length : 0,
       expiringSoon,
     };
   }

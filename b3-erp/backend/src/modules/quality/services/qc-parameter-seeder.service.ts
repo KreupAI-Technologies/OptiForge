@@ -1,7 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { QCParameter, ParameterType, ParameterDataType, ParameterCriticality } from '../entities/qc-parameter.entity';
+import {
+  QCParameter,
+  ParameterType,
+  ParameterDataType,
+  ParameterCriticality,
+} from '../entities/qc-parameter.entity';
 import { QCTemplate } from '../entities/qc-template.entity';
 import { CompanySeeder } from '../../../common/seeding';
 
@@ -33,7 +38,8 @@ export class QCParameterSeederService {
     {
       parameterCode: 'DIM-LEN',
       parameterName: 'Length',
-      description: 'Length measurement - primary dimensional check for linear dimension along the longest axis',
+      description:
+        'Length measurement - primary dimensional check for linear dimension along the longest axis',
       parameterType: ParameterType.DIMENSIONAL,
       dataType: ParameterDataType.NUMERIC,
       criticality: ParameterCriticality.MAJOR,
@@ -46,7 +52,8 @@ export class QCParameterSeederService {
     {
       parameterCode: 'DIM-WID',
       parameterName: 'Width',
-      description: 'Width measurement - dimensional check for width dimension perpendicular to length',
+      description:
+        'Width measurement - dimensional check for width dimension perpendicular to length',
       parameterType: ParameterType.DIMENSIONAL,
       dataType: ParameterDataType.NUMERIC,
       criticality: ParameterCriticality.MAJOR,
@@ -59,7 +66,8 @@ export class QCParameterSeederService {
     {
       parameterCode: 'DIM-THK',
       parameterName: 'Thickness',
-      description: 'Thickness measurement - dimensional check for material thickness or wall thickness',
+      description:
+        'Thickness measurement - dimensional check for material thickness or wall thickness',
       parameterType: ParameterType.DIMENSIONAL,
       dataType: ParameterDataType.NUMERIC,
       criticality: ParameterCriticality.CRITICAL,
@@ -72,7 +80,8 @@ export class QCParameterSeederService {
     {
       parameterCode: 'DIM-DIA',
       parameterName: 'Diameter',
-      description: 'Diameter measurement - dimensional check for circular features (holes, shafts, etc.)',
+      description:
+        'Diameter measurement - dimensional check for circular features (holes, shafts, etc.)',
       parameterType: ParameterType.DIMENSIONAL,
       dataType: ParameterDataType.NUMERIC,
       criticality: ParameterCriticality.MAJOR,
@@ -87,7 +96,8 @@ export class QCParameterSeederService {
     {
       parameterCode: 'VIS-SURF',
       parameterName: 'Surface Finish',
-      description: 'Visual inspection of surface finish quality - check for roughness, waviness, and overall appearance',
+      description:
+        'Visual inspection of surface finish quality - check for roughness, waviness, and overall appearance',
       parameterType: ParameterType.VISUAL,
       dataType: ParameterDataType.PASS_FAIL,
       criticality: ParameterCriticality.MAJOR,
@@ -184,7 +194,17 @@ export class QCParameterSeederService {
     const templateParameterMappings: Record<string, string[]> = {
       'TMPL-INCOMING': ['DIM-LEN', 'DIM-WID', 'DIM-THK', 'VIS-SURF', 'VIS-SCRATCH', 'MAT-HARD'],
       'TMPL-INPROCESS': ['DIM-LEN', 'DIM-WID', 'DIM-THK', 'DIM-DIA', 'VIS-SURF'],
-      'TMPL-FINAL': ['DIM-LEN', 'DIM-WID', 'DIM-THK', 'DIM-DIA', 'VIS-SURF', 'VIS-COLOR', 'VIS-SCRATCH', 'FUNC-OP', 'FUNC-FIT'],
+      'TMPL-FINAL': [
+        'DIM-LEN',
+        'DIM-WID',
+        'DIM-THK',
+        'DIM-DIA',
+        'VIS-SURF',
+        'VIS-COLOR',
+        'VIS-SCRATCH',
+        'FUNC-OP',
+        'FUNC-FIT',
+      ],
       'TMPL-PAINT': ['VIS-SURF', 'VIS-COLOR', 'VIS-SCRATCH', 'MAT-THICK'],
       'TMPL-WELD': ['DIM-LEN', 'DIM-WID', 'VIS-SURF', 'VIS-SCRATCH', 'FUNC-FIT', 'MAT-HARD'],
     };
@@ -202,7 +222,7 @@ export class QCParameterSeederService {
 
         let sequence = 1;
         for (const paramCode of parameterCodes) {
-          const masterParam = this.masterParameters.find(p => p.parameterCode === paramCode);
+          const masterParam = this.masterParameters.find((p) => p.parameterCode === paramCode);
           if (!masterParam) {
             this.logger.warn(`Parameter definition ${paramCode} not found`);
             continue;
@@ -240,7 +260,9 @@ export class QCParameterSeederService {
           sequence++;
         }
       } catch (error) {
-        this.logger.error(`Failed to seed parameters for template ${templateCode}: ${error.message}`);
+        this.logger.error(
+          `Failed to seed parameters for template ${templateCode}: ${error.message}`,
+        );
       }
     }
 
@@ -258,7 +280,7 @@ export class QCParameterSeederService {
    * Get a specific master parameter by code
    */
   getMasterParameterByCode(code: string): ParameterDefinition | undefined {
-    return this.masterParameters.find(p => p.parameterCode === code);
+    return this.masterParameters.find((p) => p.parameterCode === code);
   }
 
   /**

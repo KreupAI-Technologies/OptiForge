@@ -19,12 +19,17 @@ export class CustomerAcceptanceController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>) {
+  create(
+    @Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

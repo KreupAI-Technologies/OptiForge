@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { TrainingAttendanceService } from '../services/training-attendance.service';
 import { TrainingAttendance } from '../entities/training-attendance.entity';
@@ -35,7 +26,8 @@ export class TrainingAttendanceController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(TrainingAttendance)) body: Partial<TrainingAttendance> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingAttendance))
+    body: Partial<TrainingAttendance> & { companyId: string },
   ): Promise<TrainingAttendance> {
     return this.service.create({
       ...body,
@@ -52,10 +44,7 @@ export class TrainingAttendanceController {
   }
 
   @Post(':id/note')
-  addNote(
-    @Param('id') id: string,
-    @Body() body: { note: string },
-  ): Promise<TrainingAttendance> {
+  addNote(@Param('id') id: string, @Body() body: { note: string }): Promise<TrainingAttendance> {
     return this.service.addNote(id, body?.note ?? '');
   }
 

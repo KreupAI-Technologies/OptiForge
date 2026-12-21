@@ -4,7 +4,11 @@ import { CAPAService } from '../../../src/modules/quality/services/capa.service'
 import { InspectionService } from '../../../src/modules/quality/services/inspection.service';
 import { ReworkItemService } from '../../../src/modules/quality/services/rework-item.service';
 import { NCRStatus, NCRSeverity } from '../../../src/modules/quality/entities/ncr.entity';
-import { CAPAStatus, CAPAType, CAPAPriority } from '../../../src/modules/quality/entities/capa.entity';
+import {
+  CAPAStatus,
+  CAPAType,
+  CAPAPriority,
+} from '../../../src/modules/quality/entities/capa.entity';
 import {
   InspectionStatus,
   InspectionResultEnum,
@@ -34,7 +38,10 @@ function memoryRepo<T extends { id?: string }>(rows: T[] = []) {
 }
 
 const asUser = <T>(fn: () => Promise<T>) =>
-  TenantContext.run({ companyId: 'c1', userId: 'u1', username: 'qa.lead', isSystemAdmin: false }, fn);
+  TenantContext.run(
+    { companyId: 'c1', userId: 'u1', username: 'qa.lead', isSystemAdmin: false },
+    fn,
+  );
 
 describe('Quality workflow (GAP-23)', () => {
   describe('NCR', () => {
@@ -54,7 +61,9 @@ describe('Quality workflow (GAP-23)', () => {
     it('closes an open NCR with the signed-in user and the closure notes', async () => {
       const repo = memoryRepo<any>([ncr(NCRStatus.CONTAINMENT)]);
       const svc = new NCRService(repo as any);
-      const out = await asUser(() => svc.close(repo.rows[0].id, { closureNotes: 'Reworked and re-inspected' }));
+      const out = await asUser(() =>
+        svc.close(repo.rows[0].id, { closureNotes: 'Reworked and re-inspected' }),
+      );
       expect(out.status).toBe(NCRStatus.CLOSED);
       expect(out.closedBy).toBe('qa.lead');
       expect(out.resolution).toBe('Reworked and re-inspected');
@@ -65,10 +74,15 @@ describe('Quality workflow (GAP-23)', () => {
     it('assigns a stage and owner but refuses to close through assign', async () => {
       const repo = memoryRepo<any>([ncr(NCRStatus.OPEN)]);
       const svc = new NCRService(repo as any);
-      const out = await svc.assign(repo.rows[0].id, { status: NCRStatus.ROOT_CAUSE, assignedTo: 'Priya' });
+      const out = await svc.assign(repo.rows[0].id, {
+        status: NCRStatus.ROOT_CAUSE,
+        assignedTo: 'Priya',
+      });
       expect(out.status).toBe(NCRStatus.ROOT_CAUSE);
       expect(out.assignedTo).toBe('Priya');
-      await expect(svc.assign(repo.rows[0].id, { status: NCRStatus.CLOSED })).rejects.toThrow(/close or reject/);
+      await expect(svc.assign(repo.rows[0].id, { status: NCRStatus.CLOSED })).rejects.toThrow(
+        /close or reject/,
+      );
     });
 
     it('rejects only with a reason', async () => {
@@ -87,7 +101,13 @@ describe('Quality workflow (GAP-23)', () => {
         ncr(NCRStatus.REJECTED),
       ]);
       const stats = await new NCRService(repo as any).statistics();
-      expect(stats).toMatchObject({ total: 4, open: 2, closed: 1, rejected: 1, avgResolutionDays: 4 });
+      expect(stats).toMatchObject({
+        total: 4,
+        open: 2,
+        closed: 1,
+        rejected: 1,
+        avgResolutionDays: 4,
+      });
       expect(stats.bySeverity).toMatchObject({ critical: 1, major: 3 });
     });
   });
@@ -116,7 +136,11 @@ describe('Quality workflow (GAP-23)', () => {
       expect((await svc.reject(id, 'Root cause too thin')).status).toBe(CAPAStatus.REJECTED);
       expect((await svc.initiate(id)).status).toBe(CAPAStatus.SUBMITTED);
       const approved = await asUser(() => svc.approve(id));
-      expect(approved).toMatchObject({ status: CAPAStatus.APPROVED, approvedBy: 'qa.lead', rejectionReason: null });
+      expect(approved).toMatchObject({
+        status: CAPAStatus.APPROVED,
+        approvedBy: 'qa.lead',
+        rejectionReason: null,
+      });
       expect((await svc.start(id)).status).toBe(CAPAStatus.IN_PROGRESS);
       expect((await svc.submitForVerification(id)).status).toBe(CAPAStatus.PENDING_VERIFICATION);
       // Not effective: back to the owner.
@@ -140,7 +164,14 @@ describe('Quality workflow (GAP-23)', () => {
       repo.rows[0].initiatedAt = new Date('2026-12-01');
       const stats = await svc.statistics(new Date('2026-12-16'));
       expect(a.id).toBeTruthy();
-      expect(stats).toMatchObject({ total: 2, open: 1, closed: 1, overdue: 0, effectivenessRate: 100, avgCompletionDays: 9 });
+      expect(stats).toMatchObject({
+        total: 2,
+        open: 1,
+        closed: 1,
+        overdue: 0,
+        effectivenessRate: 100,
+        avgCompletionDays: 9,
+      });
       repo.rows[1].targetDate = '2026-12-01';
       expect((await svc.statistics(new Date('2026-12-16'))).overdue).toBe(1);
     });
@@ -161,7 +192,11 @@ describe('Quality workflow (GAP-23)', () => {
       const repo = memoryRepo<any>([inspection(InspectionStatus.SCHEDULED)]);
       const svc = new InspectionService(repo as any, events as any);
       await expect(
-        svc.recordResult('i-1', { result: InspectionResultEnum.FAILED, acceptedQuantity: 8, rejectedQuantity: 5 }),
+        svc.recordResult('i-1', {
+          result: InspectionResultEnum.FAILED,
+          acceptedQuantity: 8,
+          rejectedQuantity: 5,
+        }),
       ).rejects.toThrow(/exceeds the lot quantity/);
       const out = await asUser(() =>
         svc.recordResult('i-1', {
@@ -181,7 +216,9 @@ describe('Quality workflow (GAP-23)', () => {
         notes: 'Burrs on edge',
       });
       expect(repo.rows[0].rejectionRate).toBe(20);
-      await expect(svc.recordResult('i-1', { result: InspectionResultEnum.PASSED })).rejects.toThrow(/no longer/);
+      await expect(
+        svc.recordResult('i-1', { result: InspectionResultEnum.PASSED }),
+      ).rejects.toThrow(/no longer/);
       const approved = await asUser(() => svc.approve('i-1', ''));
       expect(approved.approvedBy).toBe('qa.lead');
     });
@@ -194,20 +231,37 @@ describe('Quality workflow (GAP-23)', () => {
 
     it('computes pass rate over decided inspections', async () => {
       const repo = memoryRepo<any>([
-        inspection(InspectionStatus.APPROVED, { id: 'a', result: InspectionResultEnum.PASSED, totalDefects: 0 }),
-        inspection(InspectionStatus.REJECTED, { id: 'b', result: InspectionResultEnum.FAILED, totalDefects: 3, majorDefects: 3 }),
+        inspection(InspectionStatus.APPROVED, {
+          id: 'a',
+          result: InspectionResultEnum.PASSED,
+          totalDefects: 0,
+        }),
+        inspection(InspectionStatus.REJECTED, {
+          id: 'b',
+          result: InspectionResultEnum.FAILED,
+          totalDefects: 3,
+          majorDefects: 3,
+        }),
         inspection(InspectionStatus.COMPLETED, { id: 'c', result: InspectionResultEnum.PASSED }),
         inspection(InspectionStatus.SCHEDULED, { id: 'd' }),
       ]);
       const stats = await new InspectionService(repo as any, events as any).statistics();
-      expect(stats).toMatchObject({ totalInspections: 4, pending: 1, awaitingApproval: 1, failRate: 33.3, passRate: 66.7 });
+      expect(stats).toMatchObject({
+        totalInspections: 4,
+        pending: 1,
+        awaitingApproval: 1,
+        failRate: 33.3,
+        passRate: 66.7,
+      });
       expect(stats.defectsByType.major).toBe(3);
     });
   });
 
   describe('Rework', () => {
     it('counts each trip into rework as an iteration', async () => {
-      const repo = memoryRepo<any>([{ id: 'r1', reworkCode: 'RW-1', status: ReworkStatus.PENDING, iterations: 0 }]);
+      const repo = memoryRepo<any>([
+        { id: 'r1', reworkCode: 'RW-1', status: ReworkStatus.PENDING, iterations: 0 },
+      ]);
       const svc = new ReworkItemService(repo as any);
       await svc.update('r1', { status: ReworkStatus.IN_REWORK });
       await svc.update('r1', { status: ReworkStatus.RE_INSPECTION });

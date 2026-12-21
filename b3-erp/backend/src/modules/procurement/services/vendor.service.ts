@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
@@ -44,11 +49,15 @@ export function canonicalVendorStatus(value: string): VendorStatus {
 }
 
 export function procurementStatus(value: string | null | undefined): string {
-  return String(value ?? '').toLowerCase().replace(/\s+/g, '_');
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/\s+/g, '_');
 }
 
-const isObject = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
-const text = (v: unknown): string | undefined => (v === null || v === undefined || v === '' ? undefined : String(v));
+const isObject = (v: unknown): v is Record<string, any> =>
+  !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown): string | undefined =>
+  v === null || v === undefined || v === '' ? undefined : String(v);
 
 @Injectable()
 export class VendorService {
@@ -64,7 +73,10 @@ export class VendorService {
       ...v,
       legalName: v.vendorName,
       status: procurementStatus(v.status),
-      paymentTerms: v.paymentTermsDetail ?? { terms: v.paymentTerms ?? (days ? `Net ${days}` : null), days },
+      paymentTerms: v.paymentTermsDetail ?? {
+        terms: v.paymentTerms ?? (days ? `Net ${days}` : null),
+        days,
+      },
       paymentTermsText: v.paymentTerms ?? null,
     };
   }
@@ -86,12 +98,17 @@ export class VendorService {
       const n = Number(paymentTerms.netDays ?? paymentTerms.days);
       if (Number.isFinite(n) && n > 0) {
         out.paymentTermsDays = Math.round(n);
-        out.paymentTerms = (typeof paymentTerms.terms === 'string' && paymentTerms.terms ? paymentTerms.terms : `Net ${Math.round(n)}`).slice(0, 100);
+        out.paymentTerms = (
+          typeof paymentTerms.terms === 'string' && paymentTerms.terms
+            ? paymentTerms.terms
+            : `Net ${Math.round(n)}`
+        ).slice(0, 100);
       } else if (typeof paymentTerms.terms === 'string') {
         out.paymentTerms = paymentTerms.terms.slice(0, 100);
       }
     } else if (typeof paymentTerms === 'string' || paymentTerms === null) {
-      out.paymentTerms = paymentTerms === null ? (null as unknown as string) : paymentTerms.slice(0, 100);
+      out.paymentTerms =
+        paymentTerms === null ? (null as unknown as string) : paymentTerms.slice(0, 100);
       const days = typeof paymentTerms === 'string' ? /(\d+)/.exec(paymentTerms) : null;
       if (days) out.paymentTermsDays = Number(days[1]);
     }
@@ -108,7 +125,9 @@ export class VendorService {
     if (Array.isArray(addresses) && addresses.length) {
       const a = addresses.find((x) => isObject(x) && x.type === 'registered') ?? addresses[0];
       if (isObject(a)) {
-        const line = [a.addressLine1 ?? a.line1, a.addressLine2 ?? a.line2].filter(Boolean).join(', ');
+        const line = [a.addressLine1 ?? a.line1, a.addressLine2 ?? a.line2]
+          .filter(Boolean)
+          .join(', ');
         if (line) out.address = line;
         out.city = text(a.city) ?? out.city;
         out.state = text(a.state) ?? out.state;
@@ -200,7 +219,11 @@ export class VendorService {
     return this.toView(await this.load(companyId, id));
   }
 
-  async update(companyId: string, id: string, data: ProcurementVendorInput): Promise<ProcurementVendor> {
+  async update(
+    companyId: string,
+    id: string,
+    data: ProcurementVendorInput,
+  ): Promise<ProcurementVendor> {
     const entity = await this.load(companyId, id);
     const fields = this.toMaster(data, entity);
     if (fields.vendorCode !== undefined) {
@@ -253,7 +276,9 @@ export class VendorService {
     };
     entity.documents = [...existing, request];
     // Move vendor into a documentation-pending state without overriding a terminal status
-    if ([VendorStatus.ACTIVE, VendorStatus.INACTIVE, VendorStatus.PROSPECTIVE].includes(entity.status)) {
+    if (
+      [VendorStatus.ACTIVE, VendorStatus.INACTIVE, VendorStatus.PROSPECTIVE].includes(entity.status)
+    ) {
       entity.status = VendorStatus.DOCUMENTATION_PENDING;
     }
     return this.toView(await this.vendorRepository.save(entity));

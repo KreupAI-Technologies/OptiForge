@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionPlanService } from '../services/production-plan.service';
-import { CreateProductionPlanDto, UpdateProductionPlanDto, ProductionPlanResponseDto } from '../dto';
+import {
+  CreateProductionPlanDto,
+  UpdateProductionPlanDto,
+  ProductionPlanResponseDto,
+} from '../dto';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Production - Production Plan')
@@ -42,7 +55,10 @@ export class ProductionPlanController {
   @ApiOperation({ summary: 'Update production plan' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: ProductionPlanResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateProductionPlanDto): Promise<ProductionPlanResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateProductionPlanDto,
+  ): Promise<ProductionPlanResponseDto> {
     return this.productionPlanService.update(id, updateDto);
   }
 

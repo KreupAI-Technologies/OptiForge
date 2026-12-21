@@ -72,7 +72,8 @@ export function goodQuantity(wo: {
   plannedQuantity?: number | string | null;
 }): number {
   if (n(wo.acceptedQuantity) > 0) return round4(n(wo.acceptedQuantity));
-  if (n(wo.producedQuantity) > 0) return round4(Math.max(n(wo.producedQuantity) - n(wo.rejectedQuantity), 0));
+  if (n(wo.producedQuantity) > 0)
+    return round4(Math.max(n(wo.producedQuantity) - n(wo.rejectedQuantity), 0));
   return round4(n(wo.plannedQuantity));
 }
 
@@ -81,8 +82,13 @@ export function goodQuantity(wo: {
  * order spread over the good quantity, so work in progress clears to
  * inventory. With nothing issued, the item's standard cost.
  */
-export function finishedGoodsRate(issuedValue: number, quantity: number, standardCost: number): { rate: number; basis: 'materials' | 'standard' | 'none' } {
-  if (quantity > 0 && issuedValue > 0) return { rate: Math.round((issuedValue / quantity) * 10000) / 10000, basis: 'materials' };
+export function finishedGoodsRate(
+  issuedValue: number,
+  quantity: number,
+  standardCost: number,
+): { rate: number; basis: 'materials' | 'standard' | 'none' } {
+  if (quantity > 0 && issuedValue > 0)
+    return { rate: Math.round((issuedValue / quantity) * 10000) / 10000, basis: 'materials' };
   if (standardCost > 0) return { rate: standardCost, basis: 'standard' };
   return { rate: 0, basis: 'none' };
 }
@@ -115,10 +121,14 @@ const BOM_OUTPUTS = new Set(['Scrap', 'Co-Product', 'By-Product']);
  * from the BOM's base quantity to the order's planned quantity, scrap
  * allowance included.
  */
-export function linesFromBom(bomQuantity: number | string, bomLines: BomLineInput[], plannedQuantity: number | string) {
+export function linesFromBom(
+  bomQuantity: number | string,
+  bomLines: BomLineInput[],
+  plannedQuantity: number | string,
+) {
   const factor = n(plannedQuantity) / (n(bomQuantity) || 1);
   return bomLines
-    .filter((b) => !b.parentItemId && (n(b.level) <= 1) && !BOM_OUTPUTS.has(b.itemType))
+    .filter((b) => !b.parentItemId && n(b.level) <= 1 && !BOM_OUTPUTS.has(b.itemType))
     .map((b, i) => {
       const perBase = n(b.netQuantity) || n(b.quantity) * (1 + n(b.scrapPercentage) / 100);
       const requiredQuantity = round4(perBase * factor);

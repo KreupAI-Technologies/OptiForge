@@ -106,7 +106,9 @@ export class PurchaseRequisitionService {
     }
 
     if (pr.status !== PRStatus.DRAFT && pr.status !== PRStatus.REJECTED && !pr.infoRequested) {
-      throw new BadRequestException('Only draft, rejected or returned-for-information PRs can be updated');
+      throw new BadRequestException(
+        'Only draft, rejected or returned-for-information PRs can be updated',
+      );
     }
     if (pr.status === PRStatus.REJECTED) {
       // Editing a rejected requisition reopens it as a draft to resubmit.
@@ -174,7 +176,9 @@ export class PurchaseRequisitionService {
     }
 
     if (pr.infoRequested) {
-      throw new BadRequestException('Information was requested on this PR; the requester must resubmit it first');
+      throw new BadRequestException(
+        'Information was requested on this PR; the requester must resubmit it first',
+      );
     }
 
     assertNotOwnRecord(pr as unknown as Record<string, unknown>);
@@ -264,14 +268,15 @@ export class PurchaseRequisitionService {
   }
 
   async departmentSummary(): Promise<{ department: string; count: number; totalValue: number }[]> {
-    const rows: { department: string | null; count: string; total: string | null }[] = await this.prRepository
-      .createQueryBuilder('pr')
-      .select('pr.department', 'department')
-      .addSelect('COUNT(*)', 'count')
-      .addSelect('SUM(pr.totalAmount)', 'total')
-      .where('pr.status != :cancelled', { cancelled: PRStatus.CANCELLED })
-      .groupBy('pr.department')
-      .getRawMany();
+    const rows: { department: string | null; count: string; total: string | null }[] =
+      await this.prRepository
+        .createQueryBuilder('pr')
+        .select('pr.department', 'department')
+        .addSelect('COUNT(*)', 'count')
+        .addSelect('SUM(pr.totalAmount)', 'total')
+        .where('pr.status != :cancelled', { cancelled: PRStatus.CANCELLED })
+        .groupBy('pr.department')
+        .getRawMany();
     return rows.map((r) => ({
       department: r.department || 'Unassigned',
       count: Number(r.count) || 0,

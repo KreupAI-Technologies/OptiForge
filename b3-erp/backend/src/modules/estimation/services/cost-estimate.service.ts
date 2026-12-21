@@ -46,7 +46,10 @@ export function estimateLine(
     costType: costType as CostEstimateItem['costType'],
     quantity,
     unitCost,
-    totalCost: item.totalCost != null && item.totalCost !== ('' as unknown) ? Number(item.totalCost) : quantity * unitCost,
+    totalCost:
+      item.totalCost != null && item.totalCost !== ('' as unknown)
+        ? Number(item.totalCost)
+        : quantity * unitCost,
   };
 }
 
@@ -146,10 +149,7 @@ export class CostEstimateService {
    * Build a tabular report definition for a single estimate (header metadata +
    * line items + cost summary) suitable for the shared report renderer.
    */
-  async buildExportDefinition(
-    companyId: string,
-    id: string,
-  ): Promise<ReportDefinition> {
+  async buildExportDefinition(companyId: string, id: string): Promise<ReportDefinition> {
     const estimate = await this.findOne(companyId, id);
     const items = await this.findItems(id);
     const currency = estimate.currency || '';
@@ -204,11 +204,7 @@ export class CostEstimateService {
     return { buffer, title: def.title };
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<CostEstimate>,
-  ): Promise<CostEstimate> {
+  async update(companyId: string, id: string, data: Partial<CostEstimate>): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
     Object.assign(estimate, data);
     await this.costEstimateRepository.save(estimate);
@@ -223,7 +219,10 @@ export class CostEstimateService {
     // still being worked on can have its lines replaced.
     const estimate = await this.costEstimateRepository.findOne({ where: { id: costEstimateId } });
     if (!estimate) throw new NotFoundException(`Cost Estimate with ID ${costEstimateId} not found`);
-    if (estimate.status !== CostEstimateStatus.DRAFT && estimate.status !== CostEstimateStatus.REJECTED) {
+    if (
+      estimate.status !== CostEstimateStatus.DRAFT &&
+      estimate.status !== CostEstimateStatus.REJECTED
+    ) {
       throw new BadRequestException(
         `Estimate ${estimate.estimateNumber} is ${estimate.status}: create a new version to change its lines`,
       );
@@ -252,7 +251,9 @@ export class CostEstimateService {
   ): Promise<CostEstimate> {
     const estimate = await this.findOne(companyId, id);
     if (![CostEstimateStatus.DRAFT, CostEstimateStatus.REJECTED].includes(estimate.status)) {
-      throw new BadRequestException(`Only draft or rejected estimates can be submitted (this one is ${estimate.status}).`);
+      throw new BadRequestException(
+        `Only draft or rejected estimates can be submitted (this one is ${estimate.status}).`,
+      );
     }
     estimate.status = CostEstimateStatus.PENDING_APPROVAL;
     estimate.submittedBy = actorOr(submittedBy);
@@ -292,15 +293,13 @@ export class CostEstimateService {
 
   private assertPending(estimate: CostEstimate): void {
     if (estimate.status !== CostEstimateStatus.PENDING_APPROVAL) {
-      throw new BadRequestException(`Only estimates pending approval can be approved or rejected (this one is ${estimate.status}).`);
+      throw new BadRequestException(
+        `Only estimates pending approval can be approved or rejected (this one is ${estimate.status}).`,
+      );
     }
   }
 
-  async createVersion(
-    companyId: string,
-    id: string,
-    createdBy: string,
-  ): Promise<CostEstimate> {
+  async createVersion(companyId: string, id: string, createdBy: string): Promise<CostEstimate> {
     const original = await this.findOne(companyId, id);
     const items = await this.findItems(id);
 
@@ -320,7 +319,10 @@ export class CostEstimateService {
     return newVersion;
   }
 
-  async getCostBreakdown(companyId: string, id: string): Promise<{
+  async getCostBreakdown(
+    companyId: string,
+    id: string,
+  ): Promise<{
     materialCost: number;
     laborCost: number;
     equipmentCost: number;
@@ -362,10 +364,7 @@ export class CostEstimateService {
     };
   }
 
-  async findVersions(
-    companyId: string,
-    estimateId: string,
-  ): Promise<EstimateVersion[]> {
+  async findVersions(companyId: string, estimateId: string): Promise<EstimateVersion[]> {
     return this.estimateVersionRepository.find({
       where: { companyId, estimateId },
       order: { versionNumber: 'DESC', createdAt: 'DESC' },
@@ -391,16 +390,12 @@ export class CostEstimateService {
         version.newTotal != null
           ? Number(version.newTotal)
           : Number((snapshot as { totalCost?: number }).totalCost) || 0;
-      const rawItems = Array.isArray(
-        (snapshot as { items?: unknown[] }).items,
-      )
-        ? ((snapshot as { items: Record<string, unknown>[] }).items)
+      const rawItems = Array.isArray((snapshot as { items?: unknown[] }).items)
+        ? (snapshot as { items: Record<string, unknown>[] }).items
         : [];
       const items = rawItems.map((it, idx) => ({
         key: String(
-          (it as { itemNumber?: string }).itemNumber ??
-            (it as { id?: string }).id ??
-            idx,
+          (it as { itemNumber?: string }).itemNumber ?? (it as { id?: string }).id ?? idx,
         ),
         description: String((it as { description?: string }).description ?? ''),
         total: Number((it as { totalCost?: number }).totalCost) || 0,
@@ -417,9 +412,7 @@ export class CostEstimateService {
       where: { id, companyId },
     });
     if (!estimate) {
-      throw new NotFoundException(
-        `Estimate or version with ID ${id} not found`,
-      );
+      throw new NotFoundException(`Estimate or version with ID ${id} not found`);
     }
     const estimateItems = await this.findItems(id);
     return {
@@ -553,8 +546,7 @@ export class CostEstimateService {
       }
     });
 
-    const directCost =
-      materialCost + laborCost + equipmentCost + subcontractorCost;
+    const directCost = materialCost + laborCost + equipmentCost + subcontractorCost;
     const indirectCost = overheadCost;
     const estimate = await this.costEstimateRepository.findOne({
       where: { id: costEstimateId },
@@ -562,8 +554,7 @@ export class CostEstimateService {
 
     if (estimate) {
       const contingency =
-        (directCost + indirectCost) *
-        (Number(estimate.contingencyPercentage) / 100);
+        (directCost + indirectCost) * (Number(estimate.contingencyPercentage) / 100);
       const totalCost = directCost + indirectCost + contingency;
 
       await this.costEstimateRepository.update(costEstimateId, {

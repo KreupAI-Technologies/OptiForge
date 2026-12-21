@@ -24,7 +24,10 @@ export class PmReportTemplatesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmReportTemplateEntity)) body: Partial<PmReportTemplateEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmReportTemplateEntity)) body: Partial<PmReportTemplateEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

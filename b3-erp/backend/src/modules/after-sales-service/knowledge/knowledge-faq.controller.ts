@@ -1,7 +1,22 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
-import { CreateKnowledgeFaqDto, KnowledgeVoteDto, UpdateKnowledgeFaqDto } from '../dto/knowledge.dto';
+import {
+  CreateKnowledgeFaqDto,
+  KnowledgeVoteDto,
+  UpdateKnowledgeFaqDto,
+} from '../dto/knowledge.dto';
 import { KnowledgeFaqService } from './knowledge-faq.service';
 import { KnowledgeVoteService } from './knowledge-vote.service';
 

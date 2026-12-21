@@ -73,7 +73,9 @@ export class PmResourceAllocationsService {
     if (s && e && e < s) throw new BadRequestException('endDate is before startDate');
   }
 
-  async create(data: PmResourceAllocationDto & { requestId?: string }): Promise<PmResourceAllocationEntity> {
+  async create(
+    data: PmResourceAllocationDto & { requestId?: string },
+  ): Promise<PmResourceAllocationEntity> {
     this.checkDates(data);
     const row = this.repo.create({ ...data, companyId: companyOr(undefined, 'default') });
     return this.repo.save(row);
@@ -120,7 +122,8 @@ export class PmResourceAllocationsService {
           const total = Number(a.allocation || 0) + Number(b.allocation || 0);
           if (total <= 100) continue;
           const acknowledged =
-            (a.acknowledgedOverlaps ?? []).includes(b.id) || (b.acknowledgedOverlaps ?? []).includes(a.id);
+            (a.acknowledgedOverlaps ?? []).includes(b.id) ||
+            (b.acknowledgedOverlaps ?? []).includes(a.id);
           if (acknowledged && !includeAcknowledged) continue;
           const projects = [a, b].map((x) => x.projectName || x.projectPhase || 'Unassigned');
           out.push({
@@ -139,7 +142,8 @@ export class PmResourceAllocationsService {
         }
       }
     }
-    for (const list of byResource.values()) out.push(...this.cumulativeConflicts(list, includeAcknowledged));
+    for (const list of byResource.values())
+      out.push(...this.cumulativeConflicts(list, includeAcknowledged));
     return out.sort((x, y) => y.totalAllocation - x.totalAllocation);
   }
 
@@ -148,12 +152,16 @@ export class PmResourceAllocationsService {
    * period where 3+ allocations overlap above 100% without any pair already
    * doing so (those are reported pairwise above).
    */
-  private cumulativeConflicts(list: PmResourceAllocationEntity[], includeAcknowledged: boolean): ResourceConflict[] {
+  private cumulativeConflicts(
+    list: PmResourceAllocationEntity[],
+    includeAcknowledged: boolean,
+  ): ResourceConflict[] {
     if (list.length < 3) return [];
     const points = Array.from(
       new Set(list.flatMap((a) => [day(a.startDate)!, nextDay(day(a.endDate)!)])),
     ).sort();
-    const segments: Array<{ start: string; end: string; active: PmResourceAllocationEntity[] }> = [];
+    const segments: Array<{ start: string; end: string; active: PmResourceAllocationEntity[] }> =
+      [];
     for (let k = 0; k < points.length - 1; k++) {
       const start = points[k];
       const end = prevDay(points[k + 1]);
@@ -163,7 +171,16 @@ export class PmResourceAllocationsService {
       if (active.length < 3 || total <= 100 || pcts[0] + pcts[1] > 100) continue;
       const prev = segments[segments.length - 1];
       const sameSet =
-        prev && prev.end === prevDay(start) && prev.active.map((a) => a.id).sort().join() === active.map((a) => a.id).sort().join();
+        prev &&
+        prev.end === prevDay(start) &&
+        prev.active
+          .map((a) => a.id)
+          .sort()
+          .join() ===
+          active
+            .map((a) => a.id)
+            .sort()
+            .join();
       if (sameSet) prev.end = end;
       else segments.push({ start, end, active });
     }
@@ -173,7 +190,10 @@ export class PmResourceAllocationsService {
       let allAcknowledged = true;
       for (let i = 0; i < a.length && allAcknowledged; i++) {
         for (let j = i + 1; j < a.length; j++) {
-          if (!(a[i].acknowledgedOverlaps ?? []).includes(a[j].id) && !(a[j].acknowledgedOverlaps ?? []).includes(a[i].id)) {
+          if (
+            !(a[i].acknowledgedOverlaps ?? []).includes(a[j].id) &&
+            !(a[j].acknowledgedOverlaps ?? []).includes(a[i].id)
+          ) {
             allAcknowledged = false;
             break;
           }
@@ -184,7 +204,10 @@ export class PmResourceAllocationsService {
       const projects = a.map((x) => x.projectName || x.projectPhase || 'Unassigned');
       const who = a[0].resourceName || a[0].resourceId;
       out.push({
-        id: a.map((x) => x.id).sort().join(':'),
+        id: a
+          .map((x) => x.id)
+          .sort()
+          .join(':'),
         resource: who,
         role: a.find((x) => x.role)?.role || null,
         type: 'Over-allocation',

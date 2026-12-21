@@ -47,10 +47,7 @@ export class SupportKnownErrorService {
     );
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportKnownError>,
-  ): Promise<SupportKnownError> {
+  async update(id: string, data: Partial<SupportKnownError>): Promise<SupportKnownError> {
     const found = await this.findOne(id);
     Object.assign(found, data, { lastUpdated: new Date().toISOString().slice(0, 10) });
     return this.repo.save(found);

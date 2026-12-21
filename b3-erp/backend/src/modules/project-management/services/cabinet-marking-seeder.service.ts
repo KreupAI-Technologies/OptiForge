@@ -75,9 +75,7 @@ export class CabinetMarkingSeederService {
       this.logger.log(`Seeded ${demo.length} demo cabinet marking tasks.`);
     } catch (error) {
       // Table may not exist yet (manual migration not applied) — swallow.
-      this.logger.warn(
-        `Skipped cabinet marking task seed: ${error?.message ?? error}`,
-      );
+      this.logger.warn(`Skipped cabinet marking task seed: ${error?.message ?? error}`);
     }
   }
 }

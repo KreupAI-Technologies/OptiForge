@@ -3,7 +3,8 @@ import { ArrayMaxSize, IsArray, IsObject, IsOptional, IsString, MaxLength } from
 
 export class ImportLaborRowsDto {
   @ApiProperty({
-    description: 'Spreadsheet rows keyed by header (Date, Project, Work Package, Workers, Hours, ...)',
+    description:
+      'Spreadsheet rows keyed by header (Date, Project, Work Package, Workers, Hours, ...)',
     type: 'array',
     items: { type: 'object' },
   })

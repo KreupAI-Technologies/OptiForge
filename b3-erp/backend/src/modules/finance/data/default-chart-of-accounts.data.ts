@@ -760,7 +760,8 @@ export const DEFAULT_CHART_OF_ACCOUNTS: DefaultAccount[] = [
     accountType: AccountType.LIABILITY,
     accountSubType: AccountSubType.CURRENT_LIABILITY,
     normalBalance: BalanceType.CREDIT,
-    description: 'Clearing account: credited at goods receipt, cleared when the supplier invoice is posted',
+    description:
+      'Clearing account: credited at goods receipt, cleared when the supplier invoice is posted',
     parentAccountCode: '2010',
     level: 2,
     allowPosting: true,

@@ -1,7 +1,11 @@
 import { DataSource } from 'typeorm';
-import { Item, ItemType, ItemStatus, ValuationMethod } from '../../src/modules/core/entities/item.entity';
+import {
+  Item,
+  ItemType,
+  ItemStatus,
+  ValuationMethod,
+} from '../../src/modules/core/entities/item.entity';
 export { ItemType, ItemStatus, ValuationMethod };
-
 
 export class ItemFactory {
   private static counter = 0;
@@ -72,7 +76,11 @@ export class ItemFactory {
     return await repository.save(item);
   }
 
-  static async persistMany(dataSource: DataSource, count: number, overrides: Partial<Item> = {}): Promise<Item[]> {
+  static async persistMany(
+    dataSource: DataSource,
+    count: number,
+    overrides: Partial<Item> = {},
+  ): Promise<Item[]> {
     const items = Array.from({ length: count }, () => this.create(overrides));
     const repository = dataSource.getRepository(Item);
     return await repository.save(items);

@@ -1,14 +1,31 @@
-import { classifyVendors, committedSpend, monthlySpend, overallGoal } from '../../../src/modules/procurement/services/diversity-insights';
+import {
+  classifyVendors,
+  committedSpend,
+  monthlySpend,
+  overallGoal,
+} from '../../../src/modules/procurement/services/diversity-insights';
 
 const vendors = [
   { id: 'v1', name: 'Asha Steels', msmeRegistration: 'UDYAM-KL-01-0000001' },
   { id: 'v2', name: 'Big Corp' },
   { id: 'v3', name: 'Women Co' },
-  { id: 'v4', name: 'Lapsed' , msmeRegistration: '' },
+  { id: 'v4', name: 'Lapsed', msmeRegistration: '' },
 ];
 const programs = [
-  { supplierId: 'v3', category: 'Women-owned', certificationType: 'WEConnect', status: 'prospect', updatedAt: '2026-01-01' },
-  { supplierId: 'v3', category: 'Women-owned', certificationType: 'WEConnect', status: 'certified', updatedAt: '2026-06-01' },
+  {
+    supplierId: 'v3',
+    category: 'Women-owned',
+    certificationType: 'WEConnect',
+    status: 'prospect',
+    updatedAt: '2026-01-01',
+  },
+  {
+    supplierId: 'v3',
+    category: 'Women-owned',
+    certificationType: 'WEConnect',
+    status: 'certified',
+    updatedAt: '2026-06-01',
+  },
   { supplierId: 'v4', category: 'SC/ST-owned', status: 'inactive', updatedAt: '2026-06-01' },
   { supplierId: null, category: 'Women-owned', goalPercent: 10 },
   { supplierId: null, category: 'All', goalPercent: '25' },
@@ -39,7 +56,9 @@ describe('diversity insights', () => {
   });
 
   it('total committed spend includes orders of unknown vendors', () => {
-    expect(committedSpend([...orders, { vendorId: 'VND-X', totalAmount: 50, status: 'Approved' }])).toBe(650);
+    expect(
+      committedSpend([...orders, { vendorId: 'VND-X', totalAmount: 50, status: 'Approved' }]),
+    ).toBe(650);
   });
 
   it('prefers an overall goal row', () => {
@@ -49,7 +68,20 @@ describe('diversity insights', () => {
   });
 
   it('splits monthly spend into diverse and total with the goal as target', () => {
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const labels = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const m = monthlySpend(c, orders, 25, new Date('2026-12-19T00:00:00Z'), labels, 2);
     expect(m).toEqual([
       { month: 'Nov', diverseSpend: 200, totalSpend: 200, target: 50 },

@@ -12,7 +12,7 @@ export class WorkCenterService {
     private readonly workCenterRepository: Repository<WorkCenter>,
     @InjectRepository(ProductionEntry)
     private readonly productionEntryRepository: Repository<ProductionEntry>,
-  ) { }
+  ) {}
 
   async create(createDto: CreateWorkCenterDto): Promise<WorkCenterResponseDto> {
     const existing = await this.workCenterRepository.findOne({
@@ -53,7 +53,9 @@ export class WorkCenterService {
     const query = this.workCenterRepository.createQueryBuilder('wc');
 
     if (filters?.workCenterType) {
-      query.andWhere('wc.workCenterType = :workCenterType', { workCenterType: filters.workCenterType });
+      query.andWhere('wc.workCenterType = :workCenterType', {
+        workCenterType: filters.workCenterType,
+      });
     }
 
     if (filters?.department) {
@@ -94,18 +96,22 @@ export class WorkCenterService {
     Object.assign(workCenter, updateDto);
 
     // Recalculate costs and capacity if needed
-    if (updateDto.hourlyOperatingCost !== undefined ||
+    if (
+      updateDto.hourlyOperatingCost !== undefined ||
       updateDto.laborCostPerHour !== undefined ||
-      updateDto.overheadCostPerHour !== undefined) {
+      updateDto.overheadCostPerHour !== undefined
+    ) {
       workCenter.totalCostPerHour =
         (workCenter.hourlyOperatingCost || 0) +
         (workCenter.laborCostPerHour || 0) +
         (workCenter.overheadCostPerHour || 0);
     }
 
-    if (updateDto.workingHoursPerDay !== undefined ||
+    if (
+      updateDto.workingHoursPerDay !== undefined ||
       updateDto.numberOfStations !== undefined ||
-      updateDto.efficiency !== undefined) {
+      updateDto.efficiency !== undefined
+    ) {
       workCenter.availableCapacityHoursPerDay =
         (workCenter.workingHoursPerDay || 8) *
         (workCenter.numberOfStations || 1) *
@@ -121,7 +127,9 @@ export class WorkCenterService {
     // Calculate uptime
     if (workCenter.totalRunningHours + workCenter.totalDowntimeHours > 0) {
       workCenter.uptimePercentage =
-        (workCenter.totalRunningHours / (workCenter.totalRunningHours + workCenter.totalDowntimeHours)) * 100;
+        (workCenter.totalRunningHours /
+          (workCenter.totalRunningHours + workCenter.totalDowntimeHours)) *
+        100;
     }
 
     const updatedWorkCenter = await this.workCenterRepository.save(workCenter);
@@ -212,13 +220,13 @@ export class WorkCenterService {
       shiftComparison: {} as any,
     };
 
-    entries.forEach(entry => {
+    entries.forEach((entry) => {
       const machineHours = (Number(entry.runTimeMinutes) + Number(entry.setupTimeMinutes)) / 60;
       analytics.totalMachineHours += machineHours;
 
       let laborHours = 0;
       if (entry.laborEntries) {
-        entry.laborEntries.forEach(le => {
+        entry.laborEntries.forEach((le) => {
           laborHours += Number(le.hoursWorked);
         });
       }

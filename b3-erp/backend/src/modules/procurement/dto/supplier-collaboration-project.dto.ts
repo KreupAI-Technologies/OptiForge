@@ -14,7 +14,13 @@ import {
   Min,
 } from 'class-validator';
 
-export const COLLAB_PROJECT_STATUSES = ['planning', 'in_progress', 'on_hold', 'completed', 'cancelled'] as const;
+export const COLLAB_PROJECT_STATUSES = [
+  'planning',
+  'in_progress',
+  'on_hold',
+  'completed',
+  'cancelled',
+] as const;
 export const COLLAB_PRIORITIES = ['high', 'medium', 'low'] as const;
 
 class CollabProjectDetailsDto {

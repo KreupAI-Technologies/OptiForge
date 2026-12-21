@@ -76,10 +76,7 @@ export class EstimateTemplateService {
     return query.getMany();
   }
 
-  async findTemplateById(
-    companyId: string,
-    id: string,
-  ): Promise<EstimateTemplate> {
+  async findTemplateById(companyId: string, id: string): Promise<EstimateTemplate> {
     const template = await this.templateRepository.findOne({
       where: { id, companyId },
     });
@@ -122,15 +119,9 @@ export class EstimateTemplateService {
   }
 
   // BOQ Templates
-  async createBOQTemplate(
-    companyId: string,
-    data: Partial<BOQTemplate>,
-  ): Promise<BOQTemplate> {
+  async createBOQTemplate(companyId: string, data: Partial<BOQTemplate>): Promise<BOQTemplate> {
     if (data.isDefault) {
-      await this.boqTemplateRepository.update(
-        { companyId, isDefault: true },
-        { isDefault: false },
-      );
+      await this.boqTemplateRepository.update({ companyId, isDefault: true }, { isDefault: false });
     }
     const template = this.boqTemplateRepository.create({
       ...data,
@@ -163,10 +154,7 @@ export class EstimateTemplateService {
     return query.getMany();
   }
 
-  async findBOQTemplateById(
-    companyId: string,
-    id: string,
-  ): Promise<BOQTemplate> {
+  async findBOQTemplateById(companyId: string, id: string): Promise<BOQTemplate> {
     const template = await this.boqTemplateRepository.findOne({
       where: { id, companyId },
     });
@@ -182,10 +170,7 @@ export class EstimateTemplateService {
     data: Partial<BOQTemplate>,
   ): Promise<BOQTemplate> {
     if (data.isDefault) {
-      await this.boqTemplateRepository.update(
-        { companyId, isDefault: true },
-        { isDefault: false },
-      );
+      await this.boqTemplateRepository.update({ companyId, isDefault: true }, { isDefault: false });
     }
     const template = await this.findBOQTemplateById(companyId, id);
     Object.assign(template, data);
@@ -198,10 +183,7 @@ export class EstimateTemplateService {
   }
 
   // Cost Categories
-  async createCostCategory(
-    companyId: string,
-    data: Partial<CostCategory>,
-  ): Promise<CostCategory> {
+  async createCostCategory(companyId: string, data: Partial<CostCategory>): Promise<CostCategory> {
     const category = this.costCategoryRepository.create({
       ...data,
       companyId,
@@ -244,10 +226,7 @@ export class EstimateTemplateService {
     return query.getMany();
   }
 
-  async findCostCategoryById(
-    companyId: string,
-    id: string,
-  ): Promise<CostCategory> {
+  async findCostCategoryById(companyId: string, id: string): Promise<CostCategory> {
     const category = await this.costCategoryRepository.findOne({
       where: { id, companyId },
     });
@@ -323,10 +302,7 @@ export class EstimateTemplateService {
     return query.getMany();
   }
 
-  async findWorkflowById(
-    companyId: string,
-    id: string,
-  ): Promise<EstimateApprovalWorkflow> {
+  async findWorkflowById(companyId: string, id: string): Promise<EstimateApprovalWorkflow> {
     const workflow = await this.workflowRepository.findOne({
       where: { id, companyId },
     });
@@ -367,27 +343,23 @@ export class EstimateTemplateService {
       .createQueryBuilder('workflow')
       .where('workflow.companyId = :companyId', { companyId })
       .andWhere('workflow.isActive = :isActive', { isActive: true })
-      .andWhere(
-        '(workflow.entityType = :entityType OR workflow.entityType = :all)',
-        { entityType, all: 'All' },
-      )
+      .andWhere('(workflow.entityType = :entityType OR workflow.entityType = :all)', {
+        entityType,
+        all: 'All',
+      })
       .orderBy('workflow.isDefault', 'DESC');
 
     if (amount !== undefined) {
-      query.andWhere(
-        '(workflow.thresholdAmount IS NULL OR workflow.thresholdAmount <= :amount)',
-        { amount },
-      );
+      query.andWhere('(workflow.thresholdAmount IS NULL OR workflow.thresholdAmount <= :amount)', {
+        amount,
+      });
     }
 
     return query.getOne();
   }
 
   // Estimate Versions
-  async createVersion(
-    companyId: string,
-    data: Partial<EstimateVersion>,
-  ): Promise<EstimateVersion> {
+  async createVersion(companyId: string, data: Partial<EstimateVersion>): Promise<EstimateVersion> {
     const version = this.versionRepository.create({
       ...data,
       companyId,
@@ -406,10 +378,7 @@ export class EstimateTemplateService {
     });
   }
 
-  async findVersionById(
-    companyId: string,
-    id: string,
-  ): Promise<EstimateVersion> {
+  async findVersionById(companyId: string, id: string): Promise<EstimateVersion> {
     const version = await this.versionRepository.findOne({
       where: { id, companyId },
     });
@@ -448,10 +417,7 @@ export class EstimateTemplateService {
       changeType: 'added' | 'removed' | 'modified';
     }[] = [];
 
-    const allKeys = new Set([
-      ...Object.keys(snapshot1),
-      ...Object.keys(snapshot2),
-    ]);
+    const allKeys = new Set([...Object.keys(snapshot1), ...Object.keys(snapshot2)]);
 
     for (const key of allKeys) {
       const v1 = snapshot1[key];

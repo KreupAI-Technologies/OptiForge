@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportAgentSkillService } from '../services/support-agent-skill.service';
 import { SupportAgentSkill } from '../entities/support-agent-skill.entity';
@@ -35,7 +25,8 @@ export class SupportAgentSkillController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportAgentSkill)) body: Partial<SupportAgentSkill> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAgentSkill))
+    body: Partial<SupportAgentSkill> & { companyId: string },
   ): Promise<SupportAgentSkill> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }

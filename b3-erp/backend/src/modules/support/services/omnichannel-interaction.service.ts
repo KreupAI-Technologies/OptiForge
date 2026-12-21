@@ -68,8 +68,7 @@ export class OmnichannelInteractionService {
         customerName: 'John Doe',
         customerEmail: 'john.doe@example.com',
         channel: 'email',
-        lastMessage:
-          'I have been trying to reset my password but the email never arrives...',
+        lastMessage: 'I have been trying to reset my password but the email never arrives...',
         lastMessageTime: '5 min ago',
         unreadCount: 3,
         priority: 'high',
@@ -103,8 +102,7 @@ export class OmnichannelInteractionService {
         customerName: 'Bob Wilson',
         customerEmail: 'bob.w@techcorp.com',
         channel: 'whatsapp',
-        lastMessage:
-          'Hi, I placed order #ORD-12345 last week. When will it ship?',
+        lastMessage: 'Hi, I placed order #ORD-12345 last week. When will it ship?',
         lastMessageTime: '25 min ago',
         unreadCount: 0,
         priority: 'low',
@@ -121,8 +119,7 @@ export class OmnichannelInteractionService {
         customerName: 'Sarah Johnson',
         customerEmail: 'sarah.j@industrial.com',
         channel: 'phone',
-        lastMessage:
-          'Our CNC machine stopped working. Need immediate assistance!',
+        lastMessage: 'Our CNC machine stopped working. Need immediate assistance!',
         lastMessageTime: '2 min ago',
         unreadCount: 5,
         priority: 'critical',
@@ -139,8 +136,7 @@ export class OmnichannelInteractionService {
         customerName: 'Mike Brown',
         customerEmail: 'mike.brown@finance.com',
         channel: 'email',
-        lastMessage:
-          "I see a charge on my account that I don't recognize...",
+        lastMessage: "I see a charge on my account that I don't recognize...",
         lastMessageTime: '1 hour ago',
         unreadCount: 0,
         priority: 'medium',

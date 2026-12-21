@@ -9,14 +9,10 @@ import {
   Param,
   Query,
   HttpCode,
-  HttpStatus, BadRequestException } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+  HttpStatus,
+  BadRequestException,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AdvanceService } from '../services/advance.service';
 import {
   CreateSalaryAdvanceDto,
@@ -107,7 +103,11 @@ export class AdvanceController {
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: SalaryAdvanceResponseDto })
   async approve(@Param('id') id: string, @Body() dto: ApproveAdvanceDto) {
-    return this.advanceService.approveAdvance(id, TenantContext.current()?.username ?? 'system', dto.approvedAmount);
+    return this.advanceService.approveAdvance(
+      id,
+      TenantContext.current()?.username ?? 'system',
+      dto.approvedAmount,
+    );
   }
 
   @Post(':id/reject')
@@ -156,6 +156,4 @@ export class AdvanceController {
   async getSummary(@Query('companyId') companyId: string) {
     return this.advanceService.getAdvanceSummary(companyId);
   }
-
-
 }

@@ -40,7 +40,8 @@ describe('CleanupTaskService', () => {
   const saved: any[] = [];
   const repo = {
     find: async () => rows,
-    findOne: async ({ where }: any) => rows.find((r) => r.id === where.id && r.companyId === where.companyId) ?? null,
+    findOne: async ({ where }: any) =>
+      rows.find((r) => r.id === where.id && r.companyId === where.companyId) ?? null,
     create: (x: any) => ({ ...x }),
     save: async (x: any) => {
       const list = Array.isArray(x) ? x : [x];
@@ -64,13 +65,28 @@ describe('CleanupTaskService', () => {
       if (sql.startsWith('SELECT count')) return [{ n: 3, bytes: 4096 }];
       if (sql.startsWith('DELETE')) return [[], 3];
       return [
-        { match: 'name', value: 'acme', records: [{ id: 'a', code: 'C1', name: 'Acme' }, { id: 'b', code: 'C2', name: 'ACME' }] },
-        { match: 'email', value: 'x@y', records: [{ id: 'a', code: 'C1', name: 'Acme' }, { id: 'c', code: 'C3', name: 'Acme Ltd' }] },
+        {
+          match: 'name',
+          value: 'acme',
+          records: [
+            { id: 'a', code: 'C1', name: 'Acme' },
+            { id: 'b', code: 'C2', name: 'ACME' },
+          ],
+        },
+        {
+          match: 'email',
+          value: 'x@y',
+          records: [
+            { id: 'a', code: 'C1', name: 'Acme' },
+            { id: 'c', code: 'C3', name: 'Acme Ltd' },
+          ],
+        },
       ];
     },
   };
   const svc = new CleanupTaskService(repo as any, history as any, db as any);
-  const asCompany = <T>(fn: () => Promise<T>) => TenantContext.run({ companyId: 'co-1' } as any, fn);
+  const asCompany = <T>(fn: () => Promise<T>) =>
+    TenantContext.run({ companyId: 'co-1' } as any, fn);
 
   beforeEach(() => {
     rows = [{ id: 'old', companyId: 'co-1', name: 'Old Application Logs', enabled: true }];
@@ -87,7 +103,12 @@ describe('CleanupTaskService', () => {
     expect(list.map((t) => t.name)).toEqual(CLEANUP_CHECKS.map((c) => c.name));
     expect(rows.some((r) => r.name === 'Old Application Logs')).toBe(false);
     const p = list.find((t) => t.name === purge.name)!;
-    expect(p).toMatchObject({ action: 'purge', recordCount: 3, estimatedSpace: '4.0 KB', enabled: true });
+    expect(p).toMatchObject({
+      action: 'purge',
+      recordCount: 3,
+      estimatedSpace: '4.0 KB',
+      enabled: true,
+    });
     const r = list.find((t) => t.name === review.name)!;
     expect(r).toMatchObject({ action: 'review', recordCount: 3, enabled: false });
     expect(queries.every(([, params]) => params[0] === 'co-1')).toBe(true);
@@ -99,7 +120,11 @@ describe('CleanupTaskService', () => {
     const out = await asCompany(() => svc.run(p.id));
     expect(out.recordsAffected).toBe(3);
     expect(queries.some(([s]) => s.startsWith('DELETE FROM notifications'))).toBe(true);
-    expect(saved[0]).toMatchObject({ type: 'cleanup', status: 'completed', size: '3 rows, ~4.0 KB' });
+    expect(saved[0]).toMatchObject({
+      type: 'cleanup',
+      status: 'completed',
+      size: '3 rows, ~4.0 KB',
+    });
     const r = rows.find((x) => x.name === review.name);
     await expect(asCompany(() => svc.run(r.id))).rejects.toBeInstanceOf(BadRequestException);
     const rep = await asCompany(() => svc.report(r.id));
@@ -109,6 +134,8 @@ describe('CleanupTaskService', () => {
   it('another company cannot reach the task', async () => {
     await asCompany(() => svc.findAll());
     const p = rows.find((r) => r.name === purge.name);
-    await expect(TenantContext.run({ companyId: 'co-2' } as any, () => svc.run(p.id))).rejects.toThrow(/not found/);
+    await expect(
+      TenantContext.run({ companyId: 'co-2' } as any, () => svc.run(p.id)),
+    ).rejects.toThrow(/not found/);
   });
 });

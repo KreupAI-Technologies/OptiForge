@@ -27,9 +27,7 @@ export class ReviewMeetingService {
     return entity;
   }
 
-  async create(
-    data: Partial<ReviewMeeting> & { companyId: string },
-  ): Promise<ReviewMeeting> {
+  async create(data: Partial<ReviewMeeting> & { companyId: string }): Promise<ReviewMeeting> {
     const entity = this.repo.create({ status: 'scheduled', ...data });
     return this.repo.save(entity);
   }

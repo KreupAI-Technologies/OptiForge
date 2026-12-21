@@ -11,18 +11,24 @@ export class VehicleAssignmentService {
   ) {}
 
   async findAll(companyId: string, filter?: string): Promise<VehicleAssignment[]> {
-    const where: FindOptionsWhere<VehicleAssignment> = { companyId } as FindOptionsWhere<VehicleAssignment>;
+    const where: FindOptionsWhere<VehicleAssignment> = {
+      companyId,
+    } as FindOptionsWhere<VehicleAssignment>;
     if (filter) (where as Record<string, string>).status = filter;
     return this.repo.find({ where, order: { assignmentDate: 'DESC' } as any });
   }
 
   async findOne(id: string): Promise<VehicleAssignment> {
-    const entity = await this.repo.findOne({ where: { id } as FindOptionsWhere<VehicleAssignment> });
+    const entity = await this.repo.findOne({
+      where: { id } as FindOptionsWhere<VehicleAssignment>,
+    });
     if (!entity) throw new NotFoundException(`Vehicle assignment ${id} not found`);
     return entity;
   }
 
-  async create(data: Partial<VehicleAssignment> & { companyId: string }): Promise<VehicleAssignment> {
+  async create(
+    data: Partial<VehicleAssignment> & { companyId: string },
+  ): Promise<VehicleAssignment> {
     return this.repo.save(this.repo.create(data as VehicleAssignment));
   }
 

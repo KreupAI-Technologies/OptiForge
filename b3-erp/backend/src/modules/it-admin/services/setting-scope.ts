@@ -9,7 +9,13 @@ export type SettingScope = 'user' | 'company' | 'platform';
 
 const USER_PREFIXES = ['preferences.'];
 const COMPANY_PREFIXES = ['regional.', 'fiscal.', 'notification.'];
-const COMPANY_KEYS = new Set(['it.branding', 'it.session.settings', 'it.sso.config', 'it.backup.settings', 'company.logo']);
+const COMPANY_KEYS = new Set([
+  'it.branding',
+  'it.session.settings',
+  'it.sso.config',
+  'it.backup.settings',
+  'company.logo',
+]);
 
 export function settingScope(key: string): SettingScope {
   if (USER_PREFIXES.some((p) => key.startsWith(p))) return 'user';

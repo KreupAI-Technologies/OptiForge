@@ -24,7 +24,9 @@ export class SimulationScenarioController {
   @Post()
   @ApiOperation({ summary: 'Create a new simulation scenario' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(SimulationScenario)) createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
+  async create(
+    @Body(new EntityBodyPipe(SimulationScenario)) createDto: Partial<SimulationScenario>,
+  ): Promise<SimulationScenario> {
     return this.simulationScenarioService.create(createDto);
   }
 
@@ -49,7 +51,10 @@ export class SimulationScenarioController {
   @Put(':id')
   @ApiOperation({ summary: 'Update simulation scenario' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SimulationScenario)) updateDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SimulationScenario)) updateDto: Partial<SimulationScenario>,
+  ): Promise<SimulationScenario> {
     return this.simulationScenarioService.update(id, updateDto);
   }
 

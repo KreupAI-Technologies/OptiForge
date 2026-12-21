@@ -33,10 +33,7 @@ export class CabinetMarkingService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CabinetMarkingTask>,
-  ): Promise<CabinetMarkingTask> {
+  async update(id: string, data: Partial<CabinetMarkingTask>): Promise<CabinetMarkingTask> {
     const row = await this.repo.findOne({ where: { id } });
     if (!row) throw new NotFoundException(`Cabinet marking task ${id} not found`);
     Object.assign(row, data);

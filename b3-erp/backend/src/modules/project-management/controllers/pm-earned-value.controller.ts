@@ -24,7 +24,10 @@ export class PmEarnedValueController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmEarnedValueEntity)) body: Partial<PmEarnedValueEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmEarnedValueEntity)) body: Partial<PmEarnedValueEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

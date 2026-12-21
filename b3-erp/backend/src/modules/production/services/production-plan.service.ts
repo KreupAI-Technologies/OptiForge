@@ -1,12 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionPlan, ProductionPlanStatus } from '../entities/production-plan.entity';
-import { CreateProductionPlanDto, UpdateProductionPlanDto, ProductionPlanResponseDto } from '../dto';
+import {
+  CreateProductionPlanDto,
+  UpdateProductionPlanDto,
+  ProductionPlanResponseDto,
+} from '../dto';
 
 @Injectable()
 export class ProductionPlanService {
@@ -112,7 +112,7 @@ export class ProductionPlanService {
 
     // MRP Calculation logic
     const netRequirement = plan.demandQuantity + plan.forecastQuantity - plan.currentStockQuantity;
-    
+
     plan.netRequirement = netRequirement > 0 ? netRequirement : 0;
     plan.plannedProductionQuantity = plan.netRequirement;
     plan.mrpRunExecuted = true;
@@ -147,7 +147,7 @@ export class ProductionPlanService {
     }
 
     // Capacity planning logic
-    plan.capacityUtilizationPercentage = 
+    plan.capacityUtilizationPercentage =
       plan.availableCapacityHours > 0
         ? (plan.requiredCapacityHours / plan.availableCapacityHours) * 100
         : 0;

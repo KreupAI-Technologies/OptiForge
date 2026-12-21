@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SuccessionPlanService } from '../services/succession-plan.service';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
@@ -67,7 +57,8 @@ export class SuccessionPlanController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SuccessionPlan)) body: Partial<SuccessionPlan> & { companyId: string; recordType: string },
+    @Body(new EntityBodyPipe(SuccessionPlan))
+    body: Partial<SuccessionPlan> & { companyId: string; recordType: string },
   ): Promise<SuccessionPlan> {
     return this.service.create({
       ...body,

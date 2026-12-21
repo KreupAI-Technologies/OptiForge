@@ -37,6 +37,8 @@ export class DropItAutomationRules1797990000000 implements MigrationInterface {
           "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
           CONSTRAINT "PK_8b4f59e0e3ea73202aac5fd19d7" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_982042a8977694da11009554b5" ON it_automation_rules USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_982042a8977694da11009554b5" ON it_automation_rules USING btree ("companyId")`,
+    );
   }
 }

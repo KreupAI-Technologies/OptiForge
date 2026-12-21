@@ -50,7 +50,8 @@ export function fyStartOf(date: Date): number {
 
 /** Index 0..11 (April..March) of a YYYY-MM-DD date in its financial year. */
 const fyMonth = (d: string) => (Number(d.slice(5, 7)) + 8) % 12;
-const days = (a: string, b: string) => (Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86_400_000;
+const days = (a: string, b: string) =>
+  (Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86_400_000;
 
 /**
  * Bradford factor S^2 x D: S = separate absences, D = total days, over the
@@ -79,7 +80,9 @@ export function leaveAnalytics(input: {
 
   const decided = [...approved, ...rejected].filter((a) => a.applicationDate && a.decidedAt);
   const decisionDays = decided.map((a) => Math.max(0, days(a.applicationDate!, a.decidedAt!)));
-  const avgDecisionDays = decisionDays.length ? r1(decisionDays.reduce((t, d) => t + d, 0) / decisionDays.length) : null;
+  const avgDecisionDays = decisionDays.length
+    ? r1(decisionDays.reduce((t, d) => t + d, 0) / decisionDays.length)
+    : null;
   const within2 = decisionDays.filter((d) => d <= 2).length;
 
   const monthly = MONTHS.map((m) => ({ month: m, days: 0, applications: 0 }));
@@ -93,7 +96,10 @@ export function leaveAnalytics(input: {
   const avgMonth = withData.length ? withData.reduce((t, m) => t + m.days, 0) / 12 : 0;
 
   const group = (key: (a: AnalyticsApplication) => string) => {
-    const map = new Map<string, { name: string; days: number; applications: number; employees: Set<string> }>();
+    const map = new Map<
+      string,
+      { name: string; days: number; applications: number; employees: Set<string> }
+    >();
     for (const a of approved) {
       const k = key(a);
       const g = map.get(k) ?? { name: k, days: 0, applications: 0, employees: new Set<string>() };
@@ -103,7 +109,12 @@ export function leaveAnalytics(input: {
       map.set(k, g);
     }
     return [...map.values()]
-      .map((g) => ({ name: g.name, days: r1(g.days), applications: g.applications, employees: g.employees.size }))
+      .map((g) => ({
+        name: g.name,
+        days: r1(g.days),
+        applications: g.applications,
+        employees: g.employees.size,
+      }))
       .sort((a, b) => b.days - a.days);
   };
 
@@ -128,20 +139,35 @@ export function leaveAnalytics(input: {
   }
   const rated = hoarding + exhausted + healthy;
 
-  const byEmployee = new Map<string, { name: string; department: string | null; spells: number; days: number }>();
+  const byEmployee = new Map<
+    string,
+    { name: string; department: string | null; spells: number; days: number }
+  >();
   for (const a of approved) {
-    const e = byEmployee.get(a.employeeId) ?? { name: a.employeeName, department: a.department, spells: 0, days: 0 };
+    const e = byEmployee.get(a.employeeId) ?? {
+      name: a.employeeName,
+      department: a.department,
+      spells: 0,
+      days: 0,
+    };
     e.spells += 1;
     e.days += Number(a.totalDays);
     byEmployee.set(a.employeeId, e);
   }
   const bradfordTop = [...byEmployee.entries()]
-    .map(([employeeId, e]) => ({ employeeId, ...e, days: r1(e.days), score: bradford(e.spells, e.days) }))
+    .map(([employeeId, e]) => ({
+      employeeId,
+      ...e,
+      days: r1(e.days),
+      score: bradford(e.spells, e.days),
+    }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 10);
 
   const horizon = new Date(Date.parse(input.today) + 30 * 86_400_000).toISOString().slice(0, 10);
-  const upcoming = input.applications.filter((a) => a.status === 'Approved' && a.toDate >= input.today && a.fromDate <= horizon);
+  const upcoming = input.applications.filter(
+    (a) => a.status === 'Approved' && a.toDate >= input.today && a.fromDate <= horizon,
+  );
   const upcomingByDept = new Map<string, Set<string>>();
   for (const a of upcoming) {
     const k = a.department ?? 'Unassigned';
@@ -154,7 +180,10 @@ export function leaveAnalytics(input: {
     { fyStart: input.fyStart, applications: apps },
     ...input.previousYears.map((p) => {
       const r = fyRange(p.fyStart);
-      return { fyStart: p.fyStart, applications: p.applications.filter((a) => a.fromDate >= r.from && a.fromDate <= r.to) };
+      return {
+        fyStart: p.fyStart,
+        applications: p.applications.filter((a) => a.fromDate >= r.from && a.fromDate <= r.to),
+      };
     }),
   ].map((y) => {
     const ok = y.applications.filter((a) => a.status === 'Approved');
@@ -181,8 +210,15 @@ export function leaveAnalytics(input: {
     },
     years,
     monthly: monthly.map((m) => ({ ...m, days: r1(m.days) })),
-    peakMonths: sorted.slice(0, 3).filter((m) => m.days > avgMonth).map((m) => m.month),
-    quietMonths: [...monthly].sort((a, b) => a.days - b.days).slice(0, 3).filter((m) => m.days < avgMonth).map((m) => m.month),
+    peakMonths: sorted
+      .slice(0, 3)
+      .filter((m) => m.days > avgMonth)
+      .map((m) => m.month),
+    quietMonths: [...monthly]
+      .sort((a, b) => a.days - b.days)
+      .slice(0, 3)
+      .filter((m) => m.days < avgMonth)
+      .map((m) => m.month),
     byType: group((a) => a.leaveType || 'Unknown'),
     byDepartment: group((a) => a.department || 'Unassigned'),
     balanceHealth: {
@@ -194,7 +230,9 @@ export function leaveAnalytics(input: {
     bradford: bradfordTop,
     upcoming: {
       employees: new Set(upcoming.map((a) => a.employeeId)).size,
-      byDepartment: [...upcomingByDept.entries()].map(([name, s]) => ({ name, employees: s.size })).sort((a, b) => b.employees - a.employees),
+      byDepartment: [...upcomingByDept.entries()]
+        .map(([name, s]) => ({ name, employees: s.size }))
+        .sort((a, b) => b.employees - a.employees),
     },
     encashment: {
       requests: enc.length,

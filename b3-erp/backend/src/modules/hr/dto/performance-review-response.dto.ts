@@ -1,5 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ReviewCycle, ReviewType, ReviewStatus, OverallRating } from '../entities/performance-review.entity';
+import {
+  ReviewCycle,
+  ReviewType,
+  ReviewStatus,
+  OverallRating,
+} from '../entities/performance-review.entity';
 
 export class PerformanceReviewResponseDto {
   @ApiProperty()

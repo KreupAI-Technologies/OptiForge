@@ -10,12 +10,7 @@ import { IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 import { DataSource, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import {
-  Budget,
-  BudgetLine,
-  BudgetStatus,
-  BudgetType,
-} from '../entities/budget.entity';
+import { Budget, BudgetLine, BudgetStatus, BudgetType } from '../entities/budget.entity';
 import { FinancialYear } from '../entities/financial-period.entity';
 
 /** Roll one year's budgets forward into another year as new drafts. */
@@ -83,9 +78,7 @@ export class BudgetCrudService {
       id: b.id,
       budgetCode: b.budgetCode,
       budgetName: b.budgetName,
-      fiscalYear: b.startDate
-        ? new Date(b.startDate).getFullYear().toString()
-        : '',
+      fiscalYear: b.startDate ? new Date(b.startDate).getFullYear().toString() : '',
       department: b.department || '',
       costCenter: b.costCenter || '',
       budgetType: b.budgetType,
@@ -123,10 +116,9 @@ export class BudgetCrudService {
       qb.andWhere('b.department = :dept', { dept: filters.department });
     }
     if (filters?.search) {
-      qb.andWhere(
-        '(b.budgetName ILIKE :s OR b.budgetCode ILIKE :s OR b.department ILIKE :s)',
-        { s: `%${filters.search}%` },
-      );
+      qb.andWhere('(b.budgetName ILIKE :s OR b.budgetCode ILIKE :s OR b.department ILIKE :s)', {
+        s: `%${filters.search}%`,
+      });
     }
     qb.orderBy('b.createdAt', 'DESC');
     const rows = await qb.getMany();
@@ -158,9 +150,7 @@ export class BudgetCrudService {
     }
     if (out.budgetType !== undefined) {
       const t = String(out.budgetType);
-      const match = Object.values(BudgetType).find(
-        (v) => v === t || v === `${t} Budget`,
-      );
+      const match = Object.values(BudgetType).find((v) => v === t || v === `${t} Budget`);
       if (!match) {
         throw new BadRequestException(
           `Budget type must be one of ${Object.values(BudgetType).join(', ')}`,
@@ -168,10 +158,7 @@ export class BudgetCrudService {
       }
       out.budgetType = match;
     }
-    if (
-      out.totalBudgetedAmount !== undefined &&
-      !(Number(out.totalBudgetedAmount) >= 0)
-    ) {
+    if (out.totalBudgetedAmount !== undefined && !(Number(out.totalBudgetedAmount) >= 0)) {
       throw new BadRequestException('Budgeted amount must be zero or more');
     }
     return out;
@@ -181,7 +168,8 @@ export class BudgetCrudService {
     const dto = this.editable(input) as CreateBudgetDto;
     const startDate = dto.startDate ? new Date(dto.startDate) : new Date();
     const endDate = dto.endDate ? new Date(dto.endDate) : new Date(startDate);
-    if (!dto.endDate) endDate.setFullYear(endDate.getFullYear() + 1, endDate.getMonth(), endDate.getDate() - 1);
+    if (!dto.endDate)
+      endDate.setFullYear(endDate.getFullYear() + 1, endDate.getMonth(), endDate.getDate() - 1);
     if (endDate < startDate) {
       throw new BadRequestException('End date is before start date');
     }
@@ -227,10 +215,7 @@ export class BudgetCrudService {
     });
   }
 
-  async update(
-    id: string,
-    input: UpdateBudgetDto & { totalBudget?: number },
-  ): Promise<any> {
+  async update(id: string, input: UpdateBudgetDto & { totalBudget?: number }): Promise<any> {
     const dto = this.editable(input);
     const b = await this.repo.findOne({ where: { id } });
     if (!b) throw new NotFoundException(`Budget ${id} not found`);
@@ -240,12 +225,8 @@ export class BudgetCrudService {
       endDate: dto.endDate ? new Date(dto.endDate) : b.endDate,
       approvedAt: dto.approvedAt ? new Date(dto.approvedAt) : b.approvedAt,
     });
-    if (
-      dto.totalBudgetedAmount !== undefined ||
-      dto.totalActualAmount !== undefined
-    ) {
-      b.totalVariance =
-        Number(b.totalBudgetedAmount) - Number(b.totalActualAmount);
+    if (dto.totalBudgetedAmount !== undefined || dto.totalActualAmount !== undefined) {
+      b.totalVariance = Number(b.totalBudgetedAmount) - Number(b.totalActualAmount);
     }
     const saved = await this.repo.save(b);
     return this.decorate(saved);
@@ -289,26 +270,17 @@ export class BudgetCrudService {
         const startDate = shiftDate(src.startDate);
         const endDate = shiftDate(src.endDate);
         const fy = years.find(
-          (y) =>
-            new Date(y.startDate) <= startDate &&
-            startDate <= new Date(y.endDate),
+          (y) => new Date(y.startDate) <= startDate && startDate <= new Date(y.endDate),
         );
         if (!fy) {
           throw new BadRequestException(
             `No financial year covers ${startDate.toISOString().slice(0, 10)}; create it before copying budgets into ${dto.toYear}`,
           );
         }
-        const base = src.budgetCode.replace(
-          new RegExp(`${dto.fromYear}`),
-          String(dto.toYear),
-        );
+        const base = src.budgetCode.replace(new RegExp(`${dto.fromYear}`), String(dto.toYear));
         const budgetCode =
-          base !== src.budgetCode
-            ? base
-            : `${src.budgetCode}-${dto.toYear}`.slice(0, 50);
-        const taken = await manager
-          .getRepository(Budget)
-          .findOne({ where: { budgetCode } });
+          base !== src.budgetCode ? base : `${src.budgetCode}-${dto.toYear}`.slice(0, 50);
+        const taken = await manager.getRepository(Budget).findOne({ where: { budgetCode } });
         if (taken) {
           throw new ConflictException(
             `Budget ${budgetCode} already exists; ${dto.toYear} has already been planned from ${dto.fromYear}`,
@@ -317,10 +289,7 @@ export class BudgetCrudService {
         const total = round(Number(src.totalBudgetedAmount) || 0);
         const copy = manager.getRepository(Budget).create({
           budgetCode,
-          budgetName: src.budgetName.replace(
-            String(dto.fromYear),
-            String(dto.toYear),
-          ),
+          budgetName: src.budgetName.replace(String(dto.fromYear), String(dto.toYear)),
           financialYearId: fy.id,
           budgetType: src.budgetType,
           startDate,

@@ -49,9 +49,18 @@ describePg('Project list actions', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id}`,
+        id,
+      ]);
     }
-    service = new ProjectService(ds.getRepository(Project), ds.getRepository(ProjectAttachment), {} as any, { projectPrefix: async () => 'PRJ' } as any);
+    service = new ProjectService(
+      ds.getRepository(Project),
+      ds.getRepository(ProjectAttachment),
+      {} as any,
+      { projectPrefix: async () => 'PRJ' } as any,
+    );
   });
 
   afterAll(async () => {
@@ -76,18 +85,39 @@ describePg('Project list actions', () => {
     );
     expect(p.status).toBe(ProjectStatus.PLANNING);
 
-    const edited = await as(() => service.update(p.id, { projectName: 'Harbour Grill v2', budget: 650000, projectManager: 'Ravi' }));
+    const edited = await as(() =>
+      service.update(p.id, {
+        projectName: 'Harbour Grill v2',
+        budget: 650000,
+        projectManager: 'Ravi',
+      }),
+    );
     expect(edited).toMatchObject({ name: 'Harbour Grill v2', projectManagerId: 'Ravi' });
     expect(Number(edited.budgetAllocated)).toBe(650000);
 
-    const copy = await as(() => service.clone(p.id, { name: 'Harbour Grill Annex', newStartDate: '2026-06-01', includeBudget: false }));
-    expect(copy).toMatchObject({ name: 'Harbour Grill Annex', status: 'planning', clientName: 'Harbour Hotels' });
+    const copy = await as(() =>
+      service.clone(p.id, {
+        name: 'Harbour Grill Annex',
+        newStartDate: '2026-06-01',
+        includeBudget: false,
+      }),
+    );
+    expect(copy).toMatchObject({
+      name: 'Harbour Grill Annex',
+      status: 'planning',
+      clientName: 'Harbour Hotels',
+    });
     expect(Number(copy.budgetAllocated)).toBe(0);
     // Same 89-day span as the source (1 Jan - 31 Mar), shifted to start on 1 Jun.
     expect(new Date(copy.endDate as any).toISOString().slice(0, 10)).toBe('2026-08-29');
     expect(copy.projectCode).not.toEqual(p.projectCode);
 
-    const noted = await as(() => service.addNote(p.id, { text: 'Client wants a pass-through window', category: 'Client Communication' }));
+    const noted = await as(() =>
+      service.addNote(p.id, {
+        text: 'Client wants a pass-through window',
+        category: 'Client Communication',
+      }),
+    );
     expect(noted.metadata.notes).toHaveLength(1);
     const withMgr = await as(() => service.assignManager(p.id, 'Meera', 'Ravi on leave'));
     expect(withMgr.projectManagerId).toBe('Meera');
@@ -95,7 +125,9 @@ describePg('Project list actions', () => {
     const removed = await as(() => service.removeNote(p.id, noted.metadata.notes[0].id));
     expect(removed.metadata.notes).toHaveLength(1);
 
-    const bulk = await as(() => service.bulkUpdate({ ids: [p.id, copy.id], status: ProjectStatus.ACTIVE }));
+    const bulk = await as(() =>
+      service.bulkUpdate({ ids: [p.id, copy.id], status: ProjectStatus.ACTIVE }),
+    );
     expect(bulk.done).toHaveLength(2);
     await expect(as(() => service.remove(p.id))).rejects.toThrow(/archive it instead/);
 
@@ -109,7 +141,9 @@ describePg('Project list actions', () => {
 
     // A planning project with a task cannot be deleted; without one it can.
     const fresh = await as(() => service.clone(p.id, { name: 'Scratch' }));
-    await as(() => ds.getRepository(ProjectTask).save({ projectId: fresh.id, name: 'Survey' } as any));
+    await as(() =>
+      ds.getRepository(ProjectTask).save({ projectId: fresh.id, name: 'Survey' } as any),
+    );
     await expect(as(() => service.remove(fresh.id))).rejects.toThrow(/1 task/);
     const empty = await as(() => service.clone(p.id, { name: 'Scratch 2' }));
     await as(() => service.remove(empty.id));

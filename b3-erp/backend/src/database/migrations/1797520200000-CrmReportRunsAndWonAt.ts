@@ -12,14 +12,20 @@ export class CrmReportRunsAndWonAt1797520200000 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "runCount" integer NOT NULL DEFAULT 0`,
     );
-    await queryRunner.query(`ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "recipients" text`);
-    await queryRunner.query(`ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "nextRunAt" TIMESTAMP`);
+    await queryRunner.query(
+      `ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "recipients" text`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "nextRunAt" TIMESTAMP`,
+    );
     await queryRunner.query(
       `ALTER TABLE "crm_saved_reports" ADD COLUMN IF NOT EXISTS "lastError" character varying`,
     );
     await queryRunner.query(`ALTER TABLE "crm_leads" ADD COLUMN IF NOT EXISTS "wonAt" TIMESTAMP`);
     // Leads already won: the last update is the best record of when that happened.
-    await queryRunner.query(`UPDATE "crm_leads" SET "wonAt" = "updatedAt" WHERE "status" = 'won' AND "wonAt" IS NULL`);
+    await queryRunner.query(
+      `UPDATE "crm_leads" SET "wonAt" = "updatedAt" WHERE "status" = 'won' AND "wonAt" IS NULL`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

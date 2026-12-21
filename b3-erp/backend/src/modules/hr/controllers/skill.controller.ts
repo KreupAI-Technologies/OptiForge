@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SkillService } from '../services/skill.service';
-import {
-  CreateSkillDto,
-  UpdateSkillDto,
-  SkillResponseDto,
-} from '../dto';
+import { CreateSkillDto, UpdateSkillDto, SkillResponseDto } from '../dto';
 
 @ApiTags('HR - Skills')
 @Controller('hr/skills')
@@ -45,7 +35,11 @@ export class SkillController {
   @ApiQuery({ name: 'categoryId', required: false, description: 'Filter by category ID' })
   @ApiQuery({ name: 'skillType', required: false, description: 'Filter by skill type' })
   @ApiQuery({ name: 'status', required: false, description: 'Filter by status' })
-  @ApiQuery({ name: 'search', required: false, description: 'Search by name, code, or description' })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    description: 'Search by name, code, or description',
+  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'List of skills',

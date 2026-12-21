@@ -12,7 +12,9 @@ export class AlignAfterSalesDrift1797460300000 implements MigrationInterface {
   name = 'AlignAfterSalesDrift1797460300000';
 
   public async up(q: QueryRunner): Promise<void> {
-    await q.query(`ALTER TABLE "service_requests" DROP CONSTRAINT IF EXISTS "service_requests_equipmentId_fkey"`);
+    await q.query(
+      `ALTER TABLE "service_requests" DROP CONSTRAINT IF EXISTS "service_requests_equipmentId_fkey"`,
+    );
     for (const [table, cols] of [
       ['sla_configurations', ['createdAt', 'updatedAt']],
       ['service_requests', ['requestDate', 'createdAt', 'updatedAt']],

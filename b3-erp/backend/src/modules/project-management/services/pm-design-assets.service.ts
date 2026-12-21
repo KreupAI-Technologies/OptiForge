@@ -50,7 +50,10 @@ export class PmDesignAssetsService {
     // concurrent uploads can't both take the same next version, and a failed
     // insert doesn't leave every earlier revision hidden.
     return this.repo.manager.transaction(async (m) => {
-      await advisoryTransactionLock(m, `pm_design_assets:${companyId}:${data.projectId}:${data.fileName}`);
+      await advisoryTransactionLock(
+        m,
+        `pm_design_assets:${companyId}:${data.projectId}:${data.fileName}`,
+      );
       const repo = m.getRepository(PmDesignAssetEntity);
       const previous = await repo.find({
         where: { companyId, projectId: data.projectId, fileName: data.fileName },

@@ -24,7 +24,10 @@ export class SkillAssessmentController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(SkillAssessment)) body: Partial<SkillAssessment> & { companyId: string }): Promise<SkillAssessment> {
+  create(
+    @Body(new EntityBodyPipe(SkillAssessment))
+    body: Partial<SkillAssessment> & { companyId: string },
+  ): Promise<SkillAssessment> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),

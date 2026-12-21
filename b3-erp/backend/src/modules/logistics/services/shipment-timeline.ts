@@ -64,7 +64,14 @@ const iso = (d: Date | string | null | undefined): string | null => {
 const EVENT_FOR: Record<Exclude<MilestoneKey, 'cancelled'>, string[]> = {
   created: ['Shipment Created'],
   dispatched: ['Dispatched', 'Picked Up'],
-  in_transit: ['In Transit', 'Checkpoint Reached', 'Location Update', 'Out for Delivery', 'Warehouse Departure', 'Warehouse Arrival'],
+  in_transit: [
+    'In Transit',
+    'Checkpoint Reached',
+    'Location Update',
+    'Out for Delivery',
+    'Warehouse Departure',
+    'Warehouse Arrival',
+  ],
   delivered: ['Delivered'],
 };
 
@@ -86,7 +93,8 @@ export function buildShipmentTimeline(
   const cancelledEv = first(['Cancelled']);
 
   const createdAt = createdEv?.eventTimestamp ?? iso(shipment.createdAt);
-  const dispatchedAt = dispatchedEv?.eventTimestamp ?? iso(shipment.dispatchedDate) ?? iso(shipment.actualPickupDate);
+  const dispatchedAt =
+    dispatchedEv?.eventTimestamp ?? iso(shipment.dispatchedDate) ?? iso(shipment.actualPickupDate);
   const deliveredAt = deliveredEv?.eventTimestamp ?? iso(shipment.actualDeliveryDate);
   const expectedAt = iso(shipment.estimatedDeliveryDate) ?? iso(shipment.plannedDeliveryDate);
 
@@ -106,9 +114,11 @@ export function buildShipmentTimeline(
       reached: !!dispatchedAt,
       at: dispatchedAt,
       expected: false,
-      location: dispatchedEv?.locationName ?? (dispatchedAt ? shipment.originName ?? null : null),
+      location: dispatchedEv?.locationName ?? (dispatchedAt ? (shipment.originName ?? null) : null),
       detail: dispatchedEv
-        ? [dispatchedEv.vehicleNumber, dispatchedEv.driverName].filter(Boolean).join(' · ') || dispatchedEv.description || null
+        ? [dispatchedEv.vehicleNumber, dispatchedEv.driverName].filter(Boolean).join(' · ') ||
+          dispatchedEv.description ||
+          null
         : null,
     },
     {
@@ -139,7 +149,8 @@ export function buildShipmentTimeline(
       reached: !!deliveredAt,
       at: deliveredAt ?? expectedAt,
       expected: !deliveredAt && !!expectedAt,
-      location: deliveredEv?.locationName ?? (deliveredAt ? shipment.destinationName ?? null : null),
+      location:
+        deliveredEv?.locationName ?? (deliveredAt ? (shipment.destinationName ?? null) : null),
       detail: deliveredEv?.description ?? null,
     });
   }

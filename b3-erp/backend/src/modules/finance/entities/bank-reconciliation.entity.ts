@@ -1,4 +1,15 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+  Index,
+  Unique,
+} from 'typeorm';
 import { BankAccount } from './bank-account.entity';
 
 export enum ReconciliationStatus {
@@ -15,7 +26,10 @@ export enum TransactionStatus {
   MANUALLY_MATCHED = 'Manually Matched',
 }
 
-@Unique('UQ_bank_reconciliations_company_reconciliationNumber', ['companyId', 'reconciliationNumber'])
+@Unique('UQ_bank_reconciliations_company_reconciliationNumber', [
+  'companyId',
+  'reconciliationNumber',
+])
 @Entity('bank_reconciliations')
 export class BankReconciliation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -146,10 +160,7 @@ export class BankReconciliation {
   @OneToMany(() => BankStatement, (statement) => statement.reconciliation)
   bankStatements: BankStatement[];
 
-  @OneToMany(
-    () => ReconciliationMatch,
-    (match) => match.reconciliation,
-  )
+  @OneToMany(() => ReconciliationMatch, (match) => match.reconciliation)
   matches: ReconciliationMatch[];
 }
 

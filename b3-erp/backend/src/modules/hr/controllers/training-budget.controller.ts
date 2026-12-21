@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { TrainingBudgetService } from '../services/training-budget.service';
 import { TrainingBudget } from '../entities/training-budget.entity';
@@ -51,10 +42,7 @@ export class TrainingBudgetController {
   }
 
   @Put(':id')
-  update(
-    @Param('id') id: string,
-    @Body() body: UpdateTrainingBudgetDto,
-  ): Promise<TrainingBudget> {
+  update(@Param('id') id: string, @Body() body: UpdateTrainingBudgetDto): Promise<TrainingBudget> {
     const { periodStart, periodEnd, ...rest } = body;
     return this.service.update(id, {
       ...rest,

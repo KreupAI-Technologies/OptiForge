@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { SpecialPriceService } from '../services/special-price.service';
 import { SpecialPrice } from '../entities/special-price.entity';
 
@@ -32,7 +23,10 @@ export class SpecialPriceController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SpecialPrice)) data: Partial<SpecialPrice>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SpecialPrice)) data: Partial<SpecialPrice>,
+  ) {
     return this.service.update(id, data);
   }
 

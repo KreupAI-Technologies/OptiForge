@@ -1,10 +1,6 @@
 import { qualityDashboard, DashInspection, DashResult } from './quality-dashboard';
 import { InspectionResult } from '../entities/inspection-result.entity';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Inspection, InspectionStatus, InspectionResultEnum } from '../entities/inspection.entity';
@@ -35,7 +31,7 @@ export class InspectionService {
     @InjectRepository(Inspection)
     private readonly inspectionRepository: Repository<Inspection>,
     private readonly eventBus: EventBusService,
-  ) { }
+  ) {}
 
   /** Quality control dashboard over the last `hours` (see quality-dashboard.ts). */
   async dashboard(hours: number, parameter?: string) {
@@ -47,7 +43,9 @@ export class InspectionService {
       .getMany();
     const ids = inspections.map((i) => i.id);
     const results = ids.length
-      ? await this.inspectionRepository.manager.getRepository(InspectionResult).find({ where: { inspectionId: In(ids) } })
+      ? await this.inspectionRepository.manager
+          .getRepository(InspectionResult)
+          .find({ where: { inspectionId: In(ids) } })
       : [];
     return qualityDashboard(
       inspections as unknown as DashInspection[],
@@ -63,9 +61,7 @@ export class InspectionService {
         where: { inspectionNumber: createDto.inspectionNumber },
       });
       if (existing) {
-        throw new BadRequestException(
-          `Inspection ${createDto.inspectionNumber} already exists`,
-        );
+        throw new BadRequestException(`Inspection ${createDto.inspectionNumber} already exists`);
       }
     }
     const inspectionNumber =
@@ -127,10 +123,7 @@ export class InspectionService {
     return this.mapToResponseDto(inspection);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateInspectionDto,
-  ): Promise<InspectionResponseDto> {
+  async update(id: string, updateDto: UpdateInspectionDto): Promise<InspectionResponseDto> {
     const inspection = await this.inspectionRepository.findOne({
       where: { id },
     });
@@ -160,7 +153,11 @@ export class InspectionService {
     await this.inspectionRepository.remove(inspection);
   }
 
-  async start(id: string, inspectedById: string, inspectedByName: string): Promise<InspectionResponseDto> {
+  async start(
+    id: string,
+    inspectedById: string,
+    inspectedByName: string,
+  ): Promise<InspectionResponseDto> {
     const inspection = await this.inspectionRepository.findOne({
       where: { id },
     });
@@ -169,10 +166,11 @@ export class InspectionService {
       throw new NotFoundException(`Inspection with ID ${id} not found`);
     }
 
-    if (inspection.status !== InspectionStatus.SCHEDULED && inspection.status !== InspectionStatus.DRAFT) {
-      throw new BadRequestException(
-        'Only scheduled or draft inspections can be started',
-      );
+    if (
+      inspection.status !== InspectionStatus.SCHEDULED &&
+      inspection.status !== InspectionStatus.DRAFT
+    ) {
+      throw new BadRequestException('Only scheduled or draft inspections can be started');
     }
 
     inspection.status = InspectionStatus.IN_PROGRESS;
@@ -200,15 +198,15 @@ export class InspectionService {
       return this.mapToResponseDto(await this.inspectionRepository.save(inspection));
     }
     if (inspection.status !== InspectionStatus.IN_PROGRESS) {
-      throw new BadRequestException(
-        'Only draft or in-progress inspections can be submitted',
-      );
+      throw new BadRequestException('Only draft or in-progress inspections can be submitted');
     }
 
     inspection.status = InspectionStatus.COMPLETED;
     inspection.actualEndTime = new Date();
 
-    const startTime = inspection.actualStartTime ? new Date(inspection.actualStartTime).getTime() : 0;
+    const startTime = inspection.actualStartTime
+      ? new Date(inspection.actualStartTime).getTime()
+      : 0;
     const endTime = inspection.actualEndTime.getTime();
     inspection.durationMinutes = Math.floor((endTime - startTime) / 60000);
 
@@ -226,9 +224,7 @@ export class InspectionService {
     }
 
     if (inspection.status !== InspectionStatus.COMPLETED) {
-      throw new BadRequestException(
-        'Only completed inspections can be approved',
-      );
+      throw new BadRequestException('Only completed inspections can be approved');
     }
 
     approvedBy = approvedBy || TenantContext.current()?.username || 'system';
@@ -245,11 +241,12 @@ export class InspectionService {
     await this.eventBus.emitInspectionPassed({
       inspectionId: updatedInspection.id,
       inspectionNumber: updatedInspection.inspectionNumber,
-      referenceType: updatedInspection.referenceType as any || 'goods_receipt',
+      referenceType: (updatedInspection.referenceType as any) || 'goods_receipt',
       referenceId: updatedInspection.referenceId || '',
       itemId: updatedInspection.itemId,
       itemName: updatedInspection.itemName,
-      quantity: Number(updatedInspection.acceptedQuantity) || Number(updatedInspection.lotQuantity) || 0,
+      quantity:
+        Number(updatedInspection.acceptedQuantity) || Number(updatedInspection.lotQuantity) || 0,
       unit: updatedInspection.uom || 'units',
       result: 'passed',
       userId: approvedBy,
@@ -267,8 +264,14 @@ export class InspectionService {
       throw new NotFoundException(`Inspection with ID ${id} not found`);
     }
 
-    if ([InspectionStatus.APPROVED, InspectionStatus.REJECTED, InspectionStatus.CANCELLED].includes(inspection.status)) {
-      throw new BadRequestException(`Inspection ${inspection.inspectionNumber} is already ${inspection.status}`);
+    if (
+      [InspectionStatus.APPROVED, InspectionStatus.REJECTED, InspectionStatus.CANCELLED].includes(
+        inspection.status,
+      )
+    ) {
+      throw new BadRequestException(
+        `Inspection ${inspection.inspectionNumber} is already ${inspection.status}`,
+      );
     }
     rejectedBy = rejectedBy || TenantContext.current()?.username || 'system';
     inspection.status = InspectionStatus.REJECTED;
@@ -283,20 +286,35 @@ export class InspectionService {
     await this.eventBus.emitInspectionFailed({
       inspectionId: updatedInspection.id,
       inspectionNumber: updatedInspection.inspectionNumber,
-      referenceType: updatedInspection.referenceType as any || 'goods_receipt',
+      referenceType: (updatedInspection.referenceType as any) || 'goods_receipt',
       referenceId: updatedInspection.referenceId || '',
       itemId: updatedInspection.itemId,
       itemName: updatedInspection.itemName,
       // Decimal columns arrive as strings ('0.0000' is truthy).
-      quantity: Number(updatedInspection.rejectedQuantity) || Number(updatedInspection.lotQuantity) || 0,
+      quantity:
+        Number(updatedInspection.rejectedQuantity) || Number(updatedInspection.lotQuantity) || 0,
       unit: updatedInspection.uom || 'units',
       result: 'failed',
       reason,
-      defects: updatedInspection.totalDefects ? [
-        { type: 'critical', quantity: updatedInspection.criticalDefects || 0, severity: 'critical' as const },
-        { type: 'major', quantity: updatedInspection.majorDefects || 0, severity: 'major' as const },
-        { type: 'minor', quantity: updatedInspection.minorDefects || 0, severity: 'minor' as const },
-      ] : undefined,
+      defects: updatedInspection.totalDefects
+        ? [
+            {
+              type: 'critical',
+              quantity: updatedInspection.criticalDefects || 0,
+              severity: 'critical' as const,
+            },
+            {
+              type: 'major',
+              quantity: updatedInspection.majorDefects || 0,
+              severity: 'major' as const,
+            },
+            {
+              type: 'minor',
+              quantity: updatedInspection.minorDefects || 0,
+              severity: 'minor' as const,
+            },
+          ]
+        : undefined,
       userId: rejectedBy,
     });
 
@@ -321,7 +339,9 @@ export class InspectionService {
       defectsByType.minor += i.minorDefects || 0;
       defects += i.totalDefects || 0;
     }
-    const passed = (byResult[InspectionResultEnum.PASSED] ?? 0) + (byResult[InspectionResultEnum.CONDITIONALLY_ACCEPTED] ?? 0);
+    const passed =
+      (byResult[InspectionResultEnum.PASSED] ?? 0) +
+      (byResult[InspectionResultEnum.CONDITIONALLY_ACCEPTED] ?? 0);
     const failed = byResult[InspectionResultEnum.FAILED] ?? 0;
     const decided = passed + failed;
     return {
@@ -350,22 +370,33 @@ export class InspectionService {
   async recordResult(id: string, dto: RecordInspectionResultDto): Promise<InspectionResponseDto> {
     const inspection = await this.inspectionRepository.findOne({ where: { id } });
     if (!inspection) throw new NotFoundException(`Inspection with ID ${id} not found`);
-    const open = [InspectionStatus.DRAFT, InspectionStatus.SCHEDULED, InspectionStatus.IN_PROGRESS, InspectionStatus.ON_HOLD];
+    const open = [
+      InspectionStatus.DRAFT,
+      InspectionStatus.SCHEDULED,
+      InspectionStatus.IN_PROGRESS,
+      InspectionStatus.ON_HOLD,
+    ];
     if (!open.includes(inspection.status)) {
-      throw new BadRequestException(`Inspection ${inspection.inspectionNumber} is ${inspection.status}; results can no longer be recorded`);
+      throw new BadRequestException(
+        `Inspection ${inspection.inspectionNumber} is ${inspection.status}; results can no longer be recorded`,
+      );
     }
     const accepted = dto.acceptedQuantity ?? 0;
     const rejected = dto.rejectedQuantity ?? 0;
     const lot = Number(inspection.lotQuantity) || 0;
-    if (accepted < 0 || rejected < 0) throw new BadRequestException('Quantities cannot be negative');
+    if (accepted < 0 || rejected < 0)
+      throw new BadRequestException('Quantities cannot be negative');
     if (lot > 0 && accepted + rejected > lot) {
-      throw new BadRequestException(`Accepted plus rejected (${accepted + rejected}) exceeds the lot quantity (${lot})`);
+      throw new BadRequestException(
+        `Accepted plus rejected (${accepted + rejected}) exceeds the lot quantity (${lot})`,
+      );
     }
     const who = dto.inspectedByName || TenantContext.current()?.username || 'system';
     const now = new Date();
     if (!inspection.actualStartTime) inspection.actualStartTime = now;
     inspection.inspectedByName = inspection.inspectedByName || who;
-    inspection.inspectedById = inspection.inspectedById || TenantContext.current()?.userId || (null as any);
+    inspection.inspectedById =
+      inspection.inspectedById || TenantContext.current()?.userId || (null as any);
     inspection.result = dto.result;
     inspection.acceptedQuantity = accepted;
     inspection.rejectedQuantity = rejected;
@@ -374,14 +405,19 @@ export class InspectionService {
     inspection.criticalDefects = dto.criticalDefects ?? 0;
     inspection.majorDefects = dto.majorDefects ?? 0;
     inspection.minorDefects = dto.minorDefects ?? 0;
-    inspection.totalDefects = inspection.criticalDefects + inspection.majorDefects + inspection.minorDefects;
+    inspection.totalDefects =
+      inspection.criticalDefects + inspection.majorDefects + inspection.minorDefects;
     const checked = accepted + rejected;
     inspection.rejectionRate = checked ? Number(((rejected / checked) * 100).toFixed(2)) : 0;
-    inspection.defectRate = checked ? Number(((inspection.totalDefects / checked) * 100).toFixed(2)) : 0;
+    inspection.defectRate = checked
+      ? Number(((inspection.totalDefects / checked) * 100).toFixed(2))
+      : 0;
     if (dto.notes?.trim()) inspection.notes = dto.notes.trim();
     inspection.status = InspectionStatus.COMPLETED;
     inspection.actualEndTime = now;
-    inspection.durationMinutes = Math.floor((now.getTime() - new Date(inspection.actualStartTime).getTime()) / 60000);
+    inspection.durationMinutes = Math.floor(
+      (now.getTime() - new Date(inspection.actualStartTime).getTime()) / 60000,
+    );
     return this.mapToResponseDto(await this.inspectionRepository.save(inspection));
   }
 

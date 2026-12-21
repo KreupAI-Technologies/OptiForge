@@ -36,7 +36,8 @@ const day = (d: Date | string | null | undefined): string | null => {
   if (Number.isNaN(x.getTime())) return null;
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 };
-const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : null);
+const avg = (xs: number[]) =>
+  xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : null;
 
 export interface RelVendor {
   id: string;
@@ -82,7 +83,13 @@ export interface RelEngagement {
   status: string;
   score?: number | null;
   completedAt?: Date | string | null;
-  actionItems?: Array<{ id: string; text: string; owner?: string | null; dueDate?: string | null; done: boolean }> | null;
+  actionItems?: Array<{
+    id: string;
+    text: string;
+    owner?: string | null;
+    dueDate?: string | null;
+    done: boolean;
+  }> | null;
 }
 
 export interface SupplierRelationship {
@@ -109,11 +116,25 @@ export interface SupplierRelationship {
   engagementScore: number | null;
   openActionItems: number;
   overdueActionItems: number;
-  scores: { quality: number; delivery: number; price: number; responsiveness: number; compliance: number } | null;
+  scores: {
+    quality: number;
+    delivery: number;
+    price: number;
+    responsiveness: number;
+    compliance: number;
+  } | null;
 }
 
 export const healthOf = (score: number | null): HealthBand =>
-  score === null ? 'unassessed' : score >= 90 ? 'excellent' : score >= 75 ? 'good' : score >= 60 ? 'attention' : 'critical';
+  score === null
+    ? 'unassessed'
+    : score >= 90
+      ? 'excellent'
+      : score >= 75
+        ? 'good'
+        : score >= 60
+          ? 'attention'
+          : 'critical';
 
 export function tierOf(r: {
   approved: boolean;
@@ -122,16 +143,28 @@ export function tierOf(r: {
   spendShare: number;
   activeContracts: number;
 }): RelationshipTier {
-  if (!r.approved || (r.performanceScore !== null && r.performanceScore < 60) || r.riskLevel === 'critical') return 'probation';
+  if (
+    !r.approved ||
+    (r.performanceScore !== null && r.performanceScore < 60) ||
+    r.riskLevel === 'critical'
+  )
+    return 'probation';
   if (r.spendShare >= 10 && r.activeContracts > 0) return 'strategic';
-  if ((r.performanceScore !== null && r.performanceScore >= 80) || r.activeContracts > 0) return 'preferred';
+  if ((r.performanceScore !== null && r.performanceScore >= 80) || r.activeContracts > 0)
+    return 'preferred';
   return 'approved';
 }
 
 function certNames(c: unknown): string[] {
   if (!Array.isArray(c)) return [];
   return c
-    .map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? String((x as any).name ?? (x as any).type ?? '') : ''))
+    .map((x) =>
+      typeof x === 'string'
+        ? x
+        : x && typeof x === 'object'
+          ? String((x as any).name ?? (x as any).type ?? '')
+          : '',
+    )
     .filter(Boolean);
 }
 
@@ -160,7 +193,8 @@ export function relationshipInsights(input: {
   const latestEval = new Map<string, RelEvaluation>();
   for (const e of evaluations) {
     const cur = latestEval.get(e.vendorId);
-    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0)) latestEval.set(e.vendorId, e);
+    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0))
+      latestEval.set(e.vendorId, e);
   }
   const activeContracts = new Map<string, number>();
   for (const c of contracts) {
@@ -183,8 +217,13 @@ export function relationshipInsights(input: {
     const e = latestEval.get(v.id);
     const engs = bySupplier.get(v.id) ?? [];
     const done = engs.filter((x) => x.status === 'completed');
-    const upcoming = engs.filter((x) => x.status === 'scheduled' && x.scheduledDate >= t).map((x) => x.scheduledDate).sort();
-    const items = engs.flatMap((x) => (x.status === 'cancelled' ? [] : x.actionItems ?? [])).filter((i) => !i.done);
+    const upcoming = engs
+      .filter((x) => x.status === 'scheduled' && x.scheduledDate >= t)
+      .map((x) => x.scheduledDate)
+      .sort();
+    const items = engs
+      .flatMap((x) => (x.status === 'cancelled' ? [] : (x.actionItems ?? [])))
+      .filter((i) => !i.done);
     const score = e ? num(e.overallScore) : null;
     const base = {
       approved: v.isApproved !== false && String(v.status ?? '').toLowerCase() !== 'blacklisted',
@@ -212,7 +251,11 @@ export function relationshipInsights(input: {
       riskLevel: base.riskLevel,
       openRisks: s?.openRisks ?? 0,
       lastReview: e ? day(e.evaluationDate) : null,
-      lastEngagement: done.map((x) => x.scheduledDate).sort().pop() ?? null,
+      lastEngagement:
+        done
+          .map((x) => x.scheduledDate)
+          .sort()
+          .pop() ?? null,
       nextEngagement: upcoming[0] ?? null,
       engagementScore: avg(done.filter((x) => x.score != null).map((x) => num(x.score))),
       openActionItems: items.length,
@@ -230,7 +273,12 @@ export function relationshipInsights(input: {
   });
 
   const evaluated = suppliers.filter((s) => s.performanceScore !== null);
-  const bands: Record<Exclude<HealthBand, 'unassessed'>, number> = { excellent: 0, good: 0, attention: 0, critical: 0 };
+  const bands: Record<Exclude<HealthBand, 'unassessed'>, number> = {
+    excellent: 0,
+    good: 0,
+    attention: 0,
+    critical: 0,
+  };
   for (const s of evaluated) bands[s.health as keyof typeof bands]++;
   const totalSpend = suppliers.reduce((n, s) => n + s.spend, 0);
   const atRisk = suppliers.filter((s) => s.riskLevel === 'critical' || s.riskLevel === 'high');
@@ -243,13 +291,27 @@ export function relationshipInsights(input: {
 
   // Average evaluation score per month, grouped by the vendor's current tier.
   const months = input.months ?? 6;
-  const labels = input.monthLabels ?? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const labels = input.monthLabels ?? [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const tierById = new Map(suppliers.map((s) => [s.id, s.tier]));
   const performanceTrend = Array.from({ length: months }, (_, i) => {
     const d = new Date(today.getFullYear(), today.getMonth() - (months - 1 - i), 1);
     const key = day(d)!.slice(0, 7);
     const inMonth = evaluations.filter((e) => day(e.evaluationDate)?.slice(0, 7) === key);
-    const by = (tier: RelationshipTier) => avg(inMonth.filter((e) => tierById.get(e.vendorId) === tier).map((e) => num(e.overallScore)));
+    const by = (tier: RelationshipTier) =>
+      avg(inMonth.filter((e) => tierById.get(e.vendorId) === tier).map((e) => num(e.overallScore)));
     return {
       month: labels[d.getMonth()],
       strategic: by('strategic'),
@@ -278,17 +340,42 @@ export function relationshipInsights(input: {
     { aspect: 'Engagement', score: avg(recentScored.map((e) => num(e.score))) },
   ];
 
-  type Alert = { kind: 'risk' | 'action' | 'review' | 'excellence'; supplierId: string; supplierName: string; message: string };
+  type Alert = {
+    kind: 'risk' | 'action' | 'review' | 'excellence';
+    supplierId: string;
+    supplierName: string;
+    message: string;
+  };
   const alerts: Alert[] = [];
   for (const s of suppliers) {
     if (s.riskLevel === 'critical' || s.riskLevel === 'high')
-      alerts.push({ kind: 'risk', supplierId: s.id, supplierName: s.name, message: `Latest evaluation ${s.performanceScore} (${s.riskLevel} risk)${s.openRisks ? `, ${s.openRisks} open register risk(s)` : ''}` });
+      alerts.push({
+        kind: 'risk',
+        supplierId: s.id,
+        supplierName: s.name,
+        message: `Latest evaluation ${s.performanceScore} (${s.riskLevel} risk)${s.openRisks ? `, ${s.openRisks} open register risk(s)` : ''}`,
+      });
     if (s.overdueActionItems)
-      alerts.push({ kind: 'action', supplierId: s.id, supplierName: s.name, message: `${s.overdueActionItems} engagement action item(s) past due` });
+      alerts.push({
+        kind: 'action',
+        supplierId: s.id,
+        supplierName: s.name,
+        message: `${s.overdueActionItems} engagement action item(s) past due`,
+      });
     if (s.spendShare >= 10 && !s.lastReview)
-      alerts.push({ kind: 'review', supplierId: s.id, supplierName: s.name, message: `${s.spendShare}% of committed spend and never evaluated` });
+      alerts.push({
+        kind: 'review',
+        supplierId: s.id,
+        supplierName: s.name,
+        message: `${s.spendShare}% of committed spend and never evaluated`,
+      });
     if (s.health === 'excellent')
-      alerts.push({ kind: 'excellence', supplierId: s.id, supplierName: s.name, message: `Latest evaluation ${s.performanceScore}` });
+      alerts.push({
+        kind: 'excellence',
+        supplierId: s.id,
+        supplierName: s.name,
+        message: `Latest evaluation ${s.performanceScore}`,
+      });
   }
   const alertOrder = { risk: 0, action: 1, review: 2, excellence: 3 };
   alerts.sort((a, b) => alertOrder[a.kind] - alertOrder[b.kind]);
@@ -298,25 +385,41 @@ export function relationshipInsights(input: {
     summary: {
       totalSuppliers: suppliers.length,
       activeSuppliers: suppliers.filter((s) => s.status.toLowerCase() === 'active').length,
-      newThisQuarter: vendors.filter((v) => v.createdAt && new Date(v.createdAt) >= quarterStart).length,
+      newThisQuarter: vendors.filter((v) => v.createdAt && new Date(v.createdAt) >= quarterStart)
+        .length,
       strategic: suppliers.filter((s) => s.tier === 'strategic').length,
       evaluated: evaluated.length,
       avgPerformance: avg(evaluated.map((s) => s.performanceScore!)),
       vendorsAtRisk: atRisk.length,
-      spendAtRiskShare: totalSpend ? Math.round((atRisk.reduce((n, s) => n + s.spend, 0) / totalSpend) * 1000) / 10 : 0,
+      spendAtRiskShare: totalSpend
+        ? Math.round((atRisk.reduce((n, s) => n + s.spend, 0) / totalSpend) * 1000) / 10
+        : 0,
       engagementScore: avg(recentScored.map((e) => num(e.score))),
       scoredEngagements: recentScored.length,
-      upcomingEngagements: engagements.filter((e) => e.status === 'scheduled' && e.scheduledDate >= t).length,
+      upcomingEngagements: engagements.filter(
+        (e) => e.status === 'scheduled' && e.scheduledDate >= t,
+      ).length,
       openActionItems: suppliers.reduce((n, s) => n + s.openActionItems, 0),
       totalSpend,
     },
-    health: { ...bands, unassessed: suppliers.length - evaluated.length, evaluated: evaluated.length },
+    health: {
+      ...bands,
+      unassessed: suppliers.length - evaluated.length,
+      evaluated: evaluated.length,
+    },
     alerts: alerts.slice(0, 6),
     performanceTrend,
-    categoryDistribution: Array.from(cats.values()).filter((c) => c.value > 0).sort((a, b) => b.value - a.value),
+    categoryDistribution: Array.from(cats.values())
+      .filter((c) => c.value > 0)
+      .sort((a, b) => b.value - a.value),
     riskMatrix: evaluated
       .filter((s) => s.spend > 0)
-      .map((s) => ({ supplier: s.name, impact: s.spendShare, probability: Math.max(0, 100 - s.performanceScore!), spend: s.spend })),
+      .map((s) => ({
+        supplier: s.name,
+        impact: s.spendShare,
+        probability: Math.max(0, 100 - s.performanceScore!),
+        spend: s.spend,
+      })),
     relationshipHealth,
     suppliers: suppliers.sort((a, b) => b.spend - a.spend || a.name.localeCompare(b.name)),
   };

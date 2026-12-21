@@ -1,18 +1,13 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { AutomationRule } from '../entities/automation-rule.entity';
 import { AutomationRuleService } from '../services/automation-rule.service';
 import { AutomationRunnerService } from '../services/automation-runner.service';
-import { AUTOMATION_ACTIONS, AUTOMATION_EVENTS, AUTOMATION_TRIGGERS, CONDITION_OPERATORS } from '../services/automation-engine';
+import {
+  AUTOMATION_ACTIONS,
+  AUTOMATION_EVENTS,
+  AUTOMATION_TRIGGERS,
+  CONDITION_OPERATORS,
+} from '../services/automation-engine';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
@@ -72,7 +67,11 @@ export class AutomationRuleController {
   }
 
   @Get(':id/runs')
-  async runs(@Headers('x-company-id') companyId: string, @Param('id') id: string, @Query('limit') limit?: string) {
+  async runs(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Query('limit') limit?: string,
+  ) {
     const rule = await this.automationRuleService.findOne(company(companyId), id);
     return this.runner.history(rule.companyId, rule.id, Number(limit) || 50);
   }
@@ -86,10 +85,7 @@ export class AutomationRuleController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.automationRuleService.delete(company(companyId), id);
   }
 }

@@ -91,7 +91,9 @@ export class ServiceInvoicesTable1797470200000 implements MigrationInterface {
   public async down(q: QueryRunner): Promise<void> {
     await q.query(`DROP INDEX IF EXISTS "IDX_service_invoices_company_status"`);
     await q.query(`ALTER TABLE "service_invoices" ALTER COLUMN "updatedAt" DROP DEFAULT`);
-    await q.query(`ALTER TABLE "service_invoices" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP`);
+    await q.query(
+      `ALTER TABLE "service_invoices" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
     await q.query(`ALTER TABLE "service_invoices"
       DROP COLUMN IF EXISTS "taxRate", DROP COLUMN IF EXISTS "financeInvoiceId", DROP COLUMN IF EXISTS "financeInvoiceNumber",
       DROP COLUMN IF EXISTS "financeStatus", DROP COLUMN IF EXISTS "cancellationReason", DROP COLUMN IF EXISTS "timeline",

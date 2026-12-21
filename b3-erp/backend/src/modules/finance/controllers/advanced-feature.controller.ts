@@ -24,7 +24,10 @@ export class AdvancedFeatureController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(AdvancedFeature)) body: Partial<AdvancedFeature>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AdvancedFeature)) body: Partial<AdvancedFeature>,
+  ) {
     return this.service.update(id, body);
   }
 

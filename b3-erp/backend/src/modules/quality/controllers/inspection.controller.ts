@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { InspectionService } from '../services/inspection.service';
 import { CreateInspectionDto, UpdateInspectionDto, InspectionResponseDto } from '../dto';
@@ -8,7 +19,7 @@ import { SessionActor } from '../../../common/decorators/session-actor.decorator
 @ApiTags('Quality - Inspection')
 @Controller('quality/inspection')
 export class InspectionController {
-  constructor(private readonly inspectionService: InspectionService) { }
+  constructor(private readonly inspectionService: InspectionService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create inspection' })
@@ -28,10 +39,16 @@ export class InspectionController {
   }
 
   @Get('dashboard')
-  @ApiOperation({ summary: 'Quality control dashboard: metrics vs previous window, SPC readings, defect Pareto, latest inspections' })
+  @ApiOperation({
+    summary:
+      'Quality control dashboard: metrics vs previous window, SPC readings, defect Pareto, latest inspections',
+  })
   async dashboard(@Query('hours') hours?: string, @Query('parameter') parameter?: string) {
     const n = Number(hours);
-    return this.inspectionService.dashboard(Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 366) : 24, parameter || undefined);
+    return this.inspectionService.dashboard(
+      Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 366) : 24,
+      parameter || undefined,
+    );
   }
 
   @Get('statistics')
@@ -48,7 +65,10 @@ export class InspectionController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update inspection' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateInspectionDto): Promise<InspectionResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateInspectionDto,
+  ): Promise<InspectionResponseDto> {
     return this.inspectionService.update(id, updateDto);
   }
 
@@ -71,7 +91,10 @@ export class InspectionController {
 
   @Post(':id/record-result')
   @ApiOperation({ summary: 'Record the inspection outcome; completes it for QC approval' })
-  async recordResult(@Param('id') id: string, @Body() dto: RecordInspectionResultDto): Promise<InspectionResponseDto> {
+  async recordResult(
+    @Param('id') id: string,
+    @Body() dto: RecordInspectionResultDto,
+  ): Promise<InspectionResponseDto> {
     return this.inspectionService.recordResult(id, dto);
   }
 
@@ -83,7 +106,10 @@ export class InspectionController {
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve inspection' })
-  async approve(@Param('id') id: string, @SessionActor('approvedBy') approvedBy: string): Promise<InspectionResponseDto> {
+  async approve(
+    @Param('id') id: string,
+    @SessionActor('approvedBy') approvedBy: string,
+  ): Promise<InspectionResponseDto> {
     return this.inspectionService.approve(id, approvedBy);
   }
 

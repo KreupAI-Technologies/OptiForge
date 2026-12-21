@@ -12,10 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionVarianceService } from '../services/production-variance.service';
-import {
-  ProductionVariance,
-  VarianceCategory,
-} from '../entities/production-variance.entity';
+import { ProductionVariance, VarianceCategory } from '../entities/production-variance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Analytics - Variance')
@@ -26,7 +23,9 @@ export class ProductionVarianceController {
   @Post()
   @ApiOperation({ summary: 'Create production variance record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ProductionVariance)) dto: Partial<ProductionVariance>): Promise<ProductionVariance> {
+  async create(
+    @Body(new EntityBodyPipe(ProductionVariance)) dto: Partial<ProductionVariance>,
+  ): Promise<ProductionVariance> {
     return this.varianceService.create(dto);
   }
 

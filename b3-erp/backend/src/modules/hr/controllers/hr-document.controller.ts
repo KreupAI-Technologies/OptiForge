@@ -49,10 +49,7 @@ export class HrDocumentController {
   }
 
   @Get('summary')
-  summary(
-    @Query('companyId') companyId: string,
-    @Query('docCategory') docCategory?: string,
-  ) {
+  summary(@Query('companyId') companyId: string, @Query('docCategory') docCategory?: string) {
     return this.service.summary(companyOr(companyId, 'company-1'), docCategory);
   }
 
@@ -76,7 +73,9 @@ export class HrDocumentController {
    * The file is kept in file storage and the row links to it.
    */
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }))
+  @UseInterceptors(
+    FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }),
+  )
   upload(
     @UploadedFile() file: UploadedFileLike | undefined,
     // Multipart fields arrive as text: `meta` is sent JSON-encoded.
@@ -91,7 +90,9 @@ export class HrDocumentController {
 
   /** Replaces the file of an existing document (multipart `file`). */
   @Post(':id/file')
-  @UseInterceptors(FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }))
+  @UseInterceptors(
+    FileInterceptor('file', { fileFilter: documentFileFilter, limits: uploadLimits() }),
+  )
   replaceFile(
     @Param('id') id: string,
     @UploadedFile() file: UploadedFileLike | undefined,
@@ -113,4 +114,3 @@ export class HrDocumentController {
     return { success: true };
   }
 }
-

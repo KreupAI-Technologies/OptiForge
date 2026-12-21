@@ -8,7 +8,9 @@ import { BlockList, isIP } from 'net';
 
 /** The canonical form of a client address (mapped IPv4 unwrapped). */
 export function normaliseIp(ip: string | null | undefined): string {
-  const v = String(ip ?? '').trim().replace(/^\[|\]$/g, '');
+  const v = String(ip ?? '')
+    .trim()
+    .replace(/^\[|\]$/g, '');
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(v);
   return mapped ? mapped[1] : v;
 }
@@ -23,7 +25,8 @@ export function allowEntryProblem(entry: string | null | undefined): string | nu
   if (prefix !== undefined) {
     const n = Number(prefix);
     const max = family === 4 ? 32 : 128;
-    if (!/^\d+$/.test(prefix) || n < 0 || n > max) return `"${v}" has an invalid prefix length (0-${max})`;
+    if (!/^\d+$/.test(prefix) || n < 0 || n > max)
+      return `"${v}" has an invalid prefix length (0-${max})`;
   }
   return null;
 }

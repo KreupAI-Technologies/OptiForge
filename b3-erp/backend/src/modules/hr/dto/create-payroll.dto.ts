@@ -1,4 +1,12 @@
-import { IsString, IsEnum, IsNotEmpty, IsDateString, IsNumber, IsOptional, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsNotEmpty,
+  IsDateString,
+  IsNumber,
+  IsOptional,
+  IsArray,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PayrollPeriod } from '../entities/payroll.entity';

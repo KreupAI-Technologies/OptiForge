@@ -9,7 +9,8 @@ import { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 function columnOf<T extends ObjectLiteral>(qb: SelectQueryBuilder<T>, name: string) {
   const metadata = qb.expressionMap.mainAlias?.metadata;
-  if (!metadata || typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name)) return undefined;
+  if (!metadata || typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name))
+    return undefined;
   return metadata.findColumnWithPropertyPath(name);
 }
 

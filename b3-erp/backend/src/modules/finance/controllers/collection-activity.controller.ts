@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Delete,
-  Param,
-  Body,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CollectionActivityService } from '../services/collection-activity.service';
 import { CollectionActivity } from '../entities/collection-activity.entity';
@@ -19,9 +11,7 @@ export class CollectionActivityController {
 
   @Get()
   @ApiOperation({ summary: 'List collection activities (optionally by receivable)' })
-  findAll(
-    @Query('receivableId') receivableId?: string,
-  ): Promise<CollectionActivity[]> {
+  findAll(@Query('receivableId') receivableId?: string): Promise<CollectionActivity[]> {
     if (receivableId) {
       return this.service.findByReceivable(receivableId);
     }

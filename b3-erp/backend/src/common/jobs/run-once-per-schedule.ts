@@ -22,7 +22,9 @@ export class ScheduledJobLock implements OnModuleInit, OnModuleDestroy {
   private static instance: ScheduledJobLock | null = null;
   private readonly logger = new Logger(ScheduledJobLock.name);
 
-  constructor(@InjectRepository(ScheduledJobRun) private readonly runs: Repository<ScheduledJobRun>) {}
+  constructor(
+    @InjectRepository(ScheduledJobRun) private readonly runs: Repository<ScheduledJobRun>,
+  ) {}
 
   onModuleInit(): void {
     ScheduledJobLock.instance = this;
@@ -43,7 +45,13 @@ export class ScheduledJobLock implements OnModuleInit, OnModuleDestroy {
       .createQueryBuilder()
       .insert()
       .into(ScheduledJobRun)
-      .values({ jobName, slot, startedAt: new Date(), status: 'running', host: hostname().slice(0, 255) })
+      .values({
+        jobName,
+        slot,
+        startedAt: new Date(),
+        status: 'running',
+        host: hostname().slice(0, 255),
+      })
       .orIgnore()
       .returning(['jobName'])
       .execute();
@@ -84,7 +92,11 @@ export const SCHEDULED_JOBS: RegisteredScheduledJob[] = [];
 export function RunOncePerSchedule(jobName: string): MethodDecorator {
   return (target, key, descriptor: PropertyDescriptor) => {
     if (!SCHEDULED_JOBS.some((j) => j.jobName === jobName)) {
-      SCHEDULED_JOBS.push({ jobName, target: (target as { constructor: Function }).constructor, key });
+      SCHEDULED_JOBS.push({
+        jobName,
+        target: (target as { constructor: Function }).constructor,
+        key,
+      });
     }
     const original = descriptor.value as (...args: unknown[]) => unknown;
     const wrapped = async function (this: unknown, ...args: unknown[]) {

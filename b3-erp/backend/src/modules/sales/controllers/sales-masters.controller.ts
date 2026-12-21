@@ -1,290 +1,294 @@
 import {
-    Controller,
-    Get,
-    Post,
-    Put,
-    Patch,
-    Delete,
-    Body,
-    Param,
-    Query,
-    Headers,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  Headers,
 } from '@nestjs/common';
 import { SalesMastersService } from '../services/sales-masters.service';
 import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 @Controller('sales-masters')
 export class SalesMastersController {
-    constructor(private readonly salesMastersService: SalesMastersService) { }
+  constructor(private readonly salesMastersService: SalesMastersService) {}
 
-    // Delivery notes: sales/delivery-notes (DeliveryNoteService).
+  // Delivery notes: sales/delivery-notes (DeliveryNoteService).
 
-    // ============================================================================
-    // SHIPMENTS
-    // ============================================================================
+  // ============================================================================
+  // SHIPMENTS
+  // ============================================================================
 
-    @Get('shipments')
-    async findAllShipments(
-        @Headers('x-company-id') companyId: string,
-        @Query('status') status?: string,
-        @Query('customerId') customerId?: string,
-        @Query('orderId') orderId?: string,
-        @Query('carrier') carrier?: string,
-        @Query('search') search?: string,
-    ) {
-        return this.salesMastersService.findAllShipments(companyId, {
-            status,
-            customerId,
-            orderId,
-            carrier,
-            search,
-        });
-    }
+  @Get('shipments')
+  async findAllShipments(
+    @Headers('x-company-id') companyId: string,
+    @Query('status') status?: string,
+    @Query('customerId') customerId?: string,
+    @Query('orderId') orderId?: string,
+    @Query('carrier') carrier?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.salesMastersService.findAllShipments(companyId, {
+      status,
+      customerId,
+      orderId,
+      carrier,
+      search,
+    });
+  }
 
-    @Get('shipments/:id')
-    async findShipmentById(@Param('id') id: string) {
-        return this.salesMastersService.findShipmentById(id);
-    }
+  @Get('shipments/:id')
+  async findShipmentById(@Param('id') id: string) {
+    return this.salesMastersService.findShipmentById(id);
+  }
 
-    @Post('shipments')
-    async createShipment(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('Shipment')) data: any,
-    ) {
-        return this.salesMastersService.createShipment({ ...data, companyId });
-    }
+  @Post('shipments')
+  async createShipment(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('Shipment')) data: any,
+  ) {
+    return this.salesMastersService.createShipment({ ...data, companyId });
+  }
 
-    @Put('shipments/:id')
-    async updateShipment(@Param('id') id: string, @Body(new PrismaBodyPipe('Shipment')) data: any) {
-        return this.salesMastersService.updateShipment(id, data);
-    }
+  @Put('shipments/:id')
+  async updateShipment(@Param('id') id: string, @Body(new PrismaBodyPipe('Shipment')) data: any) {
+    return this.salesMastersService.updateShipment(id, data);
+  }
 
-    @Post('shipments/:id/tracking')
-    async addTrackingEvent(
-        @Param('id') shipmentId: string,
-        @Body() data: {
-            status: string;
-            statusDescription?: string;
-            location?: string;
-            notes?: string;
-            updatedBy?: string;
-        },
-    ) {
-        return this.salesMastersService.addTrackingEvent(shipmentId, data);
-    }
+  @Post('shipments/:id/tracking')
+  async addTrackingEvent(
+    @Param('id') shipmentId: string,
+    @Body()
+    data: {
+      status: string;
+      statusDescription?: string;
+      location?: string;
+      notes?: string;
+      updatedBy?: string;
+    },
+  ) {
+    return this.salesMastersService.addTrackingEvent(shipmentId, data);
+  }
 
-    @Delete('shipments/:id')
-    async deleteShipment(@Param('id') id: string) {
-        return this.salesMastersService.deleteShipment(id);
-    }
+  @Delete('shipments/:id')
+  async deleteShipment(@Param('id') id: string) {
+    return this.salesMastersService.deleteShipment(id);
+  }
 
-    // Sales returns: sales/returns (SalesReturnController).
+  // Sales returns: sales/returns (SalesReturnController).
 
-    // ============================================================================
-    // SALES PRICING
-    // ============================================================================
+  // ============================================================================
+  // SALES PRICING
+  // ============================================================================
 
-    @Get('pricing')
-    async findAllPricing(
-        @Headers('x-company-id') companyId: string,
-        @Query('pricingType') pricingType?: string,
-        @Query('itemId') itemId?: string,
-        @Query('customerId') customerId?: string,
-        @Query('isActive') isActive?: string,
-    ) {
-        return this.salesMastersService.findAllPricing(companyId, {
-            pricingType,
-            itemId,
-            customerId,
-            isActive: isActive ? isActive === 'true' : undefined,
-        });
-    }
+  @Get('pricing')
+  async findAllPricing(
+    @Headers('x-company-id') companyId: string,
+    @Query('pricingType') pricingType?: string,
+    @Query('itemId') itemId?: string,
+    @Query('customerId') customerId?: string,
+    @Query('isActive') isActive?: string,
+  ) {
+    return this.salesMastersService.findAllPricing(companyId, {
+      pricingType,
+      itemId,
+      customerId,
+      isActive: isActive ? isActive === 'true' : undefined,
+    });
+  }
 
-    @Post('pricing')
-    async createPricing(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('SalesPricing')) data: any,
-    ) {
-        return this.salesMastersService.createPricing({ ...data, companyId });
-    }
+  @Post('pricing')
+  async createPricing(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('SalesPricing')) data: any,
+  ) {
+    return this.salesMastersService.createPricing({ ...data, companyId });
+  }
 
-    @Put('pricing/:id')
-    async updatePricing(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesPricing')) data: any) {
-        return this.salesMastersService.updatePricing(id, data);
-    }
+  @Put('pricing/:id')
+  async updatePricing(
+    @Param('id') id: string,
+    @Body(new PrismaBodyPipe('SalesPricing')) data: any,
+  ) {
+    return this.salesMastersService.updatePricing(id, data);
+  }
 
-    @Delete('pricing/:id')
-    async deletePricing(@Param('id') id: string) {
-        return this.salesMastersService.deletePricing(id);
-    }
+  @Delete('pricing/:id')
+  async deletePricing(@Param('id') id: string) {
+    return this.salesMastersService.deletePricing(id);
+  }
 
-    // ============================================================================
-    // SALES PROMOTIONS
-    // ============================================================================
+  // ============================================================================
+  // SALES PROMOTIONS
+  // ============================================================================
 
-    @Get('promotions')
-    async findAllPromotions(
-        @Headers('x-company-id') companyId: string,
-        @Query('isActive') isActive?: string,
-        @Query('promotionType') promotionType?: string,
-    ) {
-        return this.salesMastersService.findAllPromotions(companyId, {
-            isActive: isActive ? isActive === 'true' : undefined,
-            promotionType,
-        });
-    }
+  @Get('promotions')
+  async findAllPromotions(
+    @Headers('x-company-id') companyId: string,
+    @Query('isActive') isActive?: string,
+    @Query('promotionType') promotionType?: string,
+  ) {
+    return this.salesMastersService.findAllPromotions(companyId, {
+      isActive: isActive ? isActive === 'true' : undefined,
+      promotionType,
+    });
+  }
 
-    @Get('promotions/code/:code')
-    async findPromotionByCode(
-        @Param('code') code: string,
-        @Headers('x-company-id') companyId: string,
-    ) {
-        return this.salesMastersService.findPromotionByCode(code, companyId);
-    }
+  @Get('promotions/code/:code')
+  async findPromotionByCode(
+    @Param('code') code: string,
+    @Headers('x-company-id') companyId: string,
+  ) {
+    return this.salesMastersService.findPromotionByCode(code, companyId);
+  }
 
-    @Post('promotions')
-    async createPromotion(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('SalesPromotion')) data: any,
-    ) {
-        return this.salesMastersService.createPromotion({ ...data, companyId });
-    }
+  @Post('promotions')
+  async createPromotion(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('SalesPromotion')) data: any,
+  ) {
+    return this.salesMastersService.createPromotion({ ...data, companyId });
+  }
 
-    @Put('promotions/:id')
-    async updatePromotion(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesPromotion')) data: any) {
-        return this.salesMastersService.updatePromotion(id, data);
-    }
+  @Put('promotions/:id')
+  async updatePromotion(
+    @Param('id') id: string,
+    @Body(new PrismaBodyPipe('SalesPromotion')) data: any,
+  ) {
+    return this.salesMastersService.updatePromotion(id, data);
+  }
 
-    @Delete('promotions/:id')
-    async deletePromotion(@Param('id') id: string) {
-        return this.salesMastersService.deletePromotion(id);
-    }
+  @Delete('promotions/:id')
+  async deletePromotion(@Param('id') id: string) {
+    return this.salesMastersService.deletePromotion(id);
+  }
 
-    // ============================================================================
-    // SALES TARGETS
-    // ============================================================================
+  // ============================================================================
+  // SALES TARGETS
+  // ============================================================================
 
-    @Get('targets')
-    async findAllTargets(
-        @Headers('x-company-id') companyId: string,
-        @Query('targetType') targetType?: string,
-        @Query('salesPersonId') salesPersonId?: string,
-        @Query('periodYear') periodYear?: string,
-        @Query('periodType') periodType?: string,
-    ) {
-        return this.salesMastersService.findAllTargets(companyId, {
-            targetType,
-            salesPersonId,
-            periodYear: periodYear ? parseInt(periodYear) : undefined,
-            periodType,
-        });
-    }
+  @Get('targets')
+  async findAllTargets(
+    @Headers('x-company-id') companyId: string,
+    @Query('targetType') targetType?: string,
+    @Query('salesPersonId') salesPersonId?: string,
+    @Query('periodYear') periodYear?: string,
+    @Query('periodType') periodType?: string,
+  ) {
+    return this.salesMastersService.findAllTargets(companyId, {
+      targetType,
+      salesPersonId,
+      periodYear: periodYear ? parseInt(periodYear) : undefined,
+      periodType,
+    });
+  }
 
-    @Post('targets')
-    async createTarget(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('SalesTarget')) data: any,
-    ) {
-        return this.salesMastersService.createTarget({ ...data, companyId });
-    }
+  @Post('targets')
+  async createTarget(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('SalesTarget')) data: any,
+  ) {
+    return this.salesMastersService.createTarget({ ...data, companyId });
+  }
 
-    @Put('targets/:id')
-    async updateTarget(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesTarget')) data: any) {
-        return this.salesMastersService.updateTarget(id, data);
-    }
+  @Put('targets/:id')
+  async updateTarget(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesTarget')) data: any) {
+    return this.salesMastersService.updateTarget(id, data);
+  }
 
-    @Delete('targets/:id')
-    async deleteTarget(@Param('id') id: string) {
-        return this.salesMastersService.deleteTarget(id);
-    }
+  @Delete('targets/:id')
+  async deleteTarget(@Param('id') id: string) {
+    return this.salesMastersService.deleteTarget(id);
+  }
 
-    // ============================================================================
-    // SALES ANALYTICS
-    // ============================================================================
+  // ============================================================================
+  // SALES ANALYTICS
+  // ============================================================================
 
-    @Get('analytics')
-    async getAnalytics(
-        @Headers('x-company-id') companyId: string,
-        @Query('dimension') dimension?: string,
-        @Query('from') from?: string,
-        @Query('to') to?: string,
-    ) {
-        return this.salesMastersService.getAnalytics(companyId, dimension, { from, to });
-    }
+  @Get('analytics')
+  async getAnalytics(
+    @Headers('x-company-id') companyId: string,
+    @Query('dimension') dimension?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.salesMastersService.getAnalytics(companyId, dimension, { from, to });
+  }
 
-    @Post('analytics')
-    async upsertAnalytics(
-        @Headers('x-company-id') companyId: string,
-        @Body() data: any,
-    ) {
-        return this.salesMastersService.upsertAnalytics({ ...data, companyId });
-    }
+  @Post('analytics')
+  async upsertAnalytics(@Headers('x-company-id') companyId: string, @Body() data: any) {
+    return this.salesMastersService.upsertAnalytics({ ...data, companyId });
+  }
 
-    // ============================================================================
-    // QUOTATIONS (Prisma endpoints)
-    // ============================================================================
+  // ============================================================================
+  // QUOTATIONS (Prisma endpoints)
+  // ============================================================================
 
-    @Get('quotations-v2')
-    async findAllQuotationsPrisma(
-        @Headers('x-company-id') companyId: string,
-        @Query('status') status?: string,
-        @Query('customerId') customerId?: string,
-        @Query('salesPersonId') salesPersonId?: string,
-        @Query('search') search?: string,
-    ) {
-        return this.salesMastersService.findAllQuotationsPrisma(companyId, {
-            status,
-            customerId,
-            salesPersonId,
-            search,
-        });
-    }
+  @Get('quotations-v2')
+  async findAllQuotationsPrisma(
+    @Headers('x-company-id') companyId: string,
+    @Query('status') status?: string,
+    @Query('customerId') customerId?: string,
+    @Query('salesPersonId') salesPersonId?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.salesMastersService.findAllQuotationsPrisma(companyId, {
+      status,
+      customerId,
+      salesPersonId,
+      search,
+    });
+  }
 
-    @Post('quotations-v2')
-    async createQuotationPrisma(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('SalesQuotation')) data: any,
-    ) {
-        return this.salesMastersService.createQuotationPrisma({ ...data, companyId });
-    }
+  @Post('quotations-v2')
+  async createQuotationPrisma(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('SalesQuotation')) data: any,
+  ) {
+    return this.salesMastersService.createQuotationPrisma({ ...data, companyId });
+  }
 
-    // ============================================================================
-    // ORDERS (Prisma endpoints)
-    // ============================================================================
+  // ============================================================================
+  // ORDERS (Prisma endpoints)
+  // ============================================================================
 
-    @Get('orders-v2')
-    async findAllOrdersPrisma(
-        @Headers('x-company-id') companyId: string,
-        @Query('status') status?: string,
-        @Query('customerId') customerId?: string,
-        @Query('salesPersonId') salesPersonId?: string,
-        @Query('orderType') orderType?: string,
-        @Query('search') search?: string,
-    ) {
-        return this.salesMastersService.findAllOrdersPrisma(companyId, {
-            status,
-            customerId,
-            salesPersonId,
-            orderType,
-            search,
-        });
-    }
+  @Get('orders-v2')
+  async findAllOrdersPrisma(
+    @Headers('x-company-id') companyId: string,
+    @Query('status') status?: string,
+    @Query('customerId') customerId?: string,
+    @Query('salesPersonId') salesPersonId?: string,
+    @Query('orderType') orderType?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.salesMastersService.findAllOrdersPrisma(companyId, {
+      status,
+      customerId,
+      salesPersonId,
+      orderType,
+      search,
+    });
+  }
 
-    @Get('orders-v2/statistics')
-    async getOrderStatsPrisma(@Headers('x-company-id') companyId: string) {
-        return this.salesMastersService.getOrderStatsPrisma(companyId);
-    }
+  @Get('orders-v2/statistics')
+  async getOrderStatsPrisma(@Headers('x-company-id') companyId: string) {
+    return this.salesMastersService.getOrderStatsPrisma(companyId);
+  }
 
-    @Get('orders-v2/:id')
-    async findOrderByIdPrisma(@Param('id') id: string) {
-        return this.salesMastersService.findOrderByIdPrisma(id);
-    }
+  @Get('orders-v2/:id')
+  async findOrderByIdPrisma(@Param('id') id: string) {
+    return this.salesMastersService.findOrderByIdPrisma(id);
+  }
 
-    @Post('orders-v2')
-    async createOrderPrisma(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('SalesOrder')) data: any,
-    ) {
-        return this.salesMastersService.createOrderPrisma({ ...data, companyId });
-    }
+  @Post('orders-v2')
+  async createOrderPrisma(
+    @Headers('x-company-id') companyId: string,
+    @Body(new PrismaBodyPipe('SalesOrder')) data: any,
+  ) {
+    return this.salesMastersService.createOrderPrisma({ ...data, companyId });
+  }
 }

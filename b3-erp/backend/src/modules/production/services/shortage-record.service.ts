@@ -1,10 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ShortageRecord, ShortageStatus, ShortageSeverity } from '../entities/shortage-record.entity';
+import {
+  ShortageRecord,
+  ShortageStatus,
+  ShortageSeverity,
+} from '../entities/shortage-record.entity';
 
 @Injectable()
 export class ShortageRecordService {
@@ -81,9 +82,9 @@ export class ShortageRecordService {
     const records = await this.findAll({ companyId });
 
     const totalShortages = records.length;
-    const openShortages = records.filter(r => r.status === 'open').length;
-    const resolvedShortages = records.filter(r => r.status === 'resolved').length;
-    const criticalShortages = records.filter(r => r.severity === 'critical').length;
+    const openShortages = records.filter((r) => r.status === 'open').length;
+    const resolvedShortages = records.filter((r) => r.status === 'resolved').length;
+    const criticalShortages = records.filter((r) => r.severity === 'critical').length;
 
     return {
       totalShortages,

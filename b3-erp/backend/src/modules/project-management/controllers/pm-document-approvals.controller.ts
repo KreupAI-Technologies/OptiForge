@@ -44,12 +44,27 @@ export class PmDocumentApprovalsController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmDocumentApprovalEntity, { deny: ['status', 'approvedBy', 'approvalDate', 'requestedBy', 'decidedBy', 'decidedAt'] })) body: Partial<PmDocumentApprovalEntity>) {
+  create(
+    @Body(
+      new EntityBodyPipe(PmDocumentApprovalEntity, {
+        deny: ['status', 'approvedBy', 'approvalDate', 'requestedBy', 'decidedBy', 'decidedAt'],
+      }),
+    )
+    body: Partial<PmDocumentApprovalEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmDocumentApprovalEntity, { deny: ['status', 'approvedBy', 'approvalDate', 'requestedBy', 'decidedBy', 'decidedAt'] })) body: Partial<PmDocumentApprovalEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(
+      new EntityBodyPipe(PmDocumentApprovalEntity, {
+        deny: ['status', 'approvedBy', 'approvalDate', 'requestedBy', 'decidedBy', 'decidedAt'],
+      }),
+    )
+    body: Partial<PmDocumentApprovalEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

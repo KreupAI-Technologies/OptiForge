@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   EscalateExceptionDto,
@@ -44,7 +54,11 @@ export class GpsTrackingController {
   }
 
   @Get('exceptions')
-  @ApiQuery({ name: 'status', required: false, enum: ['Open', 'Acknowledged', 'Escalated', 'Resolved', 'all'] })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: ['Open', 'Acknowledged', 'Escalated', 'Resolved', 'all'],
+  })
   @ApiOperation({ summary: 'Tracking exceptions with their workflow status' })
   exceptions(@Query('status') status?: string) {
     return this.gps.listExceptions(status);
@@ -58,7 +72,9 @@ export class GpsTrackingController {
 
   @Post('exceptions/scan')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Raise exceptions now for silent GPS and overdue ETAs (also runs every 10 minutes)' })
+  @ApiOperation({
+    summary: 'Raise exceptions now for silent GPS and overdue ETAs (also runs every 10 minutes)',
+  })
   scan() {
     return this.gps.scan();
   }

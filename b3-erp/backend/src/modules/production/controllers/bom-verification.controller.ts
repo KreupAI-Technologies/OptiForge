@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BomVerificationService } from '../services/bom-verification.service';
@@ -14,12 +23,16 @@ export class BomVerificationController {
   @Post()
   @ApiOperation({ summary: 'Create a new BOM verification' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(BomVerification)) createDto: Partial<BomVerification>): Promise<BomVerification> {
+  async create(
+    @Body(new EntityBodyPipe(BomVerification)) createDto: Partial<BomVerification>,
+  ): Promise<BomVerification> {
     return this.service.create(createDto);
   }
 
   @Post(':id/submit-to-procurement')
-  @ApiOperation({ summary: 'Raise a purchase requisition for a verified BOM and mark it submitted' })
+  @ApiOperation({
+    summary: 'Raise a purchase requisition for a verified BOM and mark it submitted',
+  })
   @ApiParam({ name: 'id' })
   async submitToProcurement(@Param('id') id: string) {
     return this.service.submitToProcurement(id);
@@ -42,7 +55,10 @@ export class BomVerificationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BOM verification' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BomVerification)) updateDto: Partial<BomVerification>): Promise<BomVerification> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(BomVerification)) updateDto: Partial<BomVerification>,
+  ): Promise<BomVerification> {
     return this.service.update(id, updateDto);
   }
 

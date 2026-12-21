@@ -16,8 +16,12 @@ export class WarrantiesAndContractsTables1797470100000 implements MigrationInter
   name = 'WarrantiesAndContractsTables1797470100000';
 
   public async up(q: QueryRunner): Promise<void> {
-    await q.query(`ALTER TABLE "warranty_registrations" DROP CONSTRAINT IF EXISTS "warranty_registrations_equipmentId_fkey"`);
-    await q.query(`ALTER TABLE "warranty_registrations" ADD COLUMN IF NOT EXISTS "timeline" jsonb NOT NULL DEFAULT '[]'`);
+    await q.query(
+      `ALTER TABLE "warranty_registrations" DROP CONSTRAINT IF EXISTS "warranty_registrations_equipmentId_fkey"`,
+    );
+    await q.query(
+      `ALTER TABLE "warranty_registrations" ADD COLUMN IF NOT EXISTS "timeline" jsonb NOT NULL DEFAULT '[]'`,
+    );
     await q.query(`ALTER TABLE "warranty_claims"
       ADD COLUMN IF NOT EXISTS "serviceRequestId" text,
       ADD COLUMN IF NOT EXISTS "failureDate" TIMESTAMP(3),
@@ -36,12 +40,16 @@ export class WarrantiesAndContractsTables1797470100000 implements MigrationInter
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "createdAt" SET DEFAULT now()`);
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "updatedAt" SET DEFAULT now()`);
     }
-    await q.query(`ALTER TABLE "warranty_registrations" ALTER COLUMN "registrationDate" SET DEFAULT now()`);
+    await q.query(
+      `ALTER TABLE "warranty_registrations" ALTER COLUMN "registrationDate" SET DEFAULT now()`,
+    );
     await q.query(`ALTER TABLE "warranty_claims" ALTER COLUMN "claimDate" SET DEFAULT now()`);
     await q.query(
       `CREATE INDEX IF NOT EXISTS "IDX_warranty_registrations_serial" ON "warranty_registrations" ("companyId", "serialNumber")`,
     );
-    await q.query(`CREATE INDEX IF NOT EXISTS "IDX_warranty_claims_warranty" ON "warranty_claims" ("warrantyId")`);
+    await q.query(
+      `CREATE INDEX IF NOT EXISTS "IDX_warranty_claims_warranty" ON "warranty_claims" ("warrantyId")`,
+    );
     await q.query(
       `CREATE INDEX IF NOT EXISTS "IDX_service_contracts_customer" ON "service_contracts" ("companyId", "customerId")`,
     );
@@ -145,8 +153,12 @@ export class WarrantiesAndContractsTables1797470100000 implements MigrationInter
     await q.query(`DROP INDEX IF EXISTS "IDX_service_contracts_customer"`);
     await q.query(`DROP INDEX IF EXISTS "IDX_warranty_claims_warranty"`);
     await q.query(`DROP INDEX IF EXISTS "IDX_warranty_registrations_serial"`);
-    await q.query(`ALTER TABLE "warranty_claims" ALTER COLUMN "claimDate" SET DEFAULT CURRENT_TIMESTAMP`);
-    await q.query(`ALTER TABLE "warranty_registrations" ALTER COLUMN "registrationDate" SET DEFAULT CURRENT_TIMESTAMP`);
+    await q.query(
+      `ALTER TABLE "warranty_claims" ALTER COLUMN "claimDate" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
+    await q.query(
+      `ALTER TABLE "warranty_registrations" ALTER COLUMN "registrationDate" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
     for (const t of ['warranty_registrations', 'warranty_claims', 'service_contracts']) {
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "updatedAt" DROP DEFAULT`);
       await q.query(`ALTER TABLE "${t}" ALTER COLUMN "createdAt" SET DEFAULT CURRENT_TIMESTAMP`);

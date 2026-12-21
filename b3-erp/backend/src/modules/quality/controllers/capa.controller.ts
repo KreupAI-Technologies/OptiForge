@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { CAPAService } from '../services/capa.service';
 import { CreateCAPADto, UpdateCAPADto, CAPAResponseDto } from '../dto';
@@ -43,7 +54,10 @@ export class CAPAController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update CAPA' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateCAPADto): Promise<CAPAResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateCAPADto,
+  ): Promise<CAPAResponseDto> {
     return this.capaService.update(id, updateDto);
   }
 
@@ -86,14 +100,22 @@ export class CAPAController {
 
   @Post(':id/submit-verification')
   @ApiOperation({ summary: 'Hand a worked CAPA to quality for verification' })
-  async submitForVerification(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+  async submitForVerification(
+    @Param('id') id: string,
+    @Body() body: CAPAActorDto,
+  ): Promise<CAPAResponseDto> {
     return this.capaService.submitForVerification(id, actorOr(body.submittedBy));
   }
 
   @Post(':id/verify')
   @ApiOperation({ summary: 'Verify CAPA effectiveness' })
   async verify(@Param('id') id: string, @Body() body: VerifyCAPADto): Promise<CAPAResponseDto> {
-    return this.capaService.verify(id, actorOr(body.verifiedBy), body.isEffective !== false, body.results);
+    return this.capaService.verify(
+      id,
+      actorOr(body.verifiedBy),
+      body.isEffective !== false,
+      body.results,
+    );
   }
 
   @Post(':id/close')

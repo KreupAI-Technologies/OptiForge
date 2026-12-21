@@ -92,13 +92,19 @@ export class PurchaseOrderController {
 
   @Post(':id/reject')
   @ApiOperation({ summary: 'Reject a submitted purchase order' })
-  async reject(@Param('id') id: string, @Body() dto: RejectPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+  async reject(
+    @Param('id') id: string,
+    @Body() dto: RejectPurchaseOrderDto,
+  ): Promise<PurchaseOrderResponseDto> {
     return this.poService.reject(id, dto.reason);
   }
 
   @Post(':id/send')
   @ApiOperation({ summary: 'Record that an approved purchase order was sent to the vendor' })
-  async send(@Param('id') id: string, @Body() dto: SendPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+  async send(
+    @Param('id') id: string,
+    @Body() dto: SendPurchaseOrderDto,
+  ): Promise<PurchaseOrderResponseDto> {
     return this.poService.send(id, dto);
   }
 
@@ -117,7 +123,11 @@ export class PurchaseOrderController {
     @Body() dto: DelegatePurchaseOrderDto,
     @Req() req: any,
   ): Promise<PurchaseOrderResponseDto> {
-    return this.poService.delegate(id, { delegatedTo: dto.delegatedTo, notes: dto.notes, delegatedBy: req.user?.id });
+    return this.poService.delegate(id, {
+      delegatedTo: dto.delegatedTo,
+      notes: dto.notes,
+      delegatedBy: req.user?.id,
+    });
   }
 
   @Post(':id/request-info')
@@ -138,7 +148,10 @@ export class PurchaseOrderController {
 
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancel purchase order' })
-  async cancel(@Param('id') id: string, @Body() dto: CancelPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+  async cancel(
+    @Param('id') id: string,
+    @Body() dto: CancelPurchaseOrderDto,
+  ): Promise<PurchaseOrderResponseDto> {
     return this.poService.cancel(id, dto.reason ?? '');
   }
 }

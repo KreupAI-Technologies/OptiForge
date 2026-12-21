@@ -24,7 +24,11 @@ export class WarrantiesController {
 
   /** state: active, expiring, expired, void (comma separated). */
   @Get()
-  findAll(@Query('state') state?: string, @Query('customerId') customerId?: string, @Query('search') search?: string) {
+  findAll(
+    @Query('state') state?: string,
+    @Query('customerId') customerId?: string,
+    @Query('search') search?: string,
+  ) {
     return this.service.findAll({ state, customerId, search });
   }
 

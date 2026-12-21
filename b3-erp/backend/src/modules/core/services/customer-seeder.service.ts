@@ -1,12 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  Customer,
-  CustomerType,
-  CustomerStatus,
-  CreditRating,
-} from '../entities/customer.entity';
+import { Customer, CustomerType, CustomerStatus, CreditRating } from '../entities/customer.entity';
 import { CompanySeeder } from '../../../common/seeding';
 
 @CompanySeeder('demo', 40)

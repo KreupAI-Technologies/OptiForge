@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   QuestionnaireResponse,
   RecommendationEvent,
@@ -202,10 +192,7 @@ export class GuidedSellingController {
     @Headers('x-company-id') companyId: string,
     @Param('id') questionnaireId: string,
   ): Promise<QuestionnaireResponse[]> {
-    return this.guidedSellingService.findQuestionnaireResponses(
-      companyId,
-      questionnaireId,
-    );
+    return this.guidedSellingService.findQuestionnaireResponses(companyId, questionnaireId);
   }
 
   @Get('questionnaires/responses/:id')

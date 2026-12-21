@@ -63,7 +63,9 @@ export class DropAfterSalesAnalyticsSnapshots1798140000000 implements MigrationI
 )`);
     await queryRunner.query(`ALTER TABLE ONLY public.feedback_analytics
     ADD CONSTRAINT "PK_fa367c2b3963a26e3cea68a1594" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_ceb95815bfa34c3a02d0c08e1d" ON public.feedback_analytics USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_ceb95815bfa34c3a02d0c08e1d" ON public.feedback_analytics USING btree ("companyId")`,
+    );
     await queryRunner.query(`CREATE TABLE public.as_service_analytics (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     "metricType" character varying(20) DEFAULT 'technician'::character varying NOT NULL,
@@ -77,6 +79,8 @@ export class DropAfterSalesAnalyticsSnapshots1798140000000 implements MigrationI
 )`);
     await queryRunner.query(`ALTER TABLE ONLY public.as_service_analytics
     ADD CONSTRAINT "PK_91e70123c0b54ce4c11fa010ca4" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_bfa2bbd562f65e89acfa57c716" ON public.as_service_analytics USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_bfa2bbd562f65e89acfa57c716" ON public.as_service_analytics USING btree ("companyId")`,
+    );
   }
 }

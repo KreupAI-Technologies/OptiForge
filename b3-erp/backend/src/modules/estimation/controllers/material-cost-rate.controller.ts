@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { MaterialCostRate } from '../entities/material-cost-rate.entity';
 import { MaterialCostRateService } from '../services/material-cost-rate.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/material-costs')
 export class MaterialCostRateController {
-  constructor(
-    private readonly materialCostRateService: MaterialCostRateService,
-  ) {}
+  constructor(private readonly materialCostRateService: MaterialCostRateService) {}
 
   @Post()
   create(
@@ -57,10 +45,7 @@ export class MaterialCostRateController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.materialCostRateService.delete(companyId, id);
   }
 }

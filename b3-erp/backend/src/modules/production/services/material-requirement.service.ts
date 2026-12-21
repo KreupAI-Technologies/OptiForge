@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MaterialRequirement, RequirementType } from '../entities/material-requirement.entity';
@@ -31,7 +28,9 @@ export class MaterialRequirementService {
     }
 
     if (filters?.requirementType) {
-      query.andWhere('req.requirementType = :requirementType', { requirementType: filters.requirementType });
+      query.andWhere('req.requirementType = :requirementType', {
+        requirementType: filters.requirementType,
+      });
     }
 
     if (filters?.itemId) {
@@ -68,10 +67,11 @@ export class MaterialRequirementService {
   async calculateNetRequirement(id: string): Promise<any> {
     const requirement = await this.findOne(id);
 
-    const netRequirement = requirement.grossRequirement -
-                          requirement.onHandQuantity -
-                          requirement.scheduledReceipts +
-                          requirement.safetyStock;
+    const netRequirement =
+      requirement.grossRequirement -
+      requirement.onHandQuantity -
+      requirement.scheduledReceipts +
+      requirement.safetyStock;
 
     requirement.netRequirement = netRequirement > 0 ? netRequirement : 0;
     await this.materialRequirementRepository.save(requirement);

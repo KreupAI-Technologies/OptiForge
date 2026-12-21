@@ -15,9 +15,14 @@ export class FailedInspectionNcrListener {
     if (!payload?.inspectionId || !payload.inspectionNumber) return;
     try {
       const { ncr, created } = await this.ncrs.raiseForFailedInspection(payload);
-      if (created) this.logger.log(`${ncr.ncrNumber} raised for failed inspection ${payload.inspectionNumber}`);
+      if (created)
+        this.logger.log(
+          `${ncr.ncrNumber} raised for failed inspection ${payload.inspectionNumber}`,
+        );
     } catch (e) {
-      this.logger.error(`No NCR for failed inspection ${payload.inspectionNumber}: ${(e as Error).message}`);
+      this.logger.error(
+        `No NCR for failed inspection ${payload.inspectionNumber}: ${(e as Error).message}`,
+      );
     }
   }
 }

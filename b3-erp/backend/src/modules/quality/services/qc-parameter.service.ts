@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { QCParameter } from '../entities/qc-parameter.entity';
@@ -55,10 +51,7 @@ export class QCParameterService {
     return this.mapToResponseDto(parameter);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateQCParameterDto,
-  ): Promise<QCParameterResponseDto> {
+  async update(id: string, updateDto: UpdateQCParameterDto): Promise<QCParameterResponseDto> {
     const parameter = await this.qcParameterRepository.findOne({
       where: { id },
     });

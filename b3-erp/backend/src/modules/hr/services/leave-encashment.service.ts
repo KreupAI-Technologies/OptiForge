@@ -84,7 +84,9 @@ export class LeaveEncashmentService {
   async encashable(employeeId: string): Promise<EncashableLeave[]> {
     const employee = await this.employee(this.dataSource.manager, employeeId);
     const year = new Date().getFullYear();
-    const types = await this.dataSource.getRepository(LeaveType).find({ where: { allowEncashment: true } });
+    const types = await this.dataSource
+      .getRepository(LeaveType)
+      .find({ where: { allowEncashment: true } });
     if (!types.length) return [];
     const balances = await this.dataSource.getRepository(LeaveBalance).find({
       where: { employeeId, year, leaveTypeId: In(types.map((t) => t.id)) },
@@ -133,7 +135,8 @@ export class LeaveEncashmentService {
     }
     const fields = await this.compute(this.dataSource.manager, {
       employeeId: input.employeeId ?? e.employeeId,
-      leaveTypeId: input.leaveTypeId ?? (input.leaveTypeCode ? undefined : e.leaveTypeId ?? undefined),
+      leaveTypeId:
+        input.leaveTypeId ?? (input.leaveTypeCode ? undefined : (e.leaveTypeId ?? undefined)),
       leaveTypeCode: input.leaveTypeCode ?? e.leaveTypeCode,
       encashedDays: input.encashedDays ?? e.encashedDays,
     });
@@ -149,10 +152,17 @@ export class LeaveEncashmentService {
       const e = await m.getRepository(LeaveEncashment).findOne({ where: { id } });
       if (!e) throw new NotFoundException(`Leave encashment ${id} not found`);
       if (e.status !== 'draft' && e.status !== 'rejected') {
-        throw new BadRequestException(`Only a draft or rejected request can be submitted (this one is ${e.status})`);
+        throw new BadRequestException(
+          `Only a draft or rejected request can be submitted (this one is ${e.status})`,
+        );
       }
       // Recompute against today's balance and salary.
-      const fields = await this.compute(m, { employeeId: e.employeeId, leaveTypeId: e.leaveTypeId ?? undefined, leaveTypeCode: e.leaveTypeCode, encashedDays: e.encashedDays });
+      const fields = await this.compute(m, {
+        employeeId: e.employeeId,
+        leaveTypeId: e.leaveTypeId ?? undefined,
+        leaveTypeCode: e.leaveTypeCode,
+        encashedDays: e.encashedDays,
+      });
       const b = await this.balance(m, e.employeeId, fields.leaveTypeId!, fields.balanceYear!);
       await this.transition(m, id, ['draft', 'rejected'], {
         ...fields,
@@ -175,30 +185,49 @@ export class LeaveEncashmentService {
   async approve(id: string): Promise<LeaveEncashment> {
     const e = await this.findOne(id);
     assertNotOwnRecord(e as any);
-    if (e.status !== 'pending') throw new BadRequestException(`The request is ${e.status}; this needs it to be pending`);
+    if (e.status !== 'pending')
+      throw new BadRequestException(`The request is ${e.status}; this needs it to be pending`);
     const levels = await this.levelsFor(e);
     const who = actor();
     const trail = e.approvalTrail ?? [];
     const done = e.approvalLevel ?? 0;
     const step = nextApproval(levels, trail, done, who);
     if (step.refusal) throw new ForbiddenException(step.refusal);
-    if (step.level && !TenantContext.current()?.isSystemAdmin && !(await signedInUserHoldsRole(this.dataSource, step.level.role))) {
-      throw new ForbiddenException(`Level ${step.level.level} of this request needs a holder of the ${step.level.role} role`);
+    if (
+      step.level &&
+      !TenantContext.current()?.isSystemAdmin &&
+      !(await signedInUserHoldsRole(this.dataSource, step.level.role))
+    ) {
+      throw new ForbiddenException(
+        `Level ${step.level.level} of this request needs a holder of the ${step.level.role} role`,
+      );
     }
-    const nextTrail = [...trail, { level: done + 1, role: step.level?.role ?? null, by: who, at: new Date().toISOString() }];
+    const nextTrail = [
+      ...trail,
+      { level: done + 1, role: step.level?.role ?? null, by: who, at: new Date().toISOString() },
+    ];
     await this.dataSource.transaction(async (m) => {
       const res = await m.getRepository(LeaveEncashment).update(
         { id, status: 'pending', approvalLevel: done },
         step.final
-          ? { status: 'approved', approvedBy: who, approvedOn: today(), approvalLevel: done + 1, approvalTrail: nextTrail as any }
+          ? {
+              status: 'approved',
+              approvedBy: who,
+              approvedOn: today(),
+              approvalLevel: done + 1,
+              approvalTrail: nextTrail as any,
+            }
           : { approvalLevel: done + 1, approvalTrail: nextTrail as any },
       );
-      if (!res.affected) throw new ConflictException('The request changed in the meantime; reload it');
+      if (!res.affected)
+        throw new ConflictException('The request changed in the meantime; reload it');
       if (step.final) {
         const b = await this.balance(m, e.employeeId, e.leaveTypeId!, e.balanceYear!);
         const days = Number(e.encashedDays);
         if (Number(b.available) < days) {
-          throw new BadRequestException(`Only ${b.available} day(s) are left in the balance; this needs ${days}`);
+          throw new BadRequestException(
+            `Only ${b.available} day(s) are left in the balance; this needs ${days}`,
+          );
         }
         await this.move(m, b, { pending: -days, encashed: days }, id, 'encashed');
       }
@@ -211,7 +240,11 @@ export class LeaveEncashmentService {
     const e = await this.findOne(id);
     assertNotOwnRecord(e as any);
     await this.dataSource.transaction(async (m) => {
-      await this.transition(m, id, ['pending'], { status: 'rejected', rejectionReason: reason.trim(), approvedBy: actor() });
+      await this.transition(m, id, ['pending'], {
+        status: 'rejected',
+        rejectionReason: reason.trim(),
+        approvedBy: actor(),
+      });
       await this.release(m, e, 'encashment rejected');
     });
     return this.findOne(id);
@@ -219,7 +252,8 @@ export class LeaveEncashmentService {
 
   async cancel(id: string): Promise<LeaveEncashment> {
     const e = await this.findOne(id);
-    if (!OPEN.includes(e.status)) throw new BadRequestException(`A ${e.status} request can't be cancelled`);
+    if (!OPEN.includes(e.status))
+      throw new BadRequestException(`A ${e.status} request can't be cancelled`);
     await this.dataSource.transaction(async (m) => {
       await this.transition(m, id, OPEN, { status: 'cancelled' });
       if (e.status === 'pending') await this.release(m, e, 'encashment cancelled');
@@ -228,7 +262,10 @@ export class LeaveEncashmentService {
   }
 
   /** Record the payout of an approved request. */
-  async process(id: string, input: { paymentMode?: string; paymentReference?: string; paymentMonth?: string }) {
+  async process(
+    id: string,
+    input: { paymentMode?: string; paymentReference?: string; paymentMonth?: string },
+  ) {
     if (!input.paymentMode?.trim()) throw new BadRequestException('Choose how the amount is paid');
     if (input.paymentMode !== 'payroll' && !input.paymentReference?.trim()) {
       throw new BadRequestException('Enter the payment reference');
@@ -247,7 +284,8 @@ export class LeaveEncashmentService {
 
   async remove(id: string): Promise<void> {
     const e = await this.findOne(id);
-    if (e.status !== 'draft') throw new BadRequestException('Only a draft request can be deleted; cancel it instead');
+    if (e.status !== 'draft')
+      throw new BadRequestException('Only a draft request can be deleted; cancel it instead');
     await this.repo.remove(e);
   }
 
@@ -257,7 +295,10 @@ export class LeaveEncashmentService {
     return this.rules.find({ order: { minAmount: 'ASC' } });
   }
 
-  async saveRule(id: string | null, body: Partial<LeaveEncashmentRule>): Promise<LeaveEncashmentRule> {
+  async saveRule(
+    id: string | null,
+    body: Partial<LeaveEncashmentRule>,
+  ): Promise<LeaveEncashmentRule> {
     const row = id ? await this.rules.findOne({ where: { id } }) : this.rules.create();
     if (!row) throw new NotFoundException(`Encashment rule ${id} not found`);
     const { id: _i, companyId: _c, createdAt: _a, updatedAt: _u, ...data } = body as any;
@@ -278,15 +319,27 @@ export class LeaveEncashmentService {
   async approvalPlan(id: string) {
     const e = await this.findOne(id);
     const rules = await this.rules.find({ where: { isActive: true } });
-    const rule = matchRule(rules.map((r) => ({ ...r, category: null, requireJustification: false })), null, Number(e.grossAmount ?? 0));
-    return { rule: rule ? { id: rule.id, name: rule.name } : null, levels: orderedLevels(rule), done: e.approvalLevel ?? 0 };
+    const rule = matchRule(
+      rules.map((r) => ({ ...r, category: null, requireJustification: false })),
+      null,
+      Number(e.grossAmount ?? 0),
+    );
+    return {
+      rule: rule ? { id: rule.id, name: rule.name } : null,
+      levels: orderedLevels(rule),
+      done: e.approvalLevel ?? 0,
+    };
   }
 
   // ---- internals -----------------------------------------------------------
 
   private async levelsFor(e: LeaveEncashment) {
     const rules = await this.rules.find({ where: { isActive: true } });
-    const rule = matchRule(rules.map((r) => ({ ...r, category: null, requireJustification: false })), null, Number(e.grossAmount ?? 0));
+    const rule = matchRule(
+      rules.map((r) => ({ ...r, category: null, requireJustification: false })),
+      null,
+      Number(e.grossAmount ?? 0),
+    );
     return orderedLevels(rule);
   }
 
@@ -298,7 +351,10 @@ export class LeaveEncashmentService {
   }
 
   /** Validated, computed fields of a request (employee, leave type, days, rate, amounts). */
-  private async compute(m: EntityManager, input: EncashmentInput): Promise<Partial<LeaveEncashment>> {
+  private async compute(
+    m: EntityManager,
+    input: EncashmentInput,
+  ): Promise<Partial<LeaveEncashment>> {
     const emp = await this.employee(m, input.employeeId);
     const typeRepo = m.getRepository(LeaveType);
     const type = input.leaveTypeId
@@ -310,19 +366,38 @@ export class LeaveEncashmentService {
     if (!type.allowEncashment) throw new BadRequestException(`${type.name} can't be encashed`);
     const days = Number(input.encashedDays);
     if (!(days > 0)) throw new BadRequestException('Enter the number of days to encash');
-    if (Math.round(days * 2) !== days * 2) throw new BadRequestException('Days can be whole or half days only');
+    if (Math.round(days * 2) !== days * 2)
+      throw new BadRequestException('Days can be whole or half days only');
     const year = new Date().getFullYear();
-    const b = await m.getRepository(LeaveBalance).findOne({ where: { employeeId: emp.id, leaveTypeId: type.id, year } });
-    if (!b) throw new BadRequestException(`${emp.fullName || emp.employeeCode} has no ${type.name} balance for ${year}`);
+    const b = await m
+      .getRepository(LeaveBalance)
+      .findOne({ where: { employeeId: emp.id, leaveTypeId: type.id, year } });
+    if (!b)
+      throw new BadRequestException(
+        `${emp.fullName || emp.employeeCode} has no ${type.name} balance for ${year}`,
+      );
     const max = Number(type.maxEncashmentDays ?? 0) || null;
-    const free = encashableDays({ available: Number(b.available), pending: Number(b.pending), maxEncashmentDays: max });
-    if (days > free) throw new BadRequestException(`Only ${free} day(s) of ${type.name} can be encashed; this asks for ${days}`);
+    const free = encashableDays({
+      available: Number(b.available),
+      pending: Number(b.pending),
+      maxEncashmentDays: max,
+    });
+    if (days > free)
+      throw new BadRequestException(
+        `Only ${free} day(s) of ${type.name} can be encashed; this asks for ${days}`,
+      );
     const rate = perDayRate(Number(emp.basicSalary ?? 0), encashmentDivisor());
-    if (!(rate > 0)) throw new BadRequestException(`Set ${emp.fullName || emp.employeeCode}'s basic salary first; encashment is paid on basic`);
+    if (!(rate > 0))
+      throw new BadRequestException(
+        `Set ${emp.fullName || emp.employeeCode}'s basic salary first; encashment is paid on basic`,
+      );
     const gross = encashmentAmount(days, rate);
     return {
       employeeId: emp.id,
-      employeeName: emp.fullName || [emp.firstName, (emp as any).lastName].filter(Boolean).join(' ') || emp.employeeCode,
+      employeeName:
+        emp.fullName ||
+        [emp.firstName, (emp as any).lastName].filter(Boolean).join(' ') ||
+        emp.employeeCode,
       leaveTypeId: type.id,
       leaveType: type.name,
       leaveTypeCode: type.code,
@@ -336,7 +411,12 @@ export class LeaveEncashmentService {
     };
   }
 
-  private async balance(m: EntityManager, employeeId: string, leaveTypeId: string, year: number): Promise<LeaveBalance> {
+  private async balance(
+    m: EntityManager,
+    employeeId: string,
+    leaveTypeId: string,
+    year: number,
+  ): Promise<LeaveBalance> {
     const b = await m.getRepository(LeaveBalance).findOne({
       where: { employeeId, leaveTypeId, year },
       lock: { mode: 'pessimistic_write' },
@@ -354,20 +434,40 @@ export class LeaveEncashmentService {
     if (b) await this.move(m, b, { pending: -Number(e.encashedDays) }, e.id, what);
   }
 
-  private async move(m: EntityManager, b: LeaveBalance, change: { pending?: number; encashed?: number }, refId: string, what: string) {
+  private async move(
+    m: EntityManager,
+    b: LeaveBalance,
+    change: { pending?: number; encashed?: number },
+    refId: string,
+    what: string,
+  ) {
     const r2 = (n: number) => Math.round(n * 100) / 100;
     b.pending = Math.max(0, r2(Number(b.pending) + (change.pending ?? 0)));
     b.encashed = r2(Number(b.encashed ?? 0) + (change.encashed ?? 0));
     b.available = r2(Number(b.available) - (change.encashed ?? 0));
     b.history = [
       ...(b.history ?? []),
-      { date: new Date(), type: what, days: Math.abs(change.encashed ?? change.pending ?? 0), reason: 'Leave encashment', referenceId: refId },
+      {
+        date: new Date(),
+        type: what,
+        days: Math.abs(change.encashed ?? change.pending ?? 0),
+        reason: 'Leave encashment',
+        referenceId: refId,
+      },
     ];
     await m.getRepository(LeaveBalance).save(b);
   }
 
-  private async transition(m: EntityManager, id: string, from: string[], patch: Record<string, unknown>) {
-    const res = await m.getRepository(LeaveEncashment).update({ id, status: In(from) }, patch as any);
-    if (!res.affected) throw new ConflictException('The request changed in the meantime; reload it');
+  private async transition(
+    m: EntityManager,
+    id: string,
+    from: string[],
+    patch: Record<string, unknown>,
+  ) {
+    const res = await m
+      .getRepository(LeaveEncashment)
+      .update({ id, status: In(from) }, patch as any);
+    if (!res.affected)
+      throw new ConflictException('The request changed in the meantime; reload it');
   }
 }

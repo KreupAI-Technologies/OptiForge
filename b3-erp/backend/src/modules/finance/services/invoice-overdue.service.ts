@@ -10,11 +10,20 @@ import { announceEvent } from '../../../common/events/announce';
 import { WorkflowEventType } from '../../workflow/events/event-types';
 
 /** Owed statuses that turn Overdue once the due date has passed. */
-export const BECOMES_OVERDUE = [InvoiceStatus.APPROVED, InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID];
+export const BECOMES_OVERDUE = [
+  InvoiceStatus.APPROVED,
+  InvoiceStatus.SENT,
+  InvoiceStatus.PARTIALLY_PAID,
+];
 /** Documents that are owed to or by the company (not credit notes or proformas). */
-const OWED_TYPES = [InvoiceType.SALES_INVOICE, InvoiceType.DEBIT_NOTE, InvoiceType.PURCHASE_INVOICE];
+const OWED_TYPES = [
+  InvoiceType.SALES_INVOICE,
+  InvoiceType.DEBIT_NOTE,
+  InvoiceType.PURCHASE_INVOICE,
+];
 
-const day = (d: Date | string) => (typeof d === 'string' ? d.slice(0, 10) : d.toISOString().slice(0, 10));
+const day = (d: Date | string) =>
+  typeof d === 'string' ? d.slice(0, 10) : d.toISOString().slice(0, 10);
 
 /** Whole days between the due date and today (both calendar days). */
 export function daysOverdue(due: Date | string, today: Date | string): number {
@@ -30,7 +39,7 @@ export function overduePayload(inv: Invoice, today: Date | string): Record<strin
     invoiceType: inv.invoiceType,
     partyName: inv.partyName,
     ...(sales ? { customerId: inv.partyId } : { vendorId: inv.partyId }),
-    orderId: sales ? inv.referenceId ?? undefined : undefined,
+    orderId: sales ? (inv.referenceId ?? undefined) : undefined,
     totalAmount: Number(inv.totalAmount) || 0,
     paidAmount: Number(inv.paidAmount) || 0,
     balanceAmount: Number(inv.balanceAmount) || 0,
@@ -76,7 +85,9 @@ export class InvoiceOverdueService {
       try {
         moved += await runAsCompany(companyId, 'invoice-overdue-sweep', () => this.markOverdue());
       } catch (error) {
-        this.logger.error(`Overdue sweep failed for company ${companyId}: ${(error as Error)?.message}`);
+        this.logger.error(
+          `Overdue sweep failed for company ${companyId}: ${(error as Error)?.message}`,
+        );
       }
     }
     if (moved) this.logger.log(`Marked ${moved} invoice(s) overdue`);
@@ -104,7 +115,12 @@ export class InvoiceOverdueService {
       );
       if (!res.affected) continue;
       moved++;
-      announceEvent(this.events, WorkflowEventType.PAYMENT_OVERDUE, overduePayload(inv, today), inv.companyId);
+      announceEvent(
+        this.events,
+        WorkflowEventType.PAYMENT_OVERDUE,
+        overduePayload(inv, today),
+        inv.companyId,
+      );
     }
     return moved;
   }

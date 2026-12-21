@@ -36,7 +36,10 @@ export class MilestoneTemplatesService {
     return this.templateRepository.save(template);
   }
 
-  async update(id: string, data: Partial<MilestoneTemplateEntity>): Promise<MilestoneTemplateEntity> {
+  async update(
+    id: string,
+    data: Partial<MilestoneTemplateEntity>,
+  ): Promise<MilestoneTemplateEntity> {
     const template = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(template, rest);

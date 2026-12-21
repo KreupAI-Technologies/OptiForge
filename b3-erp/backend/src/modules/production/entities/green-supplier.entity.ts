@@ -6,7 +6,17 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type CertificationType = 'iso14001' | 'iso50001' | 'leed' | 'energy_star' | 'fsc' | 'rainforest_alliance' | 'fair_trade' | 'b_corp' | 'carbon_neutral' | 'other';
+export type CertificationType =
+  | 'iso14001'
+  | 'iso50001'
+  | 'leed'
+  | 'energy_star'
+  | 'fsc'
+  | 'rainforest_alliance'
+  | 'fair_trade'
+  | 'b_corp'
+  | 'carbon_neutral'
+  | 'other';
 export type SupplierTier = 'platinum' | 'gold' | 'silver' | 'bronze' | 'standard';
 export type AssessmentStatus = 'pending' | 'in_progress' | 'completed' | 'expired';
 

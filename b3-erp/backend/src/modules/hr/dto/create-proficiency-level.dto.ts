@@ -1,11 +1,4 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsNotEmpty,
-  MaxLength,
-  IsInt,
-} from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsNotEmpty, MaxLength, IsInt } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ProficiencyLevelStatus } from '../entities/proficiency-level.entity';
 

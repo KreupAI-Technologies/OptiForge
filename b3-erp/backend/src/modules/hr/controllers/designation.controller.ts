@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DesignationService } from '../services/designation.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { Designation } from '../entities/designation.entity';
@@ -42,9 +36,7 @@ export class DesignationController {
     status: HttpStatus.OK,
     description: 'List of designations',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

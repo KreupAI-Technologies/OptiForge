@@ -36,9 +36,7 @@ export class IotDeviceService {
     return device;
   }
 
-  async create(
-    data: Partial<IotDevice> & { companyId: string },
-  ): Promise<IotDevice> {
+  async create(data: Partial<IotDevice> & { companyId: string }): Promise<IotDevice> {
     const entity = this.repo.create(data);
     return this.repo.save(entity);
   }

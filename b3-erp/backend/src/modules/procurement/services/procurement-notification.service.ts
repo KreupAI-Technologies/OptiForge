@@ -21,10 +21,7 @@ export class ProcurementNotificationService {
     private readonly repo: Repository<ProcurementNotification>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    read?: string,
-  ): Promise<ProcurementNotification[]> {
+  async findAll(companyId: string, read?: string): Promise<ProcurementNotification[]> {
     const where: Record<string, any> = { companyId };
     if (read === 'true') where.read = true;
     if (read === 'false') where.read = false;

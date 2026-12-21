@@ -24,7 +24,10 @@ export class PmProjectTypesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmProjectTypeEntity)) body: Partial<PmProjectTypeEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmProjectTypeEntity)) body: Partial<PmProjectTypeEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

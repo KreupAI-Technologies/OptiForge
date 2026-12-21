@@ -38,10 +38,7 @@ export class ComplianceController {
 
   // --- Regulatory reports ---
   @Get('reports')
-  findAllReports(
-    @Query('companyId') companyId?: string,
-    @Query('reportType') reportType?: string,
-  ) {
+  findAllReports(@Query('companyId') companyId?: string, @Query('reportType') reportType?: string) {
     return this.service.findAllReports(companyId, reportType);
   }
 

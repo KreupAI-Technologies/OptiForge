@@ -1,26 +1,12 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
-import {
-  RiskAnalysis,
-  WinLossRecord,
-} from '../entities/estimate-analytics.entity';
+import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
+import { RiskAnalysis, WinLossRecord } from '../entities/estimate-analytics.entity';
 import { EstimateAnalyticsService } from '../services/estimate-analytics.service';
 import { OutcomeInput } from '../services/estimate-outcome';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/analytics')
 export class EstimateAnalyticsController {
-  constructor(
-    private readonly estimateAnalyticsService: EstimateAnalyticsService,
-  ) {}
+  constructor(private readonly estimateAnalyticsService: EstimateAnalyticsService) {}
 
   // Win/Loss: the customer's decision on an approved estimate
   @Get('outcomes/:estimateId')
@@ -42,11 +28,7 @@ export class EstimateAnalyticsController {
     @Query('fromDate') fromDate: string,
     @Query('toDate') toDate: string,
   ) {
-    return this.estimateAnalyticsService.getWinLossAnalysis(
-      companyId,
-      fromDate,
-      toDate,
-    );
+    return this.estimateAnalyticsService.getWinLossAnalysis(companyId, fromDate, toDate);
   }
 
   // Accuracy: estimates against completed projects' actual cost
@@ -56,11 +38,7 @@ export class EstimateAnalyticsController {
     @Query('fromDate') fromDate: string,
     @Query('toDate') toDate: string,
   ) {
-    return this.estimateAnalyticsService.getAccuracyAnalysis(
-      companyId,
-      fromDate,
-      toDate,
-    );
+    return this.estimateAnalyticsService.getAccuracyAnalysis(companyId, fromDate, toDate);
   }
 
   // Risk Analysis
@@ -77,10 +55,7 @@ export class EstimateAnalyticsController {
     @Headers('x-company-id') companyId: string,
     @Param('estimateId') estimateId: string,
   ): Promise<RiskAnalysis | null> {
-    return this.estimateAnalyticsService.findRiskAnalysisByEstimate(
-      companyId,
-      estimateId,
-    );
+    return this.estimateAnalyticsService.findRiskAnalysisByEstimate(companyId, estimateId);
   }
 
   @Patch('risk/:id')
@@ -89,11 +64,7 @@ export class EstimateAnalyticsController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(RiskAnalysis)) data: Partial<RiskAnalysis>,
   ): Promise<RiskAnalysis> {
-    return this.estimateAnalyticsService.updateRiskAnalysis(
-      companyId,
-      id,
-      data,
-    );
+    return this.estimateAnalyticsService.updateRiskAnalysis(companyId, id, data);
   }
 
   // Estimator performance (year, or one month of it)

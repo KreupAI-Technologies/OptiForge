@@ -371,4 +371,4 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     FinanceSeederService,
   ],
 })
-export class FinanceModule { }
+export class FinanceModule {}

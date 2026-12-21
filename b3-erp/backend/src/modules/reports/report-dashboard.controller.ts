@@ -1,20 +1,5 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-  Query,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { ReportDashboardService } from './services/report-dashboard.service';
 import { ReportDashboard } from './entities/report-dashboard.entity';
 
@@ -33,10 +18,7 @@ export class ReportDashboardController {
   @ApiOperation({ summary: 'List saved dashboards for a company' })
   @ApiQuery({ name: 'companyId', required: true })
   @ApiQuery({ name: 'category', required: false })
-  list(
-    @Query('companyId') companyId: string,
-    @Query('category') category?: string,
-  ) {
+  list(@Query('companyId') companyId: string, @Query('category') category?: string) {
     return this.service.list(companyId, category);
   }
 
@@ -46,10 +28,7 @@ export class ReportDashboardController {
   })
   @ApiQuery({ name: 'companyId', required: true })
   @ApiQuery({ name: 'dashboardId', required: false })
-  widgetData(
-    @Query('companyId') companyId: string,
-    @Query('dashboardId') dashboardId?: string,
-  ) {
+  widgetData(@Query('companyId') companyId: string, @Query('dashboardId') dashboardId?: string) {
     return this.service.getWidgetData(companyId, dashboardId);
   }
 
@@ -72,7 +51,8 @@ export class ReportDashboardController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ReportDashboard)) body: Partial<ReportDashboard> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportDashboard))
+    body: Partial<ReportDashboard> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

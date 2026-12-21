@@ -25,7 +25,13 @@ export interface PayableInvoice {
   paidAmount: number | string | null;
 }
 
-export type PayableStatus = 'Not invoiced' | 'Awaiting approval' | 'Due' | 'Overdue' | 'Partly paid' | 'Paid';
+export type PayableStatus =
+  | 'Not invoiced'
+  | 'Awaiting approval'
+  | 'Due'
+  | 'Overdue'
+  | 'Partly paid'
+  | 'Paid';
 
 export interface PayableRow {
   poId: string;
@@ -33,7 +39,15 @@ export interface PayableRow {
   vendorId: string | null;
   vendorName: string;
   poAmount: number;
-  invoices: { id: string; number: string; vendorNumber: string; dueDate: string | null; amount: number; paid: number; status: string }[];
+  invoices: {
+    id: string;
+    number: string;
+    vendorNumber: string;
+    dueDate: string | null;
+    amount: number;
+    paid: number;
+    status: string;
+  }[];
   invoiced: number;
   paid: number;
   balance: number;
@@ -51,9 +65,19 @@ const day = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 };
 
-export function vendorPayables(pos: PayablePo[], invoices: PayableInvoice[], today = new Date()): {
+export function vendorPayables(
+  pos: PayablePo[],
+  invoices: PayableInvoice[],
+  today = new Date(),
+): {
   rows: PayableRow[];
-  totals: { committed: number; invoiced: number; paid: number; outstanding: number; overdue: number };
+  totals: {
+    committed: number;
+    invoiced: number;
+    paid: number;
+    outstanding: number;
+    overdue: number;
+  };
 } {
   const todayKey = today.toISOString().slice(0, 10);
   const byPo = new Map<string, PayableInvoice[]>();
@@ -82,7 +106,11 @@ export function vendorPayables(pos: PayablePo[], invoices: PayableInvoice[], tod
     const balance = money(invoiced - paid);
     const open = lines.filter((l) => l.amount - l.paid > 0.005);
     const approvedOpen = open.filter((l) => APPROVED.includes(l.status));
-    const nextDue = approvedOpen.map((l) => l.dueDate).filter((d): d is string => !!d).sort()[0] ?? null;
+    const nextDue =
+      approvedOpen
+        .map((l) => l.dueDate)
+        .filter((d): d is string => !!d)
+        .sort()[0] ?? null;
     const late = approvedOpen.filter((l) => l.dueDate && l.dueDate < todayKey);
     overdue += late.reduce((s, l) => s + (l.amount - l.paid), 0);
 

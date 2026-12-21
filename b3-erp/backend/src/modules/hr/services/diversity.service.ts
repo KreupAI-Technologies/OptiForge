@@ -87,10 +87,6 @@ export class DiversityService {
     'Operatives',
   ];
 
-
-
-
-
   // --- Public entry point ---------------------------------------------------
 
   async getBreakdown(
@@ -174,30 +170,27 @@ export class DiversityService {
     for (const emp of employees) {
       const cat = DiversityService.eeoCategoryForLevel(emp.designation?.level);
       const bucket =
-        byCategory.get(cat) ??
-        byCategory.set(cat, { male: 0, female: 0, other: 0 }).get(cat)!;
+        byCategory.get(cat) ?? byCategory.set(cat, { male: 0, female: 0, other: 0 }).get(cat)!;
       if (emp.gender === Gender.FEMALE) bucket.female += 1;
       else if (emp.gender === Gender.OTHER) bucket.other += 1;
       else bucket.male += 1; // Male or unspecified
     }
 
-    const eeoCategories: EEOCategoryDto[] = DiversityService.EEO_CATEGORY_ORDER.map(
-      (category) => {
-        const b = byCategory.get(category)!;
-        const total = b.male + b.female + b.other;
-        const targetFemale = DiversityService.EEO_FEMALE_TARGETS[category] ?? 30;
-        const femalePct = total > 0 ? (b.female / total) * 100 : 0;
-        return {
-          category,
-          male: b.male,
-          female: b.female,
-          other: b.other,
-          total,
-          targetFemale,
-          targetMet: femalePct >= targetFemale,
-        };
-      },
-    );
+    const eeoCategories: EEOCategoryDto[] = DiversityService.EEO_CATEGORY_ORDER.map((category) => {
+      const b = byCategory.get(category)!;
+      const total = b.male + b.female + b.other;
+      const targetFemale = DiversityService.EEO_FEMALE_TARGETS[category] ?? 30;
+      const femalePct = total > 0 ? (b.female / total) * 100 : 0;
+      return {
+        category,
+        male: b.male,
+        female: b.female,
+        other: b.other,
+        total,
+        targetFemale,
+        targetMet: femalePct >= targetFemale,
+      };
+    });
 
     // Compensation equity — LIVE from grossSalary (fallback ctc/basicSalary).
     const salaryOf = (e: Employee): number => {
@@ -218,9 +211,7 @@ export class DiversityService {
     const avgFemaleSalary = avg(femaleSalaries);
     const genderPayGap =
       avgMaleSalary > 0
-        ? DiversityService.round1(
-            ((avgMaleSalary - avgFemaleSalary) / avgMaleSalary) * 100,
-          )
+        ? DiversityService.round1(((avgMaleSalary - avgFemaleSalary) / avgMaleSalary) * 100)
         : 0;
     const targetPayGap = 5.0;
     // Pay gap only when both groups have salaries recorded; zeros otherwise.
@@ -359,8 +350,12 @@ export class DiversityService {
       totalLeadership,
       maleLeaders,
       femaleLeaders,
-      malePercentage: totalLeadership ? DiversityService.round1((maleLeaders / totalLeadership) * 100) : 0,
-      femalePercentage: totalLeadership ? DiversityService.round1((femaleLeaders / totalLeadership) * 100) : 0,
+      malePercentage: totalLeadership
+        ? DiversityService.round1((maleLeaders / totalLeadership) * 100)
+        : 0,
+      femalePercentage: totalLeadership
+        ? DiversityService.round1((femaleLeaders / totalLeadership) * 100)
+        : 0,
       targetFemaleLeadership: 30.0,
     };
 
@@ -420,7 +415,12 @@ export class DiversityService {
     // Awareness sessions = training schedules on a POSH topic (schedule or
     // program title); attendees are the present attendance marks, else the
     // enrolled count.
-    const programs = new Map((await this.programRepo.find({ select: ['id', 'title', 'department'] })).map((p) => [p.id, p]));
+    const programs = new Map(
+      (await this.programRepo.find({ select: ['id', 'title', 'department'] })).map((p) => [
+        p.id,
+        p,
+      ]),
+    );
     const schedules = (await this.scheduleRepo.find({ order: { startDate: 'DESC' } })).filter((s) =>
       POSH_TOPIC.test(`${s.title ?? ''} ${programs.get(s.programId)?.title ?? ''}`),
     );

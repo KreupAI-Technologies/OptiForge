@@ -10,18 +10,12 @@ export class BomReceiptService {
     private bomReceiptRepository: Repository<BomReceipt>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<BomReceipt>,
-  ): Promise<BomReceipt> {
+  async create(companyId: string, data: Partial<BomReceipt>): Promise<BomReceipt> {
     const entity = this.bomReceiptRepository.create({ ...data, companyId });
     return this.bomReceiptRepository.save(entity);
   }
 
-  async findAll(
-    companyId: string,
-    filters?: { status?: string },
-  ): Promise<BomReceipt[]> {
+  async findAll(companyId: string, filters?: { status?: string }): Promise<BomReceipt[]> {
     const query = this.bomReceiptRepository
       .createQueryBuilder('receipt')
       .where('receipt.companyId = :companyId', { companyId })
@@ -43,11 +37,7 @@ export class BomReceiptService {
     return entity;
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<BomReceipt>,
-  ): Promise<BomReceipt> {
+  async update(companyId: string, id: string, data: Partial<BomReceipt>): Promise<BomReceipt> {
     const entity = await this.findOne(companyId, id);
     Object.assign(entity, data);
     return this.bomReceiptRepository.save(entity);

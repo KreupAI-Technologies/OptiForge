@@ -10,7 +10,15 @@ export interface SegmentRule {
   value: string;
 }
 
-export const SEGMENT_OPERATORS = ['greater_than', 'less_than', 'equals', 'not_equals', 'contains', 'starts_with', 'in_list'] as const;
+export const SEGMENT_OPERATORS = [
+  'greater_than',
+  'less_than',
+  'equals',
+  'not_equals',
+  'contains',
+  'starts_with',
+  'in_list',
+] as const;
 
 /** Fields a rule can use, with how they are measured. */
 export const SEGMENT_FIELDS: Record<string, { label: string; numeric: boolean }> = {
@@ -54,7 +62,11 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-export function customerProfile(c: SegmentCustomerInput, orders: CustomerOrderTotals | undefined, now: Date): SegmentProfile {
+export function customerProfile(
+  c: SegmentCustomerInput,
+  orders: CustomerOrderTotals | undefined,
+  now: Date,
+): SegmentProfile {
   return {
     industry: c.industry ?? null,
     location: c.location ?? null,
@@ -64,7 +76,9 @@ export function customerProfile(c: SegmentCustomerInput, orders: CustomerOrderTo
     lifecycle_stage: c.customerLifecycleStage ?? null,
     total_spent: orders?.totalSpent ?? 0,
     purchase_frequency: orders?.ordersLast12Months ?? 0,
-    active_duration: c.createdAt ? Math.floor((now.getTime() - new Date(c.createdAt).getTime()) / DAY_MS) : null,
+    active_duration: c.createdAt
+      ? Math.floor((now.getTime() - new Date(c.createdAt).getTime()) / DAY_MS)
+      : null,
     credit_limit: c.creditLimit == null ? null : num(c.creditLimit),
   };
 }
@@ -74,8 +88,17 @@ export function readRules(criteria: unknown): { rules: SegmentRule[]; unreadable
   const rules: SegmentRule[] = [];
   const unreadable: string[] = [];
   for (const c of Array.isArray(criteria) ? criteria : []) {
-    if (c && typeof c === 'object' && typeof (c as any).field === 'string' && typeof (c as any).operator === 'string') {
-      rules.push({ field: (c as any).field, operator: (c as any).operator, value: String((c as any).value ?? '') });
+    if (
+      c &&
+      typeof c === 'object' &&
+      typeof (c as any).field === 'string' &&
+      typeof (c as any).operator === 'string'
+    ) {
+      rules.push({
+        field: (c as any).field,
+        operator: (c as any).operator,
+        value: String((c as any).value ?? ''),
+      });
     } else if (typeof c === 'string' && c.trim()) {
       unreadable.push(c.trim());
     }
@@ -87,9 +110,14 @@ export function ruleMatches(rule: SegmentRule, profile: SegmentProfile): boolean
   const actual = profile[rule.field];
   if (actual === undefined) return false;
   if (rule.operator === 'starts_with') {
-    return actual !== null && String(actual).toLowerCase().startsWith(rule.value.trim().toLowerCase());
+    return (
+      actual !== null && String(actual).toLowerCase().startsWith(rule.value.trim().toLowerCase())
+    );
   }
-  if (SEGMENT_FIELDS[rule.field]?.numeric && (rule.operator === 'equals' || rule.operator === 'not_equals')) {
+  if (
+    SEGMENT_FIELDS[rule.field]?.numeric &&
+    (rule.operator === 'equals' || rule.operator === 'not_equals')
+  ) {
     const want = Number(rule.value);
     if (actual === null || !Number.isFinite(want)) return false;
     return rule.operator === 'equals' ? Number(actual) === want : Number(actual) !== want;
@@ -119,7 +147,14 @@ export function evaluateSegment(
   const unknown = [...new Set(active.filter((r) => !SEGMENT_FIELDS[r.field]).map((r) => r.field))];
   const unmeasurable = [...unknown, ...unreadable];
   if (unmeasurable.length) {
-    return { customerCount: null, totalRevenue: null, avgLifetimeValue: null, growthRate: null, unmeasurable, memberIds: [] };
+    return {
+      customerCount: null,
+      totalRevenue: null,
+      avgLifetimeValue: null,
+      growthRate: null,
+      unmeasurable,
+      memberIds: [],
+    };
   }
   const members = customers.filter((c) => {
     const profile = customerProfile(c, orders.get(c.id), now);
@@ -127,7 +162,9 @@ export function evaluateSegment(
   });
   const revenue = members.reduce((s, c) => s + (orders.get(c.id)?.totalSpent ?? 0), 0);
   const cutoff = now.getTime() - 90 * DAY_MS;
-  const before = members.filter((c) => c.createdAt && new Date(c.createdAt).getTime() < cutoff).length;
+  const before = members.filter(
+    (c) => c.createdAt && new Date(c.createdAt).getTime() < cutoff,
+  ).length;
   const round1 = (n: number) => Math.round(n * 10) / 10;
   return {
     customerCount: members.length,
@@ -141,7 +178,12 @@ export function evaluateSegment(
 
 /** Sales order totals per customer: live orders only (cancelled/rejected excluded). */
 export function orderTotals(
-  rows: Array<{ customerId: string | null; totalAmount: unknown; orderDate: Date | string | null; status: string | null }>,
+  rows: Array<{
+    customerId: string | null;
+    totalAmount: unknown;
+    orderDate: Date | string | null;
+    status: string | null;
+  }>,
   now: Date,
 ): Map<string, CustomerOrderTotals> {
   const dead = new Set(['cancelled', 'rejected']);
@@ -149,7 +191,11 @@ export function orderTotals(
   const out = new Map<string, CustomerOrderTotals>();
   for (const r of rows) {
     if (!r.customerId || dead.has(String(r.status ?? '').toLowerCase())) continue;
-    const t = out.get(r.customerId) ?? { totalSpent: 0, ordersLast12Months: 0, lastOrderDate: null };
+    const t = out.get(r.customerId) ?? {
+      totalSpent: 0,
+      ordersLast12Months: 0,
+      lastOrderDate: null,
+    };
     t.totalSpent += num(r.totalAmount);
     const d = r.orderDate ? new Date(r.orderDate) : null;
     if (d && !isNaN(d.getTime())) {

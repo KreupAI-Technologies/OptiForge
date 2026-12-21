@@ -9,7 +9,14 @@ describe('notification links', () => {
   });
 
   it('refuses links that leave the app', () => {
-    for (const u of ['https://evil.example/login', '//evil.example', '/\\evil.example', 'javascript:alert(1)', 'sales/orders', '/a\r\nSet-Cookie: x=1']) {
+    for (const u of [
+      'https://evil.example/login',
+      '//evil.example',
+      '/\\evil.example',
+      'javascript:alert(1)',
+      'sales/orders',
+      '/a\r\nSet-Cookie: x=1',
+    ]) {
       expect(() => safeActionUrl(u)).toThrow(BadRequestException);
     }
   });

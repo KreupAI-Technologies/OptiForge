@@ -24,7 +24,9 @@ export class HrTeamController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(HrTeam)) body: Partial<HrTeam> & { companyId: string }): Promise<HrTeam> {
+  create(
+    @Body(new EntityBodyPipe(HrTeam)) body: Partial<HrTeam> & { companyId: string },
+  ): Promise<HrTeam> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),
@@ -32,7 +34,10 @@ export class HrTeamController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(HrTeam)) body: Partial<HrTeam>): Promise<HrTeam> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(HrTeam)) body: Partial<HrTeam>,
+  ): Promise<HrTeam> {
     return this.service.update(id, body);
   }
 

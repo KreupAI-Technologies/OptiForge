@@ -15,7 +15,12 @@ import { Invoice, InvoiceStatus, InvoiceType } from '../entities/invoice.entity'
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
 /** Final receivable documents that are still owed. */
-const OPEN = [InvoiceStatus.APPROVED, InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE];
+const OPEN = [
+  InvoiceStatus.APPROVED,
+  InvoiceStatus.SENT,
+  InvoiceStatus.PARTIALLY_PAID,
+  InvoiceStatus.OVERDUE,
+];
 const RECEIVABLE = [InvoiceType.SALES_INVOICE, InvoiceType.DEBIT_NOTE];
 
 export interface CreditExposure {
@@ -54,10 +59,19 @@ export class CreditControlService {
     return TenantContext.current()?.username ?? 'system';
   }
 
-  async exposure(customerIds: string[], manager: EntityManager = this.dataSource.manager): Promise<Map<string, CreditExposure>> {
+  async exposure(
+    customerIds: string[],
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<Map<string, CreditExposure>> {
     const out = new Map<string, CreditExposure>();
     for (const id of customerIds) {
-      out.set(id, { customerId: id, outstanding: 0, overdue: 0, openInvoices: 0, oldestOverdueDays: 0 });
+      out.set(id, {
+        customerId: id,
+        outstanding: 0,
+        overdue: 0,
+        openInvoices: 0,
+        oldestOverdueDays: 0,
+      });
     }
     if (customerIds.length === 0) return out;
     const invoices = await manager.find(Invoice, {
@@ -73,15 +87,27 @@ export class CreditControlService {
       const due = inv.dueDate ? String(inv.dueDate).slice(0, 10) : today;
       if (due < today) {
         e.overdue = round2(e.overdue + balance);
-        e.oldestOverdueDays = Math.max(e.oldestOverdueDays, Math.floor((+new Date(today) - +new Date(due)) / 86_400_000));
+        e.oldestOverdueDays = Math.max(
+          e.oldestOverdueDays,
+          Math.floor((+new Date(today) - +new Date(due)) / 86_400_000),
+        );
       }
     }
     return out;
   }
 
-  private position(limit: FinanceCreditLimit, e: CreditExposure, pending: CreditLimitRequest | null): CreditPosition {
+  private position(
+    limit: FinanceCreditLimit,
+    e: CreditExposure,
+    pending: CreditLimitRequest | null,
+  ): CreditPosition {
     const creditLimit = round2(Number(limit.creditLimit));
-    const utilizationPercent = creditLimit > 0 ? Math.round((e.outstanding / creditLimit) * 100) : e.outstanding > 0 ? 100 : 0;
+    const utilizationPercent =
+      creditLimit > 0
+        ? Math.round((e.outstanding / creditLimit) * 100)
+        : e.outstanding > 0
+          ? 100
+          : 0;
     const position: CreditPosition['position'] = limit.onHold
       ? 'blocked'
       : e.outstanding > creditLimit
@@ -105,7 +131,9 @@ export class CreditControlService {
 
   /** Every customer with a credit limit, with live exposure. */
   async positions(): Promise<CreditPosition[]> {
-    const limits = await this.dataSource.getRepository(FinanceCreditLimit).find({ order: { customerName: 'ASC' } });
+    const limits = await this.dataSource
+      .getRepository(FinanceCreditLimit)
+      .find({ order: { customerName: 'ASC' } });
     const ex = await this.exposure(limits.map((l) => l.customerId).filter(Boolean));
     const pending = await this.dataSource.getRepository(CreditLimitRequest).find({
       where: { status: CreditRequestStatus.PENDING },
@@ -113,7 +141,13 @@ export class CreditControlService {
     return limits.map((l) =>
       this.position(
         l,
-        ex.get(l.customerId) ?? { customerId: l.customerId, outstanding: 0, overdue: 0, openInvoices: 0, oldestOverdueDays: 0 },
+        ex.get(l.customerId) ?? {
+          customerId: l.customerId,
+          outstanding: 0,
+          overdue: 0,
+          openInvoices: 0,
+          oldestOverdueDays: 0,
+        },
         pending.find((p) => p.creditLimitId === l.id) ?? null,
       ),
     );
@@ -127,12 +161,22 @@ export class CreditControlService {
     });
     return this.position(
       limit,
-      ex.get(limit.customerId) ?? { customerId: limit.customerId, outstanding: 0, overdue: 0, openInvoices: 0, oldestOverdueDays: 0 },
+      ex.get(limit.customerId) ?? {
+        customerId: limit.customerId,
+        outstanding: 0,
+        overdue: 0,
+        openInvoices: 0,
+        oldestOverdueDays: 0,
+      },
       pending,
     );
   }
 
-  private async limit(manager: EntityManager, id: string, lock = false): Promise<FinanceCreditLimit> {
+  private async limit(
+    manager: EntityManager,
+    id: string,
+    lock = false,
+  ): Promise<FinanceCreditLimit> {
     const l = await manager.findOne(FinanceCreditLimit, {
       where: { id },
       ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
@@ -142,7 +186,11 @@ export class CreditControlService {
   }
 
   /** Would `amount` more of receivables fit within the customer's limit? */
-  async check(customerId: string, amount: number, manager: EntityManager = this.dataSource.manager) {
+  async check(
+    customerId: string,
+    amount: number,
+    manager: EntityManager = this.dataSource.manager,
+  ) {
     const limit = await manager.findOne(FinanceCreditLimit, { where: { customerId } });
     if (!limit) {
       return { hasLimit: false, allowed: true, reason: null as string | null };
@@ -174,7 +222,9 @@ export class CreditControlService {
     const amount = round2(Number(invoice.totalAmount) * Number(invoice.exchangeRate || 1));
     const result = await this.check(invoice.partyId, amount, manager);
     if (!result.allowed) {
-      throw new BadRequestException(`Credit check failed for ${invoice.invoiceNumber}: ${result.reason}`);
+      throw new BadRequestException(
+        `Credit check failed for ${invoice.invoiceNumber}: ${result.reason}`,
+      );
     }
   }
 
@@ -183,11 +233,20 @@ export class CreditControlService {
     await this.dataSource.transaction(async (manager) => {
       const l = await this.limit(manager, id, true);
       if (l.onHold) throw new BadRequestException(`${l.customerName} is already on hold`);
-      await manager.update(FinanceCreditLimit, { id }, {
-        onHold: true,
-        status: 'blocked',
-        notes: [l.notes, `${new Date().toISOString().slice(0, 10)} hold by ${this.actor()}: ${reason.trim()}`].filter(Boolean).join('\n'),
-      });
+      await manager.update(
+        FinanceCreditLimit,
+        { id },
+        {
+          onHold: true,
+          status: 'blocked',
+          notes: [
+            l.notes,
+            `${new Date().toISOString().slice(0, 10)} hold by ${this.actor()}: ${reason.trim()}`,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        },
+      );
     });
     return this.positionFor(id);
   }
@@ -197,11 +256,20 @@ export class CreditControlService {
     await this.dataSource.transaction(async (manager) => {
       const l = await this.limit(manager, id, true);
       if (!l.onHold) throw new BadRequestException(`${l.customerName} is not on hold`);
-      await manager.update(FinanceCreditLimit, { id }, {
-        onHold: false,
-        status: 'active',
-        notes: [l.notes, `${new Date().toISOString().slice(0, 10)} released by ${this.actor()}: ${reason.trim()}`].filter(Boolean).join('\n'),
-      });
+      await manager.update(
+        FinanceCreditLimit,
+        { id },
+        {
+          onHold: false,
+          status: 'active',
+          notes: [
+            l.notes,
+            `${new Date().toISOString().slice(0, 10)} released by ${this.actor()}: ${reason.trim()}`,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+        },
+      );
     });
     return this.positionFor(id);
   }
@@ -215,8 +283,12 @@ export class CreditControlService {
     });
   }
 
-  async requestChange(creditLimitId: string, dto: { requestedLimit: number; justification: string; urgency?: string }) {
-    if (!(Number(dto.requestedLimit) >= 0)) throw new BadRequestException('The requested limit must be zero or more');
+  async requestChange(
+    creditLimitId: string,
+    dto: { requestedLimit: number; justification: string; urgency?: string },
+  ) {
+    if (!(Number(dto.requestedLimit) >= 0))
+      throw new BadRequestException('The requested limit must be zero or more');
     if (!dto.justification?.trim()) throw new BadRequestException('Give a justification');
     return this.dataSource.transaction(async (manager) => {
       const l = await this.limit(manager, creditLimitId, true);
@@ -224,7 +296,9 @@ export class CreditControlService {
         where: { creditLimitId, status: CreditRequestStatus.PENDING },
       });
       if (pending) {
-        throw new ConflictException(`Request ${pending.requestNumber} for ${l.customerName} is still pending`);
+        throw new ConflictException(
+          `Request ${pending.requestNumber} for ${l.customerName} is still pending`,
+        );
       }
       if (round2(dto.requestedLimit) === round2(Number(l.creditLimit))) {
         throw new BadRequestException('The requested limit equals the current limit');
@@ -261,27 +335,40 @@ export class CreditControlService {
       });
       if (!req) throw new NotFoundException('Credit limit request not found');
       if (req.status !== CreditRequestStatus.PENDING) {
-        throw new BadRequestException(`Request ${req.requestNumber} is already ${req.status.toLowerCase()}`);
+        throw new BadRequestException(
+          `Request ${req.requestNumber} is already ${req.status.toLowerCase()}`,
+        );
       }
       assertNotOwnRecord({ requestedBy: req.requestedBy });
       if (!dto.approve && !dto.notes?.trim()) {
         throw new BadRequestException('Give a reason for rejecting the request');
       }
-      const approvedLimit = dto.approve ? round2(dto.approvedLimit ?? Number(req.requestedLimit)) : null;
-      if (approvedLimit !== null && approvedLimit < 0) throw new BadRequestException('The approved limit must be zero or more');
-      await manager.update(CreditLimitRequest, { id: requestId }, {
-        status: dto.approve ? CreditRequestStatus.APPROVED : CreditRequestStatus.REJECTED,
-        decidedBy: this.actor(),
-        decidedAt: new Date(),
-        approvedLimit,
-        effectiveDate: dto.effectiveDate ?? new Date().toISOString().slice(0, 10),
-        decisionNotes: dto.notes?.trim() || null,
-      });
+      const approvedLimit = dto.approve
+        ? round2(dto.approvedLimit ?? Number(req.requestedLimit))
+        : null;
+      if (approvedLimit !== null && approvedLimit < 0)
+        throw new BadRequestException('The approved limit must be zero or more');
+      await manager.update(
+        CreditLimitRequest,
+        { id: requestId },
+        {
+          status: dto.approve ? CreditRequestStatus.APPROVED : CreditRequestStatus.REJECTED,
+          decidedBy: this.actor(),
+          decidedAt: new Date(),
+          approvedLimit,
+          effectiveDate: dto.effectiveDate ?? new Date().toISOString().slice(0, 10),
+          decisionNotes: dto.notes?.trim() || null,
+        },
+      );
       if (approvedLimit !== null) {
-        await manager.update(FinanceCreditLimit, { id: req.creditLimitId }, {
-          creditLimit: approvedLimit,
-          reviewDate: (dto.effectiveDate ?? new Date().toISOString().slice(0, 10)) as any,
-        });
+        await manager.update(
+          FinanceCreditLimit,
+          { id: req.creditLimitId },
+          {
+            creditLimit: approvedLimit,
+            reviewDate: (dto.effectiveDate ?? new Date().toISOString().slice(0, 10)) as any,
+          },
+        );
       }
       return manager.findOneOrFail(CreditLimitRequest, { where: { id: requestId } });
     });
@@ -292,9 +379,14 @@ export class CreditControlService {
     const req = await repo.findOne({ where: { id: requestId } });
     if (!req) throw new NotFoundException('Credit limit request not found');
     if (req.status !== CreditRequestStatus.PENDING) {
-      throw new BadRequestException(`Request ${req.requestNumber} is already ${req.status.toLowerCase()}`);
+      throw new BadRequestException(
+        `Request ${req.requestNumber} is already ${req.status.toLowerCase()}`,
+      );
     }
-    await repo.update({ id: requestId }, { status: CreditRequestStatus.CANCELLED, decidedBy: this.actor(), decidedAt: new Date() });
+    await repo.update(
+      { id: requestId },
+      { status: CreditRequestStatus.CANCELLED, decidedBy: this.actor(), decidedAt: new Date() },
+    );
     return repo.findOneOrFail({ where: { id: requestId } });
   }
 }

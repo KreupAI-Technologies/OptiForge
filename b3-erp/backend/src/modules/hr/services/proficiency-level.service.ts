@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProficiencyLevel } from '../entities/proficiency-level.entity';
@@ -64,7 +60,10 @@ export class ProficiencyLevelService {
     return this.mapToResponseDto(level);
   }
 
-  async update(id: string, updateDto: UpdateProficiencyLevelDto): Promise<ProficiencyLevelResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateProficiencyLevelDto,
+  ): Promise<ProficiencyLevelResponseDto> {
     const level = await this.repository.findOne({ where: { id } });
     if (!level) {
       throw new NotFoundException(`Proficiency level with ID ${id} not found`);

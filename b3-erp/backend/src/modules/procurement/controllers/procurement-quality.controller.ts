@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { ProcurementQualityService } from '../services/procurement-quality.service';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { ProcurementInspectionTemplate } from '../entities/procurement-inspection-template.entity';
@@ -67,7 +58,8 @@ export class ProcurementQualityController {
   @Post('templates')
   createTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(ProcurementInspectionTemplate)) data: Partial<ProcurementInspectionTemplate>,
+    @Body(new EntityBodyPipe(ProcurementInspectionTemplate))
+    data: Partial<ProcurementInspectionTemplate>,
   ): Promise<ProcurementInspectionTemplate> {
     return this.service.createTemplate(companyId, data);
   }
@@ -76,7 +68,8 @@ export class ProcurementQualityController {
   updateTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ProcurementInspectionTemplate)) data: Partial<ProcurementInspectionTemplate>,
+    @Body(new EntityBodyPipe(ProcurementInspectionTemplate))
+    data: Partial<ProcurementInspectionTemplate>,
   ): Promise<ProcurementInspectionTemplate> {
     return this.service.updateTemplate(companyId, id, data);
   }

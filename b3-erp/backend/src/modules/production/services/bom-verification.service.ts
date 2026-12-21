@@ -23,7 +23,9 @@ export class BomVerificationService {
    * its purchased components (one BOM base quantity) and marks the
    * verification as submitted.
    */
-  async submitToProcurement(id: string): Promise<{ verification: BomVerification; requisitions: any[] }> {
+  async submitToProcurement(
+    id: string,
+  ): Promise<{ verification: BomVerification; requisitions: any[] }> {
     const verification = await this.findOne(id);
     if (verification.status !== 'Verified') {
       throw new BadRequestException('Only a verified BOM can be submitted to procurement');
@@ -34,7 +36,10 @@ export class BomVerificationService {
     if (!verification.bomCode) {
       throw new BadRequestException('The verification is not linked to a BOM code');
     }
-    const bom = await this.bomRepo.findOne({ where: { bomCode: verification.bomCode }, order: { version: 'DESC' } });
+    const bom = await this.bomRepo.findOne({
+      where: { bomCode: verification.bomCode },
+      order: { version: 'DESC' },
+    });
     if (!bom) {
       throw new NotFoundException(`BOM ${verification.bomCode} not found`);
     }

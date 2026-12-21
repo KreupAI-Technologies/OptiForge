@@ -51,7 +51,11 @@ describePg('Supplier NCR lifecycle', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c}`,
+        c,
+      ]);
     }
     service = new ProcurementQualityService(
       ds.getRepository(ProcurementInspection),
@@ -70,9 +74,18 @@ describePg('Supplier NCR lifecycle', () => {
 
   it('raises an NCR from a rejected inspection and takes it to closure', async () => {
     const inspection = await qa(() =>
-      service.createInspection(A, { poNumber: 'PO-77', supplier: 'Steelco', supplierId: 'V-1', quantity: 40 }),
+      service.createInspection(A, {
+        poNumber: 'PO-77',
+        supplier: 'Steelco',
+        supplierId: 'V-1',
+        quantity: 40,
+      }),
     );
-    await qa(() => service.rejectInspection(A, inspection.id, { rejectionReason: 'Sheet thickness 1.1mm, spec 1.2mm' }));
+    await qa(() =>
+      service.rejectInspection(A, inspection.id, {
+        rejectionReason: 'Sheet thickness 1.1mm, spec 1.2mm',
+      }),
+    );
 
     const ncr = await qa(() =>
       service.createNcr(A, {
@@ -83,7 +96,12 @@ describePg('Supplier NCR lifecycle', () => {
         containmentAction: 'Lot quarantined in bay 3',
       }),
     );
-    expect(ncr).toMatchObject({ status: 'open', supplier: 'Steelco', supplierId: 'V-1', raisedBy: 'qa' });
+    expect(ncr).toMatchObject({
+      status: 'open',
+      supplier: 'Steelco',
+      supplierId: 'V-1',
+      raisedBy: 'qa',
+    });
     expect(ncr.ncrNumber).toMatch(/^NCR-\d{4}-000001$/);
     expect(ncr.history).toHaveLength(1);
 
@@ -91,20 +109,32 @@ describePg('Supplier NCR lifecycle', () => {
       /cannot move from open to closed/,
     );
     await qa(() => service.transitionNcr(A, ncr.id, { status: 'investigating' }));
-    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'capa' }))).rejects.toThrow(/root cause/);
+    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'capa' }))).rejects.toThrow(
+      /root cause/,
+    );
     await qa(() =>
-      service.transitionNcr(A, ncr.id, { status: 'capa', rootCause: 'Mill rolled to wrong gauge', disposition: 'return_to_supplier' }),
+      service.transitionNcr(A, ncr.id, {
+        status: 'capa',
+        rootCause: 'Mill rolled to wrong gauge',
+        disposition: 'return_to_supplier',
+      }),
     );
-    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'verification' }))).rejects.toThrow(
-      /corrective action/,
+    await expect(
+      qa(() => service.transitionNcr(A, ncr.id, { status: 'verification' })),
+    ).rejects.toThrow(/corrective action/);
+    await qa(() =>
+      service.updateNcr(A, ncr.id, { correctiveAction: 'Supplier added gauge check at slitting' }),
     );
-    await qa(() => service.updateNcr(A, ncr.id, { correctiveAction: 'Supplier added gauge check at slitting' }));
     await qa(() => service.transitionNcr(A, ncr.id, { status: 'verification' }));
 
     // The fix did not hold on the next lot: back to capa, then verified.
-    await qa(() => service.transitionNcr(A, ncr.id, { status: 'capa', notes: 'Lot 2 also undersize' }));
+    await qa(() =>
+      service.transitionNcr(A, ncr.id, { status: 'capa', notes: 'Lot 2 also undersize' }),
+    );
     await qa(() => service.transitionNcr(A, ncr.id, { status: 'verification' }));
-    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'closed' }))).rejects.toThrow(/verified/);
+    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'closed' }))).rejects.toThrow(
+      /verified/,
+    );
     const closed = await qa(() =>
       service.transitionNcr(A, ncr.id, { status: 'closed', verificationNotes: '3 lots in spec' }),
     );
@@ -124,18 +154,26 @@ describePg('Supplier NCR lifecycle', () => {
       'verification',
       'closed',
     ]);
-    await expect(qa(() => service.updateNcr(A, ncr.id, { title: 'x' }))).rejects.toThrow(/no longer be edited/);
-    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'cancelled', notes: 'x' }))).rejects.toThrow();
+    await expect(qa(() => service.updateNcr(A, ncr.id, { title: 'x' }))).rejects.toThrow(
+      /no longer be edited/,
+    );
+    await expect(
+      qa(() => service.transitionNcr(A, ncr.id, { status: 'cancelled', notes: 'x' })),
+    ).rejects.toThrow();
 
     // Filter by supplier, and another company sees nothing.
-    expect((await qa(() => service.findNcrs(A, { supplierId: 'V-1' }))).map((n) => n.id)).toEqual([ncr.id]);
+    expect((await qa(() => service.findNcrs(A, { supplierId: 'V-1' }))).map((n) => n.id)).toEqual([
+      ncr.id,
+    ]);
     await expect(as(B, 'other', () => service.findNcr(B, ncr.id))).rejects.toThrow(/not found/);
   });
 
   it('cancelling needs a reason', async () => {
     const ncr = await qa(() => service.createNcr(A, { title: 'Label missing', supplier: 'Boxco' }));
     expect(ncr.ncrNumber).toMatch(/000002$/);
-    await expect(qa(() => service.transitionNcr(A, ncr.id, { status: 'cancelled' }))).rejects.toThrow(/reason/);
+    await expect(
+      qa(() => service.transitionNcr(A, ncr.id, { status: 'cancelled' })),
+    ).rejects.toThrow(/reason/);
     const cancelled = await qa(() =>
       service.transitionNcr(A, ncr.id, { status: 'cancelled', notes: 'Raised in error' }),
     );

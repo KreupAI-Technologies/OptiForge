@@ -4,10 +4,22 @@ import { Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CustomerSegment } from '../entities/customer-segment.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
-import { CreateCustomerSegmentDto, SegmentRuleDto, UpdateCustomerSegmentDto } from '../dto/customer-segment.dto';
-import { CustomerOrderTotals, evaluateSegment, orderTotals, SegmentStats } from '../engines/segment-criteria';
+import {
+  CreateCustomerSegmentDto,
+  SegmentRuleDto,
+  UpdateCustomerSegmentDto,
+} from '../dto/customer-segment.dto';
+import {
+  CustomerOrderTotals,
+  evaluateSegment,
+  orderTotals,
+  SegmentStats,
+} from '../engines/segment-criteria';
 
-export type SegmentView = Omit<CustomerSegment, 'customerCount' | 'totalRevenue' | 'avgLifetimeValue' | 'growthRate'> &
+export type SegmentView = Omit<
+  CustomerSegment,
+  'customerCount' | 'totalRevenue' | 'avgLifetimeValue' | 'growthRate'
+> &
   Omit<SegmentStats, 'memberIds'>;
 
 /**
@@ -24,17 +36,27 @@ export class CustomerSegmentService {
     private readonly prisma: PrismaService,
   ) {}
 
-  private async population(now: Date): Promise<{ customers: CrmCustomer[]; orders: Map<string, CustomerOrderTotals> }> {
+  private async population(
+    now: Date,
+  ): Promise<{ customers: CrmCustomer[]; orders: Map<string, CustomerOrderTotals> }> {
     const [customers, orders] = await Promise.all([
       this.customers.find(),
-      this.prisma.salesOrder.findMany({ select: { customerId: true, totalAmount: true, orderDate: true, status: true } }),
+      this.prisma.salesOrder.findMany({
+        select: { customerId: true, totalAmount: true, orderDate: true, status: true },
+      }),
     ]);
     return { customers, orders: orderTotals(orders, now) };
   }
 
   private view(row: CustomerSegment, stats: SegmentStats): SegmentView {
     const { memberIds: _members, ...rest } = stats;
-    const { customerCount: _c, totalRevenue: _t, avgLifetimeValue: _a, growthRate: _g, ...segment } = row;
+    const {
+      customerCount: _c,
+      totalRevenue: _t,
+      avgLifetimeValue: _a,
+      growthRate: _g,
+      ...segment
+    } = row;
     return { ...segment, ...rest };
   }
 
@@ -82,7 +104,9 @@ export class CustomerSegmentService {
           totalSpent: orders.get(c.id)?.totalSpent ?? 0,
           lastOrderDate: orders.get(c.id)?.lastOrderDate ?? null,
         }))
-        .sort((a, b) => b.totalSpent - a.totalSpent || a.customerName.localeCompare(b.customerName)),
+        .sort(
+          (a, b) => b.totalSpent - a.totalSpent || a.customerName.localeCompare(b.customerName),
+        ),
     };
   }
 
@@ -95,7 +119,9 @@ export class CustomerSegmentService {
   }
 
   async create(data: CreateCustomerSegmentDto): Promise<SegmentView> {
-    const saved = await this.repo.save(this.repo.create({ ...data, criteria: data.criteria ?? [] }));
+    const saved = await this.repo.save(
+      this.repo.create({ ...data, criteria: data.criteria ?? [] }),
+    );
     return this.findOne(saved.id);
   }
 

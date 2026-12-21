@@ -43,10 +43,7 @@ export class SupportReportTemplateService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportReportTemplate>,
-  ): Promise<SupportReportTemplate> {
+  async update(id: string, data: Partial<SupportReportTemplate>): Promise<SupportReportTemplate> {
     const template = await this.findOne(id);
     Object.assign(template, data);
     return this.repo.save(template);

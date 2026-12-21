@@ -37,9 +37,19 @@ export class PmAnalyticsService {
     const [projects, milestones, tasks, inspections, issues] = await Promise.all([
       this.projectRepository.find(),
       ds.getRepository(ProjectMilestone).find(),
-      ds.getRepository(ProjectTask).find({ select: { id: true, projectId: true, status: true, updatedAt: true } }),
+      ds
+        .getRepository(ProjectTask)
+        .find({ select: { id: true, projectId: true, status: true, updatedAt: true } }),
       ds.getRepository(PmQualityInspection).find(),
-      ds.getRepository(ProjectIssue).find({ select: { id: true, projectNumber: true, projectName: true, status: true, priority: true } }),
+      ds.getRepository(ProjectIssue).find({
+        select: {
+          id: true,
+          projectNumber: true,
+          projectName: true,
+          status: true,
+          priority: true,
+        },
+      }),
     ]);
     return projectPerformance(
       {
@@ -63,7 +73,11 @@ export class PmAnalyticsService {
           completedDate: ymd(m.completedDate),
           status: m.status ?? null,
         })),
-        tasks: tasks.map((t) => ({ projectId: t.projectId, status: t.status ?? null, closedOn: ymd(t.updatedAt) })),
+        tasks: tasks.map((t) => ({
+          projectId: t.projectId,
+          status: t.status ?? null,
+          closedOn: ymd(t.updatedAt),
+        })),
         inspections: inspections.map((i) => ({
           projectId: i.projectId ?? null,
           projectName: i.projectName ?? null,
@@ -73,7 +87,11 @@ export class PmAnalyticsService {
           defects: num(i.defects),
           criticalDefects: num(i.criticalDefects),
         })),
-        issues: issues.map((i) => ({ projectRef: i.projectNumber || i.projectName || null, status: i.status ?? null, priority: i.priority ?? null })),
+        issues: issues.map((i) => ({
+          projectRef: i.projectNumber || i.projectName || null,
+          status: i.status ?? null,
+          priority: i.priority ?? null,
+        })),
       },
       today,
     );
@@ -85,17 +103,19 @@ export class PmAnalyticsService {
     const norm = (s: string) => (s || '').toLowerCase();
     const totalProjects = projects.length;
     const activeProjects = projects.filter((p) => ACTIVE_STATUSES.includes(norm(p.status))).length;
-    const completedProjects = projects.filter((p) => COMPLETED_STATUSES.includes(norm(p.status))).length;
-    const delayedProjects = projects.filter((p) => DELAYED_STATUSES.includes(norm(p.status))).length;
+    const completedProjects = projects.filter((p) =>
+      COMPLETED_STATUSES.includes(norm(p.status)),
+    ).length;
+    const delayedProjects = projects.filter((p) =>
+      DELAYED_STATUSES.includes(norm(p.status)),
+    ).length;
 
     const totalRevenue = projects.reduce((sum, p) => sum + num(p.budgetAllocated), 0);
     const totalCost = projects.reduce((sum, p) => sum + num(p.budgetSpent), 0);
     const profitMargin =
       totalRevenue > 0 ? Math.round(((totalRevenue - totalCost) / totalRevenue) * 1000) / 10 : 0;
     const onTimeDelivery =
-      totalProjects > 0
-        ? Math.round(((totalProjects - delayedProjects) / totalProjects) * 100)
-        : 0;
+      totalProjects > 0 ? Math.round(((totalProjects - delayedProjects) / totalProjects) * 100) : 0;
 
     // Group by project type
     const typeMap = new Map<string, { count: number; revenue: number; cost: number }>();
@@ -107,15 +127,21 @@ export class PmAnalyticsService {
       entry.cost += num(p.budgetSpent);
       typeMap.set(key, entry);
     }
-    const palette = ['bg-blue-500', 'bg-cyan-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500'];
+    const palette = [
+      'bg-blue-500',
+      'bg-cyan-500',
+      'bg-green-500',
+      'bg-purple-500',
+      'bg-orange-500',
+      'bg-pink-500',
+    ];
     const projectTypeMetrics = Array.from(typeMap.entries()).map(([type, v], i) => ({
       type,
       count: v.count,
       revenue: v.revenue,
       cost: v.cost,
       avgDuration: 0,
-      successRate:
-        v.revenue > 0 ? Math.round(((v.revenue - v.cost) / v.revenue) * 100) : 0,
+      successRate: v.revenue > 0 ? Math.round(((v.revenue - v.cost) / v.revenue) * 100) : 0,
       color: palette[i % palette.length],
     }));
 

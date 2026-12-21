@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+  Unique,
+} from 'typeorm';
 
 // Net-new orphan settings entity backing /production/die-tool-assets.
 // Dies and tools master (the old in-memory DiesToolsService mock was removed).
@@ -13,7 +21,7 @@ export class DieToolAsset {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'asset_code'})
+  @Column({ name: 'asset_code' })
   assetCode: string;
 
   @Column()

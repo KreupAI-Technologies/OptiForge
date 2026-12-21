@@ -1,4 +1,13 @@
-import { IsArray, IsBoolean, IsString, IsEnum, IsNotEmpty, IsDateString, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsString,
+  IsEnum,
+  IsNotEmpty,
+  IsDateString,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LeavePeriod } from '../entities/leave-application.entity';
@@ -60,7 +69,9 @@ export class CreateLeaveApplicationDto {
   @IsOptional()
   handoverTo?: string;
 
-  @ApiPropertyOptional({ description: 'Submit for approval straight away instead of saving a draft' })
+  @ApiPropertyOptional({
+    description: 'Submit for approval straight away instead of saving a draft',
+  })
   @IsBoolean()
   @IsOptional()
   submit?: boolean;

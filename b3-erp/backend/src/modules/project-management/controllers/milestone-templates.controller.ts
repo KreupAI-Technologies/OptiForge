@@ -19,12 +19,17 @@ export class MilestoneTemplatesController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>) {
+  create(
+    @Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>,
+  ) {
     return this.templatesService.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>,
+  ) {
     return this.templatesService.update(id, body);
   }
 

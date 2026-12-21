@@ -17,10 +17,7 @@ export class RFQTemplateService {
     });
   }
 
-  async create(
-    companyId: string,
-    data: Partial<RFQTemplate>,
-  ): Promise<RFQTemplate> {
+  async create(companyId: string, data: Partial<RFQTemplate>): Promise<RFQTemplate> {
     const template = this.templateRepository.create({ ...data, companyId });
     return this.templateRepository.save(template);
   }

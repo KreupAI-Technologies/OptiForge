@@ -1,23 +1,15 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Route, RouteStatus } from '../entities';
-import {
-  CreateRouteDto,
-  UpdateRouteDto,
-  RouteResponseDto,
-} from '../dto';
+import { CreateRouteDto, UpdateRouteDto, RouteResponseDto } from '../dto';
 
 @Injectable()
 export class RouteService {
   constructor(
     @InjectRepository(Route)
     private readonly routeRepository: Repository<Route>,
-  ) { }
+  ) {}
 
   async create(createDto: CreateRouteDto): Promise<RouteResponseDto> {
     const existing = await this.routeRepository.findOne({
@@ -25,9 +17,7 @@ export class RouteService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Route with code ${createDto.routeCode} already exists`,
-      );
+      throw new BadRequestException(`Route with code ${createDto.routeCode} already exists`);
     }
 
     const route = this.routeRepository.create({
@@ -86,10 +76,7 @@ export class RouteService {
     return this.mapToResponseDto(route);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateRouteDto,
-  ): Promise<RouteResponseDto> {
+  async update(id: string, updateDto: UpdateRouteDto): Promise<RouteResponseDto> {
     const route = await this.routeRepository.findOne({ where: { id } });
 
     if (!route) {
@@ -174,8 +161,7 @@ export class RouteService {
       if (reordered) {
         routesOptimized += 1;
         route.notes =
-          (route.notes || '') +
-          '\n[System] Route stops re-sequenced by batch optimization.';
+          (route.notes || '') + '\n[System] Route stops re-sequenced by batch optimization.';
       }
       await this.routeRepository.save(route);
 
@@ -219,10 +205,7 @@ export class RouteService {
       !Number.isNaN(Number(s.latitude)) &&
       !Number.isNaN(Number(s.longitude));
 
-    const dist = (
-      a: (typeof stops)[number],
-      b: (typeof stops)[number],
-    ): number => {
+    const dist = (a: (typeof stops)[number], b: (typeof stops)[number]): number => {
       const dLat = Number(a.latitude) - Number(b.latitude);
       const dLon = Number(a.longitude) - Number(b.longitude);
       return Math.sqrt(dLat * dLat + dLon * dLon);
@@ -249,8 +232,7 @@ export class RouteService {
           // Deterministic tie-break by original stopNumber.
           if (
             d < bestDist ||
-            (d === bestDist &&
-              remaining[i].stopNumber < remaining[bestIdx].stopNumber)
+            (d === bestDist && remaining[i].stopNumber < remaining[bestIdx].stopNumber)
           ) {
             bestDist = d;
             bestIdx = i;
@@ -265,9 +247,9 @@ export class RouteService {
       orderedIntermediate = stableFallback(intermediate);
     }
 
-    return [origin, ...orderedIntermediate, destination].filter(
-      Boolean,
-    ) as NonNullable<Route['stops']>;
+    return [origin, ...orderedIntermediate, destination].filter(Boolean) as NonNullable<
+      Route['stops']
+    >;
   }
 
   /**
@@ -277,7 +259,12 @@ export class RouteService {
    */
   async optimizeRoute(id: string): Promise<
     RouteResponseDto & {
-      optimization: { reordered: boolean; beforeKm: number | null; afterKm: number | null; savedKm: number | null };
+      optimization: {
+        reordered: boolean;
+        beforeKm: number | null;
+        afterKm: number | null;
+        savedKm: number | null;
+      };
     }
   > {
     const route = await this.routeRepository.findOne({ where: { id } });
@@ -292,8 +279,13 @@ export class RouteService {
     let afterKm = beforeKm;
     if (stops.length > 2) {
       const before = [...stops].sort((a, b) => a.stopNumber - b.stopNumber);
-      const optimized = this.reorderStopsDeterministic(stops).map((s, idx) => ({ ...s, stopNumber: idx + 1 }));
-      reordered = optimized.some((s, idx) => s.stopName !== before[idx].stopName || s.address !== before[idx].address);
+      const optimized = this.reorderStopsDeterministic(stops).map((s, idx) => ({
+        ...s,
+        stopNumber: idx + 1,
+      }));
+      reordered = optimized.some(
+        (s, idx) => s.stopName !== before[idx].stopName || s.address !== before[idx].address,
+      );
       const candidateKm = this.pathKm(optimized);
       // Only keep the new order when it is not longer than the current one.
       if (reordered && (beforeKm == null || candidateKm == null || candidateKm <= beforeKm)) {
@@ -327,13 +319,26 @@ export class RouteService {
   private pathKm(stops: NonNullable<Route['stops']>): number | null {
     const seq = [...stops].sort((a, b) => a.stopNumber - b.stopNumber);
     if (seq.length < 2) return null;
-    if (seq.some((s) => s.latitude == null || s.longitude == null || Number.isNaN(Number(s.latitude)) || Number.isNaN(Number(s.longitude)))) {
+    if (
+      seq.some(
+        (s) =>
+          s.latitude == null ||
+          s.longitude == null ||
+          Number.isNaN(Number(s.latitude)) ||
+          Number.isNaN(Number(s.longitude)),
+      )
+    ) {
       return null;
     }
     const rad = (d: number) => (d * Math.PI) / 180;
     let km = 0;
     for (let i = 1; i < seq.length; i++) {
-      const [lat1, lon1, lat2, lon2] = [seq[i - 1].latitude, seq[i - 1].longitude, seq[i].latitude, seq[i].longitude].map(Number);
+      const [lat1, lon1, lat2, lon2] = [
+        seq[i - 1].latitude,
+        seq[i - 1].longitude,
+        seq[i].latitude,
+        seq[i].longitude,
+      ].map(Number);
       const h =
         Math.sin(rad(lat2 - lat1) / 2) ** 2 +
         Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;

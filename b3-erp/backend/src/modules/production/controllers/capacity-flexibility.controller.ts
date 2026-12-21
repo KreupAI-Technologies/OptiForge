@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CapacityFlexibilityService } from '../services/capacity-flexibility.service';
-import { CapacityFlexibility, CapacityStatus, CapacityResourceType } from '../entities/capacity-flexibility.entity';
+import {
+  CapacityFlexibility,
+  CapacityStatus,
+  CapacityResourceType,
+} from '../entities/capacity-flexibility.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resilience - Capacity Flexibility')
@@ -14,7 +27,9 @@ export class CapacityFlexibilityController {
   @Post()
   @ApiOperation({ summary: 'Create capacity flexibility record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(CapacityFlexibility)) createDto: Partial<CapacityFlexibility>): Promise<CapacityFlexibility> {
+  async create(
+    @Body(new EntityBodyPipe(CapacityFlexibility)) createDto: Partial<CapacityFlexibility>,
+  ): Promise<CapacityFlexibility> {
     return this.capacityFlexibilityService.create(createDto);
   }
 
@@ -69,7 +84,10 @@ export class CapacityFlexibilityController {
   @Put(':id')
   @ApiOperation({ summary: 'Update capacity flexibility record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CapacityFlexibility)) updateDto: Partial<CapacityFlexibility>): Promise<CapacityFlexibility> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CapacityFlexibility)) updateDto: Partial<CapacityFlexibility>,
+  ): Promise<CapacityFlexibility> {
     return this.capacityFlexibilityService.update(id, updateDto);
   }
 

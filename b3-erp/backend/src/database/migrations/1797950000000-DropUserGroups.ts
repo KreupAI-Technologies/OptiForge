@@ -28,6 +28,8 @@ export class DropUserGroups1797950000000 implements MigrationInterface {
           "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
           CONSTRAINT "PK_f3d9954f58b4014cddddf192f04" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_f1f6de7991c9598b7bd2a26400" ON it_user_groups USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_f1f6de7991c9598b7bd2a26400" ON it_user_groups USING btree ("companyId")`,
+    );
   }
 }

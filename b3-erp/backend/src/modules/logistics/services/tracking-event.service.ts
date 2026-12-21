@@ -1,15 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TrackingEvent } from '../entities';
-import {
-  CreateTrackingEventDto,
-  UpdateTrackingEventDto,
-  TrackingEventResponseDto,
-} from '../dto';
+import { CreateTrackingEventDto, UpdateTrackingEventDto, TrackingEventResponseDto } from '../dto';
 
 @Injectable()
 export class TrackingEventService {
@@ -18,9 +11,7 @@ export class TrackingEventService {
     private readonly trackingEventRepository: Repository<TrackingEvent>,
   ) {}
 
-  async create(
-    createDto: CreateTrackingEventDto,
-  ): Promise<TrackingEventResponseDto> {
+  async create(createDto: CreateTrackingEventDto): Promise<TrackingEventResponseDto> {
     const trackingEvent = this.trackingEventRepository.create(createDto);
     const saved = await this.trackingEventRepository.save(trackingEvent);
     return this.mapToResponseDto(saved);
@@ -62,10 +53,7 @@ export class TrackingEventService {
     return this.mapToResponseDto(trackingEvent);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateTrackingEventDto,
-  ): Promise<TrackingEventResponseDto> {
+  async update(id: string, updateDto: UpdateTrackingEventDto): Promise<TrackingEventResponseDto> {
     const trackingEvent = await this.trackingEventRepository.findOne({
       where: { id },
     });
@@ -107,9 +95,7 @@ export class TrackingEventService {
     return events.map((e) => this.mapToResponseDto(e));
   }
 
-  private mapToResponseDto(
-    trackingEvent: TrackingEvent,
-  ): TrackingEventResponseDto {
+  private mapToResponseDto(trackingEvent: TrackingEvent): TrackingEventResponseDto {
     return {
       ...trackingEvent,
     } as TrackingEventResponseDto;

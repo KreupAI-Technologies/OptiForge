@@ -3,15 +3,33 @@ import { WarehouseTaskService } from '../../../src/modules/inventory/services/wa
 
 describe('stock locations: clearing fields and bin stock', () => {
   it('an edit that sends null or empty clears optional fields', async () => {
-    const row: any = { id: 'l1', locationCode: 'A-01', zone: 'Z1', maxCapacity: 100, fixedItemId: 'I1', bin: 'B1' };
+    const row: any = {
+      id: 'l1',
+      locationCode: 'A-01',
+      zone: 'Z1',
+      maxCapacity: 100,
+      fixedItemId: 'I1',
+      bin: 'B1',
+    };
     const repo = {
       findOne: jest.fn().mockResolvedValue(row),
       save: jest.fn(async (r) => r),
     };
     const service = new StockLocationService(repo as any, {} as any);
-    await service.update('l1', { zone: null, maxCapacity: null, fixedItemId: '', locationName: 'A 01' } as any);
+    await service.update('l1', {
+      zone: null,
+      maxCapacity: null,
+      fixedItemId: '',
+      locationName: 'A 01',
+    } as any);
     const saved = repo.save.mock.calls[0][0];
-    expect(saved).toMatchObject({ zone: null, maxCapacity: null, fixedItemId: null, bin: 'B1', locationName: 'A 01' });
+    expect(saved).toMatchObject({
+      zone: null,
+      maxCapacity: null,
+      fixedItemId: null,
+      bin: 'B1',
+      locationName: 'A 01',
+    });
   });
 
   const tasks = (binStock: any) =>
@@ -37,7 +55,9 @@ describe('stock locations: clearing fields and bin stock', () => {
       getRawMany: jest.fn().mockResolvedValue([{ locationId: 'l1', items: '2', quantity: '15.5' }]),
     };
     const service = tasks({ createQueryBuilder: () => qb });
-    expect(await service.binStockSummary('w1')).toEqual([{ locationId: 'l1', items: 2, quantity: 15.5 }]);
+    expect(await service.binStockSummary('w1')).toEqual([
+      { locationId: 'l1', items: 2, quantity: 15.5 },
+    ]);
     expect(qb.andWhere).toHaveBeenCalledWith('b.warehouseId = :warehouseId', { warehouseId: 'w1' });
   });
 });

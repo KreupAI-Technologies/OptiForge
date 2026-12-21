@@ -42,7 +42,10 @@ export class QuoteTemplateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>,
+  ) {
     return this.service.update(id, data);
   }
 

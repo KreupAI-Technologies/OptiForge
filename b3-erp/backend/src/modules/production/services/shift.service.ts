@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Shift } from '../entities/shift.entity';
@@ -27,10 +23,7 @@ export class ShiftService {
     return this.shiftRepository.save(shift);
   }
 
-  async findAll(filters?: {
-    companyId?: string;
-    isActive?: boolean;
-  }): Promise<Shift[]> {
+  async findAll(filters?: { companyId?: string; isActive?: boolean }): Promise<Shift[]> {
     const query = this.shiftRepository.createQueryBuilder('shift');
 
     if (filters?.companyId) {

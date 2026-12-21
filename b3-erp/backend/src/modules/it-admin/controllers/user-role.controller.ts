@@ -9,12 +9,7 @@ import {
   HttpStatus,
   Req,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { UserRoleService } from '../services/user-role.service';
 import { AssignRoleDto } from '../dto/assign-permission.dto';
 
@@ -30,7 +25,11 @@ export class UserRoleController {
     description: 'Roles assigned successfully',
   })
   async assignRoles(@Body() assignRoleDto: AssignRoleDto, @Req() req: any): Promise<any> {
-    await this.userRoleService.assertMayChangeRoles(req.user, assignRoleDto.userId, assignRoleDto.roleIds);
+    await this.userRoleService.assertMayChangeRoles(
+      req.user,
+      assignRoleDto.userId,
+      assignRoleDto.roleIds,
+    );
     return this.userRoleService.assignRoles(
       assignRoleDto.userId,
       assignRoleDto.roleIds,

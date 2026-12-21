@@ -27,9 +27,7 @@ export class HrPolicyService {
     return entity;
   }
 
-  async create(
-    data: Partial<HrPolicy> & { companyId: string },
-  ): Promise<HrPolicy> {
+  async create(data: Partial<HrPolicy> & { companyId: string }): Promise<HrPolicy> {
     // A new policy starts as a draft; publish it with its action.
     const { status: _s, publishedAt: _a, publishedBy: _b, ...rest } = data;
     return this.repo.save(this.repo.create({ ...rest, status: 'draft' }));

@@ -19,7 +19,11 @@ export function leadToOpportunity(lead: Lead) {
     leadSource: lead.leadSource ?? null,
     ownerName: lead.assignedTo ?? null,
     tags: Array.isArray(lead.tags) ? lead.tags : [],
-    customFields: { leadId: lead.id, contactName: person || null, contactEmail: lead.email ?? null },
+    customFields: {
+      leadId: lead.id,
+      contactName: person || null,
+      contactEmail: lead.email ?? null,
+    },
     companyId: lead.companyId,
   };
 }
@@ -33,5 +37,7 @@ export function conversionBlocker(lead: Lead): string | null {
 
 /** Status after conversion: early leads become qualified, later ones keep theirs. */
 export function statusAfterConversion(status: LeadStatus): LeadStatus {
-  return status === LeadStatus.NEW || status === LeadStatus.CONTACTED ? LeadStatus.QUALIFIED : status;
+  return status === LeadStatus.NEW || status === LeadStatus.CONTACTED
+    ? LeadStatus.QUALIFIED
+    : status;
 }

@@ -48,7 +48,11 @@ describePg('Supplier engagements', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c}`,
+        c,
+      ]);
     }
     service = new SupplierEngagementService(ds.getRepository(SupplierEngagement));
   });
@@ -63,34 +67,76 @@ describePg('Supplier engagements', () => {
 
   it('schedules a QBR, tracks its action items and completes it', async () => {
     await expect(
-      buyer(() => service.create(A, { type: 'qbr', subject: 'Q1 QBR', scheduledDate: '2027-01-15' })),
+      buyer(() =>
+        service.create(A, { type: 'qbr', subject: 'Q1 QBR', scheduledDate: '2027-01-15' }),
+      ),
     ).rejects.toThrow(/supplier/);
     const qbr = await buyer(() =>
-      service.create(A, { type: 'qbr', subject: 'Q1 QBR', scheduledDate: '2027-01-15', supplierId: 'V-1', supplierName: 'Steelco', attendees: ['Anil'] }),
+      service.create(A, {
+        type: 'qbr',
+        subject: 'Q1 QBR',
+        scheduledDate: '2027-01-15',
+        supplierId: 'V-1',
+        supplierName: 'Steelco',
+        attendees: ['Anil'],
+      }),
     );
     expect(qbr).toMatchObject({ status: 'scheduled', createdBy: 'buyer' });
-    await expect(buyer(() => service.complete(A, qbr.id, { outcome: ' ' }))).rejects.toThrow(/outcome/);
-    expect(await buyer(() => service.complete(A, qbr.id, { outcome: 'Price held for Q2' }))).toMatchObject({ status: 'completed' });
-    const review = await buyer(() =>
-      service.create(A, { type: 'review', subject: 'H1 review', scheduledDate: '2027-02-01', supplierId: 'V-1' }),
+    await expect(buyer(() => service.complete(A, qbr.id, { outcome: ' ' }))).rejects.toThrow(
+      /outcome/,
     );
-    await expect(buyer(() => service.complete(A, review.id, { outcome: 'Good' }))).rejects.toThrow(/score/);
-    let r = await buyer(() => service.addActionItem(A, review.id, { text: 'Send 8D for NCR-7', owner: 'Steelco', dueDate: '2027-02-15' }));
+    expect(
+      await buyer(() => service.complete(A, qbr.id, { outcome: 'Price held for Q2' })),
+    ).toMatchObject({ status: 'completed' });
+    const review = await buyer(() =>
+      service.create(A, {
+        type: 'review',
+        subject: 'H1 review',
+        scheduledDate: '2027-02-01',
+        supplierId: 'V-1',
+      }),
+    );
+    await expect(buyer(() => service.complete(A, review.id, { outcome: 'Good' }))).rejects.toThrow(
+      /score/,
+    );
+    let r = await buyer(() =>
+      service.addActionItem(A, review.id, {
+        text: 'Send 8D for NCR-7',
+        owner: 'Steelco',
+        dueDate: '2027-02-15',
+      }),
+    );
     expect(r.actionItems).toHaveLength(1);
     r = await buyer(() => service.setActionItem(A, review.id, r.actionItems[0].id, true));
     expect(r.actionItems[0]).toMatchObject({ done: true });
-    const done = await buyer(() => service.complete(A, review.id, { outcome: 'On-time delivery 94%', score: 82 }));
+    const done = await buyer(() =>
+      service.complete(A, review.id, { outcome: 'On-time delivery 94%', score: 82 }),
+    );
     expect(done).toMatchObject({ status: 'completed', score: 82, completedBy: 'buyer' });
-    await expect(buyer(() => service.cancel(A, review.id, 'x'))).rejects.toThrow(/already completed/);
+    await expect(buyer(() => service.cancel(A, review.id, 'x'))).rejects.toThrow(
+      /already completed/,
+    );
 
-    expect((await buyer(() => service.findAll(A, { supplierId: 'V-1', type: 'review' }))).map((e) => e.id)).toEqual([review.id]);
+    expect(
+      (await buyer(() => service.findAll(A, { supplierId: 'V-1', type: 'review' }))).map(
+        (e) => e.id,
+      ),
+    ).toEqual([review.id]);
     await expect(as(B, () => service.findOne(B, review.id))).rejects.toThrow(/not found/);
   });
 
   it('events need no supplier and can be cancelled', async () => {
-    const ev = await buyer(() => service.create(A, { type: 'event', subject: 'Diverse supplier meet', scheduledDate: '2027-03-01' }));
+    const ev = await buyer(() =>
+      service.create(A, {
+        type: 'event',
+        subject: 'Diverse supplier meet',
+        scheduledDate: '2027-03-01',
+      }),
+    );
     const c = await buyer(() => service.cancel(A, ev.id, 'Venue unavailable'));
     expect(c).toMatchObject({ status: 'cancelled', cancelReason: 'Venue unavailable' });
-    await expect(buyer(() => service.update(A, ev.id, { subject: 'x' }))).rejects.toThrow(/already cancelled/);
+    await expect(buyer(() => service.update(A, ev.id, { subject: 'x' }))).rejects.toThrow(
+      /already cancelled/,
+    );
   });
 });

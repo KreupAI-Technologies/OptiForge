@@ -31,7 +31,8 @@ export class SupportReportScheduleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(SupportReportSchedule, { deny: SCHEDULE_SERVER_FIELDS })) data: Partial<SupportReportSchedule>,
+    @Body(new EntityBodyPipe(SupportReportSchedule, { deny: SCHEDULE_SERVER_FIELDS }))
+    data: Partial<SupportReportSchedule>,
   ): Promise<SupportReportSchedule> {
     return this.service.create(companyOr(companyId, 'company-1'), data);
   }
@@ -60,25 +61,20 @@ export class SupportReportScheduleController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(SupportReportSchedule, { deny: SCHEDULE_SERVER_FIELDS })) data: Partial<SupportReportSchedule>,
+    @Body(new EntityBodyPipe(SupportReportSchedule, { deny: SCHEDULE_SERVER_FIELDS }))
+    data: Partial<SupportReportSchedule>,
   ): Promise<SupportReportSchedule> {
     return this.service.update(companyOr(companyId, 'company-1'), id, data);
   }
 
   /** Renders the report for the period ending now and emails it; the schedule keeps its next run. */
   @Post(':id/run')
-  run(
-    @Headers('x-company-id') companyId: string,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  run(@Headers('x-company-id') companyId: string, @Param('id', ParseUUIDPipe) id: string) {
     return this.sender.runNow(companyOr(companyId, 'company-1'), id);
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.service.delete(companyOr(companyId, 'company-1'), id);
   }
 }

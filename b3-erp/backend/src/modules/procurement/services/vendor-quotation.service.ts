@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { VendorQuotation, QuotationStatus } from '../entities/vendor-quotation.entity';
-import { CreateVendorQuotationDto, UpdateVendorQuotationDto, VendorQuotationResponseDto } from '../dto';
+import {
+  CreateVendorQuotationDto,
+  UpdateVendorQuotationDto,
+  VendorQuotationResponseDto,
+} from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
 
@@ -43,7 +47,7 @@ export class VendorQuotationService {
 
     query.orderBy('q.createdAt', 'DESC');
     const quotations = await query.getMany();
-    return quotations.map(q => this.mapToResponse(q));
+    return quotations.map((q) => this.mapToResponse(q));
   }
 
   async findOne(id: string): Promise<VendorQuotationResponseDto> {
@@ -54,7 +58,10 @@ export class VendorQuotationService {
     return this.mapToResponse(quotation);
   }
 
-  async update(id: string, updateDto: UpdateVendorQuotationDto): Promise<VendorQuotationResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateVendorQuotationDto,
+  ): Promise<VendorQuotationResponseDto> {
     const quotation = await this.quotationRepository.findOne({ where: { id } });
     if (!quotation) {
       throw new NotFoundException(`Vendor Quotation with ID ${id} not found`);

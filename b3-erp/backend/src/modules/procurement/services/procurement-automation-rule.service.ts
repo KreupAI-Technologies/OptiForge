@@ -41,10 +41,7 @@ export class ProcurementAutomationRuleService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementAutomationRule> {
+  async findOne(companyId: string, id: string): Promise<ProcurementAutomationRule> {
     const entity = await this.repository.findOne({ where: { id, companyId } });
     if (!entity) {
       throw new NotFoundException(`Automation Rule with ID ${id} not found`);
@@ -62,10 +59,7 @@ export class ProcurementAutomationRuleService {
     return this.repository.save(entity);
   }
 
-  async toggle(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementAutomationRule> {
+  async toggle(companyId: string, id: string): Promise<ProcurementAutomationRule> {
     const entity = await this.findOne(companyId, id);
     entity.isActive = !entity.isActive;
     return this.repository.save(entity);

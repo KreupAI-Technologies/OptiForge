@@ -19,13 +19,22 @@ export class CrmSalesTeamMemberService {
 
   /** Members (optionally of one team) with performance computed from leads and activities. */
   async findAll(teamId?: string) {
-    const members = await this.repo.find({ where: teamId ? { teamId } : {}, order: { name: 'ASC' } });
+    const members = await this.repo.find({
+      where: teamId ? { teamId } : {},
+      order: { name: 'ASC' },
+    });
     if (members.length === 0) return [];
     const [leads, activities] = await Promise.all([
-      this.leads.find({ select: ['id', 'assignedTo', 'status', 'estimatedValue', 'createdAt', 'updatedAt'] }),
+      this.leads.find({
+        select: ['id', 'assignedTo', 'status', 'estimatedValue', 'createdAt', 'updatedAt'],
+      }),
       this.activities.find({ select: ['id', 'assignedTo', 'type'] }),
     ]);
-    return members.map((m) => ({ ...m, quota: Number(m.quota), performance: memberPerformance(m, leads, activities) }));
+    return members.map((m) => ({
+      ...m,
+      quota: Number(m.quota),
+      performance: memberPerformance(m, leads, activities),
+    }));
   }
 
   /** Per team: member count and summed performance. Keyed by team id. */

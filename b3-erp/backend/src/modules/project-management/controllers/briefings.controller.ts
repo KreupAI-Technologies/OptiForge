@@ -9,7 +9,11 @@ export class BriefingsController {
   constructor(private readonly service: BriefingsService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string, @Query('status') status?: string, @Query('projectId') projectId?: string) {
+  findAll(
+    @Query('companyId') companyId?: string,
+    @Query('status') status?: string,
+    @Query('projectId') projectId?: string,
+  ) {
     return this.service.findAll(companyOr(companyId, 'default'), status, projectId || undefined);
   }
 
@@ -24,7 +28,10 @@ export class BriefingsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(LayoutBriefingEntity)) body: Partial<LayoutBriefingEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(LayoutBriefingEntity)) body: Partial<LayoutBriefingEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

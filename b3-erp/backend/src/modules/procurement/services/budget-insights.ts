@@ -7,7 +7,13 @@
  * annual budget / 4 because budgets are stored per year.
  */
 
-const COMMITTED = new Set(['approved', 'in progress', 'partially received', 'fully received', 'closed']);
+const COMMITTED = new Set([
+  'approved',
+  'in progress',
+  'partially received',
+  'fully received',
+  'closed',
+]);
 const DAY = 86_400_000;
 
 const num = (v: unknown) => {
@@ -29,7 +35,10 @@ export function budgetForecast(orders: ForecastOrder[], annualBudget: number, no
   const yearEnd = Date.UTC(y + 1, 0, 1);
   const rows = orders
     .filter((o) => o.poDate && COMMITTED.has(String(o.status ?? '').toLowerCase()))
-    .map((o) => ({ t: new Date(o.poDate as string).getTime(), amount: num(o.totalAmount) * (num(o.exchangeRate) || 1) }))
+    .map((o) => ({
+      t: new Date(o.poDate as string).getTime(),
+      amount: num(o.totalAmount) * (num(o.exchangeRate) || 1),
+    }))
     .filter((o) => o.t >= yearStart && o.t < today + DAY);
   const spendYtd = rows.reduce((n, o) => n + o.amount, 0);
   const daysElapsed = Math.round((today - yearStart) / DAY) + 1;
@@ -42,7 +51,8 @@ export function budgetForecast(orders: ForecastOrder[], annualBudget: number, no
     const end = Date.UTC(y, q * 3 + 3, 1);
     const actual = rows.filter((o) => o.t >= start && o.t < end).reduce((n, o) => n + o.amount, 0);
     let forecast: number | null = null;
-    if (today >= start && today < end) forecast = actual + rate * Math.max(0, Math.round((end - today) / DAY) - 1);
+    if (today >= start && today < end)
+      forecast = actual + rate * Math.max(0, Math.round((end - today) / DAY) - 1);
     else if (today < start) forecast = rate * Math.round((end - start) / DAY);
     const budget = annualBudget / 4;
     const expected = forecast ?? actual;

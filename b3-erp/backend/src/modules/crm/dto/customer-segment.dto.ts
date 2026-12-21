@@ -1,6 +1,15 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 import { SEGMENT_FIELDS, SEGMENT_OPERATORS } from '../engines/segment-criteria';
 
 export class SegmentRuleDto {
@@ -39,7 +48,9 @@ export class CreateCustomerSegmentDto {
   @Type(() => SegmentRuleDto)
   criteria?: SegmentRuleDto[];
 
-  @IsOptional() @IsIn(['purple', 'blue', 'green', 'red', 'yellow', 'orange', 'teal', 'gray']) color?: string;
+  @IsOptional()
+  @IsIn(['purple', 'blue', 'green', 'red', 'yellow', 'orange', 'teal', 'gray'])
+  color?: string;
   @IsOptional() @IsIn(['active', 'inactive']) status?: string;
 }
 

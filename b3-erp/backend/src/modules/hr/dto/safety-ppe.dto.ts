@@ -1,7 +1,27 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
-export const PPE_CATEGORIES = ['Head', 'Eye & face', 'Hearing', 'Respiratory', 'Hand', 'Foot', 'Body', 'Fall protection', 'Other'] as const;
+export const PPE_CATEGORIES = [
+  'Head',
+  'Eye & face',
+  'Hearing',
+  'Respiratory',
+  'Hand',
+  'Foot',
+  'Body',
+  'Fall protection',
+  'Other',
+] as const;
 export const PPE_CONDITIONS = ['New', 'Good', 'Fair', 'Poor', 'Damaged'] as const;
 
 export class AddPpeItemDto {

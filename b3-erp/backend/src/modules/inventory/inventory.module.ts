@@ -177,4 +177,4 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
     WarehouseTaskService,
   ],
 })
-export class InventoryModule { }
+export class InventoryModule {}

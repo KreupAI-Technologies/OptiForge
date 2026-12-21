@@ -1,4 +1,17 @@
-import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { LeavePeriod } from '../entities/leave-application.entity';
 
 /** Contact details an employee may change on their own record. */
@@ -92,7 +105,15 @@ export class MyNoteDto {
   reason?: string;
 }
 
-export const MY_DOCUMENT_CATEGORIES = ['personal', 'identity', 'education', 'employment', 'tax', 'medical', 'other'] as const;
+export const MY_DOCUMENT_CATEGORIES = [
+  'personal',
+  'identity',
+  'education',
+  'employment',
+  'tax',
+  'medical',
+  'other',
+] as const;
 
 export class AddMyDocumentDto {
   @IsString()
@@ -121,7 +142,13 @@ export class AddMyDocumentDto {
   attachmentId: string;
 }
 
-export const MY_CERTIFICATE_TYPES = ['employment', 'experience', 'salary', 'address', 'noc'] as const;
+export const MY_CERTIFICATE_TYPES = [
+  'employment',
+  'experience',
+  'salary',
+  'address',
+  'noc',
+] as const;
 
 export class MyCertificateRequestDto {
   @IsIn(MY_CERTIFICATE_TYPES as unknown as string[])
@@ -154,7 +181,16 @@ export class MyEnrolDto {
 
 /** A grievance an employee raises about their own work situation. */
 export class MyGrievanceDto {
-  @IsIn(['workplace', 'compensation', 'harassment', 'discrimination', 'manager', 'policy', 'safety', 'other'])
+  @IsIn([
+    'workplace',
+    'compensation',
+    'harassment',
+    'discrimination',
+    'manager',
+    'policy',
+    'safety',
+    'other',
+  ])
   category!: string;
 
   @IsString()

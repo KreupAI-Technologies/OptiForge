@@ -10,7 +10,9 @@ export class ProjectTravelClaimsAndSpareRequests1797580000000 implements Migrati
 
   public async up(q: QueryRunner): Promise<void> {
     await q.query(`ALTER TABLE "hr_expense_claims" ADD "projectId" character varying(36)`);
-    await q.query(`CREATE INDEX "IDX_hr_expense_claims_projectId" ON "hr_expense_claims" ("projectId")`);
+    await q.query(
+      `CREATE INDEX "IDX_hr_expense_claims_projectId" ON "hr_expense_claims" ("projectId")`,
+    );
     await q.query(`CREATE TABLE "project_spare_requests" (
       "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
       "companyId" character varying(36),

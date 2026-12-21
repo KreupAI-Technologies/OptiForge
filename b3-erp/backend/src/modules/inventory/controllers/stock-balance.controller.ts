@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { StockBalanceService } from '../services/stock-balance.service';
-import {
-  CreateStockBalanceDto,
-  UpdateStockBalanceDto,
-  StockBalanceResponseDto,
-} from '../dto';
+import { CreateStockBalanceDto, UpdateStockBalanceDto, StockBalanceResponseDto } from '../dto';
 
 @ApiTags('Inventory - Stock Balance')
 @Controller('inventory/stock-balances')
@@ -32,9 +22,7 @@ export class StockBalanceController {
   @Post()
   @ApiOperation({ summary: 'Create stock balance' })
   @ApiResponse({ status: HttpStatus.CREATED, type: StockBalanceResponseDto })
-  async create(
-    @Body() createDto: CreateStockBalanceDto,
-  ): Promise<StockBalanceResponseDto> {
+  async create(@Body() createDto: CreateStockBalanceDto): Promise<StockBalanceResponseDto> {
     return this.stockBalanceService.create(createDto);
   }
 
@@ -101,7 +89,9 @@ export class StockBalanceController {
   }
 
   @Get(':id/insights')
-  @ApiOperation({ summary: 'Stock balance with its ledger, other locations of the item and movement analytics' })
+  @ApiOperation({
+    summary: 'Stock balance with its ledger, other locations of the item and movement analytics',
+  })
   @ApiParam({ name: 'id' })
   async insights(@Param('id') id: string) {
     return this.stockBalanceService.insights(id);

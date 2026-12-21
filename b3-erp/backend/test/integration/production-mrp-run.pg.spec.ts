@@ -33,7 +33,18 @@ describePg('MRP run on a real PostgreSQL', () => {
     ds = new DataSource({
       type: 'postgres',
       url,
-      entities: [DocumentSequence, MRPRun, WorkOrder, WorkOrderItem, BOM, BOMItem, MaterialRequirement, PlannedOrder, ShortageRecord, StockBalance],
+      entities: [
+        DocumentSequence,
+        MRPRun,
+        WorkOrder,
+        WorkOrderItem,
+        BOM,
+        BOMItem,
+        MaterialRequirement,
+        PlannedOrder,
+        ShortageRecord,
+        StockBalance,
+      ],
       synchronize: true,
       dropSchema: true,
     });
@@ -52,19 +63,81 @@ describePg('MRP run on a real PostgreSQL', () => {
       END LOOP; END $$;`);
     svc = new MRPRunService(ds.getRepository(MRPRun), ds);
 
-    await ds.getRepository(BOM).save({ id: BOM_ID, bomCode: 'BOM-FG', bomName: 'FG', itemId: FG, itemCode: 'FG', itemName: 'Range', quantity: 1 } as any);
+    await ds.getRepository(BOM).save({
+      id: BOM_ID,
+      bomCode: 'BOM-FG',
+      bomName: 'FG',
+      itemId: FG,
+      itemCode: 'FG',
+      itemName: 'Range',
+      quantity: 1,
+    } as any);
     await ds.getRepository(BOMItem).save([
-      { bomId: BOM_ID, itemId: STEEL, itemCode: 'STEEL', itemName: 'Steel sheet', uom: 'KG', quantity: 3, netQuantity: 3, unitCost: 10 },
-      { bomId: BOM_ID, itemId: SCREW, itemCode: 'SCREW', itemName: 'Screw', uom: 'PCS', quantity: 8, netQuantity: 8, unitCost: 0.5 },
+      {
+        bomId: BOM_ID,
+        itemId: STEEL,
+        itemCode: 'STEEL',
+        itemName: 'Steel sheet',
+        uom: 'KG',
+        quantity: 3,
+        netQuantity: 3,
+        unitCost: 10,
+      },
+      {
+        bomId: BOM_ID,
+        itemId: SCREW,
+        itemCode: 'SCREW',
+        itemName: 'Screw',
+        uom: 'PCS',
+        quantity: 8,
+        netQuantity: 8,
+        unitCost: 0.5,
+      },
     ] as any);
     const soon = new Date(Date.now() + 5 * 86400000);
     await ds.getRepository(WorkOrder).save([
-      { workOrderNumber: 'WO-1', workOrderName: 'A', itemId: FG, itemCode: 'FG', itemName: 'Range', bomId: BOM_ID, status: 'Released', plannedQuantity: 10, producedQuantity: 2, plannedStartDate: soon, plannedEndDate: soon },
-      { workOrderNumber: 'WO-2', workOrderName: 'B', itemId: FG, itemCode: 'FG', itemName: 'Range', bomId: BOM_ID, status: 'Completed', plannedQuantity: 99, producedQuantity: 99, plannedStartDate: soon, plannedEndDate: soon },
+      {
+        workOrderNumber: 'WO-1',
+        workOrderName: 'A',
+        itemId: FG,
+        itemCode: 'FG',
+        itemName: 'Range',
+        bomId: BOM_ID,
+        status: 'Released',
+        plannedQuantity: 10,
+        producedQuantity: 2,
+        plannedStartDate: soon,
+        plannedEndDate: soon,
+      },
+      {
+        workOrderNumber: 'WO-2',
+        workOrderName: 'B',
+        itemId: FG,
+        itemCode: 'FG',
+        itemName: 'Range',
+        bomId: BOM_ID,
+        status: 'Completed',
+        plannedQuantity: 99,
+        producedQuantity: 99,
+        plannedStartDate: soon,
+        plannedEndDate: soon,
+      },
     ] as any);
     await ds.getRepository(StockBalance).save([
-      { itemId: STEEL, itemCode: 'STEEL', availableQuantity: 30, reservedQuantity: 0, freeQuantity: 30 },
-      { itemId: SCREW, itemCode: 'SCREW', availableQuantity: 50, reservedQuantity: 10, freeQuantity: 40 },
+      {
+        itemId: STEEL,
+        itemCode: 'STEEL',
+        availableQuantity: 30,
+        reservedQuantity: 0,
+        freeQuantity: 30,
+      },
+      {
+        itemId: SCREW,
+        itemCode: 'SCREW',
+        availableQuantity: 50,
+        reservedQuantity: 10,
+        freeQuantity: 40,
+      },
     ] as any);
   });
 
@@ -105,12 +178,16 @@ describePg('MRP run on a real PostgreSQL', () => {
   });
 
   it('nets firmed planned orders so a rerun does not suggest them again', async () => {
-    const screwOrder = await ds.getRepository(PlannedOrder).findOneOrFail({ where: { itemCode: 'SCREW', status: 'planned' } });
+    const screwOrder = await ds
+      .getRepository(PlannedOrder)
+      .findOneOrFail({ where: { itemCode: 'SCREW', status: 'planned' } });
     await ds.getRepository(PlannedOrder).update(screwOrder.id, { status: 'firmed' });
 
     const run = await svc.create({});
     await svc.execute(run.id);
-    const screw = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    const screw = await ds
+      .getRepository(MaterialRequirement)
+      .findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
     expect(Number(screw.scheduledReceipts)).toBe(24);
     expect(Number(screw.netRequirement)).toBe(0);
     expect(await ds.getRepository(PlannedOrder).count({ where: { mrpRunId: run.id } })).toBe(0);
@@ -122,35 +199,71 @@ describePg('MRP run on a real PostgreSQL', () => {
     const PANEL = '55555555-5555-5555-5555-555555555555';
     const GLASS = '66666666-6666-6666-6666-666666666666';
     await ds.getRepository(BOMItem).save([
-      { bomId: BOM_ID, itemId: PANEL, itemCode: 'PANEL', itemName: 'Side panel', uom: 'PCS', quantity: 2, netQuantity: 2, supplyType: 'Manufacture' },
-      { bomId: BOM_ID, itemId: GLASS, itemCode: 'GLASS', itemName: 'Door glass', uom: 'PCS', quantity: 1, netQuantity: 1, supplyType: 'Customer Provided' },
+      {
+        bomId: BOM_ID,
+        itemId: PANEL,
+        itemCode: 'PANEL',
+        itemName: 'Side panel',
+        uom: 'PCS',
+        quantity: 2,
+        netQuantity: 2,
+        supplyType: 'Manufacture',
+      },
+      {
+        bomId: BOM_ID,
+        itemId: GLASS,
+        itemCode: 'GLASS',
+        itemName: 'Door glass',
+        uom: 'PCS',
+        quantity: 1,
+        netQuantity: 1,
+        supplyType: 'Customer Provided',
+      },
     ] as any);
 
     const run = await svc.create({});
     await svc.execute(run.id);
     const orders = await ds.getRepository(PlannedOrder).find({ where: { mrpRunId: run.id } });
-    expect(orders.map((o) => [o.itemCode, o.orderType, Number(o.quantity)])).toEqual([['PANEL', 'production', 16]]);
-    const shortages = await ds.getRepository(ShortageRecord).find({ where: { mrpRunId: run.id }, order: { itemCode: 'ASC' } });
+    expect(orders.map((o) => [o.itemCode, o.orderType, Number(o.quantity)])).toEqual([
+      ['PANEL', 'production', 16],
+    ]);
+    const shortages = await ds
+      .getRepository(ShortageRecord)
+      .find({ where: { mrpRunId: run.id }, order: { itemCode: 'ASC' } });
     expect(shortages.map((x) => x.itemCode)).toEqual(['GLASS', 'PANEL']);
   });
 
   it('does not let firmed supply due after the need date cover it: shortage plus reschedule-in', async () => {
-    const firmed = await ds.getRepository(PlannedOrder).findOneOrFail({ where: { itemCode: 'SCREW', status: 'firmed' } });
-    await ds.getRepository(PlannedOrder).update(firmed.id, { dueDate: new Date(Date.now() + 60 * 86400000) });
+    const firmed = await ds
+      .getRepository(PlannedOrder)
+      .findOneOrFail({ where: { itemCode: 'SCREW', status: 'firmed' } });
+    await ds
+      .getRepository(PlannedOrder)
+      .update(firmed.id, { dueDate: new Date(Date.now() + 60 * 86400000) });
 
     const run = await svc.create({});
     const done = await svc.execute(run.id);
-    const screw = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    const screw = await ds
+      .getRepository(MaterialRequirement)
+      .findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
     expect(screw.supplyType).toBe('purchase');
     expect(Number(screw.netRequirement)).toBe(24);
     expect(Number(screw.plannedOrderRelease)).toBe(0); // the late order is pulled in, not bought again
-    expect(await ds.getRepository(PlannedOrder).count({ where: { mrpRunId: run.id, itemCode: 'SCREW' } })).toBe(0);
-    const shortage = await ds.getRepository(ShortageRecord).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    expect(
+      await ds
+        .getRepository(PlannedOrder)
+        .count({ where: { mrpRunId: run.id, itemCode: 'SCREW' } }),
+    ).toBe(0);
+    const shortage = await ds
+      .getRepository(ShortageRecord)
+      .findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
     expect(Number(shortage.shortageQuantity)).toBe(24);
     expect(shortage.resolutionNotes).toMatch(/^Reschedule in: 24 PCS/);
     expect(done.summary?.totalReschedulingActions).toBe(1);
 
-    const glass = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'GLASS' } });
+    const glass = await ds
+      .getRepository(MaterialRequirement)
+      .findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'GLASS' } });
     expect(glass.supplyType).toBe('customer_provided');
     expect(Number(glass.plannedOrderRelease)).toBe(0);
   });

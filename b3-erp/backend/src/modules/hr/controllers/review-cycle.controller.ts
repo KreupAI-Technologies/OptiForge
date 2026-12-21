@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ReviewCycleService } from '../services/review-cycle.service';
 import { ReviewCycle } from '../entities/review-cycle.entity';
@@ -46,10 +37,7 @@ export class ReviewCycleController {
   }
 
   @Put(':id')
-  update(
-    @Param('id') id: string,
-    @Body() body: UpdateReviewCycleDto,
-  ): Promise<ReviewCycle> {
+  update(@Param('id') id: string, @Body() body: UpdateReviewCycleDto): Promise<ReviewCycle> {
     const { startDate, endDate, ...rest } = body;
     return this.service.update(id, {
       ...rest,

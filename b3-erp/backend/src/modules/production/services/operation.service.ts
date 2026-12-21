@@ -47,7 +47,9 @@ export class OperationService {
     }
 
     if (filters?.workCenterId) {
-      query.andWhere('op.defaultWorkCenterId = :workCenterId', { workCenterId: filters.workCenterId });
+      query.andWhere('op.defaultWorkCenterId = :workCenterId', {
+        workCenterId: filters.workCenterId,
+      });
     }
 
     if (filters?.isActive !== undefined) {
@@ -80,10 +82,12 @@ export class OperationService {
     Object.assign(operation, updateDto);
 
     // Recalculate total time if any time component changed
-    if (updateDto.setupTimeMinutes !== undefined ||
-        updateDto.runTimePerUnitMinutes !== undefined ||
-        updateDto.teardownTimeMinutes !== undefined ||
-        updateDto.batchSize !== undefined) {
+    if (
+      updateDto.setupTimeMinutes !== undefined ||
+      updateDto.runTimePerUnitMinutes !== undefined ||
+      updateDto.teardownTimeMinutes !== undefined ||
+      updateDto.batchSize !== undefined
+    ) {
       operation.totalTimePerUnitMinutes =
         (operation.setupTimeMinutes || 0) / (operation.batchSize || 1) +
         (operation.runTimePerUnitMinutes || 0) +

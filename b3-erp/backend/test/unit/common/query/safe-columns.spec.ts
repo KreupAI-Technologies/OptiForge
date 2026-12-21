@@ -4,13 +4,16 @@ import { BadRequestException } from '@nestjs/common';
 import { orderByColumn, whereColumnsEqual } from '../../../../src/common/query/safe-columns';
 
 function fakeQb(columns: string[]) {
-  const calls: { orderBy?: [string, string]; where: Array<[string, Record<string, unknown>]> } = { where: [] };
+  const calls: { orderBy?: [string, string]; where: Array<[string, Record<string, unknown>]> } = {
+    where: [],
+  };
   const qb: any = {
     alias: 'e',
     expressionMap: {
       mainAlias: {
         metadata: {
-          findColumnWithPropertyPath: (p: string) => (columns.includes(p) ? { propertyPath: p } : undefined),
+          findColumnWithPropertyPath: (p: string) =>
+            columns.includes(p) ? { propertyPath: p } : undefined,
         },
       },
     },

@@ -48,7 +48,9 @@ export class CrmApprovalWorkflowService {
   }
 
   async create(data: Partial<CrmApprovalWorkflow>): Promise<any> {
-    const saved = await this.repo.save(this.repo.create(serialize(data) as Partial<CrmApprovalWorkflow>));
+    const saved = await this.repo.save(
+      this.repo.create(serialize(data) as Partial<CrmApprovalWorkflow>),
+    );
     return deserialize(saved);
   }
 

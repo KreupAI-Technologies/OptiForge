@@ -93,7 +93,16 @@ export class ReportsManagementService {
     page?: number;
     limit?: number;
   }) {
-    const { companyId, category, createdById, isFavorite, isShared, search, page = 1, limit = 20 } = params;
+    const {
+      companyId,
+      category,
+      createdById,
+      isFavorite,
+      isShared,
+      search,
+      page = 1,
+      limit = 20,
+    } = params;
 
     const where: Prisma.SavedReportWhereInput = {
       companyId,
@@ -179,22 +188,26 @@ export class ReportsManagementService {
     });
   }
 
-  async updateSavedReport(id: string, companyId: string, data: Partial<{
-    reportName: string;
-    description: string;
-    filters: Prisma.InputJsonValue;
-    columns: Prisma.InputJsonValue;
-    chartConfig: Prisma.InputJsonValue;
-    sortOrder: Prisma.InputJsonValue;
-    groupBy: string[];
-    dateRangeType: string;
-    dateFrom: Date;
-    dateTo: Date;
-    outputFormat: string;
-    isFavorite: boolean;
-    isShared: boolean;
-    sharedWith: string[];
-  }>) {
+  async updateSavedReport(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      reportName: string;
+      description: string;
+      filters: Prisma.InputJsonValue;
+      columns: Prisma.InputJsonValue;
+      chartConfig: Prisma.InputJsonValue;
+      sortOrder: Prisma.InputJsonValue;
+      groupBy: string[];
+      dateRangeType: string;
+      dateFrom: Date;
+      dateTo: Date;
+      outputFormat: string;
+      isFavorite: boolean;
+      isShared: boolean;
+      sharedWith: string[];
+    }>,
+  ) {
     return this.prisma.savedReport.update({
       where: { id },
       data,
@@ -306,19 +319,23 @@ export class ReportsManagementService {
     });
   }
 
-  async updateReportSchedule(id: string, companyId: string, data: Partial<{
-    scheduleName: string;
-    description: string;
-    frequency: string;
-    dayOfWeek: number;
-    dayOfMonth: number;
-    hour: number;
-    minute: number;
-    recipients: Prisma.InputJsonValue;
-    emailSubject: string;
-    outputFormat: string;
-    status: string;
-  }>) {
+  async updateReportSchedule(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      scheduleName: string;
+      description: string;
+      frequency: string;
+      dayOfWeek: number;
+      dayOfMonth: number;
+      hour: number;
+      minute: number;
+      recipients: Prisma.InputJsonValue;
+      emailSubject: string;
+      outputFormat: string;
+      status: string;
+    }>,
+  ) {
     return this.prisma.reportSchedule.update({
       where: { id },
       data,
@@ -336,7 +353,13 @@ export class ReportsManagementService {
     });
   }
 
-  private calculateNextRunTime(data: { frequency: string; hour?: number; minute?: number; dayOfWeek?: number; dayOfMonth?: number }): Date {
+  private calculateNextRunTime(data: {
+    frequency: string;
+    hour?: number;
+    minute?: number;
+    dayOfWeek?: number;
+    dayOfMonth?: number;
+  }): Date {
     const now = new Date();
     const next = new Date(now);
     next.setHours(data.hour ?? 8, data.minute ?? 0, 0, 0);
@@ -373,7 +396,16 @@ export class ReportsManagementService {
     page?: number;
     limit?: number;
   }) {
-    const { companyId, savedReportId, scheduleId, status, dateFrom, dateTo, page = 1, limit = 20 } = params;
+    const {
+      companyId,
+      savedReportId,
+      scheduleId,
+      status,
+      dateFrom,
+      dateTo,
+      page = 1,
+      limit = 20,
+    } = params;
 
     const where: Prisma.ReportExecutionWhereInput = {
       companyId,
@@ -432,20 +464,23 @@ export class ReportsManagementService {
     });
   }
 
-  async updateReportExecution(id: string, data: Partial<{
-    status: string;
-    completedAt: Date;
-    durationMs: number;
-    resultFileUrl: string;
-    resultFileName: string;
-    resultFileSize: number;
-    recordCount: number;
-    errorMessage: string;
-    errorDetails: Prisma.InputJsonValue;
-    deliveryStatus: string;
-    deliveredTo: Prisma.InputJsonValue;
-    deliveredAt: Date;
-  }>) {
+  async updateReportExecution(
+    id: string,
+    data: Partial<{
+      status: string;
+      completedAt: Date;
+      durationMs: number;
+      resultFileUrl: string;
+      resultFileName: string;
+      resultFileSize: number;
+      recordCount: number;
+      errorMessage: string;
+      errorDetails: Prisma.InputJsonValue;
+      deliveryStatus: string;
+      deliveredTo: Prisma.InputJsonValue;
+      deliveredAt: Date;
+    }>,
+  ) {
     return this.prisma.reportExecution.update({
       where: { id },
       data,
@@ -524,17 +559,21 @@ export class ReportsManagementService {
     });
   }
 
-  async updateAnalyticsDashboard(id: string, companyId: string, data: Partial<{
-    dashboardName: string;
-    description: string;
-    layout: Prisma.InputJsonValue;
-    widgets: Prisma.InputJsonValue;
-    isDefault: boolean;
-    isPublic: boolean;
-    isFavorite: boolean;
-    autoRefresh: boolean;
-    refreshInterval: number;
-  }>) {
+  async updateAnalyticsDashboard(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      dashboardName: string;
+      description: string;
+      layout: Prisma.InputJsonValue;
+      widgets: Prisma.InputJsonValue;
+      isDefault: boolean;
+      isPublic: boolean;
+      isFavorite: boolean;
+      autoRefresh: boolean;
+      refreshInterval: number;
+    }>,
+  ) {
     return this.prisma.analyticsDashboard.update({
       where: { id },
       data,
@@ -545,10 +584,7 @@ export class ReportsManagementService {
   // KPI MANAGEMENT
   // ============================================
 
-  async getKPIDefinitions(params: {
-    companyId: string;
-    category?: string;
-  }) {
+  async getKPIDefinitions(params: { companyId: string; category?: string }) {
     const { companyId, category } = params;
 
     return this.prisma.kPIDefinition.findMany({
@@ -635,16 +671,22 @@ export class ReportsManagementService {
     breakdown?: Prisma.InputJsonValue;
   }) {
     const variance = data.targetValue ? data.actualValue - data.targetValue : undefined;
-    const variancePercent = data.targetValue && data.targetValue !== 0
-      ? ((data.actualValue - data.targetValue) / data.targetValue) * 100
-      : undefined;
+    const variancePercent =
+      data.targetValue && data.targetValue !== 0
+        ? ((data.actualValue - data.targetValue) / data.targetValue) * 100
+        : undefined;
 
     const trend = data.previousValue
-      ? data.actualValue > data.previousValue ? 'up' : data.actualValue < data.previousValue ? 'down' : 'flat'
+      ? data.actualValue > data.previousValue
+        ? 'up'
+        : data.actualValue < data.previousValue
+          ? 'down'
+          : 'flat'
       : undefined;
-    const trendPercent = data.previousValue && data.previousValue !== 0
-      ? ((data.actualValue - data.previousValue) / data.previousValue) * 100
-      : undefined;
+    const trendPercent =
+      data.previousValue && data.previousValue !== 0
+        ? ((data.actualValue - data.previousValue) / data.previousValue) * 100
+        : undefined;
 
     return this.prisma.kPIValue.upsert({
       where: {
@@ -741,26 +783,23 @@ export class ReportsManagementService {
   // ============================================
 
   async getReportsOverview(companyId: string) {
-    const [
-      totalReports,
-      favoriteReports,
-      scheduledReports,
-      recentExecutions,
-      dashboards,
-    ] = await Promise.all([
-      this.prisma.savedReport.count({ where: { companyId, isActive: true } }),
-      this.prisma.savedReport.count({ where: { companyId, isActive: true, isFavorite: true } }),
-      this.prisma.reportSchedule.count({ where: { companyId, isActive: true, status: 'active' } }),
-      this.prisma.reportExecution.findMany({
-        where: { companyId },
-        orderBy: { startedAt: 'desc' },
-        take: 5,
-        include: {
-          savedReport: { select: { reportName: true } },
-        },
-      }),
-      this.prisma.analyticsDashboard.count({ where: { companyId, isActive: true } }),
-    ]);
+    const [totalReports, favoriteReports, scheduledReports, recentExecutions, dashboards] =
+      await Promise.all([
+        this.prisma.savedReport.count({ where: { companyId, isActive: true } }),
+        this.prisma.savedReport.count({ where: { companyId, isActive: true, isFavorite: true } }),
+        this.prisma.reportSchedule.count({
+          where: { companyId, isActive: true, status: 'active' },
+        }),
+        this.prisma.reportExecution.findMany({
+          where: { companyId },
+          orderBy: { startedAt: 'desc' },
+          take: 5,
+          include: {
+            savedReport: { select: { reportName: true } },
+          },
+        }),
+        this.prisma.analyticsDashboard.count({ where: { companyId, isActive: true } }),
+      ]);
 
     return {
       totalReports,
@@ -778,7 +817,7 @@ export class ReportsManagementService {
       _count: { id: true },
     });
 
-    return reports.map(r => ({
+    return reports.map((r) => ({
       category: r.category,
       count: r._count.id,
     }));
@@ -814,23 +853,26 @@ export class ReportsManagementService {
     return settings;
   }
 
-  async updateReportsSettings(companyId: string, data: Partial<{
-    defaultDateRange: string;
-    defaultOutputFormat: string;
-    fiscalYearStart: number;
-    emailFromName: string;
-    emailFromAddress: string;
-    reportStorageDays: number;
-    snapshotRetentionDays: number;
-    maxScheduledReports: number;
-    enableScheduling: boolean;
-    enableSharing: boolean;
-    enableExport: boolean;
-    enableDrilldown: boolean;
-    reportLogo: string;
-    reportHeaderText: string;
-    reportFooterText: string;
-  }>) {
+  async updateReportsSettings(
+    companyId: string,
+    data: Partial<{
+      defaultDateRange: string;
+      defaultOutputFormat: string;
+      fiscalYearStart: number;
+      emailFromName: string;
+      emailFromAddress: string;
+      reportStorageDays: number;
+      snapshotRetentionDays: number;
+      maxScheduledReports: number;
+      enableScheduling: boolean;
+      enableSharing: boolean;
+      enableExport: boolean;
+      enableDrilldown: boolean;
+      reportLogo: string;
+      reportHeaderText: string;
+      reportFooterText: string;
+    }>,
+  ) {
     const existing = await this.prisma.reportsModuleSettings.findFirst({
       where: { companyId },
     });
@@ -861,11 +903,16 @@ export class ReportsManagementService {
     });
   }
 
-  async addToFavorites(companyId: string, userId: string, userName: string, data: {
-    savedReportId?: string;
-    dashboardId?: string;
-    templateId?: string;
-  }) {
+  async addToFavorites(
+    companyId: string,
+    userId: string,
+    userName: string,
+    data: {
+      savedReportId?: string;
+      dashboardId?: string;
+      templateId?: string;
+    },
+  ) {
     const maxOrder = await this.prisma.reportFavorite.aggregate({
       where: { companyId, userId },
       _max: { displayOrder: true },

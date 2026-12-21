@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { EstimationWhatIfScenario } from '../entities/whatif-scenario.entity';
 import { WhatIfScenarioService } from '../services/whatif-scenario.service';
 
@@ -41,10 +32,7 @@ export class WhatIfScenarioController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.whatIfScenarioService.delete(companyId, id);
   }
 }

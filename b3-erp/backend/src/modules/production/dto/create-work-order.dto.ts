@@ -12,7 +12,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkOrderType, WorkOrderPriority } from '../entities/work-order.entity';
 
 export class CreateWorkOrderDto {
-  @ApiPropertyOptional({ description: 'Work order number; generated (WO-YYYY-NNNNN) when left out', maxLength: 50 })
+  @ApiPropertyOptional({
+    description: 'Work order number; generated (WO-YYYY-NNNNN) when left out',
+    maxLength: 50,
+  })
   @IsString()
   @IsOptional()
   @MaxLength(50)

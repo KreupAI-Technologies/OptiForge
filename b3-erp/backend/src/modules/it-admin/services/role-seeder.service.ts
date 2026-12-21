@@ -13,8 +13,8 @@ export class RoleSeederService implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
+    if (process.env.SEED_ON_BOOT === 'false') return;
     await this.seedRoles();
   }
 
@@ -25,7 +25,8 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'SUPER_ADMIN',
         name: 'Super Administrator',
-        description: 'Full system access with all permissions. Can manage all modules, users, and system configurations.',
+        description:
+          'Full system access with all permissions. Can manage all modules, users, and system configurations.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 1,
@@ -47,13 +48,24 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'ADMIN',
         name: 'Administrator',
-        description: 'Administrative access to manage users, roles, and module configurations. Cannot modify system-level settings.',
+        description:
+          'Administrative access to manage users, roles, and module configurations. Cannot modify system-level settings.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 2,
         isSystemRole: true,
         isDefault: false,
-        applicableModules: ['hr', 'sales', 'finance', 'production', 'inventory', 'procurement', 'quality', 'logistics', 'reports'],
+        applicableModules: [
+          'hr',
+          'sales',
+          'finance',
+          'production',
+          'inventory',
+          'procurement',
+          'quality',
+          'logistics',
+          'reports',
+        ],
         restrictions: {
           dataAccess: 'all',
           sessionTimeout: 480,
@@ -69,13 +81,24 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'MANAGER',
         name: 'Manager',
-        description: 'Department manager with approval authority. Can view, create, edit, and approve within assigned modules.',
+        description:
+          'Department manager with approval authority. Can view, create, edit, and approve within assigned modules.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 3,
         isSystemRole: true,
         isDefault: false,
-        applicableModules: ['hr', 'sales', 'finance', 'production', 'inventory', 'procurement', 'quality', 'logistics', 'reports'],
+        applicableModules: [
+          'hr',
+          'sales',
+          'finance',
+          'production',
+          'inventory',
+          'procurement',
+          'quality',
+          'logistics',
+          'reports',
+        ],
         restrictions: {
           dataAccess: 'department',
           sessionTimeout: 240, // 4 hours
@@ -91,13 +114,22 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'SUPERVISOR',
         name: 'Supervisor',
-        description: 'Team supervisor with limited approval authority. Can manage team members and their work assignments.',
+        description:
+          'Team supervisor with limited approval authority. Can manage team members and their work assignments.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 4,
         isSystemRole: true,
         isDefault: false,
-        applicableModules: ['hr', 'sales', 'production', 'inventory', 'quality', 'logistics', 'reports'],
+        applicableModules: [
+          'hr',
+          'sales',
+          'production',
+          'inventory',
+          'quality',
+          'logistics',
+          'reports',
+        ],
         restrictions: {
           dataAccess: 'department',
           sessionTimeout: 240,
@@ -113,13 +145,22 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'EXECUTIVE',
         name: 'Executive',
-        description: 'Executive user with create and edit permissions. Can perform day-to-day operations within assigned modules.',
+        description:
+          'Executive user with create and edit permissions. Can perform day-to-day operations within assigned modules.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 5,
         isSystemRole: true,
         isDefault: true,
-        applicableModules: ['hr', 'sales', 'production', 'inventory', 'quality', 'logistics', 'reports'],
+        applicableModules: [
+          'hr',
+          'sales',
+          'production',
+          'inventory',
+          'quality',
+          'logistics',
+          'reports',
+        ],
         restrictions: {
           dataAccess: 'own',
           sessionTimeout: 120, // 2 hours
@@ -135,7 +176,8 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'OPERATOR',
         name: 'Operator',
-        description: 'Operational user with limited create and edit permissions. Primarily used for data entry and basic operations.',
+        description:
+          'Operational user with limited create and edit permissions. Primarily used for data entry and basic operations.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 6,
@@ -157,13 +199,24 @@ export class RoleSeederService implements OnModuleInit {
       {
         code: 'VIEWER',
         name: 'Viewer',
-        description: 'Read-only access to view data across assigned modules. Cannot create, edit, or delete any records.',
+        description:
+          'Read-only access to view data across assigned modules. Cannot create, edit, or delete any records.',
         roleType: RoleType.SYSTEM,
         status: RoleStatus.ACTIVE,
         hierarchyLevel: 7,
         isSystemRole: true,
         isDefault: false,
-        applicableModules: ['hr', 'sales', 'finance', 'production', 'inventory', 'procurement', 'quality', 'logistics', 'reports'],
+        applicableModules: [
+          'hr',
+          'sales',
+          'finance',
+          'production',
+          'inventory',
+          'procurement',
+          'quality',
+          'logistics',
+          'reports',
+        ],
         restrictions: {
           dataAccess: 'department',
           sessionTimeout: 60, // 1 hour

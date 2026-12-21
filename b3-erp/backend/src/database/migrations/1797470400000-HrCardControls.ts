@@ -5,12 +5,24 @@ export class HrCardControls1797470400000 implements MigrationInterface {
   name = 'HrCardControls1797470400000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedReason" text`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedAt" TIMESTAMP`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedBy" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "receiptUrl" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "decidedBy" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "decidedAt" TIMESTAMP`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedReason" text`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedAt" TIMESTAMP`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_cards" ADD COLUMN IF NOT EXISTS "blockedBy" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "receiptUrl" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "decidedBy" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" ADD COLUMN IF NOT EXISTS "decidedAt" TIMESTAMP`,
+    );
     await queryRunner.query(`CREATE TABLE IF NOT EXISTS "hr_card_reconciliations" (
       "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
       "companyId" character varying NOT NULL,
@@ -43,11 +55,19 @@ export class HrCardControls1797470400000 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP TABLE IF EXISTS "hr_card_reconciliations"`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "decidedAt"`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "decidedBy"`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "receiptUrl"`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "decidedAt"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "decidedBy"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_card_transactions" DROP COLUMN IF EXISTS "receiptUrl"`,
+    );
     await queryRunner.query(`ALTER TABLE "hr_corporate_cards" DROP COLUMN IF EXISTS "blockedBy"`);
     await queryRunner.query(`ALTER TABLE "hr_corporate_cards" DROP COLUMN IF EXISTS "blockedAt"`);
-    await queryRunner.query(`ALTER TABLE "hr_corporate_cards" DROP COLUMN IF EXISTS "blockedReason"`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_corporate_cards" DROP COLUMN IF EXISTS "blockedReason"`,
+    );
   }
 }

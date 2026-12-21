@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SalarySlipService } from '../services/salary-slip.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SalarySlip } from '../entities/salary-slip.entity';
@@ -42,9 +36,7 @@ export class SalarySlipController {
     status: HttpStatus.OK,
     description: 'List of salary-slips',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

@@ -35,10 +35,7 @@ export class ProcurementReportTemplateService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<ProcurementReportTemplate> {
+  async findOne(companyId: string, id: string): Promise<ProcurementReportTemplate> {
     const entity = await this.repository.findOne({ where: { id, companyId } });
     if (!entity) {
       throw new NotFoundException(`Report Template with ID ${id} not found`);

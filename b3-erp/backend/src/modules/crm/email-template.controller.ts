@@ -35,7 +35,10 @@ export class EmailTemplateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(EmailTemplate)) data: Partial<EmailTemplate>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(EmailTemplate)) data: Partial<EmailTemplate>,
+  ) {
     return this.templateService.update(id, data);
   }
 

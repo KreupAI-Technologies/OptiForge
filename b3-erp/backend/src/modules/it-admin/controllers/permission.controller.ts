@@ -14,13 +14,7 @@ import {
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../../common/guards/permissions.guard';
 import { Permissions } from '../../../common/decorators/permissions.decorator';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { PermissionService } from '../services/permission.service';
 import { CreatePermissionDto } from '../dto/create-permission.dto';
 import { UpdatePermissionDto } from '../dto/update-permission.dto';
@@ -29,7 +23,7 @@ import { UpdatePermissionDto } from '../dto/update-permission.dto';
 @Controller('it-admin/permissions')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class PermissionController {
-  constructor(private readonly permissionService: PermissionService) { }
+  constructor(private readonly permissionService: PermissionService) {}
 
   @Post()
   @Permissions('PERMISSION_CREATE')
@@ -134,10 +128,7 @@ export class PermissionController {
     status: HttpStatus.OK,
     description: 'Permission updated successfully',
   })
-  async update(
-    @Param('id') id: string,
-    @Body() updateDto: UpdatePermissionDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() updateDto: UpdatePermissionDto): Promise<any> {
     return this.permissionService.update(id, updateDto);
   }
 

@@ -83,7 +83,9 @@ function section(
       variancePercent: changePct(amount, previousAmount),
     });
   }
-  items.push(...extra.filter((l) => Math.abs(l.amount) >= EPS || Math.abs(l.previousAmount) >= EPS));
+  items.push(
+    ...extra.filter((l) => Math.abs(l.amount) >= EPS || Math.abs(l.previousAmount) >= EPS),
+  );
   const total = round2(items.reduce((s, l) => s + l.amount, 0));
   const previousTotal = round2(items.reduce((s, l) => s + l.previousAmount, 0));
   return {
@@ -97,11 +99,16 @@ function section(
   };
 }
 
-const pair = (current: number, previous: number): Pair => ({ current: round2(current), previous: round2(previous) });
+const pair = (current: number, previous: number): Pair => ({
+  current: round2(current),
+  previous: round2(previous),
+});
 const both = (s: StatementSection): Pair => pair(s.total, s.previousTotal);
 
 /** Which profit and loss heading an income or expense account belongs under. */
-export function plHeading(a: LedgerAccount):
+export function plHeading(
+  a: LedgerAccount,
+):
   | 'revenue'
   | 'otherIncome'
   | 'costOfGoodsSold'
@@ -125,40 +132,99 @@ export function plHeading(a: LedgerAccount):
   }
 }
 
-export function buildProfitLoss(accounts: LedgerAccount[], current: NetByAccount, previous: NetByAccount) {
+export function buildProfitLoss(
+  accounts: LedgerAccount[],
+  current: NetByAccount,
+  previous: NetByAccount,
+) {
   const group = (h: ReturnType<typeof plHeading>) => accounts.filter((a) => plHeading(a) === h);
   const revenue = section('revenue', 'Revenue', group('revenue'), current, previous);
-  const costOfGoodsSold = section('costOfGoodsSold', 'Cost of Goods Sold', group('costOfGoodsSold'), current, previous);
-  const operatingExpenses = section('operatingExpenses', 'Operating Expenses', group('operatingExpenses'), current, previous);
-  const otherIncome = section('otherIncome', 'Other Income', group('otherIncome'), current, previous);
-  const financialExpenses = section('financialExpenses', 'Finance Costs', group('financialExpenses'), current, previous);
-  const otherExpenses = section('otherExpenses', 'Other Expenses and Tax', group('otherExpenses'), current, previous);
+  const costOfGoodsSold = section(
+    'costOfGoodsSold',
+    'Cost of Goods Sold',
+    group('costOfGoodsSold'),
+    current,
+    previous,
+  );
+  const operatingExpenses = section(
+    'operatingExpenses',
+    'Operating Expenses',
+    group('operatingExpenses'),
+    current,
+    previous,
+  );
+  const otherIncome = section(
+    'otherIncome',
+    'Other Income',
+    group('otherIncome'),
+    current,
+    previous,
+  );
+  const financialExpenses = section(
+    'financialExpenses',
+    'Finance Costs',
+    group('financialExpenses'),
+    current,
+    previous,
+  );
+  const otherExpenses = section(
+    'otherExpenses',
+    'Other Expenses and Tax',
+    group('otherExpenses'),
+    current,
+    previous,
+  );
 
   const r = both(revenue);
-  const grossProfit = pair(r.current - costOfGoodsSold.total, r.previous - costOfGoodsSold.previousTotal);
+  const grossProfit = pair(
+    r.current - costOfGoodsSold.total,
+    r.previous - costOfGoodsSold.previousTotal,
+  );
   const operatingProfit = pair(
     grossProfit.current - operatingExpenses.total,
     grossProfit.previous - operatingExpenses.previousTotal,
   );
   const netProfit = pair(
     operatingProfit.current + otherIncome.total - financialExpenses.total - otherExpenses.total,
-    operatingProfit.previous + otherIncome.previousTotal - financialExpenses.previousTotal - otherExpenses.previousTotal,
+    operatingProfit.previous +
+      otherIncome.previousTotal -
+      financialExpenses.previousTotal -
+      otherExpenses.previousTotal,
   );
   const totalExpenses = pair(
     costOfGoodsSold.total + operatingExpenses.total + financialExpenses.total + otherExpenses.total,
-    costOfGoodsSold.previousTotal + operatingExpenses.previousTotal + financialExpenses.previousTotal + otherExpenses.previousTotal,
+    costOfGoodsSold.previousTotal +
+      operatingExpenses.previousTotal +
+      financialExpenses.previousTotal +
+      otherExpenses.previousTotal,
   );
   return {
-    sections: { revenue, costOfGoodsSold, operatingExpenses, otherIncome, financialExpenses, otherExpenses },
+    sections: {
+      revenue,
+      costOfGoodsSold,
+      operatingExpenses,
+      otherIncome,
+      financialExpenses,
+      otherExpenses,
+    },
     grossProfit,
     operatingProfit,
     netProfit,
     totalIncome: pair(r.current + otherIncome.total, r.previous + otherIncome.previousTotal),
     totalExpenses,
     margins: {
-      gross: { current: pctOf(grossProfit.current, r.current), previous: pctOf(grossProfit.previous, r.previous) },
-      operating: { current: pctOf(operatingProfit.current, r.current), previous: pctOf(operatingProfit.previous, r.previous) },
-      net: { current: pctOf(netProfit.current, r.current), previous: pctOf(netProfit.previous, r.previous) },
+      gross: {
+        current: pctOf(grossProfit.current, r.current),
+        previous: pctOf(grossProfit.previous, r.previous),
+      },
+      operating: {
+        current: pctOf(operatingProfit.current, r.current),
+        previous: pctOf(operatingProfit.previous, r.previous),
+      },
+      net: {
+        current: pctOf(netProfit.current, r.current),
+        previous: pctOf(netProfit.previous, r.previous),
+      },
     },
   };
 }
@@ -167,7 +233,8 @@ export function buildProfitLoss(accounts: LedgerAccount[], current: NetByAccount
 export function earnings(accounts: LedgerAccount[], net: NetByAccount): number {
   let total = 0;
   for (const a of accounts) {
-    if (a.type === AccountType.INCOME || a.type === AccountType.EXPENSE) total -= net.get(a.id) ?? 0;
+    if (a.type === AccountType.INCOME || a.type === AccountType.EXPENSE)
+      total -= net.get(a.id) ?? 0;
   }
   return total;
 }
@@ -179,9 +246,20 @@ export const EARNINGS_LINE_ID = 'current-earnings';
  * reserves appear as one equity line, so the sheet balances whenever the
  * ledger does.
  */
-export function buildBalanceSheet(accounts: LedgerAccount[], closing: NetByAccount, previousClosing: NetByAccount) {
-  const isCurrentAsset = (a: LedgerAccount) => a.type === AccountType.ASSET && (a.subType === AccountSubType.CURRENT_ASSET || !a.subType);
-  const currentAssets = section('currentAssets', 'Current Assets', accounts.filter(isCurrentAsset), closing, previousClosing);
+export function buildBalanceSheet(
+  accounts: LedgerAccount[],
+  closing: NetByAccount,
+  previousClosing: NetByAccount,
+) {
+  const isCurrentAsset = (a: LedgerAccount) =>
+    a.type === AccountType.ASSET && (a.subType === AccountSubType.CURRENT_ASSET || !a.subType);
+  const currentAssets = section(
+    'currentAssets',
+    'Current Assets',
+    accounts.filter(isCurrentAsset),
+    closing,
+    previousClosing,
+  );
   const nonCurrentAssets = section(
     'nonCurrentAssets',
     'Non-current Assets',
@@ -192,14 +270,18 @@ export function buildBalanceSheet(accounts: LedgerAccount[], closing: NetByAccou
   const currentLiabilities = section(
     'currentLiabilities',
     'Current Liabilities',
-    accounts.filter((a) => a.type === AccountType.LIABILITY && a.subType !== AccountSubType.LONG_TERM_LIABILITY),
+    accounts.filter(
+      (a) => a.type === AccountType.LIABILITY && a.subType !== AccountSubType.LONG_TERM_LIABILITY,
+    ),
     closing,
     previousClosing,
   );
   const nonCurrentLiabilities = section(
     'nonCurrentLiabilities',
     'Non-current Liabilities',
-    accounts.filter((a) => a.type === AccountType.LIABILITY && a.subType === AccountSubType.LONG_TERM_LIABILITY),
+    accounts.filter(
+      (a) => a.type === AccountType.LIABILITY && a.subType === AccountSubType.LONG_TERM_LIABILITY,
+    ),
     closing,
     previousClosing,
   );
@@ -223,7 +305,10 @@ export function buildBalanceSheet(accounts: LedgerAccount[], closing: NetByAccou
       },
     ],
   );
-  const totalAssets = pair(currentAssets.total + nonCurrentAssets.total, currentAssets.previousTotal + nonCurrentAssets.previousTotal);
+  const totalAssets = pair(
+    currentAssets.total + nonCurrentAssets.total,
+    currentAssets.previousTotal + nonCurrentAssets.previousTotal,
+  );
   const totalLiabilities = pair(
     currentLiabilities.total + nonCurrentLiabilities.total,
     currentLiabilities.previousTotal + nonCurrentLiabilities.previousTotal,
@@ -234,7 +319,13 @@ export function buildBalanceSheet(accounts: LedgerAccount[], closing: NetByAccou
   );
   const difference = round2(totalAssets.current - totalLiabilitiesAndEquity.current);
   return {
-    sections: { currentAssets, nonCurrentAssets, currentLiabilities, nonCurrentLiabilities, equity },
+    sections: {
+      currentAssets,
+      nonCurrentAssets,
+      currentLiabilities,
+      nonCurrentLiabilities,
+      equity,
+    },
     totalAssets,
     totalLiabilities,
     totalEquity: both(equity),
@@ -258,7 +349,8 @@ export interface TrialBalanceRow {
   closingCredit: number;
 }
 
-const split = (net: number) => (net >= 0 ? { dr: round2(net), cr: 0 } : { dr: 0, cr: round2(-net) });
+const split = (net: number) =>
+  net >= 0 ? { dr: round2(net), cr: 0 } : { dr: 0, cr: round2(-net) };
 
 /**
  * Trial balance: opening balance, debits and credits posted in the range, and
@@ -319,7 +411,8 @@ export function cashActivityOf(a: LedgerAccount | undefined): CashActivity {
   ) {
     return 'investing';
   }
-  if (a.type === AccountType.EQUITY || a.subType === AccountSubType.LONG_TERM_LIABILITY) return 'financing';
+  if (a.type === AccountType.EQUITY || a.subType === AccountSubType.LONG_TERM_LIABILITY)
+    return 'financing';
   return 'operating';
 }
 
@@ -361,7 +454,9 @@ export function buildCashFlow(
     }
     if (Math.abs(cash) < EPS) continue;
     const totalWeight = others.reduce((s, o) => s + o.weight, 0);
-    const parts = totalWeight ? others.map((o) => ({ ...o, share: (cash * o.weight) / totalWeight })) : [{ accountId: '', weight: 1, share: cash }];
+    const parts = totalWeight
+      ? others.map((o) => ({ ...o, share: (cash * o.weight) / totalWeight }))
+      : [{ accountId: '', weight: 1, share: cash }];
     for (const p of parts) {
       if (!p.share) continue;
       const f = flows.get(p.accountId) ?? { inflow: 0, outflow: 0 };
@@ -387,7 +482,12 @@ export function buildCashFlow(
       .sort((x, y) => Math.abs(y.net) - Math.abs(x.net));
     return {
       key: kind,
-      name: kind === 'operating' ? 'Operating Activities' : kind === 'investing' ? 'Investing Activities' : 'Financing Activities',
+      name:
+        kind === 'operating'
+          ? 'Operating Activities'
+          : kind === 'investing'
+            ? 'Investing Activities'
+            : 'Financing Activities',
       items,
       inflow: round2(items.reduce((s, i) => s + i.inflow, 0)),
       outflow: round2(items.reduce((s, i) => s + i.outflow, 0)),

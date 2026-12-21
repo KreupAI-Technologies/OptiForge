@@ -24,27 +24,49 @@ export class AfterSalesOverviewService {
   constructor(
     @InjectRepository(ServiceRequestRecord) private readonly repo: Repository<ServiceRequestRecord>,
     private readonly requests: ServiceRequestsService,
-    @InjectRepository(ServiceContractRecord) private readonly contracts: Repository<ServiceContractRecord>,
+    @InjectRepository(ServiceContractRecord)
+    private readonly contracts: Repository<ServiceContractRecord>,
     @InjectRepository(WarrantyRecord) private readonly warranties: Repository<WarrantyRecord>,
     @InjectRepository(WarrantyClaimRecord) private readonly claims: Repository<WarrantyClaimRecord>,
-    @InjectRepository(InstallationRecord) private readonly installations: Repository<InstallationRecord>,
-    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
-    @InjectRepository(ServiceInvoiceRecord) private readonly invoices: Repository<ServiceInvoiceRecord>,
+    @InjectRepository(InstallationRecord)
+    private readonly installations: Repository<InstallationRecord>,
+    @InjectRepository(FieldServiceJobRecord)
+    private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(ServiceInvoiceRecord)
+    private readonly invoices: Repository<ServiceInvoiceRecord>,
   ) {}
 
   /** Landing dashboard: contracts, warranties, tickets + SLA, installations, field jobs, billing. */
   async getDashboard() {
     const active = { where: { isActive: true } };
-    const [contracts, warranties, claims, requests, installations, jobs, invoices, sla] = await Promise.all([
-      this.contracts.find({ ...active, select: ['id', 'status', 'startDate', 'endDate', 'totalAmount', 'createdAt'] }),
-      this.warranties.find({ ...active, select: ['id', 'status', 'warrantyEndDate', 'extendedWarrantyEnd'] }),
-      this.claims.find({ ...active, select: ['id', 'status', 'claimDate'] }),
-      this.repo.find(active),
-      this.installations.find({ ...active, select: ['id', 'status', 'scheduledDate'] }),
-      this.jobs.find({ ...active, select: ['id', 'status', 'scheduledDate', 'actualEndTime'] }),
-      this.invoices.find({ ...active, select: ['id', 'status', 'invoiceDate', 'dueDate', 'grandTotal', 'amountPaid', 'balanceDue'] }),
-      this.requests.slaDashboard(),
-    ]);
+    const [contracts, warranties, claims, requests, installations, jobs, invoices, sla] =
+      await Promise.all([
+        this.contracts.find({
+          ...active,
+          select: ['id', 'status', 'startDate', 'endDate', 'totalAmount', 'createdAt'],
+        }),
+        this.warranties.find({
+          ...active,
+          select: ['id', 'status', 'warrantyEndDate', 'extendedWarrantyEnd'],
+        }),
+        this.claims.find({ ...active, select: ['id', 'status', 'claimDate'] }),
+        this.repo.find(active),
+        this.installations.find({ ...active, select: ['id', 'status', 'scheduledDate'] }),
+        this.jobs.find({ ...active, select: ['id', 'status', 'scheduledDate', 'actualEndTime'] }),
+        this.invoices.find({
+          ...active,
+          select: [
+            'id',
+            'status',
+            'invoiceDate',
+            'dueDate',
+            'grandTotal',
+            'amountPaid',
+            'balanceDue',
+          ],
+        }),
+        this.requests.slaDashboard(),
+      ]);
     const dashboard = afterSalesDashboard({
       today: new Date(),
       monthLabels: MONTHS,
@@ -53,7 +75,13 @@ export class AfterSalesOverviewService {
       claims,
       requests: requests.map((r) => {
         const v = this.requests.view(r);
-        return { status: r.status, priority: r.priority, createdAt: r.createdAt, completedAt: r.completedAt, slaStatus: v.slaStatus };
+        return {
+          status: r.status,
+          priority: r.priority,
+          createdAt: r.createdAt,
+          completedAt: r.completedAt,
+          slaStatus: v.slaStatus,
+        };
       }),
       installations,
       jobs,
@@ -81,23 +109,29 @@ export class AfterSalesOverviewService {
     const open = all.filter((r) => OPEN.includes(r.status));
     const done = all.filter((r) => r.completedAt);
     const rated = all.filter((r) => r.customerRating != null);
-    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : 0);
+    const avg = (xs: number[]) =>
+      xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : 0;
     const stats = {
       totalTickets: all.length,
       openTickets: open.length,
       resolvedTickets: all.filter((r) => ['resolved', 'closed'].includes(r.status)).length,
       avgResolutionTime: avg(
-        done.map((r) => (new Date(r.completedAt!).getTime() - new Date(r.createdAt).getTime()) / 3_600_000),
+        done.map(
+          (r) => (new Date(r.completedAt!).getTime() - new Date(r.createdAt).getTime()) / 3_600_000,
+        ),
       ),
       customerSatisfaction: avg(rated.map((r) => r.customerRating!)),
       activeServiceCalls: all.filter((r) => r.status === 'in_progress').length,
-      warrantyClaimsThisMonth: all.filter((r) => r.warrantyApplicable && new Date(r.createdAt) >= monthStart).length,
+      warrantyClaimsThisMonth: all.filter(
+        (r) => r.warrantyApplicable && new Date(r.createdAt) >= monthStart,
+      ).length,
       /** Share of open requests that have a technician. */
       technicianUtilization: open.length
         ? Math.round((open.filter((r) => r.assignedTechnician).length / open.length) * 1000) / 10
         : 0,
       pendingParts: all.filter((r) => r.status === 'on_hold').length,
-      scheduledVisits: open.filter((r) => r.scheduledDate && new Date(r.scheduledDate) >= now).length,
+      scheduledVisits: open.filter((r) => r.scheduledDate && new Date(r.scheduledDate) >= now)
+        .length,
     };
     const recentTickets = all.slice(0, 10).map((r) => {
       const v = this.requests.view(r);
@@ -105,13 +139,18 @@ export class AfterSalesOverviewService {
         id: r.id,
         requestNumber: r.requestNumber,
         customer: r.customerName,
-        product: [r.productName, r.serialNumber ? `(SN: ${r.serialNumber})` : null].filter(Boolean).join(' ') || '-',
+        product:
+          [r.productName, r.serialNumber ? `(SN: ${r.serialNumber})` : null]
+            .filter(Boolean)
+            .join(' ') || '-',
         issue: r.problemReported ?? r.issueDescription,
         status: r.status,
         priority: r.priority,
         assignedTo: r.assignedTechnician ?? 'Not assigned',
         createdDate: new Date(r.createdAt).toISOString().slice(0, 10),
-        estimatedResolution: r.slaResolutionDue ? new Date(r.slaResolutionDue).toISOString().slice(0, 10) : '',
+        estimatedResolution: r.slaResolutionDue
+          ? new Date(r.slaResolutionDue).toISOString().slice(0, 10)
+          : '',
         satisfaction: r.customerRating,
         slaStatus: v.slaStatus,
         responseDeadline: r.slaResponseDue ? new Date(r.slaResponseDue).toISOString() : '',
@@ -134,7 +173,8 @@ export class AfterSalesOverviewService {
         status: r.slaStatus,
         responseDeadline: r.slaResponseDue,
         resolutionDeadline: r.slaResolutionDue,
-        timeRemaining: r.hoursToResolutionDue != null ? Math.round(r.hoursToResolutionDue * 60) : null,
+        timeRemaining:
+          r.hoursToResolutionDue != null ? Math.round(r.hoursToResolutionDue * 60) : null,
         assignedTo: r.assignedTechnician,
         issueType: r.subject,
       })),

@@ -60,7 +60,10 @@ export class WebhookEndpointController {
 
   @Get(':id/deliveries')
   @ApiOperation({ summary: 'Recent deliveries to this endpoint' })
-  listDeliveries(@Param('id') id: string, @Query('limit') limit?: string): Promise<WebhookDelivery[]> {
+  listDeliveries(
+    @Param('id') id: string,
+    @Query('limit') limit?: string,
+  ): Promise<WebhookDelivery[]> {
     return this.deliveries.list(id, Number(limit) || 50);
   }
 
@@ -78,7 +81,9 @@ export class WebhookEndpointController {
 
   @Post()
   @ApiOperation({ summary: 'Create webhook endpoint (the signing secret is returned once)' })
-  async create(@Body(new EntityBodyPipe(WebhookEndpoint)) data: Partial<WebhookEndpoint>): Promise<WebhookEndpointView> {
+  async create(
+    @Body(new EntityBodyPipe(WebhookEndpoint)) data: Partial<WebhookEndpoint>,
+  ): Promise<WebhookEndpointView> {
     return this.service.create(data);
   }
 

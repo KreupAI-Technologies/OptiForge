@@ -5,7 +5,12 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { CompanyExportService } from '../services/company-export.service';
 
 /** Streams generated lines as a file download, honouring back-pressure. */
-async function sendFile(res: Response, lines: AsyncGenerator<string>, type: string, filename: string) {
+async function sendFile(
+  res: Response,
+  lines: AsyncGenerator<string>,
+  type: string,
+  filename: string,
+) {
   // Pull the first line before sending headers so a missing company or an
   // unknown table fails as a normal error response.
   const first = await lines.next();
@@ -32,11 +37,18 @@ export class CompanyExportController {
   constructor(private readonly exporter: CompanyExportService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Download every row the signed-in company owns as NDJSON (credentials masked)' })
+  @ApiOperation({
+    summary: 'Download every row the signed-in company owns as NDJSON (credentials masked)',
+  })
   @ApiProduces('application/x-ndjson')
   async download(@Res() res: Response): Promise<void> {
     const lines = this.exporter.lines();
-    await sendFile(res, lines, 'application/x-ndjson', `company-export-${TenantContext.companyId() ?? 'none'}-${day()}.ndjson`);
+    await sendFile(
+      res,
+      lines,
+      'application/x-ndjson',
+      `company-export-${TenantContext.companyId() ?? 'none'}-${day()}.ndjson`,
+    );
   }
 
   @Get('tables')
@@ -46,7 +58,9 @@ export class CompanyExportController {
   }
 
   @Get('tables/:table')
-  @ApiOperation({ summary: "One table of the signed-in company's data as CSV (credentials masked)" })
+  @ApiOperation({
+    summary: "One table of the signed-in company's data as CSV (credentials masked)",
+  })
   @ApiProduces('text/csv')
   async table(@Param('table') table: string, @Res() res: Response): Promise<void> {
     const safe = table.replace(/[^a-zA-Z0-9_]/g, '');

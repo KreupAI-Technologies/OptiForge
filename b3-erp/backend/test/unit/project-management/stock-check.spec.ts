@@ -9,7 +9,15 @@ describe('stockCheck', () => {
   ];
 
   it('takes free stock in BOM order and reports the shortfall', () => {
-    const out = stockCheck('p1', lines, new Map([['A', 12], ['B', 10]]), [{ projectId: 'p2', bomDetailId: 'x', itemId: 'B', quantity: 8 }]);
+    const out = stockCheck(
+      'p1',
+      lines,
+      new Map([
+        ['A', 12],
+        ['B', 10],
+      ]),
+      [{ projectId: 'p2', bomDetailId: 'x', itemId: 'B', quantity: 8 }],
+    );
     expect(out.map((r) => [r.bomDetailId, r.status, r.shortfallQty, r.freeQty])).toEqual([
       ['d1', 'Available', 0, 12],
       ['d2', 'Shortfall', 3, 2],
@@ -19,8 +27,15 @@ describe('stockCheck', () => {
   });
 
   it('marks lines this project reserved', () => {
-    const out = stockCheck('p1', lines.slice(0, 1), new Map([['A', 10]]), [{ projectId: 'p1', bomDetailId: 'd1', itemId: 'A', quantity: 10 }]);
-    expect(out[0]).toMatchObject({ status: 'Reserved', reservedQty: 10, shortfallQty: 0, freeQty: 0 });
+    const out = stockCheck('p1', lines.slice(0, 1), new Map([['A', 10]]), [
+      { projectId: 'p1', bomDetailId: 'd1', itemId: 'A', quantity: 10 },
+    ]);
+    expect(out[0]).toMatchObject({
+      status: 'Reserved',
+      reservedQty: 10,
+      shortfallQty: 0,
+      freeQty: 0,
+    });
   });
 
   it('stages a BOM', () => {

@@ -86,7 +86,8 @@ const toDate = (v: Date | string | null | undefined): Date | null => {
 };
 const round = (n: number, p = 2) => Math.round(n * 10 ** p) / 10 ** p;
 
-export const finishedAt = (i: DashInspection) => toDate(i.completedAt) ?? toDate(i.actualEndTime) ?? toDate(i.createdAt);
+export const finishedAt = (i: DashInspection) =>
+  toDate(i.completedAt) ?? toDate(i.actualEndTime) ?? toDate(i.createdAt);
 
 /** Defect type, else the recorded description, else 'Unspecified'. */
 const defectLabel = (r: DashResult) =>
@@ -170,7 +171,11 @@ function card(
     status = meets ? 'good' : near ? 'warning' : 'critical';
   }
   const trend: QualityMetricCard['trend'] =
-    value === null || previous === null || Math.abs(value - previous) < 1e-9 ? 'stable' : value > previous ? 'up' : 'down';
+    value === null || previous === null || Math.abs(value - previous) < 1e-9
+      ? 'stable'
+      : value > previous
+        ? 'up'
+        : 'down';
   return { id, name, value, target, unit, higherIsBetter, previous, trend, status };
 }
 
@@ -203,7 +208,9 @@ export function qualityDashboard(
   ];
 
   // SPC: parameters with numeric readings in the window.
-  const numeric = curResults.filter((r) => num(r.numericValue) !== null && (r.parameterCode || r.parameterName));
+  const numeric = curResults.filter(
+    (r) => num(r.numericValue) !== null && (r.parameterCode || r.parameterName),
+  );
   const paramCounts = new Map<string, { code: string; name: string; readings: number }>();
   for (const r of numeric) {
     const code = (r.parameterCode || r.parameterName) as string;
@@ -241,12 +248,18 @@ export function qualityDashboard(
     .sort((a, b) => b[1] - a[1])
     .map(([category, count]) => {
       cumulative += (count / defectTotal) * 100;
-      return { category, count, percentage: round((count / defectTotal) * 100, 1), cumulative: round(cumulative, 1) };
+      return {
+        category,
+        count,
+        percentage: round((count / defectTotal) * 100, 1),
+        cumulative: round(cumulative, 1),
+      };
     });
 
   // Latest inspections with their numeric readings.
   const resultsBy = new Map<string, DashResult[]>();
-  for (const r of curResults) resultsBy.set(r.inspectionId, [...(resultsBy.get(r.inspectionId) ?? []), r]);
+  for (const r of curResults)
+    resultsBy.set(r.inspectionId, [...(resultsBy.get(r.inspectionId) ?? []), r]);
   const recent = cur
     .slice()
     .sort((a, b) => (finishedAt(b)?.getTime() ?? 0) - (finishedAt(a)?.getTime() ?? 0))
@@ -265,7 +278,12 @@ export function qualityDashboard(
         status,
         defects: [...new Set(rows.filter((r) => r.hasDefect || r.defectType).map(defectLabel))],
         measurements: rows
-          .filter((r) => num(r.numericValue) !== null && num(r.lowerSpecLimit) !== null && num(r.upperSpecLimit) !== null)
+          .filter(
+            (r) =>
+              num(r.numericValue) !== null &&
+              num(r.lowerSpecLimit) !== null &&
+              num(r.upperSpecLimit) !== null,
+          )
           .map((r) => ({
             name: r.parameterName || r.parameterCode || '',
             value: num(r.numericValue) as number,

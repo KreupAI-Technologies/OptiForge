@@ -8,7 +8,7 @@ describe('common masters bulk import tenancy', () => {
 
   beforeEach(() => bulkCreate.mockClear());
 
-  it("ignores a body companyId for a company user", async () => {
+  it('ignores a body companyId for a company user', async () => {
     await TenantContext.run({ companyId: 'co-a', isSystemAdmin: false }, () =>
       controller.bulkImport('customers', { rows: [{ customerCode: 'C1' }], companyId: 'co-b' }),
     );

@@ -1,10 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  ReportColumn,
-  ReportDefinition,
-} from '../../../common/utils/report-render.util';
+import { ReportColumn, ReportDefinition } from '../../../common/utils/report-render.util';
 import { ReportCatalogItem } from '../entities/report-catalog-item.entity';
 import { ReportDataset } from '../entities/report-dataset.entity';
 import { ReportSavedItem } from '../entities/report-saved-item.entity';
@@ -46,10 +43,7 @@ export class ReportGenerationService {
     private readonly catalogRepo: Repository<ReportCatalogItem>,
   ) {}
 
-  private async loadSaved(
-    id: string,
-    companyId: string,
-  ): Promise<ReportSavedItem> {
+  private async loadSaved(id: string, companyId: string): Promise<ReportSavedItem> {
     const item = await this.savedRepo.findOne({ where: { id, companyId } });
     if (!item) throw new NotFoundException('Saved report not found');
     return item;
@@ -68,14 +62,9 @@ export class ReportGenerationService {
   }
 
   /** Derive column defs from the saved config, falling back to dataset keys. */
-  private columnsFor(
-    item: ReportSavedItem,
-    rows: Record<string, unknown>[],
-  ): ReportColumn[] {
+  private columnsFor(item: ReportSavedItem, rows: Record<string, unknown>[]): ReportColumn[] {
     const cfg = (item.config ?? {}) as Record<string, unknown>;
-    const configured = Array.isArray(cfg.columns)
-      ? (cfg.columns as SavedItemColumnConfig[])
-      : [];
+    const configured = Array.isArray(cfg.columns) ? (cfg.columns as SavedItemColumnConfig[]) : [];
 
     const cols: ReportColumn[] = configured
       .filter((c) => c && c.field && c.visible !== false)
@@ -104,9 +93,7 @@ export class ReportGenerationService {
       where: { companyId, reportKey, isActive: true },
     });
     const payload = (dataset?.payload ?? {}) as Record<string, unknown>;
-    const rawRows = Array.isArray(payload.rows)
-      ? (payload.rows as Record<string, unknown>[])
-      : [];
+    const rawRows = Array.isArray(payload.rows) ? (payload.rows as Record<string, unknown>[]) : [];
     const summary =
       payload.summary && typeof payload.summary === 'object'
         ? (payload.summary as Record<string, unknown>)
@@ -140,10 +127,7 @@ export class ReportGenerationService {
   }
 
   /** Build a ReportDefinition for a saved report (for file download). */
-  async buildSavedDefinition(
-    id: string,
-    companyId: string,
-  ): Promise<ReportDefinition> {
+  async buildSavedDefinition(id: string, companyId: string): Promise<ReportDefinition> {
     const item = await this.loadSaved(id, companyId);
     const result = await this.run(id, companyId);
     const columns: ReportColumn[] = result.columns.map((c) => ({
@@ -156,7 +140,7 @@ export class ReportGenerationService {
       columns,
       rows: result.rows,
       summary: {
-        'Rows': result.rowCount,
+        Rows: result.rowCount,
         ...result.summary,
       },
       companyLabel: companyId,
@@ -169,18 +153,13 @@ export class ReportGenerationService {
    * datasets. Sources the list of available financial reports (catalog) and,
    * when a specific reportKey is given, its rows.
    */
-  async buildFinancialDefinition(
-    companyId: string,
-    reportKey?: string,
-  ): Promise<ReportDefinition> {
+  async buildFinancialDefinition(companyId: string, reportKey?: string): Promise<ReportDefinition> {
     if (reportKey) {
       const dataset = await this.datasetRepo.findOne({
         where: { companyId, reportKey, isActive: true },
       });
       const payload = (dataset?.payload ?? {}) as Record<string, unknown>;
-      const rows = Array.isArray(payload.rows)
-        ? (payload.rows as Record<string, unknown>[])
-        : [];
+      const rows = Array.isArray(payload.rows) ? (payload.rows as Record<string, unknown>[]) : [];
       const summary =
         payload.summary && typeof payload.summary === 'object'
           ? (payload.summary as Record<string, unknown>)

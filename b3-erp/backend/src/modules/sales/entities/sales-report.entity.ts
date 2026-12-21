@@ -53,7 +53,10 @@ export class SalesReport {
 
   /** The report's table, as generated from the orders: column headings and rows. */
   @Column({ type: 'jsonb', nullable: true })
-  data: { columns: { key: string; label: string }[]; rows: Record<string, string | number>[] } | null;
+  data: {
+    columns: { key: string; label: string }[];
+    rows: Record<string, string | number>[];
+  } | null;
 
   @CreateDateColumn()
   createdAt: Date;

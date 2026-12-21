@@ -50,7 +50,11 @@ describePg('Project costing and analytics settings', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id}`,
+        id,
+      ]);
     }
     costing = new ProjectCostingService(ds.getRepository(ProjectCostEntity));
     configs = new PmAnalyticsConfigService(ds.getRepository(PmAnalyticsConfigEntity), {} as any);
@@ -66,10 +70,18 @@ describePg('Project costing and analytics settings', () => {
 
   it('posts cost entries and runs the approval', async () => {
     const sheet = await as(() =>
-      costing.create({ projectName: 'Harbour Grill', totalBudget: 100000, costBreakdown: [{ category: 'Material', budgeted: 60000, actual: 0 }] } as any),
+      costing.create({
+        projectName: 'Harbour Grill',
+        totalBudget: 100000,
+        costBreakdown: [{ category: 'Material', budgeted: 60000, actual: 0 }],
+      } as any),
     );
-    await expect(as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 0 }))).rejects.toThrow(/more than zero/);
-    await as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 70000, vendor: 'Steel Co' }));
+    await expect(
+      as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 0 })),
+    ).rejects.toThrow(/more than zero/);
+    await as(() =>
+      costing.addEntry(sheet.id, { category: 'Material', amount: 70000, vendor: 'Steel Co' }),
+    );
     const after = await as(() => costing.addEntry(sheet.id, { category: 'Labour', amount: 10000 }));
     expect(Number(after.actualCost)).toBe(80000);
     expect(after.entries).toHaveLength(2);
@@ -77,11 +89,23 @@ describePg('Project costing and analytics settings', () => {
     expect(material).toMatchObject({ actual: 70000, variance: -10000, status: 'Over Budget' });
     expect(Number(after.actualProfit)).toBe(20000);
 
-    await expect(as(() => costing.decide(sheet.id, { decision: 'approved' }))).rejects.toThrow(/Nothing is waiting/);
-    await as(() => costing.requestApproval(sheet.id, { approver: 'Finance head', comments: 'Month end' }), A, 'pm');
-    await expect(as(() => costing.requestApproval(sheet.id, { approver: 'x' }))).rejects.toThrow(/already waiting/);
-    await expect(as(() => costing.decide(sheet.id, { decision: 'approved' }), A, 'pm')).rejects.toThrow();
-    await expect(as(() => costing.decide(sheet.id, { decision: 'rejected' }), A, 'fin')).rejects.toThrow(/why/);
+    await expect(as(() => costing.decide(sheet.id, { decision: 'approved' }))).rejects.toThrow(
+      /Nothing is waiting/,
+    );
+    await as(
+      () => costing.requestApproval(sheet.id, { approver: 'Finance head', comments: 'Month end' }),
+      A,
+      'pm',
+    );
+    await expect(as(() => costing.requestApproval(sheet.id, { approver: 'x' }))).rejects.toThrow(
+      /already waiting/,
+    );
+    await expect(
+      as(() => costing.decide(sheet.id, { decision: 'approved' }), A, 'pm'),
+    ).rejects.toThrow();
+    await expect(
+      as(() => costing.decide(sheet.id, { decision: 'rejected' }), A, 'fin'),
+    ).rejects.toThrow(/why/);
     const ok = await as(() => costing.decide(sheet.id, { decision: 'approved' }), A, 'fin');
     expect(ok).toMatchObject({ approvalStatus: 'approved', approvedBy: 'fin', submittedBy: 'pm' });
 
@@ -90,10 +114,16 @@ describePg('Project costing and analytics settings', () => {
 
   it('serializes concurrent postings and measures variance against the raised forecast', async () => {
     const sheet = await as(() =>
-      costing.create({ projectName: 'Busy site', totalBudget: 100000, forecastedCost: 70000 } as any),
+      costing.create({
+        projectName: 'Busy site',
+        totalBudget: 100000,
+        forecastedCost: 70000,
+      } as any),
     );
     await Promise.all(
-      Array.from({ length: 6 }, (_, i) => as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 20000 + i }))),
+      Array.from({ length: 6 }, (_, i) =>
+        as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 20000 + i })),
+      ),
     );
     const after = await as(() => costing.findOne(sheet.id));
     expect(after.entries).toHaveLength(6);
@@ -103,12 +133,25 @@ describePg('Project costing and analytics settings', () => {
   });
 
   it('keeps one cost-alert threshold per company', async () => {
-    const saved = await as(() => configs.save({ kind: 'cost-alerts', name: 'Cost overrun alert', config: { threshold: 10 } } as any));
-    await as(() => configs.save({ kind: 'cost-alerts', name: 'Cost overrun alert', config: { threshold: 15 } } as any, saved.id));
+    const saved = await as(() =>
+      configs.save({
+        kind: 'cost-alerts',
+        name: 'Cost overrun alert',
+        config: { threshold: 10 },
+      } as any),
+    );
+    await as(() =>
+      configs.save(
+        { kind: 'cost-alerts', name: 'Cost overrun alert', config: { threshold: 15 } } as any,
+        saved.id,
+      ),
+    );
     const list = await as(() => configs.list('cost-alerts'));
     expect(list).toHaveLength(1);
     expect(list[0].config).toMatchObject({ threshold: 15 });
     expect(await as(() => configs.list('cost-alerts'), B)).toHaveLength(0);
-    await expect(as(() => configs.save({ kind: 'schedule', name: 'Weekly' } as any))).rejects.toThrow(/recipient/);
+    await expect(
+      as(() => configs.save({ kind: 'schedule', name: 'Weekly' } as any)),
+    ).rejects.toThrow(/recipient/);
   });
 });

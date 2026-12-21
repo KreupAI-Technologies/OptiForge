@@ -1,6 +1,13 @@
 import { ForbiddenException } from '@nestjs/common';
-import { allowEntryProblem, ipAllowed, normaliseIp } from '../../../src/common/security/ip-allowlist';
-import { entryIsLive, IpWhitelistService } from '../../../src/modules/it-admin/services/ip-whitelist.service';
+import {
+  allowEntryProblem,
+  ipAllowed,
+  normaliseIp,
+} from '../../../src/common/security/ip-allowlist';
+import {
+  entryIsLive,
+  IpWhitelistService,
+} from '../../../src/modules/it-admin/services/ip-whitelist.service';
 import { AuthService } from '../../../src/modules/auth/auth.service';
 import { TenantContext } from '../../../src/common/tenancy/tenant-context';
 
@@ -38,16 +45,35 @@ describe('IpWhitelistService', () => {
       create: (d: any) => ({ ...d }),
       save: async (d: any) => ({ id: 'new', ...d }),
       remove: async () => undefined,
-      createQueryBuilder: () => ({ update() { return this; }, set() { return this; }, where() { return this; }, execute: async () => undefined }),
+      createQueryBuilder: () => ({
+        update() {
+          return this;
+        },
+        set() {
+          return this;
+        },
+        where() {
+          return this;
+        },
+        execute: async () => undefined,
+      }),
     };
     return new IpWhitelistService(repo as any);
   };
   const asAdmin = <T>(fn: () => Promise<T>) =>
-    TenantContext.run({ companyId: 'c1', userId: 'u', username: 'admin1', isSystemAdmin: false }, fn);
+    TenantContext.run(
+      { companyId: 'c1', userId: 'u', username: 'admin1', isSystemAdmin: false },
+      fn,
+    );
 
   it('allows everything while the company has no live entries', async () => {
     expect(await make([]).check('c1', '198.51.100.1')).toEqual({ allowed: true, enforced: false });
-    expect(await make([{ id: 'a', companyId: 'c1', ipAddress: '10.0.0.0/8', status: 'Inactive' }]).check('c1', '1.2.3.4')).toEqual({ allowed: true, enforced: false });
+    expect(
+      await make([{ id: 'a', companyId: 'c1', ipAddress: '10.0.0.0/8', status: 'Inactive' }]).check(
+        'c1',
+        '1.2.3.4',
+      ),
+    ).toEqual({ allowed: true, enforced: false });
   });
 
   it('enforces live entries', async () => {
@@ -58,23 +84,57 @@ describe('IpWhitelistService', () => {
 
   it('refuses a change that would lock the editor out, and bad addresses', async () => {
     const svc = make([]);
-    await expect(asAdmin(() => svc.create({ companyId: 'c1', ipAddress: '10.0.0.0/8' }, '198.51.100.1'))).rejects.toThrow(/block your own address 198.51.100.1/);
-    await expect(asAdmin(() => svc.create({ companyId: 'c1', ipAddress: 'nope' }, '10.0.0.1'))).rejects.toThrow(/not an IP/);
-    const ok = await asAdmin(() => svc.create({ companyId: 'c1', ipAddress: '198.51.100.0/24', addedBy: 'someone' }, '198.51.100.1'));
+    await expect(
+      asAdmin(() => svc.create({ companyId: 'c1', ipAddress: '10.0.0.0/8' }, '198.51.100.1')),
+    ).rejects.toThrow(/block your own address 198.51.100.1/);
+    await expect(
+      asAdmin(() => svc.create({ companyId: 'c1', ipAddress: 'nope' }, '10.0.0.1')),
+    ).rejects.toThrow(/not an IP/);
+    const ok = await asAdmin(() =>
+      svc.create(
+        { companyId: 'c1', ipAddress: '198.51.100.0/24', addedBy: 'someone' },
+        '198.51.100.1',
+      ),
+    );
     expect(ok).toMatchObject({ type: 'Range', status: 'Active', addedBy: 'admin1' });
-    const listed = make([{ id: 'a', companyId: 'c1', ipAddress: '198.51.100.1', status: 'Active' }, { id: 'b', companyId: 'c1', ipAddress: '10.0.0.0/8', status: 'Active' }]);
-    await expect(asAdmin(() => listed.remove('a', '198.51.100.1'))).rejects.toThrow(/block your own address/);
+    const listed = make([
+      { id: 'a', companyId: 'c1', ipAddress: '198.51.100.1', status: 'Active' },
+      { id: 'b', companyId: 'c1', ipAddress: '10.0.0.0/8', status: 'Active' },
+    ]);
+    await expect(asAdmin(() => listed.remove('a', '198.51.100.1'))).rejects.toThrow(
+      /block your own address/,
+    );
   });
 });
 
 describe('AuthService.assertNetworkAllowed', () => {
   it('refuses a company user off the list, never a system admin, and audits the refusal', async () => {
     const audit = { log: jest.fn(async () => ({})) };
-    const ip = { check: jest.fn(async (_c: string, addr: string) => ({ allowed: addr === '10.0.0.1', enforced: true })) };
-    const svc = new AuthService({} as any, {} as any, { get: (_k: string, d?: any) => d } as any, {} as any, ip as any, audit as any);
-    await expect(svc.assertNetworkAllowed({ id: 'u', companyId: 'c1' }, '10.0.0.1')).resolves.toBeUndefined();
-    await expect(svc.assertNetworkAllowed({ id: 'u', companyId: 'c1' }, '198.51.100.1')).rejects.toThrow(ForbiddenException);
-    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ description: 'Blocked by IP allow-list: 198.51.100.1' }));
-    await expect(svc.assertNetworkAllowed({ id: 'a', companyId: 'c1', isSystemAdmin: true }, '198.51.100.1')).resolves.toBeUndefined();
+    const ip = {
+      check: jest.fn(async (_c: string, addr: string) => ({
+        allowed: addr === '10.0.0.1',
+        enforced: true,
+      })),
+    };
+    const svc = new AuthService(
+      {} as any,
+      {} as any,
+      { get: (_k: string, d?: any) => d } as any,
+      {} as any,
+      ip as any,
+      audit as any,
+    );
+    await expect(
+      svc.assertNetworkAllowed({ id: 'u', companyId: 'c1' }, '10.0.0.1'),
+    ).resolves.toBeUndefined();
+    await expect(
+      svc.assertNetworkAllowed({ id: 'u', companyId: 'c1' }, '198.51.100.1'),
+    ).rejects.toThrow(ForbiddenException);
+    expect(audit.log).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'Blocked by IP allow-list: 198.51.100.1' }),
+    );
+    await expect(
+      svc.assertNetworkAllowed({ id: 'a', companyId: 'c1', isSystemAdmin: true }, '198.51.100.1'),
+    ).resolves.toBeUndefined();
   });
 });

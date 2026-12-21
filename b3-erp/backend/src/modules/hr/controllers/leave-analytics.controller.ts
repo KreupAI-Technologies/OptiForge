@@ -16,10 +16,14 @@ export class LeaveAnalyticsController {
   constructor(private readonly dataSource: DataSource) {}
 
   @Get()
-  @ApiOperation({ summary: 'Leave KPIs, trends, balance health and Bradford scores for a financial year (fy=2026 = Apr 2026 to Mar 2027)' })
+  @ApiOperation({
+    summary:
+      'Leave KPIs, trends, balance health and Bradford scores for a financial year (fy=2026 = Apr 2026 to Mar 2027)',
+  })
   async get(@Query('fy') fy?: string) {
     const fyStart = fy ? Number(String(fy).slice(0, 4)) : fyStartOf(new Date());
-    if (!Number.isInteger(fyStart) || fyStart < 2000 || fyStart > 2100) throw new BadRequestException('fy must be a year like 2026');
+    if (!Number.isInteger(fyStart) || fyStart < 2000 || fyStart > 2100)
+      throw new BadRequestException('fy must be a year like 2026');
     const earliest = fyRange(fyStart - 2).from;
     const rows = await this.dataSource.getRepository(LeaveApplication).find({
       where: { fromDate: MoreThanOrEqual(new Date(earliest)) },
@@ -27,7 +31,11 @@ export class LeaveAnalyticsController {
     });
     const apps: AnalyticsApplication[] = rows.map((a) => ({
       employeeId: a.employeeId,
-      employeeName: a.employee?.fullName || [a.employee?.firstName, a.employee?.lastName].filter(Boolean).join(' ') || a.employee?.employeeCode || '',
+      employeeName:
+        a.employee?.fullName ||
+        [a.employee?.firstName, a.employee?.lastName].filter(Boolean).join(' ') ||
+        a.employee?.employeeCode ||
+        '',
       department: a.employee?.department?.name ?? null,
       leaveType: a.leaveType?.name ?? '',
       fromDate: iso(a.fromDate)!,
@@ -39,9 +47,15 @@ export class LeaveAnalyticsController {
     }));
     const [balances, encashments, headcount] = await Promise.all([
       this.dataSource.getRepository(LeaveBalance).find({ where: { year: fyStart } }),
-      this.dataSource.getRepository(LeaveEncashment).find({ where: { financialYear: fyRange(fyStart).label } }),
+      this.dataSource
+        .getRepository(LeaveEncashment)
+        .find({ where: { financialYear: fyRange(fyStart).label } }),
       this.dataSource.getRepository(Employee).count({
-        where: { status: Not(In([EmployeeStatus.TERMINATED, EmployeeStatus.RESIGNED, EmployeeStatus.RETIRED])) },
+        where: {
+          status: Not(
+            In([EmployeeStatus.TERMINATED, EmployeeStatus.RESIGNED, EmployeeStatus.RETIRED]),
+          ),
+        },
       }),
     ]);
     return leaveAnalytics({
@@ -55,11 +69,19 @@ export class LeaveAnalyticsController {
       ],
       balances: balances.map((b) => ({
         employeeId: b.employeeId,
-        entitlement: Number(b.openingBalance ?? 0) + Number(b.allocated ?? 0) + Number(b.earned ?? 0) + Number(b.carriedForward ?? 0),
+        entitlement:
+          Number(b.openingBalance ?? 0) +
+          Number(b.allocated ?? 0) +
+          Number(b.earned ?? 0) +
+          Number(b.carriedForward ?? 0),
         used: Number(b.used ?? 0),
         available: Number(b.available ?? 0),
       })),
-      encashments: encashments.map((e) => ({ status: e.status, encashedDays: Number(e.encashedDays ?? 0), grossAmount: Number(e.grossAmount ?? 0) })),
+      encashments: encashments.map((e) => ({
+        status: e.status,
+        encashedDays: Number(e.encashedDays ?? 0),
+        grossAmount: Number(e.grossAmount ?? 0),
+      })),
     });
   }
 }

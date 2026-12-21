@@ -1,10 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AIInsight, InsightType, InsightStatus, InsightPriority } from '../entities/ai-insight.entity';
+import {
+  AIInsight,
+  InsightType,
+  InsightStatus,
+  InsightPriority,
+} from '../entities/ai-insight.entity';
 
 @Injectable()
 export class AIInsightService {
@@ -100,19 +102,19 @@ export class AIInsightService {
   async getDashboard(companyId: string): Promise<any> {
     const insights = await this.findAll({ companyId });
 
-    const newInsights = insights.filter(i => i.status === 'new');
+    const newInsights = insights.filter((i) => i.status === 'new');
     const byPriority = {
-      critical: insights.filter(i => i.priority === 'critical').length,
-      high: insights.filter(i => i.priority === 'high').length,
-      medium: insights.filter(i => i.priority === 'medium').length,
-      low: insights.filter(i => i.priority === 'low').length,
+      critical: insights.filter((i) => i.priority === 'critical').length,
+      high: insights.filter((i) => i.priority === 'high').length,
+      medium: insights.filter((i) => i.priority === 'medium').length,
+      low: insights.filter((i) => i.priority === 'low').length,
     };
     const byType = {
-      anomaly: insights.filter(i => i.insightType === 'anomaly').length,
-      prediction: insights.filter(i => i.insightType === 'prediction').length,
-      recommendation: insights.filter(i => i.insightType === 'recommendation').length,
-      alert: insights.filter(i => i.insightType === 'alert').length,
-      trend: insights.filter(i => i.insightType === 'trend').length,
+      anomaly: insights.filter((i) => i.insightType === 'anomaly').length,
+      prediction: insights.filter((i) => i.insightType === 'prediction').length,
+      recommendation: insights.filter((i) => i.insightType === 'recommendation').length,
+      alert: insights.filter((i) => i.insightType === 'alert').length,
+      trend: insights.filter((i) => i.insightType === 'trend').length,
     };
 
     return {

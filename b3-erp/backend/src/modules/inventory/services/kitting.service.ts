@@ -264,7 +264,10 @@ export class KittingService {
    * The lines a completion issues and receives, with item ids from the item
    * master, and the order's warehouse (by id, code or name).
    */
-  private async stockPlan(order: { kitNumber: string | null; orderType: string; warehouse: string | null }, done: number) {
+  private async stockPlan(
+    order: { kitNumber: string | null; orderType: string; warehouse: string | null },
+    done: number,
+  ) {
     if (!order.kitNumber) throw new BadRequestException('The order has no kit');
     const kit = await this.prisma.inventoryKit.findFirst({ where: { kitNumber: order.kitNumber } });
     if (!kit) throw new BadRequestException(`Kit ${order.kitNumber} not found`);

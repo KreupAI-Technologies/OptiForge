@@ -1,10 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AnomalyRecord, AnomalyStatus, AnomalySeverity, AnomalyType } from '../entities/anomaly-record.entity';
+import {
+  AnomalyRecord,
+  AnomalyStatus,
+  AnomalySeverity,
+  AnomalyType,
+} from '../entities/anomaly-record.entity';
 
 @Injectable()
 export class AnomalyRecordService {
@@ -73,7 +75,12 @@ export class AnomalyRecordService {
     return this.anomalyRecordRepository.save(record);
   }
 
-  async resolve(id: string, rootCause: string, resolutionAction: string, resolvedBy: string): Promise<AnomalyRecord> {
+  async resolve(
+    id: string,
+    rootCause: string,
+    resolutionAction: string,
+    resolvedBy: string,
+  ): Promise<AnomalyRecord> {
     const record = await this.findOne(id);
     record.status = 'resolved';
     record.rootCause = rootCause;
@@ -93,20 +100,22 @@ export class AnomalyRecordService {
   async getAnomalyDashboard(companyId: string): Promise<any> {
     const records = await this.findAll({ companyId });
 
-    const activeAnomalies = records.filter(r => r.status === 'detected' || r.status === 'investigating');
+    const activeAnomalies = records.filter(
+      (r) => r.status === 'detected' || r.status === 'investigating',
+    );
     const bySeverity = {
-      critical: records.filter(r => r.severity === 'critical').length,
-      high: records.filter(r => r.severity === 'high').length,
-      medium: records.filter(r => r.severity === 'medium').length,
-      low: records.filter(r => r.severity === 'low').length,
+      critical: records.filter((r) => r.severity === 'critical').length,
+      high: records.filter((r) => r.severity === 'high').length,
+      medium: records.filter((r) => r.severity === 'medium').length,
+      low: records.filter((r) => r.severity === 'low').length,
     };
 
     const byType = {
-      statistical: records.filter(r => r.anomalyType === 'statistical').length,
-      pattern: records.filter(r => r.anomalyType === 'pattern').length,
-      threshold: records.filter(r => r.anomalyType === 'threshold').length,
-      contextual: records.filter(r => r.anomalyType === 'contextual').length,
-      collective: records.filter(r => r.anomalyType === 'collective').length,
+      statistical: records.filter((r) => r.anomalyType === 'statistical').length,
+      pattern: records.filter((r) => r.anomalyType === 'pattern').length,
+      threshold: records.filter((r) => r.anomalyType === 'threshold').length,
+      contextual: records.filter((r) => r.anomalyType === 'contextual').length,
+      collective: records.filter((r) => r.anomalyType === 'collective').length,
     };
 
     return {

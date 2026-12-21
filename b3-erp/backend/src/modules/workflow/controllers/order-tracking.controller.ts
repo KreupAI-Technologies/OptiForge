@@ -22,7 +22,9 @@ export class OrderTrackingController {
    * Get order tracking by order number
    */
   @Get('by-number/:orderNumber')
-  async getOrderTrackingByNumber(@Param('orderNumber') orderNumber: string): Promise<OrderTracking> {
+  async getOrderTrackingByNumber(
+    @Param('orderNumber') orderNumber: string,
+  ): Promise<OrderTracking> {
     const tracking = await this.orderTrackingService.getOrderTrackingByNumber(orderNumber);
     if (!tracking) {
       throw new HttpException('Order tracking not found', HttpStatus.NOT_FOUND);
@@ -34,7 +36,9 @@ export class OrderTrackingController {
    * Get all orders for a customer
    */
   @Get('customer/:customerId')
-  async getCustomerOrderTracking(@Param('customerId') customerId: string): Promise<OrderTracking[]> {
+  async getCustomerOrderTracking(
+    @Param('customerId') customerId: string,
+  ): Promise<OrderTracking[]> {
     return this.orderTrackingService.getCustomerOrderTracking(customerId);
   }
 

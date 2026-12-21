@@ -9,7 +9,13 @@ import {
 export type HandoffStatus = 'pending' | 'in_progress' | 'completed' | 'acknowledged';
 export type HandoffShiftType = 'morning' | 'afternoon' | 'night' | 'custom';
 export type ItemPriority = 'low' | 'medium' | 'high' | 'critical';
-export type ItemCategory = 'safety' | 'quality' | 'production' | 'maintenance' | 'inventory' | 'general';
+export type ItemCategory =
+  | 'safety'
+  | 'quality'
+  | 'production'
+  | 'maintenance'
+  | 'inventory'
+  | 'general';
 
 @Entity('shift_handoffs')
 export class ShiftHandoff {

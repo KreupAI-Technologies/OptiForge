@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   BranchRuleDto,
@@ -37,7 +49,9 @@ export class WorkflowLogicController {
   }
 
   @Put('branch-rules/:id')
-  @ApiOperation({ summary: 'Edit a rule or change its status (activation needs its scenarios to pass)' })
+  @ApiOperation({
+    summary: 'Edit a rule or change its status (activation needs its scenarios to pass)',
+  })
   updateRule(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBranchRuleDto) {
     return this.logic.updateRule(id, dto);
   }

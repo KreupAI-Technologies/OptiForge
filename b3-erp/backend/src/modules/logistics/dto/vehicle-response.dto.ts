@@ -1,10 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  VehicleStatus,
-  VehicleType,
-  OwnershipType,
-  FuelType,
-} from '../entities/vehicle.entity';
+import { VehicleStatus, VehicleType, OwnershipType, FuelType } from '../entities/vehicle.entity';
 
 export class VehicleResponseDto {
   @ApiProperty()

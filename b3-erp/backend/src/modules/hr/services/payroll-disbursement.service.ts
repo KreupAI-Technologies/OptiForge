@@ -59,10 +59,7 @@ export class PayrollDisbursementService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<PayrollDisbursement>,
-  ): Promise<PayrollDisbursement> {
+  async update(id: string, data: Partial<PayrollDisbursement>): Promise<PayrollDisbursement> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

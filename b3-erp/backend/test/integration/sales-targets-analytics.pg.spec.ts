@@ -81,7 +81,12 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
           status: o.status ?? OrderStatus.CONFIRMED,
           salesPersonName: o.seller ?? 'Asha',
           createdBy: o.createdBy ?? 'Asha',
-          shippingAddress: { addressLine1: '1 Main St', city: 'Kochi', state: o.state ?? 'Kerala', country: 'India' },
+          shippingAddress: {
+            addressLine1: '1 Main St',
+            city: 'Kochi',
+            state: o.state ?? 'Kerala',
+            country: 'India',
+          },
           poNumber: o.poNumber,
           subtotal: net,
           taxAmount: tax,
@@ -123,13 +128,20 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
     const events: any = new Proxy({}, { get: () => jest.fn().mockResolvedValue(undefined) });
     orders = new OrderService(prisma, events, undefined, ds);
-    targets = new SalesTargetService(ds.getRepository(SalesTarget), ds.getRepository(PriceListItem), prisma);
+    targets = new SalesTargetService(
+      ds.getRepository(SalesTarget),
+      ds.getRepository(PriceListItem),
+      prisma,
+    );
     analytics = new SalesAnalyticsService(
       prisma,
       ds.getRepository(Quotation),
@@ -151,13 +163,34 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     );
     await as(() =>
       ds.getRepository(PriceListItem).save([
-        { productCode: 'OVEN', productName: 'Oven', category: 'Cooking', basePrice: 1000, currentPrice: 1000, unit: 'Nos', status: 'active' },
-        { productCode: 'SINK', productName: 'Sink', category: 'Washing', basePrice: 500, currentPrice: 500, unit: 'Nos', status: 'active' },
+        {
+          productCode: 'OVEN',
+          productName: 'Oven',
+          category: 'Cooking',
+          basePrice: 1000,
+          currentPrice: 1000,
+          unit: 'Nos',
+          status: 'active',
+        },
+        {
+          productCode: 'SINK',
+          productName: 'Sink',
+          category: 'Washing',
+          basePrice: 500,
+          currentPrice: 500,
+          unit: 'Nos',
+          status: 'active',
+        },
       ]),
     );
     await as(() =>
       ds.getRepository(Discount).save({
-        name: '10 or more ovens', type: 'percentage', value: 10, minQuantity: 10, applicableProducts: ['OVEN'], status: 'active',
+        name: '10 or more ovens',
+        type: 'percentage',
+        value: 10,
+        minQuantity: 10,
+        applicableProducts: ['OVEN'],
+        status: 'active',
       } as any),
     );
   });
@@ -177,8 +210,12 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     const confirmed = await as(() => orders.advance(id, 'confirm', { poNumber: 'PO-9' }));
     expect(confirmed.status).toBe(OrderStatus.CONFIRMED);
     expect(confirmed.poNumber).toBe('PO-9');
-    await expect(as(() => orders.advance(id, 'confirm', { poNumber: 'PO-9' }))).rejects.toThrow(/cannot confirm/);
-    await expect(as(() => orders.advance(id, 'approve'))).rejects.toThrow(/approve a record that you raised/);
+    await expect(as(() => orders.advance(id, 'confirm', { poNumber: 'PO-9' }))).rejects.toThrow(
+      /cannot confirm/,
+    );
+    await expect(as(() => orders.advance(id, 'approve'))).rejects.toThrow(
+      /approve a record that you raised/,
+    );
     const approved = await as(() => orders.advance(id, 'approve'), 'manager');
     expect(approved.status).toBe(OrderStatus.APPROVED);
     const raw: any = await as(() => prisma.salesOrder.findUnique({ where: { id } }));
@@ -188,33 +225,86 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
   });
 
   it('measures targets from booked orders: team, individual, regional and category', async () => {
-    await order({ seller: 'Asha', state: 'Kerala', lines: [{ code: 'OVEN', net: 1000, tax: 180 }, { code: 'SINK', net: 500, tax: 90 }] });
-    await order({ seller: 'Ravi', state: 'Goa', status: OrderStatus.SHIPPED, lines: [{ code: 'SINK', net: 2000, tax: 360 }] });
-    await order({ seller: 'Asha', status: OrderStatus.DRAFT, lines: [{ code: 'OVEN', net: 9999, tax: 0 }] });
-    await order({ seller: 'Asha', status: OrderStatus.CANCELLED, lines: [{ code: 'OVEN', net: 9999, tax: 0 }] });
+    await order({
+      seller: 'Asha',
+      state: 'Kerala',
+      lines: [
+        { code: 'OVEN', net: 1000, tax: 180 },
+        { code: 'SINK', net: 500, tax: 90 },
+      ],
+    });
+    await order({
+      seller: 'Ravi',
+      state: 'Goa',
+      status: OrderStatus.SHIPPED,
+      lines: [{ code: 'SINK', net: 2000, tax: 360 }],
+    });
+    await order({
+      seller: 'Asha',
+      status: OrderStatus.DRAFT,
+      lines: [{ code: 'OVEN', net: 9999, tax: 0 }],
+    });
+    await order({
+      seller: 'Asha',
+      status: OrderStatus.CANCELLED,
+      lines: [{ code: 'OVEN', net: 9999, tax: 0 }],
+    });
     await order({ seller: 'Asha', date: day(-400), lines: [{ code: 'OVEN', net: 7777, tax: 0 }] });
 
-    const range = { startDate: day(-30).toISOString().slice(0, 10), endDate: day(30).toISOString().slice(0, 10) };
-    const team = await as(() => targets.create({ name: 'Team', type: 'team', target: 7000, ...range }));
+    const range = {
+      startDate: day(-30).toISOString().slice(0, 10),
+      endDate: day(30).toISOString().slice(0, 10),
+    };
+    const team = await as(() =>
+      targets.create({ name: 'Team', type: 'team', target: 7000, ...range }),
+    );
     expect(Number(team.achieved)).toBe(3500);
     expect(Number(team.progress)).toBe(50);
     expect(team.daysRemaining).toBeGreaterThan(0);
 
-    const asha = await as(() => targets.create({ name: 'Asha', type: 'individual', assignedTo: 'asha', target: 1000, ...range }));
+    const asha = await as(() =>
+      targets.create({
+        name: 'Asha',
+        type: 'individual',
+        assignedTo: 'asha',
+        target: 1000,
+        ...range,
+      }),
+    );
     expect(Number(asha.achieved)).toBe(1500);
     expect(asha.status).toBe('exceeded');
 
-    const goa = await as(() => targets.create({ name: 'Goa', type: 'regional', region: 'Goa', target: 4000, ...range }));
+    const goa = await as(() =>
+      targets.create({ name: 'Goa', type: 'regional', region: 'Goa', target: 4000, ...range }),
+    );
     expect(Number(goa.achieved)).toBe(2000);
 
-    const washing = await as(() => targets.create({ name: 'Sinks', type: 'category', category: 'Washing', target: 5000, ...range }));
+    const washing = await as(() =>
+      targets.create({
+        name: 'Sinks',
+        type: 'category',
+        category: 'Washing',
+        target: 5000,
+        ...range,
+      }),
+    );
     expect(Number(washing.achieved)).toBe(2500);
     const lines = await as(() => targets.contributions(washing.id));
     expect(lines.map((l) => l.value)).toEqual([2000, 500]);
 
-    await expect(as(() => targets.create({ name: 'Bad', type: 'individual', target: 10, ...range }))).rejects.toThrow(/sales person/);
     await expect(
-      as(() => targets.create({ name: 'Bad', type: 'team', target: 10, startDate: range.endDate, endDate: range.startDate })),
+      as(() => targets.create({ name: 'Bad', type: 'individual', target: 10, ...range })),
+    ).rejects.toThrow(/sales person/);
+    await expect(
+      as(() =>
+        targets.create({
+          name: 'Bad',
+          type: 'team',
+          target: 10,
+          startDate: range.endDate,
+          endDate: range.startDate,
+        }),
+      ),
     ).rejects.toThrow(/end on or after/);
 
     const listed = await as(() => targets.findAll());
@@ -229,7 +319,10 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     expect(acme.totalOrders).toBe(2);
 
     const products = await as(() => analytics.getProducts());
-    expect(products.find((p) => p.code === 'SINK')).toMatchObject({ revenue: 2500, category: 'Washing' });
+    expect(products.find((p) => p.code === 'SINK')).toMatchObject({
+      revenue: 2500,
+      category: 'Washing',
+    });
 
     const forecast = await as(() => analytics.getForecast());
     expect(forecast).toHaveLength(15);
@@ -243,7 +336,9 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
 
     const from = `${thisYear - 2}-01-01`;
     const to = new Date().toISOString().slice(0, 10);
-    const bySeller = await as(() => reports.generate({ type: 'salesperson', fromDate: from, toDate: to }));
+    const bySeller = await as(() =>
+      reports.generate({ type: 'salesperson', fromDate: from, toDate: to }),
+    );
     expect(bySeller.data!.rows).toEqual([
       expect.objectContaining({ name: 'Asha', orders: 2, revenue: 9277 }),
       expect.objectContaining({ name: 'Ravi', orders: 1, revenue: 2000 }),
@@ -252,25 +347,38 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     const list = await as(() => reports.findAll());
     expect(list[0].data).toBeNull();
     expect((await as(() => reports.findOne(bySeller.id))).data!.rows).toHaveLength(2);
-    await expect(as(() => reports.generate({ type: 'sales', fromDate: to, toDate: from }))).rejects.toThrow(/end on or after/);
+    await expect(
+      as(() => reports.generate({ type: 'sales', fromDate: to, toDate: from })),
+    ).rejects.toThrow(/end on or after/);
   });
 
   it('keeps one default payment term and protects terms in use', async () => {
     const net45 = await as(() => terms.create({ code: 'net45', name: 'Net 45', dueDays: 45 }));
-    const net60 = await as(() => terms.create({ code: 'NET60', name: 'Net 60', dueDays: 60, advancePercent: 20 }));
+    const net60 = await as(() =>
+      terms.create({ code: 'NET60', name: 'Net 60', dueDays: 60, advancePercent: 20 }),
+    );
     expect(net45.code).toBe('NET45');
     expect(Number(net60.balancePercent)).toBe(80);
-    await expect(as(() => terms.create({ code: 'NET45', name: 'Again', dueDays: 1 }))).rejects.toThrow(/already exist/);
+    await expect(
+      as(() => terms.create({ code: 'NET45', name: 'Again', dueDays: 1 })),
+    ).rejects.toThrow(/already exist/);
 
     await as(() => terms.setDefault(net45.id));
     await as(() => terms.setDefault(net60.id));
     const all = await as(() => terms.findAll());
     expect(all.filter((t) => t.isDefault).map((t) => t.code)).toEqual(['NET60']);
-    await expect(as(() => terms.update(net60.id, { status: 'inactive' as any }))).rejects.toThrow(/default/);
+    await expect(as(() => terms.update(net60.id, { status: 'inactive' as any }))).rejects.toThrow(
+      /default/,
+    );
 
     await as(() =>
       prisma.salesOrder.create({
-        data: { orderNumber: 'SO-PT-1', customerName: 'X', paymentTerms: 'Net 45', companyId: A } as any,
+        data: {
+          orderNumber: 'SO-PT-1',
+          customerName: 'X',
+          paymentTerms: 'Net 45',
+          companyId: A,
+        } as any,
       }),
     );
     expect((await as(() => terms.findAll())).find((t) => t.code === 'NET45')?.usageCount).toBe(1);
@@ -285,8 +393,18 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
         { productCode: 'NOPE', quantity: 1 },
       ]),
     );
-    expect(lines[0]).toMatchObject({ priced: true, listPrice: 1000, netPrice: 900, discountPercent: 10 });
-    expect(lines[1]).toMatchObject({ priced: true, listPrice: 500, netPrice: 500, discountPercent: 0 });
+    expect(lines[0]).toMatchObject({
+      priced: true,
+      listPrice: 1000,
+      netPrice: 900,
+      discountPercent: 10,
+    });
+    expect(lines[1]).toMatchObject({
+      priced: true,
+      listPrice: 500,
+      netPrice: 500,
+      discountPercent: 0,
+    });
     expect(lines[2]).toMatchObject({ priced: false });
     expect(lines[2].message).toMatch(/No active list price/);
   });
@@ -295,7 +413,9 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     const svc = new PriceListItemService(ds.getRepository(PriceListItem));
     const { updated } = await as(() => svc.bulkUpdate({ percent: 10, category: 'Washing' }));
     expect(updated).toBe(1);
-    const sink = await as(() => ds.getRepository(PriceListItem).findOneByOrFail({ productCode: 'SINK' }));
+    const sink = await as(() =>
+      ds.getRepository(PriceListItem).findOneByOrFail({ productCode: 'SINK' }),
+    );
     expect(Number(sink.currentPrice)).toBe(550);
     expect(Number(sink.priceChangePercent)).toBe(10);
     await expect(as(() => svc.bulkUpdate({ percent: 0 }))).rejects.toThrow(/non-zero/);
@@ -305,30 +425,61 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
   it('applies a special price only once someone approves it', async () => {
     const svc = new SpecialPriceService(ds.getRepository(SpecialPrice));
     const sp = await as(() =>
-      svc.create({ customerName: 'Acme Kitchens', customerType: 'dealer', productCode: 'SINK', standardPrice: 500, specialPrice: 400, approvedBy: 'me', status: 'active' } as any),
+      svc.create({
+        customerName: 'Acme Kitchens',
+        customerType: 'dealer',
+        productCode: 'SINK',
+        standardPrice: 500,
+        specialPrice: 400,
+        approvedBy: 'me',
+        status: 'active',
+      } as any),
     );
     expect(sp.status).toBe('pending_approval');
     expect(sp.approvedBy ?? null).toBeNull();
     expect(Number(sp.discountPercent)).toBe(20);
-    let [line] = await as(() => pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]));
+    let [line] = await as(() =>
+      pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]),
+    );
     expect(line.netPrice).toBe(500);
     const ok = await as(() => svc.approve(sp.id), 'manager');
     expect(ok).toMatchObject({ status: 'active', approvedBy: 'manager' });
-    [line] = await as(() => pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]));
+    [line] = await as(() =>
+      pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]),
+    );
     expect(line.netPrice).toBe(400);
     const repriced = await as(() => svc.update(sp.id, { specialPrice: 380 } as any));
     expect(repriced.status).toBe('pending_approval');
-    await expect(as(() => svc.create({ customerName: 'X', productCode: 'SINK', standardPrice: 100, specialPrice: 200 } as any))).rejects.toThrow(/above the standard/);
+    await expect(
+      as(() =>
+        svc.create({
+          customerName: 'X',
+          productCode: 'SINK',
+          standardPrice: 100,
+          specialPrice: 200,
+        } as any),
+      ),
+    ).rejects.toThrow(/above the standard/);
   });
 
-  it('reports a promotion\'s sales from booked orders in its window', async () => {
+  it("reports a promotion's sales from booked orders in its window", async () => {
     const promo = await as(() =>
       ds.getRepository(Promotion).save({
-        name: 'Sink fest', type: 'seasonal', discountType: 'percentage', discountValue: 5, status: 'active',
-        applicableProducts: ['SINK'], startDate: day(-10), endDate: day(10),
+        name: 'Sink fest',
+        type: 'seasonal',
+        discountType: 'percentage',
+        discountValue: 5,
+        status: 'active',
+        applicableProducts: ['SINK'],
+        startDate: day(-10),
+        endDate: day(10),
       } as any),
     );
-    const svc = new PromotionService(ds.getRepository(Promotion), prisma, ds.getRepository(PriceListItem));
+    const svc = new PromotionService(
+      ds.getRepository(Promotion),
+      prisma,
+      ds.getRepository(PriceListItem),
+    );
     const perf = await as(() => svc.performance(promo.id));
     expect(perf.orders).toBe(2);
     expect(perf.revenue).toBe(2500);

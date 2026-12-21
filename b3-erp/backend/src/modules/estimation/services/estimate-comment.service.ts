@@ -10,18 +10,12 @@ export class EstimateCommentService {
     private estimateCommentRepository: Repository<EstimateComment>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<EstimateComment>,
-  ): Promise<EstimateComment> {
+  async create(companyId: string, data: Partial<EstimateComment>): Promise<EstimateComment> {
     const entity = this.estimateCommentRepository.create({ ...data, companyId });
     return this.estimateCommentRepository.save(entity);
   }
 
-  async findByEstimate(
-    companyId: string,
-    estimateId: string,
-  ): Promise<EstimateComment[]> {
+  async findByEstimate(companyId: string, estimateId: string): Promise<EstimateComment[]> {
     return this.estimateCommentRepository.find({
       where: { companyId, estimateId },
       order: { createdAt: 'ASC' },

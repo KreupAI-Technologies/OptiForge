@@ -23,7 +23,9 @@ export class PmEngineeringApprovals1797438757617 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "site_surveys" DROP COLUMN IF EXISTS "status"`);
-    await queryRunner.query(`ALTER TABLE "pm_bom_items" DROP COLUMN IF EXISTS "locked_by", DROP COLUMN IF EXISTS "locked"`);
+    await queryRunner.query(
+      `ALTER TABLE "pm_bom_items" DROP COLUMN IF EXISTS "locked_by", DROP COLUMN IF EXISTS "locked"`,
+    );
     await queryRunner.query(`ALTER TABLE "boqs"
       DROP COLUMN IF EXISTS "rejectionReason", DROP COLUMN IF EXISTS "approvedAt", DROP COLUMN IF EXISTS "approvedBy"`);
   }

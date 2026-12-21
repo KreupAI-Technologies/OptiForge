@@ -227,7 +227,10 @@ export class WorkflowDefinitionVersion {
   definitionId: string;
 
   @ManyToOne(() => WorkflowDefinition, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'definitionId', foreignKeyConstraintName: 'FK_workflow_definition_versions_definition' })
+  @JoinColumn({
+    name: 'definitionId',
+    foreignKeyConstraintName: 'FK_workflow_definition_versions_definition',
+  })
   definition: WorkflowDefinition;
 
   @Column({ type: 'int' })

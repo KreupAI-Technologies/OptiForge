@@ -44,15 +44,17 @@ export class EquipmentHealth {
   healthStatus: HealthStatus;
 
   @Column({ type: 'jsonb', nullable: true })
-  sensorReadings: {
-    sensorId: string;
-    sensorName: string;
-    value: number;
-    unit: string;
-    status: string;
-    threshold: { min: number; max: number };
-    trend: 'increasing' | 'stable' | 'decreasing';
-  }[] | null;
+  sensorReadings:
+    | {
+        sensorId: string;
+        sensorName: string;
+        value: number;
+        unit: string;
+        status: string;
+        threshold: { min: number; max: number };
+        trend: 'increasing' | 'stable' | 'decreasing';
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   vibrationAnalysis: {
@@ -73,23 +75,27 @@ export class EquipmentHealth {
   } | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  wearAnalysis: {
-    component: string;
-    currentWear: number;
-    maxWear: number;
-    remainingLife: number;
-    recommendedAction: string;
-  }[] | null;
+  wearAnalysis:
+    | {
+        component: string;
+        currentWear: number;
+        maxWear: number;
+        remainingLife: number;
+        recommendedAction: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  predictedFailures: {
-    component: string;
-    failureType: string;
-    probability: number;
-    estimatedTimeToFailure: number;
-    impact: string;
-    recommendedAction: string;
-  }[] | null;
+  predictedFailures:
+    | {
+        component: string;
+        failureType: string;
+        probability: number;
+        estimatedTimeToFailure: number;
+        impact: string;
+        recommendedAction: string;
+      }[]
+    | null;
 
   @Column({ name: 'mtbf_hours', type: 'decimal', precision: 10, scale: 2, nullable: true })
   mtbfHours: number | null;
@@ -107,13 +113,15 @@ export class EquipmentHealth {
   nextMaintenanceDue: Date | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  maintenanceRecommendations: {
-    type: string;
-    priority: string;
-    description: string;
-    estimatedCost: number;
-    estimatedDowntime: number;
-  }[] | null;
+  maintenanceRecommendations:
+    | {
+        type: string;
+        priority: string;
+        description: string;
+        estimatedCost: number;
+        estimatedDowntime: number;
+      }[]
+    | null;
 
   @Column({ name: 'recorded_by' })
   recordedBy: string;

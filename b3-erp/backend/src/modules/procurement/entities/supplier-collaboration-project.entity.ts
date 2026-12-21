@@ -14,7 +14,9 @@ import {
  */
 @Entity('procurement_supplier_collab_projects')
 @Index('IDX_supplier_collab_projects_company_status', ['companyId', 'status'])
-@Index('IDX_supplier_collab_projects_company_number', ['companyId', 'projectNumber'], { unique: true })
+@Index('IDX_supplier_collab_projects_company_number', ['companyId', 'projectNumber'], {
+  unique: true,
+})
 export class SupplierCollaborationProject {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -64,7 +66,13 @@ export class SupplierCollaborationProject {
   team: string[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  history: Array<{ from: string | null; to: string; at: string; by: string | null; notes?: string | null }>;
+  history: Array<{
+    from: string | null;
+    to: string;
+    at: string;
+    by: string | null;
+    notes?: string | null;
+  }>;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   createdBy: string | null;

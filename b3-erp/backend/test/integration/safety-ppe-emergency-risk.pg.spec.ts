@@ -66,34 +66,54 @@ describePg('Safety PPE, emergency and risk workflows', () => {
 
   it('PPE: receive, issue, return, lose and replace move the stock', async () => {
     const helmet = await as('store', () =>
-      ppe.addItem({ itemName: 'Safety helmet', category: 'Head', reorderLevel: 2, openingStock: 3, replaceEveryDays: 365 }),
+      ppe.addItem({
+        itemName: 'Safety helmet',
+        category: 'Head',
+        reorderLevel: 2,
+        openingStock: 3,
+        replaceEveryDays: 365,
+      }),
     );
     expect(helmet).toMatchObject({ itemCode: 'PPE-0001', inStock: 3, status: 'in-stock' });
-    await expect(as('store', () => ppe.addItem({ itemName: 'Safety helmet', category: 'Head', reorderLevel: 1 }))).rejects.toThrow(/already in the store/);
+    await expect(
+      as('store', () =>
+        ppe.addItem({ itemName: 'Safety helmet', category: 'Head', reorderLevel: 1 }),
+      ),
+    ).rejects.toThrow(/already in the store/);
 
-    const i1 = await as('store', () => ppe.issue({ stockId: helmet.id, employeeName: 'Ravi', department: 'Welding' }));
+    const i1 = await as('store', () =>
+      ppe.issue({ stockId: helmet.id, employeeName: 'Ravi', department: 'Welding' }),
+    );
     expect(i1).toMatchObject({ recordType: 'issue', status: 'issued', condition: 'New' });
     expect(i1.itemCode).toMatch(/^ISS-\d{4}-0001$/);
     expect(i1.nextReplacement! > today).toBe(true);
-    await expect(as('store', () => ppe.issue({ stockId: helmet.id, employeeName: 'Anu', quantity: 3 }))).rejects.toThrow(/Only 2/);
+    await expect(
+      as('store', () => ppe.issue({ stockId: helmet.id, employeeName: 'Anu', quantity: 3 })),
+    ).rejects.toThrow(/Only 2/);
     const i2 = await as('store', () => ppe.issue({ stockId: helmet.id, employeeName: 'Anu' }));
     let item = await ppe.findOne(helmet.id);
     expect(item).toMatchObject({ inStock: 1, status: 'reorder' });
 
     // Returned in good condition goes back on the shelf; lost is written off.
     await as('store', () => ppe.returnIssue(i1.id, 'Good'));
-    await expect(as('store', () => ppe.returnIssue(i1.id, 'Good'))).rejects.toThrow(/already returned/);
+    await expect(as('store', () => ppe.returnIssue(i1.id, 'Good'))).rejects.toThrow(
+      /already returned/,
+    );
     await as('store', () => ppe.reportLost(i2.id, 'Fell from scaffold'));
     item = await ppe.findOne(helmet.id);
     expect(item.inStock).toBe(2);
 
     const i3 = await as('store', () => ppe.issue({ stockId: helmet.id, employeeName: 'Ravi' }));
-    const { returned, issued } = await as('store', () => ppe.replace(i3.id, 'Damaged', 'Cracked shell'));
+    const { returned, issued } = await as('store', () =>
+      ppe.replace(i3.id, 'Damaged', 'Cracked shell'),
+    );
     expect(returned).toMatchObject({ status: 'replaced', condition: 'Damaged' });
     expect(issued).toMatchObject({ status: 'issued', employeeName: 'Ravi' });
     item = await ppe.findOne(helmet.id);
     expect(item).toMatchObject({ inStock: 0, status: 'out-of-stock' });
-    await expect(as('store', () => ppe.replace(issued.id, 'Damaged', 'again'))).rejects.toThrow(/Only 0/);
+    await expect(as('store', () => ppe.replace(issued.id, 'Damaged', 'again'))).rejects.toThrow(
+      /Only 0/,
+    );
 
     item = await as('store', () => ppe.receive(helmet.id, { quantity: 10, reference: 'GRN-1' }));
     expect(item).toMatchObject({ inStock: 10, status: 'in-stock' });
@@ -104,10 +124,23 @@ describePg('Safety PPE, emergency and risk workflows', () => {
 
   it('Emergency: drill scheduled and completed, plan approved by someone else, reviewed and acknowledged', async () => {
     await expect(
-      as('hse', () => drills.scheduleDrill({ drillType: 'Fire evacuation', location: 'Plant', scheduledDate: '2000-01-01', coordinator: 'A' })),
+      as('hse', () =>
+        drills.scheduleDrill({
+          drillType: 'Fire evacuation',
+          location: 'Plant',
+          scheduledDate: '2000-01-01',
+          coordinator: 'A',
+        }),
+      ),
     ).rejects.toThrow(/today or later/);
     const plan = await as('hse', () =>
-      drills.createPlan({ name: 'Fire response', scenario: 'Fire evacuation', priority: 'Critical', coordinators: ['Meera'], steps: ['Raise alarm', 'Evacuate'] }),
+      drills.createPlan({
+        name: 'Fire response',
+        scenario: 'Fire evacuation',
+        priority: 'Critical',
+        coordinators: ['Meera'],
+        steps: ['Raise alarm', 'Evacuate'],
+      }),
     );
     expect(plan).toMatchObject({ code: 'EP-001', status: 'draft' });
     await expect(as('hse', () => drills.approvePlan(plan.id))).rejects.toThrow(/author/);
@@ -116,13 +149,21 @@ describePg('Safety PPE, emergency and risk workflows', () => {
     expect(active).toMatchObject({ status: 'active', conductedDate: today });
     expect(active.scheduledDate > today).toBe(true);
     await as('emp', () => drills.acknowledgePlan(plan.id));
-    await expect(as('emp', () => drills.acknowledgePlan(plan.id))).rejects.toThrow(/already acknowledged/);
+    await expect(as('emp', () => drills.acknowledgePlan(plan.id))).rejects.toThrow(
+      /already acknowledged/,
+    );
     const reviewed = await as('hse', () => drills.reviewPlan(plan.id, 'Exit routes unchanged'));
     expect(reviewed.meta.reviews).toHaveLength(1);
     await expect(as('hse', () => drills.remove(plan.id))).rejects.toThrow(/Retire/);
 
     const drill = await as('hse', () =>
-      drills.scheduleDrill({ drillType: 'Fire evacuation', location: 'Block A', scheduledDate: today, coordinator: 'Meera', planId: plan.id }),
+      drills.scheduleDrill({
+        drillType: 'Fire evacuation',
+        location: 'Block A',
+        scheduledDate: today,
+        coordinator: 'Meera',
+        planId: plan.id,
+      }),
     );
     expect(drill.code).toMatch(/^DRL-\d{4}-0001$/);
     expect(drill.meta.planCode).toBe('EP-001');
@@ -131,39 +172,97 @@ describePg('Safety PPE, emergency and risk workflows', () => {
         participants: 120,
         evacuationMinutes: 4,
         rating: 'Satisfactory',
-        observations: [{ text: 'Stairwell 4 light flickering', priority: 'High', owner: 'Maintenance' }],
+        observations: [
+          { text: 'Stairwell 4 light flickering', priority: 'High', owner: 'Maintenance' },
+        ],
       }),
     );
     expect(done).toMatchObject({ status: 'completed', participants: 120, duration: '4 min' });
-    await expect(as('hse', () => drills.cancelDrill(drill.id, 'x'))).rejects.toThrow(/scheduled drill/);
-    const closed = await as('maint', () => drills.closeObservation(drill.id, 0, 'Fitting replaced'));
+    await expect(as('hse', () => drills.cancelDrill(drill.id, 'x'))).rejects.toThrow(
+      /scheduled drill/,
+    );
+    const closed = await as('maint', () =>
+      drills.closeObservation(drill.id, 0, 'Fitting replaced'),
+    );
     expect(closed.meta.observations[0]).toMatchObject({ done: true, doneBy: 'maint' });
     await expect(as('hse', () => drills.remove(drill.id))).rejects.toThrow(/kept for the record/);
 
-    const c = await as('hse', () => drills.addContact({ kind: 'external', contactName: 'City Fire Station', role: 'Fire brigade', phone: '101' }));
+    const c = await as('hse', () =>
+      drills.addContact({
+        kind: 'external',
+        contactName: 'City Fire Station',
+        role: 'Fire brigade',
+        phone: '101',
+      }),
+    );
     expect(c).toMatchObject({ code: 'EC-0001', serviceType: 'Fire brigade' });
-    const c2 = await as('hse', () => drills.updateContact(c.id, { kind: 'internal', contactName: 'Meera', role: 'Fire warden', phone: '+91 98450 00000', ext: '221' }));
+    const c2 = await as('hse', () =>
+      drills.updateContact(c.id, {
+        kind: 'internal',
+        contactName: 'Meera',
+        role: 'Fire warden',
+        phone: '+91 98450 00000',
+        ext: '221',
+      }),
+    );
     expect(c2.serviceType).toBeNull();
     expect(c2.meta.ext).toBe('221');
   });
 
   it('Risk: identify, assess, control, residual and close', async () => {
-    const h = await as('hse', () => hazards.identify({ title: 'Unguarded press', category: 'Mechanical', location: 'Press shop' }));
+    const h = await as('hse', () =>
+      hazards.identify({
+        title: 'Unguarded press',
+        category: 'Mechanical',
+        location: 'Press shop',
+      }),
+    );
     expect(h).toMatchObject({ status: 'identified', identifiedBy: 'hse' });
     expect(h.code).toMatch(/^HAZ-\d{4}-0001$/);
-    await expect(as('hse', () => hazards.addControl(h.id, { control: 'x', hierarchy: 'Engineering', owner: 'm', dueDate: today }))).rejects.toThrow(/assessed/);
-    const assessed = await as('hse', () => hazards.assess(h.id, { severity: 5, likelihood: 4, owner: 'Press supervisor' }));
+    await expect(
+      as('hse', () =>
+        hazards.addControl(h.id, {
+          control: 'x',
+          hierarchy: 'Engineering',
+          owner: 'm',
+          dueDate: today,
+        }),
+      ),
+    ).rejects.toThrow(/assessed/);
+    const assessed = await as('hse', () =>
+      hazards.assess(h.id, { severity: 5, likelihood: 4, owner: 'Press supervisor' }),
+    );
     expect(assessed).toMatchObject({ riskScore: 20, riskLevel: 'Critical', status: 'assessed' });
-    await expect(as('hse', () => hazards.residual(h.id, { severity: 2, likelihood: 2 }))).rejects.toThrow(/at least one control/);
-    await as('hse', () => hazards.addControl(h.id, { control: 'Fit light curtain', hierarchy: 'Engineering', owner: 'maint', dueDate: today }));
-    await expect(as('hse', () => hazards.residual(h.id, { severity: 2, likelihood: 2 }))).rejects.toThrow(/not in place/);
+    await expect(
+      as('hse', () => hazards.residual(h.id, { severity: 2, likelihood: 2 })),
+    ).rejects.toThrow(/at least one control/);
+    await as('hse', () =>
+      hazards.addControl(h.id, {
+        control: 'Fit light curtain',
+        hierarchy: 'Engineering',
+        owner: 'maint',
+        dueDate: today,
+      }),
+    );
+    await expect(
+      as('hse', () => hazards.residual(h.id, { severity: 2, likelihood: 2 })),
+    ).rejects.toThrow(/not in place/);
     await as('maint', () => hazards.implementControl(h.id, 0, 'Installed'));
-    await expect(as('hse', () => hazards.residual(h.id, { severity: 5, likelihood: 5 }))).rejects.toThrow(/higher than the initial/);
+    await expect(
+      as('hse', () => hazards.residual(h.id, { severity: 5, likelihood: 5 })),
+    ).rejects.toThrow(/higher than the initial/);
     const high = await as('hse', () => hazards.residual(h.id, { severity: 5, likelihood: 2 }));
     expect(high.meta.residual).toMatchObject({ score: 10, level: 'High' });
     await expect(as('plant-head', () => hazards.close(h.id, 'ok'))).rejects.toThrow(/still High/);
     await as('hse', () => hazards.reopen(h.id, 'Need a guard as well'));
-    await as('hse', () => hazards.addControl(h.id, { control: 'Fixed guard', hierarchy: 'Engineering', owner: 'maint', dueDate: today }));
+    await as('hse', () =>
+      hazards.addControl(h.id, {
+        control: 'Fixed guard',
+        hierarchy: 'Engineering',
+        owner: 'maint',
+        dueDate: today,
+      }),
+    );
     await as('maint', () => hazards.implementControl(h.id, 1));
     await as('hse', () => hazards.residual(h.id, { severity: 2, likelihood: 2 }));
     await expect(as('hse', () => hazards.close(h.id, 'ok'))).rejects.toThrow(/cannot close/);

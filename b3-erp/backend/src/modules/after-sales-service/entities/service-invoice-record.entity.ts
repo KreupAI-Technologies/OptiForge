@@ -22,7 +22,13 @@ import { AfterSalesEvent } from './warranty-record.entity';
  *
  * Finance owns the posted invoice; payment status is read back from it.
  */
-export const SERVICE_INVOICE_TYPES = ['field_service', 'contract', 'installation', 'service', 'parts'] as const;
+export const SERVICE_INVOICE_TYPES = [
+  'field_service',
+  'contract',
+  'installation',
+  'service',
+  'parts',
+] as const;
 export type ServiceInvoiceStatus = 'draft' | 'posted' | 'partially_paid' | 'paid' | 'cancelled';
 
 export interface ServiceInvoiceLine {
@@ -35,7 +41,9 @@ export interface ServiceInvoiceLine {
 }
 
 @Index('service_invoices_invoiceCode_companyId_key', ['invoiceCode', 'companyId'], { unique: true })
-@Index('service_invoices_invoiceNumber_companyId_key', ['invoiceNumber', 'companyId'], { unique: true })
+@Index('service_invoices_invoiceNumber_companyId_key', ['invoiceNumber', 'companyId'], {
+  unique: true,
+})
 @Index('IDX_service_invoices_company_status', ['companyId', 'status'])
 @Entity('service_invoices')
 export class ServiceInvoiceRecord {

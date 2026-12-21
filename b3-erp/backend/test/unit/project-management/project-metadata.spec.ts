@@ -2,7 +2,9 @@ import { projectMetadata } from '../../../src/modules/project-management/project
 
 describe('projectMetadata', () => {
   it('keeps contract value and department with other metadata', () => {
-    expect(projectMetadata({ phase: 'Design' }, { contractValue: 2000, department: ' Projects ' })).toEqual({
+    expect(
+      projectMetadata({ phase: 'Design' }, { contractValue: 2000, department: ' Projects ' }),
+    ).toEqual({
       phase: 'Design',
       contractValue: 2000,
       department: 'Projects',

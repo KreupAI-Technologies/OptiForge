@@ -7,7 +7,14 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * notification prefs, integration endpoints and configurator steps (no screen
  * or rule used them).
  */
-const TABLES = ['cpq_workflow_requests', 'cpq_quote_versions_list', 'cpq_notification_prefs', 'cpq_permission_roles', 'cpq_integration_endpoints', 'cpq_config_steps'];
+const TABLES = [
+  'cpq_workflow_requests',
+  'cpq_quote_versions_list',
+  'cpq_notification_prefs',
+  'cpq_permission_roles',
+  'cpq_integration_endpoints',
+  'cpq_config_steps',
+];
 
 export class DropCpqStandInTables1798050000000 implements MigrationInterface {
   name = 'DropCpqStandInTables1798050000000';
@@ -111,11 +118,23 @@ export class DropCpqStandInTables1798050000000 implements MigrationInterface {
     ADD CONSTRAINT "PK_f3449ac9a08fe052a5adac0d2d0" PRIMARY KEY (id)`);
     await queryRunner.query(`ALTER TABLE ONLY cpq_permission_roles
     ADD CONSTRAINT "PK_ff6d73838b3072b6cf6b1355754" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_5e0438bdc3299ff0d46d4683b4" ON cpq_permission_roles USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_68988242a28f372660298d61a7" ON cpq_integration_endpoints USING btree ("companyId", system)`);
-    await queryRunner.query(`CREATE INDEX "IDX_6dc7c2b470ad1db2519214a57b" ON cpq_config_steps USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_8e174267eca1ff5bfed81a472c" ON cpq_notification_prefs USING btree ("companyId", "settingType")`);
-    await queryRunner.query(`CREATE INDEX "IDX_bf84e7d58581b81043e6471758" ON cpq_workflow_requests USING btree ("companyId", "requestType")`);
-    await queryRunner.query(`CREATE INDEX "IDX_c790d31a4f212ea02136cf755b" ON cpq_quote_versions_list USING btree ("companyId", "quoteNumber")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_5e0438bdc3299ff0d46d4683b4" ON cpq_permission_roles USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_68988242a28f372660298d61a7" ON cpq_integration_endpoints USING btree ("companyId", system)`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_6dc7c2b470ad1db2519214a57b" ON cpq_config_steps USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_8e174267eca1ff5bfed81a472c" ON cpq_notification_prefs USING btree ("companyId", "settingType")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_bf84e7d58581b81043e6471758" ON cpq_workflow_requests USING btree ("companyId", "requestType")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_c790d31a4f212ea02136cf755b" ON cpq_quote_versions_list USING btree ("companyId", "quoteNumber")`,
+    );
   }
 }

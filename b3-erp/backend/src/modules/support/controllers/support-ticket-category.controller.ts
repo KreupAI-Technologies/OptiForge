@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportTicketCategoryService } from '../services/support-ticket-category.service';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
@@ -20,9 +11,7 @@ export class SupportTicketCategoryController {
   constructor(private readonly service: SupportTicketCategoryService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId: string,
-  ): Promise<SupportTicketCategory[]> {
+  findAll(@Query('companyId') companyId: string): Promise<SupportTicketCategory[]> {
     return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
@@ -33,7 +22,8 @@ export class SupportTicketCategoryController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportTicketCategory)) body: Partial<SupportTicketCategory> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportTicketCategory))
+    body: Partial<SupportTicketCategory> & { companyId: string },
   ): Promise<SupportTicketCategory> {
     return this.service.create({
       ...body,

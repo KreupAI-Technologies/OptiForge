@@ -5,35 +5,35 @@ import { BOMHeader } from '../entities/bom-header.entity';
 
 @Controller('api/technical-design')
 export class TechnicalDesignController {
-    constructor(private readonly service: TechnicalDesignService) { }
+  constructor(private readonly service: TechnicalDesignService) {}
 
-    @Get('at-risk/:projectId')
-    getAtRiskTasks(@Param('projectId') projectId: string) {
-        return this.service.getAtRiskDesignTasks(projectId);
-    }
+  @Get('at-risk/:projectId')
+  getAtRiskTasks(@Param('projectId') projectId: string) {
+    return this.service.getAtRiskDesignTasks(projectId);
+  }
 
-    @Post('bom')
-    createBOM(@Body(new EntityBodyPipe(BOMHeader)) data: { projectId: string; name: string }) {
-        return this.service.createBOMHeader(data.projectId, data.name);
-    }
+  @Post('bom')
+  createBOM(@Body(new EntityBodyPipe(BOMHeader)) data: { projectId: string; name: string }) {
+    return this.service.createBOMHeader(data.projectId, data.name);
+  }
 
-    @Get('bom/:id')
-    getBOM(@Param('id') id: string) {
-        return this.service.getBOM(id);
-    }
+  @Get('bom/:id')
+  getBOM(@Param('id') id: string) {
+    return this.service.getBOM(id);
+  }
 
-    @Post('bom/:id/explode')
-    explodeBOM(@Param('id') id: string, @Body() data: { itemId: string; quantity: number }) {
-        return this.service.explodePrototypeToBOM(id, data.itemId, data.quantity);
-    }
+  @Post('bom/:id/explode')
+  explodeBOM(@Param('id') id: string, @Body() data: { itemId: string; quantity: number }) {
+    return this.service.explodePrototypeToBOM(id, data.itemId, data.quantity);
+  }
 
-    @Patch('bom/:id/verify')
-    verifyBOM(@Param('id') id: string) {
-        return this.service.verifyAndLockBOM(id);
-    }
+  @Patch('bom/:id/verify')
+  verifyBOM(@Param('id') id: string) {
+    return this.service.verifyAndLockBOM(id);
+  }
 
-    @Patch('bom/:id/release')
-    releaseBOM(@Param('id') id: string) {
-        return this.service.releaseBOM(id);
-    }
+  @Patch('bom/:id/release')
+  releaseBOM(@Param('id') id: string) {
+    return this.service.releaseBOM(id);
+  }
 }

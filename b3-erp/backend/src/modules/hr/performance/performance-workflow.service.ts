@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Not, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
@@ -27,11 +33,18 @@ import {
 /** performance-goals recordType holding colleagues' feedback on a review. */
 export const PEER_FEEDBACK = 'peer-feedback';
 const actor = () => TenantContext.current()?.username ?? 'system';
-const norm = (s?: string | null) => String(s ?? '').trim().toLowerCase();
+const norm = (s?: string | null) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase();
 const isoDate = (d: unknown) => (d ? new Date(d as any).toISOString().slice(0, 10) : null);
 
 /** Employees in these states are reviewed when a cycle is launched for everyone. */
-const REVIEWABLE: EmployeeStatus[] = [EmployeeStatus.ACTIVE, EmployeeStatus.ON_PROBATION, EmployeeStatus.ON_LEAVE];
+const REVIEWABLE: EmployeeStatus[] = [
+  EmployeeStatus.ACTIVE,
+  EmployeeStatus.ON_PROBATION,
+  EmployeeStatus.ON_LEAVE,
+];
 
 export function ratingLabel(r: number): OverallRating {
   if (r >= 4.5) return OverallRating.OUTSTANDING;
@@ -61,7 +74,15 @@ function frequency(cycleType?: string | null): ReviewFrequency {
 /** What a colleague sees of an open review when asked for feedback. */
 export type PeerRequest = Pick<
   PerformanceReview,
-  'id' | 'reviewNumber' | 'employeeName' | 'employeeCode' | 'department' | 'status' | 'reviewPeriodFrom' | 'reviewPeriodTo' | 'scheduledDate'
+  | 'id'
+  | 'reviewNumber'
+  | 'employeeName'
+  | 'employeeCode'
+  | 'department'
+  | 'status'
+  | 'reviewPeriodFrom'
+  | 'reviewPeriodTo'
+  | 'scheduledDate'
 > & { feedbackGiven: boolean };
 
 @Injectable()
@@ -90,10 +111,15 @@ export class PerformanceWorkflowService {
    * a signed-in user linked to an employee may only take them on their own
    * review. A login with no employee link may act only as an HR officer.
    */
-  private async assertOwnReview(r: PerformanceReview, step: string, hrOfficer = false): Promise<void> {
+  private async assertOwnReview(
+    r: PerformanceReview,
+    step: string,
+    hrOfficer = false,
+  ): Promise<void> {
     const mine = await this.myEmployeeId();
     if (!mine) {
-      if (!hrOfficer) throw new ForbiddenException('Your login is not linked to an employee record');
+      if (!hrOfficer)
+        throw new ForbiddenException('Your login is not linked to an employee record');
       return;
     }
     if (r.employeeId && mine !== r.employeeId) {
@@ -105,7 +131,9 @@ export class PerformanceWorkflowService {
   private async assertReviewer(r: PerformanceReview): Promise<void> {
     const mine = await this.myEmployeeId();
     if (!mine || !r.reviewerId || r.reviewerId !== mine) {
-      throw new ForbiddenException(`Only the reviewer of ${r.employeeName || 'this employee'} can do this`);
+      throw new ForbiddenException(
+        `Only the reviewer of ${r.employeeName || 'this employee'} can do this`,
+      );
     }
   }
 
@@ -116,12 +144,20 @@ export class PerformanceWorkflowService {
   async peerRequests(): Promise<PeerRequest[]> {
     const ctx = TenantContext.current();
     const open = await this.reviews.find({
-      where: { status: In([ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW]) },
+      where: {
+        status: In([
+          ReviewStatus.SCHEDULED,
+          ReviewStatus.SELF_ASSESSMENT,
+          ReviewStatus.MANAGER_REVIEW,
+        ]),
+      },
       order: { scheduledDate: 'ASC' },
     });
     const me = await this.myEmployeeId();
     const given = await this.goals.find({ where: { recordType: PEER_FEEDBACK } });
-    const mineGiven = new Set(given.filter((g) => g.data?.fromUserId === ctx?.userId).map((g) => g.data?.reviewId));
+    const mineGiven = new Set(
+      given.filter((g) => g.data?.fromUserId === ctx?.userId).map((g) => g.data?.reviewId),
+    );
     // Colleagues see who is under review, never the ratings or comments.
     return open
       .filter((r) => !me || r.employeeId !== me)
@@ -143,11 +179,16 @@ export class PerformanceWorkflowService {
   async peerFeedback(id: string, dto: PeerFeedbackDto): Promise<PerformanceGoal> {
     const ctx = TenantContext.current();
     const r = await this.review(id);
-    if (![ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW].includes(r.status)) {
+    if (
+      ![ReviewStatus.SCHEDULED, ReviewStatus.SELF_ASSESSMENT, ReviewStatus.MANAGER_REVIEW].includes(
+        r.status,
+      )
+    ) {
       throw new BadRequestException(`The review is ${r.status}; feedback is closed`);
     }
     const me = await this.myEmployeeId();
-    if (me && me === r.employeeId) throw new BadRequestException('You cannot give feedback on your own review');
+    if (me && me === r.employeeId)
+      throw new BadRequestException('You cannot give feedback on your own review');
     if (!dto.comments?.trim()) throw new BadRequestException('Add a comment');
     const existing = await this.goals.find({ where: { recordType: PEER_FEEDBACK } });
     if (existing.some((g) => g.data?.reviewId === id && g.data?.fromUserId === ctx?.userId)) {
@@ -179,7 +220,10 @@ export class PerformanceWorkflowService {
   async reviewPeerFeedback(id: string, hrOfficer = false): Promise<PerformanceGoal[]> {
     const r = await this.review(id);
     if (!hrOfficer) await this.assertReviewer(r);
-    const rows = await this.goals.find({ where: { recordType: PEER_FEEDBACK }, order: { createdAt: 'ASC' } });
+    const rows = await this.goals.find({
+      where: { recordType: PEER_FEEDBACK },
+      order: { createdAt: 'ASC' },
+    });
     return rows.filter((g) => g.data?.reviewId === id);
   }
 
@@ -207,7 +251,10 @@ export class PerformanceWorkflowService {
   async managerQueue(hrOfficer = false): Promise<PerformanceReview[]> {
     const mine = await this.myEmployeeId();
     if (!mine && !hrOfficer) return [];
-    const rows = await this.reviews.find({ where: { status: ReviewStatus.MANAGER_REVIEW }, order: { scheduledDate: 'ASC' } });
+    const rows = await this.reviews.find({
+      where: { status: ReviewStatus.MANAGER_REVIEW },
+      order: { scheduledDate: 'ASC' },
+    });
     if (!mine) return rows;
     return rows.filter((r) => r.employeeId !== mine && r.reviewerId === mine);
   }
@@ -219,46 +266,66 @@ export class PerformanceWorkflowService {
     return this.reviews.find({ where: { reviewCycleId: id }, order: { createdAt: 'ASC' } });
   }
 
-  async launch(id: string, dto: LaunchCycleDto): Promise<{ cycle: ReviewCycle; created: number; skipped: number }> {
+  async launch(
+    id: string,
+    dto: LaunchCycleDto,
+  ): Promise<{ cycle: ReviewCycle; created: number; skipped: number }> {
     const c = await this.cycle(id);
-    if (!['draft', 'active'].includes(norm(c.status))) throw new BadRequestException(`${c.cycleName} is ${c.status}; only a draft or active cycle can be launched`);
-    if (!c.startDate || !c.endDate) throw new BadRequestException('Set the cycle start and end dates first');
-    if (isoDate(c.endDate)! < isoDate(c.startDate)!) throw new BadRequestException('The cycle ends before it starts');
+    if (!['draft', 'active'].includes(norm(c.status)))
+      throw new BadRequestException(
+        `${c.cycleName} is ${c.status}; only a draft or active cycle can be launched`,
+      );
+    if (!c.startDate || !c.endDate)
+      throw new BadRequestException('Set the cycle start and end dates first');
+    if (isoDate(c.endDate)! < isoDate(c.startDate)!)
+      throw new BadRequestException('The cycle ends before it starts');
 
     return this.dataSource.transaction(async (m) => {
       // Lock the cycle so concurrent launches serialize: the second one sees the
       // reviews the first created and skips those employees.
-      await m.getRepository(ReviewCycle).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      await m
+        .getRepository(ReviewCycle)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       const emps = m.getRepository(Employee);
       const people = dto.employeeIds?.length
         ? await emps.find({ where: { id: In(dto.employeeIds) }, relations: ['department'] })
         : await emps.find({ where: { status: In(REVIEWABLE) }, relations: ['department'] });
-      if (dto.employeeIds?.length && people.length !== new Set(dto.employeeIds).size) throw new BadRequestException('Some of the chosen employees were not found');
+      if (dto.employeeIds?.length && people.length !== new Set(dto.employeeIds).size)
+        throw new BadRequestException('Some of the chosen employees were not found');
       if (!people.length) throw new BadRequestException('There is nobody to review');
       const repo = m.getRepository(PerformanceReview);
-      const existing = new Set((await repo.find({ where: { reviewCycleId: id }, select: ['id', 'employeeId'] })).map((r) => r.employeeId));
+      const existing = new Set(
+        (await repo.find({ where: { reviewCycleId: id }, select: ['id', 'employeeId'] })).map(
+          (r) => r.employeeId,
+        ),
+      );
       let created = 0;
       for (const e of people) {
         if (existing.has(e.id)) continue;
-        const reviewNumber = await nextDocumentNumber(repo, 'reviewNumber', { prefix: `PR-${new Date().getFullYear()}-`, width: 5 });
-        await repo.save(repo.create({
-          companyId: c.companyId,
-          reviewNumber,
-          reviewCycleId: id,
-          employeeId: e.id,
-          employeeName: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' '),
-          employeeCode: e.employeeCode,
-          department: (e.department as any)?.name ?? null,
-          reviewerId: e.reportingManagerId ?? (null as any),
-          reviewerName: e.reportingManagerName ?? (null as any),
-          reviewType: ReviewType.PERFORMANCE,
-          cycle: frequency(c.cycleType),
-          reviewPeriodFrom: c.startDate,
-          reviewPeriodTo: c.endDate,
-          scheduledDate: c.selfAppraisalEnd ?? c.endDate,
-          status: ReviewStatus.SELF_ASSESSMENT,
-          createdBy: actor(),
-        } as Partial<PerformanceReview>));
+        const reviewNumber = await nextDocumentNumber(repo, 'reviewNumber', {
+          prefix: `PR-${new Date().getFullYear()}-`,
+          width: 5,
+        });
+        await repo.save(
+          repo.create({
+            companyId: c.companyId,
+            reviewNumber,
+            reviewCycleId: id,
+            employeeId: e.id,
+            employeeName: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' '),
+            employeeCode: e.employeeCode,
+            department: (e.department as any)?.name ?? null,
+            reviewerId: e.reportingManagerId ?? (null as any),
+            reviewerName: e.reportingManagerName ?? (null as any),
+            reviewType: ReviewType.PERFORMANCE,
+            cycle: frequency(c.cycleType),
+            reviewPeriodFrom: c.startDate,
+            reviewPeriodTo: c.endDate,
+            scheduledDate: c.selfAppraisalEnd ?? c.endDate,
+            status: ReviewStatus.SELF_ASSESSMENT,
+            createdBy: actor(),
+          } as Partial<PerformanceReview>),
+        );
         created++;
       }
       c.status = 'active';
@@ -269,8 +336,16 @@ export class PerformanceWorkflowService {
 
   async close(id: string): Promise<ReviewCycle> {
     const c = await this.cycle(id);
-    if (norm(c.status) !== 'active') throw new BadRequestException(`${c.cycleName} is ${c.status}; only an active cycle can be closed`);
-    const open = await this.reviews.count({ where: { reviewCycleId: id, status: Not(In([ReviewStatus.COMPLETED, ReviewStatus.CANCELLED])) } });
+    if (norm(c.status) !== 'active')
+      throw new BadRequestException(
+        `${c.cycleName} is ${c.status}; only an active cycle can be closed`,
+      );
+    const open = await this.reviews.count({
+      where: {
+        reviewCycleId: id,
+        status: Not(In([ReviewStatus.COMPLETED, ReviewStatus.CANCELLED])),
+      },
+    });
     if (open) throw new BadRequestException(`${open} review(s) in this cycle are still open`);
     c.status = 'completed';
     return this.cycles.save(c);
@@ -278,24 +353,46 @@ export class PerformanceWorkflowService {
 
   // ----------------------------------------------------------------- reviews
 
-  private async move(m: EntityManager, r: PerformanceReview, from: ReviewStatus, patch: Partial<PerformanceReview>) {
-    const res = await m.createQueryBuilder().update(PerformanceReview).set(patch as any)
-      .where('id = :id', { id: r.id }).andWhere('status = :from', { from }).execute();
-    if (!res.affected) throw new ConflictException(`The review of ${r.employeeName ?? 'this employee'} changed in the meantime; reload it`);
+  private async move(
+    m: EntityManager,
+    r: PerformanceReview,
+    from: ReviewStatus,
+    patch: Partial<PerformanceReview>,
+  ) {
+    const res = await m
+      .createQueryBuilder()
+      .update(PerformanceReview)
+      .set(patch as any)
+      .where('id = :id', { id: r.id })
+      .andWhere('status = :from', { from })
+      .execute();
+    if (!res.affected)
+      throw new ConflictException(
+        `The review of ${r.employeeName ?? 'this employee'} changed in the meantime; reload it`,
+      );
   }
 
   private expect(r: PerformanceReview, stage: ReviewStatus, what: string) {
-    if (r.status !== stage) throw new BadRequestException(`The review is at "${r.status}"; ${what} happens at "${stage}"`);
+    if (r.status !== stage)
+      throw new BadRequestException(
+        `The review is at "${r.status}"; ${what} happens at "${stage}"`,
+      );
   }
 
-  async selfAssessment(id: string, dto: SelfAssessmentDto, hrOfficer = false): Promise<PerformanceReview> {
+  async selfAssessment(
+    id: string,
+    dto: SelfAssessmentDto,
+    hrOfficer = false,
+  ): Promise<PerformanceReview> {
     const r = await this.review(id);
     await this.assertOwnReview(r, 'the self-assessment', hrOfficer);
     // A review created directly (or before the workflow) starts at "Scheduled";
     // the self-assessment is its entry step too.
-    const from = r.status === ReviewStatus.SCHEDULED ? ReviewStatus.SCHEDULED : ReviewStatus.SELF_ASSESSMENT;
+    const from =
+      r.status === ReviewStatus.SCHEDULED ? ReviewStatus.SCHEDULED : ReviewStatus.SELF_ASSESSMENT;
     this.expect(r, from, 'the self-assessment');
-    if (!dto.comments?.trim()) throw new BadRequestException('Describe the period in your own words');
+    if (!dto.comments?.trim())
+      throw new BadRequestException('Describe the period in your own words');
     await this.dataSource.transaction((m) =>
       this.move(m, r, from, {
         status: ReviewStatus.MANAGER_REVIEW,
@@ -309,7 +406,11 @@ export class PerformanceWorkflowService {
     return this.review(id);
   }
 
-  async managerReview(id: string, dto: ManagerReviewDto, hrOfficer = false): Promise<PerformanceReview> {
+  async managerReview(
+    id: string,
+    dto: ManagerReviewDto,
+    hrOfficer = false,
+  ): Promise<PerformanceReview> {
     const r = await this.review(id);
     if (!hrOfficer) await this.assertReviewer(r);
     this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
@@ -340,7 +441,9 @@ export class PerformanceWorkflowService {
 
   /** Weighted self/manager rating, with the cycle's weights (default 20/60 normalised). */
   private async weighted(r: PerformanceReview): Promise<number> {
-    const c = r.reviewCycleId ? await this.cycles.findOne({ where: { id: r.reviewCycleId } }) : null;
+    const c = r.reviewCycleId
+      ? await this.cycles.findOne({ where: { id: r.reviewCycleId } })
+      : null;
     const ws = Number(c?.selfAppraisalWeightage ?? 20) || 0;
     const wm = Number(c?.managerReviewWeightage ?? 60) || 0;
     const self = Number(r.selfRating);
@@ -353,8 +456,14 @@ export class PerformanceWorkflowService {
     const r = await this.review(id);
     this.expect(r, ReviewStatus.HR_REVIEW, 'finalising');
     const computed = await this.weighted(r);
-    if (dto.calibratedRating != null && Math.abs(dto.calibratedRating - computed) >= 1 && !dto.notes?.trim()) {
-      throw new BadRequestException(`Calibrating ${computed} to ${dto.calibratedRating} needs a note explaining why`);
+    if (
+      dto.calibratedRating != null &&
+      Math.abs(dto.calibratedRating - computed) >= 1 &&
+      !dto.notes?.trim()
+    ) {
+      throw new BadRequestException(
+        `Calibrating ${computed} to ${dto.calibratedRating} needs a note explaining why`,
+      );
     }
     const final = dto.calibratedRating ?? computed;
     await this.dataSource.transaction((m) =>
@@ -378,7 +487,8 @@ export class PerformanceWorkflowService {
     const r = await this.review(id);
     this.expect(r, ReviewStatus.COMPLETED, 'acknowledgement');
     await this.assertOwnReview(r, 'the acknowledgement', hrOfficer);
-    if (r.isEmployeeAcknowledged) throw new BadRequestException('The review was already acknowledged');
+    if (r.isEmployeeAcknowledged)
+      throw new BadRequestException('The review was already acknowledged');
     r.isEmployeeAcknowledged = true;
     r.employeeAcknowledgementDate = new Date();
     r.employeeRemarks = remarks ?? r.employeeRemarks;
@@ -387,9 +497,12 @@ export class PerformanceWorkflowService {
 
   async cancel(id: string, reason: string): Promise<PerformanceReview> {
     const r = await this.review(id);
-    if ([ReviewStatus.COMPLETED, ReviewStatus.CANCELLED].includes(r.status)) throw new BadRequestException(`The review is ${r.status}`);
+    if ([ReviewStatus.COMPLETED, ReviewStatus.CANCELLED].includes(r.status))
+      throw new BadRequestException(`The review is ${r.status}`);
     if (!reason?.trim()) throw new BadRequestException('Give a reason for cancelling');
-    await this.dataSource.transaction((m) => this.move(m, r, r.status, { status: ReviewStatus.CANCELLED, hrComments: reason.trim() }));
+    await this.dataSource.transaction((m) =>
+      this.move(m, r, r.status, { status: ReviewStatus.CANCELLED, hrComments: reason.trim() }),
+    );
     return this.review(id);
   }
 
@@ -398,7 +511,10 @@ export class PerformanceWorkflowService {
   /** Records progress on a goal; 100% completes it, and a completed goal is closed. */
   /** Goals in a scope with derived health (GET hr/performance/goals?scope=). */
   async goalList(scope: GoalScope): Promise<GoalView[]> {
-    const rows = await this.goals.find({ where: { recordType: In(GOAL_RECORD_TYPES) }, order: { createdAt: 'DESC' } });
+    const rows = await this.goals.find({
+      where: { recordType: In(GOAL_RECORD_TYPES) },
+      order: { createdAt: 'DESC' },
+    });
     const mine = scope === 'mine' ? await this.myEmployeeId() : null;
     return goalsInScope(rows, scope, mine, new Date().toISOString().slice(0, 10));
   }
@@ -406,12 +522,25 @@ export class PerformanceWorkflowService {
   async goalProgress(id: string, dto: GoalProgressDto): Promise<PerformanceGoal> {
     const g = await this.goals.findOne({ where: { id } });
     if (!g || !GOAL_LEVELS[g.recordType]) throw new NotFoundException('Goal not found');
-    if (['completed', 'cancelled'].includes(norm(g.status))) throw new BadRequestException(`The goal is ${g.status}`);
+    if (['completed', 'cancelled'].includes(norm(g.status)))
+      throw new BadRequestException(`The goal is ${g.status}`);
     const data = { ...(g.data ?? {}) } as Record<string, any>;
     const before = Number(data.progress ?? 0);
-    if (dto.progress < before && !dto.note?.trim()) throw new BadRequestException(`Progress goes down from ${before}% to ${dto.progress}%; add a note saying why`);
+    if (dto.progress < before && !dto.note?.trim())
+      throw new BadRequestException(
+        `Progress goes down from ${before}% to ${dto.progress}%; add a note saying why`,
+      );
     data.progress = dto.progress;
-    data.updates = [...(Array.isArray(data.updates) ? data.updates : []), { at: new Date().toISOString(), by: actor(), from: before, to: dto.progress, note: dto.note ?? null }];
+    data.updates = [
+      ...(Array.isArray(data.updates) ? data.updates : []),
+      {
+        at: new Date().toISOString(),
+        by: actor(),
+        from: before,
+        to: dto.progress,
+        note: dto.note ?? null,
+      },
+    ];
     g.data = data;
     g.status = dto.progress >= 100 ? 'completed' : dto.progress > 0 ? 'in_progress' : 'not_started';
     return this.goals.save(g);

@@ -78,13 +78,12 @@ export class PayrollSalaryRevisionService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<PayrollSalaryRevision>,
-  ): Promise<PayrollSalaryRevision> {
+  async update(id: string, data: Partial<PayrollSalaryRevision>): Promise<PayrollSalaryRevision> {
     const entity = await this.findOne(id);
     if (entity.category === 'revision' || (data?.category ?? entity.category) === 'revision') {
-      throw new BadRequestException('Salary revisions change through propose, approve, cancel and implement');
+      throw new BadRequestException(
+        'Salary revisions change through propose, approve, cancel and implement',
+      );
     }
     Object.assign(entity, data);
     return this.repo.save(entity);
@@ -113,22 +112,34 @@ export class PayrollSalaryRevisionService {
     const e = await m.getRepository(Employee).findOne({ where: { id: body.employeeId } });
     if (!e) throw new NotFoundException('Employee not found');
     const current = Number(e.grossSalary) || 0;
-    if (!(current > 0)) throw new BadRequestException(`${e.employeeCode} has no gross salary to revise`);
+    if (!(current > 0))
+      throw new BadRequestException(`${e.employeeCode} has no gross salary to revise`);
     let revised: number;
     if (body.revisedGross != null) revised = round2(body.revisedGross);
-    else if (body.incrementPercent != null) revised = round2(current * (1 + body.incrementPercent / 100));
+    else if (body.incrementPercent != null)
+      revised = round2(current * (1 + body.incrementPercent / 100));
     else throw new BadRequestException('Give the increment % or the new gross');
-    if (revised === current) throw new BadRequestException('The new gross is the same as the current one');
+    if (revised === current)
+      throw new BadRequestException('The new gross is the same as the current one');
     if (revised < current && body.revisionType !== 'correction') {
       throw new BadRequestException('Only a correction can reduce salary');
     }
-    const open = await this.repo.findOne({ where: { category: 'revision', employeeId: e.id, status: In(OPEN) } });
-    if (open) throw new BadRequestException(`${e.employeeCode} already has an open revision effective ${open.effectiveDate}`);
+    const open = await this.repo.findOne({
+      where: { category: 'revision', employeeId: e.id, status: In(OPEN) },
+    });
+    if (open)
+      throw new BadRequestException(
+        `${e.employeeCode} already has an open revision effective ${open.effectiveDate}`,
+      );
     const basic = Number(e.basicSalary) || round2(current * 0.5);
     const ratio = revised / current;
     const [dept, desig] = await Promise.all([
-      e.departmentId ? m.getRepository(Department).findOne({ where: { id: e.departmentId } }) : null,
-      e.designationId ? m.getRepository(Designation).findOne({ where: { id: e.designationId } }) : null,
+      e.departmentId
+        ? m.getRepository(Department).findOne({ where: { id: e.departmentId } })
+        : null,
+      e.designationId
+        ? m.getRepository(Designation).findOne({ where: { id: e.designationId } })
+        : null,
     ]);
     return this.repo.save(
       this.repo.create({
@@ -161,7 +172,13 @@ export class PayrollSalaryRevisionService {
   }
 
   /** Propose the same % increase for many employees; each is checked on its own. */
-  async proposeBulk(body: { employeeIds: string[]; incrementPercent: number; effectiveDate: string; reason: string; revisionType?: string }) {
+  async proposeBulk(body: {
+    employeeIds: string[];
+    incrementPercent: number;
+    effectiveDate: string;
+    reason: string;
+    revisionType?: string;
+  }) {
     const created: PayrollSalaryRevision[] = [];
     const skipped: Array<{ employeeId: string; reason: string }> = [];
     for (const employeeId of [...new Set(body.employeeIds)]) {
@@ -201,7 +218,8 @@ export class PayrollSalaryRevisionService {
 
   async cancel(id: string, reason: string): Promise<PayrollSalaryRevision> {
     const r = await this.revision(id);
-    if (!OPEN.includes(r.status)) throw new BadRequestException(`A ${r.status} revision cannot be cancelled`);
+    if (!OPEN.includes(r.status))
+      throw new BadRequestException(`A ${r.status} revision cannot be cancelled`);
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
     r.status = 'cancelled';
     r.details = { ...(r.details ?? {}), cancelledBy: actor(), cancelReason: reason.trim() };
@@ -214,8 +232,12 @@ export class PayrollSalaryRevisionService {
       const repo = m.getRepository(PayrollSalaryRevision);
       const r = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!r || r.category !== 'revision') throw new NotFoundException('Salary revision not found');
-      if (r.status !== 'approved') throw new BadRequestException('Only an approved revision can be implemented');
-      if (r.effectiveDate > today()) throw new BadRequestException(`Implement on or after the effective date (${r.effectiveDate})`);
+      if (r.status !== 'approved')
+        throw new BadRequestException('Only an approved revision can be implemented');
+      if (r.effectiveDate > today())
+        throw new BadRequestException(
+          `Implement on or after the effective date (${r.effectiveDate})`,
+        );
       const empRepo = m.getRepository(Employee);
       const e = await empRepo.findOne({ where: { id: r.employeeId } });
       if (!e) throw new NotFoundException('Employee not found');
@@ -248,8 +270,13 @@ export class PayrollSalaryRevisionService {
   /** Record that the increment letter was handed over / e-mailed. */
   async markLetterSent(id: string): Promise<PayrollSalaryRevision> {
     const r = await this.revision(id);
-    if (r.status !== 'implemented') throw new BadRequestException('A letter is issued once the revision is implemented');
-    r.details = { ...(r.details ?? {}), letterSentAt: new Date().toISOString(), letterSentBy: actor() };
+    if (r.status !== 'implemented')
+      throw new BadRequestException('A letter is issued once the revision is implemented');
+    r.details = {
+      ...(r.details ?? {}),
+      letterSentAt: new Date().toISOString(),
+      letterSentBy: actor(),
+    };
     return this.repo.save(r);
   }
 }

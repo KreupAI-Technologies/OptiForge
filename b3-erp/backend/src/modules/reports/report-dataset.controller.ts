@@ -1,18 +1,5 @@
-import {
-  Controller,
-  Get,
-  Put,
-  Param,
-  Body,
-  Query,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Put, Param, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { companyOr } from '../../common/tenancy/tenant-context';
 import { ReportDatasetService } from './services/report-dataset.service';
 
@@ -30,10 +17,7 @@ export class ReportDatasetController {
   @ApiOperation({ summary: 'List stored report datasets for a company' })
   @ApiQuery({ name: 'companyId', required: true })
   @ApiQuery({ name: 'category', required: false })
-  list(
-    @Query('companyId') companyId: string,
-    @Query('category') category?: string,
-  ) {
+  list(@Query('companyId') companyId: string, @Query('category') category?: string) {
     return this.service.list(companyId, category);
   }
 
@@ -41,10 +25,7 @@ export class ReportDatasetController {
   @ApiOperation({ summary: 'Get a stored report dataset by reportKey' })
   @ApiParam({ name: 'reportKey', description: 'e.g. finance.ar-aging' })
   @ApiQuery({ name: 'companyId', required: false })
-  getByKey(
-    @Param('reportKey') reportKey: string,
-    @Query('companyId') companyId: string,
-  ) {
+  getByKey(@Param('reportKey') reportKey: string, @Query('companyId') companyId: string) {
     return this.service.getByKey(companyOr(companyId, 'default'), reportKey);
   }
 
@@ -54,10 +35,7 @@ export class ReportDatasetController {
   })
   @ApiParam({ name: 'reportKey', description: 'e.g. sales.orders.status' })
   @ApiQuery({ name: 'companyId', required: false })
-  getRows(
-    @Param('reportKey') reportKey: string,
-    @Query('companyId') companyId: string,
-  ) {
+  getRows(@Param('reportKey') reportKey: string, @Query('companyId') companyId: string) {
     return this.service.getRows(companyOr(companyId, 'default'), reportKey);
   }
 

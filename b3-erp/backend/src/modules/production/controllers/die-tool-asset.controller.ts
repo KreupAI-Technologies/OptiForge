@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DieToolAssetService } from '../services/die-tool-asset.service';
@@ -14,7 +23,9 @@ export class DieToolAssetController {
   @Post()
   @ApiOperation({ summary: 'Create a new die/tool asset' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(DieToolAsset)) createDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
+  async create(
+    @Body(new EntityBodyPipe(DieToolAsset)) createDto: Partial<DieToolAsset>,
+  ): Promise<DieToolAsset> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class DieToolAssetController {
   @Put(':id')
   @ApiOperation({ summary: 'Update die/tool asset' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DieToolAsset)) updateDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(DieToolAsset)) updateDto: Partial<DieToolAsset>,
+  ): Promise<DieToolAsset> {
     return this.service.update(id, updateDto);
   }
 

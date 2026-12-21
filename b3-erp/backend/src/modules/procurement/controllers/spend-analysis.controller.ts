@@ -48,37 +48,25 @@ export class SpendAnalysisController {
   }
 
   @Get('vendors')
-  getVendorAnalysis(
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ) {
+  getVendorAnalysis(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
     const { start, end } = this.range(startDate, endDate);
     return this.service.getVendorAnalysis(start, end);
   }
 
   @Get('categories')
-  getCategoryAnalysis(
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ) {
+  getCategoryAnalysis(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
     const { start, end } = this.range(startDate, endDate);
     return this.service.getCategoryAnalysis(start, end);
   }
 
   @Get('maverick')
-  getMaverick(
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ) {
+  getMaverick(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
     const { start, end } = this.range(startDate, endDate);
     return this.service.getMaverickSpending(start, end);
   }
 
   @Get('savings')
-  getSavings(
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ) {
+  getSavings(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
     const { start, end } = this.range(startDate, endDate);
     return this.service.getSavingsOpportunities(start, end);
   }
@@ -105,10 +93,7 @@ export class SpendAnalysisController {
   }
 
   @Get('departments')
-  getDepartments(
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ) {
+  getDepartments(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
     const { start, end } = this.range(startDate, endDate);
     return this.service.getDepartmentSpend(start, end);
   }

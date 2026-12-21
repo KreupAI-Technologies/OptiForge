@@ -30,12 +30,19 @@ export class PmQualityInspectionsController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmQualityInspectionEntity, { deny: ['inspectionNumber'] })) body: Partial<PmQualityInspectionEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmQualityInspectionEntity, { deny: ['inspectionNumber'] }))
+    body: Partial<PmQualityInspectionEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmQualityInspectionEntity, { deny: ['inspectionNumber'] })) body: Partial<PmQualityInspectionEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmQualityInspectionEntity, { deny: ['inspectionNumber'] }))
+    body: Partial<PmQualityInspectionEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

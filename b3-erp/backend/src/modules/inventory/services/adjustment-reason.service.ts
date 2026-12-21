@@ -1,14 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  AdjustmentReason,
-  AdjustmentReasonStatus,
-} from '../entities/adjustment-reason.entity';
-import {
-  CreateAdjustmentReasonDto,
-  UpdateAdjustmentReasonDto,
-} from '../dto/adjustment-reason.dto';
+import { AdjustmentReason, AdjustmentReasonStatus } from '../entities/adjustment-reason.entity';
+import { CreateAdjustmentReasonDto, UpdateAdjustmentReasonDto } from '../dto/adjustment-reason.dto';
 
 @Injectable()
 export class AdjustmentReasonService {
@@ -36,10 +30,9 @@ export class AdjustmentReasonService {
       });
     }
     if (filters?.search) {
-      qb.andWhere(
-        '(LOWER(reason.code) LIKE :search OR LOWER(reason.name) LIKE :search)',
-        { search: `%${filters.search.toLowerCase()}%` },
-      );
+      qb.andWhere('(LOWER(reason.code) LIKE :search OR LOWER(reason.name) LIKE :search)', {
+        search: `%${filters.search.toLowerCase()}%`,
+      });
     }
 
     return qb.getMany();
@@ -79,7 +72,8 @@ export class AdjustmentReasonService {
     if (dto.code) {
       const code = dto.code.trim().toUpperCase();
       const clash = await this.adjustmentReasonRepository.findOne({ where: { code } });
-      if (clash && clash.id !== id) throw new ConflictException(`Reason code ${code} already exists`);
+      if (clash && clash.id !== id)
+        throw new ConflictException(`Reason code ${code} already exists`);
       dto = { ...dto, code };
     }
     Object.assign(reason, dto);

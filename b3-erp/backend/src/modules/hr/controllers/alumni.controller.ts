@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AlumniService } from '../services/alumni.service';
 import { Alumni } from '../entities/alumni.entity';
@@ -31,12 +22,18 @@ export class AlumniController {
 
   @Post('network/posts')
   createPost(@Body() body: CreateAlumniPostDto): Promise<Alumni> {
-    return this.service.createNetworkItem('post', { content: body.content.trim(), type: body.type ?? 'update' });
+    return this.service.createNetworkItem('post', {
+      content: body.content.trim(),
+      type: body.type ?? 'update',
+    });
   }
 
   @Post('network/opportunities')
   createOpportunity(@Body() body: CreateAlumniOpportunityDto): Promise<Alumni> {
-    const skills = (body.skills ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+    const skills = (body.skills ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
     return this.service.createNetworkItem('opportunity', { ...body, skills });
   }
 

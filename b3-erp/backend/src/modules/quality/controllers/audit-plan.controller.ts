@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AuditPlanService } from '../services/audit-plan.service';
 import { CreateAuditPlanDto, UpdateAuditPlanDto, AuditPlanResponseDto } from '../dto';
@@ -30,7 +41,10 @@ export class AuditPlanController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Update audit plan' })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateAuditPlanDto): Promise<AuditPlanResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateAuditPlanDto,
+  ): Promise<AuditPlanResponseDto> {
     return this.auditPlanService.update(id, updateDto);
   }
 
@@ -49,19 +63,28 @@ export class AuditPlanController {
 
   @Post(':id/start')
   @ApiOperation({ summary: 'Start audit' })
-  async start(@Param('id') id: string, @SessionActor('startedBy') startedBy: string): Promise<AuditPlanResponseDto> {
+  async start(
+    @Param('id') id: string,
+    @SessionActor('startedBy') startedBy: string,
+  ): Promise<AuditPlanResponseDto> {
     return this.auditPlanService.start(id, startedBy);
   }
 
   @Post(':id/complete')
   @ApiOperation({ summary: 'Complete audit' })
-  async complete(@Param('id') id: string, @SessionActor('completedBy') completedBy: string): Promise<AuditPlanResponseDto> {
+  async complete(
+    @Param('id') id: string,
+    @SessionActor('completedBy') completedBy: string,
+  ): Promise<AuditPlanResponseDto> {
     return this.auditPlanService.complete(id, completedBy);
   }
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close audit' })
-  async close(@Param('id') id: string, @SessionActor('closedBy') closedBy: string): Promise<AuditPlanResponseDto> {
+  async close(
+    @Param('id') id: string,
+    @SessionActor('closedBy') closedBy: string,
+  ): Promise<AuditPlanResponseDto> {
     return this.auditPlanService.close(id, closedBy);
   }
 }

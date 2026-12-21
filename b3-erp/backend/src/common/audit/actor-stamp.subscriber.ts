@@ -1,4 +1,10 @@
-import { EntityMetadata, EntitySubscriberInterface, EventSubscriber, InsertEvent, UpdateEvent } from 'typeorm';
+import {
+  EntityMetadata,
+  EntitySubscriberInterface,
+  EventSubscriber,
+  InsertEvent,
+  UpdateEvent,
+} from 'typeorm';
 import { TenantContext } from '../tenancy/tenant-context';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,7 +33,10 @@ export class ActorStampSubscriber implements EntitySubscriberInterface<any> {
     const userId = TenantContext.current()?.userId;
     const e = event.entity as Record<string, unknown> | undefined;
     if (!userId || !e) return;
-    if ((e.createdBy === undefined || e.createdBy === null || e.createdBy === '') && fits(event.metadata, 'createdBy', userId)) {
+    if (
+      (e.createdBy === undefined || e.createdBy === null || e.createdBy === '') &&
+      fits(event.metadata, 'createdBy', userId)
+    ) {
       e.createdBy = userId;
     }
   }

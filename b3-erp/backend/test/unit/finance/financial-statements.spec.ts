@@ -1,4 +1,7 @@
-import { AccountSubType, AccountType } from '../../../src/modules/finance/entities/chart-of-accounts.entity';
+import {
+  AccountSubType,
+  AccountType,
+} from '../../../src/modules/finance/entities/chart-of-accounts.entity';
 import {
   EARNINGS_LINE_ID,
   LedgerAccount,
@@ -14,7 +17,13 @@ import {
   profitLossDocument,
 } from '../../../src/modules/finance/services/statement-export';
 
-const acct = (id: string, code: string, type: AccountType, subType: AccountSubType | null, name = id): LedgerAccount => ({
+const acct = (
+  id: string,
+  code: string,
+  type: AccountType,
+  subType: AccountSubType | null,
+  name = id,
+): LedgerAccount => ({
   id,
   code,
   name,
@@ -27,15 +36,53 @@ const AR = acct('ar', '1110', AccountType.ASSET, AccountSubType.CURRENT_ASSET, '
 const INV = acct('inv', '1210', AccountType.ASSET, AccountSubType.CURRENT_ASSET, 'Raw Materials');
 const PLANT = acct('plant', '1530', AccountType.ASSET, AccountSubType.FIXED_ASSET, 'Plant');
 const AP = acct('ap', '2011', AccountType.LIABILITY, AccountSubType.CURRENT_LIABILITY, 'Payables');
-const LOAN = acct('loan', '2510', AccountType.LIABILITY, AccountSubType.LONG_TERM_LIABILITY, 'Term Loan');
-const CAPITAL = acct('cap', '3011', AccountType.EQUITY, AccountSubType.SHARE_CAPITAL, 'Share Capital');
+const LOAN = acct(
+  'loan',
+  '2510',
+  AccountType.LIABILITY,
+  AccountSubType.LONG_TERM_LIABILITY,
+  'Term Loan',
+);
+const CAPITAL = acct(
+  'cap',
+  '3011',
+  AccountType.EQUITY,
+  AccountSubType.SHARE_CAPITAL,
+  'Share Capital',
+);
 const SALES = acct('sales', '4011', AccountType.INCOME, AccountSubType.OPERATING_INCOME, 'Sales');
-const INTEREST_IN = acct('intin', '7010', AccountType.INCOME, AccountSubType.NON_OPERATING_INCOME, 'Interest Income');
+const INTEREST_IN = acct(
+  'intin',
+  '7010',
+  AccountType.INCOME,
+  AccountSubType.NON_OPERATING_INCOME,
+  'Interest Income',
+);
 const COGS = acct('cogs', '5012', AccountType.EXPENSE, AccountSubType.COST_OF_GOODS_SOLD, 'COGS');
 const RENT = acct('rent', '6010', AccountType.EXPENSE, AccountSubType.OPERATING_EXPENSE, 'Rent');
-const INTEREST = acct('int', '6810', AccountType.EXPENSE, AccountSubType.FINANCIAL_EXPENSE, 'Interest');
+const INTEREST = acct(
+  'int',
+  '6810',
+  AccountType.EXPENSE,
+  AccountSubType.FINANCIAL_EXPENSE,
+  'Interest',
+);
 const TAX = acct('tax', '8010', AccountType.EXPENSE, AccountSubType.OTHER_EXPENSE, 'Income Tax');
-const ALL = [BANK, AR, INV, PLANT, AP, LOAN, CAPITAL, SALES, INTEREST_IN, COGS, RENT, INTEREST, TAX];
+const ALL = [
+  BANK,
+  AR,
+  INV,
+  PLANT,
+  AP,
+  LOAN,
+  CAPITAL,
+  SALES,
+  INTEREST_IN,
+  COGS,
+  RENT,
+  INTEREST,
+  TAX,
+];
 
 const net = (o: Record<string, number>) => new Map(Object.entries(o));
 
@@ -45,7 +92,9 @@ describe('profit and loss', () => {
   const pl = buildProfitLoss(ALL, current, previous);
 
   it('puts each account under its heading with income as a positive amount', () => {
-    expect(pl.sections.revenue.items.map((i) => [i.accountName, i.amount, i.previousAmount])).toEqual([['Sales', 1000, 800]]);
+    expect(
+      pl.sections.revenue.items.map((i) => [i.accountName, i.amount, i.previousAmount]),
+    ).toEqual([['Sales', 1000, 800]]);
     expect(pl.sections.costOfGoodsSold.total).toBe(400);
     expect(pl.sections.operatingExpenses.total).toBe(100);
     expect(pl.sections.otherIncome.total).toBe(50);
@@ -92,7 +141,16 @@ describe('profit and loss', () => {
 
 describe('balance sheet', () => {
   // Capital 1000 in, loan 500, bought plant 600, stock 200 on credit, sold for 300 (cost 0 for simplicity).
-  const closing = net({ bank: 1200, plant: 600, inv: 200, ar: 0, ap: -200, loan: -500, cap: -1000, sales: -300 });
+  const closing = net({
+    bank: 1200,
+    plant: 600,
+    inv: 200,
+    ar: 0,
+    ap: -200,
+    loan: -500,
+    cap: -1000,
+    sales: -300,
+  });
   const bs = buildBalanceSheet(ALL, closing, new Map());
 
   it('groups accounts and balances with unclosed earnings in equity', () => {
@@ -116,10 +174,21 @@ describe('balance sheet', () => {
 
   it('exports the totals line', () => {
     const doc = balanceSheetDocument(
-      { ...bs, reportType: 'Balance Sheet', currency: 'INR', asOfDate: '2026-06-30', compareAsOfDate: '2025-06-30', generatedAt: new Date() } as any,
+      {
+        ...bs,
+        reportType: 'Balance Sheet',
+        currency: 'INR',
+        asOfDate: '2026-06-30',
+        compareAsOfDate: '2025-06-30',
+        generatedAt: new Date(),
+      } as any,
       'Acme',
     );
-    expect(doc.rows.find((r) => r.line === 'Total Assets')).toEqual({ line: 'Total Assets', amount: 2000, previous: 0 });
+    expect(doc.rows.find((r) => r.line === 'Total Assets')).toEqual({
+      line: 'Total Assets',
+      amount: 2000,
+      previous: 0,
+    });
     expect(doc.summary?.Balanced).toBe('Yes');
   });
 });
@@ -137,7 +206,13 @@ describe('trial balance', () => {
       false,
     );
     const bank = tb.rows.find((r) => r.accountId === 'bank')!;
-    expect(bank).toMatchObject({ openingDebit: 500, periodDebit: 300, periodCredit: 100, closingDebit: 700, closingCredit: 0 });
+    expect(bank).toMatchObject({
+      openingDebit: 500,
+      periodDebit: 300,
+      periodCredit: 100,
+      closingDebit: 700,
+      closingCredit: 0,
+    });
     const sales = tb.rows.find((r) => r.accountId === 'sales')!;
     expect(sales).toMatchObject({ closingDebit: 0, closingCredit: 300 });
     expect(tb.rows.map((r) => r.accountId)).toEqual(['bank', 'cap', 'sales', 'rent']);
@@ -178,7 +253,10 @@ describe('cash flow', () => {
     expect(cf.activities.operating.net).toBe(590); // 1000 - 400 - 10 interest
     expect(cf.activities.investing.net).toBe(-600);
     expect(cf.activities.financing.net).toBe(410); // 500 - 90
-    expect(cf.activities.operating.items.find((i) => i.accountId === 'ar')).toMatchObject({ inflow: 1000, outflow: 0 });
+    expect(cf.activities.operating.items.find((i) => i.accountId === 'ar')).toMatchObject({
+      inflow: 1000,
+      outflow: 0,
+    });
     expect(cf.netChange).toBe(400);
     expect(cf.reconciles).toBe(true);
   });
@@ -226,7 +304,12 @@ describe('ratios', () => {
       financeCosts: 100,
       days: 365,
     });
-    expect(r.liquidity).toEqual({ currentRatio: 2, quickRatio: 1.5, cashRatio: 0.3, workingCapital: 1000 });
+    expect(r.liquidity).toEqual({
+      currentRatio: 2,
+      quickRatio: 1.5,
+      cashRatio: 0.3,
+      workingCapital: 1000,
+    });
     expect(r.profitability.grossMargin).toBe(50);
     expect(r.profitability.returnOnEquity).toBe(10);
     expect(r.leverage.debtToEquity).toBe(0.67);
@@ -236,9 +319,22 @@ describe('ratios', () => {
     expect(r.efficiency.daysPayableOutstanding).toBe(80);
 
     const none = computeRatios({
-      currentAssets: 0, currentLiabilities: 0, inventory: 0, cash: 0, receivables: 0, payables: 0,
-      totalAssets: 0, totalLiabilities: 0, equity: 0, revenue: 0, cogs: 0, grossProfit: 0,
-      operatingProfit: 0, netProfit: 0, financeCosts: 0, days: 30,
+      currentAssets: 0,
+      currentLiabilities: 0,
+      inventory: 0,
+      cash: 0,
+      receivables: 0,
+      payables: 0,
+      totalAssets: 0,
+      totalLiabilities: 0,
+      equity: 0,
+      revenue: 0,
+      cogs: 0,
+      grossProfit: 0,
+      operatingProfit: 0,
+      netProfit: 0,
+      financeCosts: 0,
+      days: 30,
     });
     expect(none.liquidity.currentRatio).toBeNull();
     expect(none.profitability.netMargin).toBeNull();

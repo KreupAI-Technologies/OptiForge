@@ -1,19 +1,7 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  Res,
-  StreamableFile,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import {
-  BarcodeImportResult,
-  BarcodeImportRow,
-  BarcodeService,
-} from '../services/barcode.service';
+import { BarcodeImportResult, BarcodeImportRow, BarcodeService } from '../services/barcode.service';
 import { renderBarcodeLabelsPdf } from '../utils/barcode-label.util';
 
 @ApiTags('Inventory - Barcodes')
@@ -23,8 +11,7 @@ export class BarcodeController {
 
   @Post('bulk-import')
   @ApiOperation({
-    summary:
-      'Bulk-import parsed barcode rows and attach them to serial-number records',
+    summary: 'Bulk-import parsed barcode rows and attach them to serial-number records',
   })
   async bulkImport(
     @Body() body: BarcodeImportRow[] | { rows?: BarcodeImportRow[] },

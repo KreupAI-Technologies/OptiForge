@@ -36,7 +36,11 @@ export class PmVendorShipmentService {
   }
 
   async create(data: Partial<PmVendorShipmentEntity>): Promise<PmVendorShipmentEntity> {
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), status: 'Pending', ...data });
+    const row = this.repo.create({
+      companyId: companyOr(undefined, 'default'),
+      status: 'Pending',
+      ...data,
+    });
     return this.repo.save(row);
   }
 
@@ -46,7 +50,15 @@ export class PmVendorShipmentService {
   ): Promise<PmVendorShipmentEntity> {
     const row = await this.findOne(id);
 
-    const { id: _id, createdAt, updatedAt, location, event, trackingHistory, ...rest } = data as any;
+    const {
+      id: _id,
+      createdAt,
+      updatedAt,
+      location,
+      event,
+      trackingHistory,
+      ...rest
+    } = data as any;
 
     // Append a tracking-history event.
     const history = Array.isArray(row.trackingHistory) ? [...row.trackingHistory] : [];

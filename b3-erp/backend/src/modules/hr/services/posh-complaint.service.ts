@@ -22,9 +22,7 @@ export class PoshComplaintService {
     return entity;
   }
 
-  async create(
-    data: Partial<PoshComplaint> & { companyId: string },
-  ): Promise<PoshComplaint> {
+  async create(data: Partial<PoshComplaint> & { companyId: string }): Promise<PoshComplaint> {
     return this.repo.save(this.repo.create(data));
   }
 

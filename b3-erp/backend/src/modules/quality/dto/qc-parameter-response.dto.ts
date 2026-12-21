@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ParameterType, ParameterDataType, ParameterCriticality } from '../entities/qc-parameter.entity';
+import {
+  ParameterType,
+  ParameterDataType,
+  ParameterCriticality,
+} from '../entities/qc-parameter.entity';
 
 export class QCParameterResponseDto {
   @ApiProperty()

@@ -104,7 +104,12 @@ export class RecommendationRule {
     enum: ['cross_sell', 'up_sell', 'frequently_bought', 'similar_products', 'custom'],
     default: 'cross_sell',
   })
-  recommendationType: 'cross_sell' | 'up_sell' | 'frequently_bought' | 'similar_products' | 'custom';
+  recommendationType:
+    | 'cross_sell'
+    | 'up_sell'
+    | 'frequently_bought'
+    | 'similar_products'
+    | 'custom';
 
   @Column({ type: 'varchar', nullable: true })
   sourceProductId: string;

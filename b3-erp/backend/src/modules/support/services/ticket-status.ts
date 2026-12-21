@@ -7,10 +7,17 @@
 
 /** `In Progress`, `in-progress` and `IN_PROGRESS` all read as `in_progress`. */
 export const normalizeTicketStatus = (status: string | null | undefined): string =>
-  (status ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  (status ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
 
 /** Statuses the desk's workflow knows, with legacy aliases mapped onto them (`open` is an unworked ticket, like `new`). */
-const ALIASES: Record<string, string> = { open: 'new', reopened: 'in_progress', on_hold: 'pending' };
+const ALIASES: Record<string, string> = {
+  open: 'new',
+  reopened: 'in_progress',
+  on_hold: 'pending',
+};
 
 export const canonicalTicketStatus = (status: string | null | undefined): string => {
   const s = normalizeTicketStatus(status);
@@ -27,8 +34,20 @@ export const isOpenTicketStatus = (status: string | null | undefined): boolean =
  * normalise case). Covers what the desk writes and the legacy spellings.
  */
 export const OPEN_TICKET_STATUS_VALUES = [
-  'new', 'open', 'assigned', 'in_progress', 'pending', 'on_hold', 'reopened',
-  'New', 'Open', 'Assigned', 'In Progress', 'Pending', 'On Hold', 'Reopened',
+  'new',
+  'open',
+  'assigned',
+  'in_progress',
+  'pending',
+  'on_hold',
+  'reopened',
+  'New',
+  'Open',
+  'Assigned',
+  'In Progress',
+  'Pending',
+  'On Hold',
+  'Reopened',
 ];
 
 /** Stored values for a ticket nobody has worked on yet. */

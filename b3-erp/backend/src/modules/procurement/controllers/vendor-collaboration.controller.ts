@@ -81,7 +81,8 @@ export class VendorCollaborationController {
   @HttpCode(HttpStatus.CREATED)
   async replyToMessage(
     @Param('id') parentMessageId: string,
-    @Body() dto: {
+    @Body()
+    dto: {
       companyId: string;
       messageType: MessageType;
       priority?: MessagePriority;

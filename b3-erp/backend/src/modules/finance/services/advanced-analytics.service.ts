@@ -61,9 +61,7 @@ export class AdvancedAnalyticsService {
     }
 
     // ---- Treasury / cash summary -----------------------------------------
-    const cashAccounts = glAccounts.filter(
-      (a) => a.type === 'asset' && /cash|bank/i.test(a.name),
-    );
+    const cashAccounts = glAccounts.filter((a) => a.type === 'asset' && /cash|bank/i.test(a.name));
     const cashPosition = cashAccounts.reduce((s, a) => s + a.balance, 0);
 
     // ---- Cash forecast (from open invoices) ------------------------------

@@ -29,7 +29,16 @@ export interface MarketplacePr {
   status: string;
   totalAmount: number | string;
   notes?: string | null;
-  items?: { itemId?: string; itemCode?: string; itemName?: string; quantity: number | string; estimatedTotal: number | string; estimatedUnitPrice?: number | string }[] | null;
+  items?:
+    | {
+        itemId?: string;
+        itemCode?: string;
+        itemName?: string;
+        quantity: number | string;
+        estimatedTotal: number | string;
+        estimatedUnitPrice?: number | string;
+      }[]
+    | null;
   purchaseOrders?: { poId: string; poNumber: string }[] | null;
   requesterName?: string | null;
 }
@@ -73,7 +82,8 @@ const time = (v: Date | string | null | undefined) => {
   const t = new Date(v).getTime();
   return Number.isFinite(t) ? t : 0;
 };
-const day = (v: Date | string | null | undefined) => (v ? new Date(v).toISOString().slice(0, 10) : '');
+const day = (v: Date | string | null | undefined) =>
+  v ? new Date(v).toISOString().slice(0, 10) : '';
 
 export const isMarketplaceOrder = (pr: Pick<MarketplacePr, 'notes'>) =>
   (pr.notes ?? '').includes(MARKETPLACE_PR_NOTE);
@@ -107,14 +117,24 @@ export function marketplaceInsights(input: {
   for (const e of sorted) if (!latestEval.has(e.vendorId)) latestEval.set(e.vendorId, e);
 
   // ---- suppliers ----
-  const supplierMap = new Map<string, { id: string; name: string; items: number; categories: Set<string> }>();
+  const supplierMap = new Map<
+    string,
+    { id: string; name: string; items: number; categories: Set<string> }
+  >();
   for (const c of active) {
-    const s = supplierMap.get(c.supplierId) ?? { id: c.supplierId, name: c.supplierName, items: 0, categories: new Set<string>() };
+    const s = supplierMap.get(c.supplierId) ?? {
+      id: c.supplierId,
+      name: c.supplierName,
+      items: 0,
+      categories: new Set<string>(),
+    };
     s.items++;
     if (c.category) s.categories.add(c.category);
     supplierMap.set(c.supplierId, s);
   }
-  const orderLines = orders.filter((o) => LIVE(o.status)).flatMap((o) => (o.items ?? []).map((l) => ({ o, l })));
+  const orderLines = orders
+    .filter((o) => LIVE(o.status))
+    .flatMap((o) => (o.items ?? []).map((l) => ({ o, l })));
   const ordersBySupplier = new Map<string, Set<string>>();
   for (const { o, l } of orderLines) {
     const c = l.itemId ? catalogById.get(l.itemId) : undefined;
@@ -136,12 +156,20 @@ export function marketplaceInsights(input: {
         categories: [...s.categories].sort(),
         rating,
         memberSince: v?.createdAt ? day(v.createdAt) : null,
-        onTimeDelivery: e && e.onTimeDeliveryPercentage !== null && e.onTimeDeliveryPercentage !== undefined ? num(e.onTimeDeliveryPercentage) : null,
+        onTimeDelivery:
+          e && e.onTimeDeliveryPercentage !== null && e.onTimeDeliveryPercentage !== undefined
+            ? num(e.onTimeDeliveryPercentage)
+            : null,
         marketplaceOrders: ordersBySupplier.get(s.id)?.size ?? 0,
         inVendorMaster: !!v,
       };
     })
-    .sort((a, b) => b.marketplaceOrders - a.marketplaceOrders || (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        b.marketplaceOrders - a.marketplaceOrders ||
+        (b.rating ?? -1) - (a.rating ?? -1) ||
+        a.name.localeCompare(b.name),
+    );
 
   const catSuppliers = new Map<string, Set<string>>();
   for (const c of active) {
@@ -161,7 +189,10 @@ export function marketplaceInsights(input: {
     { name: 'below 3.5', test: (r: number) => r < 3.5 },
   ];
   const ratingDistribution = [
-    ...bands.map((b) => ({ name: b.name, value: suppliers.filter((s) => s.rating !== null && b.test(s.rating)).length })),
+    ...bands.map((b) => ({
+      name: b.name,
+      value: suppliers.filter((s) => s.rating !== null && b.test(s.rating)).length,
+    })),
     { name: 'unrated', value: suppliers.filter((s) => s.rating === null).length },
   ].filter((b) => b.value > 0);
 
@@ -195,7 +226,12 @@ export function marketplaceInsights(input: {
   const trend: { month: string; key: string; orders: number; value: number }[] = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-    trend.push({ month: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`, key: `${d.getFullYear()}-${d.getMonth()}`, orders: 0, value: 0 });
+    trend.push({
+      month: `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`,
+      key: `${d.getFullYear()}-${d.getMonth()}`,
+      orders: 0,
+      value: 0,
+    });
   }
   for (const o of live) {
     const t = time(o.prDate);
@@ -235,7 +271,10 @@ export function marketplaceInsights(input: {
         items: (o.items ?? []).length,
         total: round2(num(o.totalAmount)),
         status: o.status,
-        purchaseOrders: (o.purchaseOrders ?? []).map((p) => ({ poId: p.poId, poNumber: p.poNumber })),
+        purchaseOrders: (o.purchaseOrders ?? []).map((p) => ({
+          poId: p.poId,
+          poNumber: p.poNumber,
+        })),
         requester: o.requesterName ?? null,
       };
     });
@@ -302,7 +341,14 @@ export function marketplaceInsights(input: {
     const cur = cheapestBySku.get(c.sku);
     if (!cur || num(c.unitPrice) < num(cur.unitPrice)) cheapestBySku.set(c.sku, c);
   }
-  const alternatives: { sku: string; name: string; boughtFrom: string; cheaperFrom: string; quantity: number; saving: number }[] = [];
+  const alternatives: {
+    sku: string;
+    name: string;
+    boughtFrom: string;
+    cheaperFrom: string;
+    quantity: number;
+    saving: number;
+  }[] = [];
   for (const { o, l } of orderLines) {
     if (now - time(o.prDate) > window) continue;
     const c = l.itemId ? catalogById.get(l.itemId) : undefined;

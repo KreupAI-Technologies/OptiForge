@@ -3,7 +3,13 @@
  * computed here, never taken from the client.
  */
 
-export const LABOR_CATEGORIES = ['Skilled', 'Semi-Skilled', 'Unskilled', 'Supervisor', 'Engineer'] as const;
+export const LABOR_CATEGORIES = [
+  'Skilled',
+  'Semi-Skilled',
+  'Unskilled',
+  'Supervisor',
+  'Engineer',
+] as const;
 export const LABOR_SHIFTS = ['Day', 'Night', 'General'] as const;
 
 export interface LaborInputs {
@@ -41,7 +47,9 @@ export function laborTotals(input: Partial<LaborInputs>): LaborTotals {
   const overtime = num(input.overtimeHours);
   const planned = num(input.plannedManhours);
   const totalManhours = round(workers * (regular + overtime));
-  const totalCost = round(workers * (regular * num(input.hourlyRate) + overtime * num(input.overtimeRate)));
+  const totalCost = round(
+    workers * (regular * num(input.hourlyRate) + overtime * num(input.overtimeRate)),
+  );
   return {
     totalManhours,
     variance: round(totalManhours - planned),
@@ -60,16 +68,22 @@ export function laborEntryProblems(e: Record<string, unknown>): string[] {
   if (!String(e.projectId ?? '').trim()) problems.push('project is required');
   if (!String(e.workPackage ?? '').trim()) problems.push('work package is required');
   const workers = Number(e.workersDeployed);
-  if (!Number.isInteger(workers) || workers <= 0) problems.push('workers must be a whole number above 0');
+  if (!Number.isInteger(workers) || workers <= 0)
+    problems.push('workers must be a whole number above 0');
   const hours = Number(e.hoursWorked);
-  if (!Number.isFinite(hours) || hours < 0 || hours > 24) problems.push('hours worked must be 0-24');
+  if (!Number.isFinite(hours) || hours < 0 || hours > 24)
+    problems.push('hours worked must be 0-24');
   const ot = Number(e.overtimeHours ?? 0);
-  if (!Number.isFinite(ot) || ot < 0 || hours + ot > 24) problems.push('overtime must be 0 or more, and hours + overtime at most 24');
+  if (!Number.isFinite(ot) || ot < 0 || hours + ot > 24)
+    problems.push('overtime must be 0 or more, and hours + overtime at most 24');
   for (const k of ['plannedManhours', 'hourlyRate', 'overtimeRate'] as const) {
     const v = Number(e[k] ?? 0);
     if (!Number.isFinite(v) || v < 0) problems.push(`${k} must be 0 or more`);
   }
-  if (e.laborCategory && !(LABOR_CATEGORIES as readonly string[]).includes(String(e.laborCategory))) {
+  if (
+    e.laborCategory &&
+    !(LABOR_CATEGORIES as readonly string[]).includes(String(e.laborCategory))
+  ) {
     problems.push(`category must be one of ${LABOR_CATEGORIES.join(', ')}`);
   }
   if (e.shift && !(LABOR_SHIFTS as readonly string[]).includes(String(e.shift))) {

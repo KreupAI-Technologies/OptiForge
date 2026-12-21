@@ -10,10 +10,7 @@ export class ProbationReviewService {
     private readonly repo: Repository<ProbationReview>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    recordType?: string,
-  ): Promise<ProbationReview[]> {
+  async findAll(companyId: string, recordType?: string): Promise<ProbationReview[]> {
     const where: Record<string, any> = { companyId };
     if (recordType) where.recordType = recordType;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -21,8 +18,7 @@ export class ProbationReviewService {
 
   async findOne(id: string): Promise<ProbationReview> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Probation review ${id} not found`);
+    if (!entity) throw new NotFoundException(`Probation review ${id} not found`);
     return entity;
   }
 
@@ -33,10 +29,7 @@ export class ProbationReviewService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<ProbationReview>,
-  ): Promise<ProbationReview> {
+  async update(id: string, data: Partial<ProbationReview>): Promise<ProbationReview> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

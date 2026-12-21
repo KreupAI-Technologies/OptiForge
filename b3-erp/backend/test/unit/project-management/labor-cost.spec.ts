@@ -8,7 +8,16 @@ describe('laborCost', () => {
   ];
 
   it("prices hours at the person's project rate, else the default", () => {
-    expect(laborCost(logs, new Map([['u1', 600], ['u2', 450]]), 300)).toEqual({ cost: 8 * 600 + 4 * 450 + 2 * 300, unpricedHours: 0 });
+    expect(
+      laborCost(
+        logs,
+        new Map([
+          ['u1', 600],
+          ['u2', 450],
+        ]),
+        300,
+      ),
+    ).toEqual({ cost: 8 * 600 + 4 * 450 + 2 * 300, unpricedHours: 0 });
   });
 
   it('counts hours with no rate as unpriced instead of inventing one', () => {

@@ -12,7 +12,11 @@ describe('planReservations', () => {
     const plan = planReservations(
       'p1',
       lines,
-      new Map([['steel', 8], ['glass', 0], ['bolt', 12]]),
+      new Map([
+        ['steel', 8],
+        ['glass', 0],
+        ['bolt', 12],
+      ]),
       [{ projectId: 'p2', bomDetailId: 'x', itemId: 'bolt', quantity: 3 }],
     );
     // steel 8: d1 (5) fits, d2 (4) no longer does; glass has none; bolt 12 - 3 held < 10

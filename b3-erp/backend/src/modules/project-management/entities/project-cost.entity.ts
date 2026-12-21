@@ -67,7 +67,18 @@ export class ProjectCostEntity {
 
   /** Cost entries posted against the project, newest last. */
   @Column({ type: 'jsonb', nullable: true })
-  entries: Array<{ id: string; category: string; description?: string; amount: number; date: string; vendor?: string; invoiceNumber?: string; notes?: string; by: string; at: string }>;
+  entries: Array<{
+    id: string;
+    category: string;
+    description?: string;
+    amount: number;
+    date: string;
+    vendor?: string;
+    invoiceNumber?: string;
+    notes?: string;
+    by: string;
+    at: string;
+  }>;
 
   /** none | pending | approved | rejected */
   @Column({ name: 'approval_status', type: 'varchar', default: 'none' })

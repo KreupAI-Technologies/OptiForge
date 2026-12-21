@@ -11,7 +11,10 @@ import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-i
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
-import { SupplierPortalPerformance, supplierPortalPerformance } from './supplier-portal-performance';
+import {
+  SupplierPortalPerformance,
+  supplierPortalPerformance,
+} from './supplier-portal-performance';
 
 const DEFAULT_COMPANY = 'company-001';
 
@@ -48,18 +51,31 @@ export class SupplierPortalService {
     const vendor = await this.vendorRepo.findOne({ where: { id: supplierId } });
     if (!vendor) throw new NotFoundException('Supplier not found');
     const where = { vendorId: supplierId };
-    const [orders, receipts, evaluations, messages, invoices, quotes, documents] = await Promise.all([
-      this.poRepo.find({ where, select: ['id', 'poNumber', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'] }),
-      this.grnRepo.find({
-        where,
-        select: ['grnNumber', 'purchaseOrderId', 'purchaseOrderNumber', 'vendorId', 'status', 'grnDate', 'totalAcceptedAmount', 'totalRejectedAmount'],
-      }),
-      this.evaluationRepo.find({ where }),
-      this.messageRepo.find({ where: { supplierId } }),
-      this.purchaseInvoiceRepo.find({ where }),
-      this.quoteRepo.find({ where: { supplierId } }),
-      this.documentRepo.find({ where: { supplierId } }),
-    ]);
+    const [orders, receipts, evaluations, messages, invoices, quotes, documents] =
+      await Promise.all([
+        this.poRepo.find({
+          where,
+          select: ['id', 'poNumber', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'],
+        }),
+        this.grnRepo.find({
+          where,
+          select: [
+            'grnNumber',
+            'purchaseOrderId',
+            'purchaseOrderNumber',
+            'vendorId',
+            'status',
+            'grnDate',
+            'totalAcceptedAmount',
+            'totalRejectedAmount',
+          ],
+        }),
+        this.evaluationRepo.find({ where }),
+        this.messageRepo.find({ where: { supplierId } }),
+        this.purchaseInvoiceRepo.find({ where }),
+        this.quoteRepo.find({ where: { supplierId } }),
+        this.documentRepo.find({ where: { supplierId } }),
+      ]);
     return supplierPortalPerformance({
       orders,
       receipts,
@@ -69,7 +85,20 @@ export class SupplierPortalService {
       quotes,
       documents,
       today: new Date(),
-      monthLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      monthLabels: [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ],
     });
   }
 
@@ -108,13 +137,7 @@ export class SupplierPortalService {
     const vendors = await this.vendorRepo.find({ order: { vendorName: 'ASC' } });
 
     // Live active-order + spend aggregates per vendor from real PO rows.
-    const openStatuses = [
-      'draft',
-      'submitted',
-      'approved',
-      'in progress',
-      'partially received',
-    ];
+    const openStatuses = ['draft', 'submitted', 'approved', 'in progress', 'partially received'];
     const rows = await this.poRepo
       .createQueryBuilder('po')
       .select('po.vendorId', 'vendorId')
@@ -162,9 +185,7 @@ export class SupplierPortalService {
         activeOrders: agg?.activeOrders ?? 0,
         paymentTerms: this.paymentTerms(v),
         contact: this.firstContact(v),
-        lastActivity: v.lastOrderDate
-          ? new Date(v.lastOrderDate).toISOString().slice(0, 10)
-          : '',
+        lastActivity: v.lastOrderDate ? new Date(v.lastOrderDate).toISOString().slice(0, 10) : '',
       };
     });
   }
@@ -172,7 +193,8 @@ export class SupplierPortalService {
   private paymentTerms(v: Vendor): string {
     const d = v.paymentTermsDetail as Record<string, any> | null;
     if (v.paymentTerms) return v.paymentTerms;
-    if (d) return String(d.terms || d.description || d.name || (d.netDays ? `Net ${d.netDays}` : ''));
+    if (d)
+      return String(d.terms || d.description || d.name || (d.netDays ? `Net ${d.netDays}` : ''));
     return '';
   }
 
@@ -183,10 +205,7 @@ export class SupplierPortalService {
     return this.messageRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
-  async createMessage(
-    companyId: string,
-    data: Partial<SupplierPortalMessage>,
-  ) {
+  async createMessage(companyId: string, data: Partial<SupplierPortalMessage>) {
     const entity = this.messageRepo.create({
       companyId: companyId || DEFAULT_COMPANY,
       supplierId: data.supplierId ?? '',
@@ -217,10 +236,7 @@ export class SupplierPortalService {
     return this.documentRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
-  async createDocument(
-    companyId: string,
-    data: Partial<SupplierPortalDocument>,
-  ) {
+  async createDocument(companyId: string, data: Partial<SupplierPortalDocument>) {
     const entity = this.documentRepo.create({
       companyId: companyId || DEFAULT_COMPANY,
       supplierId: data.supplierId ?? '',
@@ -311,10 +327,7 @@ export class SupplierPortalService {
     return this.catalogRepo.find({ where, order: { updatedAt: 'DESC' } });
   }
 
-  async upsertCatalogItem(
-    companyId: string,
-    data: Partial<SupplierPortalCatalogItem>,
-  ) {
+  async upsertCatalogItem(companyId: string, data: Partial<SupplierPortalCatalogItem>) {
     const company = companyId || DEFAULT_COMPANY;
     const supplierId = data.supplierId ?? '';
     const sku = data.sku ?? '';

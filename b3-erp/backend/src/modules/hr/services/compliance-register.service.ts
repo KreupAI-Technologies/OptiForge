@@ -10,10 +10,7 @@ export class ComplianceRegisterService {
     private readonly repo: Repository<ComplianceRegister>,
   ) {}
 
-  async findAll(
-    companyId: string,
-    entryType?: string,
-  ): Promise<ComplianceRegister[]> {
+  async findAll(companyId: string, entryType?: string): Promise<ComplianceRegister[]> {
     const where: FindOptionsWhere<ComplianceRegister> = { companyId };
     if (entryType) where.entryType = entryType;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -31,10 +28,7 @@ export class ComplianceRegisterService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<ComplianceRegister>,
-  ): Promise<ComplianceRegister> {
+  async update(id: string, data: Partial<ComplianceRegister>): Promise<ComplianceRegister> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

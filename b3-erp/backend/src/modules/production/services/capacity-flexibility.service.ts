@@ -1,10 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CapacityFlexibility, CapacityStatus, CapacityResourceType } from '../entities/capacity-flexibility.entity';
+import {
+  CapacityFlexibility,
+  CapacityStatus,
+  CapacityResourceType,
+} from '../entities/capacity-flexibility.entity';
 
 @Injectable()
 export class CapacityFlexibilityService {
@@ -15,7 +16,8 @@ export class CapacityFlexibilityService {
 
   async create(createDto: Partial<CapacityFlexibility>): Promise<CapacityFlexibility> {
     const record = this.capacityFlexibilityRepository.create(createDto);
-    record.utilizationRate = (Number(createDto.currentDemand) / Number(createDto.currentCapacity)) * 100;
+    record.utilizationRate =
+      (Number(createDto.currentDemand) / Number(createDto.currentCapacity)) * 100;
     record.status = this.calculateStatus(record.utilizationRate);
     return this.capacityFlexibilityRepository.save(record);
   }
@@ -40,7 +42,9 @@ export class CapacityFlexibilityService {
       query.andWhere('capacity.companyId = :companyId', { companyId: filters.companyId });
     }
     if (filters?.resourceType) {
-      query.andWhere('capacity.resourceType = :resourceType', { resourceType: filters.resourceType });
+      query.andWhere('capacity.resourceType = :resourceType', {
+        resourceType: filters.resourceType,
+      });
     }
     if (filters?.status) {
       query.andWhere('capacity.status = :status', { status: filters.status });
@@ -68,7 +72,8 @@ export class CapacityFlexibilityService {
     const record = await this.findOne(id);
     Object.assign(record, updateDto);
     if (updateDto.currentDemand || updateDto.currentCapacity) {
-      record.utilizationRate = (Number(record.currentDemand) / Number(record.currentCapacity)) * 100;
+      record.utilizationRate =
+        (Number(record.currentDemand) / Number(record.currentCapacity)) * 100;
       record.status = this.calculateStatus(record.utilizationRate);
     }
     return this.capacityFlexibilityRepository.save(record);
@@ -87,11 +92,14 @@ export class CapacityFlexibilityService {
     const records = await this.findAll(filters);
 
     const byStatus: Record<CapacityStatus, number> = {
-      underutilized: 0, optimal: 0, strained: 0, overloaded: 0,
+      underutilized: 0,
+      optimal: 0,
+      strained: 0,
+      overloaded: 0,
     };
     const byType: Record<string, { count: number; avgUtilization: number }> = {};
 
-    records.forEach(r => {
+    records.forEach((r) => {
       byStatus[r.status]++;
       if (!byType[r.resourceType]) {
         byType[r.resourceType] = { count: 0, avgUtilization: 0 };
@@ -100,7 +108,7 @@ export class CapacityFlexibilityService {
       byType[r.resourceType].avgUtilization += Number(r.utilizationRate);
     });
 
-    Object.keys(byType).forEach(key => {
+    Object.keys(byType).forEach((key) => {
       byType[key].avgUtilization = byType[key].avgUtilization / byType[key].count;
     });
 
@@ -114,13 +122,15 @@ export class CapacityFlexibilityService {
       byType,
       overallUtilization: totalCapacity > 0 ? (totalDemand / totalCapacity) * 100 : 0,
       availableSurgeCapacity: totalSurge,
-      constrainedResources: records.filter(r => r.status === 'strained' || r.status === 'overloaded').map(r => ({
-        id: r.id,
-        name: r.resourceName,
-        type: r.resourceType,
-        utilization: r.utilizationRate,
-        status: r.status,
-      })),
+      constrainedResources: records
+        .filter((r) => r.status === 'strained' || r.status === 'overloaded')
+        .map((r) => ({
+          id: r.id,
+          name: r.resourceName,
+          type: r.resourceType,
+          utilization: r.utilizationRate,
+          status: r.status,
+        })),
     };
   }
 
@@ -128,8 +138,11 @@ export class CapacityFlexibilityService {
     const record = await this.findOne(id);
     const options = record.flexibilityOptions || [];
 
-    const availableOptions = options.filter(o => o.availability === 'available');
-    const totalAdditionalCapacity = availableOptions.reduce((sum, o) => sum + o.additionalCapacity, 0);
+    const availableOptions = options.filter((o) => o.availability === 'available');
+    const totalAdditionalCapacity = availableOptions.reduce(
+      (sum, o) => sum + o.additionalCapacity,
+      0,
+    );
 
     return {
       resourceId: record.id,
@@ -138,9 +151,10 @@ export class CapacityFlexibilityService {
       options,
       availableOptions: availableOptions.length,
       totalAdditionalCapacity,
-      recommendedOption: availableOptions.sort((a, b) =>
-        (a.cost / a.additionalCapacity) - (b.cost / b.additionalCapacity)
-      )[0] || null,
+      recommendedOption:
+        availableOptions.sort(
+          (a, b) => a.cost / a.additionalCapacity - b.cost / b.additionalCapacity,
+        )[0] || null,
     };
   }
 
@@ -148,8 +162,8 @@ export class CapacityFlexibilityService {
     const records = await this.findAll({ companyId, isActive: true });
 
     const bottlenecks: any[] = [];
-    records.forEach(r => {
-      (r.bottlenecks || []).forEach(b => {
+    records.forEach((r) => {
+      (r.bottlenecks || []).forEach((b) => {
         if (b.severity !== 'minor') {
           bottlenecks.push({
             resourceId: r.id,
@@ -163,8 +177,10 @@ export class CapacityFlexibilityService {
 
     return bottlenecks.sort((a, b) => {
       const severityOrder = { severe: 0, moderate: 1, minor: 2 };
-      return severityOrder[a.severity as keyof typeof severityOrder] -
-             severityOrder[b.severity as keyof typeof severityOrder];
+      return (
+        severityOrder[a.severity as keyof typeof severityOrder] -
+        severityOrder[b.severity as keyof typeof severityOrder]
+      );
     });
   }
 }

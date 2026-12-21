@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  AdjustmentType,
-  AdjustmentStatus,
-} from '../entities/stock-adjustment.entity';
+import { AdjustmentType, AdjustmentStatus } from '../entities/stock-adjustment.entity';
 
 export class StockAdjustmentResponseDto {
   @ApiProperty()

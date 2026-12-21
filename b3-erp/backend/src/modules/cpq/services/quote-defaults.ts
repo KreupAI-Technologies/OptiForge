@@ -22,14 +22,25 @@ export function quoteDefaults(
 export function discountProblem(
   rules: QuoteRules | null | undefined,
   headerDiscount: unknown,
-  lines: Array<{ discountPercentage?: unknown; name?: unknown; sku?: unknown; productName?: unknown }> = [],
+  lines: Array<{
+    discountPercentage?: unknown;
+    name?: unknown;
+    sku?: unknown;
+    productName?: unknown;
+  }> = [],
 ): string | null {
   const max = Number(rules?.maxDiscountPercentage);
-  if (!rules || rules.maxDiscountPercentage === null || rules.maxDiscountPercentage === undefined || !Number.isFinite(max)) {
+  if (
+    !rules ||
+    rules.maxDiscountPercentage === null ||
+    rules.maxDiscountPercentage === undefined ||
+    !Number.isFinite(max)
+  ) {
     return null;
   }
   const header = Number(headerDiscount) || 0;
-  if (header > max) return `Quote discount ${header}% is above the ${max}% maximum set in CPQ settings`;
+  if (header > max)
+    return `Quote discount ${header}% is above the ${max}% maximum set in CPQ settings`;
   for (const [i, line] of lines.entries()) {
     const d = Number(line.discountPercentage) || 0;
     if (d > max) {

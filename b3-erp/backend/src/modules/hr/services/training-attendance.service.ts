@@ -23,8 +23,7 @@ export class TrainingAttendanceService {
 
   async findOne(id: string): Promise<TrainingAttendance> {
     const entity = await this.repo.findOne({ where: { id } });
-    if (!entity)
-      throw new NotFoundException(`Training attendance ${id} not found`);
+    if (!entity) throw new NotFoundException(`Training attendance ${id} not found`);
     return entity;
   }
 
@@ -34,10 +33,7 @@ export class TrainingAttendanceService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<TrainingAttendance>,
-  ): Promise<TrainingAttendance> {
+  async update(id: string, data: Partial<TrainingAttendance>): Promise<TrainingAttendance> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

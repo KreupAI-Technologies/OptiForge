@@ -1,7 +1,15 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JoinerService } from './joiner.service';
-import { AddDocumentDto, AddItemDto, CancelDto, JoinDto, StartOnboardingDto, UpdateDocumentDto, UpdateItemDto } from './joiner.dto';
+import {
+  AddDocumentDto,
+  AddItemDto,
+  CancelDto,
+  JoinDto,
+  StartOnboardingDto,
+  UpdateDocumentDto,
+  UpdateItemDto,
+} from './joiner.dto';
 
 /** New-joiner onboarding: staged checklist, joining documents, joining day. */
 @ApiTags('HR - Onboarding')
@@ -15,7 +23,11 @@ export class JoinerController {
   }
 
   @Get()
-  list(@Query('status') status?: string, @Query('stage') stage?: string, @Query('search') search?: string) {
+  list(
+    @Query('status') status?: string,
+    @Query('stage') stage?: string,
+    @Query('search') search?: string,
+  ) {
     return this.service.list({ status, stage, search });
   }
 
@@ -30,7 +42,11 @@ export class JoinerController {
   }
 
   @Put(':id/items/:itemId')
-  updateItem(@Param('id', ParseUUIDPipe) id: string, @Param('itemId', ParseUUIDPipe) itemId: string, @Body() dto: UpdateItemDto) {
+  updateItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: UpdateItemDto,
+  ) {
     return this.service.updateItem(id, itemId, dto);
   }
 
@@ -45,7 +61,11 @@ export class JoinerController {
   }
 
   @Put(':id/documents/:docId')
-  updateDocument(@Param('id', ParseUUIDPipe) id: string, @Param('docId', ParseUUIDPipe) docId: string, @Body() dto: UpdateDocumentDto) {
+  updateDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('docId', ParseUUIDPipe) docId: string,
+    @Body() dto: UpdateDocumentDto,
+  ) {
     return this.service.updateDocument(id, docId, dto);
   }
 

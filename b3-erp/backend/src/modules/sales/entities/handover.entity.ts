@@ -15,7 +15,10 @@ import {
 export const HANDOVER_STATUSES = ['Pending', 'Submitted', 'Accepted', 'Rejected'] as const;
 export type HandoverStatusName = (typeof HANDOVER_STATUSES)[number];
 
-@Index('UQ_sales_handovers_company_order', ['companyId', 'orderId'], { unique: true, where: '"orderId" IS NOT NULL' })
+@Index('UQ_sales_handovers_company_order', ['companyId', 'orderId'], {
+  unique: true,
+  where: '"orderId" IS NOT NULL',
+})
 @Entity('sales_handovers')
 export class Handover {
   @PrimaryGeneratedColumn('uuid')

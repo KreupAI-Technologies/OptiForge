@@ -1,8 +1,34 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
-export const HAZARD_CATEGORIES = ['Mechanical', 'Electrical', 'Chemical', 'Physical', 'Ergonomic', 'Fire', 'Biological', 'Psychosocial', 'Other'];
-export const CONTROL_HIERARCHY = ['Elimination', 'Substitution', 'Engineering', 'Administrative', 'PPE'];
+export const HAZARD_CATEGORIES = [
+  'Mechanical',
+  'Electrical',
+  'Chemical',
+  'Physical',
+  'Ergonomic',
+  'Fire',
+  'Biological',
+  'Psychosocial',
+  'Other',
+];
+export const CONTROL_HIERARCHY = [
+  'Elimination',
+  'Substitution',
+  'Engineering',
+  'Administrative',
+  'PPE',
+];
 
 export class IdentifyHazardDto {
   @IsString() @IsNotEmpty() @MaxLength(200) title: string;

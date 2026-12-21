@@ -23,9 +23,7 @@ export class ShiftSwapService {
     return entity;
   }
 
-  async create(
-    data: Partial<ShiftSwap> & { companyId: string },
-  ): Promise<ShiftSwap> {
+  async create(data: Partial<ShiftSwap> & { companyId: string }): Promise<ShiftSwap> {
     const entity = this.repo.create(data);
     return this.repo.save(entity);
   }

@@ -71,7 +71,10 @@ export class SafetyTrainingController {
   }
 
   @Post('sessions/:id/complete')
-  completeTraining(@Param('id') id: string, @Body() body: CompleteTrainingDto): Promise<SafetyTraining> {
+  completeTraining(
+    @Param('id') id: string,
+    @Body() body: CompleteTrainingDto,
+  ): Promise<SafetyTraining> {
     return this.service.completeTraining(id, body);
   }
 
@@ -107,12 +110,17 @@ export class SafetyTrainingController {
 
   /** Procedures keep the generic create / update. */
   @Post()
-  create(@Body(new EntityBodyPipe(SafetyTraining)) body: Partial<SafetyTraining> & { companyId: string }): Promise<SafetyTraining> {
+  create(
+    @Body(new EntityBodyPipe(SafetyTraining)) body: Partial<SafetyTraining> & { companyId: string },
+  ): Promise<SafetyTraining> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SafetyTraining)) body: Partial<SafetyTraining>): Promise<SafetyTraining> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(SafetyTraining)) body: Partial<SafetyTraining>,
+  ): Promise<SafetyTraining> {
     return this.service.update(id, body);
   }
 

@@ -1,6 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
-import { coerceRow, DataImportService, ImportColumn, readSheet } from '../../../src/modules/it-admin/services/data-import.service';
+import {
+  coerceRow,
+  DataImportService,
+  ImportColumn,
+  readSheet,
+} from '../../../src/modules/it-admin/services/data-import.service';
 
 const cols: ImportColumn[] = [
   { name: 'code', type: 'string', required: true },
@@ -11,7 +16,13 @@ const cols: ImportColumn[] = [
 
 describe('coerceRow', () => {
   it('types values and drops empty cells', () => {
-    const r = coerceRow(cols, { code: ' A1 ', qty: '1,250.5', active: 'Yes', kind: 'RAW_MATERIAL', extra: 'x' });
+    const r = coerceRow(cols, {
+      code: ' A1 ',
+      qty: '1,250.5',
+      active: 'Yes',
+      kind: 'RAW_MATERIAL',
+      extra: 'x',
+    });
     expect(r.errors).toEqual([]);
     expect(r.value).toEqual({ code: 'A1', qty: 1250.5, active: true, kind: 'raw_material' });
   });
@@ -26,7 +37,10 @@ describe('coerceRow', () => {
 describe('readSheet', () => {
   it('keeps CSV cells as text and skips blank rows', async () => {
     const rows = await readSheet(Buffer.from('code,phone\r\n0012,+9198\r\n,\r\nB2,5\r\n'), 'x.csv');
-    expect(rows).toEqual([{ code: '0012', phone: '+9198' }, { code: 'B2', phone: '5' }]);
+    expect(rows).toEqual([
+      { code: '0012', phone: '+9198' },
+      { code: 'B2', phone: '5' },
+    ]);
   });
 
   it('reads the first sheet of an xlsx', async () => {
@@ -78,19 +92,28 @@ describe('DataImportService', () => {
     expect(r.errors[3].messages[0]).toMatch(/creditLimit must be a number/);
     expect(r.errors[0].messages[0]).toMatch(/repeats row 2/);
     expect(r.errors[1].messages[0]).toMatch(/already exists/);
-    expect(r.rows[0]).toEqual({ customerCode: 'C1', customerName: 'Acme', email: 'a@b.co', creditLimit: 100 });
+    expect(r.rows[0]).toEqual({
+      customerCode: 'C1',
+      customerName: 'Acme',
+      email: 'a@b.co',
+      creditLimit: 100,
+    });
     expect(created).toEqual([]);
   });
 
   it('commit refuses a file with invalid rows', async () => {
-    await expect(svc.commit('customers', csv('customerCode,customerName\r\nC-OLD,x\r\n'), 'c.csv')).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
+    await expect(
+      svc.commit('customers', csv('customerCode,customerName\r\nC-OLD,x\r\n'), 'c.csv'),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(saved).toEqual([]);
   });
 
   it('commit creates rows in order, stops at a failure and records history', async () => {
-    const r = await svc.commit('customers', csv('customerCode,customerName\r\nC5,Alpha\r\nC-BOOM,Beta\r\nC6,Gamma\r\n'), 'c.csv');
+    const r = await svc.commit(
+      'customers',
+      csv('customerCode,customerName\r\nC5,Alpha\r\nC-BOOM,Beta\r\nC6,Gamma\r\n'),
+      'c.csv',
+    );
     expect(r).toMatchObject({ total: 3, imported: 1, failure: { row: 3, message: 'boom' } });
     expect(created.map((c) => c.customerCode)).toEqual(['C5']);
     expect(saved[0]).toMatchObject({ type: 'import', status: 'failed', size: '1 of 3 rows' });

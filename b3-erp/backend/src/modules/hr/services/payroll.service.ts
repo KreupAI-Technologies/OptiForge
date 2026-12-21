@@ -157,7 +157,10 @@ export function computeSlip(
   const professionalTax = grossSalary > STATUTORY.ptThreshold ? STATUTORY.ptAmount : 0;
   const taxFn = oldRegime ? annualIncomeTaxOld : annualIncomeTax;
   const taxable = oldRegime
-    ? Math.max(0, grossSalary * 12 - OLD_REGIME_STANDARD_DEDUCTION - Math.max(0, oldRegime.deductions))
+    ? Math.max(
+        0,
+        grossSalary * 12 - OLD_REGIME_STANDARD_DEDUCTION - Math.max(0, oldRegime.deductions),
+      )
     : Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction);
   const tds = round2(
     (taxFn(taxable) / 12) * paidRatio + (bonus > 0 ? taxFn(taxable + bonus) - taxFn(taxable) : 0),
@@ -200,7 +203,10 @@ export class PayrollService {
 
   /** Read the run under a row lock, so status checks and transitions serialize. */
   private async lockPayroll(manager: EntityManager, id: string): Promise<Payroll> {
-    const payroll = await manager.findOne(Payroll, { where: { id }, lock: { mode: 'pessimistic_write' } });
+    const payroll = await manager.findOne(Payroll, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
     if (!payroll) throw new NotFoundException(`Payroll with ID ${id} not found`);
     return payroll;
   }
@@ -214,7 +220,8 @@ export class PayrollService {
   private async dueRecoveries(end: Date): Promise<Map<string, DueRecovery[]>> {
     const out = new Map<string, DueRecovery[]>();
     if (!this.prisma) return out;
-    const add = (employeeId: string, r: DueRecovery) => out.set(employeeId, [...(out.get(employeeId) ?? []), r]);
+    const add = (employeeId: string, r: DueRecovery) =>
+      out.set(employeeId, [...(out.get(employeeId) ?? []), r]);
     const emis = await this.prisma.loanRepayment.findMany({
       where: {
         status: 'Pending',
@@ -259,7 +266,9 @@ export class PayrollService {
   }
 
   /** Approved bonuses not yet on a payslip, keyed by employee id. */
-  private async approvedBonuses(): Promise<Map<string, Array<{ id: string; amount: number; reference: string }>>> {
+  private async approvedBonuses(): Promise<
+    Map<string, Array<{ id: string; amount: number; reference: string }>>
+  > {
     const out = new Map<string, Array<{ id: string; amount: number; reference: string }>>();
     if (!this.prisma) return out;
     const rows = await this.prisma.bonusCalculation.findMany({
@@ -269,7 +278,11 @@ export class PayrollService {
     for (const b of rows) {
       out.set(b.employeeId, [
         ...(out.get(b.employeeId) ?? []),
-        { id: b.id, amount: round2(b.finalAmount), reference: `${b.bonusType.name} ${b.financialYear}${b.period ? ` ${b.period}` : ''}` },
+        {
+          id: b.id,
+          amount: round2(b.finalAmount),
+          reference: `${b.bonusType.name} ${b.financialYear}${b.period ? ` ${b.period}` : ''}`,
+        },
       ]);
     }
     return out;
@@ -384,9 +397,21 @@ export class PayrollService {
       const all = <T extends { id: string }>(m: Map<string, T[]>) => [...m.values()].flat();
       const recoveryRows = all(candidateRecoveries);
       const [freeLoans, freeAdvances, freeBonuses] = await Promise.all([
-        lockReservable(manager, 'loan', recoveryRows.filter((r) => r.kind === 'loan').map((r) => r.id)),
-        lockReservable(manager, 'advance', recoveryRows.filter((r) => r.kind === 'advance').map((r) => r.id)),
-        lockReservable(manager, 'bonus', all(candidateBonuses).map((b) => b.id)),
+        lockReservable(
+          manager,
+          'loan',
+          recoveryRows.filter((r) => r.kind === 'loan').map((r) => r.id),
+        ),
+        lockReservable(
+          manager,
+          'advance',
+          recoveryRows.filter((r) => r.kind === 'advance').map((r) => r.id),
+        ),
+        lockReservable(
+          manager,
+          'bonus',
+          all(candidateBonuses).map((b) => b.id),
+        ),
       ]);
       const recoveries = new Map(
         [...candidateRecoveries].map(([k, v]) => [
@@ -394,7 +419,9 @@ export class PayrollService {
           v.filter((r) => (r.kind === 'loan' ? freeLoans : freeAdvances).has(r.id)),
         ]),
       );
-      const bonuses = new Map([...candidateBonuses].map(([k, v]) => [k, v.filter((b) => freeBonuses.has(b.id))]));
+      const bonuses = new Map(
+        [...candidateBonuses].map(([k, v]) => [k, v.filter((b) => freeBonuses.has(b.id))]),
+      );
 
       const where: any = { status: In(PAYABLE_STATUSES) };
       let employees = await manager.find(Employee, { where });
@@ -414,7 +441,9 @@ export class PayrollService {
         (await manager.find(Department)).map((d) => [d.id, d.name] as [string, string]),
       );
       const desigNames = new Map(
-        (await manager.find(Designation)).map((d: any) => [d.id, d.title ?? d.name] as [string, string]),
+        (await manager.find(Designation)).map(
+          (d: any) => [d.id, d.title ?? d.name] as [string, string],
+        ),
       );
 
       // Approved old-regime investment declarations for the payroll's financial year.
@@ -422,7 +451,18 @@ export class PayrollService {
         manager,
         financialYearOf(Number(payroll.year), Number(payroll.month)),
       );
-      const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0, recovered: 0 };
+      const totals = {
+        gross: 0,
+        deductions: 0,
+        net: 0,
+        employer: 0,
+        pf: 0,
+        esi: 0,
+        pt: 0,
+        tds: 0,
+        basic: 0,
+        recovered: 0,
+      };
       for (const e of employees) {
         const due = bonuses.get(e.id) ?? [];
         const bonusTotal = round2(due.reduce((t, b) => t + b.amount, 0));
@@ -443,8 +483,12 @@ export class PayrollService {
             net = round2(net - r.amount);
           }
         }
-        const loanTotal = round2(taken.filter((r) => r.kind === 'loan').reduce((t, r) => t + r.amount, 0));
-        const advanceTotal = round2(taken.filter((r) => r.kind === 'advance').reduce((t, r) => t + r.amount, 0));
+        const loanTotal = round2(
+          taken.filter((r) => r.kind === 'loan').reduce((t, r) => t + r.amount, 0),
+        );
+        const advanceTotal = round2(
+          taken.filter((r) => r.kind === 'advance').reduce((t, r) => t + r.amount, 0),
+        );
         const slip = manager.create(SalarySlip, {
           slipNumber: await this.generateSlipNumber(manager),
           payrollId: payroll.id,
@@ -505,7 +549,9 @@ export class PayrollService {
           ...due.map((b) => ['bonus', b.id] as const),
         ]) {
           if (!(await reserve(manager, table, rowId, slip.id))) {
-            throw new ConflictException('Another payroll run took a loan, advance or bonus of this run; process it again');
+            throw new ConflictException(
+              'Another payroll run took a loan, advance or bonus of this run; process it again',
+            );
           }
         }
         totals.gross += f.gross;
@@ -566,8 +612,14 @@ export class PayrollService {
       if (![PayrollStatus.PROCESSED, PayrollStatus.VERIFIED].includes(payroll.status)) {
         throw new BadRequestException('Only a processed or verified payroll can be sent back');
       }
-      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id }, select: ['id'] });
-      await releaseReservations(manager, slips.map((s) => s.id));
+      const slips = await manager.find(SalarySlip, {
+        where: { payrollId: payroll.id },
+        select: ['id'],
+      });
+      await releaseReservations(
+        manager,
+        slips.map((s) => s.id),
+      );
       await manager.delete(SalarySlip, { payrollId: payroll.id });
       Object.assign(payroll, {
         status: PayrollStatus.DRAFT,
@@ -608,11 +660,21 @@ export class PayrollService {
   async cancel(id: string, reason: string): Promise<any> {
     return this.dataSource.transaction(async (manager) => {
       const payroll = await this.lockPayroll(manager, id);
-      if ([PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)) {
-        throw new BadRequestException(`A ${payroll.status.toLowerCase()} payroll cannot be cancelled`);
+      if (
+        [PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)
+      ) {
+        throw new BadRequestException(
+          `A ${payroll.status.toLowerCase()} payroll cannot be cancelled`,
+        );
       }
-      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id }, select: ['id'] });
-      await releaseReservations(manager, slips.map((s) => s.id));
+      const slips = await manager.find(SalarySlip, {
+        where: { payrollId: payroll.id },
+        select: ['id'],
+      });
+      await releaseReservations(
+        manager,
+        slips.map((s) => s.id),
+      );
       await manager.update(
         SalarySlip,
         { payrollId: payroll.id },
@@ -637,18 +699,23 @@ export class PayrollService {
         throw new BadRequestException('Only approved payrolls can be posted');
       }
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
-      const sum = (f: (s: SalarySlip) => number) => round2(slips.reduce((t, s) => t + (Number(f(s)) || 0), 0));
+      const sum = (f: (s: SalarySlip) => number) =>
+        round2(slips.reduce((t, s) => t + (Number(f(s)) || 0), 0));
       const gross = sum((s) => s.grossSalary);
       const pf = sum((s) => Number(s.pfEmployeeContribution) + Number(s.pfEmployerContribution));
       const esi = sum((s) => Number(s.esiEmployeeContribution) + Number(s.esiEmployerContribution));
-      const employer = sum((s) => Number(s.pfEmployerContribution) + Number(s.esiEmployerContribution));
+      const employer = sum(
+        (s) => Number(s.pfEmployerContribution) + Number(s.esiEmployerContribution),
+      );
       const pt = sum((s) => s.professionalTax);
       const tds = sum((s) => s.tds);
       const net = sum((s) => s.netSalary);
       const taken = slips.flatMap((s) => ((s.metadata as any)?.recoveries ?? []) as DueRecovery[]);
       const recoveredPrincipal = round2(taken.reduce((t, r) => t + r.principal, 0));
       const recoveredInterest = round2(taken.reduce((t, r) => t + r.interest, 0));
-      const other = round2(gross + employer - pf - esi - pt - tds - net - recoveredPrincipal - recoveredInterest);
+      const other = round2(
+        gross + employer - pf - esi - pt - tds - net - recoveredPrincipal - recoveredInterest,
+      );
       const acct = (code: string) => this.account(manager, code);
       const ref = payroll.payrollNumber;
       const journal = await this.ledger!.post(manager, {
@@ -660,19 +727,55 @@ export class PayrollService {
         transactionType: TransactionType.PAYROLL,
         postedBy: actor(),
         lines: [
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryExpense), debit: gross, description: 'Gross salaries' },
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.employerContributions), debit: employer, description: 'Employer PF and ESI' },
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.pfPayable), credit: pf, description: 'Provident fund payable' },
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.esiPayable), credit: esi, description: 'ESI payable' },
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.ptPayable), credit: pt, description: 'Professional tax payable' },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryExpense),
+            debit: gross,
+            description: 'Gross salaries',
+          },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.employerContributions),
+            debit: employer,
+            description: 'Employer PF and ESI',
+          },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.pfPayable),
+            credit: pf,
+            description: 'Provident fund payable',
+          },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.esiPayable),
+            credit: esi,
+            description: 'ESI payable',
+          },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.ptPayable),
+            credit: pt,
+            description: 'Professional tax payable',
+          },
           { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS on salaries payable' },
           ...(recoveredPrincipal
-            ? [{ accountId: await acct(PAYROLL_ACCOUNT_CODES.employeeAdvances), credit: recoveredPrincipal, description: 'Loans and advances recovered' }]
+            ? [
+                {
+                  accountId: await acct(PAYROLL_ACCOUNT_CODES.employeeAdvances),
+                  credit: recoveredPrincipal,
+                  description: 'Loans and advances recovered',
+                },
+              ]
             : []),
           ...(recoveredInterest
-            ? [{ accountId: await acct(PAYROLL_ACCOUNT_CODES.interestIncome), credit: recoveredInterest, description: 'Interest on employee loans' }]
+            ? [
+                {
+                  accountId: await acct(PAYROLL_ACCOUNT_CODES.interestIncome),
+                  credit: recoveredInterest,
+                  description: 'Interest on employee loans',
+                },
+              ]
             : []),
-          { accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryPayable), credit: round2(net + other), description: 'Net salaries payable' },
+          {
+            accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryPayable),
+            credit: round2(net + other),
+            description: 'Net salaries payable',
+          },
         ],
       });
       payroll.status = PayrollStatus.POSTED;
@@ -680,7 +783,11 @@ export class PayrollService {
       payroll.postedBy = actor();
       payroll.postedAt = new Date();
       payroll.journalEntryId = journal.id;
-      payroll.summary = { ...(payroll.summary ?? {}), postedNetPayable: net, postedSlips: slips.length } as any;
+      payroll.summary = {
+        ...(payroll.summary ?? {}),
+        postedNetPayable: net,
+        postedSlips: slips.length,
+      } as any;
       return manager.save(Payroll, payroll);
     });
   }
@@ -702,7 +809,10 @@ export class PayrollService {
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
       const net = round2(slips.reduce((t, s) => t + Number(s.netSalary || 0), 0));
       const posted = (payroll.summary as any)?.postedNetPayable;
-      if (posted !== undefined && (round2(posted) !== net || (payroll.summary as any)?.postedSlips !== slips.length)) {
+      if (
+        posted !== undefined &&
+        (round2(posted) !== net || (payroll.summary as any)?.postedSlips !== slips.length)
+      ) {
         throw new BadRequestException(
           `The slips no longer match the posted payroll (net ${net} against ${round2(posted)} posted); they cannot be paid`,
         );
@@ -742,7 +852,10 @@ export class PayrollService {
       payroll.paidAt = now;
       payroll.paymentReferenceNumber = paymentRef.trim();
       payroll.bankTransactionId = bankTransactionId || journal.journalNumber;
-      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: unsettled.length ? unsettled : undefined };
+      payroll.metadata = {
+        ...(payroll.metadata ?? {}),
+        recoveryErrors: unsettled.length ? unsettled : undefined,
+      };
       return manager.save(Payroll, payroll);
     });
   }
@@ -760,7 +873,10 @@ export class PayrollService {
       }
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
       const unsettled = await this.settleDeductions(manager, slips);
-      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: unsettled.length ? unsettled : undefined };
+      payroll.metadata = {
+        ...(payroll.metadata ?? {}),
+        recoveryErrors: unsettled.length ? unsettled : undefined,
+      };
       return manager.save(Payroll, payroll);
     });
   }
@@ -780,10 +896,14 @@ export class PayrollService {
             : await settleAdvanceInstalment(manager, r.id, slip.id);
         if (!done) {
           const status = await statusOf(manager, r.kind, r.id);
-          if (status !== 'Deducted' && status !== 'Paid') unsettled.push(`${r.reference}: ${status ?? 'not found'}`);
+          if (status !== 'Deducted' && status !== 'Paid')
+            unsettled.push(`${r.reference}: ${status ?? 'not found'}`);
         }
       }
-      for (const b of ((slip.metadata as any)?.bonuses ?? []) as Array<{ id: string; reference: string }>) {
+      for (const b of ((slip.metadata as any)?.bonuses ?? []) as Array<{
+        id: string;
+        reference: string;
+      }>) {
         if (!(await settleBonus(manager, b.id, slip.id))) {
           const status = await statusOf(manager, 'bonus', b.id);
           if (status !== 'Paid') unsettled.push(`${b.reference}: ${status ?? 'not found'}`);
@@ -818,14 +938,18 @@ export class PayrollService {
     const existing = await manager.findOne(ChartOfAccounts, { where: { accountCode: code } });
     if (existing) {
       if (!existing.allowPosting || !existing.isActive) {
-        throw new BadRequestException(`Account ${code} (${existing.accountName}) does not allow posting`);
+        throw new BadRequestException(
+          `Account ${code} (${existing.accountName}) does not allow posting`,
+        );
       }
       return existing.id;
     }
     const template = DEFAULT_CHART_OF_ACCOUNTS.find((a) => a.accountCode === code);
     if (!template) throw new BadRequestException(`No account ${code} in the chart of accounts`);
     const parent = template.parentAccountCode
-      ? await manager.findOne(ChartOfAccounts, { where: { accountCode: template.parentAccountCode } })
+      ? await manager.findOne(ChartOfAccounts, {
+          where: { accountCode: template.parentAccountCode },
+        })
       : null;
     const created = await manager.save(
       manager.create(ChartOfAccounts, {

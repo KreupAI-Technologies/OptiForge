@@ -250,7 +250,9 @@ export class WorkflowRepositoryService {
     // Retries already made under an error policy count against its limit on the next failure too.
     const { retryCount, lastRetryAt, retriedBy, policyId } = instance.errorDetails ?? {};
     const kept = Object.fromEntries(
-      Object.entries({ retryCount, lastRetryAt, retriedBy, policyId }).filter(([, v]) => v !== undefined),
+      Object.entries({ retryCount, lastRetryAt, retriedBy, policyId }).filter(
+        ([, v]) => v !== undefined,
+      ),
     );
     instance.errorDetails = { ...kept, ...(errorDetails ?? {}) };
     instance.updatedBy = userId ?? 'SYSTEM';

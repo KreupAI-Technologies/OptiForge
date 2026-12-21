@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Body,
-  Param,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Patch, Body, Param, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { PeriodCloseService } from '../services/period-close.service';
 
@@ -25,7 +18,10 @@ export class PeriodCloseController {
   }
 
   @Get(':periodId/evidence')
-  @ApiOperation({ summary: 'What each close step is checked against: figures, warnings and what blocks completion' })
+  @ApiOperation({
+    summary:
+      'What each close step is checked against: figures, warnings and what blocks completion',
+  })
   @ApiParam({ name: 'periodId', description: 'Financial period ID' })
   async getEvidence(@Param('periodId') periodId: string): Promise<any> {
     return this.service.getEvidence(periodId);

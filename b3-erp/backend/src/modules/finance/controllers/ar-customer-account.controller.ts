@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
-  Body,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ArCustomerAccountService } from '../services/ar-customer-account.service';
 import { ArCustomerAccount } from '../entities/ar-customer-account.entity';
@@ -28,7 +19,9 @@ export class ArCustomerAccountController {
   @Post()
   @ApiOperation({ summary: 'Create AR customer account' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  create(@Body(new EntityBodyPipe(ArCustomerAccount)) dto: Partial<ArCustomerAccount>): Promise<ArCustomerAccount> {
+  create(
+    @Body(new EntityBodyPipe(ArCustomerAccount)) dto: Partial<ArCustomerAccount>,
+  ): Promise<ArCustomerAccount> {
     return this.service.create(dto);
   }
 

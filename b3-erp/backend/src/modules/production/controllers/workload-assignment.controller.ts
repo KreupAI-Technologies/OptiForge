@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WorkloadAssignmentService } from '../services/workload-assignment.service';
@@ -14,7 +23,9 @@ export class WorkloadAssignmentController {
   @Post()
   @ApiOperation({ summary: 'Create a new workload assignment' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(WorkloadAssignment)) createDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
+  async create(
+    @Body(new EntityBodyPipe(WorkloadAssignment)) createDto: Partial<WorkloadAssignment>,
+  ): Promise<WorkloadAssignment> {
     return this.workloadAssignmentService.create(createDto);
   }
 
@@ -65,7 +76,10 @@ export class WorkloadAssignmentController {
   @Put(':id')
   @ApiOperation({ summary: 'Update workload assignment' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WorkloadAssignment)) updateDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(WorkloadAssignment)) updateDto: Partial<WorkloadAssignment>,
+  ): Promise<WorkloadAssignment> {
     return this.workloadAssignmentService.update(id, updateDto);
   }
 

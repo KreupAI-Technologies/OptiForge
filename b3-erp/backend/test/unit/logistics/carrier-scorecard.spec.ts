@@ -38,10 +38,7 @@ describe('scoreCarriers', () => {
 
   it('prices a shipment from its charge rows, else from its own freight field', () => {
     const scores = scoreCarriers(
-      [
-        ship({ id: 's1', freightCharges: 999 }),
-        ship({ id: 's2', freightCharges: '250.50' }),
-      ],
+      [ship({ id: 's1', freightCharges: 999 }), ship({ id: 's2', freightCharges: '250.50' })],
       [
         { shipmentId: 's1', transportCompanyId: 'c1', totalAmount: '400' },
         { shipmentId: 's1', transportCompanyId: null, totalAmount: 100 },
@@ -57,8 +54,14 @@ describe('scoreCarriers', () => {
   it('averages transit days and reports null when nothing is measurable', () => {
     const scores = scoreCarriers(
       [
-        ship({ dispatchedDate: '2026-12-01T00:00:00Z', actualDeliveryDate: '2026-12-03T00:00:00Z' }),
-        ship({ dispatchedDate: '2026-12-01T00:00:00Z', actualDeliveryDate: '2026-12-02T00:00:00Z' }),
+        ship({
+          dispatchedDate: '2026-12-01T00:00:00Z',
+          actualDeliveryDate: '2026-12-03T00:00:00Z',
+        }),
+        ship({
+          dispatchedDate: '2026-12-01T00:00:00Z',
+          actualDeliveryDate: '2026-12-02T00:00:00Z',
+        }),
         ship({ transportCompanyId: 'c3', status: 'In Transit' }),
       ],
       [],

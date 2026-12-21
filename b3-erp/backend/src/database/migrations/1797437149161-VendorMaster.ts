@@ -50,7 +50,9 @@ export class VendorMaster1797437149161 implements MigrationInterface {
       `CREATE INDEX IF NOT EXISTS "IDX_vendors_company_status" ON "vendors" ("companyId", "status")`,
     );
 
-    const [{ exists }] = await q.query(`SELECT to_regclass('public.procurement_vendors') IS NOT NULL AS exists`);
+    const [{ exists }] = await q.query(
+      `SELECT to_regclass('public.procurement_vendors') IS NOT NULL AS exists`,
+    );
     if (exists) {
       await this.merge(q);
       await q.query(`DROP TABLE "procurement_vendors"`);
@@ -214,9 +216,12 @@ export class VendorMaster1797437149161 implements MigrationInterface {
 
   /** Columns elsewhere that can hold a vendor id. Vendor ids are uuids, so a
    * match on one of these is never another kind of record. */
-  private async referenceColumns(q: QueryRunner): Promise<Array<{ table: string; column: string; uuid: boolean }>> {
-    const cols: Array<{ table_name: string; column_name: string; data_type: string }> = await q.query(
-      `SELECT c.table_name, c.column_name, c.data_type
+  private async referenceColumns(
+    q: QueryRunner,
+  ): Promise<Array<{ table: string; column: string; uuid: boolean }>> {
+    const cols: Array<{ table_name: string; column_name: string; data_type: string }> =
+      await q.query(
+        `SELECT c.table_name, c.column_name, c.data_type
          FROM information_schema.columns c
          JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
         WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'
@@ -226,8 +231,12 @@ export class VendorMaster1797437149161 implements MigrationInterface {
                OR lower(c.column_name) LIKE '%supplierid' OR lower(c.column_name) LIKE '%supplier_id'
                OR lower(c.column_name) IN ('partyid', 'party_id'))
         ORDER BY 1, 2`,
-    );
-    return cols.map((c) => ({ table: c.table_name, column: c.column_name, uuid: c.data_type === 'uuid' }));
+      );
+    return cols.map((c) => ({
+      table: c.table_name,
+      column: c.column_name,
+      uuid: c.data_type === 'uuid',
+    }));
   }
 
   public async down(q: QueryRunner): Promise<void> {
@@ -294,7 +303,11 @@ function first(v: unknown): Record<string, any> {
 }
 
 /** Procurement kept payment terms as `"Net 30"` or `{ terms, days }` / `{ netDays, ... }`. */
-function paymentTerms(v: unknown): { text: string | null; days: number | null; detail: Record<string, any> | null } {
+function paymentTerms(v: unknown): {
+  text: string | null;
+  days: number | null;
+  detail: Record<string, any> | null;
+} {
   if (typeof v === 'string') {
     const days = /(\d+)/.exec(v);
     return { text: v.slice(0, 100) || null, days: days ? Number(days[1]) : null, detail: null };

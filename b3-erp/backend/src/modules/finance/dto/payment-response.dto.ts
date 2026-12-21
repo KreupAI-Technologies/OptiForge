@@ -1,9 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  PaymentType,
-  PaymentMethod,
-  PaymentStatus,
-} from '../entities/payment.entity';
+import { PaymentType, PaymentMethod, PaymentStatus } from '../entities/payment.entity';
 
 export class PaymentResponseDto {
   @ApiProperty()

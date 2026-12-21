@@ -7,7 +7,10 @@ import { UserRole, UserRoleStatus } from '../../it-admin/entities/user-role.enti
  * Whether the signed-in user holds this RBAC role (it_roles code or name,
  * case-insensitive; active, unrevoked, in-date membership).
  */
-export async function signedInUserHoldsRole(dataSource: DataSource, role: string): Promise<boolean> {
+export async function signedInUserHoldsRole(
+  dataSource: DataSource,
+  role: string,
+): Promise<boolean> {
   const ctx = TenantContext.current();
   if (!ctx?.userId || !ctx.companyId || !/^[0-9a-f-]{36}$/i.test(ctx.userId)) return false;
   const wanted = role.trim().toUpperCase();
@@ -17,7 +20,10 @@ export async function signedInUserHoldsRole(dataSource: DataSource, role: string
     .createQueryBuilder('ur')
     .innerJoin('ur.role', 'r')
     .where('ur.userId = :userId', { userId: ctx.userId })
-    .andWhere(`(UPPER(r.code) = :wanted OR UPPER(REPLACE(r.name, ' ', '_')) = :wanted OR UPPER(r.name) = :wanted)`, { wanted })
+    .andWhere(
+      `(UPPER(r.code) = :wanted OR UPPER(REPLACE(r.name, ' ', '_')) = :wanted OR UPPER(r.name) = :wanted)`,
+      { wanted },
+    )
     .andWhere('r.status = :active', { active: RoleStatus.ACTIVE })
     .andWhere('ur.status = :urActive', { urActive: UserRoleStatus.ACTIVE })
     .andWhere('ur.revokedAt IS NULL')

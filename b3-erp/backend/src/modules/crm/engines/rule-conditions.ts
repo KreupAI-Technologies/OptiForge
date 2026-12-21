@@ -36,7 +36,10 @@ export function readField(record: Record<string, any>, field: string): any {
 
 const isEmpty = (v: unknown) =>
   v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
-const lower = (v: unknown) => String(v ?? '').trim().toLowerCase();
+const lower = (v: unknown) =>
+  String(v ?? '')
+    .trim()
+    .toLowerCase();
 const asNumber = (v: unknown) => (Array.isArray(v) ? v.length : Number(v));
 
 export function testCondition(actual: unknown, operator: string, expected: unknown): boolean {

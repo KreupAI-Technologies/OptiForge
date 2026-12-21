@@ -11,10 +11,7 @@ export class ProductionJobsService {
     private readonly repo: Repository<PmProductionJobEntity>,
   ) {}
 
-  async listJobs(
-    projectId?: string,
-    operationType?: string,
-  ): Promise<PmProductionJobEntity[]> {
+  async listJobs(projectId?: string, operationType?: string): Promise<PmProductionJobEntity[]> {
     const where: Record<string, any> = {};
     if (projectId) where.projectId = projectId;
     if (operationType) where.operationType = operationType;
@@ -37,9 +34,7 @@ export class ProductionJobsService {
     return rows;
   }
 
-  async create(
-    data: Partial<PmProductionJobEntity>,
-  ): Promise<PmProductionJobEntity> {
+  async create(data: Partial<PmProductionJobEntity>): Promise<PmProductionJobEntity> {
     const entity = this.repo.create({
       companyId: companyOr(data.companyId, 'default'),
       ...data,

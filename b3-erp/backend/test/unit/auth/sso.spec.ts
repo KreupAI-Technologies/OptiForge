@@ -5,7 +5,9 @@ import { emailFromClaims } from '../../../src/modules/auth/sso/oidc';
 import { TenantContext } from '../../../src/common/tenancy/tenant-context';
 
 // idp.example.com does not resolve in the test sandbox; the guard itself has its own tests.
-jest.mock('../../../src/common/net/outbound-host', () => ({ resolveOutboundHost: jest.fn(async () => '93.184.216.34') }));
+jest.mock('../../../src/common/net/outbound-host', () => ({
+  resolveOutboundHost: jest.fn(async () => '93.184.216.34'),
+}));
 
 const ISSUER = 'https://idp.example.com';
 const CLIENT = 'client-123';
@@ -19,14 +21,27 @@ let lastTokenRequest: { headers: any; body: string } | null = null;
 function fakeFetch(url: any, init?: any) {
   const u = String(url);
   const json = (body: unknown, status = 200) =>
-    Promise.resolve({ ok: status < 400, status, text: () => Promise.resolve(JSON.stringify(body)) } as any);
+    Promise.resolve({
+      ok: status < 400,
+      status,
+      text: () => Promise.resolve(JSON.stringify(body)),
+    } as any);
   if (u === `${ISSUER}/.well-known/openid-configuration`) {
-    return json({ issuer: ISSUER, authorization_endpoint: `${ISSUER}/authorize`, token_endpoint: `${ISSUER}/token`, jwks_uri: `${ISSUER}/jwks` });
+    return json({
+      issuer: ISSUER,
+      authorization_endpoint: `${ISSUER}/authorize`,
+      token_endpoint: `${ISSUER}/token`,
+      jwks_uri: `${ISSUER}/jwks`,
+    });
   }
   if (u === `${ISSUER}/jwks`) return json({ keys: [jwk] });
   if (u === `${ISSUER}/token`) {
     lastTokenRequest = { headers: init.headers, body: init.body };
-    const token = jwt.sign({ iss: ISSUER, aud: CLIENT, sub: 'u-1', ...idTokenClaims }, privateKey, { algorithm: 'RS256', keyid: 'k1', expiresIn: 300 });
+    const token = jwt.sign({ iss: ISSUER, aud: CLIENT, sub: 'u-1', ...idTokenClaims }, privateKey, {
+      algorithm: 'RS256',
+      keyid: 'k1',
+      expiresIn: 300,
+    });
     return json({ id_token: token, access_token: 'x' });
   }
   return json({ error: 'not_found' }, 404);
@@ -36,17 +51,26 @@ function repos(conn: any, user: any) {
   const rows = conn ? [conn] : [];
   const repo = {
     rows,
-    findOne: jest.fn(async ({ where }) => rows.find((r) => r.companyId === where.companyId) ?? null),
+    findOne: jest.fn(
+      async ({ where }) => rows.find((r) => r.companyId === where.companyId) ?? null,
+    ),
     find: jest.fn(async () => rows.filter((r) => r.enabled)),
     create: (v: any) => ({ ...v }),
-    save: jest.fn(async (v: any) => { if (!rows.includes(v)) rows.push(v); return v; }),
+    save: jest.fn(async (v: any) => {
+      if (!rows.includes(v)) rows.push(v);
+      return v;
+    }),
     update: jest.fn(async () => undefined),
     createQueryBuilder: () => {
       let domain = '';
       const qb: any = {
         where: () => qb,
-        andWhere: (_: string, p: any) => { domain = p.domain; return qb; },
-        getOne: async () => rows.find((r) => r.enabled && r.allowedDomains.includes(domain)) ?? null,
+        andWhere: (_: string, p: any) => {
+          domain = p.domain;
+          return qb;
+        },
+        getOne: async () =>
+          rows.find((r) => r.enabled && r.allowedDomains.includes(domain)) ?? null,
       };
       return qb;
     },
@@ -55,9 +79,16 @@ function repos(conn: any, user: any) {
     createQueryBuilder: () => {
       const params: any = {};
       const qb: any = {
-        where: (_: string, p: any) => { Object.assign(params, p); return qb; },
-        andWhere: (_: string, p: any) => { Object.assign(params, p); return qb; },
-        getOne: async () => (user && user.email === params.email && user.companyId === params.companyId ? user : null),
+        where: (_: string, p: any) => {
+          Object.assign(params, p);
+          return qb;
+        },
+        andWhere: (_: string, p: any) => {
+          Object.assign(params, p);
+          return qb;
+        },
+        getOne: async () =>
+          user && user.email === params.email && user.companyId === params.companyId ? user : null,
       };
       return qb;
     },
@@ -65,13 +96,26 @@ function repos(conn: any, user: any) {
   return { repo, users };
 }
 
-const config = { get: (k: string) => ({ JWT_SECRET: 'j'.repeat(40), FRONTEND_URL: 'https://app.test' } as any)[k] };
+const config = {
+  get: (k: string) =>
+    (({ JWT_SECRET: 'j'.repeat(40), FRONTEND_URL: 'https://app.test' }) as any)[k],
+};
 
 async function makeService(overrides: Partial<any> = {}) {
   const { repo, users } = repos(null, { id: 'user-1', email: 'ana@acme.com', companyId: COMPANY });
   const svc = new SsoService(repo as any, users as any, config as any);
-  await TenantContext.run({ companyId: COMPANY, userId: 'admin', username: 'admin', isSystemAdmin: false }, () =>
-    svc.saveSettings({ enabled: true, provider: 'okta', issuer: ISSUER, clientId: CLIENT, clientSecret: 's3cret', allowedDomains: ['acme.com'], ...overrides }),
+  await TenantContext.run(
+    { companyId: COMPANY, userId: 'admin', username: 'admin', isSystemAdmin: false },
+    () =>
+      svc.saveSettings({
+        enabled: true,
+        provider: 'okta',
+        issuer: ISSUER,
+        clientId: CLIENT,
+        clientSecret: 's3cret',
+        allowedDomains: ['acme.com'],
+        ...overrides,
+      }),
   );
   return { svc, repo };
 }
@@ -112,31 +156,51 @@ describe('OIDC single sign-on', () => {
     };
     let s = await start();
     idTokenClaims = { nonce: 'other', email: 'ana@acme.com' };
-    await expect(svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state })).rejects.toThrow(/does not belong/);
+    await expect(
+      svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state }),
+    ).rejects.toThrow(/does not belong/);
 
     s = await start();
-    await expect(svc.finish({ code: 'c', state: 'forged', cookie: s.state })).rejects.toThrow(/does not match/);
+    await expect(svc.finish({ code: 'c', state: 'forged', cookie: s.state })).rejects.toThrow(
+      /does not match/,
+    );
 
     s = await start();
     idTokenClaims = { nonce: s.p.get('nonce'), email: 'eve@evil.com' };
-    await expect(svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state })).rejects.toThrow(/not in a domain/);
+    await expect(
+      svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state }),
+    ).rejects.toThrow(/not in a domain/);
 
     s = await start();
     idTokenClaims = { nonce: s.p.get('nonce'), email: 'bob@acme.com' };
-    await expect(svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state })).rejects.toThrow(/no account for bob@acme.com/);
+    await expect(
+      svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state }),
+    ).rejects.toThrow(/no account for bob@acme.com/);
 
     s = await start();
     idTokenClaims = { nonce: s.p.get('nonce'), email: 'ana@acme.com', aud: 'someone-else' };
-    await expect(svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state })).rejects.toBeInstanceOf(SsoLoginError);
+    await expect(
+      svc.finish({ code: 'c', state: s.p.get('state')!, cookie: s.state }),
+    ).rejects.toBeInstanceOf(SsoLoginError);
 
     await expect(svc.start('ana@nowhere.org')).rejects.toThrow(/not set up/);
   });
 
   it('requireSso blocks password sign-in for the company, not for system admins', async () => {
     const { svc } = await makeService({ requireSso: true });
-    await expect(svc.assertPasswordLoginAllowed({ email: 'ana@acme.com', companyId: COMPANY })).rejects.toThrow(/single sign-on/);
-    await expect(svc.assertPasswordLoginAllowed({ email: 'ana@acme.com', companyId: COMPANY, isSystemAdmin: true })).resolves.toBeUndefined();
-    await expect(svc.assertPasswordLoginAllowed({ email: 'x@other.com', companyId: COMPANY })).resolves.toBeUndefined();
+    await expect(
+      svc.assertPasswordLoginAllowed({ email: 'ana@acme.com', companyId: COMPANY }),
+    ).rejects.toThrow(/single sign-on/);
+    await expect(
+      svc.assertPasswordLoginAllowed({
+        email: 'ana@acme.com',
+        companyId: COMPANY,
+        isSystemAdmin: true,
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      svc.assertPasswordLoginAllowed({ email: 'x@other.com', companyId: COMPANY }),
+    ).resolves.toBeUndefined();
   });
 
   it('cannot be turned on without credentials and domains', async () => {

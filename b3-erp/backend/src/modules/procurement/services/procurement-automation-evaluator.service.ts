@@ -4,7 +4,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
 import { POStatus, PurchaseOrder } from '../entities/purchase-order.entity';
-import { AutomationRunOutcome, ProcurementAutomationRun } from '../entities/procurement-automation-run.entity';
+import {
+  AutomationRunOutcome,
+  ProcurementAutomationRun,
+} from '../entities/procurement-automation-run.entity';
 import { EmailService } from '../../notifications/services/email.service';
 import { runAsCompany } from '../../../common/tenancy';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -73,7 +76,9 @@ export class ProcurementAutomationEvaluatorService {
    */
   async test(ruleId: string): Promise<ProcurementAutomationRun> {
     const companyId = TenantContext.companyId();
-    const rule = companyId ? await this.ruleRepo.findOne({ where: { id: ruleId, companyId } }) : null;
+    const rule = companyId
+      ? await this.ruleRepo.findOne({ where: { id: ruleId, companyId } })
+      : null;
     if (!rule) throw new NotFoundException(`Automation Rule with ID ${ruleId} not found`);
     return this.evaluateAndRecord(rule, 'test');
   }
@@ -138,7 +143,13 @@ export class ProcurementAutomationEvaluatorService {
 
   /** Per-rule counts over the last `days` days, for the rules list. */
   async stats(days = 7): Promise<
-    Array<{ ruleId: string; runs: number; matched: number; failed: number; lastRunAt: string | null }>
+    Array<{
+      ruleId: string;
+      runs: number;
+      matched: number;
+      failed: number;
+      lastRunAt: string | null;
+    }>
   > {
     const companyId = TenantContext.companyId();
     if (!companyId) return [];
@@ -178,7 +189,8 @@ export class ProcurementAutomationEvaluatorService {
 
     if (trigger === 'threshold_breach' || trigger === 'po_value_threshold') {
       const threshold = this.asNumber(conditions.amount ?? conditions.threshold);
-      if (threshold === null) return { matched: false, skipped: true, summary: 'No amount set in the rule conditions.' };
+      if (threshold === null)
+        return { matched: false, skipped: true, summary: 'No amount set in the rule conditions.' };
 
       const raw = await this.poRepo
         .createQueryBuilder('po')
@@ -192,12 +204,16 @@ export class ProcurementAutomationEvaluatorService {
           summary: `Open purchase order value ${total} exceeded threshold ${threshold}.`,
         };
       }
-      return { matched: false, summary: `Open purchase order value ${total} is within threshold ${threshold}.` };
+      return {
+        matched: false,
+        summary: `Open purchase order value ${total} is within threshold ${threshold}.`,
+      };
     }
 
     if (trigger === 'open_po_count') {
       const min = this.asNumber(conditions.count ?? conditions.min);
-      if (min === null) return { matched: false, skipped: true, summary: 'No count set in the rule conditions.' };
+      if (min === null)
+        return { matched: false, skipped: true, summary: 'No count set in the rule conditions.' };
 
       const count = await this.poRepo
         .createQueryBuilder('po')
@@ -209,7 +225,10 @@ export class ProcurementAutomationEvaluatorService {
           summary: `Open purchase order count ${count} reached threshold ${min}.`,
         };
       }
-      return { matched: false, summary: `Open purchase order count ${count} is below threshold ${min}.` };
+      return {
+        matched: false,
+        summary: `Open purchase order count ${count} is below threshold ${min}.`,
+      };
     }
 
     // Unknown trigger — do not fabricate a match.
@@ -221,10 +240,7 @@ export class ProcurementAutomationEvaluatorService {
   }
 
   /** Sends the rule's alert; returns how many recipients were emailed. */
-  private async executeAction(
-    rule: ProcurementAutomationRule,
-    summary: string,
-  ): Promise<number> {
+  private async executeAction(rule: ProcurementAutomationRule, summary: string): Promise<number> {
     const actions = this.asObject(rule.actions);
     const recipients = this.resolveRecipients(actions);
 
@@ -235,8 +251,7 @@ export class ProcurementAutomationEvaluatorService {
       return 0;
     }
 
-    const subject =
-      this.asString(actions.subject) || `Automation Alert: ${rule.name}`;
+    const subject = this.asString(actions.subject) || `Automation Alert: ${rule.name}`;
     const message =
       this.asString(actions.message) ||
       `Automation rule "${rule.name}" was triggered.\n\n${summary}`;
@@ -260,8 +275,7 @@ export class ProcurementAutomationEvaluatorService {
   }
 
   private resolveRecipients(actions: Record<string, any>): string[] {
-    const raw =
-      actions.recipients ?? actions.emails ?? actions.notify ?? actions.to;
+    const raw = actions.recipients ?? actions.emails ?? actions.notify ?? actions.to;
     if (!raw) return [];
     if (Array.isArray(raw)) {
       return raw.map((r) => String(r).trim()).filter(Boolean);

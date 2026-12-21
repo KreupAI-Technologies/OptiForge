@@ -43,10 +43,7 @@ export class SupportAutomationRuleService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportAutomationRule>,
-  ): Promise<SupportAutomationRule> {
+  async update(id: string, data: Partial<SupportAutomationRule>): Promise<SupportAutomationRule> {
     const rule = await this.findOne(id);
     Object.assign(rule, data);
     return this.repo.save(rule);

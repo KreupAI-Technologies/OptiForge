@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { CPQIntegration, CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQSettingsService, redactIntegration } from '../services/cpq-settings.service';
 
@@ -19,9 +9,7 @@ export class CPQSettingsController {
 
   // General Settings
   @Get()
-  getSettings(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQSettings> {
+  getSettings(@Headers('x-company-id') companyId: string): Promise<CPQSettings> {
     return this.cpqSettingsService.getSettings(companyId);
   }
 
@@ -95,11 +83,6 @@ export class CPQSettingsController {
     @Param('id') id: string,
     @Body() body: { status: 'success' | 'failed'; error?: string },
   ): Promise<void> {
-    return this.cpqSettingsService.recordIntegrationSync(
-      companyId,
-      id,
-      body.status,
-      body.error,
-    );
+    return this.cpqSettingsService.recordIntegrationSync(companyId, id, body.status, body.error);
   }
 }

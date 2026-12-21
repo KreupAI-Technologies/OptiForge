@@ -73,14 +73,10 @@ export class PackagingMaterialRequestSeederService {
       ];
 
       await this.repo.save(this.repo.create(demo));
-      this.logger.log(
-        `Seeded ${demo.length} demo packaging material requests (DEMO-PROJECT).`,
-      );
+      this.logger.log(`Seeded ${demo.length} demo packaging material requests (DEMO-PROJECT).`);
     } catch (error) {
       // Table may not exist yet (migrations not run). Swallow and continue.
-      this.logger.warn(
-        `Skipped packaging material request seeding: ${error?.message ?? error}`,
-      );
+      this.logger.warn(`Skipped packaging material request seeding: ${error?.message ?? error}`);
     }
   }
 }

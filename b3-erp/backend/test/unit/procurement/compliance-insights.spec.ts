@@ -1,11 +1,24 @@
-import { recordSummary, vendorRequirements, violations } from '../../../src/modules/procurement/services/compliance-insights';
+import {
+  recordSummary,
+  vendorRequirements,
+  violations,
+} from '../../../src/modules/procurement/services/compliance-insights';
 
 const today = new Date('2026-12-19T00:00:00Z');
 
 describe('compliance insights', () => {
   it('checks vendor master details', () => {
     const r = vendorRequirements([
-      { id: 'a', name: 'A', gstNumber: '32AAA', panNumber: 'AAAPA', bankAccountNumber: '1', ifscCode: 'SBIN0', isApproved: true, isISO9001Certified: true },
+      {
+        id: 'a',
+        name: 'A',
+        gstNumber: '32AAA',
+        panNumber: 'AAAPA',
+        bankAccountNumber: '1',
+        ifscCode: 'SBIN0',
+        isApproved: true,
+        isISO9001Certified: true,
+      },
       { id: 'b', name: 'B', gstNumber: ' ', panNumber: 'BBB', bankAccountNumber: '2' },
     ]);
     const byId = Object.fromEntries(r.map((x) => [x.id, x]));
@@ -38,13 +51,38 @@ describe('compliance insights', () => {
   it('lists violations from records and the latest evaluation per vendor', () => {
     const v = violations(
       [
-        { id: 'r1', supplierId: 'a', requirement: 'Insurance', status: 'non-compliant', updatedAt: '2026-12-10' },
-        { id: 'r2', requirement: 'Audit', status: 'pending', dueDate: '2026-12-01', updatedAt: '2026-11-01' },
+        {
+          id: 'r1',
+          supplierId: 'a',
+          requirement: 'Insurance',
+          status: 'non-compliant',
+          updatedAt: '2026-12-10',
+        },
+        {
+          id: 'r2',
+          requirement: 'Audit',
+          status: 'pending',
+          dueDate: '2026-12-01',
+          updatedAt: '2026-11-01',
+        },
         { id: 'r3', requirement: 'Fine', status: 'pending', dueDate: '2027-01-01' },
       ],
       [
-        { id: 'e1', vendorId: 'a', vendorName: 'A', evaluationDate: '2026-01-01', regulatoryViolations: 5 },
-        { id: 'e2', vendorId: 'a', vendorName: 'A', evaluationNumber: 'VE-2', evaluationDate: '2026-10-01', regulatoryViolations: 1 },
+        {
+          id: 'e1',
+          vendorId: 'a',
+          vendorName: 'A',
+          evaluationDate: '2026-01-01',
+          regulatoryViolations: 5,
+        },
+        {
+          id: 'e2',
+          vendorId: 'a',
+          vendorName: 'A',
+          evaluationNumber: 'VE-2',
+          evaluationDate: '2026-10-01',
+          regulatoryViolations: 1,
+        },
       ],
       (id) => (id === 'a' ? 'A' : ''),
       today,

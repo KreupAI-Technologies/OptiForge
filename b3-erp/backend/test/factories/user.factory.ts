@@ -2,7 +2,6 @@ import { DataSource } from 'typeorm';
 import { User, UserStatus, UserType } from '../../src/modules/it-admin/entities/user.entity';
 export { UserStatus, UserType };
 
-
 export class UserFactory {
   private static counter = 0;
 
@@ -14,7 +13,8 @@ export class UserFactory {
     const user = new User();
     user.username = overrides.username || `testuser${this.counter}`;
     user.email = overrides.email || `testuser${this.counter}@example.com`;
-    user.passwordHash = overrides.passwordHash || '$2b$10$hashedpassword123456789012345678901234567890';
+    user.passwordHash =
+      overrides.passwordHash || '$2b$10$hashedpassword123456789012345678901234567890';
     user.firstName = firstName;
     user.lastName = lastName;
     user.fullName = `${firstName} ${lastName}`;
@@ -85,7 +85,11 @@ export class UserFactory {
     return await repository.save(user);
   }
 
-  static async persistMany(dataSource: DataSource, count: number, overrides: Partial<User> = {}): Promise<User[]> {
+  static async persistMany(
+    dataSource: DataSource,
+    count: number,
+    overrides: Partial<User> = {},
+  ): Promise<User[]> {
     const users = Array.from({ length: count }, () => this.create(overrides));
     const repository = dataSource.getRepository(User);
     return await repository.save(users);

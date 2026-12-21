@@ -4,15 +4,8 @@ import { Repository, Between, In } from 'typeorm';
 import { ModuleRef } from '@nestjs/core';
 import { Project, ProjectStatus } from '../../project/entities/project.entity';
 import { ProjectFinancialsService } from '../../project-management/services/project-financials.service';
-import {
-  RiskAnalysis,
-  WinLossRecord,
-  WinLossStatus,
-} from '../entities/estimate-analytics.entity';
-import {
-  CostEstimate,
-  CostEstimateStatus,
-} from '../entities/cost-estimate.entity';
+import { RiskAnalysis, WinLossRecord, WinLossStatus } from '../entities/estimate-analytics.entity';
+import { CostEstimate, CostEstimateStatus } from '../entities/cost-estimate.entity';
 import { Pricing } from '../entities/pricing.entity';
 import { EstimateSendRecord } from '../entities/estimate-send-record.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -108,7 +101,8 @@ export class EstimateAnalyticsService {
       competitorName: input.competitorName?.trim() || null,
       competitorPrice: input.competitorPrice ?? null,
       priceVariancePercentage: priceVariancePct(ours, input.competitorPrice),
-      submissionDate: sent?.sentAt ?? estimate.approvedAt ?? estimate.estimateDate ?? estimate.createdAt,
+      submissionDate:
+        sent?.sentAt ?? estimate.approvedAt ?? estimate.estimateDate ?? estimate.createdAt,
       decisionDate: input.decisionDate ? new Date(input.decisionDate) : new Date(),
       winLossReason: input.reason?.trim() || null,
       lessonsLearned: input.lessonsLearned?.filter((l) => l?.trim()) ?? null,
@@ -155,22 +149,15 @@ export class EstimateAnalyticsService {
     const pending = records.filter((r) => r.status === WinLossStatus.PENDING);
 
     const winRate =
-      won.length + lost.length > 0
-        ? (won.length / (won.length + lost.length)) * 100
-        : 0;
+      won.length + lost.length > 0 ? (won.length / (won.length + lost.length)) * 100 : 0;
 
-    const totalEstimatedValue = records.reduce(
-      (sum, r) => sum + Number(r.estimatedAmount),
-      0,
-    );
+    const totalEstimatedValue = records.reduce((sum, r) => sum + Number(r.estimatedAmount), 0);
     const totalWonValue = won.reduce(
       (sum, r) => sum + Number(r.actualAmount || r.estimatedAmount),
       0,
     );
     const averageWinAmount =
-      won.length > 0
-        ? won.reduce((sum, r) => sum + Number(r.estimatedAmount), 0) / won.length
-        : 0;
+      won.length > 0 ? won.reduce((sum, r) => sum + Number(r.estimatedAmount), 0) / won.length : 0;
     const averageLossAmount =
       lost.length > 0
         ? lost.reduce((sum, r) => sum + Number(r.estimatedAmount), 0) / lost.length
@@ -180,21 +167,16 @@ export class EstimateAnalyticsService {
     const reasonCounts = new Map<string, number>();
     lost.forEach((r) => {
       if (r.winLossReason) {
-        reasonCounts.set(
-          r.winLossReason,
-          (reasonCounts.get(r.winLossReason) || 0) + 1,
-        );
+        reasonCounts.set(r.winLossReason, (reasonCounts.get(r.winLossReason) || 0) + 1);
       }
     });
-    const byReason = Array.from(reasonCounts.entries()).map(
-      ([reason, count]) => ({ reason, count }),
-    );
+    const byReason = Array.from(reasonCounts.entries()).map(([reason, count]) => ({
+      reason,
+      count,
+    }));
 
     // Aggregate by customer
-    const customerStats = new Map<
-      string,
-      { won: number; lost: number }
-    >();
+    const customerStats = new Map<string, { won: number; lost: number }>();
     records.forEach((r) => {
       if (r.customerName) {
         const stats = customerStats.get(r.customerName) || { won: 0, lost: 0 };
@@ -203,22 +185,14 @@ export class EstimateAnalyticsService {
         customerStats.set(r.customerName, stats);
       }
     });
-    const byCustomer = Array.from(customerStats.entries()).map(
-      ([customerName, stats]) => ({
-        customerName,
-        ...stats,
-        winRate:
-          stats.won + stats.lost > 0
-            ? (stats.won / (stats.won + stats.lost)) * 100
-            : 0,
-      }),
-    );
+    const byCustomer = Array.from(customerStats.entries()).map(([customerName, stats]) => ({
+      customerName,
+      ...stats,
+      winRate: stats.won + stats.lost > 0 ? (stats.won / (stats.won + stats.lost)) * 100 : 0,
+    }));
 
     // Aggregate by estimator
-    const estimatorStats = new Map<
-      string,
-      { won: number; lost: number }
-    >();
+    const estimatorStats = new Map<string, { won: number; lost: number }>();
     records.forEach((r) => {
       if (r.estimatorName) {
         const stats = estimatorStats.get(r.estimatorName) || { won: 0, lost: 0 };
@@ -227,22 +201,14 @@ export class EstimateAnalyticsService {
         estimatorStats.set(r.estimatorName, stats);
       }
     });
-    const byEstimator = Array.from(estimatorStats.entries()).map(
-      ([estimatorName, stats]) => ({
-        estimatorName,
-        ...stats,
-        winRate:
-          stats.won + stats.lost > 0
-            ? (stats.won / (stats.won + stats.lost)) * 100
-            : 0,
-      }),
-    );
+    const byEstimator = Array.from(estimatorStats.entries()).map(([estimatorName, stats]) => ({
+      estimatorName,
+      ...stats,
+      winRate: stats.won + stats.lost > 0 ? (stats.won / (stats.won + stats.lost)) * 100 : 0,
+    }));
 
     // Monthly trend
-    const monthlyStats = new Map<
-      string,
-      { won: number; lost: number }
-    >();
+    const monthlyStats = new Map<string, { won: number; lost: number }>();
     records.forEach((r) => {
       const month = new Date(r.submissionDate).toISOString().slice(0, 7);
       const stats = monthlyStats.get(month) || { won: 0, lost: 0 };
@@ -255,10 +221,7 @@ export class EstimateAnalyticsService {
       .map(([month, stats]) => ({
         month,
         ...stats,
-        winRate:
-          stats.won + stats.lost > 0
-            ? (stats.won / (stats.won + stats.lost)) * 100
-            : 0,
+        winRate: stats.won + stats.lost > 0 ? (stats.won / (stats.won + stats.lost)) * 100 : 0,
       }));
 
     return {
@@ -281,11 +244,16 @@ export class EstimateAnalyticsService {
   // Accuracy: each converted estimate whose project is completed, against the
   // project's actual cost (project financials). Nothing is stored.
   private async measuredAccuracy(estimates: CostEstimate[]): Promise<AccuracyRow[]> {
-    const candidates = estimates.filter((e) => e.status === CostEstimateStatus.CONVERTED && e.projectId);
+    const candidates = estimates.filter(
+      (e) => e.status === CostEstimateStatus.CONVERTED && e.projectId,
+    );
     if (!candidates.length) return [];
-    const projects = await this.costEstimateRepository.manager
-      .getRepository(Project)
-      .find({ where: { id: In([...new Set(candidates.map((e) => e.projectId))]), status: ProjectStatus.COMPLETED } });
+    const projects = await this.costEstimateRepository.manager.getRepository(Project).find({
+      where: {
+        id: In([...new Set(candidates.map((e) => e.projectId))]),
+        status: ProjectStatus.COMPLETED,
+      },
+    });
     const done = new Map(projects.map((p) => [p.id, p]));
     const financials = this.moduleRef.get(ProjectFinancialsService, { strict: false });
     const rows: AccuracyRow[] = [];
@@ -309,16 +277,16 @@ export class EstimateAnalyticsService {
 
   async getAccuracyAnalysis(companyId: string, fromDate?: string, toDate?: string) {
     const estimates = await this.costEstimateRepository.find({
-      where: { companyId, ...(fromDate && toDate ? { createdAt: Between(new Date(fromDate), new Date(toDate)) } : {}) },
+      where: {
+        companyId,
+        ...(fromDate && toDate ? { createdAt: Between(new Date(fromDate), new Date(toDate)) } : {}),
+      },
     });
     return summariseAccuracy(await this.measuredAccuracy(estimates));
   }
 
   // Risk Analysis
-  async createRiskAnalysis(
-    companyId: string,
-    data: Partial<RiskAnalysis>,
-  ): Promise<RiskAnalysis> {
+  async createRiskAnalysis(companyId: string, data: Partial<RiskAnalysis>): Promise<RiskAnalysis> {
     const analysis = this.riskAnalysisRepository.create({
       ...data,
       companyId,
@@ -401,16 +369,29 @@ export class EstimateAnalyticsService {
     const outcomes = new Map(
       (await this.winLossRepository.find({ where: { estimateId: In(ids) } })).map((o) => [
         o.estimateId,
-        { estimateId: o.estimateId, status: o.status, estimatedAmount: Number(o.estimatedAmount), actualAmount: o.actualAmount },
+        {
+          estimateId: o.estimateId,
+          status: o.status,
+          estimatedAmount: Number(o.estimatedAmount),
+          actualAmount: o.actualAmount,
+        },
       ]),
     );
-    const accuracy = new Map((await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]));
+    const accuracy = new Map(
+      (await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]),
+    );
     const margins = new Map<string, number>();
-    for (const p of await this.pricingRepository.find({ where: { costEstimateId: In(ids) }, order: { updatedAt: 'ASC' } })) {
+    for (const p of await this.pricingRepository.find({
+      where: { costEstimateId: In(ids) },
+      order: { updatedAt: 'ASC' },
+    })) {
       const pct = Number(p.actualMarginPercentage ?? p.targetMarginPercentage);
       if (Number.isFinite(pct)) margins.set(p.costEstimateId, pct);
     }
-    return estimatorPerformance(estimates.map(estimateFacts), outcomes, accuracy, margins, { year: y, month: m });
+    return estimatorPerformance(estimates.map(estimateFacts), outcomes, accuracy, margins, {
+      year: y,
+      month: m,
+    });
   }
 
   // Category-performance breakdown — aggregates real cost-estimate rows by their
@@ -430,10 +411,15 @@ export class EstimateAnalyticsService {
     const estimates = await this.costEstimateRepository.find({
       where: { companyId },
     });
-    const measured = new Map((await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]));
+    const measured = new Map(
+      (await this.measuredAccuracy(estimates)).map((r) => [r.estimateId, r.accuracyScore]),
+    );
     // Won / lost is what the customer decided (recorded outcomes), not our own approval.
     const outcomes = new Map(
-      (await this.winLossRepository.find({ where: { companyId } })).map((o) => [o.estimateId, o.status]),
+      (await this.winLossRepository.find({ where: { companyId } })).map((o) => [
+        o.estimateId,
+        o.status,
+      ]),
     );
 
     const stats = new Map<
@@ -463,15 +449,14 @@ export class EstimateAnalyticsService {
         if (!category || seen.has(category)) continue;
         seen.add(category);
 
-        const s =
-          stats.get(category) || {
-            count: 0,
-            won: 0,
-            decided: 0,
-            totalValue: 0,
-            accuracySum: 0,
-            accuracyCount: 0,
-          };
+        const s = stats.get(category) || {
+          count: 0,
+          won: 0,
+          decided: 0,
+          totalValue: 0,
+          accuracySum: 0,
+          accuracyCount: 0,
+        };
         s.count += 1;
         if (isWon) s.won += 1;
         if (isDecided) s.decided += 1;

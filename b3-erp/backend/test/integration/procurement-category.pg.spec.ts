@@ -25,7 +25,13 @@ describePg('ProcurementCategoryService on a real PostgreSQL', () => {
   let n = 0;
   const C = 'company-a';
 
-  const po = (vendorId: string, total: number, status: POStatus, date = '2026-03-01', companyId = C) => {
+  const po = (
+    vendorId: string,
+    total: number,
+    status: POStatus,
+    date = '2026-03-01',
+    companyId = C,
+  ) => {
     n++;
     return ds.getRepository(PurchaseOrder).save({
       companyId,
@@ -49,7 +55,13 @@ describePg('ProcurementCategoryService on a real PostgreSQL', () => {
     ds = new DataSource({
       type: 'postgres',
       url,
-      entities: [ProcurementCategory, PurchaseOrder, PurchaseOrderItem, SavingsInitiative, SourcingStrategy],
+      entities: [
+        ProcurementCategory,
+        PurchaseOrder,
+        PurchaseOrderItem,
+        SavingsInitiative,
+        SourcingStrategy,
+      ],
       synchronize: true,
       dropSchema: true,
     });
@@ -106,11 +118,22 @@ describePg('ProcurementCategoryService on a real PostgreSQL', () => {
     await po('V1', 9999, POStatus.APPROVED, '2026-03-01', 'company-b'); // other company
 
     await ds.getRepository(SavingsInitiative).save([
-      { companyId: C, title: 'Renegotiate steel', category: 'Sheet Metal', targetSavings: 100, actualSavings: 40 },
+      {
+        companyId: C,
+        title: 'Renegotiate steel',
+        category: 'Sheet Metal',
+        targetSavings: 100,
+        actualSavings: 40,
+      },
       { companyId: C, title: 'Other', category: 'Electronics', targetSavings: 1, actualSavings: 1 },
     ] as any);
     await ds.getRepository(SourcingStrategy).save([
-      { companyId: C, name: 'Dual source steel', category: 'Sheet Metal', strategyType: 'sourcing_project' },
+      {
+        companyId: C,
+        name: 'Dual source steel',
+        category: 'Sheet Metal',
+        strategyType: 'sourcing_project',
+      },
       { companyId: 'company-b', name: 'Foreign', category: 'Sheet Metal' },
     ] as any);
 
@@ -131,7 +154,13 @@ describePg('ProcurementCategoryService on a real PostgreSQL', () => {
 
     const o = await service.overview(C, new Date('2026-12-16T00:00:00Z'));
     const row = o.categories.find((r) => r.id === cat.id)!;
-    expect(row).toMatchObject({ spentYtd: 1100, orders: 3, utilization: 55, actualSavings: 40, initiatives: 1 });
+    expect(row).toMatchObject({
+      spentYtd: 1100,
+      orders: 3,
+      utilization: 55,
+      actualSavings: 40,
+      initiatives: 1,
+    });
     expect(row.monthly.map((m) => m.month)).toEqual(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
   });
 

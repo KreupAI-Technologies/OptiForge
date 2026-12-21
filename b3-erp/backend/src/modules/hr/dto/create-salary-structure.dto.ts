@@ -1,4 +1,13 @@
-import { IsString, IsEnum, IsNotEmpty, IsDateString, IsOptional, IsBoolean, IsArray, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsNotEmpty,
+  IsDateString,
+  IsOptional,
+  IsBoolean,
+  IsArray,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { SalaryStructureStatus } from '../entities/salary-structure.entity';
 

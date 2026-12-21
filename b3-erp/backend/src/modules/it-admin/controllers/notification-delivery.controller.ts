@@ -8,7 +8,10 @@ export class NotificationDeliveryController {
   constructor(private readonly service: NotificationDeliveryService) {}
 
   @Get()
-  @ApiOperation({ summary: "Notifications this company's users received (by type, priority, read), delivery channels and routing rules" })
+  @ApiOperation({
+    summary:
+      "Notifications this company's users received (by type, priority, read), delivery channels and routing rules",
+  })
   @ApiQuery({ name: 'days', required: false })
   overview(@Query('days') days?: string) {
     return this.service.overview(days ? Number(days) : 30);

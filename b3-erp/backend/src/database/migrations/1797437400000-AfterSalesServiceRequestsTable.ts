@@ -29,8 +29,12 @@ export class AfterSalesServiceRequestsTable1797437400000 implements MigrationInt
       ADD COLUMN IF NOT EXISTS "warrantyId" text,
       ADD COLUMN IF NOT EXISTS "contractId" text,
       ADD COLUMN IF NOT EXISTS "createdBy" text`);
-    await queryRunner.query(`ALTER TABLE "service_requests" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP`);
-    await queryRunner.query(`ALTER TABLE "sla_configurations" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP`);
+    await queryRunner.query(
+      `ALTER TABLE "service_requests" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "sla_configurations" ALTER COLUMN "updatedAt" SET DEFAULT CURRENT_TIMESTAMP`,
+    );
     await queryRunner.query(
       `CREATE INDEX IF NOT EXISTS "IDX_service_requests_company_status" ON "service_requests" ("companyId", "status")`,
     );

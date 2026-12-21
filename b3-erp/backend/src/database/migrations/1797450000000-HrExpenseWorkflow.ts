@@ -10,13 +10,25 @@ export class HrExpenseWorkflow1797450000000 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     for (const t of ['hr_expense_claims', 'hr_travel_requests', 'hr_travel_advances']) {
-      await queryRunner.query(`ALTER TABLE "${t}" ADD COLUMN IF NOT EXISTS "createdBy" character varying`);
+      await queryRunner.query(
+        `ALTER TABLE "${t}" ADD COLUMN IF NOT EXISTS "createdBy" character varying`,
+      );
     }
-    await queryRunner.query(`ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "travelRequestId" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "rejectionReason" text`);
-    await queryRunner.query(`ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "paymentReference" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_travel_requests" ADD COLUMN IF NOT EXISTS "employeeId" character varying`);
-    await queryRunner.query(`ALTER TABLE "hr_expense_claims" ADD COLUMN IF NOT EXISTS "employeeId" character varying`);
+    await queryRunner.query(
+      `ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "travelRequestId" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "rejectionReason" text`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_travel_advances" ADD COLUMN IF NOT EXISTS "paymentReference" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_travel_requests" ADD COLUMN IF NOT EXISTS "employeeId" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "hr_expense_claims" ADD COLUMN IF NOT EXISTS "employeeId" character varying`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

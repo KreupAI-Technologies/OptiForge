@@ -25,7 +25,13 @@ describe('report-render util', () => {
       { key: 'meta', header: 'Meta' },
     ],
     rows: [
-      { item: 'Sink, "deluxe"', qty: 4, value: 1234.5, asOf: new Date('2026-01-31T00:00:00Z'), meta: { bin: 'A1' } },
+      {
+        item: 'Sink, "deluxe"',
+        qty: 4,
+        value: 1234.5,
+        asOf: new Date('2026-01-31T00:00:00Z'),
+        meta: { bin: 'A1' },
+      },
       { item: 'Burner\nring', qty: null, value: undefined, asOf: '2026-01-31', meta: null },
     ],
     summary: { 'Total value': 1234.5, Items: 2 },
@@ -69,7 +75,10 @@ describe('report-render util', () => {
     await wb.xlsx.load(buf as any);
     const sheet = wb.worksheets[0];
     expect(sheet.name).toBe(def.title.slice(0, 31));
-    const values = sheet.getSheetValues().filter(Boolean).map((r: any) => r.filter((v: any) => v !== undefined));
+    const values = sheet
+      .getSheetValues()
+      .filter(Boolean)
+      .map((r: any) => r.filter((v: any) => v !== undefined));
     expect(values[0]).toEqual([def.title]);
     expect(values.some((r: any[]) => r.includes('Item') && r.includes('Qty'))).toBe(true);
   });

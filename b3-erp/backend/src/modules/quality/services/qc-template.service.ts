@@ -1,9 +1,5 @@
 import { assertStatusFor } from '../../../common/approvals/edit-status';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { QCTemplate, QCTemplateStatus } from '../entities/qc-template.entity';
@@ -22,9 +18,7 @@ export class QCTemplateService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `QC Template ${createDto.templateCode} already exists`,
-      );
+      throw new BadRequestException(`QC Template ${createDto.templateCode} already exists`);
     }
 
     const template = this.qcTemplateRepository.create({
@@ -76,10 +70,7 @@ export class QCTemplateService {
     return this.mapToResponseDto(template);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateQCTemplateDto,
-  ): Promise<QCTemplateResponseDto> {
+  async update(id: string, updateDto: UpdateQCTemplateDto): Promise<QCTemplateResponseDto> {
     const template = await this.qcTemplateRepository.findOne({
       where: { id },
     });
@@ -120,7 +111,12 @@ export class QCTemplateService {
       throw new NotFoundException(`QC Template with ID ${id} not found`);
     }
 
-    assertStatusFor(template.status, [QCTemplateStatus.DRAFT, QCTemplateStatus.INACTIVE], 'activate', 'QC template');
+    assertStatusFor(
+      template.status,
+      [QCTemplateStatus.DRAFT, QCTemplateStatus.INACTIVE],
+      'activate',
+      'QC template',
+    );
     template.status = QCTemplateStatus.ACTIVE;
     template.approvedBy = approvedBy;
     template.approvedAt = new Date();

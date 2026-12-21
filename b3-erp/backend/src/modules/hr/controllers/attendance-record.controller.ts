@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AttendanceRecordService } from '../services/attendance-record.service';
 import { AttendanceRecord } from '../entities/attendance-record.entity';
@@ -55,7 +46,8 @@ export class AttendanceRecordController {
   @Post()
   @ApiOperation({ summary: 'Create an attendance record' })
   create(
-    @Body(new EntityBodyPipe(AttendanceRecord)) body: Partial<AttendanceRecord> & { companyId?: string },
+    @Body(new EntityBodyPipe(AttendanceRecord))
+    body: Partial<AttendanceRecord> & { companyId?: string },
   ): Promise<AttendanceRecord> {
     return this.service.create(body);
   }

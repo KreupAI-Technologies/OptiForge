@@ -91,7 +91,8 @@ export class WebhookEndpointService {
     }
     if (data.events !== undefined) item.events = normaliseEvents(data.events);
     if (data.status !== undefined) {
-      if (!STATUSES.has(data.status)) throw new BadRequestException('Status must be active or inactive');
+      if (!STATUSES.has(data.status))
+        throw new BadRequestException('Status must be active or inactive');
       item.status = data.status;
     }
     return view(await this.repository.save(item));

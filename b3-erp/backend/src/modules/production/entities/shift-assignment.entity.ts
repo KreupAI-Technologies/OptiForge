@@ -80,12 +80,14 @@ export class ShiftAssignment {
   breakDurationMinutes: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  timeEntries: {
-    clockIn: string;
-    clockOut: string;
-    type: 'regular' | 'break' | 'overtime';
-    notes: string;
-  }[] | null;
+  timeEntries:
+    | {
+        clockIn: string;
+        clockOut: string;
+        type: 'regular' | 'break' | 'overtime';
+        notes: string;
+      }[]
+    | null;
 
   @Column({ name: 'is_overtime', type: 'boolean', default: false })
   isOvertime: boolean;

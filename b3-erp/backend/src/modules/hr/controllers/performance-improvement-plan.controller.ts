@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PerformanceImprovementPlanService } from '../services/performance-improvement-plan.service';
 import { PerformanceImprovementPlan } from '../entities/performance-improvement-plan.entity';
@@ -40,7 +31,8 @@ export class PerformanceImprovementPlanController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(PerformanceImprovementPlan)) body: Partial<PerformanceImprovementPlan> & { companyId?: string },
+    @Body(new EntityBodyPipe(PerformanceImprovementPlan))
+    body: Partial<PerformanceImprovementPlan> & { companyId?: string },
   ): Promise<PerformanceImprovementPlan> {
     return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
@@ -48,7 +40,8 @@ export class PerformanceImprovementPlanController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PerformanceImprovementPlan, { deny: ['status', 'outcome'] })) body: Partial<PerformanceImprovementPlan>,
+    @Body(new EntityBodyPipe(PerformanceImprovementPlan, { deny: ['status', 'outcome'] }))
+    body: Partial<PerformanceImprovementPlan>,
   ): Promise<PerformanceImprovementPlan> {
     return this.service.update(id, body);
   }

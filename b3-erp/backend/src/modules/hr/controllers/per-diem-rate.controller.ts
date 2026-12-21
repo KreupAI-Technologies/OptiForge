@@ -24,7 +24,9 @@ export class PerDiemRateController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PerDiemRate)) body: Partial<PerDiemRate> & { companyId: string }): Promise<PerDiemRate> {
+  create(
+    @Body(new EntityBodyPipe(PerDiemRate)) body: Partial<PerDiemRate> & { companyId: string },
+  ): Promise<PerDiemRate> {
     return this.service.create({
       ...body,
       companyId: companyOr(body.companyId, 'company-1'),
@@ -32,7 +34,10 @@ export class PerDiemRateController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PerDiemRate)) body: Partial<PerDiemRate>): Promise<PerDiemRate> {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PerDiemRate)) body: Partial<PerDiemRate>,
+  ): Promise<PerDiemRate> {
     return this.service.update(id, body);
   }
 

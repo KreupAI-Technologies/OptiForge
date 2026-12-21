@@ -1,4 +1,10 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -15,7 +21,10 @@ const env = (k: string) => process.env[k];
 const LISTED = [UserStatus.ACTIVE, UserStatus.PENDING_ACTIVATION, UserStatus.LOCKED];
 
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 }
 
 /**
@@ -35,7 +44,8 @@ export class TwoFactorService {
 
   private companyId(): string {
     const id = TenantContext.companyId();
-    if (!id) throw new ForbiddenException('Pick a company first: two-factor settings belong to a company');
+    if (!id)
+      throw new ForbiddenException('Pick a company first: two-factor settings belong to a company');
     return id;
   }
 
@@ -93,7 +103,8 @@ export class TwoFactorService {
   /** Turns "two-factor for every user" on or off in the company password policy. */
   async setEveryoneRequired(required: boolean): Promise<{ everyoneRequired: boolean }> {
     const companyId = this.companyId();
-    if (typeof required !== 'boolean') throw new BadRequestException('everyoneRequired must be true or false');
+    if (typeof required !== 'boolean')
+      throw new BadRequestException('everyoneRequired must be true or false');
     await this.passwords.upsert({ mfaRequired: required }, companyId);
     return { everyoneRequired: required };
   }
@@ -112,7 +123,8 @@ export class TwoFactorService {
   async reset(userId: string): Promise<{ reset: true }> {
     const user = await this.companyUser(userId);
     const actor = TenantContext.current();
-    if (actor?.userId === user.id) throw new BadRequestException('Turn off your own two-factor from your profile');
+    if (actor?.userId === user.id)
+      throw new BadRequestException('Turn off your own two-factor from your profile');
     if (user.isSystemAdmin && !actor?.isSystemAdmin) {
       throw new ForbiddenException('Only a system admin can reset a system admin');
     }
@@ -133,7 +145,8 @@ export class TwoFactorService {
   /** Emails the user asking them to set up two-factor sign-in. */
   async remind(userId: string): Promise<{ status: string; to: string }> {
     const user = await this.companyUser(userId);
-    if (isMfaEnrolled(user)) throw new BadRequestException('This user already has two-factor set up');
+    if (isMfaEnrolled(user))
+      throw new BadRequestException('This user already has two-factor set up');
     if (!user.email) throw new BadRequestException('This user has no email address');
     const link = `${(process.env.FRONTEND_URL || '').replace(/\/$/, '')}/profile`;
     const text =
@@ -141,11 +154,20 @@ export class TwoFactorService {
       `Please set up two-factor sign-in for your account: open your profile, choose Security and follow the steps with an authenticator app.\n` +
       (process.env.FRONTEND_URL ? `\n${link}\n` : '');
     const result = await this.mail.send(
-      { to: user.email, subject: 'Please set up two-factor sign-in', text, html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>` },
+      {
+        to: user.email,
+        subject: 'Please set up two-factor sign-in',
+        text,
+        html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+      },
       'two-factor-reminder',
     );
     if (result.status !== 'sent') {
-      throw new BadRequestException(result.status === 'skipped' ? 'Email sending is off for this company' : 'The email could not be sent');
+      throw new BadRequestException(
+        result.status === 'skipped'
+          ? 'Email sending is off for this company'
+          : 'The email could not be sent',
+      );
     }
     return { status: result.status, to: user.email };
   }

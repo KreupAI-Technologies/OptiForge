@@ -66,7 +66,11 @@ export class ProjectIssuesController {
   }
 
   @Delete(':id/links')
-  unlink(@Param('id') id: string, @Query('itemType') itemType: string, @Query('itemId') itemId: string) {
+  unlink(
+    @Param('id') id: string,
+    @Query('itemType') itemType: string,
+    @Query('itemId') itemId: string,
+  ) {
     return this.service.unlink(id, itemType, itemId);
   }
 

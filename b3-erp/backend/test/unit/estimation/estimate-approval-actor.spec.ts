@@ -9,7 +9,10 @@ describe('estimate approval actor and status', () => {
 
   function service(status: CostEstimateStatus) {
     const row: any = { id: 'e1', companyId: 'c1', status };
-    const repo: any = { findOne: jest.fn().mockResolvedValue(row), save: jest.fn(async (r: any) => r) };
+    const repo: any = {
+      findOne: jest.fn().mockResolvedValue(row),
+      save: jest.fn(async (r: any) => r),
+    };
     return { svc: new CostEstimateService(repo, {} as any, {} as any), row };
   }
 
@@ -21,9 +24,17 @@ describe('estimate approval actor and status', () => {
   });
 
   it('approves or rejects only pending estimates', async () => {
-    await expect(as('meera', () => service(CostEstimateStatus.DRAFT).svc.approve('c1', 'e1', 'x'))).rejects.toThrow(BadRequestException);
-    await expect(as('meera', () => service(CostEstimateStatus.APPROVED).svc.reject('c1', 'e1', 'x'))).rejects.toThrow(BadRequestException);
-    await expect(as('meera', () => service(CostEstimateStatus.APPROVED).svc.submitForApproval('c1', 'e1', 'x'))).rejects.toThrow(BadRequestException);
+    await expect(
+      as('meera', () => service(CostEstimateStatus.DRAFT).svc.approve('c1', 'e1', 'x')),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      as('meera', () => service(CostEstimateStatus.APPROVED).svc.reject('c1', 'e1', 'x')),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      as('meera', () =>
+        service(CostEstimateStatus.APPROVED).svc.submitForApproval('c1', 'e1', 'x'),
+      ),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('falls back to the given name only without a signed-in user', () => {

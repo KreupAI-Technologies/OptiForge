@@ -6,18 +6,28 @@ export type MaintenanceStatus = (typeof MAINTENANCE_STATUSES)[number];
 
 const FINAL: MaintenanceStatus[] = ['completed', 'cancelled'];
 
-export function maintenanceStatus(value: unknown, fallback: MaintenanceStatus = 'scheduled'): MaintenanceStatus {
+export function maintenanceStatus(
+  value: unknown,
+  fallback: MaintenanceStatus = 'scheduled',
+): MaintenanceStatus {
   if (value === undefined || value === null || value === '') return fallback;
-  const s = String(value).trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const s = String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
   if ((MAINTENANCE_STATUSES as readonly string[]).includes(s)) return s as MaintenanceStatus;
-  throw new BadRequestException(`Unknown maintenance status "${value}" (use ${MAINTENANCE_STATUSES.join(', ')}).`);
+  throw new BadRequestException(
+    `Unknown maintenance status "${value}" (use ${MAINTENANCE_STATUSES.join(', ')}).`,
+  );
 }
 
 /** A completed or cancelled job keeps its status. */
 export function assertStatusChange(from: string, to: MaintenanceStatus): void {
   const current = maintenanceStatus(from);
   if (current !== to && FINAL.includes(current)) {
-    throw new BadRequestException(`This maintenance job is ${current} and can no longer change status.`);
+    throw new BadRequestException(
+      `This maintenance job is ${current} and can no longer change status.`,
+    );
   }
 }
 
@@ -35,7 +45,11 @@ const amount = (v: unknown): number => {
  * Parts cost is the sum of the parts lines when there are any (quantity x unit
  * cost), else the entered parts cost; total = labour + parts.
  */
-export function maintenanceCosts(input: { laborCost?: unknown; partsCost?: unknown; partsReplaced?: unknown }): {
+export function maintenanceCosts(input: {
+  laborCost?: unknown;
+  partsCost?: unknown;
+  partsReplaced?: unknown;
+}): {
   laborCost: number;
   partsCost: number;
   totalCost: number;

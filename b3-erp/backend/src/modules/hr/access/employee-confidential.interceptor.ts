@@ -10,23 +10,50 @@ import { hasPermission } from '../../../common/access/access-policy';
  */
 export const EMPLOYEE_CONFIDENTIAL_FIELDS = [
   // Pay
-  'basicSalary', 'grossSalary', 'ctc', 'salaryFrequency', 'salaryStructureId', 'paymentMode',
+  'basicSalary',
+  'grossSalary',
+  'ctc',
+  'salaryFrequency',
+  'salaryStructureId',
+  'paymentMode',
   // Bank
-  'bankName', 'bankBranch', 'accountNumber', 'ifscCode', 'accountHolderName',
+  'bankName',
+  'bankBranch',
+  'accountNumber',
+  'ifscCode',
+  'accountHolderName',
   // Government and statutory ids
-  'panNumber', 'aadharNumber', 'passportNumber', 'passportExpiryDate', 'pfNumber', 'esiNumber', 'uanNumber',
+  'panNumber',
+  'aadharNumber',
+  'passportNumber',
+  'passportExpiryDate',
+  'pfNumber',
+  'esiNumber',
+  'uanNumber',
   // Private personal data
-  'dateOfBirth', 'religion', 'maritalStatus', 'personalEmail', 'currentAddress', 'permanentAddress', 'postalCode',
-  'emergencyContactName', 'emergencyContactRelation', 'emergencyContactPhone',
+  'dateOfBirth',
+  'religion',
+  'maritalStatus',
+  'personalEmail',
+  'currentAddress',
+  'permanentAddress',
+  'postalCode',
+  'emergencyContactName',
+  'emergencyContactRelation',
+  'emergencyContactPhone',
 ] as const;
 
 /** Body fields that set pay through an action (promote). */
 const CONFIDENTIAL_INPUTS = [...EMPLOYEE_CONFIDENTIAL_FIELDS, 'newSalary'];
 
-type Caller = { isSystemAdmin?: boolean; permissions?: string[]; employeeId?: string | null } | undefined;
+type Caller =
+  | { isSystemAdmin?: boolean; permissions?: string[]; employeeId?: string | null }
+  | undefined;
 
 export function seesConfidentialHr(user: Caller): boolean {
-  return !!user && (!!user.isSystemAdmin || hasPermission(user.permissions, 'HR_CONFIDENTIAL_VIEW'));
+  return (
+    !!user && (!!user.isSystemAdmin || hasPermission(user.permissions, 'HR_CONFIDENTIAL_VIEW'))
+  );
 }
 
 function isOwn(row: any, user: Caller): boolean {
@@ -44,7 +71,8 @@ export function redactEmployee<T>(row: T, user: Caller): T {
 
 export function redactEmployees(body: any, user: Caller): any {
   if (Array.isArray(body)) return body.map((r) => redactEmployee(r, user));
-  if (body && typeof body === 'object' && Array.isArray(body.data)) return { ...body, data: redactEmployees(body.data, user) };
+  if (body && typeof body === 'object' && Array.isArray(body.data))
+    return { ...body, data: redactEmployees(body.data, user) };
   return redactEmployee(body, user);
 }
 

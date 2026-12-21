@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DowntimeRecord, DowntimeStatus, DowntimeType } from '../entities/downtime-record.entity';
@@ -82,7 +79,8 @@ export class DowntimeRecordService {
     record.endTime = new Date();
     record.status = 'resolved';
 
-    const duration = (record.endTime.getTime() - new Date(record.startTime).getTime()) / (1000 * 60);
+    const duration =
+      (record.endTime.getTime() - new Date(record.startTime).getTime()) / (1000 * 60);
     record.durationMinutes = duration;
 
     return this.downtimeRecordRepository.save(record);
@@ -98,17 +96,20 @@ export class DowntimeRecordService {
 
     const totalDowntime = records.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
     const plannedDowntime = records
-      .filter(r => r.downtimeType === 'planned')
+      .filter((r) => r.downtimeType === 'planned')
       .reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
     const unplannedDowntime = records
-      .filter(r => r.downtimeType === 'unplanned')
+      .filter((r) => r.downtimeType === 'unplanned')
       .reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
 
-    const categorySummary = records.reduce((acc, r) => {
-      const category = r.category || 'Unknown';
-      acc[category] = (acc[category] || 0) + (r.durationMinutes || 0);
-      return acc;
-    }, {} as Record<string, number>);
+    const categorySummary = records.reduce(
+      (acc, r) => {
+        const category = r.category || 'Unknown';
+        acc[category] = (acc[category] || 0) + (r.durationMinutes || 0);
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return {
       totalDowntimeMinutes: totalDowntime,

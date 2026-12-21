@@ -1,4 +1,11 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /**
  * One corporate card's monthly statement checked against the transactions
@@ -7,7 +14,9 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Update
  * cardholder), completed when everything matches.
  */
 @Entity('hr_card_reconciliations')
-@Index('UQ_hr_card_reconciliations_card_period', ['companyId', 'cardNumber', 'period'], { unique: true })
+@Index('UQ_hr_card_reconciliations_card_period', ['companyId', 'cardNumber', 'period'], {
+  unique: true,
+})
 export class CardReconciliation {
   @PrimaryGeneratedColumn('uuid')
   id: string;

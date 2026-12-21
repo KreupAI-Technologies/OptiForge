@@ -370,7 +370,12 @@ export class DynamicPricingRule {
     enum: ['demand_based', 'time_based', 'inventory_based', 'competitor_based', 'custom'],
     default: 'demand_based',
   })
-  pricingStrategy: 'demand_based' | 'time_based' | 'inventory_based' | 'competitor_based' | 'custom';
+  pricingStrategy:
+    | 'demand_based'
+    | 'time_based'
+    | 'inventory_based'
+    | 'competitor_based'
+    | 'custom';
 
   @Column({ type: 'varchar', nullable: true })
   productId: string;

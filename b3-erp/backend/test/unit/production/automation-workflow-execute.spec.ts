@@ -11,7 +11,13 @@ function service(row: any) {
 
 describe('AutomationWorkflowService.execute', () => {
   it('refuses to record a run when nothing can execute the steps', async () => {
-    const row = { id: 'w1', workflowName: 'Shift report', status: 'active', executionCount: 0, steps: [{ action: 'send_report' }, { action: 'send_report' }] };
+    const row = {
+      id: 'w1',
+      workflowName: 'Shift report',
+      status: 'active',
+      executionCount: 0,
+      steps: [{ action: 'send_report' }, { action: 'send_report' }],
+    };
     const { svc, repo } = service(row);
     await expect(svc.execute('w1')).rejects.toThrow(NotImplementedException);
     await expect(svc.execute('w1')).rejects.toThrow('actions: send_report');

@@ -10,10 +10,7 @@ export class MaterialCostRateService {
     private materialCostRateRepository: Repository<MaterialCostRate>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<MaterialCostRate>,
-  ): Promise<MaterialCostRate> {
+  async create(companyId: string, data: Partial<MaterialCostRate>): Promise<MaterialCostRate> {
     const entity = this.materialCostRateRepository.create({
       ...data,
       companyId,

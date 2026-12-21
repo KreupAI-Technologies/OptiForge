@@ -6,7 +6,15 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type ProcessCategory = 'production' | 'supply_chain' | 'it_systems' | 'facilities' | 'workforce' | 'logistics' | 'finance' | 'customer_service';
+export type ProcessCategory =
+  | 'production'
+  | 'supply_chain'
+  | 'it_systems'
+  | 'facilities'
+  | 'workforce'
+  | 'logistics'
+  | 'finance'
+  | 'customer_service';
 export type BCPHealthStatus = 'healthy' | 'warning' | 'critical' | 'down';
 export type RecoveryPriority = 'critical' | 'high' | 'medium' | 'low';
 

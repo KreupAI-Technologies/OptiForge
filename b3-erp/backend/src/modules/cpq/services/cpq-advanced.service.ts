@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -7,14 +12,17 @@ import { ruleProblem } from './approval-matrix';
 
 /** Strips server-owned fields from a client patch. */
 function editable<T>(data: Partial<T>): Partial<T> {
-  const { id: _i, companyId: _c, createdAt: _a, updatedAt: _u, createdBy: _b, ...rest } =
-    data as Partial<T> & Record<string, unknown>;
+  const {
+    id: _i,
+    companyId: _c,
+    createdAt: _a,
+    updatedAt: _u,
+    createdBy: _b,
+    ...rest
+  } = data as Partial<T> & Record<string, unknown>;
   return rest as Partial<T>;
 }
-import {
-  CPQApprovalMatrixRule,
-  CPQPricingVersion,
-} from '../entities/cpq-advanced.entity';
+import { CPQApprovalMatrixRule, CPQPricingVersion } from '../entities/cpq-advanced.entity';
 
 @Injectable()
 export class CPQPricingVersionService {
@@ -23,10 +31,7 @@ export class CPQPricingVersionService {
     private pricingVersionRepository: Repository<CPQPricingVersion>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<CPQPricingVersion>,
-  ): Promise<CPQPricingVersion> {
+  async create(companyId: string, data: Partial<CPQPricingVersion>): Promise<CPQPricingVersion> {
     const entity = this.pricingVersionRepository.create({
       ...editable(data),
       // A new version always starts as a draft; it goes live through activate().
@@ -59,10 +64,7 @@ export class CPQPricingVersionService {
       if (!result.affected) {
         throw new ConflictException(`Version ${version.version} is already ${version.status}`);
       }
-      await repo.update(
-        { companyId, status: 'active', id: Not(id) },
-        { status: 'superseded' },
-      );
+      await repo.update({ companyId, status: 'active', id: Not(id) }, { status: 'superseded' });
       return repo.findOneOrFail({ where: { id, companyId } });
     });
   }
@@ -132,7 +134,10 @@ export class CPQApprovalMatrixService {
   private check(rule: CPQApprovalMatrixRule): void {
     const problem = ruleProblem(rule);
     if (problem) throw new BadRequestException(problem);
-    rule.requiredApprovers = rule.requiredApprovers.map((a) => ({ role: a.role.trim(), count: Number(a.count) }));
+    rule.requiredApprovers = rule.requiredApprovers.map((a) => ({
+      role: a.role.trim(),
+      count: Number(a.count),
+    }));
   }
 
   async remove(companyId: string, id: string): Promise<void> {
@@ -147,10 +152,7 @@ export class CPQApprovalMatrixService {
     });
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<CPQApprovalMatrixRule> {
+  async findOne(companyId: string, id: string): Promise<CPQApprovalMatrixRule> {
     const entity = await this.approvalMatrixRepository.findOne({
       where: { id, companyId },
     });

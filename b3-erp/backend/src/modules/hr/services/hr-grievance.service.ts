@@ -22,9 +22,7 @@ export class HrGrievanceService {
     return entity;
   }
 
-  async create(
-    data: Partial<HrGrievance> & { companyId: string },
-  ): Promise<HrGrievance> {
+  async create(data: Partial<HrGrievance> & { companyId: string }): Promise<HrGrievance> {
     return this.repo.save(this.repo.create(data));
   }
 

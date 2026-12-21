@@ -27,7 +27,13 @@ export class SecretBox {
         : raw;
     } else if (opts.fallbackSecret) {
       this.key = Buffer.from(
-        hkdfSync('sha256', opts.fallbackSecret, 'optiforge-mfa', opts.purpose ?? 'totp-secret-key', 32),
+        hkdfSync(
+          'sha256',
+          opts.fallbackSecret,
+          'optiforge-mfa',
+          opts.purpose ?? 'totp-secret-key',
+          32,
+        ),
       );
     } else {
       throw new Error('MFA needs MFA_ENCRYPTION_KEY or JWT_SECRET');

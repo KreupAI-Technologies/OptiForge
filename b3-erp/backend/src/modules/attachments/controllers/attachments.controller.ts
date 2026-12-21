@@ -18,10 +18,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { createReadStream } from 'fs';
 import { Attachment } from '../entities/attachment.entity';
-import {
-  AttachmentsService,
-  UploadedFileLike,
-} from '../services/attachments.service';
+import { AttachmentsService, UploadedFileLike } from '../services/attachments.service';
 import { AttachmentCaller, assertAttachmentAccess } from '../attachment-access';
 
 /** Upload cap; ATTACHMENT_MAX_MB overrides (default 25 MB). */
@@ -31,7 +28,8 @@ const UPLOAD = { limits: { fileSize: MAX_BYTES, files: 1 } };
 type Req = { user?: AttachmentCaller & { employeeId?: string | null } };
 
 /** A quoted-string-safe file name for Content-Disposition. */
-const asciiName = (name: string | null | undefined) => String(name || 'file').replace(/[^\x20-\x7e]|["\\]/g, '_');
+const asciiName = (name: string | null | undefined) =>
+  String(name || 'file').replace(/[^\x20-\x7e]|["\\]/g, '_');
 
 /**
  * Files attached to records. Every call checks the caller may see (or change)
@@ -60,7 +58,12 @@ export class AttachmentsController {
     const own = await this.service.callerEmployeeId(req.user);
     assertAttachmentAccess(req.user, 'upload', { entityType, entityId }, own);
     // The uploader is the signed-in user, never a name the client sends.
-    return this.service.store(file, entityType, entityId, req.user?.username ?? req.user?.id ?? null);
+    return this.service.store(
+      file,
+      entityType,
+      entityId,
+      req.user?.username ?? req.user?.id ?? null,
+    );
   }
 
   /**
@@ -96,7 +99,10 @@ export class AttachmentsController {
       return rows;
     } catch (err) {
       // Without access to the record, only the files you uploaded yourself.
-      const mine = rows.filter((a) => a.uploadedBy && (a.uploadedBy === req.user?.username || a.uploadedBy === req.user?.id));
+      const mine = rows.filter(
+        (a) =>
+          a.uploadedBy && (a.uploadedBy === req.user?.username || a.uploadedBy === req.user?.id),
+      );
       if (mine.length) return mine;
       throw err;
     }

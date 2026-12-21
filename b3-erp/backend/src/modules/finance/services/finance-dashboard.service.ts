@@ -127,7 +127,8 @@ export class FinanceDashboardService {
     const grossProfit = operatingRevenue - cogs;
     const operatingProfit = grossProfit - operatingExpenses;
 
-    const sumCash = (m: Map<string, number>) => [...cashIds].reduce((s, id) => s + (m.get(id) ?? 0), 0);
+    const sumCash = (m: Map<string, number>) =>
+      [...cashIds].reduce((s, id) => s + (m.get(id) ?? 0), 0);
     const totalCash = sumCash(closing);
     const openingCash = sumCash(opening);
 
@@ -164,7 +165,12 @@ export class FinanceDashboardService {
         openingCash: round2(openingCash),
         change: openingCash ? pct(totalCash - openingCash, Math.abs(openingCash)) : null,
         accounts: [...cashIds]
-          .map((id) => ({ id, code: byId.get(id)?.code ?? '', name: byId.get(id)?.name ?? '', balance: round2(closing.get(id) ?? 0) }))
+          .map((id) => ({
+            id,
+            code: byId.get(id)?.code ?? '',
+            name: byId.get(id)?.name ?? '',
+            balance: round2(closing.get(id) ?? 0),
+          }))
           .filter((a) => a.code),
       },
       accountsReceivable: this.agingSummary(ar, revenue, days),
@@ -244,10 +250,16 @@ export class FinanceDashboardService {
     const ids = new Set<string>();
     const bank = await this.postingAccountId(PostingKey.BANK);
     if (bank) ids.add(bank);
-    const banks = await this.dataSource.getRepository(BankAccount).find({ select: ['id', 'glAccountId'] });
+    const banks = await this.dataSource
+      .getRepository(BankAccount)
+      .find({ select: ['id', 'glAccountId'] });
     for (const b of banks) if (b.glAccountId) ids.add(b.glAccountId);
     for (const a of accounts) {
-      if (a.type === AccountType.ASSET && a.subType === AccountSubType.CURRENT_ASSET && /\b(cash|bank)\b/i.test(a.name)) {
+      if (
+        a.type === AccountType.ASSET &&
+        a.subType === AccountSubType.CURRENT_ASSET &&
+        /\b(cash|bank)\b/i.test(a.name)
+      ) {
         ids.add(a.id);
       }
     }
@@ -275,7 +287,11 @@ export class FinanceDashboardService {
     for (let i = count - 1; i >= 0; i--) {
       const d = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - i, 1));
       const key = d.toISOString().slice(0, 7);
-      out.push({ key, label: `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`, start: `${key}-01` });
+      out.push({
+        key,
+        label: `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`,
+        start: `${key}-01`,
+      });
     }
     return out;
   }
@@ -312,7 +328,12 @@ export class FinanceDashboardService {
    * is classed by what it was posted against (fixed assets = investing; equity
    * and long-term liabilities = financing; anything else = operating).
    */
-  private async cashFlow(from: string, to: string, cashIds: Set<string>, byId: Map<string, AccountRow>) {
+  private async cashFlow(
+    from: string,
+    to: string,
+    cashIds: Set<string>,
+    byId: Map<string, AccountRow>,
+  ) {
     if (!cashIds.size) return [];
     const ids = [...cashIds];
     const repo = this.dataSource.getRepository(GeneralLedger);
@@ -326,7 +347,10 @@ export class FinanceDashboardService {
       .getRawMany<{ journalEntryId: string }>();
     if (!touched.length) return [];
     const lines = await repo.find({
-      where: { journalEntryId: In(touched.map((t) => t.journalEntryId)) as any, status: In(COUNTED) as any },
+      where: {
+        journalEntryId: In(touched.map((t) => t.journalEntryId)) as any,
+        status: In(COUNTED) as any,
+      },
       select: ['journalEntryId', 'accountId', 'debitAmount', 'creditAmount', 'postingDate'],
     });
     const journals = new Map<string, GeneralLedger[]>();
@@ -347,7 +371,8 @@ export class FinanceDashboardService {
         }
         const a = byId.get(l.accountId);
         const kind =
-          a?.subType === AccountSubType.FIXED_ASSET || a?.subType === AccountSubType.INTANGIBLE_ASSET
+          a?.subType === AccountSubType.FIXED_ASSET ||
+          a?.subType === AccountSubType.INTANGIBLE_ASSET
             ? 'investing'
             : a?.type === AccountType.EQUITY || a?.subType === AccountSubType.LONG_TERM_LIABILITY
               ? 'financing'
@@ -355,7 +380,10 @@ export class FinanceDashboardService {
         weight[kind] += Math.abs(amt);
       }
       if (!cash) continue;
-      const kind = (Object.keys(weight) as (keyof typeof weight)[]).reduce((best, k) => (weight[k] > weight[best] ? k : best), 'operating');
+      const kind = (Object.keys(weight) as (keyof typeof weight)[]).reduce(
+        (best, k) => (weight[k] > weight[best] ? k : best),
+        'operating',
+      );
       const month = String(list[0].postingDate).slice(0, 7);
       const m = byMonth.get(month) ?? { operating: 0, investing: 0, financing: 0 };
       m[kind] += cash;
@@ -372,9 +400,16 @@ export class FinanceDashboardService {
       }));
   }
 
-  private agingSummary(report: Awaited<ReturnType<InvoiceService['getAgingReport']>>, flow: number, days: number) {
+  private agingSummary(
+    report: Awaited<ReturnType<InvoiceService['getAgingReport']>>,
+    flow: number,
+    days: number,
+  ) {
     const total = report.totalOutstanding;
-    const slices: [string, number][] = report.buckets.map((b) => [b.key === 'current' ? 'Current' : b.label, b.amount]);
+    const slices: [string, number][] = report.buckets.map((b) => [
+      b.key === 'current' ? 'Current' : b.label,
+      b.amount,
+    ]);
     return {
       total: round2(total),
       overdue: round2(report.totalOverdue),
@@ -382,17 +417,26 @@ export class FinanceDashboardService {
       // Days outstanding = balance / period flow x days in period.
       averageDays: flow > 0 ? Math.round((total / flow) * days) : null,
       parties: report.byParty.length,
-      aging: slices.map(([period, amount]) => ({ period, amount: round2(amount), percentage: pct(amount, total) }) as AgingSlice),
+      aging: slices.map(
+        ([period, amount]) =>
+          ({ period, amount: round2(amount), percentage: pct(amount, total) }) as AgingSlice,
+      ),
     };
   }
 
   private topSlices(values: Map<string, number>, keep = 5) {
-    const entries = [...values.entries()].filter(([, v]) => Math.abs(v) >= 0.005).sort((a, b) => b[1] - a[1]);
+    const entries = [...values.entries()]
+      .filter(([, v]) => Math.abs(v) >= 0.005)
+      .sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((s, [, v]) => s + v, 0);
     const head = entries.slice(0, keep);
     const rest = entries.slice(keep).reduce((s, [, v]) => s + v, 0);
     if (rest) head.push(['Other', rest]);
-    return head.map(([name, value]) => ({ name, value: round2(value), percentage: pct(value, total) }));
+    return head.map(([name, value]) => ({
+      name,
+      value: round2(value),
+      percentage: pct(value, total),
+    }));
   }
 
   private async alerts(
@@ -434,7 +478,11 @@ export class FinanceDashboardService {
       });
     }
     const stale = await this.dataSource.getRepository(FinancialPeriod).find({
-      where: { status: PeriodStatus.OPEN, periodType: PeriodType.MONTH, endDate: LessThan(to as any) },
+      where: {
+        status: PeriodStatus.OPEN,
+        periodType: PeriodType.MONTH,
+        endDate: LessThan(to as any),
+      },
       order: { endDate: 'ASC' },
       take: 3,
     });

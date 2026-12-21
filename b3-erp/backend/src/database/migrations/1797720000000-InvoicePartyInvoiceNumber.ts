@@ -5,7 +5,9 @@ export class InvoicePartyInvoiceNumber1797720000000 implements MigrationInterfac
   name = 'InvoicePartyInvoiceNumber1797720000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "partyInvoiceNumber" varchar(100)`);
+    await queryRunner.query(
+      `ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "partyInvoiceNumber" varchar(100)`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

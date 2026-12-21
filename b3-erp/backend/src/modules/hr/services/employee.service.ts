@@ -1,17 +1,9 @@
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
-import {
-  CreateEmployeeDto,
-  UpdateEmployeeDto,
-  EmployeeResponseDto,
-} from '../dto';
+import { CreateEmployeeDto, UpdateEmployeeDto, EmployeeResponseDto } from '../dto';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
 
 @Injectable()
@@ -26,7 +18,10 @@ export class EmployeeService {
     // A code left blank is numbered from the company's employee series.
     const employeeCode =
       createDto.employeeCode?.trim() ||
-      (await nextDocumentNumber(this.employeeRepository, 'employeeCode', { prefix: 'EMP-', width: 5 }));
+      (await nextDocumentNumber(this.employeeRepository, 'employeeCode', {
+        prefix: 'EMP-',
+        width: 5,
+      }));
     const existing = await this.employeeRepository.findOne({
       where: { employeeCode },
     });
@@ -36,7 +31,9 @@ export class EmployeeService {
     }
 
     const middleName = createDto.middleName || '';
-    const fullName = `${createDto.firstName} ${middleName} ${createDto.lastName}`.replace(/\s+/g, ' ').trim();
+    const fullName = `${createDto.firstName} ${middleName} ${createDto.lastName}`
+      .replace(/\s+/g, ' ')
+      .trim();
 
     const employee = this.employeeRepository.create({
       ...createDto,
@@ -150,7 +147,10 @@ export class EmployeeService {
     return this.mapToResponseDto(updated);
   }
 
-  async transfer(id: string, data: { departmentId: string; designationId?: string; location?: string }): Promise<EmployeeResponseDto> {
+  async transfer(
+    id: string,
+    data: { departmentId: string; designationId?: string; location?: string },
+  ): Promise<EmployeeResponseDto> {
     const employee = await this.employeeRepository.findOne({ where: { id } });
     if (!employee) {
       throw new NotFoundException(`Employee with ID ${id} not found`);
@@ -168,7 +168,10 @@ export class EmployeeService {
     return this.mapToResponseDto(updated);
   }
 
-  async promote(id: string, data: { designationId: string; newSalary?: number }): Promise<EmployeeResponseDto> {
+  async promote(
+    id: string,
+    data: { designationId: string; newSalary?: number },
+  ): Promise<EmployeeResponseDto> {
     const employee = await this.employeeRepository.findOne({ where: { id } });
     if (!employee) {
       throw new NotFoundException(`Employee with ID ${id} not found`);
@@ -184,7 +187,10 @@ export class EmployeeService {
     return this.mapToResponseDto(updated);
   }
 
-  async terminate(id: string, data: { relievingDate: Date; lastWorkingDay: Date; exitReason: string }): Promise<EmployeeResponseDto> {
+  async terminate(
+    id: string,
+    data: { relievingDate: Date; lastWorkingDay: Date; exitReason: string },
+  ): Promise<EmployeeResponseDto> {
     const employee = await this.employeeRepository.findOne({ where: { id } });
     if (!employee) {
       throw new NotFoundException(`Employee with ID ${id} not found`);
@@ -200,7 +206,10 @@ export class EmployeeService {
     return this.mapToResponseDto(updated);
   }
 
-  async resign(id: string, data: { relievingDate: Date; lastWorkingDay: Date; exitReason: string }): Promise<EmployeeResponseDto> {
+  async resign(
+    id: string,
+    data: { relievingDate: Date; lastWorkingDay: Date; exitReason: string },
+  ): Promise<EmployeeResponseDto> {
     const employee = await this.employeeRepository.findOne({ where: { id } });
     if (!employee) {
       throw new NotFoundException(`Employee with ID ${id} not found`);

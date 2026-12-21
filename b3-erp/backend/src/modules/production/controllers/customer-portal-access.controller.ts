@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CustomerPortalAccessService } from '../services/customer-portal-access.service';
-import { CustomerPortalAccess, PortalAccessLevel, ApprovalStatus } from '../entities/customer-portal-access.entity';
+import {
+  CustomerPortalAccess,
+  PortalAccessLevel,
+  ApprovalStatus,
+} from '../entities/customer-portal-access.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { actorOr } from '../../../common/tenancy/tenant-context';
@@ -15,7 +28,9 @@ export class CustomerPortalAccessController {
   @Post()
   @ApiOperation({ summary: 'Create customer portal access' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(CustomerPortalAccess)) createDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
+  async create(
+    @Body(new EntityBodyPipe(CustomerPortalAccess)) createDto: Partial<CustomerPortalAccess>,
+  ): Promise<CustomerPortalAccess> {
     return this.customerPortalAccessService.create(createDto);
   }
 
@@ -35,7 +50,14 @@ export class CustomerPortalAccessController {
     @Query('accessLevel') accessLevel?: PortalAccessLevel,
     @Query('isActive') isActive?: boolean,
   ): Promise<CustomerPortalAccess[]> {
-    return this.customerPortalAccessService.findAll({ companyId, customerId, orderId, projectId, accessLevel, isActive });
+    return this.customerPortalAccessService.findAll({
+      companyId,
+      customerId,
+      orderId,
+      projectId,
+      accessLevel,
+      isActive,
+    });
   }
 
   @Get('pending-approvals')
@@ -62,7 +84,10 @@ export class CustomerPortalAccessController {
   @Put(':id')
   @ApiOperation({ summary: 'Update customer portal access' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CustomerPortalAccess)) updateDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CustomerPortalAccess)) updateDto: Partial<CustomerPortalAccess>,
+  ): Promise<CustomerPortalAccess> {
     return this.customerPortalAccessService.update(id, updateDto);
   }
 
@@ -81,7 +106,12 @@ export class CustomerPortalAccessController {
     @Param('id') id: string,
     @Body() data: { action: string; ipAddress: string; userAgent: string },
   ): Promise<CustomerPortalAccess> {
-    return this.customerPortalAccessService.logAccess(id, data.action, data.ipAddress, data.userAgent);
+    return this.customerPortalAccessService.logAccess(
+      id,
+      data.action,
+      data.ipAddress,
+      data.userAgent,
+    );
   }
 
   @Post(':id/document')
@@ -100,13 +130,22 @@ export class CustomerPortalAccessController {
     @Param('documentId') documentId: string,
     @Body() data: { status: ApprovalStatus; approvedBy?: string; comments?: string },
   ): Promise<CustomerPortalAccess> {
-    return this.customerPortalAccessService.updateDocumentApproval(id, documentId, data.status, actorOr(data.approvedBy), data.comments);
+    return this.customerPortalAccessService.updateDocumentApproval(
+      id,
+      documentId,
+      data.status,
+      actorOr(data.approvedBy),
+      data.comments,
+    );
   }
 
   @Post(':id/approval-request')
   @ApiOperation({ summary: 'Add approval request' })
   @ApiParam({ name: 'id' })
-  async addApprovalRequest(@Param('id') id: string, @Body() request: any): Promise<CustomerPortalAccess> {
+  async addApprovalRequest(
+    @Param('id') id: string,
+    @Body() request: any,
+  ): Promise<CustomerPortalAccess> {
     return this.customerPortalAccessService.addApprovalRequest(id, request);
   }
 

@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionScheduleService } from '../services/production-schedule.service';
@@ -14,7 +23,9 @@ export class ProductionScheduleController {
   @Post()
   @ApiOperation({ summary: 'Create a new production schedule' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(ProductionSchedule)) createDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
+  async create(
+    @Body(new EntityBodyPipe(ProductionSchedule)) createDto: Partial<ProductionSchedule>,
+  ): Promise<ProductionSchedule> {
     return this.productionScheduleService.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class ProductionScheduleController {
   @Put(':id')
   @ApiOperation({ summary: 'Update production schedule' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductionSchedule)) updateDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProductionSchedule)) updateDto: Partial<ProductionSchedule>,
+  ): Promise<ProductionSchedule> {
     return this.productionScheduleService.update(id, updateDto);
   }
 
@@ -61,7 +75,10 @@ export class ProductionScheduleController {
   @Post(':id/optimize')
   @ApiOperation({ summary: 'Optimize production schedule' })
   @ApiParam({ name: 'id' })
-  async optimize(@Param('id') id: string, @Body('rule') rule?: string): Promise<ProductionSchedule> {
+  async optimize(
+    @Param('id') id: string,
+    @Body('rule') rule?: string,
+  ): Promise<ProductionSchedule> {
     return this.productionScheduleService.optimize(id, rule === 'edd' ? 'edd' : 'spt');
   }
 

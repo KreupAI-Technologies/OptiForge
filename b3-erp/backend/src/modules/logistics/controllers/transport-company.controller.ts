@@ -11,13 +11,7 @@ import {
   HttpStatus,
   BadRequestException,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TransportCompanyService } from '../services/transport-company.service';
 import {
   CreateTransportCompanyDto,
@@ -28,9 +22,7 @@ import {
 @ApiTags('Logistics - Transport Company')
 @Controller('logistics/transport-companies')
 export class TransportCompanyController {
-  constructor(
-    private readonly transportCompanyService: TransportCompanyService,
-  ) {}
+  constructor(private readonly transportCompanyService: TransportCompanyService) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new transport company' })
@@ -38,9 +30,7 @@ export class TransportCompanyController {
     status: HttpStatus.CREATED,
     type: TransportCompanyResponseDto,
   })
-  async create(
-    @Body() createDto: CreateTransportCompanyDto,
-  ): Promise<TransportCompanyResponseDto> {
+  async create(@Body() createDto: CreateTransportCompanyDto): Promise<TransportCompanyResponseDto> {
     return this.transportCompanyService.create(createDto);
   }
 
@@ -74,7 +64,11 @@ export class TransportCompanyController {
   @ApiOperation({
     summary: 'Carriers with on-time rate, volume and freight cost computed from their shipments',
   })
-  @ApiQuery({ name: 'since', required: false, description: 'ISO date: only shipments and charges created from this date' })
+  @ApiQuery({
+    name: 'since',
+    required: false,
+    description: 'ISO date: only shipments and charges created from this date',
+  })
   scorecard(@Query('since') since?: string) {
     const from = since ? new Date(since) : undefined;
     if (from && Number.isNaN(from.getTime())) {

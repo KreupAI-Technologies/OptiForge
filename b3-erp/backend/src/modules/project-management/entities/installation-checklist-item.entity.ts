@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 /**
  * The set of per-check installation checklist types. One row per check item,
@@ -7,12 +14,12 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
  * accessory-fix, final-align, final-inspection, kitchen-cleaning).
  */
 export enum InstallationChecklistType {
-    CABINET_ALIGN = 'cabinet-align',
-    TRIAL_WALL = 'trial-wall',
-    ACCESSORY_FIX = 'accessory-fix',
-    FINAL_ALIGN = 'final-align',
-    FINAL_INSPECTION = 'final-inspection',
-    KITCHEN_CLEANING = 'kitchen-cleaning',
+  CABINET_ALIGN = 'cabinet-align',
+  TRIAL_WALL = 'trial-wall',
+  ACCESSORY_FIX = 'accessory-fix',
+  FINAL_ALIGN = 'final-align',
+  FINAL_INSPECTION = 'final-inspection',
+  KITCHEN_CLEANING = 'kitchen-cleaning',
 }
 
 /**
@@ -30,60 +37,60 @@ export enum InstallationChecklistType {
 @Entity('installation_checklist_items')
 @Index('IDX_installation_checklist_items_project_type', ['projectId', 'checklistType'])
 export class InstallationChecklistItem {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({ name: 'company_id', type: 'uuid', nullable: true })
-    companyId: string | null;
+  @Column({ name: 'company_id', type: 'uuid', nullable: true })
+  companyId: string | null;
 
-    @Column({ name: 'project_id' })
-    projectId: string;
+  @Column({ name: 'project_id' })
+  projectId: string;
 
-    @Column({
-        name: 'checklist_type',
-        type: 'enum',
-        enum: InstallationChecklistType,
-    })
-    checklistType: InstallationChecklistType;
+  @Column({
+    name: 'checklist_type',
+    type: 'enum',
+    enum: InstallationChecklistType,
+  })
+  checklistType: InstallationChecklistType;
 
-    /** Stable machine key for the item within its checklist (e.g. 'base-units-wall-a'). */
-    @Column({ name: 'item_key' })
-    itemKey: string;
+  /** Stable machine key for the item within its checklist (e.g. 'base-units-wall-a'). */
+  @Column({ name: 'item_key' })
+  itemKey: string;
 
-    /** Human-readable label shown in the UI (e.g. 'Base Units - Wall A'). */
-    @Column()
-    label: string;
+  /** Human-readable label shown in the UI (e.g. 'Base Units - Wall A'). */
+  @Column()
+  label: string;
 
-    /** Optional grouping/category (used by final-inspection: Functionality/Safety/...). */
-    @Column({ type: 'varchar', nullable: true })
-    category: string | null;
+  /** Optional grouping/category (used by final-inspection: Functionality/Safety/...). */
+  @Column({ type: 'varchar', nullable: true })
+  category: string | null;
 
-    /** Optional secondary label (used by accessory-fix location). */
-    @Column({ name: 'sub_label', type: 'varchar', nullable: true })
-    subLabel: string | null;
+  /** Optional secondary label (used by accessory-fix location). */
+  @Column({ name: 'sub_label', type: 'varchar', nullable: true })
+  subLabel: string | null;
 
-    /**
-     * Per-item result status. Free-form string so each checklist type keeps its
-     * own vocabulary (Pending/Aligned/Issue, Pending/Verified/Adjustment Needed,
-     * Pending/Installed/Testing, Pending/Perfect/Adjusted, Pending/Pass/Fail,
-     * Pending/Cleaned). Seeded as 'Pending'.
-     */
-    @Column({ default: 'Pending' })
-    status: string;
+  /**
+   * Per-item result status. Free-form string so each checklist type keeps its
+   * own vocabulary (Pending/Aligned/Issue, Pending/Verified/Adjustment Needed,
+   * Pending/Installed/Testing, Pending/Perfect/Adjusted, Pending/Pass/Fail,
+   * Pending/Cleaned). Seeded as 'Pending'.
+   */
+  @Column({ default: 'Pending' })
+  status: string;
 
-    /** Numeric deviation in mm — used by cabinet-align; null otherwise. */
-    @Column({ type: 'numeric', nullable: true })
-    deviation: number | null;
+  /** Numeric deviation in mm — used by cabinet-align; null otherwise. */
+  @Column({ type: 'numeric', nullable: true })
+  deviation: number | null;
 
-    @Column({ type: 'text', nullable: true })
-    notes: string | null;
+  @Column({ type: 'text', nullable: true })
+  notes: string | null;
 
-    @Column({ name: 'sort_order', type: 'int', default: 0 })
-    sortOrder: number;
+  @Column({ name: 'sort_order', type: 'int', default: 0 })
+  sortOrder: number;
 
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
-    @UpdateDateColumn({ name: 'updated_at' })
-    updatedAt: Date;
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
 }

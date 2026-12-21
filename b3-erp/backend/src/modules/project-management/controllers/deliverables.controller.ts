@@ -24,7 +24,10 @@ export class DeliverablesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(DeliverableEntity)) body: Partial<DeliverableEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(DeliverableEntity)) body: Partial<DeliverableEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

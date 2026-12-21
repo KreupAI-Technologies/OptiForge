@@ -9,7 +9,13 @@ import { ServiceRequestRecord } from '../entities/service-request-record.entity'
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 
-export const COMPLAINT_STATUSES = ['open', 'acknowledged', 'in_progress', 'resolved', 'closed'] as const;
+export const COMPLAINT_STATUSES = [
+  'open',
+  'acknowledged',
+  'in_progress',
+  'resolved',
+  'closed',
+] as const;
 export type ComplaintStatus = (typeof COMPLAINT_STATUSES)[number];
 export const COMPLAINT_PRIORITIES = ['critical', 'high', 'medium', 'low'] as const;
 export const SURVEY_STATUSES = ['draft', 'active', 'closed'] as const;
@@ -75,13 +81,17 @@ export class ServiceFeedbackService {
   constructor(
     @InjectRepository(ServiceFeedback) private readonly repo: Repository<ServiceFeedback>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
-    @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly requests: Repository<ServiceRequestRecord>,
   ) {}
 
   // ─── complaints ────────────────────────────────────────────────────────────
 
   async getComplaints() {
-    const rows = await this.repo.find({ where: { feedbackType: 'complaint' }, order: { createdAt: 'DESC' } });
+    const rows = await this.repo.find({
+      where: { feedbackType: 'complaint' },
+      order: { createdAt: 'DESC' },
+    });
     return rows.map((r) => this.complaintView(r));
   }
 
@@ -94,8 +104,14 @@ export class ServiceFeedbackService {
     if (input.serviceRequestId) {
       const sr = await this.requests.findOne({ where: { id: input.serviceRequestId } });
       if (!sr) throw new BadRequestException('Service request not found');
-      if (sr.customerId ? sr.customerId !== who.customerId : sr.customerName?.trim().toLowerCase() !== who.customerName.trim().toLowerCase()) {
-        throw new BadRequestException(`Service request ${sr.requestNumber} belongs to ${sr.customerName}, not ${who.customerName}`);
+      if (
+        sr.customerId
+          ? sr.customerId !== who.customerId
+          : sr.customerName?.trim().toLowerCase() !== who.customerName.trim().toLowerCase()
+      ) {
+        throw new BadRequestException(
+          `Service request ${sr.requestNumber} belongs to ${sr.customerName}, not ${who.customerName}`,
+        );
       }
       requestNumber = sr.requestNumber;
     }
@@ -122,14 +138,23 @@ export class ServiceFeedbackService {
   }
 
   async acknowledge(id: string) {
-    return this.move(id, ['open'], 'acknowledged', 'acknowledged', (m) => ({ ...m, acknowledgedAt: new Date().toISOString() }));
+    return this.move(id, ['open'], 'acknowledged', 'acknowledged', (m) => ({
+      ...m,
+      acknowledgedAt: new Date().toISOString(),
+    }));
   }
 
   async assignComplaint(id: string, assignedTo: string) {
     const r = await this.complaint(id);
     this.expect(r, ['open', 'acknowledged', 'in_progress'], 'assign');
     r.assignedTo = assignedTo.trim();
-    r.meta = { ...r.meta, history: [...(r.meta?.history ?? []), this.event('assigned', r.status, r.status, r.assignedTo)] };
+    r.meta = {
+      ...r.meta,
+      history: [
+        ...(r.meta?.history ?? []),
+        this.event('assigned', r.status, r.status, r.assignedTo),
+      ],
+    };
     return this.complaintView(await this.repo.save(r));
   }
 
@@ -141,26 +166,47 @@ export class ServiceFeedbackService {
   }
 
   async resolveComplaint(id: string, resolution: string) {
-    return this.move(id, ['acknowledged', 'in_progress'], 'resolved', 'resolved', (m) => ({
-      ...m,
-      acknowledgedAt: m.acknowledgedAt ?? new Date().toISOString(),
-      resolvedAt: new Date().toISOString(),
-      resolvedBy: actor(),
-      resolution: resolution.trim(),
-    }), resolution);
+    return this.move(
+      id,
+      ['acknowledged', 'in_progress'],
+      'resolved',
+      'resolved',
+      (m) => ({
+        ...m,
+        acknowledgedAt: m.acknowledgedAt ?? new Date().toISOString(),
+        resolvedAt: new Date().toISOString(),
+        resolvedBy: actor(),
+        resolution: resolution.trim(),
+      }),
+      resolution,
+    );
   }
 
   async closeComplaint(id: string, note?: string) {
-    return this.move(id, ['resolved'], 'closed', 'closed', (m) => ({ ...m, closedAt: new Date().toISOString() }), note);
+    return this.move(
+      id,
+      ['resolved'],
+      'closed',
+      'closed',
+      (m) => ({ ...m, closedAt: new Date().toISOString() }),
+      note,
+    );
   }
 
   async reopenComplaint(id: string, reason: string) {
-    return this.move(id, ['resolved', 'closed'], 'in_progress', 'reopened', (m) => ({
-      ...m,
-      resolvedAt: null,
-      closedAt: null,
-      reopenCount: (m.reopenCount ?? 0) + 1,
-    }), reason);
+    return this.move(
+      id,
+      ['resolved', 'closed'],
+      'in_progress',
+      'reopened',
+      (m) => ({
+        ...m,
+        resolvedAt: null,
+        closedAt: null,
+        reopenCount: (m.reopenCount ?? 0) + 1,
+      }),
+      reason,
+    );
   }
 
   // ─── ratings ───────────────────────────────────────────────────────────────
@@ -200,7 +246,9 @@ export class ServiceFeedbackService {
         serviceRequestNumber: s.requestNumber,
         date: s.closedAt ?? s.updatedAt,
       }));
-    return [...own, ...fromRequests].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return [...own, ...fromRequests].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
   }
 
   async createRating(input: RatingInput) {
@@ -212,7 +260,12 @@ export class ServiceFeedbackService {
     if (input.serviceRequestId) {
       const sr = await this.requests.findOne({ where: { id: input.serviceRequestId } });
       if (!sr) throw new BadRequestException('Service request not found');
-      who = { customerId: sr.customerId, customerName: sr.customerName, email: sr.customerEmail, phone: sr.customerPhone };
+      who = {
+        customerId: sr.customerId,
+        customerName: sr.customerName,
+        email: sr.customerEmail,
+        phone: sr.customerPhone,
+      };
       serviceType = serviceType ?? sr.requestType;
       technician = technician ?? sr.assignedTechnician;
       meta = { serviceRequestId: sr.id, serviceRequestNumber: sr.requestNumber };
@@ -235,7 +288,10 @@ export class ServiceFeedbackService {
   // ─── NPS ───────────────────────────────────────────────────────────────────
 
   async getNps() {
-    const rows = await this.repo.find({ where: { feedbackType: 'nps' }, order: { createdAt: 'DESC' } });
+    const rows = await this.repo.find({
+      where: { feedbackType: 'nps' },
+      order: { createdAt: 'DESC' },
+    });
     const responses = rows.map((r) => ({
       id: r.id,
       reference: r.reference,
@@ -258,7 +314,9 @@ export class ServiceFeedbackService {
         passives: n - promoters - detractors,
         detractors,
         nps: n ? Math.round(((promoters - detractors) / n) * 100) : null,
-        averageScore: n ? Math.round((responses.reduce((s, r) => s + r.score, 0) / n) * 10) / 10 : null,
+        averageScore: n
+          ? Math.round((responses.reduce((s, r) => s + r.score, 0) / n) * 10) / 10
+          : null,
       },
     };
   }
@@ -289,12 +347,20 @@ export class ServiceFeedbackService {
       this.repo.find({ where: { feedbackType: 'survey' }, order: { createdAt: 'DESC' } }),
       this.repo.find({ where: { feedbackType: 'survey_response' } }),
     ]);
-    return surveys.map((s) => this.surveyView(s, responses.filter((r) => r.meta?.surveyId === s.id)));
+    return surveys.map((s) =>
+      this.surveyView(
+        s,
+        responses.filter((r) => r.meta?.surveyId === s.id),
+      ),
+    );
   }
 
   async getSurvey(id: string) {
     const s = await this.survey(id);
-    const responses = await this.repo.find({ where: { feedbackType: 'survey_response' }, order: { createdAt: 'DESC' } });
+    const responses = await this.repo.find({
+      where: { feedbackType: 'survey_response' },
+      order: { createdAt: 'DESC' },
+    });
     const mine = responses.filter((r) => r.meta?.surveyId === s.id);
     return {
       ...this.surveyView(s, mine),
@@ -319,7 +385,12 @@ export class ServiceFeedbackService {
       category: input.category?.trim() || 'Service Quality',
       serviceType: input.audience ?? 'customer',
       status: 'draft',
-      meta: { questions, startDate: input.startDate ?? null, endDate: input.endDate ?? null, createdBy: actor() },
+      meta: {
+        questions,
+        startDate: input.startDate ?? null,
+        endDate: input.endDate ?? null,
+        createdBy: actor(),
+      },
     } as Partial<ServiceFeedback>);
     return this.getSurvey((await this.repo.save(row)).id);
   }
@@ -327,7 +398,8 @@ export class ServiceFeedbackService {
   async updateSurvey(id: string, input: Partial<SurveyInput>) {
     const s = await this.survey(id);
     if (s.status === 'closed') throw new BadRequestException('A closed survey cannot be changed');
-    if (input.questions && s.status !== 'draft') throw new BadRequestException('Questions can only change while the survey is a draft');
+    if (input.questions && s.status !== 'draft')
+      throw new BadRequestException('Questions can only change while the survey is a draft');
     if (input.title !== undefined) s.subject = input.title.trim();
     if (input.description !== undefined) s.description = input.description.trim() || (null as any);
     if (input.category !== undefined) s.category = input.category.trim();
@@ -346,7 +418,11 @@ export class ServiceFeedbackService {
     const s = await this.survey(id);
     if (s.status !== 'draft') throw new BadRequestException(`The survey is already ${s.status}`);
     s.status = 'active';
-    s.meta = { ...s.meta, startDate: s.meta?.startDate ?? new Date().toISOString().slice(0, 10), activatedAt: new Date().toISOString() };
+    s.meta = {
+      ...s.meta,
+      startDate: s.meta?.startDate ?? new Date().toISOString().slice(0, 10),
+      activatedAt: new Date().toISOString(),
+    };
     await this.repo.save(s);
     return this.getSurvey(id);
   }
@@ -362,11 +438,14 @@ export class ServiceFeedbackService {
 
   async recordSurveyResponse(id: string, input: SurveyResponseInput) {
     const s = await this.survey(id);
-    if (s.status !== 'active') throw new BadRequestException('Responses can only be recorded while the survey is active');
+    if (s.status !== 'active')
+      throw new BadRequestException('Responses can only be recorded while the survey is active');
     this.score(input.score, 1, 5);
     const who = await this.customer(input);
     const questions: string[] = s.meta?.questions ?? [];
-    const answers = (input.answers ?? []).slice(0, questions.length).map((a) => String(a ?? '').trim());
+    const answers = (input.answers ?? [])
+      .slice(0, questions.length)
+      .map((a) => String(a ?? '').trim());
     await this.repo.save(
       this.repo.create({
         feedbackType: 'survey_response',
@@ -383,12 +462,18 @@ export class ServiceFeedbackService {
 
   /** Headline numbers for the feedback pages. */
   async summary() {
-    const [complaints, ratings, nps] = await Promise.all([this.getComplaints(), this.getRatings(), this.getNps()]);
+    const [complaints, ratings, nps] = await Promise.all([
+      this.getComplaints(),
+      this.getRatings(),
+      this.getNps(),
+    ]);
     const open = complaints.filter((c) => !['resolved', 'closed'].includes(c.status));
     return {
       openComplaints: open.length,
       criticalOpenComplaints: open.filter((c) => c.priority === 'critical').length,
-      averageRating: ratings.length ? Math.round((ratings.reduce((s, r) => s + r.score, 0) / ratings.length) * 10) / 10 : null,
+      averageRating: ratings.length
+        ? Math.round((ratings.reduce((s, r) => s + r.score, 0) / ratings.length) * 10) / 10
+        : null,
       ratings: ratings.length,
       nps: nps.summary.nps,
     };
@@ -409,11 +494,17 @@ export class ServiceFeedbackService {
     }
     const name = input.customerName?.trim();
     if (!name) throw new BadRequestException('Pick the customer or enter their name');
-    return { customerId: null, customerName: name, email: input.email ?? null, phone: input.phone ?? null };
+    return {
+      customerId: null,
+      customerName: name,
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+    };
   }
 
   private score(v: number, min: number, max: number) {
-    if (!Number.isInteger(v) || v < min || v > max) throw new BadRequestException(`Score must be a whole number from ${min} to ${max}`);
+    if (!Number.isInteger(v) || v < min || v > max)
+      throw new BadRequestException(`Score must be a whole number from ${min} to ${max}`);
   }
 
   private questions(qs: string[]) {
@@ -439,7 +530,10 @@ export class ServiceFeedbackService {
   }
 
   private expect(r: ServiceFeedback, allowed: string[], verb: string) {
-    if (!allowed.includes(r.status)) throw new BadRequestException(`Cannot ${verb} a complaint that is ${r.status.replace('_', ' ')}`);
+    if (!allowed.includes(r.status))
+      throw new BadRequestException(
+        `Cannot ${verb} a complaint that is ${r.status.replace('_', ' ')}`,
+      );
   }
 
   private async move(
@@ -469,7 +563,10 @@ export class ServiceFeedbackService {
   private complaintView(r: ServiceFeedback) {
     const m = r.meta ?? {};
     const hours = (a?: string | null) =>
-      a ? Math.round(((new Date(a).getTime() - new Date(r.createdAt).getTime()) / 3_600_000) * 10) / 10 : null;
+      a
+        ? Math.round(((new Date(a).getTime() - new Date(r.createdAt).getTime()) / 3_600_000) * 10) /
+          10
+        : null;
     return {
       id: r.id,
       reference: r.reference,
@@ -510,7 +607,9 @@ export class ServiceFeedbackService {
       endDate: s.meta?.endDate ?? null,
       createdBy: s.meta?.createdBy ?? null,
       responses: responses.length,
-      averageScore: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null,
+      averageScore: scores.length
+        ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
+        : null,
       createdAt: s.createdAt,
     };
   }

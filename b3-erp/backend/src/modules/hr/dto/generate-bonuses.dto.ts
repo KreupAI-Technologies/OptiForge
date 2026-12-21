@@ -2,7 +2,20 @@ import { IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator
 
 /** Periods within a financial year a bonus can be generated for. */
 export const BONUS_QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
-export const BONUS_MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+export const BONUS_MONTHS = [
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+];
 
 export class GenerateBonusesDto {
   @IsString()

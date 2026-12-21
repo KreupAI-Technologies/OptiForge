@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AggregatePlanService } from '../services/aggregate-plan.service';
@@ -14,7 +23,9 @@ export class AggregatePlanController {
   @Post()
   @ApiOperation({ summary: 'Create a new aggregate plan' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(AggregatePlan)) createDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
+  async create(
+    @Body(new EntityBodyPipe(AggregatePlan)) createDto: Partial<AggregatePlan>,
+  ): Promise<AggregatePlan> {
     return this.aggregatePlanService.create(createDto);
   }
 
@@ -35,7 +46,10 @@ export class AggregatePlanController {
   @Put(':id')
   @ApiOperation({ summary: 'Update aggregate plan' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AggregatePlan)) updateDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AggregatePlan)) updateDto: Partial<AggregatePlan>,
+  ): Promise<AggregatePlan> {
     return this.aggregatePlanService.update(id, updateDto);
   }
 

@@ -25,10 +25,7 @@ describe('VendorService', () => {
     qb = makeQb();
     repo.createQueryBuilder.mockReturnValue(qb);
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        VendorService,
-        { provide: getRepositoryToken(Vendor), useValue: repo },
-      ],
+      providers: [VendorService, { provide: getRepositoryToken(Vendor), useValue: repo }],
     }).compile();
     service = module.get(VendorService);
   });
@@ -61,10 +58,9 @@ describe('VendorService', () => {
       await service.findAll('co-1', { status: 'active', search: 'acme' });
       // procurement's snake_case status maps to the master's value
       expect(qb.andWhere).toHaveBeenCalledWith('vendor.status = :status', { status: 'Active' });
-      expect(qb.andWhere).toHaveBeenCalledWith(
-        expect.stringContaining('ILIKE :search'),
-        { search: '%acme%' },
-      );
+      expect(qb.andWhere).toHaveBeenCalledWith(expect.stringContaining('ILIKE :search'), {
+        search: '%acme%',
+      });
     });
   });
 

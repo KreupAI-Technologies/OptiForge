@@ -29,10 +29,7 @@ export class SupportScheduledChangeService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportScheduledChange>,
-  ): Promise<SupportScheduledChange> {
+  async update(id: string, data: Partial<SupportScheduledChange>): Promise<SupportScheduledChange> {
     const found = await this.findOne(id);
     Object.assign(found, data);
     return this.repo.save(found);

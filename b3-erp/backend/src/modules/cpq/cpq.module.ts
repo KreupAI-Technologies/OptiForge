@@ -43,18 +43,9 @@ import {
   CPQIntegration,
 } from './entities';
 import { CPQApprovalItem } from './entities/cpq-approval-item.entity';
-import {
-  CPQPricingVersion,
-  CPQApprovalMatrixRule,
-} from './entities/cpq-advanced.entity';
-import {
-  CPQGuidedSellingQuestion,
-  CPQMarginGuardrail,
-} from './entities/cpq-advanced2.entity';
-import {
-  CPQDocumentTemplate,
-  CPQGeneratedDocument,
-} from './entities/cpq-document.entity';
+import { CPQPricingVersion, CPQApprovalMatrixRule } from './entities/cpq-advanced.entity';
+import { CPQGuidedSellingQuestion, CPQMarginGuardrail } from './entities/cpq-advanced2.entity';
+import { CPQDocumentTemplate, CPQGeneratedDocument } from './entities/cpq-document.entity';
 import {
   CPQConfigRuleItem,
   CPQCompatibilityEntry,

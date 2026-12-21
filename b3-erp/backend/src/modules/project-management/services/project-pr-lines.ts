@@ -65,7 +65,8 @@ export function buildRequisitionItems(
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new Error(`Line ${i + 1}: quantity must be more than 0`);
     }
-    const price = money(d.item?.lastPurchasePrice) || money(d.item?.standardCost) || money(d.item?.averageCost);
+    const price =
+      money(d.item?.lastPurchasePrice) || money(d.item?.standardCost) || money(d.item?.averageCost);
     const name = d.item?.itemName || d.item?.itemDescription || d.item?.itemCode || 'Item';
     const vendor = line.preferredVendor?.trim();
     return {

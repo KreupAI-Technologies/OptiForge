@@ -26,14 +26,20 @@ export class ComplianceControlsService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(UserRole) private readonly userRoles: Repository<UserRole>,
     @InjectRepository(SecurityAlert) private readonly alerts: Repository<SecurityAlert>,
-    @InjectRepository(ComplianceViolation) private readonly violations: Repository<ComplianceViolation>,
+    @InjectRepository(ComplianceViolation)
+    private readonly violations: Repository<ComplianceViolation>,
     private readonly passwords: PasswordPolicyService,
     private readonly settings: ScopedSettingsService,
   ) {}
 
-  async evaluate(): Promise<{ checkedAt: string; score: number | null; controls: ControlResult[] }> {
+  async evaluate(): Promise<{
+    checkedAt: string;
+    score: number | null;
+    controls: ControlResult[];
+  }> {
     const companyId = TenantContext.companyId();
-    if (!companyId) throw new ForbiddenException('Pick a company first: controls are checked per company');
+    if (!companyId)
+      throw new ForbiddenException('Pick a company first: controls are checked per company');
     const facts = await this.facts(companyId);
     const controls = evaluateControls(facts);
     return { checkedAt: new Date().toISOString(), score: controlScore(controls), controls };
@@ -42,17 +48,42 @@ export class ComplianceControlsService {
   private async facts(companyId: string): Promise<ControlFacts> {
     const env = process.env;
     const dormantBefore = new Date(Date.now() - 90 * DAY);
-    const [admins, policy, session, auditTrailProtected, dormantUsed, dormantNever, openSeriousAlerts, overdueViolations] =
-      await Promise.all([
-        this.adminMfa(companyId),
-        this.passwords.rulesFor(companyId),
-        this.settings.readForCompany(companyId, SESSION_SETTINGS_KEY),
-        this.auditTriggers(),
-        this.users.count({ where: { companyId, status: UserStatus.ACTIVE, lastLoginAt: LessThan(dormantBefore) } }),
-        this.users.count({ where: { companyId, status: UserStatus.ACTIVE, lastLoginAt: IsNull(), createdAt: LessThan(dormantBefore) } }),
-        this.alerts.count({ where: { companyId, status: In(['new', 'investigating']), severity: In(['high', 'critical']) } }),
-        this.violations.count({ where: { companyId, status: Not('Resolved'), dueDate: LessThan(new Date()) } }),
-      ]);
+    const [
+      admins,
+      policy,
+      session,
+      auditTrailProtected,
+      dormantUsed,
+      dormantNever,
+      openSeriousAlerts,
+      overdueViolations,
+    ] = await Promise.all([
+      this.adminMfa(companyId),
+      this.passwords.rulesFor(companyId),
+      this.settings.readForCompany(companyId, SESSION_SETTINGS_KEY),
+      this.auditTriggers(),
+      this.users.count({
+        where: { companyId, status: UserStatus.ACTIVE, lastLoginAt: LessThan(dormantBefore) },
+      }),
+      this.users.count({
+        where: {
+          companyId,
+          status: UserStatus.ACTIVE,
+          lastLoginAt: IsNull(),
+          createdAt: LessThan(dormantBefore),
+        },
+      }),
+      this.alerts.count({
+        where: {
+          companyId,
+          status: In(['new', 'investigating']),
+          severity: In(['high', 'critical']),
+        },
+      }),
+      this.violations.count({
+        where: { companyId, status: Not('Resolved'), dueDate: LessThan(new Date()) },
+      }),
+    ]);
 
     let dbTls = false;
     try {
@@ -70,12 +101,20 @@ export class ComplianceControlsService {
       passwordPolicy: policy
         ? {
             minLength: policy.minLength ?? 0,
-            classes: [policy.requireUppercase, policy.requireLowercase, policy.requireNumbers, policy.requireSpecialChars].filter(Boolean).length,
+            classes: [
+              policy.requireUppercase,
+              policy.requireLowercase,
+              policy.requireNumbers,
+              policy.requireSpecialChars,
+            ].filter(Boolean).length,
             lockoutThreshold: policy.lockoutThreshold ?? 0,
             historyCount: policy.historyCount ?? 0,
           }
         : null,
-      session: { idleTimeoutMinutes: sessionPolicy.idleTimeoutMinutes, sessionTimeoutMinutes: sessionPolicy.sessionTimeoutMinutes },
+      session: {
+        idleTimeoutMinutes: sessionPolicy.idleTimeoutMinutes,
+        sessionTimeoutMinutes: sessionPolicy.sessionTimeoutMinutes,
+      },
       auditTrailProtected,
       dormantActiveUsers: dormantUsed + dormantNever,
       openSeriousAlerts,

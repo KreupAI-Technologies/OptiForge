@@ -14,10 +14,7 @@
 import 'reflect-metadata';
 import { Entity, Column, getMetadataArgsStorage } from 'typeorm';
 
-import {
-  AuditedEntity,
-  TenantAuditedEntity,
-} from '../../../src/common/entities/base.entity';
+import { AuditedEntity, TenantAuditedEntity } from '../../../src/common/entities/base.entity';
 
 // ---------------------------------------------------------------------------
 // A concrete subclass used only in these tests.

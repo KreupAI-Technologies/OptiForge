@@ -20,26 +20,20 @@ export class ComplianceViolationService {
   }): Promise<ComplianceViolation[]> {
     const where: Record<string, any> = {};
     if (filters?.companyId) where.companyId = filters.companyId;
-    if (filters?.category && filters.category !== 'all')
-      where.category = filters.category;
-    if (filters?.severity && filters.severity !== 'all')
-      where.severity = filters.severity;
-    if (filters?.status && filters.status !== 'all')
-      where.status = filters.status;
+    if (filters?.category && filters.category !== 'all') where.category = filters.category;
+    if (filters?.severity && filters.severity !== 'all') where.severity = filters.severity;
+    if (filters?.status && filters.status !== 'all') where.status = filters.status;
     if (filters?.requirementId) where.requirementId = filters.requirementId;
     return this.repository.find({ where, order: { detectedAt: 'DESC', createdAt: 'DESC' } });
   }
 
   async findOne(id: string): Promise<ComplianceViolation> {
     const item = await this.repository.findOne({ where: { id } });
-    if (!item)
-      throw new NotFoundException(`Compliance violation ${id} not found`);
+    if (!item) throw new NotFoundException(`Compliance violation ${id} not found`);
     return item;
   }
 
-  async create(
-    data: Partial<ComplianceViolation>,
-  ): Promise<ComplianceViolation> {
+  async create(data: Partial<ComplianceViolation>): Promise<ComplianceViolation> {
     const item = this.repository.create({
       ...data,
       status: data.status ?? 'Open',
@@ -49,10 +43,7 @@ export class ComplianceViolationService {
     return this.repository.save(item);
   }
 
-  async update(
-    id: string,
-    data: Partial<ComplianceViolation>,
-  ): Promise<ComplianceViolation> {
+  async update(id: string, data: Partial<ComplianceViolation>): Promise<ComplianceViolation> {
     const item = await this.findOne(id);
     Object.assign(item, data);
     // Auto-stamp resolvedAt when transitioning to Resolved without an explicit date.
@@ -62,10 +53,7 @@ export class ComplianceViolationService {
     return this.repository.save(item);
   }
 
-  async resolve(
-    id: string,
-    resolvedBy?: string,
-  ): Promise<ComplianceViolation> {
+  async resolve(id: string, resolvedBy?: string): Promise<ComplianceViolation> {
     const item = await this.findOne(id);
     item.status = 'Resolved';
     item.resolvedAt = new Date();

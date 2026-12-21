@@ -24,7 +24,11 @@ export class PaymentTermsService {
     const usage = await this.usage();
     return rows.map((r) => ({
       ...r,
-      usageCount: (usage.get(r.code.toLowerCase()) ?? 0) + (r.name.toLowerCase() !== r.code.toLowerCase() ? usage.get(r.name.toLowerCase()) ?? 0 : 0),
+      usageCount:
+        (usage.get(r.code.toLowerCase()) ?? 0) +
+        (r.name.toLowerCase() !== r.code.toLowerCase()
+          ? (usage.get(r.name.toLowerCase()) ?? 0)
+          : 0),
     }));
   }
 
@@ -58,7 +62,9 @@ export class PaymentTermsService {
     const row = await this.findOne(id);
     this.checkSplit(dto.advancePercent);
     if (dto.status === PaymentTermsStatus.INACTIVE && row.isDefault) {
-      throw new BadRequestException(`${row.name} is the default; make other terms the default first`);
+      throw new BadRequestException(
+        `${row.name} is the default; make other terms the default first`,
+      );
     }
     Object.assign(row, dto);
     if (dto.advancePercent !== undefined) row.balancePercent = 100 - Number(dto.advancePercent);
@@ -84,8 +90,12 @@ export class PaymentTermsService {
   /** Deletes terms no order uses; system terms and used terms can only be deactivated. */
   async remove(id: string): Promise<{ deleted: boolean }> {
     const row = await this.findOne(id);
-    if (row.isSystem) throw new BadRequestException(`${row.name} is a standard term; deactivate it instead`);
-    if (row.isDefault) throw new BadRequestException(`${row.name} is the default; make other terms the default first`);
+    if (row.isSystem)
+      throw new BadRequestException(`${row.name} is a standard term; deactivate it instead`);
+    if (row.isDefault)
+      throw new BadRequestException(
+        `${row.name} is the default; make other terms the default first`,
+      );
     const usage = await this.usage();
     if ((usage.get(row.code.toLowerCase()) ?? 0) + (usage.get(row.name.toLowerCase()) ?? 0) > 0) {
       throw new BadRequestException(`Orders use ${row.name}; deactivate it instead`);
@@ -102,7 +112,9 @@ export class PaymentTermsService {
 
   /** Orders per payment-terms text (code or name), lower-cased. */
   private async usage(): Promise<Map<string, number>> {
-    const orders: Array<{ paymentTerms: string | null }> = await (this.prisma.salesOrder as any).findMany({
+    const orders: Array<{ paymentTerms: string | null }> = await (
+      this.prisma.salesOrder as any
+    ).findMany({
       select: { paymentTerms: true },
     });
     const map = new Map<string, number>();

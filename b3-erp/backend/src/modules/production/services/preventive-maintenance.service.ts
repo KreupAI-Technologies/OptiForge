@@ -15,7 +15,10 @@ export class PreventiveMaintenanceService {
     return this.repo.save(entity);
   }
 
-  async findAll(filters?: { status?: string; frequency?: string }): Promise<PreventiveMaintenance[]> {
+  async findAll(filters?: {
+    status?: string;
+    frequency?: string;
+  }): Promise<PreventiveMaintenance[]> {
     const query = this.repo.createQueryBuilder('p');
     if (filters?.status) {
       query.andWhere('p.status = :status', { status: filters.status });
@@ -35,7 +38,10 @@ export class PreventiveMaintenanceService {
     return entity;
   }
 
-  async update(id: string, updateDto: Partial<PreventiveMaintenance>): Promise<PreventiveMaintenance> {
+  async update(
+    id: string,
+    updateDto: Partial<PreventiveMaintenance>,
+  ): Promise<PreventiveMaintenance> {
     const entity = await this.findOne(id);
     Object.assign(entity, updateDto);
     return this.repo.save(entity);

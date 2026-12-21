@@ -17,7 +17,9 @@ export class ProductionJobsController {
   }
 
   @Post()
-  async create(@Body(new EntityBodyPipe(PmProductionJobEntity)) body: Partial<PmProductionJobEntity>) {
+  async create(
+    @Body(new EntityBodyPipe(PmProductionJobEntity)) body: Partial<PmProductionJobEntity>,
+  ) {
     const data = await this.service.create(body);
     return { success: true, data };
   }

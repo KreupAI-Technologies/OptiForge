@@ -3,8 +3,15 @@ import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
-import { Employee, EmployeeStatus, EmploymentType } from '../../src/modules/hr/entities/employee.entity';
-import { LeaveApplication, LeavePeriod } from '../../src/modules/hr/entities/leave-application.entity';
+import {
+  Employee,
+  EmployeeStatus,
+  EmploymentType,
+} from '../../src/modules/hr/entities/employee.entity';
+import {
+  LeaveApplication,
+  LeavePeriod,
+} from '../../src/modules/hr/entities/leave-application.entity';
 import { LeaveBalance } from '../../src/modules/hr/entities/leave-balance.entity';
 import { LeaveType } from '../../src/modules/hr/entities/leave-type.entity';
 import { LeaveApplicationService } from '../../src/modules/hr/services/leave-application.service';
@@ -30,7 +37,8 @@ const monday = (weeks: number) => {
   d.setUTCDate(d.getUTCDate() + 7 * weeks + ((8 - d.getUTCDay()) % 7 || 7));
   return d.toISOString().slice(0, 10);
 };
-const plus = (s: string, n: number) => new Date(Date.parse(s) + n * 86_400_000).toISOString().slice(0, 10);
+const plus = (s: string, n: number) =>
+  new Date(Date.parse(s) + n * 86_400_000).toISOString().slice(0, 10);
 
 describePg('HR leave applications', () => {
   jest.setTimeout(300_000);
@@ -46,7 +54,9 @@ describePg('HR leave applications', () => {
     return u.toString();
   };
   const balance = (typeId: string, year: number) =>
-    as('x', () => ds.getRepository(LeaveBalance).findOneByOrFail({ employeeId, leaveTypeId: typeId, year }));
+    as('x', () =>
+      ds.getRepository(LeaveBalance).findOneByOrFail({ employeeId, leaveTypeId: typeId, year }),
+    );
 
   beforeAll(async () => {
     admin = new DataSource({ type: 'postgres', url: baseUrl });
@@ -65,7 +75,10 @@ describePg('HR leave applications', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
     svc = new LeaveApplicationService(
       ds.getRepository(LeaveApplication),
       ds.getRepository(LeaveBalance),
@@ -87,13 +100,31 @@ describePg('HR leave applications', () => {
       employeeId = e.id;
       const types = ds.getRepository(LeaveType);
       casual = await types.save(
-        types.create({ code: 'CL', name: 'Casual Leave', maxDaysPerYear: 12, maxDaysPerApplication: 3, allowHalfDay: true, includeWeekends: false }),
+        types.create({
+          code: 'CL',
+          name: 'Casual Leave',
+          maxDaysPerYear: 12,
+          maxDaysPerApplication: 3,
+          allowHalfDay: true,
+          includeWeekends: false,
+        }),
       );
-      earned = await types.save(types.create({ code: 'EL', name: 'Earned Leave', maxDaysPerYear: 18, minAdvanceNoticeDays: 7 }));
+      earned = await types.save(
+        types.create({
+          code: 'EL',
+          name: 'Earned Leave',
+          maxDaysPerYear: 18,
+          minAdvanceNoticeDays: 7,
+        }),
+      );
       const bal = ds.getRepository(LeaveBalance);
       for (const year of [new Date().getFullYear(), new Date().getFullYear() + 1]) {
-        await bal.save(bal.create({ employeeId, leaveTypeId: casual.id, year, allocated: 12, available: 12 }));
-        await bal.save(bal.create({ employeeId, leaveTypeId: earned.id, year, allocated: 4, available: 4 }));
+        await bal.save(
+          bal.create({ employeeId, leaveTypeId: casual.id, year, allocated: 12, available: 12 }),
+        );
+        await bal.save(
+          bal.create({ employeeId, leaveTypeId: earned.id, year, allocated: 4, available: 4 }),
+        );
       }
     });
   });
@@ -111,12 +142,23 @@ describePg('HR leave applications', () => {
     const base = { employeeId, leaveTypeId: casual.id, reason: 'Family function' };
 
     // Mon-Fri with weekends excluded is 5 days: more than casual allows per application.
-    await expect(emp(() => svc.create({ ...base, fromDate: mon, toDate: plus(mon, 4) }))).rejects.toThrow(/at most 3/);
-    await expect(emp(() => svc.create({ ...base, fromDate: plus(mon, 2), toDate: mon }))).rejects.toThrow(/before it starts/);
+    await expect(
+      emp(() => svc.create({ ...base, fromDate: mon, toDate: plus(mon, 4) })),
+    ).rejects.toThrow(/at most 3/);
+    await expect(
+      emp(() => svc.create({ ...base, fromDate: plus(mon, 2), toDate: mon })),
+    ).rejects.toThrow(/before it starts/);
     // Friday to Monday spans a weekend: 2 working days, the Monday afternoon only half.
     const fri = plus(mon, 4);
     const a = await emp(() =>
-      svc.create({ ...base, fromDate: fri, toDate: plus(fri, 3), toDatePeriod: LeavePeriod.FIRST_HALF, totalDays: 99, submit: true }),
+      svc.create({
+        ...base,
+        fromDate: fri,
+        toDate: plus(fri, 3),
+        toDatePeriod: LeavePeriod.FIRST_HALF,
+        totalDays: 99,
+        submit: true,
+      }),
     );
     expect(a.status).toBe('Submitted');
     expect(Number(a.totalDays)).toBe(1.5);
@@ -124,9 +166,15 @@ describePg('HR leave applications', () => {
     expect(Number((await balance(casual.id, new Date(fri).getFullYear())).pending)).toBe(1.5);
 
     // Overlapping dates are refused; earned leave needs a week's notice.
-    await expect(emp(() => svc.create({ ...base, fromDate: plus(fri, 3), toDate: plus(fri, 3), submit: true }))).rejects.toThrow(/overlap/);
+    await expect(
+      emp(() =>
+        svc.create({ ...base, fromDate: plus(fri, 3), toDate: plus(fri, 3), submit: true }),
+      ),
+    ).rejects.toThrow(/overlap/);
     const soon = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
-    await expect(emp(() => svc.create({ ...base, leaveTypeId: earned.id, fromDate: soon, toDate: soon }))).rejects.toThrow(/notice/);
+    await expect(
+      emp(() => svc.create({ ...base, leaveTypeId: earned.id, fromDate: soon, toDate: soon })),
+    ).rejects.toThrow(/notice/);
 
     // Applicant can't approve their own leave; edits are closed once submitted.
     await expect(emp(() => svc.approve(a.id))).rejects.toThrow();
@@ -145,7 +193,13 @@ describePg('HR leave applications', () => {
 
     // Balance: 4 earned days, a 5-day request is refused at submit; a draft is kept.
     const el = await emp(() =>
-      svc.create({ employeeId, leaveTypeId: earned.id, reason: 'Trip', fromDate: monday(5), toDate: plus(monday(5), 4) }),
+      svc.create({
+        employeeId,
+        leaveTypeId: earned.id,
+        reason: 'Trip',
+        fromDate: monday(5),
+        toDate: plus(monday(5), 4),
+      }),
     );
     expect(el.status).toBe('Draft');
     await expect(emp(() => svc.submit(el.id))).rejects.toThrow(/Only 4 day/);

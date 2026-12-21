@@ -12,7 +12,12 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { EXIT_DEPARTMENTS, EXIT_DOCUMENT_TYPES, ExitDepartment, ExitDocumentType } from './exit.service';
+import {
+  EXIT_DEPARTMENTS,
+  EXIT_DOCUMENT_TYPES,
+  ExitDepartment,
+  ExitDocumentType,
+} from './exit.service';
 
 export const RESIGNATION_REASONS = [
   'better_opportunity',
@@ -66,12 +71,16 @@ export class ClearanceItemDto {
 }
 
 export class ClearanceItemStatusDto {
-  @IsIn(['pending', 'completed', 'not_applicable']) status!: 'pending' | 'completed' | 'not_applicable';
+  @IsIn(['pending', 'completed', 'not_applicable']) status!:
+    | 'pending'
+    | 'completed'
+    | 'not_applicable';
   @IsOptional() @IsString() @MaxLength(1000) remarks?: string;
 }
 
 export class AssetReturnDto {
-  @IsIn(['laptop', 'mobile', 'id_card', 'access_card', 'keys', 'vehicle', 'other']) assetType!: string;
+  @IsIn(['laptop', 'mobile', 'id_card', 'access_card', 'keys', 'vehicle', 'other'])
+  assetType!: string;
   @IsString() @IsNotEmpty() @MaxLength(200) assetName!: string;
   @IsOptional() @IsString() @MaxLength(100) assetTag?: string;
   @IsOptional() @IsString() @MaxLength(100) serialNumber?: string;

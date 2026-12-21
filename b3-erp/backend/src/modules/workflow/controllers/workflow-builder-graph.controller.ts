@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Param,
-  Body,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body } from '@nestjs/common';
 import {
   WorkflowBuilderGraphService,
   SaveWorkflowBuilderGraphDto,
@@ -20,9 +13,7 @@ import { WorkflowBuilderGraph } from '../entities/workflow-builder-graph.entity'
  */
 @Controller('workflow/workflow-definitions')
 export class WorkflowBuilderGraphController {
-  constructor(
-    private readonly service: WorkflowBuilderGraphService,
-  ) {}
+  constructor(private readonly service: WorkflowBuilderGraphService) {}
 
   // Static routes before ':id'
   @Get()
@@ -31,9 +22,7 @@ export class WorkflowBuilderGraphController {
   }
 
   @Post()
-  async create(
-    @Body() dto: SaveWorkflowBuilderGraphDto,
-  ): Promise<WorkflowBuilderGraph> {
+  async create(@Body() dto: SaveWorkflowBuilderGraphDto): Promise<WorkflowBuilderGraph> {
     return this.service.create(dto);
   }
 

@@ -33,7 +33,10 @@ describe('ApprovalService list and identity', () => {
     return { service, approvals, steps };
   };
   const as = <T>(userId: string, fn: () => Promise<T>) =>
-    TenantContext.run({ companyId: 'co', userId, username: `${userId}-name`, isSystemAdmin: false }, fn);
+    TenantContext.run(
+      { companyId: 'co', userId, username: `${userId}-name`, isSystemAdmin: false },
+      fn,
+    );
 
   it('scope mine asks for what the user raised', async () => {
     const { service, approvals } = make([approval({})]);
@@ -56,8 +59,12 @@ describe('ApprovalService list and identity', () => {
       approval({ id: 'a3', status: 'approved' }),
     ];
     const { service } = make(rows);
-    expect((await service.listApprovals(['u-boss'], { scope: 'to_me' })).map((a) => a.id)).toEqual(['a1']);
-    expect((await service.listApprovals(['u-cfo'], { scope: 'to_me' })).map((a) => a.id)).toEqual(['a2']);
+    expect((await service.listApprovals(['u-boss'], { scope: 'to_me' })).map((a) => a.id)).toEqual([
+      'a1',
+    ]);
+    expect((await service.listApprovals(['u-cfo'], { scope: 'to_me' })).map((a) => a.id)).toEqual([
+      'a2',
+    ]);
   });
 
   it('a signed-in user can only decide their own step', async () => {

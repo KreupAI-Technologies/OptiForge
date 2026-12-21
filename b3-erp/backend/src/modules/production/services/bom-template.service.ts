@@ -15,7 +15,7 @@ export class BomTemplateService {
       ...createDto,
       componentCount: Array.isArray(createDto.components)
         ? createDto.components.length
-        : createDto.componentCount ?? 0,
+        : (createDto.componentCount ?? 0),
     });
     return this.repo.save(entity);
   }

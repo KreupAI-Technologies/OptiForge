@@ -14,7 +14,11 @@ export interface CloseFacts {
   period: { start: string; end: string; isCurrent: boolean };
   stock: { value: number; items: number } | null;
   ledgerInventory: number | null;
-  accruals: { posted: number; postedAmount: number; open: { journalNumber: string; status: string }[] };
+  accruals: {
+    posted: number;
+    postedAmount: number;
+    open: { journalNumber: string; status: string }[];
+  };
   openJournals: { journalNumber: string; status: string }[];
   banks: { name: string; reconciledThrough: string | null }[];
   depreciation: { active: number; missing: { assetCode: string; assetName: string }[] };
@@ -30,21 +34,31 @@ export interface StepEvidence {
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const list = (xs: string[], n = 5) => xs.slice(0, n).join(', ') + (xs.length > n ? ` and ${xs.length - n} more` : '');
+const list = (xs: string[], n = 5) =>
+  xs.slice(0, n).join(', ') + (xs.length > n ? ` and ${xs.length - n} more` : '');
 
 export function closeEvidence(f: CloseFacts): Record<CloseStepKey, StepEvidence> {
   const inv: StepEvidence = {
     figures: [
       { label: 'Items in stock', value: f.stock?.items ?? null },
       { label: 'Stock value (current)', value: f.stock ? r2(f.stock.value) : null },
-      { label: `Inventory ledger at ${f.period.end}`, value: f.ledgerInventory === null ? null : r2(f.ledgerInventory) },
+      {
+        label: `Inventory ledger at ${f.period.end}`,
+        value: f.ledgerInventory === null ? null : r2(f.ledgerInventory),
+      },
     ],
     warnings: [],
     blocking: [],
   };
   if (!f.period.isCurrent) {
-    inv.warnings.push('Stock value is today\'s; compare the ledger figure with your stock count at period end.');
-  } else if (f.stock && f.ledgerInventory !== null && Math.abs(f.stock.value - f.ledgerInventory) >= 1) {
+    inv.warnings.push(
+      "Stock value is today's; compare the ledger figure with your stock count at period end.",
+    );
+  } else if (
+    f.stock &&
+    f.ledgerInventory !== null &&
+    Math.abs(f.stock.value - f.ledgerInventory) >= 1
+  ) {
     inv.warnings.push(
       `Stock value and the inventory ledger differ by ${r2(f.stock.value - f.ledgerInventory)}; post an adjustment or explain it.`,
     );
@@ -59,11 +73,15 @@ export function closeEvidence(f: CloseFacts): Record<CloseStepKey, StepEvidence>
     ],
     warnings: f.accruals.posted === 0 ? ['No accrual journal is posted in this period.'] : [],
     blocking: f.accruals.open.length
-      ? [`Post or reject the accrual journals first: ${list(f.accruals.open.map((j) => `${j.journalNumber} (${j.status})`))}`]
+      ? [
+          `Post or reject the accrual journals first: ${list(f.accruals.open.map((j) => `${j.journalNumber} (${j.status})`))}`,
+        ]
       : [],
   };
 
-  const unreconciled = f.banks.filter((b) => !b.reconciledThrough || b.reconciledThrough < f.period.end);
+  const unreconciled = f.banks.filter(
+    (b) => !b.reconciledThrough || b.reconciledThrough < f.period.end,
+  );
   const bank: StepEvidence = {
     figures: [
       { label: 'Active bank accounts', value: f.banks.length },
@@ -73,7 +91,11 @@ export function closeEvidence(f: CloseFacts): Record<CloseStepKey, StepEvidence>
     blocking: unreconciled.length
       ? [
           `Reconcile ${list(
-            unreconciled.map((b) => (b.reconciledThrough ? `${b.name} (last to ${b.reconciledThrough})` : `${b.name} (never)`)),
+            unreconciled.map((b) =>
+              b.reconciledThrough
+                ? `${b.name} (last to ${b.reconciledThrough})`
+                : `${b.name} (never)`,
+            ),
           )} through ${f.period.end}`,
         ]
       : [],
@@ -86,7 +108,9 @@ export function closeEvidence(f: CloseFacts): Record<CloseStepKey, StepEvidence>
     ],
     warnings: [],
     blocking: f.depreciation.missing.length
-      ? [`Run depreciation for ${list(f.depreciation.missing.map((a) => `${a.assetCode} ${a.assetName}`))}`]
+      ? [
+          `Run depreciation for ${list(f.depreciation.missing.map((a) => `${a.assetCode} ${a.assetName}`))}`,
+        ]
       : [],
   };
 
@@ -103,9 +127,13 @@ export function closeEvidence(f: CloseFacts): Record<CloseStepKey, StepEvidence>
     ],
     warnings: [],
     blocking: [
-      ...(f.otherStepsOpen.length ? [`Complete the other steps first: ${f.otherStepsOpen.join(', ')}`] : []),
+      ...(f.otherStepsOpen.length
+        ? [`Complete the other steps first: ${f.otherStepsOpen.join(', ')}`]
+        : []),
       ...(f.openJournals.length
-        ? [`${f.openJournals.length} journal(s) in the period are not posted: ${list(f.openJournals.map((j) => `${j.journalNumber} (${j.status})`))}`]
+        ? [
+            `${f.openJournals.length} journal(s) in the period are not posted: ${list(f.openJournals.map((j) => `${j.journalNumber} (${j.status})`))}`,
+          ]
         : []),
     ],
   };

@@ -103,7 +103,9 @@ export class PurchaseInvoiceLineDto {
   @Min(0)
   taxAmount?: number;
 
-  @ApiPropertyOptional({ description: 'Accepted for older clients and ignored: the server computes it' })
+  @ApiPropertyOptional({
+    description: 'Accepted for older clients and ignored: the server computes it',
+  })
   @IsOptional()
   @IsNumber()
   totalAmount?: number;

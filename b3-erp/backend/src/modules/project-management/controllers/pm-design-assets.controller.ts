@@ -23,12 +23,18 @@ export class PmDesignAssetsController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmDesignAssetEntity, { deny: ['version', 'isLatest'] })) body: Partial<PmDesignAssetEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmDesignAssetEntity, { deny: ['version', 'isLatest'] }))
+    body: Partial<PmDesignAssetEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmDesignAssetEntity)) body: Partial<PmDesignAssetEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmDesignAssetEntity)) body: Partial<PmDesignAssetEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

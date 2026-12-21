@@ -10,10 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import {
-  AssignCategorySuppliersDto,
-  SetCategoryBudgetDto,
-} from '../dto/procurement-category.dto';
+import { AssignCategorySuppliersDto, SetCategoryBudgetDto } from '../dto/procurement-category.dto';
 import { ProcurementCategory } from '../entities/procurement-category.entity';
 import {
   CategoryAnalytics,
@@ -23,9 +20,7 @@ import {
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/categories')
 export class ProcurementCategoryController {
-  constructor(
-    private readonly procurementCategoryService: ProcurementCategoryService,
-  ) {}
+  constructor(private readonly procurementCategoryService: ProcurementCategoryService) {}
 
   @Post()
   create(
@@ -99,10 +94,7 @@ export class ProcurementCategoryController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.procurementCategoryService.delete(companyId, id);
   }
 }

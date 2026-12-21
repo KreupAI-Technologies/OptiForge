@@ -357,7 +357,9 @@ export class ReorderManagementService {
     const prs = await this.dataSource
       .getRepository(PurchaseRequisition)
       .createQueryBuilder('pr')
-      .where('pr.status IN (:...open)', { open: [PRStatus.DRAFT, PRStatus.SUBMITTED, PRStatus.APPROVED] })
+      .where('pr.status IN (:...open)', {
+        open: [PRStatus.DRAFT, PRStatus.SUBMITTED, PRStatus.APPROVED],
+      })
       .andWhere(`pr.purpose LIKE 'Replenishment:%'`)
       .orderBy('pr.createdAt', 'DESC')
       .take(1000)
@@ -391,7 +393,13 @@ export class ReorderManagementService {
   async raiseRequisition(
     itemId: string,
     opts: RaiseRequisitionOptions = {},
-  ): Promise<{ prId: string; prNumber: string; created: boolean; quantity: number; totalCost: number }> {
+  ): Promise<{
+    prId: string;
+    prNumber: string;
+    created: boolean;
+    quantity: number;
+    totalCost: number;
+  }> {
     const item = await this.loadItem(itemId);
     const { quantity, requester } = opts;
     if (quantity !== undefined && !(Number(quantity) > 0)) {

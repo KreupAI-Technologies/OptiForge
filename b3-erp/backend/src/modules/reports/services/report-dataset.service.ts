@@ -25,10 +25,7 @@ export class ReportDatasetService {
   }
 
   /** Fetch a single dataset by reportKey. Returns null if none stored yet. */
-  async getByKey(
-    companyId: string,
-    reportKey: string,
-  ): Promise<ReportDataset | null> {
+  async getByKey(companyId: string, reportKey: string): Promise<ReportDataset | null> {
     const live = await this.live?.build(companyId, reportKey);
     if (live) {
       return {
@@ -73,9 +70,7 @@ export class ReportDatasetService {
 
     const payload = (ds?.payload ?? {}) as Record<string, unknown>;
     const rawRows = payload.rows;
-    const rows = Array.isArray(rawRows)
-      ? (rawRows as Record<string, unknown>[])
-      : [];
+    const rows = Array.isArray(rawRows) ? (rawRows as Record<string, unknown>[]) : [];
     const summary =
       payload.summary && typeof payload.summary === 'object'
         ? (payload.summary as Record<string, unknown>)

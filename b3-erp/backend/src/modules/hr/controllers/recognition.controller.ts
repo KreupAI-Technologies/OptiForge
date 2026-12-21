@@ -16,7 +16,10 @@ export class RecognitionController {
     @Query('toEmployeeId') toEmployeeId?: string,
     @Query('fromEmployeeId') fromEmployeeId?: string,
   ) {
-    return this.service.findAll(companyOr(companyId, 'company-1'), { toEmployeeId, fromEmployeeId });
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
+      toEmployeeId,
+      fromEmployeeId,
+    });
   }
 
   @Get(':id')
@@ -42,7 +45,10 @@ export class RecognitionController {
   }
 
   @Post(':id/comments')
-  addComment(@Param('id', ParseUUIDPipe) id: string, @Body() body: RecognitionCommentDto): Promise<RecognitionComment> {
+  addComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: RecognitionCommentDto,
+  ): Promise<RecognitionComment> {
     return this.service.addComment(id, body);
   }
 

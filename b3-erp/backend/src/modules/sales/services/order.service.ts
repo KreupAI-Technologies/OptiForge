@@ -100,7 +100,9 @@ export class OrderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventBusService: EventBusService,
-    @Optional() @Inject(forwardRef(() => InvoiceService)) private readonly invoices?: InvoiceService,
+    @Optional()
+    @Inject(forwardRef(() => InvoiceService))
+    private readonly invoices?: InvoiceService,
     @Optional() private readonly dataSource?: DataSource,
   ) {}
 
@@ -139,14 +141,19 @@ export class OrderService {
     if (step === 'confirm') {
       const poNumber = data.poNumber?.trim() || order.poNumber?.trim();
       if (!poNumber) {
-        throw new BadRequestException(`Give the customer's PO number to confirm order ${order.orderNumber}`);
+        throw new BadRequestException(
+          `Give the customer's PO number to confirm order ${order.orderNumber}`,
+        );
       }
       if (!order.items?.length || !(Number(order.totalAmount) > 0)) {
         throw new BadRequestException(`Order ${order.orderNumber} has no priced lines to confirm`);
       }
       Object.assign(patch, { poNumber, confirmedAt: when, confirmedBy: actor });
     } else if (step === 'approve') {
-      const raw = await (this.prisma.salesOrder as any).findUnique({ where: { id }, select: { createdBy: true } });
+      const raw = await (this.prisma.salesOrder as any).findUnique({
+        where: { id },
+        select: { createdBy: true },
+      });
       assertNotOwnRecord(raw as Record<string, unknown> | null);
       Object.assign(patch, { approvedAt: when, approvedBy: actor });
     } else if (step === 'ship') {
@@ -174,7 +181,9 @@ export class OrderService {
       data: patch as any,
     });
     if (moved.count !== 1) {
-      throw new BadRequestException(`Order ${order.orderNumber} changed meanwhile; reload and try again`);
+      throw new BadRequestException(
+        `Order ${order.orderNumber} changed meanwhile; reload and try again`,
+      );
     }
     if (step === 'confirm' || step === 'approve') {
       await this.eventBusService.emit<any>(
@@ -196,7 +205,9 @@ export class OrderService {
     }
     const order = await this.findOne(id);
     if (!BILLABLE.includes(order.status)) {
-      throw new BadRequestException(`Order ${order.orderNumber} must be approved before it is invoiced`);
+      throw new BadRequestException(
+        `Order ${order.orderNumber} must be approved before it is invoiced`,
+      );
     }
     if (!order.customerId) {
       throw new BadRequestException(`Order ${order.orderNumber} has no customer to bill`);
@@ -204,12 +215,18 @@ export class OrderService {
     if (!order.items?.length) {
       throw new BadRequestException(`Order ${order.orderNumber} has no lines to bill`);
     }
-    const existing = await this.dataSource.getRepository(Invoice).find({ where: { referenceId: id } });
+    const existing = await this.dataSource
+      .getRepository(Invoice)
+      .find({ where: { referenceId: id } });
     const live = existing.find(
-      (i) => i.invoiceType === InvoiceType.SALES_INVOICE && ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status),
+      (i) =>
+        i.invoiceType === InvoiceType.SALES_INVOICE &&
+        ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status),
     );
     if (live) {
-      throw new BadRequestException(`Order ${order.orderNumber} is already invoiced as ${live.invoiceNumber}`);
+      throw new BadRequestException(
+        `Order ${order.orderNumber} is already invoiced as ${live.invoiceNumber}`,
+      );
     }
     const today = new Date().toISOString().slice(0, 10);
     const days = Number(String(order.paymentTerms ?? '').match(/(\d+)/)?.[1] ?? 30);
@@ -261,13 +278,25 @@ export class OrderService {
    * A shipment can leave before anyone marked the order ready, so events may
    * skip steps forward, never back.
    */
-  async syncFromEvent(orderId: string | undefined, step: 'start-production' | 'ship' | 'deliver'): Promise<void> {
+  async syncFromEvent(
+    orderId: string | undefined,
+    step: 'start-production' | 'ship' | 'deliver',
+  ): Promise<void> {
     if (!orderId) return;
-    const open = [OrderStatus.APPROVED, OrderStatus.HANDOVER_PENDING, OrderStatus.HANDOVER_ACCEPTED];
+    const open = [
+      OrderStatus.APPROVED,
+      OrderStatus.HANDOVER_PENDING,
+      OrderStatus.HANDOVER_ACCEPTED,
+    ];
     const from: Record<typeof step, OrderStatus[]> = {
       'start-production': open,
       ship: [...open, OrderStatus.IN_PRODUCTION, OrderStatus.READY_FOR_DISPATCH],
-      deliver: [...open, OrderStatus.IN_PRODUCTION, OrderStatus.READY_FOR_DISPATCH, OrderStatus.SHIPPED],
+      deliver: [
+        ...open,
+        OrderStatus.IN_PRODUCTION,
+        OrderStatus.READY_FOR_DISPATCH,
+        OrderStatus.SHIPPED,
+      ],
     };
     const now = new Date();
     await this.prisma.salesOrder.updateMany({
@@ -365,7 +394,14 @@ export class OrderService {
       currency?: string;
       paymentTerms?: string;
       expectedCompletionDate?: string;
-      items: Array<{ id: string; itemName: string; description?: string; quantity: number; unit: string; specifications?: string }>;
+      items: Array<{
+        id: string;
+        itemName: string;
+        description?: string;
+        quantity: number;
+        unit: string;
+        specifications?: string;
+      }>;
     },
     prices: Record<string, number>,
     extra: { poNumber?: string; createdBy?: string } = {},
@@ -610,7 +646,11 @@ export class OrderService {
     const step = (date: string | undefined, status: string, description: string) => {
       if (date) timeline.push({ status, date, description });
     };
-    step(order.confirmedAt, 'confirmed', `Confirmed by ${order.confirmedBy ?? 'unknown'}${order.poNumber ? ` (PO ${order.poNumber})` : ''}`);
+    step(
+      order.confirmedAt,
+      'confirmed',
+      `Confirmed by ${order.confirmedBy ?? 'unknown'}${order.poNumber ? ` (PO ${order.poNumber})` : ''}`,
+    );
     step(order.approvedAt, 'approved', `Approved by ${order.approvedBy ?? 'unknown'}`);
 
     if (order.handoverPackage) {
@@ -632,7 +672,11 @@ export class OrderService {
     const at = (date: string | undefined, status: string, description: string) => {
       if (date) timeline.push({ status, date, description });
     };
-    at(order.shippedAt, 'shipped', `Shipped${order.carrier ? ` via ${order.carrier}` : ''}${order.trackingNumber ? ` (tracking ${order.trackingNumber})` : ''}`);
+    at(
+      order.shippedAt,
+      'shipped',
+      `Shipped${order.carrier ? ` via ${order.carrier}` : ''}${order.trackingNumber ? ` (tracking ${order.trackingNumber})` : ''}`,
+    );
     at(order.actualDeliveryDate, 'delivered', 'Delivered to the customer');
     at(order.completedAt, 'completed', 'Order closed');
     at(order.cancelledAt, 'cancelled', `Cancelled: ${order.cancellationReason ?? ''}`.trim());
@@ -678,11 +722,12 @@ export class OrderService {
     let totalDiscount = 0;
     let totalTax = 0;
 
-    order.items.forEach(item => {
+    order.items.forEach((item) => {
       // A line sent without discount or tax rate has none (not NaN).
       const lineSubtotal = (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0);
       const discount = Number(item.discount) || 0;
-      const itemDiscount = item.discountType === 'percentage' ? lineSubtotal * (discount / 100) : discount;
+      const itemDiscount =
+        item.discountType === 'percentage' ? lineSubtotal * (discount / 100) : discount;
       const taxableAmount = lineSubtotal - itemDiscount;
       const itemTax = taxableAmount * ((Number(item.taxRate) || 0) / 100);
 
@@ -749,8 +794,12 @@ export class OrderService {
       shippingAddress: order.shippingAddress as any,
       billingAddress: order.billingAddress as any,
       orderDate: new Date(order.orderDate),
-      requestedDeliveryDate: order.requestedDeliveryDate ? new Date(order.requestedDeliveryDate) : null,
-      promisedDeliveryDate: order.promisedDeliveryDate ? new Date(order.promisedDeliveryDate) : null,
+      requestedDeliveryDate: order.requestedDeliveryDate
+        ? new Date(order.requestedDeliveryDate)
+        : null,
+      promisedDeliveryDate: order.promisedDeliveryDate
+        ? new Date(order.promisedDeliveryDate)
+        : null,
       deliveredAt: order.actualDeliveryDate ? new Date(order.actualDeliveryDate) : null,
       orderType: order.orderType,
       priority: order.priority ?? 'normal',
@@ -769,7 +818,9 @@ export class OrderService {
       internalNotes: order.internalNotes ?? null,
       handoverPackage: (order.handoverPackage as any) ?? undefined,
       handoverStatus: order.handoverPackage?.acceptanceStatus ?? null,
-      handoverDate: order.handoverPackage?.handoverDate ? new Date(order.handoverPackage.handoverDate) : null,
+      handoverDate: order.handoverPackage?.handoverDate
+        ? new Date(order.handoverPackage.handoverDate)
+        : null,
       salesPersonId: order.salesPersonId || null,
       salesPersonName: order.salesPersonName || null,
       createdBy: order.createdBy || null,
@@ -857,8 +908,12 @@ export class OrderService {
       deliveryTerms: row.deliveryTerms ?? '',
       shippingAddress: (row.shippingAddress as any) ?? this.emptyAddress(),
       billingAddress: (row.billingAddress as any) ?? this.emptyAddress(),
-      requestedDeliveryDate: row.requestedDeliveryDate ? row.requestedDeliveryDate.toISOString() : '',
-      promisedDeliveryDate: row.promisedDeliveryDate ? row.promisedDeliveryDate.toISOString() : undefined,
+      requestedDeliveryDate: row.requestedDeliveryDate
+        ? row.requestedDeliveryDate.toISOString()
+        : '',
+      promisedDeliveryDate: row.promisedDeliveryDate
+        ? row.promisedDeliveryDate.toISOString()
+        : undefined,
       actualDeliveryDate: row.deliveredAt ? row.deliveredAt.toISOString() : undefined,
       shippingMethod: row.shippingMethod ?? undefined,
       carrier: row.carrier ?? undefined,
@@ -888,7 +943,9 @@ export class OrderService {
 
   private mapItem(row: any): OrderItem {
     const spec =
-      row.specifications && typeof row.specifications === 'object' && !Array.isArray(row.specifications)
+      row.specifications &&
+      typeof row.specifications === 'object' &&
+      !Array.isArray(row.specifications)
         ? row.specifications
         : null;
     const discountPercent = Number(row.discountPercent) || 0;
@@ -915,9 +972,13 @@ export class OrderService {
     };
   }
 
-
   private mapPriority(priority: string | null): SalesOrder['priority'] {
-    if (priority === 'low' || priority === 'medium' || priority === 'high' || priority === 'urgent') {
+    if (
+      priority === 'low' ||
+      priority === 'medium' ||
+      priority === 'high' ||
+      priority === 'urgent'
+    ) {
       return priority;
     }
     if (priority === 'normal') return 'medium';

@@ -8,7 +8,9 @@ export class EmailSettingsController {
   constructor(private readonly service: EmailSettingsService) {}
 
   @Get('settings')
-  @ApiOperation({ summary: "The signed-in company's outgoing mail settings (password never returned)" })
+  @ApiOperation({
+    summary: "The signed-in company's outgoing mail settings (password never returned)",
+  })
   async getSettings() {
     return this.service.getSettings();
   }

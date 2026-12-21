@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { DocumentRepositoryService } from '../services/document-repository.service';
 import { HrDocument } from '../entities/hr-document.entity';
@@ -32,10 +25,7 @@ export class DocumentRepositoryController {
   }
 
   @Get('search')
-  search(
-    @Query('companyId') companyId: string,
-    @Query('q') q: string,
-  ): Promise<HrDocument[]> {
+  search(@Query('companyId') companyId: string, @Query('q') q: string): Promise<HrDocument[]> {
     return this.service.search(companyOr(companyId, 'company-1'), q || '');
   }
 

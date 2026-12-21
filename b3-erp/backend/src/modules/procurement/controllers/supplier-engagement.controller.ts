@@ -26,12 +26,18 @@ export class SupplierEngagementController {
   }
 
   @Get(':id')
-  findOne(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<SupplierEngagement> {
+  findOne(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<SupplierEngagement> {
     return this.service.findOne(companyId, id);
   }
 
   @Post()
-  create(@Headers('x-company-id') companyId: string, @Body() dto: CreateEngagementDto): Promise<SupplierEngagement> {
+  create(
+    @Headers('x-company-id') companyId: string,
+    @Body() dto: CreateEngagementDto,
+  ): Promise<SupplierEngagement> {
     return this.service.create(companyId, dto);
   }
 

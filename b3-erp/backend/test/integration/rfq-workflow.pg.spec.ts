@@ -52,9 +52,16 @@ describePg('RFQ workflow', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, id, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        id,
+        id,
+      ]);
     }
-    const pos = new PurchaseOrderService(ds.getRepository(PurchaseOrder), ds.getRepository(PurchaseOrderItem));
+    const pos = new PurchaseOrderService(
+      ds.getRepository(PurchaseOrder),
+      ds.getRepository(PurchaseOrderItem),
+    );
     rfqs = new RFQService(ds.getRepository(RFQ), ds.getRepository(VendorQuotation), pos);
   });
 
@@ -75,11 +82,29 @@ describePg('RFQ workflow', () => {
         requiredDeliveryDate: '2027-02-01',
         currency: 'INR',
         items: [
-          { itemId: 'SS-304', itemName: 'SS 304 sheet', unit: 'Sheets', quantity: 10, targetPrice: 900, requiredDate: '2027-02-01' },
-          { itemId: 'SS-316', itemName: 'SS 316 sheet', unit: 'Sheets', quantity: 5, requiredDate: '2027-02-01' },
+          {
+            itemId: 'SS-304',
+            itemName: 'SS 304 sheet',
+            unit: 'Sheets',
+            quantity: 10,
+            targetPrice: 900,
+            requiredDate: '2027-02-01',
+          },
+          {
+            itemId: 'SS-316',
+            itemName: 'SS 316 sheet',
+            unit: 'Sheets',
+            quantity: 5,
+            requiredDate: '2027-02-01',
+          },
         ],
         vendors: [
-          { vendorId: 'V1', vendorCode: 'V-001', vendorName: 'Alpha Steels', email: 'a@example.com' },
+          {
+            vendorId: 'V1',
+            vendorCode: 'V-001',
+            vendorName: 'Alpha Steels',
+            email: 'a@example.com',
+          },
           { vendorId: 'V2', vendorCode: 'V-002', vendorName: 'Beta Metals' },
         ],
       }),
@@ -93,7 +118,12 @@ describePg('RFQ workflow', () => {
 
     // Quotes before sending are refused.
     await expect(
-      asA(() => rfqs.recordQuote(rfq.id, { vendorId: 'V1', items: [{ rfqItemId: 'line-1', unitPrice: 1 }] })),
+      asA(() =>
+        rfqs.recordQuote(rfq.id, {
+          vendorId: 'V1',
+          items: [{ rfqItemId: 'line-1', unitPrice: 1 }],
+        }),
+      ),
     ).rejects.toThrow(/only after it is sent/);
 
     const sent = await asA(() => rfqs.sendToVendors(rfq.id));
@@ -103,7 +133,12 @@ describePg('RFQ workflow', () => {
 
     // Uninvited vendor cannot quote.
     await expect(
-      asA(() => rfqs.recordQuote(rfq.id, { vendorId: 'V9', items: [{ rfqItemId: 'line-1', unitPrice: 1 }] })),
+      asA(() =>
+        rfqs.recordQuote(rfq.id, {
+          vendorId: 'V9',
+          items: [{ rfqItemId: 'line-1', unitPrice: 1 }],
+        }),
+      ),
     ).rejects.toThrow(/not invited/);
 
     await asA(() =>
@@ -129,7 +164,12 @@ describePg('RFQ workflow', () => {
     expect(two.status).toBe('Responses Received');
     const v1 = two.quotes.find((q) => q.vendorId === 'V1')!;
     // 8500 + 6000 = 14500, -10% = 13050, +1000 tax
-    expect(v1).toMatchObject({ subtotal: 14500, discountAmount: 1450, totalAmount: 14050, status: 'Received' });
+    expect(v1).toMatchObject({
+      subtotal: 14500,
+      discountAmount: 1450,
+      totalAmount: 14050,
+      status: 'Received',
+    });
     expect(two.quotes.find((q) => q.vendorId === 'V2')!.totalAmount).toBe(14500);
 
     const cmp = await asA(() => rfqs.compareQuotations(rfq.id));
@@ -138,24 +178,46 @@ describePg('RFQ workflow', () => {
     expect(cmp.items[1].vendorQuotes.find((v) => v.vendorId === 'V2')!.isFastest).toBe(true);
     expect(cmp.recommendedVendorId).toBe('V1'); // cheapest total
 
-    const evaluated = await asA(() => rfqs.evaluateQuote(rfq.id, two.quotes.find((q) => q.vendorId === 'V2')!.id, { score: 92 }));
+    const evaluated = await asA(() =>
+      rfqs.evaluateQuote(rfq.id, two.quotes.find((q) => q.vendorId === 'V2')!.id, { score: 92 }),
+    );
     expect(evaluated.status).toBe('Under Evaluation');
     expect((await asA(() => rfqs.compareQuotations(rfq.id))).recommendedVendorId).toBe('V2');
 
     await expect(asA(() => rfqs.convertToPO(rfq.id))).rejects.toThrow(/must be awarded/);
-    const awarded = await asA(() => rfqs.awardRFQ(rfq.id, { vendorId: 'V2', justification: 'Best score' }));
-    expect(awarded).toMatchObject({ status: 'Awarded', awardedVendorId: 'V2', awardedVendorName: 'Beta Metals' });
+    const awarded = await asA(() =>
+      rfqs.awardRFQ(rfq.id, { vendorId: 'V2', justification: 'Best score' }),
+    );
+    expect(awarded).toMatchObject({
+      status: 'Awarded',
+      awardedVendorId: 'V2',
+      awardedVendorName: 'Beta Metals',
+    });
     expect(awarded.quotes.find((q) => q.vendorId === 'V2')!.status).toBe('Selected');
     expect(awarded.quotes.find((q) => q.vendorId === 'V1')!.status).toBe('Rejected');
-    await expect(asA(() => rfqs.awardRFQ(rfq.id, { vendorId: 'V1' }))).rejects.toThrow(/cannot be awarded/);
+    await expect(asA(() => rfqs.awardRFQ(rfq.id, { vendorId: 'V1' }))).rejects.toThrow(
+      /cannot be awarded/,
+    );
 
     const converted = await asA(() => rfqs.convertToPO(rfq.id, { deliveryAddress: 'Plant 2' }));
     expect(converted.poNumber).toMatch(/^PO-/);
-    expect(converted.rfq).toMatchObject({ convertedToPOId: converted.poId, convertedToPONumber: converted.poNumber });
-    const po = await asA(() => ds.getRepository(PurchaseOrder).findOneByOrFail({ id: converted.poId }));
-    expect(po).toMatchObject({ vendorId: 'V2', rfqNumber: rfq.rfqNumber, deliveryAddress: 'Plant 2', companyId: A });
+    expect(converted.rfq).toMatchObject({
+      convertedToPOId: converted.poId,
+      convertedToPONumber: converted.poNumber,
+    });
+    const po = await asA(() =>
+      ds.getRepository(PurchaseOrder).findOneByOrFail({ id: converted.poId }),
+    );
+    expect(po).toMatchObject({
+      vendorId: 'V2',
+      rfqNumber: rfq.rfqNumber,
+      deliveryAddress: 'Plant 2',
+      companyId: A,
+    });
     expect(Number(po.subtotal)).toBe(14500);
-    const lines = await asA(() => ds.getRepository(PurchaseOrderItem).find({ where: { purchaseOrderId: po.id } }));
+    const lines = await asA(() =>
+      ds.getRepository(PurchaseOrderItem).find({ where: { purchaseOrderId: po.id } }),
+    );
     expect(lines.map((l) => Number(l.orderedQuantity)).sort()).toEqual([10, 5].sort());
 
     // A second conversion is refused, so no duplicate order.

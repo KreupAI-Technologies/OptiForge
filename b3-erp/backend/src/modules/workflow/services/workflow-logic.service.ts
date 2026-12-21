@@ -3,7 +3,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, In, Raw } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { WorkflowDefinition, WorkflowStatus } from '../entities/workflow-definition.entity';
-import { HistoryEventType, HistorySeverity, WorkflowHistory } from '../entities/workflow-history.entity';
+import {
+  HistoryEventType,
+  HistorySeverity,
+  WorkflowHistory,
+} from '../entities/workflow-history.entity';
 import { InstanceStatus, WorkflowInstance } from '../entities/workflow-instance.entity';
 import {
   Branch,
@@ -24,7 +28,8 @@ import {
   UpdateTestScenarioDto,
 } from '../dto/workflow-logic.dto';
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 export const OPERATORS = [
   'equals',
@@ -62,7 +67,8 @@ export interface Evaluation {
 function read(data: unknown, path: string): { value: unknown; found: boolean } {
   let cur: any = data;
   for (const part of path.split('.')) {
-    if (cur == null || typeof cur !== 'object' || !(part in cur)) return { value: undefined, found: false };
+    if (cur == null || typeof cur !== 'object' || !(part in cur))
+      return { value: undefined, found: false };
     cur = cur[part];
   }
   return { value: cur, found: true };
@@ -78,10 +84,14 @@ function compare(c: BranchCondition, actual: unknown): boolean {
     const e = c.fieldType === 'date' ? Date.parse(String(c.value)) : Number(c.value);
     if (Number.isNaN(a) || Number.isNaN(e)) return false;
     switch (c.operator) {
-      case 'equals': return a === e;
-      case 'not_equals': return a !== e;
-      case 'greater_than': return a > e;
-      case 'less_than': return a < e;
+      case 'equals':
+        return a === e;
+      case 'not_equals':
+        return a !== e;
+      case 'greater_than':
+        return a > e;
+      case 'less_than':
+        return a < e;
     }
   }
   if (c.fieldType === 'boolean') {
@@ -93,18 +103,28 @@ function compare(c: BranchCondition, actual: unknown): boolean {
   const a = Array.isArray(actual) ? actual.map(String) : String(actual).toLowerCase();
   const e = String(c.value ?? '').toLowerCase();
   switch (c.operator) {
-    case 'equals': return Array.isArray(a) ? false : a === e;
-    case 'not_equals': return Array.isArray(a) ? true : a !== e;
-    case 'contains': return Array.isArray(a) ? a.map((x) => x.toLowerCase()).includes(e) : a.includes(e);
-    case 'not_contains': return Array.isArray(a) ? !a.map((x) => x.toLowerCase()).includes(e) : !a.includes(e);
-    case 'starts_with': return !Array.isArray(a) && a.startsWith(e);
-    case 'ends_with': return !Array.isArray(a) && a.endsWith(e);
-    default: return false;
+    case 'equals':
+      return Array.isArray(a) ? false : a === e;
+    case 'not_equals':
+      return Array.isArray(a) ? true : a !== e;
+    case 'contains':
+      return Array.isArray(a) ? a.map((x) => x.toLowerCase()).includes(e) : a.includes(e);
+    case 'not_contains':
+      return Array.isArray(a) ? !a.map((x) => x.toLowerCase()).includes(e) : !a.includes(e);
+    case 'starts_with':
+      return !Array.isArray(a) && a.startsWith(e);
+    case 'ends_with':
+      return !Array.isArray(a) && a.endsWith(e);
+    default:
+      return false;
   }
 }
 
 /** First branch (by priority) whose condition groups hold; else the default action. */
-export function evaluateBranches(rule: Pick<WorkflowBranchRule, 'branches' | 'defaultAction'>, data: unknown): Evaluation {
+export function evaluateBranches(
+  rule: Pick<WorkflowBranchRule, 'branches' | 'defaultAction'>,
+  data: unknown,
+): Evaluation {
   const trace: ConditionTrace[] = [];
   const missing = new Set<string>();
   const branches = [...(rule.branches ?? [])].sort((a, b) => a.priority - b.priority);
@@ -114,14 +134,28 @@ export function evaluateBranches(rule: Pick<WorkflowBranchRule, 'branches' | 'de
         const { value, found } = read(data, c.field);
         if (!found && !UNARY.includes(c.operator)) missing.add(c.field);
         const result = compare(c, value);
-        trace.push({ branch: b.name, field: c.field, operator: c.operator, expected: c.value, actual: value, result, missing: !found });
+        trace.push({
+          branch: b.name,
+          field: c.field,
+          operator: c.operator,
+          expected: c.value,
+          actual: value,
+          result,
+          missing: !found,
+        });
         return result;
       });
       return g.logicOperator === 'OR' ? results.some(Boolean) : results.every(Boolean);
     });
     const hit = b.groupLogicOperator === 'OR' ? groups.some(Boolean) : groups.every(Boolean);
     if (hit) {
-      return { matchedBranch: b.name, outcome: b.name, actions: b.thenActions ?? [], trace, missingFields: [...missing] };
+      return {
+        matchedBranch: b.name,
+        outcome: b.name,
+        actions: b.thenActions ?? [],
+        trace,
+        missingFields: [...missing],
+      };
     }
   }
   return {
@@ -135,18 +169,23 @@ export function evaluateBranches(rule: Pick<WorkflowBranchRule, 'branches' | 'de
 
 /** Rejects a branch set the engine could not evaluate. */
 export function validateBranches(branches: Branch[]): Branch[] {
-  if (!Array.isArray(branches) || branches.length === 0) throw new BadRequestException('A rule needs at least one branch');
+  if (!Array.isArray(branches) || branches.length === 0)
+    throw new BadRequestException('A rule needs at least one branch');
   const names = new Set<string>();
   const priorities = new Set<number>();
   return branches.map((b, bi) => {
     const name = String(b?.name ?? '').trim();
     if (!name) throw new BadRequestException(`Branch ${bi + 1} needs a name`);
-    if (name.toLowerCase() === 'default') throw new BadRequestException('"default" is reserved for the default action');
-    if (names.has(name.toLowerCase())) throw new BadRequestException(`Two branches are called ${name}`);
+    if (name.toLowerCase() === 'default')
+      throw new BadRequestException('"default" is reserved for the default action');
+    if (names.has(name.toLowerCase()))
+      throw new BadRequestException(`Two branches are called ${name}`);
     names.add(name.toLowerCase());
     const priority = Number(b.priority ?? bi + 1);
-    if (!Number.isInteger(priority) || priority < 1) throw new BadRequestException(`${name}: priority must be a whole number from 1`);
-    if (priorities.has(priority)) throw new BadRequestException(`Two branches have priority ${priority}`);
+    if (!Number.isInteger(priority) || priority < 1)
+      throw new BadRequestException(`${name}: priority must be a whole number from 1`);
+    if (priorities.has(priority))
+      throw new BadRequestException(`Two branches have priority ${priority}`);
     priorities.add(priority);
     if (!Array.isArray(b.conditionGroups) || b.conditionGroups.length === 0) {
       throw new BadRequestException(`${name}: add at least one condition`);
@@ -161,26 +200,36 @@ export function validateBranches(branches: Branch[]): Branch[] {
         conditions: g.conditions.map((c, ci) => {
           const field = String(c?.field ?? '').trim();
           if (!field) throw new BadRequestException(`${name}: condition ${ci + 1} needs a field`);
-          if (!OPERATORS.includes(c.operator as any)) throw new BadRequestException(`${name}: unknown operator ${c.operator}`);
-          const fieldType = (['string', 'number', 'boolean', 'date'].includes(c.fieldType) ? c.fieldType : 'string') as BranchCondition['fieldType'];
+          if (!OPERATORS.includes(c.operator as any))
+            throw new BadRequestException(`${name}: unknown operator ${c.operator}`);
+          const fieldType = (
+            ['string', 'number', 'boolean', 'date'].includes(c.fieldType) ? c.fieldType : 'string'
+          ) as BranchCondition['fieldType'];
           if (!UNARY.includes(c.operator)) {
-            if (c.value === undefined || c.value === null || c.value === '') throw new BadRequestException(`${name}: ${field} needs a value`);
-            if (fieldType === 'number' && Number.isNaN(Number(c.value))) throw new BadRequestException(`${name}: ${field} compares with a number`);
-            if (fieldType === 'date' && Number.isNaN(Date.parse(String(c.value)))) throw new BadRequestException(`${name}: ${field} compares with a date`);
+            if (c.value === undefined || c.value === null || c.value === '')
+              throw new BadRequestException(`${name}: ${field} needs a value`);
+            if (fieldType === 'number' && Number.isNaN(Number(c.value)))
+              throw new BadRequestException(`${name}: ${field} compares with a number`);
+            if (fieldType === 'date' && Number.isNaN(Date.parse(String(c.value))))
+              throw new BadRequestException(`${name}: ${field} compares with a date`);
           }
           return {
             id: String(c.id ?? `c${ci + 1}`),
             field,
             fieldType,
             operator: c.operator,
-            value: fieldType === 'number' && c.value !== undefined && c.value !== '' ? Number(c.value) : c.value,
+            value:
+              fieldType === 'number' && c.value !== undefined && c.value !== ''
+                ? Number(c.value)
+                : c.value,
             ...(c.description ? { description: String(c.description) } : {}),
           };
         }),
       };
     }) as Branch['conditionGroups'];
     const thenActions = (b.thenActions ?? []).map((a) => String(a).trim()).filter(Boolean);
-    if (thenActions.length === 0) throw new BadRequestException(`${name}: add at least one THEN action`);
+    if (thenActions.length === 0)
+      throw new BadRequestException(`${name}: add at least one THEN action`);
     return {
       id: String(b.id ?? `b${bi + 1}`),
       name,
@@ -206,43 +255,98 @@ function patternOf(p: WorkflowErrorPolicy): RegExp | null {
 const stable = (v: unknown): string =>
   JSON.stringify(v, (_k, x) =>
     x && typeof x === 'object' && !Array.isArray(x)
-      ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, (x as Record<string, unknown>)[k]]))
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map((k) => [k, (x as Record<string, unknown>)[k]]),
+        )
       : x,
   ) ?? 'null';
 
-export function diffSnapshots(prev: DefinitionSnapshot | null, next: DefinitionSnapshot): ChangelogEntry[] {
+export function diffSnapshots(
+  prev: DefinitionSnapshot | null,
+  next: DefinitionSnapshot,
+): ChangelogEntry[] {
   const out: ChangelogEntry[] = [];
   const before = new Map((prev?.steps ?? []).map((s) => [String(s.id), s]));
   const after = new Map((next.steps ?? []).map((s) => [String(s.id), s]));
   for (const [id, s] of after) {
     const old = before.get(id);
-    if (!old) out.push({ type: 'added', component: `Step ${s.name}`, description: `Added step ${s.name}`, impact: 'non-breaking' });
+    if (!old)
+      out.push({
+        type: 'added',
+        component: `Step ${s.name}`,
+        description: `Added step ${s.name}`,
+        impact: 'non-breaking',
+      });
     else if (stable(old) !== stable(s)) {
-      out.push({ type: 'modified', component: `Step ${s.name}`, description: `Changed step ${old.name === s.name ? s.name : `${old.name} → ${s.name}`}`, impact: 'non-breaking' });
+      out.push({
+        type: 'modified',
+        component: `Step ${s.name}`,
+        description: `Changed step ${old.name === s.name ? s.name : `${old.name} → ${s.name}`}`,
+        impact: 'non-breaking',
+      });
     }
   }
   for (const [id, s] of before) {
-    if (!after.has(id)) out.push({ type: 'removed', component: `Step ${s.name}`, description: `Removed step ${s.name}`, impact: 'breaking' });
+    if (!after.has(id))
+      out.push({
+        type: 'removed',
+        component: `Step ${s.name}`,
+        description: `Removed step ${s.name}`,
+        impact: 'breaking',
+      });
   }
   if (stable(prev?.triggers ?? null) !== stable(next.triggers ?? null)) {
-    out.push({ type: 'modified', component: 'Triggers', description: 'Changed what starts the workflow', impact: 'breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Triggers',
+      description: 'Changed what starts the workflow',
+      impact: 'breaking',
+    });
   }
   if (prev && (prev.name !== next.name || prev.description !== next.description)) {
-    out.push({ type: 'modified', component: 'Details', description: 'Changed name or description', impact: 'non-breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Details',
+      description: 'Changed name or description',
+      impact: 'non-breaking',
+    });
   }
   if (prev && (prev.type ?? null) !== (next.type ?? null)) {
-    out.push({ type: 'modified', component: 'Type', description: `Changed type ${prev.type ?? '-'} → ${next.type ?? '-'}`, impact: 'non-breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Type',
+      description: `Changed type ${prev.type ?? '-'} → ${next.type ?? '-'}`,
+      impact: 'non-breaking',
+    });
   }
   if (prev && stable(prev.metadata ?? null) !== stable(next.metadata ?? null)) {
-    out.push({ type: 'modified', component: 'Settings', description: 'Changed workflow settings', impact: 'non-breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Settings',
+      description: 'Changed workflow settings',
+      impact: 'non-breaking',
+    });
   }
-  const order = (x: DefinitionSnapshot | null) => (x?.steps ?? []).map((st) => String(st.id)).filter((id) => before.has(id) && after.has(id));
+  const order = (x: DefinitionSnapshot | null) =>
+    (x?.steps ?? []).map((st) => String(st.id)).filter((id) => before.has(id) && after.has(id));
   if (prev && JSON.stringify(order(prev)) !== JSON.stringify(order(next))) {
-    out.push({ type: 'modified', component: 'Steps', description: 'Changed the order of the steps', impact: 'breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Steps',
+      description: 'Changed the order of the steps',
+      impact: 'breaking',
+    });
   }
   // Anything else saved in the snapshot that changed still counts as a change.
   if (prev && !out.length && stable(prev) !== stable(next)) {
-    out.push({ type: 'modified', component: 'Definition', description: 'Changed the workflow definition', impact: 'non-breaking' });
+    out.push({
+      type: 'modified',
+      component: 'Definition',
+      description: 'Changed the workflow definition',
+      impact: 'non-breaking',
+    });
   }
   return out;
 }
@@ -328,7 +432,8 @@ export class WorkflowLogicService {
     }
     if (dto.description !== undefined) r.description = dto.description;
     if (dto.defaultAction !== undefined) r.defaultAction = dto.defaultAction?.trim() || null;
-    if (dto.branches !== undefined) r.branches = validateBranches(dto.branches as unknown as Branch[]);
+    if (dto.branches !== undefined)
+      r.branches = validateBranches(dto.branches as unknown as Branch[]);
     if (dto.status !== undefined && dto.status !== r.status) {
       if (dto.status === 'active') {
         // A rule goes live only when every scenario written for it passes.
@@ -336,7 +441,9 @@ export class WorkflowLogicService {
         const results = own.map((s) => this.judge(r, s));
         const bad = own.filter((_, i) => results[i].status === 'failed');
         if (bad.length) {
-          throw new BadRequestException(`Fix the failing test scenario(s) first: ${bad.map((s) => s.name).join(', ')}`);
+          throw new BadRequestException(
+            `Fix the failing test scenario(s) first: ${bad.map((s) => s.name).join(', ')}`,
+          );
         }
       }
       r.status = dto.status;
@@ -347,7 +454,8 @@ export class WorkflowLogicService {
 
   async deleteRule(id: string) {
     const r = await this.getRule(id);
-    if (r.status === 'active') throw new BadRequestException('Deactivate the rule before deleting it');
+    if (r.status === 'active')
+      throw new BadRequestException('Deactivate the rule before deleting it');
     await this.rules.delete({ id: r.id });
     return { success: true };
   }
@@ -373,7 +481,9 @@ export class WorkflowLogicService {
     const rule = await this.getRule(ruleId);
     const names = ['default', ...rule.branches.map((b) => b.name.toLowerCase())];
     if (!names.includes(expected.trim().toLowerCase())) {
-      throw new BadRequestException(`Expected outcome must be one of: ${['default', ...rule.branches.map((b) => b.name)].join(', ')}`);
+      throw new BadRequestException(
+        `Expected outcome must be one of: ${['default', ...rule.branches.map((b) => b.name)].join(', ')}`,
+      );
     }
     return rule;
   }
@@ -440,7 +550,9 @@ export class WorkflowLogicService {
   async runAll(ruleId?: string) {
     const list = await this.listScenarios(ruleId);
     const rules = new Map(
-      (await this.rules.find({ where: { id: In([...new Set(list.map((s) => s.ruleId))]) } })).map((r) => [r.id, r]),
+      (await this.rules.find({ where: { id: In([...new Set(list.map((s) => s.ruleId))]) } })).map(
+        (r) => [r.id, r],
+      ),
     );
     const now = new Date();
     for (const s of list) {
@@ -520,7 +632,8 @@ export class WorkflowLogicService {
           {
             status: In([InstanceStatus.CANCELLED, InstanceStatus.PENDING, InstanceStatus.RUNNING]),
             errorDetails: Raw(
-              (c) => `(${c} ->> 'resolved' = 'true' OR COALESCE(NULLIF(${c} ->> 'retryCount', ''), '0') NOT IN ('0', 'false'))`,
+              (c) =>
+                `(${c} ->> 'resolved' = 'true' OR COALESCE(NULLIF(${c} ->> 'retryCount', ''), '0') NOT IN ('0', 'false'))`,
             ),
           },
         ],
@@ -531,7 +644,12 @@ export class WorkflowLogicService {
       this.listPolicies(),
     ]);
     return rows
-      .filter((i) => i.status === InstanceStatus.FAILED || i.errorDetails?.resolved || i.errorDetails?.retryCount)
+      .filter(
+        (i) =>
+          i.status === InstanceStatus.FAILED ||
+          i.errorDetails?.resolved ||
+          i.errorDetails?.retryCount,
+      )
       .map((i) => {
         const p = this.match(policies, i.errorMessage ?? i.errorDetails?.lastError ?? null);
         const retryCount = Number(i.errorDetails?.retryCount ?? 0);
@@ -549,7 +667,10 @@ export class WorkflowLogicService {
           policyId: p?.id ?? null,
           policyName: p?.name ?? null,
           severity: p?.severity ?? 'medium',
-          canRetry: i.status === InstanceStatus.FAILED && !!p?.recoveryActions.includes('retry') && retryCount < p.maxRetries,
+          canRetry:
+            i.status === InstanceStatus.FAILED &&
+            !!p?.recoveryActions.includes('retry') &&
+            retryCount < p.maxRetries,
         };
       });
   }
@@ -557,11 +678,17 @@ export class WorkflowLogicService {
   private async failed(id: string) {
     const i = await this.ds.getRepository(WorkflowInstance).findOne({ where: { id } });
     if (!i) throw new NotFoundException('Workflow execution not found');
-    if (i.status !== InstanceStatus.FAILED) throw new BadRequestException(`Execution ${i.instanceNumber} is ${i.status}, not failed`);
+    if (i.status !== InstanceStatus.FAILED)
+      throw new BadRequestException(`Execution ${i.instanceNumber} is ${i.status}, not failed`);
     return i;
   }
 
-  private history(i: WorkflowInstance, eventType: HistoryEventType, message: string, severity = HistorySeverity.INFO) {
+  private history(
+    i: WorkflowInstance,
+    eventType: HistoryEventType,
+    message: string,
+    severity = HistorySeverity.INFO,
+  ) {
     return this.ds.getRepository(WorkflowHistory).save(
       this.ds.getRepository(WorkflowHistory).create({
         instanceId: i.id,
@@ -585,15 +712,24 @@ export class WorkflowLogicService {
   async retry(id: string) {
     const policies = await this.listPolicies();
     return this.ds.transaction(async (m) => {
-      const i = await m.getRepository(WorkflowInstance).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      const i = await m
+        .getRepository(WorkflowInstance)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!i) throw new NotFoundException('Workflow execution not found');
-      if (i.status !== InstanceStatus.FAILED) throw new BadRequestException(`Execution ${i.instanceNumber} is ${i.status}, not failed`);
+      if (i.status !== InstanceStatus.FAILED)
+        throw new BadRequestException(`Execution ${i.instanceNumber} is ${i.status}, not failed`);
       const p = this.match(policies, i.errorMessage);
-      if (!p) throw new BadRequestException('No enabled error policy covers this error; add one or resolve it by hand');
-      if (!p.recoveryActions.includes('retry')) throw new BadRequestException(`Policy ${p.name} does not allow retries`);
+      if (!p)
+        throw new BadRequestException(
+          'No enabled error policy covers this error; add one or resolve it by hand',
+        );
+      if (!p.recoveryActions.includes('retry'))
+        throw new BadRequestException(`Policy ${p.name} does not allow retries`);
       const retryCount = Number(i.errorDetails?.retryCount ?? 0);
       if (retryCount >= p.maxRetries) {
-        throw new BadRequestException(`Already retried ${retryCount} of ${p.maxRetries} times; resolve it by hand`);
+        throw new BadRequestException(
+          `Already retried ${retryCount} of ${p.maxRetries} times; resolve it by hand`,
+        );
       }
       const attempt = retryCount + 1;
       const now = new Date();
@@ -602,7 +738,9 @@ export class WorkflowLogicService {
         retryCount: attempt,
         lastError: i.errorMessage,
         lastRetryAt: now.toISOString(),
-        retryAfter: new Date(now.getTime() + Math.max(0, Number(p.retryDelayMs ?? 0))).toISOString(),
+        retryAfter: new Date(
+          now.getTime() + Math.max(0, Number(p.retryDelayMs ?? 0)),
+        ).toISOString(),
         retriedBy: actor(),
         policyId: p.id,
       };
@@ -637,7 +775,12 @@ export class WorkflowLogicService {
     i.status = InstanceStatus.CANCELLED;
     i.completedAt = new Date();
     const saved = await this.ds.getRepository(WorkflowInstance).save(i);
-    await this.history(i, HistoryEventType.INSTANCE_CANCELLED, `Resolved by hand: ${resolution}`, HistorySeverity.WARNING);
+    await this.history(
+      i,
+      HistoryEventType.INSTANCE_CANCELLED,
+      `Resolved by hand: ${resolution}`,
+      HistorySeverity.WARNING,
+    );
     return saved;
   }
 
@@ -662,12 +805,15 @@ export class WorkflowLogicService {
     const d = await this.definition(definitionId);
     const all = await this.versions.find({ where: { definitionId }, order: { version: 'DESC' } });
     if (all.some((v) => v.status === 'draft')) {
-      throw new BadRequestException(`v${all.find((v) => v.status === 'draft')!.version} is still a draft; deploy it first`);
+      throw new BadRequestException(
+        `v${all.find((v) => v.status === 'draft')!.version} is still a draft; deploy it first`,
+      );
     }
     const snapshot = snapshotOf(d);
     const live = all.find((v) => v.status === 'deployed') ?? all[0] ?? null;
     const changelog = diffSnapshots(live?.snapshot ?? null, snapshot);
-    if (live && changelog.length === 0) throw new BadRequestException(`Nothing changed since v${live.version}`);
+    if (live && changelog.length === 0)
+      throw new BadRequestException(`Nothing changed since v${live.version}`);
     return this.versions.save(
       this.versions.create({
         definitionId,
@@ -688,12 +834,19 @@ export class WorkflowLogicService {
   }
 
   /** Put a version live: its snapshot becomes the definition. */
-  private async putLive(v: WorkflowDefinitionVersion, previousBecomes: 'superseded' | 'rolled_back') {
+  private async putLive(
+    v: WorkflowDefinitionVersion,
+    previousBecomes: 'superseded' | 'rolled_back',
+  ) {
     return this.ds.transaction(async (m) => {
       const repo = m.getRepository(WorkflowDefinitionVersion);
-      const d = await m.getRepository(WorkflowDefinition).findOne({ where: { id: v.definitionId }, lock: { mode: 'pessimistic_write' } });
+      const d = await m
+        .getRepository(WorkflowDefinition)
+        .findOne({ where: { id: v.definitionId }, lock: { mode: 'pessimistic_write' } });
       if (!d) throw new NotFoundException('Workflow definition not found');
-      const live = await repo.findOne({ where: { definitionId: v.definitionId, status: 'deployed' } });
+      const live = await repo.findOne({
+        where: { definitionId: v.definitionId, status: 'deployed' },
+      });
       if (live && live.id !== v.id) {
         live.status = previousBecomes;
         await repo.save(live);
@@ -724,7 +877,8 @@ export class WorkflowLogicService {
 
   async deploy(id: string) {
     const v = await this.version(id);
-    if (v.status !== 'draft') throw new BadRequestException(`v${v.version} is ${v.status}; only a draft can be deployed`);
+    if (v.status !== 'draft')
+      throw new BadRequestException(`v${v.version} is ${v.status}; only a draft can be deployed`);
     return this.putLive(v, 'superseded');
   }
 
@@ -732,12 +886,17 @@ export class WorkflowLogicService {
   async rollback(id: string) {
     const v = await this.version(id);
     if (v.status !== 'superseded' && v.status !== 'rolled_back') {
-      throw new BadRequestException(`v${v.version} is ${v.status}; roll back to a version that was deployed before`);
+      throw new BadRequestException(
+        `v${v.version} is ${v.status}; roll back to a version that was deployed before`,
+      );
     }
     const running = await this.ds.getRepository(WorkflowInstance).count({
       where: { definitionId: v.definitionId, status: InstanceStatus.RUNNING },
     });
-    if (running) throw new BadRequestException(`${running} execution(s) of this workflow are running; wait for them to finish`);
+    if (running)
+      throw new BadRequestException(
+        `${running} execution(s) of this workflow are running; wait for them to finish`,
+      );
     return this.putLive(v, 'rolled_back');
   }
 }

@@ -10,7 +10,15 @@ export interface ConversionLead {
   wonAt?: Date | string | null;
 }
 
-export const FUNNEL_ORDER = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
+export const FUNNEL_ORDER = [
+  'new',
+  'contacted',
+  'qualified',
+  'proposal',
+  'negotiation',
+  'won',
+  'lost',
+];
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Keeps `wonAt` in step with the status: set when a lead becomes won, cleared when it leaves. */
@@ -23,7 +31,8 @@ export function stampWonAt(
   else if (lead.status !== 'won' && previousStatus === 'won') lead.wonAt = null;
 }
 
-const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+const pct = (part: number, whole: number) =>
+  whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 const time = (v: Date | string | null | undefined) => (v ? new Date(v).getTime() : NaN);
 
 function summarize(leads: ConversionLead[]) {
@@ -39,7 +48,9 @@ function summarize(leads: ConversionLead[]) {
     lostLeads: lost,
     conversionRate: pct(won.length, total),
     winRate: pct(won.length, won.length + lost),
-    avgDaysToWon: days.length ? Math.round((days.reduce((a, b) => a + b, 0) / days.length) * 10) / 10 : null,
+    avgDaysToWon: days.length
+      ? Math.round((days.reduce((a, b) => a + b, 0) / days.length) * 10) / 10
+      : null,
     wonValue: won.reduce((s, l) => s + (Number(l.estimatedValue) || 0), 0),
   };
 }
@@ -76,7 +87,12 @@ export function conversionReport(leads: ConversionLead[], days: number, now = ne
   const bySource = Array.from(sources.entries())
     .map(([source, list]) => {
       const s = summarize(list);
-      return { source, totalLeads: s.totalLeads, wonLeads: s.wonLeads, conversionRate: s.conversionRate };
+      return {
+        source,
+        totalLeads: s.totalLeads,
+        wonLeads: s.wonLeads,
+        conversionRate: s.conversionRate,
+      };
     })
     .sort((a, b) => b.totalLeads - a.totalLeads);
 
@@ -112,7 +128,9 @@ export function conversionReport(leads: ConversionLead[], days: number, now = ne
     bySource,
     weekly,
     weeklyAverageConversion: weeksWithLeads.length
-      ? Math.round((weeksWithLeads.reduce((s, w) => s + w.conversionRate, 0) / weeksWithLeads.length) * 10) / 10
+      ? Math.round(
+          (weeksWithLeads.reduce((s, w) => s + w.conversionRate, 0) / weeksWithLeads.length) * 10,
+        ) / 10
       : 0,
   };
 }

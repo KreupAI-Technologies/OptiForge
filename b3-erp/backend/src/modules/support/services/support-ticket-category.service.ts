@@ -32,14 +32,12 @@ export class SupportTicketCategoryService {
     this.check(data);
     const entity = this.repo.create(data);
     entity.categoryCode =
-      data.categoryCode || (await nextDocumentNumber(this.repo, 'categoryCode', { prefix: 'CAT-', width: 3 }));
+      data.categoryCode ||
+      (await nextDocumentNumber(this.repo, 'categoryCode', { prefix: 'CAT-', width: 3 }));
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportTicketCategory>,
-  ): Promise<SupportTicketCategory> {
+  async update(id: string, data: Partial<SupportTicketCategory>): Promise<SupportTicketCategory> {
     const category = await this.findOne(id);
     this.check(data);
     Object.assign(category, data);
@@ -52,7 +50,8 @@ export class SupportTicketCategoryService {
   }
 
   private check(data: Partial<SupportTicketCategory>) {
-    if (data.name !== undefined && !String(data.name).trim()) throw new BadRequestException('Name the category');
+    if (data.name !== undefined && !String(data.name).trim())
+      throw new BadRequestException('Name the category');
     if (data.defaultPriority && !PRIORITIES.includes(data.defaultPriority)) {
       throw new BadRequestException(`Default priority must be one of ${PRIORITIES.join(', ')}`);
     }

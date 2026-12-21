@@ -11,7 +11,10 @@ export class PmMrpService {
     private readonly repo: Repository<PmMrpMaterialEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmMrpMaterialEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<PmMrpMaterialEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -45,7 +48,8 @@ export class PmMrpService {
     const rows = await this.repo.find({ where: { companyId } });
     const num = (v: any) => Number(v ?? 0);
     const byStatus: Record<string, number> = {};
-    const byCategory: Record<string, { items: number; totalCost: number; shortfallQty: number }> = {};
+    const byCategory: Record<string, { items: number; totalCost: number; shortfallQty: number }> =
+      {};
     let totalRequired = 0;
     let totalAvailable = 0;
     let totalCost = 0;
@@ -140,21 +144,25 @@ export class PmMrpService {
       supplier: opts.supplier || row.supplier || 'TBD',
       requestedBy: opts.requestedBy || 'system',
       requiredDate: row.requiredDate,
-      lines: shortfall > 0
-        ? [{
-            itemCode: row.itemCode,
-            itemName: row.itemName,
-            unit: row.unit,
-            quantity: shortfall,
-            unitCost,
-            lineTotal: shortfall * unitCost,
-          }]
-        : [],
+      lines:
+        shortfall > 0
+          ? [
+              {
+                itemCode: row.itemCode,
+                itemName: row.itemName,
+                unit: row.unit,
+                quantity: shortfall,
+                unitCost,
+                lineTotal: shortfall * unitCost,
+              },
+            ]
+          : [],
       totalQuantity: shortfall,
       estimatedTotal: shortfall * unitCost,
-      note: shortfall > 0
-        ? 'PO shell generated from MRP shortfall. Persist via the procurement module to create an actual PR/PO.'
-        : 'No shortfall for this material; nothing to order.',
+      note:
+        shortfall > 0
+          ? 'PO shell generated from MRP shortfall. Persist via the procurement module to create an actual PR/PO.'
+          : 'No shortfall for this material; nothing to order.',
     };
   }
 }

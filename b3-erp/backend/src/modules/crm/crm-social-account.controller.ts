@@ -35,7 +35,10 @@ export class CrmSocialAccountController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmSocialAccount)) data: Partial<CrmSocialAccount>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmSocialAccount)) data: Partial<CrmSocialAccount>,
+  ) {
     return this.service.update(id, data);
   }
 

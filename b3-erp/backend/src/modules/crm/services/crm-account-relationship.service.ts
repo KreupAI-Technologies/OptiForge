@@ -23,10 +23,9 @@ export class CrmAccountRelationshipService {
       qb.andWhere('rel.relationshipType = :type', { type: filters.relationshipType });
     }
     if (filters?.accountId) {
-      qb.andWhere(
-        '(rel.sourceAccountId = :accId OR rel.targetAccountId = :accId)',
-        { accId: filters.accountId },
-      );
+      qb.andWhere('(rel.sourceAccountId = :accId OR rel.targetAccountId = :accId)', {
+        accId: filters.accountId,
+      });
     }
     qb.orderBy('rel.createdAt', 'DESC');
     return qb.getMany();
@@ -42,10 +41,7 @@ export class CrmAccountRelationshipService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CrmAccountRelationship>,
-  ): Promise<CrmAccountRelationship> {
+  async update(id: string, data: Partial<CrmAccountRelationship>): Promise<CrmAccountRelationship> {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);

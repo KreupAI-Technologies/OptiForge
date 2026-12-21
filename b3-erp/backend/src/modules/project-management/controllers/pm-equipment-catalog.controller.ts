@@ -19,12 +19,17 @@ export class PmEquipmentCatalogController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

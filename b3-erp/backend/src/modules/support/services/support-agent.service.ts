@@ -20,9 +20,7 @@ export class SupportAgentService {
     return found;
   }
 
-  create(
-    data: Partial<SupportAgent> & { companyId: string },
-  ): Promise<SupportAgent> {
+  create(data: Partial<SupportAgent> & { companyId: string }): Promise<SupportAgent> {
     return this.repo.save(this.repo.create(data));
   }
 

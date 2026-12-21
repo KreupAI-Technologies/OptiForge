@@ -31,8 +31,12 @@ describe('SLATrackingService', () => {
     const due = addBusinessMinutes(created, sla.resolutionMinutes, sla.businessHours);
     const mondayEight = new Date(2026, 11, 14, 8, 0);
     // One business hour used (Friday 17-18), not half the wall-clock window.
-    expect(s.elapsedShare({ createdAt: created, resolutionDue: due }, mondayEight, sla)).toBeCloseTo(1 / 24, 5);
-    expect(s.elapsedShare({ createdAt: created, resolutionDue: due }, mondayEight)).toBeGreaterThan(0.5);
+    expect(
+      s.elapsedShare({ createdAt: created, resolutionDue: due }, mondayEight, sla),
+    ).toBeCloseTo(1 / 24, 5);
+    expect(s.elapsedShare({ createdAt: created, resolutionDue: due }, mondayEight)).toBeGreaterThan(
+      0.5,
+    );
   });
 
   it('counts only enabled business hours between two instants', () => {

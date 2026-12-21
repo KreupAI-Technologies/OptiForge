@@ -256,5 +256,4 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     WorkflowAnalyticsService,
   ],
 })
-export class WorkflowModule { }
-
+export class WorkflowModule {}

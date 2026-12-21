@@ -36,7 +36,11 @@ export class ExitController {
 
   /** status: comma separated resignation statuses; stage: clearance, settlement, ready_to_exit, ... */
   @Get()
-  list(@Query('status') status?: string, @Query('stage') stage?: string, @Query('search') search?: string) {
+  list(
+    @Query('status') status?: string,
+    @Query('stage') stage?: string,
+    @Query('search') search?: string,
+  ) {
     return this.service.list({ status, stage, search });
   }
 
@@ -145,7 +149,10 @@ export class ExitController {
   }
 
   @Get(':id/documents/:docId')
-  documentData(@Param('id', ParseUUIDPipe) id: string, @Param('docId', ParseUUIDPipe) docId: string) {
+  documentData(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('docId', ParseUUIDPipe) docId: string,
+  ) {
     return this.service.documentData(id, docId);
   }
 

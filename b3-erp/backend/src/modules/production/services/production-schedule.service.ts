@@ -1,9 +1,9 @@
-import { assertStatusFor, editableStatus, EditableStatusMoves } from '../../../common/approvals/edit-status';
 import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+  assertStatusFor,
+  editableStatus,
+  EditableStatusMoves,
+} from '../../../common/approvals/edit-status';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionSchedule, ScheduleStatus } from '../entities/production-schedule.entity';
@@ -29,7 +29,9 @@ export class ProductionScheduleService {
     });
 
     if (existing) {
-      throw new BadRequestException(`Production Schedule ${createDto.scheduleNumber} already exists`);
+      throw new BadRequestException(
+        `Production Schedule ${createDto.scheduleNumber} already exists`,
+      );
     }
 
     // A new schedule starts as a draft; publish it with its action.
@@ -54,7 +56,9 @@ export class ProductionScheduleService {
     }
 
     if (filters?.productionLineId) {
-      query.andWhere('schedule.productionLineId = :productionLineId', { productionLineId: filters.productionLineId });
+      query.andWhere('schedule.productionLineId = :productionLineId', {
+        productionLineId: filters.productionLineId,
+      });
     }
 
     query.orderBy('schedule.startDate', 'ASC');

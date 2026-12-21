@@ -27,19 +27,34 @@ export class LeaveEncashmentWorkflow1797630000000 implements MigrationInterface 
       `CREATE INDEX IF NOT EXISTS "IDX_hr_leave_encashment_rules_companyId" ON "hr_leave_encashment_rules" ("companyId")`,
     );
     const t = '"hr_leave_encashments"';
-    await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "leaveTypeId" character varying(36)`);
+    await queryRunner.query(
+      `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "leaveTypeId" character varying(36)`,
+    );
     await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "balanceYear" integer`);
     await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "rejectionReason" text`);
-    await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "createdBy" character varying`);
-    await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "approvalLevel" integer NOT NULL DEFAULT 0`);
+    await queryRunner.query(
+      `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "createdBy" character varying`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "approvalLevel" integer NOT NULL DEFAULT 0`,
+    );
     await queryRunner.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS "approvalTrail" jsonb`);
     // The old screens wrote 'submitted' for requests awaiting approval.
-    await queryRunner.query(`UPDATE ${t} SET "status" = 'pending' WHERE "status" IN ('submitted', 'pending_approval')`);
+    await queryRunner.query(
+      `UPDATE ${t} SET "status" = 'pending' WHERE "status" IN ('submitted', 'pending_approval')`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     const t = '"hr_leave_encashments"';
-    for (const c of ['approvalTrail', 'approvalLevel', 'createdBy', 'rejectionReason', 'balanceYear', 'leaveTypeId']) {
+    for (const c of [
+      'approvalTrail',
+      'approvalLevel',
+      'createdBy',
+      'rejectionReason',
+      'balanceYear',
+      'leaveTypeId',
+    ]) {
       await queryRunner.query(`ALTER TABLE ${t} DROP COLUMN IF EXISTS "${c}"`);
     }
     await queryRunner.query(`DROP TABLE IF EXISTS "hr_leave_encashment_rules"`);

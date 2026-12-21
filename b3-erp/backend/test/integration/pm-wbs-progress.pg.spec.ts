@@ -54,7 +54,10 @@ describePg('Project WBS and progress', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     wbs = new PmWbsService(ds.getRepository(PmWbsNodeEntity));
-    progress = new ProgressService(ds.getRepository(ProgressEntryEntity), ds.getRepository(PmProgressKpiEntity));
+    progress = new ProgressService(
+      ds.getRepository(ProgressEntryEntity),
+      ds.getRepository(PmProgressKpiEntity),
+    );
   });
 
   afterAll(async () => {
@@ -72,18 +75,31 @@ describePg('Project WBS and progress', () => {
     const design = all.find((n) => n.name === 'Design')!;
     const heat = all.find((n) => n.name === 'Heat Load Calculation')!;
     const panel = all.find((n) => n.name === 'Panel Layout')!;
-    expect(design).toMatchObject({ code: '1', level: 0, type: 'Phase', projectId: 'p1', companyId: A });
+    expect(design).toMatchObject({
+      code: '1',
+      level: 0,
+      type: 'Phase',
+      projectId: 'p1',
+      companyId: A,
+    });
     expect(heat).toMatchObject({ code: '1.1', level: 1, parentId: design.id });
     expect(await as('x', () => wbs.findAll(), B)).toEqual([]);
 
     // Progress rolls up weighted by hours (16h at 100%, 24h at 0% -> 40%).
-    await as('pm', () => wbs.recordProgress(heat.id, { progress: 100, actualHours: 15, notes: 'done' }));
+    await as('pm', () =>
+      wbs.recordProgress(heat.id, { progress: 100, actualHours: 15, notes: 'done' }),
+    );
     let d = await as('pm', () => wbs.findOne(design.id));
     expect(d).toMatchObject({ progress: 40, status: 'In Progress' });
     expect(Number(d.actualHours)).toBe(15);
 
     // Decompose panel layout; its children start at 0 so its own progress is 0.
-    const kids = await as('pm', () => wbs.decompose(panel.id, [{ name: 'Wall panels', hours: 8 }, { name: 'Ceiling', hours: 8 }]));
+    const kids = await as('pm', () =>
+      wbs.decompose(panel.id, [
+        { name: 'Wall panels', hours: 8 },
+        { name: 'Ceiling', hours: 8 },
+      ]),
+    );
     expect(kids.map((k) => k.code)).toEqual(['1.2.1', '1.2.2']);
     expect(kids[0]).toMatchObject({ level: 2, type: 'Task', projectId: 'p1' });
 
@@ -99,8 +115,12 @@ describePg('Project WBS and progress', () => {
 
     // Dependencies: no self, no cycle.
     await as('pm', () => wbs.setDependencies(supply.id, [design.id]));
-    await expect(as('pm', () => wbs.setDependencies(design.id, [supply.id]))).rejects.toThrow(/cycle/);
-    await expect(as('pm', () => wbs.setDependencies(design.id, [design.id]))).rejects.toThrow(/itself/);
+    await expect(as('pm', () => wbs.setDependencies(design.id, [supply.id]))).rejects.toThrow(
+      /cycle/,
+    );
+    await expect(as('pm', () => wbs.setDependencies(design.id, [design.id]))).rejects.toThrow(
+      /itself/,
+    );
 
     const assigned = await as('pm', () => wbs.assign(supply.id, ['Suresh', ' Amit ']));
     expect(assigned.assignedTo).toBe('Suresh, Amit');
@@ -112,34 +132,59 @@ describePg('Project WBS and progress', () => {
 
   it('submits and approves progress entries', async () => {
     const e = await as('site', () =>
-      progress.create({ date: '2026-03-02', activity: 'Panel erection', completionPercent: 40, status: 'Approved' } as any),
+      progress.create({
+        date: '2026-03-02',
+        activity: 'Panel erection',
+        completionPercent: 40,
+        status: 'Approved',
+      } as any),
     );
     expect(e).toMatchObject({ status: 'Draft', reportedBy: 'site', companyId: A });
     await expect(as('pm', () => progress.approve(e.id))).rejects.toThrow(/Only a submitted/);
     await as('site', () => progress.submit(e.id));
-    await expect(as('site', () => progress.approve(e.id))).rejects.toThrow(/cannot approve a record that you raised/);
+    await expect(as('site', () => progress.approve(e.id))).rejects.toThrow(
+      /cannot approve a record that you raised/,
+    );
     const returned = await as('pm', () => progress.returnToDraft(e.id, 'add photos'));
     expect(returned).toMatchObject({ status: 'Draft', reviewNotes: 'add photos' });
     await as('site', () => progress.update(e.id, { photos: 2 } as any));
     await as('site', () => progress.submit(e.id));
     const ok = await as('pm', () => progress.approve(e.id, 'fine'));
     expect(ok).toMatchObject({ status: 'Approved', approvedBy: 'pm', photos: 2 });
-    await expect(as('site', () => progress.update(e.id, { completionPercent: 50 } as any))).rejects.toThrow(/approved/);
+    await expect(
+      as('site', () => progress.update(e.id, { completionPercent: 50 } as any)),
+    ).rejects.toThrow(/approved/);
 
     expect(await as('pm', () => progress.getKpis())).toMatchObject({ targetProgress: 80 });
-    await as('pm', () => progress.setKpis({ targetProgress: 70, taskCompletion: 85, budgetVariance: 10 }));
-    await as('pm', () => progress.setKpis({ targetProgress: 75, taskCompletion: 85, budgetVariance: 10 }));
-    expect(await as('pm', () => progress.getKpis('p9'))).toMatchObject({ targetProgress: 75, budgetVariance: 10 });
+    await as('pm', () =>
+      progress.setKpis({ targetProgress: 70, taskCompletion: 85, budgetVariance: 10 }),
+    );
+    await as('pm', () =>
+      progress.setKpis({ targetProgress: 75, taskCompletion: 85, budgetVariance: 10 }),
+    );
+    expect(await as('pm', () => progress.getKpis('p9'))).toMatchObject({
+      targetProgress: 75,
+      budgetVariance: 10,
+    });
     expect(await as('x', () => progress.getKpis(), B)).toMatchObject({ targetProgress: 80 });
   });
 
   it('saves a schedule baseline and reports slip against it', async () => {
     const schedule = new PmScheduleService(ds.getRepository(PmScheduleTaskEntity));
-    const t = await as('pm', () => schedule.create({ name: 'Install', startDate: '2026-01-01', endDate: '2026-01-10' }));
+    const t = await as('pm', () =>
+      schedule.create({ name: 'Install', startDate: '2026-01-01', endDate: '2026-01-10' }),
+    );
     expect(await as('pm', () => schedule.saveBaseline())).toMatchObject({ tasks: 1 });
     await as('pm', () => schedule.update(t.id, { endDate: '2026-01-13' }));
     const [v] = await as('pm', () => schedule.baselineVariance());
-    expect(v).toMatchObject({ task: 'Install', plannedDays: 10, actualDays: 13, variance: 3, status: 'Delayed', baselinedBy: 'pm' });
+    expect(v).toMatchObject({
+      task: 'Install',
+      plannedDays: 10,
+      actualDays: 13,
+      variance: 3,
+      status: 'Delayed',
+      baselinedBy: 'pm',
+    });
     expect(await as('x', () => schedule.baselineVariance(), B)).toEqual([]);
   });
 });

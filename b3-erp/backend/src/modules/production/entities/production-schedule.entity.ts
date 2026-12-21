@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type ScheduleStatus = 'draft' | 'published' | 'in_progress' | 'completed' | 'cancelled';
 export type ScheduleType = 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -17,7 +19,7 @@ export class ProductionSchedule {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'schedule_number'})
+  @Column({ name: 'schedule_number' })
   scheduleNumber: string;
 
   @Column()
@@ -45,21 +47,23 @@ export class ProductionSchedule {
   workCenterId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  scheduleItems: {
-    itemId: string;
-    workOrderId: string;
-    workOrderNumber: string;
-    itemCode: string;
-    itemName: string;
-    quantity: number;
-    startTime: string;
-    endTime: string;
-    duration: number;
-    operationId: string;
-    resourceId: string;
-    status: string;
-    sequence: number;
-  }[] | null;
+  scheduleItems:
+    | {
+        itemId: string;
+        workOrderId: string;
+        workOrderNumber: string;
+        itemCode: string;
+        itemName: string;
+        quantity: number;
+        startTime: string;
+        endTime: string;
+        duration: number;
+        operationId: string;
+        resourceId: string;
+        status: string;
+        sequence: number;
+      }[]
+    | null;
 
   @Column({ name: 'total_scheduled_hours', type: 'decimal', precision: 10, scale: 2, default: 0 })
   totalScheduledHours: number;
@@ -71,22 +75,26 @@ export class ProductionSchedule {
   utilizationPercentage: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  resourceAllocations: {
-    resourceId: string;
-    resourceType: string;
-    resourceName: string;
-    allocatedHours: number;
-    availableHours: number;
-    utilization: number;
-  }[] | null;
+  resourceAllocations:
+    | {
+        resourceId: string;
+        resourceType: string;
+        resourceName: string;
+        allocatedHours: number;
+        availableHours: number;
+        utilization: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  conflicts: {
-    type: string;
-    description: string;
-    affectedItems: string[];
-    resolution: string;
-  }[] | null;
+  conflicts:
+    | {
+        type: string;
+        description: string;
+        affectedItems: string[];
+        resolution: string;
+      }[]
+    | null;
 
   @Column({ name: 'is_optimized', type: 'boolean', default: false })
   isOptimized: boolean;

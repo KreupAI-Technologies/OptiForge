@@ -7,7 +7,8 @@ import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { ProgressKpiDto } from '../dto/progress.dto';
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 /**
  * Daily progress entries: Draft -> Submitted -> Approved (by someone other
@@ -23,7 +24,10 @@ export class ProgressService {
     private readonly kpis: Repository<PmProgressKpiEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<ProgressEntryEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+  ): Promise<ProgressEntryEntity[]> {
     const where: any = { companyId: companyOr(companyId, 'default') };
     if (status) where.status = status;
     return this.repo.find({ where, order: { date: 'DESC', createdAt: 'DESC' } });
@@ -38,13 +42,22 @@ export class ProgressService {
   /** Workflow fields only change through submit / approve / return. */
   private strip(data: Partial<ProgressEntryEntity>) {
     const {
-      id: _id, createdAt: _c, updatedAt: _u, companyId: _co, status: _s,
-      submittedBy: _sb, submittedAt: _sa, approvedBy: _ab, approvedAt: _aa, reviewNotes: _rn,
+      id: _id,
+      createdAt: _c,
+      updatedAt: _u,
+      companyId: _co,
+      status: _s,
+      submittedBy: _sb,
+      submittedAt: _sa,
+      approvedBy: _ab,
+      approvedAt: _aa,
+      reviewNotes: _rn,
       ...rest
     } = data as any;
     if (rest.completionPercent !== undefined) {
       const p = Number(rest.completionPercent);
-      if (!Number.isFinite(p) || p < 0 || p > 100) throw new BadRequestException('completionPercent must be 0-100');
+      if (!Number.isFinite(p) || p < 0 || p > 100)
+        throw new BadRequestException('completionPercent must be 0-100');
     }
     return rest as Partial<ProgressEntryEntity>;
   }
@@ -61,37 +74,51 @@ export class ProgressService {
 
   async update(id: string, data: Partial<ProgressEntryEntity>): Promise<ProgressEntryEntity> {
     const row = await this.findOne(id);
-    if (row.status === 'Approved') throw new BadRequestException('An approved progress entry cannot be changed');
+    if (row.status === 'Approved')
+      throw new BadRequestException('An approved progress entry cannot be changed');
     Object.assign(row, this.strip(data));
     return this.repo.save(row);
   }
 
   async submit(id: string): Promise<ProgressEntryEntity> {
     const row = await this.findOne(id);
-    if (row.status !== 'Draft') throw new BadRequestException(`Only a draft can be submitted (this one is ${row.status})`);
+    if (row.status !== 'Draft')
+      throw new BadRequestException(`Only a draft can be submitted (this one is ${row.status})`);
     Object.assign(row, { status: 'Submitted', submittedBy: actor(), submittedAt: new Date() });
     return this.repo.save(row);
   }
 
   async approve(id: string, notes?: string): Promise<ProgressEntryEntity> {
     const row = await this.findOne(id);
-    if (row.status !== 'Submitted') throw new BadRequestException(`Only a submitted entry can be approved (this one is ${row.status})`);
+    if (row.status !== 'Submitted')
+      throw new BadRequestException(
+        `Only a submitted entry can be approved (this one is ${row.status})`,
+      );
     assertNotOwnRecord({ submittedBy: row.submittedBy });
-    Object.assign(row, { status: 'Approved', approvedBy: actor(), approvedAt: new Date(), reviewNotes: notes ?? row.reviewNotes });
+    Object.assign(row, {
+      status: 'Approved',
+      approvedBy: actor(),
+      approvedAt: new Date(),
+      reviewNotes: notes ?? row.reviewNotes,
+    });
     return this.repo.save(row);
   }
 
   /** Send a submitted entry back to its author. */
   async returnToDraft(id: string, notes?: string): Promise<ProgressEntryEntity> {
     const row = await this.findOne(id);
-    if (row.status !== 'Submitted') throw new BadRequestException(`Only a submitted entry can be returned (this one is ${row.status})`);
+    if (row.status !== 'Submitted')
+      throw new BadRequestException(
+        `Only a submitted entry can be returned (this one is ${row.status})`,
+      );
     Object.assign(row, { status: 'Draft', reviewNotes: notes ?? null });
     return this.repo.save(row);
   }
 
   async remove(id: string): Promise<void> {
     const row = await this.findOne(id);
-    if (row.status === 'Approved') throw new BadRequestException('An approved progress entry cannot be deleted');
+    if (row.status === 'Approved')
+      throw new BadRequestException('An approved progress entry cannot be deleted');
     await this.repo.remove(row);
   }
 
@@ -100,13 +127,22 @@ export class ProgressService {
     const row =
       (await this.kpis.findOne({ where: { companyId, projectKey: projectId || 'all' } })) ??
       (projectId ? await this.kpis.findOne({ where: { companyId, projectKey: 'all' } }) : null);
-    return row ?? { projectKey: projectId || 'all', targetProgress: 80, taskCompletion: 90, budgetVariance: 5 };
+    return (
+      row ?? {
+        projectKey: projectId || 'all',
+        targetProgress: 80,
+        taskCompletion: 90,
+        budgetVariance: 5,
+      }
+    );
   }
 
   async setKpis(dto: ProgressKpiDto): Promise<PmProgressKpiEntity> {
     const companyId = companyOr(undefined, 'default');
     const projectKey = dto.projectId || 'all';
-    const row = (await this.kpis.findOne({ where: { companyId, projectKey } })) ?? this.kpis.create({ companyId, projectKey });
+    const row =
+      (await this.kpis.findOne({ where: { companyId, projectKey } })) ??
+      this.kpis.create({ companyId, projectKey });
     Object.assign(row, {
       targetProgress: dto.targetProgress,
       taskCompletion: dto.taskCompletion,

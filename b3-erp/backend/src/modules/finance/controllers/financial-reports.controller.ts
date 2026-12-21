@@ -23,7 +23,11 @@ export class FinancialReportsController {
   @ApiQuery({ name: 'periodId', required: false })
   @ApiQuery({ name: 'startDate', required: false })
   @ApiQuery({ name: 'endDate', required: false })
-  @ApiQuery({ name: 'compareStartDate', required: false, description: 'Default: the same number of days just before' })
+  @ApiQuery({
+    name: 'compareStartDate',
+    required: false,
+    description: 'Default: the same number of days just before',
+  })
   @ApiQuery({ name: 'compareEndDate', required: false })
   @ApiResponse({ status: HttpStatus.OK, description: 'Profit & Loss Statement' })
   getProfitLossStatement(
@@ -33,7 +37,13 @@ export class FinancialReportsController {
     @Query('compareStartDate') compareStartDate?: string,
     @Query('compareEndDate') compareEndDate?: string,
   ) {
-    return this.statements.profitLoss({ periodId, startDate, endDate, compareStartDate, compareEndDate });
+    return this.statements.profitLoss({
+      periodId,
+      startDate,
+      endDate,
+      compareStartDate,
+      compareEndDate,
+    });
   }
 
   @Get('balance-sheet')
@@ -51,7 +61,9 @@ export class FinancialReportsController {
   }
 
   @Get('cash-flow')
-  @ApiOperation({ summary: 'Cash flow statement (direct method) from postings to cash and bank accounts' })
+  @ApiOperation({
+    summary: 'Cash flow statement (direct method) from postings to cash and bank accounts',
+  })
   @ApiQuery({ name: 'periodId', required: false })
   @ApiQuery({ name: 'startDate', required: false })
   @ApiQuery({ name: 'endDate', required: false })
@@ -65,9 +77,15 @@ export class FinancialReportsController {
   }
 
   @Get('trial-balance')
-  @ApiOperation({ summary: 'Trial balance: opening, period debits and credits, closing per account' })
+  @ApiOperation({
+    summary: 'Trial balance: opening, period debits and credits, closing per account',
+  })
   @ApiQuery({ name: 'periodId', required: false })
-  @ApiQuery({ name: 'startDate', required: false, description: 'Default: start of the financial year' })
+  @ApiQuery({
+    name: 'startDate',
+    required: false,
+    description: 'Default: start of the financial year',
+  })
   @ApiQuery({ name: 'asOfDate', required: false, description: 'Default: today' })
   @ApiQuery({ name: 'includeZeroBalances', required: false })
   @ApiResponse({ status: HttpStatus.OK, description: 'Trial Balance' })
@@ -89,7 +107,11 @@ export class FinancialReportsController {
   @Get('general-ledger-report')
   @ApiOperation({ summary: 'Ledger lines with running balances (one account, or all)' })
   @ApiQuery({ name: 'accountId', required: false })
-  @ApiQuery({ name: 'costCenter', required: false, description: "Cost centre code; '(none)' for postings without one" })
+  @ApiQuery({
+    name: 'costCenter',
+    required: false,
+    description: "Cost centre code; '(none)' for postings without one",
+  })
   @ApiQuery({ name: 'startDate', required: false })
   @ApiQuery({ name: 'endDate', required: false })
   @ApiQuery({ name: 'periodId', required: false })
@@ -145,14 +167,21 @@ export class FinancialReportsController {
   @ApiQuery({ name: 'budgetId', required: true })
   @ApiQuery({ name: 'periodId', required: false, description: 'One period of the budget' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Budget Variance Report' })
-  getBudgetVarianceReport(@Query('budgetId') budgetId: string, @Query('periodId') periodId?: string) {
+  getBudgetVarianceReport(
+    @Query('budgetId') budgetId: string,
+    @Query('periodId') periodId?: string,
+  ) {
     return this.statements.budgetVariance({ budgetId, periodId });
   }
 
   @Get('financial-ratios')
   @ApiOperation({ summary: 'Liquidity, profitability, leverage and efficiency ratios' })
   @ApiQuery({ name: 'periodId', required: false })
-  @ApiQuery({ name: 'startDate', required: false, description: 'Start of the profit period; default financial year start' })
+  @ApiQuery({
+    name: 'startDate',
+    required: false,
+    description: 'Start of the profit period; default financial year start',
+  })
   @ApiQuery({ name: 'asOfDate', required: false })
   @ApiResponse({ status: HttpStatus.OK, description: 'Financial Ratios' })
   getFinancialRatios(
@@ -164,7 +193,10 @@ export class FinancialReportsController {
   }
 
   @Get('revenue-by-customer')
-  @ApiOperation({ summary: 'Revenue before tax per customer (posted sales invoices less credit notes), with the previous period' })
+  @ApiOperation({
+    summary:
+      'Revenue before tax per customer (posted sales invoices less credit notes), with the previous period',
+  })
   @ApiQuery({ name: 'startDate', required: false })
   @ApiQuery({ name: 'endDate', required: false })
   revenueByCustomer(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
@@ -186,7 +218,11 @@ export class FinancialReportsController {
   @ApiQuery({ name: 'type', required: false, enum: ['Income', 'Expense'] })
   @ApiQuery({ name: 'months', required: false, description: '1-36, default 12' })
   @ApiQuery({ name: 'endDate', required: false })
-  monthlyTrend(@Query('type') type?: string, @Query('months') months?: string, @Query('endDate') endDate?: string) {
+  monthlyTrend(
+    @Query('type') type?: string,
+    @Query('months') months?: string,
+    @Query('endDate') endDate?: string,
+  ) {
     return this.analysis.monthlyTrend({ type, months, endDate });
   }
 

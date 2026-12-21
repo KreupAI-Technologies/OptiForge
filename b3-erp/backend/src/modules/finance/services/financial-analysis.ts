@@ -10,7 +10,13 @@ const growth = (current: number, previous: number) =>
   previous ? round2(((current - previous) / Math.abs(previous)) * 100) : null;
 
 /** The part of an amount spread evenly over [start, end] that falls in [from, to]. */
-export function prorate(amount: number, start: string, end: string, from: string, to: string): number {
+export function prorate(
+  amount: number,
+  start: string,
+  end: string,
+  from: string,
+  to: string,
+): number {
   const s = ms(start);
   const e = ms(end);
   if (e < s) return 0;
@@ -30,12 +36,37 @@ export interface SalesDoc {
 }
 
 /** Net revenue (before tax) per customer in the period, with the previous period beside it. */
-export function revenueByParty(docs: SalesDoc[], from: string, to: string, prevFrom: string, prevTo: string) {
-  const map = new Map<string, { partyId: string; partyName: string; invoices: number; creditNotes: number; revenue: number; tax: number; previous: number }>();
+export function revenueByParty(
+  docs: SalesDoc[],
+  from: string,
+  to: string,
+  prevFrom: string,
+  prevTo: string,
+) {
+  const map = new Map<
+    string,
+    {
+      partyId: string;
+      partyName: string;
+      invoices: number;
+      creditNotes: number;
+      revenue: number;
+      tax: number;
+      previous: number;
+    }
+  >();
   for (const d of docs) {
     const day = d.date.slice(0, 10);
     const sign = d.isCreditNote ? -1 : 1;
-    const row = map.get(d.partyId) ?? { partyId: d.partyId, partyName: d.partyName, invoices: 0, creditNotes: 0, revenue: 0, tax: 0, previous: 0 };
+    const row = map.get(d.partyId) ?? {
+      partyId: d.partyId,
+      partyName: d.partyName,
+      invoices: 0,
+      creditNotes: 0,
+      revenue: 0,
+      tax: 0,
+      previous: 0,
+    };
     if (day >= from && day <= to) {
       if (d.isCreditNote) row.creditNotes++;
       else row.invoices++;
@@ -106,7 +137,13 @@ export function monthlyMatrix(
   const totals = months.map((_, i) => round2(lines.reduce((s, l) => s + l.values[i], 0)));
   const last = totals[totals.length - 1] ?? 0;
   const before = totals[totals.length - 2] ?? 0;
-  return { months, lines, totals, total: round2(totals.reduce((s, v) => s + v, 0)), lastMonthChange: growth(last, before) };
+  return {
+    months,
+    lines,
+    totals,
+    total: round2(totals.reduce((s, v) => s + v, 0)),
+    lastMonthChange: growth(last, before),
+  };
 }
 
 export interface CostCenterActual {
@@ -122,7 +159,10 @@ export function costCenterRows(
   budgets: Map<string, number>,
   none: string,
 ) {
-  const keys = new Set<string>([...masters.map((m) => m.code), ...actuals.map((a) => a.costCenter || none)]);
+  const keys = new Set<string>([
+    ...masters.map((m) => m.code),
+    ...actuals.map((a) => a.costCenter || none),
+  ]);
   const meta = new Map(masters.map((m) => [m.code, m]));
   const rows = [...keys].map((code) => {
     const a = actuals.filter((x) => (x.costCenter || none) === code);
@@ -131,7 +171,7 @@ export function costCenterRows(
     const budget = round2(budgets.get(code) ?? 0);
     return {
       code,
-      name: code === none ? 'No cost centre' : meta.get(code)?.name ?? code,
+      name: code === none ? 'No cost centre' : (meta.get(code)?.name ?? code),
       manager: meta.get(code)?.manager ?? null,
       income,
       expense,
@@ -143,5 +183,11 @@ export function costCenterRows(
   });
   return rows
     .filter((r) => r.code !== none || r.income || r.expense)
-    .sort((x, y) => (x.code === none ? 1 : y.code === none ? -1 : y.expense - x.expense || x.code.localeCompare(y.code)));
+    .sort((x, y) =>
+      x.code === none
+        ? 1
+        : y.code === none
+          ? -1
+          : y.expense - x.expense || x.code.localeCompare(y.code),
+    );
 }

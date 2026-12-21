@@ -8,7 +8,10 @@ export class SystemMonitorController {
   constructor(private readonly health_: SystemHealthService) {}
 
   @Get('health')
-  @ApiOperation({ summary: 'Live platform health: database, Redis, queues, outboxes, email, storage, instances (system admins)' })
+  @ApiOperation({
+    summary:
+      'Live platform health: database, Redis, queues, outboxes, email, storage, instances (system admins)',
+  })
   async health() {
     return this.health_.health();
   }
@@ -20,7 +23,10 @@ export class SystemMonitorController {
   }
 
   @Get('performance')
-  @ApiOperation({ summary: 'Telemetry time series across instances, plus busiest routes of this instance (system admins)' })
+  @ApiOperation({
+    summary:
+      'Telemetry time series across instances, plus busiest routes of this instance (system admins)',
+  })
   @ApiQuery({ name: 'hours', required: false })
   async performance(@Query('hours') hours?: string) {
     return this.health_.performance(hours ? Number(hours) : 24);

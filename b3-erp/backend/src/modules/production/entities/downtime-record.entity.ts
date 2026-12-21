@@ -3,11 +3,21 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type DowntimeStatus = 'ongoing' | 'resolved' | 'pending_analysis';
 export type DowntimeType = 'planned' | 'unplanned';
-export type DowntimeRecordCategory = 'breakdown' | 'setup' | 'changeover' | 'maintenance' | 'material_shortage' | 'quality_issue' | 'operator_unavailable' | 'other';
+export type DowntimeRecordCategory =
+  | 'breakdown'
+  | 'setup'
+  | 'changeover'
+  | 'maintenance'
+  | 'material_shortage'
+  | 'quality_issue'
+  | 'operator_unavailable'
+  | 'other';
 
 @Unique('UQ_production_downtime_records_company_downtimeNumber', ['companyId', 'downtimeNumber'])
 @Entity('production_downtime_records')
@@ -18,7 +28,7 @@ export class DowntimeRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'downtime_number'})
+  @Column({ name: 'downtime_number' })
   downtimeNumber: string;
 
   @Column({ type: 'varchar', length: 20, default: 'ongoing' })
@@ -96,12 +106,14 @@ export class DowntimeRecord {
   shiftId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  attachments: {
-    fileName: string;
-    fileUrl: string;
-    fileType: string;
-    uploadedAt: string;
-  }[] | null;
+  attachments:
+    | {
+        fileName: string;
+        fileUrl: string;
+        fileType: string;
+        uploadedAt: string;
+      }[]
+    | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

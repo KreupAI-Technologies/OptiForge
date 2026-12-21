@@ -47,7 +47,11 @@ describePg('Project issues', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id}`,
+        id,
+      ]);
     }
     service = new ProjectIssuesService(ds.getRepository(ProjectIssueEntity));
   });
@@ -61,33 +65,59 @@ describePg('Project issues', () => {
   });
 
   it('runs an issue from logged to closed', async () => {
-    const issue = await as(() => service.create({ title: 'Hood fan noisy', impact: 'High', projectName: 'Harbour Grill' }));
+    const issue = await as(() =>
+      service.create({ title: 'Hood fan noisy', impact: 'High', projectName: 'Harbour Grill' }),
+    );
     expect(issue).toMatchObject({ status: 'Open', raisedBy: 'pm', type: 'Issue' });
     expect(issue.number).toMatch(/^ISS-\d{4}-0001$/);
     const risk = await as(() => service.create({ title: 'Steel price rise', type: 'Risk' }));
     expect(risk.number).toMatch(/^RSK-\d{4}-0001$/);
 
-    expect((await as(() => service.assign(issue.id, { assignedTo: 'Ravi' }))).status).toBe('In Progress');
+    expect((await as(() => service.assign(issue.id, { assignedTo: 'Ravi' }))).status).toBe(
+      'In Progress',
+    );
     await as(() => service.comment(issue.id, { comment: 'Vendor visiting Monday' }));
     await as(() => service.link(issue.id, { itemType: 'Change Order', itemId: 'CO-2026-0001' }));
-    await expect(as(() => service.link(issue.id, { itemType: 'Change Order', itemId: 'CO-2026-0001' }))).rejects.toThrow(/already linked/);
-    const esc = await as(() => service.escalate(issue.id, { escalateTo: 'Ops head', reason: 'Client complained', urgency: 'Critical' }));
+    await expect(
+      as(() => service.link(issue.id, { itemType: 'Change Order', itemId: 'CO-2026-0001' })),
+    ).rejects.toThrow(/already linked/);
+    const esc = await as(() =>
+      service.escalate(issue.id, {
+        escalateTo: 'Ops head',
+        reason: 'Client complained',
+        urgency: 'Critical',
+      }),
+    );
     expect(esc).toMatchObject({ escalationLevel: 1, priority: 'P1', escalatedTo: 'Ops head' });
-    await as(() => service.rootCause(issue.id, { rootCause: 'Loose mount', preventiveMeasures: 'Torque check' }));
-    await expect(as(() => service.setStatus(issue.id, { status: 'Closed' }))).rejects.toThrow(/Use Close/);
-    await expect(as(() => service.close(issue.id, { verified: true }))).rejects.toThrow(/Resolve the issue/);
-    const resolved = await as(() => service.resolve(issue.id, { resolution: 'Remounted fan', actualCost: 2500, actualDays: 1 }));
+    await as(() =>
+      service.rootCause(issue.id, { rootCause: 'Loose mount', preventiveMeasures: 'Torque check' }),
+    );
+    await expect(as(() => service.setStatus(issue.id, { status: 'Closed' }))).rejects.toThrow(
+      /Use Close/,
+    );
+    await expect(as(() => service.close(issue.id, { verified: true }))).rejects.toThrow(
+      /Resolve the issue/,
+    );
+    const resolved = await as(() =>
+      service.resolve(issue.id, { resolution: 'Remounted fan', actualCost: 2500, actualDays: 1 }),
+    );
     expect(resolved).toMatchObject({ status: 'Resolved', resolution: 'Remounted fan' });
     expect(resolved.resolvedDate).toBeTruthy();
-    await expect(as(() => service.close(issue.id, { verified: false }))).rejects.toThrow(/verified/);
-    const closed = await as(() => service.close(issue.id, { verified: true, closureNotes: 'Client signed off' }));
+    await expect(as(() => service.close(issue.id, { verified: false }))).rejects.toThrow(
+      /verified/,
+    );
+    const closed = await as(() =>
+      service.close(issue.id, { verified: true, closureNotes: 'Client signed off' }),
+    );
     expect(closed).toMatchObject({ status: 'Closed', closedBy: 'pm' });
     await expect(as(() => service.update(issue.id, { title: 'x' }))).rejects.toThrow(/closed/);
     expect(closed.activity.filter((a) => a.kind === 'comment')).toHaveLength(1);
     expect(closed.activity.length).toBeGreaterThanOrEqual(8);
     await expect(as(() => service.remove(issue.id))).rejects.toThrow(/Only an open issue/);
 
-    const bulk = await as(() => service.bulk({ ids: [risk.id, issue.id], action: 'priority', value: 'P1' }));
+    const bulk = await as(() =>
+      service.bulk({ ids: [risk.id, issue.id], action: 'priority', value: 'P1' }),
+    );
     expect(bulk.done).toEqual([risk.id]);
     await as(() => service.remove(risk.id));
 

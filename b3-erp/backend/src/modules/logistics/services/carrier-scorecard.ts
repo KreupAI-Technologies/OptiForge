@@ -91,7 +91,10 @@ export function scoreCarriers(
   const chargesByShipment = new Map<string, number>();
   for (const c of charges) {
     if (c.shipmentId) {
-      chargesByShipment.set(c.shipmentId, (chargesByShipment.get(c.shipmentId) ?? 0) + num(c.totalAmount));
+      chargesByShipment.set(
+        c.shipmentId,
+        (chargesByShipment.get(c.shipmentId) ?? 0) + num(c.totalAmount),
+      );
     } else if (c.transportCompanyId) {
       scoreOf(c.transportCompanyId).freightCost += num(c.totalAmount);
     }
@@ -104,7 +107,9 @@ export function scoreCarriers(
     s.shipments++;
     if (ACTIVE.has(sh.status)) s.active++;
     if (FAILED.has(sh.status)) s.failed++;
-    s.freightCost += chargesByShipment.has(sh.id) ? chargesByShipment.get(sh.id)! : num(sh.freightCharges);
+    s.freightCost += chargesByShipment.has(sh.id)
+      ? chargesByShipment.get(sh.id)!
+      : num(sh.freightCharges);
     if (!DELIVERED.has(sh.status)) continue;
     s.delivered++;
     const planned = day(sh.plannedDeliveryDate);
@@ -128,7 +133,9 @@ export function scoreCarriers(
     s.onTimeRate = s.measured ? round((s.onTime / s.measured) * 100, 1) : null;
     s.avgCostPerShipment = s.shipments ? round(s.freightCost / s.shipments) : 0;
     const days = transit.get(id);
-    s.avgTransitDays = days?.length ? round(days.reduce((a, b) => a + b, 0) / days.length, 1) : null;
+    s.avgTransitDays = days?.length
+      ? round(days.reduce((a, b) => a + b, 0) / days.length, 1)
+      : null;
   }
   return out;
 }

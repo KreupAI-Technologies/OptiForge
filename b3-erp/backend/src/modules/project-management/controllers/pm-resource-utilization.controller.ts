@@ -19,12 +19,19 @@ export class PmResourceUtilizationController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmResourceUtilizationEntity)) body: Partial<PmResourceUtilizationEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmResourceUtilizationEntity))
+    body: Partial<PmResourceUtilizationEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmResourceUtilizationEntity)) body: Partial<PmResourceUtilizationEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmResourceUtilizationEntity))
+    body: Partial<PmResourceUtilizationEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

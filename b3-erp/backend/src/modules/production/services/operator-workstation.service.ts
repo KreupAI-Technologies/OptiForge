@@ -1,11 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { OperatorWorkstation, WorkstationStatus, WorkstationType } from '../entities/operator-workstation.entity';
+import {
+  OperatorWorkstation,
+  WorkstationStatus,
+  WorkstationType,
+} from '../entities/operator-workstation.entity';
 
 @Injectable()
 export class OperatorWorkstationService {
@@ -20,7 +20,9 @@ export class OperatorWorkstationService {
     });
 
     if (existing) {
-      throw new BadRequestException(`Operator Workstation ${createDto.workstationCode} already exists`);
+      throw new BadRequestException(
+        `Operator Workstation ${createDto.workstationCode} already exists`,
+      );
     }
 
     const workstation = this.operatorWorkstationRepository.create(createDto);
@@ -44,11 +46,15 @@ export class OperatorWorkstationService {
     }
 
     if (filters?.workstationType) {
-      query.andWhere('workstation.workstationType = :workstationType', { workstationType: filters.workstationType });
+      query.andWhere('workstation.workstationType = :workstationType', {
+        workstationType: filters.workstationType,
+      });
     }
 
     if (filters?.productionLineId) {
-      query.andWhere('workstation.productionLineId = :productionLineId', { productionLineId: filters.productionLineId });
+      query.andWhere('workstation.productionLineId = :productionLineId', {
+        productionLineId: filters.productionLineId,
+      });
     }
 
     query.orderBy('workstation.workstationName', 'ASC');
@@ -74,7 +80,11 @@ export class OperatorWorkstationService {
     await this.operatorWorkstationRepository.remove(workstation);
   }
 
-  async assignOperator(id: string, operatorId: string, operatorName: string): Promise<OperatorWorkstation> {
+  async assignOperator(
+    id: string,
+    operatorId: string,
+    operatorName: string,
+  ): Promise<OperatorWorkstation> {
     const workstation = await this.findOne(id);
     workstation.currentOperatorId = operatorId;
     workstation.currentOperatorName = operatorName;
@@ -91,7 +101,11 @@ export class OperatorWorkstationService {
     return this.operatorWorkstationRepository.save(workstation);
   }
 
-  async assignWorkOrder(id: string, workOrderId: string, operationId: string): Promise<OperatorWorkstation> {
+  async assignWorkOrder(
+    id: string,
+    workOrderId: string,
+    operationId: string,
+  ): Promise<OperatorWorkstation> {
     const workstation = await this.findOne(id);
     workstation.currentWorkOrderId = workOrderId;
     workstation.currentOperationId = operationId;
@@ -114,21 +128,23 @@ export class OperatorWorkstationService {
     const workstations = await this.findAll({ companyId });
 
     const statusCounts = {
-      active: workstations.filter(w => w.status === 'active').length,
-      idle: workstations.filter(w => w.status === 'idle').length,
-      maintenance: workstations.filter(w => w.status === 'maintenance').length,
-      offline: workstations.filter(w => w.status === 'offline').length,
+      active: workstations.filter((w) => w.status === 'active').length,
+      idle: workstations.filter((w) => w.status === 'idle').length,
+      maintenance: workstations.filter((w) => w.status === 'maintenance').length,
+      offline: workstations.filter((w) => w.status === 'offline').length,
     };
 
-    const avgEfficiency = workstations
-      .filter(w => w.performanceMetrics?.efficiency)
-      .reduce((sum, w) => sum + (w.performanceMetrics?.efficiency || 0), 0) / (workstations.filter(w => w.performanceMetrics?.efficiency).length || 1);
+    const avgEfficiency =
+      workstations
+        .filter((w) => w.performanceMetrics?.efficiency)
+        .reduce((sum, w) => sum + (w.performanceMetrics?.efficiency || 0), 0) /
+      (workstations.filter((w) => w.performanceMetrics?.efficiency).length || 1);
 
     return {
       totalWorkstations: workstations.length,
       statusDistribution: statusCounts,
       averageEfficiency: avgEfficiency,
-      activeWorkstations: workstations.filter(w => w.status === 'active'),
+      activeWorkstations: workstations.filter((w) => w.status === 'active'),
     };
   }
 }

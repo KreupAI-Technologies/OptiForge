@@ -118,7 +118,11 @@ export function toSeries(rows: SampleRow[], bucketMin: number): SeriesPoint[] {
       const errors = list.reduce((a, r) => a + (r.errors5xx ?? 0), 0);
       const weighted = list.filter((r) => r.avgMs != null && r.requests > 0);
       const weightedAvg = weighted.length
-        ? Math.round((weighted.reduce((a, r) => a + r.avgMs! * r.requests, 0) / weighted.reduce((a, r) => a + r.requests, 0)) * 10) / 10
+        ? Math.round(
+            (weighted.reduce((a, r) => a + r.avgMs! * r.requests, 0) /
+              weighted.reduce((a, r) => a + r.requests, 0)) *
+              10,
+          ) / 10
         : null;
       return {
         at: new Date(key).toISOString(),

@@ -10,10 +10,7 @@ export class LaborCostRateService {
     private laborCostRateRepository: Repository<LaborCostRate>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<LaborCostRate>,
-  ): Promise<LaborCostRate> {
+  async create(companyId: string, data: Partial<LaborCostRate>): Promise<LaborCostRate> {
     const entity = this.laborCostRateRepository.create({ ...data, companyId });
     return this.laborCostRateRepository.save(entity);
   }

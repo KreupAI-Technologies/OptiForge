@@ -1,17 +1,9 @@
-import {
-  Controller,
-  Get,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Query, HttpCode, HttpStatus } from '@nestjs/common';
 import { VendorPerformanceAnalyticsService } from '../services/vendor-performance-analytics.service';
 
 @Controller('procurement/vendor-performance')
 export class VendorPerformanceAnalyticsController {
-  constructor(
-    private readonly service: VendorPerformanceAnalyticsService,
-  ) {}
+  constructor(private readonly service: VendorPerformanceAnalyticsService) {}
 
   /** ?period=month|quarter|year (default quarter), ?category= vendor category. */
   @Get('overview')

@@ -3,7 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { CrmCustomer } from '../../crm/entities/crm-customer.entity';
-import { actor, daysBetween, money, periodEnd, pushEvent, startOfDay } from '../common/after-sales-util';
+import {
+  actor,
+  daysBetween,
+  money,
+  periodEnd,
+  pushEvent,
+  startOfDay,
+} from '../common/after-sales-util';
 import {
   ApproveClaimDto,
   CloseClaimDto,
@@ -57,7 +64,8 @@ export class WarrantiesService {
     @InjectRepository(WarrantyRecord) private readonly repo: Repository<WarrantyRecord>,
     @InjectRepository(WarrantyClaimRecord) private readonly claims: Repository<WarrantyClaimRecord>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
-    @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly requests: Repository<ServiceRequestRecord>,
   ) {}
 
   // ─── Warranties ────────────────────────────────────────────────────────────
@@ -66,12 +74,16 @@ export class WarrantiesService {
     const serial = dto.serialNumber.trim();
     const purchase = new Date(dto.purchaseDate);
     const start = dto.warrantyStartDate ? new Date(dto.warrantyStartDate) : purchase;
-    if (start < startOfDay(purchase)) throw new BadRequestException('The warranty cannot start before the purchase date');
+    if (start < startOfDay(purchase))
+      throw new BadRequestException('The warranty cannot start before the purchase date');
     const end = periodEnd(start, dto.durationMonths);
-    const live = (await this.repo.find({ where: { serialNumber: serial, isActive: true, status: 'active' } })).find(
-      (w) => coverEnd(w) >= start,
-    );
-    if (live) throw new BadRequestException(`Serial ${serial} is already covered by ${live.warrantyNumber}`);
+    const live = (
+      await this.repo.find({ where: { serialNumber: serial, isActive: true, status: 'active' } })
+    ).find((w) => coverEnd(w) >= start);
+    if (live)
+      throw new BadRequestException(
+        `Serial ${serial} is already covered by ${live.warrantyNumber}`,
+      );
 
     const w = this.repo.create({
       productName: dto.productName.trim(),
@@ -106,13 +118,20 @@ export class WarrantiesService {
     });
     w.warrantyNumber = number;
     w.warrantyCode = number;
-    pushEvent(w, 'registered', `${dto.durationMonths} months, ${dto.coverageType.replace('_', ' ')}`);
+    pushEvent(
+      w,
+      'registered',
+      `${dto.durationMonths} months, ${dto.coverageType.replace('_', ' ')}`,
+    );
     return this.view(await this.repo.save(w));
   }
 
   /** state: active, expiring, expired, void (comma separated). */
   async findAll(f: { state?: string; customerId?: string; search?: string } = {}) {
-    const qb = this.repo.createQueryBuilder('w').where('w.isActive = true').orderBy('w.warrantyEndDate', 'ASC');
+    const qb = this.repo
+      .createQueryBuilder('w')
+      .where('w.isActive = true')
+      .orderBy('w.warrantyEndDate', 'ASC');
     if (f.customerId) qb.andWhere('w.customerId = :c', { c: f.customerId });
     if (f.search) {
       qb.andWhere(
@@ -130,7 +149,10 @@ export class WarrantiesService {
 
   async findOne(id: string) {
     const w = await this.load(id);
-    const claims = await this.claims.find({ where: { warrantyId: w.id, isActive: true }, order: { claimDate: 'DESC' } });
+    const claims = await this.claims.find({
+      where: { warrantyId: w.id, isActive: true },
+      order: { claimDate: 'DESC' },
+    });
     return { ...this.view(w), claims: claims.map((c) => this.claimView(c)) };
   }
 
@@ -155,13 +177,19 @@ export class WarrantiesService {
     if (w.status === 'void') throw new BadRequestException('A void warranty cannot be extended');
     const end = coverEnd(w);
     if (daysBetween(end, new Date()) > 90) {
-      throw new BadRequestException('The warranty ended more than 90 days ago; register a new one instead');
+      throw new BadRequestException(
+        'The warranty ended more than 90 days ago; register a new one instead',
+      );
     }
     const from = end < new Date() ? new Date() : new Date(end.getTime() + 1000);
     w.extendedWarrantyEnd = periodEnd(from, dto.months);
     w.extensionCost = money(Number(w.extensionCost ?? 0) + (dto.cost ?? 0));
     w.warrantyTypeName = 'extended';
-    pushEvent(w, 'extended', `+${dto.months} months to ${w.extendedWarrantyEnd.toISOString().slice(0, 10)}${dto.cost ? `, cost ${money(dto.cost)}` : ''}${dto.note ? `: ${dto.note}` : ''}`);
+    pushEvent(
+      w,
+      'extended',
+      `+${dto.months} months to ${w.extendedWarrantyEnd.toISOString().slice(0, 10)}${dto.cost ? `, cost ${money(dto.cost)}` : ''}${dto.note ? `: ${dto.note}` : ''}`,
+    );
     return this.view(await this.repo.save(w));
   }
 
@@ -170,7 +198,9 @@ export class WarrantiesService {
     if (warrantyState(w) === 'void' || warrantyState(w) === 'expired') {
       throw new BadRequestException('Only a live warranty can be transferred');
     }
-    const open = await this.claims.count({ where: { warrantyId: w.id, status: In(['submitted', 'under_review']) } });
+    const open = await this.claims.count({
+      where: { warrantyId: w.id, status: In(['submitted', 'under_review']) },
+    });
     if (open) throw new BadRequestException('Settle the open claims before transferring');
     const previous = w.customerName;
     await this.setCustomer(w, dto.customerId, dto.customerName);
@@ -189,7 +219,9 @@ export class WarrantiesService {
   async void(id: string, reason: string) {
     const w = await this.load(id);
     if (w.status === 'void') throw new BadRequestException('Already void');
-    const open = await this.claims.count({ where: { warrantyId: w.id, status: In(['submitted', 'under_review']) } });
+    const open = await this.claims.count({
+      where: { warrantyId: w.id, status: In(['submitted', 'under_review']) },
+    });
     if (open) throw new BadRequestException('Reject or settle the open claims first');
     w.status = 'void';
     w.voidReason = reason.trim();
@@ -200,7 +232,8 @@ export class WarrantiesService {
   async remove(id: string) {
     const w = await this.load(id);
     const any = await this.claims.count({ where: { warrantyId: w.id } });
-    if (any) throw new BadRequestException('A warranty with claims cannot be deleted; void it instead');
+    if (any)
+      throw new BadRequestException('A warranty with claims cannot be deleted; void it instead');
     w.isActive = false;
     await this.repo.save(w);
     return { deleted: true };
@@ -212,11 +245,25 @@ export class WarrantiesService {
    */
   async coverage(serialNumber: string, date?: string) {
     const at = date ? new Date(date) : new Date();
-    const rows = await this.repo.find({ where: { serialNumber: serialNumber.trim(), isActive: true } });
-    const covering = rows.find((w) => w.status !== 'void' && new Date(w.warrantyStartDate) <= at && coverEnd(w) >= at);
-    if (!covering) return { covered: false, warranty: null, reason: rows.length ? 'Warranty expired or void' : 'No warranty registered' };
+    const rows = await this.repo.find({
+      where: { serialNumber: serialNumber.trim(), isActive: true },
+    });
+    const covering = rows.find(
+      (w) => w.status !== 'void' && new Date(w.warrantyStartDate) <= at && coverEnd(w) >= at,
+    );
+    if (!covering)
+      return {
+        covered: false,
+        warranty: null,
+        reason: rows.length ? 'Warranty expired or void' : 'No warranty registered',
+      };
     const v = this.view(covering);
-    const reason = v.claimsLeft === 0 ? 'Claim limit reached' : v.amountLeft === 0 ? 'Claim value limit reached' : null;
+    const reason =
+      v.claimsLeft === 0
+        ? 'Claim limit reached'
+        : v.amountLeft === 0
+          ? 'Claim value limit reached'
+          : null;
     return { covered: !reason, warranty: v, reason };
   }
 
@@ -237,7 +284,9 @@ export class WarrantiesService {
       claimsByStatus: claimBy,
       pendingClaims: (claimBy.submitted ?? 0) + (claimBy.under_review ?? 0),
       approvalRate: decided.length
-        ? Math.round((decided.filter((c) => c.status !== 'rejected').length / decided.length) * 1000) / 10
+        ? Math.round(
+            (decided.filter((c) => c.status !== 'rejected').length / decided.length) * 1000,
+          ) / 10
         : null,
       approvedValue: money(claims.reduce((s, c) => s + Number(c.approvedAmount ?? 0), 0)),
     };
@@ -248,8 +297,12 @@ export class WarrantiesService {
   async createClaim(warrantyId: string, dto: CreateClaimDto) {
     const w = await this.load(warrantyId);
     const failure = dto.failureDate ? new Date(dto.failureDate) : new Date();
-    if (failure > new Date()) throw new BadRequestException('The failure date cannot be in the future');
-    if (w.status === 'void') throw new BadRequestException(`${w.warrantyNumber} is void${w.voidReason ? `: ${w.voidReason}` : ''}`);
+    if (failure > new Date())
+      throw new BadRequestException('The failure date cannot be in the future');
+    if (w.status === 'void')
+      throw new BadRequestException(
+        `${w.warrantyNumber} is void${w.voidReason ? `: ${w.voidReason}` : ''}`,
+      );
     if (startOfDay(failure) < startOfDay(new Date(w.warrantyStartDate))) {
       throw new BadRequestException(`The failure is before ${w.warrantyNumber} started`);
     }
@@ -258,9 +311,13 @@ export class WarrantiesService {
         `${w.warrantyNumber} ended on ${coverEnd(w).toISOString().slice(0, 10)}; the failure is outside the warranty period`,
       );
     }
-    const pending = await this.claims.count({ where: { warrantyId: w.id, status: In(['submitted', 'under_review']) } });
+    const pending = await this.claims.count({
+      where: { warrantyId: w.id, status: In(['submitted', 'under_review']) },
+    });
     if (w.maxClaimsAllowed != null && w.claimsUsed + pending >= w.maxClaimsAllowed) {
-      throw new BadRequestException(`${w.warrantyNumber} allows ${w.maxClaimsAllowed} claim(s); none left`);
+      throw new BadRequestException(
+        `${w.warrantyNumber} allows ${w.maxClaimsAllowed} claim(s); none left`,
+      );
     }
     if (dto.serviceRequestId) {
       const sr = await this.requests.findOne({ where: { id: dto.serviceRequestId } });
@@ -301,22 +358,34 @@ export class WarrantiesService {
       createdBy: actor(),
       timeline: [],
     });
-    pushEvent(c, 'submitted', `Claimed ${money(parts + labor + other)}, covered ${money(covered)} (${w.coverageType.replace('_', ' ')})`);
+    pushEvent(
+      c,
+      'submitted',
+      `Claimed ${money(parts + labor + other)}, covered ${money(covered)} (${w.coverageType.replace('_', ' ')})`,
+    );
     const saved = await this.claims.save(c);
     pushEvent(w, 'claim_submitted', saved.claimNumber);
     await this.repo.save(w);
     return this.claimView(saved);
   }
 
-  async findAllClaims(f: { status?: string; warrantyId?: string; customerId?: string; search?: string } = {}) {
-    const qb = this.claims.createQueryBuilder('c').where('c.isActive = true').orderBy('c.claimDate', 'DESC');
+  async findAllClaims(
+    f: { status?: string; warrantyId?: string; customerId?: string; search?: string } = {},
+  ) {
+    const qb = this.claims
+      .createQueryBuilder('c')
+      .where('c.isActive = true')
+      .orderBy('c.claimDate', 'DESC');
     if (f.status) qb.andWhere('c.status IN (:...st)', { st: f.status.split(',') });
     if (f.warrantyId) qb.andWhere('c.warrantyId = :w', { w: f.warrantyId });
     if (f.customerId) qb.andWhere('c.customerId = :cu', { cu: f.customerId });
     if (f.search) {
-      qb.andWhere('(c.claimNumber ILIKE :q OR c.customerName ILIKE :q OR c.serialNumber ILIKE :q OR c.warrantyNumber ILIKE :q)', {
-        q: `%${f.search}%`,
-      });
+      qb.andWhere(
+        '(c.claimNumber ILIKE :q OR c.customerName ILIKE :q OR c.serialNumber ILIKE :q OR c.warrantyNumber ILIKE :q)',
+        {
+          q: `%${f.search}%`,
+        },
+      );
     }
     return (await qb.getMany()).map((c) => this.claimView(c));
   }
@@ -336,7 +405,11 @@ export class WarrantiesService {
     c.investigatedAt = new Date();
     const first = c.status === 'submitted';
     c.status = 'under_review';
-    pushEvent(c, first ? 'under_review' : 'investigation_updated', dto.investigationNotes ?? dto.rootCause ?? null);
+    pushEvent(
+      c,
+      first ? 'under_review' : 'investigation_updated',
+      dto.investigationNotes ?? dto.rootCause ?? null,
+    );
     return this.claimView(await this.claims.save(c));
   }
 
@@ -350,13 +423,22 @@ export class WarrantiesService {
     return this.repo.manager.transaction(async (m) => {
       const warranties = m.getRepository(WarrantyRecord);
       const claims = m.getRepository(WarrantyClaimRecord);
-      const w = await warranties.findOne({ where: { id: warrantyId, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      const w = await warranties.findOne({
+        where: { id: warrantyId, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!w) throw new NotFoundException(`Warranty ${warrantyId} not found`);
-      const c = await claims.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      const c = await claims.findOne({
+        where: { id, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!c) throw new NotFoundException(`Warranty claim ${id} not found`);
       this.expect(c, ['submitted', 'under_review'], 'approve');
       if (w.status === 'void') throw new BadRequestException(`${w.warrantyNumber} is void`);
-      const capLeft = w.maxClaimAmount != null ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0)) : Infinity;
+      const capLeft =
+        w.maxClaimAmount != null
+          ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0))
+          : Infinity;
       const limit = Math.min(Number(c.coveredAmount ?? 0), capLeft);
       const amount = dto.approvedAmount ?? limit;
       if (amount > limit + 0.001) {
@@ -365,14 +447,20 @@ export class WarrantiesService {
         );
       }
       if (w.maxClaimsAllowed != null && w.claimsUsed >= w.maxClaimsAllowed) {
-        throw new BadRequestException(`${w.warrantyNumber} has used all ${w.maxClaimsAllowed} claim(s)`);
+        throw new BadRequestException(
+          `${w.warrantyNumber} has used all ${w.maxClaimsAllowed} claim(s)`,
+        );
       }
       c.approvedAmount = money(amount);
       c.approvedBy = actor();
       c.approvedAt = new Date();
       c.approvalNotes = dto.notes?.trim() || null;
       c.status = 'approved';
-      pushEvent(c, 'approved', `${c.approvedAmount}${c.approvalNotes ? `: ${c.approvalNotes}` : ''}`);
+      pushEvent(
+        c,
+        'approved',
+        `${c.approvedAmount}${c.approvalNotes ? `: ${c.approvalNotes}` : ''}`,
+      );
       const saved = await claims.save(c);
       w.claimsUsed += 1;
       w.amountClaimed = money(Number(w.amountClaimed ?? 0) + amount);
@@ -385,7 +473,10 @@ export class WarrantiesService {
   async rejectClaim(id: string, reason: string) {
     return this.repo.manager.transaction(async (m) => {
       const claims = m.getRepository(WarrantyClaimRecord);
-      const c = await claims.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      const c = await claims.findOne({
+        where: { id, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!c) throw new NotFoundException(`Warranty claim ${id} not found`);
       this.expect(c, ['submitted', 'under_review'], 'reject');
       c.status = 'rejected';
@@ -402,7 +493,8 @@ export class WarrantiesService {
     c.resolutionType = dto.resolutionType;
     c.resolution = dto.resolution.trim();
     c.vendorClaimNumber = dto.vendorClaimNumber ?? c.vendorClaimNumber;
-    c.vendorClaimAmount = dto.vendorClaimAmount != null ? money(dto.vendorClaimAmount) : c.vendorClaimAmount;
+    c.vendorClaimAmount =
+      dto.vendorClaimAmount != null ? money(dto.vendorClaimAmount) : c.vendorClaimAmount;
     c.resolvedAt = c.resolvedAt ?? new Date();
     c.closedAt = new Date();
     c.status = 'closed';
@@ -423,7 +515,8 @@ export class WarrantiesService {
       w.customerEmail = w.customerEmail ?? c.email ?? null;
       return;
     }
-    if (!customerName?.trim()) throw new BadRequestException('Pick the customer or enter their name');
+    if (!customerName?.trim())
+      throw new BadRequestException('Pick the customer or enter their name');
     w.customerId = null;
     w.customerName = customerName.trim();
   }
@@ -441,25 +534,33 @@ export class WarrantiesService {
   }
 
   private expect(c: WarrantyClaimRecord, allowed: ClaimStatus[], verb: string) {
-    if (!allowed.includes(c.status)) throw new BadRequestException(`Cannot ${verb} a claim that is ${c.status.replace('_', ' ')}`);
+    if (!allowed.includes(c.status))
+      throw new BadRequestException(`Cannot ${verb} a claim that is ${c.status.replace('_', ' ')}`);
   }
 
   view(w: WarrantyRecord) {
     const now = new Date();
     const end = coverEnd(w);
     const state = warrantyState(w, now);
-    const capLeft = w.maxClaimAmount != null ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0)) : null;
+    const capLeft =
+      w.maxClaimAmount != null
+        ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0))
+        : null;
     return {
       ...w,
       state,
       coverEnd: end,
       daysLeft: state === 'void' ? null : daysBetween(now, end),
-      claimsLeft: w.maxClaimsAllowed != null ? Math.max(0, w.maxClaimsAllowed - w.claimsUsed) : null,
+      claimsLeft:
+        w.maxClaimsAllowed != null ? Math.max(0, w.maxClaimsAllowed - w.claimsUsed) : null,
       amountLeft: capLeft != null ? Number(money(capLeft)) : null,
     };
   }
 
   claimView(c: WarrantyClaimRecord) {
-    return { ...c, ageDays: daysBetween(new Date(c.claimDate), c.closedAt ?? c.resolvedAt ?? new Date()) };
+    return {
+      ...c,
+      ageDays: daysBetween(new Date(c.claimDate), c.closedAt ?? c.resolvedAt ?? new Date()),
+    };
   }
 }

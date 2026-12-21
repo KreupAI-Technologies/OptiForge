@@ -20,7 +20,11 @@ export class NcrService {
     return this.repo.save(entity);
   }
 
-  async findAll(filters?: { status?: string; severity?: string; nonconformanceType?: string }): Promise<Ncr[]> {
+  async findAll(filters?: {
+    status?: string;
+    severity?: string;
+    nonconformanceType?: string;
+  }): Promise<Ncr[]> {
     const query = this.repo.createQueryBuilder('n');
     if (filters?.status) {
       query.andWhere('n.status = :status', { status: filters.status });
@@ -29,7 +33,9 @@ export class NcrService {
       query.andWhere('n.severity = :severity', { severity: filters.severity });
     }
     if (filters?.nonconformanceType) {
-      query.andWhere('n.nonconformanceType = :nonconformanceType', { nonconformanceType: filters.nonconformanceType });
+      query.andWhere('n.nonconformanceType = :nonconformanceType', {
+        nonconformanceType: filters.nonconformanceType,
+      });
     }
     query.orderBy('n.createdAt', 'DESC');
     return query.getMany();

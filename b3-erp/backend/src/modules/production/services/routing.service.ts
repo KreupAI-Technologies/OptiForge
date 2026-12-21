@@ -49,7 +49,8 @@ export class RoutingService {
     routing.totalSetupTime = totalSetup;
     routing.totalRunTimePerUnit = totalRun;
     routing.totalTeardownTime = totalTeardown;
-    routing.totalTimePerUnit = totalSetup / (routing.batchSize || 1) + totalRun + totalTeardown / (routing.batchSize || 1);
+    routing.totalTimePerUnit =
+      totalSetup / (routing.batchSize || 1) + totalRun + totalTeardown / (routing.batchSize || 1);
     routing.totalCostPerUnit = totalCost;
 
     const savedRouting = await this.routingRepository.save(routing);
@@ -100,11 +101,20 @@ export class RoutingService {
 
     // Status moves only through submit/approve; an edit may retire or
     // re-enable an approved routing.
-    const nextStatus = editableStatus(routing.status, updateDto.status, ROUTING_EDIT_MOVES, 'routing');
+    const nextStatus = editableStatus(
+      routing.status,
+      updateDto.status,
+      ROUTING_EDIT_MOVES,
+      'routing',
+    );
     updateDto = { ...updateDto, status: nextStatus };
     if (nextStatus === undefined) delete updateDto.status;
 
-    if (routing.status === RoutingStatus.ACTIVE && nextStatus !== RoutingStatus.INACTIVE && nextStatus !== RoutingStatus.OBSOLETE) {
+    if (
+      routing.status === RoutingStatus.ACTIVE &&
+      nextStatus !== RoutingStatus.INACTIVE &&
+      nextStatus !== RoutingStatus.OBSOLETE
+    ) {
       throw new BadRequestException('Cannot modify active routing. Please create a new version.');
     }
 
@@ -127,7 +137,8 @@ export class RoutingService {
       routing.totalSetupTime = totalSetup;
       routing.totalRunTimePerUnit = totalRun;
       routing.totalTeardownTime = totalTeardown;
-      routing.totalTimePerUnit = totalSetup / (routing.batchSize || 1) + totalRun + totalTeardown / (routing.batchSize || 1);
+      routing.totalTimePerUnit =
+        totalSetup / (routing.batchSize || 1) + totalRun + totalTeardown / (routing.batchSize || 1);
       routing.totalCostPerUnit = totalCost;
       routing.totalOperations = updateDto.operations.length;
     }

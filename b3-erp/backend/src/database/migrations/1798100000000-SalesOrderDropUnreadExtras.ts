@@ -12,10 +12,25 @@ export class SalesOrderDropUnreadExtras1798100000000 implements MigrationInterfa
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     const keys = [
-      'customerCode', 'poDate', 'poValue', 'advanceAmount', 'advanceReceived', 'creditLimit',
-      'creditUtilized', 'packagingRequirements', 'productionOrderId', 'workOrderIds', 'assignedTeam',
-      'estimatedCost', 'estimatedMargin', 'marginPercentage', 'invoiceIds', 'shipmentIds',
-      'returnIds', 'tags', 'documents',
+      'customerCode',
+      'poDate',
+      'poValue',
+      'advanceAmount',
+      'advanceReceived',
+      'creditLimit',
+      'creditUtilized',
+      'packagingRequirements',
+      'productionOrderId',
+      'workOrderIds',
+      'assignedTeam',
+      'estimatedCost',
+      'estimatedMargin',
+      'marginPercentage',
+      'invoiceIds',
+      'shipmentIds',
+      'returnIds',
+      'tags',
+      'documents',
     ];
     await queryRunner.query(
       `UPDATE "sales_orders" SET "attachments" = "attachments" - $1::text[]

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportAutomationRuleService } from '../services/support-automation-rule.service';
 import { SupportAutomationRule } from '../entities/support-automation-rule.entity';
@@ -38,7 +29,8 @@ export class SupportAutomationRuleController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportAutomationRule)) body: Partial<SupportAutomationRule> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAutomationRule))
+    body: Partial<SupportAutomationRule> & { companyId: string },
   ): Promise<SupportAutomationRule> {
     return this.service.create({
       ...body,

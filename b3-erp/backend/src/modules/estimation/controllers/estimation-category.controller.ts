@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { EstimationCategory } from '../entities/estimation-category.entity';
 import { EstimationCategoryService } from '../services/estimation-category.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/categories')
 export class EstimationCategoryController {
-  constructor(
-    private readonly estimationCategoryService: EstimationCategoryService,
-  ) {}
+  constructor(private readonly estimationCategoryService: EstimationCategoryService) {}
 
   @Post()
   create(
@@ -54,10 +42,7 @@ export class EstimationCategoryController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.estimationCategoryService.delete(companyId, id);
   }
 }

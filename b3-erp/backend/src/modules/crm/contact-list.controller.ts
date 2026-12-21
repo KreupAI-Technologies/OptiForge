@@ -40,7 +40,11 @@ export class ContactListController {
   }
 
   @Put(':id/members/:contactId/status')
-  setMemberStatus(@Param('id') id: string, @Param('contactId') contactId: string, @Body() body: ListMemberStatusDto) {
+  setMemberStatus(
+    @Param('id') id: string,
+    @Param('contactId') contactId: string,
+    @Body() body: ListMemberStatusDto,
+  ) {
     return this.service.setMemberStatus(id, contactId, body.status);
   }
 
@@ -69,7 +73,10 @@ export class ContactListController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(ContactList)) data: Partial<ContactList>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ContactList)) data: Partial<ContactList>,
+  ) {
     return this.service.update(id, data);
   }
 

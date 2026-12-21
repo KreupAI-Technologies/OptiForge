@@ -62,42 +62,83 @@ describePg('Safety management and wellness workflows', () => {
   const today = new Date().toISOString().slice(0, 10);
 
   it('Policies, training and committee', async () => {
-    const p = await as('hse', () => mgmt.createPolicy({ title: 'Lock-out tag-out', category: 'Operational Safety', owner: 'HSE head' }));
+    const p = await as('hse', () =>
+      mgmt.createPolicy({
+        title: 'Lock-out tag-out',
+        category: 'Operational Safety',
+        owner: 'HSE head',
+      }),
+    );
     expect(p).toMatchObject({ code: 'SP-001', status: 'draft', version: '1.0' });
     await expect(as('hse', () => mgmt.publishPolicy(p.id))).rejects.toThrow(/cannot publish/);
     const live = await as('plant-head', () => mgmt.publishPolicy(p.id));
     expect(live).toMatchObject({ status: 'active', effectiveDate: today });
     await as('emp1', () => mgmt.acknowledgePolicy(p.id));
-    await expect(as('emp1', () => mgmt.acknowledgePolicy(p.id))).rejects.toThrow(/already acknowledged/);
+    await expect(as('emp1', () => mgmt.acknowledgePolicy(p.id))).rejects.toThrow(
+      /already acknowledged/,
+    );
     const v2 = await as('hse', () => mgmt.revisePolicy(p.id, 'Add contractor isolation'));
     expect(v2).toMatchObject({ status: 'draft', version: '2.0' });
     expect(v2.meta.history[0]).toMatchObject({ version: '1.0', acknowledged: 1 });
     await expect(as('hse', () => mgmt.publishPolicy(p.id))).rejects.toThrow(/cannot publish/);
     // Whoever edits the draft cannot publish it either.
-    await as('plant-head', () => mgmt.updatePolicy(p.id, { title: 'Lock-out tag-out v2', category: 'Operational Safety', owner: 'HSE head' }));
-    await expect(as('plant-head', () => mgmt.publishPolicy(p.id))).rejects.toThrow(/cannot publish/);
+    await as('plant-head', () =>
+      mgmt.updatePolicy(p.id, {
+        title: 'Lock-out tag-out v2',
+        category: 'Operational Safety',
+        owner: 'HSE head',
+      }),
+    );
+    await expect(as('plant-head', () => mgmt.publishPolicy(p.id))).rejects.toThrow(
+      /cannot publish/,
+    );
     const live2 = await as('ops-head', () => mgmt.publishPolicy(p.id));
     expect(live2.meta.acknowledgements).toHaveLength(0);
     // Concurrent acknowledgements are all kept.
-    await Promise.all(['emp2', 'emp3', 'emp4'].map((u) => as(u, () => mgmt.acknowledgePolicy(p.id))));
+    await Promise.all(
+      ['emp2', 'emp3', 'emp4'].map((u) => as(u, () => mgmt.acknowledgePolicy(p.id))),
+    );
     expect((await mgmt.findOne(p.id)).meta.acknowledgements).toHaveLength(3);
     await expect(as('hse', () => mgmt.remove(p.id))).rejects.toThrow(/kept/);
 
     const t = await as('hse', () =>
-      mgmt.scheduleTraining({ title: 'Forklift refresher', category: 'Forklift', memberName: 'Ravi', trainer: 'Ext', scheduledDate: today, validityMonths: 24 }),
+      mgmt.scheduleTraining({
+        title: 'Forklift refresher',
+        category: 'Forklift',
+        memberName: 'Ravi',
+        trainer: 'Ext',
+        scheduledDate: today,
+        validityMonths: 24,
+      }),
     );
     expect(t.code).toMatch(/^STR-\d{4}-0001$/);
     const done = await as('hse', () => mgmt.completeTraining(t.id, { passed: true, score: 88 }));
     expect(done.status).toBe('completed');
     expect(done.reviewDate! > today).toBe(true);
-    await expect(as('hse', () => mgmt.completeTraining(t.id, { passed: true }))).rejects.toThrow(/completed/);
+    await expect(as('hse', () => mgmt.completeTraining(t.id, { passed: true }))).rejects.toThrow(
+      /completed/,
+    );
 
-    await as('hse', () => mgmt.addMember({ memberName: 'Meera', role: 'Chairperson', termEnds: '2099-01-01' }));
-    await expect(as('hse', () => mgmt.addMember({ memberName: 'Anil', role: 'Chairperson', termEnds: '2099-01-01' }))).rejects.toThrow(/already has a Chairperson/);
-    const mt = await as('hse', () => mgmt.scheduleMeeting({ title: 'Q4 safety committee', scheduledDate: today }));
-    await expect(as('hse', () => mgmt.recordMinutes(mt.id, { minutes: 'x', attendees: ['Meera'] }))).rejects.toThrow(/two attendees/);
+    await as('hse', () =>
+      mgmt.addMember({ memberName: 'Meera', role: 'Chairperson', termEnds: '2099-01-01' }),
+    );
+    await expect(
+      as('hse', () =>
+        mgmt.addMember({ memberName: 'Anil', role: 'Chairperson', termEnds: '2099-01-01' }),
+      ),
+    ).rejects.toThrow(/already has a Chairperson/);
+    const mt = await as('hse', () =>
+      mgmt.scheduleMeeting({ title: 'Q4 safety committee', scheduledDate: today }),
+    );
+    await expect(
+      as('hse', () => mgmt.recordMinutes(mt.id, { minutes: 'x', attendees: ['Meera'] })),
+    ).rejects.toThrow(/two attendees/);
     const { meeting, actions } = await as('hse', () =>
-      mgmt.recordMinutes(mt.id, { minutes: 'Reviewed near misses', attendees: ['Meera', 'Ravi'], actions: [{ title: 'Repaint walkways', owner: 'Maint', due: today, priority: 'High' }] }),
+      mgmt.recordMinutes(mt.id, {
+        minutes: 'Reviewed near misses',
+        attendees: ['Meera', 'Ravi'],
+        actions: [{ title: 'Repaint walkways', owner: 'Maint', due: today, priority: 'High' }],
+      }),
     );
     expect(meeting).toMatchObject({ status: 'completed', participants: 2 });
     expect(actions[0]).toMatchObject({ recordType: 'committee-action', status: 'open' });
@@ -105,19 +146,55 @@ describePg('Safety management and wellness workflows', () => {
     expect(a.status).toBe('done');
 
     // Generic create is only for procedures.
-    await expect(mgmt.create({ companyId: A, recordType: 'policy', title: 'x' } as any)).rejects.toThrow(/policy, training/);
+    await expect(
+      mgmt.create({ companyId: A, recordType: 'policy', title: 'x' } as any),
+    ).rejects.toThrow(/policy, training/);
   });
 
   it('Checkups, programmes, exposures and ergonomics', async () => {
-    const c = await as('ohc', () => wellness.scheduleCheckup({ employeeName: 'Ravi', category: 'Annual', scheduledDate: today, provider: 'OHC' }));
-    await expect(as('ohc', () => wellness.scheduleCheckup({ employeeName: 'Ravi', category: 'Annual', scheduledDate: today, provider: 'OHC' }))).rejects.toThrow(/already has/);
-    await expect(as('ohc', () => wellness.recordCheckup(c.id, { result: 'Fit with restrictions', nextDueMonths: 12 }))).rejects.toThrow(/restrictions/);
-    const r = await as('ohc', () => wellness.recordCheckup(c.id, { result: 'Fit with restrictions', restrictions: 'No work at height', nextDueMonths: 6 }));
+    const c = await as('ohc', () =>
+      wellness.scheduleCheckup({
+        employeeName: 'Ravi',
+        category: 'Annual',
+        scheduledDate: today,
+        provider: 'OHC',
+      }),
+    );
+    await expect(
+      as('ohc', () =>
+        wellness.scheduleCheckup({
+          employeeName: 'Ravi',
+          category: 'Annual',
+          scheduledDate: today,
+          provider: 'OHC',
+        }),
+      ),
+    ).rejects.toThrow(/already has/);
+    await expect(
+      as('ohc', () =>
+        wellness.recordCheckup(c.id, { result: 'Fit with restrictions', nextDueMonths: 12 }),
+      ),
+    ).rejects.toThrow(/restrictions/);
+    const r = await as('ohc', () =>
+      wellness.recordCheckup(c.id, {
+        result: 'Fit with restrictions',
+        restrictions: 'No work at height',
+        nextDueMonths: 6,
+      }),
+    );
     expect(r).toMatchObject({ status: 'completed', riskLevel: 'Medium' });
     expect(r.nextDue! > today).toBe(true);
 
     const end = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-    const prog = await as('hr', () => wellness.createProgram({ title: 'Step challenge', category: 'Physical fitness', scheduledDate: today, endDate: end, capacity: 1 }));
+    const prog = await as('hr', () =>
+      wellness.createProgram({
+        title: 'Step challenge',
+        category: 'Physical fitness',
+        scheduledDate: today,
+        endDate: end,
+        capacity: 1,
+      }),
+    );
     const joined = await as('emp1', () => wellness.enroll(prog.id));
     expect(joined.participants).toBe(1);
     await expect(as('emp2', () => wellness.enroll(prog.id))).rejects.toThrow(/full/);
@@ -125,17 +202,51 @@ describePg('Safety management and wellness workflows', () => {
     const left = await as('emp1', () => wellness.withdraw(prog.id));
     expect(left.participants).toBe(0);
 
-    const ok = await as('ohc', () => wellness.recordExposure({ exposureType: 'Noise', title: 'Press shop', value: 80, limit: 85, unit: 'dB(A)' }));
+    const ok = await as('ohc', () =>
+      wellness.recordExposure({
+        exposureType: 'Noise',
+        title: 'Press shop',
+        value: 80,
+        limit: 85,
+        unit: 'dB(A)',
+      }),
+    );
     expect(ok).toMatchObject({ status: 'within-limit', riskLevel: 'Medium' });
-    await expect(as('ohc', () => wellness.resolveExposure(ok.id, 'x'))).rejects.toThrow(/Only an exceeded/);
-    const bad = await as('ohc', () => wellness.recordExposure({ exposureType: 'Dust', title: 'Grinding', value: 12, limit: 10, unit: 'mg/m3' }));
+    await expect(as('ohc', () => wellness.resolveExposure(ok.id, 'x'))).rejects.toThrow(
+      /Only an exceeded/,
+    );
+    const bad = await as('ohc', () =>
+      wellness.recordExposure({
+        exposureType: 'Dust',
+        title: 'Grinding',
+        value: 12,
+        limit: 10,
+        unit: 'mg/m3',
+      }),
+    );
     expect(bad).toMatchObject({ status: 'exceeded', riskLevel: 'High' });
-    const fixed = await as('ohc', () => wellness.resolveExposure(bad.id, 'Local exhaust ventilation fitted'));
+    const fixed = await as('ohc', () =>
+      wellness.resolveExposure(bad.id, 'Local exhaust ventilation fitted'),
+    );
     expect(fixed.status).toBe('resolved');
 
-    const e = await as('ohc', () => wellness.scheduleErgo({ employeeName: 'Anu', title: 'Assembly bench 3', scheduledDate: today, provider: 'Physio' }));
-    await expect(as('ohc', () => wellness.recordErgo(e.id, { score: 65, recommendations: [] }))).rejects.toThrow(/High risk/);
-    const res = await as('ohc', () => wellness.recordErgo(e.id, { score: 65, recommendations: ['Raise bench 10 cm', 'Anti-fatigue mat'] }));
+    const e = await as('ohc', () =>
+      wellness.scheduleErgo({
+        employeeName: 'Anu',
+        title: 'Assembly bench 3',
+        scheduledDate: today,
+        provider: 'Physio',
+      }),
+    );
+    await expect(
+      as('ohc', () => wellness.recordErgo(e.id, { score: 65, recommendations: [] })),
+    ).rejects.toThrow(/High risk/);
+    const res = await as('ohc', () =>
+      wellness.recordErgo(e.id, {
+        score: 65,
+        recommendations: ['Raise bench 10 cm', 'Anti-fatigue mat'],
+      }),
+    );
     expect(res).toMatchObject({ status: 'action-required', riskLevel: 'High' });
     await as('maint', () => wellness.completeRecommendation(e.id, 0));
     const fin = await as('maint', () => wellness.completeRecommendation(e.id, 1));

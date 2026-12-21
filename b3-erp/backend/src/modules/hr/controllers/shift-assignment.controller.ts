@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ShiftAssignmentService } from '../services/shift-assignment.service';
 import { ShiftAssignment } from '../entities/shift-assignment.entity';
@@ -31,7 +22,8 @@ export class ShiftAssignmentController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(ShiftAssignment)) body: Partial<ShiftAssignment> & { companyId: string },
+    @Body(new EntityBodyPipe(ShiftAssignment))
+    body: Partial<ShiftAssignment> & { companyId: string },
   ): Promise<ShiftAssignment> {
     return this.service.create({
       ...body,

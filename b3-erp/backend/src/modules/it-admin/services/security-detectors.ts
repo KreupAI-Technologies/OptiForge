@@ -47,7 +47,8 @@ export const DETECTORS: DetectorDef[] = [
   {
     key: 'password_spray',
     name: 'Many accounts tried from one address',
-    description: 'Failed sign-ins on several different accounts from the same IP address within the window.',
+    description:
+      'Failed sign-ins on several different accounts from the same IP address within the window.',
     category: 'Authentication',
     severity: 'critical',
     signal: 'login_failed',
@@ -66,7 +67,8 @@ export const DETECTORS: DetectorDef[] = [
   {
     key: 'network_blocked',
     name: 'Sign-in from a blocked network',
-    description: "A correct sign-in was refused because the address is not on the company's IP allow-list.",
+    description:
+      "A correct sign-in was refused because the address is not on the company's IP allow-list.",
     category: 'Access Control',
     severity: 'high',
     signal: 'network_blocked',
@@ -75,7 +77,8 @@ export const DETECTORS: DetectorDef[] = [
   {
     key: 'refresh_reused',
     name: 'Session token used twice',
-    description: 'An old refresh token was presented again, which usually means it was copied. The session was ended.',
+    description:
+      'An old refresh token was presented again, which usually means it was copied. The session was ended.',
     category: 'Session',
     severity: 'critical',
     signal: 'refresh_reused',
@@ -84,7 +87,8 @@ export const DETECTORS: DetectorDef[] = [
   {
     key: 'access_denied',
     name: 'Repeated permission refusals',
-    description: 'One user was refused by permission checks many times within the window (probing for access).',
+    description:
+      'One user was refused by permission checks many times within the window (probing for access).',
     category: 'Access Control',
     severity: 'medium',
     signal: 'access_denied',
@@ -94,7 +98,8 @@ export const DETECTORS: DetectorDef[] = [
   {
     key: 'new_network_signin',
     name: 'Sign-in from a new address',
-    description: 'A user signed in from an IP address none of their sessions used in the last 90 days.',
+    description:
+      'A user signed in from an IP address none of their sessions used in the last 90 days.',
     category: 'Account',
     severity: 'low',
     signal: 'login_succeeded',
@@ -151,12 +156,14 @@ export interface EffectiveRule {
 }
 
 export function effectiveRule(def: DetectorDef, row?: RuleOverrides | null): EffectiveRule {
-  const severity = ALERT_SEVERITIES.includes(row?.severity as AlertSeverity) ? (row!.severity as AlertSeverity) : def.severity;
+  const severity = ALERT_SEVERITIES.includes(row?.severity as AlertSeverity)
+    ? (row!.severity as AlertSeverity)
+    : def.severity;
   return {
     enabled: row?.enabled ?? def.enabledByDefault,
     severity,
-    threshold: def.counted ? row?.threshold ?? def.counted.threshold : null,
-    windowMinutes: def.counted ? row?.windowMinutes ?? def.counted.windowMinutes : null,
+    threshold: def.counted ? (row?.threshold ?? def.counted.threshold) : null,
+    windowMinutes: def.counted ? (row?.windowMinutes ?? def.counted.windowMinutes) : null,
     notifyAdmins: row?.notifyAdmins ?? true,
     notifyInApp: row?.notifyInApp ?? true,
     notifyEmails: (row?.notifyEmails ?? []).filter(Boolean),
@@ -177,7 +184,9 @@ export function ruleProblems(def: DetectorDef, input: RuleOverrides): string[] {
     } else {
       const t = input.threshold;
       if (t != null && (!Number.isInteger(t) || t < def.counted.min || t > def.counted.max)) {
-        problems.push(`Threshold must be a whole number from ${def.counted.min} to ${def.counted.max}`);
+        problems.push(
+          `Threshold must be a whole number from ${def.counted.min} to ${def.counted.max}`,
+        );
       }
       const w = input.windowMinutes;
       if (w != null && (!Number.isInteger(w) || w < 1 || w > 1440)) {
@@ -203,34 +212,72 @@ export function cooldownMinutes(rule: EffectiveRule): number {
   return Math.max(60, rule.windowMinutes ?? 0);
 }
 
-export function alertText(def: DetectorDef, s: SecuritySignal, count: number | null, rule: EffectiveRule): { title: string; description: string } {
+export function alertText(
+  def: DetectorDef,
+  s: SecuritySignal,
+  count: number | null,
+  rule: EffectiveRule,
+): { title: string; description: string } {
   const who = s.username || s.userId || 'unknown user';
   const from = s.ip ? ` from ${s.ip}` : '';
   switch (def.key) {
     case 'failed_logins':
-      return { title: `${count} failed sign-ins for ${who}`, description: `${count} wrong passwords for ${who} within ${rule.windowMinutes} minutes${from}.` };
+      return {
+        title: `${count} failed sign-ins for ${who}`,
+        description: `${count} wrong passwords for ${who} within ${rule.windowMinutes} minutes${from}.`,
+      };
     case 'password_spray':
-      return { title: `${count} accounts tried from ${s.ip ?? 'one address'}`, description: `Failed sign-ins on ${count} different accounts from ${s.ip ?? 'one address'} within ${rule.windowMinutes} minutes.` };
+      return {
+        title: `${count} accounts tried from ${s.ip ?? 'one address'}`,
+        description: `Failed sign-ins on ${count} different accounts from ${s.ip ?? 'one address'} within ${rule.windowMinutes} minutes.`,
+      };
     case 'account_locked': {
-      const until = typeof s.detail?.lockedUntil === 'string' ? ` until ${s.detail.lockedUntil}` : '';
-      return { title: `Account ${who} locked`, description: `${who} was locked${until} after repeated failed sign-ins${from}.` };
+      const until =
+        typeof s.detail?.lockedUntil === 'string' ? ` until ${s.detail.lockedUntil}` : '';
+      return {
+        title: `Account ${who} locked`,
+        description: `${who} was locked${until} after repeated failed sign-ins${from}.`,
+      };
     }
     case 'network_blocked':
-      return { title: `Blocked sign-in for ${who}`, description: `${who} gave the right password${from}, but that address is not on the IP allow-list.` };
+      return {
+        title: `Blocked sign-in for ${who}`,
+        description: `${who} gave the right password${from}, but that address is not on the IP allow-list.`,
+      };
     case 'refresh_reused':
-      return { title: `Session token reused for ${who}`, description: `A refresh token of ${who} was used a second time${from}. The session was ended; ${who} has to sign in again.` };
+      return {
+        title: `Session token reused for ${who}`,
+        description: `A refresh token of ${who} was used a second time${from}. The session was ended; ${who} has to sign in again.`,
+      };
     case 'access_denied': {
-      const path = typeof s.detail?.path === 'string' ? ` (last: ${s.detail.method ?? ''} ${s.detail.path})` : '';
-      return { title: `${count} refused requests by ${who}`, description: `${who} was refused by permission checks ${count} times within ${rule.windowMinutes} minutes${path}.` };
+      const path =
+        typeof s.detail?.path === 'string'
+          ? ` (last: ${s.detail.method ?? ''} ${s.detail.path})`
+          : '';
+      return {
+        title: `${count} refused requests by ${who}`,
+        description: `${who} was refused by permission checks ${count} times within ${rule.windowMinutes} minutes${path}.`,
+      };
     }
     case 'new_network_signin':
-      return { title: `${who} signed in from a new address`, description: `${who} signed in${from}; none of their sessions in the last 90 days used it.` };
+      return {
+        title: `${who} signed in from a new address`,
+        description: `${who} signed in${from}; none of their sessions in the last 90 days used it.`,
+      };
     case 'mfa_disabled':
-      return { title: `Two-factor sign-in turned off by ${who}`, description: `${who} turned off two-factor authentication${from}.` };
+      return {
+        title: `Two-factor sign-in turned off by ${who}`,
+        description: `${who} turned off two-factor authentication${from}.`,
+      };
     case 'admin_role_granted': {
-      const roles = Array.isArray(s.detail?.roles) ? (s.detail!.roles as string[]).join(', ') : 'an administration role';
+      const roles = Array.isArray(s.detail?.roles)
+        ? (s.detail!.roles as string[]).join(', ')
+        : 'an administration role';
       const by = typeof s.detail?.grantedBy === 'string' ? ` by ${s.detail.grantedBy}` : '';
-      return { title: `Administrator access given to ${who}`, description: `${who} was given ${roles}${by}.` };
+      return {
+        title: `Administrator access given to ${who}`,
+        description: `${who} was given ${roles}${by}.`,
+      };
     }
     default:
       return { title: def.name, description: def.description };

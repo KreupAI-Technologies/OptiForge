@@ -14,7 +14,13 @@ import { ExpenseApprovalRule } from '../entities/expense-approval-rule.entity';
 import { ExpenseCategory } from '../entities/expense-category.entity';
 import { ExpenseClaim } from '../entities/expense-claim.entity';
 import { actor, stripWorkflow, today, transition } from '../expenses/approval-flow';
-import { findCategory, matchRule, nextApproval, orderedLevels, policyViolations } from '../expenses/expense-policy';
+import {
+  findCategory,
+  matchRule,
+  nextApproval,
+  orderedLevels,
+  policyViolations,
+} from '../expenses/expense-policy';
 import { signedInUserHoldsRole } from '../expenses/role-check';
 
 /**
@@ -80,8 +86,10 @@ export class ExpenseClaimService {
   }
 
   private check(c: Partial<ExpenseClaim>) {
-    if (!(Number(c.amount) > 0)) throw new BadRequestException('The claim amount must be more than zero');
-    if (!c.employeeName?.trim()) throw new BadRequestException('Name the employee the claim is for');
+    if (!(Number(c.amount) > 0))
+      throw new BadRequestException('The claim amount must be more than zero');
+    if (!c.employeeName?.trim())
+      throw new BadRequestException('Name the employee the claim is for');
   }
 
   /** New claim: saved as a draft, or submitted straight away when status is pending. */
@@ -124,7 +132,8 @@ export class ExpenseClaimService {
 
   async remove(id: string): Promise<void> {
     const entity = await this.findOne(id);
-    if (entity.status !== 'draft') throw new BadRequestException('Only a draft claim can be deleted');
+    if (entity.status !== 'draft')
+      throw new BadRequestException('Only a draft claim can be deleted');
     await this.repo.remove(entity);
   }
 
@@ -136,7 +145,13 @@ export class ExpenseClaimService {
       this.repo,
       id,
       ['draft', 'rejected'],
-      { status: 'pending', submittedDate: today(), rejectionReason: null as any, approvalLevel: 0, approvalTrail: null },
+      {
+        status: 'pending',
+        submittedDate: today(),
+        rejectionReason: null as any,
+        approvalLevel: 0,
+        approvalTrail: null,
+      },
       'Claim',
     );
   }
@@ -149,32 +164,62 @@ export class ExpenseClaimService {
   async approve(id: string) {
     const c = await this.findOne(id);
     assertNotOwnRecord(c as any);
-    if (c.status !== 'pending') throw new BadRequestException(`The claim is ${c.status}; this needs it to be pending`);
+    if (c.status !== 'pending')
+      throw new BadRequestException(`The claim is ${c.status}; this needs it to be pending`);
     const { levels } = await this.approvalPlan(c);
     const who = actor();
     const trail = c.approvalTrail ?? [];
     const done = c.approvalLevel ?? 0;
     const step = nextApproval(levels, trail, done, who);
     if (step.refusal) throw new ForbiddenException(step.refusal);
-    if (step.level && !TenantContext.current()?.isSystemAdmin && !(await signedInUserHoldsRole(this.dataSource, step.level.role))) {
-      throw new ForbiddenException(`Level ${step.level.level} of this claim needs a holder of the ${step.level.role} role`);
+    if (
+      step.level &&
+      !TenantContext.current()?.isSystemAdmin &&
+      !(await signedInUserHoldsRole(this.dataSource, step.level.role))
+    ) {
+      throw new ForbiddenException(
+        `Level ${step.level.level} of this claim needs a holder of the ${step.level.role} role`,
+      );
     }
-    const nextTrail = [...trail, { level: done + 1, role: step.level?.role ?? null, by: who, at: new Date().toISOString() }];
+    const nextTrail = [
+      ...trail,
+      { level: done + 1, role: step.level?.role ?? null, by: who, at: new Date().toISOString() },
+    ];
     const patch: Partial<ExpenseClaim> = step.final
-      ? { status: 'approved', approver: who, approvedDate: today(), approvalLevel: done + 1, approvalTrail: nextTrail }
+      ? {
+          status: 'approved',
+          approver: who,
+          approvedDate: today(),
+          approvalLevel: done + 1,
+          approvalTrail: nextTrail,
+        }
       : { approvalLevel: done + 1, approvalTrail: nextTrail };
-    const res = await this.repo.update({ id, status: 'pending', approvalLevel: done }, patch as any);
+    const res = await this.repo.update(
+      { id, status: 'pending', approvalLevel: done },
+      patch as any,
+    );
     if (!res.affected) throw new ConflictException('The claim changed in the meantime');
     return this.findOne(id);
   }
 
   async reject(id: string, reason: string) {
     if (!reason?.trim()) throw new BadRequestException('Say why the claim is rejected');
-    return transition(this.repo, id, ['pending'], { status: 'rejected', rejectionReason: reason.trim(), approver: actor() }, 'Claim', true);
+    return transition(
+      this.repo,
+      id,
+      ['pending'],
+      { status: 'rejected', rejectionReason: reason.trim(), approver: actor() },
+      'Claim',
+      true,
+    );
   }
 
-  async pay(id: string, input: { paymentMethod: string; paymentReference: string; paidDate?: string }) {
-    if (!input.paymentReference?.trim()) throw new BadRequestException('Enter the payment reference');
+  async pay(
+    id: string,
+    input: { paymentMethod: string; paymentReference: string; paidDate?: string },
+  ) {
+    if (!input.paymentReference?.trim())
+      throw new BadRequestException('Enter the payment reference');
     const c = await this.findOne(id);
     return transition(
       this.repo,

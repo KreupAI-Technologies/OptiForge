@@ -52,9 +52,7 @@ export class FixedAssetController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Post a manual depreciation adjustment for one asset' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated asset' })
-  async manualDepreciation(
-    @Body() body: ManualDepreciationDto,
-  ): Promise<any> {
+  async manualDepreciation(@Body() body: ManualDepreciationDto): Promise<any> {
     return this.service.manualDepreciationEntry(
       body.assetId || body.assetCode || '',
       Number(body.amount),
@@ -95,10 +93,7 @@ export class FixedAssetController {
   @ApiOperation({ summary: 'Update a fixed asset' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Not found' })
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateFixedAssetDto,
-  ): Promise<any> {
+  async update(@Param('id') id: string, @Body() dto: UpdateFixedAssetDto): Promise<any> {
     return this.service.update(id, dto);
   }
 

@@ -29,8 +29,14 @@ export class OrderController {
   async create(@Body() createOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {
     // An order entered here starts as a draft; confirm and approve are steps,
     // and who confirmed or approved it is never taken from the body.
-    const { status: _s, confirmedAt: _ca, confirmedBy: _cb, approvedAt: _aa, approvedBy: _ab, ...body } =
-      createOrderDto ?? {};
+    const {
+      status: _s,
+      confirmedAt: _ca,
+      confirmedBy: _cb,
+      approvedAt: _aa,
+      approvedBy: _ab,
+      ...body
+    } = createOrderDto ?? {};
     createOrderDto = body;
     return this.orderService.create(createOrderDto);
   }
@@ -101,12 +107,7 @@ export class OrderController {
   // Pricing Endpoints
   @Post('pricing/calculate')
   async calculatePrice(
-    @Body() priceRequest: {
-      itemId: string;
-      quantity: number;
-      customerId: string;
-      date?: string;
-    },
+    @Body() priceRequest: { itemId: string; quantity: number; customerId: string; date?: string },
   ) {
     const date = priceRequest.date ? new Date(priceRequest.date) : new Date();
     return this.pricingService.calculatePrice(
@@ -119,18 +120,15 @@ export class OrderController {
 
   @Post('pricing/quote')
   async getQuotePrice(
-    @Body() quoteRequest: {
+    @Body()
+    quoteRequest: {
       items: Array<{ itemId: string; quantity: number }>;
       customerId: string;
       date?: string;
     },
   ) {
     const date = quoteRequest.date ? new Date(quoteRequest.date) : new Date();
-    return this.pricingService.getQuotePrice(
-      quoteRequest.items,
-      quoteRequest.customerId,
-      date,
-    );
+    return this.pricingService.getQuotePrice(quoteRequest.items, quoteRequest.customerId, date);
   }
 
   @Get('pricing/quantity-breaks/:itemId')
@@ -139,20 +137,12 @@ export class OrderController {
   }
 
   @Post('pricing/validate-margin')
-  async validateMargin(
-    @Body() marginData: { sellPrice: number; costPrice: number },
-  ) {
-    return this.pricingService.validateMargin(
-      marginData.sellPrice,
-      marginData.costPrice,
-    );
+  async validateMargin(@Body() marginData: { sellPrice: number; costPrice: number }) {
+    return this.pricingService.validateMargin(marginData.sellPrice, marginData.costPrice);
   }
 
   @Get('pricing/promotions')
-  async getActivePromotions(
-    @Query('date') date?: string,
-    @Query('itemId') itemId?: string,
-  ) {
+  async getActivePromotions(@Query('date') date?: string, @Query('itemId') itemId?: string) {
     const dateObj = date ? new Date(date) : new Date();
     return this.pricingService.getActivePromotions(dateObj, itemId);
   }

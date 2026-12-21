@@ -1,5 +1,13 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /**
  * Product warranty (warranty_registrations).
@@ -18,8 +26,12 @@ export interface AfterSalesEvent {
   note?: string | null;
 }
 
-@Index('warranty_registrations_warrantyCode_companyId_key', ['warrantyCode', 'companyId'], { unique: true })
-@Index('warranty_registrations_warrantyNumber_companyId_key', ['warrantyNumber', 'companyId'], { unique: true })
+@Index('warranty_registrations_warrantyCode_companyId_key', ['warrantyCode', 'companyId'], {
+  unique: true,
+})
+@Index('warranty_registrations_warrantyNumber_companyId_key', ['warrantyNumber', 'companyId'], {
+  unique: true,
+})
 @Index('IDX_warranty_registrations_serial', ['companyId', 'serialNumber'])
 @Entity('warranty_registrations')
 export class WarrantyRecord {

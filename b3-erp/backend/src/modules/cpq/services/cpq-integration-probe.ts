@@ -78,7 +78,10 @@ export async function probeEndpoint(
       return done(false, `Host ${url.hostname} could not be resolved`);
     }
     if (addresses.some(isPrivateAddress)) {
-      return done(false, `${url.hostname} resolves to a private address; private endpoints are not tested from this server`);
+      return done(
+        false,
+        `${url.hostname} resolves to a private address; private endpoints are not tested from this server`,
+      );
     }
   }
   const controller = new AbortController();
@@ -92,13 +95,19 @@ export async function probeEndpoint(
     });
     if (res.status < 400) return done(true, `Reachable (HTTP ${res.status})`, res.status);
     if (res.status === 401 || res.status === 403) {
-      return done(false, `Reachable, but the credentials were refused (HTTP ${res.status})`, res.status);
+      return done(
+        false,
+        `Reachable, but the credentials were refused (HTTP ${res.status})`,
+        res.status,
+      );
     }
     return done(false, `Endpoint answered HTTP ${res.status}`, res.status);
   } catch (err) {
     return done(
       false,
-      controller.signal.aborted ? `No answer within ${timeoutMs / 1000}s` : `Connection failed: ${(err as Error).message}`,
+      controller.signal.aborted
+        ? `No answer within ${timeoutMs / 1000}s`
+        : `Connection failed: ${(err as Error).message}`,
     );
   } finally {
     clearTimeout(timer);

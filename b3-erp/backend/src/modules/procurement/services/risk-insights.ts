@@ -50,11 +50,15 @@ export function registerSummary(rows: RegisterRow[], today: Date) {
   const open = rows.filter((r) => !CLOSED.has(String(r.status ?? '').toLowerCase()));
   const byLevel: Record<Level, number> = { critical: 0, high: 0, medium: 0, low: 0 };
   for (const r of open) {
-    const lvl = (LEVELS as readonly string[]).includes(String(r.riskLevel)) ? (r.riskLevel as Level) : levelOf(num(r.likelihood) || 3, num(r.impact) || 3);
+    const lvl = (LEVELS as readonly string[]).includes(String(r.riskLevel))
+      ? (r.riskLevel as Level)
+      : levelOf(num(r.likelihood) || 3, num(r.impact) || 3);
     byLevel[lvl]++;
   }
   const t = today.toISOString().slice(0, 10);
-  const overdue = open.filter((r) => r.reviewDate && String(new Date(r.reviewDate).toISOString()).slice(0, 10) < t).length;
+  const overdue = open.filter(
+    (r) => r.reviewDate && String(new Date(r.reviewDate).toISOString()).slice(0, 10) < t,
+  ).length;
   // 5x5 heat map of open risks: cell[likelihood-1][impact-1] = count.
   const matrix = Array.from({ length: 5 }, () => Array(5).fill(0) as number[]);
   for (const r of open) {
@@ -92,14 +96,23 @@ export function registerTrend(rows: RegisterRow[], now: Date, labels: string[], 
   const out: Array<{ key: string; month: string } & Record<Level, number>> = [];
   for (let i = months - 1; i >= 0; i--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push({ key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`, month: labels[d.getUTCMonth()], critical: 0, high: 0, medium: 0, low: 0 });
+    out.push({
+      key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`,
+      month: labels[d.getUTCMonth()],
+      critical: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+    });
   }
   for (const r of rows) {
     if (!r.createdAt) continue;
     const d = new Date(r.createdAt);
     const b = out.find((x) => x.key === `${d.getUTCFullYear()}-${d.getUTCMonth()}`);
     if (!b) continue;
-    const lvl = (LEVELS as readonly string[]).includes(String(r.riskLevel)) ? (r.riskLevel as Level) : levelOf(num(r.likelihood) || 3, num(r.impact) || 3);
+    const lvl = (LEVELS as readonly string[]).includes(String(r.riskLevel))
+      ? (r.riskLevel as Level)
+      : levelOf(num(r.likelihood) || 3, num(r.impact) || 3);
     b[lvl]++;
   }
   return out.map(({ key: _k, ...m }) => m);
@@ -120,7 +133,11 @@ export interface VendorSignal {
 
 export function vendorSignals(
   vendors: Array<{ id: string; name: string }>,
-  orders: Array<{ vendorId?: string | null; totalAmount?: number | string | null; status?: string | null }>,
+  orders: Array<{
+    vendorId?: string | null;
+    totalAmount?: number | string | null;
+    status?: string | null;
+  }>,
   evaluations: EvaluationRow[],
   register: RegisterRow[],
 ): VendorSignal[] {
@@ -135,7 +152,8 @@ export function vendorSignals(
   const latest = new Map<string, EvaluationRow>();
   for (const e of evaluations) {
     const cur = latest.get(e.vendorId);
-    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0)) latest.set(e.vendorId, e);
+    if (!cur || new Date(e.evaluationDate ?? 0) > new Date(cur.evaluationDate ?? 0))
+      latest.set(e.vendorId, e);
   }
   const openRisks = new Map<string, number>();
   for (const r of register) {
@@ -148,17 +166,32 @@ export function vendorSignals(
       const score = e ? num(e.overallScore) : null;
       const inv = (x: unknown) => Math.max(0, Math.round(100 - num(x)));
       const level: VendorSignal['level'] =
-        score === null ? 'unassessed' : score < 50 ? 'critical' : score < 65 ? 'high' : score < 80 ? 'medium' : 'low';
+        score === null
+          ? 'unassessed'
+          : score < 50
+            ? 'critical'
+            : score < 65
+              ? 'high'
+              : score < 80
+                ? 'medium'
+                : 'low';
       const s = spend.get(v.id) ?? 0;
       return {
         vendorId: v.id,
         vendorName: v.name,
         spend: s,
         spendShare: total ? Math.round((s / total) * 1000) / 10 : 0,
-        evaluatedAt: e?.evaluationDate ? new Date(e.evaluationDate).toISOString().slice(0, 10) : null,
+        evaluatedAt: e?.evaluationDate
+          ? new Date(e.evaluationDate).toISOString().slice(0, 10)
+          : null,
         evaluationScore: score,
         factors: e
-          ? { quality: inv(e.qualityScore), delivery: inv(e.deliveryScore), price: inv(e.priceScore), compliance: inv(e.complianceScore) }
+          ? {
+              quality: inv(e.qualityScore),
+              delivery: inv(e.deliveryScore),
+              price: inv(e.priceScore),
+              compliance: inv(e.complianceScore),
+            }
           : null,
         level,
         openRisks: openRisks.get(v.id) ?? 0,

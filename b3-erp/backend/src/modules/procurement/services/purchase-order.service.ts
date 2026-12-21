@@ -6,11 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PurchaseOrder, POStatus, POType } from '../entities/purchase-order.entity';
 import { PurchaseOrderItem, POItemStatus } from '../entities/purchase-order-item.entity';
-import {
-  CreatePurchaseOrderDto,
-  UpdatePurchaseOrderDto,
-  PurchaseOrderResponseDto,
-} from '../dto';
+import { CreatePurchaseOrderDto, UpdatePurchaseOrderDto, PurchaseOrderResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
@@ -48,27 +44,35 @@ export class PurchaseOrderService {
     try {
       const po = await this.poRepository.findOne({ where: { id: poId } });
       if (!po) return;
-      const lines = await this.poItemRepository.find({ where: { purchaseOrderId: poId }, order: { lineNumber: 'ASC' } });
-      announceEvent(this.events, type, {
-        purchaseOrderId: po.id,
-        poNumber: po.poNumber,
-        vendorId: po.vendorId,
-        vendorName: po.vendorName,
-        totalAmount: num(po.totalAmount),
-        currency: po.currency,
-        department: po.department,
-        items: lines.map((l) => ({
-          itemId: l.itemId,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          quantity: num(l.orderedQuantity),
-          unit: l.uom,
-          unitPrice: num(l.unitPrice),
-          expectedDate: l.requiredDate ?? undefined,
-        })),
-        expectedDeliveryDate: po.deliveryDate,
-        status: po.status,
-      }, po.companyId);
+      const lines = await this.poItemRepository.find({
+        where: { purchaseOrderId: poId },
+        order: { lineNumber: 'ASC' },
+      });
+      announceEvent(
+        this.events,
+        type,
+        {
+          purchaseOrderId: po.id,
+          poNumber: po.poNumber,
+          vendorId: po.vendorId,
+          vendorName: po.vendorName,
+          totalAmount: num(po.totalAmount),
+          currency: po.currency,
+          department: po.department,
+          items: lines.map((l) => ({
+            itemId: l.itemId,
+            itemCode: l.itemCode,
+            itemName: l.itemName,
+            quantity: num(l.orderedQuantity),
+            unit: l.uom,
+            unitPrice: num(l.unitPrice),
+            expectedDate: l.requiredDate ?? undefined,
+          })),
+          expectedDeliveryDate: po.deliveryDate,
+          status: po.status,
+        },
+        po.companyId,
+      );
     } catch {
       // an event is a side effect; the order is already saved
     }
@@ -119,7 +123,7 @@ export class PurchaseOrderService {
     const poItems = createDto.items.map((item, index) => {
       const lineTotal = item.orderedQuantity * item.unitPrice;
       const discountAmount = (lineTotal * (item.discountPercentage || 0)) / 100;
-      const netUnitPrice = item.unitPrice - (discountAmount / item.orderedQuantity);
+      const netUnitPrice = item.unitPrice - discountAmount / item.orderedQuantity;
       const netLineTotal = lineTotal - discountAmount;
       const itemTaxAmount = (netLineTotal * (item.taxRate || 0)) / 100;
 
@@ -181,7 +185,7 @@ export class PurchaseOrderService {
 
     query.orderBy('po.createdAt', 'DESC');
     const pos = await query.getMany();
-    return pos.map(po => this.mapToResponse(po));
+    return pos.map((po) => this.mapToResponse(po));
   }
 
   async findOne(id: string): Promise<PurchaseOrderResponseDto> {
@@ -224,9 +228,13 @@ export class PurchaseOrderService {
       const saved = await this.poRepository.manager.transaction(async (m) => {
         await m.getRepository(PurchaseOrderItem).delete({ purchaseOrderId: po.id });
         const savedPO = await m.getRepository(PurchaseOrder).save(po);
-        await m.getRepository(PurchaseOrderItem).save(
-          lines.map((l) => m.getRepository(PurchaseOrderItem).create({ ...l, purchaseOrderId: po.id })),
-        );
+        await m
+          .getRepository(PurchaseOrderItem)
+          .save(
+            lines.map((l) =>
+              m.getRepository(PurchaseOrderItem).create({ ...l, purchaseOrderId: po.id }),
+            ),
+          );
         return savedPO;
       });
       return this.findOne(saved.id);
@@ -293,7 +301,9 @@ export class PurchaseOrderService {
       }
       this.assertStatus(po, [POStatus.SUBMITTED], 'approved');
       if (po.infoRequested) {
-        throw new BadRequestException('Information was requested on this PO; it must be resubmitted first');
+        throw new BadRequestException(
+          'Information was requested on this PO; it must be resubmitted first',
+        );
       }
 
       assertNotOwnRecord(po as unknown as Record<string, unknown>);
@@ -329,7 +339,10 @@ export class PurchaseOrderService {
    * In Progress (open for receipt). Sending the document itself (email or
    * portal) is up to the buyer; this records when and to whom.
    */
-  async send(id: string, data: { sentTo?: string; notes?: string } = {}): Promise<PurchaseOrderResponseDto> {
+  async send(
+    id: string,
+    data: { sentTo?: string; notes?: string } = {},
+  ): Promise<PurchaseOrderResponseDto> {
     const po = await this.load(id);
     this.assertStatus(po, [POStatus.APPROVED], 'sent to the vendor');
     po.status = POStatus.IN_PROGRESS;
@@ -458,7 +471,10 @@ export class PurchaseOrderService {
       const itemRepo = m.getRepository(PurchaseOrderItem);
       await itemRepo.save(lines.map((l) => itemRepo.create({ ...l, purchaseOrderId: po.id })));
 
-      pr.purchaseOrders = [...(pr.purchaseOrders ?? []), { poId: po.id, poNumber, createdAt: new Date() }];
+      pr.purchaseOrders = [
+        ...(pr.purchaseOrders ?? []),
+        { poId: po.id, poNumber, createdAt: new Date() },
+      ];
       pr.status = PRStatus.FULLY_ORDERED;
       await prRepo.save(pr);
       return { poId: po.id, poNumber };
@@ -514,7 +530,14 @@ export class PurchaseOrderService {
 
   async bulkImport(
     rows: any[],
-    meta?: { vendorId?: string; vendorName?: string; deliveryDate?: string; buyerId?: string; buyerName?: string; deliveryAddress?: string },
+    meta?: {
+      vendorId?: string;
+      vendorName?: string;
+      deliveryDate?: string;
+      buyerId?: string;
+      buyerName?: string;
+      deliveryAddress?: string;
+    },
   ): Promise<PurchaseOrderResponseDto> {
     if (!Array.isArray(rows) || rows.length === 0) {
       throw new BadRequestException('rows must be a non-empty array of line items');
@@ -542,7 +565,8 @@ export class PurchaseOrderService {
         unitPrice,
         discountPercentage,
         discountAmount,
-        netUnitPrice: orderedQuantity > 0 ? unitPrice - discountAmount / orderedQuantity : unitPrice,
+        netUnitPrice:
+          orderedQuantity > 0 ? unitPrice - discountAmount / orderedQuantity : unitPrice,
         lineTotal: netLineTotal,
         taxCode: r.taxCode ?? null,
         taxRate,
@@ -619,7 +643,12 @@ export class PurchaseOrderService {
       }
       this.assertStatus(
         po,
-        [POStatus.APPROVED, POStatus.IN_PROGRESS, POStatus.PARTIALLY_RECEIVED, POStatus.FULLY_RECEIVED],
+        [
+          POStatus.APPROVED,
+          POStatus.IN_PROGRESS,
+          POStatus.PARTIALLY_RECEIVED,
+          POStatus.FULLY_RECEIVED,
+        ],
         'closed',
       );
       await releaseBudget(m, po.customFields?.budgetCommitment, num(po.receivedAmount));
@@ -645,11 +674,19 @@ export class PurchaseOrderService {
       }
       this.assertStatus(
         po,
-        [POStatus.DRAFT, POStatus.SUBMITTED, POStatus.REJECTED, POStatus.APPROVED, POStatus.IN_PROGRESS],
+        [
+          POStatus.DRAFT,
+          POStatus.SUBMITTED,
+          POStatus.REJECTED,
+          POStatus.APPROVED,
+          POStatus.IN_PROGRESS,
+        ],
         'cancelled',
       );
       if (num(po.receivedAmount) > 0) {
-        throw new BadRequestException('Goods were received against this PO; close it instead of cancelling');
+        throw new BadRequestException(
+          'Goods were received against this PO; close it instead of cancelling',
+        );
       }
       await releaseBudget(m, po.customFields?.budgetCommitment, 0);
       po.status = POStatus.CANCELLED;
@@ -674,7 +711,7 @@ export class PurchaseOrderService {
       ],
     });
 
-    return pos.map(po => ({
+    return pos.map((po) => ({
       id: po.id,
       poNumber: po.poNumber,
       poDate: po.poDate,
@@ -686,7 +723,9 @@ export class PurchaseOrderService {
     }));
   }
 
-  private async generatePONumber(repo: Repository<PurchaseOrder> = this.poRepository): Promise<string> {
+  private async generatePONumber(
+    repo: Repository<PurchaseOrder> = this.poRepository,
+  ): Promise<string> {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');

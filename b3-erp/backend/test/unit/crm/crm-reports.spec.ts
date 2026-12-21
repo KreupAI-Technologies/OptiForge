@@ -4,7 +4,10 @@ import {
   runReport,
 } from '../../../src/modules/crm/engines/report-runner.engine';
 import { conversionReport, stampWonAt } from '../../../src/modules/crm/engines/conversion-report';
-import { nextScheduledRun, resultToCsv } from '../../../src/modules/crm/services/crm-saved-report.service';
+import {
+  nextScheduledRun,
+  resultToCsv,
+} from '../../../src/modules/crm/services/crm-saved-report.service';
 
 const now = new Date('2026-12-17T12:00:00Z');
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000);
@@ -55,7 +58,13 @@ describe('CRM saved report runner', () => {
 
   it('returns a single total row with no dimensions, even with no data', () => {
     const r = runReport(
-      { dataSource: 'leads', metrics: ['count', 'sum:x'], dimensions: [], filters: [], dateRange: 'all_time' },
+      {
+        dataSource: 'leads',
+        metrics: ['count', 'sum:x'],
+        dimensions: [],
+        filters: [],
+        dateRange: 'all_time',
+      },
       [],
       now,
     );
@@ -64,7 +73,9 @@ describe('CRM saved report runner', () => {
 
   it('validates definitions', () => {
     expect(() => normalizeDefinition({ dataSource: 'nope' })).toThrow(/data source/);
-    expect(() => normalizeDefinition({ dataSource: 'leads', metrics: ['median:x'] })).toThrow(/metric/);
+    expect(() => normalizeDefinition({ dataSource: 'leads', metrics: ['median:x'] })).toThrow(
+      /metric/,
+    );
     const d = normalizeDefinition(JSON.stringify({ metrics: [], dateRange: 'bogus' }), 'contacts');
     expect(d).toMatchObject({ dataSource: 'contacts', metrics: ['count'], dateRange: 'all_time' });
   });

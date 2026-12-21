@@ -1,11 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In } from 'typeorm';
-import {
-  AuditTrail,
-  AuditAction,
-  AuditEntityType,
-} from '../entities/audit-trail.entity';
+import { AuditTrail, AuditAction, AuditEntityType } from '../entities/audit-trail.entity';
 
 export interface CreateAuditEntryDto {
   companyId: string;
@@ -212,7 +208,17 @@ export class AuditTrailService {
     page: number;
     limit: number;
   }> {
-    const { companyId, entityType, entityId, action, userId, fromDate, toDate, page = 1, limit = 50 } = filter;
+    const {
+      companyId,
+      entityType,
+      entityId,
+      action,
+      userId,
+      fromDate,
+      toDate,
+      page = 1,
+      limit = 50,
+    } = filter;
 
     const queryBuilder = this.auditTrailRepo
       .createQueryBuilder('audit')

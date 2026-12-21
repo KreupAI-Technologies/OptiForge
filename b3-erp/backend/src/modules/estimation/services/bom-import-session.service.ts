@@ -1,10 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  BomImportRow,
-  EstimationBomImportSession,
-} from '../entities/bom-import-session.entity';
+import { BomImportRow, EstimationBomImportSession } from '../entities/bom-import-session.entity';
 
 export interface BomImportInput {
   fileName?: string;
@@ -32,8 +29,7 @@ export class BomImportSessionService {
       }
 
       const cells = line.split(',').map((c) => c.trim());
-      const [code = '', description = '', quantityRaw = '', unitCostRaw = ''] =
-        cells;
+      const [code = '', description = '', quantityRaw = '', unitCostRaw = ''] = cells;
 
       const quantity = Number(quantityRaw);
       const unitCost = Number(unitCostRaw);
@@ -55,10 +51,7 @@ export class BomImportSessionService {
     return { rows, errors };
   }
 
-  async create(
-    companyId: string,
-    input: BomImportInput,
-  ): Promise<EstimationBomImportSession> {
+  async create(companyId: string, input: BomImportInput): Promise<EstimationBomImportSession> {
     let rows: BomImportRow[] = [];
     let errors: string[] = [];
 
@@ -75,10 +68,7 @@ export class BomImportSessionService {
           description: r?.description ?? '',
           quantity,
           unitCost,
-          lineTotal:
-            r?.lineTotal !== undefined
-              ? Number(r.lineTotal)
-              : quantity * unitCost,
+          lineTotal: r?.lineTotal !== undefined ? Number(r.lineTotal) : quantity * unitCost,
         };
       });
     }
@@ -98,10 +88,7 @@ export class BomImportSessionService {
     return this.bomImportRepository.save(entity);
   }
 
-  async findAll(
-    companyId: string,
-    estimateId?: string,
-  ): Promise<EstimationBomImportSession[]> {
+  async findAll(companyId: string, estimateId?: string): Promise<EstimationBomImportSession[]> {
     const query = this.bomImportRepository
       .createQueryBuilder('session')
       .where('session.companyId = :companyId', { companyId })
@@ -113,17 +100,12 @@ export class BomImportSessionService {
     return query.getMany();
   }
 
-  async findOne(
-    companyId: string,
-    id: string,
-  ): Promise<EstimationBomImportSession> {
+  async findOne(companyId: string, id: string): Promise<EstimationBomImportSession> {
     const entity = await this.bomImportRepository.findOne({
       where: { id, companyId },
     });
     if (!entity) {
-      throw new NotFoundException(
-        `BOM Import Session with ID ${id} not found`,
-      );
+      throw new NotFoundException(`BOM Import Session with ID ${id} not found`);
     }
     return entity;
   }

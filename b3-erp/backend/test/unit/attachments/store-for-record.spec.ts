@@ -20,7 +20,12 @@ describe('AttachmentsService.storeForRecord', () => {
   it('keeps the bytes and returns the download path', async () => {
     const { service, puts, repo } = make();
     const out = await service.storeForRecord(
-      { originalname: 'plan.pdf', mimetype: 'application/pdf', size: 3, buffer: Buffer.from('abc') },
+      {
+        originalname: 'plan.pdf',
+        mimetype: 'application/pdf',
+        size: 3,
+        buffer: Buffer.from('abc'),
+      },
       'project',
       'p1',
       'u1',
@@ -28,14 +33,21 @@ describe('AttachmentsService.storeForRecord', () => {
     expect(puts).toHaveLength(1);
     expect(puts[0].body.toString()).toBe('abc');
     expect(repo.save).toHaveBeenCalledWith(
-      expect.objectContaining({ entityType: 'project', entityId: 'p1', uploadedBy: 'u1', fileName: 'plan.pdf' }),
+      expect.objectContaining({
+        entityType: 'project',
+        entityId: 'p1',
+        uploadedBy: 'u1',
+        fileName: 'plan.pdf',
+      }),
     );
     expect(out.fileUrl).toBe('/api/v1/attachments/att-1/download');
   });
 
   it('refuses a missing or empty upload', async () => {
     const { service } = make();
-    await expect(service.storeForRecord(undefined, 'project', 'p1')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.storeForRecord(undefined, 'project', 'p1')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     await expect(
       service.storeForRecord({ originalname: 'x', mimetype: 'x', size: 0 } as any, 'project', 'p1'),
     ).rejects.toBeInstanceOf(BadRequestException);
@@ -48,9 +60,15 @@ describe('no upload path invents a file URL', () => {
     const path = require('path');
     const src = path.resolve(__dirname, '../../../src');
     const walk = (d: string): string[] =>
-      fs.readdirSync(d, { withFileTypes: true }).flatMap((e: any) =>
-        e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.ts') ? [path.join(d, e.name)] : [],
-      );
+      fs
+        .readdirSync(d, { withFileTypes: true })
+        .flatMap((e: any) =>
+          e.isDirectory()
+            ? walk(path.join(d, e.name))
+            : e.name.endsWith('.ts')
+              ? [path.join(d, e.name)]
+              : [],
+        );
     const offenders = walk(src).filter((f) =>
       /mockS3Upload|s3\.amazonaws\.com\/bucket|local:\/\/workflow-attachments|`\/uploads\/projects\//.test(
         fs.readFileSync(f, 'utf8'),

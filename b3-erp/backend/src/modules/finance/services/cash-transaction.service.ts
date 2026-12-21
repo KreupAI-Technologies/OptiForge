@@ -27,10 +27,7 @@ export class CashTransactionService {
     return this.repo.save(row);
   }
 
-  async update(
-    id: string,
-    dto: Partial<CashTransaction>,
-  ): Promise<CashTransaction> {
+  async update(id: string, dto: Partial<CashTransaction>): Promise<CashTransaction> {
     const row = await this.findOne(id);
     Object.assign(row, dto);
     return this.repo.save(row);

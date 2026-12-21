@@ -39,7 +39,9 @@ export class DropUnusedPreferenceAndJobTables1797980000000 implements MigrationI
           "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
           CONSTRAINT "PK_cab95e127dfd802e98903b52552" PRIMARY KEY (id)
         )`);
-    await queryRunner.query(`CREATE INDEX "IDX_aeb8ad07b980f6aa53673c4036" ON it_scheduled_jobs USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_aeb8ad07b980f6aa53673c4036" ON it_scheduled_jobs USING btree ("companyId")`,
+    );
     await queryRunner.query(`CREATE TABLE user_preferences (
           id uuid DEFAULT uuid_generate_v4() NOT NULL,
           "userId" uuid NOT NULL,

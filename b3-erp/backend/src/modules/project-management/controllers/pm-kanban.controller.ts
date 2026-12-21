@@ -24,7 +24,10 @@ export class PmKanbanController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmKanbanCardEntity)) body: Partial<PmKanbanCardEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmKanbanCardEntity)) body: Partial<PmKanbanCardEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

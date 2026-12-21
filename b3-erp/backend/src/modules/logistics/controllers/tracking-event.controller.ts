@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TrackingEventService } from '../services/tracking-event.service';
-import {
-  CreateTrackingEventDto,
-  UpdateTrackingEventDto,
-  TrackingEventResponseDto,
-} from '../dto';
+import { CreateTrackingEventDto, UpdateTrackingEventDto, TrackingEventResponseDto } from '../dto';
 
 @ApiTags('Logistics - Tracking Event')
 @Controller('logistics/tracking-events')
@@ -35,9 +25,7 @@ export class TrackingEventController {
     status: HttpStatus.CREATED,
     type: TrackingEventResponseDto,
   })
-  async create(
-    @Body() createDto: CreateTrackingEventDto,
-  ): Promise<TrackingEventResponseDto> {
+  async create(@Body() createDto: CreateTrackingEventDto): Promise<TrackingEventResponseDto> {
     return this.trackingEventService.create(createDto);
   }
 
@@ -110,9 +98,7 @@ export class TrackingEventController {
     status: HttpStatus.OK,
     type: [TrackingEventResponseDto],
   })
-  async getTripEvents(
-    @Param('tripId') tripId: string,
-  ): Promise<TrackingEventResponseDto[]> {
+  async getTripEvents(@Param('tripId') tripId: string): Promise<TrackingEventResponseDto[]> {
     return this.trackingEventService.getTripEvents(tripId);
   }
 }

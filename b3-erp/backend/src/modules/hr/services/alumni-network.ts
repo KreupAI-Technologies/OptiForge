@@ -14,7 +14,11 @@ export type RegistrationResult =
   | { ok: false; reason: string };
 
 /** Registers `userId` for an event if it is upcoming and has room. Registering twice is a no-op. */
-export function registerForEvent(details: Record<string, unknown>, status: string, userId: string): RegistrationResult {
+export function registerForEvent(
+  details: Record<string, unknown>,
+  status: string,
+  userId: string,
+): RegistrationResult {
   const eventStatus = String(details.status ?? status ?? 'upcoming');
   if (eventStatus === 'completed' || eventStatus === 'cancelled') {
     return { ok: false, reason: `This event is ${eventStatus}` };

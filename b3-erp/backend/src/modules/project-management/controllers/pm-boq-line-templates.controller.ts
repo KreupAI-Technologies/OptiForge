@@ -19,12 +19,17 @@ export class PmBoqLineTemplatesController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>) {
+  create(
+    @Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>,
+  ) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>,
+  ) {
     return this.service.update(id, body);
   }
 

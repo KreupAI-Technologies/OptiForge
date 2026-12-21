@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AnomalyRecordService } from '../services/anomaly-record.service';
@@ -15,7 +24,9 @@ export class AnomalyRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new anomaly record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(AnomalyRecord)) createDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
+  async create(
+    @Body(new EntityBodyPipe(AnomalyRecord)) createDto: Partial<AnomalyRecord>,
+  ): Promise<AnomalyRecord> {
     return this.anomalyRecordService.create(createDto);
   }
 
@@ -49,7 +60,10 @@ export class AnomalyRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update anomaly record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AnomalyRecord)) updateDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AnomalyRecord)) updateDto: Partial<AnomalyRecord>,
+  ): Promise<AnomalyRecord> {
     return this.anomalyRecordService.update(id, updateDto);
   }
 
@@ -87,7 +101,10 @@ export class AnomalyRecordController {
   @Post(':id/false-positive')
   @ApiOperation({ summary: 'Mark as false positive' })
   @ApiParam({ name: 'id' })
-  async markAsFalsePositive(@Param('id') id: string, @Body('notes') notes: string): Promise<AnomalyRecord> {
+  async markAsFalsePositive(
+    @Param('id') id: string,
+    @Body('notes') notes: string,
+  ): Promise<AnomalyRecord> {
     return this.anomalyRecordService.markAsFalsePositive(id, notes);
   }
 }

@@ -8,7 +8,13 @@ import {
 
 export type CapacityStatus = 'underutilized' | 'optimal' | 'strained' | 'overloaded';
 export type CapacityResourceType = 'machine' | 'labor' | 'facility' | 'storage' | 'logistics';
-export type FlexibilityType = 'overtime' | 'subcontract' | 'temporary_staff' | 'equipment_rental' | 'shift_addition' | 'process_optimization';
+export type FlexibilityType =
+  | 'overtime'
+  | 'subcontract'
+  | 'temporary_staff'
+  | 'equipment_rental'
+  | 'shift_addition'
+  | 'process_optimization';
 
 @Entity('capacity_flexibilities')
 export class CapacityFlexibility {

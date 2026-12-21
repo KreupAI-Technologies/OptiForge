@@ -188,7 +188,9 @@ export class SourcingIntegrationService {
     });
   }
 
-  async getSourcingRecommendation(context: SourcingContext): Promise<SourcingRecommendation | null> {
+  async getSourcingRecommendation(
+    context: SourcingContext,
+  ): Promise<SourcingRecommendation | null> {
     const activeRules = await this.getActiveRules(context.companyId);
 
     // Find matching rules based on priority
@@ -245,10 +247,16 @@ export class SourcingIntegrationService {
     // Check lead time
     if (rule.triggerType === SourcingTrigger.LEAD_TIME) {
       if (context.requiredLeadTime) {
-        if (triggerConditions.minLeadTime && context.requiredLeadTime < triggerConditions.minLeadTime) {
+        if (
+          triggerConditions.minLeadTime &&
+          context.requiredLeadTime < triggerConditions.minLeadTime
+        ) {
           return false;
         }
-        if (triggerConditions.maxLeadTime && context.requiredLeadTime > triggerConditions.maxLeadTime) {
+        if (
+          triggerConditions.maxLeadTime &&
+          context.requiredLeadTime > triggerConditions.maxLeadTime
+        ) {
           return false;
         }
       }
@@ -331,20 +339,26 @@ export class SourcingIntegrationService {
 
     // Check minimum vendors
     if (rule.actions.minVendors && vendorCount < rule.actions.minVendors) {
-      violations.push(`Minimum ${rule.actions.minVendors} vendors required, but only ${vendorCount} selected`);
+      violations.push(
+        `Minimum ${rule.actions.minVendors} vendors required, but only ${vendorCount} selected`,
+      );
     }
 
     // Check competitive bidding threshold
     if (rule.complianceRequirements?.competitiveBiddingThreshold) {
       if (amount >= rule.complianceRequirements.competitiveBiddingThreshold && vendorCount < 3) {
-        violations.push(`Competitive bidding (min 3 vendors) required for amounts above ${rule.complianceRequirements.competitiveBiddingThreshold}`);
+        violations.push(
+          `Competitive bidding (min 3 vendors) required for amounts above ${rule.complianceRequirements.competitiveBiddingThreshold}`,
+        );
       }
     }
 
     // Check single source restriction
     if (rule.complianceRequirements?.maxSingleSourceAmount) {
       if (amount > rule.complianceRequirements.maxSingleSourceAmount && vendorCount === 1) {
-        violations.push(`Single source not allowed for amounts above ${rule.complianceRequirements.maxSingleSourceAmount}`);
+        violations.push(
+          `Single source not allowed for amounts above ${rule.complianceRequirements.maxSingleSourceAmount}`,
+        );
       }
     }
 

@@ -1,5 +1,11 @@
-
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 @Entity('workflow_rules')
 export class WorkflowRule {
@@ -8,33 +14,33 @@ export class WorkflowRule {
   @Column({ type: 'varchar', length: 36, nullable: true })
   companyId: string | null;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column({ type: 'varchar', nullable: true })
-    description: string;
+  @Column({ type: 'varchar', nullable: true })
+  description: string;
 
-    @Column('jsonb')
-    conditions: any[];
+  @Column('jsonb')
+  conditions: any[];
 
-    @Column('jsonb')
-    actions: any[];
+  @Column('jsonb')
+  actions: any[];
 
-    @Column({ default: 0 })
-    priority: number;
+  @Column({ default: 0 })
+  priority: number;
 
-    @Column({ default: true })
-    enabled: boolean;
+  @Column({ default: true })
+  enabled: boolean;
 
-    @Column({ type: 'varchar', nullable: true })
-    triggerEvent: string; // Event that triggers this rule evaluation
+  @Column({ type: 'varchar', nullable: true })
+  triggerEvent: string; // Event that triggers this rule evaluation
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

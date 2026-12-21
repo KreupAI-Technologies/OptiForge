@@ -16,8 +16,18 @@ export interface ActivitySource {
 }
 
 export const ACTIVITY_SOURCES: ActivitySource[] = [
-  { entityName: 'PurchaseOrder', label: 'Purchase order', numberField: 'poNumber', module: 'procurement' },
-  { entityName: 'WorkOrder', label: 'Work order', numberField: 'workOrderNumber', module: 'production' },
+  {
+    entityName: 'PurchaseOrder',
+    label: 'Purchase order',
+    numberField: 'poNumber',
+    module: 'procurement',
+  },
+  {
+    entityName: 'WorkOrder',
+    label: 'Work order',
+    numberField: 'workOrderNumber',
+    module: 'production',
+  },
   { entityName: 'Shipment', label: 'Shipment', numberField: 'shipmentNumber', module: 'logistics' },
   { entityName: 'Invoice', label: 'Invoice', numberField: 'invoiceNumber', module: 'finance' },
   { entityName: 'Payment', label: 'Payment', numberField: 'paymentNumber', module: 'finance' },
@@ -25,8 +35,18 @@ export const ACTIVITY_SOURCES: ActivitySource[] = [
   { entityName: 'Lead', label: 'Lead', numberField: 'firstName', module: 'crm' },
   { entityName: 'Employee', label: 'Employee', numberField: 'employeeCode', module: 'hr' },
   { entityName: 'Project', label: 'Project', numberField: 'projectCode', module: 'projects' },
-  { entityName: 'ServiceRequestRecord', label: 'Service request', numberField: 'requestNumber', module: 'after-sales' },
-  { entityName: 'CostEstimate', label: 'Estimate', numberField: 'estimateNumber', module: 'estimation' },
+  {
+    entityName: 'ServiceRequestRecord',
+    label: 'Service request',
+    numberField: 'requestNumber',
+    module: 'after-sales',
+  },
+  {
+    entityName: 'CostEstimate',
+    label: 'Estimate',
+    numberField: 'estimateNumber',
+    module: 'estimation',
+  },
 ];
 
 export const ACTIVITY_ENTITY_NAMES = ACTIVITY_SOURCES.map((s) => s.entityName);
@@ -55,7 +75,10 @@ function asText(value: unknown): string | null {
 }
 
 /** Turns an audit event into a feed line, or null when it isn't worth showing. */
-export function describeActivity(event: AuditEventLike, knownRef?: string | null): ActivityItem | null {
+export function describeActivity(
+  event: AuditEventLike,
+  knownRef?: string | null,
+): ActivityItem | null {
   const source = ACTIVITY_SOURCES.find((s) => s.entityName === event.entityName);
   if (!source) return null;
   const changes = event.changes ?? {};

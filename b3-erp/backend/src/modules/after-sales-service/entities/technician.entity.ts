@@ -1,11 +1,27 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
-export const TECH_AVAILABILITY = ['available', 'en_route', 'on_job', 'off_duty', 'on_leave'] as const;
+export const TECH_AVAILABILITY = [
+  'available',
+  'en_route',
+  'on_job',
+  'off_duty',
+  'on_leave',
+] as const;
 export type TechAvailability = (typeof TECH_AVAILABILITY)[number];
 
 /** Field service technician (technicians): skills, service areas and where they start the day. */
-@Index('technicians_technicianCode_companyId_key', ['technicianCode', 'companyId'], { unique: true })
+@Index('technicians_technicianCode_companyId_key', ['technicianCode', 'companyId'], {
+  unique: true,
+})
 @Entity('technicians')
 export class Technician {
   @PrimaryColumn({ type: 'text' })

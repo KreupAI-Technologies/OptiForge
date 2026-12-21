@@ -134,19 +134,34 @@ export class SsoService {
   private async merged(companyId: string, input: SsoSettingsInput): Promise<SsoConnection> {
     const row =
       (await this.repo.findOne({ where: { companyId } })) ??
-      this.repo.create({ companyId, enabled: false, provider: 'google', allowedDomains: [], requireSso: false });
+      this.repo.create({
+        companyId,
+        enabled: false,
+        provider: 'google',
+        allowedDomains: [],
+        requireSso: false,
+      });
     if (input.provider !== undefined) {
       if (!PROVIDERS.includes(input.provider)) throw new BadRequestException('Unknown provider');
       row.provider = input.provider;
     }
-    if (input.issuer !== undefined) row.issuer = input.issuer ? trimSlash(String(input.issuer).trim()).slice(0, 500) : null;
-    if (input.clientId !== undefined) row.clientId = input.clientId ? String(input.clientId).trim().slice(0, 255) : null;
+    if (input.issuer !== undefined)
+      row.issuer = input.issuer ? trimSlash(String(input.issuer).trim()).slice(0, 500) : null;
+    if (input.clientId !== undefined)
+      row.clientId = input.clientId ? String(input.clientId).trim().slice(0, 255) : null;
     if (typeof input.clientSecret === 'string' && input.clientSecret.length > 0) {
-      if (input.clientSecret.length > 1000) throw new BadRequestException('Client secret is too long');
+      if (input.clientSecret.length > 1000)
+        throw new BadRequestException('Client secret is too long');
       row.clientSecretSealed = this.box.seal(input.clientSecret);
     }
     if (input.allowedDomains !== undefined) {
-      const domains = [...new Set((input.allowedDomains ?? []).map((d) => String(d).trim().toLowerCase().replace(/^@/, '')).filter(Boolean))];
+      const domains = [
+        ...new Set(
+          (input.allowedDomains ?? [])
+            .map((d) => String(d).trim().toLowerCase().replace(/^@/, ''))
+            .filter(Boolean),
+        ),
+      ];
       const bad = domains.filter((d) => !DOMAIN.test(d));
       if (bad.length) throw new BadRequestException(`Not a valid domain: ${bad.join(', ')}`);
       row.allowedDomains = domains;
@@ -163,14 +178,22 @@ export class SsoService {
     if (!row.clientId) problems.push('client ID');
     if (!row.clientSecretSealed) problems.push('client secret');
     if (!row.allowedDomains.length) problems.push('at least one email domain');
-    if (problems.length) throw new BadRequestException(`To turn SSO on, enter the ${problems.join(', ')}`);
-    const claimed = await this.repo.find({ where: { enabled: true, companyId: Not(row.companyId) } });
-    const taken = row.allowedDomains.filter((d) => claimed.some((c) => c.allowedDomains.includes(d)));
-    if (taken.length) throw new BadRequestException(`Another company already signs in with ${taken.join(', ')}`);
+    if (problems.length)
+      throw new BadRequestException(`To turn SSO on, enter the ${problems.join(', ')}`);
+    const claimed = await this.repo.find({
+      where: { enabled: true, companyId: Not(row.companyId) },
+    });
+    const taken = row.allowedDomains.filter((d) =>
+      claimed.some((c) => c.allowedDomains.includes(d)),
+    );
+    if (taken.length)
+      throw new BadRequestException(`Another company already signs in with ${taken.join(', ')}`);
     try {
       return await this.discovery(row.issuer!, true);
     } catch (err) {
-      throw new BadRequestException(`Could not read the provider's configuration: ${(err as Error).message}`);
+      throw new BadRequestException(
+        `Could not read the provider's configuration: ${(err as Error).message}`,
+      );
     }
   }
 
@@ -191,7 +214,9 @@ export class SsoService {
   }
 
   /** Checks the issuer and credentials as entered (unsaved changes included). */
-  async test(input: SsoSettingsInput): Promise<{ ok: boolean; message: string; endpoints?: Record<string, string> }> {
+  async test(
+    input: SsoSettingsInput,
+  ): Promise<{ ok: boolean; message: string; endpoints?: Record<string, string> }> {
     const row = await this.merged(this.companyId(), input ?? {});
     if (!row.issuer) throw new BadRequestException('Enter the issuer URL');
     try {
@@ -199,7 +224,11 @@ export class SsoService {
       return {
         ok: true,
         message: `Found ${new URL(doc.issuer).host}. Save, then sign in with SSO from the login page to finish the check.`,
-        endpoints: { authorization: doc.authorization_endpoint, token: doc.token_endpoint, keys: doc.jwks_uri },
+        endpoints: {
+          authorization: doc.authorization_endpoint,
+          token: doc.token_endpoint,
+          keys: doc.jwks_uri,
+        },
       };
     } catch (err) {
       return { ok: false, message: (err as Error).message };
@@ -232,23 +261,40 @@ export class SsoService {
    * Password sign-in is refused for users whose company requires SSO for their
    * email domain (system administrators keep password sign-in as break-glass).
    */
-  async assertPasswordLoginAllowed(user: { email?: string | null; companyId?: string | null; isSystemAdmin?: boolean }): Promise<void> {
+  async assertPasswordLoginAllowed(user: {
+    email?: string | null;
+    companyId?: string | null;
+    isSystemAdmin?: boolean;
+  }): Promise<void> {
     if (user.isSystemAdmin || !user.email) return;
     const conn = await this.connectionForEmail(user.email);
     if (conn?.requireSso && conn.companyId === user.companyId) {
-      throw new ForbiddenException('Your company signs in with single sign-on: use "Sign in with SSO"');
+      throw new ForbiddenException(
+        'Your company signs in with single sign-on: use "Sign in with SSO"',
+      );
     }
   }
 
   /** Builds the provider redirect and the state cookie value for /start. */
   async start(emailRaw: string, nextRaw?: string): Promise<{ redirect: string; state: string }> {
-    const email = String(emailRaw ?? '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new SsoLoginError('Enter your work email address');
+    const email = String(emailRaw ?? '')
+      .trim()
+      .toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      throw new SsoLoginError('Enter your work email address');
     const conn = await this.connectionForEmail(email);
-    if (!conn?.issuer || !conn.clientId) throw new SsoLoginError('Single sign-on is not set up for this email domain');
+    if (!conn?.issuer || !conn.clientId)
+      throw new SsoLoginError('Single sign-on is not set up for this email domain');
     const doc = await this.discovery(conn.issuer);
     const pkce = newPkce();
-    const st: SsoState = { s: randomToken(), n: randomToken(), v: pkce.verifier, c: conn.companyId, e: email, next: safeNext(nextRaw) };
+    const st: SsoState = {
+      s: randomToken(),
+      n: randomToken(),
+      v: pkce.verifier,
+      c: conn.companyId,
+      e: email,
+      next: safeNext(nextRaw),
+    };
     const redirect = authorizationUrl(doc, {
       clientId: conn.clientId,
       redirectUri: this.redirectUri(),
@@ -257,7 +303,10 @@ export class SsoService {
       challenge: pkce.challenge,
       loginHint: email,
     });
-    const state = jwt.sign(st, this.stateSecret, { expiresIn: STATE_TTL_SECONDS, algorithm: 'HS256' });
+    const state = jwt.sign(st, this.stateSecret, {
+      expiresIn: STATE_TTL_SECONDS,
+      algorithm: 'HS256',
+    });
     return { redirect, state };
   }
 
@@ -265,15 +314,31 @@ export class SsoService {
    * Finishes the provider round trip: checks state, exchanges the code,
    * verifies the ID token and returns the matching active user of the company.
    */
-  async finish(p: { code?: string; state?: string; error?: string; errorDescription?: string; cookie?: string }): Promise<{ userId: string; next: string }> {
-    if (p.error) throw new SsoLoginError(`The identity provider refused the sign-in: ${p.errorDescription || p.error}`);
+  async finish(p: {
+    code?: string;
+    state?: string;
+    error?: string;
+    errorDescription?: string;
+    cookie?: string;
+  }): Promise<{ userId: string; next: string }> {
+    if (p.error)
+      throw new SsoLoginError(
+        `The identity provider refused the sign-in: ${p.errorDescription || p.error}`,
+      );
     let st: SsoState;
     try {
-      st = jwt.verify(String(p.cookie ?? ''), this.stateSecret, { algorithms: ['HS256'] }) as unknown as SsoState;
+      st = jwt.verify(String(p.cookie ?? ''), this.stateSecret, {
+        algorithms: ['HS256'],
+      }) as unknown as SsoState;
     } catch {
-      throw new SsoLoginError('The sign-in took too long or was started in another browser. Please try again.');
+      throw new SsoLoginError(
+        'The sign-in took too long or was started in another browser. Please try again.',
+      );
     }
-    if (!p.state || p.state !== st.s) throw new SsoLoginError('The sign-in response does not match this browser. Please try again.');
+    if (!p.state || p.state !== st.s)
+      throw new SsoLoginError(
+        'The sign-in response does not match this browser. Please try again.',
+      );
     if (!p.code) throw new SsoLoginError('The identity provider sent no authorization code');
     const conn = await this.repo.findOne({ where: { companyId: st.c } });
     if (!conn?.enabled || !conn.issuer || !conn.clientId || !conn.clientSecretSealed) {
@@ -294,7 +359,9 @@ export class SsoService {
     } catch (err) {
       if (err instanceof OidcError) throw new SsoLoginError(err.message);
       this.logger.error(`SSO sign-in failed: ${(err as Error).message}`);
-      throw new SsoLoginError('Single sign-on failed. Ask your administrator to check the SSO settings.');
+      throw new SsoLoginError(
+        'Single sign-on failed. Ask your administrator to check the SSO settings.',
+      );
     }
     if (!email) throw new SsoLoginError('The identity provider did not confirm an email address');
     if (!conn.allowedDomains.includes(domainOf(email))) {
@@ -305,7 +372,10 @@ export class SsoService {
       .where('LOWER(u.email) = :email', { email })
       .andWhere('u.companyId = :companyId', { companyId: conn.companyId })
       .getOne();
-    if (!user) throw new SsoLoginError(`There is no account for ${email}. Ask your administrator to add you.`);
+    if (!user)
+      throw new SsoLoginError(
+        `There is no account for ${email}. Ask your administrator to add you.`,
+      );
     await this.repo.update({ id: conn.id }, { lastLoginAt: new Date() });
     return { userId: user.id, next: st.next };
   }

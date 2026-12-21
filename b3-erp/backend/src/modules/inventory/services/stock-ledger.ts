@@ -76,15 +76,20 @@ export function movedAt(e: Pick<LedgerEntryInput, 'postingDate' | 'postingTime'>
   if (e.postingDate) {
     const d = new Date(e.postingDate as any);
     if (Number.isNaN(d.getTime())) return null;
-    const date = typeof e.postingDate === 'string' ? e.postingDate.slice(0, 10) : d.toISOString().slice(0, 10);
-    const clock = time && !Number.isNaN(time.getTime()) ? time.toISOString().slice(10) : 'T00:00:00.000Z';
+    const date =
+      typeof e.postingDate === 'string' ? e.postingDate.slice(0, 10) : d.toISOString().slice(0, 10);
+    const clock =
+      time && !Number.isNaN(time.getTime()) ? time.toISOString().slice(10) : 'T00:00:00.000Z';
     return new Date(`${date}${clock}`);
   }
   return time && !Number.isNaN(time.getTime()) ? time : null;
 }
 
 /** Every stock movement in the entries, oldest first, optionally for one item / warehouse. */
-export function ledgerMoves(entries: LedgerEntryInput[], filter: { itemId?: string; warehouseId?: string } = {}): LedgerMove[] {
+export function ledgerMoves(
+  entries: LedgerEntryInput[],
+  filter: { itemId?: string; warehouseId?: string } = {},
+): LedgerMove[] {
   const out: LedgerMove[] = [];
   for (const e of entries) {
     const at = movedAt(e);
@@ -116,7 +121,11 @@ export function ledgerMoves(entries: LedgerEntryInput[], filter: { itemId?: stri
           rate,
           value: r2(quantity * rate),
           reference: e.referenceNumber ?? null,
-          party: (direction === 'in' ? e.supplierName : e.customerName) ?? e.supplierName ?? e.customerName ?? null,
+          party:
+            (direction === 'in' ? e.supplierName : e.customerName) ??
+            e.supplierName ??
+            e.customerName ??
+            null,
           postedBy: e.postedBy ?? null,
           remarks: l.remarks ?? e.remarks ?? null,
           transfer,
@@ -125,7 +134,12 @@ export function ledgerMoves(entries: LedgerEntryInput[], filter: { itemId?: stri
     }
   }
   // Within one entry the issue side comes first, as in postIn.
-  return out.sort((a, b) => a.at.localeCompare(b.at) || a.entryNumber.localeCompare(b.entryNumber) || (a.direction === 'out' ? -1 : 1));
+  return out.sort(
+    (a, b) =>
+      a.at.localeCompare(b.at) ||
+      a.entryNumber.localeCompare(b.entryNumber) ||
+      (a.direction === 'out' ? -1 : 1),
+  );
 }
 
 /** Ledger report: rows in the date range with the running balance per item (and warehouse when filtered). */
@@ -154,12 +168,22 @@ export function stockLedger(
     if (t >= to) continue;
     if (m.direction === 'in') totalIn += m.quantity;
     else totalOut += m.quantity;
-    rows.push({ ...m, inQty: m.direction === 'in' ? m.quantity : 0, outQty: m.direction === 'out' ? m.quantity : 0, balanceAfter: after });
+    rows.push({
+      ...m,
+      inQty: m.direction === 'in' ? m.quantity : 0,
+      outQty: m.direction === 'out' ? m.quantity : 0,
+      balanceAfter: after,
+    });
   }
   return {
     filters,
     entries: rows,
-    summary: { openingBalance: opening, totalIn, totalOut, closingBalance: opening + totalIn - totalOut },
+    summary: {
+      openingBalance: opening,
+      totalIn,
+      totalOut,
+      closingBalance: opening + totalIn - totalOut,
+    },
   };
 }
 
@@ -175,14 +199,18 @@ export function itemStockAnalytics(
 ) {
   const now = today.getTime();
   const consumed = (since: number) =>
-    moves.filter((m) => m.direction === 'out' && !m.transfer && new Date(m.at).getTime() >= since).reduce((s, m) => s + m.quantity, 0);
+    moves
+      .filter((m) => m.direction === 'out' && !m.transfer && new Date(m.at).getTime() >= since)
+      .reduce((s, m) => s + m.quantity, 0);
 
   // Month-end balances for the last 12 months: the current balance less the
   // net movement after each month end (so stock loaded without an entry counts).
   const monthEnds: number[] = [];
   for (let i = 11; i >= 0; i--) {
     const end = Math.min(now, new Date(today.getFullYear(), today.getMonth() - i + 1, 1).getTime());
-    const later = moves.filter((m) => new Date(m.at).getTime() >= end).reduce((s, m) => s + (m.direction === 'in' ? m.quantity : -m.quantity), 0);
+    const later = moves
+      .filter((m) => new Date(m.at).getTime() >= end)
+      .reduce((s, m) => s + (m.direction === 'in' ? m.quantity : -m.quantity), 0);
     monthEnds.push(Math.max(0, current.quantity - later));
   }
   const avgStock = monthEnds.reduce((s, x) => s + x, 0) / monthEnds.length;
@@ -191,7 +219,10 @@ export function itemStockAnalytics(
   const dailyUsage = used90 / 90;
   const daysOfCover = dailyUsage > 0 ? Math.floor(current.quantity / dailyUsage) : null;
   const reorder = num(current.reorderLevel);
-  const daysToReorder = dailyUsage > 0 && reorder > 0 ? Math.max(0, Math.floor((current.quantity - reorder) / dailyUsage)) : null;
+  const daysToReorder =
+    dailyUsage > 0 && reorder > 0
+      ? Math.max(0, Math.floor((current.quantity - reorder) / dailyUsage))
+      : null;
 
   const monthly = Array.from({ length: 6 }, (_, i) => {
     const s = new Date(today.getFullYear(), today.getMonth() - (5 - i), 1).getTime();
@@ -207,7 +238,13 @@ export function itemStockAnalytics(
     };
   });
 
-  const receipts90 = moves.filter((m) => m.direction === 'in' && !m.transfer && m.rate > 0 && new Date(m.at).getTime() >= now - 90 * DAY);
+  const receipts90 = moves.filter(
+    (m) =>
+      m.direction === 'in' &&
+      !m.transfer &&
+      m.rate > 0 &&
+      new Date(m.at).getTime() >= now - 90 * DAY,
+  );
   const qty90 = receipts90.reduce((s, m) => s + m.quantity, 0);
   const rates = receipts90.map((m) => m.rate);
 
@@ -219,7 +256,8 @@ export function itemStockAnalytics(
     turnover: avgStock > 0 ? r2(used365 / avgStock) : null,
     daysOfCover,
     daysToReorder,
-    projectedStockOut: daysOfCover === null ? null : new Date(now + daysOfCover * DAY).toISOString().slice(0, 10),
+    projectedStockOut:
+      daysOfCover === null ? null : new Date(now + daysOfCover * DAY).toISOString().slice(0, 10),
     monthly,
     receiptRates: rates.length
       ? {
@@ -231,7 +269,10 @@ export function itemStockAnalytics(
         }
       : null,
     stockValue: r2(current.quantity * num(current.valuationRate)),
-    recentReceipts: moves.filter((m) => m.direction === 'in' && !m.transfer).slice(-5).reverse(),
+    recentReceipts: moves
+      .filter((m) => m.direction === 'in' && !m.transfer)
+      .slice(-5)
+      .reverse(),
   };
 }
 
@@ -253,20 +294,36 @@ export function movementSummary(moves: LedgerMove[], range: { from: Date; to: Da
   const rows = new Map<string, Row>();
   const receiptsByType = new Map<string, number>();
   const issuesByType = new Map<string, number>();
-  const items = new Map<string, { itemId: string; itemCode: string; itemName: string; movements: number; quantity: number }>();
+  const items = new Map<
+    string,
+    { itemId: string; itemCode: string; itemName: string; movements: number; quantity: number }
+  >();
   for (const m of moves) {
     const t = new Date(m.at).getTime();
     if (t >= to) continue;
     const r = rows.get(m.warehouseId) ?? {
-      warehouseId: m.warehouseId, warehouse: m.warehouseName || m.warehouseId,
-      opening: 0, receipts: 0, issues: 0, transfersIn: 0, transfersOut: 0, net: 0, closing: 0,
+      warehouseId: m.warehouseId,
+      warehouse: m.warehouseName || m.warehouseId,
+      opening: 0,
+      receipts: 0,
+      issues: 0,
+      transfersIn: 0,
+      transfersOut: 0,
+      net: 0,
+      closing: 0,
     };
     if (!r.warehouse || r.warehouse === r.warehouseId) r.warehouse = m.warehouseName || r.warehouse;
     const signed = m.direction === 'in' ? m.quantity : -m.quantity;
     if (t < from) {
       r.opening += signed;
     } else {
-      const it = items.get(m.itemId) ?? { itemId: m.itemId, itemCode: m.itemCode, itemName: m.itemName, movements: 0, quantity: 0 };
+      const it = items.get(m.itemId) ?? {
+        itemId: m.itemId,
+        itemCode: m.itemCode,
+        itemName: m.itemName,
+        movements: 0,
+        quantity: 0,
+      };
       it.movements++;
       it.quantity += m.quantity;
       items.set(m.itemId, it);
@@ -286,34 +343,62 @@ export function movementSummary(moves: LedgerMove[], range: { from: Date; to: Da
     rows.set(m.warehouseId, r);
   }
   const byType = (m: Map<string, number>) =>
-    Array.from(m.entries()).map(([entryType, quantity]) => ({ entryType, quantity })).sort((a, b) => b.quantity - a.quantity);
+    Array.from(m.entries())
+      .map(([entryType, quantity]) => ({ entryType, quantity }))
+      .sort((a, b) => b.quantity - a.quantity);
   const list = Array.from(rows.values()).sort((a, b) => a.warehouse.localeCompare(b.warehouse));
   return {
     warehouses: list,
     totals: list.reduce(
       (s, r) => ({
-        opening: s.opening + r.opening, receipts: s.receipts + r.receipts, issues: s.issues + r.issues,
-        transfers: s.transfers + r.transfersIn, net: s.net + r.net, closing: s.closing + r.closing,
+        opening: s.opening + r.opening,
+        receipts: s.receipts + r.receipts,
+        issues: s.issues + r.issues,
+        transfers: s.transfers + r.transfersIn,
+        net: s.net + r.net,
+        closing: s.closing + r.closing,
       }),
       { opening: 0, receipts: 0, issues: 0, transfers: 0, net: 0, closing: 0 },
     ),
     receiptsByType: byType(receiptsByType),
     issuesByType: byType(issuesByType),
-    topItems: Array.from(items.values()).sort((a, b) => b.movements - a.movements || b.quantity - a.quantity).slice(0, 5),
+    topItems: Array.from(items.values())
+      .sort((a, b) => b.movements - a.movements || b.quantity - a.quantity)
+      .slice(0, 5),
   };
 }
 
 /** Quantity before and after one entry, per item and warehouse it touched (posted entries only). */
 export function entryImpact(moves: LedgerMove[], entryId: string) {
   const balance = new Map<string, number>();
-  const out: Array<{ itemId: string; itemCode: string; itemName: string; warehouseId: string; warehouse: string; direction: 'in' | 'out'; quantity: number; before: number; after: number }> = [];
+  const out: Array<{
+    itemId: string;
+    itemCode: string;
+    itemName: string;
+    warehouseId: string;
+    warehouse: string;
+    direction: 'in' | 'out';
+    quantity: number;
+    before: number;
+    after: number;
+  }> = [];
   for (const m of moves) {
     const key = `${m.itemId}:${m.warehouseId}`;
     const before = balance.get(key) ?? 0;
     const after = before + (m.direction === 'in' ? m.quantity : -m.quantity);
     balance.set(key, after);
     if (m.entryId === entryId) {
-      out.push({ itemId: m.itemId, itemCode: m.itemCode, itemName: m.itemName, warehouseId: m.warehouseId, warehouse: m.warehouseName || m.warehouseId, direction: m.direction, quantity: m.quantity, before, after });
+      out.push({
+        itemId: m.itemId,
+        itemCode: m.itemCode,
+        itemName: m.itemName,
+        warehouseId: m.warehouseId,
+        warehouse: m.warehouseName || m.warehouseId,
+        direction: m.direction,
+        quantity: m.quantity,
+        before,
+        after,
+      });
     }
   }
   return out;

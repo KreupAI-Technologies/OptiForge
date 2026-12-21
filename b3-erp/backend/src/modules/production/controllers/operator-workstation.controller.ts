@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { OperatorWorkstationService } from '../services/operator-workstation.service';
@@ -14,7 +23,9 @@ export class OperatorWorkstationController {
   @Post()
   @ApiOperation({ summary: 'Create a new operator workstation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(OperatorWorkstation)) createDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
+  async create(
+    @Body(new EntityBodyPipe(OperatorWorkstation)) createDto: Partial<OperatorWorkstation>,
+  ): Promise<OperatorWorkstation> {
     return this.operatorWorkstationService.create(createDto);
   }
 
@@ -48,7 +59,10 @@ export class OperatorWorkstationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update operator workstation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(OperatorWorkstation)) updateDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(OperatorWorkstation)) updateDto: Partial<OperatorWorkstation>,
+  ): Promise<OperatorWorkstation> {
     return this.operatorWorkstationService.update(id, updateDto);
   }
 
@@ -92,7 +106,10 @@ export class OperatorWorkstationController {
   @Put(':id/performance-metrics')
   @ApiOperation({ summary: 'Update performance metrics' })
   @ApiParam({ name: 'id' })
-  async updatePerformanceMetrics(@Param('id') id: string, @Body() metrics: any): Promise<OperatorWorkstation> {
+  async updatePerformanceMetrics(
+    @Param('id') id: string,
+    @Body() metrics: any,
+  ): Promise<OperatorWorkstation> {
     return this.operatorWorkstationService.updatePerformanceMetrics(id, metrics);
   }
 }

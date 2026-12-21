@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { DigitalTwinService } from '../services/digital-twin.service';
@@ -14,7 +23,9 @@ export class DigitalTwinController {
   @Post()
   @ApiOperation({ summary: 'Create a new digital twin' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(DigitalTwin)) createDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
+  async create(
+    @Body(new EntityBodyPipe(DigitalTwin)) createDto: Partial<DigitalTwin>,
+  ): Promise<DigitalTwin> {
     return this.digitalTwinService.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class DigitalTwinController {
   @Put(':id')
   @ApiOperation({ summary: 'Update digital twin' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DigitalTwin)) updateDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(DigitalTwin)) updateDto: Partial<DigitalTwin>,
+  ): Promise<DigitalTwin> {
     return this.digitalTwinService.update(id, updateDto);
   }
 

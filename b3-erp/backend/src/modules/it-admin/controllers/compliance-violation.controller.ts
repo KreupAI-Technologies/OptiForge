@@ -62,7 +62,8 @@ export class ComplianceViolationController {
   @ApiOperation({ summary: 'Update / resolve compliance violation' })
   async update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ComplianceViolation)) data: Partial<ComplianceViolation> & { resolvedBy?: string },
+    @Body(new EntityBodyPipe(ComplianceViolation))
+    data: Partial<ComplianceViolation> & { resolvedBy?: string },
   ): Promise<ComplianceViolation> {
     // Convenience: a bare { status: 'Resolved' } (optionally with resolvedBy)
     // routes through resolve() so resolvedAt is stamped consistently.

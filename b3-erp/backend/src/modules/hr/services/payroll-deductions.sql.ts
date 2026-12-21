@@ -28,7 +28,12 @@ const OPEN_STATUS: Record<DeductionTable, string> = {
 
 /** Rows of an UPDATE ... RETURNING / SELECT, whatever shape the driver gives. */
 function rowsOf(result: any): any[] {
-  if (Array.isArray(result) && result.length === 2 && Array.isArray(result[0]) && typeof result[1] === 'number') {
+  if (
+    Array.isArray(result) &&
+    result.length === 2 &&
+    Array.isArray(result[0]) &&
+    typeof result[1] === 'number'
+  ) {
     return result[0];
   }
   return Array.isArray(result) ? result : [];
@@ -85,7 +90,10 @@ export async function reserve(
 }
 
 /** Release the open rows reserved by slips that are discarded or cancelled. */
-export async function releaseReservations(manager: EntityManager, slipIds: string[]): Promise<void> {
+export async function releaseReservations(
+  manager: EntityManager,
+  slipIds: string[],
+): Promise<void> {
   if (!slipIds.length) return;
   for (const table of Object.keys(TABLE) as DeductionTable[]) {
     const params: unknown[] = [slipIds, OPEN_STATUS[table]];
@@ -102,7 +110,11 @@ export async function releaseReservations(manager: EntityManager, slipIds: strin
  * the loan's balance and counters move on. Idempotent: an instalment that is
  * already settled is left alone (returns false).
  */
-export async function settleLoanEmi(manager: EntityManager, id: string, slipId: string): Promise<boolean> {
+export async function settleLoanEmi(
+  manager: EntityManager,
+  id: string,
+  slipId: string,
+): Promise<boolean> {
   const params: unknown[] = [id, slipId];
   const cf = companyFilter(params);
   const rows = rowsOf(
@@ -130,7 +142,11 @@ export async function settleLoanEmi(manager: EntityManager, id: string, slipId: 
 }
 
 /** Settle a salary-advance instalment withheld by a paid slip (idempotent). */
-export async function settleAdvanceInstalment(manager: EntityManager, id: string, slipId: string): Promise<boolean> {
+export async function settleAdvanceInstalment(
+  manager: EntityManager,
+  id: string,
+  slipId: string,
+): Promise<boolean> {
   const params: unknown[] = [id, slipId];
   const cf = companyFilter(params);
   const rows = rowsOf(
@@ -157,7 +173,11 @@ export async function settleAdvanceInstalment(manager: EntityManager, id: string
 }
 
 /** Mark a bonus paid with its slip (idempotent). */
-export async function settleBonus(manager: EntityManager, id: string, slipId: string): Promise<boolean> {
+export async function settleBonus(
+  manager: EntityManager,
+  id: string,
+  slipId: string,
+): Promise<boolean> {
   const params: unknown[] = [id, slipId];
   const rows = rowsOf(
     await manager.query(
@@ -172,10 +192,17 @@ export async function settleBonus(manager: EntityManager, id: string, slipId: st
 }
 
 /** Current status of a row, to tell "already settled" from "cannot be settled". */
-export async function statusOf(manager: EntityManager, table: DeductionTable, id: string): Promise<string | null> {
+export async function statusOf(
+  manager: EntityManager,
+  table: DeductionTable,
+  id: string,
+): Promise<string | null> {
   const params: unknown[] = [id];
   const rows = rowsOf(
-    await manager.query(`SELECT status FROM "${TABLE[table]}" WHERE id = $1${companyFilter(params)}`, params),
+    await manager.query(
+      `SELECT status FROM "${TABLE[table]}" WHERE id = $1${companyFilter(params)}`,
+      params,
+    ),
   );
   return rows[0]?.status ?? null;
 }

@@ -1,4 +1,14 @@
-import { IsArray, IsEnum, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { ReadinessStatus } from '../entities/site-readiness.entity';
 import { InstallationStatus } from '../entities/installation-task.entity';
 

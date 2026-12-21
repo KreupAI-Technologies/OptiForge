@@ -30,9 +30,7 @@ export class CrmOpportunitiesService {
       stage: l.status,
       value: num(l.estimatedValue),
       probability: num(l.probability),
-      weightedValue: Math.round(
-        (num(l.estimatedValue) * num(l.probability)) / 100,
-      ),
+      weightedValue: Math.round((num(l.estimatedValue) * num(l.probability)) / 100),
       owner: l.assignedTo,
       source: l.leadSource,
       expectedCloseDate: l.estimatedCloseDate,
@@ -54,9 +52,7 @@ export class CrmOpportunitiesService {
     ];
 
     const stages = openStages.map((stage) => {
-      const items = leads
-        .filter((l) => l.status === stage)
-        .map((l) => this.toOpportunity(l));
+      const items = leads.filter((l) => l.status === stage).map((l) => this.toOpportunity(l));
       return {
         stage,
         count: items.length,

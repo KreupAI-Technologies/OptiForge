@@ -136,12 +136,6 @@ import { PaymentTermsService } from './services/payment-terms.service';
     OrderFulfilmentListener,
     SalesReturnService,
   ],
-  exports: [
-    RFPService,
-    OrderService,
-    QuotationService,
-    SalesMastersService,
-    PricingService,
-  ],
+  exports: [RFPService, OrderService, QuotationService, SalesMastersService, PricingService],
 })
 export class SalesModule {}

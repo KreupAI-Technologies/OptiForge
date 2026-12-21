@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
@@ -7,12 +12,27 @@ import { Employee } from '../entities/employee.entity';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
 import { SuccessionPlanService } from '../services/succession-plan.service';
 import { positionRows } from '../services/succession-insights';
-import { AddActivityDto, ClosePlanDto, CreateDevelopmentPlanDto, UpdateActivityDto, UpdateDevelopmentPlanDto } from './development.dto';
-import { ACTIVITY_TYPES, ActivityType, activitiesOf, activityRows, developmentSummary, planView, readinessRows } from './development-view';
+import {
+  AddActivityDto,
+  ClosePlanDto,
+  CreateDevelopmentPlanDto,
+  UpdateActivityDto,
+  UpdateDevelopmentPlanDto,
+} from './development.dto';
+import {
+  ACTIVITY_TYPES,
+  ActivityType,
+  activitiesOf,
+  activityRows,
+  developmentSummary,
+  planView,
+  readinessRows,
+} from './development-view';
 
 const RECORD_TYPE = 'talent-development';
 const actorName = () => TenantContext.current()?.username ?? 'system';
-const nameOf = (e: Employee) => e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode;
+const nameOf = (e: Employee) =>
+  e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode;
 const day = (v?: string) => (v ? v.slice(0, 10) : undefined);
 
 /**
@@ -37,13 +57,19 @@ export class DevelopmentPlanService {
   }
 
   private async employee(id: string): Promise<Employee> {
-    const e = await this.employees.findOne({ where: { id }, relations: ['department', 'designation'] });
+    const e = await this.employees.findOne({
+      where: { id },
+      relations: ['department', 'designation'],
+    });
     if (!e) throw new NotFoundException('Employee not found');
     return e;
   }
 
   private async plans(): Promise<SuccessionPlan[]> {
-    return this.repo.find({ where: { companyId: this.companyId(), recordType: RECORD_TYPE }, order: { updatedAt: 'DESC' } });
+    return this.repo.find({
+      where: { companyId: this.companyId(), recordType: RECORD_TYPE },
+      order: { updatedAt: 'DESC' },
+    });
   }
 
   async list() {
@@ -53,7 +79,8 @@ export class DevelopmentPlanService {
 
   /** GET hr/development-plans/activities?type=: one activity type across every plan. */
   async activities(type: string) {
-    if (!(ACTIVITY_TYPES as readonly string[]).includes(type)) throw new BadRequestException(`type must be one of ${ACTIVITY_TYPES.join(', ')}`);
+    if (!(ACTIVITY_TYPES as readonly string[]).includes(type))
+      throw new BadRequestException(`type must be one of ${ACTIVITY_TYPES.join(', ')}`);
     const views = (await this.plans()).map((r) => planView(r));
     return activityRows(views, type as ActivityType);
   }
@@ -63,7 +90,9 @@ export class DevelopmentPlanService {
   }
 
   private async load(id: string): Promise<SuccessionPlan> {
-    const row = await this.repo.findOne({ where: { id, companyId: this.companyId(), recordType: RECORD_TYPE } });
+    const row = await this.repo.findOne({
+      where: { id, companyId: this.companyId(), recordType: RECORD_TYPE },
+    });
     if (!row) throw new NotFoundException('Development plan not found');
     return row;
   }
@@ -84,32 +113,40 @@ export class DevelopmentPlanService {
   }
 
   private assertOpen(row: SuccessionPlan) {
-    if ((row.status ?? 'active') !== 'active') throw new BadRequestException(`This plan is ${row.status}`);
+    if ((row.status ?? 'active') !== 'active')
+      throw new BadRequestException(`This plan is ${row.status}`);
   }
 
   private async mentorFields(mentorEmployeeId: string | undefined, employeeId: string) {
     if (!mentorEmployeeId) return {};
-    if (mentorEmployeeId === employeeId) throw new BadRequestException('An employee cannot mentor themselves');
+    if (mentorEmployeeId === employeeId)
+      throw new BadRequestException('An employee cannot mentor themselves');
     const m = await this.employee(mentorEmployeeId);
     return { mentorEmployeeId: m.id, mentorName: nameOf(m) };
   }
 
   private async successionFields(successionPlanId?: string) {
     if (!successionPlanId) return {};
-    const plan = await this.repo.findOne({ where: { id: successionPlanId, companyId: this.companyId() } });
-    if (!plan || plan.recordType === RECORD_TYPE) throw new BadRequestException('Succession plan not found');
+    const plan = await this.repo.findOne({
+      where: { id: successionPlanId, companyId: this.companyId() },
+    });
+    if (!plan || plan.recordType === RECORD_TYPE)
+      throw new BadRequestException('Succession plan not found');
     return { successionPlanId: plan.id, targetRole: plan.data?.positionTitle ?? plan.title };
   }
 
   private static checkDates(start?: string, target?: string) {
-    if (start && target && target < start) throw new BadRequestException('Target date must be on or after the start date');
+    if (start && target && target < start)
+      throw new BadRequestException('Target date must be on or after the start date');
   }
 
   async create(dto: CreateDevelopmentPlanDto) {
     const companyId = this.companyId();
     const e = await this.employee(dto.employeeId);
     DevelopmentPlanService.checkDates(dto.startDate, dto.targetDate);
-    const open = (await this.plans()).find((r) => r.data?.employeeId === e.id && (r.status ?? 'active') === 'active');
+    const open = (await this.plans()).find(
+      (r) => r.data?.employeeId === e.id && (r.status ?? 'active') === 'active',
+    );
     if (open) throw new ConflictException(`${nameOf(e)} already has an active development plan`);
     const data: Record<string, any> = {
       employeeId: e.id,
@@ -129,7 +166,13 @@ export class DevelopmentPlanService {
       ...(await this.successionFields(dto.successionPlanId)),
     };
     if (dto.targetRole?.trim()) data.targetRole = dto.targetRole.trim();
-    const row = this.repo.create({ companyId, recordType: RECORD_TYPE, title: `IDP - ${data.employeeName}`, status: 'active', data });
+    const row = this.repo.create({
+      companyId,
+      recordType: RECORD_TYPE,
+      title: `IDP - ${data.employeeName}`,
+      status: 'active',
+      data,
+    });
     return planView(await this.repo.save(row));
   }
 
@@ -160,7 +203,8 @@ export class DevelopmentPlanService {
     return this.mutate(id, (row) => {
       this.assertOpen(row);
       const activities = activitiesOf(row.data ?? {});
-      if (activities.length >= 50) throw new BadRequestException('A plan can hold at most 50 activities');
+      if (activities.length >= 50)
+        throw new BadRequestException('A plan can hold at most 50 activities');
       activities.push({
         id: randomUUID(),
         title: dto.title.trim(),
@@ -203,18 +247,31 @@ export class DevelopmentPlanService {
     return this.mutate(id, (row) => {
       this.assertOpen(row);
       if (dto.outcome === 'completed') {
-        const open = activitiesOf(row.data ?? {}).filter((a) => a.status === 'planned' || a.status === 'in_progress');
-        if (open.length) throw new BadRequestException(`${open.length} activit${open.length === 1 ? 'y is' : 'ies are'} still open: complete or cancel them first`);
+        const open = activitiesOf(row.data ?? {}).filter(
+          (a) => a.status === 'planned' || a.status === 'in_progress',
+        );
+        if (open.length)
+          throw new BadRequestException(
+            `${open.length} activit${open.length === 1 ? 'y is' : 'ies are'} still open: complete or cancel them first`,
+          );
       }
       row.status = dto.outcome;
-      row.data = { ...(row.data ?? {}), closedAt: new Date().toISOString(), closedBy: actorName(), closeNote: dto.note?.trim() ?? '' };
+      row.data = {
+        ...(row.data ?? {}),
+        closedAt: new Date().toISOString(),
+        closedBy: actorName(),
+        closeNote: dto.note?.trim() ?? '',
+      };
     });
   }
 
   /** GET hr/development-plans/readiness: every successor named on a succession plan. */
   async readiness() {
     const companyId = this.companyId();
-    const [all, talent] = await Promise.all([this.repo.find({ where: { companyId } }), this.succession.talent(companyId)]);
+    const [all, talent] = await Promise.all([
+      this.repo.find({ where: { companyId } }),
+      this.succession.talent(companyId),
+    ]);
     const idps = all.filter((r) => r.recordType === RECORD_TYPE).map((r) => planView(r));
     const inputs = positionRows(all).flatMap((p) =>
       p.successors.map((s) => ({

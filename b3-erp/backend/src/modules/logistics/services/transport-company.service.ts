@@ -1,9 +1,5 @@
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import { FreightCharge, Shipment, TransportCompany, TransportCompanyStatus } from '../entities';
@@ -25,21 +21,20 @@ export class TransportCompanyService {
     private readonly chargeRepository: Repository<FreightCharge>,
   ) {}
 
-  async create(
-    createDto: CreateTransportCompanyDto,
-  ): Promise<TransportCompanyResponseDto> {
+  async create(createDto: CreateTransportCompanyDto): Promise<TransportCompanyResponseDto> {
     // A code left blank is numbered from the company's carrier series.
     const companyCode =
       createDto.companyCode?.trim() ||
-      (await nextDocumentNumber(this.transportCompanyRepository, 'companyCode', { prefix: 'CAR-', width: 5 }));
+      (await nextDocumentNumber(this.transportCompanyRepository, 'companyCode', {
+        prefix: 'CAR-',
+        width: 5,
+      }));
     const existing = await this.transportCompanyRepository.findOne({
       where: { companyCode },
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Transport Company with code ${companyCode} already exists`,
-      );
+      throw new BadRequestException(`Transport Company with code ${companyCode} already exists`);
     }
 
     const company = this.transportCompanyRepository.create({
@@ -197,11 +192,16 @@ export class TransportCompanyService {
   }
 
   /** Every carrier of the company with its computed scorecard. */
-  async scorecard(since?: Date): Promise<Array<TransportCompanyResponseDto & { score: CarrierScore }>> {
+  async scorecard(
+    since?: Date,
+  ): Promise<Array<TransportCompanyResponseDto & { score: CarrierScore }>> {
     const companies = await this.transportCompanyRepository.find({
       order: { companyName: 'ASC' },
     });
-    const scores = await this.scores(companies.map((c) => c.id), since);
+    const scores = await this.scores(
+      companies.map((c) => c.id),
+      since,
+    );
     return companies.map((c) => ({
       ...this.mapToResponseDto(c),
       score: scores.get(c.id) ?? emptyScore(),
@@ -235,9 +235,7 @@ export class TransportCompanyService {
     return scoreCarriers(shipments, charges);
   }
 
-  private mapToResponseDto(
-    company: TransportCompany,
-  ): TransportCompanyResponseDto {
+  private mapToResponseDto(company: TransportCompany): TransportCompanyResponseDto {
     return {
       ...company,
     } as TransportCompanyResponseDto;

@@ -1,6 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CrmMastersService } from './crm-masters.service';
-import { conversionBlocker, leadToOpportunity, statusAfterConversion } from './services/lead-conversion';
+import {
+  conversionBlocker,
+  leadToOpportunity,
+  statusAfterConversion,
+} from './services/lead-conversion';
 import { stampWonAt } from './engines/conversion-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
@@ -36,7 +40,7 @@ export class LeadsService {
     private readonly scoring: LeadScoringService,
     private readonly workflows: CrmWorkflowRuleService,
     private readonly masters: CrmMastersService,
-  ) { }
+  ) {}
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
     const lead = this.leadRepository.create(createLeadDto);
@@ -55,7 +59,9 @@ export class LeadsService {
     return saved;
   }
 
-  async findAll(filters?: LeadFilterDto): Promise<{ data: Lead[]; total: number; page: number; limit: number }> {
+  async findAll(
+    filters?: LeadFilterDto,
+  ): Promise<{ data: Lead[]; total: number; page: number; limit: number }> {
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
     const skip = (page - 1) * limit;
@@ -142,7 +148,9 @@ export class LeadsService {
     }
 
     const saved = await this.leadRepository.save(lead);
-    const changed = Object.keys(rest).filter((k) => JSON.stringify(before[k]) !== JSON.stringify((saved as any)[k]));
+    const changed = Object.keys(rest).filter(
+      (k) => JSON.stringify(before[k]) !== JSON.stringify((saved as any)[k]),
+    );
     if (changed.length) await this.workflows.onLeadEvent(saved, 'record_updated', changed);
     return saved;
   }
@@ -167,7 +175,7 @@ export class LeadsService {
       totalValue: 0,
     };
 
-    leads.forEach(lead => {
+    leads.forEach((lead) => {
       // Count by status
       stats.byStatus[lead.status] = (stats.byStatus[lead.status] || 0) + 1;
 
@@ -198,7 +206,11 @@ export class LeadsService {
     if (blocked) throw new BadRequestException(blocked);
     if (!lead.companyId) throw new BadRequestException('The lead has no company');
     const opportunity = await this.masters.createOpportunity(leadToOpportunity(lead));
-    lead.customFields = { ...(lead.customFields ?? {}), convertedOpportunityId: opportunity.id, convertedAt: new Date().toISOString() };
+    lead.customFields = {
+      ...(lead.customFields ?? {}),
+      convertedOpportunityId: opportunity.id,
+      convertedAt: new Date().toISOString(),
+    };
     lead.status = statusAfterConversion(lead.status);
     await this.leadRepository.save(lead);
     return { lead, opportunity };
@@ -215,18 +227,21 @@ export class LeadsService {
       .createQueryBuilder('lead')
       .select('lead.leadSource', 'name')
       .addSelect('COUNT(lead.id)', 'totalLeads')
-      .addSelect('COUNT(CASE WHEN lead.status = \'qualified\' THEN 1 END)', 'qualifiedLeads')
-      .addSelect('COUNT(CASE WHEN lead.status = \'won\' THEN 1 END)', 'wonLeads')
+      .addSelect("COUNT(CASE WHEN lead.status = 'qualified' THEN 1 END)", 'qualifiedLeads')
+      .addSelect("COUNT(CASE WHEN lead.status = 'won' THEN 1 END)", 'wonLeads')
       .addSelect('SUM(lead.estimatedValue)', 'totalValue')
       .groupBy('lead.leadSource')
       .getRawMany();
 
-    return analytics.map(item => ({
+    return analytics.map((item) => ({
       ...item,
       totalLeads: parseInt(item.totalLeads, 10),
       qualifiedLeads: parseInt(item.qualifiedLeads, 10),
       wonLeads: parseInt(item.wonLeads, 10),
-      conversionRate: item.totalLeads > 0 ? (parseInt(item.wonLeads, 10) / parseInt(item.totalLeads, 10)) * 100 : 0,
+      conversionRate:
+        item.totalLeads > 0
+          ? (parseInt(item.wonLeads, 10) / parseInt(item.totalLeads, 10)) * 100
+          : 0,
       totalValue: parseFloat(item.totalValue || '0'),
     }));
   }
@@ -240,10 +255,10 @@ export class LeadsService {
       .getRawMany();
 
     const total = stats.reduce((sum, s) => sum + parseInt(s.count, 10), 0);
-    const won = stats.find(s => s.status === 'won')?.count || 0;
+    const won = stats.find((s) => s.status === 'won')?.count || 0;
 
     return {
-      byStatus: stats.map(s => ({
+      byStatus: stats.map((s) => ({
         status: s.status,
         count: parseInt(s.count, 10),
         percentage: total > 0 ? (parseInt(s.count, 10) / total) * 100 : 0,

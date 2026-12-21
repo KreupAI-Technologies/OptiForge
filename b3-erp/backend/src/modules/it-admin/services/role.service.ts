@@ -124,11 +124,7 @@ export class RoleService {
     return role;
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateRoleDto,
-    updatedBy?: string,
-  ): Promise<Role> {
+  async update(id: string, updateDto: UpdateRoleDto, updatedBy?: string): Promise<Role> {
     const role = await this.findOne(id);
 
     // Prevent updating system roles
@@ -146,7 +142,9 @@ export class RoleService {
     // revoke what is gone.
     if (permissionIds) {
       const current = new Set(
-        (role.rolePermissions ?? []).filter((rp) => rp.isGranted !== false).map((rp) => rp.permissionId),
+        (role.rolePermissions ?? [])
+          .filter((rp) => rp.isGranted !== false)
+          .map((rp) => rp.permissionId),
       );
       const wanted = new Set(permissionIds);
       const add = [...wanted].filter((id) => !current.has(id));
@@ -177,11 +175,7 @@ export class RoleService {
   ): Promise<{ message: string }> {
     const role = await this.findOne(roleId);
 
-    await this.rolePermissionService.assignPermissions(
-      roleId,
-      permissionIds,
-      assignedBy,
-    );
+    await this.rolePermissionService.assignPermissions(roleId, permissionIds, assignedBy);
 
     // Log audit
     await this.auditLogService.log({
@@ -239,9 +233,7 @@ export class RoleService {
 
     // Check if role has users
     if (role.userCount > 0) {
-      throw new BadRequestException(
-        'Cannot delete role that is assigned to users',
-      );
+      throw new BadRequestException('Cannot delete role that is assigned to users');
     }
 
     await this.repository.remove(role);

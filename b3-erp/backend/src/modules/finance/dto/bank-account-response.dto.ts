@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  BankAccountType,
-  AccountStatus,
-} from '../entities/bank-account.entity';
+import { BankAccountType, AccountStatus } from '../entities/bank-account.entity';
 
 export class BankAccountResponseDto {
   @ApiProperty()

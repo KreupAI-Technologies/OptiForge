@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TeamMessageService } from '../services/team-message.service';
@@ -25,7 +34,9 @@ export class TeamMessageController {
   @Post()
   @ApiOperation({ summary: 'Create team message' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(TeamMessage)) createDto: Partial<TeamMessage>): Promise<TeamMessage> {
+  async create(
+    @Body(new EntityBodyPipe(TeamMessage)) createDto: Partial<TeamMessage>,
+  ): Promise<TeamMessage> {
     return this.teamMessageService.create(asSender(createDto));
   }
 
@@ -45,7 +56,14 @@ export class TeamMessageController {
     @Query('threadId') threadId?: string,
     @Query('limit') limit?: number,
   ): Promise<TeamMessage[]> {
-    return this.teamMessageService.findAll({ companyId, channelId, channelType, senderId, threadId, limit });
+    return this.teamMessageService.findAll({
+      companyId,
+      channelId,
+      channelType,
+      senderId,
+      threadId,
+      limit,
+    });
   }
 
   @Get('channel/:channelId')
@@ -125,7 +143,12 @@ export class TeamMessageController {
     @Body() reaction: { userId: string; userName: string; emoji: string },
   ): Promise<TeamMessage> {
     const u = me(reaction.userId);
-    return this.teamMessageService.addReaction(id, u.id, u.name || reaction.userName, reaction.emoji);
+    return this.teamMessageService.addReaction(
+      id,
+      u.id,
+      u.name || reaction.userName,
+      reaction.emoji,
+    );
   }
 
   @Delete(':id/reaction')
@@ -141,10 +164,7 @@ export class TeamMessageController {
   @Post(':id/read')
   @ApiOperation({ summary: 'Mark message as read' })
   @ApiParam({ name: 'id' })
-  async markAsRead(
-    @Param('id') id: string,
-    @Body('userId') userId: string,
-  ): Promise<TeamMessage> {
+  async markAsRead(@Param('id') id: string, @Body('userId') userId: string): Promise<TeamMessage> {
     return this.teamMessageService.markAsRead(id, me(userId).id);
   }
 

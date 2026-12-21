@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -40,7 +45,11 @@ export class EmergencySpareService {
   ) {}
 
   async list(projectId?: string): Promise<ProjectSpareRequest[]> {
-    return this.repo.find({ where: projectId ? { projectId } : {}, order: { createdAt: 'DESC' }, take: 500 });
+    return this.repo.find({
+      where: projectId ? { projectId } : {},
+      order: { createdAt: 'DESC' },
+      take: 500,
+    });
   }
 
   async requestSpare(input: SpareRequestInput): Promise<ProjectSpareRequest> {
@@ -55,7 +64,10 @@ export class EmergencySpareService {
     const partCode = item?.itemCode ?? input.partCode?.trim();
     if (!partCode) throw new BadRequestException('Name the part (item code) that is needed');
     const urgency = URGENCY.includes(String(input.urgency)) ? String(input.urgency) : 'High';
-    const requestNumber = await nextDocumentNumber(this.repo, 'requestNumber', { prefix: 'SPR-', width: 5 });
+    const requestNumber = await nextDocumentNumber(this.repo, 'requestNumber', {
+      prefix: 'SPR-',
+      width: 5,
+    });
     return this.repo.save(
       this.repo.create({
         requestNumber,
@@ -89,28 +101,43 @@ export class EmergencySpareService {
     // Claim it first, so two approvers can't both raise a requisition.
     const claimed = await this.repo.update(
       { id, status: In(['Pending Approval']) },
-      { status: 'Approved', approvedBy: TenantContext.current()?.username ?? null, decidedAt: new Date() },
+      {
+        status: 'Approved',
+        approvedBy: TenantContext.current()?.username ?? null,
+        decidedAt: new Date(),
+      },
     );
     if (!claimed.affected) throw new ConflictException('The request changed in the meantime');
     try {
       const pr = await this.raiseRequisition(row);
-      await this.repo.update({ id }, { purchaseRequisitionId: pr.id, purchaseRequisitionNumber: pr.prNumber });
+      await this.repo.update(
+        { id },
+        { purchaseRequisitionId: pr.id, purchaseRequisitionNumber: pr.prNumber },
+      );
     } catch (err) {
-      await this.repo.update({ id }, { status: 'Pending Approval', approvedBy: null, decidedAt: null });
+      await this.repo.update(
+        { id },
+        { status: 'Pending Approval', approvedBy: null, decidedAt: null },
+      );
       throw err;
     }
     return (await this.repo.findOne({ where: { id } }))!;
   }
 
-  private async raiseRequisition(row: ProjectSpareRequest): Promise<{ id: string; prNumber: string }> {
+  private async raiseRequisition(
+    row: ProjectSpareRequest,
+  ): Promise<{ id: string; prNumber: string }> {
     const project = await this.projectRepository.findOne({ where: { id: row.projectId } });
-    const item = row.itemId ? await this.repo.manager.getRepository(Item).findOne({ where: { id: row.itemId } }) : null;
+    const item = row.itemId
+      ? await this.repo.manager.getRepository(Item).findOne({ where: { id: row.itemId } })
+      : null;
     const price = Number(item?.lastPurchasePrice || item?.standardCost || item?.averageCost || 0);
     const today = new Date().toISOString().slice(0, 10);
     return this.moduleRef.get(PurchaseRequisitionService, { strict: false }).create({
       prDate: today,
       requiredByDate: today,
-      priority: row.urgency === 'Critical' || row.urgency === 'High' ? PRPriority.URGENT : PRPriority.HIGH,
+      priority:
+        row.urgency === 'Critical' || row.urgency === 'High' ? PRPriority.URGENT : PRPriority.HIGH,
       prType: PRType.EMERGENCY,
       requesterName: row.requestedBy ?? undefined,
       project: project?.projectCode,

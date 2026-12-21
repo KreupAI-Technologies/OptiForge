@@ -1,7 +1,15 @@
 import { ForbiddenException } from '@nestjs/common';
-import { assertAttachmentAccess, attachmentRule } from '../../../src/modules/attachments/attachment-access';
+import {
+  assertAttachmentAccess,
+  attachmentRule,
+} from '../../../src/modules/attachments/attachment-access';
 
-const user = (permissions: string[], extra: object = {}) => ({ id: 'u1', username: 'asha', permissions, ...extra });
+const user = (permissions: string[], extra: object = {}) => ({
+  id: 'u1',
+  username: 'asha',
+  permissions,
+  ...extra,
+});
 const ok = (fn: () => void) => expect(fn).not.toThrow();
 const no = (fn: () => void) => expect(fn).toThrow(ForbiddenException);
 
@@ -16,7 +24,7 @@ describe('attachment access', () => {
     expect(attachmentRule('something-new')).toBeNull();
   });
 
-  it('lets an employee use their own documents but not a colleague\'s', () => {
+  it("lets an employee use their own documents but not a colleague's", () => {
     const t = { entityType: 'hr-employee-document', entityId: 'e1' };
     ok(() => assertAttachmentAccess(user([]), 'view', t, 'e1'));
     ok(() => assertAttachmentAccess(user([]), 'upload', t, 'e1'));
@@ -24,7 +32,7 @@ describe('attachment access', () => {
     ok(() => assertAttachmentAccess(user(['HR_CONFIDENTIAL_VIEW']), 'view', t, 'e2'));
   });
 
-  it('needs the owning module\'s permission for the action', () => {
+  it("needs the owning module's permission for the action", () => {
     const po = { entityType: 'purchase-order', entityId: 'po1' };
     ok(() => assertAttachmentAccess(user(['PROCUREMENT_VIEW']), 'view', po));
     no(() => assertAttachmentAccess(user(['PROCUREMENT_VIEW']), 'upload', po));
@@ -39,10 +47,18 @@ describe('attachment access', () => {
     ok(() => assertAttachmentAccess(user([]), 'upload', t));
     ok(() => assertAttachmentAccess(user([]), 'view', t));
     ok(() => assertAttachmentAccess(user([]), 'delete', t));
-    no(() => assertAttachmentAccess({ id: 'u2', username: 'ravi', permissions: ['ADMIN_VIEW'] }, 'view', t));
+    no(() =>
+      assertAttachmentAccess(
+        { id: 'u2', username: 'ravi', permissions: ['ADMIN_VIEW'] },
+        'view',
+        t,
+      ),
+    );
   });
 
   it('leaves workflow files to the workflow service', () => {
-    ok(() => assertAttachmentAccess(user([]), 'view', { entityType: 'workflow-approval', entityId: 'a1' }));
+    ok(() =>
+      assertAttachmentAccess(user([]), 'view', { entityType: 'workflow-approval', entityId: 'a1' }),
+    );
   });
 });

@@ -83,7 +83,9 @@ export async function postWebhook(
       (res) => {
         res.resume(); // the body is not needed
         const status = res.statusCode ?? 0;
-        resolve(done(status, status >= 200 && status < 300 ? null : `Endpoint answered HTTP ${status}`));
+        resolve(
+          done(status, status >= 200 && status < 300 ? null : `Endpoint answered HTTP ${status}`),
+        );
       },
     );
     req.on('timeout', () => req.destroy(new Error(`No answer within ${timeoutMs} ms`)));

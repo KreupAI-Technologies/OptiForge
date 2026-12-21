@@ -6,10 +6,7 @@ export class CollabFilesController {
   constructor(private readonly service: CollaborationService) {}
 
   @Get()
-  findAll(
-    @Headers('x-company-id') companyId: string,
-    @Query('companyId') companyIdQuery?: string,
-  ) {
+  findAll(@Headers('x-company-id') companyId: string, @Query('companyId') companyIdQuery?: string) {
     return this.service.findFiles(companyId || companyIdQuery);
   }
 }

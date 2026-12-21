@@ -53,8 +53,8 @@ export const perUnit = (list: InstallationItem[]): InstallationItem[] =>
       ? Array.from({ length: i.quantity }, (_, n) => ({
           ...i,
           quantity: 1,
-          serialNumber: n === 0 ? i.serialNumber ?? null : null,
-          warrantyId: n === 0 ? i.warrantyId ?? null : null,
+          serialNumber: n === 0 ? (i.serialNumber ?? null) : null,
+          warrantyId: n === 0 ? (i.warrantyId ?? null) : null,
         }))
       : [{ ...i }],
   );
@@ -64,7 +64,8 @@ export class InstallationsService {
   constructor(
     @InjectRepository(InstallationRecord) private readonly repo: Repository<InstallationRecord>,
     @InjectRepository(Technician) private readonly technicians: Repository<Technician>,
-    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(FieldServiceJobRecord)
+    private readonly jobs: Repository<FieldServiceJobRecord>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
     private readonly warranties: WarrantiesService,
   ) {}
@@ -114,10 +115,12 @@ export class InstallationsService {
     this.expect(row, EDITABLE, 'surveyed');
     const checks: Record<string, boolean> = {};
     for (const [k, v] of Object.entries(dto.checks ?? {})) {
-      if (!(SITE_CHECKS as readonly string[]).includes(k)) throw new BadRequestException(`Unknown site check "${k}"`);
+      if (!(SITE_CHECKS as readonly string[]).includes(k))
+        throw new BadRequestException(`Unknown site check "${k}"`);
       checks[k] = Boolean(v);
     }
-    if (!Object.keys(checks).length) throw new BadRequestException('Record at least one site check');
+    if (!Object.keys(checks).length)
+      throw new BadRequestException('Record at least one site check');
     const pending = Object.entries(checks)
       .filter(([, ok]) => !ok)
       .map(([k]) => k);
@@ -129,7 +132,11 @@ export class InstallationsService {
       ready: pending.length === 0,
     };
     row.siteReadinessNotes = dto.notes ?? row.siteReadinessNotes;
-    pushEvent(row, 'site_survey', pending.length ? `Not ready: ${pending.join(', ')}` : 'Site ready');
+    pushEvent(
+      row,
+      'site_survey',
+      pending.length ? `Not ready: ${pending.join(', ')}` : 'Site ready',
+    );
     return this.view(await this.repo.save(row));
   }
 
@@ -137,24 +144,33 @@ export class InstallationsService {
     const row = await this.load(id);
     this.expect(row, EDITABLE, 'scheduled');
     const when = new Date(dto.scheduledDate);
-    if (startOfDay(when) < startOfDay(new Date())) throw new BadRequestException('Pick today or a later date');
+    if (startOfDay(when) < startOfDay(new Date()))
+      throw new BadRequestException('Pick today or a later date');
     if (!row.siteSurvey?.ready) {
       if (!dto.overrideReadiness) {
         throw new BadRequestException(
-          row.siteSurvey ? 'The site survey found the site not ready' : 'Complete the site survey first',
+          row.siteSurvey
+            ? 'The site survey found the site not ready'
+            : 'Complete the site survey first',
         );
       }
-      if (!dto.note?.trim()) throw new BadRequestException('Give a reason for scheduling without a ready site');
+      if (!dto.note?.trim())
+        throw new BadRequestException('Give a reason for scheduling without a ready site');
     }
-    const lead = await this.technicians.findOne({ where: { id: dto.leadTechnicianId, isActive: true } });
+    const lead = await this.technicians.findOne({
+      where: { id: dto.leadTechnicianId, isActive: true },
+    });
     if (!lead) throw new BadRequestException('Lead technician not found');
     if (UNAVAILABLE.includes(lead.availabilityStatus)) {
-      throw new BadRequestException(`${lead.technicianName} is ${lead.availabilityStatus.replace('_', ' ')}`);
+      throw new BadRequestException(
+        `${lead.technicianName} is ${lead.availabilityStatus.replace('_', ' ')}`,
+      );
     }
     const crew = Array.from(new Set([lead.id, ...(dto.technicianIds ?? [])]));
     if (crew.length > 1) {
       const found = await this.technicians.find({ where: { id: In(crew), isActive: true } });
-      if (found.length !== crew.length) throw new BadRequestException('A crew member was not found');
+      if (found.length !== crew.length)
+        throw new BadRequestException('A crew member was not found');
     }
 
     const dayStart = startOfDay(when);
@@ -223,7 +239,8 @@ export class InstallationsService {
     if (dto.installationNotes !== undefined) row.installationNotes = dto.installationNotes;
     if (dto.hasIssues !== undefined) row.hasIssues = dto.hasIssues;
     if (dto.issueDescription !== undefined) row.issueDescription = dto.issueDescription;
-    if (row.hasIssues && !row.issueDescription?.trim()) throw new BadRequestException('Describe the issue');
+    if (row.hasIssues && !row.issueDescription?.trim())
+      throw new BadRequestException('Describe the issue');
     pushEvent(row, 'progress', `${row.completionPercentage}% done`);
     return this.view(await this.repo.save(row));
   }
@@ -238,12 +255,15 @@ export class InstallationsService {
     }
     const missingSerial = next.findIndex((i) => !i.serialNumber);
     if (missingSerial >= 0) {
-      throw new BadRequestException(`Enter the serial number for ${next[missingSerial].productName} (unit ${missingSerial + 1})`);
+      throw new BadRequestException(
+        `Enter the serial number for ${next[missingSerial].productName} (unit ${missingSerial + 1})`,
+      );
     }
     const seen = new Set<string>();
     for (const i of next) {
       const key = i.serialNumber!.toUpperCase();
-      if (seen.has(key)) throw new BadRequestException(`Serial number ${i.serialNumber} is entered twice`);
+      if (seen.has(key))
+        throw new BadRequestException(`Serial number ${i.serialNumber} is entered twice`);
       seen.add(key);
     }
     const steps = row.stepsDone ?? [];
@@ -325,7 +345,9 @@ export class InstallationsService {
   // ─── Read ──────────────────────────────────────────────────────────────────
 
   /** status: comma separated; from/to filter the scheduled date. */
-  async findAll(f: { status?: string; customerId?: string; search?: string; from?: string; to?: string } = {}) {
+  async findAll(
+    f: { status?: string; customerId?: string; search?: string; from?: string; to?: string } = {},
+  ) {
     const qb = this.repo
       .createQueryBuilder('i')
       .where('i.isActive = true')
@@ -334,7 +356,10 @@ export class InstallationsService {
     if (f.status) qb.andWhere('i.status IN (:...s)', { s: f.status.split(',') });
     if (f.customerId) qb.andWhere('i.customerId = :c', { c: f.customerId });
     if (f.from) qb.andWhere('i.scheduledDate >= :from', { from: startOfDay(new Date(f.from)) });
-    if (f.to) qb.andWhere('i.scheduledDate < :to', { to: new Date(startOfDay(new Date(f.to)).getTime() + 86_400_000) });
+    if (f.to)
+      qb.andWhere('i.scheduledDate < :to', {
+        to: new Date(startOfDay(new Date(f.to)).getTime() + 86_400_000),
+      });
     if (f.search) {
       qb.andWhere(
         '(i.installationNumber ILIKE :q OR i.customerName ILIKE :q OR i.installationAddress ILIKE :q OR i.salesOrderNumber ILIKE :q)',
@@ -356,7 +381,10 @@ export class InstallationsService {
     const weekEnd = new Date(today.getTime() + 7 * 86_400_000);
     const done = rows.filter((r) => r.actualStartDate && r.actualEndDate);
     const avgDays = done.length
-      ? done.reduce((s, r) => s + Math.max(0, daysBetween(r.actualStartDate!, r.actualEndDate!)), 0) / done.length
+      ? done.reduce(
+          (s, r) => s + Math.max(0, daysBetween(r.actualStartDate!, r.actualEndDate!)),
+          0,
+        ) / done.length
       : 0;
     const rated = rows.filter((r) => r.customerRating);
     return {
@@ -368,12 +396,20 @@ export class InstallationsService {
       completed: (byStatus.completed ?? 0) + (byStatus.handed_over ?? 0),
       awaitingHandover: byStatus.completed ?? 0,
       thisWeek: rows.filter(
-        (r) => r.status === 'scheduled' && r.scheduledDate && r.scheduledDate >= today && r.scheduledDate < weekEnd,
+        (r) =>
+          r.status === 'scheduled' &&
+          r.scheduledDate &&
+          r.scheduledDate >= today &&
+          r.scheduledDate < weekEnd,
       ).length,
-      overdue: rows.filter((r) => r.status === 'scheduled' && r.scheduledDate && r.scheduledDate < today).length,
+      overdue: rows.filter(
+        (r) => r.status === 'scheduled' && r.scheduledDate && r.scheduledDate < today,
+      ).length,
       withIssues: rows.filter((r) => r.hasIssues && r.status === 'in_progress').length,
       avgInstallDays: Math.round(avgDays * 10) / 10,
-      avgRating: rated.length ? Math.round((rated.reduce((s, r) => s + r.customerRating!, 0) / rated.length) * 10) / 10 : null,
+      avgRating: rated.length
+        ? Math.round((rated.reduce((s, r) => s + r.customerRating!, 0) / rated.length) * 10) / 10
+        : null,
     };
   }
 
@@ -401,15 +437,19 @@ export class InstallationsService {
       'salesOrderNumber',
       'remarks',
     ] as const;
-    for (const k of text) if (dto[k] !== undefined) (out as Record<string, unknown>)[k] = dto[k] || null;
-    if (dto.requestedDate !== undefined) out.requestedDate = dto.requestedDate ? new Date(dto.requestedDate) : null;
+    for (const k of text)
+      if (dto[k] !== undefined) (out as Record<string, unknown>)[k] = dto[k] || null;
+    if (dto.requestedDate !== undefined)
+      out.requestedDate = dto.requestedDate ? new Date(dto.requestedDate) : null;
     if (dto.estimatedDuration !== undefined) out.estimatedDuration = dto.estimatedDuration;
     return out;
   }
 
   private expect(row: InstallationRecord, allowed: InstallationState[], verb: string) {
     if (!allowed.includes(row.status)) {
-      throw new BadRequestException(`${row.installationNumber} is ${row.status.replace('_', ' ')} and cannot be ${verb}`);
+      throw new BadRequestException(
+        `${row.installationNumber} is ${row.status.replace('_', ' ')} and cannot be ${verb}`,
+      );
     }
   }
 
@@ -418,7 +458,9 @@ export class InstallationsService {
     return {
       ...r,
       // Once under way, equipment is shown per unit (each takes its own serial and warranty).
-      equipmentItems: EDITABLE.includes(r.status) ? r.equipmentItems : perUnit(r.equipmentItems ?? []),
+      equipmentItems: EDITABLE.includes(r.status)
+        ? r.equipmentItems
+        : perUnit(r.equipmentItems ?? []),
       overdue: r.status === 'scheduled' && !!r.scheduledDate && r.scheduledDate < today,
       siteReady: !!r.siteSurvey?.ready,
     };
@@ -435,7 +477,8 @@ export class InstallationsService {
       row.customerEmail = row.customerEmail ?? c.email ?? null;
       return;
     }
-    if (!customerName?.trim()) throw new BadRequestException('Pick the customer or enter their name');
+    if (!customerName?.trim())
+      throw new BadRequestException('Pick the customer or enter their name');
     row.customerId = null;
     row.customerName = customerName.trim();
   }

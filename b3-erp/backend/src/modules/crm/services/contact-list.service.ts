@@ -6,7 +6,11 @@ import { ContactListMember } from '../entities/contact-list-member.entity';
 import { CrmEmailCampaign } from '../entities/crm-email-campaign.entity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../../notifications/services/email.service';
-import { contactMatches, criteriaConditions, fillContactTemplate } from '../engines/contact-list-criteria';
+import {
+  contactMatches,
+  criteriaConditions,
+  fillContactTemplate,
+} from '../engines/contact-list-criteria';
 
 export interface ListMemberView {
   id: string;
@@ -71,7 +75,10 @@ export class ContactListService {
   }
 
   private async dynamicContacts(list: ContactList): Promise<any[]> {
-    const contacts = await this.prisma.crmContact.findMany({ where: { isActive: true }, take: MAX_CONTACTS });
+    const contacts = await this.prisma.crmContact.findMany({
+      where: { isActive: true },
+      take: MAX_CONTACTS,
+    });
     const conditions = criteriaConditions(list.criteria);
     return contacts.filter((c: any) => contactMatches(c, conditions));
   }
@@ -87,7 +94,9 @@ export class ContactListService {
       company: contact.customerName ?? null,
       title: contact.position ?? null,
       addedDate: added ? added.toISOString() : null,
-      lastEngagement: contact.lastContactDate ? new Date(contact.lastContactDate).toISOString() : null,
+      lastEngagement: contact.lastContactDate
+        ? new Date(contact.lastContactDate).toISOString()
+        : null,
       status,
     };
   }
@@ -95,7 +104,10 @@ export class ContactListService {
   /** The contacts on the list, with their subscription status. */
   async listMembers(id: string): Promise<ListMemberView[]> {
     const list = await this.findOne(id);
-    const rows = await this.members.find({ where: { contactListId: list.id }, order: { createdAt: 'ASC' } });
+    const rows = await this.members.find({
+      where: { contactListId: list.id },
+      order: { createdAt: 'ASC' },
+    });
     const byContact = new Map(rows.map((r) => [r.contactId, r]));
     if (this.isDynamic(list)) {
       // Rows on a dynamic list only record unsubscribes / bounces.
@@ -104,7 +116,9 @@ export class ContactListService {
       );
     }
     if (!rows.length) return [];
-    const contacts = await this.prisma.crmContact.findMany({ where: { id: { in: rows.map((r) => r.contactId) } } });
+    const contacts = await this.prisma.crmContact.findMany({
+      where: { id: { in: rows.map((r) => r.contactId) } },
+    });
     const found = new Map(contacts.map((c: any) => [c.id, c]));
     return rows
       .filter((r) => found.has(r.contactId))
@@ -121,18 +135,28 @@ export class ContactListService {
   async addMembers(id: string, contactIds: string[]): Promise<ContactList> {
     const list = await this.findOne(id);
     if (this.isDynamic(list)) {
-      throw new BadRequestException('This list is dynamic: its contacts come from its criteria. Edit the criteria instead.');
+      throw new BadRequestException(
+        'This list is dynamic: its contacts come from its criteria. Edit the criteria instead.',
+      );
     }
     const ids = Array.from(new Set(contactIds));
-    const contacts = await this.prisma.crmContact.findMany({ where: { id: { in: ids } }, select: { id: true } });
+    const contacts = await this.prisma.crmContact.findMany({
+      where: { id: { in: ids } },
+      select: { id: true },
+    });
     const valid = new Set(contacts.map((c: any) => c.id));
     const missing = ids.filter((x) => !valid.has(x));
-    if (missing.length) throw new BadRequestException(`Unknown contact(s): ${missing.slice(0, 5).join(', ')}`);
-    const existing = await this.members.find({ where: { contactListId: list.id, contactId: In(ids) } });
+    if (missing.length)
+      throw new BadRequestException(`Unknown contact(s): ${missing.slice(0, 5).join(', ')}`);
+    const existing = await this.members.find({
+      where: { contactListId: list.id, contactId: In(ids) },
+    });
     const have = new Set(existing.map((m) => m.contactId));
     const fresh = ids.filter((x) => !have.has(x));
     if (fresh.length) {
-      await this.members.save(fresh.map((contactId) => this.members.create({ contactListId: list.id, contactId })));
+      await this.members.save(
+        fresh.map((contactId) => this.members.create({ contactListId: list.id, contactId })),
+      );
     }
     return this.syncCount(list);
   }
@@ -179,7 +203,9 @@ export class ContactListService {
     const rows = await this.members.find({ where: { contactListId: list.id } });
     if (rows.length) {
       await this.members.save(
-        rows.map((r) => this.members.create({ contactListId: copy.id, contactId: r.contactId, status: r.status })),
+        rows.map((r) =>
+          this.members.create({ contactListId: copy.id, contactId: r.contactId, status: r.status }),
+        ),
       );
     }
     return copy;
@@ -193,13 +219,21 @@ export class ContactListService {
     id: string,
     subject: string,
     body: string,
-  ): Promise<{ campaignId: string; audience: number; sent: number; skipped: number; failed: number }> {
+  ): Promise<{
+    campaignId: string;
+    audience: number;
+    sent: number;
+    skipped: number;
+    failed: number;
+  }> {
     const list = await this.findOne(id);
-    if (list.status === 'archived') throw new BadRequestException('Archived lists cannot be mailed');
+    if (list.status === 'archived')
+      throw new BadRequestException('Archived lists cannot be mailed');
     const members = await this.listMembers(id);
     const subscribed = members.filter((m) => m.status === 'subscribed');
     const reachable = subscribed.filter((m) => m.email);
-    if (!reachable.length) throw new BadRequestException('No subscribed contact on this list has an email address');
+    if (!reachable.length)
+      throw new BadRequestException('No subscribed contact on this list has an email address');
     let sent = 0;
     for (const m of reachable) {
       const text = fillContactTemplate(body, m as any);
@@ -208,7 +242,8 @@ export class ContactListService {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/\n/g, '<br>');
-      if (await this.email.sendMail(m.email!, fillContactTemplate(subject, m as any), html, text)) sent += 1;
+      if (await this.email.sendMail(m.email!, fillContactTemplate(subject, m as any), html, text))
+        sent += 1;
     }
     const now = new Date().toISOString();
     const campaign = await this.campaigns.save(

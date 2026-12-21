@@ -6,7 +6,11 @@ import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
 
-const EDITABLE_PRICING = [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL, PricingStatus.REJECTED];
+const EDITABLE_PRICING = [
+  PricingStatus.DRAFT,
+  PricingStatus.PENDING_APPROVAL,
+  PricingStatus.REJECTED,
+];
 
 @Injectable()
 export class PricingService {
@@ -19,10 +23,7 @@ export class PricingService {
     private costEstimateRepository: Repository<CostEstimate>,
   ) {}
 
-  async create(
-    companyId: string,
-    data: Partial<Pricing>,
-  ): Promise<Pricing> {
+  async create(companyId: string, data: Partial<Pricing>): Promise<Pricing> {
     const pricingNumber = await this.generatePricingNumber(companyId);
 
     const pricing = this.pricingRepository.create({
@@ -89,11 +90,7 @@ export class PricingService {
     return pricing;
   }
 
-  async update(
-    companyId: string,
-    id: string,
-    data: Partial<Pricing>,
-  ): Promise<Pricing> {
+  async update(companyId: string, id: string, data: Partial<Pricing>): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
     // Once approved, a price is fixed: what the customer sees is what was approved.
     assertStatusFor(pricing.status, EDITABLE_PRICING, 'edit', 'pricing');
@@ -117,7 +114,12 @@ export class PricingService {
     notes?: string,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
-    assertStatusFor(pricing.status, [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL], 'approve', 'pricing');
+    assertStatusFor(
+      pricing.status,
+      [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL],
+      'approve',
+      'pricing',
+    );
     pricing.status = PricingStatus.APPROVED;
     pricing.approvedBy = approvedBy;
     pricing.approvedAt = new Date();
@@ -125,13 +127,14 @@ export class PricingService {
     return this.pricingRepository.save(pricing);
   }
 
-  async reject(
-    companyId: string,
-    id: string,
-    notes?: string,
-  ): Promise<Pricing> {
+  async reject(companyId: string, id: string, notes?: string): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
-    assertStatusFor(pricing.status, [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL], 'reject', 'pricing');
+    assertStatusFor(
+      pricing.status,
+      [PricingStatus.DRAFT, PricingStatus.PENDING_APPROVAL],
+      'reject',
+      'pricing',
+    );
     pricing.status = PricingStatus.REJECTED;
     if (notes !== undefined) pricing.approvalNotes = notes;
     return this.pricingRepository.save(pricing);
@@ -152,14 +155,22 @@ export class PricingService {
     feedback?: string,
   ): Promise<Pricing> {
     const pricing = await this.findOne(companyId, id);
-    assertStatusFor(pricing.status, [PricingStatus.SENT_TO_CUSTOMER], 'record the customer response for', 'pricing');
+    assertStatusFor(
+      pricing.status,
+      [PricingStatus.SENT_TO_CUSTOMER],
+      'record the customer response for',
+      'pricing',
+    );
     pricing.status = accepted ? PricingStatus.ACCEPTED : PricingStatus.DECLINED;
     pricing.customerResponseAt = new Date();
     if (feedback !== undefined) pricing.customerFeedback = feedback;
     return this.pricingRepository.save(pricing);
   }
 
-  async getMarginAnalysis(companyId: string, id: string): Promise<{
+  async getMarginAnalysis(
+    companyId: string,
+    id: string,
+  ): Promise<{
     baseCost: number;
     markupAmount: number;
     discountAmount: number;
@@ -200,10 +211,7 @@ export class PricingService {
   }
 
   // Markup Rules
-  async createMarkupRule(
-    companyId: string,
-    data: Partial<MarkupRule>,
-  ): Promise<MarkupRule> {
+  async createMarkupRule(companyId: string, data: Partial<MarkupRule>): Promise<MarkupRule> {
     const rule = this.markupRuleRepository.create({
       ...data,
       companyId,
@@ -224,14 +232,8 @@ export class PricingService {
       .createQueryBuilder('rule')
       .where('rule.companyId = :companyId', { companyId })
       .andWhere('rule.isActive = :isActive', { isActive: true })
-      .andWhere(
-        '(rule.effectiveFrom IS NULL OR rule.effectiveFrom <= :today)',
-        { today },
-      )
-      .andWhere(
-        '(rule.effectiveUntil IS NULL OR rule.effectiveUntil >= :today)',
-        { today },
-      )
+      .andWhere('(rule.effectiveFrom IS NULL OR rule.effectiveFrom <= :today)', { today })
+      .andWhere('(rule.effectiveUntil IS NULL OR rule.effectiveUntil >= :today)', { today })
       .orderBy('rule.priority', 'ASC')
       .getMany();
   }
@@ -261,10 +263,7 @@ export class PricingService {
     await this.markupRuleRepository.remove(rule);
   }
 
-  async applyMarkupRules(
-    companyId: string,
-    pricingId: string,
-  ): Promise<Pricing> {
+  async applyMarkupRules(companyId: string, pricingId: string): Promise<Pricing> {
     const pricing = await this.findOne(companyId, pricingId);
     const rules = await this.findActiveMarkupRules(companyId);
 
@@ -326,7 +325,10 @@ export class PricingService {
     return this.pricingRepository.save(pricing);
   }
 
-  async getCompetitivePricingAnalysis(companyId: string, id: string): Promise<{
+  async getCompetitivePricingAnalysis(
+    companyId: string,
+    id: string,
+  ): Promise<{
     pricing: Pricing;
     marketPosition: string;
     priceComparison: {
@@ -346,15 +348,12 @@ export class PricingService {
       price: c.estimatedPrice,
       difference: ourPrice - c.estimatedPrice,
       differencePercentage:
-        c.estimatedPrice > 0
-          ? ((ourPrice - c.estimatedPrice) / c.estimatedPrice) * 100
-          : 0,
+        c.estimatedPrice > 0 ? ((ourPrice - c.estimatedPrice) / c.estimatedPrice) * 100 : 0,
     }));
 
     const avgCompetitorPrice =
       competitors.length > 0
-        ? competitors.reduce((sum, c) => sum + c.estimatedPrice, 0) /
-          competitors.length
+        ? competitors.reduce((sum, c) => sum + c.estimatedPrice, 0) / competitors.length
         : ourPrice;
 
     let marketPosition = 'On Par';
@@ -366,8 +365,7 @@ export class PricingService {
         'Consider highlighting unique value propositions to justify premium pricing.';
     } else if (ourPrice < avgCompetitorPrice * 0.9) {
       marketPosition = 'Budget';
-      recommendation =
-        'Consider if margins are sustainable or if price increase is viable.';
+      recommendation = 'Consider if margins are sustainable or if price increase is viable.';
     }
 
     return {
@@ -378,10 +376,7 @@ export class PricingService {
     };
   }
 
-  private async applyMarkupsFromEstimate(
-    pricing: Pricing,
-    costEstimateId: string,
-  ): Promise<void> {
+  private async applyMarkupsFromEstimate(pricing: Pricing, costEstimateId: string): Promise<void> {
     const estimate = await this.costEstimateRepository.findOne({
       where: { id: costEstimateId },
     });
@@ -406,10 +401,14 @@ export class PricingService {
     pricing.markupAmount = markupAmount;
     // Percent columns hold up to 999.99.
     const pct = (v: number) => Math.max(-999.99, Math.min(999.99, Math.round(v * 100) / 100));
-    pricing.markupPercentage = pct(baseCost > 0 ? (markupAmount / baseCost) * 100 : Number(pricing.markupPercentage) || 0);
+    pricing.markupPercentage = pct(
+      baseCost > 0 ? (markupAmount / baseCost) * 100 : Number(pricing.markupPercentage) || 0,
+    );
     pricing.discountAmount = discountAmount;
     pricing.discountPercentage = pct(
-      baseCost + markupAmount > 0 ? (discountAmount / (baseCost + markupAmount)) * 100 : Number(pricing.discountPercentage) || 0,
+      baseCost + markupAmount > 0
+        ? (discountAmount / (baseCost + markupAmount)) * 100
+        : Number(pricing.discountPercentage) || 0,
     );
 
     const subtotal = baseCost + markupAmount - discountAmount;
@@ -420,7 +419,9 @@ export class PricingService {
     pricing.totalPrice = subtotal + taxAmount;
 
     pricing.actualMarginAmount = markupAmount - discountAmount;
-    pricing.actualMarginPercentage = pct(baseCost > 0 ? (pricing.actualMarginAmount / baseCost) * 100 : 0);
+    pricing.actualMarginPercentage = pct(
+      baseCost > 0 ? (pricing.actualMarginAmount / baseCost) * 100 : 0,
+    );
   }
 
   private async generatePricingNumber(companyId: string): Promise<string> {

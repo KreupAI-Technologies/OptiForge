@@ -35,7 +35,8 @@ export class ScopedSettingsService {
     if (!ctx?.companyId) {
       throw new BadRequestException('Pick a company first: this setting belongs to a company');
     }
-    if (scope === 'user' && !ctx.userId) throw new ForbiddenException('Sign in to keep personal settings');
+    if (scope === 'user' && !ctx.userId)
+      throw new ForbiddenException('Sign in to keep personal settings');
     return { companyId: ctx.companyId, userId: scope === 'user' ? String(ctx.userId) : '' };
   }
 
@@ -55,7 +56,8 @@ export class ScopedSettingsService {
 
   async read(key: string, onlyScope?: SettingScope): Promise<SettingValue> {
     const scope = settingScope(key);
-    if (onlyScope && scope !== onlyScope) throw new BadRequestException(`${key} is not a ${onlyScope} setting`);
+    if (onlyScope && scope !== onlyScope)
+      throw new BadRequestException(`${key} is not a ${onlyScope} setting`);
     if (scope === 'platform') {
       return { key, scope, value: await this.platform.getValue(key), isDefault: false };
     }
@@ -66,10 +68,13 @@ export class ScopedSettingsService {
 
   async write(key: string, value: unknown, onlyScope?: SettingScope): Promise<SettingValue> {
     const scope = settingScope(key);
-    if (onlyScope && scope !== onlyScope) throw new BadRequestException(`${key} is not a ${onlyScope} setting`);
+    if (onlyScope && scope !== onlyScope)
+      throw new BadRequestException(`${key} is not a ${onlyScope} setting`);
     if (scope === 'platform') {
       if (!TenantContext.current()?.isSystemAdmin) {
-        throw new ForbiddenException(`${key} applies to every company: only a system administrator can change it`);
+        throw new ForbiddenException(
+          `${key} applies to every company: only a system administrator can change it`,
+        );
       }
       await this.platform.setValue(key, value, TenantContext.current()?.username ?? undefined);
       return this.read(key);

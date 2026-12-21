@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ESGScore, ReportingPeriod, ESGCategory } from '../entities/esg-score.entity';
@@ -30,7 +26,9 @@ export class ESGScoreService {
       query.andWhere('esg.companyId = :companyId', { companyId: filters.companyId });
     }
     if (filters?.reportingPeriod) {
-      query.andWhere('esg.reportingPeriod = :reportingPeriod', { reportingPeriod: filters.reportingPeriod });
+      query.andWhere('esg.reportingPeriod = :reportingPeriod', {
+        reportingPeriod: filters.reportingPeriod,
+      });
     }
     if (filters?.isPublished !== undefined) {
       query.andWhere('esg.isPublished = :isPublished', { isPublished: filters.isPublished });
@@ -90,23 +88,25 @@ export class ESGScoreService {
       take: periods,
     });
 
-    return records.map(r => ({
-      period: `${r.periodStartDate} - ${r.periodEndDate}`,
-      overallScore: r.overallScore,
-      environmental: r.environmentalScore,
-      social: r.socialScore,
-      governance: r.governanceScore,
-    })).reverse();
+    return records
+      .map((r) => ({
+        period: `${r.periodStartDate} - ${r.periodEndDate}`,
+        overallScore: r.overallScore,
+        environmental: r.environmentalScore,
+        social: r.socialScore,
+        governance: r.governanceScore,
+      }))
+      .reverse();
   }
 
   async getKPIPerformance(id: string): Promise<any> {
     const record = await this.findOne(id);
     const kpis = record.kpis || [];
 
-    const onTrack = kpis.filter(k => k.status === 'on_track').length;
-    const atRisk = kpis.filter(k => k.status === 'at_risk').length;
-    const offTrack = kpis.filter(k => k.status === 'off_track').length;
-    const exceeded = kpis.filter(k => k.status === 'exceeded').length;
+    const onTrack = kpis.filter((k) => k.status === 'on_track').length;
+    const atRisk = kpis.filter((k) => k.status === 'at_risk').length;
+    const offTrack = kpis.filter((k) => k.status === 'off_track').length;
+    const exceeded = kpis.filter((k) => k.status === 'exceeded').length;
 
     const byCategory: Record<ESGCategory, any[]> = {
       environmental: [],
@@ -114,7 +114,7 @@ export class ESGScoreService {
       governance: [],
     };
 
-    kpis.forEach(k => {
+    kpis.forEach((k) => {
       byCategory[k.category].push({
         name: k.name,
         current: k.currentValue,

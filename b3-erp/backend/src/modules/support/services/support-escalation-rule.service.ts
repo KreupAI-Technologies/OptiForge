@@ -29,10 +29,7 @@ export class SupportEscalationRuleService {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportEscalationRule>,
-  ): Promise<SupportEscalationRule> {
+  async update(id: string, data: Partial<SupportEscalationRule>): Promise<SupportEscalationRule> {
     const found = await this.findOne(id);
     Object.assign(found, data);
     return this.repo.save(found);

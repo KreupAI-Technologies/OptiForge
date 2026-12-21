@@ -30,8 +30,12 @@ export class ErrorTracking1797840000000 implements MigrationInterface {
         "note" text,
         CONSTRAINT "PK_it_error_groups" PRIMARY KEY ("id")
       )`);
-    await queryRunner.query(`CREATE UNIQUE INDEX "UQ_it_error_groups_fingerprint" ON "it_error_groups" ("fingerprint")`);
-    await queryRunner.query(`CREATE INDEX "IDX_it_error_groups_last_seen" ON "it_error_groups" ("lastSeenAt")`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "UQ_it_error_groups_fingerprint" ON "it_error_groups" ("fingerprint")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_it_error_groups_last_seen" ON "it_error_groups" ("lastSeenAt")`,
+    );
     await queryRunner.query(`
       CREATE TABLE "it_error_occurrences" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
@@ -46,7 +50,9 @@ export class ErrorTracking1797840000000 implements MigrationInterface {
         "instanceId" character varying(200),
         CONSTRAINT "PK_it_error_occurrences" PRIMARY KEY ("id")
       )`);
-    await queryRunner.query(`CREATE INDEX "IDX_it_error_occurrences_group_at" ON "it_error_occurrences" ("groupId", "at")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_it_error_occurrences_group_at" ON "it_error_occurrences" ("groupId", "at")`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

@@ -1,5 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { InspectionType, InspectionStatus, InspectionResultEnum, InspectionPriority } from '../entities/inspection.entity';
+import {
+  InspectionType,
+  InspectionStatus,
+  InspectionResultEnum,
+  InspectionPriority,
+} from '../entities/inspection.entity';
 
 export class InspectionResponseDto {
   @ApiProperty()

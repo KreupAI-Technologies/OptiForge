@@ -83,15 +83,32 @@ describePg('Project document approvals', () => {
       } as any),
     );
     const req = await as('pm', () =>
-      approvals.request({ documentId: doc.id, sentToClient: 'Client', clientEmail: 'client@example.com' }),
+      approvals.request({
+        documentId: doc.id,
+        sentToClient: 'Client',
+        clientEmail: 'client@example.com',
+      }),
     );
-    expect(req).toMatchObject({ status: 'Pending', requestedBy: 'pm', documentName: 'Kitchen layout', companyId: A });
+    expect(req).toMatchObject({
+      status: 'Pending',
+      requestedBy: 'pm',
+      documentName: 'Kitchen layout',
+      companyId: A,
+    });
     expect(mails[0]).toMatchObject({ to: 'client@example.com' });
-    expect((await ds.getRepository(PmDocumentEntity).findOneBy({ id: doc.id }))!.status).toBe('Under Review');
+    expect((await ds.getRepository(PmDocumentEntity).findOneBy({ id: doc.id }))!.status).toBe(
+      'Under Review',
+    );
 
-    await expect(as('pm', () => approvals.request({ documentId: doc.id, sentToClient: 'X', clientEmail: 'x@example.com' }))).rejects.toThrow(/pending/);
+    await expect(
+      as('pm', () =>
+        approvals.request({ documentId: doc.id, sentToClient: 'X', clientEmail: 'x@example.com' }),
+      ),
+    ).rejects.toThrow(/pending/);
     await expect(as('pm', () => approvals.approve(req.id, {}))).rejects.toThrow(/cannot approve/);
-    await expect(as('pm', () => approvals.reject(req.id, { comments: 'no' }))).rejects.toThrow(/cannot approve/);
+    await expect(as('pm', () => approvals.reject(req.id, { comments: 'no' }))).rejects.toThrow(
+      /cannot approve/,
+    );
     await expect(as('qa', () => approvals.reject(req.id, {}))).rejects.toThrow(/reason/);
 
     const reminded = await as('pm', () => approvals.remind(req.id));
@@ -102,25 +119,39 @@ describePg('Project document approvals', () => {
     expect(done).toMatchObject({ status: 'Approved', decidedBy: 'qa', approvedBy: 'qa' });
     const after = await ds.getRepository(PmDocumentEntity).findOneBy({ id: doc.id });
     expect(after).toMatchObject({ status: 'Approved', approvedBy: 'qa' });
-    await expect(as('qa', () => approvals.reject(req.id, { comments: 'late' }))).rejects.toThrow(/already Approved/);
+    await expect(as('qa', () => approvals.reject(req.id, { comments: 'late' }))).rejects.toThrow(
+      /already Approved/,
+    );
   });
 
   it('rejection sends the document back to draft', async () => {
     const doc = await as('pm', () =>
-      ds.getRepository(PmDocumentEntity).save({ companyId: A, documentName: 'Spec', status: 'Draft' } as any),
+      ds
+        .getRepository(PmDocumentEntity)
+        .save({ companyId: A, documentName: 'Spec', status: 'Draft' } as any),
     );
     const req = await as('pm', () =>
-      approvals.request({ documentId: doc.id, sentToClient: 'Client', clientEmail: 'client@example.com' }),
+      approvals.request({
+        documentId: doc.id,
+        sentToClient: 'Client',
+        clientEmail: 'client@example.com',
+      }),
     );
     const r = await as('qa', () => approvals.reject(req.id, { comments: 'Wrong dimensions' }));
     expect(r).toMatchObject({ status: 'Rejected', comments: 'Wrong dimensions' });
-    expect((await ds.getRepository(PmDocumentEntity).findOneBy({ id: doc.id }))!.status).toBe('Draft');
+    expect((await ds.getRepository(PmDocumentEntity).findOneBy({ id: doc.id }))!.status).toBe(
+      'Draft',
+    );
   });
 
   it('design asset re-upload becomes the next revision', async () => {
     const P = '11111111-1111-4111-8111-111111111111';
-    const v1 = await as('pm', () => assets.create({ projectId: P, fileName: 'layout.dwg', category: 'drawing' }));
-    const v2 = await as('pm', () => assets.create({ projectId: P, fileName: 'layout.dwg', category: 'drawing' }));
+    const v1 = await as('pm', () =>
+      assets.create({ projectId: P, fileName: 'layout.dwg', category: 'drawing' }),
+    );
+    const v2 = await as('pm', () =>
+      assets.create({ projectId: P, fileName: 'layout.dwg', category: 'drawing' }),
+    );
     expect(v1.version).toBe(1);
     expect(v2).toMatchObject({ version: 2, isLatest: true, status: 'pending' });
     const list = await as('pm', () => assets.findAll(A, undefined, P));

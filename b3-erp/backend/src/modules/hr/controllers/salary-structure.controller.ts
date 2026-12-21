@@ -10,13 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SalaryStructureService } from '../services/salary-structure.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { SalaryStructure } from '../entities/salary-structure.entity';
@@ -42,9 +36,7 @@ export class SalaryStructureController {
     status: HttpStatus.OK,
     description: 'List of salary-structures',
   })
-  async findAll(
-    @Query() filters: any,
-  ): Promise<any[]> {
+  async findAll(@Query() filters: any): Promise<any[]> {
     return this.service.findAll(filters);
   }
 

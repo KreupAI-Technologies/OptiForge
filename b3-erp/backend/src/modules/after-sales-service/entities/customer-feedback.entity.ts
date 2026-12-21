@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  ManyToOne,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 
 export enum FeedbackChannel {
   SMS = 'sms',
@@ -61,7 +71,7 @@ export class CustomerFeedback {
   @Column({
     type: 'enum',
     enum: FeedbackChannel,
-    default: FeedbackChannel.EMAIL
+    default: FeedbackChannel.EMAIL,
   })
   feedbackChannel: FeedbackChannel;
 
@@ -146,7 +156,7 @@ export class CustomerFeedback {
   @Column({
     type: 'enum',
     enum: FeedbackSentiment,
-    default: FeedbackSentiment.NEUTRAL
+    default: FeedbackSentiment.NEUTRAL,
   })
   sentiment: FeedbackSentiment;
 
@@ -266,14 +276,14 @@ export class Complaint {
   @Column({
     type: 'enum',
     enum: ComplaintStatus,
-    default: ComplaintStatus.REGISTERED
+    default: ComplaintStatus.REGISTERED,
   })
   status: ComplaintStatus;
 
   @Column({
     type: 'enum',
     enum: ComplaintSeverity,
-    default: ComplaintSeverity.LOW
+    default: ComplaintSeverity.LOW,
   })
   severity: ComplaintSeverity;
 
@@ -313,7 +323,7 @@ export class Complaint {
   @Column({
     type: 'enum',
     enum: FeedbackChannel,
-    default: FeedbackChannel.EMAIL
+    default: FeedbackChannel.EMAIL,
   })
   complaintChannel: FeedbackChannel;
 

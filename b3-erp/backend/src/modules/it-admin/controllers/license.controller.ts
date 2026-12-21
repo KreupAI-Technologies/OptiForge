@@ -8,7 +8,9 @@ export class LicenseController {
   constructor(private readonly service: LicenseService) {}
 
   @Get()
-  @ApiOperation({ summary: "This company's subscription: plan, seats used / limit, modules, period" })
+  @ApiOperation({
+    summary: "This company's subscription: plan, seats used / limit, modules, period",
+  })
   async current() {
     return this.service.current();
   }

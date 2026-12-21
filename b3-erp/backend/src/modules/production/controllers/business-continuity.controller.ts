@@ -1,9 +1,23 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BusinessContinuityService } from '../services/business-continuity.service';
-import { BusinessContinuity, BCPHealthStatus, ProcessCategory, RecoveryPriority } from '../entities/business-continuity.entity';
+import {
+  BusinessContinuity,
+  BCPHealthStatus,
+  ProcessCategory,
+  RecoveryPriority,
+} from '../entities/business-continuity.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resilience - Business Continuity')
@@ -14,7 +28,9 @@ export class BusinessContinuityController {
   @Post()
   @ApiOperation({ summary: 'Create BCP record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(BusinessContinuity)) createDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
+  async create(
+    @Body(new EntityBodyPipe(BusinessContinuity)) createDto: Partial<BusinessContinuity>,
+  ): Promise<BusinessContinuity> {
     return this.businessContinuityService.create(createDto);
   }
 
@@ -68,7 +84,10 @@ export class BusinessContinuityController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BCP record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BusinessContinuity)) updateDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(BusinessContinuity)) updateDto: Partial<BusinessContinuity>,
+  ): Promise<BusinessContinuity> {
     return this.businessContinuityService.update(id, updateDto);
   }
 
@@ -83,7 +102,10 @@ export class BusinessContinuityController {
   @Put(':id/status')
   @ApiOperation({ summary: 'Update BCP status' })
   @ApiParam({ name: 'id' })
-  async updateStatus(@Param('id') id: string, @Body('status') status: BCPHealthStatus): Promise<BusinessContinuity> {
+  async updateStatus(
+    @Param('id') id: string,
+    @Body('status') status: BCPHealthStatus,
+  ): Promise<BusinessContinuity> {
     return this.businessContinuityService.updateStatus(id, status);
   }
 
@@ -97,7 +119,10 @@ export class BusinessContinuityController {
   @Post(':id/incident')
   @ApiOperation({ summary: 'Record an incident' })
   @ApiParam({ name: 'id' })
-  async recordIncident(@Param('id') id: string, @Body() incident: any): Promise<BusinessContinuity> {
+  async recordIncident(
+    @Param('id') id: string,
+    @Body() incident: any,
+  ): Promise<BusinessContinuity> {
     return this.businessContinuityService.recordIncident(id, incident);
   }
 }

@@ -22,16 +22,11 @@ export class CardTransactionService {
     return entity;
   }
 
-  async create(
-    data: Partial<CardTransaction> & { companyId: string },
-  ): Promise<CardTransaction> {
+  async create(data: Partial<CardTransaction> & { companyId: string }): Promise<CardTransaction> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<CardTransaction>,
-  ): Promise<CardTransaction> {
+  async update(id: string, data: Partial<CardTransaction>): Promise<CardTransaction> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AndonLineService } from '../services/andon-line.service';
@@ -14,7 +23,9 @@ export class AndonLineController {
   @Post()
   @ApiOperation({ summary: 'Create a new andon line' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(AndonLine)) createDto: Partial<AndonLine>): Promise<AndonLine> {
+  async create(
+    @Body(new EntityBodyPipe(AndonLine)) createDto: Partial<AndonLine>,
+  ): Promise<AndonLine> {
     return this.service.create(createDto);
   }
 
@@ -35,7 +46,10 @@ export class AndonLineController {
   @Put(':id')
   @ApiOperation({ summary: 'Update andon line' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AndonLine)) updateDto: Partial<AndonLine>): Promise<AndonLine> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AndonLine)) updateDto: Partial<AndonLine>,
+  ): Promise<AndonLine> {
     return this.service.update(id, updateDto);
   }
 

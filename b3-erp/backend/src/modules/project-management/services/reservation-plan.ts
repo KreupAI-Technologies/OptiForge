@@ -12,7 +12,9 @@ export function planReservations(
 ): { bomDetailId: string; itemId: string; quantity: number }[] {
   const free = new Map(available);
   for (const h of held) free.set(h.itemId, (free.get(h.itemId) ?? 0) - h.quantity);
-  const already = new Set(held.filter((h) => h.projectId === projectId && h.bomDetailId).map((h) => h.bomDetailId));
+  const already = new Set(
+    held.filter((h) => h.projectId === projectId && h.bomDetailId).map((h) => h.bomDetailId),
+  );
   const out: { bomDetailId: string; itemId: string; quantity: number }[] = [];
   for (const line of lines) {
     if (!line.itemId || line.quantity <= 0 || already.has(line.id)) continue;

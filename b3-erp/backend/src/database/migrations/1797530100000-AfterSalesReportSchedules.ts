@@ -27,8 +27,12 @@ export class AfterSalesReportSchedules1797530100000 implements MigrationInterfac
       "createdAt" TIMESTAMP NOT NULL DEFAULT now(),
       "updatedAt" TIMESTAMP NOT NULL DEFAULT now(),
       CONSTRAINT "PK_1fc9dffd5adc2bff1ffed9f71d0" PRIMARY KEY ("id"))`);
-    await q.query(`CREATE INDEX "IDX_as_report_schedules_company" ON "as_report_schedules" ("companyId")`);
-    await q.query(`CREATE INDEX "IDX_as_report_schedules_next_run" ON "as_report_schedules" ("nextRunAt")`);
+    await q.query(
+      `CREATE INDEX "IDX_as_report_schedules_company" ON "as_report_schedules" ("companyId")`,
+    );
+    await q.query(
+      `CREATE INDEX "IDX_as_report_schedules_next_run" ON "as_report_schedules" ("nextRunAt")`,
+    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

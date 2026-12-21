@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ShiftHandoff, HandoffStatus, HandoffShiftType } from '../entities/shift-handoff.entity';
@@ -38,16 +34,24 @@ export class ShiftHandoffService {
       query.andWhere('handoff.status = :status', { status: filters.status });
     }
     if (filters?.outgoingShiftType) {
-      query.andWhere('handoff.outgoingShiftType = :outgoingShiftType', { outgoingShiftType: filters.outgoingShiftType });
+      query.andWhere('handoff.outgoingShiftType = :outgoingShiftType', {
+        outgoingShiftType: filters.outgoingShiftType,
+      });
     }
     if (filters?.incomingShiftType) {
-      query.andWhere('handoff.incomingShiftType = :incomingShiftType', { incomingShiftType: filters.incomingShiftType });
+      query.andWhere('handoff.incomingShiftType = :incomingShiftType', {
+        incomingShiftType: filters.incomingShiftType,
+      });
     }
     if (filters?.workstationId) {
-      query.andWhere('handoff.workstationId = :workstationId', { workstationId: filters.workstationId });
+      query.andWhere('handoff.workstationId = :workstationId', {
+        workstationId: filters.workstationId,
+      });
     }
     if (filters?.productionLineId) {
-      query.andWhere('handoff.productionLineId = :productionLineId', { productionLineId: filters.productionLineId });
+      query.andWhere('handoff.productionLineId = :productionLineId', {
+        productionLineId: filters.productionLineId,
+      });
     }
     if (filters?.handoffDate) {
       query.andWhere('handoff.handoffDate = :handoffDate', { handoffDate: filters.handoffDate });
@@ -102,7 +106,12 @@ export class ShiftHandoffService {
     return this.shiftHandoffRepository.save(record);
   }
 
-  async acknowledgeHandoff(id: string, incomingUserId: string, incomingUserName: string, notes?: string): Promise<ShiftHandoff> {
+  async acknowledgeHandoff(
+    id: string,
+    incomingUserId: string,
+    incomingUserName: string,
+    notes?: string,
+  ): Promise<ShiftHandoff> {
     const record = await this.findOne(id);
     if (record.status !== 'completed') {
       throw new BadRequestException('Can only acknowledge completed handoffs');
@@ -117,15 +126,21 @@ export class ShiftHandoffService {
     return this.shiftHandoffRepository.save(record);
   }
 
-  async updateChecklistItem(id: string, itemId: string, isCompleted: boolean, notes?: string, completedBy?: string): Promise<ShiftHandoff> {
+  async updateChecklistItem(
+    id: string,
+    itemId: string,
+    isCompleted: boolean,
+    notes?: string,
+    completedBy?: string,
+  ): Promise<ShiftHandoff> {
     const record = await this.findOne(id);
     if (record.checklistItems) {
-      const item = record.checklistItems.find(i => i.id === itemId);
+      const item = record.checklistItems.find((i) => i.id === itemId);
       if (item) {
         item.isCompleted = isCompleted;
         item.notes = notes || item.notes;
-        item.completedAt = isCompleted ? new Date() : null as any;
-        item.completedBy = isCompleted ? (completedBy || '') : '';
+        item.completedAt = isCompleted ? new Date() : (null as any);
+        item.completedBy = isCompleted ? completedBy || '' : '';
       }
     }
     return this.shiftHandoffRepository.save(record);
@@ -148,7 +163,7 @@ export class ShiftHandoffService {
   async resolveIssue(id: string, issueId: string, resolution: string): Promise<ShiftHandoff> {
     const record = await this.findOne(id);
     if (record.activeIssues) {
-      const issue = record.activeIssues.find(i => i.id === issueId);
+      const issue = record.activeIssues.find((i) => i.id === issueId);
       if (issue) {
         issue.status = 'resolved';
         issue.resolution = resolution;
@@ -169,34 +184,42 @@ export class ShiftHandoffService {
       .getMany();
 
     const byStatus: Record<HandoffStatus, number> = {
-      pending: 0, in_progress: 0, completed: 0, acknowledged: 0,
+      pending: 0,
+      in_progress: 0,
+      completed: 0,
+      acknowledged: 0,
     };
 
-    handoffs.forEach(h => {
+    handoffs.forEach((h) => {
       byStatus[h.status]++;
     });
 
     const avgCompletionTime = handoffs
-      .filter(h => h.handoffStartedAt && h.handoffCompletedAt)
-      .map(h => new Date(h.handoffCompletedAt!).getTime() - new Date(h.handoffStartedAt!).getTime());
+      .filter((h) => h.handoffStartedAt && h.handoffCompletedAt)
+      .map(
+        (h) => new Date(h.handoffCompletedAt!).getTime() - new Date(h.handoffStartedAt!).getTime(),
+      );
 
     const totalIssues = handoffs.reduce((sum, h) => sum + (h.activeIssues?.length || 0), 0);
-    const openIssues = handoffs.reduce((sum, h) =>
-      sum + (h.activeIssues?.filter(i => i.status === 'open').length || 0), 0
+    const openIssues = handoffs.reduce(
+      (sum, h) => sum + (h.activeIssues?.filter((i) => i.status === 'open').length || 0),
+      0,
     );
 
     return {
       period: { startDate, endDate },
       totalHandoffs: handoffs.length,
       byStatus,
-      averageCompletionTimeMinutes: avgCompletionTime.length > 0
-        ? avgCompletionTime.reduce((a, b) => a + b, 0) / avgCompletionTime.length / 60000
-        : 0,
+      averageCompletionTimeMinutes:
+        avgCompletionTime.length > 0
+          ? avgCompletionTime.reduce((a, b) => a + b, 0) / avgCompletionTime.length / 60000
+          : 0,
       totalIssues,
       openIssues,
-      completionRate: handoffs.length > 0
-        ? ((byStatus.completed + byStatus.acknowledged) / handoffs.length) * 100
-        : 0,
+      completionRate:
+        handoffs.length > 0
+          ? ((byStatus.completed + byStatus.acknowledged) / handoffs.length) * 100
+          : 0,
     };
   }
 }

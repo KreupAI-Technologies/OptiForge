@@ -110,7 +110,6 @@ import { ComplianceViolationController } from './controllers/compliance-violatio
 import { CleanupTaskController } from './controllers/cleanup-task.controller';
 import { EmailSettingsController } from './controllers/email-settings.controller';
 
-
 @Module({
   imports: [
     PrismaModule,
@@ -239,4 +238,4 @@ import { EmailSettingsController } from './controllers/email-settings.controller
     SystemConfigService,
   ],
 })
-export class ItAdminModule { }
+export class ItAdminModule {}

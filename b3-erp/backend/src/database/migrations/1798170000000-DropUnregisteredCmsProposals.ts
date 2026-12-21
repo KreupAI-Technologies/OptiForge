@@ -21,11 +21,21 @@ export class DropUnregisteredCmsProposals1798170000000 implements MigrationInter
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`CREATE TYPE public.cms_contents_status_enum AS ENUM ('draft', 'published', 'archived', 'scheduled')`);
-    await queryRunner.query(`CREATE TYPE public.cms_contents_type_enum AS ENUM ('blog_post', 'page', 'announcement', 'case_study', 'documentation')`);
-    await queryRunner.query(`CREATE TYPE public.proposal_templates_type_enum AS ENUM ('standard', 'technical', 'commercial', 'rfp_response', 'quotation')`);
-    await queryRunner.query(`CREATE TYPE public.proposals_status_enum AS ENUM ('draft', 'pending_review', 'approved', 'sent', 'accepted', 'rejected', 'expired')`);
-    await queryRunner.query(`CREATE TYPE public.proposals_type_enum AS ENUM ('standard', 'technical', 'commercial', 'rfp_response', 'quotation')`);
+    await queryRunner.query(
+      `CREATE TYPE public.cms_contents_status_enum AS ENUM ('draft', 'published', 'archived', 'scheduled')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.cms_contents_type_enum AS ENUM ('blog_post', 'page', 'announcement', 'case_study', 'documentation')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.proposal_templates_type_enum AS ENUM ('standard', 'technical', 'commercial', 'rfp_response', 'quotation')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.proposals_status_enum AS ENUM ('draft', 'pending_review', 'approved', 'sent', 'accepted', 'rejected', 'expired')`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE public.proposals_type_enum AS ENUM ('standard', 'technical', 'commercial', 'rfp_response', 'quotation')`,
+    );
     await queryRunner.query(`CREATE TABLE public.cms_contents (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     title character varying(255) NOT NULL,
@@ -116,8 +126,14 @@ export class DropUnregisteredCmsProposals1798170000000 implements MigrationInter
     ADD CONSTRAINT "UQ_cms_contents_company_slug" UNIQUE ("companyId", slug)`);
     await queryRunner.query(`ALTER TABLE ONLY public.proposals
     ADD CONSTRAINT "UQ_proposals_company_proposalNumber" UNIQUE ("companyId", "proposalNumber")`);
-    await queryRunner.query(`CREATE INDEX "IDX_2785c219249cda57d46a6ff0e0" ON public.proposal_templates USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_ab6c8c12680bf05a687b80c531" ON public.proposals USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_e75ab7cc9100558fc35f6e3b08" ON public.cms_contents USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_2785c219249cda57d46a6ff0e0" ON public.proposal_templates USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_ab6c8c12680bf05a687b80c531" ON public.proposals USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_e75ab7cc9100558fc35f6e3b08" ON public.cms_contents USING btree ("companyId")`,
+    );
   }
 }

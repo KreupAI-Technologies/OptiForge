@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
@@ -10,7 +15,10 @@ import { AllocateAssetDto, ReturnAssetDto } from './asset-custody.dto';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
-const norm = (s?: string | null) => String(s ?? '').trim().toLowerCase();
+const norm = (s?: string | null) =>
+  String(s ?? '')
+    .trim()
+    .toLowerCase();
 
 /**
  * Who holds an asset: available -> allocated to one employee (an open
@@ -47,23 +55,34 @@ export class AssetCustodyService {
       .where('id = :id', { id: it.id })
       .andWhere('LOWER(status) IN (:...from)', { from })
       .execute();
-    if (!res.affected) throw new ConflictException(`${this.label(it)} changed in the meantime; reload it`);
+    if (!res.affected)
+      throw new ConflictException(`${this.label(it)} changed in the meantime; reload it`);
   }
 
   async history(id: string) {
     const it = await this.item(id);
     if (!it.assetTag) return [];
-    return this.allocations.find({ where: { assetTag: it.assetTag }, order: { createdAt: 'DESC' } });
+    return this.allocations.find({
+      where: { assetTag: it.assetTag },
+      order: { createdAt: 'DESC' },
+    });
   }
 
   /** Pass `manager` to allocate inside the caller's transaction (it commits or rolls back with it). */
   async allocate(id: string, dto: AllocateAssetDto, manager?: EntityManager): Promise<AssetItem> {
-    const it = manager ? await manager.getRepository(AssetItem).findOne({ where: { id } }) : await this.item(id);
+    const it = manager
+      ? await manager.getRepository(AssetItem).findOne({ where: { id } })
+      : await this.item(id);
     if (!it) throw new NotFoundException('Asset not found');
-    if (norm(it.status) !== 'available') throw new BadRequestException(`${this.label(it)} is ${it.status}; only an available asset can be allocated`);
-    if (norm(it.condition) === 'damaged') throw new BadRequestException(`${this.label(it)} is damaged; send it for repair first`);
+    if (norm(it.status) !== 'available')
+      throw new BadRequestException(
+        `${this.label(it)} is ${it.status}; only an available asset can be allocated`,
+      );
+    if (norm(it.condition) === 'damaged')
+      throw new BadRequestException(`${this.label(it)} is damaged; send it for repair first`);
     if (!it.assetTag) throw new BadRequestException('Give the asset a tag before allocating it');
-    if (dto.expectedReturnDate && dto.expectedReturnDate < today()) throw new BadRequestException('The expected return date is in the past');
+    if (dto.expectedReturnDate && dto.expectedReturnDate < today())
+      throw new BadRequestException('The expected return date is in the past');
     const run = async (m: EntityManager) => {
       await this.move(m, it, ['available'], {
         status: 'allocated',
@@ -73,7 +92,10 @@ export class AssetCustodyService {
         location: dto.location ?? it.location,
       });
       const repo = m.getRepository(AssetAllocation);
-      const allocationId = await nextDocumentNumber(repo, 'allocationId', { prefix: `ALLOC-${new Date().getFullYear()}-`, width: 5 });
+      const allocationId = await nextDocumentNumber(repo, 'allocationId', {
+        prefix: `ALLOC-${new Date().getFullYear()}-`,
+        width: 5,
+      });
       await repo.save(
         repo.create({
           companyId: it.companyId,
@@ -105,8 +127,10 @@ export class AssetCustodyService {
 
   async return(id: string, dto: ReturnAssetDto): Promise<{ item: AssetItem; returnId: string }> {
     const it = await this.item(id);
-    if (norm(it.status) !== 'allocated') throw new BadRequestException(`${this.label(it)} is not allocated`);
-    if (dto.condition === 'damaged' && !dto.remarks?.trim()) throw new BadRequestException('Describe the damage');
+    if (norm(it.status) !== 'allocated')
+      throw new BadRequestException(`${this.label(it)} is not allocated`);
+    if (dto.condition === 'damaged' && !dto.remarks?.trim())
+      throw new BadRequestException('Describe the damage');
     let returnId = '';
     await this.dataSource.transaction(async (m) => {
       const open = await m.getRepository(AssetAllocation).findOne({
@@ -122,11 +146,19 @@ export class AssetCustodyService {
       if (open) {
         await m.getRepository(AssetAllocation).update(
           { id: open.id },
-          { status: 'returned', actualReturnDate: today(), condition: dto.condition, remarks: dto.remarks ?? open.remarks },
+          {
+            status: 'returned',
+            actualReturnDate: today(),
+            condition: dto.condition,
+            remarks: dto.remarks ?? open.remarks,
+          },
         );
       }
       const repo = m.getRepository(AssetReturn);
-      returnId = await nextDocumentNumber(repo, 'returnId', { prefix: `RET-${new Date().getFullYear()}-`, width: 5 });
+      returnId = await nextDocumentNumber(repo, 'returnId', {
+        prefix: `RET-${new Date().getFullYear()}-`,
+        width: 5,
+      });
       await repo.save(
         repo.create({
           companyId: it.companyId,
@@ -155,16 +187,24 @@ export class AssetCustodyService {
 
   async sendToRepair(id: string, remarks?: string): Promise<AssetItem> {
     const it = await this.item(id);
-    if (norm(it.status) !== 'available') throw new BadRequestException(`${this.label(it)} is ${it.status}; return it before sending it for repair`);
+    if (norm(it.status) !== 'available')
+      throw new BadRequestException(
+        `${this.label(it)} is ${it.status}; return it before sending it for repair`,
+      );
     if (!remarks?.trim()) throw new BadRequestException('Say what needs repairing');
-    await this.dataSource.transaction((m) => this.move(m, it, ['available'], { status: 'maintenance', condition: 'damaged' }));
+    await this.dataSource.transaction((m) =>
+      this.move(m, it, ['available'], { status: 'maintenance', condition: 'damaged' }),
+    );
     return this.item(id);
   }
 
   async repaired(id: string): Promise<AssetItem> {
     const it = await this.item(id);
-    if (norm(it.status) !== 'maintenance') throw new BadRequestException(`${this.label(it)} is not in maintenance`);
-    await this.dataSource.transaction((m) => this.move(m, it, ['maintenance'], { status: 'available', condition: 'good' }));
+    if (norm(it.status) !== 'maintenance')
+      throw new BadRequestException(`${this.label(it)} is not in maintenance`);
+    await this.dataSource.transaction((m) =>
+      this.move(m, it, ['maintenance'], { status: 'available', condition: 'good' }),
+    );
     return this.item(id);
   }
 
@@ -172,9 +212,13 @@ export class AssetCustodyService {
     if (!reason?.trim()) throw new BadRequestException('Say why the asset is retired');
     const it = await this.item(id);
     if (!['available', 'maintenance'].includes(norm(it.status))) {
-      throw new BadRequestException(`${this.label(it)} is ${it.status}; return it before retiring it`);
+      throw new BadRequestException(
+        `${this.label(it)} is ${it.status}; return it before retiring it`,
+      );
     }
-    await this.dataSource.transaction((m) => this.move(m, it, ['available', 'maintenance'], { status: 'retired' }));
+    await this.dataSource.transaction((m) =>
+      this.move(m, it, ['available', 'maintenance'], { status: 'retired' }),
+    );
     return this.item(id);
   }
 }

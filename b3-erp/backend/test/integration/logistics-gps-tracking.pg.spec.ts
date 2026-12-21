@@ -78,7 +78,11 @@ describePg('GPS tracking', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id.slice(-2)}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id.slice(-2)}`,
+        id,
+      ]);
     }
     // The driver master has many HR columns that do not matter here.
     await ds.query(`DO $$ DECLARE r record; BEGIN
@@ -164,7 +168,13 @@ describePg('GPS tracking', () => {
           vehicleId: vehicle.id,
           points: [
             { latitude: 12.9, longitude: 79.9, speed: 62, recordedAt: at(30).toISOString() },
-            { latitude: 12.5, longitude: 79.0, speed: 70, heading: 240, recordedAt: at(45).toISOString() },
+            {
+              latitude: 12.5,
+              longitude: 79.0,
+              speed: 70,
+              heading: 240,
+              recordedAt: at(45).toISOString(),
+            },
             { latitude: 95, longitude: 79, recordedAt: at(46).toISOString() },
             { latitude: 12, longitude: 200, recordedAt: at(47).toISOString() },
             { latitude: 12.4, longitude: 78.9, recordedAt: at(120).toISOString() },
@@ -208,36 +218,75 @@ describePg('GPS tracking', () => {
     expect(Number(v.lastKnownLongitude)).toBeCloseTo(78.6);
 
     // Another company sees neither the vehicle nor its positions.
-    await expect(as(B, () => gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 1, longitude: 1, recordedAt: at(1).toISOString() }] }, now)))
-      .rejects.toThrow(/not found/);
+    await expect(
+      as(B, () =>
+        gps.ingest(
+          {
+            vehicleId: vehicle.id,
+            points: [{ latitude: 1, longitude: 1, recordedAt: at(1).toISOString() }],
+          },
+          now,
+        ),
+      ),
+    ).rejects.toThrow(/not found/);
     expect(await as(B, () => gps.fleet(now))).toEqual([]);
 
     const fleet = await inA(() => gps.fleet(now));
     expect(fleet).toHaveLength(1);
-    expect(fleet[0]).toMatchObject({ registrationNumber: 'TN-01-AB-1234', latitude: 12.2, speed: 65, minutesSinceFix: 5, silent: false });
+    expect(fleet[0]).toMatchObject({
+      registrationNumber: 'TN-01-AB-1234',
+      latitude: 12.2,
+      speed: 65,
+      minutesSinceFix: 5,
+      silent: false,
+    });
     expect(fleet[0].trip).toMatchObject({ tripNumber: 'TRIP-1', destinationLatitude: DEST.lat });
   });
 
   it('raises a GPS-silent exception, and fresh positions close it', async () => {
     const r1 = await inA(() => gps.scan(at(120)));
     expect(r1.raised).toBe(1);
-    expect(r1.events[0]).toMatchObject({ exceptionType: EXCEPTION_GPS_SILENT, tripId: trip.id, exceptionStatus: 'Open' });
+    expect(r1.events[0]).toMatchObject({
+      exceptionType: EXCEPTION_GPS_SILENT,
+      tripId: trip.id,
+      exceptionStatus: 'Open',
+    });
     expect(r1.events[0].eventNumber).toMatch(/^TE-\d{6}$/);
     expect((await inA(() => gps.scan(at(125)))).raised).toBe(0); // one open per trip
 
     // A device retrying an old batch is not a sign of life: the outage stays open.
     await inA(() =>
-      gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 12.5, longitude: 79.0, recordedAt: at(45).toISOString() }] }, at(128)),
+      gps.ingest(
+        {
+          vehicleId: vehicle.id,
+          points: [{ latitude: 12.5, longitude: 79.0, recordedAt: at(45).toISOString() }],
+        },
+        at(128),
+      ),
     );
-    expect((await inA(() => gps.listExceptions('Open'))).filter((e) => e.exceptionType === EXCEPTION_GPS_SILENT)).toHaveLength(1);
+    expect(
+      (await inA(() => gps.listExceptions('Open'))).filter(
+        (e) => e.exceptionType === EXCEPTION_GPS_SILENT,
+      ),
+    ).toHaveLength(1);
 
     await inA(() =>
-      gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 11.5, longitude: 77.6, recordedAt: at(130).toISOString() }] }, at(131)),
+      gps.ingest(
+        {
+          vehicleId: vehicle.id,
+          points: [{ latitude: 11.5, longitude: 77.6, recordedAt: at(130).toISOString() }],
+        },
+        at(131),
+      ),
     );
     const open = await inA(() => gps.listExceptions('Open'));
     expect(open.filter((e) => e.exceptionType === EXCEPTION_GPS_SILENT)).toEqual([]);
     const closed = await inA(() => gps.listExceptions('Resolved'));
-    expect(closed[0]).toMatchObject({ exceptionType: EXCEPTION_GPS_SILENT, resolvedBy: 'system', tripNumber: 'TRIP-1' });
+    expect(closed[0]).toMatchObject({
+      exceptionType: EXCEPTION_GPS_SILENT,
+      resolvedBy: 'system',
+      tripNumber: 'TRIP-1',
+    });
   });
 
   it('detects arrival inside the destination geofence and moves the trip shipments on', async () => {
@@ -274,7 +323,13 @@ describePg('GPS tracking', () => {
 
     // Arrival is raised once.
     const again = await inA(() =>
-      gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 11.0168, longitude: 76.9558, recordedAt: at(420).toISOString() }] }, at(421)),
+      gps.ingest(
+        {
+          vehicleId: vehicle.id,
+          points: [{ latitude: 11.0168, longitude: 76.9558, recordedAt: at(420).toISOString() }],
+        },
+        at(421),
+      ),
     );
     expect(again.arrivals).toEqual([]);
 
@@ -287,33 +342,63 @@ describePg('GPS tracking', () => {
 
   it('flags an overdue ETA and runs acknowledge, escalate and resolve', async () => {
     await ds.getRepository(Trip).update(trip.id, { arrivedAt: null });
-    await ds.getRepository(Shipment).update(shipment.id, { arrivedAt: null, status: ShipmentStatus.IN_TRANSIT });
+    await ds
+      .getRepository(Shipment)
+      .update(shipment.id, { arrivedAt: null, status: ShipmentStatus.IN_TRANSIT });
     const r = await inA(() => gps.scan(at(600)));
     const overdue = r.events.filter((e) => e.exceptionType === EXCEPTION_ETA_OVERDUE);
-    expect(overdue.map((e) => [e.tripId ? 'trip' : '', e.shipmentId ?? null, e.delayMinutes])).toEqual(
+    expect(
+      overdue.map((e) => [e.tripId ? 'trip' : '', e.shipmentId ?? null, e.delayMinutes]),
+    ).toEqual(
       expect.arrayContaining([
         ['trip', null, 120],
         ['trip', shipment.id, 100],
       ]),
     );
-    expect((await ds.getRepository(Trip).findOneByOrFail({ id: trip.id })).status).toBe(TripStatus.DELAYED);
+    expect((await ds.getRepository(Trip).findOneByOrFail({ id: trip.id })).status).toBe(
+      TripStatus.DELAYED,
+    );
 
     const ex = overdue.find((e) => e.shipmentId === shipment.id)!;
     const ack = await inA(() => gps.acknowledge(ex.id, 'Calling the driver'), 'ops-lead');
     expect(ack).toMatchObject({ exceptionStatus: 'Acknowledged', acknowledgedBy: 'ops-lead' });
     await expect(inA(() => gps.acknowledge(ex.id))).rejects.toThrow(/already Acknowledged/);
-    const esc = await inA(() => gps.escalate(ex.id, { escalatedTo: 'Logistics manager', note: 'Customer waiting' }));
-    expect(esc).toMatchObject({ exceptionStatus: 'Escalated', escalatedTo: 'Logistics manager', severity: 'Error' });
+    const esc = await inA(() =>
+      gps.escalate(ex.id, { escalatedTo: 'Logistics manager', note: 'Customer waiting' }),
+    );
+    expect(esc).toMatchObject({
+      exceptionStatus: 'Escalated',
+      escalatedTo: 'Logistics manager',
+      severity: 'Error',
+    });
     expect(esc.notes).toMatch(/Calling the driver[\s\S]*Customer waiting/);
-    const res = await inA(() => gps.resolve(ex.id, { resolution: 'Truck stuck at toll, delivering tomorrow' }));
-    expect(res).toMatchObject({ exceptionStatus: 'Resolved', isResolved: true, resolvedBy: 'dispatcher' });
-    await expect(inA(() => gps.resolve(ex.id, { resolution: 'x' }))).rejects.toThrow(/already resolved/);
+    const res = await inA(() =>
+      gps.resolve(ex.id, { resolution: 'Truck stuck at toll, delivering tomorrow' }),
+    );
+    expect(res).toMatchObject({
+      exceptionStatus: 'Resolved',
+      isResolved: true,
+      resolvedBy: 'dispatcher',
+    });
+    await expect(inA(() => gps.resolve(ex.id, { resolution: 'x' }))).rejects.toThrow(
+      /already resolved/,
+    );
     await expect(as(B, () => gps.acknowledge(ex.id))).rejects.toThrow(/not found/);
 
     const manual = await inA(() =>
-      gps.reportException({ shipmentId: shipment.id, exceptionType: 'Damage', severity: 'Critical', description: 'Crate 3 dented' }),
+      gps.reportException({
+        shipmentId: shipment.id,
+        exceptionType: 'Damage',
+        severity: 'Critical',
+        description: 'Crate 3 dented',
+      }),
     );
-    expect(manual).toMatchObject({ isException: true, exceptionStatus: 'Open', tripId: trip.id, severity: 'Critical' });
+    expect(manual).toMatchObject({
+      isException: true,
+      exceptionStatus: 'Open',
+      tripId: trip.id,
+      severity: 'Critical',
+    });
   });
 
   it('records proof of delivery with signature, photos and location', async () => {
@@ -332,9 +417,17 @@ describePg('GPS tracking', () => {
     const photo = await file('photo.jpg');
     const other = await file('other.jpg', trip.id);
 
-    await expect(inA(() => gps.recordPod(shipment.id, { receivedByName: 'Mani' }))).rejects.toThrow(/requires the recipient/);
+    await expect(inA(() => gps.recordPod(shipment.id, { receivedByName: 'Mani' }))).rejects.toThrow(
+      /requires the recipient/,
+    );
     await expect(
-      inA(() => gps.recordPod(shipment.id, { receivedByName: 'Mani', signatureAttachmentId: sig.id, photoAttachmentIds: [other.id] })),
+      inA(() =>
+        gps.recordPod(shipment.id, {
+          receivedByName: 'Mani',
+          signatureAttachmentId: sig.id,
+          photoAttachmentIds: [other.id],
+        }),
+      ),
     ).rejects.toThrow(/not a file of this shipment/);
 
     const done = await inA(() =>
@@ -353,12 +446,21 @@ describePg('GPS tracking', () => {
       deliveredToName: 'Mani',
       deliverySignatureUrl: `/attachments/${sig.id}/download`,
     });
-    expect(done.deliveryPhotos).toEqual([expect.objectContaining({ url: `/attachments/${photo.id}/download`, description: 'photo.jpg' })]);
-    const ev = await ds.getRepository(TrackingEvent).findOneByOrFail({ shipmentId: shipment.id, eventType: 'Delivered' as any });
+    expect(done.deliveryPhotos).toEqual([
+      expect.objectContaining({
+        url: `/attachments/${photo.id}/download`,
+        description: 'photo.jpg',
+      }),
+    ]);
+    const ev = await ds
+      .getRepository(TrackingEvent)
+      .findOneByOrFail({ shipmentId: shipment.id, eventType: 'Delivered' as any });
     expect(ev).toMatchObject({ receivedByName: 'Mani', companyId: A });
     expect(Number(ev.latitude)).toBeCloseTo(11.0168);
     const queue = await inA(() => gps.podQueue());
     expect(queue.delivered.map((s) => s.id)).toEqual([shipment.id]);
-    await expect(inA(() => gps.recordPod(shipment.id, { receivedByName: 'Again' }))).rejects.toThrow(/is Delivered/);
+    await expect(
+      inA(() => gps.recordPod(shipment.id, { receivedByName: 'Again' })),
+    ).rejects.toThrow(/is Delivered/);
   });
 });

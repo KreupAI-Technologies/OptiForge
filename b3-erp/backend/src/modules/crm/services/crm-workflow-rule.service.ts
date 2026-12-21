@@ -16,10 +16,25 @@ import {
 } from '../engines/workflow-rule.engine';
 import { escapeHtmlLines } from '../../../common/utils/html-escape';
 
-export const WORKFLOW_ACTIONS = ['send_email', 'create_task', 'assign_user', 'update_field', 'add_tag'];
+export const WORKFLOW_ACTIONS = [
+  'send_email',
+  'create_task',
+  'assign_user',
+  'update_field',
+  'add_tag',
+];
 export const WORKFLOW_TRIGGERS = ['record_created', 'record_updated', 'field_changed', 'manual'];
 /** Lead fields an update_field action may set. */
-export const UPDATABLE_LEAD_FIELDS = ['status', 'rating', 'leadSource', 'campaign', 'teamAssignment', 'assignedTo', 'probability', 'industry'];
+export const UPDATABLE_LEAD_FIELDS = [
+  'status',
+  'rating',
+  'leadSource',
+  'campaign',
+  'teamAssignment',
+  'assignedTo',
+  'probability',
+  'industry',
+];
 
 export interface ActionOutcome {
   type: string;
@@ -57,11 +72,14 @@ export class CrmWorkflowRuleService {
     }
     for (const c of data.conditions ?? []) {
       if (!c.field || !CONDITION_OPERATORS.includes(c.operator as any)) {
-        throw new BadRequestException(`Condition on "${c.field}" has an unknown operator "${c.operator}"`);
+        throw new BadRequestException(
+          `Condition on "${c.field}" has an unknown operator "${c.operator}"`,
+        );
       }
     }
     for (const a of data.actions ?? []) {
-      if (!WORKFLOW_ACTIONS.includes(a.type)) throw new BadRequestException(`Action "${a.type}" is not supported`);
+      if (!WORKFLOW_ACTIONS.includes(a.type))
+        throw new BadRequestException(`Action "${a.type}" is not supported`);
       if (a.type === 'update_field' && !UPDATABLE_LEAD_FIELDS.includes(a.config?.field)) {
         throw new BadRequestException(`Update Field can set: ${UPDATABLE_LEAD_FIELDS.join(', ')}`);
       }
@@ -95,7 +113,9 @@ export class CrmWorkflowRuleService {
     return {
       conditionsPassed: evaluation.passed,
       conditions: evaluation.results,
-      actions: evaluation.passed ? rule.actions.map((a) => ({ type: a.type, wouldDo: this.describe(a, record) })) : [],
+      actions: evaluation.passed
+        ? rule.actions.map((a) => ({ type: a.type, wouldDo: this.describe(a, record) }))
+        : [],
     };
   }
 
@@ -150,7 +170,8 @@ export class CrmWorkflowRuleService {
 
   private async execute(rule: CrmWorkflowRule, lead: Lead) {
     const evaluation = evaluateConditions(lead as any, rule.conditions);
-    if (!evaluation.passed) return { ran: false, conditions: evaluation.results, outcomes: [] as ActionOutcome[] };
+    if (!evaluation.passed)
+      return { ran: false, conditions: evaluation.results, outcomes: [] as ActionOutcome[] };
 
     const outcomes: ActionOutcome[] = [];
     let leadChanged = false;
@@ -164,7 +185,8 @@ export class CrmWorkflowRuleService {
             leadChanged = true;
             break;
           case 'update_field':
-            if (!UPDATABLE_LEAD_FIELDS.includes(c.field)) throw new Error(`Field ${c.field} cannot be set`);
+            if (!UPDATABLE_LEAD_FIELDS.includes(c.field))
+              throw new Error(`Field ${c.field} cannot be set`);
             {
               const previousStatus = lead.status;
               (lead as any)[c.field] = c.field === 'probability' ? Number(c.value) : c.value;
@@ -183,7 +205,10 @@ export class CrmWorkflowRuleService {
             await this.activities.save(
               this.activities.create({
                 type: 'task',
-                subject: fillTemplate(c.subject || 'Follow up with {{firstName}} {{lastName}}', lead as any),
+                subject: fillTemplate(
+                  c.subject || 'Follow up with {{firstName}} {{lastName}}',
+                  lead as any,
+                ),
                 status: 'todo',
                 priority: 'medium',
                 relatedType: 'lead',
@@ -225,7 +250,11 @@ export class CrmWorkflowRuleService {
           default:
             throw new Error(`Action ${action.type} is not supported`);
         }
-        outcomes.push({ type: action.type, status: 'success', message: this.describe(action, lead as any) });
+        outcomes.push({
+          type: action.type,
+          status: 'success',
+          message: this.describe(action, lead as any),
+        });
       } catch (e) {
         outcomes.push({ type: action.type, status: 'failed', message: (e as Error).message });
       }

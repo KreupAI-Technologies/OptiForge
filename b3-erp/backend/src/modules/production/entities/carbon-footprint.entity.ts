@@ -7,7 +7,14 @@ import {
 } from 'typeorm';
 
 export type EmissionScope = 'scope1' | 'scope2' | 'scope3';
-export type EmissionSource = 'electricity' | 'fuel' | 'transportation' | 'manufacturing' | 'waste' | 'supply_chain' | 'other';
+export type EmissionSource =
+  | 'electricity'
+  | 'fuel'
+  | 'transportation'
+  | 'manufacturing'
+  | 'waste'
+  | 'supply_chain'
+  | 'other';
 
 @Entity('carbon_footprints')
 export class CarbonFootprint {

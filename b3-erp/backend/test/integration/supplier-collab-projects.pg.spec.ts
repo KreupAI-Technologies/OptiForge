@@ -49,9 +49,15 @@ describePg('Supplier collaboration projects', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c}`,
+        c,
+      ]);
     }
-    service = new SupplierCollaborationProjectService(ds.getRepository(SupplierCollaborationProject));
+    service = new SupplierCollaborationProjectService(
+      ds.getRepository(SupplierCollaborationProject),
+    );
   });
 
   afterAll(async () => {
@@ -64,7 +70,14 @@ describePg('Supplier collaboration projects', () => {
 
   it('runs a project from planning to completion', async () => {
     await expect(
-      buyer(() => service.create(A, { title: 'Bad dates', supplierId: 'V-1', startDate: '2027-02-01', endDate: '2027-01-01' })),
+      buyer(() =>
+        service.create(A, {
+          title: 'Bad dates',
+          supplierId: 'V-1',
+          startDate: '2027-02-01',
+          endDate: '2027-01-01',
+        }),
+      ),
     ).rejects.toThrow(/cannot end before/);
     const p = await buyer(() =>
       service.create(A, {
@@ -80,25 +93,43 @@ describePg('Supplier collaboration projects', () => {
     expect(p).toMatchObject({ status: 'planning', createdBy: 'buyer', team: ['Anil', 'Meera'] });
     expect(p.projectNumber).toMatch(/^SCP-\d{4}-0001$/);
 
-    await expect(buyer(() => service.changeStatus(A, p.id, { status: 'completed' }))).rejects.toThrow(/cannot move/);
+    await expect(
+      buyer(() => service.changeStatus(A, p.id, { status: 'completed' })),
+    ).rejects.toThrow(/cannot move/);
     await buyer(() => service.changeStatus(A, p.id, { status: 'in_progress' }));
     await buyer(() => service.update(A, p.id, { progress: 60 }));
     await buyer(() => service.changeStatus(A, p.id, { status: 'on_hold', notes: 'Tooling delay' }));
     await buyer(() => service.changeStatus(A, p.id, { status: 'in_progress' }));
-    const done = await buyer(() => service.changeStatus(A, p.id, { status: 'completed', realisedSavings: 380000 }));
+    const done = await buyer(() =>
+      service.changeStatus(A, p.id, { status: 'completed', realisedSavings: 380000 }),
+    );
     expect(done).toMatchObject({ status: 'completed', progress: 100 });
     expect(Number(done.realisedSavings)).toBe(380000);
-    expect(done.history.map((h) => h.to)).toEqual(['planning', 'in_progress', 'on_hold', 'in_progress', 'completed']);
-    await expect(buyer(() => service.update(A, p.id, { progress: 10 }))).rejects.toThrow(/no longer be edited/);
+    expect(done.history.map((h) => h.to)).toEqual([
+      'planning',
+      'in_progress',
+      'on_hold',
+      'in_progress',
+      'completed',
+    ]);
+    await expect(buyer(() => service.update(A, p.id, { progress: 10 }))).rejects.toThrow(
+      /no longer be edited/,
+    );
 
-    expect((await buyer(() => service.findAll(A, { supplierId: 'V-1' }))).map((x) => x.id)).toEqual([p.id]);
+    expect((await buyer(() => service.findAll(A, { supplierId: 'V-1' }))).map((x) => x.id)).toEqual(
+      [p.id],
+    );
     await expect(as(B, () => service.findOne(B, p.id))).rejects.toThrow(/not found/);
   });
 
   it('cancelling needs a reason', async () => {
     const p = await buyer(() => service.create(A, { title: 'Packaging', supplierId: 'V-2' }));
-    await expect(buyer(() => service.changeStatus(A, p.id, { status: 'cancelled' }))).rejects.toThrow(/reason/);
-    const c = await buyer(() => service.changeStatus(A, p.id, { status: 'cancelled', notes: 'Supplier exited' }));
+    await expect(
+      buyer(() => service.changeStatus(A, p.id, { status: 'cancelled' })),
+    ).rejects.toThrow(/reason/);
+    const c = await buyer(() =>
+      service.changeStatus(A, p.id, { status: 'cancelled', notes: 'Supplier exited' }),
+    );
     expect(c.status).toBe('cancelled');
   });
 });

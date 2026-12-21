@@ -106,10 +106,7 @@ describe('ShiftSwapService', () => {
   beforeEach(async () => {
     repo = createMockRepository<ShiftSwap>();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ShiftSwapService,
-        { provide: getRepositoryToken(ShiftSwap), useValue: repo },
-      ],
+      providers: [ShiftSwapService, { provide: getRepositoryToken(ShiftSwap), useValue: repo }],
     }).compile();
     service = module.get(ShiftSwapService);
   });
@@ -128,8 +125,6 @@ describe('ShiftSwapService', () => {
 
   it('update throws when missing', async () => {
     repo.findOne.mockResolvedValue(null);
-    await expect(service.update('x', {} as any)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.update('x', {} as any)).rejects.toThrow(NotFoundException);
   });
 });

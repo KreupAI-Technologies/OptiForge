@@ -34,7 +34,9 @@ export interface OnboardingHistoryEntry {
  */
 @Entity('procurement_supplier_onboarding')
 @Index('IDX_supplier_onboarding_company_status', ['companyId', 'status'])
-@Index('IDX_supplier_onboarding_company_number', ['companyId', 'applicationNumber'], { unique: true })
+@Index('IDX_supplier_onboarding_company_number', ['companyId', 'applicationNumber'], {
+  unique: true,
+})
 export class SupplierOnboardingApplication {
   @PrimaryGeneratedColumn('uuid')
   id: string;

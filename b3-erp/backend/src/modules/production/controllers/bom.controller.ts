@@ -11,13 +11,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { BOMService } from '../services/bom.service';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
 import { ReplaceBomComponentsDto } from '../dto/replace-bom-components.dto';
@@ -37,7 +31,11 @@ export class BOMController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new BOM' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'BOM created successfully', type: BOMResponseDto })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'BOM created successfully',
+    type: BOMResponseDto,
+  })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
   async create(@Body() createDto: CreateBOMDto): Promise<BOMResponseDto> {
     return this.bomService.create(createDto);
@@ -81,7 +79,11 @@ export class BOMController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BOM' })
   @ApiParam({ name: 'id', description: 'BOM ID' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'BOM updated successfully', type: BOMResponseDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'BOM updated successfully',
+    type: BOMResponseDto,
+  })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'BOM not found' })
   async update(@Param('id') id: string, @Body() updateDto: UpdateBOMDto): Promise<BOMResponseDto> {
     return this.bomService.update(id, updateDto);
@@ -110,7 +112,10 @@ export class BOMController {
   @Post(':id/copy')
   @ApiOperation({ summary: 'Copy a BOM (or start its next version) as a new draft' })
   @ApiParam({ name: 'id', description: 'BOM ID' })
-  async copy(@Param('id') id: string, @Body('newVersion') newVersion?: boolean): Promise<BOMResponseDto> {
+  async copy(
+    @Param('id') id: string,
+    @Body('newVersion') newVersion?: boolean,
+  ): Promise<BOMResponseDto> {
     return this.bomService.copy(id, { newVersion: newVersion === true, createdBy: signedInUser() });
   }
 
@@ -118,7 +123,10 @@ export class BOMController {
   @ApiOperation({ summary: 'Submit BOM for approval' })
   @ApiParam({ name: 'id', description: 'BOM ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'BOM submitted successfully' })
-  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<BOMResponseDto> {
+  async submit(
+    @Param('id') id: string,
+    @SessionActor('submittedBy') submittedBy: string,
+  ): Promise<BOMResponseDto> {
     return this.bomService.submit(id, submittedBy || signedInUser());
   }
 
@@ -174,13 +182,7 @@ export class BOMController {
   @ApiParam({ name: 'ref', description: 'BOM id (uuid) or bomCode' })
   @ApiQuery({ name: 'quantity', required: false, description: 'Build quantity to scale to' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Exploded BOM' })
-  async explosion(
-    @Param('ref') ref: string,
-    @Query('quantity') quantity?: string,
-  ): Promise<any> {
-    return this.bomService.explodeByRef(
-      ref,
-      quantity !== undefined ? Number(quantity) : undefined,
-    );
+  async explosion(@Param('ref') ref: string, @Query('quantity') quantity?: string): Promise<any> {
+    return this.bomService.explodeByRef(ref, quantity !== undefined ? Number(quantity) : undefined);
   }
 }

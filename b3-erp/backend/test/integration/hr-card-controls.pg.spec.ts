@@ -49,8 +49,15 @@ describePg('HR corporate card controls', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`, [A, A, B, B]);
-    svc = new CardControlsService(ds.getRepository(CorporateCard), ds.getRepository(CardTransaction), ds.getRepository(CardReconciliation));
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2), ($3, 'Company B', $4)`,
+      [A, A, B, B],
+    );
+    svc = new CardControlsService(
+      ds.getRepository(CorporateCard),
+      ds.getRepository(CardTransaction),
+      ds.getRepository(CardReconciliation),
+    );
   });
 
   afterAll(async () => {
@@ -64,18 +71,42 @@ describePg('HR corporate card controls', () => {
   it('blocks and unblocks a card, approves, rejects and reconciles spends', async () => {
     const cards = ds.getRepository(CorporateCard);
     const txns = ds.getRepository(CardTransaction);
-    const card = await as(() => cards.save(cards.create({ companyId: A, cardNumber: 'XXXX-1111', cardholderName: 'Ravi Shah', employeeCode: 'E1', status: 'active' })));
+    const card = await as(() =>
+      cards.save(
+        cards.create({
+          companyId: A,
+          cardNumber: 'XXXX-1111',
+          cardholderName: 'Ravi Shah',
+          employeeCode: 'E1',
+          status: 'active',
+        }),
+      ),
+    );
 
     await expect(as(() => svc.block(card.id, ' '))).rejects.toThrow(/why/);
     const blocked = await as(() => svc.block(card.id, 'Lost'));
-    expect([blocked.status, blocked.blockedReason, blocked.blockedBy]).toEqual(['blocked', 'Lost', 'it']);
+    expect([blocked.status, blocked.blockedReason, blocked.blockedBy]).toEqual([
+      'blocked',
+      'Lost',
+      'it',
+    ]);
     await expect(as(() => svc.block(card.id, 'again'))).rejects.toThrow(/already blocked/);
     const active = await as(() => svc.unblock(card.id));
     expect([active.status, active.blockedReason]).toEqual(['active', null]);
     await expect(as(() => svc.unblock(card.id))).rejects.toThrow(/Only a blocked/);
 
     const mk = (amount: number, day: string) =>
-      as(() => txns.save(txns.create({ companyId: A, cardNumber: 'XXXX-1111', amount, transactionDate: `2026-11-${day}`, status: 'pending' })));
+      as(() =>
+        txns.save(
+          txns.create({
+            companyId: A,
+            cardNumber: 'XXXX-1111',
+            amount,
+            transactionDate: `2026-11-${day}`,
+            status: 'pending',
+          }),
+        ),
+      );
     const small = await mk(500, '03');
     const big = await mk(5000, '10');
     const personal = await mk(1200, '15');
@@ -88,40 +119,85 @@ describePg('HR corporate card controls', () => {
     expect((await as(() => svc.reject(personal.id, 'Personal spend'))).status).toBe('rejected');
 
     // statement matches the recorded total; the missing receipt is an issue, the rejected spend is recoverable
-    let rec = await as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 6700 }));
+    let rec = await as(() =>
+      svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 6700 }),
+    );
     expect(rec.reconciliationNumber).toMatch(/^CREC-202611-\d{4}$/);
-    expect([Number(rec.recordedAmount), Number(rec.difference), rec.transactions, rec.reconciled, rec.pending, rec.discrepancies, Number(rec.recoverableAmount), rec.status])
-      .toEqual([6700, 0, 3, 1, 1, 1, 1200, 'issues']);
+    expect([
+      Number(rec.recordedAmount),
+      Number(rec.difference),
+      rec.transactions,
+      rec.reconciled,
+      rec.pending,
+      rec.discrepancies,
+      Number(rec.recoverableAmount),
+      rec.status,
+    ]).toEqual([6700, 0, 3, 1, 1, 1, 1200, 'issues']);
 
     await as(() => svc.attachReceipt(big.id, '/attachments/r1', 'hotel.pdf'));
     expect((await as(() => svc.approve(big.id))).decidedBy).toBe('it');
     rec = await as(() => svc.refresh(rec.id, 6000));
     expect([Number(rec.difference), rec.discrepancies, rec.status]).toEqual([-700, 1, 'issues']);
     rec = await as(() => svc.refresh(rec.id, 6700));
-    expect([rec.discrepancies, rec.status, rec.reconciledBy, Number(rec.recoverableAmount)]).toEqual([0, 'completed', 'it', 1200]);
-    await expect(as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 6700 }))).rejects.toThrow(/already reconciled/);
+    expect([
+      rec.discrepancies,
+      rec.status,
+      rec.reconciledBy,
+      Number(rec.recoverableAmount),
+    ]).toEqual([0, 'completed', 'it', 1200]);
+    await expect(
+      as(() =>
+        svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 6700 }),
+      ),
+    ).rejects.toThrow(/already reconciled/);
     expect((await as(() => svc.list())).map((r) => r.id)).toEqual([rec.id]);
 
     // Statuses written by the travel-card page: unmatched keeps the month open,
     // personal is recovered, linked counts as reconciled.
     const mkS = (amount: number, status: string) =>
-      as(() => txns.save(txns.create({ companyId: A, cardNumber: 'XXXX-1111', amount, transactionDate: '2026-10-05', status })));
+      as(() =>
+        txns.save(
+          txns.create({
+            companyId: A,
+            cardNumber: 'XXXX-1111',
+            amount,
+            transactionDate: '2026-10-05',
+            status,
+          }),
+        ),
+      );
     await mkS(300, 'unmatched');
     await mkS(400, 'personal');
     await mkS(800, 'linked');
-    rec = await as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-10', statementAmount: 1500 }));
-    expect([rec.reconciled, rec.pending, Number(rec.recoverableAmount), rec.status]).toEqual([1, 1, 400, 'in_progress']);
+    rec = await as(() =>
+      svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-10', statementAmount: 1500 }),
+    );
+    expect([rec.reconciled, rec.pending, Number(rec.recoverableAmount), rec.status]).toEqual([
+      1,
+      1,
+      400,
+      'in_progress',
+    ]);
 
     // Attaching a receipt does not undo a decision taken meanwhile.
     const raced = await mk(3000, '20');
     await txns.update({ id: raced.id }, { status: 'rejected' } as any);
-    await expect(as(() => svc.attachReceipt(raced.id, '/attachments/r2'))).rejects.toThrow(/rejected/);
+    await expect(as(() => svc.attachReceipt(raced.id, '/attachments/r2'))).rejects.toThrow(
+      /rejected/,
+    );
   });
 
   it('keeps cards, transactions and reconciliations per company', async () => {
-    const card = await as(() => ds.getRepository(CorporateCard).findOneByOrFail({ cardNumber: 'XXXX-1111' }));
+    const card = await as(() =>
+      ds.getRepository(CorporateCard).findOneByOrFail({ cardNumber: 'XXXX-1111' }),
+    );
     await expect(as(() => svc.block(card.id, 'x'), B)).rejects.toThrow(/not found/i);
-    await expect(as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 1 }), B)).rejects.toThrow(/No card/);
+    await expect(
+      as(
+        () => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 1 }),
+        B,
+      ),
+    ).rejects.toThrow(/No card/);
     expect(await as(() => svc.list(), B)).toEqual([]);
   });
 });

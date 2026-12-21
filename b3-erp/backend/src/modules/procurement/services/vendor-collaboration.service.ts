@@ -121,7 +121,10 @@ export class VendorCollaborationService {
 
   async replyToMessage(
     parentMessageId: string,
-    replyDto: Omit<CreateMessageDto, 'parentMessageId' | 'threadId' | 'rfqId' | 'rfqNumber' | 'vendorId' | 'vendorName'>,
+    replyDto: Omit<
+      CreateMessageDto,
+      'parentMessageId' | 'threadId' | 'rfqId' | 'rfqNumber' | 'vendorId' | 'vendorName'
+    >,
   ): Promise<VendorMessage> {
     const parentMessage = await this.messageRepo.findOne({
       where: { id: parentMessageId },
@@ -156,7 +159,19 @@ export class VendorCollaborationService {
     page: number;
     limit: number;
   }> {
-    const { companyId, rfqId, vendorId, messageType, status, isOutbound, requiresResponse, fromDate, toDate, page = 1, limit = 50 } = filter;
+    const {
+      companyId,
+      rfqId,
+      vendorId,
+      messageType,
+      status,
+      isOutbound,
+      requiresResponse,
+      fromDate,
+      toDate,
+      page = 1,
+      limit = 50,
+    } = filter;
 
     const queryBuilder = this.messageRepo
       .createQueryBuilder('msg')

@@ -5,7 +5,14 @@ import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
 import { PERMISSIONS_KEY } from '../../../common/decorators/permissions.decorator';
 import { DECORATORS } from '@nestjs/swagger/dist/constants';
 import { routeStats } from '../../../common/metrics/metrics';
-import { accessOf, CatalogueRoute, joinRoute, RouteDef, sortRoutes, withUsage } from './api-catalogue';
+import {
+  accessOf,
+  CatalogueRoute,
+  joinRoute,
+  RouteDef,
+  sortRoutes,
+  withUsage,
+} from './api-catalogue';
 
 const API_OPERATION = DECORATORS.API_OPERATION;
 const API_TAGS = DECORATORS.API_TAGS;
@@ -36,11 +43,13 @@ export class ApiCatalogueService implements OnApplicationBootstrap {
         const handler = proto[name];
         const sub = Reflect.getMetadata(PATH_METADATA, handler);
         if (sub === undefined) continue;
-        const verb = RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod] ?? 'GET';
+        const verb =
+          RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod] ?? 'GET';
         const methods = verb === 'ALL' ? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] : [verb];
         const subs = Array.isArray(sub) ? sub : [sub];
         const isPublic = Reflect.getMetadata(IS_PUBLIC_KEY, handler) === true || classPublic;
-        const perms: string[] | undefined = Reflect.getMetadata(PERMISSIONS_KEY, handler) ?? classPerms;
+        const perms: string[] | undefined =
+          Reflect.getMetadata(PERMISSIONS_KEY, handler) ?? classPerms;
         const op: { summary?: string } | undefined = Reflect.getMetadata(API_OPERATION, handler);
         for (const s of subs) {
           const local = joinRoute(base, s);
@@ -59,7 +68,12 @@ export class ApiCatalogueService implements OnApplicationBootstrap {
     this.routes = sortRoutes(out);
   }
 
-  async catalogue(): Promise<{ total: number; routes: CatalogueRoute[]; usageSince: string; swaggerAvailable: boolean }> {
+  async catalogue(): Promise<{
+    total: number;
+    routes: CatalogueRoute[];
+    usageSince: string;
+    swaggerAvailable: boolean;
+  }> {
     const stats = await routeStats(Number.MAX_SAFE_INTEGER);
     return {
       total: this.routes.length,

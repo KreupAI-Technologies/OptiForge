@@ -48,7 +48,10 @@ export class ShopFloorMaterialRequestService {
     return entity;
   }
 
-  async update(id: string, updateDto: Partial<ShopFloorMaterialRequest>): Promise<ShopFloorMaterialRequest> {
+  async update(
+    id: string,
+    updateDto: Partial<ShopFloorMaterialRequest>,
+  ): Promise<ShopFloorMaterialRequest> {
     const entity = await this.findOne(id);
     Object.assign(entity, updateDto);
     return this.repo.save(entity);

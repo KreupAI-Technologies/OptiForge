@@ -47,7 +47,10 @@ export class AlumniService {
   // ---- Network (posts, likes, events, opportunities) ----
 
   /** A post or job opportunity authored by the signed-in user. */
-  async createNetworkItem(kind: 'post' | 'opportunity', details: Record<string, unknown>): Promise<Alumni> {
+  async createNetworkItem(
+    kind: 'post' | 'opportunity',
+    details: Record<string, unknown>,
+  ): Promise<Alumni> {
     const author = await this.author();
     return this.repo.save(
       this.repo.create({
@@ -55,7 +58,11 @@ export class AlumniService {
         kind,
         name: author.name,
         email: author.email ?? undefined,
-        details: { ...details, authorUserId: author.id, ...(kind === 'post' ? { likedBy: [] } : {}) },
+        details: {
+          ...details,
+          authorUserId: author.id,
+          ...(kind === 'post' ? { likedBy: [] } : {}),
+        },
         status: 'active',
       }),
     );
@@ -93,8 +100,14 @@ export class AlumniService {
 
   private async author(): Promise<{ id: string; name: string; email: string | null }> {
     const id = this.userId();
-    const user = await this.repo.manager.findOne(User, { where: { id }, select: ['id', 'fullName', 'firstName', 'lastName', 'email'] });
-    const name = user?.fullName?.trim() || [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || actorOr(undefined);
+    const user = await this.repo.manager.findOne(User, {
+      where: { id },
+      select: ['id', 'fullName', 'firstName', 'lastName', 'email'],
+    });
+    const name =
+      user?.fullName?.trim() ||
+      [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() ||
+      actorOr(undefined);
     return { id, name, email: user?.email ?? null };
   }
 }

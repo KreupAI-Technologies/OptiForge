@@ -1,7 +1,12 @@
 import { goalHealth, goalsInScope, goalView } from '../../../src/modules/hr/performance/goal-view';
 
 const TODAY = '2026-12-20';
-const row = (id: string, recordType: string, data: Record<string, any>, status = 'in_progress') => ({
+const row = (
+  id: string,
+  recordType: string,
+  data: Record<string, any>,
+  status = 'in_progress',
+) => ({
   id,
   recordType,
   title: id,
@@ -23,9 +28,35 @@ describe('goal view', () => {
   });
 
   it('reads the goal fields the goal form saves', () => {
-    const v = goalView(row('g', 'team-goal', { owner: 'Asha', employeeId: 'e1', department: 'Ops', dueDate: '2027-03-31', weight: 30, target: 'scrap < 2%', progress: 40, updates: [{ at: '2026-12-01T00:00:00Z' }] }), TODAY);
-    expect(v).toMatchObject({ level: 'team', owner: 'Asha', department: 'Ops', weight: 30, target: 'scrap < 2%', progress: 40, updates: 1, startDate: '2026-01-01' });
-    expect(goalView(row('s', 'set-goal', { category: 'department', kpis: ['a', 'b'], endDate: '2027-01-01' }), TODAY)).toMatchObject({ level: 'department', target: 'a; b', dueDate: '2027-01-01' });
+    const v = goalView(
+      row('g', 'team-goal', {
+        owner: 'Asha',
+        employeeId: 'e1',
+        department: 'Ops',
+        dueDate: '2027-03-31',
+        weight: 30,
+        target: 'scrap < 2%',
+        progress: 40,
+        updates: [{ at: '2026-12-01T00:00:00Z' }],
+      }),
+      TODAY,
+    );
+    expect(v).toMatchObject({
+      level: 'team',
+      owner: 'Asha',
+      department: 'Ops',
+      weight: 30,
+      target: 'scrap < 2%',
+      progress: 40,
+      updates: 1,
+      startDate: '2026-01-01',
+    });
+    expect(
+      goalView(
+        row('s', 'set-goal', { category: 'department', kpis: ['a', 'b'], endDate: '2027-01-01' }),
+        TODAY,
+      ),
+    ).toMatchObject({ level: 'department', target: 'a; b', dueDate: '2027-01-01' });
   });
 
   it('filters by scope and skips non-goal rows', () => {

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SupportReportTemplateService } from '../services/support-report-template.service';
 import { SupportReportTemplate } from '../entities/support-report-template.entity';
@@ -38,7 +29,8 @@ export class SupportReportTemplateController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportReportTemplate)) body: Partial<SupportReportTemplate> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportReportTemplate))
+    body: Partial<SupportReportTemplate> & { companyId: string },
   ): Promise<SupportReportTemplate> {
     return this.service.create({
       ...body,

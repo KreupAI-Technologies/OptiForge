@@ -29,7 +29,9 @@ export function dayStatistics(rows: AttendanceRowLite[], activeEmployees: number
     if (r.status === 'Work From Home') workFromHome += 1;
   }
   const total = Math.max(activeEmployees, byEmployee.size);
-  const offToday = [...byEmployee.values()].filter((r) => r.status === 'Holiday' || r.status === 'Week Off').length;
+  const offToday = [...byEmployee.values()].filter(
+    (r) => r.status === 'Holiday' || r.status === 'Week Off',
+  ).length;
   const absent = Math.max(0, total - present - onLeave - offToday);
   return {
     total,

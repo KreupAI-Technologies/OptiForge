@@ -39,15 +39,8 @@ export class CustomerService {
     filters: CustomerFilters = {},
     pagination: PaginationParams = {},
   ): Promise<{ data: Customer[]; total: number; page: number; limit: number }> {
-    const {
-      search,
-      status,
-      customerType,
-      territory,
-      customerGroup,
-      salesPersonId,
-      creditRating,
-    } = filters;
+    const { search, status, customerType, territory, customerGroup, salesPersonId, creditRating } =
+      filters;
 
     const { page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'DESC' } = pagination;
 
@@ -147,9 +140,7 @@ export class CustomerService {
 
   async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
     // Check if customer code already exists
-    const existingCustomer = await this.findByCode(
-      createCustomerDto.customerCode,
-    );
+    const existingCustomer = await this.findByCode(createCustomerDto.customerCode);
     if (existingCustomer) {
       throw new ConflictException(
         `Customer with code ${createCustomerDto.customerCode} already exists`,
@@ -172,10 +163,7 @@ export class CustomerService {
     return this.customerRepository.save(customer);
   }
 
-  async update(
-    id: string,
-    updateCustomerDto: UpdateCustomerDto,
-  ): Promise<Customer> {
+  async update(id: string, updateCustomerDto: UpdateCustomerDto): Promise<Customer> {
     const customer = await this.findOne(id);
 
     // Check if customer code is being changed and if it already exists
@@ -183,9 +171,7 @@ export class CustomerService {
       updateCustomerDto.customerCode &&
       updateCustomerDto.customerCode !== customer.customerCode
     ) {
-      const existingCustomer = await this.findByCode(
-        updateCustomerDto.customerCode,
-      );
+      const existingCustomer = await this.findByCode(updateCustomerDto.customerCode);
       if (existingCustomer) {
         throw new ConflictException(
           `Customer with code ${updateCustomerDto.customerCode} already exists`,
@@ -194,10 +180,7 @@ export class CustomerService {
     }
 
     // Check if email is being changed and if it already exists
-    if (
-      updateCustomerDto.email &&
-      updateCustomerDto.email !== customer.email
-    ) {
+    if (updateCustomerDto.email && updateCustomerDto.email !== customer.email) {
       const emailExists = await this.customerRepository.findOne({
         where: { email: updateCustomerDto.email },
       });
@@ -225,11 +208,7 @@ export class CustomerService {
     await this.customerRepository.remove(customer);
   }
 
-  async updateBalance(
-    id: string,
-    amount: number,
-    type: 'add' | 'subtract',
-  ): Promise<Customer> {
+  async updateBalance(id: string, amount: number, type: 'add' | 'subtract'): Promise<Customer> {
     const customer = await this.findOne(id);
 
     if (type === 'add') {
@@ -241,11 +220,7 @@ export class CustomerService {
     return this.customerRepository.save(customer);
   }
 
-  async updateSalesData(
-    id: string,
-    saleAmount: number,
-    saleDate: Date,
-  ): Promise<Customer> {
+  async updateSalesData(id: string, saleAmount: number, saleDate: Date): Promise<Customer> {
     const customer = await this.findOne(id);
 
     customer.totalSales += saleAmount;

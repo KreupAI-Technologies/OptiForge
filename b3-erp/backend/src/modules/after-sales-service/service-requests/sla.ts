@@ -75,7 +75,8 @@ export function slaState(
   if (r.status === 'cancelled') return 'paused';
   if (!r.slaResolutionDue) return 'on_track';
   const due = new Date(r.slaResolutionDue).getTime();
-  if (r.completedAt) return new Date(r.completedAt).getTime() <= due && !r.slaBreached ? 'met' : 'breached';
+  if (r.completedAt)
+    return new Date(r.completedAt).getTime() <= due && !r.slaBreached ? 'met' : 'breached';
   if (r.slaBreached || now.getTime() > due) return 'breached';
   const start = new Date(r.createdAt).getTime();
   const share = (now.getTime() - start) / Math.max(1, due - start);

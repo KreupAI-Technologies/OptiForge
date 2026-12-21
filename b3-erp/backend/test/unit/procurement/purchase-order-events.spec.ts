@@ -23,7 +23,15 @@ describe('purchase order events', () => {
     };
     const itemRepo: any = {
       find: jest.fn(async () => [
-        { itemId: 'i1', itemCode: 'ST-1', itemName: 'Sheet', orderedQuantity: '10', uom: 'NOS', unitPrice: '100', lineNumber: 1 },
+        {
+          itemId: 'i1',
+          itemCode: 'ST-1',
+          itemName: 'Sheet',
+          orderedQuantity: '10',
+          uom: 'NOS',
+          unitPrice: '100',
+          lineNumber: 1,
+        },
       ]),
     };
     const emit = jest.fn();

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -13,11 +9,7 @@ import { StockEntryService } from './stock-entry.service';
 import { warehouseInsights } from './warehouse-insights';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-import {
-  CreateWarehouseDto,
-  UpdateWarehouseDto,
-  WarehouseResponseDto,
-} from '../dto';
+import { CreateWarehouseDto, UpdateWarehouseDto, WarehouseResponseDto } from '../dto';
 
 @Injectable()
 export class WarehouseService {
@@ -32,7 +24,7 @@ export class WarehouseService {
     @InjectRepository(WarehouseBinStock)
     private readonly binStockRepo: Repository<WarehouseBinStock>,
     private readonly stockEntries: StockEntryService,
-  ) { }
+  ) {}
 
   async create(createDto: CreateWarehouseDto): Promise<WarehouseResponseDto> {
     const existing = await this.warehouseRepo.findOne({
@@ -105,7 +97,15 @@ export class WarehouseService {
       this.binStockRepo.find({ where: { warehouseId: id } }),
       this.prisma.stockBalance.findMany({
         where: { warehouseId: id },
-        select: { itemId: true, itemCode: true, itemName: true, itemCategory: true, totalQuantity: true, stockValue: true, belowReorderLevel: true },
+        select: {
+          itemId: true,
+          itemCode: true,
+          itemName: true,
+          itemCategory: true,
+          totalQuantity: true,
+          stockValue: true,
+          belowReorderLevel: true,
+        },
       }),
       this.stockEntries.ledgerMovesFor({ warehouseId: id }),
     ]);
@@ -154,17 +154,13 @@ export class WarehouseService {
         warehouseName: w.warehouseName,
         totalCapacity: storageCapacity,
         currentUtilization,
-        availableCapacity: storageCapacity > 0
-          ? storageCapacity * (1 - currentUtilization / 100)
-          : 0,
+        availableCapacity:
+          storageCapacity > 0 ? storageCapacity * (1 - currentUtilization / 100) : 0,
       };
     });
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateWarehouseDto,
-  ): Promise<WarehouseResponseDto> {
+  async update(id: string, updateDto: UpdateWarehouseDto): Promise<WarehouseResponseDto> {
     const existing = await this.warehouseRepo.findOne({ where: { id } });
     if (!existing) {
       throw new NotFoundException(`Warehouse with ID ${id} not found`);
@@ -182,9 +178,7 @@ export class WarehouseService {
     });
 
     if (stockCount > 0) {
-      throw new BadRequestException(
-        'Cannot delete warehouse with active stock',
-      );
+      throw new BadRequestException('Cannot delete warehouse with active stock');
     }
 
     await this.warehouseRepo.delete(id);

@@ -28,10 +28,7 @@ export class PricingEngineService {
   ) {}
 
   // Pricing Rules
-  async createPricingRule(
-    companyId: string,
-    data: Partial<PricingRule>,
-  ): Promise<PricingRule> {
+  async createPricingRule(companyId: string, data: Partial<PricingRule>): Promise<PricingRule> {
     const rule = this.pricingRuleRepository.create({
       ...data,
       companyId,
@@ -502,11 +499,7 @@ export class PricingEngineService {
 
     // 1. Check contract pricing
     if (customerId) {
-      const contractPrice = await this.getActiveContractPrice(
-        companyId,
-        customerId,
-        productId,
-      );
+      const contractPrice = await this.getActiveContractPrice(companyId, customerId, productId);
       if (contractPrice) {
         if (contractPrice.contractPrice) {
           const discountAmt = basePrice - Number(contractPrice.contractPrice);
@@ -530,11 +523,7 @@ export class PricingEngineService {
 
     // 2. Check customer-specific pricing
     if (customerId && discounts.length === 0) {
-      const customerPrices = await this.findCustomerPricing(
-        companyId,
-        customerId,
-        productId,
-      );
+      const customerPrices = await this.findCustomerPricing(companyId, customerId, productId);
       if (customerPrices.length > 0) {
         const cp = customerPrices[0];
         if (cp.pricingType === 'fixed_price' && cp.value) {
@@ -558,11 +547,7 @@ export class PricingEngineService {
     }
 
     // 3. Check volume discounts
-    const volumeDiscount = await this.getApplicableVolumeDiscount(
-      companyId,
-      productId,
-      quantity,
-    );
+    const volumeDiscount = await this.getApplicableVolumeDiscount(companyId, productId, quantity);
     if (volumeDiscount) {
       if (volumeDiscount.discountPercentage) {
         const discountAmt = currentPrice * (volumeDiscount.discountPercentage / 100);

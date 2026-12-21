@@ -1,6 +1,15 @@
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
-export const RECOGNITION_CATEGORIES = ['teamwork', 'innovation', 'excellence', 'customer_focus', 'integrity', 'ownership', 'safety', 'quality'] as const;
+export const RECOGNITION_CATEGORIES = [
+  'teamwork',
+  'innovation',
+  'excellence',
+  'customer_focus',
+  'integrity',
+  'ownership',
+  'safety',
+  'quality',
+] as const;
 export const RECOGNITION_TYPES = ['kudos', 'spot_award', 'milestone'] as const;
 
 /** POST hr/recognitions: the signed-in user recognises a colleague. */

@@ -8,13 +8,18 @@ export class AlertRuleController {
   constructor(private readonly service: AlertRuleService) {}
 
   @Get()
-  @ApiOperation({ summary: "The built-in security alert rules with this company's settings and recent alert counts" })
+  @ApiOperation({
+    summary:
+      "The built-in security alert rules with this company's settings and recent alert counts",
+  })
   async list() {
     return this.service.list();
   }
 
   @Put(':key')
-  @ApiOperation({ summary: 'Turn a rule on/off, set its severity, threshold, window and who is told' })
+  @ApiOperation({
+    summary: 'Turn a rule on/off, set its severity, threshold, window and who is told',
+  })
   async update(@Param('key') key: string, @Body() body: AlertRuleInput, @Req() req: any) {
     return this.service.update(key, body, req.user?.id);
   }

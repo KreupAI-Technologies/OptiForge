@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { TrialInstallationService } from '../services/trial-installation.service';
@@ -14,7 +23,9 @@ export class TrialInstallationController {
   @Post()
   @ApiOperation({ summary: 'Create a new trial installation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(TrialInstallation)) createDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
+  async create(
+    @Body(new EntityBodyPipe(TrialInstallation)) createDto: Partial<TrialInstallation>,
+  ): Promise<TrialInstallation> {
     return this.service.create(createDto);
   }
 
@@ -39,7 +50,10 @@ export class TrialInstallationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update trial installation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(TrialInstallation)) updateDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(TrialInstallation)) updateDto: Partial<TrialInstallation>,
+  ): Promise<TrialInstallation> {
     return this.service.update(id, updateDto);
   }
 

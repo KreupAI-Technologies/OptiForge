@@ -1,9 +1,5 @@
 import { randomUUID } from 'crypto';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BOM, BOMStatus, BOMType } from '../entities/bom.entity';
@@ -82,9 +78,7 @@ export class BOMService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `BOM code ${createDto.bomCode} already exists`,
-      );
+      throw new BadRequestException(`BOM code ${createDto.bomCode} already exists`);
     }
 
     const bom = this.bomRepository.create({
@@ -155,10 +149,12 @@ export class BOMService {
     if (nextStatus === undefined) delete updateDto.status;
 
     // Check if BOM is in editable status
-    if (bom.status === BOMStatus.ACTIVE && nextStatus !== BOMStatus.INACTIVE && nextStatus !== BOMStatus.OBSOLETE) {
-      throw new BadRequestException(
-        'Cannot modify active BOM. Please create a new version.',
-      );
+    if (
+      bom.status === BOMStatus.ACTIVE &&
+      nextStatus !== BOMStatus.INACTIVE &&
+      nextStatus !== BOMStatus.OBSOLETE
+    ) {
+      throw new BadRequestException('Cannot modify active BOM. Please create a new version.');
     }
 
     // If changing BOM code, check uniqueness
@@ -168,9 +164,7 @@ export class BOMService {
       });
 
       if (existing) {
-        throw new BadRequestException(
-          `BOM code ${updateDto.bomCode} already exists`,
-        );
+        throw new BadRequestException(`BOM code ${updateDto.bomCode} already exists`);
       }
     }
 
@@ -199,7 +193,10 @@ export class BOMService {
    * the code BASE-COPY-<n>. Codes are unique per company, so the suffix
    * counts up until a free one is found.
    */
-  async copy(id: string, options: { newVersion?: boolean; createdBy?: string } = {}): Promise<BOMResponseDto> {
+  async copy(
+    id: string,
+    options: { newVersion?: boolean; createdBy?: string } = {},
+  ): Promise<BOMResponseDto> {
     const source = await this.bomRepository.findOne({ where: { id }, relations: ['items'] });
     if (!source) {
       throw new NotFoundException(`BOM with ID ${id} not found`);
@@ -248,8 +245,15 @@ export class BOMService {
       await this.bomItemRepository.save(
         items.map((it) => {
           const { id: iid, bom: _b, createdAt: _ic, updatedAt: _iu, ...line } = it;
-          const parentItemId = line.parentItemId ? newIds.get(line.parentItemId) ?? line.parentItemId : line.parentItemId;
-          return this.bomItemRepository.create({ ...line, id: newIds.get(iid), parentItemId, bomId: saved.id });
+          const parentItemId = line.parentItemId
+            ? (newIds.get(line.parentItemId) ?? line.parentItemId)
+            : line.parentItemId;
+          return this.bomItemRepository.create({
+            ...line,
+            id: newIds.get(iid),
+            parentItemId,
+            bomId: saved.id,
+          });
         }),
       );
     }
@@ -276,11 +280,7 @@ export class BOMService {
     return this.mapToResponseDto(updatedBOM);
   }
 
-  async approve(
-    id: string,
-    approvedBy: string,
-    comments?: string,
-  ): Promise<BOMResponseDto> {
+  async approve(id: string, approvedBy: string, comments?: string): Promise<BOMResponseDto> {
     const bom = await this.bomRepository.findOne({ where: { id } });
 
     if (!bom) {
@@ -430,8 +430,7 @@ export class BOMService {
   }
 
   private async findBomByRef(ref: string): Promise<BOM> {
-    const uuidRe =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     let bom: BOM | null = null;
     if (uuidRe.test(ref)) {
       bom = await this.bomRepository.findOne({ where: { id: ref } });
@@ -460,9 +459,7 @@ export class BOMService {
       standardCost: number | null;
     }[]
   > {
-    const unique = Array.from(
-      new Set((codes || []).map((c) => (c || '').trim()).filter(Boolean)),
-    );
+    const unique = Array.from(new Set((codes || []).map((c) => (c || '').trim()).filter(Boolean)));
     if (unique.length === 0) return [];
 
     const items = await this.itemRepository
@@ -521,7 +518,11 @@ export class BOMService {
     const resolved = await this.resolveItems(codesToResolve);
     const resolvedByCode = new Map(resolved.map((r) => [r.itemCode, r]));
 
-    const { items, materialCost } = this.buildItems(payload.components, resolvedByCode, payload.createdBy);
+    const { items, materialCost } = this.buildItems(
+      payload.components,
+      resolvedByCode,
+      payload.createdBy,
+    );
 
     const headerItemId =
       payload.itemId || resolvedByCode.get(payload.itemCode)?.itemId || payload.itemCode;
@@ -539,7 +540,8 @@ export class BOMService {
       quantity: payload.quantity ?? 1,
       materialCost,
       totalCost: materialCost,
-      costPerUnit: (payload.quantity ?? 1) > 0 ? materialCost / (payload.quantity ?? 1) : materialCost,
+      costPerUnit:
+        (payload.quantity ?? 1) > 0 ? materialCost / (payload.quantity ?? 1) : materialCost,
       createdBy: payload.createdBy ?? undefined,
       items,
     }) as BOM;
@@ -607,11 +609,15 @@ export class BOMService {
         throw new BadRequestException('Every component needs an item code and a quantity above 0');
       }
     }
-    const resolved = await this.resolveItems(components.filter((c) => !c.itemId).map((c) => c.itemCode));
+    const resolved = await this.resolveItems(
+      components.filter((c) => !c.itemId).map((c) => c.itemCode),
+    );
     const resolvedByCode = new Map(resolved.map((r) => [r.itemCode, r]));
     const actor = TenantContext.current()?.username;
     await this.bomRepository.manager.transaction(async (em) => {
-      const bom = await em.getRepository(BOM).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      const bom = await em
+        .getRepository(BOM)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       if (!bom) throw new NotFoundException(`BOM with ID ${id} not found`);
       if (bom.status !== BOMStatus.DRAFT) {
         throw new BadRequestException(
@@ -642,10 +648,7 @@ export class BOMService {
    *  2. Look up an active QualityPlan for the product code and surface its
    *     inspection points / acceptance criteria as test parameters.
    */
-  async getQualitySpecs(params: {
-    productCode?: string;
-    workOrderId?: string;
-  }): Promise<{
+  async getQualitySpecs(params: { productCode?: string; workOrderId?: string }): Promise<{
     productCode: string | null;
     productName: string | null;
     workOrderId: string | null;

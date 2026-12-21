@@ -30,7 +30,8 @@ export interface PolicyClaim {
 }
 
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
-const same = (a?: string | null, b?: string | null) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
+const same = (a?: string | null, b?: string | null) =>
+  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
 
 /** Whole days from `from` to `to` (YYYY-MM-DD or ISO), or null if either is unreadable. */
 function daysBetween(from: string, to: string): number | null {
@@ -41,7 +42,10 @@ function daysBetween(from: string, to: string): number | null {
 }
 
 /** The company category a claim names (case-insensitive), if any. */
-export function findCategory<T extends PolicyCategory>(categories: T[], name?: string | null): T | undefined {
+export function findCategory<T extends PolicyCategory>(
+  categories: T[],
+  name?: string | null,
+): T | undefined {
   if (!name?.trim()) return undefined;
   return categories.find((c) => same(c.name, name));
 }
@@ -51,13 +55,18 @@ export function findCategory<T extends PolicyCategory>(categories: T[], name?: s
  * category isn't configured has no policy to break (companies that never set
  * up categories keep working).
  */
-export function policyViolations(claim: PolicyClaim, category: PolicyCategory | undefined, today: string): string[] {
+export function policyViolations(
+  claim: PolicyClaim,
+  category: PolicyCategory | undefined,
+  today: string,
+): string[] {
   if (!category) return [];
   const out: string[] = [];
   const amount = Number(claim.amount ?? 0);
   if (!category.isActive) out.push(`The ${category.name} category is no longer in use`);
   const cap = num(category.maxAmount);
-  if (cap !== null && amount > cap) out.push(`${category.name} claims are capped at ${cap.toFixed(2)}`);
+  if (cap !== null && amount > cap)
+    out.push(`${category.name} claims are capped at ${cap.toFixed(2)}`);
   const hasReceipt = !!claim.receiptAttached || Number(claim.documentsCount ?? 0) > 0;
   const threshold = num(category.receiptThreshold);
   if (category.requiresReceipt && !hasReceipt && (threshold === null || amount > threshold)) {
@@ -67,10 +76,16 @@ export function policyViolations(claim: PolicyClaim, category: PolicyCategory | 
         : `${category.name} claims above ${threshold.toFixed(2)} need a receipt`,
     );
   }
-  if (category.submissionWindowDays !== null && category.submissionWindowDays !== undefined && claim.billDate) {
+  if (
+    category.submissionWindowDays !== null &&
+    category.submissionWindowDays !== undefined &&
+    claim.billDate
+  ) {
     const age = daysBetween(claim.billDate, today);
     if (age !== null && age > category.submissionWindowDays) {
-      out.push(`${category.name} claims must be submitted within ${category.submissionWindowDays} days of the bill date`);
+      out.push(
+        `${category.name} claims must be submitted within ${category.submissionWindowDays} days of the bill date`,
+      );
     }
   }
   return out;
@@ -81,7 +96,11 @@ export function policyViolations(claim: PolicyClaim, category: PolicyCategory | 
  * amount, the category-specific one before an any-category one, then the
  * narrowest band (highest minimum).
  */
-export function matchRule<T extends PolicyRule>(rules: T[], category: string | null | undefined, amount: number): T | undefined {
+export function matchRule<T extends PolicyRule>(
+  rules: T[],
+  category: string | null | undefined,
+  amount: number,
+): T | undefined {
   const fits = rules.filter((r) => {
     if (!r.isActive) return false;
     if (r.category && !same(r.category, category)) return false;
@@ -114,7 +133,8 @@ export function ruleProblems(rule: Partial<PolicyRule>): string[] {
   const max = num(rule.maxAmount);
   if (min < 0) out.push('The minimum amount cannot be negative');
   if (max !== null && max < min) out.push('The maximum amount is below the minimum');
-  if (!orderedLevels(rule as PolicyRule).length) out.push('Add at least one approval level with a role');
+  if (!orderedLevels(rule as PolicyRule).length)
+    out.push('Add at least one approval level with a role');
   return out;
 }
 

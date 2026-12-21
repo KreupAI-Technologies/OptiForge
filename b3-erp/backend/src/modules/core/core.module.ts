@@ -39,14 +39,7 @@ import { CompanySeederService } from './services/company-seeder.service';
   imports: [
     // Company logos are stored as attachments.
     AttachmentsModule,
-    TypeOrmModule.forFeature([
-      Customer,
-      Vendor,
-      Item,
-      UnitOfMeasure,
-      Category,
-      Company,
-    ]),
+    TypeOrmModule.forFeature([Customer, Vendor, Item, UnitOfMeasure, Category, Company]),
   ],
   controllers: [
     CustomerController,
@@ -80,4 +73,4 @@ import { CompanySeederService } from './services/company-seeder.service';
     CompanyService,
   ],
 })
-export class CoreModule { }
+export class CoreModule {}

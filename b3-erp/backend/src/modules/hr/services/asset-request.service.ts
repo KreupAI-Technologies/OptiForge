@@ -23,9 +23,7 @@ export class AssetRequestService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetRequest> & { companyId: string },
-  ): Promise<AssetRequest> {
+  async create(data: Partial<AssetRequest> & { companyId: string }): Promise<AssetRequest> {
     return this.repo.save(this.repo.create(data));
   }
 

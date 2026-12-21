@@ -35,10 +35,7 @@ export class HrDocumentService {
     private readonly attachments: AttachmentsService,
   ) {}
 
-  async findAll(
-    companyId: string,
-    docCategory?: string,
-  ): Promise<HrDocument[]> {
+  async findAll(companyId: string, docCategory?: string): Promise<HrDocument[]> {
     const where: FindOptionsWhere<HrDocument> = { companyId };
     if (docCategory) where.docCategory = docCategory;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -60,9 +57,7 @@ export class HrDocumentService {
     return entity;
   }
 
-  async create(
-    data: Partial<HrDocument> & { companyId: string },
-  ): Promise<HrDocument> {
+  async create(data: Partial<HrDocument> & { companyId: string }): Promise<HrDocument> {
     return this.repo.save(this.repo.create(withoutFileFields(data)));
   }
 

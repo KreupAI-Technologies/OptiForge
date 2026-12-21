@@ -7,7 +7,13 @@ import {
 } from 'typeorm';
 
 export type ProficiencyLevel = 'novice' | 'beginner' | 'competent' | 'proficient' | 'expert';
-export type SkillCategory = 'technical' | 'safety' | 'quality' | 'equipment' | 'process' | 'leadership';
+export type SkillCategory =
+  | 'technical'
+  | 'safety'
+  | 'quality'
+  | 'equipment'
+  | 'process'
+  | 'leadership';
 
 @Entity('production_skill_matrices')
 export class SkillMatrix {
@@ -33,71 +39,83 @@ export class SkillMatrix {
   jobTitle: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  skills: {
-    skillId: string;
-    skillName: string;
-    category: SkillCategory;
-    proficiency: ProficiencyLevel;
-    proficiencyScore: number;
-    certified: boolean;
-    certificationDate: string | null;
-    certificationExpiry: string | null;
-    lastAssessed: string;
-    assessedBy: string;
-  }[] | null;
+  skills:
+    | {
+        skillId: string;
+        skillName: string;
+        category: SkillCategory;
+        proficiency: ProficiencyLevel;
+        proficiencyScore: number;
+        certified: boolean;
+        certificationDate: string | null;
+        certificationExpiry: string | null;
+        lastAssessed: string;
+        assessedBy: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  certifications: {
-    certificationId: string;
-    certificationName: string;
-    issuedBy: string;
-    issuedDate: string;
-    expiryDate: string | null;
-    status: string;
-    documentUrl: string | null;
-  }[] | null;
+  certifications:
+    | {
+        certificationId: string;
+        certificationName: string;
+        issuedBy: string;
+        issuedDate: string;
+        expiryDate: string | null;
+        status: string;
+        documentUrl: string | null;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  trainingHistory: {
-    trainingId: string;
-    trainingName: string;
-    type: string;
-    completedDate: string;
-    score: number | null;
-    instructor: string;
-    duration: number;
-  }[] | null;
+  trainingHistory:
+    | {
+        trainingId: string;
+        trainingName: string;
+        type: string;
+        completedDate: string;
+        score: number | null;
+        instructor: string;
+        duration: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  trainingNeeds: {
-    skillId: string;
-    skillName: string;
-    currentLevel: ProficiencyLevel;
-    targetLevel: ProficiencyLevel;
-    priority: string;
-    recommendedTraining: string;
-    targetDate: string;
-  }[] | null;
+  trainingNeeds:
+    | {
+        skillId: string;
+        skillName: string;
+        currentLevel: ProficiencyLevel;
+        targetLevel: ProficiencyLevel;
+        priority: string;
+        recommendedTraining: string;
+        targetDate: string;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  equipmentCertifications: {
-    equipmentId: string;
-    equipmentName: string;
-    certified: boolean;
-    certifiedDate: string | null;
-    expiryDate: string | null;
-    restrictedOperations: string[];
-  }[] | null;
+  equipmentCertifications:
+    | {
+        equipmentId: string;
+        equipmentName: string;
+        certified: boolean;
+        certifiedDate: string | null;
+        expiryDate: string | null;
+        restrictedOperations: string[];
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  processQualifications: {
-    processId: string;
-    processName: string;
-    qualified: boolean;
-    qualificationDate: string | null;
-    qualificationLevel: string;
-    restrictions: string[];
-  }[] | null;
+  processQualifications:
+    | {
+        processId: string;
+        processName: string;
+        qualified: boolean;
+        qualificationDate: string | null;
+        qualificationLevel: string;
+        restrictions: string[];
+      }[]
+    | null;
 
   @Column({ name: 'overall_skill_score', type: 'decimal', precision: 5, scale: 2, nullable: true })
   overallSkillScore: number | null;

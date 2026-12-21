@@ -39,7 +39,10 @@ export class CrmAccountRelationshipController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmAccountRelationship)) data: Partial<CrmAccountRelationship>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmAccountRelationship)) data: Partial<CrmAccountRelationship>,
+  ) {
     return this.service.update(id, data);
   }
 

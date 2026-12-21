@@ -1,15 +1,8 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import {
-  JobCostSheet,
-  JobCostSheetStatus,
-} from '../entities/job-cost-sheet.entity';
+import { JobCostSheet, JobCostSheetStatus } from '../entities/job-cost-sheet.entity';
 
 export interface CreateJobCostSheetDto {
   costSheetNumber: string;
@@ -73,10 +66,9 @@ export class JobCostSheetService {
       });
     }
     if (filters?.search) {
-      qb.andWhere(
-        '(cs.jobName ILIKE :s OR cs.costSheetNumber ILIKE :s OR cs.customer ILIKE :s)',
-        { s: `%${filters.search}%` },
-      );
+      qb.andWhere('(cs.jobName ILIKE :s OR cs.costSheetNumber ILIKE :s OR cs.customer ILIKE :s)', {
+        s: `%${filters.search}%`,
+      });
     }
 
     qb.orderBy('cs.costingDate', 'DESC');
@@ -108,9 +100,7 @@ export class JobCostSheetService {
       throw new NotFoundException(`Job cost sheet ${id} not found`);
     }
     if (sheet.status === JobCostSheetStatus.CLOSED) {
-      throw new BadRequestException(
-        `Job cost sheet ${sheet.costSheetNumber} is closed`,
-      );
+      throw new BadRequestException(`Job cost sheet ${sheet.costSheetNumber} is closed`);
     }
     const { createdBy: _cb, ...changes } = dto;
     Object.assign(sheet, {

@@ -9,12 +9,15 @@ export class HRComplianceService {
   // COMPLIANCE TRACKER
   // ============================================
 
-  async getComplianceTrackers(companyId: string, filters?: {
-    complianceType?: string;
-    category?: string;
-    status?: string;
-    riskLevel?: string;
-  }) {
+  async getComplianceTrackers(
+    companyId: string,
+    filters?: {
+      complianceType?: string;
+      category?: string;
+      status?: string;
+      riskLevel?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.complianceType) where.complianceType = filters.complianceType;
     if (filters?.category) where.category = filters.category;
@@ -60,11 +63,14 @@ export class HRComplianceService {
   // COMPLIANCE RECORDS
   // ============================================
 
-  async getComplianceRecords(companyId: string, filters?: {
-    trackerId?: string;
-    status?: string;
-    fiscalYear?: string;
-  }) {
+  async getComplianceRecords(
+    companyId: string,
+    filters?: {
+      trackerId?: string;
+      status?: string;
+      fiscalYear?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.trackerId) where.trackerId = filters.trackerId;
     if (filters?.status) where.status = filters.status;
@@ -93,10 +99,13 @@ export class HRComplianceService {
   // LABOR REGISTERS
   // ============================================
 
-  async getLaborRegisters(companyId: string, filters?: {
-    registerType?: string;
-    status?: string;
-  }) {
+  async getLaborRegisters(
+    companyId: string,
+    filters?: {
+      registerType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.registerType) where.registerType = filters.registerType;
     if (filters?.status) where.status = filters.status;
@@ -134,11 +143,15 @@ export class HRComplianceService {
     return this.prisma.laborRegisterEntry.create({ data });
   }
 
-  async getLaborRegisterEntries(registerId: string, companyId: string, filters?: {
-    startDate?: Date;
-    endDate?: Date;
-    employeeId?: string;
-  }) {
+  async getLaborRegisterEntries(
+    registerId: string,
+    companyId: string,
+    filters?: {
+      startDate?: Date;
+      endDate?: Date;
+      employeeId?: string;
+    },
+  ) {
     const where: any = { registerId, companyId, isActive: true };
     if (filters?.employeeId) where.employeeId = filters.employeeId;
     if (filters?.startDate || filters?.endDate) {
@@ -160,12 +173,15 @@ export class HRComplianceService {
   // COMPLIANCE CALENDAR
   // ============================================
 
-  async getComplianceCalendarEvents(companyId: string, filters?: {
-    startDate?: Date;
-    endDate?: Date;
-    eventType?: string;
-    status?: string;
-  }) {
+  async getComplianceCalendarEvents(
+    companyId: string,
+    filters?: {
+      startDate?: Date;
+      endDate?: Date;
+      eventType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.eventType) where.eventType = filters.eventType;
     if (filters?.status) where.status = filters.status;
@@ -196,11 +212,14 @@ export class HRComplianceService {
   // STATUTORY RETURNS
   // ============================================
 
-  async getStatutoryReturns(companyId: string, filters?: {
-    returnType?: string;
-    status?: string;
-    fiscalYear?: string;
-  }) {
+  async getStatutoryReturns(
+    companyId: string,
+    filters?: {
+      returnType?: string;
+      status?: string;
+      fiscalYear?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.returnType) where.returnType = filters.returnType;
     if (filters?.status) where.status = filters.status;
@@ -243,11 +262,14 @@ export class HRComplianceService {
   // LICENSE MASTER
   // ============================================
 
-  async getLicenses(companyId: string, filters?: {
-    licenseType?: string;
-    status?: string;
-    renewalStatus?: string;
-  }) {
+  async getLicenses(
+    companyId: string,
+    filters?: {
+      licenseType?: string;
+      status?: string;
+      renewalStatus?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.licenseType) where.licenseType = filters.licenseType;
     if (filters?.status) where.status = filters.status;
@@ -298,10 +320,13 @@ export class HRComplianceService {
   // LICENSE RENEWALS
   // ============================================
 
-  async getLicenseRenewals(companyId: string, filters?: {
-    licenseId?: string;
-    status?: string;
-  }) {
+  async getLicenseRenewals(
+    companyId: string,
+    filters?: {
+      licenseId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.licenseId) where.licenseId = filters.licenseId;
     if (filters?.status) where.status = filters.status;
@@ -330,10 +355,13 @@ export class HRComplianceService {
   // LICENSE INSPECTIONS
   // ============================================
 
-  async getLicenseInspections(companyId: string, filters?: {
-    licenseId?: string;
-    inspectionType?: string;
-  }) {
+  async getLicenseInspections(
+    companyId: string,
+    filters?: {
+      licenseId?: string;
+      inspectionType?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.licenseId) where.licenseId = filters.licenseId;
     if (filters?.inspectionType) where.inspectionType = filters.inspectionType;
@@ -362,10 +390,13 @@ export class HRComplianceService {
   // COMPLIANCE CERTIFICATES
   // ============================================
 
-  async getComplianceCertificates(companyId: string, filters?: {
-    certificateType?: string;
-    status?: string;
-  }) {
+  async getComplianceCertificates(
+    companyId: string,
+    filters?: {
+      certificateType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.certificateType) where.certificateType = filters.certificateType;
     if (filters?.status) where.status = filters.status;
@@ -391,12 +422,15 @@ export class HRComplianceService {
   // POLICY VIOLATIONS
   // ============================================
 
-  async getPolicyViolations(companyId: string, filters?: {
-    employeeId?: string;
-    policyCategory?: string;
-    status?: string;
-    severity?: string;
-  }) {
+  async getPolicyViolations(
+    companyId: string,
+    filters?: {
+      employeeId?: string;
+      policyCategory?: string;
+      status?: string;
+      severity?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.employeeId) where.employeeId = filters.employeeId;
     if (filters?.policyCategory) where.policyCategory = filters.policyCategory;
@@ -430,11 +464,14 @@ export class HRComplianceService {
   // DISCIPLINARY ACTIONS
   // ============================================
 
-  async getDisciplinaryActions(companyId: string, filters?: {
-    employeeId?: string;
-    actionType?: string;
-    status?: string;
-  }) {
+  async getDisciplinaryActions(
+    companyId: string,
+    filters?: {
+      employeeId?: string;
+      actionType?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.employeeId) where.employeeId = filters.employeeId;
     if (filters?.actionType) where.actionType = filters.actionType;
@@ -467,11 +504,14 @@ export class HRComplianceService {
   // DIVERSITY METRICS
   // ============================================
 
-  async getDiversityMetrics(companyId: string, filters?: {
-    periodType?: string;
-    fiscalYear?: string;
-    scope?: string;
-  }) {
+  async getDiversityMetrics(
+    companyId: string,
+    filters?: {
+      periodType?: string;
+      fiscalYear?: string;
+      scope?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.periodType) where.periodType = filters.periodType;
     if (filters?.fiscalYear) where.fiscalYear = filters.fiscalYear;
@@ -498,11 +538,14 @@ export class HRComplianceService {
   // EEO REPORTS
   // ============================================
 
-  async getEEOReports(companyId: string, filters?: {
-    reportType?: string;
-    status?: string;
-    fiscalYear?: string;
-  }) {
+  async getEEOReports(
+    companyId: string,
+    filters?: {
+      reportType?: string;
+      status?: string;
+      fiscalYear?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.reportType) where.reportType = filters.reportType;
     if (filters?.status) where.status = filters.status;
@@ -529,12 +572,15 @@ export class HRComplianceService {
   // GRIEVANCES
   // ============================================
 
-  async getGrievances(companyId: string, filters?: {
-    complainantId?: string;
-    grievanceType?: string;
-    status?: string;
-    severity?: string;
-  }) {
+  async getGrievances(
+    companyId: string,
+    filters?: {
+      complainantId?: string;
+      grievanceType?: string;
+      status?: string;
+      severity?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.complainantId) where.complainantId = filters.complainantId;
     if (filters?.grievanceType) where.grievanceType = filters.grievanceType;
@@ -568,10 +614,13 @@ export class HRComplianceService {
   // POSH COMPLAINTS
   // ============================================
 
-  async getPOSHComplaints(companyId: string, filters?: {
-    complaintStatus?: string;
-    outcome?: string;
-  }) {
+  async getPOSHComplaints(
+    companyId: string,
+    filters?: {
+      complaintStatus?: string;
+      outcome?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.complaintStatus) where.complaintStatus = filters.complaintStatus;
     if (filters?.outcome) where.outcome = filters.outcome;
@@ -603,12 +652,15 @@ export class HRComplianceService {
   // COMPLIANCE AUDITS
   // ============================================
 
-  async getComplianceAudits(companyId: string, filters?: {
-    auditType?: string;
-    auditCategory?: string;
-    status?: string;
-    auditYear?: string;
-  }) {
+  async getComplianceAudits(
+    companyId: string,
+    filters?: {
+      auditType?: string;
+      auditCategory?: string;
+      status?: string;
+      auditYear?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.auditType) where.auditType = filters.auditType;
     if (filters?.auditCategory) where.auditCategory = filters.auditCategory;
@@ -653,11 +705,14 @@ export class HRComplianceService {
   // AUDIT FINDINGS
   // ============================================
 
-  async getAuditFindings(companyId: string, filters?: {
-    auditId?: string;
-    severity?: string;
-    status?: string;
-  }) {
+  async getAuditFindings(
+    companyId: string,
+    filters?: {
+      auditId?: string;
+      severity?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.auditId) where.auditId = filters.auditId;
     if (filters?.severity) where.severity = filters.severity;
@@ -688,10 +743,13 @@ export class HRComplianceService {
   // REMEDIATION PLANS
   // ============================================
 
-  async getRemediationPlans(companyId: string, filters?: {
-    findingId?: string;
-    status?: string;
-  }) {
+  async getRemediationPlans(
+    companyId: string,
+    filters?: {
+      findingId?: string;
+      status?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.findingId) where.findingId = filters.findingId;
     if (filters?.status) where.status = filters.status;
@@ -724,12 +782,15 @@ export class HRComplianceService {
   // COMPLIANCE ALERTS
   // ============================================
 
-  async getComplianceAlerts(companyId: string, filters?: {
-    alertType?: string;
-    alertCategory?: string;
-    status?: string;
-    severity?: string;
-  }) {
+  async getComplianceAlerts(
+    companyId: string,
+    filters?: {
+      alertType?: string;
+      alertCategory?: string;
+      status?: string;
+      severity?: string;
+    },
+  ) {
     const where: any = { companyId, isActive: true };
     if (filters?.alertType) where.alertType = filters.alertType;
     if (filters?.alertCategory) where.alertCategory = filters.alertCategory;
@@ -738,10 +799,7 @@ export class HRComplianceService {
 
     return this.prisma.complianceAlert.findMany({
       where,
-      orderBy: [
-        { severity: 'desc' },
-        { triggerDate: 'asc' },
-      ],
+      orderBy: [{ severity: 'desc' }, { triggerDate: 'asc' }],
     });
   }
 
@@ -756,7 +814,12 @@ export class HRComplianceService {
     });
   }
 
-  async acknowledgeAlert(id: string, companyId: string, acknowledgedBy: string, acknowledgedByName: string) {
+  async acknowledgeAlert(
+    id: string,
+    companyId: string,
+    acknowledgedBy: string,
+    acknowledgedByName: string,
+  ) {
     return this.prisma.complianceAlert.update({
       where: { id },
       data: {
@@ -872,7 +935,8 @@ export class HRComplianceService {
         compliantCount,
         nonCompliantCount,
         pendingCount,
-        complianceRate: totalCompliances > 0 ? Math.round((compliantCount / totalCompliances) * 100) : 0,
+        complianceRate:
+          totalCompliances > 0 ? Math.round((compliantCount / totalCompliances) * 100) : 0,
       },
       alerts: {
         activeAlerts,

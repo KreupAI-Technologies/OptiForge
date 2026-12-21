@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { DataSource, In, IsNull, Not } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
@@ -19,11 +14,7 @@ import {
 } from '../dto/gps-tracking.dto';
 import { Shipment, ShipmentStatus } from '../entities/shipment.entity';
 import { ShipmentItem } from '../entities/shipment-item.entity';
-import {
-  EventSeverity,
-  TrackingEvent,
-  TrackingEventType,
-} from '../entities/tracking-event.entity';
+import { EventSeverity, TrackingEvent, TrackingEventType } from '../entities/tracking-event.entity';
 import { Trip, TripStatus } from '../entities/trip.entity';
 import { Vehicle } from '../entities/vehicle.entity';
 import { PositionSource, VehiclePosition } from '../entities/vehicle-position.entity';
@@ -65,7 +56,8 @@ export function haversineMeters(aLat: number, aLng: number, bLat: number, bLng: 
 const num = (v: unknown): number | null =>
   v === null || v === undefined || v === '' || Number.isNaN(Number(v)) ? null : Number(v);
 
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 interface Fix {
   latitude: number;
@@ -146,7 +138,9 @@ export class GpsTrackingService {
       if (reason) rejected.push({ index, reason });
       else byTime.set(at.getTime(), { ...p, recordedAt: at });
     });
-    const valid = [...byTime.values()].sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime());
+    const valid = [...byTime.values()].sort(
+      (a, b) => a.recordedAt.getTime() - b.recordedAt.getTime(),
+    );
 
     let accepted = 0;
     if (valid.length) {
@@ -180,7 +174,10 @@ export class GpsTrackingService {
     const arrivals: string[] = [];
     const latest = valid[valid.length - 1];
     if (latest) {
-      if (!vehicle.lastLocationUpdateAt || new Date(vehicle.lastLocationUpdateAt) < latest.recordedAt) {
+      if (
+        !vehicle.lastLocationUpdateAt ||
+        new Date(vehicle.lastLocationUpdateAt) < latest.recordedAt
+      ) {
         await this.vehicles.update(vehicle.id, {
           lastKnownLatitude: latest.latitude,
           lastKnownLongitude: latest.longitude,
@@ -212,10 +209,18 @@ export class GpsTrackingService {
   }
 
   private firstWithin(points: Fix[], lat: number, lng: number): Fix | undefined {
-    return points.find((p) => haversineMeters(p.latitude, p.longitude, lat, lng) <= ARRIVAL_RADIUS_METERS);
+    return points.find(
+      (p) => haversineMeters(p.latitude, p.longitude, lat, lng) <= ARRIVAL_RADIUS_METERS,
+    );
   }
 
-  private async applyToTrip(trip: Trip, vehicle: Vehicle, valid: Fix[], arrivals: string[], now: Date) {
+  private async applyToTrip(
+    trip: Trip,
+    vehicle: Vehicle,
+    valid: Fix[],
+    arrivals: string[],
+    now: Date,
+  ) {
     const latest = valid[valid.length - 1];
     const patch: Partial<Trip> = {};
     if (!trip.lastLocationUpdateAt || new Date(trip.lastLocationUpdateAt) < latest.recordedAt) {
@@ -227,11 +232,18 @@ export class GpsTrackingService {
     const dLng = num(trip.destinationLongitude);
     const oLat = num(trip.originLatitude);
     const oLng = num(trip.originLongitude);
-    if (dLat !== null && dLng !== null && oLat !== null && oLng !== null && patch.currentLatitude !== undefined) {
+    if (
+      dLat !== null &&
+      dLng !== null &&
+      oLat !== null &&
+      oLng !== null &&
+      patch.currentLatitude !== undefined
+    ) {
       const total = haversineMeters(oLat, oLng, dLat, dLng);
       const left = haversineMeters(latest.latitude, latest.longitude, dLat, dLng);
       if (total > 0) {
-        patch.completionPercentage = Math.round(Math.max(0, Math.min(100, (1 - left / total) * 100)) * 100) / 100;
+        patch.completionPercentage =
+          Math.round(Math.max(0, Math.min(100, (1 - left / total) * 100)) * 100) / 100;
       }
     }
     let hit: Fix | undefined;
@@ -254,7 +266,12 @@ export class GpsTrackingService {
     const fresh = now.getTime() - newestFix <= SILENT_AFTER_MINUTES * 60_000;
     const silent = fresh
       ? await this.events.find({
-          where: { tripId: trip.id, isException: true, isResolved: false, exceptionType: EXCEPTION_GPS_SILENT },
+          where: {
+            tripId: trip.id,
+            isException: true,
+            isResolved: false,
+            exceptionType: EXCEPTION_GPS_SILENT,
+          },
         })
       : [];
     for (const e of silent) {
@@ -296,9 +313,17 @@ export class GpsTrackingService {
     }
   }
 
-  private async markShipmentArrived(shipment: Shipment, hit: Fix, vehicle: Vehicle, trip: Trip | null) {
+  private async markShipmentArrived(
+    shipment: Shipment,
+    hit: Fix,
+    vehicle: Vehicle,
+    trip: Trip | null,
+  ) {
     const patch: Partial<Shipment> = { arrivedAt: hit.recordedAt };
-    if (shipment.status === ShipmentStatus.DISPATCHED || shipment.status === ShipmentStatus.IN_TRANSIT) {
+    if (
+      shipment.status === ShipmentStatus.DISPATCHED ||
+      shipment.status === ShipmentStatus.IN_TRANSIT
+    ) {
       patch.status = ShipmentStatus.OUT_FOR_DELIVERY;
     }
     await this.shipments.update(shipment.id, patch);
@@ -334,7 +359,10 @@ export class GpsTrackingService {
   }
 
   private async raise(e: Partial<TrackingEvent>): Promise<TrackingEvent> {
-    const eventNumber = await nextDocumentNumber(this.events, 'eventNumber', { prefix: 'TE-', width: 6 });
+    const eventNumber = await nextDocumentNumber(this.events, 'eventNumber', {
+      prefix: 'TE-',
+      width: 6,
+    });
     return this.events.save(
       this.events.create({
         severity: EventSeverity.INFO,
@@ -373,8 +401,14 @@ export class GpsTrackingService {
       const t = tripBy.get(v.id);
       const lat = p ? p.latitude : num(v.lastKnownLatitude);
       const lng = p ? p.longitude : num(v.lastKnownLongitude);
-      const at = p ? p.recordedAt : v.lastLocationUpdateAt ? new Date(v.lastLocationUpdateAt) : null;
-      const minutesSinceFix = at ? Math.round((now.getTime() - new Date(at).getTime()) / 60000) : null;
+      const at = p
+        ? p.recordedAt
+        : v.lastLocationUpdateAt
+          ? new Date(v.lastLocationUpdateAt)
+          : null;
+      const minutesSinceFix = at
+        ? Math.round((now.getTime() - new Date(at).getTime()) / 60000)
+        : null;
       return {
         vehicleId: v.id,
         registrationNumber: v.registrationNumber,
@@ -411,7 +445,10 @@ export class GpsTrackingService {
     const trip = await this.trips.findOne({ where: { id }, relations: ['vehicle', 'driver'] });
     if (!trip) throw new NotFoundException(`Trip ${id} not found`);
     const points = await this.tracePoints({ tripId: id });
-    const events = await this.events.find({ where: { tripId: id }, order: { eventTimestamp: 'ASC' } });
+    const events = await this.events.find({
+      where: { tripId: id },
+      order: { eventTimestamp: 'ASC' },
+    });
     return this.traceOf({
       kind: 'trip',
       id: trip.id,
@@ -419,7 +456,11 @@ export class GpsTrackingService {
       status: trip.status,
       vehicle: trip.vehicle?.registrationNumber ?? null,
       driver: trip.driver?.fullName ?? null,
-      origin: { name: trip.originName, latitude: num(trip.originLatitude), longitude: num(trip.originLongitude) },
+      origin: {
+        name: trip.originName,
+        latitude: num(trip.originLatitude),
+        longitude: num(trip.originLongitude),
+      },
       destination: {
         name: trip.destinationName,
         latitude: num(trip.destinationLatitude),
@@ -436,14 +477,22 @@ export class GpsTrackingService {
     const shipment = await this.shipments.findOne({ where: { id } });
     if (!shipment) throw new NotFoundException(`Shipment ${id} not found`);
     const trip = shipment.tripId
-      ? await this.trips.findOne({ where: { id: shipment.tripId }, relations: ['vehicle', 'driver'] })
+      ? await this.trips.findOne({
+          where: { id: shipment.tripId },
+          relations: ['vehicle', 'driver'],
+        })
       : null;
     const where = trip ? [{ shipmentId: id }, { tripId: trip.id }] : [{ shipmentId: id }];
     const points = await this.tracePoints(where);
-    const events = await this.events.find({ where: { shipmentId: id }, order: { eventTimestamp: 'ASC' } });
+    const events = await this.events.find({
+      where: { shipmentId: id },
+      order: { eventTimestamp: 'ASC' },
+    });
     const vehicle =
       trip?.vehicle ??
-      (shipment.vehicleId ? await this.vehicles.findOne({ where: { id: shipment.vehicleId } }) : null);
+      (shipment.vehicleId
+        ? await this.vehicles.findOne({ where: { id: shipment.vehicleId } })
+        : null);
     return this.traceOf({
       kind: 'shipment',
       id: shipment.id,
@@ -477,12 +526,19 @@ export class GpsTrackingService {
    * of the oldest segment.
    */
   private async tracePoints(where: any): Promise<VehiclePosition[]> {
-    const newest = await this.positions.find({ where, order: { recordedAt: 'DESC' }, take: TRACE_POINT_LIMIT });
+    const newest = await this.positions.find({
+      where,
+      order: { recordedAt: 'DESC' },
+      take: TRACE_POINT_LIMIT,
+    });
     return newest.reverse();
   }
 
   private traceOf<
-    T extends { points: VehiclePosition[]; destination: { latitude: number | null; longitude: number | null } },
+    T extends {
+      points: VehiclePosition[];
+      destination: { latitude: number | null; longitude: number | null };
+    },
   >(t: T) {
     let meters = 0;
     for (let i = 1; i < t.points.length; i++) {
@@ -503,10 +559,14 @@ export class GpsTrackingService {
         source: p.source,
       })),
       distanceTravelledKm: Math.round(meters / 10) / 100,
-      lastPosition: last ? { latitude: last.latitude, longitude: last.longitude, recordedAt: last.recordedAt } : null,
+      lastPosition: last
+        ? { latitude: last.latitude, longitude: last.longitude, recordedAt: last.recordedAt }
+        : null,
       distanceRemainingKm:
         last && dest?.latitude != null && dest?.longitude != null
-          ? Math.round(haversineMeters(last.latitude, last.longitude, dest.latitude, dest.longitude) / 10) / 100
+          ? Math.round(
+              haversineMeters(last.latitude, last.longitude, dest.latitude, dest.longitude) / 10,
+            ) / 100
           : null,
     };
   }
@@ -519,11 +579,19 @@ export class GpsTrackingService {
   }
 
   async listExceptions(status?: string) {
-    const rows = await this.events.find({ where: { isException: true }, order: { eventTimestamp: 'DESC' }, take: 500 });
+    const rows = await this.events.find({
+      where: { isException: true },
+      order: { eventTimestamp: 'DESC' },
+      take: 500,
+    });
     const shipmentIds = [...new Set(rows.map((r) => r.shipmentId).filter(Boolean))];
     const tripIds = [...new Set(rows.map((r) => r.tripId).filter(Boolean))];
-    const shipments = shipmentIds.length ? await this.shipments.find({ where: { id: In(shipmentIds) } }) : [];
-    const trips = tripIds.length ? await this.trips.find({ where: { id: In(tripIds) }, relations: ['driver'] }) : [];
+    const shipments = shipmentIds.length
+      ? await this.shipments.find({ where: { id: In(shipmentIds) } })
+      : [];
+    const trips = tripIds.length
+      ? await this.trips.find({ where: { id: In(tripIds) }, relations: ['driver'] })
+      : [];
     const sBy = new Map(shipments.map((s) => [s.id, s]));
     const tBy = new Map(trips.map((t) => [t.id, t]));
     return rows
@@ -593,7 +661,8 @@ export class GpsTrackingService {
 
   async acknowledge(id: string, note?: string) {
     const e = await this.openException(id);
-    if (this.statusOf(e) !== 'Open') throw new BadRequestException(`Exception is already ${this.statusOf(e)}`);
+    if (this.statusOf(e) !== 'Open')
+      throw new BadRequestException(`Exception is already ${this.statusOf(e)}`);
     e.exceptionStatus = 'Acknowledged';
     e.acknowledgedAt = new Date();
     e.acknowledgedBy = actor();
@@ -641,16 +710,27 @@ export class GpsTrackingService {
   async scan(now: Date = new Date()) {
     const raised: TrackingEvent[] = [];
     const open = await this.events.find({
-      where: { isException: true, isResolved: false, exceptionType: In([EXCEPTION_GPS_SILENT, EXCEPTION_ETA_OVERDUE]) },
+      where: {
+        isException: true,
+        isResolved: false,
+        exceptionType: In([EXCEPTION_GPS_SILENT, EXCEPTION_ETA_OVERDUE]),
+      },
     });
     const has = (kind: string, key: 'tripId' | 'shipmentId', id: string) =>
       open.some((e) => e.exceptionType === kind && e[key] === id);
 
-    const trips = await this.trips.find({ where: { status: In(RUNNING_TRIPS) }, relations: ['vehicle'] });
+    const trips = await this.trips.find({
+      where: { status: In(RUNNING_TRIPS) },
+      relations: ['vehicle'],
+    });
     for (const t of trips) {
       const lastFix = t.lastLocationUpdateAt ?? t.actualStartTime;
       const silentFor = lastFix ? (now.getTime() - new Date(lastFix).getTime()) / 60000 : Infinity;
-      if (!t.arrivedAt && silentFor > SILENT_AFTER_MINUTES && !has(EXCEPTION_GPS_SILENT, 'tripId', t.id)) {
+      if (
+        !t.arrivedAt &&
+        silentFor > SILENT_AFTER_MINUTES &&
+        !has(EXCEPTION_GPS_SILENT, 'tripId', t.id)
+      ) {
         raised.push(
           await this.raise({
             eventType: TrackingEventType.EXCEPTION,
@@ -674,10 +754,14 @@ export class GpsTrackingService {
           }),
         );
       }
-      const late = t.plannedEndTime ? this.lateMinutes(t.plannedEndTime, now) ?? 0 : 0;
+      const late = t.plannedEndTime ? (this.lateMinutes(t.plannedEndTime, now) ?? 0) : 0;
       if (!t.arrivedAt && late > 0) {
         if (t.status !== TripStatus.DELAYED || t.delayMinutes !== late) {
-          await this.trips.update(t.id, { status: TripStatus.DELAYED, delayMinutes: late, isOnTime: false });
+          await this.trips.update(t.id, {
+            status: TripStatus.DELAYED,
+            delayMinutes: late,
+            isOnTime: false,
+          });
         }
         if (!has(EXCEPTION_ETA_OVERDUE, 'tripId', t.id)) {
           raised.push(
@@ -704,10 +788,12 @@ export class GpsTrackingService {
       }
     }
 
-    const moving = await this.shipments.find({ where: { status: In(MOVING_SHIPMENTS), arrivedAt: IsNull() } });
+    const moving = await this.shipments.find({
+      where: { status: In(MOVING_SHIPMENTS), arrivedAt: IsNull() },
+    });
     for (const s of moving) {
       const due = s.estimatedDeliveryDate ?? s.plannedDeliveryDate;
-      const late = due ? this.lateMinutes(due, now) ?? 0 : 0;
+      const late = due ? (this.lateMinutes(due, now) ?? 0) : 0;
       if (late > 0 && !has(EXCEPTION_ETA_OVERDUE, 'shipmentId', s.id)) {
         raised.push(
           await this.raise({
@@ -739,14 +825,19 @@ export class GpsTrackingService {
   async sweep(): Promise<void> {
     try {
       const companies = new Set<string>();
-      const t = await this.trips.find({ select: ['companyId'], where: { status: In(RUNNING_TRIPS), companyId: Not(IsNull()) } });
+      const t = await this.trips.find({
+        select: ['companyId'],
+        where: { status: In(RUNNING_TRIPS), companyId: Not(IsNull()) },
+      });
       const s = await this.shipments.find({
         select: ['companyId'],
         where: { status: In(MOVING_SHIPMENTS), companyId: Not(IsNull()) },
       });
       for (const r of [...t, ...s]) if (r.companyId) companies.add(r.companyId);
       for (const companyId of companies) {
-        await TenantContext.run({ companyId, isSystemAdmin: false, username: 'system' }, () => this.scan());
+        await TenantContext.run({ companyId, isSystemAdmin: false, username: 'system' }, () =>
+          this.scan(),
+        );
       }
     } catch (error: any) {
       this.logger.error(`GPS exception sweep failed: ${error?.message}`);
@@ -776,13 +867,18 @@ export class GpsTrackingService {
    */
   private async countLines(shipment: Shipment, lines?: PodLineDto[]) {
     if (!lines?.length) return { items: [] as ShipmentItem[], short: [] as string[] };
-    const items = await this.ds.getRepository(ShipmentItem).find({ where: { shipmentId: shipment.id } });
+    const items = await this.ds
+      .getRepository(ShipmentItem)
+      .find({ where: { shipmentId: shipment.id } });
     const byId = new Map(items.map((i) => [i.id, i]));
     const seen = new Set<string>();
     const short: string[] = [];
     for (const line of lines) {
       const item = byId.get(line.shipmentItemId);
-      if (!item) throw new BadRequestException(`Line ${line.shipmentItemId} is not on shipment ${shipment.shipmentNumber}`);
+      if (!item)
+        throw new BadRequestException(
+          `Line ${line.shipmentItemId} is not on shipment ${shipment.shipmentNumber}`,
+        );
       if (seen.has(item.id)) throw new BadRequestException(`${item.itemCode} is counted twice`);
       seen.add(item.id);
       const expected = Number(item.shippedQuantity) || Number(item.orderedQuantity) || 0;
@@ -810,7 +906,9 @@ export class GpsTrackingService {
     }
     const uncounted = items.filter((i) => !seen.has(i.id));
     if (uncounted.length) {
-      throw new BadRequestException(`Count every line: ${uncounted.map((i) => i.itemCode).join(', ')} not counted`);
+      throw new BadRequestException(
+        `Count every line: ${uncounted.map((i) => i.itemCode).join(', ')} not counted`,
+      );
     }
     return { items, short };
   }
@@ -819,17 +917,24 @@ export class GpsTrackingService {
     const shipment = await this.shipments.findOne({ where: { id } });
     if (!shipment) throw new NotFoundException(`Shipment ${id} not found`);
     if (!MOVING_SHIPMENTS.includes(shipment.status)) {
-      throw new BadRequestException(`Shipment is ${shipment.status}; proof of delivery needs a dispatched shipment`);
+      throw new BadRequestException(
+        `Shipment is ${shipment.status}; proof of delivery needs a dispatched shipment`,
+      );
     }
     if (shipment.requiresSignature && !dto.signatureAttachmentId) {
-      throw new BadRequestException('This shipment requires the recipient\'s signature');
+      throw new BadRequestException("This shipment requires the recipient's signature");
     }
-    const ids = [dto.signatureAttachmentId, ...(dto.photoAttachmentIds ?? [])].filter(Boolean) as string[];
-    const files = ids.length ? await this.ds.getRepository(Attachment).find({ where: { id: In(ids) } }) : [];
+    const ids = [dto.signatureAttachmentId, ...(dto.photoAttachmentIds ?? [])].filter(
+      Boolean,
+    ) as string[];
+    const files = ids.length
+      ? await this.ds.getRepository(Attachment).find({ where: { id: In(ids) } })
+      : [];
     const fileBy = new Map(files.map((f) => [f.id, f]));
     for (const a of ids) {
       const f = fileBy.get(a);
-      if (!f || f.entityId !== shipment.id) throw new BadRequestException(`Attachment ${a} is not a file of this shipment`);
+      if (!f || f.entityId !== shipment.id)
+        throw new BadRequestException(`Attachment ${a} is not a file of this shipment`);
     }
     const count = await this.countLines(shipment, dto.lines);
     const now = new Date();
@@ -879,8 +984,19 @@ export class GpsTrackingService {
     });
     // A delivery closes the shipment's open ETA exception.
     await this.events.update(
-      { shipmentId: shipment.id, isException: true, isResolved: false, exceptionType: EXCEPTION_ETA_OVERDUE },
-      { isResolved: true, resolvedAt: now, resolvedBy: actor(), exceptionStatus: 'Resolved', resolutionAction: 'Delivered' },
+      {
+        shipmentId: shipment.id,
+        isException: true,
+        isResolved: false,
+        exceptionType: EXCEPTION_ETA_OVERDUE,
+      },
+      {
+        isResolved: true,
+        resolvedAt: now,
+        resolvedBy: actor(),
+        exceptionStatus: 'Resolved',
+        resolutionAction: 'Delivered',
+      },
     );
     if (count.short.length) {
       await this.raise({

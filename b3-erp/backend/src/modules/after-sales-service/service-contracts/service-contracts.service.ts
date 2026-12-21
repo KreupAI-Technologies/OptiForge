@@ -3,11 +3,30 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { CrmCustomer } from '../../crm/entities/crm-customer.entity';
-import { actor, daysBetween, money, periodEnd, pushEvent, startOfDay } from '../common/after-sales-util';
-import { ContractPaymentDto, ContractTermsDto, CreateContractDto, RenewContractDto } from '../dto/service-contract.dto';
+import {
+  actor,
+  daysBetween,
+  money,
+  periodEnd,
+  pushEvent,
+  startOfDay,
+} from '../common/after-sales-util';
+import {
+  ContractPaymentDto,
+  ContractTermsDto,
+  CreateContractDto,
+  RenewContractDto,
+} from '../dto/service-contract.dto';
 import { ContractStatus, ServiceContractRecord } from '../entities/service-contract-record.entity';
 
-export type ContractState = 'draft' | 'active' | 'expiring' | 'expired' | 'suspended' | 'terminated' | 'renewed';
+export type ContractState =
+  | 'draft'
+  | 'active'
+  | 'expiring'
+  | 'expired'
+  | 'suspended'
+  | 'terminated'
+  | 'renewed';
 
 /** What a contract covers: labour, parts, or both (preventive covers planned visits only). */
 export const contractCovers = (coverage: string) => ({
@@ -23,7 +42,8 @@ export const contractCovers = (coverage: string) => ({
 @Injectable()
 export class ServiceContractsService {
   constructor(
-    @InjectRepository(ServiceContractRecord) private readonly repo: Repository<ServiceContractRecord>,
+    @InjectRepository(ServiceContractRecord)
+    private readonly repo: Repository<ServiceContractRecord>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
   ) {}
 
@@ -51,7 +71,8 @@ export class ServiceContractsService {
       c.customerEmail = c.customerEmail ?? cu.email ?? null;
       c.billingAddress = c.billingAddress ?? cu.location ?? null;
     } else {
-      if (!dto.customerName?.trim()) throw new BadRequestException('Pick the customer or enter their name');
+      if (!dto.customerName?.trim())
+        throw new BadRequestException('Pick the customer or enter their name');
       c.customerName = dto.customerName.trim();
     }
     const number = await nextDocumentNumber(this.repo, 'contractNumber', {
@@ -66,9 +87,13 @@ export class ServiceContractsService {
 
   /** state: draft, active, expiring, expired, suspended, terminated, renewed (comma separated). */
   async findAll(f: { state?: string; customerId?: string; search?: string } = {}) {
-    const qb = this.repo.createQueryBuilder('c').where('c.isActive = true').orderBy('c.endDate', 'ASC');
+    const qb = this.repo
+      .createQueryBuilder('c')
+      .where('c.isActive = true')
+      .orderBy('c.endDate', 'ASC');
     if (f.customerId) qb.andWhere('c.customerId = :cu', { cu: f.customerId });
-    if (f.search) qb.andWhere('(c.contractNumber ILIKE :q OR c.customerName ILIKE :q)', { q: `%${f.search}%` });
+    if (f.search)
+      qb.andWhere('(c.contractNumber ILIKE :q OR c.customerName ILIKE :q)', { q: `%${f.search}%` });
     let rows = (await qb.getMany()).map((c) => this.view(c));
     if (f.state) {
       const want = f.state.split(',');
@@ -83,9 +108,12 @@ export class ServiceContractsService {
 
   async update(id: string, dto: ContractTermsDto) {
     const c = await this.load(id);
-    if (!['draft', 'active', 'suspended'].includes(c.status)) throw new BadRequestException(`A ${c.status} contract cannot be changed`);
+    if (!['draft', 'active', 'suspended'].includes(c.status))
+      throw new BadRequestException(`A ${c.status} contract cannot be changed`);
     if (c.status !== 'draft' && (dto.contractValue !== undefined || dto.taxPercent !== undefined)) {
-      throw new BadRequestException('The price of an active contract is fixed; renew it to change the price');
+      throw new BadRequestException(
+        'The price of an active contract is fixed; renew it to change the price',
+      );
     }
     this.applyTerms(c, dto);
     pushEvent(c, 'updated', Object.keys(dto).join(', '));
@@ -94,8 +122,10 @@ export class ServiceContractsService {
 
   async activate(id: string) {
     const c = await this.load(id);
-    if (c.status !== 'draft') throw new BadRequestException(`Only a draft can be activated (this one is ${c.status})`);
-    if (new Date(c.endDate) < new Date()) throw new BadRequestException('The contract period is already over');
+    if (c.status !== 'draft')
+      throw new BadRequestException(`Only a draft can be activated (this one is ${c.status})`);
+    if (new Date(c.endDate) < new Date())
+      throw new BadRequestException('The contract period is already over');
     if (Number(c.totalAmount) <= 0 && c.contractType !== 'pay_per_visit') {
       throw new BadRequestException('Set the contract value before activating');
     }
@@ -117,7 +147,8 @@ export class ServiceContractsService {
 
   async suspend(id: string, reason: string) {
     const c = await this.load(id);
-    if (c.status !== 'active') throw new BadRequestException('Only an active contract can be suspended');
+    if (c.status !== 'active')
+      throw new BadRequestException('Only an active contract can be suspended');
     c.status = 'suspended';
     c.statusReason = reason.trim();
     pushEvent(c, 'suspended', c.statusReason);
@@ -126,7 +157,8 @@ export class ServiceContractsService {
 
   async resume(id: string) {
     const c = await this.load(id);
-    if (c.status !== 'suspended') throw new BadRequestException('Only a suspended contract can be resumed');
+    if (c.status !== 'suspended')
+      throw new BadRequestException('Only a suspended contract can be resumed');
     c.status = 'active';
     c.statusReason = null;
     pushEvent(c, 'resumed');
@@ -135,7 +167,8 @@ export class ServiceContractsService {
 
   async terminate(id: string, reason: string) {
     const c = await this.load(id);
-    if (!['active', 'suspended'].includes(c.status)) throw new BadRequestException(`A ${c.status} contract cannot be terminated`);
+    if (!['active', 'suspended'].includes(c.status))
+      throw new BadRequestException(`A ${c.status} contract cannot be terminated`);
     c.status = 'terminated';
     c.statusReason = reason.trim();
     pushEvent(c, 'terminated', c.statusReason);
@@ -145,7 +178,8 @@ export class ServiceContractsService {
   /** The next period as a draft (same terms, optional price change), starting the day after this one ends. */
   async renew(id: string, dto: RenewContractDto) {
     const c = await this.load(id);
-    if (!['active', 'suspended'].includes(c.status)) throw new BadRequestException(`A ${c.status} contract cannot be renewed`);
+    if (!['active', 'suspended'].includes(c.status))
+      throw new BadRequestException(`A ${c.status} contract cannot be renewed`);
     if (c.renewedToId) {
       const next = await this.repo.findOne({ where: { id: c.renewedToId } });
       if (next && next.isActive && next.status === 'draft') {
@@ -154,7 +188,8 @@ export class ServiceContractsService {
     }
     const factor = 1 + (dto.priceChangePercent ?? 0) / 100;
     const value = Number(c.contractValue) * factor;
-    const taxRate = Number(c.contractValue) > 0 ? Number(c.taxAmount ?? 0) / Number(c.contractValue) : 0;
+    const taxRate =
+      Number(c.contractValue) > 0 ? Number(c.taxAmount ?? 0) / Number(c.contractValue) : 0;
     const start = startOfDay(new Date(new Date(c.endDate).getTime() + 86_400_000));
     const months = dto.durationMonths ?? c.durationMonths;
     const next = this.repo.create({
@@ -188,7 +223,11 @@ export class ServiceContractsService {
     });
     next.contractNumber = number;
     next.contractCode = number;
-    pushEvent(next, 'created', `Renewal of ${c.contractNumber}${dto.priceChangePercent ? `, price ${dto.priceChangePercent > 0 ? '+' : ''}${dto.priceChangePercent}%` : ''}`);
+    pushEvent(
+      next,
+      'created',
+      `Renewal of ${c.contractNumber}${dto.priceChangePercent ? `, price ${dto.priceChangePercent > 0 ? '+' : ''}${dto.priceChangePercent}%` : ''}`,
+    );
     const saved = await this.repo.save(next);
     c.renewedToId = saved.id;
     c.renewalDate = new Date();
@@ -201,7 +240,8 @@ export class ServiceContractsService {
     const c = await this.load(id);
     if (c.status === 'draft') throw new BadRequestException('Activate the contract first');
     const balance = Number(c.totalAmount) - Number(c.amountPaid ?? 0);
-    if (dto.amount > balance + 0.001) throw new BadRequestException(`Only ${money(balance)} is due`);
+    if (dto.amount > balance + 0.001)
+      throw new BadRequestException(`Only ${money(balance)} is due`);
     c.amountPaid = money(Number(c.amountPaid ?? 0) + dto.amount);
     c.balanceDue = money(Number(c.totalAmount) - Number(c.amountPaid));
     pushEvent(c, 'payment', `${money(dto.amount)}${dto.reference ? ` (${dto.reference})` : ''}`);
@@ -221,8 +261,12 @@ export class ServiceContractsService {
   async coverage(customerId: string, date?: string) {
     const at = date ? new Date(date) : new Date();
     // A contract renewed early keeps covering its own period; its renewal takes over from its start date.
-    const rows = await this.repo.find({ where: { customerId, isActive: true, status: In(['active', 'renewed']) } });
-    const live = rows.filter((c) => new Date(c.startDate) <= at && new Date(c.endDate) >= at).map((c) => this.view(c));
+    const rows = await this.repo.find({
+      where: { customerId, isActive: true, status: In(['active', 'renewed']) },
+    });
+    const live = rows
+      .filter((c) => new Date(c.startDate) <= at && new Date(c.endDate) >= at)
+      .map((c) => this.view(c));
     const usable = live.find((c) => c.visitsLeft == null || c.visitsLeft > 0);
     return {
       covered: !!usable,
@@ -234,7 +278,8 @@ export class ServiceContractsService {
 
   async remove(id: string) {
     const c = await this.load(id);
-    if (c.status !== 'draft') throw new BadRequestException('Only a draft can be deleted; terminate an active contract');
+    if (c.status !== 'draft')
+      throw new BadRequestException('Only a draft can be deleted; terminate an active contract');
     c.isActive = false;
     await this.repo.save(c);
     if (c.renewedFromId) {
@@ -258,7 +303,9 @@ export class ServiceContractsService {
       active: live.length,
       expiring: by.expiring ?? 0,
       liveValue: money(live.reduce((s, c) => s + Number(c.totalAmount), 0)),
-      outstanding: money(all.filter((c) => c.status !== 'draft').reduce((s, c) => s + c.outstanding, 0)),
+      outstanding: money(
+        all.filter((c) => c.status !== 'draft').reduce((s, c) => s + c.outstanding, 0),
+      ),
       visitsUsed: live.reduce((s, c) => s + c.visitsUsed, 0),
       renewalsDue: all.filter((c) => c.renewalDue).length,
     };
@@ -291,7 +338,10 @@ export class ServiceContractsService {
     if (dto.contractValue !== undefined || dto.taxPercent !== undefined) {
       const value = dto.contractValue ?? Number(c.contractValue ?? 0);
       const rate =
-        dto.taxPercent ?? (Number(c.contractValue ?? 0) > 0 ? (Number(c.taxAmount ?? 0) / Number(c.contractValue)) * 100 : 18);
+        dto.taxPercent ??
+        (Number(c.contractValue ?? 0) > 0
+          ? (Number(c.taxAmount ?? 0) / Number(c.contractValue)) * 100
+          : 18);
       c.contractValue = money(value);
       c.taxAmount = money((value * rate) / 100);
       c.totalAmount = money(value + (value * rate) / 100);
@@ -310,7 +360,8 @@ export class ServiceContractsService {
     const end = new Date(c.endDate);
     const daysLeft = daysBetween(now, end);
     let state: ContractState = c.status;
-    if (c.status === 'active') state = end < now ? 'expired' : daysLeft <= (c.renewalReminder ?? 30) ? 'expiring' : 'active';
+    if (c.status === 'active')
+      state = end < now ? 'expired' : daysLeft <= (c.renewalReminder ?? 30) ? 'expiring' : 'active';
     const outstanding = Math.max(0, Number(c.totalAmount) - Number(c.amountPaid ?? 0));
     return {
       ...c,

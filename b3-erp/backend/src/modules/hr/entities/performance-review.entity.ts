@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Unique } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Unique,
+} from 'typeorm';
 import { Employee } from './employee.entity';
 
 export enum ReviewCycle {
@@ -44,7 +53,7 @@ export class PerformanceReview {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true,  length: 50 })
+  @Column({ nullable: true, length: 50 })
   reviewNumber: string;
 
   @Column()

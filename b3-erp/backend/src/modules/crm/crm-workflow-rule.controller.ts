@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { IsObject, IsString } from 'class-validator';
 import { CrmWorkflowRuleService } from './services/crm-workflow-rule.service';
 import { CrmWorkflowRule } from './entities/crm-workflow-rule.entity';
@@ -36,7 +46,10 @@ export class CrmWorkflowRuleController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmWorkflowRule)) data: Partial<CrmWorkflowRule>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmWorkflowRule)) data: Partial<CrmWorkflowRule>,
+  ) {
     return this.service.update(id, data);
   }
 

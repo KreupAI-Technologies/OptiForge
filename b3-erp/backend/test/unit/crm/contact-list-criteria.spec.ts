@@ -5,7 +5,13 @@ import {
 } from '../../../src/modules/crm/engines/contact-list-criteria';
 
 describe('dynamic contact list criteria', () => {
-  const contact = { firstName: 'Asha', status: 'vip', city: 'Pune', value: 5000, tags: ['kitchen'] };
+  const contact = {
+    firstName: 'Asha',
+    status: 'vip',
+    city: 'Pune',
+    value: 5000,
+    tags: ['kitchen'],
+  };
 
   it('reads a plain field map, arrays meaning one of', () => {
     const c = criteriaConditions({ status: 'VIP', city: ['Mumbai', 'Pune'], empty: '' });
@@ -18,7 +24,9 @@ describe('dynamic contact list criteria', () => {
   });
 
   it('reads explicit conditions', () => {
-    const c = criteriaConditions({ conditions: [{ field: 'value', operator: 'greater_than', value: 1000 }, { bad: 1 }] });
+    const c = criteriaConditions({
+      conditions: [{ field: 'value', operator: 'greater_than', value: 1000 }, { bad: 1 }],
+    });
     expect(c).toHaveLength(1);
     expect(contactMatches(contact, c)).toBe(true);
   });

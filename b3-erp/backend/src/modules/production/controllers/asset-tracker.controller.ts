@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { AssetTrackerService } from '../services/asset-tracker.service';
@@ -15,7 +24,9 @@ export class AssetTrackerController {
   @Post()
   @ApiOperation({ summary: 'Create a new asset tracker' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(AssetTracker)) createDto: Partial<AssetTracker>): Promise<AssetTracker> {
+  async create(
+    @Body(new EntityBodyPipe(AssetTracker)) createDto: Partial<AssetTracker>,
+  ): Promise<AssetTracker> {
     return this.assetTrackerService.create(createDto);
   }
 
@@ -54,7 +65,10 @@ export class AssetTrackerController {
   @Put(':id')
   @ApiOperation({ summary: 'Update asset tracker' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AssetTracker)) updateDto: Partial<AssetTracker>): Promise<AssetTracker> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(AssetTracker)) updateDto: Partial<AssetTracker>,
+  ): Promise<AssetTracker> {
     return this.assetTrackerService.update(id, updateDto);
   }
 
@@ -81,7 +95,10 @@ export class AssetTrackerController {
   @Post(':id/assign-work-order')
   @ApiOperation({ summary: 'Assign to work order' })
   @ApiParam({ name: 'id' })
-  async assignToWorkOrder(@Param('id') id: string, @Body('workOrderId') workOrderId: string): Promise<AssetTracker> {
+  async assignToWorkOrder(
+    @Param('id') id: string,
+    @Body('workOrderId') workOrderId: string,
+  ): Promise<AssetTracker> {
     return this.assetTrackerService.assignToWorkOrder(id, workOrderId);
   }
 

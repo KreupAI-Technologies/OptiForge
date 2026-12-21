@@ -1,11 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ResourceAllocation, AllocationStatus, ResourceType } from '../entities/resource-allocation.entity';
+import {
+  ResourceAllocation,
+  AllocationStatus,
+  ResourceType,
+} from '../entities/resource-allocation.entity';
 
 @Injectable()
 export class ResourceAllocationService {
@@ -37,7 +37,9 @@ export class ResourceAllocationService {
     }
 
     if (filters?.resourceType) {
-      query.andWhere('allocation.resourceType = :resourceType', { resourceType: filters.resourceType });
+      query.andWhere('allocation.resourceType = :resourceType', {
+        resourceType: filters.resourceType,
+      });
     }
 
     if (filters?.resourceId) {
@@ -78,11 +80,13 @@ export class ResourceAllocationService {
     const conflicts = await this.resourceAllocationRepository
       .createQueryBuilder('allocation')
       .where('allocation.resourceId = :resourceId', { resourceId })
-      .andWhere('allocation.status NOT IN (:...statuses)', { statuses: ['released', 'unavailable'] })
-      .andWhere(
-        '(allocation.startTime < :endTime AND allocation.endTime > :startTime)',
-        { startTime, endTime }
-      )
+      .andWhere('allocation.status NOT IN (:...statuses)', {
+        statuses: ['released', 'unavailable'],
+      })
+      .andWhere('(allocation.startTime < :endTime AND allocation.endTime > :startTime)', {
+        startTime,
+        endTime,
+      })
       .getMany();
 
     return conflicts;

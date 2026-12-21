@@ -28,9 +28,7 @@ export class TrainingBudgetService {
     return entity;
   }
 
-  async create(
-    data: Partial<TrainingBudget> & { companyId: string },
-  ): Promise<TrainingBudget> {
+  async create(data: Partial<TrainingBudget> & { companyId: string }): Promise<TrainingBudget> {
     const entity = this.repo.create(data);
     if (!entity.budgetCode) {
       entity.budgetCode = await nextDocumentNumber(this.repo, 'budgetCode', {
@@ -50,10 +48,7 @@ export class TrainingBudgetService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<TrainingBudget>,
-  ): Promise<TrainingBudget> {
+  async update(id: string, data: Partial<TrainingBudget>): Promise<TrainingBudget> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     // Keep remaining consistent when allocation/utilization changes.

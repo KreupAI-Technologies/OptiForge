@@ -27,12 +27,21 @@ const rows = [
     'cfo',
   ),
   plan(
-    { positionTitle: 'Plant Head', department: 'Production', criticality: 'high', successors: [{ readiness: '2_3_years' }] },
+    {
+      positionTitle: 'Plant Head',
+      department: 'Production',
+      criticality: 'high',
+      successors: [{ readiness: '2_3_years' }],
+    },
     'plant',
   ),
   plan({ positionTitle: 'IT Lead', department: 'IT', criticality: 'medium', successors: [] }, 'it'),
   // legacy row with a score only
-  { id: 'legacy', recordType: 'critical-position', data: { department: 'Finance', successorName: 'A', readinessScore: 65 } },
+  {
+    id: 'legacy',
+    recordType: 'critical-position',
+    data: { department: 'Finance', successorName: 'A', readinessScore: 65 },
+  },
   { id: 't1', recordType: 'talent', data: { name: 'x' } },
   { id: 'm1', recordType: 'mentoring', data: {} },
 ];
@@ -128,7 +137,12 @@ describe('succession insights', () => {
   it('scores position risk from successor gap, criticality, retirement and replacement', () => {
     const [cfo, plant, it] = positionRows(rows.slice(0, 3), NOW);
     // ready-now successor (0), critical (100), retiring (100), replacement unknown (50)
-    expect(cfo.risk.components).toEqual({ successorGap: 0, criticality: 100, retirement: 100, replacement: 50 });
+    expect(cfo.risk.components).toEqual({
+      successorGap: 0,
+      criticality: 100,
+      retirement: 100,
+      replacement: 50,
+    });
     expect(cfo.risk.score).toBe(53);
     expect(cfo).toMatchObject({ status: 'covered', readySuccessors: 2, retirementRisk: true });
     expect(plant).toMatchObject({ status: 'developing', readySuccessors: 0 });
@@ -148,10 +162,19 @@ describe('succession insights', () => {
         requiredSkills: [' SAP ', ''],
         successors: [{ employeeName: 'A', readiness: '1_year' }],
       }),
-    ).toEqual({ criticality: 'high', timeToFill: 90, requiredSkills: ['SAP'], successors: [{ employeeName: 'A', employeeCode: '', readiness: '1_year', risk: 'medium', priority: 1 }] });
+    ).toEqual({
+      criticality: 'high',
+      timeToFill: 90,
+      requiredSkills: ['SAP'],
+      successors: [
+        { employeeName: 'A', employeeCode: '', readiness: '1_year', risk: 'medium', priority: 1 },
+      ],
+    });
     expect(() => sanitizePlanPatch({ criticality: 'huge' })).toThrow('criticality must be one of');
     expect(() => sanitizePlanPatch({ companyId: 'x' })).toThrow('companyId cannot be changed here');
-    expect(() => sanitizePlanPatch({ successors: [{ employeeName: 'A', readiness: 'soon' }] })).toThrow('readiness must be');
+    expect(() =>
+      sanitizePlanPatch({ successors: [{ employeeName: 'A', readiness: 'soon' }] }),
+    ).toThrow('readiness must be');
     expect(() => sanitizePlanPatch({ positionTitle: ' ' })).toThrow('needs a title');
   });
 });

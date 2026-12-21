@@ -49,7 +49,10 @@ describePg('CRM opportunity create/update payload', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
     svc = new CrmMastersService(prisma, ds.getRepository(CrmCampaign));
@@ -76,14 +79,26 @@ describePg('CRM opportunity create/update payload', () => {
       expectedCloseDate: '2026-03-01',
     });
     const created = await rep(() => svc.createOpportunity({ ...body, companyId: A }));
-    expect(created).toMatchObject({ customerName: 'Grand Stay', ownerName: 'Emily', stage: 'proposal', companyId: A });
+    expect(created).toMatchObject({
+      customerName: 'Grand Stay',
+      ownerName: 'Emily',
+      stage: 'proposal',
+      companyId: A,
+    });
     expect(created.opportunityNumber).toMatch(/^OPP-/);
 
-    const update = validatePrismaBody('CrmOpportunity', { ownerName: 'Sam', stage: 'closed_lost', lossReason: 'Price', competitor: 'X' });
+    const update = validatePrismaBody('CrmOpportunity', {
+      ownerName: 'Sam',
+      stage: 'closed_lost',
+      lossReason: 'Price',
+      competitor: 'X',
+    });
     const saved = await rep(() => svc.updateOpportunity(created.id, update));
     expect(saved).toMatchObject({ ownerName: 'Sam', stage: 'closed_lost', lossReason: 'Price' });
 
     // The old field names never reach the database.
-    expect(validatePrismaBody('CrmOpportunity', { name: 'x', account: 'A', owner: 'B' })).toEqual({ name: 'x' });
+    expect(validatePrismaBody('CrmOpportunity', { name: 'x', account: 'A', owner: 'B' })).toEqual({
+      name: 'x',
+    });
   });
 });

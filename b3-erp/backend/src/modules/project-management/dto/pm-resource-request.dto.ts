@@ -1,13 +1,4 @@
-import {
-  IsString,
-  IsOptional,
-  IsNumber,
-  IsInt,
-  IsIn,
-  IsNotEmpty,
-  Min,
-  Max,
-} from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsInt, IsIn, IsNotEmpty, Min, Max } from 'class-validator';
 
 export const RESOURCE_REQUEST_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
 

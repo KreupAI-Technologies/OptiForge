@@ -1,4 +1,13 @@
-import { BadRequestException, Controller, Get, Param, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -28,7 +37,10 @@ export class DataImportController {
   template(@Param('dataset') dataset: string, @Res() res: Response): void {
     const csv = this.imports.template(dataset);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${dataset.replace(/[^a-z]/g, '')}-template.csv"`);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${dataset.replace(/[^a-z]/g, '')}-template.csv"`,
+    );
     res.send(csv);
   }
 

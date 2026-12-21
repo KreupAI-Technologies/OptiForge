@@ -59,11 +59,18 @@ describePg('Quality workflow', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const id of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [id, `Company ${id.slice(-2)}`, id]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        id,
+        `Company ${id.slice(-2)}`,
+        id,
+      ]);
     }
     ncrs = new NCRService(ds.getRepository(NCR));
     capas = new CAPAService(ds.getRepository(CAPA));
-    const events = { emitInspectionPassed: async () => undefined, emitInspectionFailed: async () => undefined };
+    const events = {
+      emitInspectionPassed: async () => undefined,
+      emitInspectionFailed: async () => undefined,
+    };
     inspections = new InspectionService(ds.getRepository(Inspection), events as any);
   });
 
@@ -77,16 +84,36 @@ describePg('Quality workflow', () => {
 
   it('moves an NCR through workflow stages and closes it', async () => {
     const ncr = await as(A, () =>
-      ncrs.create({ title: 'Burr on edge', source: 'Final inspection', severity: NCRSeverity.MAJOR, description: 'd', reportedBy: 'op' }),
+      ncrs.create({
+        title: 'Burr on edge',
+        source: 'Final inspection',
+        severity: NCRSeverity.MAJOR,
+        description: 'd',
+        reportedBy: 'op',
+      }),
     );
     expect(ncr.ncrNumber).toMatch(/^NCR-\d{4}-001$/);
-    expect((await as(A, () => ncrs.assign(ncr.id, { status: NCRStatus.CONTAINMENT, assignedTo: 'Priya' }))).status).toBe(
-      NCRStatus.CONTAINMENT,
-    );
+    expect(
+      (
+        await as(A, () =>
+          ncrs.assign(ncr.id, { status: NCRStatus.CONTAINMENT, assignedTo: 'Priya' }),
+        )
+      ).status,
+    ).toBe(NCRStatus.CONTAINMENT);
     const closed = await as(A, () => ncrs.close(ncr.id, { closureNotes: 'Deburred' }));
-    expect(closed).toMatchObject({ status: NCRStatus.CLOSED, closedBy: 'qa.lead', resolution: 'Deburred' });
+    expect(closed).toMatchObject({
+      status: NCRStatus.CLOSED,
+      closedBy: 'qa.lead',
+      resolution: 'Deburred',
+    });
     await as(B, () =>
-      ncrs.create({ title: 'Other', source: 'Incoming', severity: NCRSeverity.MINOR, description: 'd', reportedBy: 'op' }),
+      ncrs.create({
+        title: 'Other',
+        source: 'Incoming',
+        severity: NCRSeverity.MINOR,
+        description: 'd',
+        reportedBy: 'op',
+      }),
     );
     expect(await as(A, () => ncrs.statistics())).toMatchObject({ total: 1, open: 0, closed: 1 });
     expect(await as(B, () => ncrs.statistics())).toMatchObject({ total: 1, open: 1 });
@@ -124,10 +151,19 @@ describePg('Quality workflow', () => {
     );
     expect(insp.inspectionNumber).toMatch(/^INS-\d{4}-0001$/);
     const done = await as(A, () =>
-      inspections.recordResult(insp.id, { result: InspectionResultEnum.PASSED, acceptedQuantity: 10, rejectedQuantity: 0 }),
+      inspections.recordResult(insp.id, {
+        result: InspectionResultEnum.PASSED,
+        acceptedQuantity: 10,
+        rejectedQuantity: 0,
+      }),
     );
     expect(done).toMatchObject({ status: InspectionStatus.COMPLETED, workOrderNumber: 'WO-1' });
-    expect((await as(A, () => inspections.approve(insp.id, ''))).status).toBe(InspectionStatus.APPROVED);
-    expect(await as(A, () => inspections.statistics())).toMatchObject({ totalInspections: 1, passRate: 100 });
+    expect((await as(A, () => inspections.approve(insp.id, ''))).status).toBe(
+      InspectionStatus.APPROVED,
+    );
+    expect(await as(A, () => inspections.statistics())).toMatchObject({
+      totalInspections: 1,
+      passRate: 100,
+    });
   });
 });

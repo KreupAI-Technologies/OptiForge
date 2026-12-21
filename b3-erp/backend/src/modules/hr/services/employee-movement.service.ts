@@ -58,10 +58,7 @@ export class EmployeeMovementService {
     return this.repo.save(entity);
   }
 
-  async update(
-    id: string,
-    data: Partial<EmployeeMovement>,
-  ): Promise<EmployeeMovement> {
+  async update(id: string, data: Partial<EmployeeMovement>): Promise<EmployeeMovement> {
     const entity = await this.findOne(id);
     Object.assign(entity, data);
     return this.repo.save(entity);

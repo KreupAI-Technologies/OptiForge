@@ -1,10 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TeamActivity, ActivityType, UserStatus, ResourceActivityType } from '../entities/team-activity.entity';
+import {
+  TeamActivity,
+  ActivityType,
+  UserStatus,
+  ResourceActivityType,
+} from '../entities/team-activity.entity';
 
 @Injectable()
 export class TeamActivityService {
@@ -37,10 +39,14 @@ export class TeamActivityService {
       query.andWhere('activity.userId = :userId', { userId: filters.userId });
     }
     if (filters?.activityType) {
-      query.andWhere('activity.activityType = :activityType', { activityType: filters.activityType });
+      query.andWhere('activity.activityType = :activityType', {
+        activityType: filters.activityType,
+      });
     }
     if (filters?.resourceType) {
-      query.andWhere('activity.resourceType = :resourceType', { resourceType: filters.resourceType });
+      query.andWhere('activity.resourceType = :resourceType', {
+        resourceType: filters.resourceType,
+      });
     }
     if (filters?.teamId) {
       query.andWhere('activity.teamId = :teamId', { teamId: filters.teamId });
@@ -71,14 +77,18 @@ export class TeamActivityService {
     return this.findAll({ companyId, limit });
   }
 
-  async getActivityFeed(companyId: string, options?: {
-    teamId?: string;
-    userId?: string;
-    resourceType?: ResourceActivityType;
-    limit?: number;
-    offset?: number;
-  }): Promise<{ activities: TeamActivity[]; total: number }> {
-    const query = this.teamActivityRepository.createQueryBuilder('activity')
+  async getActivityFeed(
+    companyId: string,
+    options?: {
+      teamId?: string;
+      userId?: string;
+      resourceType?: ResourceActivityType;
+      limit?: number;
+      offset?: number;
+    },
+  ): Promise<{ activities: TeamActivity[]; total: number }> {
+    const query = this.teamActivityRepository
+      .createQueryBuilder('activity')
       .where('activity.companyId = :companyId', { companyId });
 
     if (options?.teamId) {
@@ -88,7 +98,9 @@ export class TeamActivityService {
       query.andWhere('activity.userId = :userId', { userId: options.userId });
     }
     if (options?.resourceType) {
-      query.andWhere('activity.resourceType = :resourceType', { resourceType: options.resourceType });
+      query.andWhere('activity.resourceType = :resourceType', {
+        resourceType: options.resourceType,
+      });
     }
 
     query.orderBy('activity.activityAt', 'DESC');
@@ -110,10 +122,12 @@ export class TeamActivityService {
       .andWhere('activity.activityAt > :cutoff', {
         cutoff: new Date(Date.now() - 15 * 60 * 1000), // Last 15 minutes
       })
-      .select('DISTINCT activity.userId, activity.userName, activity.userAvatar, activity.userStatus')
+      .select(
+        'DISTINCT activity.userId, activity.userName, activity.userAvatar, activity.userStatus',
+      )
       .getRawMany();
 
-    return recentActivities.map(a => ({
+    return recentActivities.map((a) => ({
       userId: a.activity_userId,
       userName: a.activity_userName,
       userAvatar: a.activity_userAvatar,
@@ -128,7 +142,7 @@ export class TeamActivityService {
     const byUser: Record<string, number> = {};
     const byResource: Record<string, number> = {};
 
-    activities.forEach(a => {
+    activities.forEach((a) => {
       byType[a.activityType] = (byType[a.activityType] || 0) + 1;
       byUser[a.userName] = (byUser[a.userName] || 0) + 1;
       if (a.resourceType) {
@@ -147,7 +161,7 @@ export class TeamActivityService {
       byType,
       byResource,
       topUsers,
-      importantActivities: activities.filter(a => a.isImportant).length,
+      importantActivities: activities.filter((a) => a.isImportant).length,
     };
   }
 

@@ -1,6 +1,15 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AttachmentsService, UploadedFileLike } from '../../attachments/services/attachments.service';
+import {
+  AttachmentsService,
+  UploadedFileLike,
+} from '../../attachments/services/attachments.service';
 import { TenantContext, runAsCompany } from '../../../common/tenancy/tenant-context';
 import { OCR_IMAGE_TYPES, OCR_PDF_TYPE, OcrEngineService } from './ocr-engine.service';
 import { OCR_DOC_TYPES, OcrField, extractOcrFields } from './ocr-fields';
@@ -76,7 +85,12 @@ export class OcrDocumentService {
     const uploadedBy = ctx?.username ?? ctx?.userId ?? null;
 
     const row = await this.prisma.ocrDocument.create({
-      data: { companyId, fileName: file.originalname || 'document', docType: type, status: 'queued' },
+      data: {
+        companyId,
+        fileName: file.originalname || 'document',
+        docType: type,
+        status: 'queued',
+      },
     });
     const { attachment, fileUrl } = await this.attachments.storeForRecord(
       { ...file, mimetype: mime },
@@ -84,7 +98,12 @@ export class OcrDocumentService {
       row.id,
       ctx?.userId ?? null,
     );
-    const payload: OcrPayload = { attachmentId: attachment.id, fileUrl, mimeType: mime, uploadedBy };
+    const payload: OcrPayload = {
+      attachmentId: attachment.id,
+      fileUrl,
+      mimeType: mime,
+      uploadedBy,
+    };
     const saved = await this.prisma.ocrDocument.update({
       where: { id: row.id },
       data: { extractedFields: payload as object },
@@ -104,11 +123,17 @@ export class OcrDocumentService {
     if (!row) throw new NotFoundException('OCR document not found');
     if (this.running.has(id)) throw new ConflictException('This document is being read right now');
     const payload = (row.extractedFields ?? {}) as OcrPayload;
-    if (!payload.attachmentId) throw new BadRequestException('The original file of this document was not kept');
+    if (!payload.attachmentId)
+      throw new BadRequestException('The original file of this document was not kept');
     const ctx = TenantContext.current();
     const saved = await this.prisma.ocrDocument.update({
       where: { id },
-      data: { status: 'queued', processedAt: null, confidence: 0, extractedFields: { ...payload, error: undefined } as object },
+      data: {
+        status: 'queued',
+        processedAt: null,
+        confidence: 0,
+        extractedFields: { ...payload, error: undefined } as object,
+      },
     });
     this.schedule(id, row.companyId, ctx?.username ?? 'ocr');
     return this.view(saved);
@@ -208,7 +233,10 @@ export class OcrDocumentService {
   }
 
   async list() {
-    const rows = await this.prisma.ocrDocument.findMany({ orderBy: { uploadedAt: 'desc' }, take: 200 });
+    const rows = await this.prisma.ocrDocument.findMany({
+      orderBy: { uploadedAt: 'desc' },
+      take: 200,
+    });
     return { data: rows.map((r) => this.view(r)), total: rows.length };
   }
 }

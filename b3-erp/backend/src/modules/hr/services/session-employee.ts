@@ -10,7 +10,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * its employee code, so both are tried; querying a uuid column with a code
  * would fail. Null when the login has no employee link or it matches nothing.
  */
-export async function sessionEmployee(manager: Pick<EntityManager, 'getRepository'>): Promise<Pick<Employee, 'id' | 'employeeCode'> | null> {
+export async function sessionEmployee(
+  manager: Pick<EntityManager, 'getRepository'>,
+): Promise<Pick<Employee, 'id' | 'employeeCode'> | null> {
   const ref = TenantContext.current()?.employeeId;
   if (!ref) return null;
   const repo = manager.getRepository(Employee);

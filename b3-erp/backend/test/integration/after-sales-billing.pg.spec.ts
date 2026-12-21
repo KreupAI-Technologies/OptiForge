@@ -19,7 +19,11 @@ import { ServiceInvoicesTable1797470200000 } from '../../src/database/migrations
 import { LegacyServiceInvoicesActionable1797484000000 } from '../../src/database/migrations/1797484000000-LegacyServiceInvoicesActionable';
 import { ServiceInvoiceRecord } from '../../src/modules/after-sales-service/entities/service-invoice-record.entity';
 import { ServiceBillingService } from '../../src/modules/after-sales-service/service-billing/service-billing.service';
-import { Invoice, InvoiceLine, InvoiceStatus } from '../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceLine,
+  InvoiceStatus,
+} from '../../src/modules/finance/entities/invoice.entity';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { CrmCustomer } from '../../src/modules/crm/entities/crm-customer.entity';
 
@@ -73,7 +77,10 @@ describePg('After-sales service billing', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`, [A, A, B, B]);
+    await ds.query(
+      `INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'A', $2), ($3, 'B', $4)`,
+      [A, A, B, B],
+    );
     svc = new ServiceRequestsService(
       ds.getRepository(ServiceRequestRecord),
       ds.getRepository(ServiceRequestEvent),
@@ -86,7 +93,10 @@ describePg('After-sales service billing', () => {
       ds.getRepository(CrmCustomer),
       ds.getRepository(ServiceRequestRecord),
     );
-    cs = new ServiceContractsService(ds.getRepository(ServiceContractRecord), ds.getRepository(CrmCustomer));
+    cs = new ServiceContractsService(
+      ds.getRepository(ServiceContractRecord),
+      ds.getRepository(CrmCustomer),
+    );
     fs = new FieldServiceService(
       ds.getRepository(FieldServiceJobRecord),
       ds.getRepository(Technician),
@@ -95,7 +105,12 @@ describePg('After-sales service billing', () => {
       svc,
       cs,
     );
-    finance = new InvoiceService(ds.getRepository(Invoice), ds.getRepository(InvoiceLine), ds, {} as any);
+    finance = new InvoiceService(
+      ds.getRepository(Invoice),
+      ds.getRepository(InvoiceLine),
+      ds,
+      {} as any,
+    );
     bill = new ServiceBillingService(
       ds.getRepository(ServiceInvoiceRecord),
       ds.getRepository(FieldServiceJobRecord),
@@ -104,9 +119,13 @@ describePg('After-sales service billing', () => {
       finance,
     );
     const c = await desk(() =>
-      ds.getRepository(CrmCustomer).save(
-        ds.getRepository(CrmCustomer).create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
-      ),
+      ds
+        .getRepository(CrmCustomer)
+        .save(
+          ds
+            .getRepository(CrmCustomer)
+            .create({ customerName: 'Harbour Grill', phone: '98450 00000', location: 'Kochi' }),
+        ),
     );
     customerId = c.id;
   });
@@ -122,8 +141,12 @@ describePg('After-sales service billing', () => {
   const today = () => new Date().toISOString().slice(0, 10);
 
   const completedJob = async (billable = true) => {
-    const tech = await desk(() => fs.createTechnician({ technicianName: `Tech ${Math.random()}`, phone: '9000' }));
-    const job = await desk(() => fs.createJob({ customerId, scheduledDate: today(), isBillable: billable }));
+    const tech = await desk(() =>
+      fs.createTechnician({ technicianName: `Tech ${Math.random()}`, phone: '9000' }),
+    );
+    const job = await desk(() =>
+      fs.createJob({ customerId, scheduledDate: today(), isBillable: billable }),
+    );
     await desk(() => fs.assignEngineer(job.id, { technicianId: tech.id }));
     await desk(() => fs.dispatchJob(job.id));
     await desk(() => fs.startJob(job.id));
@@ -157,16 +180,24 @@ describePg('After-sales service billing', () => {
       createdBy: 'desk',
     });
     expect(inv.invoiceNumber).toMatch(/^SVI-\d{4}-00001$/);
-    await expect(desk(() => bill.createFromFieldJob(job.id, {}))).rejects.toThrow(/already invoiced/);
+    await expect(desk(() => bill.createFromFieldJob(job.id, {}))).rejects.toThrow(
+      /already invoiced/,
+    );
     expect((await desk(() => bill.pending())).fieldJobs).toHaveLength(0);
 
     const posted = await desk(() => bill.post(inv.id));
     expect(posted).toMatchObject({ status: 'posted', financeStatus: InvoiceStatus.DRAFT });
     const f = await desk(() => finance.findOne(posted.financeInvoiceId!));
-    expect(f).toMatchObject({ partyId: customerId, referenceNumber: inv.invoiceNumber, status: InvoiceStatus.DRAFT });
+    expect(f).toMatchObject({
+      partyId: customerId,
+      referenceNumber: inv.invoiceNumber,
+      status: InvoiceStatus.DRAFT,
+    });
     // Finance carries the round-off and the CGST/SGST split: its receivable is the service invoice's 1540.
     expect(Number(f.totalAmount)).toBe(1540);
-    const raw = await ds.getRepository(Invoice).findOneOrFail({ where: { id: posted.financeInvoiceId! } });
+    const raw = await ds
+      .getRepository(Invoice)
+      .findOneOrFail({ where: { id: posted.financeInvoiceId! } });
     expect(raw.taxBreakup.map((t) => [t.taxName, Number(t.taxAmount)])).toEqual([
       ['CGST', 117.45],
       ['SGST', 117.45],
@@ -176,30 +207,42 @@ describePg('After-sales service billing', () => {
     // Cancelled while Finance's invoice is still a draft: both cancelled, the visit can be billed again.
     const cancelled = await desk(() => bill.cancel(inv.id, 'Wrong discount'));
     expect(cancelled.status).toBe('cancelled');
-    expect((await desk(() => finance.findOne(posted.financeInvoiceId!))).status).toBe(InvoiceStatus.CANCELLED);
+    expect((await desk(() => finance.findOne(posted.financeInvoiceId!))).status).toBe(
+      InvoiceStatus.CANCELLED,
+    );
     expect((await desk(() => bill.pending())).fieldJobs.map((j) => j.id)).toEqual([job.id]);
 
     const again = await desk(() => bill.createFromFieldJob(job.id, {}));
     // Two posts at once (a double click): one Finance invoice, linked once.
-    const both = await Promise.allSettled([desk(() => bill.post(again.id)), desk(() => bill.post(again.id))]);
+    const both = await Promise.allSettled([
+      desk(() => bill.post(again.id)),
+      desk(() => bill.post(again.id)),
+    ]);
     expect(both.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await ds.getRepository(Invoice).count({ where: { referenceId: again.id } })).toBe(1);
     const p2 = await desk(() => bill.findOne(again.id));
     // Finance takes over: once paid there, sync reads it back.
-    await ds.query(`UPDATE invoices SET status = $1, "paidAmount" = "totalAmount", "balanceAmount" = 0 WHERE id = $2`, [
-      InvoiceStatus.PAID,
-      p2.financeInvoiceId,
-    ]);
+    await ds.query(
+      `UPDATE invoices SET status = $1, "paidAmount" = "totalAmount", "balanceAmount" = 0 WHERE id = $2`,
+      [InvoiceStatus.PAID, p2.financeInvoiceId],
+    );
     expect(await desk(() => bill.sync())).toEqual({ updated: 1 });
     const paid = await desk(() => bill.findOne(again.id));
     expect(paid).toMatchObject({ status: 'paid', paymentStatus: 'paid', balanceDue: '0.00' });
-    await expect(desk(() => bill.cancel(again.id, 'too late'))).rejects.toThrow(/cannot be cancelled/);
+    await expect(desk(() => bill.cancel(again.id, 'too late'))).rejects.toThrow(
+      /cannot be cancelled/,
+    );
 
     // A non-billable visit is refused; a walk-in invoice cannot go to Finance without a CRM customer.
     const free = await completedJob(false);
     await expect(desk(() => bill.createFromFieldJob(free.id, {}))).rejects.toThrow(/not billable/);
     const manual = await desk(() =>
-      bill.create({ customerName: 'Walk-in', items: [{ kind: 'parts', description: 'Gasket', quantity: 1, unitPrice: 100 }], taxRate: 12, supply: 'inter' }),
+      bill.create({
+        customerName: 'Walk-in',
+        items: [{ kind: 'parts', description: 'Gasket', quantity: 1, unitPrice: 100 }],
+        taxRate: 12,
+        supply: 'inter',
+      }),
     );
     expect(manual).toMatchObject({ igst: '12.00', grandTotal: '112.00' });
     await expect(desk(() => bill.post(manual.id))).rejects.toThrow(/CRM customer/);
@@ -210,15 +253,33 @@ describePg('After-sales service billing', () => {
 
   it('bills contract instalments up to the unbilled value', async () => {
     const c = await desk(() =>
-      cs.create({ customerId, contractType: 'amc', coverageType: 'comprehensive', startDate: today(), durationMonths: 12, contractValue: 12000, taxPercent: 18, billingFrequency: 'quarterly' }),
+      cs.create({
+        customerId,
+        contractType: 'amc',
+        coverageType: 'comprehensive',
+        startDate: today(),
+        durationMonths: 12,
+        contractValue: 12000,
+        taxPercent: 18,
+        billingFrequency: 'quarterly',
+      }),
     );
     await desk(() => cs.activate(c.id));
     const pending = await desk(() => bill.pending());
-    expect(pending.contracts.find((x) => x.id === c.id)).toMatchObject({ nextInstalment: 3540, unbilled: 14160 });
+    expect(pending.contracts.find((x) => x.id === c.id)).toMatchObject({
+      nextInstalment: 3540,
+      unbilled: 14160,
+    });
     const inv = await desk(() => bill.createFromContract(c.id, {}));
-    expect(inv).toMatchObject({ invoiceType: 'contract', taxableAmount: '3000.00', grandTotal: '3540.00' });
+    expect(inv).toMatchObject({
+      invoiceType: 'contract',
+      taxableAmount: '3000.00',
+      grandTotal: '3540.00',
+    });
     expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('3540.00');
-    await expect(desk(() => bill.createFromContract(c.id, { amount: 20000 }))).rejects.toThrow(/unbilled/);
+    await expect(desk(() => bill.createFromContract(c.id, { amount: 20000 }))).rejects.toThrow(
+      /unbilled/,
+    );
     // Repricing the draft moves what the contract counts as billed with it.
     const zero = await desk(() => bill.update(inv.id, { taxRate: 0 }));
     expect(zero.grandTotal).toBe('3000.00');
@@ -230,7 +291,10 @@ describePg('After-sales service billing', () => {
     const inv2 = await desk(() => bill.createFromContract(c.id, {}));
     expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('3540.00');
     const posted2 = await desk(() => bill.post(inv2.id));
-    await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [InvoiceStatus.CANCELLED, posted2.financeInvoiceId]);
+    await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [
+      InvoiceStatus.CANCELLED,
+      posted2.financeInvoiceId,
+    ]);
     const synced = await desk(() => bill.sync(inv2.id));
     expect(synced).toMatchObject({ status: 'cancelled', financeStatus: InvoiceStatus.CANCELLED });
     expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('0.00');
@@ -242,33 +306,47 @@ describePg('After-sales service billing', () => {
   });
 
   it('moves stored service invoice documents into the table, lines included, and keeps them actionable', async () => {
-    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-invoices', 'SI-77', $1, $2)`, [
-      A,
-      JSON.stringify({
-        invoiceNumber: 'SI-2025-00077',
-        customerName: 'Harbour Grill',
-        invoiceType: 'amc',
-        totalAmount: 1000,
-        grandTotal: 1180,
-        status: 'sent',
-        lineItems: [{ itemType: 'amc_fee', description: 'AMC Q1', quantity: 1, unitPrice: 1000, amount: 1000 }],
-      }),
-    ]);
-    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-invoices', 'SI-78', $1, $2)`, [
-      A,
-      JSON.stringify({
-        invoiceNumber: 'SI-2025-00078',
-        customerName: 'Harbour Grill',
-        totalAmount: 500,
-        grandTotal: 590,
-        status: 'overdue',
-        lineItems: [{ itemType: 'labor', description: 'Repair', quantity: 2, unitPrice: 250 }],
-      }),
-    ]);
-    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-payments', 'PAY-1', $1, $2)`, [
-      A,
-      JSON.stringify({ invoiceId: 'SI-77', amount: 180 }),
-    ]);
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-invoices', 'SI-77', $1, $2)`,
+      [
+        A,
+        JSON.stringify({
+          invoiceNumber: 'SI-2025-00077',
+          customerName: 'Harbour Grill',
+          invoiceType: 'amc',
+          totalAmount: 1000,
+          grandTotal: 1180,
+          status: 'sent',
+          lineItems: [
+            {
+              itemType: 'amc_fee',
+              description: 'AMC Q1',
+              quantity: 1,
+              unitPrice: 1000,
+              amount: 1000,
+            },
+          ],
+        }),
+      ],
+    );
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-invoices', 'SI-78', $1, $2)`,
+      [
+        A,
+        JSON.stringify({
+          invoiceNumber: 'SI-2025-00078',
+          customerName: 'Harbour Grill',
+          totalAmount: 500,
+          grandTotal: 590,
+          status: 'overdue',
+          lineItems: [{ itemType: 'labor', description: 'Repair', quantity: 2, unitPrice: 250 }],
+        }),
+      ],
+    );
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-payments', 'PAY-1', $1, $2)`,
+      [A, JSON.stringify({ invoiceId: 'SI-77', amount: 180 })],
+    );
     const qr = ds.createQueryRunner();
     await new ServiceInvoicesTable1797470200000().up(qr);
     await new LegacyServiceInvoicesActionable1797484000000().up(qr);
@@ -281,11 +359,17 @@ describePg('After-sales service billing', () => {
       amountPaid: '180.00',
       balanceDue: '1000.00',
       paymentStatus: 'partial',
-      items: [{ kind: 'contract', description: 'AMC Q1', quantity: 1, unitPrice: 1000, amount: 1000 }],
+      items: [
+        { kind: 'contract', description: 'AMC Q1', quantity: 1, unitPrice: 1000, amount: 1000 },
+      ],
     });
     // Part-paid before Finance existed: settled here.
-    await expect(desk(() => bill.recordLegacyPayment('SI-77', { amount: 2000 }))).rejects.toThrow(/Only 1000.00/);
-    expect(await desk(() => bill.recordLegacyPayment('SI-77', { amount: 1000, reference: 'NEFT 1' }))).toMatchObject({
+    await expect(desk(() => bill.recordLegacyPayment('SI-77', { amount: 2000 }))).rejects.toThrow(
+      /Only 1000.00/,
+    );
+    expect(
+      await desk(() => bill.recordLegacyPayment('SI-77', { amount: 1000, reference: 'NEFT 1' })),
+    ).toMatchObject({
       status: 'paid',
       paymentStatus: 'paid',
       balanceDue: '0.00',
@@ -296,7 +380,9 @@ describePg('After-sales service billing', () => {
       items: [{ kind: 'labor', description: 'Repair', quantity: 2, unitPrice: 250, amount: 500 }],
     });
     // The source documents stay as an archive.
-    const [{ n }] = await ds.query(`SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.service-invoices'`);
+    const [{ n }] = await ds.query(
+      `SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.service-invoices'`,
+    );
     expect(n).toBe(2);
   });
 });

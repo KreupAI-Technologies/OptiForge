@@ -1,4 +1,14 @@
-import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ItilLifecycleService, RecordType } from '../services/itil-lifecycle.service';
 import {
@@ -13,7 +23,11 @@ import {
   StartRcaDto,
 } from '../dto/support-itil.dto';
 
-const TYPES: Record<string, RecordType> = { changes: 'change', problems: 'problem', incidents: 'incident' };
+const TYPES: Record<string, RecordType> = {
+  changes: 'change',
+  problems: 'problem',
+  incidents: 'incident',
+};
 
 /**
  * ITIL lifecycles: change requests (draft → submitted → approved/scheduled →
@@ -27,7 +41,11 @@ export class ItilLifecycleController {
 
   // ─── Changes ──
   @Get('changes')
-  listChanges(@Query('status') status?: string, @Query('changeType') changeType?: string, @Query('search') search?: string) {
+  listChanges(
+    @Query('status') status?: string,
+    @Query('changeType') changeType?: string,
+    @Query('search') search?: string,
+  ) {
     return this.itil.listChanges({ status, changeType, search });
   }
 
@@ -130,7 +148,11 @@ export class ItilLifecycleController {
   }
 
   @Post(':type/:id/notes')
-  addNote(@Param('type') type: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: ItilNoteDto) {
+  addNote(
+    @Param('type') type: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ItilNoteDto,
+  ) {
     return this.itil.addNote(this.type(type), id, dto.content);
   }
 

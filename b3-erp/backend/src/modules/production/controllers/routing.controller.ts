@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { RoutingService } from '../services/routing.service';
@@ -44,7 +53,10 @@ export class RoutingController {
   @ApiOperation({ summary: 'Update routing' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: RoutingResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateRoutingDto): Promise<RoutingResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateRoutingDto,
+  ): Promise<RoutingResponseDto> {
     return this.routingService.update(id, updateDto);
   }
 
@@ -59,7 +71,10 @@ export class RoutingController {
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit routing for approval' })
   @ApiParam({ name: 'id' })
-  async submit(@Param('id') id: string, @SessionActor('submittedBy') submittedBy: string): Promise<RoutingResponseDto> {
+  async submit(
+    @Param('id') id: string,
+    @SessionActor('submittedBy') submittedBy: string,
+  ): Promise<RoutingResponseDto> {
     return this.routingService.submit(id, submittedBy);
   }
 

@@ -22,9 +22,7 @@ export class CorporateCardService {
     return entity;
   }
 
-  async create(
-    data: Partial<CorporateCard> & { companyId: string },
-  ): Promise<CorporateCard> {
+  async create(data: Partial<CorporateCard> & { companyId: string }): Promise<CorporateCard> {
     return this.repo.save(this.repo.create(data));
   }
 

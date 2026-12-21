@@ -8,7 +8,13 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * can't be attributed and start empty. The shared rows go back to defaults,
  * which also removes an SSO client secret any company admin could read.
  */
-const COMPANY_KEYS = ['it.branding', 'it.session.settings', 'it.sso.config', 'it.backup.settings', 'company.logo'];
+const COMPANY_KEYS = [
+  'it.branding',
+  'it.session.settings',
+  'it.sso.config',
+  'it.backup.settings',
+  'company.logo',
+];
 
 export class ScopedSettings1797800000000 implements MigrationInterface {
   name = 'ScopedSettings1797800000000';

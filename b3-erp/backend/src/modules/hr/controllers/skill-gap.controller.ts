@@ -10,19 +10,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { SkillGapService } from '../services/skill-gap.service';
-import {
-  CreateSkillGapDto,
-  UpdateSkillGapDto,
-  SkillGapResponseDto,
-} from '../dto';
+import { CreateSkillGapDto, UpdateSkillGapDto, SkillGapResponseDto } from '../dto';
 
 @ApiTags('HR - Skill Gap Analysis')
 @Controller('hr/skill-gaps')

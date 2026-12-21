@@ -33,7 +33,10 @@ export interface SecuritySignal {
 const logger = new Logger('SecuritySignal');
 
 /** Emits a signal; never throws into the caller's flow. */
-export function emitSecuritySignal(emitter: EventEmitter2 | undefined | null, signal: SecuritySignal): void {
+export function emitSecuritySignal(
+  emitter: EventEmitter2 | undefined | null,
+  signal: SecuritySignal,
+): void {
   if (!emitter || !signal.companyId) return;
   try {
     emitter.emit(SECURITY_SIGNAL, { ...signal, at: new Date().toISOString() });

@@ -37,7 +37,8 @@ export class MarketplaceService {
       .orderBy('c.name', 'ASC')
       .take(500);
     if (filters.category) q.andWhere('c.category = :category', { category: filters.category });
-    if (filters.supplierId) q.andWhere('c.supplierId = :supplierId', { supplierId: filters.supplierId });
+    if (filters.supplierId)
+      q.andWhere('c.supplierId = :supplierId', { supplierId: filters.supplierId });
     if (filters.search) {
       q.andWhere('(c.name ILIKE :s OR c.sku ILIKE :s OR c.description ILIKE :s)', {
         s: `%${filters.search.replace(/[%_\\]/g, '\\$&')}%`,
@@ -56,9 +57,7 @@ export class MarketplaceService {
     const byId = new Map(found.map((c) => [c.id, c]));
     const missing = ids.filter((id) => !byId.get(id) || byId.get(id)!.status !== 'active');
     if (missing.length) {
-      throw new BadRequestException(
-        `Catalogue item(s) not available: ${missing.join(', ')}`,
-      );
+      throw new BadRequestException(`Catalogue item(s) not available: ${missing.join(', ')}`);
     }
 
     // The same item added twice becomes one line.
@@ -68,7 +67,8 @@ export class MarketplaceService {
     }
 
     const lead = Math.max(0, ...found.map((c) => Number(c.leadTimeDays) || 0));
-    const requiredByDate = dto.requiredByDate ?? isoDate(new Date(now.getTime() + Math.max(lead, 7) * DAY));
+    const requiredByDate =
+      dto.requiredByDate ?? isoDate(new Date(now.getTime() + Math.max(lead, 7) * DAY));
     const items = [...qty.entries()].map(([id, quantity], idx) => {
       const c = byId.get(id)!;
       const unit = Number(c.unitPrice) || 0;

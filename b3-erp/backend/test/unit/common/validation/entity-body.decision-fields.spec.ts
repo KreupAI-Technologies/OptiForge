@@ -24,12 +24,20 @@ describe('EntityBodyPipe decision fields', () => {
   });
 
   it('keeps them when a route allows them explicitly', () => {
-    const out = validateEntityBody(Decided, { title: 'x', approvedBy: 'u1' }, { allow: ['approvedBy'] });
+    const out = validateEntityBody(
+      Decided,
+      { title: 'x', approvedBy: 'u1' },
+      { allow: ['approvedBy'] },
+    );
     expect(out).toEqual({ title: 'x', approvedBy: 'u1' });
   });
 
   it('petty cash edits cannot approve through status', () => {
-    const out = validateEntityBody(PettyCash, { status: 'approved', approvedBy: 'me' }, { deny: ['status'] });
+    const out = validateEntityBody(
+      PettyCash,
+      { status: 'approved', approvedBy: 'me' },
+      { deny: ['status'] },
+    );
     expect(out).toEqual({});
   });
 });
@@ -38,7 +46,10 @@ describe('PrismaBodyPipe decision fields', () => {
   it('drops approvedBy/approvedAt from Prisma bodies too', () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { validatePrismaBody } = require('../../../../src/common/validation/prisma-body.pipe');
-    const out = validatePrismaBody('CarrierRate', { approvedBy: 'mallory', approvedAt: '2026-12-20T00:00:00Z' });
+    const out = validatePrismaBody('CarrierRate', {
+      approvedBy: 'mallory',
+      approvedAt: '2026-12-20T00:00:00Z',
+    });
     expect(out).not.toHaveProperty('approvedBy');
     expect(out).not.toHaveProperty('approvedAt');
   });

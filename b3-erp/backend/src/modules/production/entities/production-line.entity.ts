@@ -3,7 +3,9 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn, Unique} from 'typeorm';
+  UpdateDateColumn,
+  Unique,
+} from 'typeorm';
 
 export type ProductionLineStatus = 'active' | 'inactive' | 'maintenance' | 'setup';
 export type ProductionLineType = 'assembly' | 'machining' | 'fabrication' | 'packaging' | 'mixed';
@@ -54,20 +56,24 @@ export class ProductionLine {
   taktTime: number | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  workCenters: {
-    workCenterId: string;
-    workCenterCode: string;
-    workCenterName: string;
-    sequence: number;
-  }[] | null;
+  workCenters:
+    | {
+        workCenterId: string;
+        workCenterCode: string;
+        workCenterName: string;
+        sequence: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  operators: {
-    operatorId: string;
-    operatorName: string;
-    role: string;
-    shiftId: string;
-  }[] | null;
+  operators:
+    | {
+        operatorId: string;
+        operatorName: string;
+        role: string;
+        shiftId: string;
+      }[]
+    | null;
 
   @Column({ name: 'min_operators', type: 'int', default: 1 })
   minOperators: number;
@@ -76,12 +82,14 @@ export class ProductionLine {
   maxOperators: number | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  operatingHours: {
-    dayOfWeek: number;
-    startTime: string;
-    endTime: string;
-    breakDuration: number;
-  }[] | null;
+  operatingHours:
+    | {
+        dayOfWeek: number;
+        startTime: string;
+        endTime: string;
+        breakDuration: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   capabilities: {

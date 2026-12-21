@@ -13,9 +13,7 @@ import { CompanySeeder } from '../../../common/seeding';
 export class WorkflowSeederService {
   private readonly logger = new Logger(WorkflowSeederService.name);
 
-  constructor(
-    private readonly workflowRepository: WorkflowRepositoryService,
-  ) {}
+  constructor(private readonly workflowRepository: WorkflowRepositoryService) {}
 
   async seedCompany(): Promise<void> {
     await this.seedWorkflowDefinitions();

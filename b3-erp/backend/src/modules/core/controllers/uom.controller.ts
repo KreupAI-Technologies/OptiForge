@@ -12,13 +12,7 @@ import {
   ParseUUIDPipe,
   Patch,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { UomService } from '../services/uom.service';
 import { CreateUomDto } from '../dto/create-uom.dto';
 import { UpdateUomDto } from '../dto/update-uom.dto';
@@ -90,9 +84,7 @@ export class UomController {
     type: UomResponseDto,
   })
   @ApiResponse({ status: 404, description: 'UOM not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<UomResponseDto> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<UomResponseDto> {
     return this.uomService.findOne(id);
   }
 
@@ -146,9 +138,7 @@ export class UomController {
     description: 'UOMs retrieved successfully',
     type: [UomResponseDto],
   })
-  async getUomsByType(
-    @Param('uomType') uomType: string,
-  ): Promise<UomResponseDto[]> {
+  async getUomsByType(@Param('uomType') uomType: string): Promise<UomResponseDto[]> {
     return this.uomService.getUomsByType(uomType);
   }
 
@@ -189,11 +179,7 @@ export class UomController {
     @Body('fromUomId') fromUomId: string,
     @Body('toUomId') toUomId: string,
   ): Promise<{ quantity: number; fromUomId: string; toUomId: string; convertedQuantity: number }> {
-    const convertedQuantity = await this.uomService.convertQuantity(
-      quantity,
-      fromUomId,
-      toUomId,
-    );
+    const convertedQuantity = await this.uomService.convertQuantity(quantity, fromUomId, toUomId);
     return {
       quantity,
       fromUomId,
@@ -211,9 +197,7 @@ export class UomController {
     type: UomResponseDto,
   })
   @ApiResponse({ status: 404, description: 'UOM not found' })
-  async toggleActive(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<UomResponseDto> {
+  async toggleActive(@Param('id', ParseUUIDPipe) id: string): Promise<UomResponseDto> {
     return this.uomService.toggleActive(id);
   }
 }

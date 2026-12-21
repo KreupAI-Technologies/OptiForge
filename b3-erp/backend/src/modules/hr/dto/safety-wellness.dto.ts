@@ -14,10 +14,35 @@ import {
   Min,
 } from 'class-validator';
 
-export const CHECKUP_TYPES = ['Pre-employment', 'Annual', 'Periodic (exposure)', 'Return to work', 'Vision', 'Audiometry', 'Lung function'];
+export const CHECKUP_TYPES = [
+  'Pre-employment',
+  'Annual',
+  'Periodic (exposure)',
+  'Return to work',
+  'Vision',
+  'Audiometry',
+  'Lung function',
+];
 export const FITNESS = ['Fit', 'Fit with restrictions', 'Temporarily unfit', 'Unfit'];
-export const PROGRAM_CATEGORIES = ['Physical fitness', 'Mental health', 'Nutrition', 'Smoking cessation', 'Ergonomics', 'Health screening', 'Other'];
-export const EXPOSURE_TYPES = ['Noise', 'Dust', 'Fumes', 'Chemical vapour', 'Heat', 'Vibration', 'Radiation', 'Lighting'];
+export const PROGRAM_CATEGORIES = [
+  'Physical fitness',
+  'Mental health',
+  'Nutrition',
+  'Smoking cessation',
+  'Ergonomics',
+  'Health screening',
+  'Other',
+];
+export const EXPOSURE_TYPES = [
+  'Noise',
+  'Dust',
+  'Fumes',
+  'Chemical vapour',
+  'Heat',
+  'Vibration',
+  'Radiation',
+  'Lighting',
+];
 
 export class ScheduleCheckupDto {
   @IsString() @IsNotEmpty() @MaxLength(200) employeeName: string;

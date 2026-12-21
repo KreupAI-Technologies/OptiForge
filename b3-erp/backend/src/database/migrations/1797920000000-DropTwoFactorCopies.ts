@@ -47,8 +47,14 @@ export class DropTwoFactorCopies1797920000000 implements MigrationInterface {
           ADD CONSTRAINT "PK_648dcff6cc0ee5aadeec0de7802" PRIMARY KEY (id)`);
     await queryRunner.query(`ALTER TABLE ONLY it_two_factor_settings
           ADD CONSTRAINT "PK_85eab6a8edbd64eccc435e255f8" PRIMARY KEY (id)`);
-    await queryRunner.query(`CREATE INDEX "IDX_6d7ab1aa2002ec6bbf3178437f" ON it_two_factor_settings USING btree ("companyId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_7ebc6cf5105abc7749f15d16f6" ON it_two_factor_enrollments USING btree ("userId")`);
-    await queryRunner.query(`CREATE INDEX "IDX_e0a744f3a7a38abb5f05e17cae" ON it_two_factor_enrollments USING btree ("companyId")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_6d7ab1aa2002ec6bbf3178437f" ON it_two_factor_settings USING btree ("companyId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_7ebc6cf5105abc7749f15d16f6" ON it_two_factor_enrollments USING btree ("userId")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_e0a744f3a7a38abb5f05e17cae" ON it_two_factor_enrollments USING btree ("companyId")`,
+    );
   }
 }

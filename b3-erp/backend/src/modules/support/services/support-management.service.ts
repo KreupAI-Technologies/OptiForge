@@ -5,7 +5,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { SupportAgent } from '../entities/support-agent.entity';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
-import { canonicalTicketStatus, OPEN_TICKET_STATUS_VALUES, UNWORKED_TICKET_STATUS_VALUES } from './ticket-status';
+import {
+  canonicalTicketStatus,
+  OPEN_TICKET_STATUS_VALUES,
+  UNWORKED_TICKET_STATUS_VALUES,
+} from './ticket-status';
 
 @Injectable()
 export class SupportManagementService {
@@ -29,7 +33,16 @@ export class SupportManagementService {
     page?: number;
     limit?: number;
   }) {
-    const { companyId, status, priority, channel, assignedAgentId, search, page = 1, limit = 20 } = params;
+    const {
+      companyId,
+      status,
+      priority,
+      channel,
+      assignedAgentId,
+      search,
+      page = 1,
+      limit = 20,
+    } = params;
 
     const where: Prisma.SupportTicketWhereInput = {
       companyId,
@@ -122,14 +135,18 @@ export class SupportManagementService {
     });
   }
 
-  async updateTicket(id: string, companyId: string, data: Partial<{
-    subject: string;
-    description: string;
-    priority: string;
-    status: string;
-    resolution: string;
-    resolutionNotes: string;
-  }>) {
+  async updateTicket(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      subject: string;
+      description: string;
+      priority: string;
+      status: string;
+      resolution: string;
+      resolutionNotes: string;
+    }>,
+  ) {
     const ticket = await this.prisma.supportTicket.findFirst({ where: { id, companyId } });
     if (!ticket) throw new Error('Ticket not found');
 
@@ -150,7 +167,9 @@ export class SupportManagementService {
   }
 
   async assignTicket(ticketId: string, companyId: string, agentId: string) {
-    const ticket = await this.prisma.supportTicket.findFirst({ where: { id: ticketId, companyId } });
+    const ticket = await this.prisma.supportTicket.findFirst({
+      where: { id: ticketId, companyId },
+    });
     if (!ticket) throw new Error('Ticket not found');
 
     return this.prisma.supportTicket.update({
@@ -163,14 +182,20 @@ export class SupportManagementService {
     });
   }
 
-  async addTicketComment(ticketId: string, companyId: string, data: {
-    content: string;
-    isInternal: boolean;
-    authorId: string;
-    authorName: string;
-    authorType?: string;
-  }) {
-    const ticket = await this.prisma.supportTicket.findFirst({ where: { id: ticketId, companyId } });
+  async addTicketComment(
+    ticketId: string,
+    companyId: string,
+    data: {
+      content: string;
+      isInternal: boolean;
+      authorId: string;
+      authorName: string;
+      authorType?: string;
+    },
+  ) {
+    const ticket = await this.prisma.supportTicket.findFirst({
+      where: { id: ticketId, companyId },
+    });
     if (!ticket) throw new Error('Ticket not found');
 
     const comment = await this.prisma.ticketComment.create({
@@ -247,11 +272,7 @@ export class SupportManagementService {
   // SUPPORT AGENTS & TEAM
   // ============================================
 
-  async getSupportAgents(params: {
-    companyId: string;
-    status?: string;
-    teamId?: string;
-  }) {
+  async getSupportAgents(params: { companyId: string; status?: string; teamId?: string }) {
     const { companyId, status, teamId } = params;
 
     // Live support_agents table has status/team columns (no availabilityStatus/teamId/relations).
@@ -307,11 +328,15 @@ export class SupportManagementService {
     });
   }
 
-  async updateAgentSkill(agentId: string, companyId: string, data: {
-    skillCategory: string;
-    skillName: string;
-    proficiencyLevel: number;
-  }) {
+  async updateAgentSkill(
+    agentId: string,
+    companyId: string,
+    data: {
+      skillCategory: string;
+      skillName: string;
+      proficiencyLevel: number;
+    },
+  ) {
     const existing = await this.prisma.agentSkillMatrix.findFirst({
       where: { agentId, skillCategory: data.skillCategory, skillName: data.skillName },
     });
@@ -348,7 +373,7 @@ export class SupportManagementService {
       order: { name: 'ASC' },
     });
 
-    return agents.map(agent => ({
+    return agents.map((agent) => ({
       agentId: agent.id,
       agentName: agent.name,
       totalTickets: (agent.activeTickets || 0) + (agent.resolvedThisMonth || 0),
@@ -402,15 +427,19 @@ export class SupportManagementService {
     });
   }
 
-  async updateSLAPolicy(id: string, companyId: string, data: Partial<{
-    slaName: string;
-    description: string;
-    firstResponseMinutes: number;
-    resolutionMinutes: number;
-    responseBusinessHours: boolean;
-    resolutionBusinessHours: boolean;
-    isActive: boolean;
-  }>) {
+  async updateSLAPolicy(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      slaName: string;
+      description: string;
+      firstResponseMinutes: number;
+      resolutionMinutes: number;
+      responseBusinessHours: boolean;
+      resolutionBusinessHours: boolean;
+      isActive: boolean;
+    }>,
+  ) {
     // Prisma is not covered by the tenant query filter: only touch the caller's row.
     const res = await this.prisma.sLAPolicy.updateMany({ where: { id, companyId }, data });
     if (!res.count) throw new NotFoundException(`Record ${id} not found`);
@@ -452,8 +481,11 @@ export class SupportManagementService {
     ]);
 
     const totalTickets = tickets.length;
-    const breachedTickets = tickets.filter(t => t.firstResponseBreached || t.resolutionBreached).length;
-    const complianceRate = totalTickets > 0 ? Math.round(((totalTickets - breachedTickets) / totalTickets) * 100) : 100;
+    const breachedTickets = tickets.filter(
+      (t) => t.firstResponseBreached || t.resolutionBreached,
+    ).length;
+    const complianceRate =
+      totalTickets > 0 ? Math.round(((totalTickets - breachedTickets) / totalTickets) * 100) : 100;
 
     return {
       activePolicies: policies,
@@ -551,13 +583,17 @@ export class SupportManagementService {
     });
   }
 
-  async updateITAsset(id: string, companyId: string, data: Partial<{
-    name: string;
-    status: string;
-    locationName: string;
-    assignedToId: string;
-    assignedToName: string;
-  }>) {
+  async updateITAsset(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      name: string;
+      status: string;
+      locationName: string;
+      assignedToId: string;
+      assignedToName: string;
+    }>,
+  ) {
     // Prisma is not covered by the tenant query filter: only touch the caller's row.
     const res = await this.prisma.iTAsset.updateMany({ where: { id, companyId }, data });
     if (!res.count) throw new NotFoundException(`Record ${id} not found`);
@@ -689,11 +725,15 @@ export class SupportManagementService {
     });
   }
 
-  async updateAutomationRule(id: string, companyId: string, data: Partial<{
-    ruleName: string;
-    description: string;
-    isActive: boolean;
-  }>) {
+  async updateAutomationRule(
+    id: string,
+    companyId: string,
+    data: Partial<{
+      ruleName: string;
+      description: string;
+      isActive: boolean;
+    }>,
+  ) {
     return this.prisma.supportAutomationRule.update({
       where: { id },
       data,
@@ -860,13 +900,17 @@ export class SupportManagementService {
     });
   }
 
-  async sendOmnichannelMessage(conversationId: string, companyId: string, data: {
-    content: string;
-    senderType: string;
-    senderId?: string;
-    senderName?: string;
-    messageType?: string;
-  }) {
+  async sendOmnichannelMessage(
+    conversationId: string,
+    companyId: string,
+    data: {
+      content: string;
+      senderType: string;
+      senderId?: string;
+      senderName?: string;
+      messageType?: string;
+    },
+  ) {
     const message = await this.prisma.omnichannelMessage.create({
       data: {
         conversationId,
@@ -992,18 +1036,18 @@ export class SupportManagementService {
     const responses = await this.prisma.cSATResponse.findMany({ where });
 
     const totalResponses = responses.length;
-    const scoredResponses = responses.filter(r => r.overallScore !== null);
-    const avgRating = scoredResponses.length > 0
-      ? scoredResponses.reduce((sum, r) => sum + (r.overallScore || 0), 0) / scoredResponses.length
-      : 0;
+    const scoredResponses = responses.filter((r) => r.overallScore !== null);
+    const avgRating =
+      scoredResponses.length > 0
+        ? scoredResponses.reduce((sum, r) => sum + (r.overallScore || 0), 0) /
+          scoredResponses.length
+        : 0;
 
-    const promoters = responses.filter(r => r.npsCategory === 'promoter').length;
-    const passives = responses.filter(r => r.npsCategory === 'passive').length;
-    const detractors = responses.filter(r => r.npsCategory === 'detractor').length;
+    const promoters = responses.filter((r) => r.npsCategory === 'promoter').length;
+    const passives = responses.filter((r) => r.npsCategory === 'passive').length;
+    const detractors = responses.filter((r) => r.npsCategory === 'detractor').length;
     const npsTotal = promoters + passives + detractors;
-    const npsScore = npsTotal > 0
-      ? Math.round(((promoters - detractors) / npsTotal) * 100)
-      : 0;
+    const npsScore = npsTotal > 0 ? Math.round(((promoters - detractors) / npsTotal) * 100) : 0;
 
     return {
       totalResponses,
@@ -1101,28 +1145,31 @@ export class SupportManagementService {
     return settings;
   }
 
-  async updateSupportSettings(companyId: string, data: Partial<{
-    ticketPrefix: string;
-    incidentPrefix: string;
-    problemPrefix: string;
-    changePrefix: string;
-    assetPrefix: string;
-    autoAssignEnabled: boolean;
-    assignmentMethod: string;
-    reopenWindow: number;
-    autoCloseResolved: boolean;
-    autoCloseDays: number;
-    slaTrackingEnabled: boolean;
-    slaBusinessHoursOnly: boolean;
-    csatEnabled: boolean;
-    csatSendOnClosure: boolean;
-    customerPortalEnabled: boolean;
-    allowCustomerReopen: boolean;
-    allowAttachments: boolean;
-    maxAttachmentSize: number;
-    aiSuggestionsEnabled: boolean;
-    emailIntegrationEnabled: boolean;
-  }>) {
+  async updateSupportSettings(
+    companyId: string,
+    data: Partial<{
+      ticketPrefix: string;
+      incidentPrefix: string;
+      problemPrefix: string;
+      changePrefix: string;
+      assetPrefix: string;
+      autoAssignEnabled: boolean;
+      assignmentMethod: string;
+      reopenWindow: number;
+      autoCloseResolved: boolean;
+      autoCloseDays: number;
+      slaTrackingEnabled: boolean;
+      slaBusinessHoursOnly: boolean;
+      csatEnabled: boolean;
+      csatSendOnClosure: boolean;
+      customerPortalEnabled: boolean;
+      allowCustomerReopen: boolean;
+      allowAttachments: boolean;
+      maxAttachmentSize: number;
+      aiSuggestionsEnabled: boolean;
+      emailIntegrationEnabled: boolean;
+    }>,
+  ) {
     const existing = await this.prisma.supportModuleSettings.findFirst({
       where: { companyId },
     });

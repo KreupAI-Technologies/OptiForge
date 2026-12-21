@@ -20,16 +20,11 @@ export class SupportAgentSkillService {
     return found;
   }
 
-  create(
-    data: Partial<SupportAgentSkill> & { companyId: string },
-  ): Promise<SupportAgentSkill> {
+  create(data: Partial<SupportAgentSkill> & { companyId: string }): Promise<SupportAgentSkill> {
     return this.repo.save(this.repo.create(data));
   }
 
-  async update(
-    id: string,
-    data: Partial<SupportAgentSkill>,
-  ): Promise<SupportAgentSkill> {
+  async update(id: string, data: Partial<SupportAgentSkill>): Promise<SupportAgentSkill> {
     const found = await this.findOne(id);
     Object.assign(found, data);
     return this.repo.save(found);

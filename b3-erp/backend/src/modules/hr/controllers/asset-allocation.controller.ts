@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AssetAllocationService } from '../services/asset-allocation.service';
 import { AssetAllocation } from '../entities/asset-allocation.entity';
@@ -31,7 +22,8 @@ export class AssetAllocationController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(AssetAllocation)) body: Partial<AssetAllocation> & { companyId: string },
+    @Body(new EntityBodyPipe(AssetAllocation))
+    body: Partial<AssetAllocation> & { companyId: string },
   ): Promise<AssetAllocation> {
     return this.service.create({
       ...body,

@@ -22,7 +22,9 @@ export class FuelRecordController {
 
   @Post()
   @ApiOperation({ summary: 'Create a fuel record' })
-  async create(@Body(new EntityBodyPipe(FuelRecord)) data: Partial<FuelRecord>): Promise<FuelRecord> {
+  async create(
+    @Body(new EntityBodyPipe(FuelRecord)) data: Partial<FuelRecord>,
+  ): Promise<FuelRecord> {
     return this.service.create(data);
   }
 

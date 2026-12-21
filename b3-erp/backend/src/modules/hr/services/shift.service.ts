@@ -1,23 +1,15 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Shift } from '../entities/shift.entity';
-import {
-  CreateShiftDto,
-  UpdateShiftDto,
-  ShiftResponseDto,
-} from '../dto';
+import { CreateShiftDto, UpdateShiftDto, ShiftResponseDto } from '../dto';
 
 @Injectable()
 export class ShiftService {
   constructor(
     @InjectRepository(Shift)
     private readonly shiftRepository: Repository<Shift>,
-  ) { }
+  ) {}
 
   async create(createDto: CreateShiftDto): Promise<ShiftResponseDto> {
     const existing = await this.shiftRepository.findOne({

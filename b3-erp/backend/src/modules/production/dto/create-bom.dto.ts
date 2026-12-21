@@ -15,7 +15,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BOMType, BOMStatus } from '../entities/bom.entity';
 
 export class CreateBOMDto {
-  @ApiPropertyOptional({ description: 'Unique BOM code; numbered BOM-YYYY-#### when left out', maxLength: 50 })
+  @ApiPropertyOptional({
+    description: 'Unique BOM code; numbered BOM-YYYY-#### when left out',
+    maxLength: 50,
+  })
   @IsOptional()
   @IsString()
   @MaxLength(50)

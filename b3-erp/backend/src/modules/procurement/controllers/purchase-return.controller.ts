@@ -42,8 +42,12 @@ export class PurchaseReturnController {
   }
 
   @Post('from-goods-receipt')
-  @ApiOperation({ summary: 'Return the goods an inspected receipt rejected (creates a draft purchase return)' })
-  createFromGoodsReceipt(@Body() dto: CreatePurchaseReturnFromGrnDto): Promise<PurchaseReturnResponseDto> {
+  @ApiOperation({
+    summary: 'Return the goods an inspected receipt rejected (creates a draft purchase return)',
+  })
+  createFromGoodsReceipt(
+    @Body() dto: CreatePurchaseReturnFromGrnDto,
+  ): Promise<PurchaseReturnResponseDto> {
     return this.returnService.createFromGoodsReceipt(dto.goodsReceiptId, {
       reason: dto.reason,
       returnReason: dto.returnReason,
@@ -51,8 +55,12 @@ export class PurchaseReturnController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List purchase returns (filter by status, vendor, receipt, text; paged)' })
-  findAll(@Query() query: PurchaseReturnQueryDto): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
+  @ApiOperation({
+    summary: 'List purchase returns (filter by status, vendor, receipt, text; paged)',
+  })
+  findAll(
+    @Query() query: PurchaseReturnQueryDto,
+  ): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
     return this.returnService.findAll(query);
   }
 
@@ -69,7 +77,9 @@ export class PurchaseReturnController {
   }
 
   @Get(':id/debit-note')
-  @ApiOperation({ summary: 'The supplier debit note raised on dispatch, and the invoice it applies to' })
+  @ApiOperation({
+    summary: 'The supplier debit note raised on dispatch, and the invoice it applies to',
+  })
   debitNote(@Param('id') id: string): Promise<PurchaseReturnDebitNoteView> {
     return this.returnService.debitNote(id);
   }
@@ -104,19 +114,28 @@ export class PurchaseReturnController {
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve purchase return' })
-  approve(@Param('id') id: string, @Body() dto: PurchaseReturnNoteDto): Promise<PurchaseReturnResponseDto> {
+  approve(
+    @Param('id') id: string,
+    @Body() dto: PurchaseReturnNoteDto,
+  ): Promise<PurchaseReturnResponseDto> {
     return this.returnService.approve(id, dto.notes);
   }
 
   @Post(':id/reject')
   @ApiOperation({ summary: 'Reject a submitted purchase return' })
-  reject(@Param('id') id: string, @Body() dto: RejectPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+  reject(
+    @Param('id') id: string,
+    @Body() dto: RejectPurchaseReturnDto,
+  ): Promise<PurchaseReturnResponseDto> {
     return this.returnService.reject(id, dto.reason);
   }
 
   @Post(':id/dispatch')
   @ApiOperation({ summary: 'Record the goods leaving for the vendor' })
-  dispatch(@Param('id') id: string, @Body() dto: DispatchPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+  dispatch(
+    @Param('id') id: string,
+    @Body() dto: DispatchPurchaseReturnDto,
+  ): Promise<PurchaseReturnResponseDto> {
     return this.returnService.dispatch(id, dto);
   }
 
@@ -131,7 +150,10 @@ export class PurchaseReturnController {
 
   @Post(':id/complete')
   @ApiOperation({ summary: "Close the return with the vendor's credit note" })
-  complete(@Param('id') id: string, @Body() dto: CompletePurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+  complete(
+    @Param('id') id: string,
+    @Body() dto: CompletePurchaseReturnDto,
+  ): Promise<PurchaseReturnResponseDto> {
     return this.returnService.complete(id, dto);
   }
 

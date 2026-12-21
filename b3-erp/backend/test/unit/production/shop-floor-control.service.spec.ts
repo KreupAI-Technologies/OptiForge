@@ -47,10 +47,12 @@ describe('ShopFloorControlService transitions', () => {
   });
 
   it('refuses to start a running or completed entry', async () => {
-    await expect(setup({ ...base(), status: ShopFloorStatus.IN_PROGRESS }).service.startOperation('e1'))
-      .rejects.toBeInstanceOf(BadRequestException);
-    await expect(setup({ ...base(), status: ShopFloorStatus.COMPLETED }).service.startOperation('e1'))
-      .rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      setup({ ...base(), status: ShopFloorStatus.IN_PROGRESS }).service.startOperation('e1'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      setup({ ...base(), status: ShopFloorStatus.COMPLETED }).service.startOperation('e1'),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('completes with the given quantity, duration and efficiency', async () => {

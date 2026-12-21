@@ -8,7 +8,9 @@ export class CpqNumberingSchemes1797441000000 implements MigrationInterface {
   name = 'CpqNumberingSchemes1797441000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "cpq_settings" ADD COLUMN IF NOT EXISTS "numberingSchemes" json`);
+    await queryRunner.query(
+      `ALTER TABLE "cpq_settings" ADD COLUMN IF NOT EXISTS "numberingSchemes" json`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

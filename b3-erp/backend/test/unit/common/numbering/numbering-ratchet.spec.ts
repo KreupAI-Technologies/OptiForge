@@ -38,7 +38,9 @@ describe('document numbering ratchet', () => {
         .readFileSync(f, 'utf8')
         .split('\n')
         .map((line, i) => ({ line, i }))
-        .filter(({ line }) => COUNT_PLUS_ONE.test(line) && /padStart|`[A-Z]|generate\w*\(/.test(line))
+        .filter(
+          ({ line }) => COUNT_PLUS_ONE.test(line) && /padStart|`[A-Z]|generate\w*\(/.test(line),
+        )
         .map(({ i }) => `${rel(f)}:${i + 1}`),
     );
     expect(offenders).toEqual([]);

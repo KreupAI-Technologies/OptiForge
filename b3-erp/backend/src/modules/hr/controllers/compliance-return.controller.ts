@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ComplianceReturnService } from '../services/compliance-return.service';
 import { ComplianceReturn } from '../entities/compliance-return.entity';
@@ -31,10 +22,7 @@ export class ComplianceReturnController {
   }
 
   @Get('summary')
-  summary(
-    @Query('companyId') companyId: string,
-    @Query('returnType') returnType?: string,
-  ) {
+  summary(@Query('companyId') companyId: string, @Query('returnType') returnType?: string) {
     return this.service.summary(companyOr(companyId, 'company-1'), returnType);
   }
 
@@ -45,7 +33,8 @@ export class ComplianceReturnController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(ComplianceReturn)) body: Partial<ComplianceReturn> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceReturn))
+    body: Partial<ComplianceReturn> & { companyId: string },
   ): Promise<ComplianceReturn> {
     return this.service.create({
       ...body,
@@ -56,7 +45,8 @@ export class ComplianceReturnController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ComplianceReturn, { deny: WORKFLOW_OWNED })) body: Partial<ComplianceReturn>,
+    @Body(new EntityBodyPipe(ComplianceReturn, { deny: WORKFLOW_OWNED }))
+    body: Partial<ComplianceReturn>,
   ): Promise<ComplianceReturn> {
     return this.service.update(id, body);
   }

@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { WorkflowConfigTemplate } from '../entities/workflow-config-template.entity';
 import { WorkflowConfigTemplateService } from '../services/workflow-config-template.service';
 
@@ -19,9 +9,7 @@ import { companyOr } from '../../../common/tenancy/tenant-context';
 const company = (header?: string) => companyOr(header, 'default');
 @Controller('workflow/config-templates')
 export class WorkflowConfigTemplateController {
-  constructor(
-    private readonly configTemplateService: WorkflowConfigTemplateService,
-  ) {}
+  constructor(private readonly configTemplateService: WorkflowConfigTemplateService) {}
 
   @Post()
   create(
@@ -58,10 +46,7 @@ export class WorkflowConfigTemplateController {
   }
 
   @Delete(':id')
-  delete(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
+  delete(@Headers('x-company-id') companyId: string, @Param('id') id: string): Promise<void> {
     return this.configTemplateService.delete(company(companyId), id);
   }
 }

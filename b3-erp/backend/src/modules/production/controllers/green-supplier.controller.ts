@@ -1,5 +1,14 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GreenSupplierService } from '../services/green-supplier.service';
@@ -14,7 +23,9 @@ export class GreenSupplierController {
   @Post()
   @ApiOperation({ summary: 'Create green supplier record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body(new EntityBodyPipe(GreenSupplier)) createDto: Partial<GreenSupplier>): Promise<GreenSupplier> {
+  async create(
+    @Body(new EntityBodyPipe(GreenSupplier)) createDto: Partial<GreenSupplier>,
+  ): Promise<GreenSupplier> {
     return this.greenSupplierService.create(createDto);
   }
 
@@ -68,7 +79,10 @@ export class GreenSupplierController {
   @Put(':id')
   @ApiOperation({ summary: 'Update green supplier' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(GreenSupplier)) updateDto: Partial<GreenSupplier>): Promise<GreenSupplier> {
+  async update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(GreenSupplier)) updateDto: Partial<GreenSupplier>,
+  ): Promise<GreenSupplier> {
     return this.greenSupplierService.update(id, updateDto);
   }
 

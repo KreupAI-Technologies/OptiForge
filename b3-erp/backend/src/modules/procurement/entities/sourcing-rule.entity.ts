@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  Index, Unique} from 'typeorm';
+  Index,
+  Unique,
+} from 'typeorm';
 
 export enum SourcingRuleType {
   PREFERRED_VENDOR = 'preferred_vendor',

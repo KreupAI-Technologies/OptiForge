@@ -75,25 +75,31 @@ export class OEERecord {
   actualCycleTime: number | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  downtimeBreakdown: {
-    category: string;
-    duration: number;
-    percentage: number;
-  }[] | null;
+  downtimeBreakdown:
+    | {
+        category: string;
+        duration: number;
+        percentage: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  speedLossBreakdown: {
-    reason: string;
-    duration: number;
-    percentage: number;
-  }[] | null;
+  speedLossBreakdown:
+    | {
+        reason: string;
+        duration: number;
+        percentage: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  qualityLossBreakdown: {
-    defectType: string;
-    count: number;
-    percentage: number;
-  }[] | null;
+  qualityLossBreakdown:
+    | {
+        defectType: string;
+        count: number;
+        percentage: number;
+      }[]
+    | null;
 
   @Column({ type: 'jsonb', nullable: true })
   sixBigLosses: {

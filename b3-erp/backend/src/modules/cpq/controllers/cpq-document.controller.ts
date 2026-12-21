@@ -12,10 +12,7 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import {
-  CPQDocumentTemplate,
-  CPQGeneratedDocument,
-} from '../entities/cpq-document.entity';
+import { CPQDocumentTemplate, CPQGeneratedDocument } from '../entities/cpq-document.entity';
 import { CPQDocumentService } from '../services/cpq-document.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
@@ -28,9 +25,7 @@ export class CPQDocumentController {
   // ---- Templates ----
 
   @Get('templates')
-  findAllTemplates(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQDocumentTemplate[]> {
+  findAllTemplates(@Headers('x-company-id') companyId: string): Promise<CPQDocumentTemplate[]> {
     return this.documentService.findAllTemplates(companyId);
   }
 
@@ -62,9 +57,7 @@ export class CPQDocumentController {
   // ---- Generated documents ----
 
   @Get()
-  findAllDocuments(
-    @Headers('x-company-id') companyId: string,
-  ): Promise<CPQGeneratedDocument[]> {
+  findAllDocuments(@Headers('x-company-id') companyId: string): Promise<CPQGeneratedDocument[]> {
     return this.documentService.findAllDocuments(companyId);
   }
 
@@ -109,11 +102,7 @@ export class CPQDocumentController {
     @Query('format') format: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const file = await this.documentService.exportDocument(
-      companyId,
-      id,
-      format,
-    );
+    const file = await this.documentService.exportDocument(companyId, id, format);
     res.set({
       'Content-Type': file.contentType,
       'Content-Disposition': `attachment; filename="${file.filename}"`,

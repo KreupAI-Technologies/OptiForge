@@ -16,11 +16,46 @@ describe('prorate', () => {
 
 describe('revenueByParty', () => {
   const docs = [
-    { partyId: 'a', partyName: 'Alpha', isCreditNote: false, date: '2026-05-10', subtotal: 1000, tax: 180 },
-    { partyId: 'a', partyName: 'Alpha', isCreditNote: true, date: '2026-05-20', subtotal: 200, tax: 36 },
-    { partyId: 'a', partyName: 'Alpha', isCreditNote: false, date: '2026-04-15', subtotal: 400, tax: 72 },
-    { partyId: 'b', partyName: 'Beta', isCreditNote: false, date: '2026-05-01', subtotal: 200, tax: 36 },
-    { partyId: 'c', partyName: 'Gamma', isCreditNote: false, date: '2025-01-01', subtotal: 999, tax: 0 },
+    {
+      partyId: 'a',
+      partyName: 'Alpha',
+      isCreditNote: false,
+      date: '2026-05-10',
+      subtotal: 1000,
+      tax: 180,
+    },
+    {
+      partyId: 'a',
+      partyName: 'Alpha',
+      isCreditNote: true,
+      date: '2026-05-20',
+      subtotal: 200,
+      tax: 36,
+    },
+    {
+      partyId: 'a',
+      partyName: 'Alpha',
+      isCreditNote: false,
+      date: '2026-04-15',
+      subtotal: 400,
+      tax: 72,
+    },
+    {
+      partyId: 'b',
+      partyName: 'Beta',
+      isCreditNote: false,
+      date: '2026-05-01',
+      subtotal: 200,
+      tax: 36,
+    },
+    {
+      partyId: 'c',
+      partyName: 'Gamma',
+      isCreditNote: false,
+      date: '2025-01-01',
+      subtotal: 999,
+      tax: 0,
+    },
   ];
   const rows = revenueByParty(docs, '2026-05-01', '2026-05-31', '2026-03-31', '2026-04-30');
 
@@ -76,7 +111,9 @@ describe('costCenterRows', () => {
       new Map([['PROD', 600]]),
       '(none)',
     );
-    expect(rows.map((r) => [r.code, r.income, r.expense, r.budget, r.variance, r.utilization])).toEqual([
+    expect(
+      rows.map((r) => [r.code, r.income, r.expense, r.budget, r.variance, r.utilization]),
+    ).toEqual([
       ['PROD', 1000, 300, 600, 300, 50],
       ['ADMIN', 0, 0, 0, 0, null],
       ['(none)', 0, 50, 0, -50, null],

@@ -18,7 +18,8 @@ export const EXPIRY_WINDOW_DAYS = 90;
 export const RATE_REVIEW_DAYS = 365;
 
 const DAY = 86_400_000;
-const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
+const actor = () =>
+  TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 const startOfToday = () => {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
@@ -92,7 +93,13 @@ export class CarrierContractService {
     return this.prisma.carrier
       .findMany({ where: { isActive: true }, orderBy: { carrierName: 'asc' } })
       .then((rows) =>
-        rows.map((c) => ({ id: c.id, code: c.carrierCode, name: c.carrierName, type: c.carrierType, status: c.status })),
+        rows.map((c) => ({
+          id: c.id,
+          code: c.carrierCode,
+          name: c.carrierName,
+          type: c.carrierType,
+          status: c.status,
+        })),
       );
   }
 
@@ -120,7 +127,10 @@ export class CarrierContractService {
   }
 
   private async load(id: string): Promise<ContractRow> {
-    const row = await this.prisma.carrierContract.findFirst({ where: { id }, include: { carrier: true } });
+    const row = await this.prisma.carrierContract.findFirst({
+      where: { id },
+      include: { carrier: true },
+    });
     if (!row) throw new NotFoundException('Carrier contract not found');
     return row;
   }
@@ -133,7 +143,8 @@ export class CarrierContractService {
   private dates(start: string | Date, end: string | Date) {
     const s = new Date(start);
     const e = new Date(end);
-    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) throw new BadRequestException('Invalid dates');
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()))
+      throw new BadRequestException('Invalid dates');
     if (e <= s) throw new BadRequestException('The end date must be after the start date');
     return { startDate: s, endDate: e };
   }
@@ -173,7 +184,8 @@ export class CarrierContractService {
     const companyId = requireCompany();
     const carrier = await this.prisma.carrier.findFirst({ where: { id: dto.carrierId } });
     if (!carrier) throw new BadRequestException('Carrier not found');
-    if (carrier.status !== 'active') throw new BadRequestException(`${carrier.carrierName} is ${carrier.status}`);
+    if (carrier.status !== 'active')
+      throw new BadRequestException(`${carrier.carrierName} is ${carrier.status}`);
     const row = await this.prisma.carrierContract.create({
       data: {
         ...(this.fields(dto) as any),
@@ -191,7 +203,9 @@ export class CarrierContractService {
   async update(id: string, dto: UpdateCarrierContractDto) {
     const c = await this.load(id);
     if (c.status !== 'draft') {
-      throw new BadRequestException(`A ${c.status.replace('_', ' ')} contract cannot be edited; only drafts can`);
+      throw new BadRequestException(
+        `A ${c.status.replace('_', ' ')} contract cannot be edited; only drafts can`,
+      );
     }
     const data: Record<string, unknown> = this.fields(dto);
     if (dto.startDate !== undefined || dto.endDate !== undefined) {
@@ -202,11 +216,20 @@ export class CarrierContractService {
       if (!carrier) throw new BadRequestException('Carrier not found');
       data.carrierId = carrier.id;
     }
-    const row = await this.prisma.carrierContract.update({ where: { id }, data: data as any, include: { carrier: true } });
+    const row = await this.prisma.carrierContract.update({
+      where: { id },
+      data: data as any,
+      include: { carrier: true },
+    });
     return contractView(row);
   }
 
-  private async move(id: string, from: ContractStatus[], data: Record<string, unknown>, verb: string) {
+  private async move(
+    id: string,
+    from: ContractStatus[],
+    data: Record<string, unknown>,
+    verb: string,
+  ) {
     const c = await this.load(id);
     if (!from.includes(c.status as ContractStatus)) {
       throw new BadRequestException(`Cannot ${verb} a ${c.status.replace('_', ' ')} contract`);
@@ -216,7 +239,8 @@ export class CarrierContractService {
       where: { id, status: c.status },
       data: data as any,
     });
-    if (res.count !== 1) throw new BadRequestException('The contract changed meanwhile; reload and try again');
+    if (res.count !== 1)
+      throw new BadRequestException('The contract changed meanwhile; reload and try again');
     return contractView(await this.load(id));
   }
 
@@ -230,7 +254,8 @@ export class CarrierContractService {
 
   async approve(id: string) {
     const c = await this.load(id);
-    if (c.endDate < startOfToday()) throw new BadRequestException('This contract has already ended');
+    if (c.endDate < startOfToday())
+      throw new BadRequestException('This contract has already ended');
     // One contract of a type in force per carrier for any given day.
     const clash = await this.prisma.carrierContract.findFirst({
       where: {
@@ -247,14 +272,24 @@ export class CarrierContractService {
         `${clash.contractCode} already covers ${c.carrier?.carrierName ?? 'this carrier'} for an overlapping period`,
       );
     }
-    return this.move(id, ['pending_approval'], { status: 'active', approvedBy: actor(), approvedAt: new Date() }, 'approve');
+    return this.move(
+      id,
+      ['pending_approval'],
+      { status: 'active', approvedBy: actor(), approvedAt: new Date() },
+      'approve',
+    );
   }
 
   terminate(id: string, reason: string) {
     return this.move(
       id,
       ['active', 'pending_approval'],
-      { status: 'terminated', terminatedBy: actor(), terminatedAt: new Date(), terminationReason: reason },
+      {
+        status: 'terminated',
+        terminatedBy: actor(),
+        terminatedAt: new Date(),
+        terminationReason: reason,
+      },
       'terminate',
     );
   }
@@ -264,7 +299,9 @@ export class CarrierContractService {
     await this.expireLapsed();
     const c = await this.load(id);
     if (!['active', 'expired'].includes(c.status)) {
-      throw new BadRequestException(`Only active or expired contracts can be renewed, not ${c.status}`);
+      throw new BadRequestException(
+        `Only active or expired contracts can be renewed, not ${c.status}`,
+      );
     }
     const startDate = new Date(c.endDate.getTime() + DAY);
     const endDate = new Date(startDate.getTime() + (c.endDate.getTime() - c.startDate.getTime()));
@@ -277,7 +314,8 @@ export class CarrierContractService {
         endDate: { gte: startDate },
       },
     });
-    if (existing) throw new BadRequestException(`${existing.contractCode} already covers the renewal period`);
+    if (existing)
+      throw new BadRequestException(`${existing.contractCode} already covers the renewal period`);
     const row = await this.prisma.carrierContract.create({
       data: {
         contractCode: await this.nextCode(),
@@ -315,8 +353,14 @@ export class CarrierContractService {
       throw new BadRequestException('Max weight must not be below min weight');
     }
     const from = dto.effectiveFrom ? new Date(dto.effectiveFrom) : r.effectiveFrom;
-    const to = dto.effectiveTo !== undefined ? (dto.effectiveTo ? new Date(dto.effectiveTo) : null) : r.effectiveTo;
-    if (to && to < from) throw new BadRequestException('Effective to must be on or after effective from');
+    const to =
+      dto.effectiveTo !== undefined
+        ? dto.effectiveTo
+          ? new Date(dto.effectiveTo)
+          : null
+        : r.effectiveTo;
+    if (to && to < from)
+      throw new BadRequestException('Effective to must be on or after effective from');
     const data: Prisma.CarrierRateUpdateInput = {
       ...(dto.baseRate !== undefined ? { baseRate: dto.baseRate } : {}),
       ...(dto.perKgRate !== undefined ? { ratePerKg: dto.perKgRate } : {}),
@@ -326,12 +370,18 @@ export class CarrierContractService {
       ...(dto.serviceType !== undefined ? { serviceType: dto.serviceType } : {}),
       effectiveFrom: from,
       effectiveTo: to,
-      ...(dto.isActive !== undefined ? { isActive: dto.isActive, status: dto.isActive ? 'active' : 'inactive' } : {}),
+      ...(dto.isActive !== undefined
+        ? { isActive: dto.isActive, status: dto.isActive ? 'active' : 'inactive' }
+        : {}),
       // A changed rate needs approving again.
       approvedBy: null,
       approvedAt: null,
     };
-    const row = await this.prisma.carrierRate.update({ where: { id }, data, include: { carrier: true } });
+    const row = await this.prisma.carrierRate.update({
+      where: { id },
+      data,
+      include: { carrier: true },
+    });
     return carrierRateOut(row);
   }
 }

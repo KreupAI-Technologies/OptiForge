@@ -1,10 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CustomerPortalAccess, PortalAccessLevel, ApprovalStatus } from '../entities/customer-portal-access.entity';
+import {
+  CustomerPortalAccess,
+  PortalAccessLevel,
+  ApprovalStatus,
+} from '../entities/customer-portal-access.entity';
 
 @Injectable()
 export class CustomerPortalAccessService {
@@ -59,7 +60,10 @@ export class CustomerPortalAccessService {
     return record;
   }
 
-  async update(id: string, updateDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
+  async update(
+    id: string,
+    updateDto: Partial<CustomerPortalAccess>,
+  ): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     Object.assign(record, updateDto);
     return this.customerPortalAccessRepository.save(record);
@@ -70,7 +74,12 @@ export class CustomerPortalAccessService {
     await this.customerPortalAccessRepository.remove(record);
   }
 
-  async logAccess(id: string, action: string, ipAddress: string, userAgent: string): Promise<CustomerPortalAccess> {
+  async logAccess(
+    id: string,
+    action: string,
+    ipAddress: string,
+    userAgent: string,
+  ): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     if (!record.accessLog) {
       record.accessLog = [];
@@ -99,10 +108,16 @@ export class CustomerPortalAccessService {
     return this.customerPortalAccessRepository.save(record);
   }
 
-  async updateDocumentApproval(id: string, documentId: string, status: ApprovalStatus, approvedBy?: string, comments?: string): Promise<CustomerPortalAccess> {
+  async updateDocumentApproval(
+    id: string,
+    documentId: string,
+    status: ApprovalStatus,
+    approvedBy?: string,
+    comments?: string,
+  ): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     if (record.sharedDocuments) {
-      const doc = record.sharedDocuments.find(d => d.id === documentId);
+      const doc = record.sharedDocuments.find((d) => d.id === documentId);
       if (doc) {
         doc.approvalStatus = status;
         doc.approvedBy = approvedBy || '';
@@ -127,10 +142,14 @@ export class CustomerPortalAccessService {
     return this.customerPortalAccessRepository.save(record);
   }
 
-  async respondToApproval(id: string, approvalId: string, status: ApprovalStatus): Promise<CustomerPortalAccess> {
+  async respondToApproval(
+    id: string,
+    approvalId: string,
+    status: ApprovalStatus,
+  ): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     if (record.pendingApprovals) {
-      const approval = record.pendingApprovals.find(a => a.id === approvalId);
+      const approval = record.pendingApprovals.find((a) => a.id === approvalId);
       if (approval) {
         approval.status = status;
       }
@@ -155,7 +174,7 @@ export class CustomerPortalAccessService {
   async markUpdateAsRead(id: string, updateId: string): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     if (record.updates) {
-      const update = record.updates.find(u => u.id === updateId);
+      const update = record.updates.find((u) => u.id === updateId);
       if (update) {
         update.isRead = true;
         update.readAt = new Date();
@@ -164,10 +183,14 @@ export class CustomerPortalAccessService {
     return this.customerPortalAccessRepository.save(record);
   }
 
-  async updateMilestone(id: string, milestoneId: string, updates: any): Promise<CustomerPortalAccess> {
+  async updateMilestone(
+    id: string,
+    milestoneId: string,
+    updates: any,
+  ): Promise<CustomerPortalAccess> {
     const record = await this.findOne(id);
     if (record.milestones) {
-      const milestone = record.milestones.find(m => m.id === milestoneId);
+      const milestone = record.milestones.find((m) => m.id === milestoneId);
       if (milestone) {
         Object.assign(milestone, updates);
       }
@@ -179,10 +202,10 @@ export class CustomerPortalAccessService {
     const portals = await this.findAll({ companyId, isActive: true });
 
     const pending: any[] = [];
-    portals.forEach(p => {
+    portals.forEach((p) => {
       (p.pendingApprovals || [])
-        .filter(a => a.status === 'pending')
-        .forEach(a => {
+        .filter((a) => a.status === 'pending')
+        .forEach((a) => {
           pending.push({
             portalId: p.id,
             customerId: p.customerId,
@@ -194,24 +217,25 @@ export class CustomerPortalAccessService {
         });
     });
 
-    return pending.sort((a, b) =>
-      new Date(a.dueDate || a.requestedAt).getTime() - new Date(b.dueDate || b.requestedAt).getTime()
+    return pending.sort(
+      (a, b) =>
+        new Date(a.dueDate || a.requestedAt).getTime() -
+        new Date(b.dueDate || b.requestedAt).getTime(),
     );
   }
 
   async getPortalSummary(companyId: string): Promise<any> {
     const portals = await this.findAll({ companyId, isActive: true });
 
-    const activeOrders = portals.filter(p => p.orderId).length;
-    const pendingApprovals = portals.reduce((sum, p) =>
-      sum + (p.pendingApprovals?.filter(a => a.status === 'pending').length || 0), 0
+    const activeOrders = portals.filter((p) => p.orderId).length;
+    const pendingApprovals = portals.reduce(
+      (sum, p) => sum + (p.pendingApprovals?.filter((a) => a.status === 'pending').length || 0),
+      0,
     );
-    const documentsShared = portals.reduce((sum, p) =>
-      sum + (p.sharedDocuments?.length || 0), 0
-    );
+    const documentsShared = portals.reduce((sum, p) => sum + (p.sharedDocuments?.length || 0), 0);
 
     const byPhase: Record<string, number> = {};
-    portals.forEach(p => {
+    portals.forEach((p) => {
       if (p.currentPhase) {
         byPhase[p.currentPhase] = (byPhase[p.currentPhase] || 0) + 1;
       }
@@ -223,9 +247,10 @@ export class CustomerPortalAccessService {
       pendingApprovals,
       documentsShared,
       byPhase,
-      avgProgress: portals.length > 0
-        ? portals.reduce((sum, p) => sum + Number(p.overallProgress), 0) / portals.length
-        : 0,
+      avgProgress:
+        portals.length > 0
+          ? portals.reduce((sum, p) => sum + Number(p.overallProgress), 0) / portals.length
+          : 0,
     };
   }
 }

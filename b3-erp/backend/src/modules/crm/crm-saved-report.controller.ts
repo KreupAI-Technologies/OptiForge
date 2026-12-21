@@ -49,7 +49,10 @@ export class CrmSavedReportController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmSavedReport)) data: Partial<CrmSavedReport>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmSavedReport)) data: Partial<CrmSavedReport>,
+  ) {
     return this.service.update(id, data);
   }
 

@@ -15,10 +15,7 @@ export class DocumentationController {
   }
 
   @Get('articles/:slug')
-  findBySlug(
-    @Param('slug') slug: string,
-    @Query('companyId') companyId?: string,
-  ) {
+  findBySlug(@Param('slug') slug: string, @Query('companyId') companyId?: string) {
     return this.service.findBySlug(slug, companyId);
   }
 }

@@ -12,7 +12,15 @@ import { ComplianceWorkflowService } from './compliance-workflow.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ComplianceReturn, ComplianceLicense, PolicyViolation, DisciplinaryAction, HrGrievance, ComplianceAudit, ComplianceRegister]),
+    TypeOrmModule.forFeature([
+      ComplianceReturn,
+      ComplianceLicense,
+      PolicyViolation,
+      DisciplinaryAction,
+      HrGrievance,
+      ComplianceAudit,
+      ComplianceRegister,
+    ]),
   ],
   controllers: [ComplianceWorkflowController],
   providers: [ComplianceWorkflowService],

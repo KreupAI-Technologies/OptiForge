@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { LeadScoringService } from './services/lead-scoring.service';
 import { CrmLeadScoringRule } from './entities/crm-lead-scoring-rule.entity';
 import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
@@ -27,7 +38,10 @@ export class LeadScoringController {
   }
 
   @Put('rules/:id')
-  updateRule(@Param('id') id: string, @Body(new EntityBodyPipe(CrmLeadScoringRule)) data: Partial<CrmLeadScoringRule>) {
+  updateRule(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmLeadScoringRule)) data: Partial<CrmLeadScoringRule>,
+  ) {
     return this.service.updateRule(id, data);
   }
 

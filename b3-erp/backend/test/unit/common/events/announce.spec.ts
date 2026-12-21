@@ -4,7 +4,12 @@ import { TenantContext } from '../../../../src/common/tenancy/tenant-context';
 describe('announceEvent', () => {
   it('emits the typed event and the company envelope', () => {
     const calls: Array<[string, any]> = [];
-    const emitter = { emit: (name: string, payload: any) => { calls.push([name, payload]); return true; } } as any;
+    const emitter = {
+      emit: (name: string, payload: any) => {
+        calls.push([name, payload]);
+        return true;
+      },
+    } as any;
     TenantContext.run({ companyId: 'c1', userId: 'u1', isSystemAdmin: false }, () =>
       announceEvent(emitter, 'invoice.created', { invoiceId: 'i1' }),
     );
@@ -14,7 +19,11 @@ describe('announceEvent', () => {
   });
 
   it('never throws into the caller', () => {
-    const emitter = { emit: () => { throw new Error('listener broke'); } } as any;
+    const emitter = {
+      emit: () => {
+        throw new Error('listener broke');
+      },
+    } as any;
     expect(() => announceEvent(emitter, 'x.y', {}, 'c1')).not.toThrow();
     expect(() => announceEvent(undefined, 'x.y', {})).not.toThrow();
   });

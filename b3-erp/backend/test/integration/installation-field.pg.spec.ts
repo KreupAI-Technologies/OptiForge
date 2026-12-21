@@ -5,8 +5,14 @@ import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { Project } from '../../src/modules/project/entities/project.entity';
 import { DispatchRecord } from '../../src/modules/project-management/entities/dispatch-record.entity';
-import { SiteReadiness, ReadinessStatus } from '../../src/modules/project-management/entities/site-readiness.entity';
-import { InstallationTask, InstallationStatus } from '../../src/modules/project-management/entities/installation-task.entity';
+import {
+  SiteReadiness,
+  ReadinessStatus,
+} from '../../src/modules/project-management/entities/site-readiness.entity';
+import {
+  InstallationTask,
+  InstallationStatus,
+} from '../../src/modules/project-management/entities/installation-task.entity';
 import { PackagingCrate } from '../../src/modules/project-management/entities/packaging-crate.entity';
 import { DailyInstallReport } from '../../src/modules/project-management/entities/daily-install-report.entity';
 import { InstallationTeamAssignment } from '../../src/modules/project-management/entities/installation-team-assignment.entity';
@@ -62,7 +68,11 @@ describePg('Installation field and readiness', () => {
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
     for (const c of [A, B]) {
-      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [c, `Company ${c}`, c]);
+      await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, $2, $3)`, [
+        c,
+        `Company ${c}`,
+        c,
+      ]);
     }
     svc = new LogisticsInstallationService(
       ds.getRepository(DispatchRecord),
@@ -74,7 +84,9 @@ describePg('Installation field and readiness', () => {
       ds.getRepository(HandoverChecklistStep),
       ds.getRepository(ToolDeployment),
     );
-    projectId = (await as(A, () => ds.getRepository(Project).save({ name: 'Harbour Grill Kitchen' } as any))).id;
+    projectId = (
+      await as(A, () => ds.getRepository(Project).save({ name: 'Harbour Grill Kitchen' } as any))
+    ).id;
   });
 
   afterAll(async () => {
@@ -93,16 +105,24 @@ describePg('Installation field and readiness', () => {
     expect(await as(B, () => ds.getRepository(SiteReadiness).count())).toBe(0);
 
     await as(A, () => svc.addReadinessCheck(projectId, { item: 'Ceiling height verified' }));
-    await expect(as(A, () => svc.confirmAttendance(projectId, {}))).rejects.toThrow(/Site is not ready/);
+    await expect(as(A, () => svc.confirmAttendance(projectId, {}))).rejects.toThrow(
+      /Site is not ready/,
+    );
 
     const all = await as(A, () => svc.getReadiness(projectId));
     for (const c of all) {
-      await as(A, () => svc.updateReadiness(c.id, { status: ReadinessStatus.READY, photos: ['att-1'] }));
+      await as(A, () =>
+        svc.updateReadiness(c.id, { status: ReadinessStatus.READY, photos: ['att-1'] }),
+      );
     }
     const verified = await as(A, () => svc.getReadiness(projectId));
-    expect(verified.every((c) => c.verifiedBy === 'installer' && c.photos?.[0] === 'att-1')).toBe(true);
+    expect(verified.every((c) => c.verifiedBy === 'installer' && c.photos?.[0] === 'att-1')).toBe(
+      true,
+    );
 
-    const report = await as(A, () => svc.confirmAttendance(projectId, { manpowerCount: 4, notes: 'Crew of four' }));
+    const report = await as(A, () =>
+      svc.confirmAttendance(projectId, { manpowerCount: 4, notes: 'Crew of four' }),
+    );
     expect(report).toMatchObject({ projectId, manpowerCount: 4 });
     expect(report.workDone).toMatch(/Site attendance confirmed by installer/);
   });
@@ -113,19 +133,30 @@ describePg('Installation field and readiness', () => {
 
     const first = await as(A, () => svc.updateInstallationProgress(tasks[0].id, { progress: 40 }));
     expect(first.status).toBe(InstallationStatus.IN_PROGRESS);
-    const evid = await as(A, () => svc.updateInstallationProgress(tasks[0].id, { completionPhotos: ['p1'], snagNotes: 'Wall bow 2mm' }));
+    const evid = await as(A, () =>
+      svc.updateInstallationProgress(tasks[0].id, {
+        completionPhotos: ['p1'],
+        snagNotes: 'Wall bow 2mm',
+      }),
+    );
     expect(evid).toMatchObject({ completionPhotos: ['p1'], snagNotes: 'Wall bow 2mm' });
 
     await expect(as(A, () => svc.completeSite(projectId, {}))).rejects.toThrow(/not done yet/);
 
-    const extra = await as(A, () => svc.addInstallerTask(projectId, { taskName: 'Chimney ducting' }));
+    const extra = await as(A, () =>
+      svc.addInstallerTask(projectId, { taskName: 'Chimney ducting' }),
+    );
     for (const t of [...tasks, extra]) {
       await as(A, () => svc.updateInstallationProgress(t.id, { progress: 100 }));
     }
     const done = await as(A, () => svc.getInstallerTasks(projectId));
-    expect(done.every((t) => t.status === InstallationStatus.DONE && Number(t.progress) === 100)).toBe(true);
+    expect(
+      done.every((t) => t.status === InstallationStatus.DONE && Number(t.progress) === 100),
+    ).toBe(true);
 
-    const report = await as(A, () => svc.completeSite(projectId, { notes: 'Ready for inspection' }));
+    const report = await as(A, () =>
+      svc.completeSite(projectId, { notes: 'Ready for inspection' }),
+    );
     expect(Number(report.overallProgress)).toBe(100);
     expect(report.progressPhotos).toEqual(['p1']);
     const summary = await as(A, () => svc.getProgressSummary(projectId));

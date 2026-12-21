@@ -1,4 +1,12 @@
-import { IsBoolean, IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 import { ONBOARDING_STAGES, OnboardingStage } from './joiner.service';
 
 export class StartOnboardingDto {
@@ -12,7 +20,9 @@ export class UpdateItemDto {
   @IsIn(['completed', 'pending', 'skipped']) status!: 'completed' | 'pending' | 'skipped';
   @IsOptional() @IsString() @MaxLength(2000) remarks?: string;
   @IsOptional() @IsString() @MaxLength(500) evidence?: string;
-  @IsOptional() @IsIn(['clear', 'discrepancy', 'unable_to_verify', 'fit', 'fit_with_conditions', 'unfit']) outcome?: string;
+  @IsOptional()
+  @IsIn(['clear', 'discrepancy', 'unable_to_verify', 'fit', 'fit_with_conditions', 'unfit'])
+  outcome?: string;
 }
 
 export class AddItemDto {

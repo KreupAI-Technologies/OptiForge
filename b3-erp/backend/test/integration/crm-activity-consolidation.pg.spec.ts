@@ -58,7 +58,10 @@ describePg('CRM activity store consolidation', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    svc = new ActivityRecordService(ds.getRepository(ActivityRecord), ds.getRepository(CrmActivityLike));
+    svc = new ActivityRecordService(
+      ds.getRepository(ActivityRecord),
+      ds.getRepository(CrmActivityLike),
+    );
   });
 
   afterAll(async () => {
@@ -127,7 +130,9 @@ describePg('CRM activity store consolidation', () => {
     const byOpp = await as(A, () => svc.findAll({ relatedType: 'opportunity', relatedId: opp }));
     expect(byOpp.map((r) => r.subject)).toEqual(['Discovery call']);
     expect(byOpp[0].tags).toEqual(['hot', 'kitchen']);
-    expect((await as(A, () => svc.findAll({ contactId: contact }))).map((r) => r.subject)).toEqual(['Discovery call']);
+    expect((await as(A, () => svc.findAll({ contactId: contact }))).map((r) => r.subject)).toEqual([
+      'Discovery call',
+    ]);
     const byCustomer = await as(A, () => svc.findAll({ customerId: 'cust-1' }));
     expect(byCustomer.map((r) => r.subject).sort()).toEqual(['Discovery call', 'Site visit']);
     expect(await as(B, () => svc.findAll({ customerId: 'cust-1' }))).toHaveLength(0);

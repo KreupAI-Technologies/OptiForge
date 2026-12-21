@@ -1,4 +1,12 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, LessThan, MoreThan, Repository } from 'typeorm';
 import { CapturedError, setErrorSink } from '../../../common/errors/error-capture';
@@ -43,7 +51,9 @@ export class ErrorTrackingService implements OnModuleInit, OnModuleDestroy {
   onModuleInit(): void {
     // Serialised so a burst doesn't open dozens of connections.
     setErrorSink((e) => {
-      this.queue = this.queue.then(async () => { await this.record(e); });
+      this.queue = this.queue.then(async () => {
+        await this.record(e);
+      });
     });
   }
 
@@ -104,7 +114,9 @@ export class ErrorTrackingService implements OnModuleInit, OnModuleDestroy {
       });
     }
     if (Math.random() < 0.02) {
-      await this.occurrences.delete({ at: LessThan(new Date(Date.now() - OCCURRENCE_RETENTION_DAYS * 86_400_000)) });
+      await this.occurrences.delete({
+        at: LessThan(new Date(Date.now() - OCCURRENCE_RETENTION_DAYS * 86_400_000)),
+      });
     }
     return row as ErrorGroup;
   }
@@ -133,24 +145,29 @@ export class ErrorTrackingService implements OnModuleInit, OnModuleDestroy {
         .where('g.lastSeenAt > :since', { since: new Date(Date.now() - days * 86_400_000) })
         .orderBy('g.lastSeenAt', 'DESC')
         .take(300);
-      if (filters.status && filters.status !== 'all') qb.andWhere('g.status = :status', { status: filters.status });
-      if (filters.source && filters.source !== 'all') qb.andWhere('g.source = :source', { source: filters.source });
+      if (filters.status && filters.status !== 'all')
+        qb.andWhere('g.status = :status', { status: filters.status });
+      if (filters.source && filters.source !== 'all')
+        qb.andWhere('g.source = :source', { source: filters.source });
       if (filters.q?.trim()) {
-        qb.andWhere('(g.message ILIKE :q OR g.route ILIKE :q OR g.errorName ILIKE :q)', { q: `%${filters.q.trim().replace(/[%_\\]/g, '\\$&')}%` });
+        qb.andWhere('(g.message ILIKE :q OR g.route ILIKE :q OR g.errorName ILIKE :q)', {
+          q: `%${filters.q.trim().replace(/[%_\\]/g, '\\$&')}%`,
+        });
       }
       const groups = await qb.getMany();
       const ids = groups.map((g) => g.id);
-      const recent: Array<{ groupId: string; last24h: string; companies: string; users: string }> = ids.length
-        ? await this.occurrences
-            .createQueryBuilder('o')
-            .select('o.groupId', 'groupId')
-            .addSelect(`COUNT(*) FILTER (WHERE o.at > now() - interval '24 hours')`, 'last24h')
-            .addSelect('COUNT(DISTINCT o.companyId)', 'companies')
-            .addSelect('COUNT(DISTINCT o.userId)', 'users')
-            .where('o.groupId IN (:...ids)', { ids })
-            .groupBy('o.groupId')
-            .getRawMany()
-        : [];
+      const recent: Array<{ groupId: string; last24h: string; companies: string; users: string }> =
+        ids.length
+          ? await this.occurrences
+              .createQueryBuilder('o')
+              .select('o.groupId', 'groupId')
+              .addSelect(`COUNT(*) FILTER (WHERE o.at > now() - interval '24 hours')`, 'last24h')
+              .addSelect('COUNT(DISTINCT o.companyId)', 'companies')
+              .addSelect('COUNT(DISTINCT o.userId)', 'users')
+              .where('o.groupId IN (:...ids)', { ids })
+              .groupBy('o.groupId')
+              .getRawMany()
+          : [];
       return groups.map((g) => {
         const r = recent.find((x) => x.groupId === g.id);
         const { sampleStack, ...rest } = g;
@@ -170,10 +187,15 @@ export class ErrorTrackingService implements OnModuleInit, OnModuleDestroy {
       const [row] = await this.groups
         .createQueryBuilder('g')
         .select(`COUNT(*) FILTER (WHERE g.status = 'open')`, 'open')
-        .addSelect(`COUNT(*) FILTER (WHERE g.status = 'open' AND g.regressedAt IS NOT NULL)`, 'regressed')
+        .addSelect(
+          `COUNT(*) FILTER (WHERE g.status = 'open' AND g.regressedAt IS NOT NULL)`,
+          'regressed',
+        )
         .addSelect(`COUNT(*) FILTER (WHERE g.firstSeenAt > now() - interval '24 hours')`, 'new24h')
         .getRawMany();
-      const occurrences24h = await this.occurrences.count({ where: { at: MoreThan(new Date(Date.now() - 86_400_000)) } });
+      const occurrences24h = await this.occurrences.count({
+        where: { at: MoreThan(new Date(Date.now() - 86_400_000)) },
+      });
       return {
         open: Number(row?.open ?? 0),
         regressed: Number(row?.regressed ?? 0),
@@ -188,12 +210,20 @@ export class ErrorTrackingService implements OnModuleInit, OnModuleDestroy {
     return TenantContext.outside(async () => {
       const group = await this.groups.findOne({ where: { id } });
       if (!group) throw new NotFoundException('No such error');
-      const recent = await this.occurrences.find({ where: { groupId: id }, order: { at: 'DESC' }, take: 50 });
+      const recent = await this.occurrences.find({
+        where: { groupId: id },
+        order: { at: 'DESC' },
+        take: 50,
+      });
       return { ...group, recent };
     });
   }
 
-  async setStatus(id: string, input: { status?: string; note?: string }, user: { username?: string; id?: string } = {}) {
+  async setStatus(
+    id: string,
+    input: { status?: string; note?: string },
+    user: { username?: string; id?: string } = {},
+  ) {
     this.assertSystemAdmin();
     const status = String(input?.status ?? '');
     if (!ERROR_STATUSES.includes(status as (typeof ERROR_STATUSES)[number])) {

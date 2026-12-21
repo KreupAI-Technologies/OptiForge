@@ -1,12 +1,12 @@
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
-import { CarbonFootprint, EmissionScope, EmissionSource } from '../entities/carbon-footprint.entity';
+import {
+  CarbonFootprint,
+  EmissionScope,
+  EmissionSource,
+} from '../entities/carbon-footprint.entity';
 
 @Injectable()
 export class CarbonFootprintService {
@@ -75,9 +75,15 @@ export class CarbonFootprintService {
     const records = await this.findAll({ companyId, startDate, endDate });
 
     const byScope = {
-      scope1: records.filter(r => r.scope === 'scope1').reduce((sum, r) => sum + Number(r.emissionAmount), 0),
-      scope2: records.filter(r => r.scope === 'scope2').reduce((sum, r) => sum + Number(r.emissionAmount), 0),
-      scope3: records.filter(r => r.scope === 'scope3').reduce((sum, r) => sum + Number(r.emissionAmount), 0),
+      scope1: records
+        .filter((r) => r.scope === 'scope1')
+        .reduce((sum, r) => sum + Number(r.emissionAmount), 0),
+      scope2: records
+        .filter((r) => r.scope === 'scope2')
+        .reduce((sum, r) => sum + Number(r.emissionAmount), 0),
+      scope3: records
+        .filter((r) => r.scope === 'scope3')
+        .reduce((sum, r) => sum + Number(r.emissionAmount), 0),
     };
 
     const totalEmissions = byScope.scope1 + byScope.scope2 + byScope.scope3;

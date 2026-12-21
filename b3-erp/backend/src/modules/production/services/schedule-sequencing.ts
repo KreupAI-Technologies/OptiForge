@@ -59,7 +59,12 @@ export function resequence(
       const durMs = Math.max(0, Number(it.duration) || 0) * 3600000;
       const s = new Date(t);
       t += durMs;
-      out.push({ ...it, sequence: idx + 1, startTime: s.toISOString(), endTime: new Date(t).toISOString() });
+      out.push({
+        ...it,
+        sequence: idx + 1,
+        startTime: s.toISOString(),
+        endTime: new Date(t).toISOString(),
+      });
     });
   }
   return { items: out, before, after: scheduleMetrics(out, start) };

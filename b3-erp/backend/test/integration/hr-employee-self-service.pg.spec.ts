@@ -7,7 +7,11 @@ import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/data
 import { Attachment } from '../../src/modules/attachments/entities/attachment.entity';
 import { Attendance, AttendanceStatus } from '../../src/modules/hr/entities/attendance.entity';
 import { CertificateRequest } from '../../src/modules/hr/entities/certificate-request.entity';
-import { Employee, EmployeeStatus, EmploymentType } from '../../src/modules/hr/entities/employee.entity';
+import {
+  Employee,
+  EmployeeStatus,
+  EmploymentType,
+} from '../../src/modules/hr/entities/employee.entity';
 import { HrDocument } from '../../src/modules/hr/entities/hr-document.entity';
 import { LeaveApplication } from '../../src/modules/hr/entities/leave-application.entity';
 import { LeaveBalance } from '../../src/modules/hr/entities/leave-balance.entity';
@@ -71,7 +75,10 @@ describePg('HR employee self-service', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [A, A]);
+    await ds.query(`INSERT INTO core_companies (id, name, "taxId") VALUES ($1, 'Company A', $2)`, [
+      A,
+      A,
+    ]);
 
     const leave = new LeaveApplicationService(
       ds.getRepository(LeaveApplication),
@@ -103,18 +110,51 @@ describePg('HR employee self-service', () => {
 
     await as('hr', async () => {
       const emps = ds.getRepository(Employee);
-      const base = { employmentType: EmploymentType.FULL_TIME, joiningDate: '2020-01-01' as any, status: EmployeeStatus.ACTIVE };
+      const base = {
+        employmentType: EmploymentType.FULL_TIME,
+        joiningDate: '2020-01-01' as any,
+        status: EmployeeStatus.ACTIVE,
+      };
       meera = await emps.save(
-        emps.create({ ...base, employeeCode: 'E1', firstName: 'Meera', lastName: 'Nair', fullName: 'Meera Nair', userId: 'u-meera', accountNumber: '12345678', basicSalary: 50000 }),
+        emps.create({
+          ...base,
+          employeeCode: 'E1',
+          firstName: 'Meera',
+          lastName: 'Nair',
+          fullName: 'Meera Nair',
+          userId: 'u-meera',
+          accountNumber: '12345678',
+          basicSalary: 50000,
+        }),
       );
-      ravi = await emps.save(emps.create({ ...base, employeeCode: 'E2', firstName: 'Ravi', lastName: 'Iyer', fullName: 'Ravi Iyer' }));
+      ravi = await emps.save(
+        emps.create({
+          ...base,
+          employeeCode: 'E2',
+          firstName: 'Ravi',
+          lastName: 'Iyer',
+          fullName: 'Ravi Iyer',
+        }),
+      );
       raviUser.employeeId = ravi.id;
 
-      const cl = await ds.getRepository(LeaveType).save(ds.getRepository(LeaveType).create({ code: 'CL', name: 'Casual Leave', maxDaysPerYear: 12 }));
+      const cl = await ds
+        .getRepository(LeaveType)
+        .save(
+          ds
+            .getRepository(LeaveType)
+            .create({ code: 'CL', name: 'Casual Leave', maxDaysPerYear: 12 }),
+        );
       for (const e of [meera, ravi]) {
         for (const year of [new Date().getFullYear(), new Date().getFullYear() + 1]) {
           await ds.getRepository(LeaveBalance).save(
-            ds.getRepository(LeaveBalance).create({ employeeId: e.id, leaveTypeId: cl.id, year, allocated: 12, available: 12 }),
+            ds.getRepository(LeaveBalance).create({
+              employeeId: e.id,
+              leaveTypeId: cl.id,
+              year,
+              allocated: 12,
+              available: 12,
+            }),
           );
         }
       }
@@ -158,8 +198,17 @@ describePg('HR employee self-service', () => {
       await slip(paid, ravi, SalarySlipStatus.PAID);
 
       await ds.getRepository(Attendance).save([
-        ds.getRepository(Attendance).create({ employeeId: meera.id, date: new Date() as any, status: AttendanceStatus.PRESENT, workingHours: 8 }),
-        ds.getRepository(Attendance).create({ employeeId: ravi.id, date: new Date() as any, status: AttendanceStatus.ABSENT }),
+        ds.getRepository(Attendance).create({
+          employeeId: meera.id,
+          date: new Date() as any,
+          status: AttendanceStatus.PRESENT,
+          workingHours: 8,
+        }),
+        ds.getRepository(Attendance).create({
+          employeeId: ravi.id,
+          date: new Date() as any,
+          status: AttendanceStatus.ABSENT,
+        }),
       ]);
     });
   });
@@ -178,9 +227,13 @@ describePg('HR employee self-service', () => {
     expect(p).not.toHaveProperty('accountNumber');
     expect(p).not.toHaveProperty('basicSalary');
     expect((await as('ravi', () => svc.getProfile(raviUser))).employeeCode).toBe('E2');
-    await expect(as('x', () => svc.getProfile({ id: 'nobody', username: 'x' }))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      as('x', () => svc.getProfile({ id: 'nobody', username: 'x' })),
+    ).rejects.toBeInstanceOf(NotFoundException);
 
-    const updated = await as('meera', () => svc.updateContact(meeraUser, { mobileNumber: ' 9876543210 ' }));
+    const updated = await as('meera', () =>
+      svc.updateContact(meeraUser, { mobileNumber: ' 9876543210 ' }),
+    );
     expect(updated.mobileNumber).toBe('9876543210');
   });
 
@@ -189,22 +242,35 @@ describePg('HR employee self-service', () => {
     expect(leave.balances).toHaveLength(1);
     const typeId = leave.types[0].id;
     const mon = monday(3);
-    const applied = await as('meera', () => svc.applyLeave(meeraUser, { leaveTypeId: typeId, fromDate: mon, toDate: mon, reason: 'Family function' }));
+    const applied = await as('meera', () =>
+      svc.applyLeave(meeraUser, {
+        leaveTypeId: typeId,
+        fromDate: mon,
+        toDate: mon,
+        reason: 'Family function',
+      }),
+    );
     expect(applied.status).toBe('Submitted');
 
     const mine = await as('meera', () => svc.getLeave(meeraUser));
     expect(mine.applications.map((a) => a.id)).toEqual([applied.id]);
     expect((await as('ravi', () => svc.getLeave(raviUser))).applications).toHaveLength(0);
 
-    await expect(as('ravi', () => svc.cancelLeave(raviUser, applied.id))).rejects.toBeInstanceOf(NotFoundException);
-    expect((await as('meera', () => svc.cancelLeave(meeraUser, applied.id, 'Plans changed'))).status).toBe('Cancelled');
+    await expect(as('ravi', () => svc.cancelLeave(raviUser, applied.id))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(
+      (await as('meera', () => svc.cancelLeave(meeraUser, applied.id, 'Plans changed'))).status,
+    ).toBe('Cancelled');
   });
 
   it('shows only produced payslips and the employee’s own attendance', async () => {
     const slips = await as('meera', () => svc.getPayslips(meeraUser));
     expect(slips.map((s) => s.month)).toEqual([1]);
     const raviSlip = (await as('ravi', () => svc.getPayslips(raviUser)))[0];
-    await expect(as('meera', () => svc.getPayslip(meeraUser, raviSlip.id))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(as('meera', () => svc.getPayslip(meeraUser, raviSlip.id))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
 
     const att = await as('meera', () => svc.getAttendance(meeraUser));
     expect(att.records).toHaveLength(1);
@@ -225,13 +291,27 @@ describePg('HR employee self-service', () => {
       ),
     );
     await expect(
-      as('ravi', () => svc.addDocument(raviUser, { title: 'Degree', docCategory: 'education', attachmentId: att.id })),
+      as('ravi', () =>
+        svc.addDocument(raviUser, {
+          title: 'Degree',
+          docCategory: 'education',
+          attachmentId: att.id,
+        }),
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
-    const doc = await as('meera', () => svc.addDocument(meeraUser, { title: 'Degree', docCategory: 'education', attachmentId: att.id }));
+    const doc = await as('meera', () =>
+      svc.addDocument(meeraUser, {
+        title: 'Degree',
+        docCategory: 'education',
+        attachmentId: att.id,
+      }),
+    );
     expect(doc).toMatchObject({ title: 'Degree', status: 'pending', attachmentId: att.id });
     expect(await as('ravi', () => svc.getDocuments(raviUser))).toHaveLength(0);
 
-    await as('meera', () => svc.addRequest(meeraUser, { recordType: 'employment', purpose: 'Visa application' }));
+    await as('meera', () =>
+      svc.addRequest(meeraUser, { recordType: 'employment', purpose: 'Visa application' }),
+    );
     expect(await as('meera', () => svc.getRequests(meeraUser))).toHaveLength(1);
     expect(await as('ravi', () => svc.getRequests(raviUser))).toHaveLength(0);
   });
@@ -239,7 +319,14 @@ describePg('HR employee self-service', () => {
   it('enrols the employee on an active training program', async () => {
     const program = await as('hr', () =>
       ds.getRepository(TrainingProgram).save(
-        ds.getRepository(TrainingProgram).create({ companyId: A, code: 'TP1', title: 'Food safety', duration: 8, status: 'active', capacity: 10 }),
+        ds.getRepository(TrainingProgram).create({
+          companyId: A,
+          code: 'TP1',
+          title: 'Food safety',
+          duration: 8,
+          status: 'active',
+          capacity: 10,
+        }),
       ),
     );
     const res = await as('meera', () => svc.enrol(meeraUser, program.id));

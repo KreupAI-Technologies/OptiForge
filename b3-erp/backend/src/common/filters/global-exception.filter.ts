@@ -128,7 +128,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     responseContent.correlationId = correlationId;
 
     if (status >= 500) {
-      const user = (request as Request & { user?: { id?: string; companyId?: string | null } }).user;
+      const user = (request as Request & { user?: { id?: string; companyId?: string | null } })
+        .user;
       captureError({
         source: 'http',
         error: exception,

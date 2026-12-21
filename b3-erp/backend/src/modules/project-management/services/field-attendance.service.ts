@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -41,8 +46,10 @@ export class FieldAttendanceService {
     @InjectRepository(Employee) private readonly employees: Repository<Employee>,
     @InjectRepository(Project) private readonly projects: Repository<Project>,
     @InjectRepository(ProjectResource) private readonly resources: Repository<ProjectResource>,
-    @InjectRepository(InstallationTeamAssignment) private readonly installers: Repository<InstallationTeamAssignment>,
-    @InjectRepository(PmResourceAllocation) private readonly allocations: Repository<PmResourceAllocation>,
+    @InjectRepository(InstallationTeamAssignment)
+    private readonly installers: Repository<InstallationTeamAssignment>,
+    @InjectRepository(PmResourceAllocation)
+    private readonly allocations: Repository<PmResourceAllocation>,
   ) {}
 
   /** Local date (YYYY-MM-DD) and time (HH:MM) now. */
@@ -60,13 +67,16 @@ export class FieldAttendanceService {
         .formatToParts(now)
         .map((p) => [p.type, p.value]),
     );
-    return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+    return {
+      date: `${parts.year}-${parts.month}-${parts.day}`,
+      time: `${parts.hour}:${parts.minute}`,
+    };
   }
 
   static hoursBetween(from: string, to: string): number {
     const [fh, fm] = from.split(':').map(Number);
     const [th, tm] = to.split(':').map(Number);
-    return Math.max(0, Number((((th * 60 + tm) - (fh * 60 + fm)) / 60).toFixed(2)));
+    return Math.max(0, Number(((th * 60 + tm - (fh * 60 + fm)) / 60).toFixed(2)));
   }
 
   private async me(): Promise<Employee> {
@@ -85,7 +95,9 @@ export class FieldAttendanceService {
 
   private async today(employee: Employee) {
     const { date, time } = FieldAttendanceService.localNow();
-    const row = await this.attendance.findOne({ where: { employeeId: employee.id, date: date as any } });
+    const row = await this.attendance.findOne({
+      where: { employeeId: employee.id, date: date as any },
+    });
     return { date, time, row };
   }
 
@@ -106,14 +118,16 @@ export class FieldAttendanceService {
   }
 
   async checkIn(input: { projectId: string; location?: GeoPoint }) {
-    if (!input?.projectId) throw new BadRequestException('Choose the project you are checking in to');
+    if (!input?.projectId)
+      throw new BadRequestException('Choose the project you are checking in to');
     const project = await this.projects.findOne({ where: { id: input.projectId } });
     if (!project) throw new NotFoundException('Project not found');
     const employee = await this.me();
     const { date, time, row } = await this.today(employee);
     const visits = this.visits(row);
     const open = visits.find((v) => !v.checkOut);
-    if (open) throw new ConflictException(`Already checked in at ${open.projectName}; check out first`);
+    if (open)
+      throw new ConflictException(`Already checked in at ${open.projectName}; check out first`);
 
     visits.push({
       projectId: project.id,
@@ -131,11 +145,16 @@ export class FieldAttendanceService {
         deviceId: 'mobile-field',
         biometricLogs: [],
       });
-    entity.checkInTime = entity.checkInTime && entity.checkInTime < time ? entity.checkInTime : time;
+    entity.checkInTime =
+      entity.checkInTime && entity.checkInTime < time ? entity.checkInTime : time;
     entity.location = project.location || project.name;
     const at = this.point(input.location);
-    if (at) entity.geoLocation = { latitude: at.lat, longitude: at.lng, address: project.location ?? '' };
-    entity.biometricLogs = [...(entity.biometricLogs ?? []), { time, type: 'IN', deviceId: 'mobile-field' }];
+    if (at)
+      entity.geoLocation = { latitude: at.lat, longitude: at.lng, address: project.location ?? '' };
+    entity.biometricLogs = [
+      ...(entity.biometricLogs ?? []),
+      { time, type: 'IN', deviceId: 'mobile-field' },
+    ];
     entity.metadata = { ...(entity.metadata ?? {}), fieldVisits: visits };
     await this.attendance.save(entity);
     return this.status();
@@ -151,8 +170,13 @@ export class FieldAttendanceService {
     open.checkOutLocation = this.point(input?.location);
     open.workSummary = input?.workSummary?.trim() || undefined;
     row.checkOutTime = time;
-    row.workingHours = row.checkInTime ? FieldAttendanceService.hoursBetween(row.checkInTime, time) : 0;
-    row.biometricLogs = [...(row.biometricLogs ?? []), { time, type: 'OUT', deviceId: 'mobile-field' }];
+    row.workingHours = row.checkInTime
+      ? FieldAttendanceService.hoursBetween(row.checkInTime, time)
+      : 0;
+    row.biometricLogs = [
+      ...(row.biometricLogs ?? []),
+      { time, type: 'OUT', deviceId: 'mobile-field' },
+    ];
     row.metadata = { ...(row.metadata ?? {}), fieldVisits: visits };
     await this.attendance.save(row);
     return this.status();
@@ -176,8 +200,10 @@ export class FieldAttendanceService {
     ]);
     const roles = new Map<string, string>();
     for (const r of team) roles.set(r.projectId, r.role || 'Team member');
-    for (const r of installs) if (!roles.has(r.projectId)) roles.set(r.projectId, r.role || 'Installer');
-    for (const r of allocs) if (r.projectId && !roles.has(r.projectId)) roles.set(r.projectId, r.role || 'Allocated');
+    for (const r of installs)
+      if (!roles.has(r.projectId)) roles.set(r.projectId, r.role || 'Installer');
+    for (const r of allocs)
+      if (r.projectId && !roles.has(r.projectId)) roles.set(r.projectId, r.role || 'Allocated');
 
     const projects = await this.projects.find({
       where: [
@@ -203,8 +229,10 @@ export class FieldAttendanceService {
   private point(p?: GeoPoint): GeoPoint | undefined {
     const lat = Number(p?.lat);
     const lng = Number(p?.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return undefined;
-    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new BadRequestException('Invalid location');
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0))
+      return undefined;
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180)
+      throw new BadRequestException('Invalid location');
     return { lat, lng };
   }
 }

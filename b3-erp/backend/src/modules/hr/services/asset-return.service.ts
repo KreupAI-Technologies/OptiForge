@@ -23,9 +23,7 @@ export class AssetReturnService {
     return entity;
   }
 
-  async create(
-    data: Partial<AssetReturn> & { companyId: string },
-  ): Promise<AssetReturn> {
+  async create(data: Partial<AssetReturn> & { companyId: string }): Promise<AssetReturn> {
     return this.repo.save(this.repo.create(data));
   }
 

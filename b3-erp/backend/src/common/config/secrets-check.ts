@@ -111,7 +111,9 @@ export function checkSecrets(env: Env = process.env): SecretsReport {
   if (production && !env.REDIS_URL?.trim() && !env.BULL_REDIS_HOST?.trim()) {
     errors.push('REDIS_URL (or BULL_REDIS_HOST) is not set; background jobs need Redis');
   } else if (production && /^redis:\/\//.test(env.REDIS_URL ?? '') && !/@/.test(env.REDIS_URL!)) {
-    warnings.push('REDIS_URL has no password; use rediss:// with a password outside a private network');
+    warnings.push(
+      'REDIS_URL has no password; use rediss:// with a password outside a private network',
+    );
   }
 
   if (production && !(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY)) {

@@ -24,7 +24,9 @@ export class PmChangeOrderWorkflow1797437176881 implements MigrationInterface {
       ADD "implementation_notes" text,
       ADD "applied_to_project" boolean NOT NULL DEFAULT false,
       ADD "history" jsonb`);
-    await queryRunner.query(`ALTER TABLE "pm_change_orders" ALTER COLUMN "status" SET DEFAULT 'Draft'`);
+    await queryRunner.query(
+      `ALTER TABLE "pm_change_orders" ALTER COLUMN "status" SET DEFAULT 'Draft'`,
+    );
     await queryRunner.query(
       `UPDATE "pm_change_orders" SET "status" = 'Submitted' WHERE "status" IN ('Pending', 'Under Review')`,
     );
@@ -39,8 +41,12 @@ export class PmChangeOrderWorkflow1797437176881 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_pm_change_orders_company_project"`);
-    await queryRunner.query(`UPDATE "pm_change_orders" SET "status" = 'Pending' WHERE "status" IN ('Draft', 'Submitted')`);
-    await queryRunner.query(`ALTER TABLE "pm_change_orders" ALTER COLUMN "status" SET DEFAULT 'Pending'`);
+    await queryRunner.query(
+      `UPDATE "pm_change_orders" SET "status" = 'Pending' WHERE "status" IN ('Draft', 'Submitted')`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "pm_change_orders" ALTER COLUMN "status" SET DEFAULT 'Pending'`,
+    );
     await queryRunner.query(`ALTER TABLE "pm_change_orders"
       DROP COLUMN "history",
       DROP COLUMN "applied_to_project",

@@ -9,7 +9,10 @@ export interface LowStockRow {
 }
 
 const esc = (v: unknown) =>
-  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 
 /** Out-of-stock rows first, then by how far below the reorder level the item is. */
 export function sortLowStock(rows: LowStockRow[]): LowStockRow[] {
@@ -39,11 +42,17 @@ export function buildLowStockEmail(companyName: string, rows: LowStockRow[], asO
 <table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;font-size:13px">
 <thead><tr><th>Item code</th><th>Item</th><th>In stock</th><th>Reorder level</th><th>Reorder qty</th></tr></thead>
 <tbody>${lines
-    .map((l) => `<tr><td>${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.stock)}</td><td>${esc(l.level)}</td><td>${esc(l.order)}</td></tr>`)
+    .map(
+      (l) =>
+        `<tr><td>${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.stock)}</td><td>${esc(l.level)}</td><td>${esc(l.order)}</td></tr>`,
+    )
     .join('')}</tbody></table>`;
   const text = [
     `${companyName}: ${sorted.length} item(s) at or below reorder level as of ${date}.`,
-    ...lines.map((l) => `${l.code} ${l.name}: ${l.stock} (reorder at ${l.level}${l.order ? `, order ${l.order}` : ''})`),
+    ...lines.map(
+      (l) =>
+        `${l.code} ${l.name}: ${l.stock} (reorder at ${l.level}${l.order ? `, order ${l.order}` : ''})`,
+    ),
   ].join('\n');
   return { subject, html, text };
 }

@@ -1,4 +1,7 @@
-import { evaluateCondition, factKey } from '../../../src/modules/support/services/support-automation-engine.service';
+import {
+  evaluateCondition,
+  factKey,
+} from '../../../src/modules/support/services/support-automation-engine.service';
 
 describe('support automation conditions', () => {
   const facts = {

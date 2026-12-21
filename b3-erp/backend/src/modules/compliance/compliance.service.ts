@@ -228,7 +228,9 @@ export class ComplianceService {
       overdueRequests: overdue,
     };
     if (type === 'Internal') {
-      const reports = await this.prisma.complianceRegReport.findMany({ where: { company_id: companyId } });
+      const reports = await this.prisma.complianceRegReport.findMany({
+        where: { company_id: companyId },
+      });
       snapshot.reportsOnFile = reports.reduce<Record<string, number>>((acc, r) => {
         acc[r.report_type] = (acc[r.report_type] || 0) + 1;
         return acc;

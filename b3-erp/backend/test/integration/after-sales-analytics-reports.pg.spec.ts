@@ -143,8 +143,20 @@ describePg('After-sales analytics and reports on a real PostgreSQL', () => {
       },
     ] as Partial<FieldServiceJobRecord>[]);
     await ds.getRepository(ServiceFeedback).save([
-      { companyId: 'c1', feedbackType: 'nps', reference: 'NPS-0001', customerName: 'Hotel Blue', score: 10 },
-      { companyId: 'c1', feedbackType: 'nps', reference: 'NPS-0002', customerName: 'Cafe Green', score: 5 },
+      {
+        companyId: 'c1',
+        feedbackType: 'nps',
+        reference: 'NPS-0001',
+        customerName: 'Hotel Blue',
+        score: 10,
+      },
+      {
+        companyId: 'c1',
+        feedbackType: 'nps',
+        reference: 'NPS-0002',
+        customerName: 'Cafe Green',
+        score: 5,
+      },
     ] as Partial<ServiceFeedback>[]);
   });
 
@@ -182,9 +194,19 @@ describePg('After-sales analytics and reports on a real PostgreSQL', () => {
     const d = await analytics.getDashboard(3);
     expect(d.slaPerformance).toHaveLength(3);
     const thisMonth = d.slaPerformance[2];
-    expect(thisMonth).toMatchObject({ requests: 1, responseTimeSLA: 100, resolutionTimeSLA: 100, avgResponseTime: 2 });
+    expect(thisMonth).toMatchObject({
+      requests: 1,
+      responseTimeSLA: 100,
+      resolutionTimeSLA: 100,
+      avgResponseTime: 2,
+    });
     expect(d.serviceTypes.map((s) => s.type).sort()).toEqual(['Maintenance', 'Repair']);
-    expect(d.satisfaction[2]).toMatchObject({ npsResponses: 2, npsScore: 0, csatScore: 4, responseRate: 100 });
+    expect(d.satisfaction[2]).toMatchObject({
+      npsResponses: 2,
+      npsScore: 0,
+      csatScore: 4,
+      responseRate: 100,
+    });
     expect(d.engineers[0]).toMatchObject({ engineerName: 'Asha Rao', completedJobs: 1 });
   });
 
@@ -208,7 +230,13 @@ describePg('After-sales analytics and reports on a real PostgreSQL', () => {
 
   it('saves, runs, duplicates and deletes a scheduled report', async () => {
     const s = await reports.create(
-      { name: 'Weekly SLA', template: 'sla', frequency: 'weekly', format: 'csv', recipients: ['ops@example.com'] },
+      {
+        name: 'Weekly SLA',
+        template: 'sla',
+        frequency: 'weekly',
+        format: 'csv',
+        recipients: ['ops@example.com'],
+      },
       'manager',
     );
     expect(s.nextRunAt).toBeInstanceOf(Date);

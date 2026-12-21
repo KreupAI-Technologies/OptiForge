@@ -19,10 +19,7 @@ export class CrmCustomFieldController {
   constructor(private readonly service: CrmCustomFieldService) {}
 
   @Get()
-  findAll(
-    @Query('companyId') companyId?: string,
-    @Query('module') module?: string,
-  ) {
+  findAll(@Query('companyId') companyId?: string, @Query('module') module?: string) {
     return this.service.findAll({ companyId, module });
   }
 
@@ -38,7 +35,10 @@ export class CrmCustomFieldController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmCustomField)) data: Partial<CrmCustomField>) {
+  update(
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CrmCustomField)) data: Partial<CrmCustomField>,
+  ) {
     return this.service.update(id, data);
   }
 

@@ -54,12 +54,18 @@ function trimOrNull(v: unknown, max: number): string | null {
  * Problems with a settings payload, as messages a person can act on.
  * Exported for tests.
  */
-export function emailSettingsProblems(s: Pick<EmailSettings, 'useOwnServer' | 'host' | 'port' | 'security' | 'fromEmail' | 'replyTo' | 'username'> & { hasPassword: boolean }): string[] {
+export function emailSettingsProblems(
+  s: Pick<
+    EmailSettings,
+    'useOwnServer' | 'host' | 'port' | 'security' | 'fromEmail' | 'replyTo' | 'username'
+  > & { hasPassword: boolean },
+): string[] {
   const problems: string[] = [];
   if (s.fromEmail && !EMAIL.test(s.fromEmail)) problems.push('Sender email is not a valid address');
   if (s.replyTo && !EMAIL.test(s.replyTo)) problems.push('Reply-to is not a valid address');
   if (!SECURITY.includes(s.security)) problems.push('Encryption must be STARTTLS, SSL or none');
-  if (!Number.isInteger(s.port) || s.port < 1 || s.port > 65535) problems.push('Port must be between 1 and 65535');
+  if (!Number.isInteger(s.port) || s.port < 1 || s.port > 65535)
+    problems.push('Port must be between 1 and 65535');
   if (s.useOwnServer) {
     if (!s.host) problems.push('SMTP host is required to use your own server');
     else if (!HOST.test(s.host)) problems.push('SMTP host must be a host name or IP address');
@@ -79,7 +85,8 @@ export class EmailSettingsService {
 
   private companyId(): string {
     const id = TenantContext.companyId();
-    if (!id) throw new ForbiddenException('Pick a company first: email settings belong to a company');
+    if (!id)
+      throw new ForbiddenException('Pick a company first: email settings belong to a company');
     return id;
   }
 
@@ -111,7 +118,15 @@ export class EmailSettingsService {
   /** Applies `input` over the saved row (or defaults) without saving. */
   private async merged(companyId: string, input: EmailSettingsInput): Promise<EmailSettings> {
     const existing = await this.settingsRepo.findOne({ where: { companyId } });
-    const row = existing ?? this.settingsRepo.create({ companyId, sendingEnabled: true, useOwnServer: false, port: 587, security: 'starttls' });
+    const row =
+      existing ??
+      this.settingsRepo.create({
+        companyId,
+        sendingEnabled: true,
+        useOwnServer: false,
+        port: 587,
+        security: 'starttls',
+      });
     if (input.sendingEnabled !== undefined) row.sendingEnabled = Boolean(input.sendingEnabled);
     if (input.useOwnServer !== undefined) row.useOwnServer = Boolean(input.useOwnServer);
     if (input.host !== undefined) row.host = trimOrNull(input.host, 255)?.toLowerCase() ?? null;
@@ -144,7 +159,10 @@ export class EmailSettingsService {
    * Really sends a test email, through the settings on screen (unsaved changes
    * included, so a server can be tried before saving) and logs the result.
    */
-  async sendTest(input: { toAddress?: string; settings?: EmailSettingsInput }): Promise<{ success: boolean; message: string; server: string }> {
+  async sendTest(input: {
+    toAddress?: string;
+    settings?: EmailSettingsInput;
+  }): Promise<{ success: boolean; message: string; server: string }> {
     const companyId = this.companyId();
     const to = (input?.toAddress ?? '').trim();
     if (!EMAIL.test(to)) throw new BadRequestException('Enter a valid recipient address');
@@ -168,16 +186,26 @@ export class EmailSettingsService {
       error: result.error ?? null,
       attachmentCount: 0,
     });
-    const via = result.server === 'company' ? `your server ${draft.host}` : 'the platform mail server';
+    const via =
+      result.server === 'company' ? `your server ${draft.host}` : 'the platform mail server';
     return {
       success: result.status === 'sent',
       server: result.server,
-      message: result.status === 'sent' ? `Test email sent to ${to} via ${via}.` : `Sending via ${via} failed: ${result.error}`,
+      message:
+        result.status === 'sent'
+          ? `Test email sent to ${to} via ${via}.`
+          : `Sending via ${via} failed: ${result.error}`,
     };
   }
 
   /** Delivery figures from the email log of the signed-in company. */
-  async stats(): Promise<{ sent24h: number; sentThisMonth: number; failed: number; skipped: number; deliveryRate: number }> {
+  async stats(): Promise<{
+    sent24h: number;
+    sentThisMonth: number;
+    failed: number;
+    skipped: number;
+    deliveryRate: number;
+  }> {
     const companyId = this.companyId();
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -210,7 +238,8 @@ export class EmailSettingsService {
     const companyId = this.companyId();
     const take = Math.min(Math.max(Number(opts.limit) || 50, 1), 200);
     const where: Record<string, unknown> = { companyId };
-    if (opts.status && ['sent', 'failed', 'skipped'].includes(opts.status)) where.status = opts.status;
+    if (opts.status && ['sent', 'failed', 'skipped'].includes(opts.status))
+      where.status = opts.status;
     return this.logRepo.find({ where, order: { createdAt: 'DESC' }, take });
   }
 }

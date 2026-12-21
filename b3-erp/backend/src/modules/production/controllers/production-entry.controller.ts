@@ -1,9 +1,22 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProductionEntryService } from '../services/production-entry.service';
-import { CreateProductionEntryDto, UpdateProductionEntryDto, ProductionEntryResponseDto } from '../dto';
+import {
+  CreateProductionEntryDto,
+  UpdateProductionEntryDto,
+  ProductionEntryResponseDto,
+} from '../dto';
 import { SessionActor } from '../../../common/decorators/session-actor.decorator';
 
 @ApiTags('Production - Production Entry')
@@ -44,7 +57,10 @@ export class ProductionEntryController {
   @ApiOperation({ summary: 'Update production entry' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: ProductionEntryResponseDto })
-  async update(@Param('id') id: string, @Body() updateDto: UpdateProductionEntryDto): Promise<ProductionEntryResponseDto> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateProductionEntryDto,
+  ): Promise<ProductionEntryResponseDto> {
     return this.productionEntryService.update(id, updateDto);
   }
 
@@ -59,7 +75,10 @@ export class ProductionEntryController {
   @Post(':id/post')
   @ApiOperation({ summary: 'Post production to inventory' })
   @ApiParam({ name: 'id' })
-  async postProduction(@Param('id') id: string, @SessionActor('postedBy') postedBy: string): Promise<ProductionEntryResponseDto> {
+  async postProduction(
+    @Param('id') id: string,
+    @SessionActor('postedBy') postedBy: string,
+  ): Promise<ProductionEntryResponseDto> {
     return this.productionEntryService.postProduction(id, postedBy);
   }
 

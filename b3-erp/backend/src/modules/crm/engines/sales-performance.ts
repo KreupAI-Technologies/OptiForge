@@ -30,7 +30,10 @@ export interface MemberPerformance {
   activities: { calls: number; emails: number; meetings: number; tasks: number };
 }
 
-const key = (v: unknown) => String(v ?? '').trim().toLowerCase();
+const key = (v: unknown) =>
+  String(v ?? '')
+    .trim()
+    .toLowerCase();
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function memberKeys(member: { name?: string | null; email?: string | null }): Set<string> {
@@ -51,7 +54,11 @@ export function memberPerformance(
   const revenue = value(won);
   const quota = Number(member.quota) || 0;
   const cycleDays = won
-    .map((l) => (new Date(l.updatedAt as any).getTime() - new Date(l.createdAt as any).getTime()) / 86400000)
+    .map(
+      (l) =>
+        (new Date(l.updatedAt as any).getTime() - new Date(l.createdAt as any).getTime()) /
+        86400000,
+    )
     .filter((d) => Number.isFinite(d) && d >= 0);
   const acts = activities.filter((a) => keys.has(key(a.assignedTo)));
   const count = (t: string) => acts.filter((a) => a.type === t).length;
@@ -64,14 +71,22 @@ export function memberPerformance(
     pipelineValue: value(open),
     winRate: won.length + lost.length ? round1((won.length / (won.length + lost.length)) * 100) : 0,
     avgDealSize: won.length ? Math.round(revenue / won.length) : 0,
-    salesCycle: cycleDays.length ? Math.round(cycleDays.reduce((a, b) => a + b, 0) / cycleDays.length) : 0,
+    salesCycle: cycleDays.length
+      ? Math.round(cycleDays.reduce((a, b) => a + b, 0) / cycleDays.length)
+      : 0,
     leadConversion: own.length ? round1((won.length / own.length) * 100) : 0,
-    activities: { calls: count('call'), emails: count('email'), meetings: count('meeting'), tasks: count('task') },
+    activities: {
+      calls: count('call'),
+      emails: count('email'),
+      meetings: count('meeting'),
+      tasks: count('task'),
+    },
   };
 }
 
 export function teamSummary(members: Array<{ performance: MemberPerformance }>) {
-  const sum = (f: (p: MemberPerformance) => number) => members.reduce((s, m) => s + f(m.performance), 0);
+  const sum = (f: (p: MemberPerformance) => number) =>
+    members.reduce((s, m) => s + f(m.performance), 0);
   const totalRevenue = sum((p) => p.revenue);
   const totalQuota = sum((p) => p.quota);
   const withRate = members.filter((m) => m.performance.winRate > 0);
@@ -82,6 +97,8 @@ export function teamSummary(members: Array<{ performance: MemberPerformance }>) 
     quotaAttainment: totalQuota ? round1((totalRevenue / totalQuota) * 100) : 0,
     activeDeals: sum((p) => p.activePipeline),
     wonDeals: sum((p) => p.dealsWon),
-    avgWinRate: withRate.length ? round1(withRate.reduce((s, m) => s + m.performance.winRate, 0) / withRate.length) : 0,
+    avgWinRate: withRate.length
+      ? round1(withRate.reduce((s, m) => s + m.performance.winRate, 0) / withRate.length)
+      : 0,
   };
 }

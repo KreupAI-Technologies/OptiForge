@@ -19,7 +19,8 @@ export interface TargetContribution {
 
 const DAY = 86_400_000;
 const round2 = (v: number) => Math.round(v * 100) / 100;
-const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : '');
+const iso = (d: Date | string | null | undefined) =>
+  d ? new Date(d).toISOString().slice(0, 10) : '';
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
@@ -74,7 +75,11 @@ export class SalesTargetService {
       startDate: dto.startDate ? new Date(dto.startDate) : row.startDate,
       endDate: dto.endDate ? new Date(dto.endDate) : row.endDate,
     };
-    this.check({ ...merged, startDate: iso(merged.startDate), endDate: iso(merged.endDate) } as CreateSalesTargetDto);
+    this.check({
+      ...merged,
+      startDate: iso(merged.startDate),
+      endDate: iso(merged.endDate),
+    } as CreateSalesTargetDto);
     return this.measure(await this.repo.save(merged));
   }
 
@@ -89,12 +94,19 @@ export class SalesTargetService {
     return row;
   }
 
-  private check(t: Pick<CreateSalesTargetDto, 'type' | 'startDate' | 'endDate' | 'assignedTo' | 'category' | 'region'>) {
+  private check(
+    t: Pick<
+      CreateSalesTargetDto,
+      'type' | 'startDate' | 'endDate' | 'assignedTo' | 'category' | 'region'
+    >,
+  ) {
     if (!t.startDate || !t.endDate || new Date(t.endDate) < new Date(t.startDate)) {
       throw new BadRequestException('The target period must end on or after its start');
     }
     if (t.type === 'individual' && !t.assignedTo?.trim()) {
-      throw new BadRequestException('An individual target needs the sales person it is assigned to');
+      throw new BadRequestException(
+        'An individual target needs the sales person it is assigned to',
+      );
     }
     if (t.type === 'category' && !t.category?.trim()) {
       throw new BadRequestException('A category target needs the product category');
@@ -122,7 +134,9 @@ export class SalesTargetService {
           .filter((o) => same(o.salesPerson || o.createdBy, t.assignedTo ?? ''))
           .map((o) => row(o, o.net));
       case 'regional':
-        return orders.filter((o) => o.region && same(o.region, t.region ?? '')).map((o) => row(o, o.net));
+        return orders
+          .filter((o) => o.region && same(o.region, t.region ?? ''))
+          .map((o) => row(o, o.net));
       case 'category': {
         const codes = new Set(
           (await this.priceList.find({ where: { category: t.category } }))
@@ -130,7 +144,12 @@ export class SalesTargetService {
             .filter(Boolean),
         );
         return orders
-          .map((o) => row(o, o.lines.filter((l) => codes.has(l.itemCode)).reduce((s, l) => s + l.net, 0)))
+          .map((o) =>
+            row(
+              o,
+              o.lines.filter((l) => codes.has(l.itemCode)).reduce((s, l) => s + l.net, 0),
+            ),
+          )
           .filter((c) => c.value > 0);
       }
       default:
@@ -148,7 +167,8 @@ export class SalesTargetService {
     const end = t.endDate ? endOfDay(t.endDate).getTime() : now;
     const daysRemaining = Math.max(0, Math.ceil((end - now) / DAY));
     // Where the target should be by now, if sales came in evenly over the period.
-    const expected = end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) * 100 : 100;
+    const expected =
+      end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) * 100 : 100;
     let status: string;
     if (progress >= 100) status = 'exceeded';
     else if (now > end) status = 'behind';

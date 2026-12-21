@@ -15,7 +15,11 @@ export class MarketplaceController {
     @Query('category') category?: string,
     @Query('supplierId') supplierId?: string,
   ) {
-    return this.service.listCatalog(companyOr(companyId, 'default'), { search, category, supplierId });
+    return this.service.listCatalog(companyOr(companyId, 'default'), {
+      search,
+      category,
+      supplierId,
+    });
   }
 
   /** Creates a draft purchase requisition from the cart. */
