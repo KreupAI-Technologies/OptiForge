@@ -121,7 +121,7 @@ export class SupplierPortalService {
       .addSelect('COUNT(po.id)', 'orders')
       .addSelect('COALESCE(SUM(po.totalAmount), 0)', 'spend')
       .addSelect(
-        `SUM(CASE WHEN LOWER(po.status) IN (:...openStatuses) THEN 1 ELSE 0 END)`,
+        `SUM(CASE WHEN LOWER(po.status::text) IN (:...openStatuses) THEN 1 ELSE 0 END)`,
         'activeOrders',
       )
       .setParameter('openStatuses', openStatuses)

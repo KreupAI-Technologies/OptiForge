@@ -271,6 +271,19 @@ describe('AuthService', () => {
             expect(userService.findOne).toHaveBeenCalledTimes(1);
         });
 
+        it('a new sign-in drops the cached identity (password just changed)', async () => {
+            userService.findOne.mockResolvedValue(
+                UserFactory.create({ id: 'uuid-1', status: UserStatus.ACTIVE, mustChangePassword: true } as any) as any,
+            );
+            expect((await service.currentIdentity('uuid-1'))?.mustChangePassword).toBe(true);
+            userService.findOne.mockResolvedValue(
+                UserFactory.create({ id: 'uuid-1', status: UserStatus.ACTIVE, mustChangePassword: false } as any) as any,
+            );
+            jwtService.sign.mockReturnValue('t');
+            await service.login({ id: 'uuid-1' });
+            expect((await service.currentIdentity('uuid-1'))?.mustChangePassword).toBe(false);
+        });
+
         it('is null for a user that no longer exists', async () => {
             userService.findOne.mockRejectedValue(new NotFoundException());
             await expect(service.currentIdentity('gone')).resolves.toBeNull();

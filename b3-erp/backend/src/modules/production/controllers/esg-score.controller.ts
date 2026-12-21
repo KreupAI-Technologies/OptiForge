@@ -50,7 +50,8 @@ export class ESGScoreController {
     @Query('companyId') companyId: string,
     @Query('periods') periods?: number,
   ): Promise<any> {
-    return this.esgScoreService.getScoreTrend(companyId, periods);
+    const n = Number(periods);
+    return this.esgScoreService.getScoreTrend(companyId, Number.isInteger(n) && n > 0 ? Math.min(n, 40) : 4);
   }
 
   @Get(':id')

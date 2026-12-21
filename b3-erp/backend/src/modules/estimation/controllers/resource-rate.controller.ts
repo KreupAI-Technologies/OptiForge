@@ -7,8 +7,7 @@ import {
   Param,
   Patch,
   Post,
-  Query,
-} from '@nestjs/common';
+  Query, BadRequestException } from '@nestjs/common';
 import {
   EquipmentRate,
   LaborRateCard,
@@ -278,6 +277,7 @@ export class ResourceRateController {
     @Headers('x-company-id') companyId: string,
     @Query('serviceName') serviceName: string,
   ): Promise<SubcontractorRate[]> {
+    if (!serviceName?.trim()) throw new BadRequestException('serviceName is required');
     return this.resourceRateService.findSubcontractorsByService(
       companyId,
       serviceName,

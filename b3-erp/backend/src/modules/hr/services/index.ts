@@ -33,7 +33,6 @@ export * from './document-management.service';
 
 // Performance Management & Training Development
 export * from './performance-management.service';
-export * from './training-development.service';
 
 // HR Compliance
 export * from './hr-compliance.service';

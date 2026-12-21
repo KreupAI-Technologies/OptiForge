@@ -2,7 +2,8 @@
  * Checks the Prisma schema against a database built from the TypeORM
  * migrations: every Prisma model needs its table, every scalar field a column
  * of a type Prisma can read and write, and no NOT NULL column without a
- * default may be missing from the model (Prisma could not insert a row).
+ * default may be missing from the model (Prisma could not insert a row), and
+ * a field Prisma requires must not sit on a nullable column (it could not read one).
  *
  * Used by `npm run migration:check`; returns one line per problem.
  */
@@ -68,6 +69,13 @@ export async function prismaColumnProblems(ds: DataSource): Promise<string[]> {
       if (!ok) {
         problems.push(
           `${m.name}.${f.name}: ${f.type}${f.isList ? '[]' : ''} on "${table}.${name}" (${col.data_type})`,
+        );
+      }
+      // A required field over a nullable column: Prisma throws on any row
+      // where it is null (rows written by TypeORM or SQL leave it out).
+      if (f.isRequired && !f.isList && col.is_nullable === 'YES') {
+        problems.push(
+          `${m.name}.${f.name}: required in Prisma but "${table}.${name}" allows NULL (make it optional, or NOT NULL by migration)`,
         );
       }
     }

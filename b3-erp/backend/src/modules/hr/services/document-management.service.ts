@@ -938,7 +938,7 @@ export class DocumentManagementService {
                 return acc;
             }, {} as Record<string, number>),
             byType: byType.reduce((acc, item) => {
-                acc[item.certificateType] = item._count.id;
+                acc[item.certificateType ?? 'Unspecified'] = item._count.id;
                 return acc;
             }, {} as Record<string, number>),
         };

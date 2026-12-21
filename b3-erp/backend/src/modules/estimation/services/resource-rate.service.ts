@@ -436,7 +436,7 @@ export class ResourceRateService {
       .createQueryBuilder('rate')
       .where('rate.companyId = :companyId', { companyId })
       .andWhere('rate.isActive = :isActive', { isActive: true })
-      .andWhere("rate.services @> :service", {
+      .andWhere("rate.services::jsonb @> CAST(:service AS jsonb)", {
         service: JSON.stringify([{ serviceName }]),
       })
       .orderBy('rate.isPreferred', 'DESC')
