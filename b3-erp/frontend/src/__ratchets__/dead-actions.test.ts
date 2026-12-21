@@ -12,6 +12,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import { countByFile, DeadAction, findDeadActions, findDeadButtons, findLocalOnlySaves } from './dead-actions';
 
 const SRC = path.resolve(__dirname, '..');
@@ -52,7 +53,7 @@ ratchet('buttons with no behaviour', 'dead-buttons-baseline.json', findDeadButto
 ratchet('record saves that only change page state', 'local-saves-baseline.json', findLocalOnlySaves(SRC));
 
 describe('detectors', () => {
-  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dead-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dead-'));
   fs.writeFileSync(
     path.join(dir, 'x.tsx'),
     "const handleSave = () => { console.log('Saving', data); onClose(); };\n" +
@@ -71,7 +72,7 @@ describe('detectors', () => {
   });
 
   it('finds a record save that only changes page state', () => {
-    const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'local-'));
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'local-'));
     fs.writeFileSync(
       path.join(d, 'y.tsx'),
       'const handleSavePlan = () => { setPlans([...plans, plan]); toast({ title: "Saved" }); };\n' +

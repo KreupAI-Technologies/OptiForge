@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import ExcelJS from 'exceljs';
 import { read, toXlsxBuffer, utils } from './xlsx-export';
 
 describe('xlsx-export (exceljs replacement for SheetJS)', () => {
@@ -22,7 +23,6 @@ describe('xlsx-export (exceljs replacement for SheetJS)', () => {
     ]);
     expect(back.Sheets.Summary.rows[1]).toEqual(['Total', 1500.5]);
 
-    const ExcelJS = require('exceljs');
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(await toXlsxBuffer(wb));
     const sheet = book.getWorksheet('Expenses');
