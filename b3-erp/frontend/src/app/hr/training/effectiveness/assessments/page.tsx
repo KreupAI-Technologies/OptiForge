@@ -21,6 +21,18 @@ import {
   Cell
 } from 'recharts';
 
+/** A question as stored on the assessment (the server grades against it). */
+export interface AssessmentQuestion {
+  id?: string;
+  questionId?: string;
+  q?: string;
+  question?: string;
+  type?: string;
+  marks?: number;
+  options?: string[];
+  correctAnswer?: string;
+}
+
 interface AssessmentRow {
   id: number | string;
   title: string;
@@ -28,10 +40,20 @@ interface AssessmentRow {
   totalMarks: number;
   passingMarks: number;
   isActive: boolean;
+  questions: AssessmentQuestion[];
 }
 
+interface DraftQuestion {
+  question: string;
+  marks: number;
+  options: string;
+  correctAnswer: string;
+}
+
+const blankQuestion = (): DraftQuestion => ({ question: '', marks: 5, options: '', correctAnswer: '' });
+const questionText = (q: AssessmentQuestion) => q.question ?? q.q ?? '';
+
 export default function AssessmentsPage() {
-  const [timeRange, setTimeRange] = useState('This Month');
   const [assessments, setAssessments] = useState<AssessmentRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -39,10 +61,13 @@ export default function AssessmentsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [selectedResult, setSelectedResult] = useState<AssessmentRow | null>(null);
   const [form, setForm] = useState({ title: '', assessmentType: 'quiz', passingMarks: 70, totalMarks: 100 });
+  const [draftQuestions, setDraftQuestions] = useState<DraftQuestion[]>([blankQuestion()]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [attemptRow, setAttemptRow] = useState<AssessmentRow | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -76,6 +101,7 @@ export default function AssessmentsPage() {
         totalMarks: Number(r.totalMarks ?? 0),
         passingMarks: Number(r.passingMarks ?? 0),
         isActive: Boolean(r.isActive),
+        questions: Array.isArray(r.questions) ? r.questions : [],
       }));
       setAssessments(mapped);
     } catch (err) {
@@ -90,14 +116,31 @@ export default function AssessmentsPage() {
     setSaving(true);
     setSaveError(null);
     try {
+      const questions = draftQuestions
+        .filter((d) => d.question.trim())
+        .map((d, i) => {
+          const options = d.options.split(',').map((o) => o.trim()).filter(Boolean);
+          return {
+            id: `q${i + 1}`,
+            question: d.question.trim(),
+            type: options.length ? 'mcq' : 'short',
+            marks: Number(d.marks) || 0,
+            ...(options.length ? { options } : {}),
+            ...(d.correctAnswer.trim() ? { correctAnswer: d.correctAnswer.trim() } : {}),
+          };
+        });
       await TrainingDevelopmentService.createTrainingAssessment({
         title: form.title,
         assessmentType: form.assessmentType as any,
         passingMarks: Number(form.passingMarks),
-        totalMarks: Number(form.totalMarks),
+        totalMarks: questions.length
+          ? questions.reduce((sum, q) => sum + q.marks, 0)
+          : Number(form.totalMarks),
+        questions,
       } as any);
       setShowCreate(false);
       setForm({ title: '', assessmentType: 'quiz', passingMarks: 70, totalMarks: 100 });
+      setDraftQuestions([blankQuestion()]);
       await load();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to create test');
@@ -109,15 +152,15 @@ export default function AssessmentsPage() {
   const handleStartAttempt = async (row: AssessmentRow) => {
     setActionError(null);
     setActionSuccess(null);
-    setAttemptId(String(row.id));
+    setAttemptId(null);
+    setAttemptRow(null);
+    setAnswers({});
     try {
-      const attempt = await TrainingDevelopmentService.startAssessmentAttempt(
-        String(row.id),
-        '',
-        '',
-      );
+      const attempt = await TrainingDevelopmentService.startAssessmentAttempt(String(row.id));
+      if (!attempt?.id) throw new Error((attempt as any)?.message ?? 'Failed to start attempt.');
       setActionSuccess(`Attempt started for "${row.title}" (attempt #${attempt.attemptNumber}).`);
       setAttemptId(attempt.id);
+      setAttemptRow(row);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to start attempt.');
       setAttemptId(null);
@@ -129,11 +172,21 @@ export default function AssessmentsPage() {
     setActionError(null);
     setActionSuccess(null);
     try {
-      const result = await TrainingDevelopmentService.submitAssessmentAttempt(attemptId, []);
+      const questions = attemptRow?.questions ?? [];
+      const payload = questions.map((q, index) => ({
+        ...(q.id ?? q.questionId ? { questionId: String(q.id ?? q.questionId) } : { index }),
+        answer: answers[index] ?? '',
+      }));
+      const result = await TrainingDevelopmentService.submitAssessmentAttempt(attemptId, payload);
+      if (!result?.id) throw new Error((result as any)?.message ?? 'Failed to submit attempt.');
       setActionSuccess(
-        `Attempt submitted — ${result.obtainedMarks}/${result.totalMarks} (${result.isPassed ? 'Passed' : 'Not passed'}).`,
+        result.status === 'pending_review'
+          ? `Attempt submitted — ${result.obtainedMarks}/${result.totalMarks} marked automatically; written answers are waiting for review.`
+          : `Attempt submitted — ${result.obtainedMarks}/${result.totalMarks} (${result.isPassed ? 'Passed' : 'Not passed'}).`,
       );
       setAttemptId(null);
+      setAttemptRow(null);
+      setAnswers({});
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to submit attempt.');
     }
@@ -156,15 +209,6 @@ export default function AssessmentsPage() {
           <p className="text-gray-500 mt-1">Evaluate learning outcomes and test results</p>
         </div>
         <div className="flex gap-3">
-          <select
-            className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5"
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-          >
-            <option>This Month</option>
-            <option>Last Quarter</option>
-            <option>Last Year</option>
-          </select>
           <button
             onClick={() => setShowCreate(true)}
             className="inline-flex items-center px-4 py-2 bg-purple-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-purple-700 shadow-sm transition-colors"
@@ -190,16 +234,64 @@ export default function AssessmentsPage() {
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
       )}
       {actionSuccess && (
-        <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          <span>{actionSuccess}</span>
-          {attemptId && (
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{actionSuccess}</div>
+      )}
+      {attemptId && attemptRow && (
+        <div className="rounded-xl border border-purple-200 bg-white p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-gray-900">{attemptRow.title}</h2>
+            <span className="text-xs text-gray-500">Pass mark {attemptRow.passingMarks} / {attemptRow.totalMarks}</span>
+          </div>
+          {attemptRow.questions.length === 0 ? (
+            <p className="text-sm text-gray-600">This test has no questions yet, so there is nothing to answer.</p>
+          ) : (
+            <ol className="space-y-3">
+              {attemptRow.questions.map((q, i) => (
+                <li key={i} className="space-y-1">
+                  <div className="text-sm font-medium text-gray-900">
+                    {i + 1}. {questionText(q)} <span className="text-xs font-normal text-gray-500">({q.marks ?? 0} marks)</span>
+                  </div>
+                  {Array.isArray(q.options) && q.options.length > 0 ? (
+                    <div className="flex flex-wrap gap-3">
+                      {q.options.map((o) => (
+                        <label key={o} className="flex items-center gap-1 text-sm text-gray-700">
+                          <input
+                            type="radio"
+                            name={`q-${i}`}
+                            checked={answers[i] === o}
+                            onChange={() => setAnswers({ ...answers, [i]: o })}
+                          />
+                          {o}
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <textarea
+                      rows={2}
+                      value={answers[i] ?? ''}
+                      onChange={(e) => setAnswers({ ...answers, [i]: e.target.value })}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                    />
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => { setAttemptId(null); setAttemptRow(null); setAnswers({}); }}
+              className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Close
+            </button>
             <button
               onClick={handleSubmitAttempt}
-              className="ml-3 rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700"
+              disabled={attemptRow.questions.length === 0}
+              className="px-4 py-2 rounded-lg bg-purple-600 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
             >
-              Submit Attempt
+              Submit answers
             </button>
-          )}
+          </div>
         </div>
       )}
 
@@ -317,7 +409,7 @@ export default function AssessmentsPage() {
 
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">Create Test</h3>
             {saveError && (
               <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
@@ -358,11 +450,76 @@ export default function AssessmentsPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Total Marks</label>
                   <input
                     type="number"
-                    value={form.totalMarks}
+                    value={draftQuestions.some((d) => d.question.trim())
+                      ? draftQuestions.filter((d) => d.question.trim()).reduce((sum, d) => sum + (Number(d.marks) || 0), 0)
+                      : form.totalMarks}
+                    disabled={draftQuestions.some((d) => d.question.trim())}
                     onChange={(e) => setForm({ ...form, totalMarks: Number(e.target.value) })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 disabled:bg-gray-50"
                   />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-sm font-medium text-gray-700">Questions</label>
+                  <button
+                    type="button"
+                    onClick={() => setDraftQuestions([...draftQuestions, blankQuestion()])}
+                    className="text-xs font-medium text-purple-600 hover:text-purple-800"
+                  >
+                    Add question
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Give options (comma separated) and the correct answer to have a question marked automatically. Questions without an answer key are marked by a reviewer.
+                </p>
+                {draftQuestions.map((d, i) => {
+                  const set = (patch: Partial<DraftQuestion>) =>
+                    setDraftQuestions(draftQuestions.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+                  return (
+                    <div key={i} className="space-y-1 rounded-lg border border-gray-200 p-2">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder={`Question ${i + 1}`}
+                          value={d.question}
+                          onChange={(e) => set({ question: e.target.value })}
+                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                        />
+                        <input
+                          type="number"
+                          aria-label="Marks"
+                          value={d.marks}
+                          onChange={(e) => set({ marks: Number(e.target.value) })}
+                          className="w-16 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDraftQuestions(draftQuestions.filter((_, j) => j !== i))}
+                          className="text-xs text-red-600 hover:text-red-800"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Options, comma separated (optional)"
+                          value={d.options}
+                          onChange={(e) => set({ options: e.target.value })}
+                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Correct answer (optional)"
+                          value={d.correctAnswer}
+                          onChange={(e) => set({ correctAnswer: e.target.value })}
+                          className="flex-1 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">

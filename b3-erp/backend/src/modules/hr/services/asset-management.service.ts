@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
@@ -253,6 +253,9 @@ export class AssetManagementService {
         if (!allocation) {
             throw new NotFoundException(`Allocation ${allocationId} not found`);
         }
+        if (!allocation.assetId) {
+            throw new BadRequestException(`Allocation ${allocationId} names no asset`);
+        }
 
         await this.prisma.asset.update({
             where: { id: allocation.assetId },
@@ -463,6 +466,9 @@ export class AssetManagementService {
         });
         if (!transfer) {
             throw new NotFoundException(`Transfer ${id} not found`);
+        }
+        if (!transfer.assetId) {
+            throw new BadRequestException(`Transfer ${id} names no asset`);
         }
 
         await this.prisma.asset.update({

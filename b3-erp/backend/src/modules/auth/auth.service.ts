@@ -225,6 +225,9 @@ export class AuthService {
             throw new UnauthorizedException('Account is not active');
         }
         await this.assertNetworkAllowed(fullUser, client.ip);
+        // A new sign-in starts from the identity just read, not a cached copy
+        // (e.g. one still saying the password must be changed).
+        this.identityCache.delete(fullUser.id);
         const payload = {
             username: fullUser.username,
             sub: fullUser.id,

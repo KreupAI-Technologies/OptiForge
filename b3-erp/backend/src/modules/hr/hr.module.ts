@@ -405,7 +405,6 @@ import { SkillSeederService } from './services/skill-seeder.service';
 import { AssetManagementService } from './services/asset-management.service';
 import { DocumentManagementService } from './services/document-management.service';
 import { PerformanceManagementService } from './services/performance-management.service';
-import { TrainingDevelopmentService } from './services/training-development.service';
 import { HRComplianceService } from './services/hr-compliance.service';
 
 // Net-new HR Training subsystem (schedules, attendance, waitlist, certifications,
@@ -905,7 +904,6 @@ import { NotificationsModule } from '../notifications/notifications.module';
     DocumentManagementService,
     // Performance Management & Training Development
     PerformanceManagementService,
-    TrainingDevelopmentService,
     // HR Compliance
     HRComplianceService,
   ],
@@ -943,7 +941,6 @@ import { NotificationsModule } from '../notifications/notifications.module';
     DocumentManagementService,
     // Performance Management & Training Development
     PerformanceManagementService,
-    TrainingDevelopmentService,
     // HR Compliance
     HRComplianceService,
   ],

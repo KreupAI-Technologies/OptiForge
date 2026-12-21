@@ -438,7 +438,9 @@ export interface TrainingAssessmentAttempt {
 }
 
 export interface AssessmentAnswer {
-  questionId: string;
+  questionId?: string;
+  /** Position of the question when it has no id. */
+  index?: number;
   answer: string;
   isCorrect?: boolean;
   marksObtained?: number;
@@ -1133,17 +1135,19 @@ export class TrainingDevelopmentService {
         passingMarks: data.passingMarks,
         durationMinutes: data.durationMinutes,
         attemptsAllowed: data.attemptsAllowed,
+        questions: (data as { questions?: unknown }).questions,
       }),
     });
     return response.json();
   }
 
-  static async startAssessmentAttempt(assessmentId: string, enrollmentId: string, employeeId: string): Promise<TrainingAssessmentAttempt> {
-    // NestJS: POST /hr/training-assessments/:id/attempt (companyId in body).
+  static async startAssessmentAttempt(assessmentId: string, enrollmentId?: string): Promise<TrainingAssessmentAttempt> {
+    // NestJS: POST /hr/training-assessments/:id/attempt. The attempt is the
+    // signed-in user's own: the server takes the employee from the session.
     const response = await trainFetch(`/hr/training-assessments/${assessmentId}/attempt`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyId: COMPANY_ID, enrollmentId, employeeId }),
+      body: JSON.stringify({ companyId: COMPANY_ID, enrollmentId }),
     });
     return response.json();
   }

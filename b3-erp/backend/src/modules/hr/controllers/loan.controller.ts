@@ -9,8 +9,7 @@ import {
   Param,
   Query,
   HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+  HttpStatus, BadRequestException } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -125,7 +124,12 @@ export class LoanController {
     @Query('month') month: number,
     @Query('year') year: number,
   ) {
-    return this.loanService.getPendingEMIs(companyId, month, year);
+    const m = Number(month);
+    const y = Number(year);
+    if (!Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(y) || y < 1900) {
+      throw new BadRequestException('month (1-12) and year are required');
+    }
+    return this.loanService.getPendingEMIs(companyId, m, y);
   }
   @Get(':id')
   @ApiOperation({ summary: 'Get loan by ID' })

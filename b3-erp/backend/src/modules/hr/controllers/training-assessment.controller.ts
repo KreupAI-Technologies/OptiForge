@@ -13,6 +13,7 @@ import { TrainingAssessmentService } from '../services/training-assessment.servi
 import { TrainingAssessment } from '../entities/training-assessment.entity';
 import { TrainingAssessmentAttempt } from '../entities/training-assessment-attempt.entity';
 
+import { withoutAnswerKeys } from '../services/assessment-grading';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Training Assessments')
@@ -27,26 +28,23 @@ export class TrainingAssessmentController {
     @Query('scheduleId') scheduleId?: string,
     @Query('assessmentType') assessmentType?: string,
   ): Promise<TrainingAssessment[]> {
-    return this.service.findAll(companyOr(companyId, 'company-1'), {
-      programId,
-      scheduleId,
-      assessmentType,
-    });
+    return this.service
+      .findAll(companyOr(companyId, 'company-1'), { programId, scheduleId, assessmentType })
+      .then((rows) => rows.map(withoutAnswerKeys));
   }
 
   @Get(':id')
   findOne(@Param('id') id: string): Promise<TrainingAssessment> {
-    return this.service.findOne(id);
+    return this.service.findOne(id).then(withoutAnswerKeys);
   }
 
   @Post()
   create(
     @Body(new EntityBodyPipe(TrainingAssessment)) body: Partial<TrainingAssessment> & { companyId: string },
   ): Promise<TrainingAssessment> {
-    return this.service.create({
-      ...body,
-      companyId: companyOr(body.companyId, 'company-1'),
-    });
+    return this.service
+      .create({ ...body, companyId: companyOr(body.companyId, 'company-1') })
+      .then(withoutAnswerKeys);
   }
 
   @Put(':id')
@@ -54,22 +52,18 @@ export class TrainingAssessmentController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(TrainingAssessment)) body: Partial<TrainingAssessment>,
   ): Promise<TrainingAssessment> {
-    return this.service.update(id, body);
+    return this.service.update(id, body).then(withoutAnswerKeys);
   }
 
   @Post(':id/attempt')
   startAttempt(
     @Param('id') id: string,
     @Body()
-    body: {
-      companyId?: string;
-      enrollmentId?: string;
-      employeeId?: string;
-      employeeName?: string;
-    },
+    body: { companyId?: string; enrollmentId?: string },
   ): Promise<TrainingAssessmentAttempt> {
+    // The attempt is the signed-in user's own (employee from the session).
     return this.service.startAttempt(id, {
-      ...body,
+      enrollmentId: body?.enrollmentId,
       companyId: companyOr(body?.companyId, 'company-1'),
     });
   }

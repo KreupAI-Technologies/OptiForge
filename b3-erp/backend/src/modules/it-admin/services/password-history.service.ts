@@ -48,13 +48,19 @@ export class PasswordHistoryService {
     newPassword: string,
     historyCount: number = 5,
   ): Promise<boolean> {
-    const history = await this.getUserHistory(userId, historyCount);
+    if (historyCount <= 0) return true;
+    // passwordHash is select:false on the entity, so it has to be asked for.
+    const history = await this.repository
+      .createQueryBuilder('h')
+      .addSelect('h.passwordHash')
+      .where('h.userId = :userId', { userId })
+      .orderBy('h.createdAt', 'DESC')
+      .take(historyCount)
+      .getMany();
 
     for (const record of history) {
-      const isSame = await bcrypt.compare(newPassword, record.passwordHash);
-      if (isSame) {
-        return false;
-      }
+      if (!record.passwordHash) continue;
+      if (await bcrypt.compare(newPassword, record.passwordHash)) return false;
     }
 
     return true;

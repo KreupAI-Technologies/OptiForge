@@ -270,15 +270,15 @@ model Plant {
 }
 
 model Warehouse {
-  id            String  @id @default(uuid())
-  warehouseCode String  @unique @map("warehouseCode")
-  warehouseName String  @map("warehouseName")
-  companyId     String
-  company       Company @relation(fields: [companyId], references: [id])
+  id            String   @id @default(uuid())
+  warehouseCode String   @unique @map("warehouseCode")
+  warehouseName String   @map("warehouseName")
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id])
   branchId      String?
-  branch        Branch? @relation(fields: [branchId], references: [id])
+  branch        Branch?  @relation(fields: [branchId], references: [id])
   address       String?
-  isActive      Boolean @default(true)
+  isActive      Boolean  @default(true)
 
   warehouseType          String   @default("Main Warehouse")
   status                 String   @default("Active")
@@ -815,11 +815,11 @@ model CustomerCategory {
 }
 
 model Customer {
-  id           String @id @default(uuid())
-  customerCode String
+  id           String  @id @default(uuid())
+  customerCode String?
   customerName String
-  customerType String @default("business") // individual, business, government
-  status       String @default("active")
+  customerType String  @default("business") // individual, business, government
+  status       String  @default("active")
 
   categoryId String?
   category   CustomerCategory? @relation(fields: [categoryId], references: [id])
@@ -838,8 +838,8 @@ model Customer {
   pricing        Json? // priceList, discountPercentage, etc.
   salesInfo      Json? // salesRep, totalSales, etc.
 
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id])
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -915,8 +915,8 @@ model Employee {
   department    Department?  @relation(fields: [departmentId], references: [id])
   branchId      String?
   branch        Branch?      @relation(fields: [branchId], references: [id])
-  companyId     String
-  company       Company      @relation(fields: [companyId], references: [id])
+  companyId     String?
+  company       Company?     @relation(fields: [companyId], references: [id])
   joiningDate   DateTime?
   status        String       @default("Active") // Active, Inactive, Terminated, Resigned
   isActive      Boolean      @default(true)
@@ -933,8 +933,8 @@ model Shift {
   name      String
   startTime DateTime? @db.Time(6) // e.g., "09:00"
   endTime   DateTime? @db.Time(6) // e.g., "18:00"
-  companyId String
-  company   Company   @relation(fields: [companyId], references: [id])
+  companyId String?
+  company   Company?  @relation(fields: [companyId], references: [id])
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -948,8 +948,8 @@ model Holiday {
   date        DateTime
   name        String
   holidayType String   @default("Public") // Public, Company
-  companyId   String
-  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   String?
+  company     Company? @relation(fields: [companyId], references: [id])
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -1627,9 +1627,6 @@ model CounterMaterial {
 // System Masters
 // -----------------------------------------
 
-
-
-
 model DocumentType {
   id          String  @id @default(uuid())
   typeCode    String
@@ -1801,8 +1798,8 @@ model CrmOpportunity {
   companyId String
 
   // Relations
-  quotes     CrmQuote[]
-  contracts  CrmContract[]
+  quotes    CrmQuote[]
+  contracts CrmContract[]
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -1817,15 +1814,15 @@ model CrmOpportunity {
 // The crm_activities table is kept as legacy data and is no longer read.
 
 model CrmCampaign {
-  id             String @id @default(uuid())
-  campaignNumber String
+  id             String  @id @default(uuid())
+  campaignNumber String?
   name           String
 
   // Campaign Details
   type      String // Email, Trade Show, Webinar, Advertisement, Referral Program, Social Media, Direct Mail, Other
-  status    String   @default("Draft") // Draft, Scheduled, Active, Paused, Completed, Cancelled
-  startDate DateTime @db.Date
-  endDate   DateTime @db.Date
+  status    String    @default("Draft") // Draft, Scheduled, Active, Paused, Completed, Cancelled
+  startDate DateTime? @db.Date
+  endDate   DateTime? @db.Date
 
   description    String?
   objective      String?
@@ -1857,7 +1854,7 @@ model CrmCampaign {
   tags  String?
   notes String?
 
-  companyId String
+  companyId String?
 
   // Relations
   opportunities CrmOpportunity[]
@@ -2200,7 +2197,7 @@ model CrmInteraction {
 
 model CrmSalesTerritory {
   id          String  @id @default(uuid())
-  code        String
+  code        String?
   name        String
   description String?
 
@@ -2228,7 +2225,7 @@ model CrmSalesTerritory {
   revenueTarget Float?
   leadTarget    Int?
 
-  companyId String
+  companyId String?
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -2283,9 +2280,9 @@ model CrmLeadStatus {
   isLost      Boolean @default(false)
 
   // Colors
-  color String @default("#3B82F6")
+  color String? @default("#3B82F6")
 
-  companyId String
+  companyId String?
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -2310,7 +2307,7 @@ model CrmLeadSource {
   // Cost
   costPerLead Float?
 
-  companyId String
+  companyId String?
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -2384,7 +2381,7 @@ model SalesQuotation {
   // Relations
   items SalesQuotationItem[]
 
-  companyId String
+  companyId String?
 
   createdBy String?
   createdAt DateTime @default(now())
@@ -2401,10 +2398,10 @@ model SalesQuotationItem {
   quotationId String
   quotation   SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
-  lineNumber  Int
+  lineNumber  Int?
   itemId      String?
   itemCode    String?
-  itemName    String
+  itemName    String?
   description String?
 
   quantity        Float
@@ -2414,7 +2411,7 @@ model SalesQuotationItem {
   discountAmount  Float   @default(0)
   taxRate         Float   @default(0)
   taxAmount       Float   @default(0)
-  lineTotal       Float
+  lineTotal       Float?
 
   costPrice     Float?
   marginPercent Float?
@@ -2426,8 +2423,8 @@ model SalesQuotationItem {
   notes          String?
   specifications Json?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
 
   productId   String // required by the TypeORM entity on the same table
   productCode String // required by the TypeORM entity on the same table
@@ -3007,13 +3004,13 @@ model SalesPricing {
 }
 
 model SalesPromotion {
-  id            String @id @default(uuid())
-  promotionCode String
+  id            String  @id @default(uuid())
+  promotionCode String?
 
   name        String
   description String?
 
-  promotionType String
+  promotionType String?
 
   discountType      String?
   discountValue     Float
@@ -3032,14 +3029,14 @@ model SalesPromotion {
   usageLimitPerCustomer Int?
   currentUsageCount     Int  @default(0)
 
-  startDate DateTime
+  startDate DateTime?
   endDate   DateTime?
 
   isActive Boolean @default(true)
 
   termsAndConditions String?
 
-  companyId String
+  companyId String?
 
   createdBy String?
   createdAt DateTime @default(now())
@@ -3052,7 +3049,7 @@ model SalesPromotion {
 model SalesTarget {
   id String @id @default(uuid())
 
-  targetType String
+  targetType String?
 
   salesPersonId   String?
   salesPersonName String?
@@ -3061,8 +3058,8 @@ model SalesTarget {
   territoryId     String?
   territoryName   String?
 
-  periodType    String
-  periodYear    Int
+  periodType    String?
+  periodYear    Int?
   periodMonth   Int?
   periodQuarter Int?
 
@@ -3080,7 +3077,7 @@ model SalesTarget {
 
   status String @default("active")
 
-  companyId String
+  companyId String?
 
   createdBy String?
   createdAt DateTime @default(now())
@@ -4712,16 +4709,16 @@ model ProbationPeriod {
 
 // Probation Review - Periodic reviews during probation
 model ProbationReview {
-  id            String          @id @default(uuid())
-  probationId   String
-  probation     ProbationPeriod @relation(fields: [probationId], references: [id])
-  reviewNumber  Int // 1st, 2nd, 3rd review etc.
-  reviewType    String          @default("periodic") // periodic, mid_term, final
-  scheduledDate DateTime
+  id            String           @id @default(uuid())
+  probationId   String?
+  probation     ProbationPeriod? @relation(fields: [probationId], references: [id])
+  reviewNumber  Int? // 1st, 2nd, 3rd review etc.
+  reviewType    String           @default("periodic") // periodic, mid_term, final
+  scheduledDate DateTime?
   actualDate    DateTime?
   reviewerId    String?
   reviewerName  String?
-  status        String          @default("scheduled") // scheduled, completed, cancelled
+  status        String?          @default("scheduled") // scheduled, completed, cancelled
 
   // Ratings
   performanceScore   Decimal? @db.Decimal(3, 2)
@@ -4928,20 +4925,20 @@ model ClearanceItem {
 
 // Asset Return - Assets to be returned
 model AssetReturn {
-  id             String        @id @default(uuid())
-  clearanceId    String
-  clearance      ExitClearance @relation(fields: [clearanceId], references: [id])
-  assetType      String // laptop, mobile, id_card, access_card, keys, vehicle, other
-  assetName      String
+  id             String         @id @default(uuid())
+  clearanceId    String?
+  clearance      ExitClearance? @relation(fields: [clearanceId], references: [id])
+  assetType      String? // laptop, mobile, id_card, access_card, keys, vehicle, other
+  assetName      String?
   assetTag       String?
   serialNumber   String?
-  assignedDate   DateTime?     @db.Date
+  assignedDate   DateTime?      @db.Date
   condition      String? // good, damaged, missing
-  status         String        @default("pending") // pending, returned, damaged, not_returned, written_off
+  status         String         @default("pending") // pending, returned, damaged, not_returned, written_off
   returnedAt     DateTime?
   receivedBy     String?
   damageDetails  String?
-  recoveryAmount Decimal?      @db.Decimal(15, 2)
+  recoveryAmount Decimal?       @db.Decimal(15, 2)
   remarks        String?
 
   companyId String
@@ -5323,27 +5320,27 @@ model Asset {
 
 // Asset Allocation - Track asset assignments to employees
 model AssetAllocation {
-  id               String @id @default(uuid())
-  allocationNumber String
-  assetId          String
-  asset            Asset  @relation(fields: [assetId], references: [id])
+  id               String  @id @default(uuid())
+  allocationNumber String?
+  assetId          String?
+  asset            Asset?  @relation(fields: [assetId], references: [id])
 
   // Employee info
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
 
   // Allocation details
   allocationType     String    @default("permanent") // permanent, temporary, project_based
-  allocatedDate      DateTime
+  allocatedDate      DateTime?
   expectedReturnDate DateTime? @db.Date
   actualReturnDate   DateTime? @db.Date
   returnedBy         String?
 
   // Status
-  status    String @default("active") // active, returned, transferred, lost
-  condition String @default("good") // good, fair, damaged
+  status    String  @default("active") // active, returned, transferred, lost
+  condition String? @default("good") // good, fair, damaged
 
   // Approval
   requestedBy String?
@@ -5369,26 +5366,26 @@ model AssetAllocation {
 // Asset Request - Employee requests for assets
 model AssetRequest {
   id            String  @id @default(uuid())
-  requestNumber String
+  requestNumber String?
   assetId       String?
   asset         Asset?  @relation(fields: [assetId], references: [id])
 
   // Requestor info
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
 
   // Request details
   requestType    String  @default("new") // new, replacement, upgrade, temporary
-  assetCategory  String // it_assets, office_assets, vehicles
+  assetCategory  String? // it_assets, office_assets, vehicles
   assetType      String? // laptop, desktop, mobile, printer, vehicle, etc.
   priority       String  @default("normal") // low, normal, high, urgent
   justification  String?
   specifications Json?
 
   // Timeline
-  requestDate     DateTime  @default(now()) @db.Date
+  requestDate     DateTime? @default(now()) @db.Date
   requiredByDate  DateTime?
   fulfillmentDate DateTime? @db.Date
 
@@ -5414,28 +5411,28 @@ model AssetRequest {
 
 // Asset Transfer - Transfer of assets between employees/departments
 model AssetTransfer {
-  id             String @id @default(uuid())
-  transferNumber String
-  assetId        String
-  asset          Asset  @relation(fields: [assetId], references: [id])
+  id             String  @id @default(uuid())
+  transferNumber String?
+  assetId        String?
+  asset          Asset?  @relation(fields: [assetId], references: [id])
 
   // From
-  fromEmployeeId   String
-  fromEmployeeName String
+  fromEmployeeId   String?
+  fromEmployeeName String?
   fromDepartment   String?
   fromLocation     String?
 
   // To
-  toEmployeeId   String
-  toEmployeeName String
+  toEmployeeId   String?
+  toEmployeeName String?
   toDepartment   String?
   toLocation     String?
 
   // Transfer details
-  transferType   String   @default("employee_transfer") // employee_transfer, department_transfer, location_transfer
+  transferType   String    @default("employee_transfer") // employee_transfer, department_transfer, location_transfer
   transferReason String?
-  transferDate   DateTime
-  effectiveDate  DateTime
+  transferDate   DateTime?
+  effectiveDate  DateTime?
 
   // Status
   status String @default("pending") // pending, approved, in_transit, completed, cancelled
@@ -5445,7 +5442,7 @@ model AssetTransfer {
   conditionAfter  String?
 
   // Approval
-  initiatedBy String
+  initiatedBy String?
   approvedBy  String?
   approvedAt  DateTime?
   completedBy String?
@@ -5528,8 +5525,8 @@ model MaintenanceRequest {
 // Preventive Maintenance Schedule
 model PreventiveMaintenance {
   id              String  @id @default(uuid())
-  scheduleCode    String
-  scheduleName    String
+  scheduleCode    String?
+  scheduleName    String?
   assetCategoryId String?
   assetType       String?
 
@@ -5537,7 +5534,7 @@ model PreventiveMaintenance {
   frequency           String // daily, weekly, monthly, quarterly, semi_annual, annual
   intervalDays        Int?
   lastMaintenanceDate DateTime? @db.Date
-  nextMaintenanceDate DateTime  @db.Date
+  nextMaintenanceDate DateTime? @db.Date
 
   // Checklist
   maintenanceChecklist Json?
@@ -5569,22 +5566,22 @@ model PreventiveMaintenance {
 
 // AMC Contract - Annual Maintenance Contracts
 model AMCContract {
-  id             String @id @default(uuid())
-  contractNumber String
-  contractName   String
+  id             String  @id @default(uuid())
+  contractNumber String?
+  contractName   String?
 
   // Vendor info
   vendorId      String?
-  vendorName    String
+  vendorName    String?
   vendorContact String?
   vendorEmail   String?
   vendorPhone   String?
 
   // Contract details
-  contractType String // comprehensive, non_comprehensive, labor_only, parts_only
-  startDate    DateTime @db.Date
-  endDate      DateTime @db.Date
-  autoRenewal  Boolean  @default(false)
+  contractType String? // comprehensive, non_comprehensive, labor_only, parts_only
+  startDate    DateTime? @db.Date
+  endDate      DateTime? @db.Date
+  autoRenewal  Boolean   @default(false)
 
   // Coverage
   coveredAssets   Json? // List of asset IDs or categories
@@ -5929,10 +5926,10 @@ model ComplianceDocument {
 
 // HR Policy - Company policies and handbooks
 model HRPolicy {
-  id             String @id @default(uuid())
-  policyCode     String
-  policyName     String @map("title")
-  policyCategory String // employee_handbook, leave_policy, attendance_policy, expense_policy, code_of_conduct, other
+  id             String  @id @default(uuid())
+  policyCode     String?
+  policyName     String  @map("title")
+  policyCategory String? // employee_handbook, leave_policy, attendance_policy, expense_policy, code_of_conduct, other
 
   // Content
   version String  @default("1.0")
@@ -5944,7 +5941,7 @@ model HRPolicy {
   fileUrl  String?
 
   // Effective dates
-  effectiveFrom DateTime
+  effectiveFrom DateTime?
   effectiveTo   DateTime?
 
   // Status
@@ -5981,13 +5978,13 @@ model HRPolicy {
 
 // Policy Acknowledgment - Track employee acknowledgments
 model PolicyAcknowledgment {
-  id       String   @id @default(uuid())
-  policyId String
-  policy   HRPolicy @relation(fields: [policyId], references: [id])
+  id       String    @id @default(uuid())
+  policyId String?
+  policy   HRPolicy? @relation(fields: [policyId], references: [id])
 
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
 
   status         String    @default("pending") // pending, acknowledged, declined
   acknowledgedAt DateTime?
@@ -6060,24 +6057,24 @@ model DocumentRepository {
 
 // Certificate Request - Employee certificate requests
 model CertificateRequest {
-  id            String @id @default(uuid())
-  requestNumber String
+  id            String  @id @default(uuid())
+  requestNumber String?
 
   // Employee info
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
   designation  String?
 
   // Request details
-  certificateType String // experience_certificate, salary_certificate, employment_certificate, service_certificate, bonafide_certificate
+  certificateType String? // experience_certificate, salary_certificate, employment_certificate, service_certificate, bonafide_certificate
   purpose         String?
   addressTo       String? // "To Whom It May Concern" or specific addressee
   customContent   String?
 
   // Timeline
-  requestDate    DateTime  @default(now()) @db.Date
+  requestDate    DateTime? @default(now()) @db.Date
   requiredByDate DateTime?
   issuedDate     DateTime?
 
@@ -6373,17 +6370,17 @@ model PerformanceReviewCycle {
 
 // Performance Review (individual review records)
 model PerformanceReview {
-  id         String @id @default(uuid())
-  reviewCode String
+  id         String  @id @default(uuid())
+  reviewCode String?
 
   // Review cycle link
-  reviewCycleId String
-  reviewCycle   PerformanceReviewCycle @relation(fields: [reviewCycleId], references: [id])
+  reviewCycleId String?
+  reviewCycle   PerformanceReviewCycle? @relation(fields: [reviewCycleId], references: [id])
 
   // Employee being reviewed
   employeeId           String
-  employeeName         String
-  employeeCode         String
+  employeeName         String?
+  employeeCode         String?
   department           String?
   designation          String?
   reportingManagerId   String?
@@ -6432,7 +6429,7 @@ model PerformanceReview {
   employeeAcknowledgedAt         DateTime?
   employeeAcknowledgmentComments String?
 
-  companyId String
+  companyId String?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -6445,27 +6442,27 @@ model PerformanceReview {
 
 // Review Meeting
 model ReviewMeeting {
-  id          String @id @default(uuid())
-  meetingCode String
+  id          String  @id @default(uuid())
+  meetingCode String?
 
-  reviewId String
-  review   PerformanceReview @relation(fields: [reviewId], references: [id])
+  reviewId String?
+  review   PerformanceReview? @relation(fields: [reviewId], references: [id])
 
   // Meeting details
-  meetingType   String // goal_setting, mid_cycle, final_review, feedback
-  scheduledDate DateTime @db.Date
+  meetingType   String? // goal_setting, mid_cycle, final_review, feedback
+  scheduledDate DateTime? @db.Date
   scheduledTime String?
   duration      Int? // minutes
   location      String?
   meetingLink   String?
 
   // Participants
-  organizerId   String
-  organizerName String
+  organizerId   String?
+  organizerName String?
   attendees     Json? // [{employeeId, employeeName, role}]
 
   // Status
-  status String @default("scheduled") // scheduled, completed, cancelled, rescheduled
+  status String? @default("scheduled") // scheduled, completed, cancelled, rescheduled
 
   // Meeting notes
   agenda           String?
@@ -6574,30 +6571,30 @@ model FeedbackRequest {
 
 // Recognition & Praise
 model Recognition {
-  id              String @id @default(uuid())
-  recognitionCode String
+  id              String  @id @default(uuid())
+  recognitionCode String?
 
   // Recognition giver
-  giverId         String
-  giverName       String
+  giverId         String?
+  giverName       String?
   giverDepartment String?
 
   // Recognition receiver
-  receiverId         String
-  receiverName       String
+  receiverId         String?
+  receiverName       String?
   receiverDepartment String?
 
   // Recognition details
-  recognitionType String // kudos, award, milestone, achievement, thank_you
+  recognitionType String? // kudos, award, milestone, achievement, thank_you
   category        String? // innovation, teamwork, customer_service, leadership, excellence
-  title           String
-  message         String
+  title           String?
+  message         String?
   badgeId         String? // Link to badge/award master
   badgeName       String?
 
   // Visibility and reactions
-  visibility String @default("public") // private, team, department, public
-  likes      Int    @default(0)
+  visibility String? @default("public") // private, team, department, public
+  likes      Int     @default(0)
   comments   Json? // [{employeeId, comment, timestamp}]
 
   // Points/Rewards
@@ -6664,28 +6661,28 @@ model KPIMaster {
 
 // KPI Assignment
 model KPIAssignment {
-  id             String @id @default(uuid())
-  assignmentCode String
+  id             String  @id @default(uuid())
+  assignmentCode String?
 
-  kpiId String
-  kpi   KPIMaster @relation(fields: [kpiId], references: [id])
+  kpiId String?
+  kpi   KPIMaster? @relation(fields: [kpiId], references: [id])
 
   // Assignment target
-  assigneeType String // employee, team, department
-  assigneeId   String
-  assigneeName String
+  assigneeType String? // employee, team, department
+  assigneeId   String?
+  assigneeName String?
   department   String?
 
   // Period
-  periodType  String // monthly, quarterly, annually
-  periodStart DateTime
-  periodEnd   DateTime
+  periodType  String? // monthly, quarterly, annually
+  periodStart DateTime?
+  periodEnd   DateTime?
   fiscalYear  String?
 
   // Target
-  targetValue   Decimal
+  targetValue   Decimal?
   stretchTarget Decimal?
-  weightage     Decimal  @default(100)
+  weightage     Decimal? @default(100)
 
   // Achievement
   actualValue        Decimal?
@@ -6693,10 +6690,10 @@ model KPIAssignment {
   rating             Decimal?
 
   // Status
-  status String @default("active") // active, completed, cancelled
+  status String? @default("active") // active, completed, cancelled
 
   // Notes
-  assignedBy String
+  assignedBy String?
   assignedAt DateTime @default(now())
   notes      String?
 
@@ -6902,21 +6899,21 @@ model PerformanceManagementSettings {
 // Training Program
 model TrainingProgram {
   id          String  @id @default(uuid())
-  programCode String
-  programName String
+  programCode String?
+  programName String?
   description String?
 
   // Program classification
-  programType String // internal, external, online, blended, on_the_job
-  category    String // technical, soft_skills, compliance, leadership, safety, product
+  programType String? // internal, external, online, blended, on_the_job
+  category    String? // technical, soft_skills, compliance, leadership, safety, product
   subCategory String?
 
   // Delivery
-  deliveryMode String // classroom, online, virtual, self_paced, workshop
-  language     String @default("English")
+  deliveryMode String? // classroom, online, virtual, self_paced, workshop
+  language     String  @default("English")
 
   // Duration
-  durationHours Decimal
+  durationHours Decimal?
   durationDays  Decimal?
 
   // Capacity
@@ -6969,32 +6966,32 @@ model TrainingProgram {
 
 // Training Schedule
 model TrainingSchedule {
-  id           String @id @default(uuid())
-  scheduleCode String
+  id           String  @id @default(uuid())
+  scheduleCode String?
 
-  programId String
-  program   TrainingProgram @relation(fields: [programId], references: [id])
+  programId String?
+  program   TrainingProgram? @relation(fields: [programId], references: [id])
 
   // Schedule details
   batchName String?
-  startDate DateTime @db.Date
-  endDate   DateTime @db.Date
+  startDate DateTime? @db.Date
+  endDate   DateTime? @db.Date
   startTime String?
   endTime   String?
-  timezone  String   @default("Asia/Kolkata")
+  timezone  String    @default("Asia/Kolkata")
 
   // Location
-  locationType String // physical, virtual, hybrid
+  locationType String? // physical, virtual, hybrid
   venue        String?
   address      String?
   meetingLink  String?
   meetingId    String?
 
   // Capacity
-  maxParticipants Int
-  registeredCount Int @default(0)
-  attendedCount   Int @default(0)
-  waitlistCount   Int @default(0)
+  maxParticipants Int?
+  registeredCount Int  @default(0)
+  attendedCount   Int  @default(0)
+  waitlistCount   Int  @default(0)
 
   // Trainer
   trainerId    String?
@@ -7038,19 +7035,19 @@ model TrainingSchedule {
 
 // Training Enrollment
 model TrainingEnrollment {
-  id             String @id @default(uuid())
-  enrollmentCode String
+  id             String  @id @default(uuid())
+  enrollmentCode String?
 
-  programId String
-  program   TrainingProgram @relation(fields: [programId], references: [id])
+  programId String?
+  program   TrainingProgram? @relation(fields: [programId], references: [id])
 
   scheduleId String?
   schedule   TrainingSchedule? @relation(fields: [scheduleId], references: [id])
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
   designation  String?
   managerId    String?
@@ -7112,16 +7109,16 @@ model TrainingEnrollment {
 model TrainingAttendance {
   id String @id @default(uuid())
 
-  scheduleId String
-  schedule   TrainingSchedule @relation(fields: [scheduleId], references: [id])
+  scheduleId String?
+  schedule   TrainingSchedule? @relation(fields: [scheduleId], references: [id])
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
 
   // Session details
-  sessionDate   DateTime
+  sessionDate   DateTime?
   sessionNumber Int?
   sessionTopic  String?
 
@@ -7147,16 +7144,16 @@ model TrainingAttendance {
 
 // Training Waitlist
 model TrainingWaitlist {
-  id           String @id @default(uuid())
-  waitlistCode String
+  id           String  @id @default(uuid())
+  waitlistCode String?
 
-  scheduleId String
-  schedule   TrainingSchedule @relation(fields: [scheduleId], references: [id])
+  scheduleId String?
+  schedule   TrainingSchedule? @relation(fields: [scheduleId], references: [id])
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
 
   // Waitlist details
@@ -7186,23 +7183,23 @@ model TrainingWaitlist {
 
 // Skill Assessment
 model SkillAssessment {
-  id             String @id @default(uuid())
-  assessmentCode String
+  id             String  @id @default(uuid())
+  assessmentCode String?
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
   designation  String?
 
   // Assessment details
-  assessmentType    String // self, manager, peer, technical_panel
-  assessmentPurpose String // baseline, periodic, promotion, project
-  assessmentDate    DateTime @db.Date
+  assessmentType    String? // self, manager, peer, technical_panel
+  assessmentPurpose String? // baseline, periodic, promotion, project
+  assessmentDate    DateTime? @db.Date
 
   // Skill ratings
-  skillRatings  Json // [{skillId, skillName, category, currentLevel, targetLevel, gap}]
+  skillRatings  Json? // [{skillId, skillName, category, currentLevel, targetLevel, gap}]
   overallRating Decimal?
 
   // Summary
@@ -7238,24 +7235,24 @@ model SkillAssessment {
 
 // Certification Tracking
 model CertificationTracking {
-  id           String @id @default(uuid())
-  trackingCode String
+  id           String  @id @default(uuid())
+  trackingCode String?
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
 
   // Certification details
-  certificationName String
+  certificationName String?
   certificationBody String?
   certificationId   String?
   credentialId      String?
   credentialUrl     String?
 
   // Category
-  category    String // technical, professional, compliance, safety, domain
+  category    String? // technical, professional, compliance, safety, domain
   isRequired  Boolean @default(false)
   requiredFor String? // role, project, compliance
 
@@ -7299,14 +7296,14 @@ model CertificationTracking {
 
 // Training Feedback
 model TrainingFeedback {
-  id           String @id @default(uuid())
-  feedbackCode String
+  id           String  @id @default(uuid())
+  feedbackCode String?
 
-  programId String
-  program   TrainingProgram @relation(fields: [programId], references: [id])
+  programId String?
+  program   TrainingProgram? @relation(fields: [programId], references: [id])
 
   // Employee
-  employeeId   String
+  employeeId   String?
   employeeName String?
   isAnonymous  Boolean @default(false)
 
@@ -7316,7 +7313,7 @@ model TrainingFeedback {
   trainingDate DateTime?
 
   // Overall ratings
-  overallRating   Decimal // 1-5
+  overallRating   Decimal? // 1-5
   contentRating   Int?
   trainerRating   Decimal?
   materialRating  Decimal?
@@ -7354,19 +7351,19 @@ model TrainingFeedback {
 
 // Training Assessment (Tests)
 model TrainingAssessment {
-  id             String @id @default(uuid())
-  assessmentCode String
+  id             String  @id @default(uuid())
+  assessmentCode String?
 
-  programId String
-  program   TrainingProgram @relation(fields: [programId], references: [id])
+  programId String?
+  program   TrainingProgram? @relation(fields: [programId], references: [id])
 
   // Assessment details
-  assessmentName String
+  assessmentName String?
   assessmentType String // pre_test, post_test, quiz, final_exam, practical
   description    String?
 
   // Configuration
-  totalQuestions   Int
+  totalQuestions   Int?
   totalMarks       Int
   passingMarks     Int
   passingPercent   Decimal?
@@ -7398,20 +7395,20 @@ model TrainingAssessment {
 
 // Training Assessment Attempt
 model TrainingAssessmentAttempt {
-  id          String @id @default(uuid())
-  attemptCode String
+  id          String  @id @default(uuid())
+  attemptCode String?
 
-  assessmentId String
-  assessment   TrainingAssessment @relation(fields: [assessmentId], references: [id])
+  assessmentId String?
+  assessment   TrainingAssessment? @relation(fields: [assessmentId], references: [id])
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
 
   // Attempt details
   attemptNumber Int
-  startedAt     DateTime
+  startedAt     DateTime?
   submittedAt   DateTime?
   duration      Int? // minutes taken
 
@@ -7445,20 +7442,20 @@ model TrainingAssessmentAttempt {
 // E-Learning Course
 model ELearningCourse {
   id          String  @id @default(uuid())
-  courseCode  String
-  courseName  String
+  courseCode  String?
+  courseName  String?
   description String?
 
   // Course classification
-  category        String
+  category        String?
   subCategory     String?
   difficultyLevel String   @default("beginner") // beginner, intermediate, advanced, expert
   tags            String[]
 
   // Content
-  durationHours Decimal
-  totalModules  Int     @default(1)
-  totalLessons  Int     @default(1)
+  durationHours Decimal?
+  totalModules  Int      @default(1)
+  totalLessons  Int      @default(1)
   curriculum    Json? // [{moduleId, moduleName, lessons: [{lessonId, lessonName, type, duration}]}]
 
   // Media
@@ -7511,13 +7508,13 @@ model ELearningCourse {
 model CourseProgress {
   id String @id @default(uuid())
 
-  courseId String
-  course   ELearningCourse @relation(fields: [courseId], references: [id])
+  courseId String?
+  course   ELearningCourse? @relation(fields: [courseId], references: [id])
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
 
   // Enrollment
   enrolledAt     DateTime @default(now())
@@ -8266,16 +8263,16 @@ model LicenseInspection {
 // Compliance Certificate - Certificates obtained for compliance
 model ComplianceCertificate {
   id              String  @id @default(uuid())
-  certificateCode String
-  certificateName String
+  certificateCode String?
+  certificateName String?
   description     String?
 
   // Certificate type
-  certificateType String // registration, clearance, noc, approval, license
-  category        String // statutory, environmental, safety, health, trade
+  certificateType String? // registration, clearance, noc, approval, license
+  category        String? // statutory, environmental, safety, health, trade
 
   // Issuing details
-  issuingAuthority String
+  issuingAuthority String?
   authorityAddress String?
   authorityContact String?
 
@@ -8284,8 +8281,8 @@ model ComplianceCertificate {
   applicationNumber String?
 
   // Validity
-  issueDate   DateTime  @db.Date
-  validFrom   DateTime  @db.Date
+  issueDate   DateTime? @db.Date
+  validFrom   DateTime? @db.Date
   validTo     DateTime? @db.Date
   isPermanent Boolean   @default(false)
 
@@ -8318,13 +8315,13 @@ model ComplianceCertificate {
 
 // Policy Violation - Track policy violations
 model PolicyViolation {
-  id            String @id @default(uuid())
-  violationCode String
+  id            String  @id @default(uuid())
+  violationCode String?
 
   // Violator
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
   designation  String?
   managerId    String?
@@ -8332,21 +8329,21 @@ model PolicyViolation {
 
   // Violation details
   policyId       String?
-  policyName     String
-  policyCategory String // attendance, leave, code_of_conduct, safety, harassment, data_security, expense
-  violationType  String // minor, moderate, major, severe
-  violationDate  DateTime @db.Date
-  reportedDate   DateTime @default(now()) @db.Date
+  policyName     String?
+  policyCategory String? // attendance, leave, code_of_conduct, safety, harassment, data_security, expense
+  violationType  String? // minor, moderate, major, severe
+  violationDate  DateTime? @db.Date
+  reportedDate   DateTime? @default(now()) @db.Date
 
   // Description
-  description         String
+  description         String?
   evidenceDescription String?
   witnessNames        String[]
   attachments         Json?
 
   // Reported by
-  reportedBy     String
-  reportedByName String
+  reportedBy     String?
+  reportedByName String?
   isAnonymous    Boolean @default(false)
 
   // Investigation
@@ -8360,8 +8357,8 @@ model PolicyViolation {
   investigationReport    String?
 
   // Status
-  status   String @default("reported") // reported, under_review, under_investigation, action_taken, closed, dismissed
-  severity String @default("low") // low, medium, high, critical
+  status   String  @default("reported") // reported, under_review, under_investigation, action_taken, closed, dismissed
+  severity String? @default("low") // low, medium, high, critical
 
   // Action
   actionTaken  String?
@@ -8393,13 +8390,13 @@ model PolicyViolation {
 
 // Disciplinary Action - Formal disciplinary proceedings
 model DisciplinaryAction {
-  id         String @id @default(uuid())
-  actionCode String
+  id         String  @id @default(uuid())
+  actionCode String?
 
   // Employee
-  employeeId   String
-  employeeName String
-  employeeCode String
+  employeeId   String?
+  employeeName String?
+  employeeCode String?
   department   String?
   designation  String?
   managerId    String?
@@ -8407,17 +8404,17 @@ model DisciplinaryAction {
 
   // Reason
   violationId         String?
-  reason              String
-  violationType       String // misconduct, poor_performance, policy_violation, attendance, insubordination, harassment, theft, other
+  reason              String?
+  violationType       String? // misconduct, poor_performance, policy_violation, attendance, insubordination, harassment, theft, other
   incidentDate        DateTime? @db.Date
   incidentDescription String?
 
   // Action type
-  actionType     String // verbal_warning, written_warning, final_warning, suspension, demotion, salary_reduction, termination, dismissal
-  actionSeverity String @default("moderate") // minor, moderate, major, severe
+  actionType     String? // verbal_warning, written_warning, final_warning, suspension, demotion, salary_reduction, termination, dismissal
+  actionSeverity String  @default("moderate") // minor, moderate, major, severe
 
   // Timeline
-  initiationDate DateTime
+  initiationDate DateTime?
   noticeDate     DateTime?
   hearingDate    DateTime?
   decisionDate   DateTime?
@@ -8634,23 +8631,23 @@ model EEOReport {
 
 // Grievance - Employee grievance management
 model Grievance {
-  id            String @id @default(uuid())
-  grievanceCode String
+  id            String  @id @default(uuid())
+  grievanceCode String?
 
   // Complainant
-  complainantId          String
-  complainantName        String
-  complainantCode        String
+  complainantId          String?
+  complainantName        String?
+  complainantCode        String?
   complainantDepartment  String?
   complainantDesignation String?
   isAnonymous            Boolean @default(false)
 
   // Grievance details
-  grievanceType    String // workplace, harassment, discrimination, pay, benefits, workload, manager, policy, safety, other
-  category         String // individual, group
-  severity         String    @default("medium") // low, medium, high, critical
-  subject          String
-  description      String
+  grievanceType    String? // workplace, harassment, discrimination, pay, benefits, workload, manager, policy, safety, other
+  category         String? // individual, group
+  severity         String?   @default("medium") // low, medium, high, critical
+  subject          String?
+  description      String?
   incidentDate     DateTime? @db.Date
   incidentLocation String?
 
@@ -8687,8 +8684,8 @@ model Grievance {
   investigationReport    String?
 
   // Status
-  status   String @default("filed") // filed, acknowledged, under_review, investigating, hearing, resolved, closed, withdrawn, escalated
-  priority String @default("normal") // low, normal, high, urgent
+  status   String  @default("filed") // filed, acknowledged, under_review, investigating, hearing, resolved, closed, withdrawn, escalated
+  priority String? @default("normal") // low, normal, high, urgent
 
   // Resolution
   resolutionType String? // resolved, partially_resolved, not_resolved, withdrawn
@@ -8732,12 +8729,12 @@ model Grievance {
 
 // POSH Complaint - Prevention of Sexual Harassment
 model POSHComplaint {
-  id            String @id @default(uuid())
-  complaintCode String
+  id            String  @id @default(uuid())
+  complaintCode String?
 
   // Complainant
   complainantId          String?
-  complainantName        String
+  complainantName        String?
   complainantCode        String?
   complainantDepartment  String?
   complainantDesignation String?
@@ -8748,18 +8745,18 @@ model POSHComplaint {
 
   // Respondent
   respondentId          String?
-  respondentName        String
+  respondentName        String?
   respondentCode        String?
   respondentDepartment  String?
   respondentDesignation String?
   respondentType        String? // employee, supervisor, third_party, visitor
 
   // Complaint details
-  incidentDate        DateTime @db.Date
+  incidentDate        DateTime? @db.Date
   incidentTime        String?
-  incidentLocation    String
-  incidentDescription String
-  typeOfHarassment    String // verbal, physical, visual, quid_pro_quo, hostile_environment
+  incidentLocation    String?
+  incidentDescription String?
+  typeOfHarassment    String? // verbal, physical, visual, quid_pro_quo, hostile_environment
   frequency           String? // one_time, repeated, ongoing
 
   // Witnesses
@@ -8769,8 +8766,8 @@ model POSHComplaint {
   attachments Json? // [{fileName, fileUrl, description}]
 
   // Filing
-  filingDate DateTime @default(now()) @db.Date
-  filingMode String   @default("written") // written, email, online, verbal_recorded
+  filingDate DateTime? @default(now()) @db.Date
+  filingMode String    @default("written") // written, email, online, verbal_recorded
 
   // IC (Internal Committee)
   receivedByICDate  DateTime?
@@ -8844,30 +8841,30 @@ model POSHComplaint {
 // Compliance Audit - Internal compliance audits
 model ComplianceAudit {
   id          String  @id @default(uuid())
-  auditCode   String
-  auditName   String
+  auditCode   String?
+  auditName   String?
   description String?
 
   // Audit type
-  auditType     String // internal, external, statutory, certification, surveillance
-  auditCategory String // hr_compliance, labor_law, safety, quality, data_privacy, financial
+  auditType     String? // internal, external, statutory, certification, surveillance
+  auditCategory String? // hr_compliance, labor_law, safety, quality, data_privacy, financial
   auditScope    String?
 
   // Audit period
-  auditYear   String
-  periodStart DateTime
-  periodEnd   DateTime
+  auditYear   String?
+  periodStart DateTime?
+  periodEnd   DateTime?
 
   // Schedule
-  plannedStartDate DateTime
-  plannedEndDate   DateTime
+  plannedStartDate DateTime?
+  plannedEndDate   DateTime?
   actualStartDate  DateTime?
   actualEndDate    DateTime?
 
   // Auditor details
-  auditorType         String // internal, external, regulatory
+  auditorType         String? // internal, external, regulatory
   auditorId           String?
-  auditorName         String
+  auditorName         String?
   auditorOrganization String?
   auditTeam           Json? // [{auditorId, auditorName, role}]
 
@@ -9001,24 +8998,24 @@ model AuditFinding {
 
 // Remediation Plan - Action plans for audit findings
 model RemediationPlan {
-  id       String @id @default(uuid())
-  planCode String
+  id       String  @id @default(uuid())
+  planCode String?
 
-  findingId String
-  finding   AuditFinding @relation(fields: [findingId], references: [id])
+  findingId String?
+  finding   AuditFinding? @relation(fields: [findingId], references: [id])
 
   // Plan details
-  planTitle       String
-  planDescription String
+  planTitle       String?
+  planDescription String?
   objectiive      String?
 
   // Corrective actions
-  correctiveActions Json // [{actionId, action, responsible, dueDate, status, completedDate}]
+  correctiveActions Json? // [{actionId, action, responsible, dueDate, status, completedDate}]
   preventiveActions Json? // [{actionId, action, responsible, dueDate, status}]
 
   // Timeline
-  plannedStartDate DateTime
-  plannedEndDate   DateTime
+  plannedStartDate DateTime?
+  plannedEndDate   DateTime?
   actualStartDate  DateTime?
   actualEndDate    DateTime?
 
@@ -9032,8 +9029,8 @@ model RemediationPlan {
   overallProgress Decimal @default(0)
 
   // Ownership
-  planOwnerId         String
-  planOwnerName       String
+  planOwnerId         String?
+  planOwnerName       String?
   planOwnerDepartment String?
 
   // Approval
@@ -9237,10 +9234,10 @@ model LogisticsRoute {
   routeName            String
   description          String?
   routeType            String // direct, multi_stop, hub_spoke
-  originLocation       String
+  originLocation       String?
   originCity           String?
   originState          String?
-  destinationLocation  String
+  destinationLocation  String?
   destinationCity      String?
   destinationState     String?
   viaPoints            Json? // Array of intermediate stops
@@ -9248,11 +9245,11 @@ model LogisticsRoute {
   distanceUnit         String   @default("km")
   estimatedTime        Int? // In minutes
   tollCharges          Decimal? @db.Decimal(10, 2)
-  transportMode        String // road, rail, air, sea
+  transportMode        String? // road, rail, air, sea
   preferredVehicleType String?
   fuelConsumption      Decimal? @db.Decimal(8, 2)
   status               String   @default("active")
-  companyId            String
+  companyId            String?
   isActive             Boolean  @default(true)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
@@ -9376,7 +9373,7 @@ model Vehicle {
   totalKmRun         Decimal?  @db.Decimal(12, 2)
   purchaseDate       DateTime?
   purchaseCost       Decimal?  @db.Decimal(15, 2)
-  companyId          String
+  companyId          String?
   isActive           Boolean   @default(true)
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
@@ -9426,32 +9423,32 @@ model VehicleMaintenance {
 }
 
 model FuelRecord {
-  id                  String   @id @default(uuid())
-  fuelRecordCode      String
-  vehicleId           String
-  vehicle             Vehicle  @relation(fields: [vehicleId], references: [id])
+  id                  String    @id @default(uuid())
+  fuelRecordCode      String?
+  vehicleId           String?
+  vehicle             Vehicle?  @relation(fields: [vehicleId], references: [id])
   driverId            String?
   driverName          String?
-  fillingDate         DateTime
+  fillingDate         DateTime?
   fillingTime         String?
   fuelStation         String?
   fuelStationLocation String?
-  fuelType            String
-  quantityLiters      Decimal  @db.Decimal(8, 2)
-  pricePerLiter       Decimal  @db.Decimal(8, 2)
-  totalAmount         Decimal  @db.Decimal(10, 2)
-  odometerReading     Decimal? @db.Decimal(12, 2)
-  previousOdometer    Decimal? @db.Decimal(12, 2)
-  distanceCovered     Decimal? @db.Decimal(10, 2)
-  calculatedMileage   Decimal? @db.Decimal(6, 2)
+  fuelType            String?
+  quantityLiters      Decimal?  @db.Decimal(8, 2)
+  pricePerLiter       Decimal?  @db.Decimal(8, 2)
+  totalAmount         Decimal?  @db.Decimal(10, 2)
+  odometerReading     Decimal?  @db.Decimal(12, 2)
+  previousOdometer    Decimal?  @db.Decimal(12, 2)
+  distanceCovered     Decimal?  @db.Decimal(10, 2)
+  calculatedMileage   Decimal?  @db.Decimal(6, 2)
   paymentMode         String? // cash, card, fuel_card, credit
   receiptNumber       String?
   tripId              String?
   remarks             String?
-  companyId           String
-  isActive            Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  companyId           String?
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   @@unique([fuelRecordCode, companyId])
   @@map("logistics_fuel_records")
@@ -9506,7 +9503,7 @@ model Driver {
   lastTripDate        DateTime?
   remarks             String?
   photoUrl            String?
-  companyId           String
+  companyId           String?
   isActive            Boolean   @default(true)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -9743,7 +9740,7 @@ model CarrierPerformance {
 
 model LogisticsShipment {
   id               String  @id @default(uuid())
-  shipmentCode     String
+  shipmentCode     String?
   shipmentNumber   String
   shipmentType     String // inbound, outbound, transfer
   shipmentMode     String // road, rail, air, sea, multimodal
@@ -9753,7 +9750,7 @@ model LogisticsShipment {
   // Source/Destination
   originType    String? // warehouse, plant, supplier, customer
   originId      String?
-  originName    String
+  originName    String?
   originAddress String?
   originCity    String?
   originState   String?
@@ -9763,7 +9760,7 @@ model LogisticsShipment {
 
   destinationType    String?
   destinationId      String?
-  destinationName    String
+  destinationName    String?
   destinationAddress String?
   destinationCity    String?
   destinationState   String?
@@ -9793,7 +9790,7 @@ model LogisticsShipment {
   totalWeight      Decimal? @db.Decimal(12, 2)
   weightUnit       String   @default("kg")
   totalVolume      Decimal? @db.Decimal(12, 2)
-  volumeUnit       String   @default("cbm")
+  volumeUnit       String?  @default("cbm")
   chargeableWeight Decimal? @db.Decimal(12, 2)
 
   // Dates
@@ -9846,7 +9843,7 @@ model LogisticsShipment {
 
   createdBy     String?
   createdByName String?
-  companyId     String
+  companyId     String?
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -9864,13 +9861,13 @@ model LogisticsShipmentItem {
   id                  String            @id @default(uuid())
   shipmentId          String
   shipment            LogisticsShipment @relation(fields: [shipmentId], references: [id])
-  lineNumber          Int
+  lineNumber          Int?
   productId           String?
   productCode         String?
-  productName         String
+  productName         String?
   description         String?
   hsnCode             String?
-  quantity            Decimal           @db.Decimal(12, 3)
+  quantity            Decimal?          @db.Decimal(12, 3)
   unit                String
   packageCount        Int               @default(1)
   packageType         String?
@@ -9890,7 +9887,7 @@ model LogisticsShipmentItem {
   temperatureRequired String? // ambient, chilled, frozen
   handlingCode        String?
   remarks             String?
-  companyId           String
+  companyId           String?
   isActive            Boolean           @default(true)
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
@@ -12312,7 +12309,7 @@ model SupportTicket {
 
 model TicketCategory {
   id           String           @id @default(uuid())
-  categoryCode String
+  categoryCode String?
   categoryName String           @map("name")
   parentId     String?
   parent       TicketCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
@@ -12399,14 +12396,14 @@ model TicketHistory {
 
 model SupportAgent {
   id         String  @id @default(uuid())
-  agentCode  String
-  agentName  String
+  agentCode  String?
+  agentName  String?
   employeeId String?
-  email      String
+  email      String?
   phone      String?
 
   // Role & Team
-  role     String  @default("agent") // agent, senior_agent, supervisor, manager, admin
+  role     String? @default("agent") // agent, senior_agent, supervisor, manager, admin
   teamId   String?
   teamName String?
 
@@ -12454,13 +12451,13 @@ model SupportAgent {
 }
 
 model AgentSkillMatrix {
-  id      String       @id @default(uuid())
-  agentId String
-  agent   SupportAgent @relation(fields: [agentId], references: [id])
+  id      String        @id @default(uuid())
+  agentId String?
+  agent   SupportAgent? @relation(fields: [agentId], references: [id])
 
-  skillName         String
+  skillName         String?
   skillCategory     String? // product, technical, soft_skill
-  proficiencyLevel  Int // 1-5
+  proficiencyLevel  Int? // 1-5
   certificationDate DateTime?
   expiryDate        DateTime?
   notes             String?
@@ -12811,16 +12808,16 @@ model SoftwareLicense {
 
 model SupportAutomationRule {
   id          String  @id @default(uuid())
-  ruleCode    String
+  ruleCode    String?
   ruleName    String  @map("name")
   description String?
 
   // Trigger
-  triggerEvent      String // ticket_created, ticket_updated, ticket_assigned, sla_approaching, sla_breached
-  triggerConditions Json // Array of {field, operator, value}
+  triggerEvent      String? // ticket_created, ticket_updated, ticket_assigned, sla_approaching, sla_breached
+  triggerConditions Json? // Array of {field, operator, value}
 
   // Actions
-  actions Json // Array of {type, parameters}
+  actions Json? // Array of {type, parameters}
   // Action types: assign_agent, assign_team, set_priority, set_category, add_tag, send_notification, auto_reply, escalate
 
   // Execution
@@ -12846,7 +12843,7 @@ model SupportAutomationRule {
 
 model EscalationRule {
   id          String  @id @default(uuid())
-  ruleCode    String
+  ruleCode    String?
   ruleName    String  @map("name")
   description String?
 
@@ -12856,7 +12853,7 @@ model EscalationRule {
   category   String?
 
   // Escalation Levels
-  levels Json // Array of {level, afterMinutes, escalateTo, notifyUsers, action}
+  levels Json? // Array of {level, afterMinutes, escalateTo, notifyUsers, action}
 
   // Notifications
   notificationChannels Json? // email, sms, slack, teams
@@ -12909,9 +12906,9 @@ model CannedResponse {
 // --- ITIL Extensions ---
 
 model KnownError {
-  id          String @id @default(uuid())
-  errorCode   String
-  errorNumber String
+  id          String  @id @default(uuid())
+  errorCode   String?
+  errorNumber String?
 
   // Problem Link
   problemId     String?
@@ -12919,9 +12916,9 @@ model KnownError {
 
   // Details
   title       String
-  description String
+  description String?
   symptoms    String[]
-  rootCause   String
+  rootCause   String?
 
   // Workaround
   workaround          String?
@@ -16954,11 +16951,11 @@ model HrAttendanceRecords {
 
 model HrIdCards {
   id               String
-  cardNumber       String
+  cardNumber       String?
   employeeCode     String?
-  expiryDate       String
-  emergencyContact String
-  issuedBy         String
+  expiryDate       String?
+  emergencyContact String?
+  issuedBy         String?
   updatedAt        DateTime @id
 
   companyId String // required by the TypeORM entity on the same table
@@ -16968,9 +16965,9 @@ model HrIdCards {
 
 model HrAccessCards {
   id           String   @id @default(uuid())
-  cardNumber   String
+  cardNumber   String?
   employeeCode String?
-  expiryDate   String
+  expiryDate   String?
   accessZones  String?
   createdAt    DateTime @default(now())
 
@@ -16981,11 +16978,11 @@ model HrAccessCards {
 
 model HrStationery {
   id        String   @id @default(uuid())
-  itemCode  String
+  itemCode  String?
   unit      String
   available Int
   unitCost  Float
-  supplier  String
+  supplier  String?
   createdAt DateTime @default(now())
 
   companyId String // required by the TypeORM entity on the same table
@@ -16995,10 +16992,10 @@ model HrStationery {
 
 model HrAssetAudits {
   id             String
-  auditId        String
-  auditor        String
+  auditId        String?
+  auditor        String?
   missing        Int
-  completionDate String
+  completionDate String?
   updatedAt      DateTime @id
 
   companyId String // required by the TypeORM entity on the same table
@@ -17010,7 +17007,7 @@ model HrVehicleAssignments {
   id                   String   @id @default(uuid())
   assignmentId         String?
   assignedTo           String?
-  assignmentDate       String
+  assignmentDate       String?
   odometerReadingStart Int
   createdAt            DateTime @default(now())
 
@@ -17021,9 +17018,9 @@ model HrVehicleAssignments {
 
 model HrDocumentAuditLogs {
   id         String  @id @default(uuid())
-  timestamp  String
+  timestamp  String?
   employeeId String?
-  remarks    String
+  remarks    String?
 
   companyId String // required by the TypeORM entity on the same table
 
@@ -17038,7 +17035,7 @@ model HrTeams {
   memberCount       Int
   completedProjects Int
   budgetUtilization Float?
-  shift             String
+  shift             String?
   createdAt         DateTime @default(now())
 
   @@map("hr_teams")
@@ -17052,7 +17049,7 @@ model HrLeaveEncashments {
   perDayRate  Float?
   netAmount   Float?
   processedOn String?
-  remarks     String
+  remarks     String?
   createdAt   DateTime @default(now())
 
   @@map("hr_leave_encashments")
@@ -17064,7 +17061,7 @@ model HrPerDiemRates {
   locationName    String?
   currency        String?
   incidentalsRate Float?
-  effectiveFrom   String
+  effectiveFrom   String?
   createdAt       DateTime @default(now())
 
   @@map("hr_per_diem_rates")
@@ -17075,7 +17072,7 @@ model HrExpenseBudgets {
   companyId         String
   department        String?
   pendingAmount     Float?
-  categoryBreakdown Json
+  categoryBreakdown Json?
   createdAt         DateTime @default(now())
 
   @@map("hr_expense_budgets")
@@ -17086,8 +17083,8 @@ model HrTimesheets {
   companyId     String
   employeeCode  String?
   week          String?
-  overtimeHours Float
-  entries       Json
+  overtimeHours Float?
+  entries       Json?
   createdAt     DateTime @default(now())
 
   @@map("hr_timesheets")
@@ -17176,11 +17173,6 @@ model ItIpWhitelistEntries {
   @@map("it_ip_whitelist_entries")
 }
 
-
-
-
-
-
 model ItSecurityAlerts {
   id          String   @id @default(uuid())
   companyId   String?
@@ -17255,8 +17247,6 @@ model ItUserSession {
   @@index([expiresAt])
   @@map("it_user_sessions")
 }
-
-
 
 model ItWebhookEndpoints {
   id            String   @id @default(uuid())
