@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -237,7 +238,7 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
               <p className="text-sm text-gray-700 whitespace-pre-line">{c.content}</p>
             </div>
           ))}
-          {!contract.clauses?.length && <p className="text-sm text-gray-500">No clauses. Add clauses from the <a className="text-blue-600 underline" href="/cpq/contracts/clauses">clause library</a>.</p>}
+          {!contract.clauses?.length && <p className="text-sm text-gray-500">No clauses. Add clauses from the <Link className="text-blue-600 underline" href="/cpq/contracts/clauses">clause library</Link>.</p>}
         </div>
       </div>
 
