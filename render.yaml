@@ -16,7 +16,8 @@
 # Starter (512MB) is plenty.
 
 services:
-  # OptiForge Domain Services (NestJS) — the only backend the demo needs
+  # OptiForge backend (NestJS) — the only backend the demo needs. Service names
+  # keep the old b3-erp prefix: renaming a Render service changes its URL.
   - type: web
     name: b3-erp-backend
     runtime: node

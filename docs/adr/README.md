@@ -44,6 +44,7 @@ Links to PRDs, brainstorms, issues, external sources.
 | 0003 | [Keycloak as OIDC Provider](./0003-oidc-provider-keycloak.md) | Deferred (local JWT, see 0005) | 2026-04-23 |
 | 0004 | [Dual-backend architecture — OptiForge (Django) + b3-erp (NestJS)](./0004-dual-backend-django-and-nestjs.md) | Superseded by ADR-0005 | 2026-04-24 |
 | 0005 | [Retire the Django platform backend; NestJS is the single backend](./0005-retire-django-backend.md) | Accepted | 2026-12-16 |
+| 0006 | [Root layout: `backend/` and `frontend/` at the repo root, kept as separate apps](./0006-root-layout-separate-apps.md) | Accepted | 2026-12-21 |
 
 _Add new ADRs at the bottom. Do not renumber existing ones._
 

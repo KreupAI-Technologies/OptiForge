@@ -26,6 +26,10 @@ One backend and one frontend. The former Django platform backend was retired ([A
 cp .env.example .env         # set the NESTJS_* secrets
 docker-compose up -d
 
+# --- or without Docker: both apps with one command (backend :3001, frontend :3000) ---
+npm run install:all
+npm run dev
+
 # --- or run components individually ---
 
 # Backend
@@ -40,6 +44,9 @@ npm run dev                  # :3000
 ```
 
 ## Key Directories
+
+Frontend and backend are separate apps in one repo, by design ([ADR-0006](docs/adr/0006-root-layout-separate-apps.md)).
+
 
 - [`/backend/src/modules/`](backend/src/modules/) — business modules
 - [`/backend/src/common/`](backend/src/common/) — cross-cutting: tenancy, access policy, audit, jobs, numbering, seeding, metrics, validation
