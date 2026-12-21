@@ -1,19 +1,21 @@
-# Render Blueprint — DEMO topology (NestJS backend + prebuilt Next.js image)
+# Render Blueprint — DEMO topology (NestJS backend + Next.js frontend)
 #
 # Scope: public demo of the OptiForge (MACBIS) frontend and the NestJS backend
 # (the only backend; the Django platform backend was archived, ADR-0005).
 # No Redis here: background jobs wait in the job_outbox table (GAP-13).
 # Postgres is external (Neon).
 #
-# Cost: frontend on Starter ($7/mo, always-on — no cold start); backend on free.
-# The free backend still sleeps after ~15min idle, so pre-warm it before demos:
+# Both services are on the free plan. The free backend sleeps after ~15min
+# idle, so pre-warm it before demos:
 #   https://b3-erp-backend.onrender.com/api/v1/health
 #
-# The frontend is NOT built on Render: its build needs ~7GB RAM (measured), far
-# above any affordable Render tier. Instead GitHub Actions builds a Docker image
-# (.github/workflows/frontend-image.yml) and pushes it to GHCR; Render just runs
-# that prebuilt image below. Runtime is light (all routes are dynamic/SSR), so
-# Starter (512MB) is plenty.
+# Builds run with NODE_ENV=production set, which makes a plain `npm ci` skip
+# devDependencies (Nest CLI, TypeScript, autoprefixer). Both build commands
+# therefore pass --include=dev.
+#
+# The frontend is built on Render. If its build ever outgrows Render's build
+# machine, .github/workflows/frontend-image.yml can build a Docker image on
+# GitHub Actions instead and this service can switch to runtime: image.
 
 services:
   # OptiForge backend (NestJS) — the only backend the demo needs. Service names
@@ -23,7 +25,7 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health
     envVars:
@@ -72,25 +74,22 @@ services:
       - key: TRUST_PROXY
         value: "1"
 
-  # Frontend (Next.js) — the demo UI, deployed as a prebuilt image from GHCR.
+  # Frontend (Next.js) — the demo UI.
   - type: web
     name: b3-erp-frontend
-    runtime: image
-    plan: starter
-    image:
-      url: ghcr.io/kreupai-technologies/optiforge-frontend:latest
-      # If the GHCR package is kept PRIVATE, create a Render registry credential
-      # (Dashboard → Settings → Registry Credentials, GitHub PAT w/ read:packages)
-      # and reference it here; delete these lines if the package is public.
-      # creds:
-      #   fromRegistryCreds:
-      #     name: ghcr-optiforge
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
     envVars:
       - key: NODE_ENV
         value: production
-      # NEXT_PUBLIC_* are baked into the client bundle at BUILD time (CI); these
-      # runtime copies only affect server-side (SSR) fetches. Keep them aligned.
+      # NEXT_PUBLIC_* are baked into the client bundle at build time, so they
+      # must be set on this service (Render exposes env vars to the build).
       - key: NEXT_PUBLIC_API_URL
         value: https://b3-erp-backend.onrender.com/api/v1
       - key: NEXT_PUBLIC_DOMAIN_API_URL
         value: https://b3-erp-backend.onrender.com/api/v1
+      - key: NEXT_PUBLIC_DEFAULT_COMPANY_ID
+        value: b3000000-0000-4000-8000-000000000001
