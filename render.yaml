@@ -13,8 +13,8 @@
 # devDependencies (Nest CLI, TypeScript, autoprefixer). Both build commands
 # therefore pass --include=dev.
 #
-# The frontend is built on Render. If its build ever outgrows Render's build
-# machine, .github/workflows/frontend-image.yml can build a Docker image on
+# The frontend is built on Render in low-memory mode. If its build ever
+# outgrows Render's 8 GB build machine, .github/workflows/frontend-image.yml can build a Docker image on
 # GitHub Actions instead and this service can switch to runtime: image.
 
 services:
@@ -25,7 +25,9 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm ci --include=dev && npm run build
+    # NODE_OPTIONS below caps the heap at 460 MB for the free runtime; the
+    # build needs more, so it gets its own limit.
+    buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health
     envVars:
@@ -80,7 +82,9 @@ services:
     runtime: node
     plan: free
     rootDir: frontend
-    buildCommand: npm ci --include=dev && npm run build
+    # Render's build machine has 8 GB: build with one worker, a 6 GB heap and
+    # no in-build typecheck (see NEXT_LOW_MEMORY_BUILD in next.config.js).
+    buildCommand: npm ci --include=dev && NEXT_LOW_MEMORY_BUILD=1 NODE_OPTIONS=--max-old-space-size=6144 npx next build
     startCommand: npm run start
     envVars:
       - key: NODE_ENV
