@@ -7,6 +7,7 @@
 --   ALERT-DEMO- (quality_alerts), RWK-DEMO- (quality_rework_items),
 --   DRV-DEMO-, RT-DEMO-, TRIP-DEMO-, SHP-DEMO- (shipment_items deleted via shipmentId),
 --   EVT-DEMO- (tracking events), DN-DEMO- (delivery notes), FUEL-DEMO-, FRC-DEMO- (freight referenceNumber)
+--   CAR-DEMO- (logistics_carriers), LCC-DEMO- (carrier contracts), RATE-DEMO- (carrier rates), TC-DEMO- (transport companies)
 --   logistics_delivery_coordinations: woNumber LIKE 'WO-DEMO-%' AND createdBy='demo-seed'
 --   logistics_notification_logs: createdBy='demo-seed'
 -- All cross-table references resolved via subselects (no hardcoded UUIDs).
@@ -961,3 +962,128 @@ ALTER TABLE "logistics_fuel_records" ALTER COLUMN "companyId" DROP DEFAULT;
 ALTER TABLE "logistics_freight_charges" ALTER COLUMN "companyId" DROP DEFAULT;
 ALTER TABLE "logistics_notification_logs" ALTER COLUMN "companyId" DROP DEFAULT;
 
+
+-- ---------------------------------------------------------------------------
+-- Carriers, carrier contracts and rate cards (fictitious companies).
+-- Contracts and rates hang off logistics_carriers; the same five carriers are
+-- also transport companies so shipments can pick them. Keys:
+--   CAR-DEMO- (logistics_carriers), LCC-DEMO- (contracts), RATE-DEMO- (rates),
+--   TC-DEMO- (logistics_transport_companies). All rows are the anchor company's.
+-- ---------------------------------------------------------------------------
+DELETE FROM logistics_carrier_rates
+ WHERE "companyId" = 'b3000000-0000-4000-8000-000000000001' AND "rateCode" LIKE 'RATE-DEMO-%';
+DELETE FROM logistics_carrier_contracts
+ WHERE "companyId" = 'b3000000-0000-4000-8000-000000000001' AND "contractCode" LIKE 'LCC-DEMO-%';
+DELETE FROM logistics_carrier_performance
+ WHERE "carrierId" IN (SELECT id FROM logistics_carriers
+                        WHERE "companyId" = 'b3000000-0000-4000-8000-000000000001' AND "carrierCode" LIKE 'CAR-DEMO-%');
+DELETE FROM logistics_carriers
+ WHERE "companyId" = 'b3000000-0000-4000-8000-000000000001' AND "carrierCode" LIKE 'CAR-DEMO-%';
+
+INSERT INTO logistics_carriers (id, "carrierCode", "carrierName", "carrierType", category, "contactPerson", "contactEmail", "contactPhone",
+  address, city, state, country, pincode, "gstNumber", "panNumber", "serviceAreas", "serviceModes", "specialCapabilities",
+  "transitTimeDays", "reliabilityScore", "onTimeDeliveryRate", "damageRate", "paymentTerms", "creditDays", "creditLimit",
+  "insuranceCoverage", "contractStartDate", "contractEndDate", status, rating, remarks, "companyId", "updatedAt") VALUES
+  (gen_random_uuid()::text,'CAR-DEMO-01','Swiftline Cargo Pvt Ltd','road','FTL','Rohan Mehta','ops@swiftline-cargo.example','+91-22-5550-1101',
+   'Plot 14, Bhiwandi Logistics Park','Bhiwandi','Maharashtra','India','421302','27AAACS0001A1Z5','AAACS0001A',
+   ARRAY['West','North','South'],ARRAY['FTL','PTL'],ARRAY['Heavy equipment','Tail-lift trucks'],
+   4,92.5,94.0,0.40,'Net 30',30,2500000,5000000,'2025-10-01','2027-09-30','active',4.4,'Primary road carrier for kitchen equipment loads','b3000000-0000-4000-8000-000000000001',now()),
+  (gen_random_uuid()::text,'CAR-DEMO-02','Deccan Roadways','road','PTL','Anjali Rao','dispatch@deccanroadways.example','+91-40-5550-2202',
+   '7-1-22 Industrial Estate, Balanagar','Hyderabad','Telangana','India','500037','36AAACD0002B1Z3','AAACD0002B',
+   ARRAY['South','East'],ARRAY['PTL'],ARRAY['Part loads','Same-city delivery'],
+   3,88.0,90.5,0.70,'Net 15',15,800000,1500000,'2026-04-01','2027-03-31','active',4.1,NULL,'b3000000-0000-4000-8000-000000000001',now()),
+  (gen_random_uuid()::text,'CAR-DEMO-03','Konkan Coastal Freight','sea','Coastal','Vikram Naik','bookings@konkanfreight.example','+91-832-555-0303',
+   'Berth Road, Mormugao Port Area','Vasco da Gama','Goa','India','403802','30AAACK0003C1Z1','AAACK0003C',
+   ARRAY['West Coast','Middle East'],ARRAY['FCL','LCL'],ARRAY['Export documentation','Container stuffing'],
+   12,85.0,86.0,0.90,'Net 45',45,1500000,10000000,'2025-01-01','2026-06-30','active',3.9,'Export and coastal moves','b3000000-0000-4000-8000-000000000001',now()),
+  (gen_random_uuid()::text,'CAR-DEMO-04','Skybridge Air Logistics','air','Express','Meera Iyer','air@skybridge-logistics.example','+91-80-5550-4404',
+   'Cargo Terminal 2, Kempegowda Airport','Bengaluru','Karnataka','India','560300','29AAACS0004D1Z9','AAACS0004D',
+   ARRAY['Domestic','International'],ARRAY['Air'],ARRAY['Urgent spares','Temperature control'],
+   1,95.0,97.0,0.10,'Net 30',30,1000000,3000000,'2026-01-01','2026-12-31','active',4.6,'Urgent spares and samples only','b3000000-0000-4000-8000-000000000001',now()),
+  (gen_random_uuid()::text,'CAR-DEMO-05','Northstar Express Couriers','courier','Parcel','Imran Qureshi','support@northstar-express.example','+91-11-5550-5505',
+   'B-41 Okhla Industrial Area Phase II','New Delhi','Delhi','India','110020','07AAACN0005E1Z7','AAACN0005E',
+   ARRAY['Pan India'],ARRAY['Courier'],ARRAY['Documents','Small parts'],
+   2,90.0,93.0,0.20,'Net 15',15,300000,500000,NULL,NULL,'active',4.2,'Spot use, no current contract','b3000000-0000-4000-8000-000000000001',now());
+
+INSERT INTO logistics_carrier_contracts (id, "contractCode", "carrierId", "contractName", "contractType", "startDate", "endDate", "autoRenew",
+  "volumeCommitment", "volumeUnit", "minimumGuarantee", "paymentTerms", "creditDays", "penaltyClause", "slaTerms", "liabilityLimit",
+  "specialTerms", "signedBy", "signedDate", status, "approvedBy", "approvedAt", "terminatedBy", "terminatedAt", "terminationReason",
+  "companyId", "updatedAt")
+SELECT gen_random_uuid()::text, v.code, c.id, v.name, v.ctype, v.s::timestamp, v.e::timestamp, v.auto,
+       v.vol, v.unit, v.mg, v.terms, v.days, v.penalty, jsonb_build_object('text', v.sla), v.liab,
+       v.special, v.signed, v.signed_on::timestamp, v.status, v.appr, v.appr_on::timestamp, v.term_by, v.term_on::timestamp, v.term_reason,
+       'b3000000-0000-4000-8000-000000000001', now()
+FROM (VALUES
+  ('LCC-DEMO-001','CAR-DEMO-01','Swiftline annual road freight 2025-27','annual','2025-10-01','2027-09-30',true,
+   1200,'tonnes',1800000,'Net 30',30,'2% of invoice per day late, capped at 10%','95% on-time; damage under 0.5%; POD within 48 h',2500000,
+   'Tail-lift trucks for site deliveries at no extra charge','Rohan Mehta','2025-09-20','active','demo-seed','2025-09-25',NULL,NULL,NULL),
+  ('LCC-DEMO-002','CAR-DEMO-02','Deccan Roadways part-load rate contract','annual','2026-04-01','2027-03-31',false,
+   300,'tonnes',600000,'Net 15',15,'Rs 1,000 per late consignment','92% on-time within South zone',800000,
+   NULL,'Anjali Rao','2026-03-25','active','demo-seed','2026-03-28',NULL,NULL,NULL),
+  ('LCC-DEMO-003','CAR-DEMO-03','Konkan coastal and export freight','project','2025-01-01','2026-06-30',false,
+   40,'containers',2400000,'Net 45',45,'Demurrage borne by carrier when caused by late booking','Vessel booking confirmed 7 days before cut-off',5000000,
+   'Export documentation included','Vikram Naik','2024-12-18','expired','demo-seed','2024-12-20',NULL,NULL,NULL),
+  ('LCC-DEMO-004','CAR-DEMO-04','Skybridge urgent spares air contract','annual','2026-01-01','2026-12-31',true,
+   15,'tonnes',900000,'Net 30',30,'Full refund of freight when next-flight-out is missed','Next flight out; 24 h door to door metro to metro',1000000,
+   NULL,'Meera Iyer','2025-12-15','active','demo-seed','2025-12-20',NULL,NULL,NULL),
+  ('LCC-DEMO-005','CAR-DEMO-05','Northstar parcel contract 2027','annual','2027-01-01','2027-12-31',false,
+   5000,'parcels',250000,'Net 15',15,NULL,'Next-day delivery in metros, 3 days elsewhere',100000,
+   'Pickup from plant daily at 17:00',NULL,NULL,'pending_approval',NULL,NULL,NULL,NULL,NULL),
+  ('LCC-DEMO-006','CAR-DEMO-02','Deccan Roadways full-load trial','spot','2025-06-01','2026-05-31',false,
+   NULL,NULL,150000,'Net 15',15,NULL,'Best effort',300000,
+   NULL,'Anjali Rao','2025-05-28','terminated','demo-seed','2025-05-30','demo-seed','2025-11-15','Replaced by the part-load rate contract after repeated late pickups')
+) AS v(code, carrier, name, ctype, s, e, auto, vol, unit, mg, terms, days, penalty, sla, liab, special, signed, signed_on, status, appr, appr_on, term_by, term_on, term_reason)
+JOIN logistics_carriers c ON c."carrierCode" = v.carrier AND c."companyId" = 'b3000000-0000-4000-8000-000000000001';
+
+INSERT INTO logistics_carrier_rates (id, "rateCode", "carrierId", "rateType", "serviceType", "originZone", "destinationZone", "originCity", "destinationCity",
+  "weightFrom", "weightTo", "baseRate", "ratePerKg", "ratePerKm", "minimumCharge", "fuelSurchargePercent", "insurancePercent", "gstPercent",
+  "effectiveFrom", "effectiveTo", status, remarks, "companyId", "updatedAt")
+SELECT gen_random_uuid()::text, v.code, c.id, v.rtype, v.service, v.oz, v.dz, v.oc, v.dc,
+       v.wf, v.wt, v.base, v.perkg, v.perkm, v.minc, v.fuel, v.ins, v.gst, v.ef::timestamp, v.et::timestamp, v.status, v.remarks,
+       'b3000000-0000-4000-8000-000000000001', now()
+FROM (VALUES
+  ('RATE-DEMO-001','CAR-DEMO-01','weight','standard','West','North','Mumbai','Delhi',500,10000,4500,9.50,NULL,6000,12.0,0.20,12.0,'2025-10-01','2027-09-30','active',NULL),
+  ('RATE-DEMO-002','CAR-DEMO-01','weight','standard','West','South','Mumbai','Bengaluru',500,10000,4000,8.75,NULL,5500,12.0,0.20,12.0,'2025-10-01','2027-09-30','active',NULL),
+  ('RATE-DEMO-003','CAR-DEMO-01','distance','express','West','West','Mumbai','Pune',NULL,NULL,3500,NULL,38.00,3500,10.0,0.20,12.0,'2025-10-01','2027-09-30','active','Dedicated truck, same day'),
+  ('RATE-DEMO-004','CAR-DEMO-02','weight','standard','South','South','Hyderabad','Chennai',50,3000,1200,11.00,NULL,1500,8.0,0.25,12.0,'2026-04-01','2027-03-31','active',NULL),
+  ('RATE-DEMO-005','CAR-DEMO-02','weight','standard','South','East','Hyderabad','Kolkata',50,3000,1800,13.50,NULL,2200,8.0,0.25,12.0,'2026-04-01','2027-03-31','active',NULL),
+  ('RATE-DEMO-006','CAR-DEMO-03','unit','standard','West Coast','Middle East','Mormugao','Jebel Ali',NULL,NULL,62000,NULL,NULL,62000,15.0,0.30,0.0,'2025-01-01','2026-06-30','expired','Per 20 ft container'),
+  ('RATE-DEMO-007','CAR-DEMO-04','weight','express','South','North','Bengaluru','Delhi',1,500,2500,85.00,NULL,2500,18.0,0.50,18.0,'2026-01-01','2026-12-31','active',NULL),
+  ('RATE-DEMO-008','CAR-DEMO-04','weight','express','South','West','Bengaluru','Mumbai',1,500,2200,78.00,NULL,2200,18.0,0.50,18.0,'2026-01-01','2026-12-31','active',NULL),
+  ('RATE-DEMO-009','CAR-DEMO-05','weight','standard','North','Pan India',NULL,NULL,0.5,30,120,42.00,NULL,150,10.0,0.00,18.0,'2026-07-01',NULL,'active','Parcel slab rate'),
+  ('RATE-DEMO-010','CAR-DEMO-05','weight','express','North','Metros',NULL,NULL,0.5,30,180,60.00,NULL,220,10.0,0.00,18.0,'2026-07-01',NULL,'active','Next-day metro service')
+) AS v(code, carrier, rtype, service, oz, dz, oc, dc, wf, wt, base, perkg, perkm, minc, fuel, ins, gst, ef, et, status, remarks)
+JOIN logistics_carriers c ON c."carrierCode" = v.carrier AND c."companyId" = 'b3000000-0000-4000-8000-000000000001';
+
+-- The same carriers as transport companies (the shipment carrier picker and /logistics/carriers).
+DELETE FROM logistics_transport_companies
+ WHERE "companyId" = 'b3000000-0000-4000-8000-000000000001' AND "companyCode" LIKE 'TC-DEMO-%'
+   AND id::text NOT IN (SELECT "transportCompanyId" FROM logistics_shipments WHERE "transportCompanyId" IS NOT NULL);
+INSERT INTO logistics_transport_companies ("companyCode", "companyName", "legalName", "companyType", status, address, city, state, "postalCode", country,
+  email, phone, "contactPersonName", "contactPersonEmail", "contactPersonPhone", "gstNumber", "panNumber", "serviceTypes", "serviceAreas",
+  "hasGpsTracking", "providesInsurance", "numberOfVehicles", "numberOfDrivers", "perKgRate", "paymentTerms", "creditDays",
+  "contractNumber", "contractStartDate", "contractEndDate", "contractStatus", "companyId", "createdBy")
+SELECT v.* FROM (VALUES
+  ('TC-DEMO-01','Swiftline Cargo','Swiftline Cargo Pvt Ltd','Third Party'::logistics_transport_companies_companytype_enum,'Active'::logistics_transport_companies_status_enum,
+   'Plot 14, Bhiwandi Logistics Park','Bhiwandi','Maharashtra','421302','India','ops@swiftline-cargo.example','+91-22-5550-1101',
+   'Rohan Mehta','rohan.mehta@swiftline-cargo.example','+91-98200-01101','27AAACS0001A1Z5','AAACS0001A','FTL,PTL','West,North,South',
+   true,true,42,55,9.50,'Net 30',30,'LCC-DEMO-001','2025-10-01'::date,'2027-09-30'::date,'active','b3000000-0000-4000-8000-000000000001','demo-seed'),
+  ('TC-DEMO-02','Deccan Roadways','Deccan Roadways LLP','Third Party','Active',
+   '7-1-22 Industrial Estate, Balanagar','Hyderabad','Telangana','500037','India','dispatch@deccanroadways.example','+91-40-5550-2202',
+   'Anjali Rao','anjali.rao@deccanroadways.example','+91-98490-02202','36AAACD0002B1Z3','AAACD0002B','PTL','South,East',
+   true,false,18,22,11.00,'Net 15',15,'LCC-DEMO-002','2026-04-01','2027-03-31','active','b3000000-0000-4000-8000-000000000001','demo-seed'),
+  ('TC-DEMO-03','Konkan Coastal Freight','Konkan Coastal Freight Pvt Ltd','Shipping Line','Active',
+   'Berth Road, Mormugao Port Area','Vasco da Gama','Goa','403802','India','bookings@konkanfreight.example','+91-832-555-0303',
+   'Vikram Naik','vikram.naik@konkanfreight.example','+91-98220-03303','30AAACK0003C1Z1','AAACK0003C','FCL,LCL','West Coast,Middle East',
+   false,true,0,0,NULL,'Net 45',45,'LCC-DEMO-003','2025-01-01','2026-06-30','expired','b3000000-0000-4000-8000-000000000001','demo-seed'),
+  ('TC-DEMO-04','Skybridge Air Logistics','Skybridge Air Logistics Pvt Ltd','Airline','Active',
+   'Cargo Terminal 2, Kempegowda Airport','Bengaluru','Karnataka','560300','India','air@skybridge-logistics.example','+91-80-5550-4404',
+   'Meera Iyer','meera.iyer@skybridge-logistics.example','+91-98450-04404','29AAACS0004D1Z9','AAACS0004D','Air Express','Domestic,International',
+   true,true,0,0,85.00,'Net 30',30,'LCC-DEMO-004','2026-01-01','2026-12-31','active','b3000000-0000-4000-8000-000000000001','demo-seed'),
+  ('TC-DEMO-05','Northstar Express Couriers','Northstar Express Couriers Pvt Ltd','Courier','Active',
+   'B-41 Okhla Industrial Area Phase II','New Delhi','Delhi','110020','India','support@northstar-express.example','+91-11-5550-5505',
+   'Imran Qureshi','imran.qureshi@northstar-express.example','+91-98110-05505','07AAACN0005E1Z7','AAACN0005E','Courier','Pan India',
+   true,false,60,75,42.00,'Net 15',15,NULL,NULL,NULL,NULL,'b3000000-0000-4000-8000-000000000001','demo-seed')
+) AS v
+WHERE NOT EXISTS (SELECT 1 FROM logistics_transport_companies t
+                   WHERE t."companyId" = 'b3000000-0000-4000-8000-000000000001' AND t."companyCode" = v.column1);
