@@ -4,8 +4,8 @@
 
 This repo holds the monorepo:
 
-- **Backend (NestJS 10 + TypeORM + PostgreSQL)** at [`/b3-erp/backend/`](b3-erp/backend/) — the only backend: multi-company tenancy, identity (JWT + MFA), access control, audit trail, workflow, background jobs, and every business module (HR, CRM, Sales, CPQ, Procurement, Inventory, Finance, Production, Logistics, Projects, Quality, After-sales, ...).
-- **Frontend (Next.js 15 + React 19 + TypeScript + shadcn)** at [`/b3-erp/frontend/`](b3-erp/frontend/) — the UI, which calls the backend through `NEXT_PUBLIC_API_URL`.
+- **Backend (NestJS 10 + TypeORM + PostgreSQL)** at [`/backend/`](backend/) — the only backend: multi-company tenancy, identity (JWT + MFA), access control, audit trail, workflow, background jobs, and every business module (HR, CRM, Sales, CPQ, Procurement, Inventory, Finance, Production, Logistics, Projects, Quality, After-sales, ...).
+- **Frontend (Next.js 15 + React 19 + TypeScript + shadcn)** at [`/frontend/`](frontend/) — the UI, which calls the backend through `NEXT_PUBLIC_API_URL`.
 
 An earlier Django platform backend was retired in [ADR-0005](docs/adr/0005-retire-django-backend.md); it is kept on the `archive/django-backend` branch.
 
@@ -70,7 +70,7 @@ npm run dev:domain    # backend  — port 3001
 npm run dev:web       # frontend — port 3000
 ```
 
-The backend reads its settings from `b3-erp/backend/.env` (see `b3-erp/backend/.env.example`): database, JWT secrets, Redis. With `DB_MIGRATIONS_RUN=true` it applies its migrations at start.
+The backend reads its settings from `backend/.env` (see `backend/.env.example`): database, JWT secrets, Redis. With `DB_MIGRATIONS_RUN=true` it applies its migrations at start.
 
 ---
 

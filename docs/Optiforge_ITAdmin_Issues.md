@@ -31,8 +31,8 @@
 
 | Route | Was | Now |
 |---|---|---|
-| [`/it-admin/roles/permissions`](b3-erp/frontend/src/app/(modules)/it-admin/roles/permissions/page.tsx) | Save button had no onClick | Save wired via `handleSave` calling backend L307-313 |
-| [`/it-admin/roles/policies`](b3-erp/frontend/src/app/(modules)/it-admin/roles/policies/page.tsx) | Add + Edit had no onClick | `openCreateModal` + `openEditModal` both call `ItAdminService.create/updateSecurityPolicy` L112-115, L184, L297 |
+| [`/it-admin/roles/permissions`](frontend/src/app/(modules)/it-admin/roles/permissions/page.tsx) | Save button had no onClick | Save wired via `handleSave` calling backend L307-313 |
+| [`/it-admin/roles/policies`](frontend/src/app/(modules)/it-admin/roles/policies/page.tsx) | Add + Edit had no onClick | `openCreateModal` + `openEditModal` both call `ItAdminService.create/updateSecurityPolicy` L112-115, L184, L297 |
 
 ---
 
@@ -62,7 +62,7 @@
 
 | Route | Issue |
 |---|---|
-| [`/it-admin/audit`](b3-erp/frontend/src/app/(modules)/it-admin/audit/page.tsx) | L85-87 `handleViewDetails` still `showToast(...)` only — no detail modal (unlike audit/changes and audit/logins which got modals). Same-shape fix would take ~15 min. |
+| [`/it-admin/audit`](frontend/src/app/(modules)/it-admin/audit/page.tsx) | L85-87 `handleViewDetails` still `showToast(...)` only — no detail modal (unlike audit/changes and audit/logins which got modals). Same-shape fix would take ~15 min. |
 
 ---
 
@@ -70,12 +70,12 @@
 
 | Route | Why it's fully wired |
 |---|---|
-| [`/it-admin/customization/branding`](b3-erp/frontend/src/app/(modules)/it-admin/customization/branding/page.tsx) | L73 `getConfigValue('it.branding')`, L120-127 handleSave → `setConfigValue` |
-| [`/it-admin/license/features`](b3-erp/frontend/src/app/(modules)/it-admin/license/features/page.tsx) | L89 `getLicenseFeatures()`; read-only view (no CRUD needed by design) |
-| [`/it-admin/security/alerts`](b3-erp/frontend/src/app/(modules)/it-admin/security/alerts/page.tsx) | L70 `getSecurityAlerts`, L105 `getAlertRules`; Acknowledge (L193-207) / Resolve (L209-224) / Delete (L226-239) / Toggle Rule (L245-264) all persist via service |
-| [`/it-admin/security/password`](b3-erp/frontend/src/app/(modules)/it-admin/security/password/page.tsx) | L111 `getPasswordPolicy`, L170 `getPasswordStatuses`; Save (L271-293) / Unlock (L316-325) / Force Change (L327-335) all wired |
-| [`/it-admin/security/sessions`](b3-erp/frontend/src/app/(modules)/it-admin/security/sessions/page.tsx) | L118 `getSessions`; Terminate (L195-207) / Terminate All (L227-238) / Save Settings (L248-259) all wired |
-| [`/it-admin/system/notifications`](b3-erp/frontend/src/app/(modules)/it-admin/system/notifications/page.tsx) | L34 `getNotificationSettings`, L91-113 handleSave → `saveNotificationSettings` |
+| [`/it-admin/customization/branding`](frontend/src/app/(modules)/it-admin/customization/branding/page.tsx) | L73 `getConfigValue('it.branding')`, L120-127 handleSave → `setConfigValue` |
+| [`/it-admin/license/features`](frontend/src/app/(modules)/it-admin/license/features/page.tsx) | L89 `getLicenseFeatures()`; read-only view (no CRUD needed by design) |
+| [`/it-admin/security/alerts`](frontend/src/app/(modules)/it-admin/security/alerts/page.tsx) | L70 `getSecurityAlerts`, L105 `getAlertRules`; Acknowledge (L193-207) / Resolve (L209-224) / Delete (L226-239) / Toggle Rule (L245-264) all persist via service |
+| [`/it-admin/security/password`](frontend/src/app/(modules)/it-admin/security/password/page.tsx) | L111 `getPasswordPolicy`, L170 `getPasswordStatuses`; Save (L271-293) / Unlock (L316-325) / Force Change (L327-335) all wired |
+| [`/it-admin/security/sessions`](frontend/src/app/(modules)/it-admin/security/sessions/page.tsx) | L118 `getSessions`; Terminate (L195-207) / Terminate All (L227-238) / Save Settings (L248-259) all wired |
+| [`/it-admin/system/notifications`](frontend/src/app/(modules)/it-admin/system/notifications/page.tsx) | L34 `getNotificationSettings`, L91-113 handleSave → `saveNotificationSettings` |
 
 ---
 
@@ -87,57 +87,57 @@ Real fetch, but every action button only opens a modal, toasts, or exports CSV. 
 
 | Route | Fetch | Actions | Notes |
 |---|---|---|---|
-| [`/it-admin/audit`](b3-erp/frontend/src/app/(modules)/it-admin/audit/page.tsx) | REAL (`AuditLogService.getAuditLogs`) | View Details → toast (L85-87), Export → CSV (L81) | List loads; row actions are noop |
-| [`/it-admin/audit/changes`](b3-erp/frontend/src/app/(modules)/it-admin/audit/changes/page.tsx) | REAL (`ItAdminService.getAuditLogs`) | View Details → modal+toast (L181-184), Export → CSV | Same pattern |
-| [`/it-admin/audit/logins`](b3-erp/frontend/src/app/(modules)/it-admin/audit/logins/page.tsx) | REAL (`ItAdminService.getAuditLogs({action:'login'})`) | View Details → modal+toast (L155-158), Export → CSV | Same pattern |
+| [`/it-admin/audit`](frontend/src/app/(modules)/it-admin/audit/page.tsx) | REAL (`AuditLogService.getAuditLogs`) | View Details → toast (L85-87), Export → CSV (L81) | List loads; row actions are noop |
+| [`/it-admin/audit/changes`](frontend/src/app/(modules)/it-admin/audit/changes/page.tsx) | REAL (`ItAdminService.getAuditLogs`) | View Details → modal+toast (L181-184), Export → CSV | Same pattern |
+| [`/it-admin/audit/logins`](frontend/src/app/(modules)/it-admin/audit/logins/page.tsx) | REAL (`ItAdminService.getAuditLogs({action:'login'})`) | View Details → modal+toast (L155-158), Export → CSV | Same pattern |
 
 ### Customization (1)
 
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/it-admin/customization/workflows`](b3-erp/frontend/src/app/(modules)/it-admin/customization/workflows/page.tsx) | REAL (`getAutomationRules`) | Toggle → `updateAutomationRule` (L150-168) ✓ ; Delete = state-only (L170-172); Edit button no onClick (L406-411); Create = modal-stub (L192) |
+| [`/it-admin/customization/workflows`](frontend/src/app/(modules)/it-admin/customization/workflows/page.tsx) | REAL (`getAutomationRules`) | Toggle → `updateAutomationRule` (L150-168) ✓ ; Delete = state-only (L170-172); Edit button no onClick (L406-411); Create = modal-stub (L192) |
 
 ### Database (3) — MIXED fetch
 
 | Route | Fetch | Actions | Mock arrays |
 |---|---|---|---|
-| [`/it-admin/database/cleanup`](b3-erp/frontend/src/app/(modules)/it-admin/database/cleanup/page.tsx) | MIXED — history REAL, tasks MOCK | Run Cleanup → `createBackupRecord` (L235-249) ✓ | `cleanupTasks` L36-179 (12 hardcoded tasks) |
-| [`/it-admin/database/export`](b3-erp/frontend/src/app/(modules)/it-admin/database/export/page.tsx) | MIXED — tables REAL, templates MOCK | Export → `createExportDataset` per selected (L153-168) ✓ | `templates` L68-105 (4 hardcoded) |
-| [`/it-admin/database/import`](b3-erp/frontend/src/app/(modules)/it-admin/database/import/page.tsx) | MIXED — jobs REAL, mappings MOCK | Start Import → `createBackupRecord` (L118-130) ✓ ; Pause/Resume/Retry are state-only (L132-156) | `columnMappings` L83-90 |
+| [`/it-admin/database/cleanup`](frontend/src/app/(modules)/it-admin/database/cleanup/page.tsx) | MIXED — history REAL, tasks MOCK | Run Cleanup → `createBackupRecord` (L235-249) ✓ | `cleanupTasks` L36-179 (12 hardcoded tasks) |
+| [`/it-admin/database/export`](frontend/src/app/(modules)/it-admin/database/export/page.tsx) | MIXED — tables REAL, templates MOCK | Export → `createExportDataset` per selected (L153-168) ✓ | `templates` L68-105 (4 hardcoded) |
+| [`/it-admin/database/import`](frontend/src/app/(modules)/it-admin/database/import/page.tsx) | MIXED — jobs REAL, mappings MOCK | Start Import → `createBackupRecord` (L118-130) ✓ ; Pause/Resume/Retry are state-only (L132-156) | `columnMappings` L83-90 |
 
 ### Monitoring (2) — "toast-only" pattern
 
 | Route | Fetch | Actions | Notes |
 |---|---|---|---|
-| [`/it-admin/monitoring/errors`](b3-erp/frontend/src/app/(modules)/it-admin/monitoring/errors/page.tsx) | REAL (`getMonitoring({kind:'error'})`) | Resolve → toast only (L67-69); Export → CSV | No service call to persist resolution |
-| [`/it-admin/monitoring/health`](b3-erp/frontend/src/app/(modules)/it-admin/monitoring/health/page.tsx) | MIXED — services REAL, servers MOCK | Refresh → toast only, no refetch (L67-69) | `servers` L105-184 (6 hardcoded) |
+| [`/it-admin/monitoring/errors`](frontend/src/app/(modules)/it-admin/monitoring/errors/page.tsx) | REAL (`getMonitoring({kind:'error'})`) | Resolve → toast only (L67-69); Export → CSV | No service call to persist resolution |
+| [`/it-admin/monitoring/health`](frontend/src/app/(modules)/it-admin/monitoring/health/page.tsx) | MIXED — services REAL, servers MOCK | Refresh → toast only, no refetch (L67-69) | `servers` L105-184 (6 hardcoded) |
 
 ### Roles (1)
 
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/it-admin/roles/hierarchy`](b3-erp/frontend/src/app/(modules)/it-admin/roles/hierarchy/page.tsx) | REAL (`getRoleHierarchy()`) | Edit → toast only (L37-40); Delete → toast only (L41-43) |
+| [`/it-admin/roles/hierarchy`](frontend/src/app/(modules)/it-admin/roles/hierarchy/page.tsx) | REAL (`getRoleHierarchy()`) | Edit → toast only (L37-40); Delete → toast only (L41-43) |
 
 ### Scheduler (3)
 
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/it-admin/scheduler/automation`](b3-erp/frontend/src/app/(modules)/it-admin/scheduler/automation/page.tsx) | REAL | Toggle → `updateAutomationRule` (L140-154) ✓ ; Create Rule (L205-210), Edit & Delete (L410-415) all no onClick |
-| [`/it-admin/scheduler/history`](b3-erp/frontend/src/app/(modules)/it-admin/scheduler/history/page.tsx) | REAL | View Details → modal (L128-130); Export → CSV — no persist actions expected |
-| [`/it-admin/scheduler/jobs`](b3-erp/frontend/src/app/(modules)/it-admin/scheduler/jobs/page.tsx) | REAL (mock array now inert — marked `_mockJobsUnused`) | Run Now → `runScheduledJob` (L330-355) ✓ ; Toggle → `updateScheduledJob` ✓ ; Edit/Delete/Create → toast only (L416-428) |
+| [`/it-admin/scheduler/automation`](frontend/src/app/(modules)/it-admin/scheduler/automation/page.tsx) | REAL | Toggle → `updateAutomationRule` (L140-154) ✓ ; Create Rule (L205-210), Edit & Delete (L410-415) all no onClick |
+| [`/it-admin/scheduler/history`](frontend/src/app/(modules)/it-admin/scheduler/history/page.tsx) | REAL | View Details → modal (L128-130); Export → CSV — no persist actions expected |
+| [`/it-admin/scheduler/jobs`](frontend/src/app/(modules)/it-admin/scheduler/jobs/page.tsx) | REAL (mock array now inert — marked `_mockJobsUnused`) | Run Now → `runScheduledJob` (L330-355) ✓ ; Toggle → `updateScheduledJob` ✓ ; Edit/Delete/Create → toast only (L416-428) |
 
 ### Security (2)
 
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/it-admin/security/2fa`](b3-erp/frontend/src/app/(modules)/it-admin/security/2fa/page.tsx) | MIXED — policy REAL, userStatuses MOCK (L138-259, 8 users hardcoded) | Save Settings → `savePasswordPolicy` ✓ ; Reset 2FA / Send Reminder / Generate Backup Codes → toast only (L311-324) |
-| [`/it-admin/security/ip-whitelist`](b3-erp/frontend/src/app/(modules)/it-admin/security/ip-whitelist/page.tsx) | MIXED — entries REAL, accessLogs MOCK (L87-176, 8 hardcoded) | Add → `createIpWhitelistEntry` (L261-282) ✓ ; Delete → `deleteIpWhitelistEntry` (L242-255) ✓ ; Export → CSV |
+| [`/it-admin/security/2fa`](frontend/src/app/(modules)/it-admin/security/2fa/page.tsx) | MIXED — policy REAL, userStatuses MOCK (L138-259, 8 users hardcoded) | Save Settings → `savePasswordPolicy` ✓ ; Reset 2FA / Send Reminder / Generate Backup Codes → toast only (L311-324) |
+| [`/it-admin/security/ip-whitelist`](frontend/src/app/(modules)/it-admin/security/ip-whitelist/page.tsx) | MIXED — entries REAL, accessLogs MOCK (L87-176, 8 hardcoded) | Add → `createIpWhitelistEntry` (L261-282) ✓ ; Delete → `deleteIpWhitelistEntry` (L242-255) ✓ ; Export → CSV |
 
 ### System (1)
 
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/it-admin/system/email`](b3-erp/frontend/src/app/(modules)/it-admin/system/email/page.tsx) | REAL (config) — but MOCK `emailStats` L124-131 | Save → `setConfigValue` (L106-113) ✓ ; Send Test Email → `setTimeout` mock, no real send (L115-122) |
+| [`/it-admin/system/email`](frontend/src/app/(modules)/it-admin/system/email/page.tsx) | REAL (config) — but MOCK `emailStats` L124-131 | Save → `setConfigValue` (L106-113) ✓ ; Send Test Email → `setTimeout` mock, no real send (L115-122) |
 
 ---
 
@@ -171,8 +171,8 @@ These weren't in the 25 remaining but were flagged in the original 38 IT Admin i
 
 | Route | Status | Evidence |
 |---|---|---|
-| [`/it-admin/customization/fields`](b3-erp/frontend/src/app/(modules)/it-admin/customization/fields/page.tsx) | PARTIAL | Real fetch (L39); Delete (L122-131) + Toggle (L133-151) wired; Add Field opens modal (L177) but no save handler; Edit only sets `editingField` state (L387-391) |
-| [`/it-admin/customization/templates`](b3-erp/frontend/src/app/(modules)/it-admin/customization/templates/page.tsx) | PARTIAL | Real fetch (L39); Delete (L116-125) + Toggle (L127-145) wired; Duplicate is state-only (L102-114); Create (L170-175) and Edit (L359-363) have no onClick |
+| [`/it-admin/customization/fields`](frontend/src/app/(modules)/it-admin/customization/fields/page.tsx) | PARTIAL | Real fetch (L39); Delete (L122-131) + Toggle (L133-151) wired; Add Field opens modal (L177) but no save handler; Edit only sets `editingField` state (L387-391) |
+| [`/it-admin/customization/templates`](frontend/src/app/(modules)/it-admin/customization/templates/page.tsx) | PARTIAL | Real fetch (L39); Delete (L116-125) + Toggle (L127-145) wired; Duplicate is state-only (L102-114); Create (L170-175) and Edit (L359-363) have no onClick |
 
 ---
 
@@ -210,10 +210,10 @@ These weren't in the 25 remaining but were flagged in the original 38 IT Admin i
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/it-admin/**/page.tsx`
+- Route files: `frontend/src/app/(modules)/it-admin/**/page.tsx`
 - Services:
-  - `b3-erp/frontend/src/services/itAdminService.ts` (roles, policies, config, license, audit)
-  - `b3-erp/frontend/src/services/auditLogService.ts`
-  - `b3-erp/frontend/src/services/securityService.ts` (sessions, alerts, password, 2FA, IP whitelist)
-  - `b3-erp/frontend/src/services/monitoringService.ts`
-  - `b3-erp/frontend/src/services/schedulerService.ts`
+  - `frontend/src/services/itAdminService.ts` (roles, policies, config, license, audit)
+  - `frontend/src/services/auditLogService.ts`
+  - `frontend/src/services/securityService.ts` (sessions, alerts, password, 2FA, IP whitelist)
+  - `frontend/src/services/monitoringService.ts`
+  - `frontend/src/services/schedulerService.ts`

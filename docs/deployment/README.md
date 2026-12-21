@@ -1,7 +1,7 @@
 # Deploying ManufacturingOS
 
-One backend (NestJS, `b3-erp/backend`) and one frontend (Next.js,
-`b3-erp/frontend`), on PostgreSQL and Redis, with S3-compatible object
+One backend (NestJS, `backend`) and one frontend (Next.js,
+`frontend`), on PostgreSQL and Redis, with S3-compatible object
 storage for uploaded files. Every customer company lives in the same
 database, separated by `companyId` (see [tenancy](../../CLAUDE.md)).
 
@@ -16,8 +16,8 @@ Related guides:
 | PostgreSQL | 16 (15+ works) | TLS on, verified. The baseline migration creates the `uuid-ossp` extension, so the migrating user needs that right (managed services allow it). |
 | Redis | 7 | Background jobs (Bull). Required in production; use a password, and TLS (`rediss://`) outside a private network. Not a store of record: see the backup guide. |
 | Object storage | S3 API | AWS S3, Cloudflare R2, MinIO. Without it files go to `uploads/` on local disk, which must then be a persistent volume. |
-| Backend | Node 22 | Image: `b3-erp/docker/backend/Dockerfile`. Port 3001, API under `/api/v1`. |
-| Frontend | Node 22 | Image: `b3-erp/frontend/Dockerfile` (standalone) or `b3-erp/docker/frontend/Dockerfile`. Port 3000. `NEXT_PUBLIC_*` values are baked in at build time. |
+| Backend | Node 22 | Image: `docker/backend/Dockerfile`. Port 3001, API under `/api/v1`. |
+| Frontend | Node 22 | Image: `frontend/Dockerfile` (standalone) or `docker/frontend/Dockerfile`. Port 3000. `NEXT_PUBLIC_*` values are baked in at build time. |
 | Router | any L7 proxy | Serves UI and API on one origin: `/api/` and `/socket.io/` to the backend, the rest to the frontend. |
 | SMTP | optional | Notifications and scheduled reports. |
 | Web Push (VAPID keys) | optional | Browser push for new notifications. Generate once with `npx web-push generate-vapid-keys`; set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` contact). Keep the pair: a new pair drops every browser's subscription. |
@@ -25,7 +25,7 @@ Related guides:
 
 ## Backend settings
 
-The full list with explanations is `b3-erp/backend/.env.example`. The
+The full list with explanations is `backend/.env.example`. The
 minimum for production:
 
 | Variable | Value |
@@ -96,7 +96,7 @@ cp .env.example .env        # set NESTJS_* secrets, POSTGRES_PASSWORD, PUBLIC_UR
 docker compose up -d --build
 ```
 
-- Put TLS in front (nginx `listen 443 ssl` in `b3-erp/docker/edge/nginx.conf`,
+- Put TLS in front (nginx `listen 443 ssl` in `docker/edge/nginx.conf`,
   or a corporate load balancer). Production cookies are Secure.
 - Volumes: `postgres-data`, `uploads-data` (files, when S3 is not set) and
   `redis-data`. Back up the first two.

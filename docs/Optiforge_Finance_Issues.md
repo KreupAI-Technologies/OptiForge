@@ -34,7 +34,7 @@ Only the 1 flagged page was verified in this pass. Say the word if you want a fu
 
 ## The 1 flagged page — corrected
 
-### [`/finance/assets/depreciation`](b3-erp/frontend/src/app/(modules)/finance/assets/depreciation/page.tsx)
+### [`/finance/assets/depreciation`](frontend/src/app/(modules)/finance/assets/depreciation/page.tsx)
 
 **Previous label:** *"No fetch — page.tsx:72-85 handleRunDepreciation toast only"*
 **Actual state:** **PARTIAL** — real fetch + 3 wired actions + 2 stubs
@@ -83,8 +83,8 @@ Only the 1 flagged page was verified in this pass. Say the word if you want a fu
 
 ## Sources of truth
 
-- Route file: `b3-erp/frontend/src/app/(modules)/finance/assets/depreciation/page.tsx`
-- Service: `b3-erp/frontend/src/services/finance.service.ts` (exports `FinanceService` with `getFixedAssets`, `runDepreciation`, `manualDepreciationEntry` — but missing `getDepreciationSchedule(assetId)` and `pauseDepreciation(assetId)` needed for the fix)
+- Route file: `frontend/src/app/(modules)/finance/assets/depreciation/page.tsx`
+- Service: `frontend/src/services/finance.service.ts` (exports `FinanceService` with `getFixedAssets`, `runDepreciation`, `manualDepreciationEntry` — but missing `getDepreciationSchedule(assetId)` and `pauseDepreciation(assetId)` needed for the fix)
 
 ---
 

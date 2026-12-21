@@ -347,7 +347,7 @@ Phase 6 (Advanced)       ░░░░░░░░░░░░░░░░░░�
 
 **Files to Create:**
 ```
-b3-erp/backend/
+backend/
 ├── jest.config.js
 ├── test/
 │   ├── setup.ts
@@ -355,7 +355,7 @@ b3-erp/backend/
 │   └── unit/
 │       └── auth.service.spec.ts
 
-b3-erp/frontend/
+frontend/
 ├── playwright.config.ts
 ├── e2e/
 │   └── auth.spec.ts
@@ -373,7 +373,7 @@ b3-erp/frontend/
 
 ```bash
 # Install dependencies
-cd b3-erp/backend
+cd backend
 npm install --save-dev @nestjs/testing jest ts-jest @types/jest
 ```
 
@@ -394,7 +394,7 @@ module.exports = {
 
 ```bash
 # Install Playwright
-cd b3-erp/frontend
+cd frontend
 npm install --save-dev @playwright/test
 npx playwright install
 ```
@@ -423,8 +423,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: cd b3-erp/backend && npm ci && npm test
-      - run: cd b3-erp/frontend && npm ci && npx playwright test
+      - run: cd backend && npm ci && npm test
+      - run: cd frontend && npm ci && npx playwright test
 ```
 
 ---

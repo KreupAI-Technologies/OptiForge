@@ -26,7 +26,7 @@ How to get the path routing on each host:
 
 | Host | Router |
 |---|---|
-| docker-compose / on-prem | the `edge` nginx service (`b3-erp/docker/edge/nginx.conf`). Set `PUBLIC_URL`, and terminate TLS at nginx or in front of it. `TRUST_PROXY=1`, or 2 with another load balancer in front. |
+| docker-compose / on-prem | the `edge` nginx service (`docker/edge/nginx.conf`). Set `PUBLIC_URL`, and terminate TLS at nginx or in front of it. `TRUST_PROXY=1`, or 2 with another load balancer in front. |
 | Azure | Front Door or Application Gateway with path-based rules. |
 | AWS | ALB listener rules (path `/api/*` and `/socket.io/*` to the backend target group), optionally CloudFront in front. |
 | A host without path routing (Render) | the frontend's built-in proxy, below. |

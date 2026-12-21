@@ -23,15 +23,15 @@ The previous report listed 29 remaining issues. After re-verifying each file:
 
 | # | Route | Fetch | Create | Edit | Delete | Root cause |
 |---|---|---|---|---|---|---|
-| 1 | [`/common-masters/bank-master`](b3-erp/frontend/src/app/(modules)/common-masters/bank-master/page.tsx) | MIXED (stats from seed) | TOAST (L111) | TOAST (L113) | MISSING (no button) | Handlers short-circuit to `showToast`; `getBankStats()` reads hardcoded seed array in `@/data/common-masters/banks.ts` |
-| 2 | [`/common-masters/city-master`](b3-erp/frontend/src/app/(modules)/common-masters/city-master/page.tsx) | REAL | TOAST (L74) | TOAST (L78) | **STATE-ONLY** (L82-87 does `setCities(prev => filter)` — no API call) | Delete looks like it works but silently doesn't persist |
-| 3 | [`/common-masters/designation-master`](b3-erp/frontend/src/app/(modules)/common-masters/designation-master/page.tsx) | REAL | TOAST (L75) | TOAST (L76) | STATE-ONLY (L77-82) | Same pattern as city-master |
-| 4 | [`/common-masters/machine-master`](b3-erp/frontend/src/app/(modules)/common-masters/machine-master/page.tsx) | MIXED | TOAST (L135) | TOAST (L122) | MISSING | `getMachineStats()` from seed |
-| 5 | [`/common-masters/number-series-master`](b3-erp/frontend/src/app/(modules)/common-masters/number-series-master/page.tsx) | REAL | STUB (L62-66 opens explanatory modal, no endpoint) | STUB (L53-55 sets view state) | MISSING | **Genuine backend gap** — code comment at L63 acknowledges no create endpoint exists |
-| 6 | [`/common-masters/payment-terms-master`](b3-erp/frontend/src/app/(modules)/common-masters/payment-terms-master/page.tsx) | MIXED | TOAST (L98) | MISSING (L237-238 empty `onClick={e => e.stopPropagation()}`) | MISSING | View/Edit buttons swallow clicks with no-op handlers |
-| 7 | [`/common-masters/price-list-master`](b3-erp/frontend/src/app/(modules)/common-masters/price-list-master/page.tsx) | MIXED | TOAST (L107) | TOAST (L98) | STATE-ONLY (L373-376) | |
-| 8 | [`/common-masters/shift-master`](b3-erp/frontend/src/app/(modules)/common-masters/shift-master/page.tsx) | MIXED | TOAST (L90) | TOAST (L91) | STATE-ONLY (L92-97) | Imports `Shift` type + seed |
-| 9 | [`/common-masters/territory-master`](b3-erp/frontend/src/app/(modules)/common-masters/territory-master/page.tsx) | MIXED | TOAST (L97) | TOAST (L99) | MISSING | `getTerritoryStats()` from seed |
+| 1 | [`/common-masters/bank-master`](frontend/src/app/(modules)/common-masters/bank-master/page.tsx) | MIXED (stats from seed) | TOAST (L111) | TOAST (L113) | MISSING (no button) | Handlers short-circuit to `showToast`; `getBankStats()` reads hardcoded seed array in `@/data/common-masters/banks.ts` |
+| 2 | [`/common-masters/city-master`](frontend/src/app/(modules)/common-masters/city-master/page.tsx) | REAL | TOAST (L74) | TOAST (L78) | **STATE-ONLY** (L82-87 does `setCities(prev => filter)` — no API call) | Delete looks like it works but silently doesn't persist |
+| 3 | [`/common-masters/designation-master`](frontend/src/app/(modules)/common-masters/designation-master/page.tsx) | REAL | TOAST (L75) | TOAST (L76) | STATE-ONLY (L77-82) | Same pattern as city-master |
+| 4 | [`/common-masters/machine-master`](frontend/src/app/(modules)/common-masters/machine-master/page.tsx) | MIXED | TOAST (L135) | TOAST (L122) | MISSING | `getMachineStats()` from seed |
+| 5 | [`/common-masters/number-series-master`](frontend/src/app/(modules)/common-masters/number-series-master/page.tsx) | REAL | STUB (L62-66 opens explanatory modal, no endpoint) | STUB (L53-55 sets view state) | MISSING | **Genuine backend gap** — code comment at L63 acknowledges no create endpoint exists |
+| 6 | [`/common-masters/payment-terms-master`](frontend/src/app/(modules)/common-masters/payment-terms-master/page.tsx) | MIXED | TOAST (L98) | MISSING (L237-238 empty `onClick={e => e.stopPropagation()}`) | MISSING | View/Edit buttons swallow clicks with no-op handlers |
+| 7 | [`/common-masters/price-list-master`](frontend/src/app/(modules)/common-masters/price-list-master/page.tsx) | MIXED | TOAST (L107) | TOAST (L98) | STATE-ONLY (L373-376) | |
+| 8 | [`/common-masters/shift-master`](frontend/src/app/(modules)/common-masters/shift-master/page.tsx) | MIXED | TOAST (L90) | TOAST (L91) | STATE-ONLY (L92-97) | Imports `Shift` type + seed |
+| 9 | [`/common-masters/territory-master`](frontend/src/app/(modules)/common-masters/territory-master/page.tsx) | MIXED | TOAST (L97) | TOAST (L99) | MISSING | `getTerritoryStats()` from seed |
 
 ---
 
@@ -39,7 +39,7 @@ The previous report listed 29 remaining issues. After re-verifying each file:
 
 | Route | What works | What's missing |
 |---|---|---|
-| [`/common-masters/exchange-rate-master`](b3-erp/frontend/src/app/(modules)/common-masters/exchange-rate-master/page.tsx) | Real fetch (L22), Create via `commonMastersService.createExchangeRate` (L74), Update (L82) | No Delete button rendered at all — `handleAddRate` (L123) reuses the edit modal with a blank record, which works, but there is no way to remove rates |
+| [`/common-masters/exchange-rate-master`](frontend/src/app/(modules)/common-masters/exchange-rate-master/page.tsx) | Real fetch (L22), Create via `commonMastersService.createExchangeRate` (L74), Update (L82) | No Delete button rendered at all — `handleAddRate` (L123) reuses the edit modal with a blank record, which works, but there is no way to remove rates |
 
 ---
 
@@ -108,7 +108,7 @@ All wire through `commonMastersService` / `manufacturingMastersService` / `hrMas
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/common-masters/**/page.tsx`
-- Component files: `b3-erp/frontend/src/components/common-masters/*Master.tsx`
-- Service files: `b3-erp/frontend/src/services/commonMastersService.ts`, `hrMastersService.ts`, `manufacturingMastersService.ts`, `systemMastersService.ts`
-- Seed data (to be deprecated): `b3-erp/frontend/src/data/common-masters/*.ts`
+- Route files: `frontend/src/app/(modules)/common-masters/**/page.tsx`
+- Component files: `frontend/src/components/common-masters/*Master.tsx`
+- Service files: `frontend/src/services/commonMastersService.ts`, `hrMastersService.ts`, `manufacturingMastersService.ts`, `systemMastersService.ts`
+- Seed data (to be deprecated): `frontend/src/data/common-masters/*.ts`

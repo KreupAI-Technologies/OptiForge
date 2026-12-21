@@ -7,7 +7,7 @@ description: Apply the standardized project selection pattern to a project-speci
 This workflow describes how to convert a page that operates on a hardcoded "current-project" into a project-aware page that allows users to select a project first.
 
 ## Prerequisites
-- Page is located within `b3-erp/frontend/src/app/(modules)/project-management` or similar.
+- Page is located within `frontend/src/app/(modules)/project-management` or similar.
 - `projectManagementService` is available and has `getProjects()` and `getProject(id)`.
 
 ## Steps

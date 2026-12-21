@@ -35,7 +35,7 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 
 2. **Set up the backend**
    ```bash
-   cd b3-erp/backend
+   cd backend
    npm install
    cp .env.example .env  # Configure your environment variables
    npm run migration:run
@@ -44,7 +44,7 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 
 3. **Set up the frontend**
    ```bash
-   cd b3-erp/frontend
+   cd frontend
    npm install
    npm run dev
    ```
@@ -168,13 +168,13 @@ DELETE /api/v1/items/:id      # Delete item
 3. **Run tests locally**
    ```bash
    # Backend tests
-   cd b3-erp/backend && npm test
+   cd backend && npm test
 
    # Frontend type check
-   cd b3-erp/frontend && npm run type-check
+   cd frontend && npm run type-check
 
    # E2E tests
-   cd b3-erp/frontend && npm run test:e2e
+   cd frontend && npm run test:e2e
    ```
 
 4. **Submit a pull request**

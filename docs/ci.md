@@ -8,11 +8,11 @@ GitHub Actions workflows for `main` and pull requests. This page documents what 
 
 | Workflow | File | Scope | Triggers |
 |---|---|---|---|
-| **CI Pipeline** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | NestJS backend and Next.js UI at `/b3-erp/` | push/PR to `main`, `develop`, `feature/*`, `claude/*` |
+| **CI Pipeline** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | NestJS backend and Next.js UI at `/` | push/PR to `main`, `develop`, `feature/*`, `claude/*` |
 
 The former OptiForge CI workflow for the Django backend was removed with that backend (ADR-0005).
 
-## CI Pipeline (b3-erp) — jobs
+## CI Pipeline (OptiForge) — jobs
 
 | Job | What it does | Should be `required`? |
 |---|---|---|

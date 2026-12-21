@@ -50,8 +50,8 @@
 
 | Route | Was | Now |
 |---|---|---|
-| [`/hr/performance/kpi/master`](b3-erp/frontend/src/app/hr/performance/kpi/master/page.tsx) | Add KPI (L248), row Edit (L135), row Delete (L138) all lacked onClick | Add → `openAdd` (L363), Edit → `openEdit` (L241), Delete → `handleDelete` (L248); all call `PerformanceManagementService.createKPIMaster/updateKPIMaster/deleteKPIMaster` (L130/L132/L147) |
-| [`/hr/performance/reviews/cycles`](b3-erp/frontend/src/app/(modules)/hr/performance/reviews/cycles/page.tsx) | Wrong service (`HrMovementsService.getTransfersPromotions`); Create/Settings/View lacked onClick | Service switched to correct `PerformanceManagementService.getReviewCycles`; Create wired to `handleCreateCycle` (L174/L128); Settings wired to `openEditCycle` → `updateReviewCycle` (L267/L64). Only View Details (L270) still has no onClick — cosmetic |
+| [`/hr/performance/kpi/master`](frontend/src/app/hr/performance/kpi/master/page.tsx) | Add KPI (L248), row Edit (L135), row Delete (L138) all lacked onClick | Add → `openAdd` (L363), Edit → `openEdit` (L241), Delete → `handleDelete` (L248); all call `PerformanceManagementService.createKPIMaster/updateKPIMaster/deleteKPIMaster` (L130/L132/L147) |
+| [`/hr/performance/reviews/cycles`](frontend/src/app/(modules)/hr/performance/reviews/cycles/page.tsx) | Wrong service (`HrMovementsService.getTransfersPromotions`); Create/Settings/View lacked onClick | Service switched to correct `PerformanceManagementService.getReviewCycles`; Create wired to `handleCreateCycle` (L174/L128); Settings wired to `openEditCycle` → `updateReviewCycle` (L267/L64). Only View Details (L270) still has no onClick — cosmetic |
 
 ---
 
@@ -223,7 +223,7 @@ All 9 succession pages gained `HrTalentService.getSuccession` + `updateSuccessio
 | `documents/repository/browse` | `folders` array hardcoded | Derived via `useMemo` from loaded documents' `documentCategory` (unique categories + counts); folder click filters the file list |
 | `safety/management/procedures` | Procedure cards had no actions | Per-card **View Details** modal + **Start** → `HrSafetyService.updateTraining`; Report Incident routing preserved |
 
-**New backend:** `DiversityController` + `DiversityService` + DTO under `b3-erp/backend/src/modules/hr/` (registered in `hr.module.ts`); no migration (Employee/Department/Designation already in `forFeature`).
+**New backend:** `DiversityController` + `DiversityService` + DTO under `backend/src/modules/hr/` (registered in `hr.module.ts`); no migration (Employee/Department/Designation already in `forFeature`).
 **New frontend method:** `HrComplianceDocsService.getDiversityBreakdown(kind)`.
 
 ---
@@ -336,7 +336,7 @@ Down from the previous estimate of ~29-39 h.
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/hr/**/page.tsx` + `b3-erp/frontend/src/app/(modules)/hr/**/page.tsx`
+- Route files: `frontend/src/app/hr/**/page.tsx` + `frontend/src/app/(modules)/hr/**/page.tsx`
 - Services (new methods added in remediation):
   - `hrAssetsService.ts` — 12 new `updateXxx` methods + `createAssetAllocation`/`createAssetInventory`
   - `hrComplianceDocsService.ts` — `submitReturn`, `updatePoshComplaint`, `updateGrievance`, `updateAudit`, `updateLicense`, `updatePolicyAcknowledgment`, `updateDisciplinaryAction`, `updatePolicyViolation`, `createRegister`, `uploadDocumentFile`

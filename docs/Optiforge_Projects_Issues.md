@@ -69,35 +69,35 @@
 
 | Route | Evidence |
 |---|---|
-| [`/project-management/customer-acceptance`](b3-erp/frontend/src/app/(modules)/project-management/customer-acceptance/page.tsx) | L84-103 `listCustomerAcceptances`; L176-215 all 10+ handlers call `updateCustomerAcceptance`/`createCustomerAcceptance` |
-| [`/project-management/documents/verification`](b3-erp/frontend/src/app/(modules)/project-management/documents/verification/page.tsx) | L37-72 real fetch; L74-108 `handleVerify` + `handleReject` call `verifyDrawing` |
-| [`/project-management/emergency-spares`](b3-erp/frontend/src/components/project-management/EmergencySpares.tsx) | L30-41 load; L43-72 `createSpareRequest`; L74-89 approve/reject via `updateSpareRequestStatus` |
-| [`/project-management/milestone-templates`](b3-erp/frontend/src/app/(modules)/project-management/milestone-templates/page.tsx) | L92-111 `listMilestoneTemplates`; L130-259 create/update/delete/duplicate/import all real |
-| [`/project-management/mrp`](b3-erp/frontend/src/app/(modules)/project-management/mrp/page.tsx) | L225-234 reload; L314-333 save; L373-426 `generateMrpPo` / `getMrpReport` / `getMrpForecast` all real |
-| [`/project-management/procurement/bom-reception`](b3-erp/frontend/src/app/(modules)/project-management/procurement/bom-reception/page.tsx) | L41-76 real; L78-100 `updateBOMReception` initiate wired |
-| [`/project-management/site-issues`](b3-erp/frontend/src/app/(modules)/project-management/site-issues/page.tsx) | L80-89 `listSiteIssues`; L189-275 all handlers call `createSiteIssue`/`updateSiteIssue` |
-| [`/project-management/site-readiness`](b3-erp/frontend/src/app/(modules)/project-management/site-readiness/page.tsx) | L35-77 real; L79-131 `updateSiteReadiness` for both Ready/Not-Ready |
-| [`/project-management/site-survey`](b3-erp/frontend/src/app/(modules)/project-management/site-survey/page.tsx) | L90-99 `listPmSiteSurveys`; L178-247 handlers call `createPmSiteSurvey`/`updatePmSiteSurvey` |
-| [`/project-management/ta-settlement`](b3-erp/frontend/src/components/project-management/TASettlement.tsx) | L27-38 load; L40-66 `createClaim` real |
-| [`/project-management/team/assign`](b3-erp/frontend/src/app/(modules)/project-management/team/assign/page.tsx) | L37-72 real; L74-108 `createResource` + `updateProject` real |
+| [`/project-management/customer-acceptance`](frontend/src/app/(modules)/project-management/customer-acceptance/page.tsx) | L84-103 `listCustomerAcceptances`; L176-215 all 10+ handlers call `updateCustomerAcceptance`/`createCustomerAcceptance` |
+| [`/project-management/documents/verification`](frontend/src/app/(modules)/project-management/documents/verification/page.tsx) | L37-72 real fetch; L74-108 `handleVerify` + `handleReject` call `verifyDrawing` |
+| [`/project-management/emergency-spares`](frontend/src/components/project-management/EmergencySpares.tsx) | L30-41 load; L43-72 `createSpareRequest`; L74-89 approve/reject via `updateSpareRequestStatus` |
+| [`/project-management/milestone-templates`](frontend/src/app/(modules)/project-management/milestone-templates/page.tsx) | L92-111 `listMilestoneTemplates`; L130-259 create/update/delete/duplicate/import all real |
+| [`/project-management/mrp`](frontend/src/app/(modules)/project-management/mrp/page.tsx) | L225-234 reload; L314-333 save; L373-426 `generateMrpPo` / `getMrpReport` / `getMrpForecast` all real |
+| [`/project-management/procurement/bom-reception`](frontend/src/app/(modules)/project-management/procurement/bom-reception/page.tsx) | L41-76 real; L78-100 `updateBOMReception` initiate wired |
+| [`/project-management/site-issues`](frontend/src/app/(modules)/project-management/site-issues/page.tsx) | L80-89 `listSiteIssues`; L189-275 all handlers call `createSiteIssue`/`updateSiteIssue` |
+| [`/project-management/site-readiness`](frontend/src/app/(modules)/project-management/site-readiness/page.tsx) | L35-77 real; L79-131 `updateSiteReadiness` for both Ready/Not-Ready |
+| [`/project-management/site-survey`](frontend/src/app/(modules)/project-management/site-survey/page.tsx) | L90-99 `listPmSiteSurveys`; L178-247 handlers call `createPmSiteSurvey`/`updatePmSiteSurvey` |
+| [`/project-management/ta-settlement`](frontend/src/components/project-management/TASettlement.tsx) | L27-38 load; L40-66 `createClaim` real |
+| [`/project-management/team/assign`](frontend/src/app/(modules)/project-management/team/assign/page.tsx) | L37-72 real; L74-108 `createResource` + `updateProject` real |
 
 ### Installation (5)
 
 | Route | Evidence |
 |---|---|
-| [`/installation/handover`](b3-erp/frontend/src/app/(modules)/installation/handover/page.tsx) | L103 `updateHandoverStep(step.id, {status})`; L131 `initiateProjectClosure` |
-| [`/installation/photo-doc`](b3-erp/frontend/src/app/(modules)/installation/photo-doc/page.tsx) | L129 real `AttachmentsService.upload`; L149 `AttachmentsService.remove`; L162 `createInstallDailyReport` |
-| [`/installation/team-assignment`](b3-erp/frontend/src/app/(modules)/installation/team-assignment/page.tsx) | L68 `getInstallationTeam`; L133 `assignInstallationTeam(projectId, {members})` |
-| [`/installation/tool-dispatch`](b3-erp/frontend/src/app/(modules)/installation/tool-dispatch/page.tsx) | L87 `createInstallDispatch({projectId, destination, notes})` |
-| [`/installation/tool-prep`](b3-erp/frontend/src/app/(modules)/installation/tool-prep/page.tsx) | L72 `getDeployedTools`; L146 `issueInstallTool` per selected tool |
+| [`/installation/handover`](frontend/src/app/(modules)/installation/handover/page.tsx) | L103 `updateHandoverStep(step.id, {status})`; L131 `initiateProjectClosure` |
+| [`/installation/photo-doc`](frontend/src/app/(modules)/installation/photo-doc/page.tsx) | L129 real `AttachmentsService.upload`; L149 `AttachmentsService.remove`; L162 `createInstallDailyReport` |
+| [`/installation/team-assignment`](frontend/src/app/(modules)/installation/team-assignment/page.tsx) | L68 `getInstallationTeam`; L133 `assignInstallationTeam(projectId, {members})` |
+| [`/installation/tool-dispatch`](frontend/src/app/(modules)/installation/tool-dispatch/page.tsx) | L87 `createInstallDispatch({projectId, destination, notes})` |
+| [`/installation/tool-prep`](frontend/src/app/(modules)/installation/tool-prep/page.tsx) | L72 `getDeployedTools`; L146 `issueInstallTool` per selected tool |
 
 ### Packaging (3)
 
 | Route | Evidence |
 |---|---|
-| [`/packaging/operations`](b3-erp/frontend/src/app/(modules)/packaging/operations/page.tsx) | L92 `PackagingService.getJobs(projectId)`; L111 `updateJob(job.id, payload)` |
-| [`/packaging/shipping-bill`](b3-erp/frontend/src/app/(modules)/packaging/shipping-bill/page.tsx) | L97 `getShippingBills(projectId)`; L170 `updateShippingBill(bill.id, {status})` |
-| [`/packaging/staging`](b3-erp/frontend/src/app/(modules)/packaging/staging/page.tsx) | L85 `getStaging(projectId)`; L99 `updateStaging(item.id, {status})` |
+| [`/packaging/operations`](frontend/src/app/(modules)/packaging/operations/page.tsx) | L92 `PackagingService.getJobs(projectId)`; L111 `updateJob(job.id, payload)` |
+| [`/packaging/shipping-bill`](frontend/src/app/(modules)/packaging/shipping-bill/page.tsx) | L97 `getShippingBills(projectId)`; L170 `updateShippingBill(bill.id, {status})` |
+| [`/packaging/staging`](frontend/src/app/(modules)/packaging/staging/page.tsx) | L85 `getStaging(projectId)`; L99 `updateStaging(item.id, {status})` |
 
 ---
 
@@ -107,31 +107,31 @@
 
 | Route | Hardcoded data | What works |
 |---|---|---|
-| [`/project-management/analytics`](b3-erp/frontend/src/app/(modules)/project-management/analytics/page.tsx) | L143-180, L727-767 monthlyData + resourceUtilization + 3 insight cards hardcoded | L84-89 real fetch (getProjects, getPmAnalyticsSummary); modals wired |
-| [`/project-management/procurement/grn`](b3-erp/frontend/src/app/(modules)/project-management/procurement/grn/page.tsx) | L70-85 `items` array (2 rows) hardcoded inside loadProjectData | L99-118 Submit GRN → `createGoodsReceipt` real |
-| [`/project-management/procurement/pr-generation`](b3-erp/frontend/src/app/(modules)/project-management/procurement/pr-generation/page.tsx) | L70-91 PR line items hardcoded (2 rows) | L105-136 Submit → `createProcurementPR` real |
-| [`/project-management/production/trial-wall`](b3-erp/frontend/src/app/(modules)/project-management/production/trial-wall/page.tsx) | L60-76 3 TrialJob rows hardcoded | L78-102 Verify → `createProductionTrial` + `updateProductionTrial` real; photo upload toast+state |
-| [`/project-management/resource-utilization`](b3-erp/frontend/src/app/(modules)/project-management/resource-utilization/page.tsx) | L102-445 12 seed rows kept when API returns empty; L454-535 dept metrics hardcoded | L447-451 real fetch; L612-625 modal handlers all `console.log` |
-| [`/project-management/site-visit/photos`](b3-erp/frontend/src/app/(modules)/project-management/site-visit/photos/page.tsx) | L56-95 3 seed photos hardcoded | L101-144 upload calls `uploadSitePhoto` per file; L146-152 delete state-only |
-| [`/project-management/reports`](b3-erp/frontend/src/app/(modules)/project-management/reports/page.tsx) | `seedReports` present but explicitly `void`-referenced (not driving UI) | L503-616 create/schedule/template real; L572-635 Share/Compare/Filter/History/Notification all `console.log` |
+| [`/project-management/analytics`](frontend/src/app/(modules)/project-management/analytics/page.tsx) | L143-180, L727-767 monthlyData + resourceUtilization + 3 insight cards hardcoded | L84-89 real fetch (getProjects, getPmAnalyticsSummary); modals wired |
+| [`/project-management/procurement/grn`](frontend/src/app/(modules)/project-management/procurement/grn/page.tsx) | L70-85 `items` array (2 rows) hardcoded inside loadProjectData | L99-118 Submit GRN → `createGoodsReceipt` real |
+| [`/project-management/procurement/pr-generation`](frontend/src/app/(modules)/project-management/procurement/pr-generation/page.tsx) | L70-91 PR line items hardcoded (2 rows) | L105-136 Submit → `createProcurementPR` real |
+| [`/project-management/production/trial-wall`](frontend/src/app/(modules)/project-management/production/trial-wall/page.tsx) | L60-76 3 TrialJob rows hardcoded | L78-102 Verify → `createProductionTrial` + `updateProductionTrial` real; photo upload toast+state |
+| [`/project-management/resource-utilization`](frontend/src/app/(modules)/project-management/resource-utilization/page.tsx) | L102-445 12 seed rows kept when API returns empty; L454-535 dept metrics hardcoded | L447-451 real fetch; L612-625 modal handlers all `console.log` |
+| [`/project-management/site-visit/photos`](frontend/src/app/(modules)/project-management/site-visit/photos/page.tsx) | L56-95 3 seed photos hardcoded | L101-144 upload calls `uploadSitePhoto` per file; L146-152 delete state-only |
+| [`/project-management/reports`](frontend/src/app/(modules)/project-management/reports/page.tsx) | `seedReports` present but explicitly `void`-referenced (not driving UI) | L503-616 create/schedule/template real; L572-635 Share/Compare/Filter/History/Notification all `console.log` |
 
 ### Pattern B — Real fetch + partial CRUD (secondary actions stubbed) (7 pages)
 
 | Route | What works | What's missing |
 |---|---|---|
-| [`/project-management/boq/check`](b3-erp/frontend/src/app/(modules)/project-management/boq/check/page.tsx) | L37-79 real fetch; L101-122 handleSave batch calls `updateBOQItem` | L124-129 `handleGenerateReport` toast-only |
-| [`/project-management/discrepancies`](b3-erp/frontend/src/app/(modules)/project-management/discrepancies/page.tsx) | L46-81 real fetch; L83-109 `createDiscrepancy` real | L304 row View button is toast |
-| [`/project-management/financials`](b3-erp/frontend/src/components/project-management/ProjectFinancials.tsx) | L36-63 real fetch (via `projectFinancialsApi.getFinancials`) | L95-102 "Export Report" + "Add Transaction" buttons have **no onClick** |
-| [`/project-management/material-consumption`](b3-erp/frontend/src/app/(modules)/project-management/material-consumption/page.tsx) | L69-76 load; L119-192 create/update wired | L163-167 Bulk Upload is `alert()` stub with "NEEDS BACKEND" comment |
-| [`/project-management/technical/bom/accessories`](b3-erp/frontend/src/app/(modules)/project-management/technical/bom/accessories/page.tsx) | L45-80 real; L82-135 `addAccessoryItem` + `deleteAccessoryItem` real | L137-142 handleSave toast-only (items save on add, so redundant) |
-| [`/project-management/technical/drawings`](b3-erp/frontend/src/app/(modules)/project-management/technical/drawings/page.tsx) | L43-78 real; L80-129 `addProductionDrawing` + `deleteProductionDrawing` real | L80-111 upload synthesises fake filename — no real file picker |
+| [`/project-management/boq/check`](frontend/src/app/(modules)/project-management/boq/check/page.tsx) | L37-79 real fetch; L101-122 handleSave batch calls `updateBOQItem` | L124-129 `handleGenerateReport` toast-only |
+| [`/project-management/discrepancies`](frontend/src/app/(modules)/project-management/discrepancies/page.tsx) | L46-81 real fetch; L83-109 `createDiscrepancy` real | L304 row View button is toast |
+| [`/project-management/financials`](frontend/src/components/project-management/ProjectFinancials.tsx) | L36-63 real fetch (via `projectFinancialsApi.getFinancials`) | L95-102 "Export Report" + "Add Transaction" buttons have **no onClick** |
+| [`/project-management/material-consumption`](frontend/src/app/(modules)/project-management/material-consumption/page.tsx) | L69-76 load; L119-192 create/update wired | L163-167 Bulk Upload is `alert()` stub with "NEEDS BACKEND" comment |
+| [`/project-management/technical/bom/accessories`](frontend/src/app/(modules)/project-management/technical/bom/accessories/page.tsx) | L45-80 real; L82-135 `addAccessoryItem` + `deleteAccessoryItem` real | L137-142 handleSave toast-only (items save on add, so redundant) |
+| [`/project-management/technical/drawings`](frontend/src/app/(modules)/project-management/technical/drawings/page.tsx) | L43-78 real; L80-129 `addProductionDrawing` + `deleteProductionDrawing` real | L80-111 upload synthesises fake filename — no real file picker |
 
 ### Pattern C — View-only pages by design (2 pages)
 
 | Route | Note |
 |---|---|
-| [`/project-management/milestone-timeline`](b3-erp/frontend/src/app/(modules)/project-management/milestone-timeline/page.tsx) | L20-38 real fetch; L93 `onMilestoneClick` = console.log. Read-only Gantt view — likely intentional |
-| [`/project-management/phase-progress`](b3-erp/frontend/src/app/(modules)/project-management/phase-progress/page.tsx) | L16-33 real fetch; L78-79 onPhaseClick/onTaskClick = console.log. Read-only phase view — likely intentional |
+| [`/project-management/milestone-timeline`](frontend/src/app/(modules)/project-management/milestone-timeline/page.tsx) | L20-38 real fetch; L93 `onMilestoneClick` = console.log. Read-only Gantt view — likely intentional |
+| [`/project-management/phase-progress`](frontend/src/app/(modules)/project-management/phase-progress/page.tsx) | L16-33 real fetch; L78-79 onPhaseClick/onTaskClick = console.log. Read-only phase view — likely intentional |
 
 ### Pattern D — Installation checklist pages (summary saved, per-item state not persisted) (6 pages)
 
@@ -139,18 +139,18 @@ Every one of these pages has been rewritten to save a summary via `createInstall
 
 | Route | Evidence |
 |---|---|
-| [`/installation/accessory-fix`](b3-erp/frontend/src/app/(modules)/installation/accessory-fix/page.tsx) | L104 `createInstallDailyReport({...})` on Complete |
-| [`/installation/cabinet-align`](b3-erp/frontend/src/app/(modules)/installation/cabinet-align/page.tsx) | L106 same pattern |
-| [`/installation/final-align`](b3-erp/frontend/src/app/(modules)/installation/final-align/page.tsx) | L105 same pattern; L290-293 "Report Alignment Issue" no onClick |
-| [`/installation/final-inspection`](b3-erp/frontend/src/app/(modules)/installation/final-inspection/page.tsx) | L107 same pattern |
-| [`/installation/kitchen-cleaning`](b3-erp/frontend/src/app/(modules)/installation/kitchen-cleaning/page.tsx) | L104 same pattern (`isSiteCleaned: true`) |
-| [`/installation/trial-wall`](b3-erp/frontend/src/app/(modules)/installation/trial-wall/page.tsx) | L104 same pattern; L278 "Capture/Upload" no onClick |
+| [`/installation/accessory-fix`](frontend/src/app/(modules)/installation/accessory-fix/page.tsx) | L104 `createInstallDailyReport({...})` on Complete |
+| [`/installation/cabinet-align`](frontend/src/app/(modules)/installation/cabinet-align/page.tsx) | L106 same pattern |
+| [`/installation/final-align`](frontend/src/app/(modules)/installation/final-align/page.tsx) | L105 same pattern; L290-293 "Report Alignment Issue" no onClick |
+| [`/installation/final-inspection`](frontend/src/app/(modules)/installation/final-inspection/page.tsx) | L107 same pattern |
+| [`/installation/kitchen-cleaning`](frontend/src/app/(modules)/installation/kitchen-cleaning/page.tsx) | L104 same pattern (`isSiteCleaned: true`) |
+| [`/installation/trial-wall`](frontend/src/app/(modules)/installation/trial-wall/page.tsx) | L104 same pattern; L278 "Capture/Upload" no onClick |
 
 ### Special (1 page)
 
 | Route | Issue |
 |---|---|
-| [`/installation/project-closure`](b3-erp/frontend/src/app/(modules)/installation/project-closure/page.tsx) | L88 `initiateProjectClosure` called on close — but L40-42, L261-282 the `rating` + `feedback` textarea state is captured in UI and never sent to backend. Rating gates the button (`disabled={rating===0}`) but discarded |
+| [`/installation/project-closure`](frontend/src/app/(modules)/installation/project-closure/page.tsx) | L88 `initiateProjectClosure` called on close — but L40-42, L261-282 the `rating` + `feedback` textarea state is captured in UI and never sent to backend. Rating gates the button (`disabled={rating===0}`) but discarded |
 
 ---
 
@@ -226,10 +226,10 @@ The old audit is materially stale in the **positive** direction for most pages:
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/{project-management, installation, packaging}/**/page.tsx`
-- Component files: `b3-erp/frontend/src/components/project-management/*.tsx` (thin wrappers for financials, emergency-spares, ta-settlement)
+- Route files: `frontend/src/app/(modules)/{project-management, installation, packaging}/**/page.tsx`
+- Component files: `frontend/src/components/project-management/*.tsx` (thin wrappers for financials, emergency-spares, ta-settlement)
 - Services:
-  - `b3-erp/frontend/src/services/projectManagementService.ts` — massive service covering most PM endpoints
-  - `b3-erp/frontend/src/services/packagingService.ts`
-  - `b3-erp/frontend/src/services/attachmentsService.ts`
-  - `b3-erp/frontend/src/services/projectFinancialsApi.ts`
+  - `frontend/src/services/projectManagementService.ts` — massive service covering most PM endpoints
+  - `frontend/src/services/packagingService.ts`
+  - `frontend/src/services/attachmentsService.ts`
+  - `frontend/src/services/projectFinancialsApi.ts`

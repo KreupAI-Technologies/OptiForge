@@ -9,13 +9,13 @@
 One backend and one frontend. The former Django platform backend was retired ([ADR-0005](docs/adr/0005-retire-django-backend.md)); it is preserved on the `archive/django-backend` branch. Do not add Python services.
 
 ### Backend — NestJS
-- **Path:** [`/b3-erp/backend/`](b3-erp/backend/)
+- **Path:** [`/backend/`](backend/)
 - **Stack:** NestJS 10 + TypeORM + PostgreSQL; Prisma client on the same database for modules that already use it (Prisma never migrates: schema changes are hand-written TypeORM migrations)
 - **Owns everything:** tenancy (per-company isolation), identity (local JWT + MFA), RBAC, audit trail, workflow and approvals, notifications, background jobs (Bull + Redis), and all business modules (HR, CRM, Sales, CPQ, Procurement, Inventory, Logistics, Finance, Production, Projects, Quality, After-sales, IT-admin, Reports, Support, ...)
 - **Port:** 3001, API prefix `/api/v1`
 
 ### Frontend — Next.js
-- **Path:** [`/b3-erp/frontend/`](b3-erp/frontend/) — the live UI
+- **Path:** [`/frontend/`](frontend/) — the live UI
 - **Stack:** Next.js 15 + React 19 + TypeScript + TailwindCSS + shadcn + Radix UI
 - **API:** `NEXT_PUBLIC_API_URL` → the NestJS backend (`http://localhost:3001/api/v1` locally); auth is an HttpOnly cookie set by the backend.
 
@@ -26,33 +26,40 @@ One backend and one frontend. The former Django platform backend was retired ([A
 cp .env.example .env         # set the NESTJS_* secrets
 docker-compose up -d
 
+# --- or without Docker: both apps with one command (backend :3001, frontend :3000) ---
+npm run install:all
+npm run dev
+
 # --- or run components individually ---
 
 # Backend
-cd b3-erp/backend
+cd backend
 npm ci
 npm run start:dev            # :3001
 
 # Frontend
-cd b3-erp/frontend
+cd frontend
 npm ci
 npm run dev                  # :3000
 ```
 
 ## Key Directories
 
-- [`/b3-erp/backend/src/modules/`](b3-erp/backend/src/modules/) — business modules
-- [`/b3-erp/backend/src/common/`](b3-erp/backend/src/common/) — cross-cutting: tenancy, access policy, audit, jobs, numbering, seeding, metrics, validation
-- [`/b3-erp/backend/src/database/migrations/`](b3-erp/backend/src/database/migrations/) — TypeORM migrations (the only way the schema changes)
-- [`/b3-erp/backend/test/`](b3-erp/backend/test/) — Jest unit specs and `*.pg.spec.ts` integration specs (run when `TENANT_TEST_DATABASE_URL` is set)
-- [`/b3-erp/frontend/src/app/`](b3-erp/frontend/src/app/) — Next.js App Router pages
-- [`/b3-erp/frontend/src/services/`](b3-erp/frontend/src/services/) — typed API clients
-- [`/b3-erp/frontend/src/lib/api-client.ts`](b3-erp/frontend/src/lib/api-client.ts) — Axios instance for the backend
+Frontend and backend are separate apps in one repo, by design ([ADR-0006](docs/adr/0006-root-layout-separate-apps.md)).
+
+
+- [`/backend/src/modules/`](backend/src/modules/) — business modules
+- [`/backend/src/common/`](backend/src/common/) — cross-cutting: tenancy, access policy, audit, jobs, numbering, seeding, metrics, validation
+- [`/backend/src/database/migrations/`](backend/src/database/migrations/) — TypeORM migrations (the only way the schema changes)
+- [`/backend/test/`](backend/test/) — Jest unit specs and `*.pg.spec.ts` integration specs (run when `TENANT_TEST_DATABASE_URL` is set)
+- [`/frontend/src/app/`](frontend/src/app/) — Next.js App Router pages
+- [`/frontend/src/services/`](frontend/src/services/) — typed API clients
+- [`/frontend/src/lib/api-client.ts`](frontend/src/lib/api-client.ts) — Axios instance for the backend
 
 ## Where Things Live — Quick Rules
 
-- **Any new feature, platform or business:** a NestJS module under `b3-erp/backend/src/modules/<module>/`, TypeORM entities with a `companyId` column, and a migration.
-- **Cross-cutting concerns** (tenancy, access control, audit, background jobs, numbering): reuse `b3-erp/backend/src/common/`; the ratchet tests under `test/unit/common/` fail when a new table, controller, raw SQL file or job handler skips them.
+- **Any new feature, platform or business:** a NestJS module under `backend/src/modules/<module>/`, TypeORM entities with a `companyId` column, and a migration.
+- **Cross-cutting concerns** (tenancy, access control, audit, background jobs, numbering): reuse `backend/src/common/`; the ratchet tests under `test/unit/common/` fail when a new table, controller, raw SQL file or job handler skips them.
 
 ## Enabled Capabilities
 

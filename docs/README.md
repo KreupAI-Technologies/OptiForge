@@ -2,7 +2,7 @@
 
 Everything architecturally important about OptiForge lives here. Code comments, module docstrings, and test names cover the local stuff; this directory covers the cross-cutting stuff.
 
-> **One backend.** Since [ADR-0005](./adr/0005-retire-django-backend.md) (2026-12-16) the NestJS application in `b3-erp/backend` is the only backend; the Django platform backend is archived on the `archive/django-backend` branch. The brainstorm, PRD and plan below describe the original Django-based layered design and are kept as history.
+> **One backend.** Since [ADR-0005](./adr/0005-retire-django-backend.md) (2026-12-16) the NestJS application in `backend` is the only backend; the Django platform backend is archived on the `archive/django-backend` branch. The brainstorm, PRD and plan below describe the original Django-based layered design and are kept as history.
 
 ## Structure
 
