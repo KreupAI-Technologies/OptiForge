@@ -41,24 +41,24 @@ Only the 7 flagged pages + 1 bonus were verified in this pass. Say the word if y
 
 | Route | Verdict | Notes |
 |---|---|---|
-| [`/settings`](b3-erp/frontend/src/app/(modules)/settings/page.tsx) | **FIXED** (misfiled) | This is the **global app settings navigation hub**, not a Sales-specific page. Contains 4 Quick Access links + 8 category tiles + 1 live "System Status" panel (L94 `dashboardOverviewService.getOverview()`). Zero CRUD buttons — the audit misclassified it as "Sales Settings". Correct taxonomy: navigation hub. |
+| [`/settings`](frontend/src/app/(modules)/settings/page.tsx) | **FIXED** (misfiled) | This is the **global app settings navigation hub**, not a Sales-specific page. Contains 4 Quick Access links + 8 category tiles + 1 live "System Status" panel (L94 `dashboardOverviewService.getOverview()`). Zero CRUD buttons — the audit misclassified it as "Sales Settings". Correct taxonomy: navigation hub. |
 
 ### Logistics (1)
 
 | Route | Verdict | Evidence |
 |---|---|---|
-| [`/logistics/loading`](b3-erp/frontend/src/app/(modules)/logistics/loading/page.tsx) | **FIXED** | L74 `LogisticsService.getLoadingJobs()`; L119 `LogisticsService.updateShipment(job.id, {status:'Dispatched'})` inside `handleDispatch`, wired to Dispatch button at L374 |
+| [`/logistics/loading`](frontend/src/app/(modules)/logistics/loading/page.tsx) | **FIXED** | L74 `LogisticsService.getLoadingJobs()`; L119 `LogisticsService.updateShipment(job.id, {status:'Dispatched'})` inside `handleDispatch`, wired to Dispatch button at L374 |
 
 ### Quality (6, incl. 1 bonus)
 
 | Route | Verdict | Evidence |
 |---|---|---|
-| [`/quality/ncr`](b3-erp/frontend/src/app/(modules)/quality/ncr/page.tsx) | **FIXED** | L146 `NCRService.getAllNCRs()`; L87 `NCRService.create(...)` in `handleCreate`, bound to "Create NCR" button L296, full dialog form L429-483 |
-| [`/quality/ncr/open`](b3-erp/frontend/src/app/(modules)/quality/ncr/open/page.tsx) | **PARTIAL** (by design?) | L95 `NCRService.getAllNCRs()` filtered to open subset; row actions View Details (L434) and Create CAPA (L438) only `router.push(...)`; header "Report NCR" (L281) also `router.push('/quality/ncr/new?...')`. No inline `handleCreate`/`handleUpdate` exists. **Arguably intentional** — page delegates mutations to `/quality/ncr` and `/quality/ncr/new` |
-| [`/quality/capa`](b3-erp/frontend/src/app/(modules)/quality/capa/page.tsx) | **FIXED** | L162 `CAPAService.getAllCAPAs()`; L100 `CAPAService.create(...)` in `handleCreate`, bound to "Create CAPA" button L310, full dialog form L449-517 |
-| [`/quality/capa/my`](b3-erp/frontend/src/app/(modules)/quality/capa/my/page.tsx) | **FIXED** | L101 `getAllCAPAs()`; row Start Working → `CAPAService.implementCAPA` (L129, bound L504); Submit for Verification → `CAPAService.verifyCAPA` (L144, bound L519) |
-| [`/quality/rework`](b3-erp/frontend/src/app/(modules)/quality/rework/page.tsx) | **FIXED** | L101 `QualityService.getReworkItems({projectId})`; row Start + Send to QC → `QualityService.updateReworkItem(item.dbId, {status})` in `handleStatusChange` (L147, bound L383 & L398) with optimistic update + rollback |
-| [`/quality/defects`](b3-erp/frontend/src/app/(modules)/quality/defects/page.tsx) *(bonus)* | **FIXED** | L190 `defectService.getAllDefects()`; L132 `defectService.create(...)` in `handleCreate`, bound to "Create Defect" button L361, dialog L499-556 |
+| [`/quality/ncr`](frontend/src/app/(modules)/quality/ncr/page.tsx) | **FIXED** | L146 `NCRService.getAllNCRs()`; L87 `NCRService.create(...)` in `handleCreate`, bound to "Create NCR" button L296, full dialog form L429-483 |
+| [`/quality/ncr/open`](frontend/src/app/(modules)/quality/ncr/open/page.tsx) | **PARTIAL** (by design?) | L95 `NCRService.getAllNCRs()` filtered to open subset; row actions View Details (L434) and Create CAPA (L438) only `router.push(...)`; header "Report NCR" (L281) also `router.push('/quality/ncr/new?...')`. No inline `handleCreate`/`handleUpdate` exists. **Arguably intentional** — page delegates mutations to `/quality/ncr` and `/quality/ncr/new` |
+| [`/quality/capa`](frontend/src/app/(modules)/quality/capa/page.tsx) | **FIXED** | L162 `CAPAService.getAllCAPAs()`; L100 `CAPAService.create(...)` in `handleCreate`, bound to "Create CAPA" button L310, full dialog form L449-517 |
+| [`/quality/capa/my`](frontend/src/app/(modules)/quality/capa/my/page.tsx) | **FIXED** | L101 `getAllCAPAs()`; row Start Working → `CAPAService.implementCAPA` (L129, bound L504); Submit for Verification → `CAPAService.verifyCAPA` (L144, bound L519) |
+| [`/quality/rework`](frontend/src/app/(modules)/quality/rework/page.tsx) | **FIXED** | L101 `QualityService.getReworkItems({projectId})`; row Start + Send to QC → `QualityService.updateReworkItem(item.dbId, {status})` in `handleStatusChange` (L147, bound L383 & L398) with optimistic update + rollback |
+| [`/quality/defects`](frontend/src/app/(modules)/quality/defects/page.tsx) *(bonus)* | **FIXED** | L190 `defectService.getAllDefects()`; L132 `defectService.create(...)` in `handleCreate`, bound to "Create Defect" button L361, dialog L499-556 |
 
 ---
 
@@ -109,14 +109,14 @@ The audit is stale in the **positive direction** for every page:
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/{settings, logistics, quality}/**/page.tsx`
+- Route files: `frontend/src/app/(modules)/{settings, logistics, quality}/**/page.tsx`
 - Services:
-  - `b3-erp/frontend/src/services/logisticsService.ts`
-  - `b3-erp/frontend/src/services/ncrService.ts`
-  - `b3-erp/frontend/src/services/capaService.ts`
-  - `b3-erp/frontend/src/services/qualityService.ts`
-  - `b3-erp/frontend/src/services/defectService.ts`
-  - `b3-erp/frontend/src/services/dashboardOverviewService.ts`
+  - `frontend/src/services/logisticsService.ts`
+  - `frontend/src/services/ncrService.ts`
+  - `frontend/src/services/capaService.ts`
+  - `frontend/src/services/qualityService.ts`
+  - `frontend/src/services/defectService.ts`
+  - `frontend/src/services/dashboardOverviewService.ts`
 
 ---
 

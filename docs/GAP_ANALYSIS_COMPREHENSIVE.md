@@ -40,7 +40,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 - **Recommendation:** Register NotificationsModule or merge its functionality into WorkflowModule; remove or archive the legacy project module
 
 ### 1.3 Synchronize: true in Non-URL Database Config (HIGH)
-- **Problem:** `b3-erp/backend/src/app.module.ts:63` has `synchronize: true` hardcoded for non-URL database connections
+- **Problem:** `backend/src/app.module.ts:63` has `synchronize: true` hardcoded for non-URL database connections
 - **Risk:** In production, TypeORM will auto-alter database tables, potentially causing data loss
 - **Recommendation:** Change to `synchronize: configService.get('DB_SYNCHRONIZE') === 'true'` (already done for URL-based config at line 50)
 
@@ -53,7 +53,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 - **Recommendation:** Implement a global `HttpExceptionFilter` for consistent error formatting, logging, and correlation IDs
 
 ### 1.6 Cache Configuration Present but Underutilized (LOW)
-- `b3-erp/backend/src/common/security/cache.config.ts` provides Redis (prod) / in-memory (dev) caching with TTLs (SHORT=60s, MEDIUM=5min, LONG=15min, HOUR, DAY) and predefined cache keys for users, items, customers, workflows
+- `backend/src/common/security/cache.config.ts` provides Redis (prod) / in-memory (dev) caching with TTLs (SHORT=60s, MEDIUM=5min, LONG=15min, HOUR, DAY) and predefined cache keys for users, items, customers, workflows
 - **Gap:** Cache module is not registered in `app.module.ts`; no service currently uses caching
 - **Opportunity:** Ready-to-use infrastructure for API response caching and session management
 
@@ -102,7 +102,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 ### 2.2 Modules Without Controllers - Hidden Functionality
 
-#### Notifications Module (`b3-erp/backend/src/modules/notifications/`)
+#### Notifications Module (`backend/src/modules/notifications/`)
 | Service | File | Functionality |
 |---------|------|---------------|
 | NotificationService | `notification.service.ts` | Full lifecycle: create, mark-read, delete, bulk-mark, auto-cleanup (30-day TTL), priority routing (info/warning/urgent), approval-specific helpers |
@@ -112,14 +112,14 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 - Line 27: `// TODO: Fetch user email from user service` - Email address lookup not connected
 - Line 170: `// TODO: Integrate with user service` - Same issue
 
-#### Reports Module (`b3-erp/backend/src/modules/reports/`)
+#### Reports Module (`backend/src/modules/reports/`)
 | Service | File | Functionality |
 |---------|------|---------------|
 | ReportsManagementService | `reports-management.service.ts` | Report templates, saved reports, scheduling (daily/weekly/monthly), execution tracking, analytics dashboards, KPI management, module snapshots (Finance, Sales, Inventory, HR, Production, Quality), favorites |
 
 **Gaps:** No entities in DB (in-memory only), `calculateNextRunTime()` doesn't handle cron expressions, no pagination on some queries
 
-#### Support Module (`b3-erp/backend/src/modules/support/`)
+#### Support Module (`backend/src/modules/support/`)
 | Service | File | Functionality |
 |---------|------|---------------|
 | TicketManagementService | `ticket-management.service.ts` | Ticket CRUD with typed interfaces |
@@ -138,7 +138,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 ### 2.3 Stubbed Workflow & Notification Processors
 
-#### Workflow Processor (`b3-erp/backend/src/modules/workflow/processors/workflow.processor.ts`)
+#### Workflow Processor (`backend/src/modules/workflow/processors/workflow.processor.ts`)
 
 | Queue Job | Status | Details |
 |-----------|--------|---------|
@@ -157,7 +157,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 **Assessment:** 12 of 12 workflow jobs are stubs (0% functional)
 
-#### Notification Processor (`b3-erp/backend/src/modules/workflow/processors/notification.processor.ts`)
+#### Notification Processor (`backend/src/modules/workflow/processors/notification.processor.ts`)
 
 | Queue Job | Status | Line | Details |
 |-----------|--------|------|---------|
@@ -170,7 +170,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 ### 2.4 Approval System TODOs
 
-**File:** `b3-erp/backend/src/modules/approvals/services/approval-workflow.service.ts`
+**File:** `backend/src/modules/approvals/services/approval-workflow.service.ts`
 
 | Line | TODO | Impact |
 |------|------|--------|
@@ -182,13 +182,13 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 | 300 | Notify requester of approval | User never knows approval succeeded |
 | 317 | Implement role-based user lookup | Cannot route approvals to correct users |
 
-**File:** `b3-erp/backend/src/modules/approvals/services/sla-monitoring.service.ts`
+**File:** `backend/src/modules/approvals/services/sla-monitoring.service.ts`
 | Line | TODO | Impact |
 |------|------|--------|
 | 86 | Send summary email to managers | No SLA violation alerts |
 | 144 | Implement auto-escalation logic | Overdue approvals never escalate |
 
-**File:** `b3-erp/backend/src/modules/approvals/services/escalation.service.ts`
+**File:** `backend/src/modules/approvals/services/escalation.service.ts`
 | Line | TODO | Impact |
 |------|------|--------|
 | 86 | Get actual approver name | Shows `Previous Approver` placeholder |
@@ -210,7 +210,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 ### 2.7 Race Conditions in Inventory Stock Management (HIGH)
 
-**File:** `b3-erp/backend/src/modules/inventory/services/stock-entry.service.ts`
+**File:** `backend/src/modules/inventory/services/stock-entry.service.ts`
 
 | Vulnerability | Lines | Details |
 |---------------|-------|---------|
@@ -429,7 +429,7 @@ ManufacturingOS is an ambitious, feature-rich ERP system with **27 backend modul
 
 ### 5.1 Security Headers NOT Applied (CRITICAL)
 
-**Defined at:** `b3-erp/backend/src/common/security/security.config.ts` (lines 8-56)
+**Defined at:** `backend/src/common/security/security.config.ts` (lines 8-56)
 ```typescript
 export function configureSecurityHeaders(app: INestApplication) {
   app.use(helmet({
@@ -443,7 +443,7 @@ export function configureSecurityHeaders(app: INestApplication) {
 }
 ```
 
-**Not called at:** `b3-erp/backend/src/main.ts` - Function is imported nowhere
+**Not called at:** `backend/src/main.ts` - Function is imported nowhere
 - No CSP headers -> XSS risk
 - No HSTS -> Downgrade attack risk
 - No X-Frame-Options -> Clickjacking risk
@@ -488,7 +488,7 @@ export function getCorsConfig(): CorsOptions {
 
 ### 5.4 Weak JWT Configuration (HIGH)
 
-**File:** `b3-erp/backend/src/modules/auth/auth.module.ts:18`
+**File:** `backend/src/modules/auth/auth.module.ts:18`
 ```typescript
 secret: configService.get<string>('JWT_SECRET', 'secretKey'),
 ```
@@ -508,7 +508,7 @@ secretOrKey: configService.get<string>('JWT_SECRET', 'secretKey'),
 
 ### 5.5 Password Security (GOOD - with notes)
 
-**File:** `b3-erp/backend/src/modules/it-admin/services/user.service.ts`
+**File:** `backend/src/modules/it-admin/services/user.service.ts`
 - Bcrypt with 10 salt rounds (line 46) - Acceptable
 - Password history tracking (lines 268-272) - Good
 - Password reuse prevention (lines 246-256) - Good
@@ -517,7 +517,7 @@ secretOrKey: configService.get<string>('JWT_SECRET', 'secretKey'),
 
 ### 5.6 Authorization Implementation (GOOD - with gaps)
 
-**File:** `b3-erp/backend/src/common/guards/permissions.guard.ts`
+**File:** `backend/src/common/guards/permissions.guard.ts`
 - Decorator-based permission checks via `@Permissions()` decorator
 - Fetches user with roles and permissions from DB
 - Super admin bypass via wildcard `*` permission
@@ -535,14 +535,14 @@ secretOrKey: configService.get<string>('JWT_SECRET', 'secretKey'),
 
 ### 5.8 Token Storage in localStorage (HIGH)
 
-**File:** `b3-erp/frontend/src/context/AuthContext.tsx`
+**File:** `frontend/src/context/AuthContext.tsx`
 ```typescript
 const token = localStorage.getItem('access_token');     // Line 36
 localStorage.setItem('access_token', token);            // Line 70
 localStorage.setItem('user', JSON.stringify(userData));  // Line 71
 ```
 
-**File:** `b3-erp/frontend/src/lib/api-client.ts:36-39`
+**File:** `frontend/src/lib/api-client.ts:36-39`
 ```typescript
 const refreshToken = localStorage.getItem('refresh_token');
 const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`, {
@@ -560,7 +560,7 @@ const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/refre
 
 ### 5.9 Swagger Docs Publicly Exposed (MEDIUM)
 
-**File:** `b3-erp/backend/src/main.ts:49`
+**File:** `backend/src/main.ts:49`
 ```typescript
 SwaggerModule.setup('api/docs', app, document);  // No auth required
 ```
@@ -579,7 +579,7 @@ SwaggerModule.setup('api/docs', app, document);  // No auth required
 
 ### 6.1 Docker Configuration Assessment
 
-**Backend Dockerfile** (`b3-erp/docker/backend/Dockerfile`):
+**Backend Dockerfile** (`docker/backend/Dockerfile`):
 ```dockerfile
 FROM node:20-alpine
 WORKDIR /app
@@ -599,11 +599,11 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 | No health check | Medium | Add `HEALTHCHECK CMD curl -f http://localhost:8000/health` |
 | `npm install` instead of `npm ci` | Medium | Use `npm ci` for reproducible builds |
 
-**Frontend Dockerfile** (`b3-erp/docker/frontend/Dockerfile`):
+**Frontend Dockerfile** (`docker/frontend/Dockerfile`):
 - Same issues as backend
 - Runs `npm run dev` instead of building and serving production Next.js
 
-**Docker Compose** (`b3-erp/docker-compose.yml`):
+**Docker Compose** (`docker-compose.yml`):
 | Issue | Fix |
 |-------|-----|
 | Weak DB password (`b3_password`) | Use secrets or strong generated password |
@@ -646,7 +646,7 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 ### 6.4 Development Tooling
 
-**Makefile** (`b3-erp/Makefile`) - Good:
+**Makefile** (`OptiForge/Makefile`) - Good:
 - `make setup` - Install deps and copy .env files
 - `make dev` - Start Docker db/redis then npm servers
 - `make build` - Build both services
@@ -762,13 +762,13 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 | Task | File(s) to Modify | Effort | Priority |
 |------|--------------------|--------|----------|
-| **1.1.1** Apply security headers | `b3-erp/backend/src/main.ts` - Add `import { configureSecurityHeaders } from './common/security/security.config'` and call `configureSecurityHeaders(app)` after CORS setup | 1h | P0 |
-| **1.1.2** Apply enhanced CORS config | `b3-erp/backend/src/main.ts` - Replace inline CORS with `getCorsConfig()` from security.config.ts | 1h | P0 |
-| **1.1.3** Remove JWT default secret | `b3-erp/backend/src/modules/auth/auth.module.ts:18` and `auth/strategies/jwt.strategy.ts:12` - Remove `'secretKey'` fallback, throw startup error if not configured | 2h | P0 |
-| **1.1.4** Register ThrottlerModule | `b3-erp/backend/src/app.module.ts` - Import and register `ThrottlerModule.forRoot()` with config from `rate-limit.config.ts`; apply `CustomThrottlerGuard` globally in `main.ts` | 3h | P0 |
-| **1.1.5** Fix synchronize:true | `b3-erp/backend/src/app.module.ts:63` - Change `synchronize: true` to `synchronize: configService.get('DB_SYNCHRONIZE') === 'true'` | 30min | P0 |
-| **1.1.6** Fix inventory race conditions | `b3-erp/backend/src/modules/inventory/services/stock-entry.service.ts` - Add `SELECT FOR UPDATE` lock to stock balance reads within transactions; add version column for optimistic locking on `StockBalance` entity | 6h | P0 |
-| **1.1.7** Add Next.js middleware | Create `b3-erp/frontend/middleware.ts` - JWT token validation, protected route patterns, public route whitelist | 4h | P0 |
+| **1.1.1** Apply security headers | `backend/src/main.ts` - Add `import { configureSecurityHeaders } from './common/security/security.config'` and call `configureSecurityHeaders(app)` after CORS setup | 1h | P0 |
+| **1.1.2** Apply enhanced CORS config | `backend/src/main.ts` - Replace inline CORS with `getCorsConfig()` from security.config.ts | 1h | P0 |
+| **1.1.3** Remove JWT default secret | `backend/src/modules/auth/auth.module.ts:18` and `auth/strategies/jwt.strategy.ts:12` - Remove `'secretKey'` fallback, throw startup error if not configured | 2h | P0 |
+| **1.1.4** Register ThrottlerModule | `backend/src/app.module.ts` - Import and register `ThrottlerModule.forRoot()` with config from `rate-limit.config.ts`; apply `CustomThrottlerGuard` globally in `main.ts` | 3h | P0 |
+| **1.1.5** Fix synchronize:true | `backend/src/app.module.ts:63` - Change `synchronize: true` to `synchronize: configService.get('DB_SYNCHRONIZE') === 'true'` | 30min | P0 |
+| **1.1.6** Fix inventory race conditions | `backend/src/modules/inventory/services/stock-entry.service.ts` - Add `SELECT FOR UPDATE` lock to stock balance reads within transactions; add version column for optimistic locking on `StockBalance` entity | 6h | P0 |
+| **1.1.7** Add Next.js middleware | Create `frontend/middleware.ts` - JWT token validation, protected route patterns, public route whitelist | 4h | P0 |
 
 **Acceptance Criteria:**
 - [ ] All responses include CSP, HSTS, X-Frame-Options headers
@@ -782,14 +782,14 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 | Task | File(s) to Modify | Effort | Priority |
 |------|--------------------|--------|----------|
-| **1.2.1** Add DOMPurify | `b3-erp/frontend/package.json` - `npm install dompurify @types/dompurify` | 30min | P0 |
-| **1.2.2** Sanitize CommentModal | `b3-erp/frontend/src/components/modals/CommentModal.tsx:244` - Wrap `renderPreview()` with `DOMPurify.sanitize()` | 1h | P0 |
-| **1.2.3** Sanitize ChatbotAssistant | `b3-erp/frontend/src/components/advanced-features/ChatbotAssistant.tsx:552` - Sanitize `message.content` before rendering | 1h | P0 |
+| **1.2.1** Add DOMPurify | `frontend/package.json` - `npm install dompurify @types/dompurify` | 30min | P0 |
+| **1.2.2** Sanitize CommentModal | `frontend/src/components/modals/CommentModal.tsx:244` - Wrap `renderPreview()` with `DOMPurify.sanitize()` | 1h | P0 |
+| **1.2.3** Sanitize ChatbotAssistant | `frontend/src/components/advanced-features/ChatbotAssistant.tsx:552` - Sanitize `message.content` before rendering | 1h | P0 |
 | **1.2.4** Sanitize print components | `PrintStylesheet.tsx`, `PrintLayouts.tsx` - Add DOMPurify | 1h | P1 |
 | **1.2.5** Migrate token storage to HttpOnly cookies | Backend: Set JWT in HttpOnly cookie on login response; Frontend: Remove localStorage token storage from `AuthContext.tsx` and `api-client.ts`; Configure `SameSite=Strict` | 6h | P0 |
-| **1.2.6** Disable Swagger in production | `b3-erp/backend/src/main.ts` - Wrap SwaggerModule.setup in `if (process.env.NODE_ENV !== 'production')` or add basic auth | 1h | P1 |
-| **1.2.7** Add health check endpoint | Create `b3-erp/backend/src/modules/health/health.module.ts` using `@nestjs/terminus` with DB, Redis, and disk indicators | 3h | P1 |
-| **1.2.8** Add global exception filter | Create `b3-erp/backend/src/common/filters/http-exception.filter.ts` - Consistent error response format with correlation IDs | 3h | P1 |
+| **1.2.6** Disable Swagger in production | `backend/src/main.ts` - Wrap SwaggerModule.setup in `if (process.env.NODE_ENV !== 'production')` or add basic auth | 1h | P1 |
+| **1.2.7** Add health check endpoint | Create `backend/src/modules/health/health.module.ts` using `@nestjs/terminus` with DB, Redis, and disk indicators | 3h | P1 |
+| **1.2.8** Add global exception filter | Create `backend/src/common/filters/http-exception.filter.ts` - Consistent error response format with correlation IDs | 3h | P1 |
 
 **Acceptance Criteria:**
 - [ ] All `dangerouslySetInnerHTML` usages pass through DOMPurify
@@ -806,9 +806,9 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 | Task | Details | Effort |
 |------|---------|--------|
-| **2.1.1** Create test database setup | `b3-erp/backend/test/test-setup.ts` - Auto-create test DB, run migrations, seed test data, teardown | 8h |
-| **2.1.2** Create entity factories | `b3-erp/backend/test/factories/` - Factories for User, Customer, Item, PO, WorkOrder, Invoice using `@jorgebodega/typeorm-seeding` or custom builder pattern | 12h |
-| **2.1.3** Create mock service generators | `b3-erp/backend/test/mocks/` - Auto-mock generators for PrismaService, Repository pattern | 6h |
+| **2.1.1** Create test database setup | `backend/test/test-setup.ts` - Auto-create test DB, run migrations, seed test data, teardown | 8h |
+| **2.1.2** Create entity factories | `backend/test/factories/` - Factories for User, Customer, Item, PO, WorkOrder, Invoice using `@jorgebodega/typeorm-seeding` or custom builder pattern | 12h |
+| **2.1.3** Create mock service generators | `backend/test/mocks/` - Auto-mock generators for PrismaService, Repository pattern | 6h |
 | **2.1.4** Set up frontend testing | Configure `jest.config.ts` for React component testing with `@testing-library/react`, mock Next.js router | 4h |
 | **2.1.5** Add test coverage reporting | Configure `jest --coverage` with per-module thresholds, integrate with CI coverage badge | 2h |
 
@@ -852,11 +852,11 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 | Task | Details | Effort |
 |------|---------|--------|
-| **3.1.1** Create NotificationsController | `b3-erp/backend/src/modules/notifications/notifications.controller.ts` - CRUD endpoints: GET /notifications, PATCH /notifications/:id/read, DELETE /notifications/:id, POST /notifications/:id/mark-read, GET /notifications/unread-count | 6h |
+| **3.1.1** Create NotificationsController | `backend/src/modules/notifications/notifications.controller.ts` - CRUD endpoints: GET /notifications, PATCH /notifications/:id/read, DELETE /notifications/:id, POST /notifications/:id/mark-read, GET /notifications/unread-count | 6h |
 | **3.1.2** Create NotificationsModule | `notifications.module.ts` - Register controller, services, entities; add to `app.module.ts` imports | 2h |
-| **3.1.3** Create ReportsController | `b3-erp/backend/src/modules/reports/reports.controller.ts` - Endpoints for templates, saved reports, scheduling, execution, dashboards, KPIs | 8h |
+| **3.1.3** Create ReportsController | `backend/src/modules/reports/reports.controller.ts` - Endpoints for templates, saved reports, scheduling, execution, dashboards, KPIs | 8h |
 | **3.1.4** Create Report entities | Create Prisma models or TypeORM entities for Report, Dashboard, KPI, ReportExecution | 6h |
-| **3.1.5** Create SupportController | `b3-erp/backend/src/modules/support/support.controller.ts` - Ticket CRUD, knowledge base, SLA tracking, CSAT endpoints | 10h |
+| **3.1.5** Create SupportController | `backend/src/modules/support/support.controller.ts` - Ticket CRUD, knowledge base, SLA tracking, CSAT endpoints | 10h |
 | **3.1.6** Create Support entities | Add Ticket, KnowledgeArticle, SLAPolicy models to Prisma schema | 6h |
 
 #### Sprint 3.2 - Notification System (Week 8-9)
@@ -866,7 +866,7 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 | **3.2.1** Implement email sending | `notification.processor.ts:72` - Integrate nodemailer with SMTP config, HTML templates | 8h |
 | **3.2.2** Implement in-app notifications | `notification.processor.ts:53` - Save to DB via NotificationService, emit WebSocket event | 6h |
 | **3.2.3** Connect user email lookup | `email.service.ts:27,170` - Wire to UserService to fetch email by userId | 2h |
-| **3.2.4** Set up WebSocket gateway | Create `b3-erp/backend/src/modules/notifications/notifications.gateway.ts` - Socket.IO gateway for real-time notifications. Note: Nginx already proxies `/socket.io/` (see `docker/nginx/nginx.conf`) | 6h |
+| **3.2.4** Set up WebSocket gateway | Create `backend/src/modules/notifications/notifications.gateway.ts` - Socket.IO gateway for real-time notifications. Note: Nginx already proxies `/socket.io/` (see `docker/nginx/nginx.conf`) | 6h |
 | **3.2.5** Implement SMS sending (optional) | `notification.processor.ts:88` - Twilio integration | 4h |
 | **3.2.6** Connect approval notifications | Wire `approval-workflow.service.ts` TODOs (lines 204, 279, 299, 300, 317) to NotificationService | 6h |
 
@@ -888,8 +888,8 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 
 | Task | Details | Effort |
 |------|---------|--------|
-| **4.1.1** Create AuthContext | `b3-erp/frontend/src/contexts/AuthContext.tsx` - Login, logout, token refresh, user profile, role-based access | 8h |
-| **4.1.2** Create useAuth hook | `b3-erp/frontend/src/hooks/useAuth.ts` - Wrapper around AuthContext with convenience methods | 3h |
+| **4.1.1** Create AuthContext | `frontend/src/contexts/AuthContext.tsx` - Login, logout, token refresh, user profile, role-based access | 8h |
+| **4.1.2** Create useAuth hook | `frontend/src/hooks/useAuth.ts` - Wrapper around AuthContext with convenience methods | 3h |
 | **4.1.3** Implement React Query | Replace direct API calls with `useQuery`/`useMutation` hooks for caching, refetching, optimistic updates | 12h |
 | **4.1.4** Create API service layer | Standardize all 120 service files to use React Query patterns with consistent error handling | 16h |
 | **4.1.5** Remove unused dependencies | Remove Zustand (or implement stores), evaluate NextAuth usage | 2h |
@@ -957,7 +957,7 @@ CMD ["npm", "run", "start:dev"]  # Development mode!
 | Task | Details | Effort |
 |------|---------|--------|
 | **5.2.1** Add structured logging | Install Winston or Pino, configure log levels, JSON format, correlation IDs | 6h |
-| **5.2.2** Add LoggingInterceptor | `b3-erp/backend/src/common/interceptors/logging.interceptor.ts` - Request/response logging with timing | 3h |
+| **5.2.2** Add LoggingInterceptor | `backend/src/common/interceptors/logging.interceptor.ts` - Request/response logging with timing | 3h |
 | **5.2.3** Add Prometheus metrics | `/metrics` endpoint with request count, latency histograms, business KPIs | 6h |
 | **5.2.4** Create Grafana dashboards | Request rate, error rate, latency P50/P95/P99, DB query time, queue depth | 4h |
 | **5.2.5** Set up alerting rules | Alert on error rate >5%, P99 >2s, queue depth >100, DB connection pool exhaustion | 3h |

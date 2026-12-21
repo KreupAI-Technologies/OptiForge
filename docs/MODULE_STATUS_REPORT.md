@@ -3,7 +3,7 @@
 _Regenerated: 2026-07-09 (branch `main`, commit `78a0a080`)._
 _Detector v3: import-following depth ≤ 3, follows relative + alias imports. Same classifier as [`wiring-audit-2026-07-09.md`](./wiring-audit-2026-07-09.md)._
 
-Pages under `b3-erp/frontend/src/app/` that **do fetch data from the backend somewhere in their tree, but also contain a stub-style handler** (`alert()`, `console.log('click'|'save'|…)`, `// TODO`/`FIXME`/`HACK`, or empty `onClick`).
+Pages under `frontend/src/app/` that **do fetch data from the backend somewhere in their tree, but also contain a stub-style handler** (`alert()`, `console.log('click'|'save'|…)`, `// TODO`/`FIXME`/`HACK`, or empty `onClick`).
 
 **Total partially-wired pages: 21**
 **(Total scanned: 1724 · NOT_WIRED: 1 · PARTIAL: 21 · FULL: 1702 · DEPRECATED: 0)**

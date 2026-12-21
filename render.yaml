@@ -1,6 +1,6 @@
 # Render Blueprint — DEMO topology (NestJS backend + prebuilt Next.js image)
 #
-# Scope: public demo of the b3-erp (MACBIS) frontend and the NestJS backend
+# Scope: public demo of the OptiForge (MACBIS) frontend and the NestJS backend
 # (the only backend; the Django platform backend was archived, ADR-0005).
 # No Redis here: background jobs wait in the job_outbox table (GAP-13).
 # Postgres is external (Neon).
@@ -16,12 +16,12 @@
 # Starter (512MB) is plenty.
 
 services:
-  # b3-erp Domain Services (NestJS) — the only backend the demo needs
+  # OptiForge Domain Services (NestJS) — the only backend the demo needs
   - type: web
     name: b3-erp-backend
     runtime: node
     plan: free
-    rootDir: b3-erp/backend
+    rootDir: backend
     buildCommand: npm ci && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health

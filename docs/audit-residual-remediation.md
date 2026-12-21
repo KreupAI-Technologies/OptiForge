@@ -33,12 +33,12 @@ verified residual tail and builds the net-new backend the frontend needed.
 ## Database migrations — MUST be applied
 
 17 additive, idempotent (`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`)
-manual migrations were authored under `b3-erp/backend/prisma/manual/` and registered
+manual migrations were authored under `backend/prisma/manual/` and registered
 in `MIGRATION_ORDER`. They are **pending** — the new backend features will 500/return
 empty until applied:
 
 ```bash
-cd b3-erp/backend
+cd backend
 npm run db:manual:status   # dry-run: lists the 17 pending files
 # TAKE A DB SNAPSHOT FIRST (forward-only, no down-migrations)
 npm run db:manual          # applies them, records each in _manual_migrations ledger

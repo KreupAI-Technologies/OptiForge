@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { execSync } from 'child_process';
-const ROOT='/Users/sabujohnbosco/KreupAI/ManufacturingOS/b3-erp/frontend', APP=ROOT+'/src/app';
+const ROOT=new URL('../frontend', import.meta.url).pathname, APP=ROOT+'/src/app';
 const pageFiles=execSync(`find ${APP} -name page.tsx`,{encoding:'utf8'}).trim().split('\n');
 const f2r=f=>{let r=f.replace(APP,'').replace(/\/page\.tsx$/,'').replace(/\/\([^)]+\)/g,'');return r===''?'/':r;};
 const routes=new Set(),dyn=[];

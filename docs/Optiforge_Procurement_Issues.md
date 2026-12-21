@@ -84,7 +84,7 @@ The previous audit graded `page.tsx` contents literally. Almost all Procurement 
 
 | Route | Fetch | Defect |
 |---|---|---|
-| [`/procurement/supplier-portal`](b3-erp/frontend/src/app/(modules)/procurement/supplier-portal/page.tsx) | REAL (POs/RFQs/Invoices — L62, L97, L114) | Submit Quote (L1017-1019) and Create Invoice (L1042-1044) primary submit buttons in modals have **NO `onClick`** — the modals literally contain placeholder text "Quote submission form would go here" |
+| [`/procurement/supplier-portal`](frontend/src/app/(modules)/procurement/supplier-portal/page.tsx) | REAL (POs/RFQs/Invoices — L62, L97, L114) | Submit Quote (L1017-1019) and Create Invoice (L1042-1044) primary submit buttons in modals have **NO `onClick`** — the modals literally contain placeholder text "Quote submission form would go here" |
 
 ---
 
@@ -92,12 +92,12 @@ The previous audit graded `page.tsx` contents literally. Almost all Procurement 
 
 | Route | Why it's fully wired |
 |---|---|
-| [`/procurement/advanced-features`](b3-erp/frontend/src/app/(modules)/procurement/advanced-features/page.tsx) | L81-86 calls `getPurchaseOrders` / `getRfqs` / `getVendors` / `getSpendOverview`; nav catalog page with real KPI loading |
-| [`/procurement/category-management`](b3-erp/frontend/src/components/procurement/CategoryManagement.tsx) | Full CRUD: L53 `getCategories`, L114 `createCategory`, L129 `updateCategory`, L319 `deleteCategory` |
-| [`/procurement/contracts`](b3-erp/frontend/src/app/(modules)/procurement/contracts/page.tsx) | Full lifecycle: L124 `getContracts`, L208-242 `create/renew/update/terminate/submitContract` |
-| [`/procurement/strategic-sourcing`](b3-erp/frontend/src/components/procurement/StrategicSourcing.tsx) | L128 `getInsights`; L1025/1050/1071/1097/1105 `createSourcingStrategy` / `updateSourcingStrategy` from 4 modals |
-| [`/procurement/supplier-onboarding`](b3-erp/frontend/src/components/procurement/SupplierOnboarding.tsx) | L124 `getInsights`; L299 `approveVendor`, L318 `updateVendor`, L341 `requestVendorDocuments`, L369 `completeVendorOnboarding` |
-| [`/procurement/vendors/comparison`](b3-erp/frontend/src/app/(modules)/procurement/vendors/comparison/page.tsx) | L17 `getVendors`; L82-87 actions navigate via `router.push` to real routes (not toast) |
+| [`/procurement/advanced-features`](frontend/src/app/(modules)/procurement/advanced-features/page.tsx) | L81-86 calls `getPurchaseOrders` / `getRfqs` / `getVendors` / `getSpendOverview`; nav catalog page with real KPI loading |
+| [`/procurement/category-management`](frontend/src/components/procurement/CategoryManagement.tsx) | Full CRUD: L53 `getCategories`, L114 `createCategory`, L129 `updateCategory`, L319 `deleteCategory` |
+| [`/procurement/contracts`](frontend/src/app/(modules)/procurement/contracts/page.tsx) | Full lifecycle: L124 `getContracts`, L208-242 `create/renew/update/terminate/submitContract` |
+| [`/procurement/strategic-sourcing`](frontend/src/components/procurement/StrategicSourcing.tsx) | L128 `getInsights`; L1025/1050/1071/1097/1105 `createSourcingStrategy` / `updateSourcingStrategy` from 4 modals |
+| [`/procurement/supplier-onboarding`](frontend/src/components/procurement/SupplierOnboarding.tsx) | L124 `getInsights`; L299 `approveVendor`, L318 `updateVendor`, L341 `requestVendorDocuments`, L369 `completeVendorOnboarding` |
+| [`/procurement/vendors/comparison`](frontend/src/app/(modules)/procurement/vendors/comparison/page.tsx) | L17 `getVendors`; L82-87 actions navigate via `router.push` to real routes (not toast) |
 
 ---
 
@@ -109,10 +109,10 @@ Real fetch works, but every "Create/Configure/Schedule/Export" modal has an `onS
 
 | Route | Component | Modal count | Evidence |
 |---|---|---:|---|
-| [`/procurement/analytics`](b3-erp/frontend/src/components/procurement/ProcurementAnalytics.tsx) | `ProcurementAnalytics.tsx` | 4 | L84 fetch; L1021-1032 `onSubmit={(data)=>{ ... setIsXOpen(false) }}` |
-| [`/procurement/automation`](b3-erp/frontend/src/components/procurement/ProcurementAutomation.tsx) | `ProcurementAutomation.tsx` | 4 | L152 fetch; L1011-1078 `onSubmit={(data)=>{ console.log(...); setIsXOpen(false) }}` |
-| [`/procurement/collaboration`](b3-erp/frontend/src/components/procurement/SupplierCollaboration.tsx) | `SupplierCollaboration.tsx` | 4 | L50 fetch; L1109-1140 same pattern |
-| [`/procurement/spend-analysis`](b3-erp/frontend/src/components/procurement/SpendAnalysis.tsx) | `SpendAnalysis.tsx` | 4 | L124-127 4 fetches; L984-1014 same pattern; L548-553 hardcoded monthly trend |
+| [`/procurement/analytics`](frontend/src/components/procurement/ProcurementAnalytics.tsx) | `ProcurementAnalytics.tsx` | 4 | L84 fetch; L1021-1032 `onSubmit={(data)=>{ ... setIsXOpen(false) }}` |
+| [`/procurement/automation`](frontend/src/components/procurement/ProcurementAutomation.tsx) | `ProcurementAutomation.tsx` | 4 | L152 fetch; L1011-1078 `onSubmit={(data)=>{ console.log(...); setIsXOpen(false) }}` |
+| [`/procurement/collaboration`](frontend/src/components/procurement/SupplierCollaboration.tsx) | `SupplierCollaboration.tsx` | 4 | L50 fetch; L1109-1140 same pattern |
+| [`/procurement/spend-analysis`](frontend/src/components/procurement/SpendAnalysis.tsx) | `SpendAnalysis.tsx` | 4 | L124-127 4 fetches; L984-1014 same pattern; L548-553 hardcoded monthly trend |
 
 ### Pattern B — `alert()` walls of text on every action (5 pages)
 
@@ -120,11 +120,11 @@ Real fetch, but Identify/Assess/Configure/View/Manage/Certify buttons all use `a
 
 | Route | Component | Alert handlers | Evidence |
 |---|---|---:|---|
-| [`/procurement/compliance`](b3-erp/frontend/src/components/procurement/ProcurementCompliance.tsx) | `ProcurementCompliance.tsx` | 10 | L44-59 fetch; L87-146 all handlers = `alert(...)` |
-| [`/procurement/risk-management`](b3-erp/frontend/src/components/procurement/ProcurementRiskManagement.tsx) | `ProcurementRiskManagement.tsx` | 4 major | L99 fetch; L188-1043 handlers `alert(...)` only |
-| [`/procurement/supplier-diversity`](b3-erp/frontend/src/components/procurement/SupplierDiversity.tsx) | `SupplierDiversity.tsx` | ~8 | L42 fetch; L129/210/341/521/704/899 alert-only |
-| [`/procurement/supplier-scorecard`](b3-erp/frontend/src/components/procurement/SupplierScorecard.tsx) | `SupplierScorecard.tsx` | ~9 | L223 fetch; L111-189 alert stubs. Only `handleExport` (L126) + `handleExportSupplierReport` (L192) work (CSV) |
-| [`/procurement/quality-assurance`](b3-erp/frontend/src/components/procurement/QualityAssurance.tsx) | `QualityAssurance.tsx` | ~12 | L105 fetch supplier scores; L174/340/540/782 CreateInspection/RecordResults/RejectMaterial/IssueNCR all `alert(...)`. **MIXED fetch:** L41/81/91 `qualityMetrics`, `inspectionQueue`, `qualityTrends`, `defectCategories` still hardcoded |
+| [`/procurement/compliance`](frontend/src/components/procurement/ProcurementCompliance.tsx) | `ProcurementCompliance.tsx` | 10 | L44-59 fetch; L87-146 all handlers = `alert(...)` |
+| [`/procurement/risk-management`](frontend/src/components/procurement/ProcurementRiskManagement.tsx) | `ProcurementRiskManagement.tsx` | 4 major | L99 fetch; L188-1043 handlers `alert(...)` only |
+| [`/procurement/supplier-diversity`](frontend/src/components/procurement/SupplierDiversity.tsx) | `SupplierDiversity.tsx` | ~8 | L42 fetch; L129/210/341/521/704/899 alert-only |
+| [`/procurement/supplier-scorecard`](frontend/src/components/procurement/SupplierScorecard.tsx) | `SupplierScorecard.tsx` | ~9 | L223 fetch; L111-189 alert stubs. Only `handleExport` (L126) + `handleExportSupplierReport` (L192) work (CSV) |
+| [`/procurement/quality-assurance`](frontend/src/components/procurement/QualityAssurance.tsx) | `QualityAssurance.tsx` | ~12 | L105 fetch supplier scores; L174/340/540/782 CreateInspection/RecordResults/RejectMaterial/IssueNCR all `alert(...)`. **MIXED fetch:** L41/81/91 `qualityMetrics`, `inspectionQueue`, `qualityTrends`, `defectCategories` still hardcoded |
 
 ### Pattern C — Partial CRUD (4 pages)
 
@@ -132,10 +132,10 @@ Real fetch, primary create action wired, but edit/delete/other secondary actions
 
 | Route | Component | What works | What's missing |
 |---|---|---|---|
-| [`/procurement/budget-tracking`](b3-erp/frontend/src/components/procurement/ProcurementBudget.tsx) | `ProcurementBudget.tsx` | L63 `getBudgets`, L164 `createBudget`, L1792 `updateBudget` | No delete handler |
-| [`/procurement/contract-management`](b3-erp/frontend/src/components/procurement/ContractManagement.tsx) | `ContractManagement.tsx` | L133 `getContracts`, L169 renew, L185 create, L209 update, L239 amendment | No delete/terminate |
-| [`/procurement/e-marketplace`](b3-erp/frontend/src/components/procurement/EProcurementMarketplace.tsx) | `EProcurementMarketplace.tsx` | L152 fetch insights; L1022 `placeMarketplaceOrder` wired | Other actions are `alert()` stubs |
-| [`/procurement/savings-tracker`](b3-erp/frontend/src/components/procurement/ProcurementSavings.tsx) | `ProcurementSavings.tsx` | L47 `getInitiatives`, L177 `createInitiative` (prompt-based) | L166/191/196/201/206 edit/delete/calculate/analyze are alerts |
+| [`/procurement/budget-tracking`](frontend/src/components/procurement/ProcurementBudget.tsx) | `ProcurementBudget.tsx` | L63 `getBudgets`, L164 `createBudget`, L1792 `updateBudget` | No delete handler |
+| [`/procurement/contract-management`](frontend/src/components/procurement/ContractManagement.tsx) | `ContractManagement.tsx` | L133 `getContracts`, L169 renew, L185 create, L209 update, L239 amendment | No delete/terminate |
+| [`/procurement/e-marketplace`](frontend/src/components/procurement/EProcurementMarketplace.tsx) | `EProcurementMarketplace.tsx` | L152 fetch insights; L1022 `placeMarketplaceOrder` wired | Other actions are `alert()` stubs |
+| [`/procurement/savings-tracker`](frontend/src/components/procurement/ProcurementSavings.tsx) | `ProcurementSavings.tsx` | L47 `getInitiatives`, L177 `createInitiative` (prompt-based) | L166/191/196/201/206 edit/delete/calculate/analyze are alerts |
 
 ---
 
@@ -213,6 +213,6 @@ The old audit is materially stale in the **positive** direction:
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/procurement/**/page.tsx` (mostly thin wrappers)
-- Component files: `b3-erp/frontend/src/components/procurement/*.tsx`
-- Services: `b3-erp/frontend/src/services/procurement*.ts`
+- Route files: `frontend/src/app/(modules)/procurement/**/page.tsx` (mostly thin wrappers)
+- Component files: `frontend/src/components/procurement/*.tsx`
+- Services: `frontend/src/services/procurement*.ts`

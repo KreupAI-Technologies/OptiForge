@@ -20,7 +20,7 @@
     "stack": {
       "frontend": "Next.js 14 + React 18 + TypeScript + TailwindCSS",
       "backend": "NestJS 10 + TypeORM + PostgreSQL",
-      "architecture": "Monorepo (b3-erp/frontend, b3-erp/backend)"
+      "architecture": "Monorepo (frontend, backend)"
     }
   }
 }

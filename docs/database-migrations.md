@@ -1,6 +1,6 @@
 # Database migrations (NestJS backend)
 
-Since 2026-12-15 the schema of `b3-erp/backend` is managed only by TypeORM
+Since 2026-12-15 the schema of `backend` is managed only by TypeORM
 migrations, including the tables that only Prisma reads and writes. Before that it was built by `DB_SYNCHRONIZE=true` plus ~100
 hand-written SQL files in `prisma/manual/`, so no two databases were guaranteed
 to match and a new one couldn't be rebuilt from the repository alone.
@@ -26,7 +26,7 @@ uses the same variables (`prismaDatabaseUrl()`), so a deployment that only sets
 ## Everyday commands
 
 ```bash
-cd b3-erp/backend
+cd backend
 npm run migration:status                 # what has run
 npm run migration:run                    # apply pending migrations
 npm run migration:revert                 # undo the last one

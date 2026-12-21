@@ -18,7 +18,7 @@
 >
 > _Original audit below (stale — pre-remediation), kept for provenance._
 
-_Generated: 2026-07-08 · branch `main` · HEAD `1db4e41a` · scope: `b3-erp/frontend` (1671 pages, 1670 routes)._
+_Generated: 2026-07-08 · branch `main` · HEAD `1db4e41a` · scope: `frontend` (1671 pages, 1670 routes)._
 
 > ## ⏳ Remediation progress — branch `feat/readiness-fixes` (in progress)
 >

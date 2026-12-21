@@ -1,6 +1,6 @@
 name: frontend-image
 
-# Builds the b3-erp frontend Docker image on GitHub's 16GB runners (the build
+# Builds the OptiForge frontend Docker image on GitHub's 16GB runners (the build
 # needs ~7GB RAM and cannot run on Render's affordable tiers) and pushes it to
 # GHCR. Render then deploys the prebuilt image — see render.yaml.
 
@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'b3-erp/frontend/**'
+      - 'frontend/**'
       - '.github/workflows/frontend-image.yml'
   workflow_dispatch: {}
 
@@ -46,8 +46,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: b3-erp/frontend
-          file: b3-erp/frontend/Dockerfile
+          context: frontend
+          file: frontend/Dockerfile
           push: true
           tags: |
             ${{ env.IMAGE }}:latest

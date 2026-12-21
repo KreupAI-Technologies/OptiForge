@@ -2,8 +2,8 @@
 
 > Tracking doc for P2-02. Snapshot: **2026-07-05**. Regenerate with:
 > ```
-> grep -rInE 'TODO|FIXME|HACK|XXX' b3-erp/backend/src --include='*.ts'
-> grep -rInE 'TODO|FIXME|HACK|XXX' b3-erp/frontend/src --include='*.ts' --include='*.tsx'
+> grep -rInE 'TODO|FIXME|HACK|XXX' backend/src --include='*.ts'
+> grep -rInE 'TODO|FIXME|HACK|XXX' frontend/src --include='*.ts' --include='*.tsx'
 > ```
 > These are intentionally **not** filed as 300+ individual GitHub issues (that
 > would be noise). This inventory is the tracking record; promote a cluster to a

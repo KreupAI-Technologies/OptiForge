@@ -2,7 +2,7 @@
 
 - **Originally prepared:** 2026-07-03 (🔴 not production-ready)
 - **Updated:** 2026-07-04 — branch `fix/foundation-build-and-api-wiring`, PR #129
-- **Scope:** Frontend (`b3-erp/frontend`), NestJS domain backend (`b3-erp/backend`), Django platform backend (`backend/`)
+- **Scope:** Frontend (`frontend`), NestJS domain backend (`backend`), Django platform backend (`backend/`)
 - **Verdict:** 🟢 **Pilot-ready (~9/10).** Build green with TypeScript enforced (FE `tsc` 0 errors, backend `tsc` 0 errors), **every data-list page wired to a live API**, **0 broken URLs**, **0 real 500s**, **Prisma covers every API table**, all write-actions (Save/Edit/Delete/Approve/Reject/Export/Print/Import) wired, and **green CI-blocking test suites** (281 backend + 78 frontend). Only optional post-pilot items remain (grow coverage %, Keycloak SSO if needed).
 
 > The 2026-07-03 report described a broken build, ~89% unwired pages, 59 dead links, fragmented auth, near-zero tests, and unimplemented write-actions. **All resolved.** The pre-update report is preserved in git history. Colours below reflect the **current, verified** state.

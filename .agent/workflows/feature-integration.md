@@ -4,7 +4,7 @@ description: Comprehensive workflow for integrating a full-stack feature (Prisma
 
 # Full-Stack Feature Integration Workflow
 
-This workflow provides a repeatable process for adding or migrating features in the B3 ERP system, ensuring multi-tenancy and high-density UI standards.
+This workflow provides a repeatable process for adding or migrating features in OptiForge, ensuring multi-tenancy and high-density UI standards.
 
 ## 1. Database Schema (Prisma)
 - Open `backend/prisma/schema.prisma`.

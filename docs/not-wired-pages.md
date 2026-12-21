@@ -17,7 +17,7 @@
 _Regenerated: 2026-07-08 (branch `main`, commit `1db4e41a`)._
 _Detector v3: import-following depth ≤ 3, follows relative + alias imports, treats relative service imports as service imports. Same classifier as [`wiring-audit-2026-07-08.md`](./wiring-audit-2026-07-08.md)._
 
-Pages under `b3-erp/frontend/src/app/` where **neither the page nor any component it imports (transitively) contains any backend call** — pure static shells.
+Pages under `frontend/src/app/` where **neither the page nor any component it imports (transitively) contains any backend call** — pure static shells.
 
 **Total not-wired pages: 2**
 **(Total scanned: 1671 · NOT_WIRED: 2 · PARTIAL: 39 · FULL: 1625 · DEPRECATED: 5)**

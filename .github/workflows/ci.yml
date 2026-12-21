@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: b3-erp/backend
+        working-directory: backend
 
     services:
       postgres:
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/backend/package-lock.json
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -76,7 +76,7 @@ jobs:
       - name: Upload coverage report
         uses: codecov/codecov-action@v3
         with:
-          directory: b3-erp/backend/coverage
+          directory: backend/coverage
           flags: backend
           fail_ci_if_error: false
 
@@ -87,7 +87,7 @@ jobs:
     needs: backend-test
     defaults:
       run:
-        working-directory: b3-erp/backend
+        working-directory: backend
 
     steps:
       - name: Checkout code
@@ -98,7 +98,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/backend/package-lock.json
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -110,7 +110,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-build
-          path: b3-erp/backend/dist
+          path: backend/dist
           retention-days: 7
 
   # Frontend Lint
@@ -119,7 +119,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
     steps:
       - name: Checkout code
@@ -130,7 +130,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -144,7 +144,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
     steps:
       - name: Checkout code
@@ -155,7 +155,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -170,7 +170,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
     steps:
       - name: Checkout code
@@ -181,7 +181,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -192,7 +192,7 @@ jobs:
       - name: Upload coverage report
         uses: codecov/codecov-action@v3
         with:
-          directory: b3-erp/frontend/coverage
+          directory: frontend/coverage
           flags: frontend
           fail_ci_if_error: false
 
@@ -208,7 +208,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
     steps:
       - name: Checkout code
@@ -219,7 +219,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: b3-erp/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -234,7 +234,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build
-          path: b3-erp/frontend/.next
+          path: frontend/.next
           retention-days: 7
           # .next is a dotfile dir; upload-artifact@v4 excludes hidden files by
           # default, which would ship an empty artifact and break the E2E download.
@@ -286,32 +286,32 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: backend-build
-          path: b3-erp/backend/dist
+          path: backend/dist
 
       - name: Download frontend build
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
-          path: b3-erp/frontend/.next
+          path: frontend/.next
 
       - name: Install backend dependencies
         run: npm ci
-        working-directory: b3-erp/backend
+        working-directory: backend
 
       - name: Install frontend dependencies
         run: npm ci
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
       - name: Start backend server
         # NestJS reads DB_* (not DATABASE_*); DB_SYNCHRONIZE=true lets TypeORM
         # create the schema in the ephemeral test DB and the admin-user seeder
         # run, so the E2E login (admin + INITIAL_ADMIN_PASSWORD below) has something to authenticate.
         run: npm run start:prod > /tmp/backend.log 2>&1 &
-        working-directory: b3-erp/backend
+        working-directory: backend
         env:
           NODE_ENV: test
           DB_HOST: localhost
@@ -328,7 +328,7 @@ jobs:
           FRONTEND_URL: http://localhost:3000
           PORT: 3001
           # Test-only admin for the ephemeral E2E database (matches
-          # b3-erp/frontend/e2e/utils/test-helpers.ts). No forced change so the
+          # frontend/e2e/utils/test-helpers.ts). No forced change so the
           # specs can go straight to the dashboard.
           INITIAL_ADMIN_PASSWORD: E2e-Admin-Pass-2026!
           INITIAL_ADMIN_FORCE_PASSWORD_CHANGE: 'false'
@@ -345,7 +345,7 @@ jobs:
 
       - name: Start frontend server
         run: npm run start &
-        working-directory: b3-erp/frontend
+        working-directory: frontend
         env:
           NEXT_PUBLIC_API_URL: http://localhost:3001
 
@@ -354,7 +354,7 @@ jobs:
 
       - name: Run E2E tests
         run: npm run test:e2e -- --project=chromium
-        working-directory: b3-erp/frontend
+        working-directory: frontend
         env:
           BASE_URL: http://localhost:3000
 
@@ -363,7 +363,7 @@ jobs:
         if: always()
         with:
           name: playwright-report
-          path: b3-erp/frontend/playwright-report
+          path: frontend/playwright-report
           retention-days: 7
 
   # Security Audit (informational — cleanup tracked in #125)
@@ -387,11 +387,11 @@ jobs:
 
       - name: Backend npm audit
         run: npm audit --audit-level=critical
-        working-directory: b3-erp/backend
+        working-directory: backend
 
       - name: Frontend npm audit
         run: npm audit --audit-level=critical
-        working-directory: b3-erp/frontend
+        working-directory: frontend
 
   # Docker Build Verification and Scan
   # Currently informational because the frontend Docker image build runs
@@ -413,11 +413,11 @@ jobs:
 
       - name: Build Backend Image
         run: |
-          docker build -t manufacturing-erp-backend:latest -f b3-erp/docker/backend/Dockerfile b3-erp/backend
+          docker build -t manufacturing-erp-backend:latest -f docker/backend/Dockerfile backend
 
       - name: Build Frontend Image
         run: |
-          docker build -t manufacturing-erp-frontend:latest -f b3-erp/docker/frontend/Dockerfile b3-erp/frontend
+          docker build -t manufacturing-erp-frontend:latest -f docker/frontend/Dockerfile frontend
 
       - name: Run Trivy vulnerability scanner (Backend)
         uses: aquasecurity/trivy-action@master

@@ -29,10 +29,10 @@
 
 | Route | What works | What's missing |
 |---|---|---|
-| [`/estimation/pricing/markup`](b3-erp/frontend/src/app/(modules)/estimation/pricing/markup/page.tsx) | Full CRUD: L64 fetch (`findAllMarkupRules`), L427/L441 inline Edit/Save/Delete call `updateMarkupRule` / `deleteMarkupRule`; Calculator/Filter/Export all wired | L162-170 `categoryMarkups` array (kitchen categories with example numbers) still hardcoded — renders in "Category Markup Guidelines" section |
-| [`/estimation/workflow/rejected`](b3-erp/frontend/src/app/(modules)/estimation/workflow/rejected/page.tsx) | L59 fetch (`getEstimates status=Rejected`); row-level View/Comments/Revise wired — Revise calls `createVersion()` | L159 header Filter button has no onClick; L163 header Export button has no onClick |
-| [`/estimation/workflow/converted`](b3-erp/frontend/src/app/(modules)/estimation/workflow/converted/page.tsx) | L59 fetch (`findAll status=Converted to Order`); row-level Export/View/Open/ExportPDF all wired via `downloadExport` | L156 header Filter button has no onClick (Export IS wired) |
-| [`/estimation/analytics/performance`](b3-erp/frontend/src/app/(modules)/estimation/analytics/performance/page.tsx) | L59 fetch (`getAllEstimatorsPerformance`); Filter/DateRange/Export all wired | L97 `categoryMetrics` hardcoded to empty array — renders empty-state (endpoint has no category breakdown yet) |
+| [`/estimation/pricing/markup`](frontend/src/app/(modules)/estimation/pricing/markup/page.tsx) | Full CRUD: L64 fetch (`findAllMarkupRules`), L427/L441 inline Edit/Save/Delete call `updateMarkupRule` / `deleteMarkupRule`; Calculator/Filter/Export all wired | L162-170 `categoryMarkups` array (kitchen categories with example numbers) still hardcoded — renders in "Category Markup Guidelines" section |
+| [`/estimation/workflow/rejected`](frontend/src/app/(modules)/estimation/workflow/rejected/page.tsx) | L59 fetch (`getEstimates status=Rejected`); row-level View/Comments/Revise wired — Revise calls `createVersion()` | L159 header Filter button has no onClick; L163 header Export button has no onClick |
+| [`/estimation/workflow/converted`](frontend/src/app/(modules)/estimation/workflow/converted/page.tsx) | L59 fetch (`findAll status=Converted to Order`); row-level Export/View/Open/ExportPDF all wired via `downloadExport` | L156 header Filter button has no onClick (Export IS wired) |
+| [`/estimation/analytics/performance`](frontend/src/app/(modules)/estimation/analytics/performance/page.tsx) | L59 fetch (`getAllEstimatorsPerformance`); Filter/DateRange/Export all wired | L97 `categoryMetrics` hardcoded to empty array — renders empty-state (endpoint has no category breakdown yet) |
 
 ---
 
@@ -41,50 +41,50 @@
 ### BOQ (2)
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/boq/templates`](b3-erp/frontend/src/app/(modules)/estimation/boq/templates/page.tsx) | `estimationTemplateService` (L92) | Create/View/Edit/Use/Export/Delete all onClick; Delete → `deleteBoqTemplate` (L313-341) |
-| [`/estimation/boq/analysis`](b3-erp/frontend/src/app/(modules)/estimation/boq/analysis/page.tsx) | `estimationBOQService.findAll` (L54) | Read-only analytics — no CRUD expected. Previous "Missing onClick" label was misapplied |
+| [`/estimation/boq/templates`](frontend/src/app/(modules)/estimation/boq/templates/page.tsx) | `estimationTemplateService` (L92) | Create/View/Edit/Use/Export/Delete all onClick; Delete → `deleteBoqTemplate` (L313-341) |
+| [`/estimation/boq/analysis`](frontend/src/app/(modules)/estimation/boq/analysis/page.tsx) | `estimationBOQService.findAll` (L54) | Read-only analytics — no CRUD expected. Previous "Missing onClick" label was misapplied |
 
 ### Costing (4) — all read-only cost analysis views
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/costing/materials`](b3-erp/frontend/src/app/(modules)/estimation/costing/materials/page.tsx) | `estimationMaterialCostService.getRates` (L63) | Update/Filter/Export wired (L208-222) |
-| [`/estimation/costing/labor`](b3-erp/frontend/src/app/(modules)/estimation/costing/labor/page.tsx) | `estimationLaborCostService.getRates` (L64) | Filter/Export wired (L227-234) |
-| [`/estimation/costing/overhead`](b3-erp/frontend/src/app/(modules)/estimation/costing/overhead/page.tsx) | `estimationOverheadCostService.getCosts` (L62) | Filter/Export wired (L212-219) |
-| [`/estimation/costing/breakdown`](b3-erp/frontend/src/app/(modules)/estimation/costing/breakdown/page.tsx) | `estimationCostEstimateLiveService.getEstimates` (L66) | Filter/Export/row-select wired (L190-431) |
+| [`/estimation/costing/materials`](frontend/src/app/(modules)/estimation/costing/materials/page.tsx) | `estimationMaterialCostService.getRates` (L63) | Update/Filter/Export wired (L208-222) |
+| [`/estimation/costing/labor`](frontend/src/app/(modules)/estimation/costing/labor/page.tsx) | `estimationLaborCostService.getRates` (L64) | Filter/Export wired (L227-234) |
+| [`/estimation/costing/overhead`](frontend/src/app/(modules)/estimation/costing/overhead/page.tsx) | `estimationOverheadCostService.getCosts` (L62) | Filter/Export wired (L212-219) |
+| [`/estimation/costing/breakdown`](frontend/src/app/(modules)/estimation/costing/breakdown/page.tsx) | `estimationCostEstimateLiveService.getEstimates` (L66) | Filter/Export/row-select wired (L190-431) |
 
 ### Pricing (2)
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/pricing/margins`](b3-erp/frontend/src/app/(modules)/estimation/pricing/margins/page.tsx) | `estimationMarkupSettingLiveService.getSettings` (L64) | Filter=reload / Export wired |
-| [`/estimation/pricing/competitive`](b3-erp/frontend/src/app/(modules)/estimation/pricing/competitive/page.tsx) | `estimationPricingLiveService.getPricing` (L70) | Filter=reload / Export wired |
+| [`/estimation/pricing/margins`](frontend/src/app/(modules)/estimation/pricing/margins/page.tsx) | `estimationMarkupSettingLiveService.getSettings` (L64) | Filter=reload / Export wired |
+| [`/estimation/pricing/competitive`](frontend/src/app/(modules)/estimation/pricing/competitive/page.tsx) | `estimationPricingLiveService.getPricing` (L70) | Filter=reload / Export wired |
 
 ### Workflow (2)
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/workflow/drafts`](b3-erp/frontend/src/app/(modules)/estimation/workflow/drafts/page.tsx) | `costEstimateService.findAll status=Draft` (L68) | New/Edit/Copy/Delete (real service)/Send all onClick (L101-311) |
-| [`/estimation/workflow/pending`](b3-erp/frontend/src/app/(modules)/estimation/workflow/pending/page.tsx) | `costEstimateService.findAll status=Pending Approval` (L84) | Export/View/Comments/Approve (service)/Reject (service) all wired (L307-334) |
+| [`/estimation/workflow/drafts`](frontend/src/app/(modules)/estimation/workflow/drafts/page.tsx) | `costEstimateService.findAll status=Draft` (L68) | New/Edit/Copy/Delete (real service)/Send all onClick (L101-311) |
+| [`/estimation/workflow/pending`](frontend/src/app/(modules)/estimation/workflow/pending/page.tsx) | `costEstimateService.findAll status=Pending Approval` (L84) | Export/View/Comments/Approve (service)/Reject (service) all wired (L307-334) |
 
 ### Resource Rates (4) — all full CRUD
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/rates/materials`](b3-erp/frontend/src/app/(modules)/estimation/rates/materials/page.tsx) | `estimationResourceRateService.findAllResourceRates(rateType=Material)` (L59) | Add/Export/Edit/Save (`updateResourceRate`)/History all wired (L369-386) |
-| [`/estimation/rates/labor`](b3-erp/frontend/src/app/(modules)/estimation/rates/labor/page.tsx) | Same service (`rateType=Labor`) (L70) | Full CRUD wired (L352-369) |
-| [`/estimation/rates/equipment`](b3-erp/frontend/src/app/(modules)/estimation/rates/equipment/page.tsx) | `findAllEquipmentRates` (L54) | Full CRUD wired (L339-355) |
-| [`/estimation/rates/subcontractors`](b3-erp/frontend/src/app/(modules)/estimation/rates/subcontractors/page.tsx) | `findAllSubcontractorRates` (L72) | Full CRUD wired (L370-387) |
+| [`/estimation/rates/materials`](frontend/src/app/(modules)/estimation/rates/materials/page.tsx) | `estimationResourceRateService.findAllResourceRates(rateType=Material)` (L59) | Add/Export/Edit/Save (`updateResourceRate`)/History all wired (L369-386) |
+| [`/estimation/rates/labor`](frontend/src/app/(modules)/estimation/rates/labor/page.tsx) | Same service (`rateType=Labor`) (L70) | Full CRUD wired (L352-369) |
+| [`/estimation/rates/equipment`](frontend/src/app/(modules)/estimation/rates/equipment/page.tsx) | `findAllEquipmentRates` (L54) | Full CRUD wired (L339-355) |
+| [`/estimation/rates/subcontractors`](frontend/src/app/(modules)/estimation/rates/subcontractors/page.tsx) | `findAllSubcontractorRates` (L72) | Full CRUD wired (L370-387) |
 
 ### Analytics (2)
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/analytics/win-loss`](b3-erp/frontend/src/app/(modules)/estimation/analytics/win-loss/page.tsx) | `getWinLossAnalysis` (L57) | Filter=reload / DateRange=reload / Export wired |
-| [`/estimation/analytics/accuracy`](b3-erp/frontend/src/app/(modules)/estimation/analytics/accuracy/page.tsx) | `getAccuracyAnalysis` (L37) | Filter/DateRange/Export wired |
+| [`/estimation/analytics/win-loss`](frontend/src/app/(modules)/estimation/analytics/win-loss/page.tsx) | `getWinLossAnalysis` (L57) | Filter=reload / DateRange=reload / Export wired |
+| [`/estimation/analytics/accuracy`](frontend/src/app/(modules)/estimation/analytics/accuracy/page.tsx) | `getAccuracyAnalysis` (L37) | Filter/DateRange/Export wired |
 
 ### Settings (4)
 | Route | Fetch | Actions |
 |---|---|---|
-| [`/estimation/settings/templates`](b3-erp/frontend/src/app/(modules)/estimation/settings/templates/page.tsx) | `estimationTemplateService.findAllTemplates` (L51) | Filter/Export/New/View/Edit/Copy/Delete (`deleteBoqTemplate`) all wired (L308-330) |
-| [`/estimation/settings/markup`](b3-erp/frontend/src/app/(modules)/estimation/settings/markup/page.tsx) | `estimationMarkupSettingService.findAll` (L124) | Add=create / Save=update / Delete=delete all wired (L373-390) |
-| [`/estimation/settings/workflow`](b3-erp/frontend/src/app/(modules)/estimation/settings/workflow/page.tsx) | `estimationWorkflowStageService.findAll` (L134) | Add Stage / Save / Delete all wired to service (L392-409) |
-| [`/estimation/settings/categories`](b3-erp/frontend/src/app/(modules)/estimation/settings/categories/page.tsx) | `estimationCategoryService.getCategories` (L69) | New=create / Save=update / Delete=delete all wired (L436-459) |
+| [`/estimation/settings/templates`](frontend/src/app/(modules)/estimation/settings/templates/page.tsx) | `estimationTemplateService.findAllTemplates` (L51) | Filter/Export/New/View/Edit/Copy/Delete (`deleteBoqTemplate`) all wired (L308-330) |
+| [`/estimation/settings/markup`](frontend/src/app/(modules)/estimation/settings/markup/page.tsx) | `estimationMarkupSettingService.findAll` (L124) | Add=create / Save=update / Delete=delete all wired (L373-390) |
+| [`/estimation/settings/workflow`](frontend/src/app/(modules)/estimation/settings/workflow/page.tsx) | `estimationWorkflowStageService.findAll` (L134) | Add Stage / Save / Delete all wired to service (L392-409) |
+| [`/estimation/settings/categories`](frontend/src/app/(modules)/estimation/settings/categories/page.tsx) | `estimationCategoryService.getCategories` (L69) | New=create / Save=update / Delete=delete all wired (L436-459) |
 
 ---
 
@@ -154,5 +154,5 @@ The old audit is materially stale for **all 24 pages** — the entire Estimation
 
 ## Sources of truth
 
-- Route files: `b3-erp/frontend/src/app/(modules)/estimation/**/page.tsx`
-- Services: `b3-erp/frontend/src/services/estimation*.ts` (14 dedicated services)
+- Route files: `frontend/src/app/(modules)/estimation/**/page.tsx`
+- Services: `frontend/src/services/estimation*.ts` (14 dedicated services)

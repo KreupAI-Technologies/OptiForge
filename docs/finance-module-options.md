@@ -1,7 +1,7 @@
 # Finance Module — Menu & Options
 
-**Location:** `b3-erp/frontend/src/app/(modules)/finance`
-**Backend:** `b3-erp/backend/src/modules/finance` (NestJS, port 3001)
+**Location:** `frontend/src/app/(modules)/finance`
+**Backend:** `backend/src/modules/finance` (NestJS, port 3001)
 **Scale:** 43 top-level options across 119 pages
 
 > Legend: sub-items marked _(CRUD)_ are list/detail/add/edit routes, not standalone menu entries.
