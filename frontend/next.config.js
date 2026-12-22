@@ -34,6 +34,9 @@ const nextConfig = {
     return [{ source: '/api/v1/:path*', destination: `${target}/api/v1/:path*` }];
   },
   experimental: {
+    // Load each page's server code on first request, not all ~1,700 at boot:
+    // preloading them needs more heap than a 512 MB instance has.
+    preloadEntriesOnStart: false,
     // Proxied API calls (API_PROXY_TARGET) are cut after this; Next's own
     // default is 30 s, too short for reports and exports.
     proxyTimeout: Number(process.env.API_PROXY_TIMEOUT_MS) || 120000,
