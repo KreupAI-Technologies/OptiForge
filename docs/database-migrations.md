@@ -88,6 +88,13 @@ log without changing anything, then `DB_CATCH_UP=apply` to run steps 1-3 once
 (take a backup, or note the time for a point-in-time restore, first). Remove the
 variable afterwards.
 
+`DB_CATCH_UP=fresh` with `DATABASE_NAME=<name>` builds a new database beside
+the old one instead: it creates `<name>` on the same server, runs every
+migration, loads `prisma/demo-seed` once the app has provisioned the demo
+company (`scripts/db/run-sql-files.js` runs the psql-style files without psql),
+and leaves the original database untouched. Remove `DATABASE_NAME` to switch
+back to the original.
+
 ## Running migrations on deploy
 
 Set `DB_MIGRATIONS_RUN=true` to make the app apply pending migrations at
