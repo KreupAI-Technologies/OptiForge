@@ -26,6 +26,23 @@ describe('employeeStatistics', () => {
     });
   });
 
+  it('takes someone hired and gone within the year out of the opening headcount', () => {
+    const stats = employeeStatistics(
+      [
+        ...Array.from({ length: 100 }, () => employee({})),
+        ...Array.from({ length: 10 }, () =>
+          employee({
+            status: EmployeeStatus.RESIGNED,
+            joiningDate: '2026-02-01',
+            lastWorkingDay: '2026-09-30',
+          }),
+        ),
+      ],
+      new Date('2026-12-22T12:00:00'),
+    );
+    expect(stats.attritionRate).toBe(10);
+  });
+
   it('has no attrition without employees', () => {
     expect(employeeStatistics([], new Date()).attritionRate).toBe(0);
   });
