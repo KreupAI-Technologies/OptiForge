@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { Vendor } from '../../src/modules/core/entities/vendor.entity';
 import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
@@ -61,6 +62,8 @@ const describePg = url ? describe : describe.skip;
 
 const A = '00000000-0000-4000-8000-0000000000a1';
 const B = '00000000-0000-4000-8000-0000000000b2';
+/** The supplier on the orders and supplier invoices below. */
+const V1 = '00000000-0000-4000-8000-0000000000f1';
 const as = <T>(companyId: string, fn: () => Promise<T>) =>
   TenantContext.run({ companyId, isSystemAdmin: false, username: 'tester' }, fn);
 const year = new Date().getFullYear();
@@ -172,6 +175,10 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       ledger,
     );
     supplierInvoices = new PurchaseInvoiceService(ds.getRepository(PurchaseInvoice), ds, ledger);
+
+    await as(A, () =>
+      ds.getRepository(Vendor).save({ id: V1, vendorCode: 'V-1', vendorName: 'Steel Co' }),
+    );
 
     // An open June period for each company; no chart of accounts: posting adds
     // the standard accounts it needs.
@@ -323,7 +330,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       ds.getRepository(GoodsReceipt).save({
         grnNumber: 'GRN-T-1',
         grnDate: day as any,
-        vendorId: 'v1',
+        vendorId: V1,
         vendorName: 'Steel Co',
         qualityCheckPassed: true,
         warehouseId: 'WH-MAIN',
@@ -427,7 +434,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         vendorInvoiceNumber: 'S-77',
         invoiceDate: day as any,
         invoiceType: PurchaseInvoiceType.STANDARD,
-        vendorId: 'v1',
+        vendorId: V1,
         vendorName: 'Steel Co',
         goodsReceipts: [
           { grnId: grn.id, grnNumber: 'GRN-T-2', grnDate: new Date(day), amount: 1000 },
@@ -1042,7 +1049,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
           dueDate: day,
           invoiceType: PurchaseInvoiceType.STANDARD,
           ...(withPo ? { purchaseOrderId: po.id, purchaseOrderNumber: po.poNumber } : {}),
-          vendorId: 'v1',
+          vendorId: V1,
           vendorName: 'Steel Co',
           items: items.map((i, n) => ({
             lineNumber: n + 1,
@@ -1165,7 +1172,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         invoiceType: PurchaseInvoiceType.STANDARD,
         purchaseOrderId: po.id,
         purchaseOrderNumber: po.poNumber,
-        vendorId: 'v1',
+        vendorId: V1,
         vendorName: 'Steel Co',
       };
       const inv = await by('clerk', () =>
@@ -1227,7 +1234,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
             paymentNumber: `PAY-${Math.random().toString(36).slice(2, 8)}`,
             paymentType: PaymentType.PAYMENT,
             paymentDate: day as any,
-            partyId: 'v1',
+            partyId: V1,
             partyName: 'Steel Co',
             amount: 400,
             exchangeRate: 1,
@@ -1256,19 +1263,19 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         400,
         600,
       ]);
-      const items = await as(A, () => payments.openItems('v1', 'Vendor'));
+      const items = await as(A, () => payments.openItems(V1, 'Vendor'));
       expect(items.find((i) => i.id === inv.id)).toMatchObject({
         source: 'Supplier Invoice',
         balanceAmount: 600,
         paidAmount: 400,
       });
       expect(
-        (await as(B, () => payments.openItems('v1', 'Vendor'))).find((i) => i.id === inv.id),
+        (await as(B, () => payments.openItems(V1, 'Vendor'))).find((i) => i.id === inv.id),
       ).toBeUndefined();
       const ageing = await as(A, () =>
         invoices.getAgingReport(InvoiceType.PURCHASE_INVOICE, `${year}-12-31`),
       );
-      expect(ageing.byParty.find((p) => p.partyId === 'v1')?.total).toBeGreaterThanOrEqual(600);
+      expect(ageing.byParty.find((p) => p.partyId === V1)?.total).toBeGreaterThanOrEqual(600);
       await as(A, () => payments.markBounced(early.id, 'Stopped'));
       b = await state();
       expect([Number(b.paidAmount), Number(b.balanceAmount)]).toEqual([0, 1000]);
