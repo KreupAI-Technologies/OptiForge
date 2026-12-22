@@ -15,7 +15,7 @@ The question was also raised whether the frontend and backend should be combined
 
 1. The NestJS backend lives at `backend/`, the Next.js frontend at `frontend/`, and their Dockerfiles and the edge nginx config at `docker/`. The `b3-erp/` folder and its stale scripts are removed. "B3 MACBIS" stays only where it names the customer (seed data, the KitchenEquipment pack).
 2. The two stay **separate applications** with their own `package.json`, lockfile, Dockerfile and deploy. One command starts both for development: `npm run dev` at the root (or `docker-compose up -d` for the full stack).
-3. The Render service names (`b3-erp-backend`, `b3-erp-frontend`) are kept, because renaming a Render service changes its public `onrender.com` URL.
+3. The Render service names (`b3-erp-backend`, `b3-erp-frontend`) were kept at first, because renaming a Render service changes its public `onrender.com` URL. *Update 2026-12-22:* a new Render blueprint "OptiForge" replaces them with `optiforge-backend` and `optiforge-frontend` (frontend image built on GitHub Actions); the old services are suspended once the new ones are live.
 
 ## Why not merge frontend and backend into one app
 

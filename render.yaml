@@ -1,31 +1,29 @@
-# Render Blueprint — DEMO topology (NestJS backend + Next.js frontend)
+# Render Blueprint "OptiForge" — DEMO topology (NestJS backend + Next.js image)
 #
-# Scope: public demo of the OptiForge (MACBIS) frontend and the NestJS backend
+# Scope: public demo of the OptiForge frontend and the NestJS backend
 # (the only backend; the Django platform backend was archived, ADR-0005).
 # No Redis here: background jobs wait in the job_outbox table (GAP-13).
 # Postgres is external (Neon).
 #
-# Both services are on the free plan. The free backend sleeps after ~15min
-# idle, so pre-warm it before demos:
-#   https://b3-erp-backend.onrender.com/api/v1/health
+# Both services are on the Starter instance plan (always on, 512 MB).
+#
+# The frontend is NOT built on Render: its build needs 8-9 GB, more than
+# Render's Starter build pipeline (8 GB, whatever the instance plan). GitHub
+# Actions builds it on a 16 GB runner (.github/workflows/frontend-image.yml),
+# pushes it to GHCR, and Render runs that image.
 #
 # Builds run with NODE_ENV=production set, which makes a plain `npm ci` skip
-# devDependencies (Nest CLI, TypeScript, autoprefixer). Both build commands
-# therefore pass --include=dev.
-#
-# The frontend is built on Render in low-memory mode. If its build ever
-# outgrows Render's 8 GB build machine, .github/workflows/frontend-image.yml can build a Docker image on
-# GitHub Actions instead and this service can switch to runtime: image.
+# devDependencies (Nest CLI, TypeScript), so the backend build passes
+# --include=dev.
 
 services:
-  # OptiForge backend (NestJS) — the only backend the demo needs. Service names
-  # keep the old b3-erp prefix: renaming a Render service changes its URL.
+  # OptiForge backend (NestJS) — the only backend the demo needs.
   - type: web
-    name: b3-erp-backend
+    name: optiforge-backend
     runtime: node
-    plan: free
+    plan: starter
     rootDir: backend
-    # NODE_OPTIONS below caps the heap at 460 MB for the free runtime; the
+    # NODE_OPTIONS below caps the heap at 460 MB for the 512 MB runtime; the
     # build needs more, so it gets its own limit.
     buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
     startCommand: npm run start:prod
@@ -70,30 +68,31 @@ services:
       # Prod CORS is pinned to this exact origin with credentials:true — a
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL
-        value: https://b3-erp-frontend.onrender.com
+        value: https://optiforge-frontend.onrender.com
       # Render puts one load balancer in front of the service. Trust exactly
       # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
       - key: TRUST_PROXY
         value: "1"
 
-  # Frontend (Next.js) — the demo UI.
+  # Frontend (Next.js) — the demo UI, a prebuilt image from GHCR.
   - type: web
-    name: b3-erp-frontend
-    runtime: node
-    plan: free
-    rootDir: frontend
-    # Render's build machine has 8 GB: build with one worker, a 6 GB heap and
-    # no in-build typecheck (see NEXT_LOW_MEMORY_BUILD in next.config.js).
-    buildCommand: npm ci --include=dev && NEXT_LOW_MEMORY_BUILD=1 NODE_OPTIONS=--max-old-space-size=6144 npx next build
-    startCommand: npm run start
+    name: optiforge-frontend
+    runtime: image
+    plan: starter
+    image:
+      url: ghcr.io/kreupai-technologies/optiforge-frontend:latest
+      # If the GHCR package is kept PRIVATE, create a Render registry credential
+      # (Workspace Settings → Registry Credentials, GitHub PAT with
+      # read:packages) and reference it here.
+      # creds:
+      #   fromRegistryCreds:
+      #     name: ghcr-optiforge
     envVars:
       - key: NODE_ENV
         value: production
-      # NEXT_PUBLIC_* are baked into the client bundle at build time, so they
-      # must be set on this service (Render exposes env vars to the build).
+      # NEXT_PUBLIC_* are baked into the client bundle when GitHub Actions
+      # builds the image; these runtime copies only affect server-side fetches.
       - key: NEXT_PUBLIC_API_URL
-        value: https://b3-erp-backend.onrender.com/api/v1
+        value: https://optiforge-backend.onrender.com/api/v1
       - key: NEXT_PUBLIC_DOMAIN_API_URL
-        value: https://b3-erp-backend.onrender.com/api/v1
-      - key: NEXT_PUBLIC_DEFAULT_COMPANY_ID
-        value: b3000000-0000-4000-8000-000000000001
+        value: https://optiforge-backend.onrender.com/api/v1

@@ -1,7 +1,7 @@
 name: frontend-image
 
 # Builds the OptiForge frontend Docker image on GitHub's 16GB runners (the build
-# needs ~7GB RAM and cannot run on Render's affordable tiers) and pushes it to
+# needs 8-9 GB RAM, more than Render's 8 GB build machine) and pushes it to
 # GHCR. Render then deploys the prebuilt image — see render.yaml.
 
 on:
@@ -14,10 +14,10 @@ on:
 
 env:
   IMAGE: ghcr.io/kreupai-technologies/optiforge-frontend
-  # Baked into the client bundle at build time. Change here (or in the Dockerfile
-  # ARG defaults) if the backend URL changes.
-  NEXT_PUBLIC_API_URL: https://b3-erp-backend.onrender.com/api/v1
-  NEXT_PUBLIC_DOMAIN_API_URL: https://b3-erp-backend.onrender.com/api/v1
+  # Baked into the client bundle at build time. Set the repository variable
+  # OPTIFORGE_API_URL to point the image at another backend.
+  NEXT_PUBLIC_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend.onrender.com/api/v1' }}
+  NEXT_PUBLIC_DOMAIN_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend.onrender.com/api/v1' }}
   # Demo build: bypass login, land on the dashboard. Set "false" for real auth.
   NEXT_PUBLIC_DEMO_MODE: "true"
   # Tenant scoping for demo data (B3 MACBIS company row).
