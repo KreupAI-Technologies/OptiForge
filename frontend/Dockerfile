@@ -21,8 +21,8 @@ WORKDIR /app
 
 # Public API URLs baked into the client bundle. Defaults point at the Render
 # NestJS backend; CI overrides via --build-arg if the URL changes.
-ARG NEXT_PUBLIC_API_URL=https://optiforge-backend.onrender.com/api/v1
-ARG NEXT_PUBLIC_DOMAIN_API_URL=https://optiforge-backend.onrender.com/api/v1
+ARG NEXT_PUBLIC_API_URL=https://optiforge-backend-l6zd.onrender.com/api/v1
+ARG NEXT_PUBLIC_DOMAIN_API_URL=https://optiforge-backend-l6zd.onrender.com/api/v1
 # Demo build bypasses login and lands on the dashboard. Off by default so any
 # build that doesn't explicitly ask for the demo gets the real login gate; the
 # demo image workflow (.github/workflows/frontend-image.yml) passes "true".

@@ -16,8 +16,8 @@ env:
   IMAGE: ghcr.io/kreupai-technologies/optiforge-frontend
   # Baked into the client bundle at build time. Set the repository variable
   # OPTIFORGE_API_URL to point the image at another backend.
-  NEXT_PUBLIC_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend.onrender.com/api/v1' }}
-  NEXT_PUBLIC_DOMAIN_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend.onrender.com/api/v1' }}
+  NEXT_PUBLIC_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend-l6zd.onrender.com/api/v1' }}
+  NEXT_PUBLIC_DOMAIN_API_URL: ${{ vars.OPTIFORGE_API_URL || 'https://optiforge-backend-l6zd.onrender.com/api/v1' }}
   # Demo build: bypass login, land on the dashboard. Set "false" for real auth.
   NEXT_PUBLIC_DEMO_MODE: "true"
   # Tenant scoping for demo data (B3 MACBIS company row).
