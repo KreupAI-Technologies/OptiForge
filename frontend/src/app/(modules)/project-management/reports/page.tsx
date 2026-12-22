@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useRouter } from 'next/navigation';
@@ -706,7 +707,7 @@ export default function ProjectReportsPage() {
        {/* Reports Grid */}
        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {filteredReports.map((report) => {
-         const IconComponent = report.icon;
+         const IconComponent = report.icon ?? FileText;
          return (
           <div key={report.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
            <div className="flex items-start justify-between mb-2">
@@ -750,7 +751,7 @@ export default function ProjectReportsPage() {
 
            <div className="border-t border-gray-200 pt-4">
             <p className="text-xs text-gray-500 mb-3">
-             Generated on {new Date(report.lastGenerated).toLocaleDateString('en-IN')} by {report.generatedBy}
+             Generated on {dateText(report.lastGenerated, 'en-IN')} by {report.generatedBy}
             </p>
             <div className="space-y-2">
              {/* First row of actions */}
@@ -814,7 +815,7 @@ export default function ProjectReportsPage() {
      {activeTab === 'templates' && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
        {[...savedTemplates, ...reportTemplates].map((template) => {
-        const IconComponent = template.icon;
+        const IconComponent = template.icon ?? FileText;
         return (
          <div key={template.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
           <div className="flex items-start gap-2 mb-2">

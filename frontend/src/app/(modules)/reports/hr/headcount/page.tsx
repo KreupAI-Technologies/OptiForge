@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -119,7 +120,7 @@ export default function HeadcountReport() {
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{type.type}</span>
-                                        <span className="font-semibold">{type.count} ({((type.count / data.totalEmployees) * 100).toFixed(0)}%)</span>
+                                        <span className="font-semibold">{type.count} ({percentText(type.count, data.totalEmployees, 0)}%)</span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-3">
                                         <div className="bg-purple-600 h-3 rounded-full" style={{ width: `${(type.count / data.totalEmployees) * 100}%` }} />
@@ -138,7 +139,7 @@ export default function HeadcountReport() {
                         <div><p className="text-sm text-gray-600 mb-2">Average Age</p><p className="text-xl font-bold text-blue-600">{data.demographics.avgAge} years</p></div>
                         <div><p className="text-sm text-gray-600 mb-2">Average Tenure</p><p className="text-xl font-bold text-green-600">{data.demographics.avgTenure} years</p></div>
                         <div><p className="text-sm text-gray-600 mb-2">Gender Distribution</p><p className="text-xl font-bold">M: {data.demographics.maleCount} / F: {data.demographics.femaleCount}</p></div>
-                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-bold text-purple-600">+{(((data.newHires - data.terminations) / data.totalEmployees) * 100).toFixed(1)}%</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-bold text-purple-600">+{percentText(data.newHires - data.terminations, data.totalEmployees, 1)}%</p></div>
                     </div>
                 </CardContent>
             </Card>

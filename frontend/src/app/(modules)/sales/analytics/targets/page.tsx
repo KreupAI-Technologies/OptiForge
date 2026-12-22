@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, DollarSign, Calendar, Award, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -163,7 +164,7 @@ export default function TargetsPage() {
     onTrack: filteredTargets.filter(t => t.status === 'on-track').length,
     atRisk: filteredTargets.filter(t => t.status === 'at-risk').length,
     behind: filteredTargets.filter(t => t.status === 'behind').length,
-    avgProgress: filteredTargets.length > 0 ? filteredTargets.reduce((sum, t) => sum + t.progress, 0) / filteredTargets.length : 0
+    avgProgress: filteredTargets.length > 0 ? filteredTargets.reduce((sum, t) => sum + t.progress, 0) / (filteredTargets.length || 1) : 0
   }
 
   return (
@@ -381,7 +382,7 @@ export default function TargetsPage() {
                   <p className="text-xs text-blue-700 font-medium">Timeline</p>
                 </div>
                 <div className="text-sm space-y-1">
-                  <p className="text-gray-700">Period: <span className="font-medium text-gray-900">{new Date(target.startDate).toLocaleDateString('en-IN')} - {new Date(target.endDate).toLocaleDateString('en-IN')}</span></p>
+                  <p className="text-gray-700">Period: <span className="font-medium text-gray-900">{dateText(target.startDate, 'en-IN')} - {dateText(target.endDate, 'en-IN')}</span></p>
                   <p className={`font-semibold ${target.daysRemaining < 15 ? 'text-red-600' : 'text-blue-900'}`}>
                     {target.daysRemaining} days remaining
                   </p>

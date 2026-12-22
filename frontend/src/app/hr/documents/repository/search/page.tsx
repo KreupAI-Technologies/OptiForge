@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Search, File, Download, Eye, Filter, AlertCircle } from 'lucide-react';
 import { DocumentManagementService, DocumentRepository } from '@/services/document-management.service';
@@ -181,7 +182,7 @@ export default function SearchRepositoryPage() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{result.name}</h3>
                   <p className="text-sm text-gray-600">{result.path} • {result.size} • {result.type}</p>
-                  <p className="text-xs text-gray-500 mt-1">Modified: {new Date(result.lastModified).toLocaleDateString('en-IN')} • Relevance: {result.relevance}%</p>
+                  <p className="text-xs text-gray-500 mt-1">Modified: {dateText(result.lastModified, 'en-IN')} • Relevance: {result.relevance}%</p>
                 </div>
               </div>
               <div className="flex gap-2 ml-4">

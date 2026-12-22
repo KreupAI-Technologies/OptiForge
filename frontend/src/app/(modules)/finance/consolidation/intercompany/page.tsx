@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
@@ -449,7 +450,7 @@ export default function IntercompanyTransactionsPage() {
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <span className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
-                    {new Date(txn.transactionDate).toLocaleDateString('en-IN')}
+                    {dateText(txn.transactionDate, 'en-IN')}
                   </span>
                   <span>Elimination: {(txn.eliminationStatus ?? '').replace('_', ' ')}</span>
                 </div>
@@ -511,7 +512,7 @@ export default function IntercompanyTransactionsPage() {
                       <td className="py-2 pr-3 text-gray-700">{row.entityFrom}</td>
                       <td className="py-2 pr-3 text-gray-700">{row.entityTo}</td>
                       <td className="py-2 pr-3 text-gray-700">{row.transactionType}</td>
-                      <td className="py-2 pr-3 text-gray-700">{row.date ? new Date(row.date).toLocaleDateString('en-IN') : '—'}</td>
+                      <td className="py-2 pr-3 text-gray-700">{row.date ? dateText(row.date, 'en-IN') : '—'}</td>
                       <td className="py-2 pr-3 text-right font-semibold text-gray-900">{formatCurrency(row.amount)}</td>
                       <td className="py-2 pr-3">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(row.status)}`}>

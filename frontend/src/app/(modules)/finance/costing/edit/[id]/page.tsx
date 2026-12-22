@@ -22,17 +22,36 @@ interface FormState {
   profitMargin: number;
 }
 
+const BLANK: FormState = {
+  costSheetNumber: '',
+  jobNumber: '',
+  jobName: '',
+  projectType: '',
+  customer: '',
+  costingDate: '',
+  status: 'Draft',
+  costEngineer: '',
+  materialCost: 0,
+  laborCost: 0,
+  overheadCost: 0,
+  totalActualCost: 0,
+  profitMargin: 0,
+};
+
+/** Edits a cost sheet; the id "new" starts a blank one. */
 export default function JobCostingEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
-  const [form, setForm] = useState<FormState | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const isNew = params.id === 'new';
+  const [form, setForm] = useState<FormState | null>(isNew ? BLANK : null);
+  const [isLoading, setIsLoading] = useState(!isNew);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isNew) return;
     let cancelled = false;
     const load = async () => {
       setIsLoading(true);
@@ -70,7 +89,7 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
     return () => {
       cancelled = true;
     };
-  }, [params.id]);
+  }, [params.id, isNew]);
 
   const setField = (key: keyof FormState, value: string | number) => {
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -82,7 +101,7 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
     setIsSaving(true);
     setSaveError(null);
     try {
-      await FinanceService.updateJobCostSheet(params.id, {
+      const body = {
         costSheetNumber: form.costSheetNumber,
         jobNumber: form.jobNumber,
         jobName: form.jobName,
@@ -96,7 +115,9 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
         overheadCost: form.overheadCost,
         totalActualCost: form.totalActualCost,
         profitMargin: form.profitMargin,
-      });
+      };
+      if (isNew) await FinanceService.createJobCostSheet({ ...body, costingDate: form.costingDate || undefined });
+      else await FinanceService.updateJobCostSheet(params.id, body);
       router.push('/finance/costing');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save cost sheet');
@@ -117,7 +138,7 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
         <div className="flex items-center gap-2">
           <Calculator className="w-6 h-6 text-blue-600" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Edit Cost Sheet</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{isNew ? 'New Cost Sheet' : 'Edit Cost Sheet'}</h1>
             <p className="text-gray-600 text-sm">{form?.costSheetNumber}</p>
           </div>
         </div>
@@ -152,11 +173,11 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Cost Sheet No.</label>
-              <input type="text" value={form.costSheetNumber} onChange={(e) => setField('costSheetNumber', e.target.value)} className={inputCls} />
+              <input type="text" value={form.costSheetNumber} onChange={(e) => setField('costSheetNumber', e.target.value)} required className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Job Number</label>
-              <input type="text" value={form.jobNumber} onChange={(e) => setField('jobNumber', e.target.value)} className={inputCls} />
+              <input type="text" value={form.jobNumber} onChange={(e) => setField('jobNumber', e.target.value)} required className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Job Name</label>
@@ -223,7 +244,7 @@ export default function JobCostingEditPage({ params: paramsPromise }: { params: 
               ) : (
                 <>
                   <Save className="h-4 w-4" />
-                  Save Changes
+                  {isNew ? 'Create Cost Sheet' : 'Save Changes'}
                 </>
               )}
             </button>

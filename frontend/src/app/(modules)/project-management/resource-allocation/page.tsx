@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
@@ -213,7 +214,7 @@ export default function ResourceAllocationPage() {
  };
 
  const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('en-IN', {
+  return dateText(dateString, 'en-IN', {
    day: '2-digit',
    month: 'short',
    year: 'numeric',

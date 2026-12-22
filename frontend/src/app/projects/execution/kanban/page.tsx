@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Trello, Search, Filter, Settings, User, Calendar, Tag, AlertCircle, Clock } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -372,7 +373,7 @@ export default function KanbanBoardPage() {
                         </div>
                         <div className="flex items-center gap-1 text-gray-600">
                           <Calendar className="h-4 w-4" />
-                          <span className="text-xs">{new Date(card.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                          <span className="text-xs">{dateText(card.dueDate, 'en-IN', { day: 'numeric', month: 'short' })}</span>
                         </div>
                       </div>
 

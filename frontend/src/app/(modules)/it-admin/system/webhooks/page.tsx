@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Webhook, Trash2, Edit, Send, KeyRound, ListChecks, RefreshCw, Copy } from 'lucide-react';
@@ -18,7 +19,7 @@ import { RecordFormDialog, errorMessage, type FieldDef } from '@/components/logi
  * rotated.
  */
 
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '—');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '—');
 
 const successRate = (w: WebhookEndpointDto) => {
     const ok = Number(w.successCount ?? 0);

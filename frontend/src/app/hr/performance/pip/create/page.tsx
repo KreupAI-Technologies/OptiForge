@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, User, Calendar, Plus, Trash2 } from 'lucide-react';
@@ -195,7 +196,7 @@ export default function CreatePIPPage() {
                     <div key={item.id} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{item.description}</p>
-                        <p className="text-xs text-gray-500">Due: {new Date(item.dueDate).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-500">Due: {dateText(item.dueDate)}</p>
                       </div>
                       <button
                         type="button"

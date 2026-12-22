@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { Shell } from '@/components/sales/DialogShell';
@@ -149,7 +150,7 @@ export default function DesignerWorkloadPage() {
                     { label: 'Total Active Tasks', value: String(active.length), icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-50' },
                     { label: 'Delayed Tasks', value: String(tasks.filter((t) => t.status === 'Delayed').length), icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-50' },
                     { label: 'Avg. Load / Designer', value: assignees.size ? (active.length / assignees.size).toFixed(1) : '0', icon: User, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-                    { label: 'Completed', value: tasks.length ? `${Math.round((done / tasks.length) * 100)}%` : '0%', icon: Clock, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+                    { label: 'Completed', value: tasks.length ? `${percentOf(done, tasks.length)}%` : '0%', icon: Clock, color: 'text-emerald-600', bg: 'bg-emerald-50' },
                 ].map((stat, idx) => (
                     <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
                         <div>

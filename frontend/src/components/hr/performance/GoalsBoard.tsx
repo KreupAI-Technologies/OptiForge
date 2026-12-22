@@ -130,7 +130,7 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
   const shown = useMemo(() => (health === 'all' ? goals : goals.filter((g) => g.health === health)), [goals, health]);
   const count = (h: GoalView['health']) => goals.filter((g) => g.health === h).length;
   const live = goals.filter((g) => g.health !== 'cancelled' && g.health !== 'draft');
-  const avgProgress = live.length ? Math.round(live.reduce((s, g) => s + g.progress, 0) / live.length) : 0;
+  const avgProgress = live.length ? Math.round(live.reduce((s, g) => s + g.progress, 0) / (live.length || 1)) : 0;
   const showOwner = scope !== 'mine';
 
   return (

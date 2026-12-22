@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
     FileText,
@@ -206,7 +207,7 @@ export default function NestingGallery() {
                             <div key={h.id} className="flex items-center justify-between text-xs font-bold border-t border-gray-100 pt-2">
                                 <span>Rev {h.rev} · {h.status}</span>
                                 <span className="flex items-center gap-3 text-slate-400">
-                                    {h.date ? new Date(h.date).toLocaleDateString() : ''}
+                                    {h.date ? dateText(h.date) : ''}
                                     <button onClick={() => open(h, true)} disabled={!h.attachmentId} className="text-indigo-600 disabled:opacity-40"><Download className="w-4 h-4" /></button>
                                 </span>
                             </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import {
   X,
@@ -385,30 +386,30 @@ export const ViewDocumentModal: React.FC<ViewDocumentModalProps> = ({ isOpen, on
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-blue-600" />
-                <span className="text-blue-800">Created: {new Date(document.createdAt).toLocaleString()}</span>
+                <span className="text-blue-800">Created: {dateTimeText(document.createdAt)}</span>
               </div>
               {document.sentAt && (
                 <div className="flex items-center gap-2">
                   <Send className="h-4 w-4 text-blue-600" />
-                  <span className="text-blue-800">Sent: {new Date(document.sentAt).toLocaleString()}</span>
+                  <span className="text-blue-800">Sent: {dateTimeText(document.sentAt)}</span>
                 </div>
               )}
               {document.viewedAt && (
                 <div className="flex items-center gap-2">
                   <Eye className="h-4 w-4 text-blue-600" />
-                  <span className="text-blue-800">Viewed: {new Date(document.viewedAt).toLocaleString()}</span>
+                  <span className="text-blue-800">Viewed: {dateTimeText(document.viewedAt)}</span>
                 </div>
               )}
               {document.signedAt && (
                 <div className="flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  <span className="text-green-800">Signed: {new Date(document.signedAt).toLocaleString()}</span>
+                  <span className="text-green-800">Signed: {dateTimeText(document.signedAt)}</span>
                 </div>
               )}
               {document.expiresAt && (
                 <div className="flex items-center gap-2 text-orange-600">
                   <Calendar className="h-4 w-4" />
-                  <span>Expires: {new Date(document.expiresAt).toLocaleString()}</span>
+                  <span>Expires: {dateTimeText(document.expiresAt)}</span>
                 </div>
               )}
             </div>

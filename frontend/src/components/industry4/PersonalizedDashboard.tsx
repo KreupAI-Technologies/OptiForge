@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { DashboardFigures } from './dashboard-figures';
 import {
@@ -151,7 +152,7 @@ function WidgetContent({ type }: { type: string }) {
     }
 
     case 'production-count': {
-      const share = f.planned ? Math.min(100, Math.round((f.produced / f.planned) * 100)) : 0;
+      const share = f.planned ? Math.min(100, percentOf(f.produced, f.planned)) : 0;
       return (
         <div className="space-y-2">
           <div className="flex justify-between items-center">

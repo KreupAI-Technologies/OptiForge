@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { Calendar, Clock, MapPin, Users, Plus, Video, Monitor } from 'lucide-react';
@@ -183,7 +184,7 @@ export default function ReviewMeetingsPage() {
                   <div className="flex items-start gap-2">
                     <div className="h-12 w-12 bg-purple-50 rounded-xl flex flex-col items-center justify-center min-w-[3rem]">
                       <span className="text-xs font-semibold text-purple-600 uppercase">
-                        {new Date(meeting.date).toLocaleDateString('en-US', { month: 'short' })}
+                        {dateText(meeting.date, 'en-US', { month: 'short' })}
                       </span>
                       <span className="text-lg font-bold text-purple-700">
                         {new Date(meeting.date).getDate()}

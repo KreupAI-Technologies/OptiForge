@@ -392,10 +392,10 @@ export class DynamicPricingRule {
     adjustmentType: 'percentage' | 'fixed';
   }[];
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
   minPriceFloor: number;
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
   maxPriceCeiling: number;
 
   @Column({ type: 'int', nullable: true })

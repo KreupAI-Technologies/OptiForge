@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     History,
@@ -228,7 +229,7 @@ export default function MyLeaveHistoryPage() {
                                     <div className="flex flex-wrap gap-4 mt-3 text-sm">
                                         <div className="flex items-center gap-1 text-gray-300">
                                             <Calendar className="w-4 h-4 text-gray-500" />
-                                            {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
+                                            {dateText(leave.startDate)} - {dateText(leave.endDate)}
                                         </div>
                                         <div className="flex items-center gap-1 text-gray-300">
                                             <Clock className="w-4 h-4 text-gray-500" />
@@ -239,7 +240,7 @@ export default function MyLeaveHistoryPage() {
 
                                 <div className="flex flex-col items-end gap-2">
                                     <p className="text-xs text-gray-500">
-                                        Applied: {new Date(leave.appliedDate).toLocaleDateString()}
+                                        Applied: {dateText(leave.appliedDate)}
                                     </p>
                                     {leave.approvedBy && (
                                         <p className="text-xs text-gray-500">

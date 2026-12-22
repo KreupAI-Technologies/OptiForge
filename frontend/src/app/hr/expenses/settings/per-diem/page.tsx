@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { MapPin, DollarSign, Calendar, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -154,7 +155,7 @@ export default function Page() {
     domesticRates: rates.filter(r => r.locationType === 'domestic').length,
     internationalRates: rates.filter(r => r.locationType === 'international').length,
     avgDomesticRate: domesticInr.length
-      ? Math.round(domesticInr.reduce((sum, r) => sum + r.totalDailyRate, 0) / domesticInr.length)
+      ? Math.round(domesticInr.reduce((sum, r) => sum + r.totalDailyRate, 0) / (domesticInr.length || 1))
       : 0,
     currenciesUsed: new Set(rates.map(r => r.currency)).size
   };
@@ -358,7 +359,7 @@ export default function Page() {
     { key: 'effectiveFrom', label: 'Effective From', sortable: true,
       render: (v: string) => (
         <div className="text-sm text-gray-700">
-          {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
         </div>
       )
     },

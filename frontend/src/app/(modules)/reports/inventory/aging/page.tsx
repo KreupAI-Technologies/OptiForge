@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,8 +73,8 @@ export default function StockAgingReport() {
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-2xl font-bold text-blue-600">${(data.totalValue / 1000000).toFixed(2)}M</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-2xl font-bold text-orange-600">${(data.slowMoving / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{((data.slowMoving / data.totalValue) * 100).toFixed(0)}% of total</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Obsolete</p><p className="text-2xl font-bold text-red-600">${(data.obsolete / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{((data.obsolete / data.totalValue) * 100).toFixed(0)}% of total</p></CardContent></Card>
+                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-2xl font-bold text-orange-600">${(data.slowMoving / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.slowMoving, data.totalValue, 0)}% of total</p></CardContent></Card>
+                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Obsolete</p><p className="text-2xl font-bold text-red-600">${(data.obsolete / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.obsolete, data.totalValue, 0)}% of total</p></CardContent></Card>
                 <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Risk Level</p><p className="text-2xl font-bold text-orange-600">Medium</p></CardContent></Card>
             </div>
 

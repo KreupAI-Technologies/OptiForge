@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Wrench, Calendar, CheckCircle, AlertCircle, Clock, DollarSign, User, Eye, Plus, Search, Loader2, XCircle } from 'lucide-react'
 import {
@@ -291,8 +292,8 @@ export default function AssetMaintenance() {
                   ['Technician', selected.technician],
                   ['Team', selected.team],
                   ['Contact', selected.contactEmail],
-                  ['Started', selected.startedAt ? new Date(selected.startedAt).toLocaleString() : ''],
-                  ['Completed', selected.completedAt ? new Date(selected.completedAt).toLocaleString() : ''],
+                  ['Started', selected.startedAt ? dateTimeText(selected.startedAt) : ''],
+                  ['Completed', selected.completedAt ? dateTimeText(selected.completedAt) : ''],
                 ].map(([k, v]) => (
                   <div key={k}><p className="text-gray-600">{k}</p><p className="font-medium">{v || '—'}</p></div>
                 ))}

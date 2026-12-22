@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { commonMastersService } from '@/services/common-masters.service';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Plus, Filter, Calendar, Package, CheckCircle, Clock, AlertTriangle, Eye, ThumbsUp, ArrowRight } from 'lucide-react';
 import {
   CreatePlannedOrderModal,
+  type CreatePlannedOrderData,
   ViewPlannedOrderModal,
   ApproveOrderModal,
   ConvertToPOModal,
@@ -33,6 +35,9 @@ interface PlannedOrder {
   notes: string;
 }
 
+/** The API ranks orders 1 (first) to 10; the form offers four levels. */
+const PRIORITY_NUMBER: Record<PlannedOrder['priority'], number> = { urgent: 1, high: 3, medium: 5, low: 8 };
+
 export default function MRPPlannedOrdersPage() {
   const router = useRouter();
   const [filterOrderType, setFilterOrderType] = useState<string>('all');
@@ -44,6 +49,15 @@ export default function MRPPlannedOrdersPage() {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isApproveOpen, setIsApproveOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
+  const [vendors, setVendors] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    commonMastersService.getAllVendors()
+      .then((rows) => { if (!cancelled) setVendors(rows.map((v) => ({ id: v.id, name: v.vendorName }))); })
+      .catch(() => { /* the supplier stays optional without the list */ });
+    return () => { cancelled = true; };
+  }, []);
+  const vendorName = (id: string) => vendors.find((v) => v.id === id)?.name ?? id;
   const [selectedOrder, setSelectedOrder] = useState<PlannedOrder | null>(null);
 
   // Planned orders loaded from the NestJS backend (production/planned-orders).
@@ -186,9 +200,24 @@ export default function MRPPlannedOrdersPage() {
     setIsConvertOpen(true);
   };
 
-  const handleCreateSubmit = async (data: any) => {
+  const handleCreateSubmit = async (data: CreatePlannedOrderData) => {
     try {
-      await ProductionOrphanService.createPlannedOrder(data ?? {});
+      const days = (Date.parse(data.plannedReceiptDate) - Date.parse(data.plannedReleaseDate)) / 86_400_000;
+      await ProductionOrphanService.createPlannedOrder({
+        orderType: data.orderType,
+        itemId: data.materialId,
+        itemCode: data.materialCode,
+        itemName: data.materialName,
+        quantity: data.quantity,
+        uom: data.uom,
+        plannedStartDate: data.plannedReleaseDate,
+        plannedEndDate: data.plannedReceiptDate,
+        dueDate: data.plannedReceiptDate,
+        leadTimeDays: Math.max(0, Math.round(days)),
+        supplierId: data.supplier || undefined,
+        priority: PRIORITY_NUMBER[data.priority] ?? 5,
+        notes: data.notes || undefined,
+      });
       await loadPlannedOrders();
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to create planned order');
@@ -425,7 +454,7 @@ export default function MRPPlannedOrdersPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="text-sm text-gray-700">{order.supplier}</span>
+                    <span className="text-sm text-gray-700">{vendorName(order.supplier)}</span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <span className="text-sm font-medium text-gray-900">
@@ -484,6 +513,7 @@ export default function MRPPlannedOrdersPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onCreate={handleCreateSubmit}
+        vendors={vendors}
       />
 
       <ViewPlannedOrderModal

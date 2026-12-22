@@ -1,4 +1,5 @@
 'use client';
+import { dateText } from '@/lib/date-text';
 import { use } from 'react';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -251,9 +252,9 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
               <Calendar className="h-5 w-5 text-purple-600" /> Timeline
             </h3>
             <div className="space-y-3">
-              {field('Issue Date', rfp.issueDate ? new Date(rfp.issueDate).toLocaleDateString('en-IN') : undefined)}
-              {field('Submission Deadline', rfp.submissionDeadline ? new Date(rfp.submissionDeadline).toLocaleDateString('en-IN') : undefined)}
-              {field('Expected Start', rfp.expectedStartDate ? new Date(rfp.expectedStartDate).toLocaleDateString('en-IN') : undefined)}
+              {field('Issue Date', rfp.issueDate ? dateText(rfp.issueDate, 'en-IN') : undefined)}
+              {field('Submission Deadline', rfp.submissionDeadline ? dateText(rfp.submissionDeadline, 'en-IN') : undefined)}
+              {field('Expected Start', rfp.expectedStartDate ? dateText(rfp.expectedStartDate, 'en-IN') : undefined)}
             </div>
           </div>
 

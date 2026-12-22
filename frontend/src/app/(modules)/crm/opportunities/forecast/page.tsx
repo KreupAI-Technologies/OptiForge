@@ -100,7 +100,7 @@ export default function SalesForecastPage() {
     totalPipeline: teamForecast.reduce((sum, member) => sum + member.pipeline, 0),
     totalQuota: teamForecast.reduce((sum, member) => sum + member.quota, 0),
     avgWinRate: teamForecast.length
-      ? teamForecast.reduce((sum, member) => sum + member.winRate, 0) / teamForecast.length
+      ? teamForecast.reduce((sum, member) => sum + member.winRate, 0) / (teamForecast.length || 1)
       : 0,
   };
 
@@ -143,7 +143,7 @@ export default function SalesForecastPage() {
               </button>
             ))}
           </div>
-          <span className="ml-auto text-sm text-gray-500">
+          <span className="ml-auto text-sm text-gray-500" suppressHydrationWarning>
             Last updated: {new Date().toLocaleString()}
           </span>
         </div>

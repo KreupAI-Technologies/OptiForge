@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -269,7 +270,7 @@ export default function ProcurementDashboard() {
                         {prs.map((p) => (
                             <tr key={p.id}>
                                 <td className="p-3 font-bold"><a href={`/procurement/requisitions/view/${p.id}`} className="text-blue-600 hover:underline">{p.prNumber}</a></td>
-                                <td className="p-3">{p.prDate ? new Date(p.prDate).toLocaleDateString() : ''}</td>
+                                <td className="p-3">{p.prDate ? dateText(p.prDate) : ''}</td>
                                 <td className="p-3">{p.items?.length ?? 0} lines</td>
                                 <td className="p-3">{p.priority}</td>
                                 <td className="p-3 text-right font-black uppercase">{p.status}</td>

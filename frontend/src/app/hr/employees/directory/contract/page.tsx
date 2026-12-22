@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -216,7 +217,7 @@ export default function ContractEmployeesPage() {
       render: (v: string, row: ContractEmployee) => (
         <div className="text-sm">
           <div className="font-medium text-gray-900">
-            {new Date(row.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {dateText(row.startDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
           <div className="text-xs text-gray-500">{row.duration}</div>
           {row.daysToExpiry !== undefined && row.daysToExpiry > 0 && row.daysToExpiry <= 60 && (

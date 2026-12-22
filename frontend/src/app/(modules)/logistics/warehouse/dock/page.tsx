@@ -152,7 +152,7 @@ export default function DockManagementPage() {
     unloading: dockDoors.filter(d => d.status === 'unloading').length,
     reserved: dockDoors.filter(d => d.status === 'reserved').length,
     maintenance: dockDoors.filter(d => d.status === 'maintenance').length,
-    avgWaitTime: Math.round(dockDoors.reduce((sum, d) => sum + d.waitTime, 0) / dockDoors.length),
+    avgWaitTime: Math.round(dockDoors.reduce((sum, d) => sum + d.waitTime, 0) / (dockDoors.length || 1)),
     utilization: Math.round(((dockDoors.filter(d => d.status !== 'available' && d.status !== 'maintenance').length) / dockDoors.length) * 100)
   };
 

@@ -428,7 +428,7 @@ export default function ContractsPage() {
     }).length,
     expired: contracts.filter(c => c.status === 'expired').length,
     totalValue: contracts.reduce((sum, c) => sum + c.value, 0),
-    avgCompliance: Math.round(contracts.reduce((sum, c) => sum + c.compliance, 0) / contracts.length),
+    avgCompliance: Math.round(contracts.reduce((sum, c) => sum + c.compliance, 0) / (contracts.length || 1)),
     highRisk: contracts.filter(c => c.risk === 'high').length,
     pendingRenewal: contracts.filter(c => {
       if (!c.renewalDate) return false

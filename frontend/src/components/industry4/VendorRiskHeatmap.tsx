@@ -206,7 +206,7 @@ function VendorRow({
           <p className="text-sm text-gray-500 dark:text-gray-400">{vendor.country}</p>
           <div className="flex items-center gap-2 mt-2">
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${getTierBadge(vendor.tier)}`}>
-              {(vendor.tier ?? '').charAt(0).toUpperCase() + vendor.tier.slice(1)}
+              {(vendor.tier ?? '').charAt(0).toUpperCase() + (vendor.tier ?? '').slice(1)}
             </span>
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${getRiskBgColor(vendor.overallRisk)} ${getRiskTextColor(vendor.overallRisk)}`}>
               {(vendor.overallRisk ?? '').toUpperCase()}
@@ -302,7 +302,7 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       critical: vendors.filter(v => v.overallRisk === 'critical').length,
     };
     const totalAlerts = vendors.reduce((sum, v) => sum + (v.alerts ?? []).length, 0);
-    const avgRiskScore = Math.round(vendors.reduce((sum, v) => sum + v.riskScore, 0) / vendors.length);
+    const avgRiskScore = Math.round(vendors.reduce((sum, v) => sum + v.riskScore, 0) / (vendors.length || 1));
 
     return { byRisk, totalAlerts, avgRiskScore };
   }, [vendors]);

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, GripVertical, Edit, Trash2, CheckCircle, Clock, Target, TrendingUp, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react';
@@ -346,7 +347,7 @@ export default function DealStagesPage() {
                     <div>
                       <div className="text-xs text-gray-600 mb-1">Created Date</div>
                       <div className="text-sm font-semibold text-gray-900">
-                        {new Date(stage.createdDate).toLocaleDateString()}
+                        {dateText(stage.createdDate)}
                       </div>
                     </div>
                     <div>

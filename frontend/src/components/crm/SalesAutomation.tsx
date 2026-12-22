@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Zap, GitBranch, Mail, Users, FileText, DollarSign, CheckCircle2, Clock, TrendingUp, Bot, PlayCircle, Pause } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
@@ -64,8 +65,8 @@ export default function SalesAutomation() {
             actions: Array.isArray(r.actions) ? (r.actions ?? []).map((a: any) => String(a?.type ?? '').replace('_', ' ')) : [],
             status: (r.status === 'active' ? 'active' : r.status === 'draft' ? 'draft' : 'paused') as AutomationRule['status'],
             executionCount: runs,
-            successRate: runs ? Math.round(((runs - failures) / runs) * 100) : 0,
-            lastRun: r.lastRun ? new Date(r.lastRun).toLocaleString() : 'Never',
+            successRate: runs ? percentOf(runs - failures, runs) : 0,
+            lastRun: r.lastRun ? dateTimeText(r.lastRun) : 'Never',
             category: (r.category ?? 'follow-up') as AutomationRule['category'],
           };
         });
@@ -103,7 +104,7 @@ export default function SalesAutomation() {
     totalRules: rules.length,
     activeRules: rules.filter(r => r.status === 'active').length,
     totalExecutions: rules.reduce((sum, r) => sum + r.executionCount, 0),
-    avgSuccessRate: rules.length ? Math.round(rules.reduce((sum, r) => sum + r.successRate, 0) / rules.length) : 0,
+    avgSuccessRate: rules.length ? Math.round(rules.reduce((sum, r) => sum + r.successRate, 0) / (rules.length || 1)) : 0,
     rulesWithErrors: rules.filter(r => r.executionCount > 0 && r.successRate < 100).length,
     leadsAutoAssigned: rules.filter(r => r.actions.includes('assign user')).reduce((sum, r) => sum + r.executionCount, 0)
   };

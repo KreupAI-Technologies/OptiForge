@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Package, User, Calendar, MapPin, CheckCircle, Clock, Send, Filter, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -315,17 +316,17 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[allocation.category]}`}>
-                    {(allocation.category ?? '').charAt(0).toUpperCase() + allocation.category.slice(1)}
+                    {(allocation.category ?? '').charAt(0).toUpperCase() + (allocation.category ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[allocation.status]}`}>
-                    {allocation.status === 'in_use' ? 'In Use' : (allocation.status ?? '').charAt(0).toUpperCase() + allocation.status.slice(1)}
+                    {allocation.status === 'in_use' ? 'In Use' : (allocation.status ?? '').charAt(0).toUpperCase() + (allocation.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Condition</p>
                 <p className={`text-lg font-bold ${conditionColors[allocation.condition]}`}>
-                  {(allocation.condition ?? '').charAt(0).toUpperCase() + allocation.condition.slice(1)}
+                  {(allocation.condition ?? '').charAt(0).toUpperCase() + (allocation.condition ?? '').slice(1)}
                 </p>
               </div>
             </div>
@@ -351,7 +352,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Allocation Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {new Date(allocation.allocationDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(allocation.allocationDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 <p className="text-xs text-gray-600">By: {allocation.allocatedBy}</p>
               </div>
@@ -360,14 +361,14 @@ export default function Page() {
                 {allocation.actualReturnDate ? (
                   <>
                     <p className="text-sm font-semibold text-green-600">
-                      {new Date(allocation.actualReturnDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(allocation.actualReturnDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                     <p className="text-xs text-green-600">✓ Returned</p>
                   </>
                 ) : allocation.expectedReturnDate ? (
                   <>
                     <p className="text-sm font-semibold text-gray-900">
-                      {new Date(allocation.expectedReturnDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(allocation.expectedReturnDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                     <p className="text-xs text-gray-600">Expected</p>
                   </>

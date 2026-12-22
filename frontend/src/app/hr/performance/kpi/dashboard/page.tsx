@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AlertCircle, AlertTriangle, BarChart3, CheckCircle2, Target, TrendingUp } from 'lucide-react';
@@ -38,7 +39,7 @@ export default function KPIDashboardPage() {
     };
   }, []);
 
-  const pct = (n: number) => (s && s.total ? `${Math.round((n / s.total) * 100)}%` : '—');
+  const pct = (n: number) => (s && s.total ? `${percentOf(n, s.total)}%` : '—');
 
   return (
     <div className="p-6 space-y-3">

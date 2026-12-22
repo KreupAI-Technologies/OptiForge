@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Factory,
@@ -127,7 +128,7 @@ export function AndonBoard({
 
     const totalTarget = lines.reduce((sum, l) => sum + l.target, 0);
     const totalOutput = lines.reduce((sum, l) => sum + l.actual, 0);
-    const avgOEE = lines.length > 0 ? lines.reduce((sum, l) => sum + l.oee, 0) / lines.length : 0;
+    const avgOEE = lines.length > 0 ? lines.reduce((sum, l) => sum + l.oee, 0) / (lines.length || 1) : 0;
     const activeLines = lines.filter(l => l.status === 'running').length;
 
     return {
@@ -320,7 +321,7 @@ export function AndonBoard({
             </div>
             <div className="text-4xl font-bold">{calculatedMetrics.activeLines}/{calculatedMetrics.totalLines}</div>
             <div className="text-sm text-purple-200 mt-1">
-              {((calculatedMetrics.activeLines / calculatedMetrics.totalLines) * 100).toFixed(0)}% Running
+              {percentText(calculatedMetrics.activeLines, calculatedMetrics.totalLines, 0)}% Running
             </div>
           </div>
 

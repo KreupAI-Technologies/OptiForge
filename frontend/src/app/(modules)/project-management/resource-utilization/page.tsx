@@ -1,5 +1,6 @@
 'use client';
 
+import { withNumbers } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useRouter } from 'next/navigation';
@@ -79,6 +80,23 @@ interface DepartmentMetrics {
  efficiency: number;
 }
 
+// Decimal columns arrive as text.
+const NUMERIC = [
+ 'totalCapacity',
+ 'allocatedHours',
+ 'actualHours',
+ 'utilization',
+ 'efficiency',
+ 'billableHours',
+ 'nonBillableHours',
+ 'overtimeHours',
+ 'leaveHours',
+ 'idleHours',
+ 'costPerHour',
+ 'totalRevenue',
+ 'totalCost',
+] as const;
+
 export default function ResourceUtilizationPage() {
  const router = useRouter();
  const [searchTerm, setSearchTerm] = useState('');
@@ -108,7 +126,7 @@ export default function ResourceUtilizationPage() {
   setLoading(true);
   return projectManagementService.listResourceUtilization()
    .then((rows) => {
-    setResources(Array.isArray(rows) ? (rows as unknown as ResourceUtilization[]) : []);
+    setResources(Array.isArray(rows) ? withNumbers(rows as unknown as ResourceUtilization[], NUMERIC) : []);
    })
    .catch(() => { setResources([]); })
    .finally(() => setLoading(false));
@@ -155,13 +173,13 @@ export default function ResourceUtilizationPage() {
  const withEfficiency = resources.filter(r => r.efficiency > 0);
  const overallMetrics = {
   totalResources: resources.filter(r => r.status === 'Active').length,
-  avgUtilization: resources.length ? resources.reduce((sum, r) => sum + r.utilization, 0) / resources.length : 0,
+  avgUtilization: resources.length ? resources.reduce((sum, r) => sum + r.utilization, 0) / (resources.length || 1) : 0,
   totalCapacity: resources.reduce((sum, r) => sum + r.totalCapacity, 0),
   allocatedCapacity: resources.reduce((sum, r) => sum + r.allocatedHours, 0),
   availableCapacity: resources.reduce((sum, r) => sum + (r.totalCapacity - r.allocatedHours), 0),
   totalRevenue: resources.reduce((sum, r) => sum + r.totalRevenue, 0),
   totalCost: resources.reduce((sum, r) => sum + r.totalCost, 0),
-  avgEfficiency: withEfficiency.length ? withEfficiency.reduce((sum, r) => sum + r.efficiency, 0) / withEfficiency.length : 0,
+  avgEfficiency: withEfficiency.length ? withEfficiency.reduce((sum, r) => sum + r.efficiency, 0) / (withEfficiency.length || 1) : 0,
  };
 
  // Distinct departments present in the data (drives the filter dropdown).

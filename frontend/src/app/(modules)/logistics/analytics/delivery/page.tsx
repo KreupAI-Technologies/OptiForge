@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -194,7 +195,7 @@ export default function DeliveryAnalyticsPage() {
           <div className="text-3xl font-bold text-orange-900">{show(cur?.failed)}</div>
           <div className="text-sm font-medium text-orange-700">Failed / Returned</div>
           <div className="text-xs text-orange-600 mt-1">
-            {cur?.shipments ? `${((cur.failed / cur.shipments) * 100).toFixed(1)}% of shipments` : 'No shipments'} · cost{' '}
+            {cur?.shipments ? `${percentText(cur.failed, cur.shipments, 1)}% of shipments` : 'No shipments'} · cost{' '}
             {cur?.costPerShipment === null || cur?.costPerShipment === undefined ? '—' : money(cur.costPerShipment)} each
           </div>
         </div>

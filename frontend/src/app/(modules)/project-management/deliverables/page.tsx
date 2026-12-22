@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -180,7 +181,7 @@ export default function DeliverablesListPage() {
     };
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-IN', {
+        return dateText(dateString, 'en-IN', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',

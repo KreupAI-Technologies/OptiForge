@@ -219,7 +219,7 @@ export default function CompetitivePricingPage() {
   }
 
   const avgPriceIndex = competitivePrices.length
-    ? competitivePrices.reduce((sum, p) => sum + p.priceIndex, 0) / competitivePrices.length
+    ? competitivePrices.reduce((sum, p) => sum + p.priceIndex, 0) / (competitivePrices.length || 1)
     : 0
   const competitiveCount = competitivePrices.filter(p => p.status === 'competitive').length
   const underpricedCount = competitivePrices.filter(p => p.status === 'underpriced').length

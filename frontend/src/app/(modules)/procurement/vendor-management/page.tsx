@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -482,7 +483,7 @@ const VendorManagementDashboard = () => {
               </div>
             </div>
             <h3 className="text-2xl font-bold text-gray-900">
-              {new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(metrics.spendYtd)}
+              {new Intl.NumberFormat('en-IN', { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(metrics.spendYtd)}
             </h3>
             <p className="text-sm text-gray-600 mt-1">Committed Spend (YTD)</p>
             <p className="text-xs text-gray-500 mt-2">{metrics.posThisMonth} POs committed this month</p>
@@ -546,7 +547,7 @@ const VendorManagementDashboard = () => {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.A}</p>
                   <p className="text-xs text-gray-500">
-                    {((vendorsByGrade.A / vendors.length) * 100).toFixed(0)}%
+                    {percentText(vendorsByGrade.A, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
@@ -564,7 +565,7 @@ const VendorManagementDashboard = () => {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.B}</p>
                   <p className="text-xs text-gray-500">
-                    {((vendorsByGrade.B / vendors.length) * 100).toFixed(0)}%
+                    {percentText(vendorsByGrade.B, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
@@ -582,7 +583,7 @@ const VendorManagementDashboard = () => {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.C}</p>
                   <p className="text-xs text-gray-500">
-                    {((vendorsByGrade.C / vendors.length) * 100).toFixed(0)}%
+                    {percentText(vendorsByGrade.C, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
@@ -600,7 +601,7 @@ const VendorManagementDashboard = () => {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.D}</p>
                   <p className="text-xs text-gray-500">
-                    {vendorsByGrade.D > 0 ? ((vendorsByGrade.D / vendors.length) * 100).toFixed(0) : '0'}%
+                    {vendorsByGrade.D > 0 ? percentText(vendorsByGrade.D, vendors.length, 0) : '0'}%
                   </p>
                 </div>
               </div>

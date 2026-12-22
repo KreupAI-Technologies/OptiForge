@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -305,7 +306,7 @@ export default function ToolManagementPage() {
                                                 {d.toolName && <div className="text-xs text-gray-500 font-normal">{d.toolName}</div>}
                                             </td>
                                             <td className="px-6 py-3">{getStatusBadge(d.status)}</td>
-                                            <td className={`px-6 py-3 ${isOverdue(d) ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{new Date(d.issuedAt).toLocaleDateString()}</td>
+                                            <td className={`px-6 py-3 ${isOverdue(d) ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{dateText(d.issuedAt)}</td>
                                             <td className="px-6 py-3 text-gray-600">{d.conditionAtIssue || 'N/A'}</td>
                                             <td className="px-6 py-3 text-right">
                                                 {d.status === 'ISSUED' && (
@@ -409,8 +410,8 @@ export default function ToolManagementPage() {
                                             {h.projectId === projectId ? 'This project' : `Project ${h.projectId.slice(0, 8)}`}
                                         </div>
                                         <div className="text-xs text-gray-500">
-                                            Issued {new Date(h.issuedAt).toLocaleDateString()}{h.issuedBy ? ` by ${h.issuedBy}` : ''} · {h.conditionAtIssue || 'N/A'}
-                                            {h.returnedAt && ` → back ${new Date(h.returnedAt).toLocaleDateString()} (${h.conditionAtReturn || 'N/A'})`}
+                                            Issued {dateText(h.issuedAt)}{h.issuedBy ? ` by ${h.issuedBy}` : ''} · {h.conditionAtIssue || 'N/A'}
+                                            {h.returnedAt && ` → back ${dateText(h.returnedAt)} (${h.conditionAtReturn || 'N/A'})`}
                                         </div>
                                     </div>
                                     {getStatusBadge(h.status)}

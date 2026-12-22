@@ -159,7 +159,7 @@ export default function WarehouseLocationsPage() {
   }, [locations, searchQuery, filterWarehouse, filterType, filterStatus]);
 
   const avgUtil = filtered.length
-    ? filtered.reduce((s, l) => s + num(l.utilizationPercentage), 0) / filtered.length
+    ? filtered.reduce((s, l) => s + num(l.utilizationPercentage), 0) / (filtered.length || 1)
     : 0;
 
   const openEdit = (l: StockLocation) =>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Edit, Clock, AlertCircle, CheckCircle, TrendingUp, TrendingDown, Target, Activity } from 'lucide-react';
@@ -113,10 +114,10 @@ export default function SLAManagementPage() {
   const overallStats = {
     totalPolicies: policies.filter(p => p.isActive).length,
     avgFirstResponseCompliance: performance.length
-      ? Math.round(performance.reduce((sum, p) => sum + p.firstResponseCompliance, 0) / performance.length)
+      ? Math.round(performance.reduce((sum, p) => sum + p.firstResponseCompliance, 0) / (performance.length || 1))
       : 0,
     avgResolutionCompliance: performance.length
-      ? Math.round(performance.reduce((sum, p) => sum + p.resolutionCompliance, 0) / performance.length)
+      ? Math.round(performance.reduce((sum, p) => sum + p.resolutionCompliance, 0) / (performance.length || 1))
       : 0,
     totalTickets: performance.reduce((sum, p) => sum + p.totalTickets, 0),
     totalBreaches: performance.reduce((sum, p) => sum + p.breachedFirstResponse + p.breachedResolution, 0),
@@ -303,7 +304,7 @@ export default function SLAManagementPage() {
                   <div className="flex items-center gap-2 text-xs text-gray-600">
                     <span>Applies to: {(policy.appliesTo ?? []).join(', ')}</span>
                     <span>•</span>
-                    <span>Last updated: {new Date(policy.lastUpdated).toLocaleDateString()}</span>
+                    <span>Last updated: {dateText(policy.lastUpdated)}</span>
                   </div>
                 </div>
                 <button
@@ -395,7 +396,7 @@ export default function SLAManagementPage() {
                       </div>
                       <div className="text-2xl font-bold text-orange-900">{perf.breachedFirstResponse}</div>
                       <div className="text-xs text-orange-700 mt-1">
-                        {((perf.breachedFirstResponse / perf.totalTickets) * 100).toFixed(1)}% of total
+                        {percentText(perf.breachedFirstResponse, perf.totalTickets, 1)}% of total
                       </div>
                     </div>
 
@@ -407,7 +408,7 @@ export default function SLAManagementPage() {
                       </div>
                       <div className="text-2xl font-bold text-red-900">{perf.breachedResolution}</div>
                       <div className="text-xs text-red-700 mt-1">
-                        {((perf.breachedResolution / perf.totalTickets) * 100).toFixed(1)}% of total
+                        {percentText(perf.breachedResolution, perf.totalTickets, 1)}% of total
                       </div>
                     </div>
                   </div>

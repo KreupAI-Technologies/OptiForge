@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Invoice as ApiInvoice, InvoiceService, InvoiceType } from '@/services/invoice.service';
@@ -322,7 +323,7 @@ function InvoicesPageContent() {
             <div className="text-2xl font-bold mb-1">{formatCurrency(totalOutstanding)}</div>
             <div className="text-orange-100 text-sm">Outstanding Amount</div>
             <div className="mt-2 text-xs text-orange-100">
-              {((totalOutstanding / totalRevenue) * 100).toFixed(0)}% of revenue
+              {percentText(totalOutstanding, totalRevenue, 0)}% of revenue
             </div>
           </div>
 
@@ -421,11 +422,11 @@ function InvoicesPageContent() {
                         <div className="text-xs text-gray-400 font-mono mt-1">{invoice.customerCode}</div>
                       </td>
                       <td className="px-3 py-2 text-white text-sm">
-                        {new Date(invoice.invoiceDate).toLocaleDateString()}
+                        {dateText(invoice.invoiceDate)}
                       </td>
                       <td className="px-3 py-2">
                         <div className={`text-sm ${isDueColor}`}>
-                          {new Date(invoice.dueDate).toLocaleDateString()}
+                          {dateText(invoice.dueDate)}
                         </div>
                         <div className={`text-xs mt-1 ${isDueColor}`}>
                           {daysUntilDue < 0 ? `${Math.abs(daysUntilDue)} days overdue` :

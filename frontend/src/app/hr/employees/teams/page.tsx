@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Users, Plus, UserPlus, Search, Filter, TrendingUp, TrendingDown, Target, Award, Mail, Phone, LayoutGrid, List } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -160,7 +161,7 @@ export default function TeamsPage() {
     const totalMembers = teams.reduce((sum, t) => sum + t.memberCount, 0);
     const totalProjects = teams.reduce((sum, t) => sum + t.activeProjects, 0);
     const avgPerformance = teams.length
-      ? teams.reduce((sum, t) => sum + t.avgPerformance, 0) / teams.length
+      ? teams.reduce((sum, t) => sum + t.avgPerformance, 0) / (teams.length || 1)
       : 0;
     return {
       totalTeams: teams.length,
@@ -576,7 +577,7 @@ export default function TeamsPage() {
                   <div>
                     <p className="text-sm text-gray-500">Established Date</p>
                     <p className="font-semibold text-gray-900">
-                      {new Date(selectedTeam.establishedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(selectedTeam.establishedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 </div>
@@ -617,7 +618,7 @@ export default function TeamsPage() {
                           <p className="text-sm text-gray-600">{member.designation}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm text-gray-500">Joined: {new Date(member.joiningDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</p>
+                          <p className="text-sm text-gray-500">Joined: {dateText(member.joiningDate, 'en-IN', { month: 'short', year: 'numeric' })}</p>
                           <StatusBadge status={member.performance} />
                         </div>
                       </div>

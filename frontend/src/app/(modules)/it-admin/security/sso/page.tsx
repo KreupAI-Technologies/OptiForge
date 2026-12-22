@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowLeft, CheckCircle, Copy, Globe, Lock, RefreshCw, Save, Server, Shield, XCircle } from 'lucide-react';
@@ -352,7 +353,7 @@ export default function SSOPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Last SSO sign-in</span>
-              <span className="text-gray-900">{saved.lastLoginAt ? new Date(saved.lastLoginAt).toLocaleString() : 'Never'}</span>
+              <span className="text-gray-900">{saved.lastLoginAt ? dateTimeText(saved.lastLoginAt) : 'Never'}</span>
             </div>
           </div>
 

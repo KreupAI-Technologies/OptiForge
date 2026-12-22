@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Package, Truck, CheckCircle, Clock, MapPin, ChevronRight, Search, Filter, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -77,7 +78,7 @@ export default function PortalOrdersPage() {
                 const mapped: DisplayOrder[] = (Array.isArray(raw) ? raw : []).map((o, i) => {
                     const status = o?.status ?? 'draft';
                     const orderDate = o?.orderDate
-                        ? new Date(o.orderDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                        ? dateText(o.orderDate, 'en-US', { month: 'short', day: '2-digit', year: 'numeric' })
                         : '';
                     const total = Number(o?.totalAmount ?? o?.subtotal ?? 0);
                     const itemNames = Array.isArray(o?.items)
@@ -90,7 +91,7 @@ export default function PortalOrdersPage() {
                         status: status.replace(/_/g, ' '),
                         total: `${o?.currency ?? ''} ${total.toLocaleString()}`.trim(),
                         items: itemNames || '—',
-                        progress: Math.round((active / (STEP_LABELS.length - 1)) * 100),
+                        progress: percentOf(active, STEP_LABELS.length - 1),
                         steps: buildSteps(status, orderDate),
                     };
                 });

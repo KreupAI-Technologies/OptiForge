@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { PricingCrud, FieldDef, ColumnDef, dateRange, pct } from '@/components/cpq/PricingCrud';
 import { cpqPricingService, ContractPricing } from '@/services/cpq/cpq-pricing.service';
 
@@ -20,7 +21,7 @@ const fields: FieldDef[] = [
 
 const today = () => new Date().toISOString().slice(0, 10);
 const utilisation = (r: ContractPricing) =>
-  r.committedVolume ? `${Math.round((Number(r.utilizedVolume ?? 0) / Number(r.committedVolume)) * 100)}%` : '—';
+  r.committedVolume ? `${percentOf(Number(r.utilizedVolume ?? 0), Number(r.committedVolume))}%` : '—';
 
 const columns: ColumnDef[] = [
   { label: 'Contract', render: (r) => r.contractNumber },

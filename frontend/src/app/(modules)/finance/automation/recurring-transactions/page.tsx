@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { RefreshCw, Calendar, CheckCircle, Clock, FileText, DollarSign, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -265,11 +266,11 @@ export default function RecurringTransactionsPage() {
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Next Occurrence</p>
-                  <p className="text-sm font-semibold text-blue-700">{txn.nextOccurrence ? new Date(txn.nextOccurrence).toLocaleDateString('en-IN') : '-'}</p>
+                  <p className="text-sm font-semibold text-blue-700">{txn.nextOccurrence ? dateText(txn.nextOccurrence, 'en-IN') : '-'}</p>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Last Posted</p>
-                  <p className="text-sm font-semibold text-purple-700">{txn.lastPosted ? new Date(txn.lastPosted).toLocaleDateString('en-IN') : '-'}</p>
+                  <p className="text-sm font-semibold text-purple-700">{txn.lastPosted ? dateText(txn.lastPosted, 'en-IN') : '-'}</p>
                 </div>
                 <div className="bg-teal-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Progress</p>

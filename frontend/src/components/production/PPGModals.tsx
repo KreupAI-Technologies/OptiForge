@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { workOrderService } from '@/services/work-order.service';
 import { X, Calendar, Factory, Package, Users, Clock, TrendingUp, Activity, FileText, Download, CheckCircle, AlertTriangle, Info, Plus, Trash2 } from 'lucide-react';
@@ -295,9 +296,9 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
 
   if (!isOpen || !plan) return null;
 
-  const capacityPercentage = (plan.totalCapacity > 0 ? Math.round((plan.usedCapacity / plan.totalCapacity) * 100) : 0);
-  const materialsPercentage = (plan.materialsRequired > 0 ? Math.round((plan.materialsReady / plan.materialsRequired) * 100) : 0);
-  const completionPercentage = (plan.workOrdersTotal > 0 ? Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100) : 0);
+  const capacityPercentage = (plan.totalCapacity > 0 ? percentOf(plan.usedCapacity, plan.totalCapacity) : 0);
+  const materialsPercentage = (plan.materialsRequired > 0 ? percentOf(plan.materialsReady, plan.materialsRequired) : 0);
+  const completionPercentage = (plan.workOrdersTotal > 0 ? percentOf(plan.workOrdersCompleted, plan.workOrdersTotal) : 0);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -533,7 +534,7 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900">{e.label}</p>
                       <p className="text-xs text-gray-500 mt-1">
-                        {new Date(e.at).toLocaleString()}
+                        {dateTimeText(e.at)}
                         {e.by ? ` · ${e.by}` : ''}
                       </p>
                     </div>

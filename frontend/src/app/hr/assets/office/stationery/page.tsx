@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Pen, Package, AlertTriangle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -375,7 +376,7 @@ export default function Page() {
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Purchase</p>
-                  <p className="text-sm font-semibold text-gray-900">{new Date(item.lastPurchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(item.lastPurchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
               </div>
 
@@ -511,7 +512,7 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Value</p><p className="font-semibold text-gray-900">₹{(selected.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Supplier</p><p className="font-semibold text-gray-900">{selected.supplier}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
-              <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Purchase</p><p className="font-semibold text-gray-900">{selected.lastPurchaseDate ? new Date(selected.lastPurchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p></div>
+              <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Purchase</p><p className="font-semibold text-gray-900">{selected.lastPurchaseDate ? dateText(selected.lastPurchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p></div>
               <div><p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
             </div>
             <div className="flex justify-end mt-4">

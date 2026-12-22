@@ -324,11 +324,6 @@ export class PeriodCloseService {
     if (existing > 0) return;
 
     for (const s of STANDARD_STEPS) {
-      // Guard against races / re-entry with an existence check per step.
-      const already = await this.stepRepo.findOne({
-        where: { financialPeriodId, stepKey: s.stepKey },
-      });
-      if (already) continue;
       const row = this.stepRepo.create({
         financialPeriodId,
         stepKey: s.stepKey,
@@ -337,7 +332,8 @@ export class PeriodCloseService {
         sortOrder: s.sortOrder,
         status: s.defaultStatus,
       });
-      await this.stepRepo.save(row);
+      // Two screens can open the same period at once; the second insert is a no-op.
+      await this.stepRepo.createQueryBuilder().insert().values(row).orIgnore().execute();
     }
   }
 }

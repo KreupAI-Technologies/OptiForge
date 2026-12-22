@@ -97,7 +97,7 @@ export default function IncidentsPage() {
           title: i.title ?? '',
           description: i.description ?? '',
           reportedBy: i.reportedBy ?? '',
-          assignedTo: i.assignedTeam ?? i.assignedTo ?? '',
+          assignedTo: i.assignedTeam ?? i.assignedGroup ?? i.assignedTo ?? '',
           affectedUsers: Number(i.affectedUsers ?? 0),
           severity: i.priority ?? i.impact ?? 'medium',
           status: statusMap[i.status] ?? 'new',
@@ -264,7 +264,7 @@ export default function IncidentsPage() {
         </div>
 
         <button
-          onClick={() => router.push('/support/incidents')}
+          onClick={() => router.push('/support/incidents/create')}
           className="flex items-center space-x-2 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors h-fit flex-shrink-0"
         >
           <Plus className="h-5 w-5" />
@@ -413,7 +413,7 @@ export default function IncidentsPage() {
                   <td className="px-4 py-3 text-sm text-gray-700">{incident.assignedTo}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${severityColors[incident.severity]}`}>
-                      {(incident.severity ?? '').charAt(0).toUpperCase() + incident.severity.slice(1)}
+                      {(incident.severity ?? '').charAt(0).toUpperCase() + (incident.severity ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -428,7 +428,7 @@ export default function IncidentsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${impactColors[incident.impact]}`}>
-                      {(incident.impact ?? '').charAt(0).toUpperCase() + incident.impact.slice(1)}
+                      {(incident.impact ?? '').charAt(0).toUpperCase() + (incident.impact ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">{incident.affectedUsers} users</td>

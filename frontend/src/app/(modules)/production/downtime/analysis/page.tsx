@@ -321,7 +321,7 @@ export default function DowntimeAnalysisPage() {
         totalDowntime: round1(minutes / 60),
         eventCount: rows.length,
         mtbf: rows.length ? round1((periodHours - minutes / 60) / rows.length) : 0,
-        mttr: resolved.length ? round1(resolved.reduce((sum, r) => sum + durationOf(r), 0) / resolved.length / 60) : 0,
+        mttr: resolved.length ? round1(resolved.reduce((sum, r) => sum + durationOf(r), 0) / (resolved.length || 1) / 60) : 0,
         totalCost: Math.round(rows.reduce((sum, r) => sum + (Number(r?.impactAssessment?.totalCost) || 0), 0)),
         availability: periodHours ? round1(100 - (minutes / 60 / periodHours) * 100) : 100,
         categoryBreakdown: Array.from(byCat.entries()).map(([category, g]) => ({

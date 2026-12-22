@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Wallet,
@@ -295,7 +296,7 @@ export default function MyBalancePage() {
                                             <div>
                                                 <p className="text-white font-medium">{tx.description}</p>
                                                 <div className="flex items-center gap-2 text-xs text-gray-400">
-                                                    <span>{new Date(tx.date).toLocaleDateString()}</span>
+                                                    <span>{dateText(tx.date)}</span>
                                                     <span>•</span>
                                                     <span>{tx.leaveType}</span>
                                                     <span className={`px-1.5 py-0.5 rounded ${

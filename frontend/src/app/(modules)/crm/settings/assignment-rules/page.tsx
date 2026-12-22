@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, Save, X, AlertCircle } from 'lucide-react'
 import { useToast } from '@/components/ui'
@@ -484,7 +485,7 @@ export default function AssignmentRulesPage() {
                                   ? 'text-orange-600'
                                   : 'text-green-600'
                               }`}>
-                                {Math.round((assignee.currentLoad / assignee.maxLoad) * 100)}% capacity
+                                {percentOf(assignee.currentLoad, assignee.maxLoad)}% capacity
                               </div>
                             </div>
                           </div>

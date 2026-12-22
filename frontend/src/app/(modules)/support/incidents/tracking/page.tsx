@@ -74,7 +74,7 @@ const IncidentTrackingPage = () => {
           reportedBy: r?.reportedBy ?? '',
           reportedAt: r?.createdAt ? String(r.createdAt) : '',
           assignedTo: r?.assignedTo ?? 'Unassigned',
-          assignedTeam: r?.assignedTeam ?? '',
+          assignedTeam: r?.assignedTeam ?? r?.assignedGroup ?? '',
           impactedUsers: typeof r?.impactedUsers === 'number' ? r.impactedUsers : 0,
           estimatedResolution: r?.resolvedAt ? String(r.resolvedAt) : '',
           actualResolution: r?.resolvedAt ? String(r.resolvedAt) : undefined,

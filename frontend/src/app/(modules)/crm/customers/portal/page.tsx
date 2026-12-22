@@ -150,7 +150,7 @@ export default function CustomerPortalPage() {
     activeUsers: users.filter(u => u.status === 'active').length,
     pendingUsers: users.filter(u => u.status === 'pending').length,
     totalLogins: users.reduce((sum, u) => sum + u.loginCount, 0),
-    avgLoginsPerUser: Math.round(users.reduce((sum, u) => sum + u.loginCount, 0) / users.filter(u => u.loginCount > 0).length),
+    avgLoginsPerUser: Math.round(users.reduce((sum, u) => sum + u.loginCount, 0) / (users.filter(u => u.loginCount > 0).length || 1)),
     enabledFeatures: features.filter(f => f.enabled).length,
   };
 

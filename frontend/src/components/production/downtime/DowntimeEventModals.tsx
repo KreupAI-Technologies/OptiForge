@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import {
   AlertTriangle,
@@ -677,14 +678,14 @@ export const ViewDowntimeDetailsModal: React.FC<
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Start Time</p>
                   <p className="font-medium text-gray-900">
-                    {new Date(event.startTime).toLocaleString()}
+                    {dateTimeText(event.startTime)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600 mb-1">End Time</p>
                   <p className="font-medium text-gray-900">
                     {event.endTime
-                      ? new Date(event.endTime).toLocaleString()
+                      ? dateTimeText(event.endTime)
                       : 'Ongoing'}
                   </p>
                 </div>
@@ -833,7 +834,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">Created</p>
                       <p className="text-sm text-gray-600">
-                        {new Date(event.createdAt).toLocaleString()}
+                        {dateTimeText(event.createdAt)}
                       </p>
                     </div>
                   </div>
@@ -846,7 +847,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                         In Progress
                       </p>
                       <p className="text-sm text-gray-600">
-                        {new Date(event.inProgressAt).toLocaleString()}
+                        {dateTimeText(event.inProgressAt)}
                       </p>
                     </div>
                   </div>
@@ -857,7 +858,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">Resolved</p>
                       <p className="text-sm text-gray-600">
-                        {new Date(event.resolvedAt).toLocaleString()}
+                        {dateTimeText(event.resolvedAt)}
                       </p>
                     </div>
                   </div>
@@ -1059,7 +1060,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 <div>
                   <p className="text-sm text-gray-600">Start Time</p>
                   <p className="font-medium text-gray-900">
-                    {new Date(event.startTime).toLocaleString()}
+                    {dateTimeText(event.startTime)}
                   </p>
                 </div>
               </div>

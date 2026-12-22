@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
@@ -129,7 +130,7 @@ export default function MeetingsPage() {
     completed: meetings.filter(m => m.status === 'completed').length,
     cancelled: meetings.filter(m => m.status === 'cancelled').length,
     totalHours: meetings.filter(m => m.status === 'completed').reduce((sum, m) => sum + m.duration, 0) / 60,
-    avgDuration: meetings.length ? meetings.reduce((sum, m) => sum + m.duration, 0) / meetings.length : 0,
+    avgDuration: meetings.length ? meetings.reduce((sum, m) => sum + m.duration, 0) / (meetings.length || 1) : 0,
   };
 
   const getStatusColor = (status: string) => {
@@ -335,11 +336,11 @@ export default function MeetingsPage() {
                       Date & Time
                     </div>
                     <div className="font-medium text-gray-900">
-                      {new Date(meeting.startTime).toLocaleDateString()}
+                      {dateText(meeting.startTime)}
                     </div>
                     <div className="text-sm text-gray-600">
-                      {new Date(meeting.startTime).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} -
-                      {new Date(meeting.endTime).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(meeting.startTime, 'en-US', { hour: 'numeric', minute: '2-digit' })} -
+                      {timeText(meeting.endTime, 'en-US', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 

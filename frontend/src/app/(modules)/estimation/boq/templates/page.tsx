@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, FileText, Copy, Edit, Trash2, Download, Eye, CheckCircle, Clock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -133,9 +134,9 @@ export default function BOQTemplatesPage() {
 
   const stats = {
     totalTemplates: templates.filter(t => t.status === 'active').length,
-    avgValue: templates.reduce((sum, t) => sum + t.estimatedValue, 0) / templates.length,
+    avgValue: templates.reduce((sum, t) => sum + t.estimatedValue, 0) / (templates.length || 1),
     totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgItems: templates.reduce((sum, t) => sum + t.totalItems, 0) / templates.length
+    avgItems: templates.reduce((sum, t) => sum + t.totalItems, 0) / (templates.length || 1)
   }
 
   return (
@@ -295,7 +296,7 @@ export default function BOQTemplatesPage() {
                 </div>
                 <div>
                   <p className="text-gray-600">Last Used</p>
-                  <p className="font-medium text-gray-900">{new Date(template.lastUsed).toLocaleDateString('en-IN')}</p>
+                  <p className="font-medium text-gray-900">{dateText(template.lastUsed, 'en-IN')}</p>
                 </div>
               </div>
 

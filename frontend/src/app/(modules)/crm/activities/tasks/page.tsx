@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
@@ -403,7 +404,7 @@ export default function TasksPage() {
                       Due Date
                     </div>
                     <div className={`font-medium ${isOverdue(task) ? 'text-red-600' : 'text-gray-900'}`}>
-                      {new Date(task.dueDate).toLocaleDateString()}
+                      {dateText(task.dueDate)}
                     </div>
                   </div>
                   <div>
@@ -450,7 +451,7 @@ export default function TasksPage() {
 
             {task.completedDate && (
               <div className="pt-3 border-t border-gray-100 text-sm text-gray-600">
-                ✅ Completed on {new Date(task.completedDate).toLocaleString()}
+                ✅ Completed on {dateTimeText(task.completedDate)}
               </div>
             )}
           </div>

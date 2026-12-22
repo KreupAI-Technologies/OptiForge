@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
@@ -297,7 +298,7 @@ export default function ReorderOptimizationPage() {
             <div>
               <p className="text-sm font-medium text-blue-600">Avg Service Level</p>
               <p className="text-3xl font-bold text-blue-900 mt-1">
-                {(reorderData.length ? reorderData.reduce((sum, d) => sum + d.serviceLevel, 0) / reorderData.length : 0).toFixed(0)}%
+                {(reorderData.length ? reorderData.reduce((sum, d) => sum + d.serviceLevel, 0) / (reorderData.length || 1) : 0).toFixed(0)}%
               </p>
             </div>
             <Calculator className="w-6 h-6 text-blue-700" />
@@ -377,7 +378,7 @@ export default function ReorderOptimizationPage() {
                       {item.variance > 0 ? '+' : ''}{item.variance} {item.uom}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {((Math.abs(item.variance) / item.currentROP) * 100).toFixed(1)}%
+                      {percentText(Math.abs(item.variance), item.currentROP, 1)}%
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">

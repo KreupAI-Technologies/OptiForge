@@ -42,7 +42,7 @@ export default function DemandPlanning() {
         <StatCard label="Demand plans" value={plans.length} />
         <StatCard label="Forecast lines" value={lines.length} tone="text-blue-600" />
         <StatCard label="Forecast quantity" value={plans.reduce((s, p) => s + (Number(p.totalForecastQuantity) || 0), 0).toLocaleString()} tone="text-purple-600" />
-        <StatCard label="Average MAPE" value={mapes.length ? `${(mapes.reduce((a, b) => a + b, 0) / mapes.length).toFixed(1)}%` : '—'} tone="text-amber-600" />
+        <StatCard label="Average MAPE" value={mapes.length ? `${(mapes.reduce((a, b) => a + b, 0) / (mapes.length || 1)).toFixed(1)}%` : '—'} tone="text-amber-600" />
       </div>
       <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
         <table className="min-w-full text-sm">

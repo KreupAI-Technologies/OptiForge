@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { X, Calculator, TrendingUp, TrendingDown, AlertTriangle, DollarSign, RefreshCw } from 'lucide-react';
 
@@ -102,7 +103,7 @@ export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
   const previewTotalOldCost = previewChanges.reduce((sum, item) => sum + item.totalOldCost, 0);
   const previewTotalNewCost = previewChanges.reduce((sum, item) => sum + item.totalNewCost, 0);
   const previewTotalChange = previewTotalNewCost - previewTotalOldCost;
-  const previewChangePercent = ((previewTotalChange / previewTotalOldCost) * 100).toFixed(2);
+  const previewChangePercent = percentText(previewTotalChange, previewTotalOldCost, 2);
 
   // Calculate new costs based on options
   const calculateNewCosts = (): CostSummary => {
@@ -132,7 +133,7 @@ export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
 
   const newCosts = calculateNewCosts();
   const totalCostChange = newCosts.total - currentCosts.total;
-  const totalChangePercent = ((totalCostChange / currentCosts.total) * 100).toFixed(2);
+  const totalChangePercent = percentText(totalCostChange, currentCosts.total, 2);
   const showWarning = parseFloat(totalChangePercent) > 10;
 
   const handleRecalculate = () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
@@ -315,8 +316,8 @@ export default function LoadPlanningPage() {
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div>{new Date(load.estimatedDeparture).toLocaleDateString()}</div>
-                        <div className="text-xs text-gray-500">{new Date(load.estimatedDeparture).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                        <div>{dateText(load.estimatedDeparture)}</div>
+                        <div className="text-xs text-gray-500">{timeText(load.estimatedDeparture, [], { hour: '2-digit', minute: '2-digit' })}</div>
                       </div>
                     </div>
                   </td>

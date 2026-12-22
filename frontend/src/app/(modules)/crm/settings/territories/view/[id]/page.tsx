@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -557,13 +558,13 @@ export default function ViewTerritoryPage() {
                 <div className="pt-3 border-t border-gray-200">
                   <div className="flex items-center gap-2 text-xs text-gray-600 mb-2">
                     <Clock className="w-4 h-4" />
-                    <span>Created: {new Date(territory.createdAt).toLocaleDateString('en-US', {
+                    <span>Created: {dateText(territory.createdAt, 'en-US', {
                       month: 'long', day: 'numeric', year: 'numeric'
                     })}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-600">
                     <Calendar className="w-4 h-4" />
-                    <span>Last Modified: {new Date(territory.lastModified).toLocaleDateString('en-US', {
+                    <span>Last Modified: {dateText(territory.lastModified, 'en-US', {
                       month: 'long', day: 'numeric', year: 'numeric'
                     })}</span>
                   </div>

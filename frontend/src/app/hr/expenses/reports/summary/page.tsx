@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { BarChart3, Download, TrendingUp, TrendingDown, Calendar, Users, Receipt, DollarSign, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
@@ -98,11 +99,11 @@ export default function ExpenseSummaryPage() {
     : 0;
 
   const approvalRate = yearlyTotals.totalAmount > 0
-    ? Math.round((yearlyTotals.approvedAmount / yearlyTotals.totalAmount) * 100)
+    ? percentOf(yearlyTotals.approvedAmount, yearlyTotals.totalAmount)
     : 0;
 
   const rejectionRate = yearlyTotals.totalAmount > 0
-    ? Math.round((yearlyTotals.rejectedAmount / yearlyTotals.totalAmount) * 100)
+    ? percentOf(yearlyTotals.rejectedAmount, yearlyTotals.totalAmount)
     : 0;
 
   const handleExportToExcel = () => {
@@ -406,7 +407,7 @@ export default function ExpenseSummaryPage() {
             <Calendar className="h-5 w-5 text-orange-600" />
           </div>
           <p className="text-2xl font-bold text-orange-900">₹{(yearlyTotals.pendingAmount / 100000).toFixed(1)}L</p>
-          <p className="text-sm text-orange-700 mt-1">{yearlyTotals.totalAmount > 0 ? Math.round((yearlyTotals.pendingAmount / yearlyTotals.totalAmount) * 100) : 0}% of total claims</p>
+          <p className="text-sm text-orange-700 mt-1">{yearlyTotals.totalAmount > 0 ? percentOf(yearlyTotals.pendingAmount, yearlyTotals.totalAmount) : 0}% of total claims</p>
         </div>
       </div>
     </div>

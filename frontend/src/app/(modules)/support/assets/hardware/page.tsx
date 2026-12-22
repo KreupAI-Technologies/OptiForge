@@ -89,7 +89,7 @@ export default function HardwareAssets() {
     active: assets.filter(a => a.status === 'Active').length,
     maintenance: assets.filter(a => a.status === 'Under Maintenance').length,
     totalValue: assets.filter(a => a.status !== 'Disposed').reduce((sum, a) => sum + (a.purchase?.cost ?? 0), 0),
-    avgAge: ages.length ? `${(ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1)} years` : '—',
+    avgAge: ages.length ? `${(ages.reduce((a, b) => a + b, 0) / (ages.length || 1)).toFixed(1)} years` : '—',
   }
 
   const q = searchQuery.toLowerCase()

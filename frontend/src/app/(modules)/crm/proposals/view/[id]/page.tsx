@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -213,7 +214,7 @@ export default function ProposalViewPage() {
               <h1 className="text-3xl font-bold text-gray-900">{proposal.proposalNumber}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm ${getStatusColor(proposal.status)}`}>
                 {getStatusIcon(proposal.status)}
-                {(proposal.status ?? '').charAt(0).toUpperCase() + proposal.status.slice(1)}
+                {(proposal.status ?? '').charAt(0).toUpperCase() + (proposal.status ?? '').slice(1)}
               </span>
               {isExpiringSoon(proposal.validUntil) && proposal.status !== 'accepted' && proposal.status !== 'rejected' && proposal.status !== 'expired' && (
                 <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-medium flex items-center gap-1">
@@ -300,7 +301,7 @@ export default function ProposalViewPage() {
             <p className="text-sm font-medium text-orange-900">Valid Until</p>
             <Calendar className="w-5 h-5 text-orange-600" />
           </div>
-          <p className="text-lg font-bold text-orange-900">{new Date(proposal.validUntil).toLocaleDateString()}</p>
+          <p className="text-lg font-bold text-orange-900">{dateText(proposal.validUntil)}</p>
           <p className="text-sm text-orange-700">
             {Math.ceil((new Date(proposal.validUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left
           </p>
@@ -399,39 +400,39 @@ export default function ProposalViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm ${getStatusColor(proposal.status)}`}>
                   {getStatusIcon(proposal.status)}
-                  {(proposal.status ?? '').charAt(0).toUpperCase() + proposal.status.slice(1)}
+                  {(proposal.status ?? '').charAt(0).toUpperCase() + (proposal.status ?? '').slice(1)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Created Date</p>
-                <p className="text-sm font-medium text-gray-900">{new Date(proposal.createdDate).toLocaleDateString()}</p>
+                <p className="text-sm font-medium text-gray-900">{dateText(proposal.createdDate)}</p>
               </div>
 
               {proposal.submittedDate && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Submitted Date</p>
-                  <p className="text-sm font-medium text-gray-900">{new Date(proposal.submittedDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-medium text-gray-900">{dateText(proposal.submittedDate)}</p>
                 </div>
               )}
 
               {proposal.viewedDate && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Viewed Date</p>
-                  <p className="text-sm font-medium text-gray-900">{new Date(proposal.viewedDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-medium text-gray-900">{dateText(proposal.viewedDate)}</p>
                 </div>
               )}
 
               {proposal.respondedDate && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Responded Date</p>
-                  <p className="text-sm font-medium text-green-600">{new Date(proposal.respondedDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-medium text-green-600">{dateText(proposal.respondedDate)}</p>
                 </div>
               )}
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Last Activity</p>
-                <p className="text-sm font-medium text-gray-900">{new Date(proposal.lastActivity).toLocaleDateString()}</p>
+                <p className="text-sm font-medium text-gray-900">{dateText(proposal.lastActivity)}</p>
               </div>
 
               <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Filter, X, Download, Calendar, AlertCircle, TrendingUp, UserCheck } from 'lucide-react';
@@ -117,7 +118,7 @@ export default function TeamLeaveBalancePage() {
   const totalPending = teamMembers.reduce((sum, m) => sum + m.totalPending, 0);
   const totalBalance = teamMembers.reduce((sum, m) => sum + m.totalBalance, 0);
   const avgUtilization = teamMembers.length > 0
-    ? Math.round((totalTaken / totalEntitlement) * 100)
+    ? percentOf(totalTaken, totalEntitlement)
     : 0;
 
   const onLeaveCount = teamMembers.filter(m => m.status === 'on-leave').length;
@@ -206,7 +207,7 @@ export default function TeamLeaveBalancePage() {
       sortable: true,
       render: (_, row) => {
         const percentage = row.totalEntitlement > 0
-          ? Math.round((row.totalTaken / row.totalEntitlement) * 100)
+          ? percentOf(row.totalTaken, row.totalEntitlement)
           : 0;
 
         let colorClass = 'bg-green-500';
@@ -606,7 +607,7 @@ export default function TeamLeaveBalancePage() {
                       className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all"
                       style={{
                         width: `${selectedMember.totalEntitlement > 0
-                          ? Math.round((selectedMember.totalTaken / selectedMember.totalEntitlement) * 100)
+                          ? percentOf(selectedMember.totalTaken, selectedMember.totalEntitlement)
                           : 0}%`
                       }}
                     />
@@ -614,7 +615,7 @@ export default function TeamLeaveBalancePage() {
                   <div className="flex items-center justify-between text-sm text-gray-600 mt-2">
                     <span>
                       {selectedMember.totalEntitlement > 0
-                        ? Math.round((selectedMember.totalTaken / selectedMember.totalEntitlement) * 100)
+                        ? percentOf(selectedMember.totalTaken, selectedMember.totalEntitlement)
                         : 0}% utilized
                     </span>
                     <span>{selectedMember.totalTaken} / {selectedMember.totalEntitlement} days</span>

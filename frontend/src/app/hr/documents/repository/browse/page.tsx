@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { Folder, File, Download, Eye, FolderOpen, AlertCircle } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -188,7 +189,7 @@ export default function BrowseRepositoryPage() {
                 <File className="h-6 w-6 text-gray-600" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-900 truncate">{file.name}</h3>
-                  <p className="text-sm text-gray-600">{file.size} • {file.type} • Modified: {new Date(file.lastModified).toLocaleDateString('en-IN')}</p>
+                  <p className="text-sm text-gray-600">{file.size} • {file.type} • Modified: {dateText(file.lastModified, 'en-IN')}</p>
                 </div>
               </div>
               <div className="flex gap-2 ml-4">

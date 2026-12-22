@@ -252,7 +252,7 @@ export default function TroubleshootingPage() {
     easy: guides.filter(g => g.difficulty === 'easy').length,
     medium: guides.filter(g => g.difficulty === 'medium').length,
     hard: guides.filter(g => g.difficulty === 'hard').length,
-    avgSuccessRate: guides.length ? (guides.reduce((sum, g) => sum + g.successRate, 0) / guides.length).toFixed(0) : '0'
+    avgSuccessRate: guides.length ? (guides.reduce((sum, g) => sum + g.successRate, 0) / (guides.length || 1)).toFixed(0) : '0'
   };
 
   const getDifficultyColor = (difficulty: string) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -388,12 +389,12 @@ export default function RFPPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className="text-sm text-gray-600">
-                        {new Date(rfp.submissionDate).toLocaleDateString('en-IN')}
+                        {dateText(rfp.submissionDate, 'en-IN')}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className="text-sm text-gray-600">
-                        {new Date(rfp.closingDate).toLocaleDateString('en-IN')}
+                        {dateText(rfp.closingDate, 'en-IN')}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

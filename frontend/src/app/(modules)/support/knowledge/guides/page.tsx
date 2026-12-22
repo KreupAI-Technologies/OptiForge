@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { SupportGuideService, type SupportGuideRecord } from '@/services/support.service'
 import { supportDesk } from '@/services/support-desk.service'
+import { useAuth } from '@/context/AuthContext'
 import {
   Search, Plus, BookOpen, Clock, Eye, ThumbsUp, ThumbsDown,
   Star, Play, FileText, CheckCircle, ArrowRight, AlertCircle,
@@ -94,6 +95,7 @@ const estimateReadTime = (content: string) => {
 }
 
 export default function Guides() {
+  const { user } = useAuth()
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -140,9 +142,9 @@ export default function Guides() {
   const stats = {
     totalGuides: guides.length,
     featured: guides.filter(g => g.featured).length,
-    avgReadTime: readMinutes.length ? `${Math.round(readMinutes.reduce((a, b) => a + b, 0) / readMinutes.length)} min` : '—',
+    avgReadTime: readMinutes.length ? `${Math.round(readMinutes.reduce((a, b) => a + b, 0) / (readMinutes.length || 1))} min` : '—',
     avgHelpful: voted_.length
-      ? Math.round(voted_.reduce((s, g) => s + (g.helpful / (g.helpful + g.notHelpful)) * 100, 0) / voted_.length)
+      ? Math.round(voted_.reduce((s, g) => s + (g.helpful / (g.helpful + g.notHelpful)) * 100, 0) / (voted_.length || 1))
       : 0,
     categories: new Set(guides.map(g => g.category).filter(Boolean)).size,
     newThisMonth: guides.filter(g => g.createdAt && new Date(g.createdAt).getTime() > monthAgo).length,
@@ -290,6 +292,7 @@ export default function Guides() {
         ticketType: 'request',
         priority: 'low',
         channel: 'portal',
+        customerName: user?.fullName || user?.username || 'Internal request',
         tags: ['guide-request', 'knowledge-base'],
       })
       setRequest(null)

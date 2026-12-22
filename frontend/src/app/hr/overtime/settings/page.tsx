@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Settings, DollarSign, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -155,7 +156,7 @@ export default function OTSettingsPage() {
     { key: 'effectiveFrom', label: 'Effective From', sortable: true,
       render: (v: string) => (
         <div className="text-sm text-gray-700">
-          {new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
         </div>
       )
     },
@@ -308,7 +309,7 @@ export default function OTSettingsPage() {
                 <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-3">
                   <p className="text-sm text-gray-600 mb-1">Average OT Rate</p>
                   <p className="text-2xl font-bold text-purple-700">
-                    ₹{Math.round(otRates.reduce((sum, r) => sum + (r.hourlyRate * r.multiplier), 0) / otRates.length).toLocaleString('en-IN')}/hr
+                    ₹{Math.round(otRates.reduce((sum, r) => sum + (r.hourlyRate * r.multiplier), 0) / (otRates.length || 1)).toLocaleString('en-IN')}/hr
                   </p>
                   <p className="text-xs text-gray-500 mt-1">Across all grades</p>
                 </div>

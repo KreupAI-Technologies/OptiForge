@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import { BaselineVariance, pmPlanningService, scheduleService, apiError } from '@/services/pm-planning.service'
 import { exportToCsv } from '@/lib/export'
@@ -454,7 +455,7 @@ export function ResourceLoadingModal({ isOpen, onClose }: ResourceLoadingModalPr
   }
 
   const getLoadingPercentage = (allocation: number, capacity: number) => {
-    return Math.round((allocation / capacity) * 100)
+    return percentOf(allocation, capacity)
   }
 
   if (!isOpen) return null
@@ -1148,7 +1149,7 @@ export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonM
 
         <div className="bg-gray-50 px-3 py-2 border-b border-gray-200 text-sm text-gray-700">
           {baselinedAt
-            ? <>Compared against the baseline saved {new Date(baselinedAt).toLocaleString()} by {variances[0]?.baselinedBy}</>
+            ? <>Compared against the baseline saved {dateTimeText(baselinedAt)} by {variances[0]?.baselinedBy}</>
             : <>No baseline saved yet. Save one to track slippage from today&apos;s plan.</>}
           {message && <span className="ml-3 font-medium text-indigo-700">{message}</span>}
         </div>

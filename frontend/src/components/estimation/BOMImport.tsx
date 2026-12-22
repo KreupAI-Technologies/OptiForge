@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Upload,
@@ -258,7 +259,7 @@ export const BOMImport: React.FC<BOMImportProps> = ({
                       </div>
 
                       <p className="text-xs text-gray-600">
-                        Uploaded: {new Date(session.uploadedAt).toLocaleString()}
+                        Uploaded: {dateTimeText(session.uploadedAt)}
                       </p>
                     </div>
                   </div>

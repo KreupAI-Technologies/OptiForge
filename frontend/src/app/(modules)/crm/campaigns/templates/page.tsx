@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Copy, Plus, Search, Eye, Edit, Trash2, Star, Download, Send, Image, FileText, Layout, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -145,7 +146,7 @@ export default function CampaignTemplatesPage() {
     totalTemplates: templates.length,
     favorites: templates.filter(t => t.isFavorite).length,
     totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgUsage: templates.length > 0 ? Math.round(templates.reduce((sum, t) => sum + t.usageCount, 0) / templates.length) : 0,
+    avgUsage: templates.length > 0 ? Math.round(templates.reduce((sum, t) => sum + t.usageCount, 0) / (templates.length || 1)) : 0,
   };
 
   const getCategoryColor = (category: string) => {
@@ -313,7 +314,7 @@ export default function CampaignTemplatesPage() {
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Last Used</div>
                   <div className="text-sm text-gray-900">
-                    {template.lastUsed ? new Date(template.lastUsed).toLocaleDateString() : 'Never'}
+                    {template.lastUsed ? dateText(template.lastUsed) : 'Never'}
                   </div>
                 </div>
               </div>
@@ -343,7 +344,7 @@ export default function CampaignTemplatesPage() {
               </div>
 
               <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                Created: {new Date(template.createdDate).toLocaleDateString()}
+                Created: {dateText(template.createdDate)}
               </div>
             </div>
           </div>

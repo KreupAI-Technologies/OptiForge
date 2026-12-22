@@ -153,7 +153,7 @@ const CapacityPlanningPage = () => {
     const utils = rawPlans
       .map((p) => Number(p?.utilizationPercentage ?? (Number(p?.availableCapacity) > 0 ? (Number(p?.requiredCapacity) / Number(p?.availableCapacity)) * 100 : NaN)))
       .filter((n) => Number.isFinite(n));
-    const avgUtilization = utils.length > 0 ? utils.reduce((t, n) => t + n, 0) / utils.length : 0;
+    const avgUtilization = utils.length > 0 ? utils.reduce((t, n) => t + n, 0) / (utils.length || 1) : 0;
 
     const bottleneckCenters = new Set(
       rawPlans
@@ -518,7 +518,7 @@ const CapacityPlanningPage = () => {
 
       {/* Action Buttons */}
       <div className="flex items-center justify-between bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-gray-600" suppressHydrationWarning>
           Last updated: {new Date().toLocaleString()}
         </div>
         <div className="flex items-center gap-3">

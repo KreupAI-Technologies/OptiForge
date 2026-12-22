@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, Circle, KeyRound, Mail, RefreshCw, RotateCcw, Shield, Users } from 'lucide-react';
@@ -238,7 +239,7 @@ export default function TwoFactorPage() {
                         )}
                       </td>
                       <td className="px-4 py-2 text-gray-700">
-                        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                        {u.lastLoginAt ? dateTimeText(u.lastLoginAt) : 'Never'}
                       </td>
                       <td className="px-4 py-2 text-right whitespace-nowrap">
                         {!u.enrolled && (

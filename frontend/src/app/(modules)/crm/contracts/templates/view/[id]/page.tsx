@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Copy, FileText, Calendar, DollarSign, Clock, CheckCircle, RefreshCw, TrendingUp, Star } from 'lucide-react';
@@ -361,7 +362,7 @@ export default function ViewTemplatePage() {
                   <p className="text-sm text-gray-500 mb-1">Last Used</p>
                   <p className="text-base font-medium text-gray-900">
                     {template.lastUsed
-                      ? new Date(template.lastUsed).toLocaleDateString('en-US', {
+                      ? dateText(template.lastUsed, 'en-US', {
                           month: 'long',
                           day: 'numeric',
                           year: 'numeric'
@@ -372,7 +373,7 @@ export default function ViewTemplatePage() {
                 <div className="pt-4 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Created</p>
                   <p className="text-base font-medium text-gray-900">
-                    {new Date(template.createdDate).toLocaleDateString('en-US', {
+                    {dateText(template.createdDate, 'en-US', {
                       month: 'long',
                       day: 'numeric',
                       year: 'numeric'

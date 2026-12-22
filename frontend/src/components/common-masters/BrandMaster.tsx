@@ -51,6 +51,18 @@ const qualityRatings = ['premium', 'standard', 'economy'];
 const marketSegments = ['luxury', 'mid-range', 'budget', 'commercial'];
 const origins = ['USA', 'Germany', 'Italy', 'Austria', 'Sweden', 'China', 'Canada', 'Other'];
 
+/** The API keeps a brand's name and whether it is in use; the rest of the card stays blank until recorded. */
+const toBrand = (row: object): Brand => {
+  const r = row as Partial<Brand> & { name?: string; isActive?: boolean };
+  return {
+    ...(r as Brand),
+    brandName: r.brandName ?? r.name ?? '',
+    status: r.status ?? (r.isActive === false ? 'inactive' : 'active'),
+    priceRange: r.priceRange ?? { min: 0, max: 0, currency: 'USD' },
+    salesInfo: r.salesInfo ?? { totalSales: 0, itemCount: 0, averagePrice: 0, popularityRank: 0 },
+  };
+};
+
 export default function BrandMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -64,7 +76,7 @@ export default function BrandMaster() {
     try {
       setLoading(true);
       const data = await commonMastersService.getAllBrands();
-      setBrands(data as unknown as Brand[]);
+      setBrands(data.map(toBrand));
     } catch (error) {
       console.error('Failed to load brands:', error);
     } finally {
@@ -307,13 +319,13 @@ export default function BrandMaster() {
                           {brand.qualityRating}
                         </span>
                         <div className="text-xs text-gray-500">
-                          Rank #{brand.salesInfo.popularityRank}
+                          {brand.salesInfo.popularityRank ? `Rank #${brand.salesInfo.popularityRank}` : ''}
                         </div>
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        ${brand.priceRange.min} - ${brand.priceRange.max}
+                        {brand.priceRange.max ? `$${brand.priceRange.min} - $${brand.priceRange.max}` : '—'}
                       </div>
                       <span className={getSegmentBadge(brand.marketSegment)}>
                         {brand.marketSegment}

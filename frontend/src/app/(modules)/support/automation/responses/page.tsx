@@ -123,7 +123,7 @@ export default function AutoResponses() {
     { label: 'Total Usage', value: templates.reduce((sum, t) => sum + (t.usageCount ?? 0), 0).toLocaleString(), change: 'Replies sent from templates', icon: BarChart, color: 'bg-orange-500' },
     {
       label: 'Avg Effectiveness',
-      value: rated.length ? `${(rated.reduce((s, t) => s + Number(t.effectivenessRate), 0) / rated.length).toFixed(1)}%` : '—',
+      value: rated.length ? `${(rated.reduce((s, t) => s + Number(t.effectivenessRate), 0) / (rated.length || 1)).toFixed(1)}%` : '—',
       change: 'Share of helpful ratings',
       icon: Target,
       color: 'bg-purple-500',

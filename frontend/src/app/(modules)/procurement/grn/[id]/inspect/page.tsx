@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
@@ -434,7 +435,7 @@ export default function GRNInspectionPage() {
   }
 
   const totals = calculateTotals()
-  const acceptanceRate = totals.received > 0 ? Math.round((totals.accepted / totals.received) * 100) : 0
+  const acceptanceRate = totals.received > 0 ? percentOf(totals.accepted, totals.received) : 0
 
   if (loading) {
     return (

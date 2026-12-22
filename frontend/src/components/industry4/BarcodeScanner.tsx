@@ -1,5 +1,6 @@
 'use client';
 
+import { timeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   QrCode,
@@ -324,7 +325,7 @@ function ScanResultDisplay({
               )}
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-gray-400" />
-                <span>{new Date(item.timestamp).toLocaleTimeString()}</span>
+                <span>{timeText(item.timestamp)}</span>
               </div>
             </div>
           </div>
@@ -459,7 +460,7 @@ function ScanHistoryList({ history }: { history: ScanHistory[] }) {
                   </div>
                 </div>
                 <p className="text-xs text-gray-500">
-                  {new Date(scan.timestamp).toLocaleTimeString()}
+                  {timeText(scan.timestamp)}
                 </p>
               </div>
             ))

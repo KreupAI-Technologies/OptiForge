@@ -45,7 +45,7 @@ export default function Problems() {
     { label: 'Investigating', value: problems.filter(p => ['logged', 'assigned', 'investigating'].includes(p.status)).length, icon: Search, tone: 'text-purple-600' },
     { label: 'Known Errors', value: problems.filter(p => p.status === 'known_error').length, icon: AlertTriangle, tone: 'text-yellow-600' },
     { label: 'Resolved', value: problems.filter(p => ['resolved', 'closed'].includes(p.status)).length, icon: CheckCircle, tone: 'text-green-600' },
-    { label: 'Avg Time to Resolve', value: resolvedDays.length ? `${(resolvedDays.reduce((s, d) => s + d, 0) / resolvedDays.length).toFixed(1)} d` : '—', icon: Clock, tone: 'text-gray-600' },
+    { label: 'Avg Time to Resolve', value: resolvedDays.length ? `${(resolvedDays.reduce((s, d) => s + d, 0) / (resolvedDays.length || 1)).toFixed(1)} d` : '—', icon: Clock, tone: 'text-gray-600' },
   ]
 
   const q = searchTerm.toLowerCase()

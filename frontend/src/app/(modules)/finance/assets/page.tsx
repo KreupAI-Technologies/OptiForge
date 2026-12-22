@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
@@ -381,7 +382,7 @@ export default function AssetsManagementPage() {
                           <div>
                             <p className="text-gray-600 text-xs">Depreciation %</p>
                             <p className="font-medium text-gray-900">
-                              {((Math.abs(category.depreciation) / category.cost) * 100).toFixed(1)}%
+                              {percentText(Math.abs(category.depreciation), category.cost, 1)}%
                             </p>
                           </div>
                         </div>
@@ -434,7 +435,7 @@ export default function AssetsManagementPage() {
                             </span>
                             <span className="text-xs text-gray-600 flex items-center gap-1">
                               <Calendar className="h-3 w-3" />
-                              {new Date(activity.date).toLocaleDateString('en-IN', {
+                              {dateText(activity.date, 'en-IN', {
                                 year: 'numeric',
                                 month: 'short',
                                 day: 'numeric'

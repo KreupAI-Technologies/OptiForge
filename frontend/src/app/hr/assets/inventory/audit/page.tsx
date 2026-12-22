@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, Package, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -261,10 +262,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${typeColors[audit.auditType]}`}>
-                    {(audit.auditType ?? '').charAt(0).toUpperCase() + audit.auditType.slice(1)}
+                    {(audit.auditType ?? '').charAt(0).toUpperCase() + (audit.auditType ?? '').slice(1)}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[audit.status]}`}>
-                    {audit.status === 'in_progress' ? 'In Progress' : (audit.status ?? '').charAt(0).toUpperCase() + audit.status.slice(1)}
+                    {audit.status === 'in_progress' ? 'In Progress' : (audit.status ?? '').charAt(0).toUpperCase() + (audit.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -282,7 +283,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Audit Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {new Date(audit.auditDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(audit.auditDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
@@ -295,7 +296,7 @@ export default function Page() {
                   <div className="flex-1 bg-gray-200 rounded-full h-2">
                     <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(audit.verified / audit.totalAssets) * 100}%` }}></div>
                   </div>
-                  <span className="text-sm font-semibold text-gray-900">{Math.round((audit.verified / audit.totalAssets) * 100)}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{percentOf(audit.verified, audit.totalAssets)}%</span>
                 </div>
               </div>
             </div>

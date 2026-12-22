@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import { exportToCsv } from '@/lib/export';
@@ -70,7 +71,7 @@ export default function BudgetVsActualPage() {
           const actual = Number(b.spent ?? b.totalActualAmount ?? 0);
           const variance = Number(b.variance ?? (budgeted - actual));
           const variancePercent = budgeted
-            ? Number(((variance / budgeted) * 100).toFixed(2))
+            ? Number(percentText(variance, budgeted, 2))
             : 0;
           return {
             category: b.budgetType ?? b.department ?? 'Budget',
@@ -130,7 +131,9 @@ export default function BudgetVsActualPage() {
     }).format(Math.abs(amount));
   };
 
-  const formatVariance = (variance: number, percent: number) => {
+  const formatVariance = (variance: number, share: number) => {
+    // Nothing budgeted gives no percentage.
+    const percent = Number.isFinite(share) ? share : 0;
     const sign = variance >= 0 ? '+' : '';
     return `${sign}${formatCurrency(variance)} (${sign}${percent.toFixed(1)}%)`;
   };

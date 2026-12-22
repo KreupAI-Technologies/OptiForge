@@ -532,7 +532,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + (selectedActionMessage.priority ?? '').slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,
@@ -560,7 +560,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + (selectedActionMessage.priority ?? '').slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,
@@ -587,7 +587,7 @@ export default function MRPResultsPage() {
                 selectedActionMessage.messageType === 'cancel' ? 'Cancel Order' :
                 selectedActionMessage.messageType === 'create-order' ? 'Purchase Order' :
                 'Transfer',
-          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + selectedActionMessage.priority.slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
+          priority: ((selectedActionMessage.priority ?? '').charAt(0).toUpperCase() + (selectedActionMessage.priority ?? '').slice(1)) as 'Critical' | 'High' | 'Medium' | 'Low',
           materialCode: selectedActionMessage.materialCode,
           materialName: selectedActionMessage.materialName,
           quantity: selectedActionMessage.quantity,

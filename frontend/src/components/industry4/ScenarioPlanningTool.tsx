@@ -316,7 +316,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getStatusColor(scenario.status) }}
                   >
-                    {(scenario.status ?? '').charAt(0).toUpperCase() + scenario.status.slice(1)}
+                    {(scenario.status ?? '').charAt(0).toUpperCase() + (scenario.status ?? '').slice(1)}
                   </span>
                   {(scenario.status === 'completed' || scenario.status === 'approved') && (
                     <span
@@ -556,7 +556,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
               className="px-3 py-1 rounded text-sm font-medium text-white"
               style={{ backgroundColor: getStatusColor(selectedScenario.status) }}
             >
-              {(selectedScenario.status ?? '').charAt(0).toUpperCase() + selectedScenario.status.slice(1)}
+              {(selectedScenario.status ?? '').charAt(0).toUpperCase() + (selectedScenario.status ?? '').slice(1)}
             </span>
             <span
               className="px-3 py-1 rounded text-sm font-medium text-white"

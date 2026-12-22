@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 
 // Types
@@ -145,7 +146,7 @@ export function WorkloadBalanceCharts({
         <h3 className="text-lg font-semibold text-white mb-2">Team Workload Comparison</h3>
         <div className="space-y-2">
           {teams.map(team => {
-            const utilizationPercent = Math.round((team.totalAllocated / team.totalCapacity) * 100);
+            const utilizationPercent = percentOf(team.totalAllocated, team.totalCapacity);
             return (
               <div
                 key={team.teamId}
@@ -262,7 +263,7 @@ export function WorkloadBalanceCharts({
             <div className="text-right">
               <p className="text-sm text-gray-400">Team Utilization</p>
               <p className="text-2xl font-bold text-white">
-                {Math.round((currentTeam.totalAllocated / currentTeam.totalCapacity) * 100)}%
+                {percentOf(currentTeam.totalAllocated, currentTeam.totalCapacity)}%
               </p>
             </div>
             <div className="text-right">
@@ -279,7 +280,7 @@ export function WorkloadBalanceCharts({
             {(currentTeam.members ?? []).map(member => {
               const status = getWorkloadStatus(member);
               const colors = getStatusColor(status);
-              const utilization = Math.round((member.allocated / member.capacity) * 100);
+              const utilization = percentOf(member.allocated, member.capacity);
 
               return (
                 <div
@@ -399,7 +400,7 @@ export function WorkloadBalanceCharts({
               {tasks.map(task => {
                 const assignee = allMembers.find(m => m.id === task.assignedTo);
                 const progress = task.estimatedHours > 0
-                  ? Math.min(100, Math.round((task.completedHours / task.estimatedHours) * 100))
+                  ? Math.min(100, percentOf(task.completedHours, task.estimatedHours))
                   : 0;
 
                 return (

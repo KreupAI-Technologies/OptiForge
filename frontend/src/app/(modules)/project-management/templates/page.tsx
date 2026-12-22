@@ -1,4 +1,5 @@
 'use client';
+import { dateText } from '@/lib/date-text';
 import React from 'react';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 
@@ -624,7 +625,7 @@ export default function ProjectTemplatesPage() {
 
       <div className="border-t border-gray-200 pt-4 mb-2">
        <p className="text-xs text-gray-500 mb-2">
-        Used {template.usageCount} times • Last used {new Date(template.lastUsed).toLocaleDateString('en-IN')}
+        Used {template.usageCount} times • Last used {dateText(template.lastUsed, 'en-IN')}
        </p>
        <div className="flex flex-wrap gap-1">
         {template.tags.slice(0, 3).map((tag, idx) => (

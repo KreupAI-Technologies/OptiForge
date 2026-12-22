@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
 import { CheckCircle, Download, FileSearch, MinusCircle, RefreshCw, X, XCircle } from 'lucide-react'
 import {
@@ -48,7 +49,7 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
 
   const shown = runs.filter((r) => outcome === 'all' || r.outcome === outcome)
   const count = (o: AutomationRun['outcome']) => runs.filter((r) => r.outcome === o).length
-  const avgMs = runs.length ? Math.round(runs.reduce((s, r) => s + r.durationMs, 0) / runs.length) : 0
+  const avgMs = runs.length ? Math.round(runs.reduce((s, r) => s + r.durationMs, 0) / (runs.length || 1)) : 0
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
@@ -124,7 +125,7 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
                   const s = outcomeStyle[r.outcome] ?? outcomeStyle.no_match
                   return (
                     <tr key={r.id}>
-                      <td className="px-3 py-2 whitespace-nowrap">{new Date(r.startedAt).toLocaleString()}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{dateTimeText(r.startedAt)}</td>
                       <td className="px-3 py-2">{r.mode === 'test' ? 'Test' : 'Scheduled'}</td>
                       <td className="px-3 py-2">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${s.cls}`}>

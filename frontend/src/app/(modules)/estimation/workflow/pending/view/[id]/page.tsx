@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { ArrowLeft, CheckCircle, XCircle, Clock, User, DollarSign, Calendar, FileText, MessageSquare, Download } from 'lucide-react'
@@ -114,7 +115,7 @@ export default function ViewPendingEstimatePage() {
           estimatedValue: est.totalCost || 0,
           submittedBy: est.submittedBy || '',
           submittedDate: submittedAt || '',
-          submittedTime: submittedAt ? new Date(submittedAt).toLocaleTimeString() : '',
+          submittedTime: submittedAt ? timeText(submittedAt) : '',
           status: est.status || '',
           validityDays: est.validUntil && est.estimateDate
             ? Math.max(0, Math.round((new Date(est.validUntil).getTime() - new Date(est.estimateDate).getTime()) / (1000 * 60 * 60 * 24)))
@@ -456,7 +457,7 @@ export default function ViewPendingEstimatePage() {
                     Submitted On
                   </p>
                   <p className="font-medium text-gray-900">
-                    {new Date(estimateData.submittedDate).toLocaleDateString('en-IN', {
+                    {dateText(estimateData.submittedDate, 'en-IN', {
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric'

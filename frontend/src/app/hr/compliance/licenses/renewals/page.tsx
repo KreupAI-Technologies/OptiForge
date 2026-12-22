@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Clock, FileText, Upload, RefreshCw } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
@@ -305,13 +306,13 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Current Expiry</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(renewal.currentExpiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(renewal.currentExpiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Renewal Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(renewal.renewalDueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(renewal.renewalDueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
@@ -348,7 +349,7 @@ export default function Page() {
                 <div className="bg-gray-50 rounded-lg p-3 mb-2">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Submission Deadline</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(renewal.submissionDeadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(renewal.submissionDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
 

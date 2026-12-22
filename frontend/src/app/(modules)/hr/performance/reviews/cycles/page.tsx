@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Target,
@@ -237,7 +238,7 @@ export default function ReviewCyclesPage() {
                                     <div className="flex flex-wrap gap-3 text-sm text-gray-300">
                                         <div className="flex items-center gap-2">
                                             <Calendar className="w-4 h-4 text-purple-400" />
-                                            {new Date(cycle.startDate).toLocaleDateString()} - {new Date(cycle.endDate).toLocaleDateString()}
+                                            {dateText(cycle.startDate)} - {dateText(cycle.endDate)}
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <Users className="w-4 h-4 text-blue-400" />
@@ -356,11 +357,11 @@ export default function ReviewCyclesPage() {
                                 </div>
                                 <div className="bg-gray-700/50 rounded-lg p-3">
                                     <p className="text-xs text-gray-400 uppercase mb-1">Start Date</p>
-                                    <p className="text-white font-semibold">{new Date(detailCycle.startDate).toLocaleDateString()}</p>
+                                    <p className="text-white font-semibold">{dateText(detailCycle.startDate)}</p>
                                 </div>
                                 <div className="bg-gray-700/50 rounded-lg p-3">
                                     <p className="text-xs text-gray-400 uppercase mb-1">End Date</p>
-                                    <p className="text-white font-semibold">{new Date(detailCycle.endDate).toLocaleDateString()}</p>
+                                    <p className="text-white font-semibold">{dateText(detailCycle.endDate)}</p>
                                 </div>
                             </div>
                             <div className="bg-gray-700/50 rounded-lg p-3">

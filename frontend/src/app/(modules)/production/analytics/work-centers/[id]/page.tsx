@@ -120,7 +120,7 @@ export default function WorkCenterAnalyticsPage() {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Overall OEE</span>
                         <Activity className="w-4 h-4 text-green-500" />
                     </div>
-                    <div className="text-3xl font-black text-gray-900">{analytics.oee?.toFixed(1) || 0}%</div>
+                    <div className="text-3xl font-black text-gray-900">{(Number(analytics.oee) || 0).toFixed(1)}%</div>
                     <div className="mt-2 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                         <div
                             className="h-full bg-green-500"
@@ -134,7 +134,7 @@ export default function WorkCenterAnalyticsPage() {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Machine Hours</span>
                         <Zap className="w-4 h-4 text-blue-500" />
                     </div>
-                    <div className="text-3xl font-black text-gray-900">{analytics.totalMachineHours?.toFixed(1) || 0}h</div>
+                    <div className="text-3xl font-black text-gray-900">{(Number(analytics.totalMachineHours) || 0).toFixed(1)}h</div>
                     <div className="text-xs text-blue-600 font-bold mt-1">Active Run Time</div>
                 </div>
 
@@ -143,7 +143,7 @@ export default function WorkCenterAnalyticsPage() {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Labor Hours</span>
                         <Users className="w-4 h-4 text-purple-500" />
                     </div>
-                    <div className="text-3xl font-black text-gray-900">{analytics.totalLaborHours?.toFixed(1) || 0}h</div>
+                    <div className="text-3xl font-black text-gray-900">{(Number(analytics.totalLaborHours) || 0).toFixed(1)}h</div>
                     <div className="text-xs text-purple-600 font-bold mt-1">Person-hours invested</div>
                 </div>
 
@@ -152,7 +152,7 @@ export default function WorkCenterAnalyticsPage() {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Uptime Percentage</span>
                         <Clock className="w-4 h-4 text-orange-500" />
                     </div>
-                    <div className="text-3xl font-black text-gray-900">{analytics.uptime?.toFixed(1) || 0}%</div>
+                    <div className="text-3xl font-black text-gray-900">{(Number(analytics.uptime) || 0).toFixed(1)}%</div>
                     <div className="text-xs text-orange-600 font-bold mt-1">Scheduled vs Actual</div>
                 </div>
             </div>

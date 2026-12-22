@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { CreditCard, User, DollarSign, Calendar, AlertCircle, Lock, Unlock, Plus, Eye, Download } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -244,7 +245,7 @@ export default function Page() {
     { key: 'expiryDate', label: 'Expiry', sortable: true,
       render: (v: string) => (
         <div className="text-sm text-gray-700">
-          {new Date(v).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+          {dateText(v, 'en-IN', { month: 'short', year: 'numeric' })}
         </div>
       )
     },
@@ -528,7 +529,7 @@ export default function Page() {
                   </div>
                   <div className="text-right">
                     <p className="text-xs opacity-80">Expires</p>
-                    <p className="font-semibold">{new Date(selectedCard.expiryDate).toLocaleDateString('en-IN', { month: '2-digit', year: '2-digit' })}</p>
+                    <p className="font-semibold">{dateText(selectedCard.expiryDate, 'en-IN', { month: '2-digit', year: '2-digit' })}</p>
                   </div>
                 </div>
               </div>
@@ -552,7 +553,7 @@ export default function Page() {
                   <div>
                     <p className="text-gray-600">Status</p>
                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(selectedCard.status)}`}>
-                      {selectedCard.status === 'pending_activation' ? 'Pending' : (selectedCard.status ?? '').charAt(0).toUpperCase() + selectedCard.status.slice(1)}
+                      {selectedCard.status === 'pending_activation' ? 'Pending' : (selectedCard.status ?? '').charAt(0).toUpperCase() + (selectedCard.status ?? '').slice(1)}
                     </span>
                   </div>
                 </div>
@@ -578,7 +579,7 @@ export default function Page() {
                 <div className="mt-4">
                   <div className="flex justify-between text-xs text-gray-600 mb-1">
                     <span>Credit Utilization</span>
-                    <span>{((selectedCard.currentBalance / selectedCard.creditLimit) * 100).toFixed(1)}%</span>
+                    <span>{percentText(selectedCard.currentBalance, selectedCard.creditLimit, 1)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
@@ -604,7 +605,7 @@ export default function Page() {
                   <div>
                     <p className="text-gray-600">Last Transaction</p>
                     <p className="font-semibold text-gray-900">
-                      {selectedCard.lastTransactionDate ? new Date(selectedCard.lastTransactionDate).toLocaleDateString('en-IN') : 'N/A'}
+                      {selectedCard.lastTransactionDate ? dateText(selectedCard.lastTransactionDate, 'en-IN') : 'N/A'}
                     </p>
                   </div>
                   <div>
@@ -625,13 +626,13 @@ export default function Page() {
                   <div>
                     <p className="text-gray-600">Issue Date</p>
                     <p className="font-semibold text-gray-900">
-                      {new Date(selectedCard.issueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(selectedCard.issueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-600">Expiry Date</p>
                     <p className="font-semibold text-gray-900">
-                      {new Date(selectedCard.expiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(selectedCard.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                 </div>

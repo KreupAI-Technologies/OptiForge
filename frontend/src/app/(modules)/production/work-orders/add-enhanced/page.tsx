@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -230,7 +231,7 @@ export default function AddWorkOrderEnhancedPage() {
     if ((formData.materialRequirements ?? []).length > 0) filled++;
     if ((formData.operations ?? []).length > 0) filled++;
     if (currentStep === 4) filled++;
-    return Math.round((filled / total) * 100);
+    return percentOf(filled, total);
   }, [formData, currentStep]);
 
   const { lastSaved, isSaving, hasDraft, clearDraft, restoreDraft } = useAutoSaveDraft(formData as unknown as Record<string, unknown>, {

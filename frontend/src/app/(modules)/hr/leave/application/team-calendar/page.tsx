@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Calendar,
@@ -233,7 +234,7 @@ export default function TeamLeaveCalendarPage() {
                                     </div>
                                     <p className="text-xs text-gray-400">{leave.leaveType}</p>
                                     <p className="text-xs text-gray-500 mt-1">
-                                        {new Date(leave.startDate).toLocaleDateString()} - {new Date(leave.endDate).toLocaleDateString()}
+                                        {dateText(leave.startDate)} - {dateText(leave.endDate)}
                                     </p>
                                     <span className={`inline-block mt-2 px-2 py-0.5 rounded text-[10px] ${leave.status === 'Approved' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
                                         {leave.status}

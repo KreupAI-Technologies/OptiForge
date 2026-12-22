@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -519,7 +520,7 @@ export default function PayablesPage() {
                       <div className="font-semibold text-green-700">${(payable.paidAmount ?? 0).toLocaleString()}</div>
                       {payable.paidAmount > 0 && (
                         <div className="text-xs text-gray-500">
-                          {((payable.paidAmount / payable.totalAmount) * 100).toFixed(0)}% paid
+                          {percentText(payable.paidAmount, payable.totalAmount, 0)}% paid
                         </div>
                       )}
                     </td>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Shield, Users, Clock, CheckCircle, AlertCircle, FileText, Calendar } from 'lucide-react';
 import {
@@ -268,7 +269,7 @@ export default function Page() {
                   </span>
                 </div>
                 <p className="text-xs text-gray-600">
-                  {new Date(session.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} | {session.trainer}
+                  {dateText(session.date, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} | {session.trainer}
                 </p>
               </div>
             ))}
@@ -310,19 +311,19 @@ export default function Page() {
                 <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filed Date</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(complaint.filedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(complaint.filedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Incident Date</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(complaint.incidentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(complaint.incidentDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Target Completion</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(complaint.targetCompletionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(complaint.targetCompletionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               </div>
@@ -343,7 +344,7 @@ export default function Page() {
                   <p className="text-sm text-green-900">{complaint.actionTaken}</p>
                   {complaint.actualCompletionDate && (
                     <p className="text-xs text-green-700 mt-2">
-                      Completed on: {new Date(complaint.actualCompletionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      Completed on: {dateText(complaint.actualCompletionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   )}
                 </div>

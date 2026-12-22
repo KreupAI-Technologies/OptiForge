@@ -149,10 +149,10 @@ export default function MaterialsCostingPage() {
     })
     return Array.from(byCat.entries()).map(([category, rows]) => {
       const avgCost = rows.length
-        ? Math.round(rows.reduce((s, r) => s + r.currentCost, 0) / rows.length)
+        ? Math.round(rows.reduce((s, r) => s + r.currentCost, 0) / (rows.length || 1))
         : 0
       const totalVariance = rows.length
-        ? rows.reduce((s, r) => s + r.variancePercent, 0) / rows.length
+        ? rows.reduce((s, r) => s + r.variancePercent, 0) / (rows.length || 1)
         : 0
       const status: CategoryStats['status'] =
         totalVariance > 0.5 ? 'increasing' : totalVariance < -0.5 ? 'decreasing' : 'stable'

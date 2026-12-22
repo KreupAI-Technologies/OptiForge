@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Network, Users, Calendar, MessageCircle, Heart, Eye, TrendingUp, Award, Briefcase, MapPin, X, UserPlus, AlertCircle, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -511,7 +512,7 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${typeColors[post.type]}`}>
-                  {(post.type ?? '').charAt(0).toUpperCase() + post.type.slice(1)}
+                  {(post.type ?? '').charAt(0).toUpperCase() + (post.type ?? '').slice(1)}
                 </span>
               </div>
 
@@ -575,7 +576,7 @@ export default function Page() {
                           </span>
                           {c.createdAt && (
                             <span className="text-xs text-gray-400">
-                              {new Date(c.createdAt).toLocaleString()}
+                              {dateTimeText(c.createdAt)}
                             </span>
                           )}
                         </div>
@@ -747,21 +748,21 @@ export default function Page() {
               {/* Event Type and Mode */}
               <div className="flex items-center gap-3">
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${eventTypeColors[selectedEvent.type]}`}>
-                  {(selectedEvent.type ?? '').charAt(0).toUpperCase() + selectedEvent.type.slice(1)}
+                  {(selectedEvent.type ?? '').charAt(0).toUpperCase() + (selectedEvent.type ?? '').slice(1)}
                 </span>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
                   selectedEvent.mode === 'online' ? 'bg-blue-100 text-blue-700' :
                   selectedEvent.mode === 'offline' ? 'bg-green-100 text-green-700' :
                   'bg-purple-100 text-purple-700'
                 }`}>
-                  {(selectedEvent.mode ?? '').charAt(0).toUpperCase() + selectedEvent.mode.slice(1)}
+                  {(selectedEvent.mode ?? '').charAt(0).toUpperCase() + (selectedEvent.mode ?? '').slice(1)}
                 </span>
                 <span className={`px-4 py-2 text-sm font-semibold rounded-full ${
                   selectedEvent.status === 'upcoming' ? 'bg-yellow-100 text-yellow-700' :
                   selectedEvent.status === 'ongoing' ? 'bg-green-100 text-green-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
-                  {(selectedEvent.status ?? '').charAt(0).toUpperCase() + selectedEvent.status.slice(1)}
+                  {(selectedEvent.status ?? '').charAt(0).toUpperCase() + (selectedEvent.status ?? '').slice(1)}
                 </span>
               </div>
 

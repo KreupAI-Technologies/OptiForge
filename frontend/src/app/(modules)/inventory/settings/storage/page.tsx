@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
@@ -196,7 +197,7 @@ export default function StorageLocationsPage() {
   const activeLocations = locations.filter(l => l.status === 'active').length;
   const totalCapacity = locations.reduce((sum, l) => sum + l.capacity, 0);
   const totalOccupancy = locations.reduce((sum, l) => sum + l.currentOccupancy, 0);
-  const avgUtilization = totalCapacity > 0 ? ((totalOccupancy / totalCapacity) * 100).toFixed(1) : '0.0';
+  const avgUtilization = totalCapacity > 0 ? percentText(totalOccupancy, totalCapacity, 1) : '0.0';
 
   const filteredLocations = locations.filter(location => {
     const matchesSearch = (location.locationCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -322,7 +323,7 @@ export default function StorageLocationsPage() {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredLocations.map((location) => {
-                const utilization = location.capacity > 0 ? ((location.currentOccupancy / location.capacity) * 100).toFixed(1) : '0.0';
+                const utilization = location.capacity > 0 ? percentText(location.currentOccupancy, location.capacity, 1) : '0.0';
                 return (
                   <tr key={location.id} className="hover:bg-gray-50">
                     <td className="px-3 py-2 text-sm">

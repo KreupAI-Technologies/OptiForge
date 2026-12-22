@@ -131,7 +131,7 @@ export default function CostBreakdownPage() {
     { component: 'Overhead Costs', amount: totalOverheadCost, percent: avgOverheadPercent, items: costBreakdowns.length }
   ]
 
-  const avgProfitMargin = costBreakdowns.reduce((sum, c) => sum + c.profitPercent, 0) / costBreakdowns.length
+  const avgProfitMargin = costBreakdowns.reduce((sum, c) => sum + c.profitPercent, 0) / (costBreakdowns.length || 1)
 
   const filteredBreakdowns = costBreakdowns.filter((p) => {
     const q = searchTerm.trim().toLowerCase()

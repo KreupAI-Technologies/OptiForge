@@ -134,7 +134,7 @@ export default function TeamWorkload() {
     activeAgents: agentWorkloads.filter(a => a.status !== 'Offline').length,
     totalActiveTickets: agentWorkloads.reduce((sum, a) => sum + a.currentLoad.activeTickets, 0),
     avgUtilization: Math.round(
-      agentWorkloads.reduce((sum, a) => sum + a.capacity.utilizationRate, 0) / agentWorkloads.length
+      agentWorkloads.reduce((sum, a) => sum + a.capacity.utilizationRate, 0) / (agentWorkloads.length || 1)
     ),
     overloadedAgents: agentWorkloads.filter(a => a.capacity.utilizationRate > 100).length,
     availableCapacity: agentWorkloads.reduce(

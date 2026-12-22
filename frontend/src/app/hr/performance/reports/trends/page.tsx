@@ -111,7 +111,7 @@ export default function PerformanceTrendsPage() {
     const withRating = trend.filter((t) => t.reviewCount > 0);
     const avg =
       withRating.length > 0
-        ? withRating.reduce((s, t) => s + t.avgRating, 0) / withRating.length
+        ? withRating.reduce((s, t) => s + t.avgRating, 0) / (withRating.length || 1)
         : 0;
     const totalReviews = trend.reduce((s, t) => s + t.reviewCount, 0);
     const totalGoals = trend.reduce((s, t) => s + t.goalCount, 0);

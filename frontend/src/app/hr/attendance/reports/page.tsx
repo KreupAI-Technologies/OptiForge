@@ -53,8 +53,8 @@ export default function AttendanceReportsPage() {
 
   const overallStats = {
     totalEmployees: rows.reduce((sum, dept) => sum + dept.totalEmployees, 0),
-    avgAttendanceRate: rows.reduce((sum, dept) => sum + dept.attendanceRate, 0) / rows.length,
-    avgPunctualityRate: rows.reduce((sum, dept) => sum + dept.punctualityRate, 0) / rows.length,
+    avgAttendanceRate: rows.reduce((sum, dept) => sum + dept.attendanceRate, 0) / (rows.length || 1),
+    avgPunctualityRate: rows.reduce((sum, dept) => sum + dept.punctualityRate, 0) / (rows.length || 1),
     totalLateMarks: rows.reduce((sum, dept) => sum + dept.lateMarks, 0),
     totalAbsences: rows.reduce((sum, dept) => sum + dept.absentDays, 0)
   };

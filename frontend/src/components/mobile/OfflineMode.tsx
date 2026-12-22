@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, timeText } from '@/lib/date-text';
 import React, {
   createContext,
   useContext,
@@ -599,7 +600,7 @@ export function SyncStatusPanel({ className = '' }: SyncStatusPanelProps) {
                   {(action.type ?? '').toUpperCase()}: {action.endpoint}
                 </span>
                 <span className="text-xs text-gray-400">
-                  {new Date(action.timestamp).toLocaleTimeString()}
+                  {timeText(action.timestamp)}
                 </span>
               </div>
             ))}
@@ -833,9 +834,9 @@ export function CacheManager({ className = '' }: CacheManagerProps) {
                       {item.key}
                     </p>
                     <p className="text-xs text-gray-500">
-                      Cached: {new Date(item.timestamp).toLocaleString()}
+                      Cached: {dateTimeText(item.timestamp)}
                       {item.expiresAt && (
-                        <> • Expires: {new Date(item.expiresAt).toLocaleString()}</>
+                        <> • Expires: {dateTimeText(item.expiresAt)}</>
                       )}
                     </p>
                   </div>

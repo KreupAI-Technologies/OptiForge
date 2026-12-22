@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, CheckCircle, Copy, Database, HardDrive, Play, RefreshCw, Trash2, XCircle } from 'lucide-react';
@@ -144,7 +145,7 @@ export default function DatabaseCleanupPage() {
         <Stat
           icon={<Database className="w-6 h-6 text-blue-600" />}
           label="Last cleanup"
-          value={history[0]?.completedAt ? new Date(history[0].completedAt).toLocaleDateString() : 'Never'}
+          value={history[0]?.completedAt ? dateText(history[0].completedAt) : 'Never'}
         />
       </div>
 
@@ -181,7 +182,7 @@ export default function DatabaseCleanupPage() {
                       <span>
                         Last run:{' '}
                         {task.lastRunAt
-                          ? `${new Date(task.lastRunAt).toLocaleString()} (${Number(task.recordsAffected).toLocaleString()} rows)`
+                          ? `${dateTimeText(task.lastRunAt)} (${Number(task.recordsAffected).toLocaleString()} rows)`
                           : 'never'}
                       </span>
                     </div>
@@ -241,7 +242,7 @@ export default function DatabaseCleanupPage() {
                 <tr key={h.id} className="border-t border-gray-100">
                   <td className="py-1">{h.name}</td>
                   <td className="py-1">{h.size ?? ''}</td>
-                  <td className="py-1">{h.completedAt ? new Date(h.completedAt).toLocaleString() : ''}</td>
+                  <td className="py-1">{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
                 </tr>
               ))}
             </tbody>

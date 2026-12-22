@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Plus, Search, Star } from 'lucide-react';
@@ -130,12 +131,12 @@ export function RatingsBoard() {
       (!search || [r.customerName, r.technician, r.reference, r.comment].some((v) => v?.toLowerCase().includes(search.toLowerCase()))),
   );
   const dist = useMemo(() => [5, 4, 3, 2, 1].map((n) => ({ n, count: rows.filter((r) => r.score === n).length })), [rows]);
-  const avg = rows.length ? Math.round((rows.reduce((s, r) => s + r.score, 0) / rows.length) * 10) / 10 : null;
+  const avg = rows.length ? Math.round((rows.reduce((s, r) => s + r.score, 0) / (rows.length || 1)) * 10) / 10 : null;
   const byTech = useMemo(() => {
     const m = new Map<string, number[]>();
     for (const r of rows) if (r.technician) m.set(r.technician, [...(m.get(r.technician) ?? []), r.score]);
     return [...m.entries()]
-      .map(([t, xs]) => ({ t, n: xs.length, avg: Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 }))
+      .map(([t, xs]) => ({ t, n: xs.length, avg: Math.round((xs.reduce((a, b) => a + b, 0) / (xs.length || 1)) * 10) / 10 }))
       .sort((a, b) => b.avg - a.avg);
   }, [rows]);
 
@@ -219,7 +220,7 @@ export function RatingsBoard() {
                     r.reference
                   )}
                   {r.technician ? ` · ${r.technician}` : ''}
-                  {r.serviceType ? ` · ${(r.serviceType ?? '').replace(/_/g, ' ')}` : ''} · {new Date(r.date).toLocaleDateString()}
+                  {r.serviceType ? ` · ${(r.serviceType ?? '').replace(/_/g, ' ')}` : ''} · {dateText(r.date)}
                   {r.source === 'service_request' ? ' · given at closure' : ''}
                 </p>
               </div>

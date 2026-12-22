@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -240,7 +241,7 @@ export default function CycleCountPage() {
       assignedTo: count.assignedTo,
       items,
       status: sessionStatus,
-      progress: count.itemsToCount > 0 ? Math.round((count.itemsCounted / count.itemsToCount) * 100) : 0,
+      progress: count.itemsToCount > 0 ? percentOf(count.itemsCounted, count.itemsToCount) : 0,
       totalItems: count.itemsToCount,
       countedItems: count.itemsCounted,
       discrepancies: count.variancesFound,

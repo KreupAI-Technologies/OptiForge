@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, RefreshCw, Search } from 'lucide-react';
@@ -105,7 +106,7 @@ export default function BidBoard({
 
   const value = (r: RFP) => (r.bidStatus === BidStatus.WON ? r.awardedValue ?? r.proposalValue : r.proposalValue ?? r.estimatedBudget);
   const decided = rows.filter((r) => r.bidStatus === BidStatus.WON || r.bidStatus === BidStatus.LOST);
-  const winRate = decided.length ? Math.round((decided.filter((r) => r.bidStatus === BidStatus.WON).length / decided.length) * 100) : null;
+  const winRate = decided.length ? percentOf(decided.filter((r) => r.bidStatus === BidStatus.WON).length, decided.length) : null;
   const stageOptions = includeReady ? [BidStatus.PREPARING, ...stages] : stages;
 
   const exportRows = () =>

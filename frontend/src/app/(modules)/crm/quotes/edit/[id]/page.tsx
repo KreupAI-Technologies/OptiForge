@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, X, Plus, Trash2 } from 'lucide-react';
@@ -703,7 +704,7 @@ export default function QuoteEditPage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Created Date</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {existingQuote.createdDate ? new Date(existingQuote.createdDate).toLocaleDateString() : '—'}
+                    {existingQuote.createdDate ? dateText(existingQuote.createdDate) : '—'}
                   </p>
                 </div>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { FileText, Download, Calendar, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
@@ -39,7 +40,7 @@ interface ScheduledReport {
 }
 
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
-const fmtWhen = (v?: string | null) => (v ? new Date(v).toLocaleString() : '—')
+const fmtWhen = (v?: string | null) => (v ? dateTimeText(v) : '—')
 const RUN_STATUS: Record<string, string> = {
   success: 'bg-green-100 text-green-700',
   partial: 'bg-yellow-100 text-yellow-800',

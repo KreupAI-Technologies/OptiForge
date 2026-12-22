@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Shield, Upload, Download, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService, HrDocument } from '@/services/hr-compliance-docs.service';
@@ -247,7 +248,7 @@ export default function InsuranceDocumentsPage() {
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[doc.status]}`}>
                       {doc.status === 'active' && <CheckCircle className="h-3 w-3" />}
                       {doc.status === 'pending' && <Clock className="h-3 w-3" />}
-                      {(doc.status ?? '').charAt(0).toUpperCase() + doc.status.slice(1)}
+                      {(doc.status ?? '').charAt(0).toUpperCase() + (doc.status ?? '').slice(1)}
                     </span>
                     {expiringSoon && (
                       <span className="px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 flex items-center gap-1">
@@ -276,8 +277,8 @@ export default function InsuranceDocumentsPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Policy Period</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(doc.policyStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} to{' '}
-                    {new Date(doc.policyEndDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    {dateText(doc.policyStartDate, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} to{' '}
+                    {dateText(doc.policyEndDate, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 {doc.premiumAmount && (
@@ -289,7 +290,7 @@ export default function InsuranceDocumentsPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Uploaded On</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(doc.uploadedOn).toLocaleDateString('en-IN')}
+                    {dateText(doc.uploadedOn, 'en-IN')}
                   </p>
                 </div>
               </div>

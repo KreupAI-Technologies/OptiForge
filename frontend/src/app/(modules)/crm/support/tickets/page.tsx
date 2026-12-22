@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, MessageSquare, Clock, AlertCircle, CheckCircle, XCircle, User, Building2, Calendar, TrendingUp, Mail, Phone, Paperclip } from 'lucide-react';
@@ -470,7 +471,7 @@ export default function SupportTicketsPage() {
             <div className="mb-2">
               <div className="text-xs text-gray-600 mb-1">SLA Deadline:</div>
               <div className="text-sm text-gray-900">
-                {new Date(ticket.slaDeadline).toLocaleString()}
+                {dateTimeText(ticket.slaDeadline)}
               </div>
             </div>
 
@@ -484,7 +485,7 @@ export default function SupportTicketsPage() {
             </div>
 
             <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-              Last updated: {new Date(ticket.lastUpdated).toLocaleString()}
+              Last updated: {dateTimeText(ticket.lastUpdated)}
             </div>
           </div>
         ))}

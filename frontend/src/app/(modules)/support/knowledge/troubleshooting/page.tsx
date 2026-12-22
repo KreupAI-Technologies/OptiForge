@@ -118,9 +118,9 @@ export default function Troubleshooting() {
   const stats = {
     totalArticles: articles.length,
     critical: articles.filter(a => a.severity === 'critical').length,
-    avgSteps: articles.length ? Math.round(articles.reduce((s, a) => s + (a.steps ?? []).length, 0) / articles.length) : 0,
+    avgSteps: articles.length ? Math.round(articles.reduce((s, a) => s + (a.steps ?? []).length, 0) / (articles.length || 1)) : 0,
     avgHelpful: withVotes.length
-      ? Math.round(withVotes.reduce((s, a) => s + (a.helpful / (a.helpful + a.notHelpful)) * 100, 0) / withVotes.length)
+      ? Math.round(withVotes.reduce((s, a) => s + (a.helpful / (a.helpful + a.notHelpful)) * 100, 0) / (withVotes.length || 1))
       : 0,
     categories: new Set(articles.map(a => a.category).filter(Boolean)).size,
     updatedThisWeek: articles.filter(a => a.updatedAt && new Date(a.updatedAt).getTime() > weekAgo).length,

@@ -1,4 +1,5 @@
 'use client'
+import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar, Download, Mail, Clock } from 'lucide-react'
 import {
@@ -130,7 +131,7 @@ export default function ExportScheduling() {
                     <td className="px-4 py-3 text-sm text-gray-600 uppercase">{s.outputFormat}</td>
                     <td className="px-4 py-3 text-sm text-gray-600 capitalize">{s.status}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">
-                      {s.nextRunAt ? new Date(s.nextRunAt).toLocaleString() : '—'}
+                      {s.nextRunAt ? dateTimeText(s.nextRunAt) : '—'}
                     </td>
                   </tr>
                 ))}

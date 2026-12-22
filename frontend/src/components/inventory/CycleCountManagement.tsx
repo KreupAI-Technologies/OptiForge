@@ -8,7 +8,7 @@ export default function CycleCountManagement() {
   const { data, loading, error, retry } = useLoader<CycleCountSummary[]>(() => inventoryService.getCycleCounts());
   const rows = data ?? [];
   const done = rows.filter((r) => r.status === 'completed' || r.status === 'reconciled');
-  const accuracy = done.length ? Math.round(done.reduce((s, r) => s + (Number(r.accuracy) || 0), 0) / done.length) : 0;
+  const accuracy = done.length ? Math.round(done.reduce((s, r) => s + (Number(r.accuracy) || 0), 0) / (done.length || 1)) : 0;
   return (
     <LiveTabShell
       title="Cycle Counts"

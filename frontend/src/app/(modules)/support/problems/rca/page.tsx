@@ -42,7 +42,7 @@ export default function RootCauseAnalysis() {
     { label: 'In Progress', value: analyses.filter(p => p.status === 'investigating').length, icon: Search, tone: 'text-blue-600' },
     { label: 'Root Cause Found', value: analyses.filter(p => !!p.rootCause).length, icon: CheckCircle, tone: 'text-green-600' },
     { label: 'Awaiting RCA', value: waiting.length, icon: AlertTriangle, tone: 'text-orange-600' },
-    { label: 'Avg Duration', value: durations.length ? `${(durations.reduce((s, d) => s + d, 0) / durations.length).toFixed(1)} d` : '—', icon: Clock, tone: 'text-gray-600' },
+    { label: 'Avg Duration', value: durations.length ? `${(durations.reduce((s, d) => s + d, 0) / (durations.length || 1)).toFixed(1)} d` : '—', icon: Clock, tone: 'text-gray-600' },
   ]
 
   const q = searchQuery.toLowerCase()

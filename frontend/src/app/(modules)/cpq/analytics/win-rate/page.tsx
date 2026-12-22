@@ -89,6 +89,7 @@ export default function CPQAnalyticsWinRatePage() {
   const fmtMoney = (v: number) =>
     new Intl.NumberFormat('en-US', {
       notation: 'compact',
+      minimumFractionDigits: 0,
       maximumFractionDigits: 1,
     }).format(v || 0)
 

@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { Project, projectManagementService } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -87,7 +88,7 @@ export default function PhotoDocumentationPage() {
             url: AttachmentsService.resolveUrl(r.photoUrl),
             size: '',
             date: r.createdAt
-              ? new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+              ? dateText(r.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
               : '',
           }))
         );

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
 import {
@@ -83,7 +84,7 @@ export default function LeaveAnalyticsPage() {
                 });
                 const total = apps.length || 1;
                 const tr = Object.entries(reasonCounts)
-                    .map(([reason, count]) => ({ reason, percentage: Math.round((count / total) * 100) }))
+                    .map(([reason, count]) => ({ reason, percentage: percentOf(count, total) }))
                     .sort((a, b) => b.percentage - a.percentage)
                     .slice(0, 6);
 

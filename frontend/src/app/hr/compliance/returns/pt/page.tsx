@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { DollarSign, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
@@ -297,7 +298,7 @@ export default function Page() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-lg font-bold text-gray-900">
-                        PT Return - {new Date(ptReturn.returnMonth).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+                        PT Return - {dateText(ptReturn.returnMonth, 'en-IN', { month: 'long', year: 'numeric' })}
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[ptReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
@@ -313,14 +314,14 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(ptReturn.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(ptReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {ptReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {new Date(ptReturn.filingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(ptReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}

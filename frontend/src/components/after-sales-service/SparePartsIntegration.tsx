@@ -103,7 +103,7 @@ export default function SparePartsIntegration() {
       availability: parts.length ? Math.round((inStock / parts.length) * 1000) / 10 : null,
       open: open.length,
       urgent: open.filter((r) => r.priority === 'urgent' || r.priority === 'high').length,
-      avgLead: parts.length ? Math.round((parts.reduce((s, p) => s + (p.leadTimeDays || 0), 0) / parts.length) * 10) / 10 : null,
+      avgLead: parts.length ? Math.round((parts.reduce((s, p) => s + (p.leadTimeDays || 0), 0) / (parts.length || 1)) * 10) / 10 : null,
       outOfStock: parts.length - inStock,
       issued30: requisitions.filter(
         (r) => r.status === 'delivered' && r.updatedAt && Date.now() - new Date(r.updatedAt).getTime() < 30 * 86400000,

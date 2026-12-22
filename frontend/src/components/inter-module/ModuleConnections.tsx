@@ -308,7 +308,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
       items: (connection.quotes ?? []).map(q => ({
         id: q.id,
         name: q.name,
-        status: (q.status ?? '').charAt(0).toUpperCase() + q.status.slice(1),
+        status: (q.status ?? '').charAt(0).toUpperCase() + (q.status ?? '').slice(1),
         statusColor:
           q.status === 'accepted' ? 'bg-green-100 text-green-700' :
           q.status === 'sent' ? 'bg-blue-100 text-blue-700' :
@@ -327,7 +327,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
       items: (connection.orders ?? []).map(o => ({
         id: o.id,
         name: o.orderNumber,
-        status: (o.status ?? '').charAt(0).toUpperCase() + o.status.slice(1),
+        status: (o.status ?? '').charAt(0).toUpperCase() + (o.status ?? '').slice(1),
         statusColor:
           o.status === 'completed' ? 'bg-green-100 text-green-700' :
           o.status === 'processing' ? 'bg-blue-100 text-blue-700' :
@@ -359,7 +359,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
       items: (connection.invoices ?? []).map(inv => ({
         id: inv.id,
         name: inv.invoiceNumber,
-        status: (inv.status ?? '').charAt(0).toUpperCase() + inv.status.slice(1),
+        status: (inv.status ?? '').charAt(0).toUpperCase() + (inv.status ?? '').slice(1),
         statusColor:
           inv.status === 'paid' ? 'bg-green-100 text-green-700' :
           inv.status === 'overdue' ? 'bg-red-100 text-red-700' :
@@ -378,7 +378,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
       items: (connection.payments ?? []).map(pay => ({
         id: pay.id,
         name: pay.paymentNumber,
-        status: (pay.status ?? '').charAt(0).toUpperCase() + pay.status.slice(1),
+        status: (pay.status ?? '').charAt(0).toUpperCase() + (pay.status ?? '').slice(1),
         statusColor:
           pay.status === 'completed' ? 'bg-green-100 text-green-700' :
           pay.status === 'failed' ? 'bg-red-100 text-red-700' :
@@ -469,7 +469,7 @@ export function ProductionToInventoryConnections({ connection }: { connection: P
       items: (connection.materialConsumption ?? []).map(mat => ({
         id: mat.id,
         name: `${mat.materialCode} - ${mat.materialName}`,
-        status: (mat.status ?? '').charAt(0).toUpperCase() + mat.status.slice(1),
+        status: (mat.status ?? '').charAt(0).toUpperCase() + (mat.status ?? '').slice(1),
         statusColor:
           mat.status === 'available' ? 'bg-green-100 text-green-700' :
           mat.status === 'insufficient' ? 'bg-red-100 text-red-700' :
@@ -532,7 +532,7 @@ export function ProcurementToInventoryConnections({ connection }: { connection: 
       items: (connection.qualityInspections ?? []).map(qi => ({
         id: qi.id,
         name: qi.inspectionNumber,
-        status: (qi.status ?? '').charAt(0).toUpperCase() + qi.status.slice(1),
+        status: (qi.status ?? '').charAt(0).toUpperCase() + (qi.status ?? '').slice(1),
         statusColor:
           qi.status === 'passed' ? 'bg-green-100 text-green-700' :
           qi.status === 'failed' ? 'bg-red-100 text-red-700' :

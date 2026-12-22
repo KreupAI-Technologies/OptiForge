@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React from 'react';
 import type { ReportRunResult } from '@/services/crm.service';
 
@@ -18,9 +19,9 @@ export function ReportResultTable({ result }: { result: ReportRunResult }) {
   return (
     <div className="space-y-2">
       <p className="text-xs text-gray-500">
-        {result.totalRecords} matching record(s) · generated {new Date(result.generatedAt).toLocaleString()}
-        {result.from && ` · from ${new Date(result.from).toLocaleDateString()}`}
-        {result.to && ` to ${new Date(result.to).toLocaleDateString()}`}
+        {result.totalRecords} matching record(s) · generated {dateTimeText(result.generatedAt)}
+        {result.from && ` · from ${dateText(result.from)}`}
+        {result.to && ` to ${dateText(result.to)}`}
       </p>
       {(result.rows ?? []).length === 0 ? (
         <p className="text-sm text-gray-500">No records match this report.</p>

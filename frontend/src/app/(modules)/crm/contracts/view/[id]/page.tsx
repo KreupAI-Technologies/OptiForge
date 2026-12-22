@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, Clock, TrendingUp, Package, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
@@ -263,11 +264,11 @@ export default function ViewContractPage() {
                     ></div>
                   </div>
                   <div className="flex justify-between text-sm text-gray-600">
-                    <span>{new Date(contract.startDate).toLocaleDateString()}</span>
+                    <span>{dateText(contract.startDate)}</span>
                     <span className="font-medium text-gray-900">
                       {getDaysUntilEnd()} days remaining
                     </span>
-                    <span>{new Date(contract.endDate).toLocaleDateString()}</span>
+                    <span>{dateText(contract.endDate)}</span>
                   </div>
                 </div>
               </div>
@@ -319,17 +320,17 @@ export default function ViewContractPage() {
                   <div className="text-sm text-gray-600 mb-1">Contract Period</div>
                   <div className="flex items-center gap-2 text-gray-900">
                     <Calendar className="w-4 h-4" />
-                    <span>{new Date(contract.startDate).toLocaleDateString()}</span>
+                    <span>{dateText(contract.startDate)}</span>
                   </div>
                   <div className="text-sm text-gray-600 mt-1">
-                    to {new Date(contract.endDate).toLocaleDateString()}
+                    to {dateText(contract.endDate)}
                   </div>
                 </div>
 
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Signed Date</div>
                   <div className="text-gray-900">
-                    {contract.signedDate ? new Date(contract.signedDate).toLocaleDateString() : 'Not signed'}
+                    {contract.signedDate ? dateText(contract.signedDate) : 'Not signed'}
                   </div>
                 </div>
 
@@ -351,7 +352,7 @@ export default function ViewContractPage() {
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Next Invoice</div>
                   <div className="text-gray-900">
-                    {contract.nextInvoiceDate ? new Date(contract.nextInvoiceDate).toLocaleDateString() : 'N/A'}
+                    {contract.nextInvoiceDate ? dateText(contract.nextInvoiceDate) : 'N/A'}
                   </div>
                 </div>
               </div>
@@ -437,7 +438,7 @@ export default function ViewContractPage() {
             {/* Metadata */}
             <div className="bg-gray-50 rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Created</div>
-              <div className="text-gray-900">{new Date(contract.createdDate).toLocaleDateString()}</div>
+              <div className="text-gray-900">{dateText(contract.createdDate)}</div>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Plus, Search, Download, Filter, X, DollarSign, Calendar, Tag, TrendingUp, Copy, CheckCircle, XCircle, AlertCircle, Eye, BarChart3, Users, Package } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -89,7 +90,7 @@ export default function PriceListMasterPage() {
           // under a price list, so there are no usage or revenue figures.
           minPrice: prices.length ? Math.min(...prices) : 0,
           maxPrice: prices.length ? Math.max(...prices) : 0,
-          avgPrice: prices.length ? prices.reduce((a: number, b: number) => a + b, 0) / prices.length : 0,
+          avgPrice: prices.length ? prices.reduce((a: number, b: number) => a + b, 0) / (prices.length || 1) : 0,
           customersUsing: 0,
           transactionsCount: 0,
           totalAmount: 0,
@@ -330,10 +331,10 @@ export default function PriceListMasterPage() {
           <div className="text-xs">
             <div className="font-medium text-gray-900 flex items-center gap-1">
               <Calendar className="w-3 h-3" />
-              From: {new Date(value).toLocaleDateString('en-IN')}
+              From: {dateText(value, 'en-IN')}
             </div>
             <div className={row.validTo ? 'text-gray-500' : 'text-green-600'}>
-              {row.validTo ? `To: ${new Date(row.validTo).toLocaleDateString('en-IN')}` : 'No expiry'}
+              {row.validTo ? `To: ${dateText(row.validTo, 'en-IN')}` : 'No expiry'}
             </div>
             <div className={`font-medium ${isCurrent ? 'text-green-600' : 'text-red-600'}`}>
               {isCurrent ? '✓ Current' : '✗ Expired'}
@@ -509,7 +510,7 @@ export default function PriceListMasterPage() {
     const empty = priceLists.filter((p) => !p.itemsCount).length;
     const markupLists = priceLists.filter(p => p.markupPercentage);
     const avgMarkup = markupLists.length > 0
-      ? Math.round(markupLists.reduce((sum, p) => sum + (p.markupPercentage || 0), 0) / markupLists.length)
+      ? Math.round(markupLists.reduce((sum, p) => sum + (p.markupPercentage || 0), 0) / (markupLists.length || 1))
       : 0;
     return { total, active, totalItems, expiring, empty, avgMarkup };
   }, [priceLists]);
@@ -802,7 +803,7 @@ export default function PriceListMasterPage() {
                   <div>
                     <div className="text-sm text-purple-600 font-medium mb-1">Valid From</div>
                     <div className="text-gray-900 font-semibold">
-                      {selectedPriceList.validFrom ? new Date(selectedPriceList.validFrom).toLocaleDateString('en-IN', {
+                      {selectedPriceList.validFrom ? dateText(selectedPriceList.validFrom, 'en-IN', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric'
@@ -813,7 +814,7 @@ export default function PriceListMasterPage() {
                     <div className="text-sm text-purple-600 font-medium mb-1">Valid To</div>
                     <div className="text-gray-900 font-semibold">
                       {selectedPriceList.validTo
-                        ? new Date(selectedPriceList.validTo).toLocaleDateString('en-IN', {
+                        ? dateText(selectedPriceList.validTo, 'en-IN', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric'

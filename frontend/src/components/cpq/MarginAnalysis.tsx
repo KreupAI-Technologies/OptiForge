@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   TrendingUp,
@@ -152,7 +153,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
 
   const stats = {
     totalQuotes: quotes.length,
-    avgMargin: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.marginPercent, 0) / quotes.length : 0,
+    avgMargin: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.marginPercent, 0) / (quotes.length || 1) : 0,
     totalRevenue: quotes.reduce((sum, q) => sum + q.totalRevenue, 0),
     totalMargin: quotes.reduce((sum, q) => sum + q.totalMargin, 0),
     healthyQuotes: quotes.filter((q) => q.status === 'healthy' || q.status === 'excellent').length,
@@ -344,7 +345,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                               </span>
                               <span className="flex items-center">
                                 <Calendar className="h-3 w-3 mr-1" />
-                                {new Date(quote.createdAt).toLocaleDateString()}
+                                {dateText(quote.createdAt)}
                               </span>
                               <span className="flex items-center">
                                 <Package className="h-3 w-3 mr-1" />

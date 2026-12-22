@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   TrendingDown,
@@ -243,7 +244,7 @@ export default function DepreciationPage() {
             assetId: a.id,
             assetName: a.assetName ?? '-',
             period: a.lastDepreciationDate
-              ? new Date(a.lastDepreciationDate).toLocaleDateString('en-IN', {
+              ? dateText(a.lastDepreciationDate, 'en-IN', {
                   month: 'short',
                   year: 'numeric',
                 })
@@ -602,11 +603,11 @@ export default function DepreciationPage() {
                                     <div className="text-sm font-semibold text-gray-700">Schedule Details</div>
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">Start Date:</span>
-                                      <span className="text-gray-900">{new Date(schedule.startDate).toLocaleDateString()}</span>
+                                      <span className="text-gray-900">{dateText(schedule.startDate)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">End Date:</span>
-                                      <span className="text-gray-900">{new Date(schedule.endDate).toLocaleDateString()}</span>
+                                      <span className="text-gray-900">{dateText(schedule.endDate)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">Salvage Value:</span>
@@ -626,7 +627,7 @@ export default function DepreciationPage() {
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">Rate:</span>
                                       <span className="text-gray-900">
-                                        {((schedule.annualDepreciation / schedule.purchaseValue) * 100).toFixed(2)}%
+                                        {percentText(schedule.annualDepreciation, schedule.purchaseValue, 2)}%
                                       </span>
                                     </div>
                                   </div>
@@ -635,20 +636,20 @@ export default function DepreciationPage() {
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">Depreciated:</span>
                                       <span className="text-gray-900">
-                                        {((schedule.accumulatedDepreciation / schedule.purchaseValue) * 100).toFixed(1)}%
+                                        {percentText(schedule.accumulatedDepreciation, schedule.purchaseValue, 1)}%
                                       </span>
                                     </div>
                                     <div className="flex justify-between text-sm">
                                       <span className="text-gray-600">Remaining:</span>
                                       <span className="text-gray-900">
-                                        {(((schedule.purchaseValue - schedule.accumulatedDepreciation) / schedule.purchaseValue) * 100).toFixed(1)}%
+                                        {percentText(schedule.purchaseValue - schedule.accumulatedDepreciation, schedule.purchaseValue, 1)}%
                                       </span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
                                       <div
                                         className="bg-orange-500 h-2 rounded-full"
                                         style={{
-                                          width: `${((schedule.accumulatedDepreciation / schedule.purchaseValue) * 100).toFixed(1)}%`
+                                          width: `${percentText(schedule.accumulatedDepreciation, schedule.purchaseValue, 1)}%`
                                         }}
                                       />
                                     </div>
@@ -684,7 +685,7 @@ export default function DepreciationPage() {
                       {filteredEntries.map((entry) => (
                         <tr key={entry.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
                           <td className="px-3 py-2 text-gray-900 text-sm">
-                            {new Date(entry.date).toLocaleDateString()}
+                            {dateText(entry.date)}
                           </td>
                           <td className="px-3 py-2 text-gray-700 text-sm">{entry.assetName}</td>
                           <td className="px-3 py-2 text-gray-600 text-sm">{entry.period}</td>

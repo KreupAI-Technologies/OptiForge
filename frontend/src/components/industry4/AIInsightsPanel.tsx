@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Brain,
@@ -146,7 +147,7 @@ function ConfidenceMeter({ confidence, size = 'sm' }: { confidence: number; size
 
 function MetricComparison({ metric }: { metric: MLPrediction['metrics'][0] }) {
   const change = metric.predicted - metric.current;
-  const changePercent = ((change / metric.current) * 100).toFixed(1);
+  const changePercent = percentText(change, metric.current, 1);
   const isPositive = change > 0;
 
   return (

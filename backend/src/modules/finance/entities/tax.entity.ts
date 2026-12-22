@@ -62,6 +62,14 @@ export class TaxMaster {
   @Column({ type: 'decimal', precision: 5, scale: 2 })
   taxRate: number;
 
+  /** Section of the act a withholding rate comes from, e.g. 194C. */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  sectionCode: string | null;
+
+  /** Yearly amount below which no tax is withheld. */
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
+  thresholdAmount: number | null;
+
   @Column({ type: 'date' })
   effectiveFrom: Date;
 

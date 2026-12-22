@@ -115,7 +115,7 @@ export default function TeamAnalyticsPage() {
     totalDealsWon: analytics?.totalWon ?? teamMembers.reduce((sum, m) => sum + m.dealsWon, 0),
     avgWinRate:
       teamMembers.length > 0
-        ? Math.round((teamMembers.reduce((sum, m) => sum + m.winRate, 0) / teamMembers.length) * 10) / 10
+        ? Math.round((teamMembers.reduce((sum, m) => sum + m.winRate, 0) / (teamMembers.length || 1)) * 10) / 10
         : 0,
     activePipeline: totalActivePipeline,
     pipelineValue: totalPipelineValue,

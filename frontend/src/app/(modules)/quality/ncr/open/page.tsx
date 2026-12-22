@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -468,7 +469,7 @@ export default function OpenNCRsPage() {
                             <p className="text-xs text-gray-500">Date</p>
                             <p className="font-medium flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              {new Date(ncr.reportedDate).toLocaleDateString()}
+                              {dateText(ncr.reportedDate)}
                             </p>
                           </div>
                           <div>

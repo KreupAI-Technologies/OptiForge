@@ -425,7 +425,7 @@ export default function ProcurementRequisitionsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getPriorityBadge(req.priority)}`}>
-                        {(req.priority ?? '').charAt(0).toUpperCase() + req.priority.slice(1)}
+                        {(req.priority ?? '').charAt(0).toUpperCase() + (req.priority ?? '').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

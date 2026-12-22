@@ -1,4 +1,5 @@
 'use client';
+import { percentOf } from '@/lib/date-text';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -27,7 +28,7 @@ import { ProjectViewService, type ProjectTeamMember, type ProjectDeliverableItem
 
 // Map a raw backend status onto the page's display status vocabulary.
 function pct(part: number, whole: number): number {
- return whole > 0 ? Math.round((part / whole) * 100) : 0;
+ return whole > 0 ? percentOf(part, whole) : 0;
 }
 
 function normalizeStatus(status?: string): string {

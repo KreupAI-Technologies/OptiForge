@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentText } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { Activity, CheckSquare, Calendar, Phone, Mail, Users, Clock, TrendingUp, Target, AlertCircle, CheckCircle, XCircle, BarChart3, PieChart, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -332,7 +333,7 @@ export default function ActivitiesPage() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs text-gray-600">Completion Rate</span>
                       <span className="text-xs font-bold text-gray-900">
-                        {stat.count > 0 ? ((stat.completed / stat.count) * 100).toFixed(0) : 0}%
+                        {stat.count > 0 ? percentText(stat.completed, stat.count, 0) : 0}%
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
@@ -397,12 +398,12 @@ export default function ActivitiesPage() {
                         <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            Due: {new Date(activity.dueDate).toLocaleString()}
+                            Due: {dateTimeText(activity.dueDate)}
                           </span>
                           {activity.completedDate && (
                             <span className="flex items-center gap-1 text-green-600">
                               <CheckCircle className="w-3 h-3" />
-                              Completed: {new Date(activity.completedDate).toLocaleString()}
+                              Completed: {dateTimeText(activity.completedDate)}
                             </span>
                           )}
                         </div>

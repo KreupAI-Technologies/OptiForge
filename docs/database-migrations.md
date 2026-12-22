@@ -95,6 +95,10 @@ company (`scripts/db/run-sql-files.js` runs the psql-style files without psql),
 and leaves the original database untouched. Remove `DATABASE_NAME` to switch
 back to the original.
 
+`DB_CATCH_UP=seed` with `DB_SEED_FILES=<file> <file>` loads only the named files
+from `prisma/demo-seed` into the current database, for example after a new demo
+file was added. Remove both variables afterwards.
+
 ## Running migrations on deploy
 
 Set `DB_MIGRATIONS_RUN=true` to make the app apply pending migrations at

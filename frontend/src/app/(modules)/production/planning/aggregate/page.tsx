@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Plus, Calendar, Users, Package, TrendingUp, Factory, Clock, AlertTriangle, BarChart3 } from 'lucide-react';
@@ -120,6 +121,8 @@ export default function AggregatePlanningPage() {
         startDate: planData.startDate || '',
         endDate: planData.endDate || '',
         status: planData.status || 'draft',
+        // The form has no strategy choice; most plans mix level and chase.
+        planningStrategy: 'hybrid',
         months: planData.months || [],
       };
       await ProductionOrphanService.createAggregatePlan(payload);
@@ -369,7 +372,7 @@ export default function AggregatePlanningPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <div className="text-sm text-gray-900">{(month.regularTimeProduction ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">
-                      {((month.regularTimeProduction / month.regularTimeCapacity) * 100).toFixed(0)}% used
+                      {percentText(month.regularTimeProduction, month.regularTimeCapacity, 0)}% used
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">

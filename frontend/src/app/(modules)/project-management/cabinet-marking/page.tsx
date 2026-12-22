@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -494,7 +495,7 @@ export default function CabinetMarkingPage() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-lg font-semibold text-gray-900">Overall Marking Progress</h3>
                 <span className="text-2xl font-bold text-gray-900">
-                  {stats.totalCabinets > 0 ? Math.round((stats.markedCabinets / stats.totalCabinets) * 100) : 0}%
+                  {stats.totalCabinets > 0 ? percentOf(stats.markedCabinets, stats.totalCabinets) : 0}%
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-4">

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Building, Search, TrendingUp, Users, Calendar, AlertCircle, Download, BarChart3 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -57,7 +58,7 @@ export default function DepartmentLeaveBalancePage() {
         }
         const mapped = Array.from(byDept.values()).map((d) => ({
           ...d,
-          avgUtilization: d.totalEntitlement > 0 ? Math.round((d.totalTaken / d.totalEntitlement) * 100) : 0,
+          avgUtilization: d.totalEntitlement > 0 ? percentOf(d.totalTaken, d.totalEntitlement) : 0,
         }));
         if (!cancelled) setDepartments(mapped);
       } catch (err) {
@@ -92,7 +93,7 @@ export default function DepartmentLeaveBalancePage() {
   const totalEntitlement = departments.reduce((sum, d) => sum + d.totalEntitlement, 0);
   const totalTaken = departments.reduce((sum, d) => sum + d.totalTaken, 0);
   const totalCritical = departments.reduce((sum, d) => sum + d.criticalCount, 0);
-  const avgOrgUtilization = totalEntitlement > 0 ? Math.round((totalTaken / totalEntitlement) * 100) : 0;
+  const avgOrgUtilization = totalEntitlement > 0 ? percentOf(totalTaken, totalEntitlement) : 0;
 
   // Table columns
   const columns: Column<DepartmentLeaveSummary>[] = [

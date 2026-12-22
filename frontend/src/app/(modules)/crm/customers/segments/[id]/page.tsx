@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
@@ -406,7 +407,7 @@ export default function SegmentDetailPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-600">
-                    {customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString() : '—'}
+                    {customer.lastPurchase ? dateText(customer.lastPurchase) : '—'}
                   </td>
                   <td className="px-3 py-2">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${

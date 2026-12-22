@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Search, Download, Filter, X, Hash, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -207,7 +208,7 @@ export default function NumberSeriesMasterPage() {
   const getUsagePercentage = (series: NumberSeries) => {
     const total = series.endingNumber - series.startingNumber;
     if (total === 0) return 0;
-    return Math.round(((series.currentNumber - series.startingNumber) / total) * 100);
+    return percentOf(series.currentNumber - series.startingNumber, total);
   };
 
   const getUsageColor = (percentage: number) => {

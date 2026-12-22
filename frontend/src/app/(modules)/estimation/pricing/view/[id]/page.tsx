@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Copy, Edit, Power, Trash2 } from 'lucide-react';
@@ -146,8 +147,8 @@ export default function ViewPriceListPage() {
               ['Effective to', day(p.effectiveTo)],
               ['Items', String(p.totalItems ?? 0)],
               ['Average margin', p.averageMargin ? `${Number(p.averageMargin).toFixed(1)}%` : '—'],
-              ['Last updated', p.updatedAt ? new Date(p.updatedAt).toLocaleString('en-IN') : '—'],
-              ['Created', p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN') : '—'],
+              ['Last updated', p.updatedAt ? dateTimeText(p.updatedAt, 'en-IN') : '—'],
+              ['Created', p.createdAt ? dateTimeText(p.createdAt, 'en-IN') : '—'],
             ].map(([k, val]) => (
               <div key={k}>
                 <dt className="text-gray-500">{k}</dt>

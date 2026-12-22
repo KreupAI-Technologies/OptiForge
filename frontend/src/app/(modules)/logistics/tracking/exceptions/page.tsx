@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -26,7 +27,7 @@ import {
   TrackingException,
 } from '@/services/gps-tracking.service';
 
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 const SEVERITY: Record<string, string> = {
   Critical: 'bg-red-50 text-red-700 border-red-200',
   Error: 'bg-orange-50 text-orange-700 border-orange-200',
@@ -106,7 +107,7 @@ export default function TrackingExceptionsPage() {
 
   const resolved = rows.filter((r) => r.exceptionStatus === 'Resolved' && r.resolvedAt);
   const avgHours = resolved.length
-    ? resolved.reduce((s, r) => s + (new Date(r.resolvedAt!).getTime() - new Date(r.eventTimestamp).getTime()), 0) / resolved.length / 3_600_000
+    ? resolved.reduce((s, r) => s + (new Date(r.resolvedAt!).getTime() - new Date(r.eventTimestamp).getTime()), 0) / (resolved.length || 1) / 3_600_000
     : null;
   const stats = {
     open: rows.filter((r) => r.exceptionStatus === 'Open').length,

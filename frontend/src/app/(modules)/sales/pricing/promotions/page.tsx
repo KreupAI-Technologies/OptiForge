@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Megaphone, Gift, Sparkles, Calendar, Package, Target, TrendingUp, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -344,7 +345,7 @@ export default function PromotionsPage() {
                   <span className="font-medium text-blue-900">Campaign Period</span>
                 </div>
                 <p className="text-sm text-gray-700">
-                  {new Date(promo.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(promo.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(promo.startDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} - {dateText(promo.endDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
 
@@ -374,7 +375,7 @@ export default function PromotionsPage() {
                   />
                 </div>
                 <p className="text-xs text-gray-600">
-                  {((promo.claimedCount / promo.targetCount) * 100).toFixed(1)}% of target achieved
+                  {percentText(promo.claimedCount, promo.targetCount, 1)}% of target achieved
                 </p>
               </div>
 

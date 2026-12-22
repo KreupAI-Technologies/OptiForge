@@ -284,7 +284,7 @@ export default function GradeMasterPage() {
   const stats = useMemo(() => {
     const totalPositions = grades.reduce((sum, g) => sum + (g.eligibleDesignations ?? []).length, 0);
     const avgSalary = grades.reduce((sum, g) =>
-      sum + (g.salaryRange.minSalary + g.salaryRange.maxSalary) / 2, 0) / grades.length;
+      sum + (g.salaryRange.minSalary + g.salaryRange.maxSalary) / 2, 0) / (grades.length || 1);
 
     return {
       totalGrades: grades.length,

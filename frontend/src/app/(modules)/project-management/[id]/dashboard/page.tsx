@@ -1,4 +1,5 @@
 'use client'
+import { dateText } from '@/lib/date-text';
 import Link from 'next/link'
 import { use } from 'react';
 
@@ -161,7 +162,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
         resources: {
           count: resourcesData.length,
           utilization: resourcesData.length > 0
-            ? Math.round(resourcesData.reduce((sum: number, r: any) => sum + (r.allocationPercentage || 0), 0) / resourcesData.length)
+            ? Math.round(resourcesData.reduce((sum: number, r: any) => sum + (r.allocationPercentage || 0), 0) / (resourcesData.length || 1))
             : 0,
         },
         timeline: {
@@ -320,7 +321,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             <span className="text-sm text-gray-500 mb-1">days remaining</span>
           </div>
           <p className="text-sm text-gray-500 mt-2">
-            Due: {new Date(metrics.timeline.endDate).toLocaleDateString()}
+            Due: {dateText(metrics.timeline.endDate)}
           </p>
         </div>
 

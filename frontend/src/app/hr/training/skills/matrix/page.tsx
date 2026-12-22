@@ -119,7 +119,7 @@ export default function SkillsMatrixPage() {
       const skillKey = skill.key as keyof EmployeeSkill;
       const levels = mockEmployees.map(emp => Number(emp[skillKey] ?? 0));
       const avgLevel = levels.length > 0
-        ? levels.reduce((sum, level) => sum + level, 0) / levels.length
+        ? levels.reduce((sum, level) => sum + level, 0) / (levels.length || 1)
         : 0;
       const expertCount = levels.filter(level => level === 4).length;
       const gapCount = levels.filter(level => level <= 1).length;

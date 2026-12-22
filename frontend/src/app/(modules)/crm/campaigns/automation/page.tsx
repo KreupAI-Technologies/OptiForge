@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -326,13 +327,13 @@ export default function CampaignAutomationPage() {
                   <div className="bg-teal-50 rounded-lg p-3">
                     <div className="text-xs text-teal-600 mb-1">Last Triggered</div>
                     <div className="text-sm font-bold text-teal-900">
-                      {automation.lastTriggered ? new Date(automation.lastTriggered).toLocaleDateString() : 'Never'}
+                      {automation.lastTriggered ? dateText(automation.lastTriggered) : 'Never'}
                     </div>
                   </div>
                 </div>
 
                 <div className="text-xs text-gray-500">
-                  Created: {new Date(automation.createdDate).toLocaleDateString()}
+                  Created: {dateText(automation.createdDate)}
                 </div>
               </div>
 

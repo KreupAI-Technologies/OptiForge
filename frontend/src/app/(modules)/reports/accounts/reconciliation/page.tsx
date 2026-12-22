@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -180,7 +181,7 @@ export default function BankReconciliationReport() {
             />
             <ClickableKPICard
               title="Reconciled"
-              value={total ? `${Math.round((account.reconciledCount / total) * 100)}%` : '—'}
+              value={total ? `${percentOf(account.reconciledCount, total)}%` : '—'}
               color="purple"
               description={`${account.reconciledCount} of ${total} lines`}
               onClick={() => router.push(statusLink('Reconciled'))}

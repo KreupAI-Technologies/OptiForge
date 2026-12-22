@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
 import { Search, Filter, Download, Eye, Edit2, CheckCircle as CheckIcon, ClipboardCheck, XCircle, AlertTriangle, TrendingUp } from 'lucide-react'
@@ -137,7 +138,7 @@ const ProductionQualityPage = () => {
   const passedInspections = inspections.filter(i => i.pass_fail_status === 'passed').length
   const failedInspections = inspections.filter(i => i.pass_fail_status === 'failed').length
   const totalInspections = inspections.filter(i => i.pass_fail_status !== 'pending').length
-  const passRate = totalInspections > 0 ? ((passedInspections / totalInspections) * 100).toFixed(1) : '0.0'
+  const passRate = totalInspections > 0 ? percentText(passedInspections, totalInspections, 1) : '0.0'
 
   // Helper function to convert QualityInspection to Inspection modal format
   const convertToModalInspection = (inspection: QualityInspection): Inspection => {

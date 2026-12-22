@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
@@ -61,7 +62,16 @@ interface ReturnItem {
 }
 
 function mapPartsReturn(r: any): PartsReturn {
-  return { ...(r as PartsReturn), items: Array.isArray(r?.items) ? r.items : [], attachments: Array.isArray(r?.attachments) ? r.attachments : [] };
+  return {
+    ...(r as PartsReturn),
+    returnDate: r?.returnDate ?? r?.createdAt,
+    totalValue: Number(r?.totalValue) || 0,
+    refundAmount: Number(r?.refundAmount) || 0,
+    restockingFee: Number(r?.restockingFee) || 0,
+    restockingFeePercent: Number(r?.restockingFeePercent) || 0,
+    items: Array.isArray(r?.items) ? r.items : [],
+    attachments: Array.isArray(r?.attachments) ? r.attachments : [],
+  };
 }
 
 export default function PartsReturnsPage() {
@@ -292,7 +302,7 @@ export default function PartsReturnsPage() {
           </div>
           <button
             className="bg-white text-emerald-600 px-3 py-2 rounded-lg font-medium hover:bg-emerald-50 transition-colors flex items-center gap-2 shadow-md"
-            onClick={() => router.push('/after-sales-service/parts/returns')}
+            onClick={() => router.push('/after-sales-service/parts/returns/edit/new')}
           >
             <Plus className="h-5 w-5" />
             Record Return
@@ -331,7 +341,7 @@ export default function PartsReturnsPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="h-4 w-4" />
-                      {new Date(ret.returnDate).toLocaleDateString('en-IN', {
+                      {dateText(ret.returnDate, 'en-IN', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric'
@@ -448,7 +458,7 @@ export default function PartsReturnsPage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-600">Return Date:</span>
-                      <span className="font-medium">{new Date(selectedReturn.returnDate).toLocaleDateString('en-IN')}</span>
+                      <span className="font-medium">{dateText(selectedReturn.returnDate, 'en-IN')}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Returned By:</span>

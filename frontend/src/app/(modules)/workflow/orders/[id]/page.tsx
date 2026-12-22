@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
@@ -39,7 +40,7 @@ const STATUS_ORDER = [
 function deriveProgress(status: string): number {
     const idx = STATUS_ORDER.indexOf(status)
     if (idx === -1) return 0
-    return Math.round((idx / (STATUS_ORDER.length - 1)) * 100)
+    return percentOf(idx, STATUS_ORDER.length - 1)
 }
 
 const statusConfig: Record<string, { label: string; color: string; bgColor: string; icon: React.ElementType }> = {
@@ -102,7 +103,7 @@ export default function WorkflowOrderDetailPage() {
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return '—'
-        return new Date(dateString).toLocaleDateString('en-IN', {
+        return dateText(dateString, 'en-IN', {
             day: 'numeric',
             month: 'short',
             year: 'numeric',
@@ -209,7 +210,7 @@ export default function WorkflowOrderDetailPage() {
                             <h2 className="text-lg font-semibold text-gray-900 mb-2">Order Progress</h2>
                             <div className="mb-2 flex justify-between text-sm">
                                 <span className="font-medium text-gray-700">{progress}% Completed</span>
-                                <span className="text-gray-500">Est. Delivery: {order.expectedDeliveryDate ? new Date(order.expectedDeliveryDate).toLocaleDateString() : '—'}</span>
+                                <span className="text-gray-500">Est. Delivery: {order.expectedDeliveryDate ? dateText(order.expectedDeliveryDate) : '—'}</span>
                             </div>
                             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
                                 <div

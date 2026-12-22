@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Fuel, Calendar, TrendingUp, IndianRupee } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -188,7 +189,7 @@ export default function Page() {
     totalRecords: mockRecords.length,
     totalQuantity: mockRecords.reduce((sum, r) => sum + r.quantity, 0),
     totalCost: mockRecords.reduce((sum, r) => sum + r.totalCost, 0),
-    avgCostPerLiter: mockRecords.length ? mockRecords.reduce((sum, r) => sum + r.pricePerLiter, 0) / mockRecords.length : 0
+    avgCostPerLiter: mockRecords.length ? mockRecords.reduce((sum, r) => sum + r.pricePerLiter, 0) / (mockRecords.length || 1) : 0
   }), [mockRecords]);
 
   const fuelTypeColors = {
@@ -286,11 +287,11 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${fuelTypeColors[record.fuelType]}`}>
-                    {(record.fuelType ?? '').charAt(0).toUpperCase() + record.fuelType.slice(1)}
+                    {(record.fuelType ?? '').charAt(0).toUpperCase() + (record.fuelType ?? '').slice(1)}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700 flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    {new Date(record.fuelDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(record.fuelDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                 </div>
               </div>

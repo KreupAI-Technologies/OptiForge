@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Download, Upload, CheckCircle, AlertCircle, Clock, Calendar, TrendingUp } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
@@ -312,7 +313,7 @@ export default function Page() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-lg font-bold text-gray-900">
-                        {pfReturn.returnType} - {new Date(pfReturn.returnMonth).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+                        {pfReturn.returnType} - {dateText(pfReturn.returnMonth, 'en-IN', { month: 'long', year: 'numeric' })}
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[pfReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
@@ -328,14 +329,14 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(pfReturn.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(pfReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {pfReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {new Date(pfReturn.filingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(pfReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}
@@ -386,7 +387,7 @@ export default function Page() {
                     <p className="text-xs text-indigo-600 uppercase font-medium mb-2">UAN Linked</p>
                     <div className="flex items-center justify-between">
                       <p className="text-lg font-bold text-indigo-900">{pfReturn.uanLinked} / {pfReturn.eligibleEmployees}</p>
-                      <p className="text-sm font-semibold text-indigo-700">{Math.round((pfReturn.uanLinked / pfReturn.eligibleEmployees) * 100)}%</p>
+                      <p className="text-sm font-semibold text-indigo-700">{percentOf(pfReturn.uanLinked, pfReturn.eligibleEmployees)}%</p>
                     </div>
                     <div className="bg-indigo-200 rounded-full h-2 mt-2">
                       <div className="bg-indigo-600 rounded-full h-2" style={{ width: `${(pfReturn.uanLinked / pfReturn.eligibleEmployees) * 100}%` }}></div>
@@ -396,7 +397,7 @@ export default function Page() {
                     <p className="text-xs text-pink-600 uppercase font-medium mb-2">Aadhar Linked</p>
                     <div className="flex items-center justify-between">
                       <p className="text-lg font-bold text-pink-900">{pfReturn.aadharLinked} / {pfReturn.eligibleEmployees}</p>
-                      <p className="text-sm font-semibold text-pink-700">{Math.round((pfReturn.aadharLinked / pfReturn.eligibleEmployees) * 100)}%</p>
+                      <p className="text-sm font-semibold text-pink-700">{percentOf(pfReturn.aadharLinked, pfReturn.eligibleEmployees)}%</p>
                     </div>
                     <div className="bg-pink-200 rounded-full h-2 mt-2">
                       <div className="bg-pink-600 rounded-full h-2" style={{ width: `${(pfReturn.aadharLinked / pfReturn.eligibleEmployees) * 100}%` }}></div>

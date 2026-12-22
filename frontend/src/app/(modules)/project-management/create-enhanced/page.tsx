@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -282,7 +283,7 @@ export default function CreateProjectEnhancedPage() {
     const contract = parseFloat(formData.contractValue) || 0;
     if (contract > 0 && budget > 0) {
       const profit = contract - budget;
-      const percentage = ((profit / contract) * 100).toFixed(2);
+      const percentage = percentText(profit, contract, 2);
       return { profit, percentage };
     }
     return null;

@@ -90,10 +90,10 @@ export default function ForecastPage() {
 
   const totalForecastRevenue = categoryForecasts.reduce((sum, cat) => sum + cat.forecastSales, 0)
   const totalCurrentRevenue = categoryForecasts.reduce((sum, cat) => sum + cat.currentSales, 0)
-  const overallGrowth = ((totalForecastRevenue - totalCurrentRevenue) / totalCurrentRevenue) * 100
+  const overallGrowth = totalCurrentRevenue ? ((totalForecastRevenue - totalCurrentRevenue) / totalCurrentRevenue) * 100 : 0
 
   const nextMonthForecast = monthlyForecast.find(m => !m.actualRevenue)
-  const avgConfidence = categoryForecasts.length > 0 ? categoryForecasts.reduce((sum, cat) => sum + cat.confidence, 0) / categoryForecasts.length : 0
+  const avgConfidence = categoryForecasts.length > 0 ? categoryForecasts.reduce((sum, cat) => sum + cat.confidence, 0) / (categoryForecasts.length || 1) : 0
 
   return (
     <div className="w-full h-full px-4 py-2">

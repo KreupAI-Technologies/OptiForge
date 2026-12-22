@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { fieldService, TIME_SLOTS, Technician } from '@/services/field-service.service';
@@ -263,7 +264,7 @@ export function InstallationActionDialog({
               </label>
             ))}
           </div>
-          <p className="text-xs text-gray-500">{Math.round((steps.length / INSTALL_STEPS.length) * 100)}% complete</p>
+          <p className="text-xs text-gray-500">{percentOf(steps.length, INSTALL_STEPS.length)}% complete</p>
           <label className="block text-sm">
             Site notes
             <textarea className={input} rows={3} value={siteNotes} onChange={(e) => setSiteNotes(e.target.value)} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { FileText, Plus, Edit, Eye, Clock, Calendar, AlertCircle, CheckCircle, Users, Settings } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
@@ -229,7 +230,7 @@ export default function AttendancePoliciesPage() {
                 <div>
                   <span className="text-gray-500">Effective From:</span>
                   <p className="font-medium text-gray-900">
-                    {new Date(policy.effectiveFrom).toLocaleDateString('en-IN', {
+                    {dateText(policy.effectiveFrom, 'en-IN', {
                       day: 'numeric', month: 'short', year: 'numeric'
                     })}
                   </p>
@@ -255,7 +256,7 @@ export default function AttendancePoliciesPage() {
               </div>
 
               <div className="text-xs text-gray-500">
-                Last modified: {new Date(policy.lastModified).toLocaleDateString('en-IN')} by {policy.createdBy}
+                Last modified: {dateText(policy.lastModified, 'en-IN')} by {policy.createdBy}
               </div>
             </div>
 
@@ -317,7 +318,7 @@ export default function AttendancePoliciesPage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Effective From</p>
                   <p className="font-semibold text-gray-900">
-                    {new Date(selectedPolicy.effectiveFrom).toLocaleDateString('en-IN', {
+                    {dateText(selectedPolicy.effectiveFrom, 'en-IN', {
                       day: 'numeric', month: 'long', year: 'numeric'
                     })}
                   </p>
@@ -342,7 +343,7 @@ export default function AttendancePoliciesPage() {
               <div className="border-t border-gray-200 pt-4">
                 <p className="text-sm text-gray-500">
                   Created by {selectedPolicy.createdBy} • Last modified on{' '}
-                  {new Date(selectedPolicy.lastModified).toLocaleDateString('en-IN', {
+                  {dateText(selectedPolicy.lastModified, 'en-IN', {
                     day: 'numeric', month: 'long', year: 'numeric'
                   })}
                 </p>

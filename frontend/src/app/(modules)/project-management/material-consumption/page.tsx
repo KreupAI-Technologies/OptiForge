@@ -81,7 +81,7 @@ export default function MaterialConsumptionPage() {
   overused: mockConsumptions.filter(m => m.status === 'Overused').length,
   critical: mockConsumptions.filter(m => m.status === 'Critical').length,
   totalCost: mockConsumptions.reduce((sum, m) => sum + m.totalCost, 0),
-  avgVariance: (mockConsumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / mockConsumptions.length).toFixed(2),
+  avgVariance: (mockConsumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / (mockConsumptions.length || 1)).toFixed(2),
  };
 
  const filteredConsumptions = mockConsumptions.filter((consumption) => {

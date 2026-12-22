@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import crmService from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
@@ -262,7 +263,7 @@ export default function CustomFieldsPage() {
     },
     {
       label: 'Avg Usage',
-      value: Math.round(fields.reduce((sum, f) => sum + (f.usage.recordsWithValue / f.usage.totalRecords * 100), 0) / fields.length) + '%',
+      value: Math.round(fields.reduce((sum, f) => sum + percentOf(f.usage.recordsWithValue, f.usage.totalRecords), 0) / (fields.length || 1)) + '%',
       subtitle: 'Field utilization',
       icon: Target,
       color: 'from-green-500 to-green-600'
@@ -449,7 +450,7 @@ export default function CustomFieldsPage() {
         {filteredFields.map((field) => {
           const TypeIcon = getFieldTypeIcon(field.fieldType);
           const ModuleIcon = getModuleIcon(field.module);
-          const usagePercent = (field.usage.recordsWithValue / field.usage.totalRecords * 100).toFixed(1);
+          const usagePercent = String(percentOf(field.usage.recordsWithValue, field.usage.totalRecords));
 
           return (
             <div
@@ -588,7 +589,7 @@ export default function CustomFieldsPage() {
                           <p className="text-xs text-gray-500">Last Used</p>
                           <p className="text-sm font-semibold text-gray-900">
                             {field.usage.lastUsed
-                              ? new Date(field.usage.lastUsed).toLocaleDateString('en-US', {
+                              ? dateText(field.usage.lastUsed, 'en-US', {
                                   month: 'short',
                                   day: 'numeric'
                                 })

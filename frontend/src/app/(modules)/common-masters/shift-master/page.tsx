@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Clock, Sun, Moon, CalendarDays, DollarSign, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -22,7 +23,7 @@ const computeDuration = (startTime: string, endTime: string): number => {
   if (start === null || end === null) return 0;
   let diff = end - start;
   if (diff < 0) diff += 24 * 60;
-  return Math.round((diff / 60) * 100) / 100;
+  return percentOf(diff, 60) / 100;
 };
 
 export default function ShiftMasterPage() {

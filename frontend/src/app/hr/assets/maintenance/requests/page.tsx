@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Wrench, User, Clock, AlertCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -341,10 +342,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[request.assetCategory]}`}>
-                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + request.assetCategory.slice(1)}
+                    {(request.assetCategory ?? '').charAt(0).toUpperCase() + (request.assetCategory ?? '').slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + (request.priority ?? '').slice(1)} Priority
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
                     {statusLabel[request.status]}
@@ -385,7 +386,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Clock className="h-4 w-4 text-gray-500" />
-                  {new Date(request.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
@@ -409,7 +410,7 @@ export default function Page() {
                     <div>
                       <p className="text-xs text-blue-600 uppercase font-medium mb-1">Approved By</p>
                       <p className="text-sm font-semibold text-blue-900">{request.approvedBy}</p>
-                      <p className="text-xs text-blue-700">{request.approvalDate && new Date(request.approvalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
+                      <p className="text-xs text-blue-700">{request.approvalDate && dateText(request.approvalDate, 'en-IN', { day: 'numeric', month: 'short' })}</p>
                     </div>
                   )}
                 </div>
@@ -496,7 +497,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
-                  <p className="text-gray-900 font-semibold">{(detailRequest.priority ?? '').charAt(0).toUpperCase() + detailRequest.priority.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailRequest.priority ?? '').charAt(0).toUpperCase() + (detailRequest.priority ?? '').slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>

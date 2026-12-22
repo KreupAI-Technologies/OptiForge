@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
 import { exportToCsv } from '@/lib/export'
 import { projectPortfolioService, EmployeeOption, ProjectNote, TeamMember } from '@/services/project-portfolio.service'
@@ -824,7 +825,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
+    return dateText(dateString, 'en-IN', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -956,7 +957,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
                 {project.completedDeliverables} of {project.deliverables} completed
               </span>
               <span className="text-sm font-medium text-gray-900">
-                {Math.round((project.completedDeliverables / project.deliverables) * 100)}%
+                {percentOf(project.completedDeliverables, project.deliverables)}%
               </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -1656,7 +1657,7 @@ export function ProjectTimelineModal({ isOpen, onClose, project }: ProjectTimeli
 
   if (!isOpen) return null
 
-  const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
+  const fmt = (d?: string) => (d ? dateText(d, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
   const start = project?.startDate ? new Date(project.startDate).getTime() : undefined
   const end = project?.endDate ? new Date(project.endDate).getTime() : undefined
   const span = start && end && end > start ? end - start : undefined
@@ -2067,7 +2068,7 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
                 )}
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                {n.category}{n.pinned ? ' · pinned' : ''} · {n.by} · {new Date(n.at).toLocaleString('en-IN')}
+                {n.category}{n.pinned ? ' · pinned' : ''} · {n.by} · {dateTimeText(n.at, 'en-IN')}
               </p>
             </div>
           ))}

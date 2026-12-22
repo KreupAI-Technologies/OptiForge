@@ -69,7 +69,7 @@ export default function ProductionAdvancedFeaturesPage() {
           .map((r: any) => Number(r?.oee ?? r?.oeePercentage ?? r?.overallOee))
           .filter((n: number) => Number.isFinite(n));
         const avgOee = oeeVals.length
-          ? Math.round((oeeVals.reduce((a: number, b: number) => a + b, 0) / oeeVals.length) * 10) / 10
+          ? Math.round((oeeVals.reduce((a: number, b: number) => a + b, 0) / (oeeVals.length || 1)) * 10) / 10
           : null;
         setKpis({
           workOrders: woArr.length,

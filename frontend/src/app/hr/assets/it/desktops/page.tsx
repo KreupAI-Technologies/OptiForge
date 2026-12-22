@@ -205,7 +205,7 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[desktop.status]}`}>
-                  {(desktop.status ?? '').charAt(0).toUpperCase() + desktop.status.slice(1)}
+                  {(desktop.status ?? '').charAt(0).toUpperCase() + (desktop.status ?? '').slice(1)}
                 </span>
               </div>
               <div className="text-right">

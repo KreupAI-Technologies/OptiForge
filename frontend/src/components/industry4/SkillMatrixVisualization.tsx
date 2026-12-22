@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 
 // Types
@@ -155,7 +156,7 @@ export function SkillMatrixVisualization({
           {employees.map(employee => {
             const totalScore = filteredSkills.reduce((sum, skill) => sum + getSkillLevel(employee, skill.id), 0);
             const maxScore = filteredSkills.length * 5;
-            const scorePercent = Math.round((totalScore / maxScore) * 100);
+            const scorePercent = percentOf(totalScore, maxScore);
 
             return (
               <tr key={employee.id} className="hover:bg-gray-800/50">

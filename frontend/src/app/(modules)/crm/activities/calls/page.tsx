@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
@@ -356,10 +357,10 @@ export default function CallsPage() {
                       Date & Time
                     </div>
                     <div className="font-medium text-gray-900">
-                      {new Date(call.scheduledTime).toLocaleDateString()}
+                      {dateText(call.scheduledTime)}
                     </div>
                     <div className="text-sm text-gray-600">
-                      {new Date(call.scheduledTime).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(call.scheduledTime, 'en-US', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 

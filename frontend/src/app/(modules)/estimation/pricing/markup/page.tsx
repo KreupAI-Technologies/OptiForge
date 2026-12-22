@@ -174,7 +174,7 @@ export default function PricingMarkupPage() {
     }
     return Array.from(byCategory.entries())
       .map(([category, percents]) => {
-        const avg = percents.reduce((s, p) => s + p, 0) / percents.length
+        const avg = percents.reduce((s, p) => s + p, 0) / (percents.length || 1)
         return {
           category,
           defaultMarkup: avg,
@@ -212,7 +212,7 @@ export default function PricingMarkupPage() {
   }
 
   const totalProducts = markupRules.reduce((sum, r) => sum + r.products, 0)
-  const avgMarkup = markupRules.length > 0 ? markupRules.reduce((sum, r) => sum + r.markupPercent, 0) / markupRules.length : 0
+  const avgMarkup = markupRules.length > 0 ? markupRules.reduce((sum, r) => sum + r.markupPercent, 0) / (markupRules.length || 1) : 0
   const activeRules = markupRules.filter(r => r.status === 'active').length
 
   return (

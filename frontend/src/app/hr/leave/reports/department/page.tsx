@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Building, Users, TrendingUp, Calendar, Download, AlertCircle } from 'lucide-react';
@@ -92,7 +93,7 @@ export default function DepartmentReportPage() {
             totalEmployees: employees,
             totalLeaveDays,
             avgLeavesPerEmployee: employees > 0 ? Math.round(totalLeaveDays / employees) : 0,
-            utilizationRate: employees > 0 ? Math.min(100, Math.round((totalLeaveDays / (employees * 24)) * 100)) : 0,
+            utilizationRate: employees > 0 ? Math.min(100, percentOf(totalLeaveDays, employees * 24)) : 0,
             pendingApplications: pending,
             topLeaveType,
             teamAvailability: 100,
@@ -220,7 +221,7 @@ export default function DepartmentReportPage() {
     const totalLeaves = departmentData.reduce((sum, d) => sum + d.totalLeaveDays, 0);
     const totalPending = departmentData.reduce((sum, d) => sum + d.pendingApplications, 0);
     const avgUtilization = departmentData.length > 0
-      ? departmentData.reduce((sum, d) => sum + d.utilizationRate, 0) / departmentData.length
+      ? departmentData.reduce((sum, d) => sum + d.utilizationRate, 0) / (departmentData.length || 1)
       : 0;
     return { totalEmployees, totalLeaves, totalPending, avgUtilization };
   }, [departmentData]);

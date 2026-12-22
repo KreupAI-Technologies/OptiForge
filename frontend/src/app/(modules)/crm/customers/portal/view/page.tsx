@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -660,7 +661,7 @@ export default function CustomerPortalViewPage() {
                             </span>
                           </div>
                           <div className="text-sm text-gray-600">
-                            {new Date(order.date).toLocaleDateString()} • {order.items} items • ${(order.total ?? 0).toLocaleString()}
+                            {dateText(order.date)} • {order.items} items • ${(order.total ?? 0).toLocaleString()}
                           </div>
                         </div>
                         <button
@@ -687,7 +688,7 @@ export default function CustomerPortalViewPage() {
                         <div className="flex justify-between items-center">
                           <div>
                             <div className="font-medium">{invoice.invoiceNumber}</div>
-                            <div className="text-sm text-gray-600">Due: {new Date(invoice.dueDate).toLocaleDateString()}</div>
+                            <div className="text-sm text-gray-600">Due: {dateText(invoice.dueDate)}</div>
                           </div>
                           <div className="text-right">
                             <div className="font-semibold">${(invoice.amount ?? 0).toLocaleString()}</div>
@@ -770,7 +771,7 @@ export default function CustomerPortalViewPage() {
                             </span>
                           </div>
                           <div className="text-sm text-gray-600">
-                            Order Date: {new Date(order.date).toLocaleDateString()}
+                            Order Date: {dateText(order.date)}
                           </div>
                         </div>
                         <div className="text-right">
@@ -862,7 +863,7 @@ export default function CustomerPortalViewPage() {
                             </span>
                           </div>
                           <div className="text-sm text-gray-600">
-                            Issued: {new Date(invoice.date).toLocaleDateString()} • Due: {new Date(invoice.dueDate).toLocaleDateString()}
+                            Issued: {dateText(invoice.date)} • Due: {dateText(invoice.dueDate)}
                           </div>
                         </div>
                         <div className="text-right">
@@ -943,7 +944,7 @@ export default function CustomerPortalViewPage() {
                           </div>
                           <div className="text-sm text-gray-600 space-y-1 ml-8">
                             <div>Invoice: <span className="font-medium">{receipt.invoiceNumber}</span></div>
-                            <div>Payment Date: {new Date(receipt.date).toLocaleDateString()}</div>
+                            <div>Payment Date: {dateText(receipt.date)}</div>
                             <div>Payment Method: <span className="font-medium">{receipt.paymentMethod}</span></div>
                             <div>Transaction ID: <span className="font-mono text-xs">{receipt.transactionId}</span></div>
                           </div>
@@ -1088,7 +1089,7 @@ export default function CustomerPortalViewPage() {
                       {statementTransactions.map((transaction) => (
                         <tr key={transaction.id} className="hover:bg-gray-50">
                           <td className="px-3 py-2 whitespace-nowrap text-sm">
-                            {new Date(transaction.date).toLocaleDateString()}
+                            {dateText(transaction.date)}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -1173,8 +1174,8 @@ export default function CustomerPortalViewPage() {
                             </span>
                           </div>
                           <div className="text-sm text-gray-600 mb-3">
-                            {ticket.ticketNumber} • Created: {new Date(ticket.createdAt).toLocaleDateString()} •
-                            Last Update: {new Date(ticket.lastUpdate).toLocaleDateString()}
+                            {ticket.ticketNumber} • Created: {dateText(ticket.createdAt)} •
+                            Last Update: {dateText(ticket.lastUpdate)}
                           </div>
                           <div className="flex items-center gap-2">
                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTicketStatusColor(ticket.status)}`}>
@@ -1232,7 +1233,7 @@ export default function CustomerPortalViewPage() {
                               <span>•</span>
                               <span>{document.size}</span>
                               <span>•</span>
-                              <span>Uploaded {new Date(document.uploadDate).toLocaleDateString()}</span>
+                              <span>Uploaded {dateText(document.uploadDate)}</span>
                             </div>
                           </div>
                         </div>
@@ -1267,7 +1268,7 @@ export default function CustomerPortalViewPage() {
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h3 className="text-xl font-bold">{selectedOrder.orderNumber}</h3>
-                <p className="text-sm text-gray-500">Order Date: {new Date(selectedOrder.date).toLocaleDateString()}</p>
+                <p className="text-sm text-gray-500">Order Date: {dateText(selectedOrder.date)}</p>
               </div>
               <button
                 onClick={() => setShowOrderModal(false)}
@@ -1332,7 +1333,7 @@ export default function CustomerPortalViewPage() {
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h3 className="text-xl font-bold">{selectedInvoice.invoiceNumber}</h3>
-                <p className="text-sm text-gray-500">Issue Date: {new Date(selectedInvoice.date).toLocaleDateString()}</p>
+                <p className="text-sm text-gray-500">Issue Date: {dateText(selectedInvoice.date)}</p>
               </div>
               <button
                 onClick={() => setShowInvoiceModal(false)}
@@ -1356,7 +1357,7 @@ export default function CustomerPortalViewPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Due Date</p>
-                  <p className="text-lg font-semibold">{new Date(selectedInvoice.dueDate).toLocaleDateString()}</p>
+                  <p className="text-lg font-semibold">{dateText(selectedInvoice.dueDate)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Days Until Due</p>
@@ -1408,7 +1409,7 @@ export default function CustomerPortalViewPage() {
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h3 className="text-xl font-bold">{selectedReceipt.receiptNumber}</h3>
-                <p className="text-sm text-gray-500">Payment Date: {new Date(selectedReceipt.date).toLocaleDateString()}</p>
+                <p className="text-sm text-gray-500">Payment Date: {dateText(selectedReceipt.date)}</p>
               </div>
               <button
                 onClick={() => setShowReceiptModal(false)}
@@ -1474,7 +1475,7 @@ export default function CustomerPortalViewPage() {
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h3 className="text-xl font-bold">{selectedDocument.name}</h3>
-                <p className="text-sm text-gray-500">Uploaded: {new Date(selectedDocument.uploadDate).toLocaleDateString()}</p>
+                <p className="text-sm text-gray-500">Uploaded: {dateText(selectedDocument.uploadDate)}</p>
               </div>
               <button
                 onClick={() => setShowDocumentModal(false)}
@@ -1650,7 +1651,7 @@ export default function CustomerPortalViewPage() {
                 <dt className="text-gray-500">Assigned to</dt>
                 <dd className="col-span-2">{ticketDetail.assignedToName || 'Unassigned'}</dd>
                 <dt className="text-gray-500">Created</dt>
-                <dd className="col-span-2">{ticketDetail.createdAt ? new Date(ticketDetail.createdAt).toLocaleString() : '—'}</dd>
+                <dd className="col-span-2">{ticketDetail.createdAt ? dateTimeText(ticketDetail.createdAt) : '—'}</dd>
                 {ticketDetail.resolution && (
                   <>
                     <dt className="text-gray-500">Resolution</dt>

@@ -295,6 +295,9 @@ export class AfterSalesPagesService {
       { method: 'PUT', body: JSON.stringify(body) },
     );
   }
+  static createPartsReturn<T = any>(body: any): Promise<T> {
+    return request<T>('/after-sales/parts/returns', { method: 'POST', body: JSON.stringify(body) });
+  }
   static updatePartsReturn<T = any>(id: string, body: any): Promise<T> {
     return request<T>(
       `/after-sales/parts/returns/${encodeURIComponent(id)}`,

@@ -111,7 +111,7 @@ export default function Page() {
     approved: rows.filter(c => c.status === 'approved').length,
     rejected: rows.filter(c => c.status === 'rejected').length,
     avgEligibilityScore: rows.length
-      ? Math.round(rows.reduce((sum, c) => sum + c.eligibilityScore, 0) / rows.length)
+      ? Math.round(rows.reduce((sum, c) => sum + c.eligibilityScore, 0) / (rows.length || 1))
       : 0
   };
 
@@ -597,7 +597,7 @@ export default function Page() {
                     selectedCandidate.backgroundCheckStatus === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                     'bg-red-100 text-red-700'
                   }`}>
-                    {(selectedCandidate.backgroundCheckStatus ?? '').charAt(0).toUpperCase() + selectedCandidate.backgroundCheckStatus.slice(1)}
+                    {(selectedCandidate.backgroundCheckStatus ?? '').charAt(0).toUpperCase() + (selectedCandidate.backgroundCheckStatus ?? '').slice(1)}
                   </span>
                 </div>
               </div>

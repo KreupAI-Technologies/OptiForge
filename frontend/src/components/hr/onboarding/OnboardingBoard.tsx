@@ -117,7 +117,7 @@ export default function OnboardingBoard({
   }, [rows, statusFilter, search]);
 
   const focusState = (r: Onboarding) => {
-    if (!focus?.length) return `${STAGE_LABEL[r.currentStage]}`;
+    if (!focus?.length) return STAGE_LABEL[r.currentStage] ?? r.currentStage;
     return focus
       .map((k) => {
         if (k === 'documents') {
@@ -218,7 +218,7 @@ export default function OnboardingBoard({
                     <td className="px-3 py-2">{day(r.actualJoiningDate ?? r.expectedJoiningDate)}<p className="text-xs text-gray-500">{r.actualJoiningDate ? 'joined' : 'expected'}</p></td>
                     <td className="px-3 py-2 text-xs">{focusState(r)}</td>
                     <td className="px-3 py-2 w-32"><div className="h-2 bg-gray-100 rounded"><div className="h-2 bg-blue-600 rounded" style={{ width: `${r.completionPercentage}%` }} /></div><p className="text-xs text-gray-500">{r.completionPercentage}%</p></td>
-                    <td className="px-3 py-2"><Badge value={STATUS_LABEL[r.status]} /></td>
+                    <td className="px-3 py-2"><Badge value={STATUS_LABEL[r.status] ?? r.status} /></td>
                   </tr>
                 ))
               )}

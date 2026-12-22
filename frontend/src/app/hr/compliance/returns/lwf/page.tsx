@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { Users, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
@@ -299,7 +300,7 @@ export default function Page() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-lg font-bold text-gray-900">
-                        LWF Return - {new Date(lwfReturn.returnMonth).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+                        LWF Return - {dateText(lwfReturn.returnMonth, 'en-IN', { month: 'long', year: 'numeric' })}
                       </h3>
                       <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[lwfReturn.status]}`}>
                         <StatusIcon className="h-3 w-3" />
@@ -315,14 +316,14 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(lwfReturn.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(lwfReturn.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   {lwfReturn.filingDate && (
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Filing Date</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {new Date(lwfReturn.filingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(lwfReturn.filingDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}

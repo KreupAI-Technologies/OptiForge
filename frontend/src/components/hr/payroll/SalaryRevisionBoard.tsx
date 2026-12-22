@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -49,7 +50,7 @@ const Status = ({ s }: { s: string }) => (
 
 const inr = (v: unknown) => `₹${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const empName = (e: EmployeeSalary) => e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode;
-const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const fmtDate = (d?: string | null) => (d ? dateText(d, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
 type Dialog =
   | { kind: 'propose'; employee?: EmployeeSalary }
@@ -502,7 +503,7 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
 
 function avg(rows: SalaryRevision[]): string {
   if (!rows.length) return '0';
-  return (rows.reduce((t, r) => t + Number(r.incrementPercent), 0) / rows.length).toFixed(1);
+  return (rows.reduce((t, r) => t + Number(r.incrementPercent), 0) / (rows.length || 1)).toFixed(1);
 }
 
 function ProposeDialog({
@@ -603,7 +604,7 @@ function ProposeDialog({
       </Field>
       {emp && (
         <p className="text-sm text-gray-700 mt-2">
-          Gross {inr(current)} → <strong>{inr(revised)}</strong> ({current ? (((revised - current) / current) * 100).toFixed(2) : '0'}%)
+          Gross {inr(current)} → <strong>{inr(revised)}</strong> ({current ? percentText(revised - current, current, 2) : '0'}%)
           {revised < current && revisionType !== 'correction' && <span className="text-red-600"> — only a correction can reduce salary</span>}
         </p>
       )}

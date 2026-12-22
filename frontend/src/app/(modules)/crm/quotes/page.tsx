@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { FileText, Plus, Search, DollarSign, TrendingUp, CheckCircle, Clock, XCircle, Calendar, User, Building2, Download, Send, Eye, Edit, Copy, Trash2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -113,7 +114,7 @@ export default function QuotesPage() {
     acceptanceRate: quotes.filter(q => ['sent', 'viewed', 'accepted', 'rejected'].includes(q.status)).length > 0
       ? (quotes.filter(q => q.status === 'accepted').length / quotes.filter(q => ['sent', 'viewed', 'accepted', 'rejected'].includes(q.status)).length) * 100
       : 0,
-    avgDealSize: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.finalAmount, 0) / quotes.length : 0,
+    avgDealSize: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.finalAmount, 0) / (quotes.length || 1) : 0,
   };
 
   const getStatusColor = (status: string) => {
@@ -429,7 +430,7 @@ export default function QuotesPage() {
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Discount</div>
                     <div className="text-lg font-bold text-orange-900">
-                      {quote.discount > 0 ? `$${(quote.discount / 1000).toFixed(0)}K (${((quote.discount / quote.amount) * 100).toFixed(0)}%)` : 'None'}
+                      {quote.discount > 0 ? `$${(quote.discount / 1000).toFixed(0)}K (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
                     </div>
                   </div>
 
@@ -458,7 +459,7 @@ export default function QuotesPage() {
                     <Calendar className="w-4 h-4 text-gray-600" />
                     <span className="text-gray-600">Valid until: </span>
                     <span className={`font-medium ${isExpiringSoon(quote.validUntil) ? 'text-orange-600' : 'text-gray-900'}`}>
-                      {new Date(quote.validUntil).toLocaleDateString()}
+                      {dateText(quote.validUntil)}
                     </span>
                   </div>
                 </div>
@@ -466,9 +467,9 @@ export default function QuotesPage() {
                 {/* Timeline */}
                 <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-600">
                   <div className="flex gap-2">
-                    <span>Created: {new Date(quote.createdDate).toLocaleDateString()}</span>
-                    {quote.sentDate && <span>• Sent: {new Date(quote.sentDate).toLocaleDateString()}</span>}
-                    {quote.acceptedDate && <span>• Accepted: {new Date(quote.acceptedDate).toLocaleDateString()}</span>}
+                    <span>Created: {dateText(quote.createdDate)}</span>
+                    {quote.sentDate && <span>• Sent: {dateText(quote.sentDate)}</span>}
+                    {quote.acceptedDate && <span>• Accepted: {dateText(quote.acceptedDate)}</span>}
                   </div>
                 </div>
               </div>

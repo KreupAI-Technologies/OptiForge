@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { BookOpen, Download, FileText, Users, Calendar, CheckCircle, Plus } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
@@ -266,7 +267,7 @@ export default function Page() {
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600 uppercase font-medium mb-1">Format</p>
                 <span className={`inline-block px-2 py-1 text-xs font-semibold rounded ${formatBadgeColors[register.format]}`}>
-                  {register.format === 'both' ? 'Both' : (register.format ?? '').charAt(0).toUpperCase() + register.format.slice(1)}
+                  {register.format === 'both' ? 'Both' : (register.format ?? '').charAt(0).toUpperCase() + (register.format ?? '').slice(1)}
                 </span>
               </div>
             </div>
@@ -291,7 +292,7 @@ export default function Page() {
                 <div>
                   <span className="text-gray-600">Last Updated:</span>
                   <span className="font-semibold text-gray-900 ml-1">
-                    {new Date(register.lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(register.lastUpdated, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                 </div>
               </div>

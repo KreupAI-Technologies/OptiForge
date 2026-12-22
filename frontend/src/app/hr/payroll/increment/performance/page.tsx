@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Award, Search, Calendar, Users, DollarSign, TrendingUp, Star, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
@@ -283,7 +284,7 @@ export default function PerformanceIncrementPage() {
                 </p>
                 <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  Performance Score: {inc.performanceScore}% • Effective: {new Date(inc.effectiveDate).toLocaleDateString('en-IN')}
+                  Performance Score: {inc.performanceScore}% • Effective: {dateText(inc.effectiveDate, 'en-IN')}
                 </p>
               </div>
               <div className="text-right">
@@ -339,7 +340,7 @@ export default function PerformanceIncrementPage() {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-green-700">Effective Date</span>
-                    <span className="font-medium text-green-900">{new Date(inc.effectiveDate).toLocaleDateString('en-IN')}</span>
+                    <span className="font-medium text-green-900">{dateText(inc.effectiveDate, 'en-IN')}</span>
                   </div>
                 </div>
               </div>
@@ -367,7 +368,7 @@ export default function PerformanceIncrementPage() {
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between text-xs text-gray-600">
                   <div>
-                    <span className="font-semibold">Approved by:</span> {inc.approvedBy} on {inc.approvedDate && new Date(inc.approvedDate).toLocaleDateString('en-IN')}
+                    <span className="font-semibold">Approved by:</span> {inc.approvedBy} on {inc.approvedDate && dateText(inc.approvedDate, 'en-IN')}
                   </div>
                   {inc.remarks && (
                     <span className="italic">{inc.remarks}</span>

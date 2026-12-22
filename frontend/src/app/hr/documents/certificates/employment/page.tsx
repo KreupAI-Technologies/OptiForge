@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Briefcase, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { openCertificateLetter } from '@/lib/hr-certificate-letter';
@@ -377,7 +378,7 @@ export default function EmploymentCertificatePage() {
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{request.purpose}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">Request ID: {request.id}</p>
@@ -388,7 +389,7 @@ export default function EmploymentCertificatePage() {
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(request.requestDate).toLocaleDateString('en-IN')}
+                  {dateText(request.requestDate, 'en-IN')}
                 </p>
               </div>
               <div>
@@ -427,13 +428,13 @@ export default function EmploymentCertificatePage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
                   <p className="text-sm font-semibold text-gray-900">{request.approvedBy}</p>
-                  <p className="text-xs text-gray-500">{new Date(request.approvedOn!).toLocaleDateString('en-IN')}</p>
+                  <p className="text-xs text-gray-500">{dateText(request.approvedOn!, 'en-IN')}</p>
                 </div>
                 {request.generatedOn && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Generated On</p>
                     <p className="text-sm font-semibold text-gray-900">
-                      {new Date(request.generatedOn).toLocaleDateString('en-IN')}
+                      {dateText(request.generatedOn, 'en-IN')}
                     </p>
                   </div>
                 )}
@@ -441,7 +442,7 @@ export default function EmploymentCertificatePage() {
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivered On</p>
                     <p className="text-sm font-semibold text-gray-900">
-                      {new Date(request.deliveredOn).toLocaleDateString('en-IN')}
+                      {dateText(request.deliveredOn, 'en-IN')}
                     </p>
                   </div>
                 )}

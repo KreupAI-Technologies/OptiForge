@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Plus, RefreshCw, Search } from 'lucide-react';
@@ -201,7 +202,7 @@ export function ComplaintsBoard() {
     const active = rows.filter((r) => !['resolved', 'closed'].includes(r.status));
     const resp = rows.map((r) => r.responseHours).filter((x): x is number => x != null);
     const res = rows.map((r) => r.resolutionHours).filter((x): x is number => x != null);
-    const avg = (xs: number[]) => (xs.length ? `${Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10} h` : '—');
+    const avg = (xs: number[]) => (xs.length ? `${Math.round((xs.reduce((a, b) => a + b, 0) / (xs.length || 1)) * 10) / 10} h` : '—');
     return [
       ['Open', active.length],
       ['Critical open', active.filter((r) => r.priority === 'critical').length],
@@ -295,7 +296,7 @@ export function ComplaintsBoard() {
                     ) : (
                       c.customerName
                     )}{' '}
-                    · {c.category} · {new Date(c.createdAt).toLocaleString()} {c.assignedTo ? `· ${c.assignedTo}` : ''}
+                    · {c.category} · {dateTimeText(c.createdAt)} {c.assignedTo ? `· ${c.assignedTo}` : ''}
                     {c.serviceRequestNumber ? ` · ${c.serviceRequestNumber}` : ''}
                   </p>
                 </button>
@@ -320,7 +321,7 @@ export function ComplaintsBoard() {
                   <ol className="text-xs text-gray-600 space-y-0.5">
                     {(c.history ?? []).map((h, i) => (
                       <li key={i}>
-                        {new Date(h.at).toLocaleString()} · {h.action} by {h.by}
+                        {dateTimeText(h.at)} · {h.action} by {h.by}
                         {h.notes ? `: ${h.notes}` : ''}
                       </li>
                     ))}

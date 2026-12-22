@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react'
 import {
   Clock,
@@ -132,7 +133,7 @@ export default function ARAgingPage() {
   }, [arData])
 
   const getCreditUtilization = (outstanding: number, limit: number) => {
-    return Math.round((outstanding / limit) * 100)
+    return percentOf(outstanding, limit)
   }
 
   const getUtilizationColor = (utilization: number) => {
@@ -339,35 +340,35 @@ export default function ARAgingPage() {
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
                   <h4 className="text-xs font-semibold text-green-900 mb-2">Current (0-30)</h4>
                   <p className="text-xl font-bold text-green-900">₹{(record.current / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-green-600 mt-1">{((record.current / record.totalOutstanding) * 100).toFixed(0)}%</p>
+                  <p className="text-xs text-green-600 mt-1">{percentText(record.current, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 30-60 days */}
                 <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
                   <h4 className="text-xs font-semibold text-yellow-900 mb-2">30-60 days</h4>
                   <p className="text-xl font-bold text-yellow-900">₹{(record.days30to60 / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-yellow-600 mt-1">{((record.days30to60 / record.totalOutstanding) * 100).toFixed(0)}%</p>
+                  <p className="text-xs text-yellow-600 mt-1">{percentText(record.days30to60, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 60-90 days */}
                 <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
                   <h4 className="text-xs font-semibold text-orange-900 mb-2">60-90 days</h4>
                   <p className="text-xl font-bold text-orange-900">₹{(record.days60to90 / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-orange-600 mt-1">{((record.days60to90 / record.totalOutstanding) * 100).toFixed(0)}%</p>
+                  <p className="text-xs text-orange-600 mt-1">{percentText(record.days60to90, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 90-120 days */}
                 <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
                   <h4 className="text-xs font-semibold text-red-900 mb-2">90-120 days</h4>
                   <p className="text-xl font-bold text-red-900">₹{(record.days90to120 / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-red-600 mt-1">{((record.days90to120 / record.totalOutstanding) * 100).toFixed(0)}%</p>
+                  <p className="text-xs text-red-600 mt-1">{percentText(record.days90to120, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* Over 120 days */}
                 <div className="bg-gradient-to-br from-rose-50 to-rose-100 rounded-lg p-3 border border-rose-200">
                   <h4 className="text-xs font-semibold text-rose-900 mb-2">Over 120 days</h4>
                   <p className="text-xl font-bold text-rose-900">₹{(record.over120 / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-rose-600 mt-1">{((record.over120 / record.totalOutstanding) * 100).toFixed(0)}%</p>
+                  <p className="text-xs text-rose-600 mt-1">{percentText(record.over120, record.totalOutstanding, 0)}%</p>
                 </div>
               </div>
 
@@ -376,7 +377,7 @@ export default function ARAgingPage() {
                 <div>
                   <p className="text-xs text-gray-600">Oldest Invoice</p>
                   <p className="text-sm font-semibold text-gray-900">{record.oldestInvoice}</p>
-                  <p className="text-xs text-gray-500">{new Date(record.oldestInvoiceDate).toLocaleDateString('en-IN')}</p>
+                  <p className="text-xs text-gray-500">{dateText(record.oldestInvoiceDate, 'en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Credit Limit</p>
@@ -392,7 +393,7 @@ export default function ARAgingPage() {
                 <div>
                   <p className="text-xs text-gray-600">Last Payment</p>
                   <p className="text-sm font-semibold text-gray-900">₹{(record.lastPaymentAmount / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-gray-500">{new Date(record.lastPaymentDate).toLocaleDateString('en-IN')}</p>
+                  <p className="text-xs text-gray-500">{dateText(record.lastPaymentDate, 'en-IN')}</p>
                 </div>
               </div>
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -9,7 +10,7 @@ import { exportToCsv } from '@/lib/export';
 
 /** Runs of the system's scheduled jobs (scheduled_job_runs, kept 30 days). */
 
-const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '—');
+const fmt = (v?: string | null) => (v ? dateTimeText(v) : '—');
 const dur = (ms?: number | null) => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 const TONE: Record<string, string> = {
   done: 'bg-green-100 text-green-700',

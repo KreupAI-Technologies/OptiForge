@@ -182,7 +182,9 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
   const escalationTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
 
   // Check if push notifications are supported
-  const isPushSupported = typeof window !== 'undefined' && 'Notification' in window;
+  // (after mount, so the first render matches the server's).
+  const [isPushSupported, setIsPushSupported] = useState(false);
+  useEffect(() => setIsPushSupported('Notification' in window), []);
 
   // Load preferences from localStorage
   useEffect(() => {

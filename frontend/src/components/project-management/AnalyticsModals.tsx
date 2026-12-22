@@ -1,4 +1,5 @@
 'use client';
+import { dateTimeText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 
 import { useEffect, useState } from 'react';
@@ -1555,8 +1556,8 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
               <div>
                 <p className="font-medium text-gray-900">{r.name} · {r.frequency}</p>
                 <p className="text-xs text-gray-500">
-                  To {(r.recipients ?? []).join(', ')} · next {r.nextRunAt ? new Date(r.nextRunAt).toLocaleString() : '—'}
-                  {r.lastRunAt ? ` · last ${new Date(r.lastRunAt).toLocaleString()}` : ''}
+                  To {(r.recipients ?? []).join(', ')} · next {r.nextRunAt ? dateTimeText(r.nextRunAt) : '—'}
+                  {r.lastRunAt ? ` · last ${dateTimeText(r.lastRunAt)}` : ''}
                 </p>
               </div>
               <div className="flex gap-2">

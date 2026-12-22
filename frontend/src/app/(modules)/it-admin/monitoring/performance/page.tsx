@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import { Gauge, RefreshCw } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -61,7 +62,7 @@ function MetricChart({ data, hours, metric }: { data: PerformancePointDto[]; hou
               />
               <YAxis tick={{ fontSize: 11, fill: '#6b7280' }} tickLine={false} axisLine={false} width={48} />
               <Tooltip
-                labelFormatter={(v: string) => new Date(v).toLocaleString()}
+                labelFormatter={(v: string) => dateTimeText(v)}
                 formatter={(v: number) => [`${v}${metric.unit}`, metric.title]}
                 cursor={{ stroke: '#9ca3af', strokeDasharray: '3 3' }}
               />
@@ -197,7 +198,7 @@ export default function PerformancePage() {
                   <tbody>
                     {(data.series ?? []).map((p) => (
                       <tr key={p.at} className="border-b border-gray-100">
-                        <td className="py-1 pr-3">{new Date(p.at).toLocaleString()}</td>
+                        <td className="py-1 pr-3">{dateTimeText(p.at)}</td>
                         {CHARTS.map((m) => (
                           <td key={m.key} className="py-1 pr-3 text-right tabular-nums">
                             {p[m.key] ?? '-'}

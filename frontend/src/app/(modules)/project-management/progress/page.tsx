@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
@@ -126,14 +127,14 @@ export default function DailyProgressPage() {
  const stats = {
   totalEntries: entries.length,
   todayEntries: todayEntries.length,
-  avgCompletion: entries.length ? Math.round(entries.reduce((sum, e) => sum + e.completionPercent, 0) / entries.length) : 0,
+  avgCompletion: entries.length ? Math.round(entries.reduce((sum, e) => sum + e.completionPercent, 0) / (entries.length || 1)) : 0,
   totalLabor: entries.reduce((sum, e) => sum + e.laborDeployed, 0),
   totalHours: entries.reduce((sum, e) => sum + e.hoursWorked, 0),
   safetyIncidents: entries.reduce((sum, e) => sum + e.safetyIncidents, 0),
  };
 
  const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('en-IN', {
+  return dateText(dateString, 'en-IN', {
    day: '2-digit',
    month: 'short',
    year: 'numeric',

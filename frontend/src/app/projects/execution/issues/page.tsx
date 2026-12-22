@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { AlertCircle, Search, Filter, PlusCircle, Download, Clock, User, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -410,7 +411,7 @@ export default function IssueTrackingPage() {
                   <span className="text-sm font-medium text-gray-900">{issue.reportedBy}</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {new Date(issue.reportedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(issue.reportedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
 
@@ -420,7 +421,7 @@ export default function IssueTrackingPage() {
                   <User className="h-4 w-4 text-gray-400" />
                   <span className="text-sm font-medium text-gray-900">{issue.assignedTo}</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Target: {new Date(issue.targetDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                <p className="text-xs text-gray-500 mt-1">Target: {dateText(issue.targetDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               </div>
 
               <div>
@@ -431,7 +432,7 @@ export default function IssueTrackingPage() {
                 </div>
                 {issue.resolvedDate && (
                   <p className="text-xs text-green-600 mt-1">
-                    Resolved: {new Date(issue.resolvedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    Resolved: {dateText(issue.resolvedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 )}
               </div>

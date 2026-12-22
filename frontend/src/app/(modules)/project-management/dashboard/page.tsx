@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -102,7 +103,7 @@ export default function ProjectDashboardPage() {
             available,
             utilization: Number(
               r.utilization ?? r.utilizationPercentage ??
-              (allocated + available > 0 ? Math.round((allocated / (allocated + available)) * 100) : 0),
+              (allocated + available > 0 ? percentOf(allocated, allocated + available) : 0),
             ),
           };
         });
@@ -140,7 +141,7 @@ export default function ProjectDashboardPage() {
     const totalBudget = recentProjects.reduce((s, p) => s + (p.budget || 0), 0);
     const spentAmount = recentProjects.reduce((s, p) => s + (p.spent || 0), 0);
     const resourceUtilization = resourceData.length
-      ? Math.round(resourceData.reduce((s, r) => s + (r.utilization || 0), 0) / resourceData.length)
+      ? Math.round(resourceData.reduce((s, r) => s + (r.utilization || 0), 0) / (resourceData.length || 1))
       : 0;
     const avgProjectHealth = totalProjects
       ? Math.round(recentProjects.reduce((s, p) => s + (p.progress || 0), 0) / totalProjects)
@@ -268,7 +269,7 @@ export default function ProjectDashboardPage() {
         />
         <StatHighlight
           label="Budget Utilization"
-          value={stats.totalBudget > 0 ? Math.round((stats.spentAmount / stats.totalBudget) * 100) + '%' : '—'}
+          value={stats.totalBudget > 0 ? percentOf(stats.spentAmount, stats.totalBudget) + '%' : '—'}
           subValue={`${formatCurrency(stats.spentAmount)} spent`}
           icon={DollarSign}
           colorClass="bg-emerald-600"
@@ -295,7 +296,7 @@ export default function ProjectDashboardPage() {
           income={stats.actualRevenue}
           expenditure={stats.spentAmount}
           profit={stats.actualRevenue - stats.spentAmount}
-          margin={((stats.actualRevenue - stats.spentAmount) / stats.actualRevenue) * 100}
+          margin={percentOf(stats.actualRevenue - stats.spentAmount, stats.actualRevenue)}
         />
 
         <PremiumCard className="p-4">
@@ -381,7 +382,7 @@ export default function ProjectDashboardPage() {
                 <div className="flex items-center justify-between pt-2 border-t border-gray-50">
                   <div className="flex items-center gap-1.5 text-gray-400">
                     <Calendar className="w-3 h-3" />
-                    <span className="text-[8px] font-bold">{project.dueDate ? new Date(project.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'No end date'}</span>
+                    <span className="text-[8px] font-bold">{project.dueDate ? dateText(project.dueDate, 'en-IN', { day: '2-digit', month: 'short' }) : 'No end date'}</span>
                   </div>
                   <p className="text-[8px] font-black text-gray-900 uppercase tracking-tight">BUDGET: {Math.round(project.spent / 100000)}L / {Math.round(project.budget / 100000)}L</p>
                 </div>
@@ -413,7 +414,7 @@ export default function ProjectDashboardPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-gray-400">
                       <Calendar className="w-3 h-3" />
-                      <span className="text-[8px] font-bold">{new Date(milestone.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                      <span className="text-[8px] font-bold">{dateText(milestone.date, 'en-IN', { day: '2-digit', month: 'short' })}</span>
                     </div>
                     <span className={`text-[8px] font-black uppercase tracking-tight px-1.5 py-0.5 rounded-md ${milestone.days < 0 ? 'bg-rose-50 text-rose-600' :
                       milestone.days === 0 ? 'bg-orange-50 text-orange-600' :
@@ -433,24 +434,6 @@ export default function ProjectDashboardPage() {
           </Link>
         </div>
       </div>
-
-      {/* Bottom Intelligence Pannel Placeholder */}
-      <PremiumCard className="p-6 text-center bg-gradient-to-br from-indigo-900 via-blue-900 to-indigo-950 text-white relative overflow-hidden group rounded-2xl">
-        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 group-hover:scale-110 transition-transform duration-[10s]"></div>
-        <div className="relative z-10">
-          <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-4 backdrop-blur-md border border-white/10 shadow-xl">
-            <Zap className="w-6 h-6 text-blue-400" />
-          </div>
-          <h2 className="text-2xl font-black tracking-tight mb-2 italic">Next-Gen Predictive AI</h2>
-          <p className="text-blue-200/60 font-black uppercase tracking-widest text-[10px] mb-4 max-w-sm mx-auto leading-relaxed">System is synthesizing historical performance for neural forecasting</p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white text-indigo-900 rounded-lg font-black uppercase tracking-tight text-[9px] shadow-xl transform hover:scale-105 active:scale-95 transition-all">
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Enable Neural Insights</span>
-          </div>
-        </div>
-        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-blue-600/20 rounded-full blur-[60px] group-hover:bg-blue-400/30 transition-all duration-700"></div>
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-indigo-600/20 rounded-full blur-[60px] group-hover:bg-indigo-400/30 transition-all duration-700"></div>
-      </PremiumCard>
 
       {/* Modals */}
       <CreateProjectModal

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { Network, Search, Filter, Expand, PlusCircle, ChevronRight, ChevronDown, CheckCircle2, Download, Users, DollarSign, Calendar, Minimize2, AlertCircle } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -481,7 +482,7 @@ function WbsTree({
                       <p className="text-xs text-gray-500 mb-1">Duration</p>
                       <p className="font-medium text-gray-900 flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {new Date(node.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} - {new Date(node.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                        {dateText(node.startDate, 'en-IN', { day: 'numeric', month: 'short' })} - {dateText(node.endDate, 'en-IN', { day: 'numeric', month: 'short' })}
                       </p>
                     </div>
                     <div>

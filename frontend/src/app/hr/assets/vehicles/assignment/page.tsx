@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { UserCheck, Car, Calendar, MapPin, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -283,7 +284,7 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[assignment.status]}`}>
-                      {(assignment.status ?? '').charAt(0).toUpperCase() + assignment.status.slice(1)}
+                      {(assignment.status ?? '').charAt(0).toUpperCase() + (assignment.status ?? '').slice(1)}
                     </span>
                   </div>
                 </div>
@@ -307,11 +308,11 @@ export default function Page() {
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium">Assignment Date</p>
                     <p className="text-sm font-semibold text-gray-900">
-                      {new Date(assignment.assignmentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(assignment.assignmentDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                     {assignment.returnDate && (
                       <p className="text-xs text-gray-600">
-                        Returned: {new Date(assignment.returnDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        Returned: {dateText(assignment.returnDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     )}
                   </div>
@@ -378,7 +379,7 @@ export default function Page() {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-bold text-gray-900">Assignment Details</h2>
               <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[selected.status]}`}>
-                {(selected.status ?? '').charAt(0).toUpperCase() + selected.status.slice(1)}
+                {(selected.status ?? '').charAt(0).toUpperCase() + (selected.status ?? '').slice(1)}
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">

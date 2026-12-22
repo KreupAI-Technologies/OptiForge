@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Users, Filter, X, Clock, Calendar, AlertCircle } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -346,7 +347,7 @@ export default function TeamCalendarPage() {
                     <div className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-white ${leave.leaveColor}`}>
                       {leave.leaveTypeCode}
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">{new Date(leave.fromDate).toLocaleDateString()}</div>
+                    <div className="text-xs text-gray-500 mt-1">{dateText(leave.fromDate)}</div>
                   </div>
                 </div>
               ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, ThumbsUp, ThumbsDown, BookOpen, FileText, Video, Code, AlertCircle, TrendingUp, Star, Clock, User } from 'lucide-react';
@@ -182,10 +183,10 @@ export default function KnowledgeBasePage() {
   const stats = {
     totalArticles: articles.filter(a => a.isPublished).length,
     totalViews: articles.reduce((sum, a) => sum + a.views, 0),
-    avgRating: (articles.reduce((sum, a) => sum + a.averageRating, 0) / articles.length).toFixed(1),
-    helpfulRate: Math.round(
-      (articles.reduce((sum, a) => sum + a.helpful, 0) /
-       (articles.reduce((sum, a) => sum + a.helpful + a.notHelpful, 0))) * 100
+    avgRating: (articles.reduce((sum, a) => sum + a.averageRating, 0) / (articles.length || 1)).toFixed(1),
+    helpfulRate: percentOf(
+      articles.reduce((sum, a) => sum + a.helpful, 0),
+      articles.reduce((sum, a) => sum + a.helpful + a.notHelpful, 0),
     ),
   };
 
@@ -453,7 +454,7 @@ export default function KnowledgeBasePage() {
                       </div>
                       <div className="text-xl font-bold text-green-900">{article.helpful}</div>
                       <div className="text-xs text-green-700">
-                        {Math.round((article.helpful / (article.helpful + article.notHelpful)) * 100)}%
+                        {percentOf(article.helpful, article.helpful + article.notHelpful)}%
                       </div>
                     </div>
 
@@ -493,8 +494,8 @@ export default function KnowledgeBasePage() {
 
                   <div className="flex items-center justify-between text-xs text-gray-500">
                     <div>
-                      Created: {new Date(article.createdDate).toLocaleDateString()} •
-                      Last updated: {new Date(article.lastUpdated).toLocaleDateString()}
+                      Created: {dateText(article.createdDate)} •
+                      Last updated: {dateText(article.lastUpdated)}
                     </div>
                     {article.attachments > 0 && (
                       <div className="flex items-center gap-1">

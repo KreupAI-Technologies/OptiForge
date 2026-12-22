@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Building2, CreditCard, TrendingUp, RefreshCw, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -316,7 +317,7 @@ export default function BankMasterPage() {
                 <RefreshCw className="w-3 h-3" /> Enabled
               </div>
               {row.autoReconciliation && <div className="text-blue-600">✓ Auto Recon</div>}
-              {row.lastSyncDate && <div className="text-gray-500">Sync: {new Date(row.lastSyncDate).toLocaleDateString()}</div>}
+              {row.lastSyncDate && <div className="text-gray-500">Sync: {dateText(row.lastSyncDate)}</div>}
             </>
           ) : (
             <div className="text-gray-400">Manual</div>

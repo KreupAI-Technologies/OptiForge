@@ -5,7 +5,7 @@ import { Plus, Search, Download, Filter, X, GitBranch, Clock, AlertTriangle, Use
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Operation, getOperationStats } from '@/data/common-masters/operations';
-import { manufacturingMastersService, Operation as BackendOperation } from '@/services/manufacturing-masters.service';
+import { manufacturingMastersService, Operation as BackendOperation, WorkCenter } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
 
 export default function OperationMasterPage() {
@@ -24,12 +24,15 @@ export default function OperationMasterPage() {
     code: '',
     name: '',
     description: '',
+    workCenterId: '',
     setupTime: 0,
     runTime: 0,
   });
+  const [workCenters, setWorkCenters] = useState<WorkCenter[]>([]);
 
   useEffect(() => {
     fetchOperations();
+    manufacturingMastersService.getAllWorkCenters('1').then(setWorkCenters).catch(() => setWorkCenters([]));
   }, []);
 
   const fetchOperations = async () => {
@@ -42,6 +45,7 @@ export default function OperationMasterPage() {
         operationCode: op.code,
         operationName: op.name,
         description: op.description || '',
+        workCenterId: op.workCenterId,
         operationType: 'machining' as any,
         category: 'manufacturing' as any,
         cycleTime: op.runTime || 0,
@@ -88,7 +92,7 @@ export default function OperationMasterPage() {
   };
 
   const openCreateModal = () => {
-    setForm({ code: '', name: '', description: '', setupTime: 0, runTime: 0 });
+    setForm({ code: '', name: '', description: '', workCenterId: '', setupTime: 0, runTime: 0 });
     setEditingId(null);
     setIsModalOpen(true);
   };
@@ -98,6 +102,7 @@ export default function OperationMasterPage() {
       code: operation.operationCode,
       name: operation.operationName,
       description: operation.description,
+      workCenterId: (operation as Operation & { workCenterId?: string }).workCenterId ?? '',
       setupTime: operation.setupTime,
       runTime: operation.cycleTime,
     });
@@ -110,12 +115,17 @@ export default function OperationMasterPage() {
       showToast('Code and Name are required', 'error');
       return;
     }
+    if (!form.workCenterId) {
+      showToast('Choose the work center', 'error');
+      return;
+    }
     try {
       setIsSaving(true);
       const payload = {
         code: form.code,
         name: form.name,
         description: form.description,
+        workCenterId: form.workCenterId,
         setupTime: Number(form.setupTime) || 0,
         runTime: Number(form.runTime) || 0,
         companyId: '1',
@@ -655,6 +665,21 @@ export default function OperationMasterPage() {
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Work Center *
+                </label>
+                <select
+                  value={form.workCenterId}
+                  onChange={(e) => setForm({ ...form, workCenterId: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Select a work center</option>
+                  {workCenters.map((w) => (
+                    <option key={w.id} value={w.id}>{w.name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

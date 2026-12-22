@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
 import { procurementPagesService } from '@/services/procurement-pages.service'
@@ -40,7 +41,7 @@ export function ViewStrategyModal({
   onEdit: (s: SourcingStrategyRecord) => void
 }) {
   const s = strategy
-  const pct = s && Number(s.targetSavings) ? Math.round((Number(s.achievedSavings) / Number(s.targetSavings)) * 100) : 0
+  const pct = s && Number(s.targetSavings) ? percentOf(Number(s.achievedSavings), Number(s.targetSavings)) : 0
   return (
     <ModalWrapper
       isOpen={!!s}

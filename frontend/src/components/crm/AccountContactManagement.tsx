@@ -101,7 +101,7 @@ export default function AccountContactManagement() {
   const stats = {
     totalAccounts: accounts.length,
     strategicAccounts: accounts.filter(a => a.tier === 'strategic').length,
-    avgHealthScore: accounts.length ? Math.round(accounts.reduce((sum, a) => sum + a.healthScore, 0) / accounts.length) : 0,
+    avgHealthScore: accounts.length ? Math.round(accounts.reduce((sum, a) => sum + a.healthScore, 0) / (accounts.length || 1)) : 0,
     totalContacts: accounts.reduce((sum, a) => sum + (a.contacts?.length ?? 0), 0),
     totalDealValue: accounts.reduce((sum, a) => sum + a.dealValue, 0),
     activeAccounts: accounts.filter(a => a.status === 'active').length

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Files, Download, Eye, AlertCircle, Send } from 'lucide-react';
 import { DocumentManagementService, PolicyCategory } from '@/services/document-management.service';
@@ -92,7 +93,7 @@ export default function OtherPoliciesPage() {
                 <h3 className="font-semibold text-gray-900">{policy.title}</h3>
                 <p className="text-sm text-gray-600 mt-1">
                   Version {policy.version}
-                  {policy.lastUpdated && ` • Last updated: ${new Date(policy.lastUpdated).toLocaleDateString('en-IN')}`}
+                  {policy.lastUpdated && ` • Last updated: ${dateText(policy.lastUpdated, 'en-IN')}`}
                 </p>
               </div>
               <div className="flex gap-2 ml-4">

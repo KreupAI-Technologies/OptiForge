@@ -1066,7 +1066,7 @@ export default function BOMViewPage() {
                               wo.status === 'completed' ? 'bg-green-100 text-green-700' :
                                 'bg-blue-100 text-blue-700'
                             }`}>
-                            {(wo.status ?? '').charAt(0).toUpperCase() + wo.status.slice(1)}
+                            {(wo.status ?? '').charAt(0).toUpperCase() + (wo.status ?? '').slice(1)}
                           </span>
                         </td>
                         <td className="px-4 py-3">

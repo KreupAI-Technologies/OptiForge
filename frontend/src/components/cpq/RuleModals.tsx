@@ -531,7 +531,7 @@ export const ViewRuleModal: React.FC<ViewRuleModalProps> = ({
                   ? 'bg-green-100 text-green-700 border-green-200'
                   : 'bg-gray-100 text-gray-700 border-gray-200'
               }`}>
-                {(rule.status ?? '').charAt(0).toUpperCase() + rule.status.slice(1)}
+                {(rule.status ?? '').charAt(0).toUpperCase() + (rule.status ?? '').slice(1)}
               </span>
             </div>
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">

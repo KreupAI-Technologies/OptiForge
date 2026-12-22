@@ -31,7 +31,7 @@ anchor company. Some header notes still say a table has no `companyId`: those
 tables gained the column later, and the delete keys the notes describe still
 apply.
 
-Every file deletes only its own rows before re-inserting (markers: `DEMO-`-prefixed
+Every file except 47 deletes only its own rows before re-inserting (markers: `DEMO-`-prefixed
 document numbers, `@demo-seed.b3macbis.com` emails, `createdBy='demo-seed'`, or
 anchor-company scoping) — safe to re-run, never touches non-demo rows.
 
@@ -68,6 +68,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 36 | Collaboration, accounts, reports, portal, IoT, attachments |
 | 37 | FK-deferred stragglers (asset depreciation/maintenance, reconciliation matches) |
 | 46 | Named demo users and their roles |
+| 47 | Sample records for the 212 tables the other files leave empty (masters, HR, payroll, logistics, after-sales, support, …). Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day: a re-run adds what is missing and keeps edits |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

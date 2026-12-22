@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     UserCheck,
@@ -295,8 +296,8 @@ export default function ShiftAssignmentPage() {
                                         <div className="flex items-center gap-1 text-sm">
                                             <Calendar className="w-4 h-4 text-gray-500" />
                                             <span className="text-gray-300">
-                                                {new Date(assignment.effectiveFrom).toLocaleDateString()}
-                                                {assignment.effectiveTo ? ` - ${new Date(assignment.effectiveTo).toLocaleDateString()}` : ' - Ongoing'}
+                                                {dateText(assignment.effectiveFrom)}
+                                                {assignment.effectiveTo ? ` - ${dateText(assignment.effectiveTo)}` : ' - Ongoing'}
                                             </span>
                                         </div>
                                     </td>
@@ -308,7 +309,7 @@ export default function ShiftAssignmentPage() {
                                     <td className="p-4">
                                         <div>
                                             <p className="text-gray-300 text-sm">{assignment.assignedBy}</p>
-                                            <p className="text-xs text-gray-500">{new Date(assignment.assignedDate).toLocaleDateString()}</p>
+                                            <p className="text-xs text-gray-500">{dateText(assignment.assignedDate)}</p>
                                         </div>
                                     </td>
                                     <td className="p-4">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -199,7 +200,7 @@ export default function WorkflowDashboardPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
+    return dateText(dateString, 'en-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

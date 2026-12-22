@@ -114,7 +114,7 @@ export default function InspectionsBoard({ view, title, subtitle }: { view: Insp
       ] as const;
     }
     const completed = rows.filter((r) => r.status === 'completed');
-    const avg = completed.length ? Math.round(completed.reduce((t, r) => t + Number(r.score || 0), 0) / completed.length) : 0;
+    const avg = completed.length ? Math.round(completed.reduce((t, r) => t + Number(r.score || 0), 0) / (completed.length || 1)) : 0;
     return [
       ['Inspections', rows.length],
       [view === 'schedule' ? 'Due this week' : 'Completed', view === 'schedule'

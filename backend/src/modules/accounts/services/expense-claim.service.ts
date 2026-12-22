@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { isUUID } from 'class-validator';
 import { Repository } from 'typeorm';
+import { Employee } from '../../hr/entities/employee.entity';
 import { ExpenseClaim } from '../entities/expense-claim.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
@@ -41,14 +43,29 @@ export class ExpenseClaimService {
     if (!employeeId) {
       throw new BadRequestException('Your sign-in is not linked to an employee record');
     }
+    const employeeName = data.employeeName || (await this.employeeName(employeeId));
     const claimNumber = await this.generateClaimNumber();
     const claim = this.expenseClaimRepository.create({
       ...withoutControl(data),
       employeeId,
+      employeeName,
+      claimDate: data.claimDate ?? new Date(),
+      description: data.description ?? '',
       claimNumber,
       status: 'draft',
     });
     return await this.expenseClaimRepository.save(claim);
+  }
+
+  /** By id or employee code: a sign-in may carry either. */
+  private async employeeName(ref: string): Promise<string> {
+    const employee = await this.expenseClaimRepository.manager
+      .getRepository(Employee)
+      .findOne({ where: isUUID(ref) ? { id: ref } : { employeeCode: ref } });
+    // The built-in admin has an employee code without an employee record.
+    if (!employee && ref === TenantContext.current()?.employeeId) return actor();
+    if (!employee) throw new BadRequestException('Employee not found');
+    return [employee.firstName, employee.lastName].filter(Boolean).join(' ');
   }
 
   async findAll(employeeId?: string, status?: string): Promise<ExpenseClaim[]> {

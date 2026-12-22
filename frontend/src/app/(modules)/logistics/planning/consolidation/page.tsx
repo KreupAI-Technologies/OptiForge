@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import { ConsolidateDialog } from '@/components/logistics/ConsolidateDialog';
@@ -301,7 +302,7 @@ export default function ConsolidationPlanningPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-2 text-sm text-gray-900">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      <span>{new Date(opportunity.targetDate).toLocaleDateString()}</span>
+                      <span>{dateText(opportunity.targetDate)}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 text-center">
@@ -347,7 +348,7 @@ export default function ConsolidationPlanningPage() {
                       ₹{(opportunity.currentCost / 1000).toFixed(1)}K → ₹{(opportunity.consolidatedCost / 1000).toFixed(1)}K
                     </div>
                     <div className="text-xs text-gray-500">
-                      {((opportunity.potentialSavings / opportunity.currentCost) * 100).toFixed(0)}% reduction
+                      {percentText(opportunity.potentialSavings, opportunity.currentCost, 0)}% reduction
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

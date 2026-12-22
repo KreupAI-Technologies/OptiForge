@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Wrench, Plus, History, CheckCircle, AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { workCenterService } from '@/services/work-center.service';
@@ -138,7 +139,7 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
                                     <span className="text-xs font-bold text-gray-900">{log.maintenanceType}</span>
                                 </div>
                                 <span className="text-[10px] font-medium text-gray-400">
-                                    {new Date(log.scheduledDate).toLocaleDateString()}
+                                    {dateText(log.scheduledDate)}
                                 </span>
                             </div>
                             <p className="text-xs text-gray-600 line-clamp-1 mb-2">{log.description}</p>

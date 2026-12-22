@@ -117,7 +117,7 @@ export default function LeadScoringPage() {
   });
 
   const stats = {
-    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + l.score, 0) / leads.length) : 0,
+    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + l.score, 0) / (leads.length || 1)) : 0,
     highScore: leads.filter((l) => l.score >= 75).length,
     mediumScore: leads.filter((l) => l.score >= 50 && l.score < 75).length,
     lowScore: leads.filter((l) => l.score < 50).length,

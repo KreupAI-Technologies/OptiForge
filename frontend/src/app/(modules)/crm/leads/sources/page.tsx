@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { leadService } from '@/services/lead.service';
@@ -196,7 +197,7 @@ export default function LeadSourcesPage() {
     totalLeads: sources.reduce((sum, s) => sum + s.totalLeads, 0),
     qualifiedLeads: sources.reduce((sum, s) => sum + s.qualifiedLeads, 0),
     avgConversion: (sources.length
-      ? sources.reduce((sum, s) => sum + s.conversionRate, 0) / sources.length
+      ? sources.reduce((sum, s) => sum + s.conversionRate, 0) / (sources.length || 1)
       : 0
     ).toFixed(1),
     totalValue: sources.reduce((sum, s) => sum + s.totalValue, 0),
@@ -428,7 +429,7 @@ export default function LeadSourcesPage() {
                     <td className="px-3 py-2">
                       <span className="text-green-600 font-semibold">{agg.qualifiedLeads}</span>
                       <span className="text-gray-400 text-sm ml-1">
-                        ({(agg.totalLeads ? ((agg.qualifiedLeads / agg.totalLeads) * 100).toFixed(0) : '0')}%)
+                        ({(agg.totalLeads ? percentText(agg.qualifiedLeads, agg.totalLeads, 0) : '0')}%)
                       </span>
                     </td>
                     <td className="px-3 py-2">
@@ -522,7 +523,7 @@ export default function LeadSourcesPage() {
                       <td className="px-3 py-2">
                         <span className="text-green-600 font-semibold">{child.qualifiedLeads}</span>
                         <span className="text-gray-400 text-sm ml-1">
-                          ({(child.totalLeads ? ((child.qualifiedLeads / child.totalLeads) * 100).toFixed(0) : '0')}%)
+                          ({(child.totalLeads ? percentText(child.qualifiedLeads, child.totalLeads, 0) : '0')}%)
                         </span>
                       </td>
                       <td className="px-3 py-2">

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import {
   TrendingUp,
@@ -420,7 +421,7 @@ export default function ExchangeRatesPage() {
               <div>
                 <p className="text-sm font-medium text-purple-600">Latest Effective Date</p>
                 <p className="text-sm font-bold text-purple-900 mt-1">
-                  {latestEffective ? new Date(latestEffective).toLocaleDateString('en-IN') : '—'}
+                  {latestEffective ? dateText(latestEffective, 'en-IN') : '—'}
                 </p>
               </div>
               <Clock className="h-10 w-10 text-purple-600" />
@@ -528,7 +529,7 @@ export default function ExchangeRatesPage() {
                     <div className="pt-3 border-t border-gray-200">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-gray-500">Source: {rate.source}</span>
-                        <span className="text-gray-500">{new Date(rate.effectiveDate).toLocaleDateString('en-IN')}</span>
+                        <span className="text-gray-500">{dateText(rate.effectiveDate, 'en-IN')}</span>
                       </div>
                     </div>
                   </div>

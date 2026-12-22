@@ -1,0 +1,50 @@
+type DateInput = string | number | Date | null | undefined;
+
+const NO_DATE = '—';
+
+const parse = (value: DateInput): Date | null => {
+  if (value === null || value === undefined || value === '') return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+/** `toLocaleDateString`, with a dash for a missing or unreadable date. */
+export const dateText = (
+  value: DateInput,
+  locales?: Intl.LocalesArgument,
+  options?: Intl.DateTimeFormatOptions,
+): string => parse(value)?.toLocaleDateString(locales, options) ?? NO_DATE;
+
+/** `toLocaleString`, with a dash for a missing or unreadable date. */
+export const dateTimeText = (
+  value: DateInput,
+  locales?: Intl.LocalesArgument,
+  options?: Intl.DateTimeFormatOptions,
+): string => parse(value)?.toLocaleString(locales, options) ?? NO_DATE;
+
+/** `toLocaleTimeString`, with a dash for a missing or unreadable date. */
+export const timeText = (
+  value: DateInput,
+  locales?: Intl.LocalesArgument,
+  options?: Intl.DateTimeFormatOptions,
+): string => parse(value)?.toLocaleTimeString(locales, options) ?? NO_DATE;
+
+/** Whole percent of `part` in `total`; 0 when there is no total. */
+export const percentOf = (part: number, total: number): number => {
+  const share = (Number(part) / Number(total)) * 100;
+  return Number.isFinite(share) ? Math.round(share) : 0;
+};
+
+/** Copies of the rows with the named fields as numbers (the API sends decimals as text). */
+export const withNumbers = <T extends object>(rows: T[], keys: readonly (keyof T)[]): T[] =>
+  rows.map((row) => {
+    const copy = { ...row };
+    for (const k of keys) copy[k] = (Number(row[k]) || 0) as T[keyof T];
+    return copy;
+  });
+
+/** `part` in `total` as percent text with fixed decimals; 0 when there is no total. */
+export const percentText = (part: number, total: number, digits = 0): string => {
+  const share = (Number(part) / Number(total)) * 100;
+  return (Number.isFinite(share) ? share : 0).toFixed(digits);
+};

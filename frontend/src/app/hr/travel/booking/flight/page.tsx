@@ -279,7 +279,7 @@ export default function FlightBookingPage() {
                   <p className="text-sm text-gray-600">{booking.airline} {booking.flightNumber} • PNR: {booking.pnr}</p>
                 </div>
                 <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.ticketStatus)}`}>
-                  {(booking.ticketStatus ?? '').charAt(0).toUpperCase() + booking.ticketStatus.slice(1)}
+                  {(booking.ticketStatus ?? '').charAt(0).toUpperCase() + (booking.ticketStatus ?? '').slice(1)}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getClassColor(booking.bookingClass)}`}>
                   {(booking.bookingClass ?? '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}

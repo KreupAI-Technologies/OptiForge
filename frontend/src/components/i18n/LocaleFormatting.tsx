@@ -212,6 +212,7 @@ export function LocaleProvider({
     (value: number): string => {
       return new Intl.NumberFormat(config.locale, {
         notation: 'compact',
+        minimumFractionDigits: 0,
         compactDisplay: 'short',
       }).format(value);
     },

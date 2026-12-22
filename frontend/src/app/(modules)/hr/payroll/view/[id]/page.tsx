@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const money = (v: number | string | null | undefined) =>
   `₹${(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const date = (v?: string | null) => (v ? new Date(v).toLocaleDateString('en-IN') : '—');
+const date = (v?: string | null) => (v ? dateText(v, 'en-IN') : '—');
 
 function LinesTable({ title, lines, total, tone }: { title: string; lines: SalarySlipLine[]; total: number | string; tone: string }) {
   return (
@@ -169,8 +170,8 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <LinesTable title="Earnings" lines={slip.earnings ?? []} total={slip.grossSalary} tone="text-gray-900" />
-        <LinesTable title="Deductions" lines={slip.deductions ?? []} total={slip.totalDeductions} tone="text-red-600" />
+        <LinesTable title="Earnings" lines={slip.earnings} total={slip.grossSalary} tone="text-gray-900" />
+        <LinesTable title="Deductions" lines={slip.deductions} total={slip.totalDeductions} tone="text-red-600" />
         <LinesTable
           title="Statutory contributions"
           lines={statutory.filter((l) => l.amount > 0)}

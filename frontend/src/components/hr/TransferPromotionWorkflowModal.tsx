@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { X, CheckCircle, Clock, AlertCircle, User, FileText, Shield, DollarSign, Users, Award, Calendar, ArrowRight } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
@@ -277,7 +278,7 @@ export function TransferPromotionWorkflowModal({ isOpen, onClose, requestData }:
                           </span>
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {stage.completedDate && new Date(stage.completedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            {stage.completedDate && dateText(stage.completedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         </div>
                       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X, Clock, Target, TrendingUp } from 'lucide-react';
@@ -482,7 +483,7 @@ export default function EditSLAPolicyPage() {
                   <div className="pt-4 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
-                      {stats.createdDate ? new Date(stats.createdDate).toLocaleDateString() : '—'}
+                      {stats.createdDate ? dateText(stats.createdDate) : '—'}
                     </div>
                   </div>
                 </div>

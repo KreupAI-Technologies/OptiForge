@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService, PmCommissioningRecord } from '@/services/ProjectManagementService';
@@ -277,7 +278,7 @@ export default function CommissioningPage() {
                       {item.commissionedEquipment}/{item.equipmentCount}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {Math.round((item.commissionedEquipment / item.equipmentCount) * 100)}% done
+                      {percentOf(item.commissionedEquipment, item.equipmentCount)}% done
                     </div>
                   </td>
                   <td className="px-4 py-3">
@@ -290,7 +291,7 @@ export default function CommissioningPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${documentStatusColors[item.documentStatus]}`}>
-                      {(item.documentStatus ?? '').charAt(0).toUpperCase() + item.documentStatus.slice(1)}
+                      {(item.documentStatus ?? '').charAt(0).toUpperCase() + (item.documentStatus ?? '').slice(1)}
                     </span>
                   </td>
                   <td className="px-4 py-3">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -107,7 +108,7 @@ export function WarrantyActionDialog({
       {action === 'claim' && (
         <div className="space-y-3">
           <p className="text-xs text-gray-500">
-            Covered: {COVERAGE_HINT[warranty.coverageType] ?? humanise(warranty.coverageType)} until {new Date(warranty.coverEnd).toLocaleDateString('en-IN')}
+            Covered: {COVERAGE_HINT[warranty.coverageType] ?? humanise(warranty.coverageType)} until {dateText(warranty.coverEnd, 'en-IN')}
             {warranty.claimsLeft != null && ` · ${warranty.claimsLeft} claim(s) left`}
             {warranty.amountLeft != null && ` · ${fmtMoney(warranty.amountLeft)} left`}
           </p>

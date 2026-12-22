@@ -232,7 +232,7 @@ export default function LinesSettingsPage() {
               <p className="text-sm font-medium text-orange-600">Avg Efficiency</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">
                 {productionLines.length
-                  ? (productionLines.reduce((sum, line) => sum + line.efficiency, 0) / productionLines.length).toFixed(1)
+                  ? (productionLines.reduce((sum, line) => sum + line.efficiency, 0) / (productionLines.length || 1)).toFixed(1)
                   : '0.0'}%
               </p>
             </div>

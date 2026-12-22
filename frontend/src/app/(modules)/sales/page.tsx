@@ -98,7 +98,7 @@ export default function SalesDashboard() {
         const today = new Date().toISOString().slice(0, 10)
         const running = targets.filter((t) => (!t.startDate || t.startDate <= today) && (!t.endDate || t.endDate >= today))
         const targetAchievement = running.length
-          ? Math.round((running.reduce((a, t) => a + (Number(t.progress) || 0), 0) / running.length) * 10) / 10
+          ? Math.round((running.reduce((a, t) => a + (Number(t.progress) || 0), 0) / (running.length || 1)) * 10) / 10
           : null
         const monthStart = today.slice(0, 8) + '01'
         const quotationsThisMonth = quotations.filter((q) => q.status !== 'Draft' && (q.quotationDate ?? '').slice(0, 10) >= monthStart).length

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Award, Search, CheckCircle, AlertCircle, Clock, FileText, Download } from 'lucide-react';
 import { HRComplianceService } from '@/services/hr-compliance.service';
@@ -321,19 +322,19 @@ export default function Page() {
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Issue Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(license.issueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(license.issueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Expiry Date</p>
                     <p className="text-sm font-bold text-gray-900">
-                      {new Date(license.expiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {dateText(license.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-600 uppercase font-medium mb-1">Days Until Expiry</p>
                     <p className={`text-sm font-bold ${daysUntilExpiry < 90 ? 'text-red-600' : 'text-green-600'}`}>
-                      {daysUntilExpiry > 1000 ? 'Lifetime' : `${daysUntilExpiry} days`}
+                      {!(daysUntilExpiry <= 1000) ? 'Lifetime' : `${daysUntilExpiry} days`}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
@@ -362,7 +363,7 @@ export default function Page() {
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs text-gray-600 uppercase font-medium mb-1">Last Renewal Date</p>
                       <p className="text-sm text-gray-900">
-                        {new Date(license.lastRenewalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dateText(license.lastRenewalDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                   )}

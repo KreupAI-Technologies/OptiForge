@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React from 'react';
 import { osmUrl } from '@/services/gps-tracking.service';
 
@@ -88,7 +89,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
             <a key={`p${i}`} href={osmUrl(p.latitude, p.longitude)} target="_blank" rel="noopener noreferrer">
               <circle cx={x(p.longitude)} cy={y(p.latitude)} r={3.5} fill="#1d4ed8">
                 <title>
-                  {`${p.recordedAt ? new Date(p.recordedAt).toLocaleString() : ''} ${Number(p.latitude ?? 0).toFixed(5)}, ${Number(p.longitude ?? 0).toFixed(5)}${p.speed != null ? ` · ${Math.round(p.speed)} km/h` : ''}`}
+                  {`${p.recordedAt ? dateTimeText(p.recordedAt) : ''} ${Number(p.latitude ?? 0).toFixed(5)}, ${Number(p.longitude ?? 0).toFixed(5)}${p.speed != null ? ` · ${Math.round(p.speed)} km/h` : ''}`}
                 </title>
               </circle>
             </a>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Plus, Search } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -169,7 +170,7 @@ export function NpsBoard() {
                 <p className="font-medium">{r.customerName}</p>
                 {r.comment && <p className="text-sm text-gray-700">{r.comment}</p>}
                 <p className="text-xs text-gray-500">
-                  {r.reference} · {new Date(r.date).toLocaleDateString()}
+                  {r.reference} · {dateText(r.date)}
                   {r.serviceType ? ` · ${r.serviceType}` : ''}
                   {r.region ? ` · ${r.region}` : ''}
                 </p>

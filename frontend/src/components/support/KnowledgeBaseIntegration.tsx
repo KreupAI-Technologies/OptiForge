@@ -86,7 +86,7 @@ export default function KnowledgeBaseIntegration() {
   const totalViews = articles.reduce((sum, art) => sum + art.views, 0)
   const totalHelpful = articles.reduce((sum, art) => sum + art.helpful, 0)
   const rated = articles.map(rating).filter((r): r is number => r !== null)
-  const avgRating = rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null
+  const avgRating = rated.length ? rated.reduce((a, b) => a + b, 0) / (rated.length || 1) : null
   const totalAttached = articles.reduce((sum, art) => sum + art.attachedToTickets, 0)
 
   return (

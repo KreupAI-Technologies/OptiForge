@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -189,7 +190,7 @@ export function ComparePeriodsModal({
     (t, r) => ({ cur: t.cur + r.cur, prev: t.prev + r.prev, curCount: t.curCount + r.curCount, prevCount: t.prevCount + r.prevCount }),
     { cur: 0, prev: 0, curCount: 0, prevCount: 0 },
   );
-  const change = (a: number, b: number) => (b ? `${(((a - b) / b) * 100).toFixed(1)}%` : '—');
+  const change = (a: number, b: number) => (b ? `${percentText(a - b, b, 1)}%` : '—');
 
   const exportCsv = () =>
     exportToCsv(

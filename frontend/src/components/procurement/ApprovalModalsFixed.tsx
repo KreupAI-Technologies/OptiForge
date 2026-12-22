@@ -808,7 +808,7 @@ export function ViewHistoryModal({ isOpen, onClose, request }: ApprovalModalProp
                     history.action === 'rejected' ? 'text-red-700' :
                       'text-yellow-700'
                     }`}>
-                    {(history.action ?? '').charAt(0).toUpperCase() + history.action.slice(1)}
+                    {(history.action ?? '').charAt(0).toUpperCase() + (history.action ?? '').slice(1)}
                   </div>
                   {history.comments && (
                     <p className="text-sm text-gray-600 mt-2 bg-white p-2 rounded border border-gray-200 italic">

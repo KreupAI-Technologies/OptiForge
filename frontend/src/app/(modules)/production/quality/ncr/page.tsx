@@ -154,7 +154,7 @@ export default function NCRPage() {
   const convertNCRForModal = (ncr: NCR): any => {
     return {
       ...ncr,
-      severity: (ncr.severity ?? '').charAt(0).toUpperCase() + ncr.severity.slice(1),
+      severity: (ncr.severity ?? '').charAt(0).toUpperCase() + (ncr.severity ?? '').slice(1),
       status: (ncr.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
       detectionDate: ncr.detectedDate,
       detectionStage: ncr.detectedStage,

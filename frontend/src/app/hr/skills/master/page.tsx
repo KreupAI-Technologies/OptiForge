@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import {
   Award,
@@ -445,8 +446,8 @@ export default function SkillsMasterPage() {
                     </div>
                   )}
                   <div className="mt-4 pt-4 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-400">
-                    <span>Created: {new Date(skill.createdAt).toLocaleDateString()}</span>
-                    <span>Updated: {new Date(skill.updatedAt).toLocaleDateString()}</span>
+                    <span>Created: {dateText(skill.createdAt)}</span>
+                    <span>Updated: {dateText(skill.updatedAt)}</span>
                   </div>
                 </div>
               )}
@@ -746,8 +747,8 @@ export default function SkillsMasterPage() {
                 )}
 
                 <div className="pt-4 border-t border-gray-200 flex items-center gap-2 text-sm text-gray-500">
-                  <span>Created: {new Date(selectedSkill.createdAt).toLocaleDateString()}</span>
-                  <span>Updated: {new Date(selectedSkill.updatedAt).toLocaleDateString()}</span>
+                  <span>Created: {dateText(selectedSkill.createdAt)}</span>
+                  <span>Updated: {dateText(selectedSkill.updatedAt)}</span>
                 </div>
               </div>
 

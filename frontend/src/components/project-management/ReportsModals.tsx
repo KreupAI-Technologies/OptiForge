@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf, percentText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { projectPortfolioService, type ProjectRow } from '@/services/project-portfolio.service';
@@ -804,7 +805,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">{report.reportName}</h1>
             <div className="flex items-center space-x-4 text-sm text-gray-600">
-              <span>Generated on {new Date(report.lastGenerated).toLocaleDateString()}</span>
+              <span>Generated on {dateText(report.lastGenerated)}</span>
               <span>•</span>
               <span>By {report.generatedBy}</span>
               <span>•</span>
@@ -855,7 +856,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
                     <div key={p.id}>
                       <div className="flex justify-between text-xs text-gray-600">
                         <span className="truncate">{p.name}</span>
-                        <span>{budget > 0 ? `${Math.round((spent / budget) * 100)}%` : 'no budget'}</span>
+                        <span>{budget > 0 ? `${percentOf(spent, budget)}%` : 'no budget'}</span>
                       </div>
                       <div className="h-2 bg-gray-100 rounded">
                         <div className={`h-2 rounded ${spent > budget && budget > 0 ? 'bg-red-500' : 'bg-blue-500'}`} style={{ width: `${pct}%` }} />
@@ -1017,7 +1018,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-gray-900">{report.reportName}</h4>
             <p className="text-xs text-gray-600 mt-1">
-              {report.format} • {report.fileSize} • Generated {new Date(report.lastGenerated).toLocaleDateString()}
+              {report.format} • {report.fileSize} • Generated {dateText(report.lastGenerated)}
             </p>
           </div>
 
@@ -1450,7 +1451,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
                   <h4 className="text-sm font-semibold text-gray-900">{selectedReport1.reportName}</h4>
                   <p className="text-xs text-gray-600 mt-1">
-                    {selectedReport1.reportType} • {new Date(selectedReport1.lastGenerated).toLocaleDateString()}
+                    {selectedReport1.reportType} • {dateText(selectedReport1.lastGenerated)}
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -1478,7 +1479,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-2">
                   <h4 className="text-sm font-semibold text-gray-900">{selectedReport2.reportName}</h4>
                   <p className="text-xs text-gray-600 mt-1">
-                    {selectedReport2.reportType} • {new Date(selectedReport2.lastGenerated).toLocaleDateString()}
+                    {selectedReport2.reportType} • {dateText(selectedReport2.lastGenerated)}
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -1830,7 +1831,7 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
                   <p className="text-2xl font-bold text-gray-900">{count}</p>
                   <p className="text-sm text-gray-600 mt-1">{format}</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {((count / totalReports) * 100).toFixed(0)}%
+                    {percentText(count, totalReports, 0)}%
                   </p>
                 </div>
               ))}

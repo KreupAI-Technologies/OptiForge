@@ -13,7 +13,7 @@ import { procurementPagesService } from '@/services/procurement-pages.service'
  */
 
 type Row = { value: string; label: string }
-type Kind = 'warehouses' | 'projects' | 'purchaseOrders' | 'people' | 'itemCategories'
+type Kind = 'warehouses' | 'projects' | 'purchaseOrders' | 'people' | 'itemCategories' | 'items'
 type ValueKey = 'id' | 'code' | 'name'
 
 const cache = new Map<Kind, Promise<any[]>>()
@@ -29,6 +29,8 @@ function loadList(kind: Kind): Promise<any[]> {
         ? projectManagementService.getResourcePeople()
         : kind === 'itemCategories'
         ? commonMastersService.getAllItemCategories()
+        : kind === 'items'
+        ? commonMastersService.getItems()
         : procurementPagesService.getPurchaseOrders()
     ).catch((e) => {
       cache.delete(kind)
@@ -118,4 +120,13 @@ export function PeopleOptions() {
 export function ItemCategoryOptions() {
   const { rows, failed } = useOptions('itemCategories', (c) => ({ value: c.id, label: c.name }))
   return <Options rows={rows} failed={failed} what="item categories" />
+}
+
+/** Items from the item master, by id. */
+export function ItemOptions() {
+  const { rows, failed } = useOptions('items', (i) => ({
+    value: i.id,
+    label: i.code ? `${i.name ?? i.code} (${i.code})` : i.name ?? '',
+  }))
+  return <Options rows={rows} failed={failed} what="items" />
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export default function GatePassManagerPage() {
         vehicle: g.vehicleNumber || '-',
         driver: g.driverName || '-',
         status: g.status || 'Issued',
-        checkOutTime: g.checkOutTime ? new Date(g.checkOutTime).toLocaleString() : null,
+        checkOutTime: g.checkOutTime ? dateTimeText(g.checkOutTime) : null,
     });
 
     const load = async () => {

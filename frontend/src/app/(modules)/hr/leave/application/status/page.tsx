@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
     Clock,
@@ -191,7 +192,7 @@ export default function LeaveStatusPage() {
                                         <div className="flex flex-wrap gap-4 mt-3 text-sm">
                                             <div className="flex items-center gap-1 text-gray-300">
                                                 <Calendar className="w-4 h-4 text-gray-500" />
-                                                {new Date(request.startDate).toLocaleDateString()} - {new Date(request.endDate).toLocaleDateString()}
+                                                {dateText(request.startDate)} - {dateText(request.endDate)}
                                             </div>
                                             <div className="flex items-center gap-1 text-gray-300">
                                                 <Clock className="w-4 h-4 text-gray-500" />
@@ -243,7 +244,7 @@ export default function LeaveStatusPage() {
                                                     </div>
                                                     {step.date && (
                                                         <p className="text-xs text-gray-500 mt-1">
-                                                            {step.status} on {new Date(step.date).toLocaleDateString()}
+                                                            {step.status} on {dateText(step.date)}
                                                         </p>
                                                     )}
                                                     {step.remarks && (

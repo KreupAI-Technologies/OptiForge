@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -367,7 +368,7 @@ export default function RFQListPage() {
                       <div className="text-sm">
                         <div className="text-gray-900 font-medium">{rfq.responseCount}/{rfq.vendorCount} vendors</div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {rfq.vendorCount ? ((rfq.responseCount / rfq.vendorCount) * 100).toFixed(0) : 0}% response rate
+                          {rfq.vendorCount ? percentText(rfq.responseCount, rfq.vendorCount, 0) : 0}% response rate
                         </div>
                       </div>
                     </td>

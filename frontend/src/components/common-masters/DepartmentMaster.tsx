@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Building2, Users, Phone, Mail, ChevronRight, ChevronDown, Download, Upload, Grid, List, UserCheck } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -549,7 +550,7 @@ export default function DepartmentMaster() {
                         Spent: ${(department.actualSpent ?? 0).toLocaleString()}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {Math.round((department.actualSpent / department.budgetAllocated) * 100)}% utilized
+                        {percentOf(department.actualSpent, department.budgetAllocated)}% utilized
                       </div>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

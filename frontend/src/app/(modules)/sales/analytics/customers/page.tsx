@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Users, DollarSign, ShoppingCart, TrendingUp, TrendingDown, Star, Calendar, Award, Package } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -134,9 +135,9 @@ export default function CustomersAnalyticsPage() {
   const stats = {
     totalCustomers: filteredCustomers.length,
     totalRevenue: filteredCustomers.reduce((sum, c) => sum + c.totalRevenue, 0),
-    avgLifetimeValue: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.lifetimeValue, 0) / filteredCustomers.length : 0,
-    avgSatisfaction: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.satisfaction, 0) / filteredCustomers.length : 0,
-    avgReorderRate: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.reorderRate, 0) / filteredCustomers.length : 0
+    avgLifetimeValue: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.lifetimeValue, 0) / (filteredCustomers.length || 1) : 0,
+    avgSatisfaction: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.satisfaction, 0) / (filteredCustomers.length || 1) : 0,
+    avgReorderRate: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.reorderRate, 0) / (filteredCustomers.length || 1) : 0
   }
 
   if (isLoading) {
@@ -386,7 +387,7 @@ export default function CustomersAnalyticsPage() {
                   <p className="text-xs text-blue-700 font-medium">Order Timeline</p>
                 </div>
                 <div className="text-sm space-y-1">
-                  <p className="text-gray-700">Last Order: <span className="font-medium text-gray-900">{new Date(customer.lastOrderDate).toLocaleDateString('en-IN')}</span></p>
+                  <p className="text-gray-700">Last Order: <span className="font-medium text-gray-900">{dateText(customer.lastOrderDate, 'en-IN')}</span></p>
                 </div>
               </div>
 

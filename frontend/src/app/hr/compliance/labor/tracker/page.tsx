@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Users, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
@@ -311,7 +312,7 @@ export default function Page() {
 
               {item.lastCompleted && (
                 <div className="mb-2 text-xs text-gray-600">
-                  Last Completed: {new Date(item.lastCompleted).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Last Completed: {dateText(item.lastCompleted, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </div>
               )}
 
@@ -388,7 +389,7 @@ export default function Page() {
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-gray-500 uppercase">Last Completed</dt>
-                  <dd className="mt-1 text-gray-700">{viewItem.lastCompleted ? new Date(viewItem.lastCompleted).toLocaleDateString('en-IN') : '—'}</dd>
+                  <dd className="mt-1 text-gray-700">{viewItem.lastCompleted ? dateText(viewItem.lastCompleted, 'en-IN') : '—'}</dd>
                 </div>
               </div>
               <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
 import { BarChart3, TrendingUp, Package } from 'lucide-react';
@@ -61,7 +62,7 @@ export default function Page() {
 
     return {
       ...totals,
-      utilizationRate: ((totals.allocated / totals.total) * 100).toFixed(1)
+      utilizationRate: percentText(totals.allocated, totals.total, 1)
     };
   }, [reportData]);
 
@@ -161,17 +162,17 @@ export default function Page() {
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 uppercase font-medium mb-1">Allocated</p>
                 <p className="text-xl font-bold text-green-700">{item.allocated}</p>
-                <p className="text-xs text-green-600 mt-1">{((item.allocated / item.total) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-green-600 mt-1">{percentText(item.allocated, item.total, 1)}%</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Available</p>
                 <p className="text-xl font-bold text-yellow-700">{item.available}</p>
-                <p className="text-xs text-yellow-600 mt-1">{((item.available / item.total) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-yellow-600 mt-1">{percentText(item.available, item.total, 1)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-600 uppercase font-medium mb-1">Maintenance</p>
                 <p className="text-xl font-bold text-orange-700">{item.maintenance}</p>
-                <p className="text-xs text-orange-600 mt-1">{((item.maintenance / item.total) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-orange-600 mt-1">{percentText(item.maintenance, item.total, 1)}%</p>
               </div>
             </div>
 

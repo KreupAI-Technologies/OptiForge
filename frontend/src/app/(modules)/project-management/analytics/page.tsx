@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { BarChart3, TrendingUp, TrendingDown, DollarSign, Clock, CheckCircle, AlertTriangle, Users, Package, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
@@ -191,8 +192,8 @@ export default function ProjectAnalyticsPage() {
    totalRevenue: revenue,
    totalCost: cost,
    profitMargin: revenue > 0 ? Math.round(((revenue - cost) / revenue) * 1000) / 10 : 0,
-   avgProjectDuration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0,
-   onTimeDelivery: list.length ? Math.round((list.filter((p) => !overdue(p)).length / list.length) * 100) : 0,
+   avgProjectDuration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / (durations.length || 1)) : 0,
+   onTimeDelivery: list.length ? percentOf(list.filter((p) => !overdue(p)).length, list.length) : 0,
    customerSatisfaction: 0,
   };
  };

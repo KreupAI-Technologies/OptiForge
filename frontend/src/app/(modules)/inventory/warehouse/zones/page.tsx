@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -191,7 +192,7 @@ export default function WarehouseZonesPage() {
           { label: 'Zones', value: filtered.length, icon: Grid, c: 'blue' },
           { label: 'Storage Locations', value: filtered.reduce((s, z) => s + (z.locations ?? []).length, 0), icon: Package, c: 'green' },
           { label: 'Capacity (units)', value: totalCap, icon: Layers, c: 'purple' },
-          { label: 'Utilization', value: `${totalCap ? Math.round((totalUsed / totalCap) * 100) : 0}%`, icon: TrendingUp, c: 'orange' },
+          { label: 'Utilization', value: `${totalCap ? percentOf(totalUsed, totalCap) : 0}%`, icon: TrendingUp, c: 'orange' },
         ].map((s) => (
           <div key={s.label} className={`bg-${s.c}-50 rounded-xl p-3 border border-${s.c}-200`}>
             <div className="flex items-center justify-between">

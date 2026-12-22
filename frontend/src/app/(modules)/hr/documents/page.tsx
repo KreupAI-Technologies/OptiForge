@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   FileText, FolderOpen, Shield, BookOpen, Award, AlertTriangle,
@@ -829,7 +830,7 @@ function UploadDocumentsSection() {
                   <td className="px-4 py-3 text-gray-300">{a.mimeType}</td>
                   <td className="px-4 py-3 text-gray-300">{(a.size / 1024).toFixed(0)} KB</td>
                   <td className="px-4 py-3 text-gray-300">
-                    {a.createdAt ? new Date(a.createdAt).toLocaleString() : '-'}
+                    {a.createdAt ? dateTimeText(a.createdAt) : '-'}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-3">

@@ -209,7 +209,7 @@ export function CompareProgressModal({ isOpen, onClose, entries = [], target = n
   const comparisonData = progressComparison(entries as ProgressReportEntry[], target ?? null);
   const stalled = comparisonData.filter((c) => c.status === 'Stalled').length;
   const meanGain = comparisonData.length
-    ? Math.round(comparisonData.reduce((sum, c) => sum + c.gain, 0) / comparisonData.length)
+    ? Math.round(comparisonData.reduce((sum, c) => sum + c.gain, 0) / (comparisonData.length || 1))
     : null;
   const atTarget = comparisonData.filter((c) => c.status === 'Complete' || c.status === 'On Target').length;
   const tone = (status: string) =>

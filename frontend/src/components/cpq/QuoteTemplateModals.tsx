@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { crmService } from '@/services/crm.service'
 
 import { X, Plus, Trash2, FileText, Star, Copy, AlertCircle } from 'lucide-react'
@@ -417,7 +418,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-sm font-medium text-purple-600">Last Used</p>
               <p className="text-lg font-bold text-purple-900 mt-1">
-                {new Date(template.lastUsed).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                {dateText(template.lastUsed, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
               </p>
             </div>
           </div>

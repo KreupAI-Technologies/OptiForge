@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf, percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import { X, TrendingUp, Package, AlertTriangle, CheckCircle, Clock, User, FileText } from 'lucide-react'
 
@@ -37,7 +38,7 @@ export function UpdateProgressModal({ isOpen, onClose, workOrder, onUpdate }: Up
     const totalProduced = parseInt(formData.produced) || 0
     const totalRejected = parseInt(formData.rejected) || 0
     const completedQty = totalProduced + totalRejected
-    const newCompletionPercentage = workOrder ? Math.round((completedQty / workOrder.quantity) * 100) : 0
+    const newCompletionPercentage = workOrder ? percentOf(completedQty, workOrder.quantity) : 0
 
     const updateData = {
       ...formData,
@@ -55,7 +56,7 @@ export function UpdateProgressModal({ isOpen, onClose, workOrder, onUpdate }: Up
 
   const remaining = workOrder.quantity - (parseInt(formData.produced) + parseInt(formData.rejected))
   const successRate = parseInt(formData.produced) > 0
-    ? ((parseInt(formData.produced) / (parseInt(formData.produced) + parseInt(formData.rejected))) * 100).toFixed(1)
+    ? percentText(parseInt(formData.produced), parseInt(formData.produced) + parseInt(formData.rejected), 1)
     : '0.0'
 
   return (
@@ -222,7 +223,7 @@ export function UpdateProgressModal({ isOpen, onClose, workOrder, onUpdate }: Up
               <div>
                 <div className="text-gray-600">Completion</div>
                 <div className="font-semibold text-blue-900">
-                  {Math.round(((parseInt(formData.produced) + parseInt(formData.rejected)) / workOrder.quantity) * 100)}%
+                  {percentOf(parseInt(formData.produced) + parseInt(formData.rejected), workOrder.quantity)}%
                 </div>
               </div>
             </div>

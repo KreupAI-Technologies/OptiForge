@@ -75,7 +75,7 @@ export default function Page() {
     totalEmployees: reportData.length,
     totalAssets: reportData.reduce((sum, emp) => sum + emp.totalAssets, 0),
     totalValue: reportData.reduce((sum, emp) => sum + emp.totalValue, 0),
-    avgAssetsPerEmployee: (reportData.reduce((sum, emp) => sum + emp.totalAssets, 0) / reportData.length).toFixed(1)
+    avgAssetsPerEmployee: (reportData.reduce((sum, emp) => sum + emp.totalAssets, 0) / (reportData.length || 1)).toFixed(1)
   };
 
   return (

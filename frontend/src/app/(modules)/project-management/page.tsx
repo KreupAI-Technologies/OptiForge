@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -278,7 +279,7 @@ export default function ProjectsListPage() {
 
     const formatDate = (dateString: string) => {
         if (!dateString) return '—';
-        return new Date(dateString).toLocaleDateString('en-IN', {
+        return dateText(dateString, 'en-IN', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
@@ -564,7 +565,7 @@ export default function ProjectsListPage() {
                         <div>
                             <p className="text-[11px] font-bold text-gray-500 uppercase tracking-tight">Completion</p>
                             <p className="text-xl font-black text-green-900 leading-none mt-1">
-                                {Math.round((stats.completed / stats.total) * 100)}%
+                                {percentOf(stats.completed, stats.total)}%
                             </p>
                         </div>
                         <div className="w-8 h-8 bg-green-50 rounded flex items-center justify-center">

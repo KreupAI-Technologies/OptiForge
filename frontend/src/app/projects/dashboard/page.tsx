@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
 import { LayoutDashboard, Search, Filter, FolderKanban, TrendingUp, AlertCircle, Clock, CheckCircle2, Users, DollarSign, Calendar, Target, Activity } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -468,7 +469,7 @@ export default function ProjectsDashboardPage() {
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Timeline</p>
                 <p className="text-sm font-bold text-orange-900">
-                  {new Date(project.startDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} - {new Date(project.endDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                  {dateText(project.startDate, 'en-IN', { month: 'short', year: 'numeric' })} - {dateText(project.endDate, 'en-IN', { month: 'short', year: 'numeric' })}
                 </p>
                 {project.endDate !== project.plannedEndDate && (
                   <p className="text-xs text-red-700 mt-1 flex items-center gap-1">

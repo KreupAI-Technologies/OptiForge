@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { BarChart3, TrendingDown, Target, Mail, Users, DollarSign, Eye, MousePointer, Activity, Calendar } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
@@ -203,7 +204,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Opened</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {(totals.opened ?? 0).toLocaleString()} ({((totals.opened / sentSafe) * 100).toFixed(1)}%)
+                  {(totals.opened ?? 0).toLocaleString()} ({percentText(totals.opened, sentSafe, 1)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
@@ -220,7 +221,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Clicked</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {(totals.clicked ?? 0).toLocaleString()} ({((totals.clicked / sentSafe) * 100).toFixed(1)}%)
+                  {(totals.clicked ?? 0).toLocaleString()} ({percentText(totals.clicked, sentSafe, 1)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">
@@ -237,7 +238,7 @@ export default function CampaignPerformancePage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">Converted</span>
                 <span className="text-sm font-bold text-gray-900">
-                  {(totals.converted ?? 0).toLocaleString()} ({((totals.converted / sentSafe) * 100).toFixed(2)}%)
+                  {(totals.converted ?? 0).toLocaleString()} ({percentText(totals.converted, sentSafe, 2)}%)
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-8">

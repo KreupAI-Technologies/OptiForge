@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
@@ -493,7 +494,7 @@ export default function ViewCostingPage() {
                   <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <h4 className="text-base font-bold text-gray-900">{ev.title}</h4>
                     <p className="text-sm text-gray-500 mt-1">
-                      {ev.by ? `by ${ev.by} • ` : ''}{new Date(ev.at).toLocaleString('en-IN')}
+                      {ev.by ? `by ${ev.by} • ` : ''}{dateTimeText(ev.at, 'en-IN')}
                     </p>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { use, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -236,7 +237,7 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
             {carrierActivity(c, shipments).map((e, i) => (
               <li key={i} className="flex justify-between gap-3 px-4 py-2 text-sm">
                 <span className="text-gray-900">{e.text}</span>
-                <span className="whitespace-nowrap text-gray-500">{new Date(e.at).toLocaleString()}</span>
+                <span className="whitespace-nowrap text-gray-500">{dateTimeText(e.at)}</span>
               </li>
             ))}
           </ul>

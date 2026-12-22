@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Laptop, User, Calendar, Package, IndianRupee, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -232,10 +233,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[laptop.status]}`}>
-                    {(laptop.status ?? '').charAt(0).toUpperCase() + laptop.status.slice(1)}
+                    {(laptop.status ?? '').charAt(0).toUpperCase() + (laptop.status ?? '').slice(1)}
                   </span>
                   <span className={`font-semibold ${conditionColors[laptop.condition]}`}>
-                    {(laptop.condition ?? '').charAt(0).toUpperCase() + laptop.condition.slice(1)} Condition
+                    {(laptop.condition ?? '').charAt(0).toUpperCase() + (laptop.condition ?? '').slice(1)} Condition
                   </span>
                 </div>
               </div>
@@ -279,14 +280,14 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Date</p>
                 <p className="text-sm text-gray-700 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {new Date(laptop.purchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(laptop.purchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Warranty Until</p>
                 <p className="text-sm text-gray-700 flex items-center gap-1">
                   <CheckCircle className="h-4 w-4" />
-                  {new Date(laptop.warranty).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(laptop.warranty, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             </div>

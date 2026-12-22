@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
@@ -97,7 +98,7 @@ export default function MultiYearPlanningPage() {
           const netIncome = agg.revenue - agg.operatingExpenses - agg.capitalExpenditure
           const prev = idx > 0 ? byYear.get(sortedYears[idx - 1])! : null
           const growthRate = prev && prev.revenue > 0
-            ? Math.round(((agg.revenue - prev.revenue) / prev.revenue) * 100)
+            ? percentOf(agg.revenue - prev.revenue, prev.revenue)
             : 0
           // Pick a representative status from the year's budgets.
           const s = agg.statuses[0] || 'draft'
@@ -224,7 +225,7 @@ export default function MultiYearPlanningPage() {
   const totalNetIncome = yearlyBudgets.reduce((sum, y) => sum + y.netIncome, 0)
   const growthYears = yearlyBudgets.filter(y => y.growthRate > 0)
   const avgGrowthRate = growthYears.length > 0
-    ? growthYears.reduce((sum, y) => sum + y.growthRate, 0) / growthYears.length
+    ? growthYears.reduce((sum, y) => sum + y.growthRate, 0) / (growthYears.length || 1)
     : 0
 
   return (

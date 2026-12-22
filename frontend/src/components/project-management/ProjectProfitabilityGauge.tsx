@@ -31,6 +31,7 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
             style: 'currency',
             currency: 'INR',
             notation: 'compact',
+            minimumFractionDigits: 0,
             maximumFractionDigits: 1,
         }).format(amount);
     };
@@ -40,7 +41,7 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
             <div className="flex items-center justify-between mb-4">
                 <div>
                     <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">Financial Health</h3>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase">Real-time IoE Tracker</p>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase">Income and spend across live projects</p>
                 </div>
                 <div className={`p-2 rounded-lg ${isProfitable ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                     {isProfitable ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}

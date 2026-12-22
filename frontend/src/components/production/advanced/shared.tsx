@@ -198,5 +198,5 @@ export function fmtNum(value: unknown, digits = 0): string {
 
 export function avg(values: unknown[]): number | null {
   const nums = values.map(Number).filter((n) => Number.isFinite(n));
-  return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+  return nums.length ? nums.reduce((a, b) => a + b, 0) / (nums.length || 1) : null;
 }

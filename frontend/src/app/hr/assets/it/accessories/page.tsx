@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Headphones, Package, AlertCircle } from 'lucide-react';
@@ -260,7 +261,7 @@ export default function Page() {
                       style={{ width: `${(accessory.available / accessory.quantity) * 100}%` }}
                     ></div>
                   </div>
-                  <span className="text-xs font-semibold text-gray-900">{Math.round((accessory.available / accessory.quantity) * 100)}%</span>
+                  <span className="text-xs font-semibold text-gray-900">{percentOf(accessory.available, accessory.quantity)}%</span>
                 </div>
               </div>
               <div className="flex gap-2">

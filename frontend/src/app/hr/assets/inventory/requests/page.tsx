@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ShoppingBag, User, Calendar, Package, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -281,10 +282,10 @@ export default function Page() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[request.priority]}`}>
-                    {(request.priority ?? '').charAt(0).toUpperCase() + request.priority.slice(1)} Priority
+                    {(request.priority ?? '').charAt(0).toUpperCase() + (request.priority ?? '').slice(1)} Priority
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
@@ -307,12 +308,12 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {new Date(request.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Type</p>
-                <p className="text-sm font-semibold text-gray-900">{(request.assetType ?? '').charAt(0).toUpperCase() + request.assetType.slice(1)}</p>
+                <p className="text-sm font-semibold text-gray-900">{(request.assetType ?? '').charAt(0).toUpperCase() + (request.assetType ?? '').slice(1)}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purpose</p>
@@ -326,11 +327,11 @@ export default function Page() {
                   <div className="mb-2">
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approval Details</p>
                     <p className="text-sm text-gray-700">
-                      Approved by: {request.approver} on {request.approvalDate && new Date(request.approvalDate).toLocaleDateString('en-IN')}
+                      Approved by: {request.approver} on {request.approvalDate && dateText(request.approvalDate, 'en-IN')}
                     </p>
                     {request.fulfillmentDate && (
                       <p className="text-sm text-green-600">
-                        Fulfilled on: {new Date(request.fulfillmentDate).toLocaleDateString('en-IN')}
+                        Fulfilled on: {dateText(request.fulfillmentDate, 'en-IN')}
                       </p>
                     )}
                   </div>

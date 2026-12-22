@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ListTodo, Search, Filter, PlusCircle, Download, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -221,7 +222,7 @@ export default function TaskManagementPage() {
     if (diffDays === 0) return 'Due today';
     if (diffDays === 1) return 'Due tomorrow';
     if (diffDays <= 7) return `Due in ${diffDays} days`;
-    return `Due ${new Date(dueDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}`;
+    return `Due ${dateText(dueDate, 'en-IN', { month: 'short', day: 'numeric' })}`;
   };
 
   return (
@@ -272,7 +273,7 @@ export default function TaskManagementPage() {
             <CheckCircle2 className="h-5 w-5 text-green-600" />
           </div>
           <p className="text-2xl font-bold text-green-900">{stats.completedTasks}</p>
-          <p className="text-xs text-green-600 mt-1">{((stats.completedTasks / stats.totalTasks) * 100).toFixed(0)}% completion</p>
+          <p className="text-xs text-green-600 mt-1">{percentText(stats.completedTasks, stats.totalTasks, 0)}% completion</p>
         </div>
 
         <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
@@ -430,7 +431,7 @@ export default function TaskManagementPage() {
                   Timeline
                 </p>
                 <p className="text-sm font-bold text-purple-900">
-                  {new Date(task.startDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} - {new Date(task.dueDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                  {dateText(task.startDate, 'en-IN', { month: 'short', day: 'numeric' })} - {dateText(task.dueDate, 'en-IN', { month: 'short', day: 'numeric' })}
                 </p>
                 <p className="text-xs text-purple-700 mt-1">{task.phase}</p>
               </div>

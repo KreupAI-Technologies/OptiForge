@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Calculator, Search, Calendar, Users, DollarSign, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
@@ -258,7 +259,7 @@ export default function IncrementArrearsPage() {
                 </p>
                 <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  Effective: {new Date(arr.effectiveDate).toLocaleDateString('en-IN')} • Implemented: {new Date(arr.implementationDate).toLocaleDateString('en-IN')}
+                  Effective: {dateText(arr.effectiveDate, 'en-IN')} • Implemented: {dateText(arr.implementationDate, 'en-IN')}
                 </p>
               </div>
               <div className="text-right">
@@ -294,11 +295,11 @@ export default function IncrementArrearsPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-orange-700">Effective Date</span>
-                    <span className="font-medium text-orange-900">{new Date(arr.effectiveDate).toLocaleDateString('en-IN')}</span>
+                    <span className="font-medium text-orange-900">{dateText(arr.effectiveDate, 'en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-orange-700">Implementation</span>
-                    <span className="font-medium text-orange-900">{new Date(arr.implementationDate).toLocaleDateString('en-IN')}</span>
+                    <span className="font-medium text-orange-900">{dateText(arr.implementationDate, 'en-IN')}</span>
                   </div>
                   <div className="pt-2 border-t border-orange-300">
                     <div className="flex justify-between text-xs">
@@ -368,7 +369,7 @@ export default function IncrementArrearsPage() {
                   </div>
                   {arr.paymentDate && (
                     <div className="text-xs text-green-700 mt-2">
-                      Paid: {new Date(arr.paymentDate).toLocaleDateString('en-IN')}
+                      Paid: {dateText(arr.paymentDate, 'en-IN')}
                     </div>
                   )}
                 </div>
@@ -379,7 +380,7 @@ export default function IncrementArrearsPage() {
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="flex items-center justify-between text-xs text-gray-600">
                   <div>
-                    <span className="font-semibold">Approved by:</span> {arr.approvedBy} on {arr.approvedDate && new Date(arr.approvedDate).toLocaleDateString('en-IN')}
+                    <span className="font-semibold">Approved by:</span> {arr.approvedBy} on {arr.approvedDate && dateText(arr.approvedDate, 'en-IN')}
                   </div>
                   {arr.remarks && (
                     <span className="italic">{arr.remarks}</span>

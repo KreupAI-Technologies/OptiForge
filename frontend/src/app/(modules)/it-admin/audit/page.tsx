@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Search, Download, Eye, CheckCircle, XCircle, AlertCircle, RefreshCw, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -43,7 +44,7 @@ export default function AuditPage() {
         const transformedLogs: AuditLog[] = (result.data ?? []).map((log: ServiceAuditLog) => ({
           id: log.id,
           at: String(log.timestamp),
-          timestamp: new Date(log.timestamp).toLocaleString('en-IN', {
+          timestamp: dateTimeText(log.timestamp, 'en-IN', {
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',

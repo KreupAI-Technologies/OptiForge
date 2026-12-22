@@ -121,7 +121,7 @@ export default function CPQAnalyticsSalesCyclePage() {
   }, [timeRange])
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-sales-cycle-analytics-${timeRange}`, {
       cycleTrend,

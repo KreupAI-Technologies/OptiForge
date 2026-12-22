@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Building, Download, TrendingUp, Users, DollarSign, BarChart3, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
@@ -290,32 +291,32 @@ export default function DepartmentExpensesPage() {
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-700 mb-1">Travel</p>
                 <p className="text-sm font-semibold text-blue-900">₹{(dept.travelExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-blue-600">{Math.round((dept.travelExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-blue-600">{percentOf(dept.travelExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-purple-700 mb-1">Accommodation</p>
                 <p className="text-sm font-semibold text-purple-900">₹{(dept.accommodationExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-purple-600">{Math.round((dept.accommodationExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-purple-600">{percentOf(dept.accommodationExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-700 mb-1">Meals</p>
                 <p className="text-sm font-semibold text-green-900">₹{(dept.mealsExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-green-600">{Math.round((dept.mealsExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-green-600">{percentOf(dept.mealsExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-700 mb-1">Supplies</p>
                 <p className="text-sm font-semibold text-orange-900">₹{(dept.suppliesExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-orange-600">{Math.round((dept.suppliesExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-orange-600">{percentOf(dept.suppliesExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-indigo-50 rounded-lg p-3">
                 <p className="text-xs text-indigo-700 mb-1">Communication</p>
                 <p className="text-sm font-semibold text-indigo-900">₹{(dept.communicationExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-indigo-600">{Math.round((dept.communicationExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-indigo-600">{percentOf(dept.communicationExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-700 mb-1">Other</p>
                 <p className="text-sm font-semibold text-gray-900">₹{(dept.otherExpenses / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-gray-600">{Math.round((dept.otherExpenses / dept.totalExpenses) * 100)}%</p>
+                <p className="text-xs text-gray-600">{percentOf(dept.otherExpenses, dept.totalExpenses)}%</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-yellow-700 mb-1">Top Spender</p>

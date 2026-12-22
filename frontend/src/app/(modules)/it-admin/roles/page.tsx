@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Download, Eye, Edit, Copy, CheckCircle, XCircle, AlertCircle, RefreshCw } from 'lucide-react';
@@ -127,7 +128,7 @@ export default function RolesPage() {
   const totalRoles = roles.length;
   const activeRoles = roles.filter(r => r.status === 'active').length;
   const customRoles = roles.filter(r => r.roleType === 'custom').length;
-  const avgPermissions = roles.length > 0 ? Math.round(roles.reduce((sum, r) => sum + r.permissionsCount, 0) / roles.length) : 0;
+  const avgPermissions = roles.length > 0 ? Math.round(roles.reduce((sum, r) => sum + r.permissionsCount, 0) / (roles.length || 1)) : 0;
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
@@ -228,7 +229,7 @@ export default function RolesPage() {
             <div>
               <p className="text-green-600 text-sm font-medium">Active Roles</p>
               <p className="text-3xl font-bold text-green-700 mt-2">{activeRoles}</p>
-              <p className="text-green-600 text-xs mt-2">{((activeRoles / totalRoles) * 100).toFixed(1)}% of total</p>
+              <p className="text-green-600 text-xs mt-2">{percentText(activeRoles, totalRoles, 1)}% of total</p>
             </div>
             <div className="bg-green-100 rounded-full p-3">
               <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -51,7 +51,7 @@ export default function InboundShippingPage() {
           destination: r.destination ?? r.destinationAddress ?? '',
           expectedDate: r.expectedDate ?? r.expectedDelivery ?? '',
           actualDate: r.actualDate ?? r.deliveredAt ?? '',
-          items: Number(r.items ?? r.itemCount ?? 0),
+          items: Array.isArray(r.items) ? r.items.length : Number(r.items ?? r.itemCount) || 0,
           totalQty: Number(r.totalQty ?? 0),
           totalValue: Number(r.totalValue ?? r.value ?? 0),
           status: (r.status ?? 'scheduled') as InboundShipment['status'],

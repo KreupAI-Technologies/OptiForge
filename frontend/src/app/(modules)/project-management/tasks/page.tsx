@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -326,7 +327,7 @@ export default function TasksListPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span className="text-sm text-gray-600">
-                      {new Date(task.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                      {dateText(task.dueDate, 'en-IN', { day: '2-digit', month: 'short' })}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
@@ -393,7 +394,7 @@ export default function TasksListPage() {
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500">
                   <Calendar className="w-3 h-3" />
-                  {new Date(task.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                  {dateText(task.dueDate, 'en-IN', { day: '2-digit', month: 'short' })}
                 </div>
               </div>
             </div>

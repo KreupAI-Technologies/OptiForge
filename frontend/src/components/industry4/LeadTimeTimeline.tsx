@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 import {
   Clock,
@@ -134,7 +135,7 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
   const stats = useMemo(() => {
     const n = orders.length;
     const delivered = orders.filter(o => o.actualLeadTimeDays != null);
-    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : null);
+    const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / (xs.length || 1)) * 10) / 10 : null);
     const avgLeadTime = avg(orders.map(o => o.leadTimeDays)) ?? '—';
     const avgActualLeadTime = avg(delivered.map(o => o.actualLeadTimeDays as number)) ?? '—';
     // On-time rate over delivered orders only; open orders have no outcome yet.
@@ -145,7 +146,7 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
     return {
       avgLeadTime,
       avgActualLeadTime,
-      onTimeRate: delivered.length ? Math.round((onTime / delivered.length) * 100) : '—',
+      onTimeRate: delivered.length ? percentOf(onTime, delivered.length) : '—',
       delayed,
       avgVariance,
       n,

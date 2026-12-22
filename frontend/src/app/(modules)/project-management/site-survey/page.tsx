@@ -129,7 +129,7 @@ export default function SiteSurveyPage() {
   inProgress: mockSurveys.filter(s => s.status === 'In Progress').length,
   scheduled: mockSurveys.filter(s => s.status === 'Scheduled').length,
   totalPhotos: mockSurveys.reduce((sum, s) => sum + s.photosCount, 0),
-  avgCompletion: mockSurveys.length > 0 ? (mockSurveys.reduce((sum, s) => sum + s.completionPercent, 0) / mockSurveys.length).toFixed(0) : '0',
+  avgCompletion: mockSurveys.length > 0 ? (mockSurveys.reduce((sum, s) => sum + s.completionPercent, 0) / (mockSurveys.length || 1)).toFixed(0) : '0',
  };
 
  const filteredSurveys = mockSurveys.filter((survey) => {

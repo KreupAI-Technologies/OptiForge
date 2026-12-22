@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -54,7 +55,7 @@ function ago(iso: string): string {
   if (mins < 60) return `${mins}m ago`;
   if (mins < 60 * 24) return `${Math.round(mins / 60)}h ago`;
   if (mins < 60 * 24 * 30) return `${Math.round(mins / 1440)}d ago`;
-  return new Date(iso).toLocaleDateString('en-IN');
+  return dateText(iso, 'en-IN');
 }
 
 export default function CustomerFeedbackLoop() {
@@ -135,8 +136,8 @@ export default function CustomerFeedbackLoop() {
     feed.forEach((f) => (c[f.sentiment] += 1));
     return c;
   }, [feed]);
-  const share = (n: number) => (feed.length ? Math.round((n / feed.length) * 100) : 0);
-  const csat = ratings.length ? ratings.reduce((s, r) => s + r.score, 0) / ratings.length : null;
+  const share = (n: number) => (feed.length ? percentOf(n, feed.length) : 0);
+  const csat = ratings.length ? ratings.reduce((s, r) => s + r.score, 0) / (ratings.length || 1) : null;
   const openComplaints = complaints.filter((c) => !['resolved', 'closed'].includes(c.status));
 
   const keywords = useMemo(() => {

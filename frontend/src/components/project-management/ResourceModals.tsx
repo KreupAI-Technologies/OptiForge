@@ -865,7 +865,7 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
       start: a.startDate ? String(a.startDate).slice(0, 10) : '—',
       end: a.endDate ? String(a.endDate).slice(0, 10) : '—',
       allocation: Number(a.allocation || 0),
-      status: a.status === 'active' ? 'Active' : (a.status ?? '').charAt(0).toUpperCase() + a.status.slice(1),
+      status: a.status === 'active' ? 'Active' : (a.status ?? '').charAt(0).toUpperCase() + (a.status ?? '').slice(1),
     }));
 
   return (

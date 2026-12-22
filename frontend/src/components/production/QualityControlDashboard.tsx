@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 import {
   LineChart,
@@ -105,8 +106,8 @@ function calculateControlLimits(data: SPCDataPoint[]) {
   if (data.length === 0) return { mean: 0, ucl: 0, lcl: 0, sigma: 0 };
 
   const values = data.map(d => d.value);
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
+  const mean = values.reduce((a, b) => a + b, 0) / (values.length || 1);
+  const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (values.length || 1);
   const sigma = Math.sqrt(variance);
 
   return {
@@ -742,7 +743,7 @@ export function QualityControlDashboard({
                   {defectData.slice(0, 3).reduce((a, b) => a + b.count, 0)}
                 </p>
                 <p className="text-sm text-gray-400">
-                  ({defectTotal ? Math.round((defectData.slice(0, 3).reduce((a, b) => a + b.count, 0) / defectTotal) * 100) : 0}% of total)
+                  ({defectTotal ? percentOf(defectData.slice(0, 3).reduce((a, b) => a + b.count, 0), defectTotal) : 0}% of total)
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
@@ -878,7 +879,7 @@ export function QualityControlDashboard({
               <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-blue-500">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Pass Rate</p>
                 <p className="text-3xl font-bold text-blue-600">
-                  {inspectionResults.length ? `${Math.round((passCount / inspectionResults.length) * 100)}%` : '—'}
+                  {inspectionResults.length ? `${percentOf(passCount, inspectionResults.length)}%` : '—'}
                 </p>
               </div>
             </div>

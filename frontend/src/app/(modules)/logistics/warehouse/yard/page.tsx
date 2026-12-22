@@ -100,7 +100,7 @@ export default function YardManagementPage() {
     waiting: yardVehicles.filter(v => v.status === 'waiting').length,
     atDock: yardVehicles.filter(v => v.status === 'at-dock').length,
     loading: yardVehicles.filter(v => v.status === 'loading').length,
-    avgWaitTime: Math.round(yardVehicles.reduce((sum, v) => sum + v.waitTime, 0) / yardVehicles.length),
+    avgWaitTime: Math.round(yardVehicles.reduce((sum, v) => sum + v.waitTime, 0) / (yardVehicles.length || 1)),
     longWait: yardVehicles.filter(v => v.waitTime > 30).length
   };
 

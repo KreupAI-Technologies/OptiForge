@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Calendar as CalendarIcon, Clock, AlertCircle, CheckCircle, Filter } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -294,7 +295,7 @@ export default function Page() {
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 uppercase font-medium mb-1">Due Date</p>
                   <p className="text-sm font-bold text-gray-900">
-                    {new Date(deadline.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(deadline.dueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">

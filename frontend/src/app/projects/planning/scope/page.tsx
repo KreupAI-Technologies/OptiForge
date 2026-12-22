@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Target, Search, Filter, PlusCircle, CheckCircle, XCircle, AlertCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -400,7 +401,7 @@ export default function ScopeManagementPage() {
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Approved Date</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {item.approvedDate ? new Date(item.approvedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                    {item.approvedDate ? dateText(item.approvedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                   </p>
                 </div>
               </div>

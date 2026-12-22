@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
@@ -144,7 +145,7 @@ export default function EditDraftPage() {
       })
     }
 
-    return totalFields > 0 ? Math.round((filledFields / totalFields) * 100) : 0
+    return totalFields > 0 ? percentOf(filledFields, totalFields) : 0
   }
 
   const handleSaveDraft = async () => {

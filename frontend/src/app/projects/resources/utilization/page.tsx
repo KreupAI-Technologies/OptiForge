@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { PieChart, Search, Filter, Download, TrendingUp, User, Briefcase, Clock, AlertTriangle, Users, DollarSign, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -38,10 +39,10 @@ function mapResourceUtilization(r: any, index: number): ResourceUtilization {
   const nonBillableHours = Number(r?.nonBillableHours ?? Math.max(allocatedHours - billableHours, 0)) || 0;
 
   const utilizationPct = Number(
-    r?.utilization ?? r?.utilizationPct ?? (availableHours > 0 ? Math.round((allocatedHours / availableHours) * 100) : 0)
+    r?.utilization ?? r?.utilizationPct ?? (availableHours > 0 ? percentOf(allocatedHours, availableHours) : 0)
   ) || 0;
   const billablePct = Number(
-    r?.billablePct ?? (allocatedHours > 0 ? Math.round((billableHours / allocatedHours) * 100) : 0)
+    r?.billablePct ?? (allocatedHours > 0 ? percentOf(billableHours, allocatedHours) : 0)
   ) || 0;
 
   const rawStatus = String(r?.status ?? '').toLowerCase().replace(/[_\s]+/g, '-');

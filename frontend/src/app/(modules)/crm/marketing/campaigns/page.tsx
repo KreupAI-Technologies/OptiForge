@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { crmService, asArray } from '@/services/crm.service';
 import {
@@ -189,7 +190,7 @@ export default function MarketingCampaignsPage() {
     totalConversions: campaigns.reduce((sum, c) => sum + c.metrics.conversions, 0),
     totalRevenue: campaigns.reduce((sum, c) => sum + c.metrics.revenue, 0),
     avgEngagement: campaigns.length > 0
-      ? campaigns.reduce((sum, c) => sum + c.metrics.engagement, 0) / campaigns.length
+      ? campaigns.reduce((sum, c) => sum + c.metrics.engagement, 0) / (campaigns.length || 1)
       : 0
   };
 
@@ -387,7 +388,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <Activity className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{((stats.totalSpent / stats.totalBudget) * 100).toFixed(0)}%</div>
+          <div className="text-3xl font-bold mb-1">{percentText(stats.totalSpent, stats.totalBudget, 0)}%</div>
           <div className="text-cyan-100 text-sm">Budget Used</div>
         </div>
       </div>

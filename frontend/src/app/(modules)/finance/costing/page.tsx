@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -99,7 +100,7 @@ export default function JobCostingListPage() {
     underBudget: costings.filter(c => c.variance > 0 && c.status !== 'Draft').length,
     overBudget: costings.filter(c => c.variance < 0).length,
     avgProfitMargin: costings.length
-      ? costings.reduce((sum, c) => sum + c.profitMargin, 0) / costings.length
+      ? costings.reduce((sum, c) => sum + c.profitMargin, 0) / (costings.length || 1)
       : 0,
   };
 
@@ -138,7 +139,7 @@ export default function JobCostingListPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
+    return dateText(dateString, 'en-IN', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -154,7 +155,7 @@ export default function JobCostingListPage() {
           <p className="text-gray-600 mt-1">Track estimated vs actual costs for all manufacturing jobs</p>
         </div>
         <Link
-          href="/finance/costing"
+          href="/finance/costing/edit/new"
           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus className="w-5 h-5" />
@@ -349,7 +350,7 @@ export default function JobCostingListPage() {
                     <div className="text-sm font-medium text-gray-900">{formatCurrency(costing.totalActualCost)}</div>
                     {costing.status !== 'Draft' && (
                       <div className="text-xs text-gray-500">
-                        {Math.round((costing.totalActualCost / costing.totalEstimatedCost) * 100)}% spent
+                        {percentOf(costing.totalActualCost, costing.totalEstimatedCost)}% spent
                       </div>
                     )}
                   </td>

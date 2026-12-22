@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, FileText, DollarSign, Calendar, User, Building2, TrendingUp, TrendingDown } from 'lucide-react';
@@ -409,10 +410,10 @@ export default function ContractAmendmentsPage() {
                     <span className="text-xs font-medium">Term Change</span>
                   </div>
                   <div className="text-sm font-bold text-purple-900">
-                    {new Date(amendment.originalEndDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    {dateText(amendment.originalEndDate, 'en-US', { month: 'short', year: 'numeric' })}
                   </div>
                   <div className="text-xs text-purple-700">
-                    → {new Date(amendment.newEndDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    → {dateText(amendment.newEndDate, 'en-US', { month: 'short', year: 'numeric' })}
                   </div>
                 </div>
               )}
@@ -424,7 +425,7 @@ export default function ContractAmendmentsPage() {
                   <span className="text-xs font-medium">Effective Date</span>
                 </div>
                 <div className="text-lg font-bold text-blue-900">
-                  {new Date(amendment.effectiveDate).toLocaleDateString()}
+                  {dateText(amendment.effectiveDate)}
                 </div>
               </div>
 
@@ -501,20 +502,20 @@ export default function ContractAmendmentsPage() {
             <div className="grid grid-cols-4 gap-2 mb-2 text-xs">
               <div>
                 <span className="text-gray-600">Requested:</span>
-                <div className="font-medium text-gray-900">{new Date(amendment.requestedDate).toLocaleDateString()}</div>
+                <div className="font-medium text-gray-900">{dateText(amendment.requestedDate)}</div>
                 <div className="text-gray-600">by {amendment.requestedBy}</div>
               </div>
               {amendment.approvedDate && (
                 <div>
                   <span className="text-gray-600">Approved:</span>
-                  <div className="font-medium text-gray-900">{new Date(amendment.approvedDate).toLocaleDateString()}</div>
+                  <div className="font-medium text-gray-900">{dateText(amendment.approvedDate)}</div>
                   {amendment.approverName && <div className="text-gray-600">by {amendment.approverName}</div>}
                 </div>
               )}
               {amendment.executedDate && (
                 <div>
                   <span className="text-gray-600">Executed:</span>
-                  <div className="font-medium text-gray-900">{new Date(amendment.executedDate).toLocaleDateString()}</div>
+                  <div className="font-medium text-gray-900">{dateText(amendment.executedDate)}</div>
                 </div>
               )}
             </div>

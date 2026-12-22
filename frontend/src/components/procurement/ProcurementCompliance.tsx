@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
@@ -180,7 +181,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
               requirement: r?.name ?? '',
               category: r?.category ?? '',
               status: r?.status ?? '',
-              score: total > 0 ? Math.round((met / total) * 100) : 0,
+              score: total > 0 ? percentOf(met, total) : 0,
               met,
               total,
               lastAudit: r?.lastAudit ?? '',

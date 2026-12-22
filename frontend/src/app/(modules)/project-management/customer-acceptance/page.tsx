@@ -58,6 +58,28 @@ interface CustomerAcceptance {
  attachments: number;
 }
 
+/** Records keep each criterion, document and defect as plain text or as an object; the page shows objects and defect text. */
+function toAcceptance(row: object): CustomerAcceptance {
+ const r = row as unknown as Omit<CustomerAcceptance, 'acceptanceCriteria' | 'documentation' | 'defectsList'> & {
+  acceptanceCriteria?: (string | AcceptanceCriteria)[] | null;
+  documentation?: (string | Documentation)[] | null;
+  defectsList?: (string | { item?: string; status?: string })[] | null;
+ };
+ return {
+  ...r,
+  acceptanceCriteria: (r.acceptanceCriteria ?? []).map((c, i) =>
+   typeof c === 'string'
+    ? { id: String(i), criterion: c, status: i < (r.criteriaMet ?? 0) ? 'Met' : 'Not Met', remarks: '' }
+    : { ...c, id: c.id ?? String(i) }),
+  documentation: (r.documentation ?? []).map((d, i) =>
+   typeof d === 'string'
+    ? { id: String(i), documentName: d, status: i < (r.docsSubmitted ?? 0) ? 'Submitted' : 'Pending', submittedDate: '' }
+    : { ...d, id: d.id ?? String(i) }),
+  defectsList: (r.defectsList ?? []).map((d) =>
+   typeof d === 'string' ? d : [d.item, d.status].filter(Boolean).join(' — ')),
+ };
+}
+
 const esc = (v: unknown) =>
  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
@@ -112,7 +134,7 @@ export default function CustomerAcceptancePage() {
  const [submitting, setSubmitting] = useState(false);
  const loadAcceptances = async () => {
    const rows = await projectManagementService.listCustomerAcceptances();
-   if (Array.isArray(rows)) setMockAcceptances(rows as unknown as CustomerAcceptance[]);
+   if (Array.isArray(rows)) setMockAcceptances(rows.map(toAcceptance));
  };
  useEffect(() => { loadAcceptances(); }, []);
 

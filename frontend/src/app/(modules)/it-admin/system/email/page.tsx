@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, CheckCircle, Lock, Mail, RefreshCw, Save, Send, Server, XCircle } from 'lucide-react';
@@ -405,7 +406,7 @@ export default function EmailSettingsPage() {
                   <tbody>
                     {log.map((row) => (
                       <tr key={row.id} className="border-b last:border-0 align-top">
-                        <td className="py-2 pr-2 whitespace-nowrap text-gray-600">{new Date(row.createdAt).toLocaleString()}</td>
+                        <td className="py-2 pr-2 whitespace-nowrap text-gray-600">{dateTimeText(row.createdAt)}</td>
                         <td className="py-2 pr-2 break-all">{row.toAddress}</td>
                         <td className="py-2 pr-2">
                           {row.subject}

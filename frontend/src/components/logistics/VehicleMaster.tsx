@@ -100,7 +100,7 @@ export default function VehicleMaster() {
     active: vehicles.filter(v => v.status === 'Active').length,
     maintenance: vehicles.filter(v => v.status === 'Maintenance').length,
     totalMileage: vehicles.reduce((sum, v) => sum + v.mileage, 0),
-    avgMileage: vehicles.length ? Math.round(vehicles.reduce((sum, v) => sum + v.mileage, 0) / vehicles.length) : 0,
+    avgMileage: vehicles.length ? Math.round(vehicles.reduce((sum, v) => sum + v.mileage, 0) / (vehicles.length || 1)) : 0,
     serviceDue: vehicles.filter(v => {
       const daysToService = Math.floor((v.nextService.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
       return daysToService <= 30 && daysToService > 0;

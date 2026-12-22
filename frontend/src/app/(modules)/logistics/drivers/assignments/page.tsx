@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   User,
@@ -327,11 +328,11 @@ export default function DriverAssignmentsPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="font-medium text-gray-900">{assignment.assignmentId}</div>
                     <div className="text-xs text-gray-500">
-                      From: {new Date(assignment.validFrom).toLocaleDateString()}
+                      From: {dateText(assignment.validFrom)}
                     </div>
                     {assignment.validUntil && (
                       <div className="text-xs text-orange-600">
-                        Until: {new Date(assignment.validUntil).toLocaleDateString()}
+                        Until: {dateText(assignment.validUntil)}
                       </div>
                     )}
                   </td>
@@ -376,7 +377,7 @@ export default function DriverAssignmentsPage() {
                         </div>
                         {assignment.nextAvailableTime && (
                           <div className="text-xs text-blue-600 mt-1">
-                            Next: {new Date(assignment.nextAvailableTime).toLocaleString()}
+                            Next: {dateTimeText(assignment.nextAvailableTime)}
                           </div>
                         )}
                       </>

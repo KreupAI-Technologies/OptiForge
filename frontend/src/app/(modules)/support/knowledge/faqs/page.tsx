@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -104,12 +105,12 @@ export default function FAQs() {
   const stats = {
     totalFAQs: faqs.length,
     featured: faqs.filter(f => f.featured).length,
-    avgViews: faqs.length ? Math.round(faqs.reduce((s, f) => s + f.views, 0) / faqs.length) : 0,
+    avgViews: faqs.length ? Math.round(faqs.reduce((s, f) => s + f.views, 0) / (faqs.length || 1)) : 0,
     avgHelpful: (() => {
       const withVotes = faqs.filter(f => f.helpful + f.notHelpful > 0)
       if (!withVotes.length) return 0
       return Math.round(
-        withVotes.reduce((s, f) => s + (f.helpful / (f.helpful + f.notHelpful)) * 100, 0) / withVotes.length,
+        withVotes.reduce((s, f) => s + (f.helpful / (f.helpful + f.notHelpful)) * 100, 0) / (withVotes.length || 1),
       )
     })(),
     categoriesCount: new Set(faqs.map(f => f.category).filter(Boolean)).size,
@@ -229,7 +230,7 @@ export default function FAQs() {
 
   const helpfulPercentage = (faq: FAQ) => {
     const total = faq.helpful + faq.notHelpful
-    return total > 0 ? Math.round((faq.helpful / total) * 100) : 0
+    return total > 0 ? percentOf(faq.helpful, total) : 0
   }
 
   return (

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
@@ -1094,7 +1095,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between mb-2">
                       <h4 className="font-semibold text-gray-900">{log.action}</h4>
-                      <span className="text-xs text-gray-500">{new Date(log.timestamp).toLocaleString('en-IN')}</span>
+                      <span className="text-xs text-gray-500">{dateTimeText(log.timestamp, 'en-IN')}</span>
                     </div>
                     <p className="text-sm text-gray-600 mb-2">{log.description}</p>
                     <div className="flex items-center text-xs text-gray-500">

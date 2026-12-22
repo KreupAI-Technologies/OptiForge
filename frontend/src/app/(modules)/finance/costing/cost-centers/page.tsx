@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import {
@@ -88,7 +89,7 @@ export default function CostCentersPage() {
     const actualCost = Number(r.actualCost ?? 0);
     const variance = Number(r.variance ?? (budgetAllocated - actualCost));
     const variancePercent = budgetAllocated
-      ? Number(((variance / budgetAllocated) * 100).toFixed(1))
+      ? Number(percentText(variance, budgetAllocated, 1))
       : 0;
     const typeVal = r.isProfitCenter ? 'Production' : (r.type ?? 'Service');
     return {
@@ -317,7 +318,7 @@ export default function CostCentersPage() {
       ];
 
       const csvRows = filteredCostCenters.map(cc => {
-        const utilizationPercent = (cc.actualCost / cc.budgetAllocated) * 100;
+        const utilizationPercent = cc.budgetAllocated ? (cc.actualCost / cc.budgetAllocated) * 100 : 0;
         return [
           cc.id,
           cc.code,
@@ -461,7 +462,7 @@ export default function CostCentersPage() {
             <div className="text-2xl font-bold mb-1">{formatCurrency(totalActual)}</div>
             <div className="text-orange-100 text-sm">Total Spent</div>
             <div className="mt-2 text-xs text-orange-100">
-              {((totalActual / totalBudget) * 100).toFixed(1)}% utilized
+              {percentText(totalActual, totalBudget, 1)}% utilized
             </div>
           </div>
 
@@ -583,7 +584,7 @@ export default function CostCentersPage() {
               </thead>
               <tbody>
                 {paginatedCostCenters.map((cc) => {
-                  const utilizationPercent = (cc.actualCost / cc.budgetAllocated) * 100;
+                  const utilizationPercent = cc.budgetAllocated ? (cc.actualCost / cc.budgetAllocated) * 100 : 0;
 
                   return (
                     <tr key={cc.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">

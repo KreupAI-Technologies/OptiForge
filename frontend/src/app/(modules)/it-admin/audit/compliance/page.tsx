@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, CheckCircle2, Download, MinusCircle, Plus, RefreshCw, XCircle } from 'lucide-react';
@@ -32,7 +33,7 @@ function StateBadge({ state }: { state: ControlState }) {
 
 const SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 const today = () => new Date().toISOString().slice(0, 10);
-const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString() : '-');
+const day = (iso?: string) => (iso ? dateText(iso) : '-');
 const overdue = (v: ComplianceViolationDto) => v.status !== 'Resolved' && !!v.dueDate && new Date(v.dueDate) < new Date();
 
 function FindingForm({
@@ -276,7 +277,7 @@ export default function ComplianceAuditPage() {
             </tbody>
           </table>
           <p className="px-3 py-2 text-xs text-gray-500">
-            Checked {new Date(data.checkedAt).toLocaleString()}. The clause references show which audit questions a control helps answer; they are not a
+            Checked {dateTimeText(data.checkedAt)}. The clause references show which audit questions a control helps answer; they are not a
             certification.
           </p>
         </div>

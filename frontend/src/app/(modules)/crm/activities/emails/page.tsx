@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
@@ -384,10 +385,10 @@ export default function EmailsPage() {
                       Date
                     </div>
                     <div className="text-sm text-gray-900">
-                      {new Date(email.timestamp).toLocaleDateString()}
+                      {dateText(email.timestamp)}
                     </div>
                     <div className="text-xs text-gray-600">
-                      {new Date(email.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(email.timestamp, 'en-US', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 
@@ -421,7 +422,7 @@ export default function EmailsPage() {
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-gray-600" />
                         <span className="text-sm text-gray-600">
-                          First opened: {new Date(email.firstOpenedAt).toLocaleString()}
+                          First opened: {dateTimeText(email.firstOpenedAt)}
                         </span>
                       </div>
                     )}

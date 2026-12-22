@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { Download, Calendar, FileText, X, CheckCircle2, AlertCircle } from 'lucide-react'
 
@@ -598,12 +599,12 @@ export function LogExportModal({
     if (!formData.dateFrom || !formData.dateTo) {
       return 'Select date range'
     }
-    const from = new Date(formData.dateFrom).toLocaleDateString('en-US', {
+    const from = dateText(formData.dateFrom, 'en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     })
-    const to = new Date(formData.dateTo).toLocaleDateString('en-US', {
+    const to = dateText(formData.dateTo, 'en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

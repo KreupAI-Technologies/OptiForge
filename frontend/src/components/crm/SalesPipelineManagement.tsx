@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, DollarSign, Target, Award, Users, Calendar, BarChart3, ArrowRight, ChevronDown, Briefcase, TrendingDown, AlertTriangle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
@@ -85,11 +86,11 @@ export default function SalesPipelineManagement() {
   const stats = {
     totalValue: activeDeals.reduce((sum, d) => sum + d.value, 0),
     weightedValue: activeDeals.reduce((sum, d) => sum + (d.value * d.probability / 100), 0),
-    avgDealSize: activeDeals.length > 0 ? activeDeals.reduce((sum, d) => sum + d.value, 0) / activeDeals.length : 0,
+    avgDealSize: activeDeals.length > 0 ? activeDeals.reduce((sum, d) => sum + d.value, 0) / (activeDeals.length || 1) : 0,
     totalDeals: activeDeals.length,
     wonValue: wonDeals.reduce((sum, d) => sum + d.value, 0),
     avgSalesCycle: 45,
-    winRate: deals.length > 0 ? Math.round((wonDeals.length / (wonDeals.length + lostDeals.length)) * 100) : 0
+    winRate: deals.length > 0 ? percentOf(wonDeals.length, wonDeals.length + lostDeals.length) : 0
   };
 
   const getStageDeals = (stageId: string) => {
@@ -286,7 +287,7 @@ export default function SalesPipelineManagement() {
               const nextStage = arr[index + 1];
               const currentDeals = getStageDeals(stage.id).length;
               const nextDeals = getStageDeals(nextStage.id).length;
-              const conversionRate = currentDeals > 0 ? Math.round((nextDeals / currentDeals) * 100) : 0;
+              const conversionRate = currentDeals > 0 ? percentOf(nextDeals, currentDeals) : 0;
 
               return (
                 <div key={stage.id} className="flex items-center justify-between">
@@ -319,7 +320,7 @@ export default function SalesPipelineManagement() {
             {stages.filter(s => !['won', 'lost'].includes(s.id)).map((stage) => {
               const stageDeals = getStageDeals(stage.id);
               const avgDays = stageDeals.length > 0
-                ? Math.round(stageDeals.reduce((sum, d) => sum + d.daysInStage, 0) / stageDeals.length)
+                ? Math.round(stageDeals.reduce((sum, d) => sum + d.daysInStage, 0) / (stageDeals.length || 1))
                 : 0;
               const maxDays = 30;
 

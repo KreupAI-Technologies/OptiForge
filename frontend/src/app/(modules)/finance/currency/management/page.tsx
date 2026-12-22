@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import {
   DollarSign,
@@ -419,7 +420,7 @@ export default function CurrencyManagementPage() {
                     </td>
                     <td className="px-3 py-2 text-gray-900">{currency.decimalPlaces}</td>
                     <td className="px-3 py-2 text-sm text-gray-600">
-                      {currency.lastUpdated ? new Date(currency.lastUpdated).toLocaleDateString('en-IN') : '—'}
+                      {currency.lastUpdated ? dateText(currency.lastUpdated, 'en-IN') : '—'}
                     </td>
                     <td className="px-3 py-2 text-center">
                       <button
@@ -601,7 +602,7 @@ export default function CurrencyManagementPage() {
               <div className="flex justify-between">
                 <dt className="text-gray-500">Last Updated</dt>
                 <dd className="font-medium text-gray-900">
-                  {viewCurrency.lastUpdated ? new Date(viewCurrency.lastUpdated).toLocaleDateString('en-IN') : '—'}
+                  {viewCurrency.lastUpdated ? dateText(viewCurrency.lastUpdated, 'en-IN') : '—'}
                 </dd>
               </div>
             </dl>

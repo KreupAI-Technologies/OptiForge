@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, Bell, CheckCircle2, Circle, Edit, Mail, Play, XCircle } from 'lucide-react';
@@ -130,7 +131,7 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
             </div>
             <div className="bg-white border border-gray-200 rounded-lg p-3">
               <div className="text-xs text-gray-500">Last run</div>
-              <div className="text-lg font-semibold text-gray-900">{rule.lastRun ? new Date(rule.lastRun).toLocaleString() : 'Never'}</div>
+              <div className="text-lg font-semibold text-gray-900">{rule.lastRun ? dateTimeText(rule.lastRun) : 'Never'}</div>
             </div>
           </div>
 
@@ -182,7 +183,7 @@ export default function WorkflowAutomationViewPage({ params: paramsPromise }: { 
               <tbody className="divide-y divide-gray-100">
                 {runs.map((r) => (
                   <tr key={r.id}>
-                    <td className="px-4 py-2">{new Date(r.createdAt).toLocaleString()}</td>
+                    <td className="px-4 py-2">{dateTimeText(r.createdAt)}</td>
                     <td className="px-4 py-2">{r.trigger === 'manual' ? 'Run now' : eventLabel(r.eventType ?? undefined)}</td>
                     <td className="px-4 py-2">
                       <RunBadge status={r.status} />

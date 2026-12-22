@@ -150,7 +150,7 @@ export default function WIPAccountingPage() {
   const totalEstimatedCost = wipItems.reduce((sum, item) => sum + item.estimatedCost.total, 0)
   const totalQuantityInProgress = wipItems.reduce((sum, item) => sum + item.quantityInProgress, 0)
   const avgCompletion = wipItems.length > 0
-    ? wipItems.reduce((sum, item) => sum + item.completionPercentage, 0) / wipItems.length
+    ? wipItems.reduce((sum, item) => sum + item.completionPercentage, 0) / (wipItems.length || 1)
     : 0
 
   return (

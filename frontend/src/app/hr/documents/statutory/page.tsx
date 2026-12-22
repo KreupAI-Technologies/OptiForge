@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileCheck, Upload, Download, Eye, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -260,7 +261,7 @@ export default function StatutoryDocumentsPage() {
                     <h3 className="text-lg font-bold text-gray-900">{doc.documentType}</h3>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[doc.status]}`}>
                       <StatusIcon className="h-3 w-3" />
-                      {(doc.status ?? '').charAt(0).toUpperCase() + doc.status.slice(1)}
+                      {(doc.status ?? '').charAt(0).toUpperCase() + (doc.status ?? '').slice(1)}
                     </span>
                   </div>
                   <p className="text-md font-semibold text-gray-800">{doc.documentName}</p>
@@ -288,7 +289,7 @@ export default function StatutoryDocumentsPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Uploaded On</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(doc.uploadedOn).toLocaleDateString('en-IN')}
+                    {dateText(doc.uploadedOn, 'en-IN')}
                   </p>
                 </div>
               </div>
@@ -297,7 +298,7 @@ export default function StatutoryDocumentsPage() {
                 <div className="bg-green-50 border border-green-200 rounded p-3 mb-2">
                   <div className="flex items-center gap-2 text-green-800 text-sm">
                     <CheckCircle className="h-4 w-4" />
-                    <span>Verified by <strong>{doc.verifiedBy}</strong> on {new Date(doc.verifiedOn!).toLocaleDateString('en-IN')}</span>
+                    <span>Verified by <strong>{doc.verifiedBy}</strong> on {dateText(doc.verifiedOn!, 'en-IN')}</span>
                   </div>
                 </div>
               )}

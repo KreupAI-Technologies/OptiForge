@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { designVerificationService } from '@/services/DesignVerificationService';
@@ -82,7 +83,7 @@ export default function ClientApprovalPortal() {
         name: type === 'handover' ? 'Project Handover Certificate' : (approvalData?.attachment?.fileName || 'Technical Drawing'),
         type: type === 'handover' ? 'Final Acceptance' : (approvalData?.attachment?.category || 'Project Document'),
         ref: type === 'handover' ? approvalData?.id?.substring(0, 8).toUpperCase() : (approvalData?.id?.substring(0, 8).toUpperCase() || 'DWG-REF'),
-        date: new Date(approvalData?.createdAt).toLocaleDateString() || 'N/A'
+        date: dateText(approvalData?.createdAt) || 'N/A'
     };
 
     return (

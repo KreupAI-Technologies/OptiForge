@@ -1,0 +1,22 @@
+import { dateText, dateTimeText, percentOf, percentText, withNumbers } from './date-text';
+
+describe('date-text', () => {
+  it('formats dates and shows a dash when there is none', () => {
+    expect(dateText('2026-03-05', 'en-GB', { timeZone: 'UTC' })).toBe('05/03/2026');
+    expect(dateText(null)).toBe('—');
+    expect(dateText('')).toBe('—');
+    expect(dateTimeText('not a date')).toBe('—');
+  });
+
+  it('gives 0 percent when there is no total', () => {
+    expect(percentOf(1, 4)).toBe(25);
+    expect(percentOf(0, 0)).toBe(0);
+    expect(percentText(1, 3, 1)).toBe('33.3');
+    expect(percentText(5, 0, 1)).toBe('0.0');
+  });
+
+  it('turns decimal text into numbers and leaves other fields alone', () => {
+    const rows = [{ name: 'A', cost: '12.50' as unknown as number }];
+    expect(withNumbers(rows, ['cost'])).toEqual([{ name: 'A', cost: 12.5 }]);
+  });
+});

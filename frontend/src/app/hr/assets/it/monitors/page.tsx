@@ -194,7 +194,7 @@ export default function Page() {
                   </div>
                 </div>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[monitor.status]}`}>
-                  {(monitor.status ?? '').charAt(0).toUpperCase() + monitor.status.slice(1)}
+                  {(monitor.status ?? '').charAt(0).toUpperCase() + (monitor.status ?? '').slice(1)}
                 </span>
               </div>
               <div className="text-right">

@@ -1388,7 +1388,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
             <div>
               <p className="text-sm text-gray-600">Type</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getTypeBadge(movement.type)}`}>
-                {(movement.type ?? '').charAt(0).toUpperCase() + movement.type.slice(1)}
+                {(movement.type ?? '').charAt(0).toUpperCase() + (movement.type ?? '').slice(1)}
               </span>
             </div>
             <div>
@@ -1398,7 +1398,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
             <div>
               <p className="text-sm text-gray-600">Status</p>
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(movement.status)}`}>
-                {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
+                {(movement.status ?? '').charAt(0).toUpperCase() + (movement.status ?? '').slice(1)}
               </span>
             </div>
           </div>
@@ -2190,7 +2190,7 @@ export const MovementHistoryModal: React.FC<MovementHistoryModalProps> = ({
                         <div className="flex items-center gap-1">
                           {getStatusIcon(movement.status)}
                           <span className="text-sm text-gray-700">
-                            {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
+                            {(movement.status ?? '').charAt(0).toUpperCase() + (movement.status ?? '').slice(1)}
                           </span>
                         </div>
                       </td>

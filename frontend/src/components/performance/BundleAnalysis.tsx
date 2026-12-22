@@ -1,5 +1,6 @@
 'use client';
 
+import { timeText } from '@/lib/date-text';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 
 // ============================================================================
@@ -287,7 +288,7 @@ export function PerformanceDashboard({
           Performance Metrics
         </h2>
         <p className="text-sm text-gray-500">
-          Last updated: {new Date(metrics.timestamp).toLocaleTimeString()}
+          Last updated: {timeText(metrics.timestamp)}
         </p>
       </div>
 

@@ -1,4 +1,5 @@
 'use client';
+import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -63,7 +64,7 @@ export default function TrainingHoursPage() {
   const report = useMemo(() => trainingHoursReport(enrollments, timeRange), [enrollments, timeRange]);
   const change =
     report.previousTotalHours > 0
-      ? Math.round(((report.totalHours - report.previousTotalHours) / report.previousTotalHours) * 100)
+      ? percentOf(report.totalHours - report.previousTotalHours, report.previousTotalHours)
       : null;
   const fmt = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 1 });
 

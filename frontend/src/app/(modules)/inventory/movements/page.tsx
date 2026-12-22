@@ -640,7 +640,7 @@ const InventoryMovementsPage = () => {
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${getMovementTypeColor(movement.movementType)}`}>
                         {getMovementTypeIcon(movement.movementType)}
-                        {(movement.movementType ?? '').charAt(0).toUpperCase() + movement.movementType.slice(1)}
+                        {(movement.movementType ?? '').charAt(0).toUpperCase() + (movement.movementType ?? '').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -662,7 +662,7 @@ const InventoryMovementsPage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(movement.status)}`}>
-                        {(movement.status ?? '').charAt(0).toUpperCase() + movement.status.slice(1)}
+                        {(movement.status ?? '').charAt(0).toUpperCase() + (movement.status ?? '').slice(1)}
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">

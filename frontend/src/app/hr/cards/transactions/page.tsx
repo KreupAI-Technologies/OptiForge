@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { CreditCard, Calendar, MapPin, TrendingUp, TrendingDown, Filter, Download, Receipt, AlertCircle } from 'lucide-react';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
@@ -304,27 +305,27 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card</p>
                 <p className="text-sm font-semibold text-gray-900">{transaction.cardNumber}</p>
                 <span className={`inline-block mt-1 px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[transaction.cardType]}`}>
-                  {(transaction.cardType ?? '').charAt(0).toUpperCase() + transaction.cardType.slice(1)}
+                  {(transaction.cardType ?? '').charAt(0).toUpperCase() + (transaction.cardType ?? '').slice(1)}
                 </span>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Category</p>
                 <span className={`inline-block px-2 py-1 text-xs font-semibold rounded ${categoryColors[transaction.category]}`}>
-                  {(transaction.category ?? '').charAt(0).toUpperCase() + transaction.category.slice(1)}
+                  {(transaction.category ?? '').charAt(0).toUpperCase() + (transaction.category ?? '').slice(1)}
                 </span>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Date & Time</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {new Date(transaction.transactionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(transaction.transactionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 <p className="text-xs text-gray-600">{transaction.transactionTime}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
                 <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[transaction.status]}`}>
-                  {(transaction.status ?? '').charAt(0).toUpperCase() + transaction.status.slice(1)}
+                  {(transaction.status ?? '').charAt(0).toUpperCase() + (transaction.status ?? '').slice(1)}
                 </span>
                 <div className="mt-1">
                   {transaction.receiptUploaded ? (

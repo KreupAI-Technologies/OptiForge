@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { Search, Calendar, DollarSign, AlertCircle, CheckCircle, Clock, RefreshCw, TrendingUp, User, Building2, Send, Phone, Mail, FileText } from 'lucide-react';
@@ -113,7 +114,7 @@ export default function ContractRenewalsPage() {
     avgProbability: (() => {
       const active = renewals.filter(r => r.daysUntilExpiry >= 0 && r.status !== 'renewed' && r.status !== 'lost');
       if (active.length === 0) return 0;
-      return Math.round(active.reduce((sum, r) => sum + r.renewalProbability, 0) / active.length);
+      return Math.round(active.reduce((sum, r) => sum + r.renewalProbability, 0) / (active.length || 1));
     })(),
     expiring30Days: renewals.filter(r => r.daysUntilExpiry <= 30 && r.daysUntilExpiry >= 0 && r.status !== 'renewed').length,
   };
@@ -323,7 +324,7 @@ export default function ContractRenewalsPage() {
                   <div className={`text-xs ${
                     renewal.daysUntilExpiry < 0 ? 'text-gray-600' : renewal.daysUntilExpiry <= 30 ? 'text-red-700' : 'text-orange-700'
                   }`}>
-                    {new Date(renewal.currentEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {dateText(renewal.currentEndDate, 'en-US', { month: 'short', day: 'numeric' })}
                   </div>
                 </div>
 
@@ -415,13 +416,13 @@ export default function ContractRenewalsPage() {
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Last Contact</div>
                   <div className="text-sm font-medium text-gray-900">
-                    {new Date(renewal.lastContactDate).toLocaleDateString()}
+                    {dateText(renewal.lastContactDate)}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Next Follow-up</div>
                   <div className="text-sm font-medium text-gray-900">
-                    {new Date(renewal.nextFollowUpDate).toLocaleDateString()}
+                    {dateText(renewal.nextFollowUpDate)}
                   </div>
                 </div>
               </div>

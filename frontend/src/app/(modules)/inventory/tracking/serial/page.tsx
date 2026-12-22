@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Filter, QrCode, Download, Plus, Edit2, Eye, AlertCircle } from 'lucide-react';
@@ -316,7 +317,7 @@ export default function SerialTrackingPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 text-slate-600">
-                      {new Date(product.warrantyExpiry).toLocaleDateString()}
+                      {dateText(product.warrantyExpiry)}
                     </td>
                     <td className="px-3 py-2 text-slate-600 text-sm">{product.location}</td>
                     <td className="px-3 py-2">

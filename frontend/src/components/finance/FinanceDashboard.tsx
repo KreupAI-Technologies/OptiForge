@@ -1,5 +1,6 @@
 'use client';
 
+import { timeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -62,7 +63,7 @@ function rangeFor(key: PeriodKey, custom: { from: string; to: string }) {
 const money = (n: number | null | undefined) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n ?? 0));
 const compact = (n: number) =>
-  new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  new Intl.NumberFormat('en-IN', { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(n);
 const num = (n: number | null | undefined, suffix = '') => (n === null || n === undefined ? '—' : `${n.toFixed(2)}${suffix}`);
 
 const quickActions = [
@@ -167,7 +168,7 @@ export default function FinanceDashboard() {
           <h1 className="text-2xl font-bold text-gray-900">Finance dashboard</h1>
           <p className="text-sm text-gray-500">
             From the posted ledger{stats ? `, ${stats.from} to ${stats.to}` : ''}
-            {stats ? ` · updated ${new Date(stats.lastUpdated).toLocaleTimeString()}` : ''}
+            {stats ? ` · updated ${timeText(stats.lastUpdated)}` : ''}
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2 print:hidden">

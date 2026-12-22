@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -656,7 +657,7 @@ export default function ProductionFloorViewPage() {
                 <p className="text-sm text-green-100">Output Today</p>
                 <p className="text-3xl font-bold">{floorData.outputToday}</p>
                 <p className="text-xs text-green-100">
-                  Target: {floorData.outputTarget} ({((floorData.outputToday / floorData.outputTarget) * 100).toFixed(1)}%)
+                  Target: {floorData.outputTarget} ({percentText(floorData.outputToday, floorData.outputTarget, 1)}%)
                 </p>
               </div>
               <Target className="w-12 h-12 text-green-200" />

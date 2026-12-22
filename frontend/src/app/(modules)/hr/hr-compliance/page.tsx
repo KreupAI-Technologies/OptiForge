@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Shield, Scale, FileText, Building2, AlertTriangle, Users, ClipboardCheck,
@@ -2515,7 +2516,7 @@ function ReportsSection({
             </table>
           </div>
           <p className="text-xs text-gray-500">
-            Generated {new Date(statutorySummary.generatedAt).toLocaleString()}
+            Generated {dateTimeText(statutorySummary.generatedAt)}
           </p>
         </div>
       )}

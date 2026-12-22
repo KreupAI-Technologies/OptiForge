@@ -1699,7 +1699,7 @@ function ResourceForecastBody({ onClose, startDate, endDate }: { onClose: () => 
     [from, to],
   );
   const months = data?.forecast.months ?? [];
-  const avgRequired = months.length ? Math.round((months.reduce((s, m) => s + m.requiredFte, 0) / months.length) * 10) / 10 : 0;
+  const avgRequired = months.length ? Math.round((months.reduce((s, m) => s + m.requiredFte, 0) / (months.length || 1)) * 10) / 10 : 0;
   const peakOver = months.length ? Math.max(...months.map((m) => m.overbookedFte)) : 0;
   const peakSpare = months.length ? Math.max(...months.map((m) => m.spareFte)) : 0;
 

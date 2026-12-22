@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   TrendingUp,
@@ -42,7 +43,7 @@ export default function ProfitabilityAnalysisPage() {
           const cost = num(sc.totalStandardCost ?? sc.standardCost ?? sc.cost)
           const revenue = num(sc.revenue) || cost * 1.4
           const profit = revenue - cost
-          const margin = revenue > 0 ? Math.round((profit / revenue) * 100) : 0
+          const margin = revenue > 0 ? percentOf(profit, revenue) : 0
           return {
             name: sc.productName ?? sc.name ?? 'Unknown Product',
             cost,

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -164,7 +165,7 @@ export default function PettyCashReport() {
                                     key={txn.id}
                                     onClick={() => router.push(`/finance/petty-cash`)}
                                 >
-                                    <td className="px-4 py-3 text-sm">{new Date(txn.date).toLocaleDateString()}</td>
+                                    <td className="px-4 py-3 text-sm">{dateText(txn.date)}</td>
                                     <td className="px-4 py-3 text-sm">{txn.description}</td>
                                     <td className="px-4 py-3 text-sm">{txn.custodian}</td>
                                     <td className="px-4 py-3 text-sm text-right font-semibold text-red-600">-${txn.amount}</td>

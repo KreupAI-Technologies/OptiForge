@@ -149,7 +149,7 @@ export default function DrawingTimelinePage() {
     total: timelines.length,
     inProgress: timelines.filter((t) => statusOf(t) === 'In Progress').length,
     notStarted: timelines.filter((t) => statusOf(t) === 'Not Started').length,
-    avgDays: planned.length > 0 ? Math.round(planned.reduce((sum, d) => sum + d, 0) / planned.length) : 0,
+    avgDays: planned.length > 0 ? Math.round(planned.reduce((sum, d) => sum + d, 0) / (planned.length || 1)) : 0,
   };
 
   if (!projectId) {

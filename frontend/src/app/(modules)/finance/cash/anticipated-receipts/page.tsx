@@ -280,7 +280,7 @@ export default function AnticipatedReceiptsPage() {
     overdueCount: receipts.filter((r) => r.status === 'Overdue').length,
     thisWeek: receipts.filter((r) => r.daysUntilDue >= 0 && r.daysUntilDue <= 7).length,
     avgConfidence: receipts.length
-      ? receipts.reduce((sum, r) => sum + r.confidenceLevel, 0) / receipts.length
+      ? receipts.reduce((sum, r) => sum + r.confidenceLevel, 0) / (receipts.length || 1)
       : 0,
   };
 

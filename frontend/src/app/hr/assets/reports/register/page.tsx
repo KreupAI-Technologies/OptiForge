@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useEffect } from 'react';
 import { BookOpen, Calendar, IndianRupee, Tag } from 'lucide-react';
@@ -193,10 +194,10 @@ export default function Page() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-1 text-xs font-semibold rounded ${statusColors[asset.status]}`}>
-                  {(asset.status ?? '').charAt(0).toUpperCase() + asset.status.slice(1)}
+                  {(asset.status ?? '').charAt(0).toUpperCase() + (asset.status ?? '').slice(1)}
                 </span>
                 <span className={`px-2 py-1 text-xs font-semibold rounded ${conditionColors[asset.condition]}`}>
-                  {(asset.condition ?? '').charAt(0).toUpperCase() + asset.condition.slice(1)}
+                  {(asset.condition ?? '').charAt(0).toUpperCase() + (asset.condition ?? '').slice(1)}
                 </span>
               </div>
             </div>
@@ -210,7 +211,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purchase Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4 text-gray-500" />
-                  {new Date(asset.purchaseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {dateText(asset.purchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
@@ -222,7 +223,7 @@ export default function Page() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Warranty</p>
-                <p className="text-sm font-semibold text-gray-900">{asset.warranty !== 'N/A' ? new Date(asset.warranty).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}</p>
+                <p className="text-sm font-semibold text-gray-900">{asset.warranty !== 'N/A' ? dateText(asset.warranty, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}</p>
               </div>
             </div>
 

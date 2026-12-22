@@ -27,7 +27,7 @@ export function ScheduleAcceptanceModal({ isOpen, onClose, onSchedule }: any) {
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
-          <button onClick={() => onSchedule(formData)} disabled={!isValid} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">Schedule</button>
+          <button onClick={() => onSchedule({ ...formData, deliverables: formData.deliverables.split(',').map((d) => d.trim()).filter(Boolean) })} disabled={!isValid} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">Schedule</button>
         </div>
       </div>
     </div>

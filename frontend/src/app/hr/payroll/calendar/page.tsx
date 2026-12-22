@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Calendar, CheckCircle, Clock, AlertCircle, Plus, X } from 'lucide-react';
 import Link from 'next/link';
@@ -173,7 +174,7 @@ export default function PayrollCalendarPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Next Disbursement</p>
               <p className="text-sm font-bold text-purple-900 mt-1">
-                {stats.nextDisbursement && new Date(stats.nextDisbursement).toLocaleDateString('en-IN')}
+                {stats.nextDisbursement && dateText(stats.nextDisbursement, 'en-IN')}
               </p>
             </div>
             <Calendar className="h-8 w-8 text-purple-600" />
@@ -231,13 +232,13 @@ export default function PayrollCalendarPage() {
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Attendance Cutoff</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(event.cutoffDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.cutoffDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Attendance Freeze</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(event.attendanceFreeze).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.attendanceFreeze, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               </div>
@@ -246,13 +247,13 @@ export default function PayrollCalendarPage() {
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Salary Processing</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(event.salaryProcessing).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.salaryProcessing, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Verification Deadline</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(event.verificationDeadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.verificationDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               </div>
@@ -261,13 +262,13 @@ export default function PayrollCalendarPage() {
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Approval Deadline</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(event.approvalDeadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.approvalDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs font-medium text-green-700 mb-1">💰 Disbursement Date</p>
                   <p className="text-sm font-bold text-green-900">
-                    {new Date(event.disbursementDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {dateText(event.disbursementDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               </div>
@@ -276,7 +277,7 @@ export default function PayrollCalendarPage() {
             <div className="mt-4 pt-4 border-t border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="text-xs text-gray-500">
-                  Processing window: {new Date(event.salaryProcessing).toLocaleDateString('en-IN')} - {new Date(event.disbursementDate).toLocaleDateString('en-IN')}
+                  Processing window: {dateText(event.salaryProcessing, 'en-IN')} - {dateText(event.disbursementDate, 'en-IN')}
                 </div>
                 <div className="flex gap-2">
                   {event.status === 'upcoming' && (

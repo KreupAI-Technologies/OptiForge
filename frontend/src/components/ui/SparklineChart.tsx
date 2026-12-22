@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import React from 'react'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
@@ -68,7 +69,7 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
 
   // Calculate trend
   const trend = data[data.length - 1] - data[0]
-  const trendPercentage = ((trend / data[0]) * 100).toFixed(1)
+  const trendPercentage = percentText(trend, data[0], 1)
   const isPositive = trend > 0
 
   return (

@@ -61,7 +61,7 @@ const CriticalIncidentsPage = () => {
           reportedBy: r?.reportedBy ?? '',
           reportedAt: r?.createdAt ? String(r.createdAt) : '',
           assignedTo: r?.assignedTo ?? 'Unassigned',
-          assignedTeam: r?.assignedTeam ?? '',
+          assignedTeam: r?.assignedTeam ?? r?.assignedGroup ?? '',
           impactedUsers: typeof r?.impactedUsers === 'number' ? r.impactedUsers : 0,
           estimatedResolution: r?.resolvedAt ? String(r.resolvedAt) : '',
           timeElapsed: '',
@@ -100,7 +100,7 @@ const CriticalIncidentsPage = () => {
     warRoom: incidents.filter(i => i.warRoom).length,
     slaBreach: incidents.filter(i => i.slaStatus === 'Breached').length,
     avgCriticality: incidents.length
-      ? Math.round(incidents.reduce((sum, i) => sum + i.criticalityScore, 0) / incidents.length)
+      ? Math.round(incidents.reduce((sum, i) => sum + i.criticalityScore, 0) / (incidents.length || 1))
       : 0,
   };
 

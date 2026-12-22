@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { CreditCard, Users, CheckCircle, AlertTriangle, XCircle, Calendar, IndianRupee, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -117,7 +118,7 @@ export default function Page() {
   };
 
   const getUtilization = (spent: number, limit: number) => {
-    return Math.round((spent / limit) * 100);
+    return percentOf(spent, limit);
   };
 
   return (
@@ -248,10 +249,10 @@ export default function Page() {
                 </div>
                 <div className="flex gap-2 mb-3">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${statusColors[card.status]}`}>
-                    {(card.status ?? '').charAt(0).toUpperCase() + card.status.slice(1)}
+                    {(card.status ?? '').charAt(0).toUpperCase() + (card.status ?? '').slice(1)}
                   </span>
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${cardTypeColors[card.cardType]}`}>
-                    {(card.cardType ?? '').charAt(0).toUpperCase() + card.cardType.slice(1)}
+                    {(card.cardType ?? '').charAt(0).toUpperCase() + (card.cardType ?? '').slice(1)}
                   </span>
                 </div>
               </div>

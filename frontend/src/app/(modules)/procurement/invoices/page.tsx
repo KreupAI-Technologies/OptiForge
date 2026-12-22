@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -478,7 +479,7 @@ export default function InvoiceManagement() {
     pending: invoices.filter((i) => i.status === 'pending').length,
     totalAmount: invoices.reduce((sum, i) => sum + i.amount, 0),
     outstanding: invoices.filter((i) => i.isPosted).reduce((sum, i) => sum + i.balance, 0),
-    matchingRate: invoices.length ? Math.round((matchedCount / invoices.length) * 100) : 0,
+    matchingRate: invoices.length ? percentOf(matchedCount, invoices.length) : 0,
   }
 
   const getStatusColor = (status: string) => {

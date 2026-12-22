@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { projectIssuesService, IssueAttachment, IssueActivity, IssueLink } from '@/services/project-issues.service';
 import { projectPortfolioService } from '@/services/project-portfolio.service';
@@ -731,7 +732,7 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
 
   const comments = (issue.activity ?? [])
     .filter((a) => a.kind === 'comment')
-    .map((a, i) => ({ id: i, user: a.by, time: new Date(a.at).toLocaleString(), text: a.text, isPrivate: !!a.isPrivate }));
+    .map((a, i) => ({ id: i, user: a.by, time: dateTimeText(a.at), text: a.text, isPrivate: !!a.isPrivate }));
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">

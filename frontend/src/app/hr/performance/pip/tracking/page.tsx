@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { Clock, CheckCircle, AlertTriangle, ChevronRight, Calculator, Calendar } from 'lucide-react';
@@ -115,7 +116,7 @@ export default function PIPTrackingPage() {
                     <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
-                        {new Date(pip.startDate).toLocaleDateString()} - {new Date(pip.endDate).toLocaleDateString()}
+                        {dateText(pip.startDate)} - {dateText(pip.endDate)}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${pip.status === 'active' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
                         }`}>

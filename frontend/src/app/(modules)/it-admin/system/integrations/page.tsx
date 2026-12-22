@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -37,7 +38,7 @@ const ICONS: Record<ConnectorStatusDto['key'], typeof Mail> = {
 
 
 function when(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '-';
+  return iso ? dateTimeText(iso) : '-';
 }
 
 function ConnectorCard({ c }: { c: ConnectorStatusDto }) {

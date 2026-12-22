@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
@@ -498,7 +499,7 @@ export default function CashManagementDashboard() {
                       <div key={index} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
                         <div className="flex items-center justify-between mb-3">
                           <div>
-                            <p className="font-semibold text-gray-900">{new Date(forecast.date).toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+                            <p className="font-semibold text-gray-900">{dateText(forecast.date, 'en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
                           </div>
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${forecast.netFlow >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                             {forecast.netFlow >= 0 ? '+' : ''}{formatCurrency(forecast.netFlow)}
@@ -535,7 +536,7 @@ export default function CashManagementDashboard() {
                   <BarChart3 className="h-5 w-5 text-gray-400" />
                 </div>
                 <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.projectedBalance)}</p>
-                <p className="text-xs text-green-600 mt-1">{stats.totalCash > 0 ? `${(((stats.projectedBalance - stats.totalCash) / stats.totalCash) * 100).toFixed(1)}% vs today` : 'vs today'}</p>
+                <p className="text-xs text-green-600 mt-1">{stats.totalCash > 0 ? `${percentText(stats.projectedBalance - stats.totalCash, stats.totalCash, 1)}% vs today` : 'vs today'}</p>
               </div>
 
               <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">

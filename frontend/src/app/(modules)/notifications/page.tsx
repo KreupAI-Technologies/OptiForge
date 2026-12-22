@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -90,7 +91,7 @@ function formatTime(dateStr: string): string {
 }
 
 function formatFullDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return dateText(dateStr, 'en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

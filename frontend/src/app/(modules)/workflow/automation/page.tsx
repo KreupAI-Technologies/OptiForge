@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { workflowAutomationService } from '@/services/workflow-automation.service';
@@ -143,7 +144,7 @@ export default function WorkflowAutomationPage() {
     error: automations.filter((a) => a.status === 'error').length,
     totalExecutions: automations.reduce((sum, a) => sum + a.executionCount, 0),
     avgSuccessRate: automations.length
-      ? (automations.reduce((sum, a) => sum + a.successRate, 0) / automations.length).toFixed(1)
+      ? (automations.reduce((sum, a) => sum + a.successRate, 0) / (automations.length || 1)).toFixed(1)
       : '0.0',
   };
 
@@ -513,7 +514,7 @@ export default function WorkflowAutomationPage() {
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Last Run</p>
                   <span className="text-xs font-semibold text-gray-900 truncate block">
-                    {automation.lastRun ? new Date(automation.lastRun).toLocaleString() : 'Never'}
+                    {automation.lastRun ? dateTimeText(automation.lastRun) : 'Never'}
                   </span>
                 </div>
               </div>
@@ -522,7 +523,7 @@ export default function WorkflowAutomationPage() {
               <div className="flex items-center justify-between mb-2 text-xs text-gray-500">
                 <div className="flex items-center space-x-1">
                   <Clock className="h-3 w-3" />
-                  <span>Last: {automation.lastRun ? new Date(automation.lastRun).toLocaleString() : "never"}</span>
+                  <span>Last: {automation.lastRun ? dateTimeText(automation.lastRun) : "never"}</span>
                 </div>
                 <div className="flex items-center space-x-1">
                   <Users className="h-3 w-3" />

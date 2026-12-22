@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
@@ -222,7 +223,7 @@ export default function BOQManagementPage() {
                                             {boq.status}
                                         </div>
                                     </div>
-                                    <div className="text-[10px] text-gray-500 mt-1">{new Date(boq.createdAt).toLocaleDateString()}</div>
+                                    <div className="text-[10px] text-gray-500 mt-1">{dateText(boq.createdAt)}</div>
                                     <div className="text-xs font-black text-blue-600 mt-2">₹{(boq.totalAmount ?? 0).toLocaleString()}</div>
                                 </div>
                             ))}
@@ -342,7 +343,7 @@ export default function BOQManagementPage() {
                                                 <td className="px-4 py-3 font-bold">{b.name}</td>
                                                 <td className="px-4 py-3 uppercase">{(b.status ?? '').replace('_', ' ')}</td>
                                                 <td className="px-4 py-3 text-right">{(b.items ?? []).length} lines</td>
-                                                <td className="px-4 py-3 text-right">{new Date(b.createdAt).toLocaleDateString()}</td>
+                                                <td className="px-4 py-3 text-right">{dateText(b.createdAt)}</td>
                                                 <td className="px-4 py-3 text-right font-black">₹{(b.totalAmount ?? 0).toLocaleString()}</td>
                                                 <td colSpan={2} className="px-4 py-3 text-gray-500">{(b as any).approvedBy ? `Approved by ${(b as any).approvedBy}` : ''}</td>
                                             </tr>

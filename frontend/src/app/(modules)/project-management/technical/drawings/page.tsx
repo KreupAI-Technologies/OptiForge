@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Upload, FileText, Trash2, Eye, Plus, ArrowRight, FolderOpen, AlertCircle, Loader2 } from 'lucide-react';
@@ -295,7 +296,7 @@ export default function TechnicalDrawingsPage() {
                       </TableCell>
                       <TableCell className="text-sm text-gray-600">{(drawing.size / 1024).toFixed(0)} KB</TableCell>
                       <TableCell className="text-sm text-gray-600">{drawing.uploadedBy || '—'}</TableCell>
-                      <TableCell className="text-sm text-gray-600">{drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : '—'}</TableCell>
+                      <TableCell className="text-sm text-gray-600">{drawing.createdAt ? dateText(drawing.createdAt) : '—'}</TableCell>
                       <TableCell className="text-right pr-6">
                         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button

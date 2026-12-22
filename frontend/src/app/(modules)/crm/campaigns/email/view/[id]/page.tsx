@@ -1,4 +1,5 @@
 'use client';
+import { dateTimeText } from '@/lib/date-text';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -156,13 +157,13 @@ export default function EmailCampaignViewPage({ params: paramsPromise }: { param
               <div>
                 <p className="text-xs text-gray-500">Scheduled</p>
                 <p className="font-medium text-gray-900">
-                  {campaign.scheduledDate ? new Date(campaign.scheduledDate).toLocaleString() : '—'}
+                  {campaign.scheduledDate ? dateTimeText(campaign.scheduledDate) : '—'}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-gray-500">Sent</p>
                 <p className="font-medium text-gray-900">
-                  {campaign.sentDate ? new Date(campaign.sentDate).toLocaleString() : '—'}
+                  {campaign.sentDate ? dateTimeText(campaign.sentDate) : '—'}
                 </p>
               </div>
             </div>

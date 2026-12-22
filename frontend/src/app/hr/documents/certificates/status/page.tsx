@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Clock, Download, FileText, CheckCircle, XCircle, AlertCircle, X } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -88,10 +89,10 @@ export default function CertificateStatusPage() {
     // Generate a client-side HTML certificate blob
     const typeLabel = typeLabels[request.type] ?? request.type;
     const requestedOn = request.requestDate
-      ? new Date(request.requestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      ? dateText(request.requestDate, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     const deliveredOn = request.deliveredOn
-      ? new Date(request.deliveredOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      ? dateText(request.deliveredOn, 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>${esc(typeLabel)}</title>
@@ -261,7 +262,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                 <div className="flex items-center gap-3 mb-2">
                   <h3 className="text-lg font-bold text-gray-900">{typeLabels[request.type]}</h3>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
-                    {(request.status ?? '').charAt(0).toUpperCase() + request.status.slice(1)}
+                    {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">Request ID: {request.id} • {request.purpose}</p>
@@ -272,7 +273,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  {new Date(request.requestDate).toLocaleDateString('en-IN')}
+                  {dateText(request.requestDate, 'en-IN')}
                 </p>
               </div>
               <div>
@@ -283,14 +284,14 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
                   <p className="text-sm font-semibold text-gray-900">{request.approvedBy}</p>
-                  <p className="text-xs text-gray-500">{new Date(request.approvedOn!).toLocaleDateString('en-IN')}</p>
+                  <p className="text-xs text-gray-500">{dateText(request.approvedOn!, 'en-IN')}</p>
                 </div>
               )}
               {request.generatedOn && (
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Generated On</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(request.generatedOn).toLocaleDateString('en-IN')}
+                    {dateText(request.generatedOn, 'en-IN')}
                   </p>
                 </div>
               )}
@@ -343,7 +344,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                   <div>
                     <p className="text-sm font-medium text-purple-900">Delivered</p>
                     <p className="text-xs text-purple-700 mt-1">
-                      Delivered on {new Date(request.deliveredOn!).toLocaleDateString('en-IN')}
+                      Delivered on {dateText(request.deliveredOn!, 'en-IN')}
                     </p>
                   </div>
                 </div>
@@ -436,7 +437,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[detailRequest.status]}`}>
-                    {(detailRequest.status ?? '').charAt(0).toUpperCase() + detailRequest.status.slice(1)}
+                    {(detailRequest.status ?? '').charAt(0).toUpperCase() + (detailRequest.status ?? '').slice(1)}
                   </span>
                 </div>
                 <div>
@@ -450,7 +451,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {detailRequest.requestDate ? new Date(detailRequest.requestDate).toLocaleDateString('en-IN') : '—'}
+                    {detailRequest.requestDate ? dateText(detailRequest.requestDate, 'en-IN') : '—'}
                   </p>
                 </div>
                 {detailRequest.approvedBy && (
@@ -458,20 +459,20 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
                     <p className="text-sm font-semibold text-gray-900">{detailRequest.approvedBy}</p>
                     {detailRequest.approvedOn && (
-                      <p className="text-xs text-gray-500">{new Date(detailRequest.approvedOn).toLocaleDateString('en-IN')}</p>
+                      <p className="text-xs text-gray-500">{dateText(detailRequest.approvedOn, 'en-IN')}</p>
                     )}
                   </div>
                 )}
                 {detailRequest.generatedOn && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Generated On</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(detailRequest.generatedOn).toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm font-semibold text-gray-900">{dateText(detailRequest.generatedOn, 'en-IN')}</p>
                   </div>
                 )}
                 {detailRequest.deliveredOn && (
                   <div>
                     <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivered On</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(detailRequest.deliveredOn).toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm font-semibold text-gray-900">{dateText(detailRequest.deliveredOn, 'en-IN')}</p>
                   </div>
                 )}
                 {detailRequest.rejectedReason && (

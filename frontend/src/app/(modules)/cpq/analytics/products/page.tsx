@@ -1,5 +1,6 @@
 'use client'
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
@@ -87,7 +88,7 @@ export default function CPQAnalyticsProductsPage() {
           return {
             category: r.name || r.productId || 'Unknown',
             value: Number((rev / 10000000).toFixed(2)),
-            percentage: totalRevenue ? Number(((rev / totalRevenue) * 100).toFixed(1)) : 0,
+            percentage: totalRevenue ? Number(percentText(rev, totalRevenue, 1)) : 0,
             deals: Number(r.timesQuoted || 0),
             color: PRODUCT_MIX_COLORS[idx % PRODUCT_MIX_COLORS.length],
           }
@@ -130,7 +131,7 @@ export default function CPQAnalyticsProductsPage() {
 
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-products-analytics-${timeRange}`, {
       productMix,

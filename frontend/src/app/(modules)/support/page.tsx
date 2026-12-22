@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -48,7 +49,7 @@ export default function SupportDashboard() {
         const open = all.filter((t) => ['new', 'assigned', 'in_progress', 'pending'].includes(t.status))
         const today = new Date().toDateString()
         const rated = all.filter((t) => t.csatScore != null)
-        const csat = rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length : null
+        const csat = rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / (rated.length || 1) : null
         const monthStart = new Date()
         monthStart.setDate(1)
         monthStart.setHours(0, 0, 0, 0)
@@ -75,7 +76,7 @@ export default function SupportDashboard() {
         setCategoryStats(
           [...byType.entries()]
             .sort((x, y) => y[1] - x[1])
-            .map(([category, count]) => ({ category, count, percentage: Math.round((count / Math.max(1, all.length)) * 100) })),
+            .map(([category, count]) => ({ category, count, percentage: percentOf(count, Math.max(1, all.length)) })),
         )
         setRecentTickets(
           all.slice(0, 5).map((t) => ({
@@ -85,7 +86,7 @@ export default function SupportDashboard() {
             priority: (t.priority === 'urgent' ? 'critical' : t.priority) as RecentTicket['priority'],
             status: t.status,
             assignee: t.assignedAgentName ?? 'Unassigned',
-            createdAt: new Date(t.createdAt).toLocaleString(),
+            createdAt: dateTimeText(t.createdAt),
             category: humanise(t.ticketType),
           })),
         )

@@ -120,7 +120,7 @@ export default function PricingPage() {
     activePriceLists: priceLists.filter((pl) => pl.status === 'active').length,
     totalProducts: priceLists.reduce((sum, pl) => sum + pl.totalItems, 0),
     averageMargin: priceLists.length
-      ? priceLists.reduce((sum, pl) => sum + pl.averageMargin, 0) / priceLists.length
+      ? priceLists.reduce((sum, pl) => sum + pl.averageMargin, 0) / (priceLists.length || 1)
       : 0,
   };
 

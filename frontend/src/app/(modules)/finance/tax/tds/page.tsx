@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import {
@@ -339,12 +340,14 @@ export default function TDSManagementPage() {
     setFormError(null);
     const payload = {
       taxType: 'TDS',
+      taxCategory: 'Withholding Tax',
       taxCode: `TDS-${(configForm.sectionCode ?? '').trim()}`,
       taxName: (configForm.description ?? '').trim() || `TDS ${(configForm.sectionCode ?? '').trim()}`,
       sectionCode: (configForm.sectionCode ?? '').trim(),
       description: (configForm.description ?? '').trim(),
-      rate: Number(configForm.rate) || 0,
-      threshold: Number(configForm.threshold) || 0,
+      taxRate: Number(configForm.rate) || 0,
+      thresholdAmount: Number(configForm.threshold) || 0,
+      ...(editingId ? {} : { effectiveFrom: new Date().toISOString().slice(0, 10) }),
       isActive: configForm.isActive,
     };
     try {
@@ -624,7 +627,7 @@ export default function TDSManagementPage() {
             <div className="text-2xl font-bold mb-1">{formatCurrency(totalDeposited)}</div>
             <div className="text-green-100 text-sm">TDS Deposited</div>
             <div className="mt-2 text-xs text-green-100">
-              {((totalDeposited / totalTDSDeducted) * 100).toFixed(0)}% of total
+              {percentText(totalDeposited, totalTDSDeducted, 0)}% of total
             </div>
           </div>
 
@@ -849,7 +852,7 @@ export default function TDSManagementPage() {
                     {filteredTransactions.map((txn) => (
                       <tr key={txn.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
                         <td className="px-3 py-2 text-white text-sm">
-                          {new Date(txn.date).toLocaleDateString()}
+                          {dateText(txn.date)}
                         </td>
                         <td className="px-3 py-2">
                           <div className="font-medium text-white text-sm">{txn.paymentRef}</div>
@@ -947,10 +950,10 @@ export default function TDSManagementPage() {
                       </td>
                       <td className="px-3 py-2 text-white text-sm">{ret.quarter}</td>
                       <td className="px-3 py-2">
-                        <div className="text-white text-sm">{new Date(ret.dueDate).toLocaleDateString()}</div>
+                        <div className="text-white text-sm">{dateText(ret.dueDate)}</div>
                         {ret.filedDate && (
                           <div className="text-xs text-green-400 mt-1">
-                            Filed: {new Date(ret.filedDate).toLocaleDateString()}
+                            Filed: {dateText(ret.filedDate)}
                           </div>
                         )}
                       </td>
@@ -1020,7 +1023,7 @@ export default function TDSManagementPage() {
                     <tr key={challan.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
                       <td className="px-3 py-2 text-white font-mono text-sm">{challan.challanNumber}</td>
                       <td className="px-3 py-2 text-white text-sm">
-                        {new Date(challan.date).toLocaleDateString()}
+                        {dateText(challan.date)}
                       </td>
                       <td className="px-3 py-2 text-white text-sm">{challan.section}</td>
                       <td className="px-3 py-2 text-right text-purple-400 font-medium">

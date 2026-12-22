@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import {
@@ -305,7 +306,7 @@ export default function DailyProgressPage() {
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2">
                                                 <p className="font-semibold text-blue-900">
-                                                    {new Date(report.reportDate).toLocaleDateString(undefined, {
+                                                    {dateText(report.reportDate, undefined, {
                                                         weekday: 'short',
                                                         month: 'short',
                                                         day: 'numeric'

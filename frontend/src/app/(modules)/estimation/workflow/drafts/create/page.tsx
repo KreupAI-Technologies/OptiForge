@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
@@ -147,7 +148,7 @@ export default function CreateDraftPage() {
       })
     }
 
-    return totalFields > 0 ? Math.round((filledFields / totalFields) * 100) : 0
+    return totalFields > 0 ? percentOf(filledFields, totalFields) : 0
   }
 
   const handleSaveDraft = async () => {

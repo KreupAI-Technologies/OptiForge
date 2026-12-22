@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { Calendar, CheckCircle, Clock, AlertTriangle, Play, Lock } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -124,7 +125,7 @@ export default function PeriodClosePage() {
                     {getStatusIcon(task.status)}
                     <div>
                       <p className="font-semibold text-gray-900">{task.task}</p>
-                      <p className="text-sm text-gray-600">{task.assignedTo} • Due: {new Date(task.dueDate).toLocaleDateString('en-IN')}</p>
+                      <p className="text-sm text-gray-600">{task.assignedTo} • Due: {dateText(task.dueDate, 'en-IN')}</p>
                     </div>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${task.status === 'completed' ? 'bg-green-100 text-green-700' :

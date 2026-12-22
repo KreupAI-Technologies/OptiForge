@@ -157,7 +157,7 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <Users className="h-4 w-4 text-gray-400" />
-                  Team: {incident.assignedTeam || '—'}
+                  Team: {incident.assignedTeam || incident.assignedGroup || '—'}
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <User className="h-4 w-4 text-gray-400" />

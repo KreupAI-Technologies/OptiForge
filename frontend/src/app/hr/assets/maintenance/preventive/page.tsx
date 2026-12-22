@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Calendar, Clock, CheckCircle, AlertTriangle, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -367,10 +368,10 @@ export default function Page() {
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[schedule.priority]}`}>
-                      {(schedule.priority ?? '').charAt(0).toUpperCase() + schedule.priority.slice(1)} Priority
+                      {(schedule.priority ?? '').charAt(0).toUpperCase() + (schedule.priority ?? '').slice(1)} Priority
                     </span>
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[schedule.status]}`}>
-                      {schedule.status === 'upcoming' ? 'Upcoming' : (schedule.status ?? '').charAt(0).toUpperCase() + schedule.status.slice(1)}
+                      {schedule.status === 'upcoming' ? 'Upcoming' : (schedule.status ?? '').charAt(0).toUpperCase() + (schedule.status ?? '').slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-purple-100 text-purple-700">
                       {frequencyLabel[schedule.frequency]}
@@ -390,7 +391,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Next Maintenance</p>
-                  <p className="text-lg font-bold text-blue-600">{new Date(schedule.nextMaintenanceDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  <p className="text-lg font-bold text-blue-600">{dateText(schedule.nextMaintenanceDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   <p className="text-xs text-gray-600 mt-1 flex items-center justify-end gap-1">
                     <Clock className="h-3 w-3" />
                     ~{schedule.estimatedDuration}h
@@ -409,7 +410,7 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Maintenance</p>
-                  <p className="text-sm font-semibold text-gray-900">{new Date(schedule.lastMaintenanceDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(schedule.lastMaintenanceDate, 'en-IN', { day: 'numeric', month: 'short' })}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
@@ -513,11 +514,11 @@ export default function Page() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
-                  <p className="text-gray-900 font-semibold">{(detailSchedule.status ?? '').charAt(0).toUpperCase() + detailSchedule.status.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailSchedule.status ?? '').charAt(0).toUpperCase() + (detailSchedule.status ?? '').slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
-                  <p className="text-gray-900 font-semibold">{(detailSchedule.priority ?? '').charAt(0).toUpperCase() + detailSchedule.priority.slice(1)}</p>
+                  <p className="text-gray-900 font-semibold">{(detailSchedule.priority ?? '').charAt(0).toUpperCase() + (detailSchedule.priority ?? '').slice(1)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Maintenance Date</p>

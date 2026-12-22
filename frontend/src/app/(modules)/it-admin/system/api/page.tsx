@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Copy, ExternalLink, Globe, Lock, Play, Search, ShieldCheck, UserCheck } from 'lucide-react';
@@ -153,7 +154,7 @@ export default function ApiCataloguePage() {
               <p className="text-2xl font-bold text-gray-900">{(data.total ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <p className="text-sm text-gray-600">Called on this server since {new Date(data.usageSince).toLocaleString()}</p>
+              <p className="text-sm text-gray-600">Called on this server since {dateTimeText(data.usageSince)}</p>
               <p className="text-2xl font-bold text-gray-900">{used.toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-xl border border-gray-200 p-3 text-sm text-gray-700">

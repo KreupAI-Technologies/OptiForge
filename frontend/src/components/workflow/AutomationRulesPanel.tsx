@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Mail, MessageSquare, Pause, Pencil, Play, Plus, Send, Trash2, Zap } from 'lucide-react';
@@ -140,7 +141,7 @@ export function AutomationRulesPanel({
               </div>
               <div className="text-xs text-gray-500 mt-1">
                 Ran {rule.executionCount ?? 0} time{rule.executionCount === 1 ? '' : 's'}
-                {rule.lastRun ? `, last ${new Date(rule.lastRun).toLocaleString()}` : ''}
+                {rule.lastRun ? `, last ${dateTimeText(rule.lastRun)}` : ''}
               </div>
               {results[rule.id] && <div className="text-xs text-gray-700 mt-2">{results[rule.id]}</div>}
             </div>

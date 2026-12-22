@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Play, RotateCcw, CheckCircle, XCircle, AlertTriangle, Clock, Database, Plus, Trash2 } from 'lucide-react'
 import { Shell } from '@/components/sales/DialogShell'
@@ -196,7 +197,7 @@ export default function TestingSandbox() {
                 {JSON.stringify(s.mockData)}
               </pre>
               <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
-                <span>{s.lastRunAt ? `Last run ${new Date(s.lastRunAt).toLocaleString()}` : 'Never run'}</span>
+                <span>{s.lastRunAt ? `Last run ${dateTimeText(s.lastRunAt)}` : 'Never run'}</span>
                 <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                   <button onClick={() => runOne(s)} disabled={running !== null} className="px-3 py-1 bg-green-600 text-white rounded text-xs disabled:opacity-50">
                     {running === s.id ? 'Running…' : 'Run'}

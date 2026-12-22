@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -103,7 +104,7 @@ function mapWorkOrderToDisplay(wo: WorkOrder): ProductionOrderDisplay {
     dueDate: wo.plannedEndDate,
     workCenter: wo.scheduledWorkCenterName || 'Not Assigned',
     operator: '-',
-    efficiency: wo.plannedQuantity > 0 ? Math.round((wo.completedQuantity / wo.plannedQuantity) * 100) : 0,
+    efficiency: wo.plannedQuantity > 0 ? percentOf(wo.completedQuantity, wo.plannedQuantity) : 0,
   };
 }
 
@@ -177,18 +178,18 @@ export default function ProductionPage() {
 
   const totalPlanned = productionOrders.reduce((sum, o) => sum + o.quantity, 0);
   const totalProduced = productionOrders.reduce((sum, o) => sum + o.producedQty, 0);
-  const productionEfficiency = totalPlanned > 0 ? Math.round((totalProduced / totalPlanned) * 100) : 0;
+  const productionEfficiency = totalPlanned > 0 ? percentOf(totalProduced, totalPlanned) : 0;
 
   const runningMachines = workCenters.filter(w => w.status === 'running').length;
   const totalMachines = workCenters.length;
-  const avgOEE = Math.round(workCenters.reduce((sum, w) => sum + w.oee, 0) / workCenters.length);
-  const avgUtilization = Math.round(workCenters.reduce((sum, w) => sum + w.utilizationRate, 0) / workCenters.length);
+  const avgOEE = Math.round(workCenters.reduce((sum, w) => sum + w.oee, 0) / (workCenters.length || 1));
+  const avgUtilization = Math.round(workCenters.reduce((sum, w) => sum + w.utilizationRate, 0) / (workCenters.length || 1));
 
   const totalQualityProduced = qualityMetrics.reduce((sum, q) => sum + q.produced, 0);
   const totalQualityPassed = qualityMetrics.reduce((sum, q) => sum + q.passed, 0);
   const totalQualityRejected = qualityMetrics.reduce((sum, q) => sum + q.rejected, 0);
-  const overallDefectRate = totalQualityProduced > 0 ? ((totalQualityRejected / totalQualityProduced) * 100).toFixed(1) : '0.0';
-  const firstPassYield = totalQualityProduced > 0 ? Math.round((totalQualityPassed / totalQualityProduced) * 100) : 0;
+  const overallDefectRate = totalQualityProduced > 0 ? percentText(totalQualityRejected, totalQualityProduced, 1) : '0.0';
+  const firstPassYield = totalQualityProduced > 0 ? percentOf(totalQualityPassed, totalQualityProduced) : 0;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -537,7 +538,7 @@ export default function ProductionPage() {
                               {order.producedQty}/{order.quantity}
                             </div>
                             <div className="text-sm text-gray-500">
-                              {Math.round((order.producedQty / order.quantity) * 100)}% complete
+                              {percentOf(order.producedQty, order.quantity)}% complete
                             </div>
                             <div className="mt-2 w-32 bg-gray-200 rounded-full h-2">
                               <div
@@ -727,7 +728,7 @@ export default function ProductionPage() {
                               style={{ width: `${(order.producedQty / order.quantity) * 100}%` }}
                             />
                           </div>
-                          <span className="text-xs text-gray-600">{Math.round((order.producedQty / order.quantity) * 100)}%</span>
+                          <span className="text-xs text-gray-600">{percentOf(order.producedQty, order.quantity)}%</span>
                         </div>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">

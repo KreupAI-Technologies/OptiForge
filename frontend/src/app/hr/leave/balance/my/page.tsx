@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, TrendingUp, Clock, CheckCircle, AlertCircle, Plus, Download, History } from 'lucide-react';
@@ -195,11 +196,11 @@ export default function MyLeaveBalancePage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {leaveBalances.map((leave) => {
           const utilizationPercentage = leave.totalEntitlement > 0
-            ? Math.round((leave.taken / leave.totalEntitlement) * 100)
+            ? percentOf(leave.taken, leave.totalEntitlement)
             : 0;
 
           const balancePercentage = leave.totalEntitlement > 0
-            ? Math.round((leave.balance / leave.totalEntitlement) * 100)
+            ? percentOf(leave.balance, leave.totalEntitlement)
             : 0;
 
           return (

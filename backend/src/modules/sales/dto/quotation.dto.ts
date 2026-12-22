@@ -83,6 +83,10 @@ export class CreateQuotationDto {
 
   @IsString()
   @IsOptional()
+  termsAndConditions?: string;
+
+  @IsString()
+  @IsOptional()
   assignedUserId?: string;
 
   @IsArray()

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, percentText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import {
   changeOrdersService,
@@ -462,8 +463,8 @@ interface ImpactAnalysisModalProps {
 export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisModalProps) {
   if (!isOpen || !order) return null;
 
-  const budgetImpactPercent = ((order.impactOnCost / order.originalBudget) * 100).toFixed(2);
-  const scheduleImpactPercent = ((order.impactOnSchedule / 30) * 100).toFixed(2); // Assuming 30-day baseline
+  const budgetImpactPercent = percentText(order.impactOnCost, order.originalBudget, 2);
+  const scheduleImpactPercent = percentText(order.impactOnSchedule, 30, 2); // Assuming 30-day baseline
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -771,7 +772,7 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
               <li key={i} className="border-l-4 border-teal-500 bg-gray-50 rounded p-3">
                 <div className="flex justify-between text-sm">
                   <span className="font-semibold text-gray-900">{h.action}</span>
-                  <span className="text-gray-500">{h.at ? new Date(h.at).toLocaleString() : ''}</span>
+                  <span className="text-gray-500">{h.at ? dateTimeText(h.at) : ''}</span>
                 </div>
                 <p className="text-xs text-gray-600">by {h.by}{h.status ? ` · ${h.status}` : ''}</p>
                 {h.details && <p className="text-sm text-gray-700 mt-1">{h.details}</p>}
@@ -1093,14 +1094,14 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
               <p className="text-sm text-gray-600 mb-1">Approved Impact</p>
               <p className="text-3xl font-bold text-green-700">₹{(approvedImpact / 100000).toFixed(2)}L</p>
               <p className="text-xs text-gray-500 mt-1">
-                {((approvedImpact / totalImpact) * 100).toFixed(0)}% of total
+                {percentText(approvedImpact, totalImpact, 0)}% of total
               </p>
             </div>
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-5">
               <p className="text-sm text-gray-600 mb-1">Pending Impact</p>
               <p className="text-3xl font-bold text-yellow-700">₹{(pendingImpact / 100000).toFixed(2)}L</p>
               <p className="text-xs text-gray-500 mt-1">
-                {((pendingImpact / totalImpact) * 100).toFixed(0)}% of total
+                {percentText(pendingImpact, totalImpact, 0)}% of total
               </p>
             </div>
           </div>

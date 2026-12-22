@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { X, CheckCircle, Clock, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
@@ -192,7 +193,7 @@ export default function StatusCheckModal({
                       <div className="flex items-center justify-between mb-1">
                         <p className="font-semibold text-gray-900">{(item.status ?? '').toUpperCase()}</p>
                         <p className="text-sm text-gray-500">
-                          {new Date(item.timestamp).toLocaleString('en-IN')}
+                          {dateTimeText(item.timestamp, 'en-IN')}
                         </p>
                       </div>
                       <p className="text-sm text-gray-700">{item.description}</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Filter, Plus, Edit, Trash2, Eye, CheckCircle, XCircle, Clock, BarChart3 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -191,10 +192,10 @@ export default function ContactRolesPage() {
   const stats = {
     totalRoles: roles.filter(r => r.status === 'active').length,
     totalContacts: roles.reduce((sum, r) => sum + r.contactCount, 0),
-    avgDealSize: roles.length ? roles.reduce((sum, r) => sum + r.avgDealSize, 0) / roles.length : 0,
-    avgConversion: roles.length ? roles.reduce((sum, r) => sum + r.conversionRate, 0) / roles.length : 0,
+    avgDealSize: roles.length ? roles.reduce((sum, r) => sum + r.avgDealSize, 0) / (roles.length || 1) : 0,
+    avgConversion: roles.length ? roles.reduce((sum, r) => sum + r.conversionRate, 0) / (roles.length || 1) : 0,
     decisionMakers: roles.filter(r => r.isDecisionMaker).length,
-    avgInfluence: roles.length ? roles.reduce((sum, r) => sum + r.influenceScore, 0) / roles.length : 0,
+    avgInfluence: roles.length ? roles.reduce((sum, r) => sum + r.influenceScore, 0) / (roles.length || 1) : 0,
   };
 
   const getLevelColor = (level: string) => {
@@ -483,7 +484,7 @@ export default function ContactRolesPage() {
 
               {/* Metadata */}
               <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                Created: {new Date(role.createdDate).toLocaleDateString()}
+                Created: {dateText(role.createdDate)}
               </div>
             </div>
           </div>

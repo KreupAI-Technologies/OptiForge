@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
@@ -109,7 +110,7 @@ export default function InvoicesPage() {
   const posted = invoices.filter((i) => i.isPosted);
   const postedValue = posted.reduce((s, i) => s + i.totalAmount, 0);
   const received = posted.reduce((s, i) => s + i.amountPaid, 0);
-  const collectionRate = postedValue > 0 ? Math.round((received / postedValue) * 100) : null;
+  const collectionRate = postedValue > 0 ? percentOf(received, postedValue) : null;
   const paid = invoices.filter((i) => bucketOf(i) === 'paid');
   const avgDaysToPay = paid.length
     ? Math.round(
@@ -339,7 +340,7 @@ export default function InvoicesPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-gray-900">₹{(invoice.amount ?? 0).toLocaleString('en-IN')}</p>
-                    <p className="text-sm text-gray-600">Due: {new Date(invoice.dueDate).toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm text-gray-600">Due: {dateText(invoice.dueDate, 'en-IN')}</p>
                   </div>
                 </Link>
               ))}

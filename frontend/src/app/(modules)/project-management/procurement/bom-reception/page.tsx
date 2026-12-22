@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, FileText, CheckCircle, Clock, AlertCircle, Info } from 'lucide-react';
@@ -261,7 +262,7 @@ export default function BOMReceptionPage() {
                       <TableRow key={bom.id} className="hover:bg-blue-50/20 transition-colors">
                         <TableCell className="font-bold text-gray-900">{bom.name} <span className="text-xs text-gray-500">v{bom.version}</span></TableCell>
                         <TableCell className="text-sm text-gray-600 font-medium capitalize">{bom.status}</TableCell>
-                        <TableCell className="text-sm text-gray-600 font-medium">{bom.createdAt ? new Date(bom.createdAt).toLocaleDateString('en-IN') : '—'}</TableCell>
+                        <TableCell className="text-sm text-gray-600 font-medium">{bom.createdAt ? dateText(bom.createdAt, 'en-IN') : '—'}</TableCell>
                         <TableCell className="text-sm font-bold text-gray-900">{bom.itemsCount}</TableCell>
                         <TableCell className="text-sm text-gray-700">{bom.reservedLines} / {bom.availableLines} / {bom.shortfallLines}</TableCell>
                         <TableCell>

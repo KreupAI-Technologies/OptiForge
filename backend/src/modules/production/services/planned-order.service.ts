@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import { nextDocumentNumber } from '../../../common/numbering';
 import { requireFields } from '../../../common/validation/require-fields';
 import {
   PlannedOrder,
@@ -34,16 +35,27 @@ export class PlannedOrderService {
   ) {}
 
   async create(createDto: Partial<PlannedOrder>): Promise<PlannedOrder> {
-    requireFields(createDto, 'orderNumber');
-    const existing = await this.plannedOrderRepository.findOne({
-      where: { orderNumber: createDto.orderNumber },
-    });
-
-    if (existing) {
-      throw new BadRequestException(`Planned Order ${createDto.orderNumber} already exists`);
+    requireFields(createDto, 'itemId', 'quantity', 'plannedStartDate', 'plannedEndDate');
+    if (createDto.orderNumber) {
+      const existing = await this.plannedOrderRepository.findOne({
+        where: { orderNumber: createDto.orderNumber },
+      });
+      if (existing) {
+        throw new BadRequestException(`Planned Order ${createDto.orderNumber} already exists`);
+      }
     }
 
-    const order = this.plannedOrderRepository.create(createDto);
+    const order = this.plannedOrderRepository.create({
+      ...createDto,
+      // Same series as the orders an MRP run plans.
+      orderNumber:
+        createDto.orderNumber ||
+        (await nextDocumentNumber(this.plannedOrderRepository, 'orderNumber', {
+          format: (n) => `PLO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+        })),
+      dueDate: createDto.dueDate ?? createDto.plannedEndDate,
+      createdBy: actor(),
+    });
     return this.plannedOrderRepository.save(order);
   }
 

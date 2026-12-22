@@ -1,5 +1,6 @@
 'use client'
 
+import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -53,7 +54,7 @@ function toRow(b: ProcurementBudget): Row {
     spent,
     committed,
     available,
-    utilization: budget > 0 ? Math.round(((spent + committed) / budget) * 100) : 0,
+    utilization: budget > 0 ? percentOf(spent + committed, budget) : 0,
   }
 }
 
@@ -95,7 +96,7 @@ export default function BudgetTracking() {
     { budget: 0, spent: 0, committed: 0 },
   )
   const available = totals.budget - totals.spent - totals.committed
-  const utilization = totals.budget > 0 ? Math.round(((totals.spent + totals.committed) / totals.budget) * 100) : 0
+  const utilization = totals.budget > 0 ? percentOf(totals.spent + totals.committed, totals.budget) : 0
 
   const alerts: Alert[] = shown
     .map((r): Alert | null => {

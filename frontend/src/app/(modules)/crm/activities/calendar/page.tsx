@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Users, Phone, Mail, CheckSquare, Clock, MapPin } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -269,7 +270,7 @@ export default function CalendarPage() {
                             >
                               <div className="flex items-center gap-1 mb-1">
                                 {getEventIcon(event.type)}
-                                <span className="font-medium truncate">{new Date(event.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+                                <span className="font-medium truncate">{timeText(event.start, 'en-US', { hour: 'numeric', minute: '2-digit' })}</span>
                               </div>
                               <div className="truncate">{event.title}</div>
                             </div>
@@ -336,7 +337,7 @@ export default function CalendarPage() {
                   <h3 className="font-semibold text-sm mb-1">{event.title}</h3>
                   <div className="flex items-center gap-1 text-xs text-gray-600 mb-1">
                     <Clock className="w-3 h-3" />
-                    {new Date(event.start).toLocaleString('en-US', {
+                    {dateTimeText(event.start, 'en-US', {
                       month: 'short',
                       day: 'numeric',
                       hour: 'numeric',

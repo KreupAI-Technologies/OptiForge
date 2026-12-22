@@ -175,7 +175,7 @@ export default function ManualsPage() {
     featured: manuals.filter(m => m.featured).length,
     totalDownloads: manuals.reduce((sum, m) => sum + m.downloads, 0),
     avgRating: manuals.length
-      ? (manuals.reduce((sum, m) => sum + m.rating, 0) / manuals.length).toFixed(1)
+      ? (manuals.reduce((sum, m) => sum + m.rating, 0) / (manuals.length || 1)).toFixed(1)
       : '0.0'
   };
 

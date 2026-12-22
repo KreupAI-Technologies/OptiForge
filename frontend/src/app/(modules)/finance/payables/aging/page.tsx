@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Calendar,
@@ -158,7 +159,7 @@ export default function PayablesAgingPage() {
   });
 
   const calculatePercentage = (amount: number, total: number) => {
-    return total > 0 ? ((amount / total) * 100).toFixed(1) : '0.0';
+    return total > 0 ? percentText(amount, total, 1) : '0.0';
   };
 
   // Client-side CSV export from already-fetched (filtered) aging rows

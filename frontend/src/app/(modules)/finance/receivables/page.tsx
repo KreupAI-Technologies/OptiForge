@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -555,7 +556,7 @@ export default function ReceivablesPage() {
                           <div className="font-semibold text-green-700">₹{(receivable.collectedAmount ?? 0).toLocaleString()}</div>
                           {receivable.collectedAmount > 0 && (
                             <div className="text-xs text-gray-500">
-                              {((receivable.collectedAmount / receivable.totalAmount) * 100).toFixed(0)}% collected
+                              {percentText(receivable.collectedAmount, receivable.totalAmount, 0)}% collected
                             </div>
                           )}
                         </td>

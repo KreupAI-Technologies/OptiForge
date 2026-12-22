@@ -83,7 +83,7 @@ export default function FactoryDashboard() {
     };
 
     const machineName = (mid?: string | null) => machines.find((m) => m.id === mid)?.name ?? mid ?? '-';
-    const plantOee = machines.length ? machines.reduce((n, m) => n + (Number(m.oee) || 0), 0) / machines.length : 0;
+    const plantOee = machines.length ? machines.reduce((n, m) => n + (Number(m.oee) || 0), 0) / (machines.length || 1) : 0;
 
     useEffect(() => {
         let active = true;

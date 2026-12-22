@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Plus, X, Percent, DollarSign, TrendingUp, Users, Package, Calendar, AlertCircle } from 'lucide-react';
@@ -507,7 +508,7 @@ export default function EditPricingRulePage() {
                   <div className="pt-4 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
-                      {new Date(stats.createdDate).toLocaleDateString()}
+                      {dateText(stats.createdDate)}
                     </div>
                   </div>
                 </div>

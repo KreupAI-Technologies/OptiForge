@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, Filter, BarChart3, PieChart, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
@@ -317,7 +318,7 @@ export default function ReportBuilderPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Last Modified</p>
-                    <p className="text-sm font-medium text-gray-900">{new Date(report.lastModified).toLocaleDateString('en-IN')}</p>
+                    <p className="text-sm font-medium text-gray-900">{dateText(report.lastModified, 'en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Executions</p>

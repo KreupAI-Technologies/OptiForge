@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -222,7 +223,7 @@ export default function DesignAssetGallery() {
                                 <div className="flex-1 min-w-0">
                                     <h3 className="text-sm font-bold text-gray-900 truncate" title={asset.fileName}>{asset.fileName}</h3>
                                     <p className="text-[10px] text-gray-400 font-bold mt-0.5 flex items-center gap-1.5">
-                                        Version {asset.version} • {new Date(asset.uploadDate).toLocaleDateString()}
+                                        Version {asset.version} • {dateText(asset.uploadDate)}
                                     </p>
                                 </div>
                                 <div className="flex flex-col items-end gap-1.5">
@@ -271,7 +272,7 @@ export default function DesignAssetGallery() {
                                         {rev.isLatest && <span className="text-[10px] font-black text-blue-600 uppercase">Latest</span>}
                                     </span>
                                     <span className="flex items-center gap-3 text-xs text-gray-500">
-                                        {rev.uploadDate ? new Date(rev.uploadDate).toLocaleDateString() : ''}
+                                        {rev.uploadDate ? dateText(rev.uploadDate) : ''}
                                         <button onClick={() => download(rev)} disabled={!rev.fileUrl} className="text-blue-600 disabled:opacity-40"><Download className="w-4 h-4" /></button>
                                     </span>
                                 </li>

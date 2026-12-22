@@ -104,6 +104,9 @@ export class Quotation {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  @Column({ type: 'text', nullable: true })
+  termsAndConditions: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   assignedUserId: string;
 

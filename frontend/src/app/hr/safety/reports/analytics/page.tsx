@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -99,7 +100,7 @@ export default function IncidentAnalyticsPage() {
   const resolutionDays = (rows: Incident[]) => {
     const closed = rows.filter((i) => i.closedAt);
     return closed.length
-      ? Math.round((closed.reduce((t, i) => t + (new Date(i.closedAt!).getTime() - new Date(i.reportedDate).getTime()) / DAY, 0) / closed.length) * 10) / 10
+      ? Math.round((closed.reduce((t, i) => t + (new Date(i.closedAt!).getTime() - new Date(i.reportedDate).getTime()) / DAY, 0) / (closed.length || 1)) * 10) / 10
       : 0;
   };
   const closedShare = (rows: Incident[]) => (rows.length ? Math.round((rows.filter((i) => i.status === 'closed').length / rows.length) * 1000) / 10 : 0);
@@ -125,7 +126,7 @@ export default function IncidentAnalyticsPage() {
     const total = recentIncidents.length || 1;
     return Array.from(counts.entries()).map(([name, count], idx) => ({
       name,
-      value: Math.round((count / total) * 100),
+      value: percentOf(count, total),
       color: INCIDENT_TYPE_COLORS[idx % INCIDENT_TYPE_COLORS.length],
     }));
   })();

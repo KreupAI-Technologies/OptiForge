@@ -362,7 +362,7 @@ export default function Page() {
                           {(successor.readiness ?? '').replace('_', ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                         </span>
                         <span className={`px-2 py-1 text-xs font-semibold rounded ${riskColors[successor.risk]}`}>
-                          {(successor.risk ?? '').charAt(0).toUpperCase() + successor.risk.slice(1)} Risk
+                          {(successor.risk ?? '').charAt(0).toUpperCase() + (successor.risk ?? '').slice(1)} Risk
                         </span>
                       </div>
                     </div>

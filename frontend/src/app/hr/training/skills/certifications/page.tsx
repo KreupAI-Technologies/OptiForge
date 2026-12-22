@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Award,
@@ -187,7 +188,7 @@ export default function CertificationsPage() {
     const total = certifications.length;
     if (total === 0) return 0;
     const compliant = complianceData.find((d) => d.name === 'Compliant')?.value ?? 0;
-    return Math.round((compliant / total) * 100);
+    return percentOf(compliant, total);
   }, [certifications, complianceData]);
 
   const handleExportReport = () => {

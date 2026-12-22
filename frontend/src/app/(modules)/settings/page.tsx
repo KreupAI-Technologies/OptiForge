@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Settings, User, Bell, Shield, Database, Globe, Palette, Zap, ChevronRight, Loader2, AlertCircle } from 'lucide-react';
@@ -176,7 +177,7 @@ export default function SettingsPage() {
             <h2 className="text-lg font-semibold text-gray-900">System Status</h2>
             {generatedAt && !loading && !error && (
               <span className="text-xs text-gray-500">
-                As of {new Date(generatedAt).toLocaleString()}
+                As of {dateTimeText(generatedAt)}
               </span>
             )}
           </div>

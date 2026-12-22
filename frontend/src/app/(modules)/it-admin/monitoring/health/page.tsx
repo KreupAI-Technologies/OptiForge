@@ -1,5 +1,6 @@
 'use client';
 
+import { timeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
 import { ItAdminService, SystemHealthDto } from '@/services/it-admin.service';
@@ -48,7 +49,7 @@ export default function SystemHealthPage() {
         </div>
         <div className="flex items-center gap-3">
           {data && (
-            <span className="text-xs text-gray-500">Checked {new Date(data.checkedAt).toLocaleTimeString()}</span>
+            <span className="text-xs text-gray-500">Checked {timeText(data.checkedAt)}</span>
           )}
           <button
             onClick={() => void load()}

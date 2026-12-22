@@ -1,5 +1,6 @@
 'use client'
 
+import { dateTimeText } from '@/lib/date-text';
 import { use, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -30,7 +31,7 @@ import { STATUS_STYLE, formatDay, formatMoney } from '@/components/procurement/p
 
 type Panel = null | 'approve' | 'reject' | 'dispatch' | 'vendorReceived' | 'complete' | 'cancel' | 'delete'
 
-const fmtTime = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN') : '')
+const fmtTime = (v?: string | null) => (v ? dateTimeText(v, 'en-IN') : '')
 
 interface TimelineStep {
   label: string
