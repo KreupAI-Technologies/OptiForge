@@ -291,7 +291,7 @@ export default function ViewBOQPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
               <p className="text-xs font-medium text-blue-600 uppercase mb-1">Estimated Value</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(boq.estimatedValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-2xl font-bold text-blue-900">₹{((Number(boq.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
               <p className="text-xs font-medium text-purple-600 uppercase mb-1">Total Items</p>
@@ -543,7 +543,7 @@ export default function ViewBOQPage() {
                   <tr>
                     <td colSpan={6} className="px-4 py-3 text-right text-sm font-bold text-gray-900">Grand Total:</td>
                     <td className="px-4 py-3 text-right text-lg font-bold text-blue-900">
-                      ₹{boqItems.reduce((sum, item) => sum + item.totalAmount, 0).toLocaleString()}
+                      ₹{boqItems.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0).toLocaleString()}
                     </td>
                   </tr>
                 </tfoot>

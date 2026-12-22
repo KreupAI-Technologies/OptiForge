@@ -306,7 +306,7 @@ export default function QuoteViewPage() {
             <p className="text-sm font-medium text-blue-900">Original Amount</p>
             <DollarSign className="w-5 h-5 text-blue-600" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">${(quote.amount / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold text-blue-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
@@ -315,7 +315,7 @@ export default function QuoteViewPage() {
             <DollarSign className="w-5 h-5 text-orange-600" />
           </div>
           <p className="text-2xl font-bold text-orange-900">{discountPercentage}%</p>
-          <p className="text-sm text-orange-700 mt-1">${(quote.discount / 1000).toFixed(0)}K</p>
+          <p className="text-sm text-orange-700 mt-1">${((Number(quote.discount) || 0) / 1000).toFixed(0)}K</p>
         </div>
 
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
@@ -323,7 +323,7 @@ export default function QuoteViewPage() {
             <p className="text-sm font-medium text-green-900">Final Amount</p>
             <DollarSign className="w-5 h-5 text-green-600" />
           </div>
-          <p className="text-2xl font-bold text-green-900">${(quote.finalAmount / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold text-green-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</p>
         </div>
 
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">

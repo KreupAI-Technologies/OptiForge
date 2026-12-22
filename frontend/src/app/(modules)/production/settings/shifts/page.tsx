@@ -224,7 +224,7 @@ export default function ShiftsSettingsPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Total Workers</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                {shifts.filter(s => s.status === 'active').reduce((sum, shift) => sum + shift.assignedWorkers, 0)}
+                {shifts.filter(s => s.status === 'active').reduce((sum, shift) => sum + (Number(shift.assignedWorkers) || 0), 0)}
               </p>
             </div>
             <div className="p-3 bg-purple-200 rounded-lg">

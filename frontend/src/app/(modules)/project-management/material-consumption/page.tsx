@@ -80,7 +80,7 @@ export default function MaterialConsumptionPage() {
   withinBudget: mockConsumptions.filter(m => m.status === 'Within Budget').length,
   overused: mockConsumptions.filter(m => m.status === 'Overused').length,
   critical: mockConsumptions.filter(m => m.status === 'Critical').length,
-  totalCost: mockConsumptions.reduce((sum, m) => sum + m.totalCost, 0),
+  totalCost: mockConsumptions.reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0),
   avgVariance: (mockConsumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / (mockConsumptions.length || 1)).toFixed(2),
  };
 
@@ -387,7 +387,7 @@ export default function MaterialConsumptionPage() {
       <div>
        <p className="text-sm text-gray-600">Total Cost</p>
        <p className="text-2xl font-bold text-gray-900">
-        ₹{(stats.totalCost / 100000).toFixed(2)}L
+        ₹{((Number(stats.totalCost) || 0) / 100000).toFixed(2)}L
        </p>
       </div>
       <TrendingUp className="h-8 w-8 text-purple-600" />

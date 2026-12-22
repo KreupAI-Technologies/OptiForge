@@ -153,7 +153,7 @@ export default function AdjustmentsPage() {
 
   const totalAdjustments = adjustments.length;
   const pendingApproval = adjustments.filter(a => a.status === 'pending-approval').length;
-  const totalValue = adjustments.reduce((sum, a) => sum + a.adjustmentValue, 0);
+  const totalValue = adjustments.reduce((sum, a) => sum + (Number(a.adjustmentValue) || 0), 0);
   const approvedThisMonth = adjustments.filter(a => a.status === 'approved').length;
 
   const filteredAdjustments = adjustments.filter(adj => {
@@ -568,7 +568,7 @@ export default function AdjustmentsPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className={`flex items-center space-x-1 ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {adj.adjustmentType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span className="font-medium">₹{(adj.adjustmentValue / 1000).toFixed(1)}K</span>
+                      <span className="font-medium">₹{((Number(adj.adjustmentValue) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">

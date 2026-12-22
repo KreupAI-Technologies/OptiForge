@@ -276,7 +276,7 @@ export default function ProposalViewPage() {
             <p className="text-sm font-medium text-green-900">Total Value</p>
             <DollarSign className="w-5 h-5 text-green-600" />
           </div>
-          <p className="text-2xl font-bold text-green-900">${(proposal.totalValue / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold text-green-900">${((Number(proposal.totalValue) || 0) / 1000).toFixed(0)}K</p>
         </div>
 
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">

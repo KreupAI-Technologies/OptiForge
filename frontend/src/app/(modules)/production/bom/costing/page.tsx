@@ -124,10 +124,10 @@ export default function BOMCostingPage() {
   }, [refreshKey]);
 
   const costSummary: CostSummary = {
-    totalMaterialCost: costComponents.filter(c => c.costType === 'material').reduce((sum, c) => sum + c.totalCost, 0),
-    totalLaborCost: costComponents.filter(c => c.costType === 'labor').reduce((sum, c) => sum + c.totalCost, 0),
-    totalOverheadCost: costComponents.filter(c => c.costType === 'overhead').reduce((sum, c) => sum + c.totalCost, 0),
-    totalSubcontractCost: costComponents.filter(c => c.costType === 'subcontract').reduce((sum, c) => sum + c.totalCost, 0),
+    totalMaterialCost: costComponents.filter(c => c.costType === 'material').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
+    totalLaborCost: costComponents.filter(c => c.costType === 'labor').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
+    totalOverheadCost: costComponents.filter(c => c.costType === 'overhead').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
+    totalSubcontractCost: costComponents.filter(c => c.costType === 'subcontract').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
     totalManufacturingCost: 0,
     targetMargin: 48.5,
     sellingPrice: 0
@@ -256,7 +256,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-blue-900">Material Cost</span>
             <Package className="h-5 w-5 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">₹{(costSummary.totalMaterialCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-blue-900">₹{((Number(costSummary.totalMaterialCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-blue-700 mt-1">{materialPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -265,7 +265,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-green-900">Labor Cost</span>
             <Users className="h-5 w-5 text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-green-900">₹{(costSummary.totalLaborCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-green-900">₹{((Number(costSummary.totalLaborCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-green-700 mt-1">{laborPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -274,7 +274,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-purple-900">Overhead Cost</span>
             <Settings className="h-5 w-5 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">₹{(costSummary.totalOverheadCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-purple-900">₹{((Number(costSummary.totalOverheadCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-purple-700 mt-1">{overheadPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -283,7 +283,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-orange-900">Subcontract</span>
             <Layers className="h-5 w-5 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">₹{(costSummary.totalSubcontractCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-orange-900">₹{((Number(costSummary.totalSubcontractCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-orange-700 mt-1">{subcontractPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -292,7 +292,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-indigo-900">Total Mfg Cost</span>
             <Calculator className="h-5 w-5 text-indigo-600" />
           </div>
-          <div className="text-2xl font-bold text-indigo-900">₹{(costSummary.totalManufacturingCost / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-indigo-900">₹{((Number(costSummary.totalManufacturingCost) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-xs text-indigo-700 mt-1">Base cost</div>
         </div>
       </div>

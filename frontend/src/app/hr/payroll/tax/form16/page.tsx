@@ -171,7 +171,7 @@ export default function Form16Page() {
     generated: filteredRecords.filter(r => ['generated', 'issued', 'downloaded'].includes(r.status)).length,
     issued: filteredRecords.filter(r => ['issued', 'downloaded'].includes(r.status)).length,
     draft: filteredRecords.filter(r => r.status === 'draft').length,
-    totalTDS: filteredRecords.reduce((sum, r) => sum + r.totalTDS, 0)
+    totalTDS: filteredRecords.reduce((sum, r) => sum + (Number(r.totalTDS) || 0), 0)
   };
 
   const handleGenerateForm16 = (record: Form16Record) => {

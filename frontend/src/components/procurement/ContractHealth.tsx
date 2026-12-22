@@ -117,7 +117,7 @@ export function ContractHealth() {
                         </div>
                         <div className="bg-gray-50 p-2 rounded-lg border border-gray-100 text-center">
                             <p className="text-xs text-gray-400">Total Value</p>
-                            <p className="text-lg font-bold text-gray-900">₹{(stats?.totalValue / 1000000).toFixed(1)}M</p>
+                            <p className="text-lg font-bold text-gray-900">₹{((Number(stats?.totalValue) || 0) / 1000000).toFixed(1)}M</p>
                         </div>
                     </div>
 

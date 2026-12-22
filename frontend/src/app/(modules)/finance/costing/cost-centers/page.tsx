@@ -153,10 +153,10 @@ export default function CostCentersPage() {
   );
 
   // Calculate statistics
-  const totalBudget = costCenters.reduce((sum, cc) => sum + cc.budgetAllocated, 0);
-  const totalActual = costCenters.reduce((sum, cc) => sum + cc.actualCost, 0);
-  const totalVariance = costCenters.reduce((sum, cc) => sum + cc.variance, 0);
-  const totalEmployees = costCenters.reduce((sum, cc) => sum + cc.employeeCount, 0);
+  const totalBudget = costCenters.reduce((sum, cc) => sum + (Number(cc.budgetAllocated) || 0), 0);
+  const totalActual = costCenters.reduce((sum, cc) => sum + (Number(cc.actualCost) || 0), 0);
+  const totalVariance = costCenters.reduce((sum, cc) => sum + (Number(cc.variance) || 0), 0);
+  const totalEmployees = costCenters.reduce((sum, cc) => sum + (Number(cc.employeeCount) || 0), 0);
   const overBudgetCount = costCenters.filter(cc => cc.variance < 0).length;
 
   const formatCurrency = (amount: number) => {

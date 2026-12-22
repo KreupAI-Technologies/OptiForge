@@ -126,9 +126,9 @@ export function AndonBoard({
   const calculatedMetrics = useMemo<AndonMetrics>(() => {
     if (metrics) return metrics;
 
-    const totalTarget = lines.reduce((sum, l) => sum + l.target, 0);
-    const totalOutput = lines.reduce((sum, l) => sum + l.actual, 0);
-    const avgOEE = lines.length > 0 ? lines.reduce((sum, l) => sum + l.oee, 0) / (lines.length || 1) : 0;
+    const totalTarget = lines.reduce((sum, l) => sum + (Number(l.target) || 0), 0);
+    const totalOutput = lines.reduce((sum, l) => sum + (Number(l.actual) || 0), 0);
+    const avgOEE = lines.length > 0 ? lines.reduce((sum, l) => sum + (Number(l.oee) || 0), 0) / (lines.length || 1) : 0;
     const activeLines = lines.filter(l => l.status === 'running').length;
 
     return {
@@ -524,7 +524,7 @@ export function AndonBoard({
       {/* Footer */}
       <footer className="fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between text-sm text-gray-400">
-          <div>
+          <div suppressHydrationWarning>
             Last updated: {lastRefresh.toLocaleTimeString()} • Auto-refresh: {refreshInterval / 1000}s
           </div>
           <div className="flex items-center gap-2">

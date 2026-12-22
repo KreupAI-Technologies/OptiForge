@@ -175,7 +175,7 @@ export default function SpendAnalyticsPage() {
             <Stat
               label="Carriers billed"
               value={String((data.vendors ?? []).length)}
-              sub={`${(data.vendors ?? []).reduce((s, v) => s + v.invoices, 0)} freight invoices`}
+              sub={`${(data.vendors ?? []).reduce((s, v) => s + (Number(v.invoices) || 0), 0)} freight invoices`}
             />
           </div>
 

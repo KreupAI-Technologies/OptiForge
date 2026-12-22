@@ -145,7 +145,7 @@ export default function ShiftMasterPage() {
   const stats = {
     total: shifts.length,
     active: shifts.filter(s => s.status === 'active').length,
-    totalEmployees: shifts.reduce((sum, s) => sum + s.assignedEmployees, 0),
+    totalEmployees: shifts.reduce((sum, s) => sum + (Number(s.assignedEmployees) || 0), 0),
     withAllowance: shifts.filter(s => s.nightShiftAllowance).length
   };
 

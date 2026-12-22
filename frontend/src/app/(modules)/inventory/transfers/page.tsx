@@ -147,7 +147,7 @@ const InventoryTransfersPage = () => {
   const pendingCount = transfers.filter(t => t.status === 'draft' || t.status === 'approved').length
   const inTransitCount = transfers.filter(t => t.status === 'in_transit').length
   const completedCount = transfers.filter(t => t.status === 'received').length
-  const totalValue = transfers.reduce((sum, t) => sum + t.totalValue, 0)
+  const totalValue = transfers.reduce((sum, t) => sum + (Number(t.totalValue) || 0), 0)
 
   const stats = [
     {

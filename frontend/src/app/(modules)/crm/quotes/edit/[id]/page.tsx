@@ -193,7 +193,7 @@ export default function QuoteEditPage() {
 
   const calculateTotals = () => {
     const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-    const totalDiscount = items.reduce((sum, item) => sum + item.discount, 0);
+    const totalDiscount = items.reduce((sum, item) => sum + (Number(item.discount) || 0), 0);
     const total = subtotal - totalDiscount;
     return { subtotal, totalDiscount, total };
   };

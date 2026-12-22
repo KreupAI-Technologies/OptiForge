@@ -129,7 +129,7 @@ export default function QualityDashboardReport() {
                 />
                 <ClickableKPICard
                     title="Quality Cost"
-                    value={`$${(data.qualityCost / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.qualityCost) || 0) / 1000).toFixed(0)}K`}
                     subtext="Rework + scrap"
                     icon={TrendingUp}
                     color="orange"

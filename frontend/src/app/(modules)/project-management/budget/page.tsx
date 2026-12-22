@@ -124,9 +124,9 @@ export default function BudgetManagementPage() {
   }
  }
 
- const totalBudget = budgetData.reduce((sum, cat) => sum + cat.budgetAllocated, 0)
- const totalSpent = budgetData.reduce((sum, cat) => sum + cat.budgetSpent, 0)
- const totalForecast = budgetData.reduce((sum, cat) => sum + cat.forecast, 0)
+ const totalBudget = budgetData.reduce((sum, cat) => sum + (Number(cat.budgetAllocated) || 0), 0)
+ const totalSpent = budgetData.reduce((sum, cat) => sum + (Number(cat.budgetSpent) || 0), 0)
+ const totalForecast = budgetData.reduce((sum, cat) => sum + (Number(cat.forecast) || 0), 0)
  const totalVariance = totalBudget - totalSpent // Variance is typically Budget - Actual
  const utilizationPercent = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
 

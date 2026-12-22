@@ -455,7 +455,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                         <td className="border border-gray-300 px-3 py-2 text-center text-blue-600">{formData.totalReceivedQty}</td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-red-600">{formData.totalRejectedQty}</td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-yellow-600">
-                          {(formData.items ?? []).reduce((sum, item) => sum + item.damagedQty, 0)}
+                          {(formData.items ?? []).reduce((sum, item) => sum + (Number(item.damagedQty) || 0), 0)}
                         </td>
                         <td className="border border-gray-300 px-3 py-2 text-center text-green-600">{formData.totalAcceptedQty}</td>
                         <td colSpan={2} className="border border-gray-300"></td>

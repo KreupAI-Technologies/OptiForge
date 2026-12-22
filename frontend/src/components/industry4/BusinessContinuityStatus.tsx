@@ -171,7 +171,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
     critical: processes.filter(p => p.status === 'critical').length
   };
 
-  const overallHealth = processes.length ? processes.reduce((sum, p) => sum + p.healthScore, 0) / (processes.length || 1) : 0;
+  const overallHealth = processes.length ? processes.reduce((sum, p) => sum + (Number(p.healthScore) || 0), 0) / (processes.length || 1) : 0;
 
   const renderDashboard = () => (
     <div className="space-y-3">

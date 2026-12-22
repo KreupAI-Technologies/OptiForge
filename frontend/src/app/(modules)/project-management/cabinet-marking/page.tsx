@@ -270,8 +270,8 @@ export default function CabinetMarkingPage() {
     inProgress: tasks.filter((t) => t.status === 'In Progress').length,
     completed: tasks.filter((t) => t.status === 'Completed').length,
     pendingReview: tasks.filter((t) => t.status === 'Pending Review').length,
-    totalCabinets: tasks.reduce((sum, t) => sum + t.quantity, 0),
-    markedCabinets: tasks.reduce((sum, t) => sum + t.markedItems, 0),
+    totalCabinets: tasks.reduce((sum, t) => sum + (Number(t.quantity) || 0), 0),
+    markedCabinets: tasks.reduce((sum, t) => sum + (Number(t.markedItems) || 0), 0),
   };
 
   if (!projectId) {

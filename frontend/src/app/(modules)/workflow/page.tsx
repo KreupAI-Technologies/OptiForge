@@ -197,7 +197,7 @@ export default function WorkflowPage() {
             <div className="flex items-center justify-between mb-2">
               <Clock className="w-8 h-8 text-orange-600" />
               <span className="text-2xl font-bold text-gray-900">
-                {workflowTemplates.reduce((sum, w) => sum + w.activeInstances, 0)}
+                {workflowTemplates.reduce((sum, w) => sum + (Number(w.activeInstances) || 0), 0)}
               </span>
             </div>
             <p className="text-sm text-gray-600">Running Instances</p>

@@ -179,7 +179,7 @@ export default function ApprovalWorkflowsPage() {
   const formatConditions = (conditions: WorkflowCondition[]) => {
     return conditions.map(c => {
       const value = typeof c.value === 'number' && c.value > 1000
-        ? `₹${(c.value / 100000).toFixed(2)}L`
+        ? `₹${((Number(c.value) || 0) / 100000).toFixed(2)}L`
         : c.value
       return `${(c.field ?? '').replace('_', ' ')} ${c.operator} ${value}`
     }).join(' AND ')
@@ -231,7 +231,7 @@ export default function ApprovalWorkflowsPage() {
                 Pending
               </div>
               <div className="text-2xl font-bold text-orange-900 mt-1">
-                {workflows.reduce((sum, wf) => sum + wf.pending, 0)}
+                {workflows.reduce((sum, wf) => sum + (Number(wf.pending) || 0), 0)}
               </div>
             </div>
             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
@@ -240,7 +240,7 @@ export default function ApprovalWorkflowsPage() {
                 Approved
               </div>
               <div className="text-2xl font-bold text-green-900 mt-1">
-                {workflows.reduce((sum, wf) => sum + wf.approved, 0)}
+                {workflows.reduce((sum, wf) => sum + (Number(wf.approved) || 0), 0)}
               </div>
             </div>
             <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
@@ -249,7 +249,7 @@ export default function ApprovalWorkflowsPage() {
                 Rejected
               </div>
               <div className="text-2xl font-bold text-red-900 mt-1">
-                {workflows.reduce((sum, wf) => sum + wf.rejected, 0)}
+                {workflows.reduce((sum, wf) => sum + (Number(wf.rejected) || 0), 0)}
               </div>
             </div>
           </div>

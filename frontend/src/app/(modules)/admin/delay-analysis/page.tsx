@@ -126,10 +126,10 @@ export default function DelayAnalysisPage() {
             ? delayData
             : delayData.filter((d) => d.phase === selectedPhase)
 
-    const totalDelays = delayData.reduce((sum, d) => sum + d.delayCount, 0)
+    const totalDelays = delayData.reduce((sum, d) => sum + (Number(d.delayCount) || 0), 0)
     const avgDelayAcrossAll =
         delayData.length > 0
-            ? delayData.reduce((sum, d) => sum + d.avgDelay, 0) / (delayData.length || 1)
+            ? delayData.reduce((sum, d) => sum + (Number(d.avgDelay) || 0), 0) / (delayData.length || 1)
             : 0
     const maxDelayAcrossAll = Math.max(...delayData.map((d) => d.maxDelay), 0)
 

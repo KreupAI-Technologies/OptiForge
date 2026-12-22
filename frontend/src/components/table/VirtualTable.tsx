@@ -172,7 +172,7 @@ export function VirtualTable<T extends Record<string, any>>({
 
   // Total width for horizontal scroll
   const totalWidth = useMemo(() => {
-    return columns.reduce((sum, col) => sum + col.width, 0);
+    return columns.reduce((sum, col) => sum + (Number(col.width) || 0), 0);
   }, [columns]);
 
   return (

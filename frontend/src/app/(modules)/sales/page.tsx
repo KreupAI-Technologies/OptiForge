@@ -133,7 +133,7 @@ export default function SalesDashboard() {
             id: order.orderNumber,
             customer: order.customerName,
             product: order.items[0]?.productName || 'Multiple Items',
-            quantity: (order.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
+            quantity: (order.items ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
             value: order.totalAmount,
             status: dashboardStatus,
             orderDate: order.orderDate,
@@ -230,7 +230,7 @@ export default function SalesDashboard() {
               <KPICard
                 title="Total Revenue"
 
-                value={`₹${(stats.totalRevenue / 10000000).toFixed(1)}Cr`}
+                value={`₹${((Number(stats.totalRevenue) || 0) / 10000000).toFixed(1)}Cr`}
                 icon={DollarSign}
                 color="green"
                 description={stats.revenueGrowth == null ? 'No previous month to compare' : `${stats.revenueGrowth >= 0 ? '+' : ''}${stats.revenueGrowth}% vs previous month`}
@@ -298,7 +298,7 @@ export default function SalesDashboard() {
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <div>
-                        <p className="font-semibold text-gray-900">₹{(order.value / 10000000).toFixed(2)}Cr</p>
+                        <p className="font-semibold text-gray-900">₹{((Number(order.value) || 0) / 10000000).toFixed(2)}Cr</p>
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(order.priority)}`}>
@@ -341,7 +341,7 @@ export default function SalesDashboard() {
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Total Revenue</p>
-                        <p className="font-semibold text-gray-900">₹{(customer.totalRevenue / 10000000).toFixed(1)}Cr</p>
+                        <p className="font-semibold text-gray-900">₹{((Number(customer.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
                       </div>
                       <div>
                         <p className="text-gray-600 text-xs">Active Orders</p>
@@ -353,7 +353,7 @@ export default function SalesDashboard() {
                       </div>
                       <div>
                         <p className="text-gray-600 text-xs">Outstanding</p>
-                        <p className="font-semibold text-orange-600">₹{(customer.outstandingAmount / 10000000).toFixed(1)}Cr</p>
+                        <p className="font-semibold text-orange-600">₹{((Number(customer.outstandingAmount) || 0) / 10000000).toFixed(1)}Cr</p>
                       </div>
                     </div>
                   </div>
@@ -376,7 +376,7 @@ export default function SalesDashboard() {
               <KPICard
                 title="Avg Order Value"
 
-                value={`₹${(stats.avgOrderValue / 100000).toFixed(1)}L`}
+                value={`₹${((Number(stats.avgOrderValue) || 0) / 100000).toFixed(1)}L`}
                 icon={TrendingUp}
                 color="green"
               />

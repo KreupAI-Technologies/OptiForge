@@ -97,10 +97,10 @@ export default function OvertimeReportsPage() {
     );
 
     const totalStats = {
-        totalHours: employeeReports.reduce((sum, r) => sum + r.totalHours, 0),
-        paidHours: employeeReports.reduce((sum, r) => sum + r.paidHours, 0),
-        compOffHours: employeeReports.reduce((sum, r) => sum + r.compOffHours, 0),
-        totalCost: employeeReports.reduce((sum, r) => sum + r.totalAmount, 0)
+        totalHours: employeeReports.reduce((sum, r) => sum + (Number(r.totalHours) || 0), 0),
+        paidHours: employeeReports.reduce((sum, r) => sum + (Number(r.paidHours) || 0), 0),
+        compOffHours: employeeReports.reduce((sum, r) => sum + (Number(r.compOffHours) || 0), 0),
+        totalCost: employeeReports.reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0)
     };
 
     const handleExport = () => {

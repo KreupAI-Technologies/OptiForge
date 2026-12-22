@@ -72,12 +72,12 @@ export default function APAgingReport() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Payables"
-                    value={`₹${(data.totalAP / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.totalAP) || 0) / 100000).toFixed(1)}L`}
                     color="blue"
                 />
                 <ClickableKPICard
                     title="Overdue Amount"
-                    value={`₹${(data.overdueAmount / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.overdueAmount) || 0) / 100000).toFixed(1)}L`}
                     color="red"
                     description={`${percentText(data.overdueAmount, data.totalAP, 0)}% of total`}
                 />
@@ -101,7 +101,7 @@ export default function APAgingReport() {
                                 <div className="flex justify-between mb-2">
                                     <span className="font-medium">{bucket.bucket}</span>
                                     <span className="text-sm">
-                                        <span className="font-semibold">₹{(bucket.amount / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold">₹{((Number(bucket.amount) || 0) / 1000).toFixed(0)}K</span>
                                         <span className="text-gray-500 ml-2">({bucket.count} bills)</span>
                                     </span>
                                 </div>

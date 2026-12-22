@@ -229,7 +229,7 @@ export default function IssuesRisksPage() {
   critical: items.filter(i => i.impact === 'Critical' && i.status !== 'Resolved' && i.status !== 'Closed').length,
   open: items.filter(i => i.status === 'Open').length,
   inProgress: items.filter(i => i.status === 'In Progress').length,
-  totalCostImpact: items.filter(i => i.status !== 'Resolved' && i.status !== 'Closed').reduce((sum, i) => sum + i.costImpact, 0),
+  totalCostImpact: items.filter(i => i.status !== 'Resolved' && i.status !== 'Closed').reduce((sum, i) => sum + (Number(i.costImpact) || 0), 0),
  };
 
  // Filter items

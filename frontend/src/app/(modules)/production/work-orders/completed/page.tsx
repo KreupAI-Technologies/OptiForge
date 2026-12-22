@@ -154,7 +154,7 @@ export default function CompletedWorkOrdersPage() {
 
   // Summary stats
   const totalCompleted = completedOrders.length;
-  const avgSuccessRate = completedOrders.reduce((sum, o) => sum + o.successRate, 0) / totalCompleted;
+  const avgSuccessRate = completedOrders.reduce((sum, o) => sum + (Number(o.successRate) || 0), 0) / totalCompleted;
   const onTimeDelivery = completedOrders.filter(o => o.varianceDays <= 0).length;
   const underBudget = completedOrders.filter(o => o.costVariance <= 0).length;
 

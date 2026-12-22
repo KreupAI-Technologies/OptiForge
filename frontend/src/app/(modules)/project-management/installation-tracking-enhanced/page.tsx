@@ -165,7 +165,7 @@ export default function InstallationTrackingEnhancedPage() {
             try {
                 const rows = await projectManagementService.listEquipmentCatalog();
                 if (!active || !rows) return;
-                setEquipmentCatalog(rows.map((r) => ({ code: r.code || '', name: r.name || '' })));
+                setEquipmentCatalog(rows.filter((r) => r.code).map((r) => ({ code: r.code || '', name: r.name || '' })));
             } catch {
                 if (active) setEquipmentCatalog([]);
             }

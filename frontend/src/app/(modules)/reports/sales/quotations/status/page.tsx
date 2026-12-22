@@ -102,7 +102,7 @@ function QuotationsStatusContent() {
                                     <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{quote.number}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{quote.date}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{quote.customer}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{(quote.value / 1000).toFixed(0)}K</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{((Number(quote.value) || 0) / 1000).toFixed(0)}K</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${quote.status === 'Accepted' ? 'bg-green-100 text-green-800' :
                                                 quote.status === 'Sent' ? 'bg-blue-100 text-blue-800' :

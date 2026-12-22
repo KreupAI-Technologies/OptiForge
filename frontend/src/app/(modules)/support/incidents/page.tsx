@@ -166,8 +166,8 @@ export default function IncidentsPage() {
     total: incidents.length,
     critical: incidents.filter((i) => i.severity === 'critical').length,
     open: incidents.filter((i) => i.status === 'new' || i.status === 'investigating').length,
-    totalDowntime: incidents.reduce((sum, i) => sum + i.downtime, 0),
-    affectedUsers: incidents.filter((i) => i.status !== 'closed' && i.status !== 'resolved').reduce((sum, i) => sum + i.affectedUsers, 0),
+    totalDowntime: incidents.reduce((sum, i) => sum + (Number(i.downtime) || 0), 0),
+    affectedUsers: incidents.filter((i) => i.status !== 'closed' && i.status !== 'resolved').reduce((sum, i) => sum + (Number(i.affectedUsers) || 0), 0),
   };
 
   const [actionError, setActionError] = useState<string | null>(null);

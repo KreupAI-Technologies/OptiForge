@@ -149,19 +149,19 @@ export default function LaborCostingPage() {
       byDept.get(key)!.push(l)
     })
     return Array.from(byDept.entries()).map(([department, rows]) => {
-      const totalWorkers = rows.reduce((s, r) => s + r.headcount, 0)
+      const totalWorkers = rows.reduce((s, r) => s + (Number(r.headcount) || 0), 0)
       const avgRate = rows.length
-        ? Math.round(rows.reduce((s, r) => s + r.actualRate, 0) / (rows.length || 1))
+        ? Math.round(rows.reduce((s, r) => s + (Number(r.actualRate) || 0), 0) / (rows.length || 1))
         : 0
       const totalCost = rows.reduce(
         (s, r) => s + r.actualRate * r.headcount * r.avgHoursPerMonth,
         0,
       )
       const efficiency = rows.length
-        ? Math.round(rows.reduce((s, r) => s + r.efficiency, 0) / (rows.length || 1))
+        ? Math.round(rows.reduce((s, r) => s + (Number(r.efficiency) || 0), 0) / (rows.length || 1))
         : 0
       const utilization = rows.length
-        ? Math.round(rows.reduce((s, r) => s + r.utilization, 0) / (rows.length || 1))
+        ? Math.round(rows.reduce((s, r) => s + (Number(r.utilization) || 0), 0) / (rows.length || 1))
         : 0
       return { department, totalWorkers, avgRate, totalCost, efficiency, utilization }
     })
@@ -200,9 +200,9 @@ export default function LaborCostingPage() {
     return 'text-gray-600'
   }
 
-  const totalWorkers = laborRates.reduce((sum, l) => sum + l.headcount, 0)
-  const avgEfficiency = laborRates.length ? laborRates.reduce((sum, l) => sum + l.efficiency, 0) / (laborRates.length || 1) : 0
-  const avgUtilization = laborRates.length ? laborRates.reduce((sum, l) => sum + l.utilization, 0) / (laborRates.length || 1) : 0
+  const totalWorkers = laborRates.reduce((sum, l) => sum + (Number(l.headcount) || 0), 0)
+  const avgEfficiency = laborRates.length ? laborRates.reduce((sum, l) => sum + (Number(l.efficiency) || 0), 0) / (laborRates.length || 1) : 0
+  const avgUtilization = laborRates.length ? laborRates.reduce((sum, l) => sum + (Number(l.utilization) || 0), 0) / (laborRates.length || 1) : 0
   const overBudgetCount = laborRates.filter(l => l.status === 'over-budget').length
 
   const totalMonthlyCost = laborRates.reduce((sum, l) => sum + (l.actualRate * l.headcount * l.avgHoursPerMonth), 0)
@@ -335,7 +335,7 @@ export default function LaborCostingPage() {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Monthly Cost:</span>
-                    <span className="font-semibold text-gray-900">₹{(dept.totalCost / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">₹{((Number(dept.totalCost) || 0) / 100000).toFixed(1)}L</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Efficiency:</span>

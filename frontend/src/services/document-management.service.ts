@@ -95,6 +95,16 @@ function normalizePolicy(row: any): HRPolicy {
   } as HRPolicy;
 }
 
+/** Adapt a backend hr_documents row to the employee document the HR screens show. */
+function normalizeEmployeeDoc(row: any): EmployeeDocument {
+  const category = row.documentCategory ?? row.docCategory;
+  return {
+    ...row,
+    documentCategory: category === 'education' ? DocumentCategory.EDUCATIONAL : category,
+    documentName: row.documentName ?? row.title ?? row.documentType ?? '',
+  };
+}
+
 /**
  * Adapt a backend hr_documents row to the FE DocumentRepository shape
  * (the repository is a view/index over hr_documents).
@@ -406,7 +416,7 @@ export interface DocumentDashboardStats {
   expiredDocuments: number;
   expiringDocuments: number;
   publishedPolicies: number;
-  pendingAcknowledgments: number;
+  policiesToAcknowledge: number;
 }
 
 // ============================================================================
@@ -429,7 +439,7 @@ export class DocumentManagementService {
     if (options?.documentCategory) params.append('docCategory', options.documentCategory);
     const response = await docFetch(`/hr/documents?${params.toString()}`);
     const rows = await response.json();
-    const arr: EmployeeDocument[] = Array.isArray(rows) ? rows : (rows?.data ?? []);
+    const arr: EmployeeDocument[] = (Array.isArray(rows) ? rows : (rows?.data ?? [])).map(normalizeEmployeeDoc);
     return { data: arr, total: arr.length };
   }
 
@@ -847,10 +857,31 @@ export class DocumentManagementService {
 
   // Dashboard
   static async getDashboard(): Promise<DocumentDashboardStats> {
-    // TODO(needs-backend): no NestJS route for the document-management dashboard aggregate
-    // (hr/document-management/dashboard).
-    const response = await fetch('/api/hr/document-management/dashboard', { credentials: 'include' });
-    return response.json();
+    const [docs, certificates, tracking, policies] = await Promise.all([
+      DocumentManagementService.getEmployeeDocuments(),
+      DocumentManagementService.getCertificateRequests(),
+      DocumentManagementService.getComplianceTracking(),
+      DocumentManagementService.getHRPolicies(),
+    ]);
+    const count = (keys: string[]) =>
+      keys.reduce<Record<string, number>>((out, k) => ({ ...out, [k]: (out[k] ?? 0) + 1 }), {});
+    const inState = (state: ComplianceStatus) =>
+      tracking.data.filter((t) => t.complianceStatus === state).length;
+    const published = policies.data.filter((p) => p.status === PolicyStatus.PUBLISHED);
+    return {
+      totalDocuments: docs.total,
+      documentsByCategory: count(docs.data.map((d) => d.documentCategory)),
+      documentsByStatus: count(docs.data.map((d) => d.status)),
+      pendingVerifications: docs.data.filter((d) => d.status === DocumentStatus.PENDING).length,
+      pendingCertificates: certificates.data.filter(
+        (c) => c.status === CertificateRequestStatus.PENDING || c.status === CertificateRequestStatus.UNDER_REVIEW,
+      ).length,
+      missingDocuments: inState(ComplianceStatus.MISSING),
+      expiredDocuments: inState(ComplianceStatus.EXPIRED),
+      expiringDocuments: inState(ComplianceStatus.EXPIRING_SOON),
+      publishedPolicies: published.length,
+      policiesToAcknowledge: published.filter((p) => p.requiresAcknowledgment).length,
+    };
   }
 
   // Employee Document Summary

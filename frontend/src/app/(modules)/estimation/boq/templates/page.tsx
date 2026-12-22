@@ -134,9 +134,9 @@ export default function BOQTemplatesPage() {
 
   const stats = {
     totalTemplates: templates.filter(t => t.status === 'active').length,
-    avgValue: templates.reduce((sum, t) => sum + t.estimatedValue, 0) / (templates.length || 1),
-    totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
-    avgItems: templates.reduce((sum, t) => sum + t.totalItems, 0) / (templates.length || 1)
+    avgValue: templates.reduce((sum, t) => sum + (Number(t.estimatedValue) || 0), 0) / (templates.length || 1),
+    totalUsage: templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0),
+    avgItems: templates.reduce((sum, t) => sum + (Number(t.totalItems) || 0), 0) / (templates.length || 1)
   }
 
   return (
@@ -181,7 +181,7 @@ export default function BOQTemplatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Avg Value</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.avgValue / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.avgValue) || 0) / 100000).toFixed(1)}L</p>
               <p className="text-xs text-green-100 mt-1">Per template</p>
             </div>
             <FileText className="h-10 w-10 text-green-200" />
@@ -267,7 +267,7 @@ export default function BOQTemplatesPage() {
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Estimated Value</p>
-                  <p className="font-bold text-green-900">₹{(template.estimatedValue / 100000).toFixed(2)}L</p>
+                  <p className="font-bold text-green-900">₹{((Number(template.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Total Items</p>
@@ -282,7 +282,7 @@ export default function BOQTemplatesPage() {
                   {(template.items ?? []).map((item, index) => (
                     <div key={index} className="text-xs text-indigo-900 flex justify-between">
                       <span className="truncate flex-1">{item.itemNo}. {item.description}</span>
-                      <span className="font-semibold ml-2">₹{(item.amount / 1000).toFixed(0)}K</span>
+                      <span className="font-semibold ml-2">₹{((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
                     </div>
                   ))}
                 </div>

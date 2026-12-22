@@ -115,10 +115,10 @@ export default function LostOpportunitiesPage() {
   // Calculate statistics
   const stats = {
     totalLost: opportunities.length,
-    totalValue: opportunities.reduce((sum, opp) => sum + opp.value, 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + opp.value, 0) / (opportunities.length || 1),
+    totalValue: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0),
+    avgDealSize: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0) / (opportunities.length || 1),
     avgDaysInPipeline: Math.round(
-      opportunities.reduce((sum, opp) => sum + opp.daysInPipeline, 0) / (opportunities.length || 1)
+      opportunities.reduce((sum, opp) => sum + (Number(opp.daysInPipeline) || 0), 0) / (opportunities.length || 1)
     ),
     canReopenCount: opportunities.filter((opp) => opp.canReopen).length,
     priceLosses: opportunities.filter((opp) => opp.lostReason === 'Price too high').length,
@@ -209,7 +209,7 @@ export default function LostOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-orange-600">Lost Value</p>
               <p className="text-3xl font-bold text-orange-900 mt-1">
-                ${(stats.totalValue / 1000).toFixed(0)}K
+                ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
             <TrendingDown className="h-10 w-10 text-orange-600" />
@@ -221,7 +221,7 @@ export default function LostOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Avg Deal Size</p>
               <p className="text-2xl font-bold text-purple-900 mt-1">
-                ${(stats.avgDealSize / 1000).toFixed(0)}K
+                ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
             <DollarSign className="h-8 w-8 text-purple-600" />
@@ -440,14 +440,14 @@ export default function LostOpportunitiesPage() {
                       <div>
                         <p className="text-sm text-gray-600">Our Price</p>
                         <p className="text-lg font-bold text-gray-900">
-                          ${(opp.ourPrice / 1000).toFixed(0)}K
+                          ${((Number(opp.ourPrice) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
                       <AlertCircle className="h-5 w-5 text-amber-600" />
                       <div>
                         <p className="text-sm text-gray-600">Competitor Price</p>
                         <p className="text-lg font-bold text-red-700">
-                          ${(opp.competitorPrice / 1000).toFixed(0)}K
+                          ${((Number(opp.competitorPrice) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
                       <div>
@@ -481,7 +481,7 @@ export default function LostOpportunitiesPage() {
                 <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                   <p className="text-sm font-medium text-red-600 mb-1">Lost Value</p>
                   <p className="text-3xl font-bold text-red-900 mb-2">
-                    ${(opp.value / 1000).toFixed(0)}K
+                    ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
                 <div className="mt-4 space-y-2">

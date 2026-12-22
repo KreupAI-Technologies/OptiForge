@@ -100,13 +100,13 @@ export default function PayrollPage() {
       const records = salarySlips.map(transformSalarySlip)
       setPayrollData(records)
 
-      const totalPayroll = records.reduce((sum, record) => sum + record.netSalary, 0)
+      const totalPayroll = records.reduce((sum, record) => sum + (Number(record.netSalary) || 0), 0)
       const paidAmount = records
         .filter(r => r.status === 'paid')
-        .reduce((sum, record) => sum + record.netSalary, 0)
+        .reduce((sum, record) => sum + (Number(record.netSalary) || 0), 0)
       const pendingAmount = records
         .filter(r => r.status === 'draft' || r.status === 'processed')
-        .reduce((sum, record) => sum + record.netSalary, 0)
+        .reduce((sum, record) => sum + (Number(record.netSalary) || 0), 0)
       const avgSalary = records.length > 0 ? totalPayroll / records.length : 0
 
       setStats({

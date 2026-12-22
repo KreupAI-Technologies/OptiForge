@@ -106,7 +106,7 @@ export default function FTFAnalyticsPage() {
     notFtf: mockFTFRecords.filter(r => !r.ftfStatus).length,
     ftfRate: hasRecords ? percentText(ftfCount, mockFTFRecords.length, 1) : '0.0',
     avgResolutionTime: hasRecords
-      ? (mockFTFRecords.reduce((sum, r) => sum + r.resolutionTime, 0) / (mockFTFRecords.length || 1)).toFixed(0)
+      ? (mockFTFRecords.reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (mockFTFRecords.length || 1)).toFixed(0)
       : '0',
     bestPerformer: hasRecords
       ? mockFTFRecords.reduce((best, current) => (current.resolutionTime < best.resolutionTime ? current : best))
@@ -625,7 +625,7 @@ export default function FTFAnalyticsPage() {
                 <div className="space-y-2 text-sm">
                   <p className="text-gray-700">
                     <strong>Average Resolution Time:</strong>{' '}
-                    {(mockFTFRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + r.resolutionTime, 0) / selectedRegionData.total).toFixed(0)} minutes
+                    {(mockFTFRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / selectedRegionData.total).toFixed(0)} minutes
                   </p>
                   <p className="text-gray-700">
                     <strong>Top Technician:</strong>{' '}

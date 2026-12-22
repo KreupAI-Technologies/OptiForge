@@ -137,7 +137,7 @@ export default function IssueTrackingPage() {
     const avgResolutionDays = Math.round(
       rows
         .filter(i => i.resolvedDate)
-        .reduce((sum, i) => sum + i.daysOpen, 0) /
+        .reduce((sum, i) => sum + (Number(i.daysOpen) || 0), 0) /
       rows.filter(i => i.resolvedDate).length || 0
     );
 

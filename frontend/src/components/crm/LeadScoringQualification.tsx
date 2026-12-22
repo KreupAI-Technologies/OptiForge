@@ -111,7 +111,7 @@ export default function LeadScoringQualification() {
     totalLeads: leads.length,
     hotLeads: leads.filter(l => l.status === 'hot').length,
     qualifiedLeads: leads.filter(l => l.status === 'qualified').length,
-    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + l.totalScore, 0) / (leads.length || 1)) : 0,
+    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + (Number(l.totalScore) || 0), 0) / (leads.length || 1)) : 0,
     gradeA: leads.filter(l => l.grade === 'A').length,
     gradeB: leads.filter(l => l.grade === 'B').length
   };

@@ -83,12 +83,12 @@ export default function FinancialConsolidationPage() {
   }, [])
 
   const consolidated = {
-    revenue: entities.reduce((sum, e) => sum + e.revenue, 0) - eliminations.revenue,
-    expenses: entities.reduce((sum, e) => sum + e.expenses, 0) - eliminations.expenses,
-    assets: entities.reduce((sum, e) => sum + e.assets, 0) - eliminations.assets,
-    liabilities: entities.reduce((sum, e) => sum + e.liabilities, 0) - eliminations.liabilities,
-    equity: entities.reduce((sum, e) => sum + e.equity, 0),
-    netIncome: entities.reduce((sum, e) => sum + e.netIncome, 0) - (eliminations.revenue - eliminations.expenses)
+    revenue: entities.reduce((sum, e) => sum + (Number(e.revenue) || 0), 0) - eliminations.revenue,
+    expenses: entities.reduce((sum, e) => sum + (Number(e.expenses) || 0), 0) - eliminations.expenses,
+    assets: entities.reduce((sum, e) => sum + (Number(e.assets) || 0), 0) - eliminations.assets,
+    liabilities: entities.reduce((sum, e) => sum + (Number(e.liabilities) || 0), 0) - eliminations.liabilities,
+    equity: entities.reduce((sum, e) => sum + (Number(e.equity) || 0), 0),
+    netIncome: entities.reduce((sum, e) => sum + (Number(e.netIncome) || 0), 0) - (eliminations.revenue - eliminations.expenses)
   }
 
   const formatCurrency = (amount: number) => {

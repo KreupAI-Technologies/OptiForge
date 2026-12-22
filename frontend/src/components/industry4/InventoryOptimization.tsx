@@ -153,7 +153,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <DollarSign className="w-8 h-8 text-green-500" />
             <div>
-              <p className="text-xl font-bold">${(metrics.totalValue / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-bold">${((Number(metrics.totalValue) || 0) / 1000000).toFixed(1)}M</p>
               <p className="text-xs text-gray-500">Total Value</p>
             </div>
           </div>
@@ -201,7 +201,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <Boxes className="w-8 h-8 text-purple-500" />
             <div>
-              <p className="text-xl font-bold text-purple-600">${(metrics.excessValue / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-bold text-purple-600">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500">Excess Value</p>
             </div>
           </div>
@@ -213,7 +213,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-amber-500" />
             <div>
-              <p className="text-xl font-bold text-green-600">${(metrics.potentialSavings / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-bold text-green-600">${((Number(metrics.potentialSavings) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500">Potential Savings</p>
             </div>
           </div>

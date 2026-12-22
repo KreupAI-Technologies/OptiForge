@@ -555,8 +555,8 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
       })),
     )
 
-  const totalRevenue = affectedWorkOrders.reduce((sum, wo) => sum + wo.revenue, 0)
-  const totalPenalties = affectedWorkOrders.reduce((sum, wo) => sum + wo.penalty, 0)
+  const totalRevenue = affectedWorkOrders.reduce((sum, wo) => sum + (Number(wo.revenue) || 0), 0)
+  const totalPenalties = affectedWorkOrders.reduce((sum, wo) => sum + (Number(wo.penalty) || 0), 0)
   const additionalCosts = Math.round(shortage.estimatedImpactValue * 0.15) // 15% additional costs
   const totalFinancialImpact = totalPenalties + additionalCosts
 
@@ -695,11 +695,11 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
                     </div>
                     <div>
                       <p className="text-gray-500">Order Value</p>
-                      <p className="font-semibold text-gray-900">₹{(wo.revenue / 100000).toFixed(1)}L</p>
+                      <p className="font-semibold text-gray-900">₹{((Number(wo.revenue) || 0) / 100000).toFixed(1)}L</p>
                     </div>
                     <div>
                       <p className="text-gray-500">Penalty Risk</p>
-                      <p className="font-semibold text-red-600">₹{(wo.penalty / 1000).toFixed(0)}K</p>
+                      <p className="font-semibold text-red-600">₹{((Number(wo.penalty) || 0) / 1000).toFixed(0)}K</p>
                     </div>
                   </div>
                 </div>

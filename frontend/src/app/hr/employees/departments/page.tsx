@@ -232,10 +232,10 @@ export default function DepartmentsPage() {
   ];
 
   const stats = useMemo(() => {
-    const totalEmployees = departments.reduce((sum, d) => sum + d.employeeCount, 0);
-    const totalActive = departments.reduce((sum, d) => sum + d.activeEmployees, 0);
-    const totalContract = departments.reduce((sum, d) => sum + d.contractEmployees, 0);
-    const avgBudgetUtil = departments.reduce((sum, d) => sum + d.budgetUtilization, 0) / (departments.length || 1);
+    const totalEmployees = departments.reduce((sum, d) => sum + (Number(d.employeeCount) || 0), 0);
+    const totalActive = departments.reduce((sum, d) => sum + (Number(d.activeEmployees) || 0), 0);
+    const totalContract = departments.reduce((sum, d) => sum + (Number(d.contractEmployees) || 0), 0);
+    const avgBudgetUtil = departments.reduce((sum, d) => sum + (Number(d.budgetUtilization) || 0), 0) / (departments.length || 1);
     return { total: departments.length, totalEmployees, totalActive, totalContract, avgBudgetUtil };
   }, [departments]);
 

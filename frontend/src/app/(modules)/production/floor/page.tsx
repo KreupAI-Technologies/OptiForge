@@ -119,8 +119,8 @@ const ProductionFloorPage = () => {
 
   const activeWorkCenters = new Set(activities.filter(a => a.status === 'active').map(a => a.work_center)).size
   const workersPresent = new Set(activities.map(a => a.employee_id)).size
-  const currentOutput = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + a.output_qty, 0)
-  const totalTarget = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + a.target_qty, 0)
+  const currentOutput = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + (Number(a.output_qty) || 0), 0)
+  const totalTarget = activities.filter(a => a.status === 'active').reduce((sum, a) => sum + (Number(a.target_qty) || 0), 0)
   const overallEfficiency = totalTarget > 0 ? percentText(currentOutput, totalTarget, 1) : '0.0'
 
   const handleExport = () => {

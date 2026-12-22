@@ -1163,7 +1163,7 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
                     <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Total Amount</td>
                     {selectedBidData.map(bid => (
                       <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        ${(bid.totalAmount / 1000).toFixed(0)}K
+                        ${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K
                       </td>
                     ))}
                   </tr>
@@ -1258,7 +1258,7 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
                   <div className="flex justify-between items-center">
                     <div>
                       <p className="font-semibold text-gray-900">{bid.supplier}</p>
-                      <p className="text-sm text-gray-500">Score: {bid.score}/100 • ${(bid.totalAmount / 1000).toFixed(0)}K</p>
+                      <p className="text-sm text-gray-500">Score: {bid.score}/100 • ${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K</p>
                     </div>
                     {selectedBids.includes(bid.id) && (
                       <CheckCircle className="w-6 h-6 text-teal-600" />
@@ -1390,7 +1390,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
               </div>
               <div>
                 <p className="text-purple-700">Total Amount:</p>
-                <p className="font-semibold text-gray-900">${(bid.totalAmount / 1000).toFixed(0)}K</p>
+                <p className="font-semibold text-gray-900">${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <div>
                 <p className="text-purple-700">Overall Score:</p>

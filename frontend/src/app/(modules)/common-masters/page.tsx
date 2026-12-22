@@ -189,8 +189,8 @@ export default function CommonMastersPage() {
   ];
 
   // Calculate total statistics
-  const totalMasters = masterCategories.reduce((sum, cat) => sum + cat.count, 0);
-  const totalActive = masterCategories.reduce((sum, cat) => sum + cat.activeCount, 0);
+  const totalMasters = masterCategories.reduce((sum, cat) => sum + (Number(cat.count) || 0), 0);
+  const totalActive = masterCategories.reduce((sum, cat) => sum + (Number(cat.activeCount) || 0), 0);
   const recentlyUpdated = 8;
 
   // Filter categories based on search

@@ -158,10 +158,10 @@ export default function TeamsPage() {
   }, [teams, searchTerm, selectedDepartment, selectedStatus]);
 
   const stats = useMemo(() => {
-    const totalMembers = teams.reduce((sum, t) => sum + t.memberCount, 0);
-    const totalProjects = teams.reduce((sum, t) => sum + t.activeProjects, 0);
+    const totalMembers = teams.reduce((sum, t) => sum + (Number(t.memberCount) || 0), 0);
+    const totalProjects = teams.reduce((sum, t) => sum + (Number(t.activeProjects) || 0), 0);
     const avgPerformance = teams.length
-      ? teams.reduce((sum, t) => sum + t.avgPerformance, 0) / (teams.length || 1)
+      ? teams.reduce((sum, t) => sum + (Number(t.avgPerformance) || 0), 0) / (teams.length || 1)
       : 0;
     return {
       totalTeams: teams.length,

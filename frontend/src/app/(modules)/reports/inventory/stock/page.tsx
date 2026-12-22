@@ -90,7 +90,7 @@ export default function StockAvailabilityReport() {
                 />
                 <ClickableKPICard
                     title="Total Value"
-                    value={`₹${(data.totalValue / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.totalValue) || 0) / 100000).toFixed(1)}L`}
                     color="green"
                     onClick={() => router.push('/reports/inventory/valuation')}
                 />

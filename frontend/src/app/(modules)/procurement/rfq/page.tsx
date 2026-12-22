@@ -141,7 +141,7 @@ export default function ProcurementRFQPage() {
 
   const stats = {
     openRFQs: rfqs.filter(r => r.status === 'issued').length,
-    quotesReceived: rfqs.reduce((sum, r) => sum + r.quotesReceived, 0),
+    quotesReceived: rfqs.reduce((sum, r) => sum + (Number(r.quotesReceived) || 0), 0),
     awarded: rfqs.filter(r => r.status === 'awarded').length,
     avgResponseTime: rfqs.filter(r => r.responseTimeAvg).length > 0
       ? Math.round(rfqs.filter(r => r.responseTimeAvg).reduce((sum, r) => sum + (r.responseTimeAvg || 0), 0) / rfqs.filter(r => r.responseTimeAvg).length)

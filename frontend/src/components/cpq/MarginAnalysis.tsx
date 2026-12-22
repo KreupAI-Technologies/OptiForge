@@ -153,9 +153,9 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
 
   const stats = {
     totalQuotes: quotes.length,
-    avgMargin: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.marginPercent, 0) / (quotes.length || 1) : 0,
-    totalRevenue: quotes.reduce((sum, q) => sum + q.totalRevenue, 0),
-    totalMargin: quotes.reduce((sum, q) => sum + q.totalMargin, 0),
+    avgMargin: quotes.length > 0 ? quotes.reduce((sum, q) => sum + (Number(q.marginPercent) || 0), 0) / (quotes.length || 1) : 0,
+    totalRevenue: quotes.reduce((sum, q) => sum + (Number(q.totalRevenue) || 0), 0),
+    totalMargin: quotes.reduce((sum, q) => sum + (Number(q.totalMargin) || 0), 0),
     healthyQuotes: quotes.filter((q) => q.status === 'healthy' || q.status === 'excellent').length,
     criticalQuotes: quotes.filter((q) => q.status === 'critical').length,
   };
@@ -194,11 +194,11 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
         </div>
         <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Total Revenue</p>
-          <p className="text-3xl font-bold">${(stats.totalRevenue / 1000).toFixed(0)}K</p>
+          <p className="text-3xl font-bold">${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K</p>
         </div>
         <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Total Margin</p>
-          <p className="text-3xl font-bold">${(stats.totalMargin / 1000).toFixed(0)}K</p>
+          <p className="text-3xl font-bold">${((Number(stats.totalMargin) || 0) / 1000).toFixed(0)}K</p>
         </div>
         <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Healthy/Critical</p>

@@ -153,7 +153,7 @@ export default function UploadBOQEnhancedPage() {
     const items = (formData.boqItems ?? []).length > 0 ? formData.boqItems : [];
     return {
       itemCount: items.length,
-      totalAmount: items.reduce((sum, item) => sum + item.amount, 0),
+      totalAmount: items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
       validItems: items.filter(i => i.isValid).length,
       invalidItems: items.filter(i => !i.isValid).length,
     };

@@ -131,7 +131,7 @@ export default function CostBreakdownPage() {
     { component: 'Overhead Costs', amount: totalOverheadCost, percent: avgOverheadPercent, items: costBreakdowns.length }
   ]
 
-  const avgProfitMargin = costBreakdowns.reduce((sum, c) => sum + c.profitPercent, 0) / (costBreakdowns.length || 1)
+  const avgProfitMargin = costBreakdowns.reduce((sum, c) => sum + (Number(c.profitPercent) || 0), 0) / (costBreakdowns.length || 1)
 
   const filteredBreakdowns = costBreakdowns.filter((p) => {
     const q = searchTerm.trim().toLowerCase()
@@ -288,7 +288,7 @@ export default function CostBreakdownPage() {
                       style={{ width: `${comp.percent}%` }}
                     />
                   </div>
-                  <p className="text-xs text-gray-600">₹{(comp.amount / 10000000).toFixed(2)} Cr total</p>
+                  <p className="text-xs text-gray-600">₹{((Number(comp.amount) || 0) / 10000000).toFixed(2)} Cr total</p>
                 </div>
               ))}
             </div>

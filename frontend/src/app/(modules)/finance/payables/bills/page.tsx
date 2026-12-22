@@ -114,9 +114,9 @@ export default function VendorBillsPage() {
     pendingApproval: vendorBills.filter(b => b.status === 'pending_approval').length,
     approved: vendorBills.filter(b => b.status === 'approved').length,
     overdue: vendorBills.filter(b => b.status === 'overdue').length,
-    totalAmount: vendorBills.reduce((s, b) => s + b.totalAmount, 0),
-    paidAmount: vendorBills.reduce((s, b) => s + b.paidAmount, 0),
-    pendingAmount: vendorBills.reduce((s, b) => s + b.balanceAmount, 0),
+    totalAmount: vendorBills.reduce((s, b) => s + (Number(b.totalAmount) || 0), 0),
+    paidAmount: vendorBills.reduce((s, b) => s + (Number(b.paidAmount) || 0), 0),
+    pendingAmount: vendorBills.reduce((s, b) => s + (Number(b.balanceAmount) || 0), 0),
   };
 
 
@@ -309,15 +309,15 @@ export default function VendorBillsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-600 mb-1">Total Bill Amount</p>
-                <p className="text-2xl font-bold text-gray-900">₹{(billStats.totalAmount / 1000000).toFixed(2)}M</p>
+                <p className="text-2xl font-bold text-gray-900">₹{((Number(billStats.totalAmount) || 0) / 1000000).toFixed(2)}M</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Paid Amount</p>
-                <p className="text-2xl font-bold text-green-600">₹{(billStats.paidAmount / 1000000).toFixed(2)}M</p>
+                <p className="text-2xl font-bold text-green-600">₹{((Number(billStats.paidAmount) || 0) / 1000000).toFixed(2)}M</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Pending Payment</p>
-                <p className="text-2xl font-bold text-orange-600">₹{(billStats.pendingAmount / 1000000).toFixed(2)}M</p>
+                <p className="text-2xl font-bold text-orange-600">₹{((Number(billStats.pendingAmount) || 0) / 1000000).toFixed(2)}M</p>
               </div>
             </div>
           </div>
@@ -443,11 +443,11 @@ export default function VendorBillsPage() {
                         </td>
                         <td className="px-3 py-2 text-right">
                           <div className="text-sm font-semibold text-gray-900">
-                            {bill.currency}{(bill.totalAmount / 1000).toFixed(0)}K
+                            {bill.currency}{((Number(bill.totalAmount) || 0) / 1000).toFixed(0)}K
                           </div>
                           {bill.paidAmount > 0 && (
                             <div className="text-xs text-green-600">
-                              Paid: {bill.currency}{(bill.paidAmount / 1000).toFixed(0)}K
+                              Paid: {bill.currency}{((Number(bill.paidAmount) || 0) / 1000).toFixed(0)}K
                             </div>
                           )}
                         </td>
@@ -495,7 +495,7 @@ export default function VendorBillsPage() {
                               <div>
                                 <p className="text-gray-500 mb-1">Subtotal / Tax</p>
                                 <p className="font-medium text-gray-900">
-                                  {bill.currency}{(bill.subtotal / 1000).toFixed(0)}K / {bill.currency}{(bill.taxAmount / 1000).toFixed(0)}K
+                                  {bill.currency}{((Number(bill.subtotal) || 0) / 1000).toFixed(0)}K / {bill.currency}{((Number(bill.taxAmount) || 0) / 1000).toFixed(0)}K
                                 </p>
                               </div>
                               <div>

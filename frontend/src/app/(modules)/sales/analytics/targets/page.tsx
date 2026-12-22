@@ -164,7 +164,7 @@ export default function TargetsPage() {
     onTrack: filteredTargets.filter(t => t.status === 'on-track').length,
     atRisk: filteredTargets.filter(t => t.status === 'at-risk').length,
     behind: filteredTargets.filter(t => t.status === 'behind').length,
-    avgProgress: filteredTargets.length > 0 ? filteredTargets.reduce((sum, t) => sum + t.progress, 0) / (filteredTargets.length || 1) : 0
+    avgProgress: filteredTargets.length > 0 ? filteredTargets.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (filteredTargets.length || 1) : 0
   }
 
   return (
@@ -314,11 +314,11 @@ export default function TargetsPage() {
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Target</p>
-                  <p className="font-semibold text-gray-900">₹{(target.target / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-gray-900">₹{((Number(target.target) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Achieved</p>
-                  <p className="font-semibold text-green-900">₹{(target.achieved / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">₹{((Number(target.achieved) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 

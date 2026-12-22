@@ -128,8 +128,8 @@ export default function PricingRulesPage() {
   const stats = {
     totalRules: rules.length,
     activeRules: rules.filter(r => r.isActive).length,
-    totalSavings: rules.reduce((sum, r) => sum + r.totalSavings, 0),
-    totalUsage: rules.reduce((sum, r) => sum + r.usageCount, 0),
+    totalSavings: rules.reduce((sum, r) => sum + (Number(r.totalSavings) || 0), 0),
+    totalUsage: rules.reduce((sum, r) => sum + (Number(r.usageCount) || 0), 0),
   };
 
   const getRuleTypeColor = (type: string) => {
@@ -197,7 +197,7 @@ export default function PricingRulesPage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.totalSavings / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-purple-100">Total Savings</div>
           </div>
 
@@ -344,7 +344,7 @@ export default function PricingRulesPage() {
                   <span className="text-xs font-medium">Savings</span>
                 </div>
                 <div className="text-2xl font-bold text-green-900">
-                  ${(rule.totalSavings / 1000).toFixed(0)}K
+                  ${((Number(rule.totalSavings) || 0) / 1000).toFixed(0)}K
                 </div>
                 <div className="text-xs text-green-700 mt-1">Customer Savings</div>
               </div>

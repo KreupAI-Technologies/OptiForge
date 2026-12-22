@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
-import { isDemoModeEnabled } from '../../../common/config/demo-mode';
+import { DEMO_ADMIN_ID, isDemoModeEnabled } from '../../../common/config/demo-mode';
 
 /**
  * JWT authentication guard.
@@ -39,9 +39,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (isDemoModeEnabled()) {
       const req = context.switchToHttp().getRequest();
       req.user = req.user ?? {
-        id: 'demo-admin',
-        sub: 'demo-admin',
+        id: DEMO_ADMIN_ID,
+        sub: DEMO_ADMIN_ID,
         username: 'admin',
+        // The administrator's record in the demo seed (46_demo_users.sql).
+        employeeId: 'EMP-ADMIN-001',
         companyId: 'b3000000-0000-4000-8000-000000000001',
         isSystemAdmin: true,
         roles: ['admin'],

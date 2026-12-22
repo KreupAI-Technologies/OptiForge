@@ -7,7 +7,7 @@ import { humanise } from '@/services/support-desk.service'
 export default function FirstResponseTime() {
   const { filters, setFilters, data, loading, error, reload } = useSupportAnalytics()
   const s = data?.summary
-  const responded = (data?.firstResponseBands ?? []).reduce((n, b) => n + b.count, 0)
+  const responded = (data?.firstResponseBands ?? []).reduce((n, b) => n + (Number(b.count) || 0), 0)
   const maxTrend = Math.max(1, ...(data?.trend ?? []).map(p => p.avgFirstResponseMinutes ?? 0))
 
   return (

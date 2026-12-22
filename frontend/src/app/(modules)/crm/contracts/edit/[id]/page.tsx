@@ -663,7 +663,7 @@ export default function EditContractPage() {
                       <span className="text-sm font-medium">Total Invoiced</span>
                     </div>
                     <div className="text-2xl font-bold text-purple-900">
-                      ${(stats.totalInvoiced / 1000).toFixed(0)}K
+                      ${((Number(stats.totalInvoiced) || 0) / 1000).toFixed(0)}K
                     </div>
                   </div>
 
@@ -679,7 +679,7 @@ export default function EditContractPage() {
                     <div className={`text-2xl font-bold ${
                       stats.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                     }`}>
-                      ${(stats.outstandingAmount / 1000).toFixed(1)}K
+                      ${((Number(stats.outstandingAmount) || 0) / 1000).toFixed(1)}K
                     </div>
                   </div>
 

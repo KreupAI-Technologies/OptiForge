@@ -87,12 +87,12 @@ export default function DepartmentLeaveBalancePage() {
   }, [departments, searchTerm]);
 
   // Calculate organization-wide stats
-  const totalEmployees = departments.reduce((sum, d) => sum + d.totalEmployees, 0);
-  const totalOnLeave = departments.reduce((sum, d) => sum + d.onLeave, 0);
-  const totalUpcoming = departments.reduce((sum, d) => sum + d.upcomingLeave, 0);
-  const totalEntitlement = departments.reduce((sum, d) => sum + d.totalEntitlement, 0);
-  const totalTaken = departments.reduce((sum, d) => sum + d.totalTaken, 0);
-  const totalCritical = departments.reduce((sum, d) => sum + d.criticalCount, 0);
+  const totalEmployees = departments.reduce((sum, d) => sum + (Number(d.totalEmployees) || 0), 0);
+  const totalOnLeave = departments.reduce((sum, d) => sum + (Number(d.onLeave) || 0), 0);
+  const totalUpcoming = departments.reduce((sum, d) => sum + (Number(d.upcomingLeave) || 0), 0);
+  const totalEntitlement = departments.reduce((sum, d) => sum + (Number(d.totalEntitlement) || 0), 0);
+  const totalTaken = departments.reduce((sum, d) => sum + (Number(d.totalTaken) || 0), 0);
+  const totalCritical = departments.reduce((sum, d) => sum + (Number(d.criticalCount) || 0), 0);
   const avgOrgUtilization = totalEntitlement > 0 ? percentOf(totalTaken, totalEntitlement) : 0;
 
   // Table columns

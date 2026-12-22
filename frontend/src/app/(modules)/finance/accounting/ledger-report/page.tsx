@@ -240,8 +240,8 @@ export default function LedgerReportPage() {
   const paginatedTransactions = filteredTransactions.slice(startIndex, startIndex + itemsPerPage);
 
   // Calculate totals
-  const totalDebit = filteredTransactions.reduce((sum, t) => sum + t.debitAmount, 0);
-  const totalCredit = filteredTransactions.reduce((sum, t) => sum + t.creditAmount, 0);
+  const totalDebit = filteredTransactions.reduce((sum, t) => sum + (Number(t.debitAmount) || 0), 0);
+  const totalCredit = filteredTransactions.reduce((sum, t) => sum + (Number(t.creditAmount) || 0), 0);
   const closingBalance = filteredTransactions.length > 0
     ? filteredTransactions[filteredTransactions.length - 1].balance
     : account.openingBalance;
@@ -362,7 +362,7 @@ export default function LedgerReportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-purple-600">Opening Balance</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">₹{(account.openingBalance / 1000).toFixed(0)}K</p>
+                <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(account.openingBalance) || 0) / 1000).toFixed(0)}K</p>
                 <p className="text-xs text-purple-600 mt-1">{account.openingBalanceType}</p>
               </div>
               <TrendingUp className="h-8 w-8 text-purple-600" />

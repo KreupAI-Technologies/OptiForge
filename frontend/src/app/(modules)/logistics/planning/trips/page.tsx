@@ -307,7 +307,7 @@ export default function TripTrackingPage() {
                     <div className="text-sm text-gray-600">Dispatch: {trip.dispatchId}</div>
                     <div className="text-xs text-gray-500 mt-1 flex items-center space-x-2">
                       <Package className="w-3 h-3" />
-                      <span>{trip.shipments} shipments • {(trip.totalWeight / 1000).toFixed(1)}T</span>
+                      <span>{trip.shipments} shipments • {((Number(trip.totalWeight) || 0) / 1000).toFixed(1)}T</span>
                     </div>
                   </td>
                   <td className="px-3 py-2">

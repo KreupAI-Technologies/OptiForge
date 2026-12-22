@@ -331,7 +331,7 @@ export default function QualityReportsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600">Cost of Quality</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{(currentMetrics.costOfQuality / 100000).toFixed(1)}L</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(currentMetrics.costOfQuality) || 0) / 100000).toFixed(1)}L</p>
               <p className="text-xs text-orange-600 mt-1">
                 {currentMetrics.ncrCount} NCRs this month
               </p>
@@ -374,7 +374,7 @@ export default function QualityReportsPage() {
                   <td className="px-4 py-3 text-sm text-yellow-600 text-right">{metric.reworkCount}</td>
                   <td className="px-4 py-3 text-sm text-red-600 text-right">{metric.scrapCount}</td>
                   <td className="px-4 py-3 text-sm text-orange-600 text-right">{metric.ncrCount}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{(metric.costOfQuality / 100000).toFixed(1)}L</td>
+                  <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{((Number(metric.costOfQuality) || 0) / 100000).toFixed(1)}L</td>
                 </tr>
               ))}
             </tbody>

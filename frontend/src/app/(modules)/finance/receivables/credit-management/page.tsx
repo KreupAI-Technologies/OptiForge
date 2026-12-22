@@ -102,12 +102,12 @@ export default function CreditManagementPage() {
 
   const totals = useMemo(() => {
     const limit = rows.reduce((s, c) => s + Number(c.creditLimit || 0), 0);
-    const used = rows.reduce((s, c) => s + c.outstanding, 0);
+    const used = rows.reduce((s, c) => s + (Number(c.outstanding) || 0), 0);
     return {
       limit,
       used,
       pct: limit > 0 ? percentOf(used, limit) : 0,
-      overdue: rows.reduce((s, c) => s + c.overdue, 0),
+      overdue: rows.reduce((s, c) => s + (Number(c.overdue) || 0), 0),
       atRisk: rows.filter((c) => c.position === 'critical' || c.position === 'blocked').length,
     };
   }, [rows]);

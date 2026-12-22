@@ -549,7 +549,7 @@ export default function VarianceAnalytics() {
                     </div>
                     <div>
                       <p className="text-gray-600">Rework Cost</p>
-                      <p className="font-semibold text-gray-900">₹{(variance.reworkCost / 1000).toFixed(0)}K</p>
+                      <p className="font-semibold text-gray-900">₹{((Number(variance.reworkCost) || 0) / 1000).toFixed(0)}K</p>
                     </div>
                   </div>
                 </div>

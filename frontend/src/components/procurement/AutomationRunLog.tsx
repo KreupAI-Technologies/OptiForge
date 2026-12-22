@@ -49,7 +49,7 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
 
   const shown = runs.filter((r) => outcome === 'all' || r.outcome === outcome)
   const count = (o: AutomationRun['outcome']) => runs.filter((r) => r.outcome === o).length
-  const avgMs = runs.length ? Math.round(runs.reduce((s, r) => s + r.durationMs, 0) / (runs.length || 1)) : 0
+  const avgMs = runs.length ? Math.round(runs.reduce((s, r) => s + (Number(r.durationMs) || 0), 0) / (runs.length || 1)) : 0
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">

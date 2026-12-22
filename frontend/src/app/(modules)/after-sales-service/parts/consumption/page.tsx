@@ -233,8 +233,8 @@ export default function PartsConsumptionPage() {
   };
 
   const calculateStats = () => {
-    const totalValue = consumptions.reduce((sum, consumption) => sum + consumption.totalValue, 0);
-    const totalItems = consumptions.reduce((sum, consumption) => sum + consumption.totalItems, 0);
+    const totalValue = consumptions.reduce((sum, consumption) => sum + (Number(consumption.totalValue) || 0), 0);
+    const totalItems = consumptions.reduce((sum, consumption) => sum + (Number(consumption.totalItems) || 0), 0);
     const emergencyConsumptions = consumptions.filter(c => c.consumptionType === 'emergency').length;
     const warrantyConsumptions = consumptions.filter(c => c.consumptionType === 'warranty').length;
     const avgCustomerSatisfaction = consumptions
@@ -298,7 +298,7 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-2xl font-bold text-gray-900">₹{(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <TrendingUp className="w-8 h-8 text-green-600" />
           </div>
@@ -534,7 +534,7 @@ export default function PartsConsumptionPage() {
                         {consumption.totalItems} items
                       </div>
                       <div className="text-sm font-medium text-gray-900">
-                        ₹{(consumption.totalValue / 1000).toFixed(1)}K
+                        ₹{((Number(consumption.totalValue) || 0) / 1000).toFixed(1)}K
                       </div>
                       <div className="text-xs text-gray-500">
                         Cost Center: {consumption.costCenter}
@@ -732,7 +732,7 @@ export default function PartsConsumptionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Value:</span>
-                    <span className="font-medium">₹{(selectedConsumption.totalValue / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">₹{((Number(selectedConsumption.totalValue) || 0) / 1000).toFixed(1)}K</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Cost Center:</span>

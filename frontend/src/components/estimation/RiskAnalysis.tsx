@@ -144,7 +144,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
         </div>
         <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Cost Impact</p>
-          <p className="text-2xl font-bold">${(stats.totalCostImpact / 1000).toFixed(0)}K</p>
+          <p className="text-2xl font-bold">${((Number(stats.totalCostImpact) || 0) / 1000).toFixed(0)}K</p>
         </div>
         <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
           <p className="text-sm opacity-90">Contingency</p>

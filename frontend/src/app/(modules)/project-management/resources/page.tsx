@@ -303,8 +303,8 @@ export default function ResourcesListPage() {
   available: resources.filter(r => r.status === 'Available').length,
   fullyAllocated: resources.filter(r => r.status === 'Fully Allocated').length,
   partiallyAvailable: resources.filter(r => r.status === 'Partially Available').length,
-  avgUtilization: resources.length > 0 ? Math.round(resources.reduce((sum, r) => sum + r.allocation, 0) / (resources.length || 1)) : 0,
-  avgEfficiency: resources.length > 0 ? Math.round(resources.reduce((sum, r) => sum + r.efficiency, 0) / (resources.length || 1)) : 0,
+  avgUtilization: resources.length > 0 ? Math.round(resources.reduce((sum, r) => sum + (Number(r.allocation) || 0), 0) / (resources.length || 1)) : 0,
+  avgEfficiency: resources.length > 0 ? Math.round(resources.reduce((sum, r) => sum + (Number(r.efficiency) || 0), 0) / (resources.length || 1)) : 0,
  };
 
  // Filter resources

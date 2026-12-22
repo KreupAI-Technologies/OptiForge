@@ -110,7 +110,7 @@ export default function Page() {
   });
 
   const stats = {
-    total: filteredTransactions.reduce((sum, t) => sum + t.amount, 0),
+    total: filteredTransactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0),
     count: filteredTransactions.length,
     pending: rows.filter(t => t.status === 'pending').length,
     flagged: rows.filter(t => t.status === 'flagged').length

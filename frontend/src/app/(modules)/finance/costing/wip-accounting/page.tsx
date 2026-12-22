@@ -146,11 +146,11 @@ export default function WIPAccountingPage() {
   }
 
   // Calculate totals
-  const totalWIPValue = wipItems.reduce((sum, item) => sum + item.costIncurred.total, 0)
-  const totalEstimatedCost = wipItems.reduce((sum, item) => sum + item.estimatedCost.total, 0)
-  const totalQuantityInProgress = wipItems.reduce((sum, item) => sum + item.quantityInProgress, 0)
+  const totalWIPValue = wipItems.reduce((sum, item) => sum + (Number(item.costIncurred.total) || 0), 0)
+  const totalEstimatedCost = wipItems.reduce((sum, item) => sum + (Number(item.estimatedCost.total) || 0), 0)
+  const totalQuantityInProgress = wipItems.reduce((sum, item) => sum + (Number(item.quantityInProgress) || 0), 0)
   const avgCompletion = wipItems.length > 0
-    ? wipItems.reduce((sum, item) => sum + item.completionPercentage, 0) / (wipItems.length || 1)
+    ? wipItems.reduce((sum, item) => sum + (Number(item.completionPercentage) || 0), 0) / (wipItems.length || 1)
     : 0
 
   return (

@@ -114,12 +114,12 @@ export default function SLAManagementPage() {
   const overallStats = {
     totalPolicies: policies.filter(p => p.isActive).length,
     avgFirstResponseCompliance: performance.length
-      ? Math.round(performance.reduce((sum, p) => sum + p.firstResponseCompliance, 0) / (performance.length || 1))
+      ? Math.round(performance.reduce((sum, p) => sum + (Number(p.firstResponseCompliance) || 0), 0) / (performance.length || 1))
       : 0,
     avgResolutionCompliance: performance.length
-      ? Math.round(performance.reduce((sum, p) => sum + p.resolutionCompliance, 0) / (performance.length || 1))
+      ? Math.round(performance.reduce((sum, p) => sum + (Number(p.resolutionCompliance) || 0), 0) / (performance.length || 1))
       : 0,
-    totalTickets: performance.reduce((sum, p) => sum + p.totalTickets, 0),
+    totalTickets: performance.reduce((sum, p) => sum + (Number(p.totalTickets) || 0), 0),
     totalBreaches: performance.reduce((sum, p) => sum + p.breachedFirstResponse + p.breachedResolution, 0),
   };
 

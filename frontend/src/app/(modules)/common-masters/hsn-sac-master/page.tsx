@@ -291,10 +291,10 @@ export default function HSNSACMasterPage() {
           <div className="font-medium text-gray-900">{row.itemsCount} items</div>
           <div className="text-blue-600">{value.toLocaleString('en-IN')} transactions</div>
           <div className="text-gray-500 mt-1">
-            Taxable: ₹{(row.totalTaxableAmount / 1000000).toFixed(2)}M
+            Taxable: ₹{((Number(row.totalTaxableAmount) || 0) / 1000000).toFixed(2)}M
           </div>
           <div className="text-green-600 font-medium">
-            Tax: ₹{(row.totalTaxCollected / 1000000).toFixed(2)}M
+            Tax: ₹{((Number(row.totalTaxCollected) || 0) / 1000000).toFixed(2)}M
           </div>
         </div>
       )
@@ -451,13 +451,13 @@ export default function HSNSACMasterPage() {
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" /> Taxable
             </div>
-            <div className="text-2xl font-bold text-orange-600">₹{(stats.totalTaxableAmount / 10000000).toFixed(1)}Cr</div>
+            <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalTaxableAmount) || 0) / 10000000).toFixed(1)}Cr</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <Percent className="w-3 h-3" /> Tax Collected
             </div>
-            <div className="text-2xl font-bold text-red-600">₹{(stats.totalTaxCollected / 10000000).toFixed(1)}Cr</div>
+            <div className="text-2xl font-bold text-red-600">₹{((Number(stats.totalTaxCollected) || 0) / 10000000).toFixed(1)}Cr</div>
           </div>
         </div>
       </div>

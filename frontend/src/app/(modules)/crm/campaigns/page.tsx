@@ -91,10 +91,10 @@ export default function CampaignsPage() {
   const stats = {
     totalCampaigns: campaigns.length,
     active: campaigns.filter(c => c.status === 'active').length,
-    totalBudget: campaigns.reduce((sum, c) => sum + c.budget, 0),
-    totalSpent: campaigns.reduce((sum, c) => sum + c.spent, 0),
-    totalRevenue: campaigns.reduce((sum, c) => sum + c.revenue, 0),
-    totalConverted: campaigns.reduce((sum, c) => sum + c.converted, 0),
+    totalBudget: campaigns.reduce((sum, c) => sum + (Number(c.budget) || 0), 0),
+    totalSpent: campaigns.reduce((sum, c) => sum + (Number(c.spent) || 0), 0),
+    totalRevenue: campaigns.reduce((sum, c) => sum + (Number(c.revenue) || 0), 0),
+    totalConverted: campaigns.reduce((sum, c) => sum + (Number(c.converted) || 0), 0),
   };
 
   const getStatusColor = (status: string) => {
@@ -211,7 +211,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <BarChart3 className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.totalBudget / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-purple-100">Total Budget</div>
           </div>
 
@@ -219,7 +219,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.totalSpent / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalSpent) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-orange-100">Total Spent</div>
           </div>
 
@@ -235,7 +235,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <Mail className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.totalRevenue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-pink-100">Revenue</div>
           </div>
         </div>
@@ -389,7 +389,7 @@ export default function CampaignsPage() {
 
                     <div className="bg-teal-50 rounded-lg p-3">
                       <div className="text-xs text-teal-600 mb-1">Revenue</div>
-                      <div className="text-lg font-bold text-teal-900">${(campaign.revenue / 1000).toFixed(0)}K</div>
+                      <div className="text-lg font-bold text-teal-900">${((Number(campaign.revenue) || 0) / 1000).toFixed(0)}K</div>
                     </div>
 
                     <div className="bg-pink-50 rounded-lg p-3">
@@ -405,7 +405,7 @@ export default function CampaignsPage() {
                     <div className="flex items-center justify-between mb-2 text-sm">
                       <span className="text-gray-600">Budget Progress</span>
                       <span className="font-medium text-gray-900">
-                        ${(campaign.spent / 1000).toFixed(1)}K / ${(campaign.budget / 1000).toFixed(0)}K
+                        ${((Number(campaign.spent) || 0) / 1000).toFixed(1)}K / ${((Number(campaign.budget) || 0) / 1000).toFixed(0)}K
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">

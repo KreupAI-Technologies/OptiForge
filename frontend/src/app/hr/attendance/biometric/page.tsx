@@ -114,7 +114,7 @@ export default function BiometricDevicesPage() {
     online: rows.filter(d => d.status === 'online').length,
     offline: rows.filter(d => d.status === 'offline').length,
     error: rows.filter(d => d.status === 'error').length,
-    totalPunches: rows.reduce((sum, d) => sum + d.totalPunchesToday, 0)
+    totalPunches: rows.reduce((sum, d) => sum + (Number(d.totalPunchesToday) || 0), 0)
   };
 
   const getStatusIcon = (status: string) => {

@@ -91,7 +91,7 @@ export default function FleetUtilizationReport() {
                 />
                 <ClickableKPICard
                     title="Maintenance Cost"
-                    value={`$${(data.maintenanceCost / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.maintenanceCost) || 0) / 1000).toFixed(0)}K`}
                     color="orange"
                     onClick={() => router.push('/reports/logistics/fleet/status?status=Maintenance')}
                 />

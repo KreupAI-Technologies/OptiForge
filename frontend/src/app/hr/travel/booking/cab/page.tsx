@@ -147,7 +147,7 @@ export default function CabBookingPage() {
     pending: bookings.filter(b => b.bookingStatus === 'pending').length,
     completed: bookings.filter(b => b.bookingStatus === 'completed').length,
     cancelled: bookings.filter(b => b.bookingStatus === 'cancelled').length,
-    totalSpent: bookings.filter(b => ['confirmed', 'completed'].includes(b.bookingStatus)).reduce((sum, b) => sum + b.totalAmount, 0)
+    totalSpent: bookings.filter(b => ['confirmed', 'completed'].includes(b.bookingStatus)).reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0)
   }), [bookings]);
 
   const getStatusColor = (status: string) => {
@@ -251,7 +251,7 @@ export default function CabBookingPage() {
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-2xl font-bold text-blue-600">₹{(stats.totalSpent / 1000).toFixed(1)}K</div>
+          <div className="text-2xl font-bold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 1000).toFixed(1)}K</div>
         </div>
       </div>
 

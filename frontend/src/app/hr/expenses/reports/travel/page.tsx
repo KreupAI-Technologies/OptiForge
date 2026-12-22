@@ -206,7 +206,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-blue-700">Total Cost</p>
             <MapPin className="h-8 w-8 text-blue-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">₹{(stats.cost / 100000).toFixed(1)}L</p>
+          <p className="text-3xl font-bold text-blue-900">₹{((Number(stats.cost) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-xs text-blue-600 mt-1">All travel expenses</p>
         </div>
 
@@ -215,7 +215,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-green-700">Avg Per Trip</p>
             <TrendingUp className="h-8 w-8 text-green-400" />
           </div>
-          <p className="text-3xl font-bold text-green-900">₹{(stats.avgCostPerTrip / 1000).toFixed(1)}k</p>
+          <p className="text-3xl font-bold text-green-900">₹{((Number(stats.avgCostPerTrip) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-xs text-green-600 mt-1">Average trip cost</p>
         </div>
 
@@ -224,7 +224,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-orange-700">Avg Per Day</p>
             <Hotel className="h-8 w-8 text-orange-400" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">₹{(stats.avgCostPerDay / 1000).toFixed(1)}k</p>
+          <p className="text-3xl font-bold text-orange-900">₹{((Number(stats.avgCostPerDay) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-xs text-orange-600 mt-1">Daily average</p>
         </div>
       </div>
@@ -236,7 +236,7 @@ export default function TravelAnalyticsPage() {
             <Plane className="h-5 w-5 text-blue-600" />
             <p className="text-sm font-medium text-gray-700">Flight</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{(stats.flight / 1000).toFixed(0)}k</p>
+          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.flight) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.flight, stats.cost) : 0}% of total</p>
         </div>
 
@@ -245,7 +245,7 @@ export default function TravelAnalyticsPage() {
             <Hotel className="h-5 w-5 text-purple-600" />
             <p className="text-sm font-medium text-gray-700">Hotel</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{(stats.hotel / 1000).toFixed(0)}k</p>
+          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.hotel) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.hotel, stats.cost) : 0}% of total</p>
         </div>
 
@@ -254,7 +254,7 @@ export default function TravelAnalyticsPage() {
             <Users className="h-5 w-5 text-green-600" />
             <p className="text-sm font-medium text-gray-700">Meals</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{(stats.meals / 1000).toFixed(0)}k</p>
+          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.meals) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.meals, stats.cost) : 0}% of total</p>
         </div>
 
@@ -263,7 +263,7 @@ export default function TravelAnalyticsPage() {
             <MapPin className="h-5 w-5 text-orange-600" />
             <p className="text-sm font-medium text-gray-700">Transport</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{(stats.transport / 1000).toFixed(0)}k</p>
+          <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.transport) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.transport, stats.cost) : 0}% of total</p>
         </div>
       </div>
@@ -313,7 +313,7 @@ export default function TravelAnalyticsPage() {
                 <p className="text-xs text-gray-500">{dest.count} trips</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-gray-900">₹{(dest.totalCost / 1000).toFixed(0)}k</p>
+                <p className="text-sm font-semibold text-gray-900">₹{((Number(dest.totalCost) || 0) / 1000).toFixed(0)}k</p>
                 <p className="text-xs text-gray-500">₹{Math.round(dest.totalCost / dest.count / 1000)}k avg</p>
               </div>
             </div>

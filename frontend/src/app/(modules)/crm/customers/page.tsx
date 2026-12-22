@@ -310,7 +310,7 @@ export default function CustomersPage() {
   const stats = {
     total: customers.length,
     active: customers.filter((c) => c.status === 'active').length,
-    lifetimeValue: customers.reduce((sum, c) => sum + c.lifetimeValue, 0),
+    lifetimeValue: customers.reduce((sum, c) => sum + (Number(c.lifetimeValue) || 0), 0),
     thisMonthRevenue: 4500000, // Mock data
   };
 

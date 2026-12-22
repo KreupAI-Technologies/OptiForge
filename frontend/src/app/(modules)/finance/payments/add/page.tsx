@@ -366,7 +366,7 @@ function PaymentAddForm() {
     setAttachments(attachments.filter((_, i) => i !== index));
   };
 
-  const totalAllocated = outstandingInvoices.reduce((sum, inv) => sum + inv.allocatedAmount, 0);
+  const totalAllocated = outstandingInvoices.reduce((sum, inv) => sum + (Number(inv.allocatedAmount) || 0), 0);
   const selectedInvoicesCount = outstandingInvoices.filter((inv) => inv.selected).length;
 
   const validateForm = (): boolean => {

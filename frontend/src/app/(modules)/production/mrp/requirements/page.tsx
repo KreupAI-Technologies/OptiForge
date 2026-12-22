@@ -111,8 +111,8 @@ export default function MRPRequirementsPage() {
     return categoryMatch && statusMatch;
   });
 
-  const totalGrossRequirement = requirements.reduce((sum, req) => sum + req.grossRequirement, 0);
-  const totalNetRequirement = requirements.reduce((sum, req) => sum + req.netRequirement, 0);
+  const totalGrossRequirement = requirements.reduce((sum, req) => sum + (Number(req.grossRequirement) || 0), 0);
+  const totalNetRequirement = requirements.reduce((sum, req) => sum + (Number(req.netRequirement) || 0), 0);
   const criticalItems = requirements.filter(req => req.status === 'critical').length;
   const shortageItems = requirements.filter(req => req.status === 'shortage').length;
 

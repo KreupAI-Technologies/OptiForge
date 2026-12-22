@@ -159,7 +159,7 @@ export default function LeaveHistoryPage() {
   const stats = useMemo(() => {
     const approved = leaveHistory.filter(l => l.status === 'approved').length;
     const rejected = leaveHistory.filter(l => l.status === 'rejected').length;
-    const totalDays = leaveHistory.filter(l => l.status === 'approved').reduce((sum, l) => sum + l.days, 0);
+    const totalDays = leaveHistory.filter(l => l.status === 'approved').reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     return { total: leaveHistory.length, approved, rejected, totalDays };
   }, [leaveHistory]);
 

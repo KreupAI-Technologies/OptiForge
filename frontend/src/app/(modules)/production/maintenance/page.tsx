@@ -123,9 +123,9 @@ export default function MaintenanceDashboardPage() {
   const operational = equipmentStatus.filter(e => e.status === 'operational').length;
   const underMaintenance = equipmentStatus.filter(e => e.status === 'maintenance').length;
   const breakdown = equipmentStatus.filter(e => e.status === 'breakdown').length;
-  const avgUtilization = totalEquipment ? equipmentStatus.reduce((sum, e) => sum + e.utilization, 0) / totalEquipment : 0;
+  const avgUtilization = totalEquipment ? equipmentStatus.reduce((sum, e) => sum + (Number(e.utilization) || 0), 0) / totalEquipment : 0;
   const overdueMaintenance = equipmentStatus.filter(e => e.daysUntilMaintenance < 0).length;
-  const totalMaintenanceCost = equipmentStatus.reduce((sum, e) => sum + e.maintenanceCost, 0);
+  const totalMaintenanceCost = equipmentStatus.reduce((sum, e) => sum + (Number(e.maintenanceCost) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -361,7 +361,7 @@ export default function MaintenanceDashboardPage() {
               </div>
               <div className="text-sm">
                 <span className="text-gray-500">Maintenance Cost:</span>
-                <span className="font-semibold text-orange-600 ml-1">₹{(equipment.maintenanceCost / 1000).toFixed(0)}K</span>
+                <span className="font-semibold text-orange-600 ml-1">₹{((Number(equipment.maintenanceCost) || 0) / 1000).toFixed(0)}K</span>
               </div>
             </div>
           </div>

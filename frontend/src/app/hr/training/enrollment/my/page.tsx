@@ -79,7 +79,7 @@ export default function MyTrainingsPage() {
     ongoing: mockTrainings.filter(t => t.status === 'ongoing').length,
     completed: mockTrainings.filter(t => t.status === 'completed').length,
     upcoming: mockTrainings.filter(t => t.status === 'upcoming').length,
-    totalHours: mockTrainings.filter(t => t.status === 'completed').reduce((sum, t) => sum + t.duration, 0),
+    totalHours: mockTrainings.filter(t => t.status === 'completed').reduce((sum, t) => sum + (Number(t.duration) || 0), 0),
     certifications: mockTrainings.filter(t => t.status === 'completed' && t.certification).length
   };
 

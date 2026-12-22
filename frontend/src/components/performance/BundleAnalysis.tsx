@@ -101,8 +101,8 @@ export function usePerformanceMonitor(options: UsePerformanceMonitorOptions = {}
 
     setResources(resourceMetrics);
 
-    const totalTransferSize = resourceMetrics.reduce((sum, r) => sum + r.transferSize, 0);
-    const totalDecodedSize = resourceMetrics.reduce((sum, r) => sum + r.decodedSize, 0);
+    const totalTransferSize = resourceMetrics.reduce((sum, r) => sum + (Number(r.transferSize) || 0), 0);
+    const totalDecodedSize = resourceMetrics.reduce((sum, r) => sum + (Number(r.decodedSize) || 0), 0);
 
     return {
       resourceCount: resourceMetrics.length,

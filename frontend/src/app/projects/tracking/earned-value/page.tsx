@@ -81,10 +81,10 @@ export default function EarnedValueManagementPage() {
 
   // Calculate portfolio stats
   const portfolioStats = useMemo(() => {
-    const totalBAC = rows.reduce((sum, p) => sum + p.budgetAtCompletion, 0);
-    const totalPV = rows.reduce((sum, p) => sum + p.plannedValue, 0);
-    const totalEV = rows.reduce((sum, p) => sum + p.earnedValue, 0);
-    const totalAC = rows.reduce((sum, p) => sum + p.actualCost, 0);
+    const totalBAC = rows.reduce((sum, p) => sum + (Number(p.budgetAtCompletion) || 0), 0);
+    const totalPV = rows.reduce((sum, p) => sum + (Number(p.plannedValue) || 0), 0);
+    const totalEV = rows.reduce((sum, p) => sum + (Number(p.earnedValue) || 0), 0);
+    const totalAC = rows.reduce((sum, p) => sum + (Number(p.actualCost) || 0), 0);
 
     const portfolioSV = totalEV - totalPV;
     const portfolioCV = totalEV - totalAC;
@@ -208,7 +208,7 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-blue-600 text-sm font-medium">Planned Value (PV)</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">₹{(portfolioStats.totalPV / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold text-blue-900 mt-1">₹{((Number(portfolioStats.totalPV) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-12 w-12 text-blue-600 opacity-50" />
           </div>
@@ -218,7 +218,7 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-green-600 text-sm font-medium">Earned Value (EV)</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">₹{(portfolioStats.totalEV / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold text-green-900 mt-1">₹{((Number(portfolioStats.totalEV) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <Activity className="h-12 w-12 text-green-600 opacity-50" />
           </div>
@@ -228,7 +228,7 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-teal-600 text-sm font-medium">Actual Cost (AC)</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">₹{(portfolioStats.totalAC / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold text-teal-900 mt-1">₹{((Number(portfolioStats.totalAC) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-12 w-12 text-teal-600 opacity-50" />
           </div>
@@ -239,7 +239,7 @@ export default function EarnedValueManagementPage() {
             <div>
               <p className="text-purple-600 text-sm font-medium">Cost Variance (CV)</p>
               <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioCV >= 0 ? 'text-green-700' : 'text-red-700'}`}>
-                ₹{(portfolioStats.portfolioCV / 100000).toFixed(1)}L
+                ₹{((Number(portfolioStats.portfolioCV) || 0) / 100000).toFixed(1)}L
               </p>
             </div>
             {portfolioStats.portfolioCV >= 0 ? (

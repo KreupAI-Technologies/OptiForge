@@ -182,10 +182,10 @@ export default function KnowledgeBasePage() {
 
   const stats = {
     totalArticles: articles.filter(a => a.isPublished).length,
-    totalViews: articles.reduce((sum, a) => sum + a.views, 0),
-    avgRating: (articles.reduce((sum, a) => sum + a.averageRating, 0) / (articles.length || 1)).toFixed(1),
+    totalViews: articles.reduce((sum, a) => sum + (Number(a.views) || 0), 0),
+    avgRating: (articles.reduce((sum, a) => sum + (Number(a.averageRating) || 0), 0) / (articles.length || 1)).toFixed(1),
     helpfulRate: percentOf(
-      articles.reduce((sum, a) => sum + a.helpful, 0),
+      articles.reduce((sum, a) => sum + (Number(a.helpful) || 0), 0),
       articles.reduce((sum, a) => sum + a.helpful + a.notHelpful, 0),
     ),
   };
@@ -262,7 +262,7 @@ export default function KnowledgeBasePage() {
 
           <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
             <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{(stats.totalViews / 1000).toFixed(1)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.totalViews) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-purple-100">Total Views</div>
           </div>
 
@@ -362,7 +362,7 @@ export default function KnowledgeBasePage() {
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="bg-blue-50 rounded p-2">
                     <div className="text-xs text-blue-600 mb-1">Views</div>
-                    <div className="text-lg font-bold text-blue-900">{(article.views / 1000).toFixed(1)}K</div>
+                    <div className="text-lg font-bold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
                   </div>
                   <div className="bg-yellow-50 rounded p-2">
                     <div className="text-xs text-yellow-600 mb-1">Rating</div>
@@ -435,7 +435,7 @@ export default function KnowledgeBasePage() {
                         <Eye className="w-3 h-3" />
                         <span className="text-xs font-medium">Views</span>
                       </div>
-                      <div className="text-xl font-bold text-blue-900">{(article.views / 1000).toFixed(1)}K</div>
+                      <div className="text-xl font-bold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
                     </div>
 
                     <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3">

@@ -148,7 +148,7 @@ export default function SalesOrdersPage() {
     totalOrders: orders.length,
     processing: orders.filter((o) => o.status === 'processing').length,
     shipped: orders.filter((o) => o.status === 'shipped').length,
-    totalValue: orders.reduce((sum, o) => sum + o.totalAmount, 0),
+    totalValue: orders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0),
   };
 
   const handleExport = () => {
@@ -223,7 +223,7 @@ export default function SalesOrdersPage() {
               <div>
                 <p className="text-sm font-medium text-green-600">Total Value</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">
-                  ${(stats.totalValue / 1000).toFixed(0)}K
+                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <DollarSign className="h-8 w-8 text-green-600" />

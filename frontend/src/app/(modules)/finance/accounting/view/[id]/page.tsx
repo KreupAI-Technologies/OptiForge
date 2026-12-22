@@ -116,10 +116,10 @@ export default function GLEntryViewPage() {
         const split = splitJournalNotes(m.notes);
         const totalDebit = m.totalDebit != null
           ? Number(m.totalDebit)
-          : lines.reduce((s, l) => s + l.debitAmount, 0);
+          : lines.reduce((s, l) => s + (Number(l.debitAmount) || 0), 0);
         const totalCredit = m.totalCredit != null
           ? Number(m.totalCredit)
-          : lines.reduce((s, l) => s + l.creditAmount, 0);
+          : lines.reduce((s, l) => s + (Number(l.creditAmount) || 0), 0);
         const difference = totalDebit - totalCredit;
         const postVal = m.postedAt ?? m.postingDate ?? m.postedDate;
         setEntry((prev) => ({

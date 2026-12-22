@@ -137,7 +137,7 @@ export default function MRPPlannedOrdersPage() {
   });
 
   const totalOrders = plannedOrders.length;
-  const totalValue = plannedOrders.reduce((sum, order) => sum + order.estimatedCost, 0);
+  const totalValue = plannedOrders.reduce((sum, order) => sum + (Number(order.estimatedCost) || 0), 0);
   const urgentOrders = plannedOrders.filter(order => order.priority === 'urgent').length;
   const pendingApproval = plannedOrders.filter(order => order.status === 'pending-approval').length;
 

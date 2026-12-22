@@ -106,7 +106,7 @@ export default function FreightBookingPage() {
     inTransit: bookings.filter(b => b.status === 'in-transit').length,
     delivered: bookings.filter(b => b.status === 'delivered').length,
     cancelled: bookings.filter(b => b.status === 'cancelled').length,
-    totalValue: bookings.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + b.bookingAmount, 0),
+    totalValue: bookings.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + (Number(b.bookingAmount) || 0), 0),
     customsPending: bookings.filter(b => b.customsStatus === 'pending' || b.customsStatus === 'in-process').length
   };
 
@@ -606,7 +606,7 @@ For real-time updates, enable notifications above.
         <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <FileText className="w-7 h-7 opacity-80" />
-            <span className="text-lg font-bold">�{(bookingStats.totalValue / 1000000).toFixed(1)}M</span>
+            <span className="text-lg font-bold">�{((Number(bookingStats.totalValue) || 0) / 1000000).toFixed(1)}M</span>
           </div>
           <p className="text-xs font-medium opacity-90">Total Value</p>
         </div>

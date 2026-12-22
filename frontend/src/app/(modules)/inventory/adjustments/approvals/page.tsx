@@ -391,7 +391,7 @@ export default function AdjustmentApprovalsPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className={`flex items-center space-x-1 ${approval.impactType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {approval.impactType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span className="font-medium">₹{(approval.valueImpact / 1000).toFixed(1)}K</span>
+                      <span className="font-medium">₹{((Number(approval.valueImpact) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">

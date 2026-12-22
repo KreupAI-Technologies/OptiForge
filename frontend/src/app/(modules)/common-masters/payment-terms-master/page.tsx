@@ -284,7 +284,7 @@ export default function PaymentTermsMasterPage() {
           <div className="font-medium text-gray-900">{value} txns</div>
           <div className="text-green-600">Customers: {row.customersUsing}</div>
           <div className="text-blue-600">Vendors: {row.vendorsUsing}</div>
-          <div className="text-gray-500">₹{(row.totalAmount / 1000000).toFixed(1)}M</div>
+          <div className="text-gray-500">₹{((Number(row.totalAmount) || 0) / 1000000).toFixed(1)}M</div>
         </div>
       )
     },
@@ -327,10 +327,10 @@ export default function PaymentTermsMasterPage() {
       forCustomers: activeTerms.filter(t => t.applicableFor === 'customers' || t.applicableFor === 'both').length,
       forVendors: activeTerms.filter(t => t.applicableFor === 'vendors' || t.applicableFor === 'both').length,
       withEarlyDiscount: activeTerms.filter(t => t.earlyPaymentDiscount && t.earlyPaymentDiscount > 0).length,
-      totalTransactions: activeTerms.reduce((sum, t) => sum + t.transactionsCount, 0),
-      totalAmount: activeTerms.reduce((sum, t) => sum + t.totalAmount, 0),
+      totalTransactions: activeTerms.reduce((sum, t) => sum + (Number(t.transactionsCount) || 0), 0),
+      totalAmount: activeTerms.reduce((sum, t) => sum + (Number(t.totalAmount) || 0), 0),
       avgCreditPeriod: activeTerms.length
-        ? Math.round(activeTerms.reduce((sum, t) => sum + t.creditPeriod, 0) / (activeTerms.length || 1))
+        ? Math.round(activeTerms.reduce((sum, t) => sum + (Number(t.creditPeriod) || 0), 0) / (activeTerms.length || 1))
         : 0,
     };
   }, [terms]);
@@ -394,7 +394,7 @@ export default function PaymentTermsMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Amount
           </div>
-          <div className="text-2xl font-bold text-orange-600">₹{(stats.totalAmount / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalAmount) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">With Discount</div>

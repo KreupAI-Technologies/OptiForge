@@ -240,8 +240,8 @@ export default function LeadAssignmentPage() {
   const stats = {
     totalReps: salesReps.length,
     activeReps: salesReps.filter((r) => r.status === 'active').length,
-    totalAssigned: salesReps.reduce((sum, r) => sum + r.assignedLeads, 0),
-    avgConversion: salesReps.length > 0 ? (salesReps.reduce((sum, r) => sum + r.conversionRate, 0) / (salesReps.length || 1)).toFixed(1) : '0.0',
+    totalAssigned: salesReps.reduce((sum, r) => sum + (Number(r.assignedLeads) || 0), 0),
+    avgConversion: salesReps.length > 0 ? (salesReps.reduce((sum, r) => sum + (Number(r.conversionRate) || 0), 0) / (salesReps.length || 1)).toFixed(1) : '0.0',
   };
 
   const getStatusColor = (status: string) => {

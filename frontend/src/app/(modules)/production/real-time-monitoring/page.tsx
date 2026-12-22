@@ -41,7 +41,7 @@ type ViewMode = 'dashboard' | 'oee' | 'machines' | 'sensors' | 'flow' | 'alerts'
 
 function QuickStats({ oee, machines, alerts }: { oee: number | null; machines: Machine[]; alerts: number }) {
   const running = machines.filter((m) => m.status === 'running').length;
-  const produced = machines.reduce((sum, m) => sum + m.partsProduced, 0);
+  const produced = machines.reduce((sum, m) => sum + (Number(m.partsProduced) || 0), 0);
   const stats = [
     { label: 'OEE (latest day)', value: oee == null ? '—' : `${oee.toFixed(1)}%`, trend: 'from recorded OEE', color: 'text-green-600', icon: Gauge },
     { label: 'Active Machines', value: `${running}/${machines.length}`, trend: 'work centres running a job', color: 'text-blue-600', icon: Cpu },

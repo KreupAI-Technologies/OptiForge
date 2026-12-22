@@ -36,8 +36,8 @@ export function ProfitLossSectionView(props: {
   );
   const cur = pl?.currency ?? 'INR';
   const chosen = pl ? (props.sections ?? []).map((k) => pl.sections[k]) : [];
-  const total = chosen.reduce((s, x) => s + x.total, 0);
-  const previous = chosen.reduce((s, x) => s + x.previousTotal, 0);
+  const total = chosen.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  const previous = chosen.reduce((s, x) => s + (Number(x.previousTotal) || 0), 0);
   const revenue = pl?.sections.revenue.total ?? 0;
   return (
     <StatementFrame
@@ -91,8 +91,8 @@ export function BalanceSheetSectionView(props: {
   );
   const cur = bs?.currency ?? 'INR';
   const chosen = bs ? (props.sections ?? []).map((k) => bs.sections[k]) : [];
-  const total = chosen.reduce((s, x) => s + x.total, 0);
-  const previous = chosen.reduce((s, x) => s + x.previousTotal, 0);
+  const total = chosen.reduce((s, x) => s + (Number(x.total) || 0), 0);
+  const previous = chosen.reduce((s, x) => s + (Number(x.previousTotal) || 0), 0);
   return (
     <StatementFrame
       title={props.title}
@@ -314,8 +314,8 @@ export function LedgerView({
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <Figure label="Accounts with postings" value={(gl.accounts ?? []).length} />
-              <Figure label="Debits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + e.debit, 0), cur)} />
-              <Figure label="Credits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + e.credit, 0), cur)} />
+              <Figure label="Debits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + (Number(e.debit) || 0), 0), cur)} />
+              <Figure label="Credits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + (Number(e.credit) || 0), 0), cur)} />
             </div>
           )}
           {gl.truncated && (

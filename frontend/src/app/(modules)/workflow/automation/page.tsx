@@ -142,9 +142,9 @@ export default function WorkflowAutomationPage() {
     active: automations.filter((a) => a.status === 'active').length,
     paused: automations.filter((a) => a.status === 'paused').length,
     error: automations.filter((a) => a.status === 'error').length,
-    totalExecutions: automations.reduce((sum, a) => sum + a.executionCount, 0),
+    totalExecutions: automations.reduce((sum, a) => sum + (Number(a.executionCount) || 0), 0),
     avgSuccessRate: automations.length
-      ? (automations.reduce((sum, a) => sum + a.successRate, 0) / (automations.length || 1)).toFixed(1)
+      ? (automations.reduce((sum, a) => sum + (Number(a.successRate) || 0), 0) / (automations.length || 1)).toFixed(1)
       : '0.0',
   };
 

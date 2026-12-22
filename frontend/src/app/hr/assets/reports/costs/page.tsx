@@ -61,7 +61,7 @@ export default function Page() {
 
     return {
       ...totals,
-      monthlyAvg: reportData.reduce((sum, item) => sum + item.monthlyAvg, 0)
+      monthlyAvg: reportData.reduce((sum, item) => sum + (Number(item.monthlyAvg) || 0), 0)
     };
   }, [reportData]);
 
@@ -87,15 +87,15 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
           <p className="text-sm font-medium text-blue-600">Purchase Cost</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.purchase / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-blue-900 mt-1">₹{((Number(stats.purchase) || 0) / 10000000).toFixed(2)}Cr</p>
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <p className="text-sm font-medium text-orange-600">Maintenance Cost</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">₹{(stats.maintenance / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(stats.maintenance) || 0) / 100000).toFixed(2)}L</p>
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Cost</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.total / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.total) || 0) / 10000000).toFixed(2)}Cr</p>
         </div>
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
           <p className="text-sm font-medium text-green-600">Monthly Avg</p>
@@ -161,7 +161,7 @@ export default function Page() {
             <div className="grid grid-cols-3 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-600 uppercase font-medium mb-1">Purchase Cost</p>
-                <p className="text-lg font-bold text-blue-700">₹{(item.purchaseCost / 100000).toFixed(2)}L</p>
+                <p className="text-lg font-bold text-blue-700">₹{((Number(item.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
                 <p className="text-xs text-blue-600 mt-1">{percentText(item.purchaseCost, item.totalCost, 1)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">

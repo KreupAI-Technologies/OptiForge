@@ -96,9 +96,9 @@ export default function LeaveSummaryPage() {
 
     const departments = ['Human Resources', 'Production', 'IT', 'Finance', 'Quality Assurance', 'Warehouse'];
 
-    const totalUsed = leaveSummary.reduce((sum, l) => sum + l.usedDays, 0);
-    const totalPending = leaveSummary.reduce((sum, l) => sum + l.pendingDays, 0);
-    const avgUtilization = leaveSummary.length ? Math.round(leaveSummary.reduce((sum, l) => sum + l.utilizationRate, 0) / (leaveSummary.length || 1)) : 0;
+    const totalUsed = leaveSummary.reduce((sum, l) => sum + (Number(l.usedDays) || 0), 0);
+    const totalPending = leaveSummary.reduce((sum, l) => sum + (Number(l.pendingDays) || 0), 0);
+    const avgUtilization = leaveSummary.length ? Math.round(leaveSummary.reduce((sum, l) => sum + (Number(l.utilizationRate) || 0), 0) / (leaveSummary.length || 1)) : 0;
 
     const getUtilizationColor = (rate: number) => {
         if (rate >= 50) return 'text-green-400 bg-green-500';
@@ -153,7 +153,7 @@ export default function LeaveSummaryPage() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
                         <p className="text-blue-400 text-sm">Total Leave Days</p>
-                        <p className="text-3xl font-bold text-white">{leaveSummary.reduce((sum, l) => sum + l.totalDays, 0).toLocaleString()}</p>
+                        <p className="text-3xl font-bold text-white">{leaveSummary.reduce((sum, l) => sum + (Number(l.totalDays) || 0), 0).toLocaleString()}</p>
                     </div>
                     <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                         <p className="text-green-400 text-sm">Days Used</p>

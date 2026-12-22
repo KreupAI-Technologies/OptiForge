@@ -78,8 +78,8 @@ export default function PaymentTermsPage() {
   const stats = {
     totalTerms: paymentTerms.filter(t => t.status === 'active').length,
     withDiscount: paymentTerms.filter(t => t.discountPercent > 0 && t.status === 'active').length,
-    avgDueDays: paymentTerms.filter(t => t.status === 'active' && t.dueDays > 0).reduce((sum, t) => sum + t.dueDays, 0) / paymentTerms.filter(t => t.status === 'active' && t.dueDays > 0).length,
-    totalUsage: paymentTerms.reduce((sum, t) => sum + t.usageCount, 0)
+    avgDueDays: paymentTerms.filter(t => t.status === 'active' && t.dueDays > 0).reduce((sum, t) => sum + (Number(t.dueDays) || 0), 0) / (paymentTerms.filter(t => t.status === 'active' && t.dueDays > 0).length || 1),
+    totalUsage: paymentTerms.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)
   }
 
   return (

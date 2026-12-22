@@ -117,7 +117,7 @@ export default function SupportTicketsPage() {
     slaBreach: tickets.filter(t => t.slaStatus === 'breached').length,
     avgResponseTime: Math.round(
       tickets.filter(t => t.firstResponseTime).reduce((sum, t) => sum + (t.firstResponseTime || 0), 0) /
-      tickets.filter(t => t.firstResponseTime).length
+      (tickets.filter(t => t.firstResponseTime).length || 1)
     ),
     avgResolutionTime: tickets.filter(t => t.resolutionTime).length > 0
       ? (tickets.filter(t => t.resolutionTime).reduce((sum, t) => sum + (t.resolutionTime || 0), 0) /

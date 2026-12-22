@@ -117,7 +117,7 @@ export default function SalesAnalyticsPage() {
             <p className="text-sm font-medium text-blue-100">Total Revenue</p>
             <DollarSign className="h-5 w-5 text-blue-200" />
           </div>
-          <p className="text-3xl font-bold">₹{(currentStats.revenue / 10000000).toFixed(2)}Cr</p>
+          <p className="text-3xl font-bold">₹{((Number(currentStats.revenue) || 0) / 10000000).toFixed(2)}Cr</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.revenueGrowth}% vs last month</span>
@@ -141,7 +141,7 @@ export default function SalesAnalyticsPage() {
             <p className="text-sm font-medium text-purple-100">Avg Order Value</p>
             <BarChart3 className="h-5 w-5 text-purple-200" />
           </div>
-          <p className="text-3xl font-bold">₹{(currentStats.avgOrderValue / 1000).toFixed(0)}K</p>
+          <p className="text-3xl font-bold">₹{((Number(currentStats.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.avgOrderGrowth}% vs last month</span>
@@ -291,7 +291,7 @@ export default function SalesAnalyticsPage() {
                       style={{ width: `${(cat.revenue / maxCategoryRevenue) * 100}%` }}
                     />
                   </div>
-                  <span className="text-xs font-semibold text-gray-900 w-20 text-right">₹{(cat.revenue / 100000).toFixed(1)}L</span>
+                  <span className="text-xs font-semibold text-gray-900 w-20 text-right">₹{((Number(cat.revenue) || 0) / 100000).toFixed(1)}L</span>
                 </div>
               </div>
             ))}
@@ -324,7 +324,7 @@ export default function SalesAnalyticsPage() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">{region.orders} orders</span>
-                  <span className="font-semibold text-gray-900">₹{(region.revenue / 100000).toFixed(1)}L</span>
+                  <span className="font-semibold text-gray-900">₹{((Number(region.revenue) || 0) / 100000).toFixed(1)}L</span>
                 </div>
               </div>
             ))}
@@ -371,7 +371,7 @@ export default function SalesAnalyticsPage() {
                     <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="font-semibold text-green-600">₹{(product.revenue / 100000).toFixed(2)}L</span>
+                    <span className="font-semibold text-green-600">₹{((Number(product.revenue) || 0) / 100000).toFixed(2)}L</span>
                   </td>
                 </tr>
               ))}

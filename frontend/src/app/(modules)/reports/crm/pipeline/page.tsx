@@ -111,7 +111,7 @@ export default function PipelineAnalysisReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Pipeline</p>
-                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">${(data.totalPipeline / 1000000).toFixed(2)}M</p>
+                                    <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">${((Number(data.totalPipeline) || 0) / 1000000).toFixed(2)}M</p>
                                 </div>
                                 <div className="p-2 bg-blue-50 rounded-lg">
                                     <DollarSign className="w-5 h-5 text-blue-600" />
@@ -163,7 +163,7 @@ export default function PipelineAnalysisReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Weighted Value</p>
-                                    <p className="text-3xl font-black text-white mt-1 italic tracking-tighter">${(data.weightedValue / 1000000).toFixed(2)}M</p>
+                                    <p className="text-3xl font-black text-white mt-1 italic tracking-tighter">${((Number(data.weightedValue) || 0) / 1000000).toFixed(2)}M</p>
                                 </div>
                                 <div className="p-2 bg-gray-800 rounded-lg">
                                     <BarChart3 className="w-5 h-5 text-orange-500" />

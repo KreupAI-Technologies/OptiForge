@@ -529,7 +529,7 @@ export default function ContractManagement() {
                       <div className="text-right">
                         <div className="text-sm font-medium text-gray-900">{milestone.dueDate}</div>
                         {milestone.value && (
-                          <div className="text-sm text-gray-600">${(milestone.value / 1000).toFixed(0)}K impact</div>
+                          <div className="text-sm text-gray-600">${((Number(milestone.value) || 0) / 1000).toFixed(0)}K impact</div>
                         )}
                       </div>
                     </div>

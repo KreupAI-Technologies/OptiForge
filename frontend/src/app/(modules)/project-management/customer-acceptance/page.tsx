@@ -161,8 +161,8 @@ export default function CustomerAcceptancePage() {
   conditional: mockAcceptances.filter(a => a.overallStatus === 'Conditional').length,
   pending: mockAcceptances.filter(a => a.overallStatus === 'Pending').length,
   rejected: mockAcceptances.filter(a => a.overallStatus === 'Rejected').length,
-  totalPunchItems: mockAcceptances.reduce((sum, a) => sum + a.punchListItems, 0),
-  completedPunchItems: mockAcceptances.reduce((sum, a) => sum + a.completedPunchItems, 0),
+  totalPunchItems: mockAcceptances.reduce((sum, a) => sum + (Number(a.punchListItems) || 0), 0),
+  completedPunchItems: mockAcceptances.reduce((sum, a) => sum + (Number(a.completedPunchItems) || 0), 0),
  };
 
  const filteredAcceptances = mockAcceptances.filter((acceptance) => {

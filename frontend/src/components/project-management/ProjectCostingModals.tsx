@@ -745,21 +745,21 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
                 <span className="text-sm text-gray-600">Total Resource Budget:</span>
                 <span className="font-semibold text-gray-900">
                   ₹{(project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
-                    .reduce((sum, item) => sum + item.budgeted, 0).toLocaleString('en-IN')}
+                    .reduce((sum, item) => sum + (Number(item.budgeted) || 0), 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Total Resource Actual:</span>
                 <span className="font-semibold text-gray-900">
                   ₹{(project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
-                    .reduce((sum, item) => sum + item.actual, 0).toLocaleString('en-IN')}
+                    .reduce((sum, item) => sum + (Number(item.actual) || 0), 0).toLocaleString('en-IN')}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Resource Cost % of Total:</span>
                 <span className="font-semibold text-gray-900">
                   {(((project.costBreakdown ?? []).filter(c => c.category === 'Labor' || c.category === 'Subcontractors')
-                    .reduce((sum, item) => sum + item.actual, 0) / project.actualCost) * 100).toFixed(1)}%
+                    .reduce((sum, item) => sum + (Number(item.actual) || 0), 0) / project.actualCost) * 100).toFixed(1)}%
                 </span>
               </div>
             </div>

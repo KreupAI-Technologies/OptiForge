@@ -1377,7 +1377,7 @@ export default function ProductionFloorViewPage() {
                       <p className="text-2xl font-bold text-green-900">
                         ₹
                         {floorData.materialConsumption
-                          .reduce((sum, mat) => sum + mat.totalCost, 0)
+                          .reduce((sum, mat) => sum + (Number(mat.totalCost) || 0), 0)
                           .toLocaleString()}
                       </p>
                     </div>

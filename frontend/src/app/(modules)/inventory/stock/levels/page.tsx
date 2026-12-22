@@ -134,7 +134,7 @@ export default function StockLevelsPage() {
     }
   };
 
-  const totalStockValue = stockItems.reduce((sum, item) => sum + item.totalValue, 0);
+  const totalStockValue = stockItems.reduce((sum, item) => sum + (Number(item.totalValue) || 0), 0);
   const criticalItems = stockItems.filter(item => item.status === 'critical').length;
   const lowStockItems = stockItems.filter(item => item.status === 'low').length;
   const overstockItems = stockItems.filter(item => item.status === 'overstock').length;

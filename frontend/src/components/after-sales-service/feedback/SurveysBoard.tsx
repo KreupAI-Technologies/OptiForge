@@ -224,7 +224,7 @@ export function SurveysBoard() {
   };
 
   const shown = rows.filter((r) => !status || r.status === status);
-  const total = rows.reduce((s, r) => s + r.responses, 0);
+  const total = rows.reduce((s, r) => s + (Number(r.responses) || 0), 0);
 
   return (
     <div className="space-y-3">

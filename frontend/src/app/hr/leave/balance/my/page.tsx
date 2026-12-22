@@ -105,11 +105,11 @@ export default function MyLeaveBalancePage() {
   };
 
   // Calculate totals
-  const totalEntitlement = leaveBalances.reduce((sum, lb) => sum + lb.totalEntitlement, 0);
-  const totalTaken = leaveBalances.reduce((sum, lb) => sum + lb.taken, 0);
-  const totalBalance = leaveBalances.reduce((sum, lb) => sum + lb.balance, 0);
-  const totalPending = leaveBalances.reduce((sum, lb) => sum + lb.pending, 0);
-  const totalEncashable = leaveBalances.reduce((sum, lb) => sum + lb.encashable, 0);
+  const totalEntitlement = leaveBalances.reduce((sum, lb) => sum + (Number(lb.totalEntitlement) || 0), 0);
+  const totalTaken = leaveBalances.reduce((sum, lb) => sum + (Number(lb.taken) || 0), 0);
+  const totalBalance = leaveBalances.reduce((sum, lb) => sum + (Number(lb.balance) || 0), 0);
+  const totalPending = leaveBalances.reduce((sum, lb) => sum + (Number(lb.pending) || 0), 0);
+  const totalEncashable = leaveBalances.reduce((sum, lb) => sum + (Number(lb.encashable) || 0), 0);
 
   // Get leave with highest balance
   const highestBalance = [...leaveBalances].sort((a, b) => b.balance - a.balance)[0];

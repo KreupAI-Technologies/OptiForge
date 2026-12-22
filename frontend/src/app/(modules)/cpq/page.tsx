@@ -328,7 +328,7 @@ export default function CPQDashboardPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="text-sm font-semibold text-gray-900">
-                        ₹{(quote.value / 100000).toFixed(2)}L
+                        ₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">

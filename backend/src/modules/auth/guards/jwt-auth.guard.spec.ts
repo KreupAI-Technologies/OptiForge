@@ -2,6 +2,7 @@ import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { DEMO_ADMIN_ID } from '../../../common/config/demo-mode';
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
 
 /**
@@ -78,6 +79,10 @@ describe('JwtAuthGuard', () => {
       const reflector = new Reflector();
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
       expect(new JwtAuthGuard(reflector).canActivate(makeContext())).toBe(true);
+    });
+
+    it('gives the stand-in user an id that fits a uuid column', () => {
+      expect(DEMO_ADMIN_ID).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
     });
   });
 });

@@ -191,11 +191,11 @@ export default function ContactRolesPage() {
 
   const stats = {
     totalRoles: roles.filter(r => r.status === 'active').length,
-    totalContacts: roles.reduce((sum, r) => sum + r.contactCount, 0),
-    avgDealSize: roles.length ? roles.reduce((sum, r) => sum + r.avgDealSize, 0) / (roles.length || 1) : 0,
-    avgConversion: roles.length ? roles.reduce((sum, r) => sum + r.conversionRate, 0) / (roles.length || 1) : 0,
+    totalContacts: roles.reduce((sum, r) => sum + (Number(r.contactCount) || 0), 0),
+    avgDealSize: roles.length ? roles.reduce((sum, r) => sum + (Number(r.avgDealSize) || 0), 0) / (roles.length || 1) : 0,
+    avgConversion: roles.length ? roles.reduce((sum, r) => sum + (Number(r.conversionRate) || 0), 0) / (roles.length || 1) : 0,
     decisionMakers: roles.filter(r => r.isDecisionMaker).length,
-    avgInfluence: roles.length ? roles.reduce((sum, r) => sum + r.influenceScore, 0) / (roles.length || 1) : 0,
+    avgInfluence: roles.length ? roles.reduce((sum, r) => sum + (Number(r.influenceScore) || 0), 0) / (roles.length || 1) : 0,
   };
 
   const getLevelColor = (level: string) => {
@@ -257,7 +257,7 @@ export default function ContactRolesPage() {
             <div className="flex items-center justify-between mb-2">
               <Target className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.avgDealSize / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-green-100">Avg Deal Size</div>
           </div>
 
@@ -409,7 +409,7 @@ export default function ContactRolesPage() {
                     Avg Deal Size
                   </div>
                   <div className="text-2xl font-bold text-gray-900">
-                    ${(role.avgDealSize / 1000).toFixed(0)}K
+                    ${((Number(role.avgDealSize) || 0) / 1000).toFixed(0)}K
                   </div>
                 </div>
 
@@ -553,7 +553,7 @@ export default function ContactRolesPage() {
                           <div>
                             <div className="text-xs text-gray-600 mb-1">Value</div>
                             <div className="text-lg font-bold text-blue-600">
-                              ${(contact.totalValue / 1000000).toFixed(1)}M
+                              ${((Number(contact.totalValue) || 0) / 1000000).toFixed(1)}M
                             </div>
                           </div>
                         </div>

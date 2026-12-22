@@ -149,8 +149,8 @@ export default function CustomerPortalPage() {
     totalUsers: users.length,
     activeUsers: users.filter(u => u.status === 'active').length,
     pendingUsers: users.filter(u => u.status === 'pending').length,
-    totalLogins: users.reduce((sum, u) => sum + u.loginCount, 0),
-    avgLoginsPerUser: Math.round(users.reduce((sum, u) => sum + u.loginCount, 0) / (users.filter(u => u.loginCount > 0).length || 1)),
+    totalLogins: users.reduce((sum, u) => sum + (Number(u.loginCount) || 0), 0),
+    avgLoginsPerUser: Math.round(users.reduce((sum, u) => sum + (Number(u.loginCount) || 0), 0) / (users.filter(u => u.loginCount > 0).length || 1)),
     enabledFeatures: features.filter(f => f.enabled).length,
   };
 
@@ -465,7 +465,7 @@ export default function CustomerPortalPage() {
                         <div className="bg-orange-50 rounded-lg p-3">
                           <div className="text-xs text-orange-600 mb-1">Account Value</div>
                           <div className="text-sm font-semibold text-orange-900">
-                            ${(user.accountValue / 1000000).toFixed(1)}M
+                            ${((Number(user.accountValue) || 0) / 1000000).toFixed(1)}M
                           </div>
                         </div>
                       </div>
@@ -613,7 +613,7 @@ export default function CustomerPortalPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Account Value</p>
-                    <p className="text-sm font-medium">${(selectedUser.accountValue / 1000000).toFixed(1)}M</p>
+                    <p className="text-sm font-medium">${((Number(selectedUser.accountValue) || 0) / 1000000).toFixed(1)}M</p>
                   </div>
                 </div>
               </div>

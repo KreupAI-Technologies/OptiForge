@@ -129,11 +129,11 @@ export default function CreditNotesPage() {
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Awaiting approval or posting</p>
-          <p className="text-2xl font-bold">{money(open.reduce((s, n) => s + n.totalAmount, 0))}</p>
+          <p className="text-2xl font-bold">{money(open.reduce((s, n) => s + (Number(n.totalAmount) || 0), 0))}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Credited to customers</p>
-          <p className="text-2xl font-bold">{money(posted.reduce((s, n) => s + n.totalAmount, 0))}</p>
+          <p className="text-2xl font-bold">{money(posted.reduce((s, n) => s + (Number(n.totalAmount) || 0), 0))}</p>
         </div>
       </div>
 

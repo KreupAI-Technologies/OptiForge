@@ -316,7 +316,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
           'bg-gray-100 text-gray-700',
         url: q.url,
         metadata: [
-          { label: 'Amount', value: `₹${(q.amount / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `₹${((Number(q.amount) || 0) / 100000).toFixed(2)}L` },
           { label: 'Valid Until', value: q.validUntil }
         ]
       }))
@@ -335,7 +335,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
           'bg-yellow-100 text-yellow-700',
         url: o.url,
         metadata: [
-          { label: 'Amount', value: `₹${(o.amount / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `₹${((Number(o.amount) || 0) / 100000).toFixed(2)}L` },
           { label: 'Order Date', value: o.orderDate }
         ]
       }))
@@ -367,7 +367,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           'bg-gray-100 text-gray-700',
         url: inv.url,
         metadata: [
-          { label: 'Amount', value: `₹${(inv.amount / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `₹${((Number(inv.amount) || 0) / 100000).toFixed(2)}L` },
           { label: 'Due Date', value: inv.dueDate }
         ]
       }))
@@ -385,7 +385,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           'bg-yellow-100 text-yellow-700',
         url: pay.url,
         metadata: [
-          { label: 'Amount', value: `₹${(pay.amount / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `₹${((Number(pay.amount) || 0) / 100000).toFixed(2)}L` },
           { label: 'Date', value: pay.paymentDate },
           { label: 'Method', value: pay.method }
         ]
@@ -401,13 +401,13 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           <div>
             <div className="text-xs text-purple-600 font-medium">Credit Limit</div>
             <div className="text-lg font-bold text-purple-900">
-              ₹{(connection.creditLimit / 100000).toFixed(2)}L
+              ₹{((Number(connection.creditLimit) || 0) / 100000).toFixed(2)}L
             </div>
           </div>
           <div>
             <div className="text-xs text-orange-600 font-medium">Outstanding</div>
             <div className="text-lg font-bold text-orange-900">
-              ₹{(connection.outstandingBalance / 100000).toFixed(2)}L
+              ₹{((Number(connection.outstandingBalance) || 0) / 100000).toFixed(2)}L
             </div>
           </div>
           <div>

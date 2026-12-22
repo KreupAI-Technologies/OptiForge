@@ -204,7 +204,7 @@ export default function PaymentsPage() {
 
   const stats = {
     totalPayments: payments.length,
-    totalAmount: payments.reduce((sum, p) => sum + p.amount, 0),
+    totalAmount: payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0),
     completed: payments.filter((p) => p.status === 'completed').length,
     pending: payments.filter((p) => p.status === 'pending').length,
     failed: payments.filter((p) => p.status === 'failed').length,
@@ -300,7 +300,7 @@ export default function PaymentsPage() {
               <div>
                 <p className="text-sm font-medium text-green-600">Completed</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
-                <p className="text-xs text-green-600 mt-1">${(stats.totalAmount / 1000).toFixed(0)}K total</p>
+                <p className="text-xs text-green-600 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K total</p>
               </div>
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>

@@ -175,7 +175,7 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
         <LinesTable
           title="Statutory contributions"
           lines={statutory.filter((l) => l.amount > 0)}
-          total={statutory.reduce((s, l) => s + l.amount, 0)}
+          total={statutory.reduce((s, l) => s + (Number(l.amount) || 0), 0)}
           tone="text-gray-900"
         />
       </div>

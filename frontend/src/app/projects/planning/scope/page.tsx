@@ -135,7 +135,7 @@ export default function ScopeManagementPage() {
     const approvedItems = scopeData.filter(s => s.status === 'approved').length;
     const totalCost = scopeData
       .filter(s => s.type === 'in-scope')
-      .reduce((sum, s) => sum + s.estimatedCost, 0);
+      .reduce((sum, s) => sum + (Number(s.estimatedCost) || 0), 0);
     const inScopeDurations = scopeData.filter(s => s.type === 'in-scope').map(s => s.estimatedDuration);
     const totalDuration = inScopeDurations.length ? Math.max(...inScopeDurations) : 0;
 
@@ -272,7 +272,7 @@ export default function ScopeManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-purple-600 text-sm font-medium">Total Cost</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">₹{(stats.totalCost / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalCost) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <Target className="h-12 w-12 text-purple-600 opacity-50" />
           </div>

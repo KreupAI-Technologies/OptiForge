@@ -89,10 +89,10 @@ export default function StockValuationPage() {
   };
 
   const totalValuation = categoryData.reduce((sum, cat) => sum + getCurrentValue(cat), 0);
-  const totalItems = categoryData.reduce((sum, cat) => sum + cat.items, 0);
-  const totalQuantity = categoryData.reduce((sum, cat) => sum + cat.quantity, 0);
+  const totalItems = categoryData.reduce((sum, cat) => sum + (Number(cat.items) || 0), 0);
+  const totalQuantity = categoryData.reduce((sum, cat) => sum + (Number(cat.quantity) || 0), 0);
 
-  const varianceFromFIFO = ((totalValuation - categoryData.reduce((sum, cat) => sum + cat.fifoValue, 0)) / totalValuation * 100).toFixed(2);
+  const varianceFromFIFO = ((totalValuation - categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0)) / totalValuation * 100).toFixed(2);
 
   // Handler function
   const handleValuationGenerate = async (config: any) => {
@@ -327,13 +327,13 @@ export default function StockValuationPage() {
                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{totalItems}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{totalQuantity.toLocaleString()}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + cat.fifoValue, 0).toLocaleString()}
+                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + cat.lifoValue, 0).toLocaleString()}
+                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + cat.wavgValue, 0).toLocaleString()}
+                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-green-600">
                   ₹{totalValuation.toLocaleString()}
@@ -410,7 +410,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">First In First Out</span>
           </div>
           <div className="text-3xl font-bold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + cat.fifoValue, 0).toLocaleString()}
+            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Highest valuation method</div>
         </div>
@@ -421,7 +421,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Last In First Out</span>
           </div>
           <div className="text-3xl font-bold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + cat.lifoValue, 0).toLocaleString()}
+            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Lowest valuation method</div>
         </div>
@@ -432,7 +432,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Weighted Average</span>
           </div>
           <div className="text-3xl font-bold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + cat.wavgValue, 0).toLocaleString()}
+            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Middle valuation method</div>
         </div>

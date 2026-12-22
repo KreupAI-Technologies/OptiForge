@@ -337,7 +337,7 @@ export default function SupportReports() {
     },
     {
       label: 'Total Recipients',
-      value: reports.reduce((sum, r) => sum + r.recipients, 0),
+      value: reports.reduce((sum, r) => sum + (Number(r.recipients) || 0), 0),
       change: 'Across all reports',
       icon: Download,
       color: 'orange'

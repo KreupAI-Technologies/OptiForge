@@ -129,8 +129,8 @@ export default function MeetingsPage() {
     scheduled: meetings.filter(m => m.status === 'scheduled').length,
     completed: meetings.filter(m => m.status === 'completed').length,
     cancelled: meetings.filter(m => m.status === 'cancelled').length,
-    totalHours: meetings.filter(m => m.status === 'completed').reduce((sum, m) => sum + m.duration, 0) / 60,
-    avgDuration: meetings.length ? meetings.reduce((sum, m) => sum + m.duration, 0) / (meetings.length || 1) : 0,
+    totalHours: meetings.filter(m => m.status === 'completed').reduce((sum, m) => sum + (Number(m.duration) || 0), 0) / 60,
+    avgDuration: meetings.length ? meetings.reduce((sum, m) => sum + (Number(m.duration) || 0), 0) / (meetings.length || 1) : 0,
   };
 
   const getStatusColor = (status: string) => {

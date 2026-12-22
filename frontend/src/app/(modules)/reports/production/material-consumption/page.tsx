@@ -71,13 +71,13 @@ export default function MaterialConsumptionReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Material Cost"
-                    value={`₹${(data.totalCost / 1000).toFixed(0)}K`}
+                    value={`₹${((Number(data.totalCost) || 0) / 1000).toFixed(0)}K`}
                     color="blue"
                     onClick={() => router.push('/reports/production/material-consumption/wo')}
                 />
                 <ClickableKPICard
                     title="Cost Variance"
-                    value={`₹${(data.variance / 1000).toFixed(1)}K`}
+                    value={`₹${((Number(data.variance) || 0) / 1000).toFixed(1)}K`}
                     color="red"
                     description="Click for breakdown"
                     onClick={() => router.push('/reports/production/material-consumption/material')}

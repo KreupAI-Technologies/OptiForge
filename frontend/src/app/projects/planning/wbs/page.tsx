@@ -135,7 +135,7 @@ export default function WorkBreakdownStructurePage() {
     const notStartedPackages = countByStatus(rows, 'not-started');
     const wbsLevels = rows.length > 0 ? maxDepth(rows) : 0;
 
-    const totalBudget = rows.reduce((sum, p) => sum + p.budgetAllocated, 0);
+    const totalBudget = rows.reduce((sum, p) => sum + (Number(p.budgetAllocated) || 0), 0);
 
     return {
       totalWorkPackages,
@@ -288,7 +288,7 @@ export default function WorkBreakdownStructurePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-purple-600 text-sm font-medium">Total Budget</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">₹{(stats.totalBudget / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalBudget) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-12 w-12 text-purple-600 opacity-50" />
           </div>
@@ -489,7 +489,7 @@ function WbsTree({
                       <p className="text-xs text-gray-500 mb-1">Budget</p>
                       <p className="font-medium text-gray-900 flex items-center gap-1">
                         <DollarSign className="h-3 w-3" />
-                        ₹{(node.budgetAllocated / 1000).toFixed(0)}K / ₹{(node.budgetSpent / 1000).toFixed(0)}K
+                        ₹{((Number(node.budgetAllocated) || 0) / 1000).toFixed(0)}K / ₹{((Number(node.budgetSpent) || 0) / 1000).toFixed(0)}K
                       </p>
                     </div>
                   </div>

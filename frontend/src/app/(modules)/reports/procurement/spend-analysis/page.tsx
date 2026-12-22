@@ -70,7 +70,7 @@ export default function SpendAnalysisReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Spend"
-                    value={`₹${(data.totalSpend / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.totalSpend) || 0) / 100000).toFixed(1)}L`}
                     color="blue"
                     onClick={() => router.push('/reports/procurement/spend-analysis/category')}
                 />
@@ -87,7 +87,7 @@ export default function SpendAnalysisReport() {
                 />
                 <ClickableKPICard
                     title="Savings"
-                    value={`₹${(data.savings / 1000).toFixed(0)}K`}
+                    value={`₹${((Number(data.savings) || 0) / 1000).toFixed(0)}K`}
                     color="green"
                 />
             </div>

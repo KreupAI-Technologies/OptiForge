@@ -265,11 +265,11 @@ export default function ContactListsPage() {
   const sentLists = lists.filter(l => l.emailsSent > 0);
   const stats = {
     totalLists: lists.filter(l => l.status === 'active').length,
-    totalContacts: lists.reduce((sum, l) => sum + l.contactCount, 0),
-    avgOpenRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.openRate, 0) / (sentLists.length || 1) : 0,
-    avgClickRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.clickRate, 0) / (sentLists.length || 1) : 0,
-    totalEmailsSent: lists.reduce((sum, l) => sum + l.emailsSent, 0),
-    avgUnsubscribeRate: sentLists.length ? sentLists.reduce((sum, l) => sum + l.unsubscribeRate, 0) / (sentLists.length || 1) : 0,
+    totalContacts: lists.reduce((sum, l) => sum + (Number(l.contactCount) || 0), 0),
+    avgOpenRate: sentLists.length ? sentLists.reduce((sum, l) => sum + (Number(l.openRate) || 0), 0) / (sentLists.length || 1) : 0,
+    avgClickRate: sentLists.length ? sentLists.reduce((sum, l) => sum + (Number(l.clickRate) || 0), 0) / (sentLists.length || 1) : 0,
+    totalEmailsSent: lists.reduce((sum, l) => sum + (Number(l.emailsSent) || 0), 0),
+    avgUnsubscribeRate: sentLists.length ? sentLists.reduce((sum, l) => sum + (Number(l.unsubscribeRate) || 0), 0) / (sentLists.length || 1) : 0,
   };
 
   const getTypeColor = (type: string) => {
@@ -339,7 +339,7 @@ export default function ContactListsPage() {
             <div className="flex items-center justify-between mb-2">
               <Users className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{(stats.totalContacts / 1000).toFixed(1)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.totalContacts) || 0) / 1000).toFixed(1)}K</div>
             <div className="text-blue-100">Total Contacts</div>
           </div>
 
@@ -347,7 +347,7 @@ export default function ContactListsPage() {
             <div className="flex items-center justify-between mb-2">
               <Mail className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">{(stats.totalEmailsSent / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">{((Number(stats.totalEmailsSent) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-green-100">Emails Sent</div>
           </div>
 

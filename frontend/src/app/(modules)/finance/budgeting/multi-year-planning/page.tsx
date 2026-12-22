@@ -220,12 +220,12 @@ export default function MultiYearPlanningPage() {
     }
   }
 
-  const totalPlannedRevenue = yearlyBudgets.reduce((sum, y) => sum + y.revenue, 0)
-  const totalCapex = yearlyBudgets.reduce((sum, y) => sum + y.capitalExpenditure, 0)
-  const totalNetIncome = yearlyBudgets.reduce((sum, y) => sum + y.netIncome, 0)
+  const totalPlannedRevenue = yearlyBudgets.reduce((sum, y) => sum + (Number(y.revenue) || 0), 0)
+  const totalCapex = yearlyBudgets.reduce((sum, y) => sum + (Number(y.capitalExpenditure) || 0), 0)
+  const totalNetIncome = yearlyBudgets.reduce((sum, y) => sum + (Number(y.netIncome) || 0), 0)
   const growthYears = yearlyBudgets.filter(y => y.growthRate > 0)
   const avgGrowthRate = growthYears.length > 0
-    ? growthYears.reduce((sum, y) => sum + y.growthRate, 0) / (growthYears.length || 1)
+    ? growthYears.reduce((sum, y) => sum + (Number(y.growthRate) || 0), 0) / (growthYears.length || 1)
     : 0
 
   return (

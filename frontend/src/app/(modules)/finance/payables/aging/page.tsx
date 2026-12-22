@@ -234,7 +234,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-gray-600">Total Outstanding</p>
                 <DollarSign className="h-5 w-5 text-blue-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">₹{(agingSummary.totalOutstanding / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-gray-900">₹{((Number(agingSummary.totalOutstanding) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500 mt-1">{agingSummary.vendorCount} vendors</p>
             </div>
 
@@ -243,7 +243,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-green-700">Current (0-30)</p>
                 <ArrowDownRight className="h-5 w-5 text-green-600" />
               </div>
-              <p className="text-2xl font-bold text-green-900">₹{(agingSummary.current / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-green-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-green-600 mt-1">{calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}% of total</p>
             </div>
 
@@ -261,7 +261,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-red-700">90+ Days</p>
                 <AlertCircle className="h-5 w-5 text-red-600" />
               </div>
-              <p className="text-2xl font-bold text-red-900">₹{(agingSummary.over90days / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-red-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-red-600 mt-1">{agingSummary.highRiskVendors} high-risk vendors</p>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Current (0-30 days)</span>
-                  <span className="font-medium text-gray-900">₹{(agingSummary.current / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -286,7 +286,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">31-60 days</span>
-                  <span className="font-medium text-gray-900">₹{(agingSummary.days31to60 / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days31to60, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.days31to60) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days31to60, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -299,7 +299,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">61-90 days</span>
-                  <span className="font-medium text-gray-900">₹{(agingSummary.days61to90 / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days61to90, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.days61to90) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days61to90, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -312,7 +312,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Over 90 days</span>
-                  <span className="font-medium text-gray-900">₹{(agingSummary.over90days / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.over90days, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.over90days, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -421,27 +421,27 @@ export default function PayablesAgingPage() {
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-right">
                           <div className="text-sm font-semibold text-gray-900">
-                            {vendor.currency}{(vendor.totalOutstanding / 1000).toFixed(0)}K
+                            {vendor.currency}{((Number(vendor.totalOutstanding) || 0) / 1000).toFixed(0)}K
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-right">
                           <div className="text-sm text-green-600 font-medium">
-                            {vendor.current > 0 ? `${vendor.currency}${(vendor.current / 1000).toFixed(0)}K` : '-'}
+                            {vendor.current > 0 ? `${vendor.currency}${((Number(vendor.current) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-right">
                           <div className="text-sm text-blue-600 font-medium">
-                            {vendor.days31to60 > 0 ? `${vendor.currency}${(vendor.days31to60 / 1000).toFixed(0)}K` : '-'}
+                            {vendor.days31to60 > 0 ? `${vendor.currency}${((Number(vendor.days31to60) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-right">
                           <div className="text-sm text-yellow-600 font-medium">
-                            {vendor.days61to90 > 0 ? `${vendor.currency}${(vendor.days61to90 / 1000).toFixed(0)}K` : '-'}
+                            {vendor.days61to90 > 0 ? `${vendor.currency}${((Number(vendor.days61to90) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-right">
                           <div className="text-sm text-red-600 font-medium">
-                            {vendor.over90days > 0 ? `${vendor.currency}${(vendor.over90days / 1000).toFixed(0)}K` : '-'}
+                            {vendor.over90days > 0 ? `${vendor.currency}${((Number(vendor.over90days) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-center">
@@ -469,12 +469,12 @@ export default function PayablesAgingPage() {
                               </div>
                               <div>
                                 <p className="text-gray-500 mb-1">Credit Limit</p>
-                                <p className="font-medium text-gray-900">{vendor.currency}{(vendor.creditLimit / 1000).toFixed(0)}K</p>
+                                <p className="font-medium text-gray-900">{vendor.currency}{((Number(vendor.creditLimit) || 0) / 1000).toFixed(0)}K</p>
                               </div>
                               <div>
                                 <p className="text-gray-500 mb-1">Last Payment</p>
                                 <p className="font-medium text-gray-900">{vendor.lastPayment}</p>
-                                <p className="text-xs text-gray-500">{vendor.currency}{(vendor.lastPaymentAmount / 1000).toFixed(0)}K</p>
+                                <p className="text-xs text-gray-500">{vendor.currency}{((Number(vendor.lastPaymentAmount) || 0) / 1000).toFixed(0)}K</p>
                               </div>
                               <div>
                                 <p className="text-gray-500 mb-1">Contact Person</p>

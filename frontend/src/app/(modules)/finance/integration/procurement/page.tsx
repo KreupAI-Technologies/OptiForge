@@ -99,10 +99,10 @@ export default function ProcurementIntegrationPage() {
     syncedPOs: syncData.filter((p) => p.syncStatus === 'synced').length,
     pendingPOs: syncData.filter((p) => p.syncStatus === 'pending').length,
     failedPOs: syncData.filter((p) => p.syncStatus === 'failed').length,
-    totalPOValue: syncData.reduce((s, p) => s + p.poAmount, 0),
-    totalReceived: syncData.reduce((s, p) => s + p.receivedAmount, 0),
-    totalInvoiced: syncData.reduce((s, p) => s + p.invoicedAmount, 0),
-    totalPaid: syncData.reduce((s, p) => s + p.paidAmount, 0),
+    totalPOValue: syncData.reduce((s, p) => s + (Number(p.poAmount) || 0), 0),
+    totalReceived: syncData.reduce((s, p) => s + (Number(p.receivedAmount) || 0), 0),
+    totalInvoiced: syncData.reduce((s, p) => s + (Number(p.invoicedAmount) || 0), 0),
+    totalPaid: syncData.reduce((s, p) => s + (Number(p.paidAmount) || 0), 0),
     lastSyncTime: new Date().toLocaleString('en-IN'),
   }
 

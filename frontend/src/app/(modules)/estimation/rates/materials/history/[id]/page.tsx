@@ -93,7 +93,7 @@ export default function MaterialRateHistoryPage() {
 
   // Calculate statistics (guarded against empty history)
   const avgRate = history.length > 0
-    ? history.reduce((sum, h) => sum + h.rate, 0) / (history.length || 1)
+    ? history.reduce((sum, h) => sum + (Number(h.rate) || 0), 0) / (history.length || 1)
     : 0
   const maxRate = history.length > 0 ? Math.max(...history.map(h => h.rate)) : 0
   const minRate = history.length > 0 ? Math.min(...history.map(h => h.rate)) : 0

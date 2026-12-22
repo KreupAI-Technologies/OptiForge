@@ -155,7 +155,7 @@ export default function PendingWorkOrdersPage() {
   const totalPending = pendingOrders.length;
   const readyToStart = pendingOrders.filter(o => o.status === 'ready-to-start').length;
   const urgentOrders = pendingOrders.filter(o => o.priority === 'urgent').length;
-  const totalValue = pendingOrders.reduce((sum, o) => sum + o.estimatedCost, 0);
+  const totalValue = pendingOrders.reduce((sum, o) => sum + (Number(o.estimatedCost) || 0), 0);
 
   const handleViewDetails = (workOrderId: string) => {
     router.push(`/production/work-orders/view/${workOrderId}`);

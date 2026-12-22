@@ -113,10 +113,10 @@ export default function TeamLeaveBalancePage() {
   }, [teamMembers, searchTerm, filterShift, filterStatus, filterDesignation]);
 
   // Calculate team stats
-  const totalEntitlement = teamMembers.reduce((sum, m) => sum + m.totalEntitlement, 0);
-  const totalTaken = teamMembers.reduce((sum, m) => sum + m.totalTaken, 0);
-  const totalPending = teamMembers.reduce((sum, m) => sum + m.totalPending, 0);
-  const totalBalance = teamMembers.reduce((sum, m) => sum + m.totalBalance, 0);
+  const totalEntitlement = teamMembers.reduce((sum, m) => sum + (Number(m.totalEntitlement) || 0), 0);
+  const totalTaken = teamMembers.reduce((sum, m) => sum + (Number(m.totalTaken) || 0), 0);
+  const totalPending = teamMembers.reduce((sum, m) => sum + (Number(m.totalPending) || 0), 0);
+  const totalBalance = teamMembers.reduce((sum, m) => sum + (Number(m.totalBalance) || 0), 0);
   const avgUtilization = teamMembers.length > 0
     ? percentOf(totalTaken, totalEntitlement)
     : 0;

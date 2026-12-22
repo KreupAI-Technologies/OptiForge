@@ -102,7 +102,7 @@ export default function ShippingPerformanceReport() {
                 />
                 <ClickableKPICard
                     title="Shipping Cost"
-                    value={`$${(data.shippingCost / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.shippingCost) || 0) / 1000).toFixed(0)}K`}
                     color="purple"
                 />
             </div>

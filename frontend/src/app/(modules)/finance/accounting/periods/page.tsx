@@ -331,7 +331,7 @@ export default function FinancialPeriodsPage() {
                   <p className="text-orange-100 text-sm">Total Transactions</p>
                   <FileText className="w-8 h-8 text-orange-200" />
                 </div>
-                <p className="text-3xl font-bold">{periods.reduce((sum, p) => sum + p.transactionsCount, 0)}</p>
+                <p className="text-3xl font-bold">{periods.reduce((sum, p) => sum + (Number(p.transactionsCount) || 0), 0)}</p>
                 <p className="text-sm text-orange-100 mt-2">Across all periods</p>
               </div>
             </div>

@@ -229,7 +229,7 @@ export default function EditRequisitionPage() {
   };
 
   const calculateTotal = () => {
-    return (formData.items ?? []).reduce((sum, item) => sum + item.estimatedTotal, 0);
+    return (formData.items ?? []).reduce((sum, item) => sum + (Number(item.estimatedTotal) || 0), 0);
   };
 
   const formatCurrency = (amount: number) => {

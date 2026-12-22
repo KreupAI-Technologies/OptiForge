@@ -181,7 +181,7 @@ export default function MultiWarehouseOptimization() {
               </div>
               <div>
                 <p className="text-gray-600">Value</p>
-                <p className="font-semibold text-green-600">₹{(wh.value / 100000).toFixed(1)}L</p>
+                <p className="font-semibold text-green-600">₹{((Number(wh.value) || 0) / 100000).toFixed(1)}L</p>
               </div>
               <div>
                 <p className="text-gray-600">Below reorder</p>

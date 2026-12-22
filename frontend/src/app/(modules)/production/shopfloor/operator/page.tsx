@@ -111,8 +111,8 @@ export default function ShopFloorOperatorPage() {
       activeOperators: operators.filter(o => o.shift === 'morning' && o.status === 'active').length,
       onBreak: operators.filter(o => o.shift === 'morning' && o.status === 'on-break').length,
       idle: operators.filter(o => o.shift === 'morning' && o.status === 'idle').length,
-      totalProduced: operators.filter(o => o.shift === 'morning').reduce((sum, o) => sum + o.todayProduced, 0),
-      avgEfficiency: operators.filter(o => o.shift === 'morning' && o.status === 'active').reduce((sum, o) => sum + o.todayEfficiency, 0) / operators.filter(o => o.shift === 'morning' && o.status === 'active').length || 0
+      totalProduced: operators.filter(o => o.shift === 'morning').reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0),
+      avgEfficiency: operators.filter(o => o.shift === 'morning' && o.status === 'active').reduce((sum, o) => sum + (Number(o.todayEfficiency) || 0), 0) / (operators.filter(o => o.shift === 'morning' && o.status === 'active').length || 1) || 0
     },
     {
       shift: 'Afternoon',
@@ -120,15 +120,15 @@ export default function ShopFloorOperatorPage() {
       activeOperators: operators.filter(o => o.shift === 'afternoon' && o.status === 'active').length,
       onBreak: operators.filter(o => o.shift === 'afternoon' && o.status === 'on-break').length,
       idle: operators.filter(o => o.shift === 'afternoon' && o.status === 'idle').length,
-      totalProduced: operators.filter(o => o.shift === 'afternoon').reduce((sum, o) => sum + o.todayProduced, 0),
-      avgEfficiency: operators.filter(o => o.shift === 'afternoon' && o.status === 'active').reduce((sum, o) => sum + o.todayEfficiency, 0) / operators.filter(o => o.shift === 'afternoon' && o.status === 'active').length || 0
+      totalProduced: operators.filter(o => o.shift === 'afternoon').reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0),
+      avgEfficiency: operators.filter(o => o.shift === 'afternoon' && o.status === 'active').reduce((sum, o) => sum + (Number(o.todayEfficiency) || 0), 0) / (operators.filter(o => o.shift === 'afternoon' && o.status === 'active').length || 1) || 0
     }
   ];
 
   const totalActiveOperators = operators.filter(o => o.status === 'active').length;
   const totalOperators = operators.length;
-  const avgQualityScore = operators.reduce((sum, o) => sum + o.qualityScore, 0) / (operators.length || 1);
-  const totalTodayProduced = operators.reduce((sum, o) => sum + o.todayProduced, 0);
+  const avgQualityScore = operators.reduce((sum, o) => sum + (Number(o.qualityScore) || 0), 0) / (operators.length || 1);
+  const totalTodayProduced = operators.reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {

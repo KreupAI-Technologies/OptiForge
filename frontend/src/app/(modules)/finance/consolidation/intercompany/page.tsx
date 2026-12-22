@@ -293,7 +293,7 @@ export default function IntercompanyTransactionsPage() {
 
   const totalTransactions = transactions.length
   const pendingElimination = transactions.filter(t => t.eliminationStatus === 'pending').length
-  const totalValue = transactions.reduce((sum, t) => sum + t.amount, 0)
+  const totalValue = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
 
   return (
     <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 px-3 py-2">

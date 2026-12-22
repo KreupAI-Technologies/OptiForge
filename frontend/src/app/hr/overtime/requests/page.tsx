@@ -94,7 +94,7 @@ export default function OvertimeRequestsPage() {
     pending: rows.filter(r => r.status === 'pending').length,
     approved: rows.filter(r => r.status === 'approved').length,
     rejected: rows.filter(r => r.status === 'rejected').length,
-    totalHours: rows.filter(r => r.status === 'approved').reduce((sum, r) => sum + r.overtimeHours, 0),
+    totalHours: rows.filter(r => r.status === 'approved').reduce((sum, r) => sum + (Number(r.overtimeHours) || 0), 0),
     totalAmount: rows.filter(r => r.status === 'approved').reduce((sum, r) => sum + (r.calculatedAmount || 0), 0)
   };
 

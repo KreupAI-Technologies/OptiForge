@@ -117,8 +117,8 @@ export default function LoadPlanningPage() {
 
   const totalLoads = loads.length;
   const readyLoads = loads.filter(l => l.status === 'ready' || l.status === 'loaded').length;
-  const avgUtilization = (loads.reduce((sum, l) => sum + l.loadUtilization, 0) / totalLoads).toFixed(1);
-  const totalShipments = loads.reduce((sum, l) => sum + l.shipments, 0);
+  const avgUtilization = (loads.reduce((sum, l) => sum + (Number(l.loadUtilization) || 0), 0) / totalLoads).toFixed(1);
+  const totalShipments = loads.reduce((sum, l) => sum + (Number(l.shipments) || 0), 0);
 
   const filteredLoads = loads.filter(load => {
     const matchesSearch = (load.loadId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -282,7 +282,7 @@ export default function LoadPlanningPage() {
                     <div className="text-sm text-gray-900">
                       <div className="flex items-center space-x-1">
                         <Weight className="w-3 h-3 text-gray-400" />
-                        <span>{(load.totalWeight / 1000).toFixed(1)}T / {(load.vehicleCapacityWeight / 1000).toFixed(1)}T</span>
+                        <span>{((Number(load.totalWeight) || 0) / 1000).toFixed(1)}T / {((Number(load.vehicleCapacityWeight) || 0) / 1000).toFixed(1)}T</span>
                       </div>
                       <div className="flex items-center space-x-1 mt-1">
                         <Box className="w-3 h-3 text-gray-400" />

@@ -134,10 +134,10 @@ export default function CustomersAnalyticsPage() {
 
   const stats = {
     totalCustomers: filteredCustomers.length,
-    totalRevenue: filteredCustomers.reduce((sum, c) => sum + c.totalRevenue, 0),
-    avgLifetimeValue: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.lifetimeValue, 0) / (filteredCustomers.length || 1) : 0,
-    avgSatisfaction: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.satisfaction, 0) / (filteredCustomers.length || 1) : 0,
-    avgReorderRate: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + c.reorderRate, 0) / (filteredCustomers.length || 1) : 0
+    totalRevenue: filteredCustomers.reduce((sum, c) => sum + (Number(c.totalRevenue) || 0), 0),
+    avgLifetimeValue: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + (Number(c.lifetimeValue) || 0), 0) / (filteredCustomers.length || 1) : 0,
+    avgSatisfaction: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + (Number(c.satisfaction) || 0), 0) / (filteredCustomers.length || 1) : 0,
+    avgReorderRate: filteredCustomers.length ? filteredCustomers.reduce((sum, c) => sum + (Number(c.reorderRate) || 0), 0) / (filteredCustomers.length || 1) : 0
   }
 
   if (isLoading) {
@@ -191,7 +191,7 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.totalRevenue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-green-100 mt-1">From selected</p>
             </div>
             <DollarSign className="h-10 w-10 text-green-200" />
@@ -202,7 +202,7 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Avg LTV</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.avgLifetimeValue / 100000).toFixed(1)}L</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.avgLifetimeValue) || 0) / 100000).toFixed(1)}L</p>
               <p className="text-xs text-purple-100 mt-1">Lifetime value</p>
             </div>
             <Award className="h-10 w-10 text-purple-200" />
@@ -307,7 +307,7 @@ export default function CustomersAnalyticsPage() {
               <div className="grid grid-cols-3 gap-3 mb-2">
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Total Revenue</p>
-                  <p className="font-semibold text-green-900">₹{(customer.totalRevenue / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">₹{((Number(customer.totalRevenue) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Total Orders</p>
@@ -315,7 +315,7 @@ export default function CustomersAnalyticsPage() {
                 </div>
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <p className="text-xs text-purple-700 mb-1">Avg Order</p>
-                  <p className="font-semibold text-purple-900">₹{(customer.avgOrderValue / 1000).toFixed(0)}K</p>
+                  <p className="font-semibold text-purple-900">₹{((Number(customer.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
                 </div>
               </div>
 
@@ -324,7 +324,7 @@ export default function CustomersAnalyticsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-orange-700 mb-1">Lifetime Value</p>
-                    <p className="font-bold text-orange-900 text-lg">₹{(customer.lifetimeValue / 100000).toFixed(2)}L</p>
+                    <p className="font-bold text-orange-900 text-lg">₹{((Number(customer.lifetimeValue) || 0) / 100000).toFixed(2)}L</p>
                   </div>
                   <Award className="h-8 w-8 text-orange-600" />
                 </div>
@@ -376,8 +376,8 @@ export default function CustomersAnalyticsPage() {
               <div className="mb-2 text-sm space-y-1">
                 <p className="text-gray-600">Order Frequency: <span className="font-medium text-gray-900">{customer.orderFrequency}x/month</span></p>
                 <p className="text-gray-600">Payment Terms: <span className="font-medium text-gray-900">{customer.paymentTerms}</span></p>
-                <p className="text-gray-600">Credit Limit: <span className="font-medium text-gray-900">₹{(customer.creditLimit / 100000).toFixed(1)}L</span></p>
-                <p className="text-gray-600">Outstanding: <span className={`font-medium ${customer.outstandingBalance > customer.creditLimit * 0.7 ? 'text-red-600' : 'text-gray-900'}`}>₹{(customer.outstandingBalance / 100000).toFixed(2)}L</span></p>
+                <p className="text-gray-600">Credit Limit: <span className="font-medium text-gray-900">₹{((Number(customer.creditLimit) || 0) / 100000).toFixed(1)}L</span></p>
+                <p className="text-gray-600">Outstanding: <span className={`font-medium ${customer.outstandingBalance > customer.creditLimit * 0.7 ? 'text-red-600' : 'text-gray-900'}`}>₹{((Number(customer.outstandingBalance) || 0) / 100000).toFixed(2)}L</span></p>
               </div>
 
               {/* Timeline */}

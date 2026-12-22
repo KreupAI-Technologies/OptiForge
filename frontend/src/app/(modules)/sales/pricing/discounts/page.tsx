@@ -143,7 +143,7 @@ export default function DiscountsPage() {
   const stats = {
     activeDiscounts: discounts.filter(d => d.status === 'active').length,
     totalSavings: discounts.reduce((sum, d) => sum + (d.usageCount * (d.value * 1000)), 0),
-    avgDiscountRate: discounts.filter(d => d.type === 'percentage').reduce((sum, d) => sum + d.value, 0) / discounts.filter(d => d.type === 'percentage').length,
+    avgDiscountRate: discounts.filter(d => d.type === 'percentage').reduce((sum, d) => sum + (Number(d.value) || 0), 0) / (discounts.filter(d => d.type === 'percentage').length || 1),
     scheduledDiscounts: discounts.filter(d => d.status === 'scheduled').length
   }
 
@@ -174,7 +174,7 @@ export default function DiscountsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-100">Total Savings</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.totalSavings / 10000000).toFixed(2)}Cr</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalSavings) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-purple-100 mt-1">Customer savings</p>
             </div>
             <Tag className="h-10 w-10 text-purple-200" />
@@ -277,7 +277,7 @@ export default function DiscountsPage() {
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Min Order Value</p>
-                  <p className="font-semibold text-gray-900">₹{(discount.minOrderValue / 100000).toFixed(1)}L</p>
+                  <p className="font-semibold text-gray-900">₹{((Number(discount.minOrderValue) || 0) / 100000).toFixed(1)}L</p>
                 </div>
               </div>
 

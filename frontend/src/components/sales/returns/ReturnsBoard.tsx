@@ -98,7 +98,7 @@ export default function ReturnsBoard({
   }, [rows, search, status]);
 
   const open = rows.filter((r) => !['completed', 'rejected'].includes(r.status));
-  const openValue = open.reduce((s, r) => s + r.totalRefundAmount, 0);
+  const openValue = open.reduce((s, r) => s + (Number(r.totalRefundAmount) || 0), 0);
 
   const exportRows = () =>
     exportToCsv(

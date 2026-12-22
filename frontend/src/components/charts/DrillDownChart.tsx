@@ -262,7 +262,7 @@ interface DataTableProps {
 }
 
 function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
-  const total = useMemo(() => data.reduce((sum, d) => sum + d.value, 0), [data]);
+  const total = useMemo(() => data.reduce((sum, d) => sum + (Number(d.value) || 0), 0), [data]);
 
   return (
     <div className="overflow-x-auto">

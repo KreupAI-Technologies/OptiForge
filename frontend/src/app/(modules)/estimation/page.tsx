@@ -222,7 +222,7 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-green-600">Total Est. Value</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">₹{(stats.totalEstimatedValue / 10000000).toFixed(1)}Cr</p>
+                <p className="text-2xl font-bold text-green-900 mt-1">₹{((Number(stats.totalEstimatedValue) || 0) / 10000000).toFixed(1)}Cr</p>
                 <p className="text-xs text-green-700 mt-1">Pipeline value</p>
               </div>
               <DollarSign className="h-10 w-10 text-green-600" />
@@ -285,7 +285,7 @@ export default function EstimationDashboard() {
                     <div className="flex items-center justify-between text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Estimated Value</p>
-                        <p className="font-semibold text-gray-900">₹{(estimate.estimatedValue / 10000000).toFixed(2)}Cr</p>
+                        <p className="font-semibold text-gray-900">₹{((Number(estimate.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(estimate.priority)}`}>
@@ -343,7 +343,7 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Estimate Value</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">₹{(stats.avgEstimateValue / 100000).toFixed(1)}L</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">₹{((Number(stats.avgEstimateValue) || 0) / 100000).toFixed(1)}L</p>
                 <p className="text-xs text-green-600 mt-1">+12% from last month</p>
               </div>
               <div className="p-3 bg-green-100 rounded-full">

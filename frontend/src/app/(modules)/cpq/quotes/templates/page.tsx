@@ -301,7 +301,7 @@ export default function CPQQuotesTemplatesPage() {
   })
 
   const favorites = filteredTemplates.filter(t => t.isFavorite)
-  const totalUsage = filteredTemplates.reduce((sum, t) => sum + t.usageCount, 0)
+  const totalUsage = filteredTemplates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)
 
   return (
     <div className="w-full h-full px-4 py-2">

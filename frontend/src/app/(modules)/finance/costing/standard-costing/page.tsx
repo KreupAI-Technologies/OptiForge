@@ -243,13 +243,13 @@ export default function StandardCostingPage() {
   }
 
   const totalMaterial =
-    (materialBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
+    (materialBreakdown.items ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) ||
     (selectedCost?.materialCost ?? 0)
   const totalLabor =
-    (laborBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
+    (laborBreakdown.items ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) ||
     (selectedCost?.laborCost ?? 0)
   const totalOverhead =
-    (overheadBreakdown.items ?? []).reduce((sum, item) => sum + item.amount, 0) ||
+    (overheadBreakdown.items ?? []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0) ||
     (selectedCost?.overheadCost ?? 0)
   const grandTotal = selectedCost?.totalCost ?? totalMaterial + totalLabor + totalOverhead
 
@@ -295,7 +295,7 @@ export default function StandardCostingPage() {
                 <p className="text-2xl font-bold text-green-900 mt-1">
                   {formatCurrency(
                     standardCosts.filter(c => c.status === 'active').length > 0
-                      ? standardCosts.filter(c => c.status === 'active').reduce((sum, c) => sum + c.materialCost, 0) / standardCosts.filter(c => c.status === 'active').length
+                      ? standardCosts.filter(c => c.status === 'active').reduce((sum, c) => sum + (Number(c.materialCost) || 0), 0) / standardCosts.filter(c => c.status === 'active').length
                       : 0
                   )}
                 </p>

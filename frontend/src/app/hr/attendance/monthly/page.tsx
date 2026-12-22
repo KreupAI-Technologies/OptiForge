@@ -87,8 +87,8 @@ export default function MonthlyAttendancePage() {
 
   const stats = useMemo(() => {
     const totalEmployees = rows.length;
-    const avgAttendance = rows.reduce((sum, a) => sum + a.attendancePercentage, 0) / totalEmployees;
-    const avgPunctuality = rows.reduce((sum, a) => sum + a.punctualityScore, 0) / totalEmployees;
+    const avgAttendance = rows.reduce((sum, a) => sum + (Number(a.attendancePercentage) || 0), 0) / totalEmployees;
+    const avgPunctuality = rows.reduce((sum, a) => sum + (Number(a.punctualityScore) || 0), 0) / totalEmployees;
     const perfectAttendance = rows.filter(a => a.attendancePercentage === 100 && a.lateMarks === 0).length;
     const poorAttendance = rows.filter(a => a.attendancePercentage < 90).length;
     return { totalEmployees, avgAttendance, avgPunctuality, perfectAttendance, poorAttendance };

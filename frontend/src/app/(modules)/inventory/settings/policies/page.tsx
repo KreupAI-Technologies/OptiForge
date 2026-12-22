@@ -224,7 +224,7 @@ export default function InventoryPoliciesPage() {
   };
 
   const activePolicies = policies.filter(p => p.status === 'active').length;
-  const totalApplicableItems = policies.filter(p => p.status === 'active').reduce((sum, p) => sum + p.applicableItems, 0);
+  const totalApplicableItems = policies.filter(p => p.status === 'active').reduce((sum, p) => sum + (Number(p.applicableItems) || 0), 0);
   
   // Count valuation methods
   const valuationPolicies = policies.filter(p => p.policyType === 'valuation' && p.status === 'active');

@@ -174,9 +174,9 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    totalValue: mockStock.reduce((sum, s) => sum + s.totalValue, 0),
-    totalItems: mockStock.reduce((sum, s) => sum + s.totalQuantity, 0),
-    available: mockStock.reduce((sum, s) => sum + s.available, 0),
+    totalValue: mockStock.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
+    totalItems: mockStock.reduce((sum, s) => sum + (Number(s.totalQuantity) || 0), 0),
+    available: mockStock.reduce((sum, s) => sum + (Number(s.available) || 0), 0),
     lowStock: mockStock.filter(s => s.status === 'low_stock' || s.status === 'reorder').length
   }), [mockStock]);
 
@@ -222,7 +222,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-blue-600">Total Value</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(stats.totalValue / 100000).toFixed(2)}L</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
             </div>
             <IndianRupee className="h-8 w-8 text-blue-600" />
           </div>

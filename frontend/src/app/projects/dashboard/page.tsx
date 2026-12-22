@@ -125,13 +125,13 @@ export default function ProjectsDashboardPage() {
     const planningProjects = rows.filter(p => p.status === 'planning').length;
     const onHoldProjects = rows.filter(p => p.status === 'on-hold').length;
 
-    const totalBudget = rows.reduce((sum, p) => sum + p.budget, 0);
-    const totalSpent = rows.reduce((sum, p) => sum + p.spent, 0);
-    const totalForecast = rows.reduce((sum, p) => sum + p.forecast, 0);
-    const totalTeamMembers = rows.reduce((sum, p) => sum + p.teamSize, 0);
+    const totalBudget = rows.reduce((sum, p) => sum + (Number(p.budget) || 0), 0);
+    const totalSpent = rows.reduce((sum, p) => sum + (Number(p.spent) || 0), 0);
+    const totalForecast = rows.reduce((sum, p) => sum + (Number(p.forecast) || 0), 0);
+    const totalTeamMembers = rows.reduce((sum, p) => sum + (Number(p.teamSize) || 0), 0);
 
-    const avgProgress = totalProjects > 0 ? rows.reduce((sum, p) => sum + p.progressPercent, 0) / totalProjects : 0;
-    const avgHealthScore = totalProjects > 0 ? rows.reduce((sum, p) => sum + p.healthScore, 0) / totalProjects : 0;
+    const avgProgress = totalProjects > 0 ? rows.reduce((sum, p) => sum + (Number(p.progressPercent) || 0), 0) / totalProjects : 0;
+    const avgHealthScore = totalProjects > 0 ? rows.reduce((sum, p) => sum + (Number(p.healthScore) || 0), 0) / totalProjects : 0;
 
     const criticalProjects = rows.filter(p => p.priority === 'critical').length;
     const highPriorityProjects = rows.filter(p => p.priority === 'high').length;
@@ -293,8 +293,8 @@ export default function ProjectsDashboardPage() {
             <p className="text-purple-700 text-sm font-medium">Total Budget</p>
             <DollarSign className="h-5 w-5 text-purple-600" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{(stats.totalBudget / 10000000).toFixed(1)}Cr</p>
-          <p className="text-xs text-purple-600 mt-1">₹{(stats.totalSpent / 10000000).toFixed(1)}Cr spent</p>
+          <p className="text-2xl font-bold text-purple-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
+          <p className="text-xs text-purple-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
         </div>
 
         <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
@@ -426,7 +426,7 @@ export default function ProjectsDashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget</p>
-                <p className="text-lg font-bold text-blue-900">₹{(project.budget / 10000000).toFixed(2)}Cr</p>
+                <p className="text-lg font-bold text-blue-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(2)}Cr</p>
                 <p className="text-xs text-blue-700 mt-1">
                   {(project.budget > 0 ? (project.spent / project.budget) * 100 : 0).toFixed(0)}% spent
                 </p>
@@ -434,7 +434,7 @@ export default function ProjectsDashboardPage() {
 
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
-                <p className="text-lg font-bold text-purple-900">₹{(project.spent / 10000000).toFixed(2)}Cr</p>
+                <p className="text-lg font-bold text-purple-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(2)}Cr</p>
                 <p className="text-xs text-purple-700 mt-1">To date</p>
               </div>
 
@@ -451,7 +451,7 @@ export default function ProjectsDashboardPage() {
                 <p className={`text-lg font-bold ${
                   project.forecast <= project.budget ? 'text-green-900' : 'text-red-900'
                 }`}>
-                  ₹{(project.forecast / 10000000).toFixed(2)}Cr
+                  ₹{((Number(project.forecast) || 0) / 10000000).toFixed(2)}Cr
                 </p>
                 <p className={`text-xs mt-1 ${
                   project.forecast <= project.budget ? 'text-green-700' : 'text-red-700'

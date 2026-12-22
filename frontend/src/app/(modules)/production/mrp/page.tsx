@@ -179,7 +179,7 @@ const MRPPage: React.FC = () => {
   const timePhases = useMemo(() => buildTimePhases(liveRequirements), [liveRequirements]);
 
   // Calculate Statistics — prefer live backend counts, fall back to reference rows.
-  const totalRequirements = mrpRequirements.reduce((sum, item) => sum + item.netRequirement, 0);
+  const totalRequirements = mrpRequirements.reduce((sum, item) => sum + (Number(item.netRequirement) || 0), 0);
   const shortageCount =
     (liveShortages?.length ?? 0) > 0
       ? liveShortages.length
@@ -187,7 +187,7 @@ const MRPPage: React.FC = () => {
   const purchaseSuggestionsCount =
     (livePlannedOrders?.length ?? 0) > 0 ? livePlannedOrders.length : purchaseSuggestions.length;
   const excessStockCount = excessStock.length;
-  const totalPurchaseValue = purchaseSuggestions.reduce((sum, item) => sum + item.totalCost, 0);
+  const totalPurchaseValue = purchaseSuggestions.reduce((sum, item) => sum + (Number(item.totalCost) || 0), 0);
 
   // Filter Requirements
   const filteredRequirements = mrpRequirements.filter((item) => {
@@ -1045,7 +1045,7 @@ const MRPPage: React.FC = () => {
                   <h4 className="text-sm font-semibold text-gray-900 mb-1">Excess Stock Summary</h4>
                   <p className="text-sm text-gray-700">
                     Total excess stock value: ₹
-                    {excessStock.reduce((sum, item) => sum + item.valueAmount, 0).toLocaleString()}
+                    {excessStock.reduce((sum, item) => sum + (Number(item.valueAmount) || 0), 0).toLocaleString()}
                   </p>
                   <p className="text-sm text-gray-700 mt-1">
                     Recommended actions: Review slow-moving items, plan consumption campaigns, adjust safety stock

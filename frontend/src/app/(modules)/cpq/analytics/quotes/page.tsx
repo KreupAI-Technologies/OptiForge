@@ -103,9 +103,9 @@ export default function CPQAnalyticsQuotesPage() {
   // Leaderboard (quote owner) and turnaround (created -> sent) from the API.
   const topPerformers = Array.isArray(data?.topPerformers) ? data!.topPerformers : []
   const turnaroundTime = Array.isArray(data?.turnaroundTime) ? data!.turnaroundTime : []
-  const sentCount = turnaroundTime.reduce((s, t) => s + t.count, 0)
-  const within8h = turnaroundTime.filter((t) => t.range === '< 2 hours' || t.range === '2-8 hours').reduce((s, t) => s + t.count, 0)
-  const slowest = turnaroundTime.filter((t) => t.range === '1-3 days' || t.range === '> 3 days').reduce((s, t) => s + t.count, 0)
+  const sentCount = turnaroundTime.reduce((s, t) => s + (Number(t.count) || 0), 0)
+  const within8h = turnaroundTime.filter((t) => t.range === '< 2 hours' || t.range === '2-8 hours').reduce((s, t) => s + (Number(t.count) || 0), 0)
+  const slowest = turnaroundTime.filter((t) => t.range === '1-3 days' || t.range === '> 3 days').reduce((s, t) => s + (Number(t.count) || 0), 0)
   const lastTwo = volumeTrend.slice(-2)
   const volumeChange =
     lastTwo.length === 2 && lastTwo[0].quotes > 0 ? Math.round(((lastTwo[1].quotes - lastTwo[0].quotes) / lastTwo[0].quotes) * 1000) / 10 : null

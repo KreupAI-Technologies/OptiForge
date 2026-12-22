@@ -457,7 +457,7 @@ export default function NumberSeriesMasterPage() {
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" /> Total Docs
             </div>
-            <div className="text-2xl font-bold text-purple-600">{(stats.totalGenerated / 1000).toFixed(1)}K</div>
+            <div className="text-2xl font-bold text-purple-600">{((Number(stats.totalGenerated) || 0) / 1000).toFixed(1)}K</div>
           </div>
         </div>
       </div>

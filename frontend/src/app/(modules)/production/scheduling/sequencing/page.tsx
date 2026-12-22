@@ -210,7 +210,7 @@ export default function ProductionSequencingPage() {
   const totalItems = sequences.length;
   const readyItems = sequences.filter(s => s.status === 'ready').length;
   const blockedItems = sequences.filter(s => s.status === 'blocked').length;
-  const totalSetupTime = sequences.reduce((sum, s) => sum + s.setupTime, 0);
+  const totalSetupTime = sequences.reduce((sum, s) => sum + (Number(s.setupTime) || 0), 0);
 
   return (
     <div className="w-full px-3 py-2">

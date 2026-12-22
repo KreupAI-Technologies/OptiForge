@@ -128,8 +128,8 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
       const inProgressTasks = tasksData.filter(t => t.status === 'In Progress' || t.status === 'in_progress').length
       const blockedTasks = tasksData.filter(t => t.status === 'Blocked' || t.status === 'blocked').length
 
-      const totalBudgetAllocated = budgetsData.reduce((sum, b) => sum + b.budgetAllocated, 0)
-      const totalBudgetSpent = budgetsData.reduce((sum, b) => sum + b.budgetSpent, 0)
+      const totalBudgetAllocated = budgetsData.reduce((sum, b) => sum + (Number(b.budgetAllocated) || 0), 0)
+      const totalBudgetSpent = budgetsData.reduce((sum, b) => sum + (Number(b.budgetSpent) || 0), 0)
 
       // Calculate days remaining
       const endDate = projectData.endDate ? new Date(projectData.endDate) : new Date()
@@ -297,10 +297,10 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
           </div>
           <div className="flex items-end gap-2">
             <span className="text-3xl font-bold text-gray-900">
-              ${(metrics.budget.spent / 1000).toFixed(1)}k
+              ${((Number(metrics.budget.spent) || 0) / 1000).toFixed(1)}k
             </span>
             <span className="text-sm text-gray-500 mb-1">
-              of ${(metrics.budget.allocated / 1000).toFixed(1)}k
+              of ${((Number(metrics.budget.allocated) || 0) / 1000).toFixed(1)}k
             </span>
           </div>
           <p className={`text-sm mt-2 ${metrics.budget.variance < 0 ? 'text-green-600' : 'text-red-600'}`}>

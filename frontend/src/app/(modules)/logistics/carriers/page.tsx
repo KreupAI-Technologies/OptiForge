@@ -120,10 +120,10 @@ export default function LogisticsCarriersPage() {
   // Calculate stats
   const stats = {
     activeCarriers: carriers.filter(c => c.status === 'active').length,
-    avgOnTimeRate: (carriers.filter(c => c.status === 'active').reduce((sum, c) => sum + c.on_time_percentage, 0) / (carriers.filter(c => c.status === 'active').length || 1)).toFixed(1),
-    totalShipments: carriers.reduce((sum, c) => sum + c.total_shipments, 0),
-    avgCostPerShipment: Math.round(carriers.reduce((sum, c) => sum + c.average_cost_per_shipment, 0) / (carriers.length || 1)),
-    activeShipments: carriers.reduce((sum, c) => sum + c.active_shipments, 0),
+    avgOnTimeRate: (carriers.filter(c => c.status === 'active').reduce((sum, c) => sum + (Number(c.on_time_percentage) || 0), 0) / (carriers.filter(c => c.status === 'active').length || 1)).toFixed(1),
+    totalShipments: carriers.reduce((sum, c) => sum + (Number(c.total_shipments) || 0), 0),
+    avgCostPerShipment: Math.round(carriers.reduce((sum, c) => sum + (Number(c.average_cost_per_shipment) || 0), 0) / (carriers.length || 1)),
+    activeShipments: carriers.reduce((sum, c) => sum + (Number(c.active_shipments) || 0), 0),
     topRated: carriers.filter(c => c.rating >= 4.5).length
   };
 

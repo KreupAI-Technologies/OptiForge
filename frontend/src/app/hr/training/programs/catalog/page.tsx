@@ -120,7 +120,7 @@ export default function ProgramCatalogPage() {
     total: rows.length,
     active: rows.filter(p => p.status === 'active').length,
     upcoming: rows.filter(p => p.status === 'upcoming').length,
-    totalEnrolled: rows.reduce((sum, p) => sum + p.enrolled, 0),
+    totalEnrolled: rows.reduce((sum, p) => sum + (Number(p.enrolled) || 0), 0),
     withCertification: rows.filter(p => p.certification).length
   };
 

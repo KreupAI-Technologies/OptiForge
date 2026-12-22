@@ -76,8 +76,8 @@ export default function ComplianceReportsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // derived: totals from the reference frameworks, open items from fetched list
-  const totalRequirements = regulatoryFrameworks.reduce((s, f) => s + f.total, 0);
-  const compliantRequirements = regulatoryFrameworks.reduce((s, f) => s + f.compliant, 0);
+  const totalRequirements = regulatoryFrameworks.reduce((s, f) => s + (Number(f.total) || 0), 0);
+  const compliantRequirements = regulatoryFrameworks.reduce((s, f) => s + (Number(f.compliant) || 0), 0);
   const complianceStats = {
     overallScore: totalRequirements
       ? Math.round((compliantRequirements / totalRequirements) * 1000) / 10

@@ -184,13 +184,13 @@ export default function MarketingCampaignsPage() {
   const stats = {
     totalCampaigns: campaigns.length,
     activeCampaigns: campaigns.filter(c => c.status === 'running').length,
-    totalBudget: campaigns.reduce((sum, c) => sum + c.budget, 0),
-    totalSpent: campaigns.reduce((sum, c) => sum + c.spent, 0),
-    totalReach: campaigns.reduce((sum, c) => sum + c.metrics.reach, 0),
-    totalConversions: campaigns.reduce((sum, c) => sum + c.metrics.conversions, 0),
-    totalRevenue: campaigns.reduce((sum, c) => sum + c.metrics.revenue, 0),
+    totalBudget: campaigns.reduce((sum, c) => sum + (Number(c.budget) || 0), 0),
+    totalSpent: campaigns.reduce((sum, c) => sum + (Number(c.spent) || 0), 0),
+    totalReach: campaigns.reduce((sum, c) => sum + (Number(c.metrics.reach) || 0), 0),
+    totalConversions: campaigns.reduce((sum, c) => sum + (Number(c.metrics.conversions) || 0), 0),
+    totalRevenue: campaigns.reduce((sum, c) => sum + (Number(c.metrics.revenue) || 0), 0),
     avgEngagement: campaigns.length > 0
-      ? campaigns.reduce((sum, c) => sum + c.metrics.engagement, 0) / (campaigns.length || 1)
+      ? campaigns.reduce((sum, c) => sum + (Number(c.metrics.engagement) || 0), 0) / (campaigns.length || 1)
       : 0
   };
 
@@ -348,7 +348,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <Users className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">{(stats.totalReach / 1000).toFixed(1)}K</div>
+          <div className="text-3xl font-bold mb-1">{((Number(stats.totalReach) || 0) / 1000).toFixed(1)}K</div>
           <div className="text-purple-100 text-sm">Total Reach</div>
         </div>
 
@@ -372,7 +372,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">${(stats.totalRevenue / 1000000).toFixed(2)}M</div>
+          <div className="text-3xl font-bold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
           <div className="text-pink-100 text-sm">Revenue</div>
         </div>
 
@@ -380,7 +380,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="w-8 h-8 opacity-80" />
           </div>
-          <div className="text-3xl font-bold mb-1">${(stats.totalBudget / 1000).toFixed(0)}K</div>
+          <div className="text-3xl font-bold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
           <div className="text-indigo-100 text-sm">Budget</div>
         </div>
 
@@ -598,7 +598,7 @@ export default function MarketingCampaignsPage() {
                       <DollarSign className="w-3 h-3" />
                       <span className="text-xs">Revenue</span>
                     </div>
-                    <div className="text-lg font-bold text-teal-900">${(campaign.metrics.revenue / 1000).toFixed(0)}K</div>
+                    <div className="text-lg font-bold text-teal-900">${((Number(campaign.metrics.revenue) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-pink-50 rounded-lg p-3">
@@ -654,7 +654,7 @@ export default function MarketingCampaignsPage() {
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-gray-600">Budget Progress</span>
                     <span className="font-medium text-gray-900">
-                      ${(campaign.spent / 1000).toFixed(1)}K / ${(campaign.budget / 1000).toFixed(0)}K
+                      ${((Number(campaign.spent) || 0) / 1000).toFixed(1)}K / ${((Number(campaign.budget) || 0) / 1000).toFixed(0)}K
                     </span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">

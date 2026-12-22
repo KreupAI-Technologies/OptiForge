@@ -129,7 +129,7 @@ export default function ProjectPlanningPage() {
     totalProjects: projects.length,
     inExecution: projects.filter((p) => p.status === 'in_execution').length,
     completed: projects.filter((p) => p.status === 'completed').length,
-    totalBudget: projects.reduce((sum, p) => sum + p.estimatedBudget, 0),
+    totalBudget: projects.reduce((sum, p) => sum + (Number(p.estimatedBudget) || 0), 0),
   };
 
   const formatIndianCurrency = (amount: number) => {

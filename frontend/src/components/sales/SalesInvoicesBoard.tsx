@@ -115,9 +115,9 @@ export default function SalesInvoicesBoard({
 
   const remindable = rows.filter(canRemind);
   const withEmail = remindable.filter((i) => i.customerEmail);
-  const totalAmount = rows.reduce((s, i) => s + i.totalAmount, 0);
-  const totalDue = rows.reduce((s, i) => s + i.amountDue, 0);
-  const collected = rows.reduce((s, i) => s + i.amountPaid, 0);
+  const totalAmount = rows.reduce((s, i) => s + (Number(i.totalAmount) || 0), 0);
+  const totalDue = rows.reduce((s, i) => s + (Number(i.amountDue) || 0), 0);
+  const collected = rows.reduce((s, i) => s + (Number(i.amountPaid) || 0), 0);
   const dueSoon = rows.filter((i) => canRemind(i) && daysToDue(i) <= 7).length;
   const avgOverdue = rows.length ? Math.round(rows.reduce((s, i) => s + Math.max(0, -daysToDue(i)), 0) / (rows.length || 1)) : 0;
   const awaitingApproval = rows.filter((i) => !i.isPosted).length;

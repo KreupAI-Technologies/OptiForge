@@ -86,21 +86,21 @@ export default function SalesForecastPage() {
 
   // Calculate quarterly totals
   const quarterlyStats = {
-    committed: forecastData.slice(0, 3).reduce((sum, period) => sum + period.committed, 0),
-    bestCase: forecastData.slice(0, 3).reduce((sum, period) => sum + period.bestCase, 0),
-    pipeline: forecastData.slice(0, 3).reduce((sum, period) => sum + period.pipeline, 0),
-    closed: forecastData.slice(0, 3).reduce((sum, period) => sum + period.closed, 0),
-    target: forecastData.slice(0, 3).reduce((sum, period) => sum + period.target, 0),
+    committed: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.committed) || 0), 0),
+    bestCase: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.bestCase) || 0), 0),
+    pipeline: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.pipeline) || 0), 0),
+    closed: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.closed) || 0), 0),
+    target: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.target) || 0), 0),
   };
 
   // Calculate team totals
   const teamStats = {
-    totalCommitted: teamForecast.reduce((sum, member) => sum + member.committed, 0),
-    totalBestCase: teamForecast.reduce((sum, member) => sum + member.bestCase, 0),
-    totalPipeline: teamForecast.reduce((sum, member) => sum + member.pipeline, 0),
-    totalQuota: teamForecast.reduce((sum, member) => sum + member.quota, 0),
+    totalCommitted: teamForecast.reduce((sum, member) => sum + (Number(member.committed) || 0), 0),
+    totalBestCase: teamForecast.reduce((sum, member) => sum + (Number(member.bestCase) || 0), 0),
+    totalPipeline: teamForecast.reduce((sum, member) => sum + (Number(member.pipeline) || 0), 0),
+    totalQuota: teamForecast.reduce((sum, member) => sum + (Number(member.quota) || 0), 0),
     avgWinRate: teamForecast.length
-      ? teamForecast.reduce((sum, member) => sum + member.winRate, 0) / (teamForecast.length || 1)
+      ? teamForecast.reduce((sum, member) => sum + (Number(member.winRate) || 0), 0) / (teamForecast.length || 1)
       : 0,
   };
 
@@ -157,7 +157,7 @@ export default function SalesForecastPage() {
             <CheckCircle className="h-5 w-5 text-green-600" />
           </div>
           <p className="text-2xl font-bold text-green-900">
-            ${(quarterlyStats.committed / 1000).toFixed(0)}K
+            ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
             <div
@@ -174,7 +174,7 @@ export default function SalesForecastPage() {
             <TrendingUp className="h-5 w-5 text-blue-600" />
           </div>
           <p className="text-2xl font-bold text-blue-900">
-            ${(quarterlyStats.bestCase / 1000).toFixed(0)}K
+            ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
             <div className={`text-sm font-semibold ${getAttainmentColor(bestCaseAttainment)}`}>
@@ -189,7 +189,7 @@ export default function SalesForecastPage() {
             <Target className="h-5 w-5 text-purple-600" />
           </div>
           <p className="text-2xl font-bold text-purple-900">
-            ${(quarterlyStats.pipeline / 1000).toFixed(0)}K
+            ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 text-sm text-purple-700">
             {(quarterlyStats.target ? (quarterlyStats.pipeline / quarterlyStats.target) * 100 : 0).toFixed(0)}% of target
@@ -202,7 +202,7 @@ export default function SalesForecastPage() {
             <Award className="h-5 w-5 text-indigo-600" />
           </div>
           <p className="text-2xl font-bold text-indigo-900">
-            ${(quarterlyStats.target / 1000).toFixed(0)}K
+            ${((Number(quarterlyStats.target) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 text-sm text-indigo-700">Q4 2025 Goal</div>
         </div>
@@ -213,7 +213,7 @@ export default function SalesForecastPage() {
             <DollarSign className="h-5 w-5 text-emerald-600" />
           </div>
           <p className="text-2xl font-bold text-emerald-900">
-            ${(quarterlyStats.closed / 1000).toFixed(0)}K
+            ${((Number(quarterlyStats.closed) || 0) / 1000).toFixed(0)}K
           </p>
           <div className="mt-2 flex items-center">
             <div className={`text-sm font-semibold ${getAttainmentColor(currentAttainment)}`}>
@@ -231,7 +231,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Committed (75%+ prob)</span>
               <span className="text-sm font-bold text-green-700">
-                ${(quarterlyStats.committed / 1000).toFixed(0)}K
+                ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -247,7 +247,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Best Case (40%+ prob)</span>
               <span className="text-sm font-bold text-blue-700">
-                ${(quarterlyStats.bestCase / 1000).toFixed(0)}K
+                ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -263,7 +263,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Pipeline (All)</span>
               <span className="text-sm font-bold text-purple-700">
-                ${(quarterlyStats.pipeline / 1000).toFixed(0)}K
+                ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -319,25 +319,25 @@ export default function SalesForecastPage() {
                 return (
                   <tr key={index} className="hover:bg-gray-50">
                     <td className="px-3 py-2 font-semibold text-gray-900">{period.month}</td>
-                    <td className="px-3 py-2 text-gray-700">${(period.target / 1000).toFixed(0)}K</td>
+                    <td className="px-3 py-2 text-gray-700">${((Number(period.target) || 0) / 1000).toFixed(0)}K</td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-green-700">
-                        ${(period.closed / 1000).toFixed(0)}K
+                        ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-green-600">
-                        ${(period.committed / 1000).toFixed(0)}K
+                        ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-blue-600">
-                        ${(period.bestCase / 1000).toFixed(0)}K
+                        ${((Number(period.bestCase) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-purple-600">
-                        ${(period.pipeline / 1000).toFixed(0)}K
+                        ${((Number(period.pipeline) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2 text-center">
@@ -421,20 +421,20 @@ export default function SalesForecastPage() {
                         <span className="font-semibold text-gray-900">{member.name}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-gray-700">${(member.quota / 1000).toFixed(0)}K</td>
+                    <td className="px-3 py-2 text-gray-700">${((Number(member.quota) || 0) / 1000).toFixed(0)}K</td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-green-600">
-                        ${(member.committed / 1000).toFixed(0)}K
+                        ${((Number(member.committed) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-blue-600">
-                        ${(member.bestCase / 1000).toFixed(0)}K
+                        ${((Number(member.bestCase) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="font-semibold text-purple-600">
-                        ${(member.pipeline / 1000).toFixed(0)}K
+                        ${((Number(member.pipeline) || 0) / 1000).toFixed(0)}K
                       </span>
                     </td>
                     <td className="px-3 py-2 text-center">

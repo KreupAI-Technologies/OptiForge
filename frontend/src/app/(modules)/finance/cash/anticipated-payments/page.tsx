@@ -240,9 +240,9 @@ export default function AnticipatedPaymentsPage() {
   };
 
   const stats = {
-    totalExpected: payments.reduce((sum, p) => sum + p.expectedAmount, 0),
-    totalPaid: payments.reduce((sum, p) => sum + p.paidAmount, 0),
-    totalPending: payments.reduce((sum, p) => sum + p.balanceAmount, 0),
+    totalExpected: payments.reduce((sum, p) => sum + (Number(p.expectedAmount) || 0), 0),
+    totalPaid: payments.reduce((sum, p) => sum + (Number(p.paidAmount) || 0), 0),
+    totalPending: payments.reduce((sum, p) => sum + (Number(p.balanceAmount) || 0), 0),
     overdueCount: payments.filter((p) => p.status === 'Overdue').length,
     thisWeek: payments.filter((p) => p.daysUntilDue >= 0 && p.daysUntilDue <= 7).length,
     requiresApproval: payments.filter((p) => p.requiresApproval && !p.isApproved).length,

@@ -151,7 +151,7 @@ export default function Page() {
     total: mockFurniture.length,
     allocated: mockFurniture.filter(f => f.status === 'allocated').length,
     available: mockFurniture.filter(f => f.status === 'available').length,
-    totalValue: mockFurniture.reduce((sum, f) => sum + f.cost, 0)
+    totalValue: mockFurniture.reduce((sum, f) => sum + (Number(f.cost) || 0), 0)
   }), [mockFurniture]);
 
   const statusColors = {
@@ -204,7 +204,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
           <p className="text-sm font-medium text-purple-600">Total Value</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalValue / 100000).toFixed(2)}L</p>
+          <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
         </div>
       </div>
 

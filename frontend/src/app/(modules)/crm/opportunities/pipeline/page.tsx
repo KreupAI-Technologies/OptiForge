@@ -209,15 +209,15 @@ export default function OpportunitiesPipelinePage() {
   const openOpps = allOpportunities.filter((o) => !o.stage.includes('closed'));
   const stats = {
     totalOpportunities: openOpps.length,
-    totalValue: openOpps.reduce((sum, o) => sum + o.value, 0),
+    totalValue: openOpps.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
     weightedValue: openOpps.reduce((sum, o) => sum + o.value * (o.probability / 100), 0),
     avgDealSize: openOpps.length
-      ? openOpps.reduce((sum, o) => sum + o.value, 0) / (openOpps.length || 1)
+      ? openOpps.reduce((sum, o) => sum + (Number(o.value) || 0), 0) / (openOpps.length || 1)
       : 0,
     wonDeals: allOpportunities.filter((o) => o.stage === 'closed-won').length,
     wonValue: allOpportunities
       .filter((o) => o.stage === 'closed-won')
-      .reduce((sum, o) => sum + o.value, 0),
+      .reduce((sum, o) => sum + (Number(o.value) || 0), 0),
   };
 
   // Handle drag and drop
@@ -300,7 +300,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600">Pipeline Value</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">${(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-green-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <DollarSign className="h-8 w-8 text-green-600" />
           </div>
@@ -310,7 +310,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Weighted Value</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">${(stats.weightedValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <TrendingUp className="h-8 w-8 text-purple-600" />
           </div>
@@ -320,7 +320,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-indigo-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">${(stats.avgDealSize / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <BarChart3 className="h-8 w-8 text-indigo-600" />
           </div>
@@ -340,7 +340,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-teal-600">Won Value</p>
-              <p className="text-2xl font-bold text-teal-900 mt-1">${(stats.wonValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-teal-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <CheckCircle className="h-8 w-8 text-teal-600" />
           </div>
@@ -386,7 +386,7 @@ export default function OpportunitiesPipelinePage() {
         <DragDropContext onDragEnd={handleDragEnd}>
           <div className="flex space-x-4 overflow-x-auto pb-4">
             {pipelineData.map((stage) => {
-              const stageValue = (stage.opportunities ?? []).reduce((sum, opp) => sum + opp.value, 0);
+              const stageValue = (stage.opportunities ?? []).reduce((sum, opp) => sum + (Number(opp.value) || 0), 0);
               const stageCount = (stage.opportunities ?? []).length;
 
               return (
@@ -434,7 +434,7 @@ export default function OpportunitiesPipelinePage() {
                                   <div className="flex items-center space-x-2">
                                     {getPriorityIcon(opportunity.priority)}
                                     <span className="text-lg font-bold text-gray-900">
-                                      ${(opportunity.value / 1000).toFixed(0)}K
+                                      ${((Number(opportunity.value) || 0) / 1000).toFixed(0)}K
                                     </span>
                                   </div>
                                   <span className="text-xs font-semibold px-2 py-1 bg-blue-100 text-blue-700 rounded">
@@ -539,7 +539,7 @@ export default function OpportunitiesPipelinePage() {
                       {stages.find((s) => s.id === opp.stage)?.name}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-semibold text-gray-900">${(opp.value / 1000).toFixed(0)}K</td>
+                  <td className="px-3 py-2 font-semibold text-gray-900">${((Number(opp.value) || 0) / 1000).toFixed(0)}K</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">

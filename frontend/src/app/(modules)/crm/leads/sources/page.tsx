@@ -194,13 +194,13 @@ export default function LeadSourcesPage() {
   }, [parents, childrenByParent, searchQuery, categoryFilter, sortBy]);
 
   const stats = {
-    totalLeads: sources.reduce((sum, s) => sum + s.totalLeads, 0),
-    qualifiedLeads: sources.reduce((sum, s) => sum + s.qualifiedLeads, 0),
+    totalLeads: sources.reduce((sum, s) => sum + (Number(s.totalLeads) || 0), 0),
+    qualifiedLeads: sources.reduce((sum, s) => sum + (Number(s.qualifiedLeads) || 0), 0),
     avgConversion: (sources.length
-      ? sources.reduce((sum, s) => sum + s.conversionRate, 0) / (sources.length || 1)
+      ? sources.reduce((sum, s) => sum + (Number(s.conversionRate) || 0), 0) / (sources.length || 1)
       : 0
     ).toFixed(1),
-    totalValue: sources.reduce((sum, s) => sum + s.totalValue, 0),
+    totalValue: sources.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
   };
 
   function toggleExpand(id: string) {
@@ -300,7 +300,7 @@ export default function LeadSourcesPage() {
             <div>
               <p className="text-sm font-medium text-indigo-600">Total Value</p>
               <p className="text-2xl font-bold text-indigo-900 mt-1">
-                ${(stats.totalValue / 1000000).toFixed(1)}M
+                ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
               </p>
             </div>
             <DollarSign className="h-8 w-8 text-indigo-600" />
@@ -461,7 +461,7 @@ export default function LeadSourcesPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 font-semibold text-gray-900">
-                      ${(agg.totalValue / 1000).toFixed(0)}K
+                      ${((Number(agg.totalValue) || 0) / 1000).toFixed(0)}K
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center space-x-1">
@@ -555,7 +555,7 @@ export default function LeadSourcesPage() {
                         </span>
                       </td>
                       <td className="px-3 py-2 font-semibold text-gray-900">
-                        ${(child.totalValue / 1000).toFixed(0)}K
+                        ${((Number(child.totalValue) || 0) / 1000).toFixed(0)}K
                       </td>
                       <td className="px-3 py-2">
                         <div className="flex items-center space-x-1">

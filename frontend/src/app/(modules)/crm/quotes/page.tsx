@@ -108,13 +108,13 @@ export default function QuotesPage() {
 
   const stats = {
     totalQuotes: quotes.length,
-    totalValue: quotes.reduce((sum, q) => sum + q.finalAmount, 0),
+    totalValue: quotes.reduce((sum, q) => sum + (Number(q.finalAmount) || 0), 0),
     sent: quotes.filter(q => ['sent', 'viewed', 'accepted'].includes(q.status)).length,
     accepted: quotes.filter(q => q.status === 'accepted').length,
     acceptanceRate: quotes.filter(q => ['sent', 'viewed', 'accepted', 'rejected'].includes(q.status)).length > 0
       ? (quotes.filter(q => q.status === 'accepted').length / quotes.filter(q => ['sent', 'viewed', 'accepted', 'rejected'].includes(q.status)).length) * 100
       : 0,
-    avgDealSize: quotes.length > 0 ? quotes.reduce((sum, q) => sum + q.finalAmount, 0) / (quotes.length || 1) : 0,
+    avgDealSize: quotes.length > 0 ? quotes.reduce((sum, q) => sum + (Number(q.finalAmount) || 0), 0) / (quotes.length || 1) : 0,
   };
 
   const getStatusColor = (status: string) => {
@@ -261,7 +261,7 @@ export default function QuotesPage() {
             <div className="flex items-center justify-between mb-2">
               <DollarSign className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.totalValue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-green-100">Total Value</div>
           </div>
 
@@ -293,7 +293,7 @@ export default function QuotesPage() {
             <div className="flex items-center justify-between mb-2">
               <DollarSign className="w-8 h-8 opacity-80" />
             </div>
-            <div className="text-3xl font-bold mb-1">${(stats.avgDealSize / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-pink-100">Avg Deal Size</div>
           </div>
         </div>
@@ -424,19 +424,19 @@ export default function QuotesPage() {
                 <div className="grid grid-cols-4 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3">
                     <div className="text-xs text-blue-600 mb-1">Original Amount</div>
-                    <div className="text-lg font-bold text-blue-900">${(quote.amount / 1000).toFixed(0)}K</div>
+                    <div className="text-lg font-bold text-blue-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Discount</div>
                     <div className="text-lg font-bold text-orange-900">
-                      {quote.discount > 0 ? `$${(quote.discount / 1000).toFixed(0)}K (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
+                      {quote.discount > 0 ? `$${((Number(quote.discount) || 0) / 1000).toFixed(0)}K (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
                     </div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
                     <div className="text-xs text-green-600 mb-1">Final Amount</div>
-                    <div className="text-lg font-bold text-green-900">${(quote.finalAmount / 1000).toFixed(0)}K</div>
+                    <div className="text-lg font-bold text-green-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</div>
                   </div>
 
                   <div className="bg-purple-50 rounded-lg p-3">

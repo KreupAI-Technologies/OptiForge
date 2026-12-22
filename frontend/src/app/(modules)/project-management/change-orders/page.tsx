@@ -83,7 +83,7 @@ export default function ChangeOrdersPage() {
   underReview: changeOrders.filter(o => o.status === 'Submitted').length,
   approved: changeOrders.filter(o => o.status === 'Approved').length,
   rejected: changeOrders.filter(o => o.status === 'Rejected').length,
-  totalCostImpact: changeOrders.reduce((sum, o) => sum + o.impactOnCost, 0),
+  totalCostImpact: changeOrders.reduce((sum, o) => sum + (Number(o.impactOnCost) || 0), 0),
   avgScheduleImpact: (changeOrders.length > 0
    ? changeOrders.reduce((sum, o) => sum + Math.abs(o.impactOnSchedule), 0) / (changeOrders.length || 1)
    : 0).toFixed(1),
@@ -348,7 +348,7 @@ export default function ChangeOrdersPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Cost Impact</p>
-       <p className="text-2xl font-bold text-purple-600">₹{(stats.totalCostImpact / 100000).toFixed(1)}L</p>
+       <p className="text-2xl font-bold text-purple-600">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
       </div>
       <DollarSign className="h-8 w-8 text-purple-600" />
      </div>
@@ -462,7 +462,7 @@ export default function ChangeOrdersPage() {
          </td>
          <td className="px-4 py-4 text-right">
           <div className="text-sm font-medium text-gray-900">
-           ₹{(order.impactOnCost / 100000).toFixed(2)}L
+           ₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L
           </div>
          </td>
          <td className="px-4 py-4 text-center">
@@ -639,15 +639,15 @@ export default function ChangeOrdersPage() {
          <div className="space-y-2">
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Original Budget:</span>
-           <span className="font-medium">₹{(selectedOrder.originalBudget / 100000).toFixed(2)}L</span>
+           <span className="font-medium">₹{((Number(selectedOrder.originalBudget) || 0) / 100000).toFixed(2)}L</span>
           </div>
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Revised Budget:</span>
-           <span className="font-medium">₹{(selectedOrder.revisedBudget / 100000).toFixed(2)}L</span>
+           <span className="font-medium">₹{((Number(selectedOrder.revisedBudget) || 0) / 100000).toFixed(2)}L</span>
           </div>
           <div className="flex justify-between text-sm border-t pt-2">
            <span className="text-gray-900 font-semibold">Impact:</span>
-           <span className="font-bold text-red-600">+₹{(selectedOrder.impactOnCost / 100000).toFixed(2)}L</span>
+           <span className="font-bold text-red-600">+₹{((Number(selectedOrder.impactOnCost) || 0) / 100000).toFixed(2)}L</span>
           </div>
          </div>
         </div>

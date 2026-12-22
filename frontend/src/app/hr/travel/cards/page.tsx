@@ -91,10 +91,10 @@ export default function Page() {
     totalCards: rows.length,
     activeCards: rows.filter(c => c.status === 'active').length,
     blockedCards: rows.filter(c => c.status === 'blocked').length,
-    totalLimit: rows.reduce((sum, c) => sum + c.creditLimit, 0),
-    totalOutstanding: rows.reduce((sum, c) => sum + c.currentBalance, 0),
-    availableLimit: rows.reduce((sum, c) => sum + c.availableLimit, 0),
-    monthlySpend: rows.reduce((sum, c) => sum + c.monthlySpend, 0)
+    totalLimit: rows.reduce((sum, c) => sum + (Number(c.creditLimit) || 0), 0),
+    totalOutstanding: rows.reduce((sum, c) => sum + (Number(c.currentBalance) || 0), 0),
+    availableLimit: rows.reduce((sum, c) => sum + (Number(c.availableLimit) || 0), 0),
+    monthlySpend: rows.reduce((sum, c) => sum + (Number(c.monthlySpend) || 0), 0)
   };
 
   const getStatusColor = (status: string) => {
@@ -237,7 +237,7 @@ export default function Page() {
         <div>
           <div className="text-sm font-bold text-red-600">₹{v.toLocaleString('en-IN')}</div>
           <div className="text-xs text-gray-500">
-            Available: ₹{(row.availableLimit / 1000).toFixed(0)}k
+            Available: ₹{((Number(row.availableLimit) || 0) / 1000).toFixed(0)}k
           </div>
         </div>
       )
@@ -354,7 +354,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Limit</p>
-              <p className="text-xl font-bold text-indigo-600">₹{(stats.totalLimit / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-bold text-indigo-600">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-10 w-10 text-indigo-400" />
           </div>
@@ -363,7 +363,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Outstanding</p>
-              <p className="text-xl font-bold text-orange-600">₹{(stats.totalOutstanding / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-bold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000).toFixed(0)}k</p>
             </div>
             <AlertCircle className="h-10 w-10 text-orange-400" />
           </div>
@@ -372,7 +372,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xl font-bold text-purple-600">₹{(stats.availableLimit / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-bold text-purple-600">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-10 w-10 text-purple-400" />
           </div>
@@ -381,7 +381,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Monthly Spend</p>
-              <p className="text-xl font-bold text-teal-600">₹{(stats.monthlySpend / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-bold text-teal-600">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
             </div>
             <Calendar className="h-10 w-10 text-teal-400" />
           </div>

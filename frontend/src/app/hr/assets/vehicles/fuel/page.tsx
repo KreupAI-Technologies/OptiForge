@@ -187,9 +187,9 @@ export default function Page() {
 
   const stats = useMemo(() => ({
     totalRecords: mockRecords.length,
-    totalQuantity: mockRecords.reduce((sum, r) => sum + r.quantity, 0),
-    totalCost: mockRecords.reduce((sum, r) => sum + r.totalCost, 0),
-    avgCostPerLiter: mockRecords.length ? mockRecords.reduce((sum, r) => sum + r.pricePerLiter, 0) / (mockRecords.length || 1) : 0
+    totalQuantity: mockRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0),
+    totalCost: mockRecords.reduce((sum, r) => sum + (Number(r.totalCost) || 0), 0),
+    avgCostPerLiter: mockRecords.length ? mockRecords.reduce((sum, r) => sum + (Number(r.pricePerLiter) || 0), 0) / (mockRecords.length || 1) : 0
   }), [mockRecords]);
 
   const fuelTypeColors = {

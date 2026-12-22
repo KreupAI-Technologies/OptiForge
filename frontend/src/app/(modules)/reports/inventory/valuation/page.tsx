@@ -70,25 +70,25 @@ export default function InventoryValuationReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
                     title="Total Inventory Value"
-                    value={`₹${(data.totalValue / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.totalValue) || 0) / 100000).toFixed(1)}L`}
                     color="blue"
                     onClick={() => router.push('/reports/inventory/valuation/category')}
                 />
                 <ClickableKPICard
                     title="Raw Materials"
-                    value={`₹${(data.rawMaterials / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.rawMaterials) || 0) / 100000).toFixed(1)}L`}
                     color="green"
                     onClick={() => router.push('/reports/inventory/stock/category?class=Raw%20Materials')}
                 />
                 <ClickableKPICard
                     title="Work in Progress"
-                    value={`₹${(data.wip / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.wip) || 0) / 100000).toFixed(1)}L`}
                     color="orange"
                     onClick={() => router.push('/reports/inventory/stock/category?class=WIP')}
                 />
                 <ClickableKPICard
                     title="Finished Goods"
-                    value={`₹${(data.finishedGoods / 100000).toFixed(1)}L`}
+                    value={`₹${((Number(data.finishedGoods) || 0) / 100000).toFixed(1)}L`}
                     color="purple"
                     onClick={() => router.push('/reports/inventory/stock/category?class=Finished%20Goods')}
                 />

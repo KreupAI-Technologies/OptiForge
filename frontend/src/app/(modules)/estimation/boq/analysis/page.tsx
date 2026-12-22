@@ -190,16 +190,16 @@ export default function BOQAnalysisPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
             <p className="text-sm text-blue-700 mb-1">Total Project Value</p>
-            <p className="text-2xl font-bold text-blue-900">₹{(selectedProjectData.totalValue / 100000).toFixed(2)}L</p>
+            <p className="text-2xl font-bold text-blue-900">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
           </div>
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
             <p className="text-sm text-green-700 mb-1">Material Cost</p>
-            <p className="text-2xl font-bold text-green-900">₹{(selectedProjectData.materialCost / 100000).toFixed(2)}L</p>
+            <p className="text-2xl font-bold text-green-900">₹{((Number(selectedProjectData.materialCost) || 0) / 100000).toFixed(2)}L</p>
             <p className="text-xs text-green-700 mt-1">{percentText(selectedProjectData.materialCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
             <p className="text-sm text-purple-700 mb-1">Labor Cost</p>
-            <p className="text-2xl font-bold text-purple-900">₹{(selectedProjectData.laborCost / 100000).toFixed(2)}L</p>
+            <p className="text-2xl font-bold text-purple-900">₹{((Number(selectedProjectData.laborCost) || 0) / 100000).toFixed(2)}L</p>
             <p className="text-xs text-purple-700 mt-1">{percentText(selectedProjectData.laborCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
@@ -222,7 +222,7 @@ export default function BOQAnalysisPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-700">{item.label}</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-600">₹{(item.value / 100000).toFixed(2)}L</span>
+                  <span className="text-gray-600">₹{((Number(item.value) || 0) / 100000).toFixed(2)}L</span>
                   <span className="font-semibold text-gray-900 w-16 text-right">{Number(item.percentage ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
@@ -260,7 +260,7 @@ export default function BOQAnalysisPage() {
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div className="bg-blue-50 rounded-lg p-2 border border-blue-200">
                   <p className="text-xs text-blue-700">Value</p>
-                  <p className="font-bold text-blue-900">₹{(category.value / 100000).toFixed(2)}L</p>
+                  <p className="font-bold text-blue-900">₹{((Number(category.value) || 0) / 100000).toFixed(2)}L</p>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-2 border border-purple-200">
                   <p className="text-xs text-purple-700">% of Total</p>
@@ -294,7 +294,7 @@ export default function BOQAnalysisPage() {
             </div>
             <h3 className="font-semibold text-indigo-900">Total Investment</h3>
           </div>
-          <p className="text-3xl font-bold text-indigo-900 mb-2">₹{(selectedProjectData.totalValue / 100000).toFixed(2)}L</p>
+          <p className="text-3xl font-bold text-indigo-900 mb-2">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
           <div className="space-y-1 text-sm">
             <p className="text-indigo-700">Direct Costs: ₹{((selectedProjectData.materialCost + selectedProjectData.laborCost) / 100000).toFixed(2)}L</p>
             <p className="text-indigo-700">Indirect Costs: ₹{((selectedProjectData.overheadCost + selectedProjectData.contingency) / 100000).toFixed(2)}L</p>
@@ -322,10 +322,10 @@ export default function BOQAnalysisPage() {
             </div>
             <h3 className="font-semibold text-orange-900">Risk Buffer</h3>
           </div>
-          <p className="text-3xl font-bold text-orange-900 mb-2">₹{(selectedProjectData.contingency / 1000).toFixed(0)}K</p>
+          <p className="text-3xl font-bold text-orange-900 mb-2">₹{((Number(selectedProjectData.contingency) || 0) / 1000).toFixed(0)}K</p>
           <div className="space-y-1 text-sm">
             <p className="text-orange-700">Contingency: {percentText(selectedProjectData.contingency, selectedProjectData.totalValue, 1)}%</p>
-            <p className="text-orange-700">Overhead: ₹{(selectedProjectData.overheadCost / 1000).toFixed(0)}K</p>
+            <p className="text-orange-700">Overhead: ₹{((Number(selectedProjectData.overheadCost) || 0) / 1000).toFixed(0)}K</p>
           </div>
         </div>
       </div>

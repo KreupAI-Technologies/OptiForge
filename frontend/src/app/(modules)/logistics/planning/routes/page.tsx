@@ -54,7 +54,7 @@ const mapServiceRouteToUI = (route: ServiceRoute, trips: Trip[]): RouteDetails =
   const delayedTrips = routeTrips.filter(t => t.status === 'Delayed' || (t.delays && (t.delays ?? []).length > 0));
 
   const avgDelay = delayedTrips.length > 0
-    ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + d.duration, 0) || 0), 0) / (delayedTrips.length || 1)
+    ? delayedTrips.reduce((sum, t) => sum + (t.delays?.reduce((s, d) => s + (Number(d.duration) || 0), 0) || 0), 0) / (delayedTrips.length || 1)
     : 0;
 
   const onTime = completedTrips.filter(t => !(t.delays && (t.delays ?? []).length > 0)).length;
@@ -280,12 +280,12 @@ export default function RoutePlanningPage() {
   };
 
   const activeRoutes = routes.filter(r => r.status === 'active').length;
-  const totalActiveTrips = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.activeTrips, 0);
+  const totalActiveTrips = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.activeTrips) || 0), 0);
   const measured = routes.filter(r => r.status === 'active' && r.reliability !== null);
   const avgReliability = measured.length
     ? (measured.reduce((sum, r) => sum + (r.reliability ?? 0), 0) / (measured.length || 1)).toFixed(1)
     : null;
-  const totalDistance = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + r.distance, 0);
+  const totalDistance = routes.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.distance) || 0), 0);
 
   const filteredRoutes = routes.filter(route => {
     const matchesSearch = (route.routeCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -517,10 +517,10 @@ export default function RoutePlanningPage() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     <div className="flex items-center space-x-1 text-sm font-medium text-gray-900">
                       <DollarSign className="w-4 h-4 text-gray-400" />
-                      <span>₹{(route.routeCost / 1000).toFixed(1)}K</span>
+                      <span>₹{((Number(route.routeCost) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      Fuel: ₹{(route.fuelCost / 1000).toFixed(1)}K | Toll: ₹{(route.tollCost / 1000).toFixed(1)}K
+                      Fuel: ₹{((Number(route.fuelCost) || 0) / 1000).toFixed(1)}K | Toll: ₹{((Number(route.tollCost) || 0) / 1000).toFixed(1)}K
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

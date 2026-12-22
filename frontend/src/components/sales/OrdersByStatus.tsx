@@ -119,7 +119,7 @@ export default function OrdersByStatus({
       statuses.includes(o.status) ? list.map((x) => (x.id === o.id ? o : x)) : list.filter((x) => x.id !== o.id),
     );
 
-  const total = orders.reduce((s, o) => s + o.totalAmount, 0);
+  const total = orders.reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
   const late = orders.filter(isLate).length;
 
   const exportRows = () =>

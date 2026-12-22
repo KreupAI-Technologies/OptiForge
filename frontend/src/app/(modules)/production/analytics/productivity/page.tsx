@@ -325,7 +325,7 @@ export default function ProductivityAnalytics() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600">Cost per Labour Hour</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{(metrics.valueAddedPerHour / 1000).toFixed(1)}K</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(metrics.valueAddedPerHour) || 0) / 1000).toFixed(1)}K</p>
               <p className="text-xs text-orange-700 mt-1">per productive hour</p>
             </div>
             <DollarSign className="h-10 w-10 text-orange-600" />

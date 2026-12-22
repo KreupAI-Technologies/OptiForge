@@ -117,11 +117,11 @@ export default function LeadScoringPage() {
   });
 
   const stats = {
-    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + l.score, 0) / (leads.length || 1)) : 0,
+    avgScore: leads.length ? Math.round(leads.reduce((sum, l) => sum + (Number(l.score) || 0), 0) / (leads.length || 1)) : 0,
     highScore: leads.filter((l) => l.score >= 75).length,
     mediumScore: leads.filter((l) => l.score >= 50 && l.score < 75).length,
     lowScore: leads.filter((l) => l.score < 50).length,
-    totalValue: leads.reduce((sum, l) => sum + l.value, 0),
+    totalValue: leads.reduce((sum, l) => sum + (Number(l.value) || 0), 0),
   };
 
   const getScoreColor = (score: number) => {
@@ -197,7 +197,7 @@ export default function LeadScoringPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-indigo-600">Total Value</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">${(stats.totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
             <DollarSign className="h-8 w-8 text-indigo-600" />
           </div>

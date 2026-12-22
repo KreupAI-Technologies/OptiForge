@@ -568,7 +568,7 @@ export default function SiteIssuesPage() {
          <td className="px-4 py-4">
           <div className="text-xs">
            {issue.costImpact > 0 && (
-            <div className="text-red-600">Cost: ₹{(issue.costImpact / 1000).toFixed(1)}K</div>
+            <div className="text-red-600">Cost: ₹{((Number(issue.costImpact) || 0) / 1000).toFixed(1)}K</div>
            )}
            {issue.scheduleImpact > 0 && (
             <div className="text-orange-600">Schedule: +{issue.scheduleImpact}d</div>

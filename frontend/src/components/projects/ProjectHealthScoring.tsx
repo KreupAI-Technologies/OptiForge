@@ -118,7 +118,7 @@ function planToHealth(p: PmProjectPlan): ProjectHealth {
 
   const overallScore = Math.round(
     metrics.reduce((sum, m) => sum + m.score * m.weight, 0) /
-      metrics.reduce((sum, m) => sum + m.weight, 0),
+      metrics.reduce((sum, m) => sum + (Number(m.weight) || 0), 0),
   );
 
   return {
@@ -234,7 +234,7 @@ export default function ProjectHealthScoring() {
             <p className="text-gray-600 mt-1">AI-powered health monitoring with predictive analytics</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-gray-600" suppressHydrationWarning>
               Last updated: {new Date().toLocaleTimeString()}
             </div>
             <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>

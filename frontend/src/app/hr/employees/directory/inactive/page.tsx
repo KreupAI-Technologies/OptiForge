@@ -242,7 +242,7 @@ export default function InactiveEmployeesPage() {
     const termination = employees.filter(e => e.separationType === 'termination').length;
     const retirement = employees.filter(e => e.separationType === 'retirement').length;
     const rehireEligible = employees.filter(e => e.rehireEligible).length;
-    const avgServiceYears = total ? employees.reduce((sum, e) => sum + e.yearsOfService, 0) / total : 0;
+    const avgServiceYears = total ? employees.reduce((sum, e) => sum + (Number(e.yearsOfService) || 0), 0) / total : 0;
     const pendingClearance = employees.filter(e => !e.fnfSettled || !e.assetsReturned).length;
     return { total, resignation, termination, retirement, rehireEligible, avgServiceYears, pendingClearance };
   }, [employees]);

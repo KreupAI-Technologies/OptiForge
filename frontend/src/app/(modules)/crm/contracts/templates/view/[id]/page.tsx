@@ -195,7 +195,7 @@ export default function ViewTemplatePage() {
           <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
             <div className="text-3xl font-bold mb-1">
-              ${(template.defaultValue / 1000).toFixed(0)}K
+              ${((Number(template.defaultValue) || 0) / 1000).toFixed(0)}K
             </div>
             <div className="text-blue-100">Default Value</div>
           </div>

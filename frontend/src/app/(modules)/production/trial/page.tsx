@@ -137,7 +137,7 @@ export default function TrialInstallationPage() {
         total: trials.length,
         completed: trials.filter((t) => t.status === 'Completed').length,
         inProgress: trials.filter((t) => t.status === 'In Progress').length,
-        issuesFound: trials.reduce((sum, t) => sum + t.issuesFound, 0),
+        issuesFound: trials.reduce((sum, t) => sum + (Number(t.issuesFound) || 0), 0),
     };
 
     return (

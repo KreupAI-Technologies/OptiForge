@@ -170,7 +170,7 @@ export default function GanttChartPage() {
   const totalTasks = tasks.length;
   const inProgress = tasks.filter(t => t.status === 'in-progress').length;
   const delayed = tasks.filter(t => t.status === 'delayed').length;
-  const avgProgress = tasks.reduce((sum, t) => sum + t.progress, 0) / totalTasks;
+  const avgProgress = tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / totalTasks;
 
   return (
     <div className="w-full px-3 py-2">

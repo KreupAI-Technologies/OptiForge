@@ -515,7 +515,7 @@ export default function ProjectTemplatesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Usage</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         {templates.reduce((sum, t) => sum + t.usageCount, 0)}
+         {templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Projects created</p>
        </div>

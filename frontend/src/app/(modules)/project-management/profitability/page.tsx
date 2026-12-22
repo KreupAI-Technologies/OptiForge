@@ -122,9 +122,9 @@ export default function ProfitabilityAnalysisPage() {
   // Calculate overall metrics
   const metrics: ProfitabilityMetrics = {
     totalProjects: mockProjects.length,
-    totalRevenue: mockProjects.reduce((sum, p) => sum + p.actualRevenue, 0),
-    totalCost: mockProjects.reduce((sum, p) => sum + p.actualCost + p.indirectCosts.total, 0),
-    totalProfit: mockProjects.reduce((sum, p) => sum + p.netProfit, 0),
+    totalRevenue: mockProjects.reduce((sum, p) => sum + (Number(p.actualRevenue) || 0), 0),
+    totalCost: mockProjects.reduce((sum, p) => sum + (Number(p.actualCost) || 0) + (Number(p.indirectCosts?.total) || 0), 0),
+    totalProfit: mockProjects.reduce((sum, p) => sum + (Number(p.netProfit) || 0), 0),
     avgGrossMargin: mockProjects.reduce((sum, p) => sum + (Number(p.grossMargin) || 0), 0) / (mockProjects.length || 1),
     avgNetMargin: mockProjects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (mockProjects.length || 1),
     profitableProjects: mockProjects.filter(p => p.netProfit > 0).length,
@@ -320,7 +320,7 @@ export default function ProfitabilityAnalysisPage() {
               <div>
                 <p className="text-sm text-gray-600">Total Revenue</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  ₹{(metrics.totalRevenue / 10000000).toFixed(2)}Cr
+                  ₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(2)}Cr
                 </p>
                 <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                   <ArrowUpRight className="w-3 h-3" />
@@ -338,10 +338,10 @@ export default function ProfitabilityAnalysisPage() {
               <div>
                 <p className="text-sm text-gray-600">Total Profit</p>
                 <p className="text-2xl font-bold text-green-600 mt-1">
-                  ₹{(metrics.totalProfit / 10000000).toFixed(2)}Cr
+                  ₹{((Number(metrics.totalProfit) || 0) / 10000000).toFixed(2)}Cr
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Cost: ₹{(metrics.totalCost / 10000000).toFixed(2)}Cr
+                  Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(2)}Cr
                 </p>
               </div>
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -498,23 +498,23 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <div className="text-sm font-medium text-gray-900">
-                      ₹{(project.contractValue / 100000).toFixed(2)}L
+                      ₹{((Number(project.contractValue) || 0) / 100000).toFixed(2)}L
                     </div>
                     <div className="text-xs text-gray-500">
-                      Budget: ₹{(project.totalBudget / 100000).toFixed(2)}L
+                      Budget: ₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <div className="text-sm text-gray-900">
-                      ₹{(project.actualCost / 100000).toFixed(2)}L
+                      ₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L
                     </div>
                     <div className="text-xs text-gray-500">
-                      + ₹{(project.indirectCosts.total / 100000).toFixed(2)}L indirect
+                      + ₹{((Number(project.indirectCosts?.total) || 0) / 100000).toFixed(2)}L indirect
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <div className={`text-sm font-medium ${project.grossProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{(project.grossProfit / 100000).toFixed(2)}L
+                      ₹{((Number(project.grossProfit) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">
@@ -524,7 +524,7 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right">
                     <div className={`text-sm font-medium ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{(project.netProfit / 100000).toFixed(2)}L
+                      ₹{((Number(project.netProfit) || 0) / 100000).toFixed(2)}L
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">
@@ -537,7 +537,7 @@ export default function ProfitabilityAnalysisPage() {
                       {project.paymentStatus}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">
-                      Outstanding: ₹{(project.outstandingAmount / 100000).toFixed(1)}L
+                      Outstanding: ₹{((Number(project.outstandingAmount) || 0) / 100000).toFixed(1)}L
                     </div>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-center">

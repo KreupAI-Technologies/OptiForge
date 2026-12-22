@@ -376,7 +376,7 @@ export default function TrialBalancePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-orange-600">Total Debits</p>
-                  <p className="text-2xl font-bold text-orange-900 mt-1">₹{(totals.totalClosingDebit / 1000).toFixed(0)}K</p>
+                  <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(totals.totalClosingDebit) || 0) / 1000).toFixed(0)}K</p>
                 </div>
                 <ArrowUpCircle className="h-8 w-8 text-orange-600" />
               </div>
@@ -386,7 +386,7 @@ export default function TrialBalancePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-green-600">Total Credits</p>
-                  <p className="text-2xl font-bold text-green-900 mt-1">₹{(totals.totalClosingCredit / 1000).toFixed(0)}K</p>
+                  <p className="text-2xl font-bold text-green-900 mt-1">₹{((Number(totals.totalClosingCredit) || 0) / 1000).toFixed(0)}K</p>
                 </div>
                 <ArrowDownCircle className="h-8 w-8 text-green-600" />
               </div>

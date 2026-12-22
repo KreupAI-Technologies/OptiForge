@@ -116,16 +116,16 @@ export default function TrainingSummaryPage() {
   }, []);
 
   const overallStats = {
-    totalEmployees: mockDepartmentData.reduce((sum, d) => sum + d.employees, 0),
-    totalProgramsCompleted: mockDepartmentData.reduce((sum, d) => sum + d.programsCompleted, 0),
-    totalProgramsInProgress: mockDepartmentData.reduce((sum, d) => sum + d.programsInProgress, 0),
-    totalHours: mockDepartmentData.reduce((sum, d) => sum + d.totalHours, 0),
-    totalCertifications: mockDepartmentData.reduce((sum, d) => sum + d.certifications, 0),
+    totalEmployees: mockDepartmentData.reduce((sum, d) => sum + (Number(d.employees) || 0), 0),
+    totalProgramsCompleted: mockDepartmentData.reduce((sum, d) => sum + (Number(d.programsCompleted) || 0), 0),
+    totalProgramsInProgress: mockDepartmentData.reduce((sum, d) => sum + (Number(d.programsInProgress) || 0), 0),
+    totalHours: mockDepartmentData.reduce((sum, d) => sum + (Number(d.totalHours) || 0), 0),
+    totalCertifications: mockDepartmentData.reduce((sum, d) => sum + (Number(d.certifications) || 0), 0),
     avgCompletion: mockDepartmentData.length > 0
-      ? Math.round(mockDepartmentData.reduce((sum, d) => sum + d.avgCompletion, 0) / (mockDepartmentData.length || 1))
+      ? Math.round(mockDepartmentData.reduce((sum, d) => sum + (Number(d.avgCompletion) || 0), 0) / (mockDepartmentData.length || 1))
       : 0,
-    totalBudgetSpent: mockDepartmentData.reduce((sum, d) => sum + d.budgetSpent, 0),
-    totalBudget: mockDepartmentData.reduce((sum, d) => sum + d.budgetTotal, 0)
+    totalBudgetSpent: mockDepartmentData.reduce((sum, d) => sum + (Number(d.budgetSpent) || 0), 0),
+    totalBudget: mockDepartmentData.reduce((sum, d) => sum + (Number(d.budgetTotal) || 0), 0)
   };
 
   const avgHoursPerEmployee = overallStats.totalEmployees > 0
@@ -174,7 +174,7 @@ export default function TrainingSummaryPage() {
       render: (v: number, row: DepartmentTraining) => (
         <div className="text-sm text-gray-700">
           <div>₹{(v / 100000).toFixed(1)}L</div>
-          <div className="text-xs text-gray-500">of ₹{(row.budgetTotal / 100000).toFixed(1)}L</div>
+          <div className="text-xs text-gray-500">of ₹{((Number(row.budgetTotal) || 0) / 100000).toFixed(1)}L</div>
         </div>
       )
     }
@@ -285,8 +285,8 @@ export default function TrainingSummaryPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Budget Utilized</p>
-              <p className="text-xl font-bold text-indigo-600">₹{(overallStats.totalBudgetSpent / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-gray-500">of ₹{(overallStats.totalBudget / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-bold text-indigo-600">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-500">of ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <IndianRupee className="h-10 w-10 text-indigo-400" />
           </div>
@@ -354,13 +354,13 @@ export default function TrainingSummaryPage() {
             <div className="p-4 bg-indigo-50 rounded-lg">
               <p className="text-sm text-gray-600 mb-1">Total Budget Allocated</p>
               <p className="text-2xl font-bold text-indigo-900">
-                ₹{(overallStats.totalBudget / 10000000).toFixed(2)} Crore
+                ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)} Crore
               </p>
             </div>
             <div className="p-4 bg-green-50 rounded-lg">
               <p className="text-sm text-gray-600 mb-1">Budget Spent</p>
               <p className="text-2xl font-bold text-green-900">
-                ₹{(overallStats.totalBudgetSpent / 10000000).toFixed(2)} Crore
+                ₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)} Crore
               </p>
               <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
                 <div

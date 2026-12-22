@@ -100,9 +100,9 @@ export default function ProductsAnalyticsPage() {
 
   const stats = {
     totalProducts: filteredProducts.length,
-    totalRevenue: filteredProducts.reduce((sum, p) => sum + p.revenue, 0),
-    avgMargin: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.margin, 0) / (filteredProducts.length || 1) : 0,
-    avgRating: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + p.rating, 0) / (filteredProducts.length || 1) : 0,
+    totalRevenue: filteredProducts.reduce((sum, p) => sum + (Number(p.revenue) || 0), 0),
+    avgMargin: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + (Number(p.margin) || 0), 0) / (filteredProducts.length || 1) : 0,
+    avgRating: filteredProducts.length ? filteredProducts.reduce((sum, p) => sum + (Number(p.rating) || 0), 0) / (filteredProducts.length || 1) : 0,
     lowStockItems: filteredProducts.filter(p => p.stockLevel < p.reorderPoint).length
   }
 
@@ -157,7 +157,7 @@ export default function ProductsAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-100">Total Revenue</p>
-              <p className="text-3xl font-bold mt-1">₹{(stats.totalRevenue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-3xl font-bold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-green-100 mt-1">From selected</p>
             </div>
             <DollarSign className="h-10 w-10 text-green-200" />
@@ -266,7 +266,7 @@ export default function ProductsAnalyticsPage() {
                     <span className="font-medium text-gray-900">{(product.unitsSold ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="py-4 px-4 text-right">
-                    <span className="font-semibold text-green-600">₹{(product.revenue / 100000).toFixed(2)}L</span>
+                    <span className="font-semibold text-green-600">₹{((Number(product.revenue) || 0) / 100000).toFixed(2)}L</span>
                   </td>
                   <td className="py-4 px-4 text-right">
                     <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>

@@ -165,10 +165,10 @@ export default function ProjectCharterPage() {
     const activeCharters = rows.filter(c => c.status === 'active').length;
     const rejectedCharters = rows.filter(c => c.status === 'rejected').length;
 
-    const totalBudget = rows.reduce((sum, c) => sum + c.budget, 0);
+    const totalBudget = rows.reduce((sum, c) => sum + (Number(c.budget) || 0), 0);
     const approvedBudget = rows
       .filter(c => ['approved', 'active'].includes(c.status))
-      .reduce((sum, c) => sum + c.budget, 0);
+      .reduce((sum, c) => sum + (Number(c.budget) || 0), 0);
 
     return {
       totalCharters,
@@ -314,8 +314,8 @@ export default function ProjectCharterPage() {
             <p className="text-purple-700 text-sm font-medium">Total Budget</p>
             <DollarSign className="h-5 w-5 text-purple-600" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{(stats.totalBudget / 10000000).toFixed(1)}Cr</p>
-          <p className="text-xs text-purple-600 mt-1">₹{(stats.approvedBudget / 10000000).toFixed(1)}Cr approved</p>
+          <p className="text-2xl font-bold text-purple-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
+          <p className="text-xs text-purple-600 mt-1">₹{((Number(stats.approvedBudget) || 0) / 10000000).toFixed(1)}Cr approved</p>
         </div>
       </div>
 
@@ -436,7 +436,7 @@ export default function ProjectCharterPage() {
                   <DollarSign className="h-3 w-3" />
                   Budget
                 </p>
-                <p className="text-sm font-bold text-green-900">₹{(charter.budget / 10000000).toFixed(2)}Cr</p>
+                <p className="text-sm font-bold text-green-900">₹{((Number(charter.budget) || 0) / 10000000).toFixed(2)}Cr</p>
                 <p className="text-xs text-green-700 mt-1">Approved amount</p>
               </div>
 

@@ -289,7 +289,7 @@ export default function TerritoryMasterPage() {
       render: (value, row) => (
         <div className="text-sm">
           <div className="font-medium text-gray-900">₹{(value / 1000000).toFixed(1)}M</div>
-          <div className="text-xs text-gray-500">Target: ₹{(row.salesTarget / 1000000).toFixed(1)}M</div>
+          <div className="text-xs text-gray-500">Target: ₹{((Number(row.salesTarget) || 0) / 1000000).toFixed(1)}M</div>
         </div>
       )
     },
@@ -407,11 +407,11 @@ export default function TerritoryMasterPage() {
     const total = territories.length;
     return {
       total,
-      totalCustomers: territories.reduce((sum, t) => sum + t.totalCustomers, 0),
-      activeCustomers: territories.reduce((sum, t) => sum + t.activeCustomers, 0),
-      totalSales: territories.reduce((sum, t) => sum + t.currentYearSales, 0),
+      totalCustomers: territories.reduce((sum, t) => sum + (Number(t.totalCustomers) || 0), 0),
+      activeCustomers: territories.reduce((sum, t) => sum + (Number(t.activeCustomers) || 0), 0),
+      totalSales: territories.reduce((sum, t) => sum + (Number(t.currentYearSales) || 0), 0),
       avgTargetAchievement: total
-        ? Math.round(territories.reduce((sum, t) => sum + t.targetAchievement, 0) / total)
+        ? Math.round(territories.reduce((sum, t) => sum + (Number(t.targetAchievement) || 0), 0) / total)
         : 0,
       regions: territories.filter(t => t.territoryType === 'region').length,
       states: territories.filter(t => t.territoryType === 'state').length,
@@ -494,7 +494,7 @@ export default function TerritoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-2xl font-bold text-purple-600">₹{(stats.totalSales / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-purple-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

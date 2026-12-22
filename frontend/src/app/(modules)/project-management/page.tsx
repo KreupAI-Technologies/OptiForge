@@ -193,8 +193,8 @@ export default function ProjectsListPage() {
         inProgress: projects.filter(p => p.status === 'In Progress').length,
         delayed: projects.filter(p => p.status === 'Delayed').length,
         completed: projects.filter(p => p.status === 'Completed').length,
-        totalBudget: projects.reduce((sum, p) => sum + p.budget, 0),
-        totalActualCost: projects.reduce((sum, p) => sum + p.actualCost, 0),
+        totalBudget: projects.reduce((sum, p) => sum + (Number(p.budget) || 0), 0),
+        totalActualCost: projects.reduce((sum, p) => sum + (Number(p.actualCost) || 0), 0),
     };
 
     /** The Advanced Filter dialog's criteria (empty fields are ignored). */

@@ -211,7 +211,7 @@ export default function DriverCompliancePage() {
     d.medicalStatus === 'expiring-soon' || 
     d.insuranceStatus === 'expiring-soon'
   ).length;
-  const criticalAlerts = complianceData.reduce((sum, d) => sum + d.criticalAlerts, 0);
+  const criticalAlerts = complianceData.reduce((sum, d) => sum + (Number(d.criticalAlerts) || 0), 0);
 
   const filteredData = complianceData.filter(driver => {
     const matchesSearch = (driver.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||

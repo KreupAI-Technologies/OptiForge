@@ -138,9 +138,9 @@ export default function DesignationsPage() {
   }, [designations, searchTerm, selectedDepartment, selectedLevel]);
 
   const stats = useMemo(() => {
-    const totalEmployees = designations.reduce((sum, d) => sum + d.employeeCount, 0);
+    const totalEmployees = designations.reduce((sum, d) => sum + (Number(d.employeeCount) || 0), 0);
     const avgSalaryOverall = designations.length
-      ? designations.reduce((sum, d) => sum + d.avgSalary, 0) / (designations.length || 1)
+      ? designations.reduce((sum, d) => sum + (Number(d.avgSalary) || 0), 0) / (designations.length || 1)
       : 0;
     return {
       total: designations.length,

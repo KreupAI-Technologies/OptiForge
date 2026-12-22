@@ -157,7 +157,7 @@ export default function LaborRatesPage() {
     : laborRates
 
   const totalLabor = laborRates.length
-  const avgRate = totalLabor > 0 ? laborRates.reduce((sum, l) => sum + l.standardRate, 0) / totalLabor : 0
+  const avgRate = totalLabor > 0 ? laborRates.reduce((sum, l) => sum + (Number(l.standardRate) || 0), 0) / totalLabor : 0
   const expertCount = laborRates.filter(l => l.skillLevel === 'expert').length
   const supervisorCount = laborRates.filter(l => l.skillLevel === 'supervisor').length
 

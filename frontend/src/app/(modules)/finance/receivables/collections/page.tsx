@@ -249,7 +249,7 @@ export default function CollectionsPage() {
 
   const stats = {
     totalCollections: collections.length,
-    totalAmount: collections.reduce((sum, c) => sum + c.netCollection, 0),
+    totalAmount: collections.reduce((sum, c) => sum + (Number(c.netCollection) || 0), 0),
     cleared: collections.filter(c => c.status === 'Cleared').length,
     pending: collections.filter(c => c.status === 'Pending Verification').length,
     bounced: collections.filter(c => c.status === 'Bounced').length,
@@ -306,7 +306,7 @@ export default function CollectionsPage() {
                 <p className="text-sm font-medium text-gray-600">Total Collections</p>
                 <Wallet className="h-5 w-5 text-gray-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">₹{(stats.totalAmount / 1000).toFixed(0)}K</p>
+              <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500 mt-1">{stats.totalCollections} transactions</p>
             </div>
 

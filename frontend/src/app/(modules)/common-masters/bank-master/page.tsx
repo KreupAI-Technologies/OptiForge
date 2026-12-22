@@ -273,9 +273,9 @@ export default function BankMasterPage() {
       render: (value, row) => (
         <div className="text-sm">
           <div className="font-semibold text-gray-900">₹{(value / 1000000).toFixed(2)}M</div>
-          <div className="text-xs text-green-600">Available: ₹{(row.availableBalance / 1000000).toFixed(2)}M</div>
+          <div className="text-xs text-green-600">Available: ₹{((Number(row.availableBalance) || 0) / 1000000).toFixed(2)}M</div>
           {row.overdraftLimit && (
-            <div className="text-xs text-purple-600">OD: ₹{(row.overdraftLimit / 1000000).toFixed(2)}M</div>
+            <div className="text-xs text-purple-600">OD: ₹{((Number(row.overdraftLimit) || 0) / 1000000).toFixed(2)}M</div>
           )}
         </div>
       )
@@ -299,8 +299,8 @@ export default function BankMasterPage() {
       render: (value, row) => (
         <div className="text-xs">
           <div className="font-medium text-gray-900">{value}</div>
-          <div className="text-green-600">In: ₹{(row.totalDeposits / 1000000).toFixed(1)}M</div>
-          <div className="text-red-600">Out: ₹{(row.totalWithdrawals / 1000000).toFixed(1)}M</div>
+          <div className="text-green-600">In: ₹{((Number(row.totalDeposits) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-red-600">Out: ₹{((Number(row.totalWithdrawals) || 0) / 1000000).toFixed(1)}M</div>
         </div>
       )
     },
@@ -368,10 +368,10 @@ export default function BankMasterPage() {
     return {
       total: banks.length,
       active: activeBanks.length,
-      totalBalance: activeBanks.reduce((sum, b) => sum + b.currentBalance, 0),
-      totalAvailableBalance: activeBanks.reduce((sum, b) => sum + b.availableBalance, 0),
-      totalDeposits: activeBanks.reduce((sum, b) => sum + b.totalDeposits, 0),
-      totalWithdrawals: activeBanks.reduce((sum, b) => sum + b.totalWithdrawals, 0),
+      totalBalance: activeBanks.reduce((sum, b) => sum + (Number(b.currentBalance) || 0), 0),
+      totalAvailableBalance: activeBanks.reduce((sum, b) => sum + (Number(b.availableBalance) || 0), 0),
+      totalDeposits: activeBanks.reduce((sum, b) => sum + (Number(b.totalDeposits) || 0), 0),
+      totalWithdrawals: activeBanks.reduce((sum, b) => sum + (Number(b.totalWithdrawals) || 0), 0),
       withIntegration: activeBanks.filter((b) => b.bankIntegrationEnabled).length,
     };
   }, [banks]);
@@ -428,21 +428,21 @@ export default function BankMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <CreditCard className="w-3 h-3" /> Total Balance
           </div>
-          <div className="text-2xl font-bold text-green-600">₹{(stats.totalBalance / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-green-600">₹{((Number(stats.totalBalance) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Available</div>
-          <div className="text-2xl font-bold text-blue-600">₹{(stats.totalAvailableBalance / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-blue-600">₹{((Number(stats.totalAvailableBalance) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Deposits
           </div>
-          <div className="text-2xl font-bold text-purple-600">₹{(stats.totalDeposits / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-purple-600">₹{((Number(stats.totalDeposits) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Withdrawals</div>
-          <div className="text-2xl font-bold text-orange-600">₹{(stats.totalWithdrawals / 10000000).toFixed(1)}Cr</div>
+          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalWithdrawals) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

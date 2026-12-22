@@ -208,10 +208,10 @@ export default function EditPayablePage() {
   const calculateTotals = (items: BillLineItem[]) => {
     const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
     const totalDiscount = items.reduce((sum, item) => sum + ((item.quantity * item.unitPrice * item.discount) / 100), 0);
-    const taxableAmount = items.reduce((sum, item) => sum + item.taxableAmount, 0);
-    const totalCGST = items.reduce((sum, item) => sum + item.cgst, 0);
-    const totalSGST = items.reduce((sum, item) => sum + item.sgst, 0);
-    const totalIGST = items.reduce((sum, item) => sum + item.igst, 0);
+    const taxableAmount = items.reduce((sum, item) => sum + (Number(item.taxableAmount) || 0), 0);
+    const totalCGST = items.reduce((sum, item) => sum + (Number(item.cgst) || 0), 0);
+    const totalSGST = items.reduce((sum, item) => sum + (Number(item.sgst) || 0), 0);
+    const totalIGST = items.reduce((sum, item) => sum + (Number(item.igst) || 0), 0);
     const totalGST = totalCGST + totalSGST + totalIGST;
     const grandTotal = taxableAmount + totalGST;
 

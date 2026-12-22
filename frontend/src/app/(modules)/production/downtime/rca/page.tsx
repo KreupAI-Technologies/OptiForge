@@ -179,7 +179,7 @@ export default function DowntimeRCAPage() {
   const totalRCAs = rcaInvestigations.length;
   const openRCAs = rcaInvestigations.filter(r => r.status === 'open' || r.status === 'investigating').length;
   const completedRCAs = rcaInvestigations.filter(r => r.status === 'completed' || r.status === 'implemented').length;
-  const totalEstimatedCost = rcaInvestigations.reduce((sum, r) => sum + r.estimatedCost, 0);
+  const totalEstimatedCost = rcaInvestigations.reduce((sum, r) => sum + (Number(r.estimatedCost) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -586,7 +586,7 @@ export default function DowntimeRCAPage() {
               </div>
               <div className="p-3 bg-orange-50 rounded-lg">
                 <p className="text-xs text-orange-600">Est. Cost</p>
-                <p className="text-sm font-semibold text-orange-900">₹{(rca.estimatedCost / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-semibold text-orange-900">₹{((Number(rca.estimatedCost) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <div className="p-3 bg-green-50 rounded-lg">
                 <p className="text-xs text-green-600">Target Close</p>

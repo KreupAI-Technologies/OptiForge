@@ -150,7 +150,7 @@ export default function EstimateWorkflowPendingPage() {
   }
 
   const totalPending = pendingEstimates.length
-  const totalValue = pendingEstimates.reduce((sum, e) => sum + e.estimatedValue, 0)
+  const totalValue = pendingEstimates.reduce((sum, e) => sum + (Number(e.estimatedValue) || 0), 0)
   const highPriority = pendingEstimates.filter(e => e.priority === 'high').length
   const overdue = pendingEstimates.filter(e => e.pendingDays >= 5).length
 
@@ -274,7 +274,7 @@ export default function EstimateWorkflowPendingPage() {
                     <p className="text-sm text-gray-900">{estimate.customerName}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-green-600">₹{(estimate.estimatedValue / 100000).toFixed(2)}L</p>
+                    <p className="text-sm font-bold text-green-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1 text-sm text-gray-900">

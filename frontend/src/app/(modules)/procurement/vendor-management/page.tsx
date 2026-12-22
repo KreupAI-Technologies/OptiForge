@@ -512,7 +512,7 @@ const VendorManagementDashboard = () => {
                         </span>
                       </div>
                       <span className="text-sm font-bold text-gray-900">
-                        {(vendor.ytd_spend / 1000000).toFixed(1)}M
+                        {((Number(vendor.ytd_spend) || 0) / 1000000).toFixed(1)}M
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
@@ -759,7 +759,7 @@ const VendorManagementDashboard = () => {
                       </span>
                     </td>
                     <td className="p-3 border-b text-right text-sm font-medium text-gray-900">
-                      {(vendor.ytd_spend / 1000000).toFixed(1)}M
+                      {((Number(vendor.ytd_spend) || 0) / 1000000).toFixed(1)}M
                     </td>
                     <td className="p-3 border-b text-right">
                       <div className="flex items-center justify-end gap-1">

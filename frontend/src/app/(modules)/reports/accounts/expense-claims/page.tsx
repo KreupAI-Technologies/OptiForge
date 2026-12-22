@@ -95,7 +95,7 @@ export default function ExpenseClaimsReport() {
                 />
                 <ClickableKPICard
                     title="Total Amount"
-                    value={`$${(data.totalAmount / 1000).toFixed(0)}K`}
+                    value={`$${((Number(data.totalAmount) || 0) / 1000).toFixed(0)}K`}
                     color="green"
                     onClick={() => router.push('/reports/accounts/expense-claims/status?status=All')}
                 />
@@ -122,7 +122,7 @@ export default function ExpenseClaimsReport() {
                                 <div key={idx} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?status=${item.status}`)}>
                                     <div className="flex justify-between mb-2">
                                         <Badge variant="outline">{item.status}</Badge>
-                                        <span className="text-sm"><span className="font-semibold">{item.count} claims</span><span className="text-gray-500 ml-2">(${(item.amount / 1000).toFixed(0)}K)</span></span>
+                                        <span className="text-sm"><span className="font-semibold">{item.count} claims</span><span className="text-gray-500 ml-2">(${((Number(item.amount) || 0) / 1000).toFixed(0)}K)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
                                         <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalClaims) * 100}%` }} />
@@ -144,7 +144,7 @@ export default function ExpenseClaimsReport() {
                                         <div className="w-24 bg-gray-200 rounded-full h-2">
                                             <div className="bg-green-600 h-2 rounded-full" style={{ width: `${(item.amount / data.totalAmount) * 100}%` }} />
                                         </div>
-                                        <span className="font-semibold w-16 text-right">${(item.amount / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold w-16 text-right">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
                                     </div>
                                 </div>
                             ))}

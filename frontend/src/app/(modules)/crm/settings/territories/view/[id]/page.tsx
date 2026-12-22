@@ -301,7 +301,7 @@ export default function ViewTerritoryPage() {
               <div>
                 <p className="text-white/80 text-sm">Revenue</p>
                 <p className="text-4xl font-bold mt-1">
-                  ${(territory.performance.revenue / 1000000).toFixed(1)}M
+                  ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(1)}M
                 </p>
                 <div className="flex items-center gap-1 mt-2">
                   <TrendingUp className="w-4 h-4" />
@@ -361,13 +361,13 @@ export default function ViewTerritoryPage() {
                   <div>
                     <p className="text-gray-500">Revenue</p>
                     <p className="text-lg font-bold text-gray-900">
-                      ${(territory.performance.revenue / 1000000).toFixed(2)}M
+                      ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(2)}M
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-gray-500">Quota</p>
                     <p className="text-lg font-bold text-gray-900">
-                      ${(territory.performance.quota / 1000000).toFixed(2)}M
+                      ${((Number(territory.performance.quota) || 0) / 1000000).toFixed(2)}M
                     </p>
                   </div>
                 </div>
@@ -381,7 +381,7 @@ export default function ViewTerritoryPage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Avg Deal Size</p>
                   <p className="text-2xl font-bold text-gray-900">
-                    ${(territory.performance.avgDealSize / 1000).toFixed(0)}K
+                    ${((Number(territory.performance.avgDealSize) || 0) / 1000).toFixed(0)}K
                   </p>
                   <p className="text-xs text-gray-600 mt-1">Per opportunity</p>
                 </div>

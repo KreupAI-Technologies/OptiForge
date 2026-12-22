@@ -118,7 +118,7 @@ export default function MRPShortagePage() {
 
   const totalShortages = shortages.length;
   const criticalShortages = shortages.filter(s => s.criticalityLevel === 'critical').length;
-  const totalImpactValue = shortages.reduce((sum, s) => sum + s.estimatedImpactValue, 0);
+  const totalImpactValue = shortages.reduce((sum, s) => sum + (Number(s.estimatedImpactValue) || 0), 0);
   const affectedWorkOrders = new Set(shortages.flatMap(s => s.affectedWorkOrders)).size;
 
   const getCriticalityColor = (level: string) => {

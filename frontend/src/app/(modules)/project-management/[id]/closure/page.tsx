@@ -234,7 +234,7 @@ export default function ProjectClosureDashboard() {
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <div className="text-[8px] font-black text-slate-400 uppercase">Open Items</div>
-                                <div className="text-lg font-black italic tracking-tighter">{checks.reduce((n, c) => n + c.open, 0)}</div>
+                                <div className="text-lg font-black italic tracking-tighter">{checks.reduce((n, c) => n + (Number(c.open) || 0), 0)}</div>
                             </div>
                             <div>
                                 <div className="text-[8px] font-black text-slate-400 uppercase">Project Status</div>

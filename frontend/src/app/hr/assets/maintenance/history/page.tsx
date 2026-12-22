@@ -105,8 +105,8 @@ export default function Page() {
     total: mockHistory.length,
     completed: mockHistory.filter(h => h.status === 'completed').length,
     partial: mockHistory.filter(h => h.status === 'partial').length,
-    totalCost: mockHistory.reduce((sum, h) => sum + h.cost, 0),
-    avgResolutionTime: Math.round(mockHistory.reduce((sum, h) => sum + h.resolutionTime, 0) / (mockHistory.length || 1))
+    totalCost: mockHistory.reduce((sum, h) => sum + (Number(h.cost) || 0), 0),
+    avgResolutionTime: Math.round(mockHistory.reduce((sum, h) => sum + (Number(h.resolutionTime) || 0), 0) / (mockHistory.length || 1))
   }), [mockHistory]);
 
   const statusColors = {

@@ -166,7 +166,7 @@ export default function ProcurementDashboard() {
       activePOs: orders.filter(o => OPEN_STATUSES.has(o.status)).length,
       pendingApprovals: orders.filter(o => o.status === 'Pending Approval').length,
       totalPOs: orders.length,
-      periodSpend: committed.filter(o => inPeriod(o.orderDate)).reduce((s, o) => s + o.totalAmount, 0),
+      periodSpend: committed.filter(o => inPeriod(o.orderDate)).reduce((s, o) => s + (Number(o.totalAmount) || 0), 0),
       activeVendors: new Set(orders.filter(o => OPEN_STATUSES.has(o.status)).map(o => o.vendorId || o.vendorName)).size,
       avgLeadTime: leadTimes.length ? Math.round(leadTimes.reduce((a, b) => a + b, 0) / (leadTimes.length || 1)) : null,
       awaitingReceipt: orders.filter(o => OPEN_STATUSES.has(o.status) && (o.receivedPercentage ?? 0) < 100).length,

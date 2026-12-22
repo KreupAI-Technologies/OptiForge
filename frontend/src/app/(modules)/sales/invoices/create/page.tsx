@@ -122,7 +122,7 @@ export default function CreateInvoicePage() {
     return sum + (itemSubtotal * item.taxRate / 100);
   }, 0);
 
-  const total = items.reduce((sum, item) => sum + item.amount, 0);
+  const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   const deriveDueDate = (): string => {
     if (dueDate) return dueDate;

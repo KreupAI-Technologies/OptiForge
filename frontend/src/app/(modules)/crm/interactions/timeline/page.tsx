@@ -397,7 +397,7 @@ export default function InteractionsTimelinePage() {
                           <div className="mb-2">
                             <span className="text-xs text-gray-600 font-medium">Deal Value: </span>
                             <span className="text-xs font-bold text-green-600">
-                              ${(event.metadata.dealValue / 1000).toFixed(0)}K
+                              ${((Number(event.metadata.dealValue) || 0) / 1000).toFixed(0)}K
                             </span>
                           </div>
                         )}

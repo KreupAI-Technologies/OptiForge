@@ -137,7 +137,7 @@ export default function CustomerFeedbackLoop() {
     return c;
   }, [feed]);
   const share = (n: number) => (feed.length ? percentOf(n, feed.length) : 0);
-  const csat = ratings.length ? ratings.reduce((s, r) => s + r.score, 0) / (ratings.length || 1) : null;
+  const csat = ratings.length ? ratings.reduce((s, r) => s + (Number(r.score) || 0), 0) / (ratings.length || 1) : null;
   const openComplaints = complaints.filter((c) => !['resolved', 'closed'].includes(c.status));
 
   const keywords = useMemo(() => {

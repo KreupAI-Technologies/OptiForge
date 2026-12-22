@@ -120,8 +120,8 @@ function calculateStats(
   currentData: ComparisonDataPoint[],
   comparisonData: ComparisonDataPoint[]
 ): ComparisonStats {
-  const currentTotal = currentData.reduce((sum, d) => sum + d.value, 0);
-  const comparisonTotal = comparisonData.reduce((sum, d) => sum + d.value, 0);
+  const currentTotal = currentData.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
+  const comparisonTotal = comparisonData.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
   const absoluteChange = currentTotal - comparisonTotal;
   const percentChange = comparisonTotal !== 0
     ? ((currentTotal - comparisonTotal) / comparisonTotal) * 100

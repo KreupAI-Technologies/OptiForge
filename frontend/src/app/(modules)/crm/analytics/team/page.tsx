@@ -105,17 +105,17 @@ export default function TeamAnalyticsPage() {
   });
 
   // Team Performance Overview (aggregates from the backend where provided).
-  const totalRevenue = analytics?.totalWonValue ?? teamMembers.reduce((sum, m) => sum + m.revenue, 0);
-  const totalPipelineValue = teamMembers.reduce((sum, m) => sum + m.pipelineValue, 0);
-  const totalActivePipeline = teamMembers.reduce((sum, m) => sum + m.activePipeline, 0);
+  const totalRevenue = analytics?.totalWonValue ?? teamMembers.reduce((sum, m) => sum + (Number(m.revenue) || 0), 0);
+  const totalPipelineValue = teamMembers.reduce((sum, m) => sum + (Number(m.pipelineValue) || 0), 0);
+  const totalActivePipeline = teamMembers.reduce((sum, m) => sum + (Number(m.activePipeline) || 0), 0);
   const teamStats = {
     teamSize: analytics?.teamSize ?? teamMembers.length,
-    totalLeads: analytics?.totalLeads ?? teamMembers.reduce((sum, m) => sum + m.totalLeads, 0),
+    totalLeads: analytics?.totalLeads ?? teamMembers.reduce((sum, m) => sum + (Number(m.totalLeads) || 0), 0),
     totalRevenue,
-    totalDealsWon: analytics?.totalWon ?? teamMembers.reduce((sum, m) => sum + m.dealsWon, 0),
+    totalDealsWon: analytics?.totalWon ?? teamMembers.reduce((sum, m) => sum + (Number(m.dealsWon) || 0), 0),
     avgWinRate:
       teamMembers.length > 0
-        ? Math.round((teamMembers.reduce((sum, m) => sum + m.winRate, 0) / (teamMembers.length || 1)) * 10) / 10
+        ? Math.round((teamMembers.reduce((sum, m) => sum + (Number(m.winRate) || 0), 0) / (teamMembers.length || 1)) * 10) / 10
         : 0,
     activePipeline: totalActivePipeline,
     pipelineValue: totalPipelineValue,
@@ -171,7 +171,7 @@ export default function TeamAnalyticsPage() {
             <div className="text-3xl font-bold mb-1">{teamStats.teamSize}</div>
             <div className="text-green-100">Team Members</div>
             <div className="text-sm mt-2 opacity-90">
-              ${(teamStats.totalRevenue / 1000000).toFixed(2)}M total won value
+              ${((Number(teamStats.totalRevenue) || 0) / 1000000).toFixed(2)}M total won value
             </div>
           </div>
 
@@ -195,7 +195,7 @@ export default function TeamAnalyticsPage() {
 
           <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
             <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(teamStats.pipelineValue / 1000000).toFixed(2)}M</div>
+            <div className="text-3xl font-bold mb-1">${((Number(teamStats.pipelineValue) || 0) / 1000000).toFixed(2)}M</div>
             <div className="text-orange-100">Active Pipeline</div>
             <div className="text-sm mt-2 opacity-90">
               {teamStats.activePipeline} deals in pipeline
@@ -265,7 +265,7 @@ export default function TeamAnalyticsPage() {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-gray-900">${(member.revenue / 1000).toFixed(0)}K</div>
+                <div className="text-2xl font-bold text-gray-900">${((Number(member.revenue) || 0) / 1000).toFixed(0)}K</div>
                 <div className="text-sm text-gray-600">{member.dealsWon} deals won</div>
               </div>
             </div>
@@ -291,7 +291,7 @@ export default function TeamAnalyticsPage() {
                   {member.activePipeline}
                 </div>
                 <div className="text-xs text-blue-700 mt-1">
-                  ${(member.pipelineValue / 1000).toFixed(0)}K value
+                  ${((Number(member.pipelineValue) || 0) / 1000).toFixed(0)}K value
                 </div>
               </div>
 
@@ -301,7 +301,7 @@ export default function TeamAnalyticsPage() {
                   <span className="text-xs font-medium">Avg Deal</span>
                 </div>
                 <div className="text-xl font-bold text-purple-900">
-                  ${(member.avgDealSize / 1000).toFixed(0)}K
+                  ${((Number(member.avgDealSize) || 0) / 1000).toFixed(0)}K
                 </div>
               </div>
 

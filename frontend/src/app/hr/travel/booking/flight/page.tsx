@@ -127,7 +127,7 @@ export default function FlightBookingPage() {
     confirmed: bookings.filter(b => b.ticketStatus === 'confirmed').length,
     pending: bookings.filter(b => b.ticketStatus === 'pending').length,
     cancelled: bookings.filter(b => b.ticketStatus === 'cancelled').length,
-    totalSpent: bookings.filter(b => b.ticketStatus === 'confirmed').reduce((sum, b) => sum + b.totalAmount, 0)
+    totalSpent: bookings.filter(b => b.ticketStatus === 'confirmed').reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0)
   }), [bookings]);
 
   const getStatusColor = (status: string) => {
@@ -227,7 +227,7 @@ export default function FlightBookingPage() {
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-2xl font-bold text-blue-600">₹{(stats.totalSpent / 100000).toFixed(1)}L</div>
+          <div className="text-2xl font-bold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
         </div>
       </div>
 

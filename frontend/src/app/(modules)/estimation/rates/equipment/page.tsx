@@ -138,7 +138,7 @@ export default function EquipmentRatesPage() {
     : equipmentRates
 
   const totalEquipment = equipmentRates.length
-  const avgHourlyRate = totalEquipment > 0 ? equipmentRates.reduce((sum, e) => sum + e.hourlyRate, 0) / totalEquipment : 0
+  const avgHourlyRate = totalEquipment > 0 ? equipmentRates.reduce((sum, e) => sum + (Number(e.hourlyRate) || 0), 0) / totalEquipment : 0
   const activeCount = equipmentRates.filter(e => e.status === 'active').length
   const withOperator = equipmentRates.filter(e => e.operatorIncluded).length
 

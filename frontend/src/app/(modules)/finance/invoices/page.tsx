@@ -237,8 +237,8 @@ export default function InvoicesPage() {
 
   const stats = {
     totalInvoices: invoices.length,
-    totalAmount: invoices.reduce((sum, inv) => sum + inv.totalAmount, 0),
-    paidAmount: invoices.reduce((sum, inv) => sum + inv.paidAmount, 0),
+    totalAmount: invoices.reduce((sum, inv) => sum + (Number(inv.totalAmount) || 0), 0),
+    paidAmount: invoices.reduce((sum, inv) => sum + (Number(inv.paidAmount) || 0), 0),
     pendingAmount: invoices.reduce((sum, inv) => sum + (inv.totalAmount - inv.paidAmount), 0),
     overdueCount: invoices.filter((inv) => inv.status === 'overdue').length,
   };
@@ -298,7 +298,7 @@ export default function InvoicesPage() {
               <div>
                 <p className="text-sm font-medium text-green-600">Paid</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">
-                  ${(stats.paidAmount / 1000).toFixed(0)}K
+                  ${((Number(stats.paidAmount) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <CheckCircle className="h-8 w-8 text-green-600" />
@@ -310,7 +310,7 @@ export default function InvoicesPage() {
               <div>
                 <p className="text-sm font-medium text-yellow-600">Pending</p>
                 <p className="text-2xl font-bold text-yellow-900 mt-1">
-                  ${(stats.pendingAmount / 1000).toFixed(0)}K
+                  ${((Number(stats.pendingAmount) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
               <Clock className="h-8 w-8 text-yellow-600" />

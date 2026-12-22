@@ -167,7 +167,7 @@ export default function CarrierContractsPage() {
         expiringSoon: contracts.filter((c) => c.expiring).length,
         expired: contracts.filter((c) => c.status === 'expired').length,
         pendingRenewal: contracts.filter((c) => c.status === 'draft' || c.status === 'pending_approval').length,
-        totalValue: contracts.filter((c) => c.status === 'active').reduce((sum, c) => sum + c.value, 0),
+        totalValue: contracts.filter((c) => c.status === 'active').reduce((sum, c) => sum + (Number(c.value) || 0), 0),
     };
     const expiringNames = contracts.filter((c) => c.expiring).map((c) => c.carrier);
     const reviewDue = contracts.filter((c) => c.reviewDue).length;
@@ -296,7 +296,7 @@ export default function CarrierContractsPage() {
                         <div>
                             <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Total Value</p>
                             <p className="text-xl font-black text-white mt-1 italic tracking-tighter">
-                                ₹{(contractStats.totalValue / 1000000).toFixed(2)}M
+                                ₹{((Number(contractStats.totalValue) || 0) / 1000000).toFixed(2)}M
                             </p>
                         </div>
                         <div className="p-2 bg-gray-800 rounded-lg text-green-500">

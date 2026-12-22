@@ -81,8 +81,8 @@ export default function AccountLedgerPage() {
                         ),
                     });
                     setTransactions(mapped);
-                    setTotalDebits(Number(txnRes?.summary?.totalDebit ?? mapped.reduce((s, t) => s + t.debit, 0)));
-                    setTotalCredits(Number(txnRes?.summary?.totalCredit ?? mapped.reduce((s, t) => s + t.credit, 0)));
+                    setTotalDebits(Number(txnRes?.summary?.totalDebit ?? mapped.reduce((s, t) => s + (Number(t.debit) || 0), 0)));
+                    setTotalCredits(Number(txnRes?.summary?.totalCredit ?? mapped.reduce((s, t) => s + (Number(t.credit) || 0), 0)));
                 }
             } catch (err) {
                 if (!cancelled) {

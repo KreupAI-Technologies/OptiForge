@@ -310,7 +310,7 @@ export default function UomconversionmasterPage() {
     quantity: conversions.filter((c) => c.category === 'quantity').length,
     reversible: conversions.filter((c) => c.isReversible).length,
     active: conversions.filter((c) => c.isActive).length,
-    totalUsage: conversions.reduce((sum, c) => sum + c.usageCount, 0),
+    totalUsage: conversions.reduce((sum, c) => sum + (Number(c.usageCount) || 0), 0),
   }), [conversions]);
 
   return (

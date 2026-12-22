@@ -305,10 +305,10 @@ export default function OpportunitiesPage() {
     }).length,
     totalPipeline: opportunities
       .filter((o) => !['closed_won', 'closed_lost'].includes(o.stage))
-      .reduce((sum, o) => sum + o.amount, 0),
+      .reduce((sum, o) => sum + (Number(o.amount) || 0), 0),
     wonValue: opportunities
       .filter((o) => o.stage === 'closed_won')
-      .reduce((sum, o) => sum + o.amount, 0),
+      .reduce((sum, o) => sum + (Number(o.amount) || 0), 0),
   };
 
   // Enhanced Delete Handler
@@ -676,7 +676,7 @@ export default function OpportunitiesPage() {
               <div>
                 <p className="text-sm font-medium text-green-600">Won This Month</p>
                 <p className="text-2xl font-bold text-green-900 mt-1">{stats.wonThisMonth}</p>
-                <p className="text-xs text-green-700 mt-1">${(stats.wonValue / 1000).toFixed(0)}K value</p>
+                <p className="text-xs text-green-700 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K value</p>
               </div>
               <Trophy className="h-8 w-8 text-green-600" />
             </div>
@@ -690,7 +690,7 @@ export default function OpportunitiesPage() {
               <div>
                 <p className="text-sm font-medium text-red-600">Lost This Month</p>
                 <p className="text-2xl font-bold text-red-900 mt-1">{stats.lostThisMonth}</p>
-                <p className="text-xs text-red-700 mt-1">Pipeline: ${(stats.totalPipeline / 1000).toFixed(0)}K</p>
+                <p className="text-xs text-red-700 mt-1">Pipeline: ${((Number(stats.totalPipeline) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <ThumbsDown className="h-8 w-8 text-red-600" />
             </div>

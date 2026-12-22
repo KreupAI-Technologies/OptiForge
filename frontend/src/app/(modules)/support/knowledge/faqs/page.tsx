@@ -105,7 +105,7 @@ export default function FAQs() {
   const stats = {
     totalFAQs: faqs.length,
     featured: faqs.filter(f => f.featured).length,
-    avgViews: faqs.length ? Math.round(faqs.reduce((s, f) => s + f.views, 0) / (faqs.length || 1)) : 0,
+    avgViews: faqs.length ? Math.round(faqs.reduce((s, f) => s + (Number(f.views) || 0), 0) / (faqs.length || 1)) : 0,
     avgHelpful: (() => {
       const withVotes = faqs.filter(f => f.helpful + f.notHelpful > 0)
       if (!withVotes.length) return 0

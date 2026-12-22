@@ -163,10 +163,10 @@ export default function SocialMediaIntegrationPage() {
   }
 
   const leadsFor = (platform: Platform) => socialLeads.filter((l) => platformOf(l.source) === platform).length
-  const totalFollowers = accounts.reduce((sum, acc) => sum + acc.followers, 0)
-  const avgEngagement = accounts.length ? accounts.reduce((sum, acc) => sum + acc.engagement, 0) / (accounts.length || 1) : 0
+  const totalFollowers = accounts.reduce((sum, acc) => sum + (Number(acc.followers) || 0), 0)
+  const avgEngagement = accounts.length ? accounts.reduce((sum, acc) => sum + (Number(acc.engagement) || 0), 0) / (accounts.length || 1) : 0
   const activeAccounts = accounts.filter((acc) => acc.connected).length
-  const totalPosts = accounts.reduce((sum, acc) => sum + acc.posts, 0)
+  const totalPosts = accounts.reduce((sum, acc) => sum + (Number(acc.posts) || 0), 0)
 
   return (
     <div className="min-h-screen bg-gray-50">

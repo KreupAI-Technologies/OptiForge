@@ -109,7 +109,7 @@ export default function Page() {
         </div>
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <p className="text-sm font-medium text-orange-600">Total Value</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">₹{(stats.totalValue / 10000000).toFixed(2)}Cr</p>
+          <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(stats.totalValue) || 0) / 10000000).toFixed(2)}Cr</p>
         </div>
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
           <p className="text-sm font-medium text-blue-600">Avg/Employee</p>
@@ -160,7 +160,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department Value</p>
-                <p className="text-2xl font-bold text-blue-600">₹{(dept.totalValue / 100000).toFixed(2)}L</p>
+                <p className="text-2xl font-bold text-blue-600">₹{((Number(dept.totalValue) || 0) / 100000).toFixed(2)}L</p>
               </div>
             </div>
 

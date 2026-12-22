@@ -244,7 +244,7 @@ export default function SpendAnalysis() {
   }
 
   const totals = data?.totals
-  const opportunityTotal = opportunities.reduce((n, o) => n + o.potential, 0)
+  const opportunityTotal = opportunities.reduce((n, o) => n + (Number(o.potential) || 0), 0)
   const cube = useMemo(
     () => (data?.cube ?? []).filter((c) => !categoryFilter || c.category === categoryFilter),
     [data, categoryFilter],

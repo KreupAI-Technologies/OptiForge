@@ -95,7 +95,7 @@ export default function AutomationRules() {
   const stats = [
     { label: 'Total Rules', value: rules.length, change: `${active} active`, icon: Zap, color: 'bg-blue-500' },
     { label: 'Active Rules', value: active, change: rules.length ? `${percentOf(active, rules.length)}% of total` : '—', icon: Play, color: 'bg-green-500' },
-    { label: 'Total Executions', value: rules.reduce((s, r) => s + r.executionCount, 0).toLocaleString(), change: 'All time', icon: BarChart, color: 'bg-purple-500' },
+    { label: 'Total Executions', value: rules.reduce((s, r) => s + (Number(r.executionCount) || 0), 0).toLocaleString(), change: 'All time', icon: BarChart, color: 'bg-purple-500' },
     { label: 'Avg Success Rate', value: executed.length ? `${(executed.reduce((s, r) => s + rate(r), 0) / (executed.length || 1)).toFixed(1)}%` : '—', change: 'Rules that ran', icon: BarChart, color: 'bg-green-500' },
     { label: 'Categories', value: new Set(rules.map(r => r.category).filter(Boolean)).size, change: 'Rule categories', icon: Filter, color: 'bg-orange-500' },
     { label: 'Inactive Rules', value: rules.length - active, change: 'Paused', icon: Pause, color: 'bg-gray-500' },

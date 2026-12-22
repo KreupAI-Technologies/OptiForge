@@ -255,7 +255,7 @@ export default function ScheduleOptimizationPage() {
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Total Cost</span>
-                <span className="font-semibold text-gray-900">₹{(selected.currentMetrics.totalCost / 100000).toFixed(1)}L</span>
+                <span className="font-semibold text-gray-900">₹{((Number(selected.currentMetrics.totalCost) || 0) / 100000).toFixed(1)}L</span>
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Utilization</span>
@@ -299,10 +299,10 @@ export default function ScheduleOptimizationPage() {
               <div className="flex items-center justify-between p-3 bg-blue-50 rounded">
                 <span className="text-sm text-gray-700">Total Cost</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-blue-900">₹{(selected.optimizedMetrics.totalCost / 100000).toFixed(1)}L</span>
+                  <span className="font-semibold text-blue-900">₹{((Number(selected.optimizedMetrics.totalCost) || 0) / 100000).toFixed(1)}L</span>
                   <IndianRupee className={`h-4 w-4 ${getImprovementColor(selected.improvements.costSavings)}`} />
                   <span className={`text-xs font-medium ${getImprovementColor(selected.improvements.costSavings)}`}>
-                    {selected.improvements.costSavings > 0 ? '-' : ''}₹{Math.abs(selected.improvements.costSavings / 1000).toFixed(0)}K
+                    {selected.improvements.costSavings > 0 ? '-' : ''}₹{Math.abs((Number(selected.improvements.costSavings) || 0) / 1000).toFixed(0)}K
                   </span>
                 </div>
               </div>

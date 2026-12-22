@@ -126,9 +126,9 @@ export default function QuoteTemplatesPage() {
   const stats = {
     totalTemplates: templates.length,
     favorites: templates.filter(t => t.isFavorite).length,
-    totalUsage: templates.reduce((sum, t) => sum + t.usageCount, 0),
+    totalUsage: templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0),
     avgValue: templates.length
-      ? Math.round(templates.reduce((sum, t) => sum + t.estimatedValue, 0) / (templates.length || 1))
+      ? Math.round(templates.reduce((sum, t) => sum + (Number(t.estimatedValue) || 0), 0) / (templates.length || 1))
       : 0,
   };
 
@@ -192,7 +192,7 @@ export default function QuoteTemplatesPage() {
 
           <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
             <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${(stats.avgValue / 1000).toFixed(0)}K</div>
+            <div className="text-3xl font-bold mb-1">${((Number(stats.avgValue) || 0) / 1000).toFixed(0)}K</div>
             <div className="text-green-100">Avg Value</div>
           </div>
         </div>
@@ -271,7 +271,7 @@ export default function QuoteTemplatesPage() {
                     <span>Est. Value</span>
                   </div>
                   <div className="text-lg font-bold text-gray-900">
-                    ${(template.estimatedValue / 1000).toFixed(0)}K
+                    ${((Number(template.estimatedValue) || 0) / 1000).toFixed(0)}K
                   </div>
                 </div>
                 <div>

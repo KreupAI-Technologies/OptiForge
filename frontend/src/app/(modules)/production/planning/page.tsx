@@ -201,8 +201,8 @@ const ProductionPlanningPage = () => {
           safetyStock: 0,
           currentInventory: periods[0]?.beginningInventory ?? 0,
           periods,
-          totalDemand: periods.reduce((sum, p) => sum + p.grossRequirements, 0),
-          totalPlanned: Number(it?.totalMpsQuantity ?? periods.reduce((sum, p) => sum + p.plannedOrderReleases, 0)),
+          totalDemand: periods.reduce((sum, p) => sum + (Number(p.grossRequirements) || 0), 0),
+          totalPlanned: Number(it?.totalMpsQuantity ?? periods.reduce((sum, p) => sum + (Number(p.plannedOrderReleases) || 0), 0)),
           status: (anyNegative ? 'critical' : anyNegativeAtp ? 'warning' : 'ok') as MPSProduct['status'],
         };
       }),
@@ -293,9 +293,9 @@ const ProductionPlanningPage = () => {
 
   // Calculate Summary Statistics
   const calculateStats = () => {
-    const totalDemand = mpsData.reduce((sum, product) => sum + product.totalDemand, 0);
-    const totalPlanned = mpsData.reduce((sum, product) => sum + product.totalPlanned, 0);
-    const totalInventory = mpsData.reduce((sum, product) => sum + product.currentInventory, 0);
+    const totalDemand = mpsData.reduce((sum, product) => sum + (Number(product.totalDemand) || 0), 0);
+    const totalPlanned = mpsData.reduce((sum, product) => sum + (Number(product.totalPlanned) || 0), 0);
+    const totalInventory = mpsData.reduce((sum, product) => sum + (Number(product.currentInventory) || 0), 0);
     const totalATP = mpsData.reduce((sum, product) => {
       const lastPeriod = product.periods[(product.periods ?? []).length - 1];
       return sum + (lastPeriod?.availableToPromise || 0);
@@ -1876,7 +1876,7 @@ const ProductionPlanningPage = () => {
                             .reduce(
                               (sum, v) => sum + (100 - Math.abs(v.variancePercent)),
                               0
-                            ) / varianceData.filter((v) => v.actual > 0).length
+                            ) / (varianceData.filter((v) => v.actual > 0).length || 1)
                         ).toFixed(1)}
                         %
                       </p>

@@ -175,7 +175,7 @@ export default function GSTManagementPage() {
   // Calculate statistics
   const totalOutputTax = gstTransactions
     .filter(t => ['Sale', 'Purchase Return'].includes(t.transactionType))
-    .reduce((sum, t) => sum + t.totalTax, 0);
+    .reduce((sum, t) => sum + (Number(t.totalTax) || 0), 0);
 
   const totalInputTax = gstTransactions
     .filter(t => ['Purchase', 'Sales Return'].includes(t.transactionType))

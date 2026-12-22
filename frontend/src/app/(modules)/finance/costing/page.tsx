@@ -94,13 +94,13 @@ export default function JobCostingListPage() {
   // Calculate statistics
   const stats = {
     total: costings.length,
-    totalEstimated: costings.reduce((sum, c) => sum + c.totalEstimatedCost, 0),
-    totalActual: costings.reduce((sum, c) => sum + c.totalActualCost, 0),
-    totalVariance: costings.reduce((sum, c) => sum + c.variance, 0),
+    totalEstimated: costings.reduce((sum, c) => sum + (Number(c.totalEstimatedCost) || 0), 0),
+    totalActual: costings.reduce((sum, c) => sum + (Number(c.totalActualCost) || 0), 0),
+    totalVariance: costings.reduce((sum, c) => sum + (Number(c.variance) || 0), 0),
     underBudget: costings.filter(c => c.variance > 0 && c.status !== 'Draft').length,
     overBudget: costings.filter(c => c.variance < 0).length,
     avgProfitMargin: costings.length
-      ? costings.reduce((sum, c) => sum + c.profitMargin, 0) / (costings.length || 1)
+      ? costings.reduce((sum, c) => sum + (Number(c.profitMargin) || 0), 0) / (costings.length || 1)
       : 0,
   };
 

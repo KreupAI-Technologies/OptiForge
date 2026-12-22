@@ -91,7 +91,7 @@ export default function ResourceSchedulingPage() {
   };
 
   const totalResources = resources.length;
-  const avgUtilization = resources.reduce((sum, r) => sum + r.utilizationPercent, 0) / totalResources;
+  const avgUtilization = resources.reduce((sum, r) => sum + (Number(r.utilizationPercent) || 0), 0) / totalResources;
   const overloaded = resources.filter(r => r.status === 'overloaded').length;
 
   return (
@@ -146,7 +146,7 @@ export default function ResourceSchedulingPage() {
             <Calendar className="h-5 w-5 text-purple-600" />
           </div>
           <div className="text-2xl font-bold text-purple-900">
-            {resources.reduce((sum, r) => sum + r.workOrders, 0)}
+            {resources.reduce((sum, r) => sum + (Number(r.workOrders) || 0), 0)}
           </div>
           <div className="text-xs text-purple-700 mt-1">Assigned</div>
         </div>

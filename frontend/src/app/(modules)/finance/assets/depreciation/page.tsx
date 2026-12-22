@@ -299,14 +299,14 @@ export default function DepreciationPage() {
   // Calculate statistics
   const totalMonthlyDepreciation = depreciationSchedules
     .filter(s => s.status === 'Active')
-    .reduce((sum, s) => sum + s.monthlyDepreciation, 0);
+    .reduce((sum, s) => sum + (Number(s.monthlyDepreciation) || 0), 0);
 
   const totalAnnualDepreciation = depreciationSchedules
     .filter(s => s.status === 'Active')
-    .reduce((sum, s) => sum + s.annualDepreciation, 0);
+    .reduce((sum, s) => sum + (Number(s.annualDepreciation) || 0), 0);
 
   const totalAccumulatedDepreciation = depreciationSchedules
-    .reduce((sum, s) => sum + s.accumulatedDepreciation, 0);
+    .reduce((sum, s) => sum + (Number(s.accumulatedDepreciation) || 0), 0);
 
   const pendingPostings = depreciationEntries.filter(e => !e.posted).length;
 

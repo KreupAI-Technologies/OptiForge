@@ -184,7 +184,7 @@ export default function ResourceCalendarPage() {
   const totalEvents = resourceEvents.length;
   const scheduledEvents = resourceEvents.filter(e => e.status === 'scheduled').length;
   const completedEvents = resourceEvents.filter(e => e.status === 'completed').length;
-  const totalBillableHours = resourceEvents.filter(e => e.billable).reduce((sum, e) => sum + e.durationHrs, 0);
+  const totalBillableHours = resourceEvents.filter(e => e.billable).reduce((sum, e) => sum + (Number(e.durationHrs) || 0), 0);
   const avgUtilization = totalEvents > 0 ? percentOf(totalBillableHours, totalEvents * 8) : 0;
   const activeResources = new Set(resourceEvents.map(e => e.resourceName)).size;
 

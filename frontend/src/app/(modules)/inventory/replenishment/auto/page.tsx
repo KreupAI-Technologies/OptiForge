@@ -369,7 +369,7 @@ export default function AutoReplenishmentPage() {
             <div>
               <p className="text-sm font-medium text-blue-600">Requisitions Raised</p>
               <p className="text-3xl font-bold text-blue-900 mt-1">
-                {configs.reduce((sum, c) => sum + c.totalRequests, 0)}
+                {configs.reduce((sum, c) => sum + (Number(c.totalRequests) || 0), 0)}
               </p>
             </div>
             <Package className="w-6 h-6 text-blue-700" />
@@ -381,7 +381,7 @@ export default function AutoReplenishmentPage() {
             <div>
               <p className="text-sm font-medium text-purple-600">Success Rate</p>
               <p className="text-3xl font-bold text-purple-900 mt-1">
-                {(configs.length ? configs.reduce((sum, c) => sum + c.successRate, 0) / (configs.length || 1) : 0).toFixed(1)}%
+                {(configs.length ? configs.reduce((sum, c) => sum + (Number(c.successRate) || 0), 0) / (configs.length || 1) : 0).toFixed(1)}%
               </p>
             </div>
             <TrendingUp className="w-6 h-6 text-purple-700" />

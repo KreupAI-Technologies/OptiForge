@@ -1010,8 +1010,8 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const calculateVariance = () => {
-    const systemTotal = (formData.items ?? []).reduce((sum, item) => sum + item.systemQty, 0)
-    const physicalTotal = (formData.items ?? []).reduce((sum, item) => sum + item.physicalQty, 0)
+    const systemTotal = (formData.items ?? []).reduce((sum, item) => sum + (Number(item.systemQty) || 0), 0)
+    const physicalTotal = (formData.items ?? []).reduce((sum, item) => sum + (Number(item.physicalQty) || 0), 0)
     const variance = physicalTotal - systemTotal
     const variancePercentage = systemTotal > 0 ? (variance / systemTotal) * 100 : 0
 

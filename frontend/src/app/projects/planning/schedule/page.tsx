@@ -144,7 +144,7 @@ export default function ProjectSchedulePage() {
 
     const totalDuration = rows
       .filter(a => a.isCriticalPath)
-      .reduce((sum, a) => sum + a.duration, 0);
+      .reduce((sum, a) => sum + (Number(a.duration) || 0), 0);
 
     return {
       totalActivities,

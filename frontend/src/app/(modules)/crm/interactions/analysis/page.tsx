@@ -104,10 +104,10 @@ export default function InteractionsAnalysisPage() {
   const avgResponseTimeTrend = calculateTrend(currentPeriod?.avgResponseTime ?? 0, previousPeriod?.avgResponseTime ?? 0);
 
   const interactionsByType = {
-    calls: analyticsData.reduce((sum, d) => sum + d.calls, 0),
-    emails: analyticsData.reduce((sum, d) => sum + d.emails, 0),
-    meetings: analyticsData.reduce((sum, d) => sum + d.meetings, 0),
-    notes: analyticsData.reduce((sum, d) => sum + d.notes, 0),
+    calls: analyticsData.reduce((sum, d) => sum + (Number(d.calls) || 0), 0),
+    emails: analyticsData.reduce((sum, d) => sum + (Number(d.emails) || 0), 0),
+    meetings: analyticsData.reduce((sum, d) => sum + (Number(d.meetings) || 0), 0),
+    notes: analyticsData.reduce((sum, d) => sum + (Number(d.notes) || 0), 0),
   };
 
   const totalInteractions = Object.values(interactionsByType).reduce((sum, count) => sum + count, 0);
@@ -169,7 +169,7 @@ export default function InteractionsAnalysisPage() {
               </div>
             </div>
             <div className="text-3xl font-bold text-gray-900 mb-1">
-              {(interactionMetrics.length ? interactionMetrics.reduce((sum, m) => sum + m.successRate, 0) / (interactionMetrics.length || 1) : 0).toFixed(1)}%
+              {(interactionMetrics.length ? interactionMetrics.reduce((sum, m) => sum + (Number(m.successRate) || 0), 0) / (interactionMetrics.length || 1) : 0).toFixed(1)}%
             </div>
             <div className="text-sm text-gray-600">Avg Success Rate</div>
           </div>

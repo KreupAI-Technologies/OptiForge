@@ -427,8 +427,8 @@ export default function ContractsPage() {
       return daysUntilExpiry <= 90 && daysUntilExpiry > 0
     }).length,
     expired: contracts.filter(c => c.status === 'expired').length,
-    totalValue: contracts.reduce((sum, c) => sum + c.value, 0),
-    avgCompliance: Math.round(contracts.reduce((sum, c) => sum + c.compliance, 0) / (contracts.length || 1)),
+    totalValue: contracts.reduce((sum, c) => sum + (Number(c.value) || 0), 0),
+    avgCompliance: Math.round(contracts.reduce((sum, c) => sum + (Number(c.compliance) || 0), 0) / (contracts.length || 1)),
     highRisk: contracts.filter(c => c.risk === 'high').length,
     pendingRenewal: contracts.filter(c => {
       if (!c.renewalDate) return false
@@ -606,7 +606,7 @@ export default function ContractsPage() {
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="h-8 w-8 text-purple-500" />
           </div>
-          <p className="text-2xl font-bold text-purple-600">${(stats.totalValue / 1000000).toFixed(1)}M</p>
+          <p className="text-2xl font-bold text-purple-600">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
           <p className="text-sm text-gray-500 mt-1">Total Value</p>
         </div>
 

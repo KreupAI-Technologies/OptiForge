@@ -70,11 +70,11 @@ export default function TimesheetReportsPage() {
     );
 
     const totalStats = {
-        totalHours: filteredReports.reduce((sum, r) => sum + r.totalHours, 0),
-        billableHours: filteredReports.reduce((sum, r) => sum + r.billableHours, 0),
-        nonBillableHours: filteredReports.reduce((sum, r) => sum + r.nonBillableHours, 0),
-        overtime: filteredReports.reduce((sum, r) => sum + r.overtime, 0),
-        avgUtilization: filteredReports.length ? Math.round(filteredReports.reduce((sum, r) => sum + r.utilizationRate, 0) / (filteredReports.length || 1)) : 0
+        totalHours: filteredReports.reduce((sum, r) => sum + (Number(r.totalHours) || 0), 0),
+        billableHours: filteredReports.reduce((sum, r) => sum + (Number(r.billableHours) || 0), 0),
+        nonBillableHours: filteredReports.reduce((sum, r) => sum + (Number(r.nonBillableHours) || 0), 0),
+        overtime: filteredReports.reduce((sum, r) => sum + (Number(r.overtime) || 0), 0),
+        avgUtilization: filteredReports.length ? Math.round(filteredReports.reduce((sum, r) => sum + (Number(r.utilizationRate) || 0), 0) / (filteredReports.length || 1)) : 0
     };
 
     const departmentStats = departments.map(dept => {
@@ -82,9 +82,9 @@ export default function TimesheetReportsPage() {
         return {
             department: dept,
             employees: deptReports.length,
-            totalHours: deptReports.reduce((sum, r) => sum + r.totalHours, 0),
-            billableHours: deptReports.reduce((sum, r) => sum + r.billableHours, 0),
-            avgUtilization: Math.round(deptReports.reduce((sum, r) => sum + r.utilizationRate, 0) / (deptReports.length || 1))
+            totalHours: deptReports.reduce((sum, r) => sum + (Number(r.totalHours) || 0), 0),
+            billableHours: deptReports.reduce((sum, r) => sum + (Number(r.billableHours) || 0), 0),
+            avgUtilization: Math.round(deptReports.reduce((sum, r) => sum + (Number(r.utilizationRate) || 0), 0) / (deptReports.length || 1))
         };
     });
 

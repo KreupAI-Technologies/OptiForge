@@ -90,9 +90,9 @@ export default function ProfitCentersPage() {
   }, [rows, search, statusFilter]);
 
   const totals = useMemo(() => {
-    const revenue = filtered.reduce((s, r) => s + r.revenue, 0);
-    const gross = filtered.reduce((s, r) => s + r.grossProfit, 0);
-    const net = filtered.reduce((s, r) => s + r.netProfit, 0);
+    const revenue = filtered.reduce((s, r) => s + (Number(r.revenue) || 0), 0);
+    const gross = filtered.reduce((s, r) => s + (Number(r.grossProfit) || 0), 0);
+    const net = filtered.reduce((s, r) => s + (Number(r.netProfit) || 0), 0);
     return { revenue, gross, net, margin: revenue ? (net / revenue) * 100 : 0 };
   }, [filtered]);
 

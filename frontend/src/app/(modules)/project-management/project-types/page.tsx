@@ -337,10 +337,10 @@ export default function ProjectTypesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Projects</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         {projectTypes.reduce((sum, t) => sum + t.projectCount, 0)}
+         {projectTypes.reduce((sum, t) => sum + (Number(t.projectCount) || 0), 0)}
         </p>
         <p className="text-xs text-blue-600 mt-1">
-         {projectTypes.reduce((sum, t) => sum + t.activeProjects, 0)} active
+         {projectTypes.reduce((sum, t) => sum + (Number(t.activeProjects) || 0), 0)} active
         </p>
        </div>
        <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -354,7 +354,7 @@ export default function ProjectTypesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Revenue</p>
         <p className="text-2xl font-bold text-gray-900 mt-1">
-         ₹{(projectTypes.reduce((sum, t) => sum + t.totalRevenue, 0) / 10000000).toFixed(0)}Cr
+         ₹{(projectTypes.reduce((sum, t) => sum + (Number(t.totalRevenue) || 0), 0) / 10000000).toFixed(0)}Cr
         </p>
         <p className="text-xs text-green-600 mt-1">All time</p>
        </div>

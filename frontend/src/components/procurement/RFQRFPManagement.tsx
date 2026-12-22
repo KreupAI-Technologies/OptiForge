@@ -753,7 +753,7 @@ export default function RFQRFPManagement() {
                           <span className="text-sm text-gray-900">{rfq.category}</span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-gray-900">${(rfq.estimatedValue / 1000).toFixed(0)}K</span>
+                          <span className="font-medium text-gray-900">${((Number(rfq.estimatedValue) || 0) / 1000).toFixed(0)}K</span>
                         </td>
                         <td className="px-4 py-3">
                           <div>

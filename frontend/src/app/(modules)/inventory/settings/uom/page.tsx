@@ -136,7 +136,7 @@ export default function UOMPage() {
   };
 
   const activeUOMs = uoms.filter(u => u.status === 'active').length;
-  const totalUsage = uoms.reduce((sum, u) => sum + u.usageCount, 0);
+  const totalUsage = uoms.reduce((sum, u) => sum + (Number(u.usageCount) || 0), 0);
   const derivedUnits = uoms.filter(u => u.baseUnit).length;
 
   const filteredUOMs = uoms.filter(uom => {

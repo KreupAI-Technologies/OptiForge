@@ -174,8 +174,8 @@ export default function PaymentsPage() {
 
   // Calculate statistics
   const totalPayments = payments.length;
-  const totalAmount = payments.reduce((sum, pmt) => sum + pmt.amount, 0);
-  const totalProcessed = payments.filter(p => p.status === 'Processed').reduce((sum, p) => sum + p.netPayment, 0);
+  const totalAmount = payments.reduce((sum, pmt) => sum + (Number(pmt.amount) || 0), 0);
+  const totalProcessed = payments.filter(p => p.status === 'Processed').reduce((sum, p) => sum + (Number(p.netPayment) || 0), 0);
   const pendingApproval = payments.filter(p => p.status === 'Pending Approval').length;
 
   const formatCurrency = (amount: number) => {

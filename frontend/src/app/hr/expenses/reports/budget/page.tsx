@@ -211,7 +211,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-purple-700">Total Budget</p>
             <PieChart className="h-8 w-8 text-purple-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{(totals.budget / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-purple-900">₹{((Number(totals.budget) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-xs text-purple-600 mt-1">{filteredData.length} departments</p>
         </div>
 
@@ -220,7 +220,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-blue-700">Total Spent</p>
             <TrendingDown className="h-8 w-8 text-blue-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">₹{(totals.spent / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-blue-900">₹{((Number(totals.spent) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-xs text-blue-600 mt-1">{percentOf(totals.spent, totals.budget)}% of budget</p>
         </div>
 
@@ -229,7 +229,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-orange-700">Pending</p>
             <AlertCircle className="h-8 w-8 text-orange-400" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{(totals.pending / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-orange-900">₹{((Number(totals.pending) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-xs text-orange-600 mt-1">{percentOf(totals.pending, totals.budget)}% of budget</p>
         </div>
 
@@ -238,7 +238,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-green-700">Available</p>
             <TrendingUp className="h-8 w-8 text-green-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{(totals.available / 100000).toFixed(1)}L</p>
+          <p className="text-2xl font-bold text-green-900">₹{((Number(totals.available) || 0) / 100000).toFixed(1)}L</p>
           <p className="text-xs text-green-600 mt-1">{percentOf(totals.available, totals.budget)}% remaining</p>
         </div>
 
@@ -344,9 +344,9 @@ export default function BudgetReportPage() {
                 </div>
               </div>
               <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>Spent: ₹{(dept.spentAmount / 1000).toFixed(0)}k</span>
-                <span>Pending: ₹{(dept.pendingAmount / 1000).toFixed(0)}k</span>
-                <span>Available: ₹{(dept.availableAmount / 1000).toFixed(0)}k</span>
+                <span>Spent: ₹{((Number(dept.spentAmount) || 0) / 1000).toFixed(0)}k</span>
+                <span>Pending: ₹{((Number(dept.pendingAmount) || 0) / 1000).toFixed(0)}k</span>
+                <span>Available: ₹{((Number(dept.availableAmount) || 0) / 1000).toFixed(0)}k</span>
               </div>
             </div>
 
@@ -376,7 +376,7 @@ export default function BudgetReportPage() {
                         />
                       </div>
                       <div className="flex justify-between text-xs text-gray-600">
-                        <span>₹{(cat.spent / 1000).toFixed(0)}k / ₹{(cat.budget / 1000).toFixed(0)}k</span>
+                        <span>₹{((Number(cat.spent) || 0) / 1000).toFixed(0)}k / ₹{((Number(cat.budget) || 0) / 1000).toFixed(0)}k</span>
                         <span>₹{((cat.budget - cat.spent) / 1000).toFixed(0)}k left</span>
                       </div>
                     </div>

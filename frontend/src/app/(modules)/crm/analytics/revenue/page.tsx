@@ -200,15 +200,15 @@ export default function RevenueAnalyticsPage() {
                 <div key={index}>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium text-gray-900">{data.month}</span>
-                    <span className="font-semibold text-gray-900">${(data.total / 1000).toFixed(0)}K</span>
+                    <span className="font-semibold text-gray-900">${((Number(data.total) || 0) / 1000).toFixed(0)}K</span>
                   </div>
                   <div className="flex w-full bg-gray-100 rounded-full h-8 overflow-hidden">
                     <div
                       className="bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-end pr-3 text-xs text-white font-semibold"
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
-                      title={`Revenue: $${(data.total / 1000).toFixed(0)}K`}
+                      title={`Revenue: $${((Number(data.total) || 0) / 1000).toFixed(0)}K`}
                     >
-                      ${(data.total / 1000).toFixed(0)}K
+                      ${((Number(data.total) || 0) / 1000).toFixed(0)}K
                     </div>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default function RevenueAnalyticsPage() {
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
                     >
                       <span className="text-xs font-semibold text-white">
-                        ${(data.total / 1000).toFixed(0)}K
+                        ${((Number(data.total) || 0) / 1000).toFixed(0)}K
                       </span>
                     </div>
                   </div>
@@ -252,7 +252,7 @@ export default function RevenueAnalyticsPage() {
                     <div className="flex justify-between text-sm mb-2">
                       <span className="font-medium text-gray-900">{segment.segment}</span>
                       <div className="text-right">
-                        <span className="font-bold text-gray-900">${(segment.revenue / 1000).toFixed(0)}K</span>
+                        <span className="font-bold text-gray-900">${((Number(segment.revenue) || 0) / 1000).toFixed(0)}K</span>
                         <span className="text-gray-600 ml-2">({Number(segment.percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                     </div>

@@ -134,7 +134,7 @@ export default function AssessmentsPage() {
         assessmentType: form.assessmentType as any,
         passingMarks: Number(form.passingMarks),
         totalMarks: questions.length
-          ? questions.reduce((sum, q) => sum + q.marks, 0)
+          ? questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0)
           : Number(form.totalMarks),
         questions,
       } as any);

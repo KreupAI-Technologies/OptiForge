@@ -228,8 +228,8 @@ export default function DesignationMasterPage() {
         <div className="text-sm">
           {row.minSalary && row.maxSalary ? (
             <div className="font-mono">
-              <div className="text-gray-600">₹{(row.minSalary / 100000).toFixed(1)}L</div>
-              <div className="text-gray-400 text-xs">to ₹{(row.maxSalary / 100000).toFixed(1)}L</div>
+              <div className="text-gray-600">₹{((Number(row.minSalary) || 0) / 100000).toFixed(1)}L</div>
+              <div className="text-gray-400 text-xs">to ₹{((Number(row.maxSalary) || 0) / 100000).toFixed(1)}L</div>
             </div>
           ) : (
             <span className="text-gray-400">-</span>

@@ -186,7 +186,7 @@ export default function SparePartsCatalog() {
         .filter((l): l is { part: SparePart; qty: number } => !!l.part),
     [cart, parts],
   )
-  const cartCount = cartLines.reduce((a, l) => a + l.qty, 0)
+  const cartCount = cartLines.reduce((a, l) => a + (Number(l.qty) || 0), 0)
   const cartTotal = cartLines.reduce((a, l) => a + l.qty * l.part.price, 0)
 
   const openBulk = () => {

@@ -96,7 +96,7 @@ export default function MRPPage() {
   partial: materials.filter(m => m.status === 'Partial').length,
   outOfStock: materials.filter(m => m.status === 'Out of Stock').length,
   ordered: materials.filter(m => m.status === 'Ordered').length,
-  totalCost: materials.reduce((sum, m) => sum + m.totalCost, 0),
+  totalCost: materials.reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0),
  };
 
  // Filter materials

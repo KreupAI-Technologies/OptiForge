@@ -18,7 +18,7 @@ export default function Page() {
   const [level, setLevel] = useState('all');
   const sorted = [...rows].sort((a, b) => b.risk.score - a.risk.score);
   const shown = sorted.filter((r) => level === 'all' || r.risk.level === level);
-  const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.risk.score, 0) / (rows.length || 1)) : 0;
+  const avg = rows.length ? Math.round(rows.reduce((s, r) => s + (Number(r.risk.score) || 0), 0) / (rows.length || 1)) : 0;
 
   return (
     <div className="w-full h-full px-3 py-2">

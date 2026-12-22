@@ -115,9 +115,9 @@ export default function ProjectCostingPage() {
   totalProjects: mockProjectCosts.length,
   activeProjects: mockProjectCosts.filter(p => p.status === 'In Progress').length,
   completedProjects: mockProjectCosts.filter(p => p.status === 'Completed').length,
-  totalBudget: mockProjectCosts.reduce((sum, p) => sum + p.totalBudget, 0),
-  totalActual: mockProjectCosts.reduce((sum, p) => sum + p.actualCost, 0),
-  totalVariance: mockProjectCosts.reduce((sum, p) => sum + p.variance, 0),
+  totalBudget: mockProjectCosts.reduce((sum, p) => sum + (Number(p.totalBudget) || 0), 0),
+  totalActual: mockProjectCosts.reduce((sum, p) => sum + (Number(p.actualCost) || 0), 0),
+  totalVariance: mockProjectCosts.reduce((sum, p) => sum + (Number(p.variance) || 0), 0),
   overBudgetProjects: mockProjectCosts.filter(p => p.variance < 0).length,
  };
 
@@ -340,7 +340,7 @@ export default function ProjectCostingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Budget</p>
-       <p className="text-2xl font-bold text-gray-900">₹{(stats.totalBudget / 10000000).toFixed(1)}Cr</p>
+       <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
       </div>
       <DollarSign className="h-8 w-8 text-purple-600" />
      </div>
@@ -349,7 +349,7 @@ export default function ProjectCostingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Actual Cost</p>
-       <p className="text-2xl font-bold text-gray-900">₹{(stats.totalActual / 10000000).toFixed(1)}Cr</p>
+       <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalActual) || 0) / 10000000).toFixed(1)}Cr</p>
       </div>
       <DollarSign className="h-8 w-8 text-cyan-600" />
      </div>
@@ -442,15 +442,15 @@ export default function ProjectCostingPage() {
       <div className="grid grid-cols-2 gap-2 mb-2">
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Total Budget</p>
-        <p className="text-lg font-bold text-gray-900">₹{(project.totalBudget / 100000).toFixed(2)}L</p>
+        <p className="text-lg font-bold text-gray-900">₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Actual Cost</p>
-        <p className="text-lg font-bold text-gray-900">₹{(project.actualCost / 100000).toFixed(2)}L</p>
+        <p className="text-lg font-bold text-gray-900">₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Forecasted</p>
-        <p className="text-lg font-bold text-gray-900">₹{(project.forecastedCost / 100000).toFixed(2)}L</p>
+        <p className="text-lg font-bold text-gray-900">₹{((Number(project.forecastedCost) || 0) / 100000).toFixed(2)}L</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Variance</p>
@@ -487,7 +487,7 @@ export default function ProjectCostingPage() {
       <div className="grid grid-cols-3 gap-2 text-xs mb-2">
        <div className="text-center p-2 bg-blue-50 rounded">
         <p className="text-gray-600">Committed</p>
-        <p className="font-semibold text-gray-900">₹{(project.committedCost / 100000).toFixed(1)}L</p>
+        <p className="font-semibold text-gray-900">₹{((Number(project.committedCost) || 0) / 100000).toFixed(1)}L</p>
        </div>
        <div className="text-center p-2 bg-purple-50 rounded">
         <p className="text-gray-600">Profit Margin</p>
